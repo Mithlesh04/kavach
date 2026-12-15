@@ -3,8 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What a dry run's `std.fs` calls do to its files (spec 8.5, 14.3), as
-//! the real ones would to the disk: the calls by path, then moving and
-//! copying folders.
+//! the real ones would to the disk: the calls by path. Moving and copying
+//! are in `moves.rs`.
 
 use super::{DryDisk, Node, What, denied, is_folder, not_found, now_ms};
 use crate::fake_fs::{How, Layer};
@@ -21,6 +21,11 @@ impl Layer for DryDisk {
             Ok((at, false)) => !self.changed.keys().any(|p| p.starts_with(&at)),
             _ => false,
         }
+    }
+
+    fn leads_to(&self, path: &str) -> String {
+        let end = self.at(Path::new(path), true);
+        end.map_or_else(|_| path.into(), |p| p.to_string_lossy().into_owned())
     }
 
     fn read(&self, path: &str) -> Result<Vec<u8>> {
@@ -210,7 +215,7 @@ impl DryDisk {
 }
 
 impl DryDisk {
-    fn make_folder(&mut self, path: &Path) -> Result<PathBuf> {
+    pub(super) fn make_folder(&mut self, path: &Path) -> Result<PathBuf> {
         match self.at(path, true) {
             Ok(at) => match self.node(&at)?.map(|n| n.what) {
                 Some(What::Folder(_)) => Ok(at),
@@ -242,92 +247,5 @@ impl DryDisk {
         node.mode = new(&node);
         self.changed.insert(at, node);
         Ok(())
-    }
-
-    fn rename(&mut self, from: &Path, to: &Path) -> Result<()> {
-        let (from, to) = (self.at(from, false)?, self.at(to, false)?);
-        let mut all = Vec::new();
-        self.tree(&from, &mut all)?;
-        if from == to {
-            return Ok(());
-        }
-        if to.starts_with(&from) {
-            return Err(Error::from(ErrorKind::InvalidInput));
-        }
-        let folder = matches!(all[0].1.what, What::Folder(_));
-        match self.node(&to)?.map(|n| n.what) {
-            Some(What::Folder(_)) if !folder => return Err(is_folder()),
-            Some(What::Folder(_)) if !self.names(&to)?.is_empty() => {
-                return Err(Error::from(ErrorKind::DirectoryNotEmpty));
-            }
-            Some(What::Folder(_)) | None => {}
-            Some(_) if folder => return Err(Error::from(ErrorKind::NotADirectory)),
-            Some(_) => {}
-        }
-        self.drop_tree(&from);
-        self.drop_tree(&to);
-        for (p, node) in all {
-            let under = p.strip_prefix(&from).unwrap_or(Path::new(""));
-            let new = match under.as_os_str().is_empty() {
-                true => to.clone(),
-                false => to.join(under),
-            };
-            self.changed.insert(new, node);
-        }
-        Ok(())
-    }
-
-    /// Copies a file, with its permissions, into what `to` names.
-    fn copy(&mut self, from: &Path, to: &Path) -> Result<()> {
-        let from = self.at(from, true)?;
-        let node = self.node(&from)?.ok_or_else(not_found)?;
-        if let What::Folder(_) = node.what {
-            return Err(Error::other("a folder: copy its files one by one"));
-        }
-        let to = self.at(to, true)?;
-        match self.node(&to)? {
-            Some(n) if matches!(n.what, What::Folder(_)) => return Err(is_folder()),
-            Some(n) if n.read_only() => return Err(denied()),
-            _ => {}
-        }
-        self.put(to.clone(), node.what);
-        if let Some(n) = self.changed.get_mut(&to) {
-            n.mode = node.mode;
-        }
-        Ok(())
-    }
-
-    /// `fs.copy_all`, as `copy_all.rs` does it: links are copied as links,
-    /// and folders are merged.
-    fn copy_all(&mut self, from: &Path, to: &Path) -> Result<()> {
-        let from = self.at(from, false)?;
-        match self.node(&from)?.ok_or_else(not_found)?.what {
-            What::Link(target) => {
-                let to = self.at(to, false)?;
-                if let Some(What::Folder(_)) = self.node(&to)?.map(|n| n.what) {
-                    return Err(Error::from(ErrorKind::AlreadyExists));
-                }
-                self.put(to, What::Link(target));
-                Ok(())
-            }
-            What::Folder(_) => {
-                if self.would_be(to)?.starts_with(&from) {
-                    return Err(Error::other(
-                        "the copy would be inside the folder it copies",
-                    ));
-                }
-                let to = self.make_folder(to)?;
-                for name in self.names(&from)? {
-                    let new = to.join(&name);
-                    // A link where the copy writes is replaced.
-                    if let Some(What::Link(_)) = self.node(&new)?.map(|n| n.what) {
-                        self.put(new.clone(), What::Gone);
-                    }
-                    self.copy_all(&from.join(&name), &new)?;
-                }
-                Ok(())
-            }
-            _ => self.copy(&from, to),
-        }
     }
 }

@@ -25,6 +25,8 @@ pub enum How {
 pub trait Layer: std::fmt::Debug + Send {
     /// Whether `path`, and what is under it, is as on the real disk.
     fn unchanged(&self, path: &str) -> bool;
+    /// The path `path` leads to, through its links.
+    fn leads_to(&self, path: &str) -> String;
     fn read(&self, path: &str) -> Result<Vec<u8>>;
     /// At most `n` bytes from byte `at`, as a slice gives them.
     fn read_part(&self, path: &str, at: i64, n: i64) -> Result<Vec<u8>>;

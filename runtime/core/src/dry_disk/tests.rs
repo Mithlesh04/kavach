@@ -114,6 +114,90 @@ fn a_dry_runs_disk_acts_as_the_real_one_and_changes_nothing() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
 }
 
+/// Whether an error says that its two paths meet.
+fn meets(e: &std::io::Error) -> bool {
+    let e = e.to_string();
+    ["the two paths name", "would be inside", "would write into"]
+        .iter()
+        .any(|why| e.contains(why))
+}
+
+/// A copy, a rename and a whole copy onto itself, in each spelling and
+/// through links, of a file on the disk and of one the run made: refused
+/// in the words of the real disk, with nothing changed.
+#[test]
+fn a_path_onto_itself_is_refused_as_on_the_real_disk() {
+    let (real_dir, twin) = (scratch("dry-same-real"), scratch("dry-same-twin"));
+    filled(&real_dir);
+    filled(&twin);
+    std::fs::create_dir_all(real_dir.join("d/e/e")).unwrap();
+    std::fs::create_dir_all(twin.join("d/e/e")).unwrap();
+    let before = snapshot(&twin);
+    let full = |dir: &Path, p: &str| format!("{}/{p}", dir.to_string_lossy());
+    let mut d = DryDisk::default();
+    std::fs::write(full(&real_dir, "new"), "made").unwrap();
+    d.write(&full(&twin, "new"), b"made".to_vec(), How::Replace)
+        .unwrap();
+    let mut pairs = vec![
+        ("a", "a"),
+        ("a", "./a"),
+        ("a", "d/../a"),
+        ("new", "new"),
+        ("new", "d/../new"),
+        ("d", "d"),
+        ("d", "d/inside"),
+        ("d/e", "d"),
+    ];
+    if cfg!(unix) {
+        pairs.extend([("a", "la"), ("la", "a"), ("la", "la"), ("ld", "d")]);
+        pairs.extend([("d/a", "ld/a"), ("ld/a", "d/a"), ("d/up", "a")]);
+    }
+    if cfg!(windows) {
+        pairs.extend([("a", "A"), ("d/a", "D/a")]);
+    }
+    let mut refused = 0;
+    for (p, q) in pairs {
+        for op in [6, 7, 8] {
+            // These two are no refusal: the link is replaced by the file,
+            // and the file gets its name in another case.
+            if op == 6 && [("a", "la"), ("a", "A")].contains(&(p, q)) {
+                continue;
+            }
+            let want = real(op, &full(&real_dir, p), &full(&real_dir, q), b"");
+            let got = layered(&mut d, op, &full(&twin, p), &full(&twin, q), b"");
+            let (want, got) = (want.unwrap_err(), got.unwrap_err());
+            if meets(&want) || meets(&got) {
+                assert_eq!(want.to_string(), got.to_string(), "{op} {p} {q}");
+                refused += 1;
+            }
+            assert_eq!(d.read(&full(&twin, "a")).unwrap(), b"alpha", "{op} {p} {q}");
+            assert_eq!(d.read(&full(&twin, "new")).unwrap(), b"made");
+            assert_eq!(std::fs::read(real_dir.join("a")).unwrap(), b"alpha");
+        }
+    }
+    assert!(refused >= 18, "{refused} refused");
+    assert_eq!(d.changed.len(), 1, "only `new`: {:?}", d.changed);
+    assert!(before == snapshot(&twin));
+    std::fs::remove_dir_all(&real_dir).unwrap();
+    std::fs::remove_dir_all(&twin).unwrap();
+}
+
+/// A writer let go before `finish`, on a link: the file it leads to is
+/// deleted, as on the real disk.
+#[cfg(unix)]
+#[test]
+fn a_writer_let_go_on_a_link_deletes_the_file() {
+    let dir = scratch("dry-writer");
+    filled(&dir);
+    let at = |p: &str| format!("{}/{p}", dir.to_string_lossy());
+    let mut disk = crate::fake_fs::Disk::over(Box::new(DryDisk::default()));
+    let id = disk.writer_open(&at("la")).unwrap();
+    disk.writer_close(id);
+    assert!(disk.stat(&at("la")).is_ok() && disk.read(&at("a")).is_err());
+    assert_eq!(std::fs::read(dir.join("a")).unwrap(), b"alpha");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// One round: 12 changes, or the changes up to the first difference.
 fn twins(round: u64, state: &mut u64) -> std::result::Result<(), String> {
     let ops = if cfg!(unix) { 11 } else { 10 };
@@ -131,11 +215,6 @@ fn twins(round: u64, state: &mut u64) -> std::result::Result<(), String> {
         let full = |dir: &Path, p: &str| format!("{}/{p}", dir.to_string_lossy());
         let (rp, rq) = (full(&real_dir, p), full(&real_dir, q));
         let (tp, tq) = (full(&twin, p), full(&twin, q));
-        // A real copy of something onto itself loses it: not compared.
-        let same = std::fs::canonicalize(&rp).ok() == std::fs::canonicalize(&rq).ok();
-        if same && [7, 8].contains(&op) {
-            continue;
-        }
         let want = real(op, &rp, &rq, data.as_bytes());
         let got = layered(&mut d, op, &tp, &tq, data.as_bytes());
         done.push(format!("{op} {p} {q}: {want:?}, layered {got:?}"));
@@ -149,6 +228,14 @@ fn twins(round: u64, state: &mut u64) -> std::result::Result<(), String> {
             && error_variant(&rp, w) != error_variant(&tp, g)
         {
             return wrong("another error".into());
+        }
+        // Why two paths that meet are refused (spec 14.3), word for word.
+        if let (Err(w), Err(g)) = (&want, &got)
+            && [6, 7, 8].contains(&op)
+            && (meets(w) || meets(g))
+            && w.to_string() != g.to_string()
+        {
+            return wrong("another reason".into());
         }
         // A copy that fails partway may stop elsewhere.
         if op == 8 && want.is_err() {

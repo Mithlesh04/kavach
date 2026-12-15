@@ -6,7 +6,7 @@
 //! `fs.create_writer`, spec 14.3), kept by number, below 0, apart from
 //! real ones.
 
-use super::{Disk, How};
+use super::{Disk, How, clean};
 use crate::files::readers::span;
 use std::io::{Error, Result};
 
@@ -107,27 +107,33 @@ impl Disk {
     }
 
     /// Writes what writer `id` gathered, the first time, and gives how
-    /// many bytes the file holds.
+    /// many bytes the file holds. One that failed is not finished.
     pub fn writer_finish(&mut self, id: i64) -> Result<i64> {
-        let Some(w) = self.writers.get_mut(&id) else {
+        let Some(w) = self.writers.get(&id) else {
             return Err(Error::other("finished"));
         };
-        let first = !w.finished;
-        w.finished = true;
-        let (path, data) = (w.path.clone(), w.data.clone());
-        let n = data.len() as i64;
-        if first {
+        let n = w.data.len() as i64;
+        if !w.finished {
+            let (path, data) = (w.path.clone(), w.data.clone());
             self.write_in_place(&path, data)?;
+            if let Some(w) = self.writers.get_mut(&id) {
+                w.finished = true;
+            }
         }
         Ok(n)
     }
 
-    /// Closes writer `id`: a file never finished is removed.
+    /// Closes writer `id`: a file never finished is removed, the one a
+    /// link leads to and not the link.
     pub fn writer_close(&mut self, id: i64) {
         if let Some(w) = self.writers.remove(&id)
             && !w.finished
         {
-            let _ = self.remove(&w.path);
+            let file = match &self.layer {
+                Some(l) => l.leads_to(&w.path),
+                None => self.followed(&clean(&w.path)),
+            };
+            let _ = self.remove(&file);
         }
     }
 }

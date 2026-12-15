@@ -18,6 +18,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 mod changes;
+mod moves;
 
 /// What is at a path.
 #[derive(Clone, Debug)]
