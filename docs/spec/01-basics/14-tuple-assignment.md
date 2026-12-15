@@ -20,6 +20,7 @@ let high = 0
 
 - Each place is one that `=` can set alone (1.4, 1.8): a `let` variable, or a field, item, dict entry or tuple field of one. A `const` or a parameter among them is the same compile error as for `=`.
 - The right side has one value for each place: a tuple written out, or any value whose type is a tuple. Another number is a compile error that gives both numbers, and each value must fit its place, as for `=`.
+- Each variable is named once: `(a, a) = (1, 2)` is a compile error (`duplicate`, 13.6), as only the last value would stay.
 - Tuples nest on both sides: `((a, b), c) = ((b, a), c)`.
 - The places are set in order, each worked out when it is set, as in Python: `(i, xs[i]) = (1, 9)` sets `i` first, so `xs[1]` becomes 9.
 - A `let` set by a tuple assignment of known values stays known (1.8), as with `=`: after `(low, high) = (1, 127)` on two `Int8`s, `high + 1` is the compile error of an overflow.

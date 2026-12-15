@@ -11,7 +11,7 @@ true        try         type        unsafe      use         uses
 var         while       with
 ```
 
-`var` is reserved so that writing it gives a clear error (1.4); it declares nothing. A keyword used as a name is one error that says so and suggests another name: `` `while` is a keyword, so it can't name a function: choose another name ``. The compiler reads on past it, so the rest of the file is still checked:
+`var` is reserved so that writing it gives a clear error (1.4); it declares nothing. A keyword used as a name is one error (`syntax`, 13.6) that says so and suggests another name: `` `while` is a keyword, so it can't name a function: choose another name ``. The compiler reads on past it, so the rest of the file is still checked:
 
 ```kavach
 fn while(n: Int) -> Int {    // error: `while` is a keyword, so it can't name a function
