@@ -285,6 +285,11 @@ impl Checker<'_> {
             return;
         }
         let Some(l) = label else {
+            if self.loops.is_empty() {
+                let why =
+                    format!("`{what}` is only for loops, and there is none around it (spec 4.6)");
+                self.error(span, Code::WrongPlace, why);
+            }
             return;
         };
         if self.loops.iter().flatten().any(|n| *n == l.name) {

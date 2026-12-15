@@ -134,6 +134,12 @@ The tests are listed in eight files, by section:
 | 2.7 | [an-optional-function-type-is-shown-in-parentheses.kav](an-optional-function-type-is-shown-in-parentheses.kav) | A message shows an optional function type in parentheses, `(fn() -> Int)?`; `fn() -> Int?` gives an `Int?`. | compile error |
 | 2.7 | [optionals-do-not-nest.kav](optionals-do-not-nest.kav) | Optionals don't nest: `?.` to an optional field gives a `T?`, not a `T??`. | runs |
 | 2.7 | [a-default-that-may-be-missing-gives-an-optional.kav](a-default-that-may-be-missing-gives-an-optional.kav) | `a ?? b` with an optional `b` gives an optional: the first that holds a value. | runs |
+| 2.7 | [a-default-may-return.kav](a-default-may-return.kav) | `x ?? return` and `x ?? return value` leave the function when `x` is `none`, and otherwise the whole is the value inside, not an optional. | runs |
+| 2.7, 4.4 | [a-default-may-break-or-continue.kav](a-default-may-break-or-continue.kav) | `x ?? break` leaves the loop and `x ?? continue` goes on with its next round, a named loop too. | runs |
+| 2.7, 5.1 | [a-default-may-fail.kav](a-default-may-fail.kav) | `x ?? fail E` fails with `E` when `x` is `none`, and the whole is the value inside. | runs |
+| 2.7, 3.3, 9.1 | [a-jump-after-a-default-keeps-its-meaning-inside.kav](a-jump-after-a-default-keeps-its-meaning-inside.kav) | After `??`, `return` in a lambda or a spawned block leaves that lambda or block, not the function around it. | runs |
+| 2.7 | [a-wrong-return-after-a-default-is-an-error.kav](a-wrong-return-after-a-default-is-an-error.kav) | The value `return` gives after `??` must be what the function returns, and `break` there needs a loop. | compile error |
+| 2.7, 6.1 | [values-are-let-go-when-a-default-leaves.kav](values-are-let-go-when-a-default-leaves.kav) | Leaving through `?? return`, `?? continue` or `?? fail` lets go of what the block holds, as the same statement does anywhere. | runs |
 | 2.7 | [question-dot-calls-methods.kav](question-dot-calls-methods.kav) | `?.` calls methods too, giving `none` when the left side is; a `none` branch makes an `if` optional |
 | 2.8 | [interfaces-are-explicit.kav](interfaces-are-explicit.kav) | A type implements an interface only when it says so. | compile error |
 | 2.8 | [interfaces-need-every-method.kav](interfaces-need-every-method.kav) | A type that says it implements an interface has each of its methods. | compile error |

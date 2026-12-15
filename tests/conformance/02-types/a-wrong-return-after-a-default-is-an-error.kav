@@ -1,0 +1,14 @@
+// Rule: The value `return` gives after `??` must be what the function returns, and `break` there needs a loop.
+// Spec: 2.7
+// expect compile error
+
+fn age(ages: {String: Int}) -> Int {
+    const a = ages["anna"] ?? return "none"     // error: expected `Int`, found `String`
+    const b = ages["liam"] ?? return            // error: `return` needs a value of type `Int` here
+    const c = ages["emma"] ?? break             // error: `break` is only for loops, and there is none around it
+    a + b + c
+}
+
+fn main() {
+    print(age({"anna": 31}))
+}

@@ -1,0 +1,41 @@
+// Rule: `x ?? return` and `x ?? return value` leave the function when `x` is `none`, and otherwise the whole is the value inside, not an optional.
+// Spec: 2.7
+// expect output: 10
+// expect output: -1
+// expect output: hello Anna
+// expect output: found: tea
+// expect output: 3
+
+type User {
+    name: String
+    age: Int?
+}
+
+fn double(ages: {String: Int}, name: String) -> Int {
+    const age = ages[name] ?? return -1
+    age * 2
+}
+
+fn greet(user: User?) {
+    const u = user ?? return
+    print(`hello {u.name}`)
+}
+
+fn find(words: [String], start: String) -> String? {
+    const word = words.find(w => w.starts_with(start)) ?? return none
+    `found: {word}`
+}
+
+fn total(a: Int?, b: Int?) -> Int {
+    const sum = (a ?? return 0) + (b ?? return 0)
+    sum
+}
+
+fn main() {
+    print(double({"anna": 5}, "anna"))
+    print(double({"anna": 5}, "liam"))
+    greet(none)
+    greet(User(name: "Anna", age: none))
+    print(find(["soda", "tea"], "t") ?? "nothing")
+    print(total(1, 2) + total(1, none))
+}

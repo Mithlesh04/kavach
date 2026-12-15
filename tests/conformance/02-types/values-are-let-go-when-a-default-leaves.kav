@@ -1,0 +1,37 @@
+// Rule: Leaving through `?? return`, `?? continue` or `?? fail` lets go of what the block holds, as the same statement does anywhere.
+// Spec: 2.7, 6.1
+// expect output: 45
+// expect output: 9
+
+type Gone = Empty(what: String)
+
+fn joined(parts: [String?]) -> String ! Gone {
+    let out = ""
+    for p in parts {
+        out += p ?? fail Gone.Empty(what: out + " and then a gap in the parts")
+    }
+    out
+}
+
+fn count(words: [String?]) -> Int {
+    let n = 0
+    for w in words {
+        const held = [w ?? "", "a longer piece of text to hold"]
+        const word = w ?? continue
+        n += word.len() + held.len()
+    }
+    n
+}
+
+fn main() {
+    let failed = 0
+    let total = 0
+    for i in 0..3 {
+        const text = `piece {i}`
+        total += count([text, none, "b"])
+        const all = joined([text, none]) catch _ => "gap"
+        failed += all.len()
+    }
+    print(total + failed)
+    print(failed)
+}

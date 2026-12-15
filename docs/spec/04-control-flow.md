@@ -260,6 +260,7 @@ outer: for row in grid {
 ```
 
 - A label names a loop around the `break` or `continue`, in the same function: a lambda's body is a function of its own, so a `break` inside one can't reach a loop outside it.
+- A `break` or `continue` with no loop around it, in the same function, is a compile error (`wrong-place`, 13.6).
 - Naming a label that isn't around it is a compile error (`unknown-name`, 13.6) that lists the ones that are. Two loops around each other can't share a label (`duplicate`).
 
 ## 4.7 Code that never runs

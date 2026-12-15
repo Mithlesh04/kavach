@@ -7,6 +7,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.1 | [spawn-and-wait.kav](spawn-and-wait.kav) | `spawn` starts a task and `.wait()` gives its result. | runs |
 | 9.1 | [a-spawn-alone-is-waited-for-by-nobody.kav](a-spawn-alone-is-waited-for-by-nobody.kav) | A `spawn` on a line of its own starts a task nobody waits for; an error in it is printed. | runs |
 | 9.1 | [wait-gives-the-task-error.kav](wait-gives-the-task-error.kav) | Spawned code may fail without `try`: `.wait()` gives its value, or its error. | runs |
+| 9.1 | [a-return-in-a-spawned-block-ends-the-task.kav](a-return-in-a-spawned-block-ends-the-task.kav) | A `return` in a spawned block ends the task with its value, whatever the function that spawned it returns. | runs |
 | 9.1 | [a-panic-stops-only-its-task.kav](a-panic-stops-only-its-task.kav) | A panic stops only its task: printed when it happens, `.wait()` fails with `panicked: … at …`, and the program goes on. | runs |
 | 5.6, 9.1 | [a-panicking-task-frees-what-it-held.kav](a-panicking-task-frees-what-it-held.kav) | A task that panics lets go of what its calls held: 10,000 panicking tasks keep memory flat. | runs |
 | 9.1 | [a-panic-inside-update-lets-the-value-go.kav](a-panic-inside-update-lets-the-value-go.kav) | A panic inside a `Shared` value's `update` leaves the value as it was, and other tasks can go on using it. | runs |

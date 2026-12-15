@@ -56,6 +56,26 @@ fn pick(nick: String?, name: String?) -> String? {
 print(pick(none, "Anna") ?? "guest")    // Anna
 print(pick(none, none) ?? "guest")      // guest
 ```
+- The right side may also leave instead of giving a value ([decision 0281](../../decisions/0281-leaving-after-a-default.md)): `return`, `return value`, `break`, `continue` or `fail E`, as it may be a `panic(…)`. Then `a ?? return` is the value inside `a`, a `T`, and the code after it runs only when there is one:
+
+```kavach
+fn double(ages: {String: Int}, name: String) -> Int ! AgeError {
+    const age = ages[name] ?? fail AgeError.Missing(name: name)    // an Int
+    age * 2
+}
+
+fn greet(user: User?) {
+    const u = user ?? return               // a User
+    print(`hello {u.name}`)
+}
+
+for p in prices {
+    const price = p ?? continue            // the next round
+    total += price
+}
+```
+
+  Each means what the statement means where it stands: in a lambda or a spawned block, `return` leaves that lambda or block (3.3, 9.1), and `break` and `continue` need a loop around them in the same function, and may name it (4.6). What `return` gives must be what the function returns, as anywhere; a mistake there is reported at that value. A `catch` handler may leave in the same ways (5.3).
 - `.unwrap()` returns the value or panics. Outside `test` blocks and `example` clauses it gets a warning, as the panic says nothing of why: handle `none` with `if let`, `match` or `?? default`, or say why it can't happen with `?? panic("…")`. On a value the compiler knows is `none`, it is a compile error (1.8).
 
 ```kavach

@@ -1,0 +1,28 @@
+// Rule: `x ?? break` leaves the loop and `x ?? continue` goes on with its next round, a named loop too.
+// Spec: 2.7, 4.4
+// expect output: 1
+// expect output: 3
+// expect output: sum 6
+// expect output: 10
+// expect output: 20
+
+fn main() {
+    const prices: [Int?] = [1, none, 3]
+    for p in prices {
+        const price = p ?? continue
+        print(price)
+    }
+    let stack = [1, 2, 3]
+    let sum = 0
+    while true {
+        const top = stack.pop() ?? break
+        sum += top
+    }
+    print(`sum {sum}`)
+    const rows: [[Int?]] = [[10, 20], [none, 30], [40]]
+    rows: for row in rows {
+        for cell in row {
+            print(cell ?? break rows)
+        }
+    }
+}

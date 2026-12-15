@@ -154,6 +154,7 @@ kavach check --format json
 | A module constant read by one written above it, or by itself | `unknown-name` | `const a = b + 1` above `const b = 2` (1.13) |
 | A module constant that holds a stream, or a value with one in it | `wrong-place` | `const names: Stream<String> = ["Anna"]` (1.13) |
 | A variable set twice in one tuple assignment | `duplicate` | `(a, a) = (1, 2)` (1.14) |
+| A `break` or `continue` with no loop around it | `wrong-place` | `xs.map(x => { break })` (4.6) |
 | A label that names no loop around it; a loop's label used again inside it | `unknown-name`; `duplicate` | `break rows` outside `rows:` (4.6) |
 | A label or `on` before a `for` in a list literal | `wrong-place` | `[on cores for x in xs { x }]` (2.2) |
 | A method that changes its value called through `?.` | `wrong-place` | `groups.get("a")?.push(1)` (2.7) |

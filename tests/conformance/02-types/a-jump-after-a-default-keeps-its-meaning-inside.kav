@@ -1,0 +1,23 @@
+// Rule: After `??`, `return` in a lambda or a spawned block leaves that lambda or block, not the function around it.
+// Spec: 2.7, 3.3, 9.1
+// expect output: [2, 0, 4]
+// expect output: 0 7
+
+fn main() {
+    const xs: [Int?] = [1, none, 2]
+    print(xs.map(x => {
+        const n = x ?? return 0
+        n * 2
+    }))
+    const missing: Int? = none
+    const present: Int? = 7
+    const a = spawn {
+        const n = missing ?? return 0
+        n
+    }
+    const b = spawn {
+        const n = present ?? return 0
+        n
+    }
+    print(`{a.wait() catch _ => -1} {b.wait() catch _ => -1}`)
+}

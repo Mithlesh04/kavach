@@ -1,0 +1,20 @@
+// Rule: `x ?? fail E` fails with `E` when `x` is `none`, and the whole is the value inside.
+// Spec: 2.7, 5.1
+// expect output: 31
+// expect output: no age for liam
+
+type AgeError = Missing(name: String)
+
+fn age_of(ages: {String: Int}, name: String) -> Int ! AgeError {
+    const age = ages[name] ?? fail AgeError.Missing(name: name)
+    age
+}
+
+fn main() {
+    for name in ["anna", "liam"] {
+        match age_of({"anna": 31}, name) {
+            ok(age) => print(age)
+            err(AgeError.Missing(who)) => print(`no age for {who}`)
+        }
+    }
+}

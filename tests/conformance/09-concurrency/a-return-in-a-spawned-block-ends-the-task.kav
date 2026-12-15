@@ -1,0 +1,20 @@
+// Rule: A `return` in a spawned block ends the task with its value, whatever the function that spawned it returns.
+// Spec: 9.1
+// expect output: 5 then done
+// expect output: 7 then done
+
+fn run(early: Bool) -> String {
+    const t = spawn {
+        if early {
+            return 5
+        }
+        7
+    }
+    const n = t.wait() catch _ => 0
+    `{n} then done`
+}
+
+fn main() {
+    print(run(true))
+    print(run(false))
+}
