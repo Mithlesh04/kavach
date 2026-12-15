@@ -17,6 +17,7 @@ Field and method names (`order.total`) need types, so the type checker resolves 
 |---|---|
 | `src/lib.rs` | Public API: `resolve`, `resolve_modules`, `Resolution`, `Def`, `DefKind`, `Diagnostic` |
 | `src/modules.rs` | Modules (spec 10.1–10.2): a scope per file, `use` between modules, `pub` checks; the built-in types of `std.*` modules (`Json`) visible everywhere |
+| `src/known_names.rs` | Names everyone knows from JavaScript and Python (`parseInt(s)`, `Math.round(x)`, `process.env`): what to write instead (spec 13.6) |
 | `src/resolver.rs` | Scopes, definitions, lookups, error messages and suggestions |
 | `src/decls.rs` | Pass 1 collects top-level names (usable before they appear); pass 2 resolves each declaration |
 | `src/std_names.rs` | The standard library's public types in every module, and `use std.time.{Date, utc}` |

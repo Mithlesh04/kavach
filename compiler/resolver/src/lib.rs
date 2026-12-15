@@ -14,6 +14,7 @@ mod assignable;
 mod builtin_names;
 mod decls;
 pub use decls::module_const;
+mod known_names;
 mod module_types;
 mod modules;
 mod naming;

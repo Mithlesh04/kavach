@@ -25,7 +25,7 @@ pub(crate) struct Resolver {
     scopes: Vec<HashMap<String, DefId>>,
     /// Names declared by `const`/`const` later in each open block, to explain
     /// "used before its `const`" instead of just "not defined".
-    later: Vec<Vec<String>>,
+    pub(crate) later: Vec<Vec<String>>,
     /// The names the entry file's top-level `let`s declare: variables of
     /// `main`, which functions can't read (spec 1.13).
     pub(crate) top_lets: std::collections::HashSet<String>,
@@ -368,12 +368,15 @@ impl Resolver {
         if found {
             self.error(base.span, Code::NotKavach, PRINT.to_string());
         }
-        found
+        found || self.known_field(base, name)
     }
 
     /// `len(xs)`, Python's way, for what Kavach writes as a method or a
     /// conversion: says how to write it. Whether it did.
     pub(crate) fn method_as_function(&mut self, callee: &Expr, args: &[Arg]) -> bool {
+        if self.known_function(callee, args) {
+            return true;
+        }
         let ExprKind::Name(ident) = &callee.kind else {
             return false;
         };
