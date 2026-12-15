@@ -25,6 +25,46 @@ use std::process::Command;
 /// floats with `near`.
 const LAST_BITS: &[&str] = &["gpu-fn-uses-angles-exp-and-ln.kav"];
 
+/// A program with a multiply that a GPU may fuse with the add after it
+/// (spec 15.2), as NVIDIA's do in `v * 0.99 + gain`: with `on`, its floats
+/// are the CPU's by `near`, and all else it prints is the same.
+const FUSED: &str = "gpu-fn-maps-a-list.kav";
+
+/// Whether `got` is `want` but for `Float32`s that are `near` each other
+/// (spec 14.2), as `check` compares them.
+fn near_floats(got: &str, want: &str) -> bool {
+    let in_number = |c: char| c.is_ascii_digit() || c == '.' || c == '-';
+    let rest = |s: &str| s.split(in_number).collect::<String>();
+    let numbers = |s: &str| -> Vec<String> {
+        (s.split(|c| !in_number(c)).filter(|n| !n.is_empty()))
+            .map(String::from)
+            .collect()
+    };
+    let near = |(a, b): (&String, &String)| match (a.parse(), b.parse()) {
+        (Ok(x), Ok(y)) if a.contains('.') && b.contains('.') => {
+            kavach_runtime_core::float32_near(x, y)
+        }
+        _ => a == b,
+    };
+    let (g, w) = (numbers(got), numbers(want));
+    rest(got) == rest(want) && g.len() == w.len() && g.iter().zip(&w).all(near)
+}
+
+#[test]
+fn only_the_last_digits_of_floats_may_differ() {
+    let want = "[32.064423, 1.5]\n[2, 4]\n";
+    for (got, alike) in [
+        (want, true),
+        ("[32.064426, 1.5]\n[2, 4]\n", true),
+        ("[32.065, 1.5]\n[2, 4]\n", false),
+        ("[32.064423, 1.5]\n[2, 5]\n", false),
+        ("[32.064423]\n[2, 4]\n", false),
+        ("[32.064423, 1.5]\n(2, 4)\n", false),
+    ] {
+        assert_eq!(near_floats(got, want), alike, "{got}");
+    }
+}
+
 /// How program `path` runs natively with `KAVACH_GPU=on` and `check`,
 /// against the interpreter: what differs.
 fn check(path: &Path, root: &Path) -> Vec<String> {
@@ -60,6 +100,7 @@ fn check(path: &Path, root: &Path) -> Vec<String> {
         let same = match (panics, mode) {
             (true, _) => stdout.starts_with(&expected.stdout),
             (false, "on") if LAST_BITS.iter().any(|f| name.ends_with(f)) => true,
+            (false, "on") if name.ends_with(FUSED) => near_floats(&stdout, &expected.stdout),
             _ => stdout == expected.stdout,
         };
         if !same
