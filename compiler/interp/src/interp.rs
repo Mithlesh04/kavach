@@ -52,7 +52,8 @@ pub(crate) struct Interp<'a> {
     pub(crate) in_call: usize,
     /// While a `limit` rule is checked: the totals `sum` and `count` see.
     pub(crate) totals: Option<crate::guard::Totals<'a>>,
-    /// `kavach run --dry-run` (spec 8.5), and how many calls it has
+    /// `kavach run --dry-run` (spec 8.5): the built-in capabilities are
+    /// the fakes in `fake`, or refused. And how many calls it has
     /// answered (each answer's seed).
     pub(crate) dry_run: bool,
     /// Running tests: no action may change the machine (spec 14.25), and

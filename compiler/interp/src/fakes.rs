@@ -106,6 +106,16 @@ impl World {
         world.windows = crate::fake_window::Windows::scripted(Vec::new());
         world
     }
+
+    /// The world of `kavach run --dry-run` (spec 8.5, decision 0276): a
+    /// `test` block's, with each capability faked that could change or
+    /// read something outside the program. Its windows get generated
+    /// events, which end in `Closed`, so a window's loop ends.
+    pub(crate) fn for_dry_run() -> World {
+        let mut world = World::for_block(&["Fs", "Net", "Env", "System"].map(str::to_string));
+        world.windows = crate::fake_window::Windows::generated(world.seed);
+        world
+    }
 }
 
 /// The capabilities every `test` block gets the fake of, whether or not
@@ -130,6 +140,32 @@ impl<'a> Interp<'a> {
             let only = &w.borrow().only;
             only.as_ref().is_none_or(|o| o.iter().any(|c| c == cap))
         })
+    }
+
+    /// From now on this is a dry run (spec 8.5): nothing outside the
+    /// program is changed.
+    pub(crate) fn start_dry_run(&mut self) {
+        self.dry_run = true;
+        self.fake = Some(Rc::new(std::cell::RefCell::new(World::for_dry_run())));
+    }
+
+    /// In a dry run, prints a built-in call that would have changed or
+    /// reached something outside the program (spec 8.5), as `fs.remove`
+    /// and `"a.txt"`, and why it is refused when it has no fake.
+    pub(crate) fn dry_note(&mut self, call: &str, about: &str, refused: Option<&str>) {
+        if self.dry_run {
+            let why = refused.map_or(String::new(), |w| format!(" refused: {w}"));
+            self.err
+                .push_str(&format!("[dry run] {call}({about}){why}\n"));
+        }
+    }
+
+    /// Where a fake stands in, as an error's reason says it.
+    pub(crate) fn faked_where(&self) -> &'static str {
+        match self.dry_run {
+            true => "in a dry run",
+            false => "under `kavach test`",
+        }
     }
 
     /// `env(name)`: the case's fake value when `Env` is faked, else the
@@ -157,6 +193,19 @@ impl<'a> Interp<'a> {
             _ => -1,
         };
         let shown = text(0);
+        // What would have changed a file (spec 8.5).
+        match name {
+            "rename" | "copy" | "copy_all" | "symlink" => {
+                let both = format!("{shown:?}, {:?}", text(1));
+                self.dry_note(&format!("fs.{name}"), &both, None);
+            }
+            "chown_ids" => self.dry_note("fs.set_owner", &format!("{shown:?}"), None),
+            "write_text" | "write_bytes" | "write_durable" | "append_text" | "remove"
+            | "remove_all" | "create_dir" | "set_read_only" | "set_permissions" => {
+                self.dry_note(&format!("fs.{name}"), &format!("{shown:?}"), None);
+            }
+            _ => {}
+        }
         let Some(world) = self.fake.clone() else {
             return Ok(Value::Unit);
         };

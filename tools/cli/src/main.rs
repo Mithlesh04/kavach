@@ -164,7 +164,13 @@ fn cli() -> ExitCode {
         ["run", "--dry-run", path, rest @ ..] => {
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
-            command(path, |c| kavach_interp::run_dry_with_args(c, &args))
+            // Nothing outside the program changes (spec 8.5): the last
+            // guard, behind the interpreter's own.
+            kavach_interp::forbid_changes();
+            command(path, |c| {
+                kavach_pipeline::give_shaders(c, false);
+                kavach_interp::run_dry_with_args(c, &args)
+            })
         }
         ["build", "--lib", path] => library::build_lib(path, None, &bind),
         ["build", "--lib", path, "-o", dir] => library::build_lib(path, Some(dir), &bind),

@@ -46,6 +46,12 @@ impl<'a> Interp<'a> {
                 if !may_run(&self.fs_scopes, &program) {
                     return Err(self.process_error("Denied", "program", &program));
                 }
+                // No fake runs a program: refused (spec 8.5).
+                if self.dry_run {
+                    let why = "a dry run starts no programs";
+                    self.dry_note("process.start", &format!("{program:?}"), Some(why));
+                    return Err(self.process_error("Failed", "reason", why));
+                }
                 match run::start(&program, &given, &setup) {
                     Ok(id) => Value::Int(i128::from(id), Prim::Int),
                     Err(Fail::NotFound(p)) => {
@@ -167,6 +173,21 @@ impl<'a> Interp<'a> {
                     Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
                     _ => 0,
                 };
+                // Nor does a dry run (spec 8.5). A new user's password
+                // follows the name: only the name is shown.
+                if self.dry_run {
+                    let why = "a dry run can't change the machine";
+                    let name = format!("{:?}", words.split('\0').next().unwrap_or_default());
+                    let (call, about) = match which {
+                        0 => ("terminate", number.to_string()),
+                        1 => ("free_port", number.to_string()),
+                        2 => ("add_user", name),
+                        3 => ("remove_user", name),
+                        _ => ("lock", String::new()),
+                    };
+                    self.dry_note(&format!("system.{call}"), &about, Some(why));
+                    return Ok(text(format!("Denied:{why}")));
+                }
                 text(run::acts::act(which, &words, number))
             }
             _ => {

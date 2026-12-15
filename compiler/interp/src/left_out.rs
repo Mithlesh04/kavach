@@ -132,7 +132,7 @@ impl<'a> Interp<'a> {
     /// before it is opened: `None` when it may.
     pub(crate) fn sound_file_refused(&self, path: &str) -> Option<String> {
         if self.faking("Fs") {
-            Some("files are fake under `kavach test` (11.5)".to_string())
+            Some(format!("files are fake {} (11.5)", self.faked_where()))
         } else if !kavach_runtime_core::fs_scope::inside(&self.fs_scopes, path) {
             Some(format!("{path} is outside the folders this code may read"))
         } else {

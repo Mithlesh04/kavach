@@ -86,3 +86,32 @@ A simulated result is a value of the method's return type, generated like a test
 ```
 
 A call a limit or an approval refuses fails as it would in a real run, and says so on the line.
+
+**Built-in capabilities in a dry run** ([decision 0276](../../decisions/0276-a-dry-run-touches-nothing.md), Proposed). A dry run changes nothing outside the program and reads nothing private. A built-in capability that could gets the fake a `test` block gets from `with Fs = fake` (11.5, 11.8), reads included, so a file written is read back; what has no fake is refused, and never runs for real:
+
+| Capability | In a dry run |
+|---|---|
+| `Fs` | An empty disk in memory, never full: a real file is neither read nor changed, so reading one fails with `NotFound` |
+| `Net` | The fake network: a `connect` fails or reaches the fake server, decided by the address, and every `listen` and `bind` fails |
+| `Env` | Generated variables, some not set; no real one is read. `cli.args()` gives the arguments of the command line |
+| `Clipboard`, `Keychain` | Empty ones in memory |
+| `Window`, `Input` | Windows in memory, with the generated events of 11.5, which end in `Closed`, so a window's loop ends; dialogs cancel, and no notification or tray icon is shown |
+| `Serial`, `Audio`, `Microphone` | No device is connected |
+| `Process` | `process.start` and `process.run` fail with `Failed("a dry run starts no programs")`; `app.open` opens nothing and succeeds |
+| `System` | `system.events` hears no changes, and the languages, region and fonts are the fake's. The machine's other facts are read as they are: reading them changes nothing |
+| `System.critical` | `System.critical.write`'s calls fail with `Denied("a dry run can't change the machine")`. `System.critical.read`'s are facts too |
+| `Ai` | Simulated answers, as above |
+| `Approvals` | No request waits. One an `approve` makes is asked at the terminal, if there is one, and otherwise refused (8.3); nothing is written to the agent's folder |
+| `Foreign`, `extern` | C code runs only in native code, so a dry run stops there with a panic |
+| `Console`, `Clock`, `Random`, `Gpu` | As in a real run: they change nothing outside the program |
+
+Each built-in call that would have changed something, reached the network or started a program is printed too, with its path, address or name, but not what it writes:
+
+```
+[dry run] fs.write_text("out/report.txt")
+[dry run] process.start("git") refused: a dry run starts no programs
+```
+
+- `std.log`'s events go to the console only: not to the file or the collector `[log]` names (14.12). The audit log's file is written, as 8.6 says, since it is the record of the dry run; its entries aren't sent to a collector.
+- `spawn process` (9.8) and `plugin.load` (8.10) work: the child is a dry run itself, with a disk of its own, and a plugin can only call what the program gives it.
+- A dry run is the interpreter's: `--native` can't be given with it, and a built program has none.

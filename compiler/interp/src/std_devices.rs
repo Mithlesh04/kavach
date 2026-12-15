@@ -97,6 +97,13 @@ impl<'a> Interp<'a> {
                 w.borrow_mut().clipboard = Some(clip);
             }
         };
+        if matches!(name, "write_text" | "write_html" | "write_image_id") {
+            self.dry_note(
+                &format!("clipboard.{}", name.trim_end_matches("_id")),
+                "…",
+                None,
+            );
+        }
         let held = || fake.as_ref().map(|w| w.borrow().clipboard.clone());
         let done = match name {
             "read_text" => match held() {

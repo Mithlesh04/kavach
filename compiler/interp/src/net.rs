@@ -143,8 +143,10 @@ impl<'a> Interp<'a> {
         if !kavach_runtime_core::fs_scope::may_reach(&self.fs_scopes, reach) {
             return Err(self.net_error(NetFail::Denied, address));
         }
-        // A generated test never reaches the network (spec 11.5).
+        // A generated test (spec 11.5) and a dry run (8.5) never reach
+        // the network.
         if self.faking("Net") {
+            self.dry_note(&format!("net.{name}"), &format!("{address:?}"), None);
             return self.fake_net(name, address);
         }
         // `connect_tls`'s protocols to offer (ALPN).

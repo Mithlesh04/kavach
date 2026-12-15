@@ -220,7 +220,7 @@ pub fn run_hot(program: &'static Compiled, args: &[String], reloader: Reloader) 
 pub use hot::{Reload, Reloader};
 
 /// `kavach run --dry-run` (spec 8.5): capability calls are checked and
-/// logged, but answered with generated values instead of running.
+/// logged, but answered with generated values or fakes, never run.
 pub fn run_dry_with_args(program: &Compiled, args: &[String]) -> Output {
     run_main(program, args, true, false)
 }
@@ -253,7 +253,9 @@ fn run_main(program: &Compiled, args: &[String], dry_run: bool, live: bool) -> O
 fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     let program = i.c;
     i.args = args.to_vec();
-    i.dry_run = dry_run;
+    if dry_run {
+        i.start_dry_run();
+    }
     // With `[build] version_flag`, `--version` alone prints what
     // builds the program, before `main` runs, as native code does
     // (spec 10.5).

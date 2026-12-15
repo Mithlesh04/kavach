@@ -78,7 +78,7 @@ impl<'a> Interp<'a> {
             },
             audit: settings.audit_log.filter(|_| !exploring).map(Into::into),
             audit_json: settings.audit_format.as_deref() == Some("json"),
-            otlp: self.audit_otlp(settings.audit_otlp && !exploring),
+            otlp: self.audit_otlp(settings.audit_otlp && !exploring && !self.dry_run),
             signing_key,
             state: settings.state.map(Into::into),
             under_way: kavach_runtime_core::agents::UnderWay::named(&settings.under_way),

@@ -335,6 +335,61 @@ fn a_huge_range_list_is_a_panic() {
     );
 }
 
+/// A dry run (spec 8.5) has the fake of every capability that could
+/// change or read something outside the program. The clipboard, the
+/// secret store and `app.open` are used only once they are known to be
+/// the fakes, so this test never reaches the real ones.
+#[test]
+fn a_dry_run_fakes_what_is_outside_the_program() {
+    let compiled = kavach_driver::compile("fn main() {\n}\n", "blank.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let mut i = crate::interp::Interp::new(&compiled);
+    i.start_dry_run();
+    let devices = crate::fakes::DEVICES.iter().copied();
+    for outside in ["Fs", "Net", "Env", "System"].into_iter().chain(devices) {
+        assert!(i.faking(outside), "{outside} is not faked");
+    }
+    // They change nothing outside the program: as in a real run.
+    for real in ["Console", "Clock", "Random", "Gpu"] {
+        assert!(!i.faking(real), "{real} is faked");
+    }
+    assert!(i.dry_run && !i.under_test());
+    let at = kavach_ast::Span::new(0, 0);
+    let texts = ["only the fake holds this", "name", "value"].map(|t| i.str_value(t));
+    assert!(i.clipboard_call("write_text", &texts[..1]).is_ok());
+    assert!(matches!(i.clipboard_call("read_text", &[]), Ok(v) if v == texts[0]));
+    assert!(i.app_call("secret_set_id", &texts, at).is_ok());
+    let found = i.app_call("secret_get_id", &texts[..2], at);
+    assert!(matches!(found, Ok(crate::value::Value::List(l)) if l.len() == 1));
+    let ports = i.devices_call(kavach_kir::RtOp::SerialPorts, &[]);
+    assert!(matches!(ports, Ok(crate::value::Value::List(l)) if l.is_empty()));
+    assert!(i.audio_call("play_id", &[]).is_err());
+    assert!(i.audio_call("record_id", &[]).is_err());
+    // Every action on the machine is refused (14.25), and nothing opens.
+    // The runtime's own guard is on too, should the interpreter's fail.
+    super::forbid_changes();
+    let int = |n| crate::value::Value::Int(n, kavach_checker::Prim::Int);
+    for which in 0..5 {
+        let args = [int(which), i.str_value("nobody"), int(0)];
+        let done = i.system_call("act_id", &args, at);
+        let Ok(crate::value::Value::Str(said)) = done else {
+            panic!("action {which} gave no text");
+        };
+        assert_eq!(*said, "Denied:a dry run can't change the machine");
+    }
+    let link = i.str_value("https://kavachlang.com");
+    assert!(i.app_call("open_id", &[link], at).is_ok());
+    let printed = [
+        "[dry run] clipboard.write_text(…)\n",
+        "[dry run] app.secret_set(\"only the fake holds this\", \"name\")\n",
+        "[dry run] system.lock() refused: a dry run can't change the machine\n",
+        "[dry run] app.open(\"https://kavachlang.com\")\n",
+    ];
+    for line in printed {
+        assert!(i.err.contains(line), "{line} is missing from {}", i.err);
+    }
+}
+
 /// A `test` block with no `with` still gets the fakes of the machine's
 /// devices, and only those: `Fs`, `Net`, `Env`, `Clock` and `System`
 /// stay real (spec 11.8). The clipboard is written only once it is known

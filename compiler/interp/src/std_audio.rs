@@ -58,7 +58,7 @@ impl<'a> Interp<'a> {
             && self.faking(capability)
         {
             return number(
-                Err("no sound device under `kavach test`".into()),
+                Err(format!("no sound device {}", self.faked_where())),
                 self,
                 "Unavailable",
             );

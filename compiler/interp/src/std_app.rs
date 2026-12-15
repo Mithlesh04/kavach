@@ -65,7 +65,10 @@ impl<'a> Interp<'a> {
             let target = text(0);
             let opened = match open::refused(&target, &self.fs_scopes) {
                 Some(why) => Err(why),
-                None if self.no_changes => Ok(()),
+                None if self.no_changes || self.dry_run => {
+                    self.dry_note("app.open", &format!("{target:?}"), None);
+                    Ok(())
+                }
                 None => open::open(&target),
             };
             return match opened {
@@ -77,6 +80,7 @@ impl<'a> Interp<'a> {
         // which succeeds; a build without the system's parts has none.
         if name == "notify_id" {
             if self.faking("Window") {
+                self.dry_note("app.notify", &format!("{:?}", text(0)), None);
                 return Ok(Value::Unit);
             }
             #[cfg(feature = "system")]
@@ -149,6 +153,13 @@ impl<'a> Interp<'a> {
         use kavach_runtime_process::keychain;
         let [service, key, value] = args;
         let fake = self.fake.clone().filter(|_| self.faking("Keychain"));
+        if let Some(call) = match name {
+            "secret_set_id" => Some("app.secret_set"),
+            "secret_remove_id" => Some("app.secret_remove"),
+            _ => None,
+        } {
+            self.dry_note(call, &format!("{service:?}, {key:?}"), None);
+        }
         let found = match fake {
             Some(world) => {
                 let given = (name == "secret_set_id").then_some(value.as_str());

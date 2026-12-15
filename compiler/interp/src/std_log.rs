@@ -51,7 +51,16 @@ impl<'a> Interp<'a> {
 
     /// The `[log]` settings, from the `kavach.toml` read when compiling.
     fn log_settings(&mut self) -> &mut LogSettings {
-        self.log.get_or_insert_with(|| self.c.config.log_settings())
+        self.log.get_or_insert_with(|| {
+            let mut settings = self.c.config.log_settings();
+            // A dry run writes no file and sends nothing: the console
+            // shows its events instead (spec 8.5).
+            if self.dry_run {
+                let elsewhere = (settings.file.take(), settings.otlp.take());
+                settings.console |= elsewhere != (None, None);
+            }
+            settings
+        })
     }
 
     /// `log.span(name, from: header) { … }` and `random.seeded(seed) { … }`
