@@ -8,9 +8,10 @@
 use std::path::Path;
 
 /// Words of other languages, refused where they are that habit (spec
-/// 13.6), and the arguments of `uses Net(host: …, port: …)` (8.1), which
-/// are names before a `:` as any argument's.
-const OTHERS: &[&str] = &["await", "mut", "elif", "include", "host", "port"];
+/// 13.6), the arguments of `uses Net(host: …, port: …)` (8.1), which
+/// are names before a `:` as any argument's, and the method `.unwrap()`,
+/// which ends a `?.` chain (2.7).
+const OTHERS: &[&str] = &["await", "mut", "elif", "include", "host", "port", "unwrap"];
 
 #[test]
 fn spec_1_6_lists_every_word_the_parser_compares() {
