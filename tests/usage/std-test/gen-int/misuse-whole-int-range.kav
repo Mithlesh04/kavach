@@ -1,0 +1,23 @@
+// Item: std.test.Gen.int
+// Category: misuse
+// About: The distance from from to to must fit an Int, so gen.int can't range over every Int.
+// Spec: 14.7, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Sample
+// Fix:
+//         Reading(value: gen.int(0, 9223372036854775807))
+// expect compile error
+
+type Reading: Sample {
+    value: Int
+
+    fn sample(gen: Gen) -> Reading {
+        Reading(value: gen.int(-9223372036854775808, 9223372036854775807))       // error: always-fails
+    }
+}
+
+fn main() {
+    print(Reading(value: 3))
+}

@@ -15,10 +15,10 @@
 | [mix-gen-with-match.cases.toml](../mix-gen-with-match.cases.toml) | mix | positive, 1 row | a `match` on what it gives picks a field: row `int` |
 | [mix-gen-in-a-union-payload.cases.toml](../mix-gen-in-a-union-payload.cases.toml) | mix | positive, 1 row | fills a union variant's payload, chosen by an `if` on a row up to a module constant: row `int` |
 | [mix-gen-in-a-loop-with-break.cases.toml](../mix-gen-in-a-loop-with-break.cases.toml) | mix | positive, 1 row | fills a list in a `for` loop a draw may `break`: row `int` |
-| [edges-whole-int-range](edges-whole-int-range.kav) | edges | positive | From the smallest `Int` to the largest |
 | [edges-only-negative](edges-only-negative.kav) | edges | positive | A range of negative numbers only |
 | [conformance: test-gen-int-stays-in-its-range](../../../conformance/14-standard-library/test-gen-int-stays-in-its-range.kav) | edges | positive | A range of one number, and one across 0 |
 | [misuse-float-bounds](misuse-float-bounds.kav) | misuse | negative | The bounds are whole numbers |
+| [misuse-whole-int-range](misuse-whole-int-range.kav) | misuse | negative | From the smallest `Int` to the largest: the distance doesn't fit an `Int` |
 | [conformance: test-gen-int-from-above-to-fails](../../../conformance/14-standard-library/test-gen-int-from-above-to-fails.kav) | fails | failure | `from` above `to` fails the run |
 | [recipes-order-line-totals](recipes-order-line-totals.kav) | recipes | positive | Order lines always total from 50 to 10000 |
 | n/a | stages | | a `Gen` exists only while `kavach test` makes values (11.3); no other stage calls `sample` |

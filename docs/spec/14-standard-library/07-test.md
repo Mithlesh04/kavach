@@ -7,7 +7,7 @@
 
 | Method | Gives |
 |---|---|
-| `gen.int(from, to)` | An `Int` from `from` to `to`, both included |
+| `gen.int(from, to)` | An `Int` from `from` to `to`, both included. `from` must not be above `to`, and `to - from` must fit an `Int`: anything else breaks its contract, a panic (7.1) |
 | `gen.bool()` | `true` or `false` |
 | `gen.pick(items)` | One of the items; the list must not be empty |
 | `gen.word()` | A word of 1 to 8 lowercase letters |
