@@ -110,6 +110,13 @@ const conn = try net.connect("127.0.0.1:9000")
 conn.set_no_delay(false)    // the system may now join small writes
 ```
 
+**One write at a time.** Several tasks may write on one connection. Each `write` goes out whole: one that starts while another waits for room goes after it, so their bytes never mix. A write that is cancelled, or times out, may have sent a part of its bytes, and the next one goes on from there.
+
+```kavach
+const first = spawn conn.write(big_frame)
+try conn.write(small_frame)    // never inside big_frame
+```
+
 **Seeing a lost peer early.** A TCP connection whose other side is gone, such as a server that lost power or a NAT path a router forgot, looks idle, not broken: a pooled connection fails only when it is next used, and the system may wait hours before it gives up on its own. With keepalive on, the system checks the path itself. When nothing has come for `idle`, it sends a probe every `interval`; after `count` probes with no answer, it drops the connection, and its next `read` or `write` fails. A live peer answers the probes, and the program never sees them.
 
 - `idle` and `interval` count in whole seconds, rounded up, from 1 second to 32,767 seconds (about 9 hours); `count` goes from 1 to 127. Other values fail with `Failed(address, reason)` before the system is asked (for a maintainer's review: these are Linux's limits, the narrowest of the three systems).

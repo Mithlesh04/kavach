@@ -128,8 +128,62 @@ fn the_system_store_needs_a_certificate() {
     }
 }
 
+/// Two tasks write on one connection: the second, tried while the first
+/// waits for room, goes after it. Each arrives whole and once; on
+/// Windows the second used to take the first one's finished send for its
+/// own, and the first was sent again. A write given up lets the next go.
+#[test]
+fn writes_from_two_tasks_go_one_after_the_other() {
+    use super::Try;
+    use std::io::Read;
+    for given_up in [false, true] {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").expect("listens");
+        let to = server.local_addr().expect("an address").to_string();
+        let Ok(c) = connect_alone(&to) else {
+            panic!("connects")
+        };
+        let (mut from, _) = server.accept().expect("accepted");
+        // More than the system holds while nobody reads.
+        let (long, short) = (vec![b'a'; 32 << 20], b"the second");
+        let mut first = Some(c.writing());
+        let mut second = c.writing();
+        assert!(matches!(first.as_mut().unwrap().go_on(&long), Try::Wait));
+        assert!(matches!(second.go_on(short), Try::Wait));
+        let reading = std::thread::spawn(move || {
+            let mut all = Vec::new();
+            from.read_to_end(&mut all).expect("read");
+            all
+        });
+        if given_up {
+            first = None;
+        }
+        let deadline = Instant::now() + Duration::from_secs(20);
+        // The second tries first each time, as a task woken first does.
+        let mut waits = true;
+        while first.is_some() || waits {
+            assert!(Instant::now() < deadline, "a write waits without end");
+            super::poller::idle(Some(Duration::from_millis(10)));
+            waits = waits && matches!(second.go_on(short), Try::Wait);
+            if first
+                .as_mut()
+                .is_some_and(|w| matches!(w.go_on(&long), Try::Done(())))
+            {
+                first = None;
+            }
+        }
+        drop((first, second));
+        drop(c);
+        let got = reading.join().expect("the reader");
+        let (a, b) = got.split_at(got.len() - short.len());
+        assert!(b == short && a.iter().all(|x| *x == b'a'), "in order");
+        match given_up {
+            true => assert!(a.len() < long.len()),
+            false => assert_eq!(a.len(), long.len()),
+        }
+    }
+}
+
 /// Connects to `to`, waiting alone between tries.
-#[cfg(not(windows))]
 fn connect_alone(to: &str) -> Result<super::Shared, super::NetFail> {
     use super::poller::{Ready, Want, wait_alone};
     let deadline = Instant::now() + Duration::from_secs(10);

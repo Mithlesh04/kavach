@@ -345,9 +345,9 @@ pub fn net_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         RtOp::NetWrite => {
             let data = crate::rt_bytes::with_bytes(b, <[u8]>::to_vec);
             release(b);
-            let mut sent = 0;
+            let mut writing = s.writing();
             let _ = wait(deadline, &address, line, (&*s, s.wants_write()), || {
-                s.write(&data, &mut sent)
+                writing.go_on(&data)
             });
             0
         }

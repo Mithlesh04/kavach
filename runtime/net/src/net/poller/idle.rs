@@ -171,7 +171,7 @@ pub(super) fn take_events_via<'q>(
 /// Counts event `e` on its socket in `all`, and adds the wakers of the
 /// tasks waiting for it to `woken`; those waiting for something else
 /// wait on (a write's task, when the event is a read).
-fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
+pub(super) fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
     let Some(entry) = all.get_mut(&e.n) else {
         return;
     };

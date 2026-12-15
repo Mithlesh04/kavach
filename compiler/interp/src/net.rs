@@ -233,9 +233,9 @@ impl<'a> Interp<'a> {
                     Some(Value::Bytes(b)) => b.clone(),
                     _ => std::rc::Rc::from(Vec::new()),
                 };
-                let mut sent = 0;
+                let mut writing = s.writing();
                 self.net_wait(deadline, &address, span, (&**s, s.wants_write()), || {
-                    s.write(&data, &mut sent)
+                    writing.go_on(&data)
                 })?;
                 Value::Unit
             }

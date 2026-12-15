@@ -31,6 +31,7 @@ mod tls;
 mod udp_batch;
 mod unix;
 mod upgrade;
+mod writing;
 
 pub use connect::{Connecting, connect, connect_quic, connect_tls};
 pub use listen::{bind, listen, listen_quic, listen_tls};
@@ -38,6 +39,7 @@ pub use tls::ClientTls;
 pub use udp_batch::{BATCH, udp_address};
 pub use unix::{connect_unix, listen_unix};
 pub use upgrade::{accept_tls, start_tls};
+pub use writing::Writing;
 
 use std::io::{ErrorKind, Write};
 use std::sync::Mutex;
@@ -113,6 +115,8 @@ pub struct Shared {
     /// 0 when not. It changes when the socket moves to the queue of the
     /// worker whose task waits on it (`here`).
     token: std::sync::atomic::AtomicUsize,
+    /// Whose turn it is to write (`writing.rs`).
+    turn: writing::Turn,
     /// One more than its count of events to read (`poller::events_for`)
     /// noted before its last read, when that read found less than it
     /// could take; 0 otherwise. Readiness is edge-triggered, so until
@@ -145,6 +149,7 @@ impl Shared {
             socket: Mutex::new(socket),
             address,
             token: std::sync::atomic::AtomicUsize::new(token.unwrap_or(0)),
+            turn: writing::Turn::default(),
             #[cfg(not(windows))]
             drained: std::sync::atomic::AtomicU64::new(0),
         }
@@ -358,8 +363,8 @@ impl Shared {
     }
 
     /// One try at sending the rest of `data`, from `sent`; done when all
-    /// of it is sent.
-    pub fn write(&self, data: &[u8], sent: &mut usize) -> Try<()> {
+    /// of it is sent. Only for the write whose turn it is (`Writing`).
+    fn write(&self, data: &[u8], sent: &mut usize) -> Try<()> {
         self.with(|s| match s {
             Socket::Stream(st) => loop {
                 if *sent >= data.len() {

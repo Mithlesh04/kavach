@@ -43,7 +43,7 @@ pub use alone::wait_alone;
 pub use idle::{idle, interrupt};
 pub use socket::{
     deregister, events, events_for, forget, is_here, move_here, move_to_own, no_read_since,
-    register, register_as, wait, wait_for,
+    register, register_as, wait, wait_for, write_ended,
 };
 pub use sys::Source;
 

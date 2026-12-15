@@ -144,9 +144,9 @@ fn send(
     head.push_str("\r\n");
     let mut data = head.into_bytes();
     data.extend_from_slice(body);
-    let mut sent = 0;
+    let mut writing = conn.writing();
     wait(deadline, (&conn, conn.wants_write()), || {
-        conn.write(&data, &mut sent)
+        writing.go_on(&data)
     })?;
     let mut reply = Vec::new();
     while let Some(piece) = wait(deadline, (&conn, conn.wants_read()), || conn.read())? {

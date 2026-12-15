@@ -1,0 +1,47 @@
+// Rule: several tasks may write on one connection: each `write` goes out whole and once, one after the other, so their bytes never mix.
+// Spec: 14.10
+// expect output: 12000000 bytes in 4 pieces
+
+use std.net
+
+/// Reads all `listener`'s first client sends: how many bytes, and in how
+/// many runs of one letter.
+fn count_pieces(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    let total = 0
+    let pieces = 0
+    let last: UInt8 = 0
+    while true {
+        const data = (try conn.read()) ?? break
+        total += data.len()
+        // The two ends are enough: a whole write is larger than a read.
+        for at in [0, data.len() / 2, data.len() - 1] {
+            if data[at] != last {
+                last = data[at]
+                pieces += 1
+            }
+        }
+    }
+    `{total} bytes in {pieces} pieces`
+}
+
+fn send(conn: Connection, letter: String) ! NetError uses Net {
+    try conn.write(letter.repeat(3_000_000).bytes())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn count_pieces(listener)
+    const conn = try net.connect(listener.address())
+    const tasks = [
+        spawn send(conn, "a"),
+        spawn send(conn, "b"),
+        spawn send(conn, "c"),
+        spawn send(conn, "d"),
+    ]
+    for t in tasks {
+        try t.wait()
+    }
+    conn.close()
+    print(try server.wait())
+}

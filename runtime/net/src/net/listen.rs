@@ -47,6 +47,7 @@ pub(super) fn tls_accept(
                     socket: Mutex::new(Socket::Tls(Box::new(h.finished()))),
                     address,
                     token: std::sync::atomic::AtomicUsize::new(token.unwrap_or(0)),
+                    turn: super::writing::Turn::default(),
                     #[cfg(not(windows))]
                     drained: std::sync::atomic::AtomicU64::new(0),
                 });

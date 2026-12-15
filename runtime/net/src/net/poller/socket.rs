@@ -5,7 +5,9 @@
 //! A socket on a worker's queue: registering it, moving it between
 //! queues, counting its events and waiting for the next one.
 
-use super::{Entry, Source, WORKER_MASK, Waker, Want, number, poller, poller_of, sockets};
+use super::{
+    Entry, Seen, Source, WORKER_MASK, Waker, Want, idle, number, poller, poller_of, sockets,
+};
 
 /// Registers `source` for reading and writing; gives its number, or
 /// `None` without a poller.
@@ -98,6 +100,24 @@ pub fn wait_for(n: usize, seen: u64, want: Want, wake: Waker) -> bool {
             true
         }
         _ => false,
+    }
+}
+
+/// A write that others waited for on socket `n` ended: counts as an event
+/// to write, and wakes them.
+pub fn write_ended(n: usize) {
+    let mut woken = Vec::new();
+    if let Some(p) = poller_of(n) {
+        let seen = Seen {
+            n,
+            read: false,
+            write: true,
+            closed: false,
+        };
+        idle::count(&mut sockets(p), &seen, &mut woken);
+    }
+    for wake in woken {
+        wake();
     }
 }
 
