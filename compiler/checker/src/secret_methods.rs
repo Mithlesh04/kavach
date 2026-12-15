@@ -78,16 +78,21 @@ impl Checker<'_> {
     }
 
     /// The errors of the methods called on a secret that let it go where
-    /// no secret may.
-    pub(crate) fn method_secrets(&mut self, gets: &Gets, reaches: &[Reach]) -> Vec<(Span, String)> {
+    /// no secret may, and what holds the secret in the methods called on
+    /// one.
+    pub(crate) fn method_secrets(
+        &mut self,
+        gets: &Gets,
+        reaches: &[Reach],
+    ) -> (Vec<(Span, String)>, HashSet<DefId>) {
         let calls = std::mem::take(&mut self.secret_flow.self_calls);
-        let mut told = Vec::new();
+        let (mut told, mut all) = (Vec::new(), HashSet::new());
         for c in &calls {
             if !c.now && !c.from.iter().any(|d| self.secret_defs.contains(d)) {
                 continue;
             }
-            let mut seen = HashSet::new();
-            if let Some(why) = self.lets_go(c.method, gets, reaches, &calls, &mut seen) {
+            let mut held = HashSet::new();
+            if let Some(why) = self.lets_go(c.method, gets, reaches, &calls, &mut held) {
                 told.push((
                     c.span,
                     format!(
@@ -96,25 +101,25 @@ impl Checker<'_> {
                     ),
                 ));
             }
+            all.extend(held);
         }
-        told
+        (told, all)
     }
 
     /// Why `method` can't have a secret as its `self`: the message of the
     /// first place it lets it go, in it or in a method it calls on it.
+    /// What holds `self`, or a part of it, in each of them joins `held`.
     fn lets_go(
         &self,
         method: DefId,
         gets: &Gets,
         reaches: &[Reach],
         calls: &[SelfCall],
-        seen: &mut HashSet<DefId>,
+        held: &mut HashSet<DefId>,
     ) -> Option<String> {
-        if !seen.insert(method) {
+        if !held.insert(method) {
             return None;
         }
-        // What holds `self`, or a part of it.
-        let mut held = HashSet::from([method]);
         loop {
             let before = held.len();
             for (def, _, from) in gets {
@@ -129,16 +134,15 @@ impl Checker<'_> {
         let here = reaches
             .iter()
             .find(|r| !r.gives_back && held.contains(&r.def) && !self.secret_defs.contains(&r.def));
-        here.map(|r| r.message.clone())
-            .or_else(|| {
-                (calls.iter())
-                    .filter(|c| c.from.iter().any(|d| held.contains(d)))
-                    .find_map(|c| self.lets_go(c.method, gets, reaches, calls, seen))
-            })
-            .or_else(|| {
-                (self.written_for(method).into_iter())
-                    .find_map(|m| self.lets_go(m, gets, reaches, calls, seen))
-            })
+        if let Some(r) = here {
+            return Some(r.message.clone());
+        }
+        let mut next: Vec<DefId> = (calls.iter())
+            .filter(|c| c.from.iter().any(|d| held.contains(d)))
+            .map(|c| c.method)
+            .collect();
+        next.extend(self.written_for(method));
+        (next.into_iter()).find_map(|m| self.lets_go(m, gets, reaches, calls, held))
     }
 
     /// The methods that implement `method`, when it is an interface's: a

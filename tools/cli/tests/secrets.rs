@@ -370,6 +370,11 @@ const ENDS: &[(&str, &str, &[&str])] = &[
         &[],
     ),
     (
+        "assert-in-a-method",
+        "extend String {\n    fn check(self) {\n        const held = self.trim()\n        assert held == \"x\"\n    }\n}\n\nfn main() {\n    user().password.check()\n}\n",
+        &[],
+    ),
+    (
         "assert-record",
         "fn main() {\n    assert user().only(password) == (password: \"x\")\n}\n",
         &[],

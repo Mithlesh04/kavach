@@ -247,13 +247,14 @@ impl Checker<'_> {
                 break;
             }
         }
+        let reaches = std::mem::take(&mut self.secret_flow.reaches);
+        let (told, held) = self.method_secrets(&gets, &reaches);
         for (at, now, from) in std::mem::take(&mut self.secret_flow.sides) {
-            if now || from.iter().any(|d| self.secret_defs.contains(d)) {
+            let secret = |d| self.secret_defs.contains(d) || held.contains(d);
+            if now || from.iter().any(secret) {
                 self.made.facts.secret_sides.insert(at);
             }
         }
-        let reaches = std::mem::take(&mut self.secret_flow.reaches);
-        let told = self.method_secrets(&gets, &reaches);
         let mut seen = HashSet::new();
         for r in reaches {
             if self.secret_defs.contains(&r.def) && seen.insert((r.span.start, r.message.clone())) {
