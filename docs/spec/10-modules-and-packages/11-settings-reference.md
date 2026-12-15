@@ -42,7 +42,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[run]` | `watch_nan` | `true`, `false` | `false` | 5.9: a float operation of the program's code that gives `NaN` panics, naming it; `--watch-nan` turns it on for one run or build |
 | `[test]` | `cases` | a whole number | `200` | 11.9 |
 | `[test]` | `deep_cases` | a whole number | `10000` | 11.9 |
-| `[test]` | `time_budget` | a time per call, a whole number then `ms`, `s` or `m`: `"500ms"`, `"1s"`, `"2m"` | `"1s"` | 11.9; *not built yet:* only `kavach test` reports a wrong one today, not every command |
+| `[test]` | `time_budget` | a time per call, a whole number then `ms`, `s` or `m`: `"500ms"`, `"1s"`, `"2m"` | `"1s"` | 11.9 |
 | `[ai]` | `provider` | `"anthropic"` | `"anthropic"` | 8.4 |
 | `[agents]` | `folder` | a folder's path | `"agents"` | 8.5: each agent's state, journal and audit log go in `<folder>/<Name>/`; the rest of an agent's settings are in its code (`settings`) |
 | `[log]` | `level` | `"debug"`, `"info"`, `"warn"`, `"error"` | `"info"` | 14.12 |

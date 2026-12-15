@@ -362,3 +362,38 @@ fn check_and_run_give_the_same_errors() {
     }
     let _ = std::fs::remove_dir_all(&base);
 }
+
+/// A `time_budget` that isn't a time stops every command that reads
+/// `kavach.toml`, with its line and exit code 1 (spec 10.11, 10.5).
+#[test]
+fn every_command_refuses_a_wrong_time_budget() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-time-budget-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("src/main.kav"), "fn main() {\n}\n").unwrap();
+    for budget in [
+        "500",
+        "1h",
+        "1.5s",
+        "99999999999999999999m",
+        "999999999999999999m",
+    ] {
+        let toml = format!("[package]\nname = \"shop\"\n\n[test]\ntime_budget = \"{budget}\"\n");
+        std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+        for command in ["check", "run", "test", "build"] {
+            let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+                .arg(command)
+                .current_dir(&dir)
+                .output()
+                .unwrap();
+            let err = String::from_utf8_lossy(&out.stderr);
+            assert!(
+                err.contains(&format!("`time_budget = \"{budget}\"` in [test]: write")),
+                "{command}: {err}"
+            );
+            assert!(err.contains("--> kavach.toml:5"), "{command}: {err}");
+            assert_eq!(out.status.code(), Some(1), "{command}: {err}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

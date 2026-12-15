@@ -252,3 +252,22 @@ fn no_library_for_this_system_is_an_error() {
     );
     assert!(text.contains(&wanted), "{text}");
 }
+
+/// A library whose file isn't there stops only the build that links it:
+/// `kavach check` needs no library (spec 10.7).
+#[test]
+fn a_missing_library_file_stops_only_the_build() {
+    let kind = if cfg!(windows) { "lib" } else { "a" };
+    let dir = joltc("nofile", &format!("\"{}\" = \"lib/none.{kind}\"", system()));
+    let app = user_of_joltc(&dir, "app", "src/main.kav", APP_MAIN);
+    let checked = run(kavach().args(["check", "src/main.kav"]), &app);
+    let made = run(kavach().args(["build", "src/main.kav"]), &app);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(checked.status.success(), "{}", said(&checked));
+    assert!(!made.status.success(), "{}", said(&made));
+    assert!(
+        said(&made).contains("the package `joltc` has no file `"),
+        "{}",
+        said(&made)
+    );
+}

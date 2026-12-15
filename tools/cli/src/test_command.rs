@@ -17,13 +17,8 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
         Ok(c) => c.test,
         Err(code) => return code,
     };
-    let Some(budget_ms) = settings.budget_ms() else {
-        eprintln!(
-            "error: `time_budget = \"{}\"` in kavach.toml: write it like \"1s\" or \"500ms\"",
-            settings.time_budget
-        );
-        return ExitCode::from(2);
-    };
+    // Read already, with the rest of `kavach.toml` (spec 10.11).
+    let budget_ms = settings.budget_ms().unwrap_or(1_000);
     let mut opts = kavach_interp::TestOptions {
         // Every run prints its seed, so any run can be repeated.
         seed: std::time::SystemTime::now()

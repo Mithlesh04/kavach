@@ -66,6 +66,13 @@ pub(crate) fn inputs() -> Result<Vec<PathBuf>, String> {
                 has.join(", ")
             ));
         };
+        if !file.is_file() {
+            return Err(format!(
+                "the package `{}` has no file `{}`, its `[c] libraries` for {system} (spec 10.7)",
+                package.library,
+                file.display()
+            ));
+        }
         out.push(file.clone());
     }
     Ok(out)

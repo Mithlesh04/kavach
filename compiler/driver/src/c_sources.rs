@@ -8,7 +8,7 @@
 
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 /// `[c]` (spec 10.11).
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -87,6 +87,8 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
     if c.sources.is_empty() && c.libraries.is_empty() {
         return Ok(None);
     }
+    // Where a setting is written, so its error names it (spec 13.6).
+    let at = |key: &str| crate::toml_places::place(root, "c", key).unwrap_or_default();
     let package = table.get("package");
     let field = |key: &str| package.and_then(|p| p.get(key));
     if field("unsafe").and_then(|v| v.as_bool()) != Some(true) {
@@ -100,35 +102,42 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
     let cpp = c.cpp || c.sources.iter().any(|s| !s.ends_with(".c"));
     let library = field("name").and_then(|v| v.as_str()).unwrap_or("");
     if library.is_empty() {
-        return Err(
-            "the package needs a `name` in `[package]`: `extern c \"<name>\"` names its C files"
-                .into(),
-        );
+        let key = if c.sources.is_empty() {
+            "libraries"
+        } else {
+            "sources"
+        };
+        return Err(format!(
+            "the package needs a `name` in `[package]`: `extern c \"<name>\"` names its C files{}",
+            at(key)
+        ));
     }
     let home = std::fs::canonicalize(root).map_err(|e| e.to_string())?;
     let mut sources = Vec::new();
     for s in &c.sources {
         if ![".c", ".cpp", ".cc"].iter().any(|e| s.ends_with(e)) {
             return Err(format!(
-                "`{s}` is no C or C++ file: write a `.c`, `.cpp` or `.cc` file"
+                "`{s}` is no C or C++ file: write a `.c`, `.cpp` or `.cc` file{}",
+                at("sources")
             ));
         }
-        sources.push(inside(root, &home, s)?);
+        sources.push(inside(root, &home, s).map_err(|e| e + &at("sources"))?);
     }
     let mut flags = Vec::new();
     for (file, more) in &c.flags {
         let Some(at) = c.sources.iter().position(|s| s == file) else {
             return Err(format!(
-                "`flags` names `{file}`, which isn't one of `sources`"
+                "`flags` names `{file}`, which isn't one of `sources`{}",
+                at("flags")
             ));
         };
         flags.push((sources[at].clone(), more.clone()));
     }
     let mut includes = Vec::new();
     for folder in &c.includes {
-        let path = inside(root, &home, folder)?;
+        let path = inside(root, &home, folder).map_err(|e| e + &at("includes"))?;
         if !path.is_dir() {
-            return Err(format!("`{folder}` is no folder"));
+            return Err(format!("`{folder}` is no folder{}", at("includes")));
         }
         includes.push(path);
     }
@@ -137,7 +146,8 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         let named = system.split_once('-');
         if !named.is_some_and(|(p, s)| is_c_name(p) && is_c_name(s)) {
             return Err(format!(
-                "`{system}` is no system: write `<processor>-<system>`, as `x86_64-windows` or `aarch64-macos`"
+                "`{system}` is no system: write `<processor>-<system>`, as `x86_64-windows` or `aarch64-macos`{}",
+                at("libraries")
             ));
         }
         let kind = if system.ends_with("-windows") {
@@ -147,16 +157,25 @@ fn of_package(root: &Path, table: &toml::Table) -> Result<Option<CPackage>, Stri
         };
         if !file.ends_with(kind) {
             return Err(format!(
-                "`{file}` is no static library for {system}: write a `{kind}` file"
+                "`{file}` is no static library for {system}: write a `{kind}` file{}",
+                at("libraries")
             ));
         }
-        libraries.push((system.clone(), inside(root, &home, file)?));
+        // Only the build that links a library needs its file (spec 10.7).
+        let inner = Path::new(file).components();
+        let mut inner = inner.map(|c| matches!(c, Component::Normal(_) | Component::CurDir));
+        let path = match root.join(file).exists() {
+            false if inner.all(|c| c) => crate::lock_file::plain(&home.join(file)),
+            _ => inside(root, &home, file).map_err(|e| e + &at("libraries"))?,
+        };
+        libraries.push((system.clone(), path));
     }
     for d in &c.defines {
         let name = d.split_once('=').map_or(d.as_str(), |(n, _)| n);
         if !is_c_name(name) {
             return Err(format!(
-                "`{d}` is no define: write `NAME` or `NAME=value`, the name letters, digits and `_`, not starting with a digit"
+                "`{d}` is no define: write `NAME` or `NAME=value`, the name letters, digits and `_`, not starting with a digit{}",
+                at("defines")
             ));
         }
     }
@@ -277,8 +296,8 @@ mod tests {
                 "write a `.lib` file",
             ),
             (
-                "libraries = { \"x86_64-linux\" = \"lib/none.a\" }\n",
-                "no file `lib/none.a`",
+                "libraries = { \"x86_64-linux\" = \"../none.a\" }\n",
+                "no file `../none.a`",
             ),
         ];
         for (i, (body, why)) in cases.iter().enumerate() {
@@ -290,6 +309,10 @@ mod tests {
             let (root, read) = package(&format!("bad{i}"), &toml);
             let message = read.expect_err(body);
             assert!(message.contains(why), "{body}: {message}");
+            // Each names its line; a key `[c]` doesn't have is found
+            // before, where `kavach.toml` is read.
+            let placed = message.contains("kavach.toml:") || body.starts_with("source =");
+            assert!(placed, "{body}: {message}");
             std::fs::remove_dir_all(root).unwrap();
         }
     }
@@ -306,6 +329,23 @@ mod tests {
         let systems: Vec<&str> = c.libraries.iter().map(|(s, _)| s.as_str()).collect();
         assert_eq!(systems, ["aarch64-linux", "x86_64-windows"]);
         assert!(c.libraries[1].1.ends_with("adder.lib"), "{:?}", c.libraries);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    /// A library whose file isn't there is no error until a build links
+    /// it: `kavach check` needs no library (spec 10.7).
+    #[test]
+    fn a_library_file_may_be_missing() {
+        let (root, read) = package(
+            "nolib",
+            "[package]\nname = \"adder\"\nunsafe = true\n[c]\nlibraries = { \"riscv64-linux\" = \"lib/none.a\" }\n",
+        );
+        let c = read.unwrap().unwrap();
+        assert!(
+            c.libraries[0].1.ends_with("lib/none.a"),
+            "{:?}",
+            c.libraries
+        );
         std::fs::remove_dir_all(root).unwrap();
     }
 

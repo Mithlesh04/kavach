@@ -67,15 +67,15 @@ impl Default for TestConfig {
 
 impl TestConfig {
     /// The time budget in milliseconds, or `None` if it isn't written
-    /// like `"1s"`, `"500ms"` or `"2m"`.
+    /// like `"1s"`, `"500ms"` or `"2m"`, which `for_file` refuses.
     pub fn budget_ms(&self) -> Option<u64> {
         let t = self.time_budget.trim();
         let (number, unit) = t.split_at(t.find(|c: char| !c.is_ascii_digit())?);
         let n: u64 = number.parse().ok()?;
-        Some(match unit {
-            "ms" => n,
-            "s" => n * 1_000,
-            "m" => n * 60_000,
+        n.checked_mul(match unit {
+            "ms" => 1,
+            "s" => 1_000,
+            "m" => 60_000,
             _ => return None,
         })
     }
@@ -433,6 +433,13 @@ impl Config {
                     return Err(format!(
                         "unknown key `{key}` in [workspace]: expected `members` (spec 10.14){}",
                         at("workspace", key.as_str())
+                    ));
+                }
+                if config.test.budget_ms().is_none() {
+                    return Err(format!(
+                        "`time_budget = {:?}` in [test]: write a whole number then `ms`, `s` or `m`, like \"1s\" or \"500ms\" (spec 11.9){}",
+                        config.test.time_budget,
+                        at("test", "time_budget")
                     ));
                 }
                 if let Some(wrong) = config.run.wrong() {
