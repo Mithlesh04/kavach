@@ -130,7 +130,8 @@ pub(super) fn expand(table: &Table, row: &Row) -> String {
     let mut out = Vec::new();
     for (key, name) in HEADERS {
         if let Some(value) = get(key) {
-            out.push(format!("// {name}: {value}"));
+            // A header is one line: a row's value may hold several.
+            out.push(format!("// {name}: {}", value.replace('\n', " ")));
         }
     }
     // `known_bug_on` names the engine (`native` or `interp`) of a row's
