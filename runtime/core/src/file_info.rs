@@ -157,8 +157,11 @@ pub fn rename(from: &str, to: &str) -> io::Result<()> {
     {
         return Err(io::Error::other("the folder would be inside itself"));
     }
-    if folder && std::fs::symlink_metadata(target).is_ok_and(|m| !m.is_dir()) {
-        return Err(over_a_file());
+    match std::fs::symlink_metadata(target) {
+        Ok(m) if folder && !m.is_dir() => return Err(over_a_file()),
+        // Windows says "access denied".
+        Ok(m) if !folder && m.is_dir() => return Err(io::ErrorKind::IsADirectory.into()),
+        _ => {}
     }
     std::fs::rename(from, to)
 }
