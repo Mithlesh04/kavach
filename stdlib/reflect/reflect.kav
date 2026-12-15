@@ -35,7 +35,7 @@ pub type Param {
 pub type MemberOrigin = BuiltIn | Declared | Extended(module: String)
 
 /// The members in `text`, as the compiler wrote them.
-pub fn members_from(text: String) -> [Member] {
+fn members_from(text: String) -> [Member] {
     json.decode<[Member]>(text) catch _ => []
 }
 
@@ -66,6 +66,6 @@ pub fn type_of<T>(x: T) -> Type {
 }
 
 /// The `Type` the compiler worked out: its kind's name and its own.
-pub fn type_from(kind: String, name: String) -> Type {
+fn type_from(kind: String, name: String) -> Type {
     Type(kind: Kind.parse(kind) ?? Kind.Record, name: name)
 }

@@ -4,12 +4,13 @@
 
 // std.table (spec 14.34, decision 0135): `Table<R>`, rows of the record
 // type `R` for big data, read from and written to CSV, with the methods
-// of a list of records (14.2) and the same results. CSV is in `csv.kav`;
-// printing and the summary of every number column in `grid.kav`. The
-// compiler checks that `R`'s fields are cells, types `t["name"]` as the
-// column's list, and gives `map` a table when it makes rows.
+// of a list of records (14.2) and the same results. CSV is in `csv.kav`,
+// printing in `grid.kav`. The compiler checks that `R`'s fields are
+// cells, types `t["name"]` as the column's list, and gives `map` a table
+// when it makes rows.
 
 use std.fs
+use std.json
 use std.collections
 use std.collections.grouping
 use std.collections.stats
@@ -178,7 +179,7 @@ pub type Table<R>: Index<Int, R>, Slice, Display {
 
     /// The summary of each number column, in column order.
     pub fn describe(self) -> {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} {
-        grid.summaries(self.kept, self.plan)
+        summaries(self.kept, self.plan)
     }
 
     /// `row(a, b)` for each row `a` and row `b` of `other` with equal keys.
@@ -223,6 +224,37 @@ pub type Table<R>: Index<Int, R>, Slice, Display {
     pub fn display(self) -> String {
         grid.shown(self.kept, self.plan)
     }
+}
+
+/// NaN: JSON writes NaN and the infinities as `null`, so a number cell
+/// that reads as `null` was one of them.
+fn nan() -> Float
+    example nan().is_nan()
+{
+    0.0 / 0.0
+}
+
+/// The summary (14.2) of each number column of `rows` that has no empty
+/// cells, in column order: whole numbers as `Int`s, the others as
+/// `Float`s. An empty table gives an empty dict.
+fn summaries<R>(rows: [R], plan: [(name: String, kind: String, optional: Bool, required: Bool)]) -> {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} {
+    let out: {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} = {:}
+    const js = rows.map(r => json.of(r))
+    for c in plan {
+        if c.optional or (c.kind != "whole" and c.kind != "number") {
+            continue
+        }
+        const whole = c.kind == "whole" and js.all(j => j.get(c.name).int() != none)
+        const summary = if whole {
+            js.describe(j => j.get(c.name).int() ?? 0)
+        } else {
+            js.describe(j => j.get(c.name).float() ?? nan())
+        }
+        if let s = summary {
+            out[c.name] = s
+        }
+    }
+    out
 }
 
 /// A table of the list `rows`.
