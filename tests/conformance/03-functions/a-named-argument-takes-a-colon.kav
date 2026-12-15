@@ -1,0 +1,8 @@
+// Rule: An argument's name is followed by `:`: `end=""` is a compile error that shows `end: ""`.
+// Spec: 3.2
+// expect compile error
+
+fn main() {
+    print("a", end: "")
+    print("b", end="")        // error: an argument's name is followed by `:`, not `=`: write `end: ""`
+}

@@ -1,0 +1,9 @@
+// Rule: Setting a name nothing declares is one compile error that says to write `let`; the later uses of the name give no error of their own.
+// Spec: 1.4
+// expect compile error
+
+fn main() {
+    total = 5                 // error: `total` is not defined: to make a variable, write `let total = 5`
+    total = total + 1
+    print(total)
+}

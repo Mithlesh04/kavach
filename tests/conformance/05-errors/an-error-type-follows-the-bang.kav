@@ -1,0 +1,11 @@
+// Rule: A `!` in a signature has the type of the errors after it: with none, one compile error at the `!` shows `! Error`.
+// Spec: 5.1
+// expect compile error
+
+fn names() -> [String] ! {    // error: `!` needs the type of the errors after it: write `-> [String] ! Error`
+    ["Anna"]
+}
+
+fn main() {
+    print(names() catch [])
+}

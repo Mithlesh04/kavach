@@ -15,3 +15,5 @@ fn area(width: Float, height: Float) -> Float { width * height }
 - It may sit inside a line, between any two tokens: `print(a + /* the tax */ 2)`. A line break inside it doesn't end the statement.
 - A `/*` that is never closed with `*/` is an error.
 - Doc comments are only `///`.
+- `#` starts no comment: `# note` is a compile error that shows `// note`.
+- `//` doesn't divide, as it does in Python: `const half = total // 2` keeps `total`. A comment right after a value, at most one space away, that is only a number or the name of a value there gets a warning that shows the division, `total / 2`. A note says more than that: `// 2 cups`.

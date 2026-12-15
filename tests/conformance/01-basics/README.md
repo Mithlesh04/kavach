@@ -265,3 +265,6 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.15, 9.1 | [a-files-own-task-wins-over-the-builtin-one.kav](a-files-own-task-wins-over-the-builtin-one.kav) | A file's own `Task` is what the name means there, and `spawn` still gives Kavach's. | runs |
 | 1.15 | [an-error-tells-a-files-own-type-from-the-builtin-one.kav](an-error-tells-a-files-own-type-from-the-builtin-one.kav) | Where a file's own `Task` meets the one `spawn` gives, the error shows which is built in. | compile error |
 | 1.6, 13.6 | [a-function-may-be-named-switch.kav](a-function-may-be-named-switch.kav) | A program's own function may be named `switch`, and called at the start of a line. | runs |
+| 1.2 | [a-comment-does-not-start-with-a-hash.kav](a-comment-does-not-start-with-a-hash.kav) | A comment starts with `//`: `# note` is a compile error that shows the comment to write. | compile error |
+| 1.4 | [a-new-variable-needs-let.kav](a-new-variable-needs-let.kav) | Setting a name nothing declares is one compile error that says to write `let`; the later uses of the name give no error of their own. | compile error |
+| 1.7 | [a-quote-inside-quotes-needs-backticks.kav](a-quote-inside-quotes-needs-backticks.kav) | Text that holds a `"` is written in backticks: a `\"` in quotes is a compile error that shows the text in backticks. | compile error |

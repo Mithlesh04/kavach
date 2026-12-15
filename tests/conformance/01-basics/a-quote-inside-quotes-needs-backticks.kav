@@ -1,0 +1,9 @@
+// Rule: Text that holds a `"` is written in backticks: a `\"` in quotes is a compile error that shows the text in backticks.
+// Spec: 1.7
+// expect compile error
+
+fn main() {
+    print("C:\")               // a backslash in quotes is a backslash
+    print(`\{"id": 7}`)
+    print("{\"id\": 7}")       // error: text in quotes can't hold a quote
+}

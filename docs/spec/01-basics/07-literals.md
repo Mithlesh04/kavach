@@ -57,6 +57,7 @@ print(`a literal \{ brace and a \` backtick`)
 print("Hello, $name")      // warning: write `Hello, {name}` in backticks
 print(`Total: ${total}`)   // warning: `$` is written too; write `Total: {total}`
 ```
+- Another language's quotes are compile errors that show the text as Kavach writes it: a quote escaped in quotes, `"{\"id\": 7}"`, and text in single quotes, `'{"id": 7}'`, which hold one `Char`. `"C:\"` is whole, as its backslash is a backslash.
 - `r"…"` and Python's `f"…"` are compile errors that say what to write: a quoted string is raw already, and a template is written in backticks.
 
 ### Text over lines

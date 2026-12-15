@@ -1,0 +1,13 @@
+// Rule: A `for` loop with several names has them in brackets: `for i, x in …` is a compile error that shows the loop to write.
+// Spec: 4.4
+// expect compile error
+
+fn main() {
+    const names = ["Anna", "Liam"]
+    for (i, name) in names.enumerate() {
+        print(i, name)
+    }
+    for i, name in enumerate(names) {    // error: write `for (i, name) in names.enumerate()`
+        print(i, name)
+    }
+}

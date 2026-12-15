@@ -1,0 +1,9 @@
+// Rule: An empty dict is written `{:}`: `{}`, an empty block, kept in a variable is a compile error that says so.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const ages: {String: Int} = {:}
+    const counts = {}         // error: an empty dict is written `{:}`
+    print(ages, counts)
+}

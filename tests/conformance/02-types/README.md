@@ -443,4 +443,6 @@ The tests are listed in nine files, by section:
 | 2.7 | [unwrap-ends-a-question-dot-chain.kav](unwrap-ends-a-question-dot-chain.kav) | `.unwrap()` after a `?.` chain reads the optional the whole chain gives. | runs |
 | 2.7 | [a-chain-after-question-dot-cant-change-its-value.kav](a-chain-after-question-dot-cant-change-its-value.kav) | A method that changes its value can't be called anywhere in a `?.` chain: it would change a copy. | compile error |
 | 2.18 | [text-view-methods-follow-a-strings-rules.kav](text-view-methods-follow-a-strings-rules.kav) | A view's `lines`, `split`, `trim` and `find` give what a `String`'s methods give, at the edges too. | runs |
+| 2.2 | [braces-alone-are-not-a-dict.kav](braces-alone-are-not-a-dict.kav) | An empty dict is written `{:}`: `{}`, an empty block, kept in a variable is a compile error that says so. | compile error |
+| 2.1, 2.2 | [other-languages-type-names-say-kavachs.kav](other-languages-type-names-say-kavachs.kav) | A type named as another language names it is a compile error that says what Kavach writes. | compile error |
 | 2.5 | [added-methods-need-their-module/](added-methods-need-their-module/src/main.kav) | A method an `extend` adds in another module is there only in files that `use` that module, or wherever the type is when the type's own file does. | compile error |

@@ -1,0 +1,8 @@
+// Rule: A comment starts with `//`: `# note` is a compile error that shows the comment to write.
+// Spec: 1.2
+// expect compile error
+
+fn main() {
+    print(1)
+    # a note                  // error: a comment in Kavach starts with `//`, not `#`
+}

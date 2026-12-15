@@ -209,18 +209,26 @@ kavach check --format json
 | `? :` | `ok ? "yes" : "no"` | `if ok { "yes" } else { "no" }` (4.1) |
 | `switch`, `case` | `switch day { case 1: … }` | `match day { 1 => … }` (4.3) |
 | A C-style `for` | `for (i = 0; i < n; i++)` | `for i in 0..n` (4.4) |
-| `throw`, `raise`, `try { … } catch`, `except` | `throw Empty` | `fail Empty`, and `catch` after the call (5) |
+| A loop's names with no brackets, `of` | `for k, v in d`, `for i, x in enumerate(xs)`, `for (const x of xs)` | `for (k, v) in d`, `for (i, x) in xs.enumerate()`, `for x in xs` (4.4) |
+| A block after a `:`, `do` | `for x in xs:` | `for x in xs { … }`, `while true { … }` (4.4, 4.5) |
+| `throw`, `raise`, `try { … } catch`, `except`, `finally` | `throw Empty` | `fail Empty`, and `catch` after the call (5) |
+| `defer`, `with open(…)` | `defer f.close()` | nothing: a file closes by itself (6.1); `fs.read_text(path)` (14.3) |
 | `async`, `await` | `await load()` | `load()`: any function can wait; `spawn` and `.wait()` run work at once (9) |
-| `class`, `extends` | `class Dog extends Pet` | a record type, and an interface (2.4, 2.8) |
-| `public`, `private` | `public fn total()` | `pub fn total()`; the rest is private (10.1) |
-| `import`, `#include` | `import json` | `use std.json` (10.2) |
-| `del` | `del xs[0]`, `del ages["anna"]` | `xs.remove(0)`, `ages.remove("anna")` (2.2) |
-| `def`, `elif` | `def total(xs):` | `fn`, `else if` (3.1, 4.1) |
+| `class`, `extends`, `struct` | `class Dog extends Pet` | `type Dog { … }`, and an interface (2.4, 2.8) |
+| `enum` | `enum Color { Red, Green }` | `type Color = Red \| Green` (2.6) |
+| `new`, `instanceof` | `new User()`, `x instanceof Circle` | `User(name: "Anna")` (2.4), `x is Circle` (2.15) |
+| Another language's type | `string`, `number`, `int`, `any`, `string[]`, `Map<string, number>`, `list[str]`, `string \| null` | `String`, `Float`, `Int`, `String \| Int`, `[String]`, `{String: Float}`, `[String]`, `String?` (2) |
+| `public`, `private`, `export` | `export fn total()` | `pub fn total()`; the rest is private (10.1) |
+| `import`, `from … import`, `#include` | `from maths import add` | `use maths.{add}` (10.2) |
+| `del`, `delete` | `del xs[0]`, `delete ages["anna"]` | `xs.remove(0)`, `ages.remove("anna")` (2.2) |
+| `def`, `function`, `func`, `lambda`, `elif` | `function total(xs)`, `lambda x: x + 1` | `fn total(xs: [Int]) -> Int`, `x => x + 1`, `else if` (3.1, 3.3, 4.1) |
+| `=` after an argument's name | `print("a", end="")` | `print("a", end: "")` (3.2) |
 | Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
-| A dict in brackets | `["Anna": 31]`, `[:]` | `{"Anna": 31}`, `{:}` (2.2) |
+| A dict in brackets, `{}` kept in a variable | `["Anna": 31]`, `[:]`, `let counts = {}` | `{"Anna": 31}`, `{:}` (2.2) |
 | A function for what is a method or a conversion | `len(xs)`, `sorted(xs)`, `reversed(xs)`, `abs(x)`, `min(a, b)`, `append(xs, x)`, `str(x)`, `int(x)` | `xs.len()`, `xs.sort()`, `xs[::-1]`, `x.abs()`, `a.min(b)`, `xs.push(x)`, `String(x)`, `Int(x)` |
 | A function or object everyone knows from JavaScript or Python | `input()`, `parseInt(s)`, `range(3)`, `sum(xs)`, `enumerate(xs)`, `setTimeout(f, 100)`, `fetch(url)`, `open(path)`, `Math.round(x)`, `JSON.parse(s)`, `process.env`, `this.name` | `io.read_line()`, `Int(s) catch 0`, `0..3`, `xs.sum(x => x)`, `xs.enumerate()`, `time.sleep(100.ms)`, `http.get(url)`, `fs.read_text(path)`, `math.round(x)`, `json.parse(s)`, `env("PORT")`, `self.name`, with the `use` each needs |
-| f-strings, `r"…"`, `"""` | `f"{n} cups"` | `` `{n} cups` `` (1.7) |
+| f-strings, `r"…"`, `"""`, `\"` in quotes, text in single quotes | `f"{n} cups"`, `"\"hi\""`, `'hi'` | `` `{n} cups` ``, `` `"hi"` ``, `"hi"` (1.7) |
+| `#` before a comment | `# note` | `// note` (1.2) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |
 
 Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `padStart` and `padEnd` name `pad_left` and `pad_right`; `toString` names `String(x)`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.

@@ -1,0 +1,27 @@
+// Rule: A type named as another language names it is a compile error that says what Kavach writes.
+// Spec: 2.1, 2.2
+// expect compile error
+
+type Map<T> {
+    item: T
+}
+
+fn size(name: string) -> Int {                    // error: `string` is not a Kavach type: write `String`
+    name.len()
+}
+
+fn total(prices: Array<number>) -> Int {          // error: write `[Float]`
+    prices.len()
+}
+
+fn ages(of: Record<string, int>) -> Int {         // error: write `{String: Int}`
+    of.len()
+}
+
+fn own(m: Map<Int>) -> Int {                      // the file's own `Map` is what it means
+    m.item
+}
+
+fn main() {
+    print(own(Map(item: 1)))
+}
