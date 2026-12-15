@@ -13,6 +13,7 @@
 //! apart from real ones (`opened.rs`). A dry run's disk (8.5) is the real
 //! one with its changes over it (`layer.rs`).
 
+use crate::copy_all::same;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
 
@@ -52,11 +53,21 @@ pub struct Disk {
     layer: Option<Box<dyn Layer>>,
 }
 
-/// `./a/b/` and `a/b` are the same path.
+/// `./a/b/`, `a/c/../b` and `a/b` are the same path.
 fn clean(path: &str) -> String {
-    path.trim_start_matches("./")
-        .trim_end_matches('/')
-        .to_string()
+    let mut parts: Vec<&str> = Vec::new();
+    for part in path.split('/') {
+        match part {
+            "." | "" => {}
+            ".." if parts.last().is_some_and(|p| *p != "..") => {
+                parts.pop();
+            }
+            ".." if path.starts_with('/') => {}
+            part => parts.push(part),
+        }
+    }
+    let root = path.starts_with('/') && !parts.is_empty();
+    format!("{}{}", if root { "/" } else { "" }, parts.join("/"))
 }
 
 fn parent(path: &str) -> &str {
@@ -329,25 +340,58 @@ impl Disk {
         if let Some(l) = &mut self.layer {
             return l.move_tree(how, path, to);
         }
-        let (mut path, to) = (clean(path), clean(to));
+        let (mut path, mut to) = (clean(path), clean(to));
         // A copy copies what a link points to, as a real one does.
         if how == "copy" {
             path = self.followed(&path);
         }
-        if let Entry::Missing = self.entry(&path) {
+        let entry = self.entry(&path);
+        if let Entry::Missing = entry {
             return Err(not_found());
+        }
+        let folder = matches!(entry, Entry::Folder);
+        // The copy of a file changes the file a link at `to` points to.
+        if how.starts_with("copy") && matches!(entry, Entry::File(_)) {
+            let end = self.followed(&to);
+            if !matches!(self.entry(&end), Entry::Missing) {
+                to = end;
+            }
+        }
+        // Onto itself, or a link over what it points to.
+        if how != "remove_all"
+            && !(how == "copy_all" && folder)
+            && (path == to || self.followed(&path) == to)
+        {
+            return Err(same(if folder { "folder" } else { "file" }));
+        }
+        if how != "remove_all" && !folder && matches!(self.entry(&to), Entry::Folder) {
+            return Err(is_dir());
         }
         let under: Vec<(String, Entry)> = (self.paths.iter())
             .filter(|(k, _)| *k == &path || k.starts_with(&format!("{path}/")))
             .map(|(k, e)| (k.clone(), e.clone()))
             .collect();
-        if how == "copy" && !matches!(self.entry(&path), Entry::File(_)) {
+        if how == "copy" && folder {
             return Err(Error::other("a folder: copy its files one by one"));
         }
         let into_itself = to == path || to.starts_with(&format!("{path}/"));
-        if how == "copy_all" && into_itself && matches!(self.entry(&path), Entry::Folder) {
+        if how == "copy_all" && into_itself && folder {
             return Err(Error::other(
                 "the copy would be inside the folder it copies",
+            ));
+        }
+        if how == "rename" && into_itself {
+            return Err(Error::other("the folder would be inside itself"));
+        }
+        // `outer/b` to `outer`: a folder `b` in it would be copied over it.
+        if how == "copy_all"
+            && let Some(rest) = path.strip_prefix(&format!("{to}/"))
+            && under
+                .iter()
+                .any(|(k, _)| k.starts_with(&format!("{path}/{rest}/")))
+        {
+            return Err(Error::other(
+                "the copy would write into the folder it copies",
             ));
         }
         for (k, e) in under {
@@ -380,23 +424,10 @@ impl Disk {
             Some((folder, _)) if !target.starts_with('/') => format!("{folder}/{target}"),
             _ => target.to_string(),
         };
-        // `notes/../c.sh` is `c.sh`.
-        let mut parts: Vec<&str> = Vec::new();
-        for part in target.split('/') {
-            match part {
-                "." | "" => {}
-                ".." => {
-                    parts.pop();
-                }
-                part => parts.push(part),
-            }
-        }
-        let root = if target.starts_with('/') { "/" } else { "" };
-        let target = format!("{root}{}", parts.join("/"));
         if !matches!(self.entry(&link), Entry::Missing) {
             return Err(Error::from(ErrorKind::AlreadyExists));
         }
-        self.paths.insert(link, Entry::Link(target));
+        self.paths.insert(link, Entry::Link(clean(&target)));
         Ok(())
     }
 }

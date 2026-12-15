@@ -1,0 +1,21 @@
+// Rule: `fs.rename` of a file or folder onto itself, or of a folder into itself, fails with `Failed(from, …)` and keeps it.
+// Spec: 14.3
+// expect output: Failed(path: "kavach-t-fs-move-same/a.txt", reason: "the two paths name the same file")
+// expect output: Failed(path: "kavach-t-fs-move-same/a.txt", reason: "the two paths name the same file")
+// expect output: Failed(path: "kavach-t-fs-move-same/sub", reason: "the two paths name the same folder")
+// expect output: Failed(path: "kavach-t-fs-move-same/sub", reason: "the folder would be inside itself")
+// expect output: ["a.txt", "sub"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-move-same"
+    try fs.create_dir(`{dir}/sub`)
+    try fs.write_text(`{dir}/a.txt`, "source")
+    fs.rename(`{dir}/a.txt`, `{dir}/a.txt`) catch e => print(`{e}`)
+    fs.rename(`{dir}/a.txt`, `{dir}/sub/../a.txt`) catch e => print(`{e}`)
+    fs.rename(`{dir}/sub`, `{dir}/sub/`) catch e => print(`{e}`)
+    fs.rename(`{dir}/sub`, `{dir}/sub/inner`) catch e => print(`{e}`)
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

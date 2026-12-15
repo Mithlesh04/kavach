@@ -1,0 +1,21 @@
+// Rule: `fs.copy` and `fs.copy_all` of a file onto itself, in any spelling of its path, fail with `Failed(from, …)` and keep the file.
+// Spec: 14.3
+// expect output: Failed(path: "kavach-t-fs-copy-same/a.txt", reason: "the two paths name the same file")
+// expect output: Failed(path: "kavach-t-fs-copy-same/a.txt", reason: "the two paths name the same file")
+// expect output: Failed(path: "kavach-t-fs-copy-same/a.txt", reason: "the two paths name the same file")
+// expect output: Failed(path: "kavach-t-fs-copy-same/a.txt", reason: "the two paths name the same file")
+// expect output: source
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-same"
+    try fs.create_dir(`{dir}/sub`)
+    try fs.write_text(`{dir}/a.txt`, "source")
+    for to in [`{dir}/a.txt`, `./{dir}/a.txt`, `{dir}/sub/../a.txt`] {
+        fs.copy(`{dir}/a.txt`, to) catch e => print(`{e}`)
+    }
+    fs.copy_all(`{dir}/a.txt`, `{dir}/a.txt`) catch e => print(`{e}`)
+    print(try fs.read_text(`{dir}/a.txt`))
+    try fs.remove_all(dir)
+}

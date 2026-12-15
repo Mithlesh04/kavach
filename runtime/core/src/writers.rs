@@ -19,6 +19,8 @@ const BUFFER: usize = 64 * 1024;
 
 struct Writer {
     path: PathBuf,
+    /// The file itself, when `path` is a link to it.
+    real: PathBuf,
     /// `None` once finished.
     file: Option<BufWriter<File>>,
     written: i64,
@@ -44,6 +46,7 @@ pub fn open(path: &str) -> std::io::Result<i64> {
     let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let writer = Writer {
         path: PathBuf::from(path),
+        real: std::fs::canonicalize(path).unwrap_or_else(|_| path.into()),
         file: Some(BufWriter::with_capacity(BUFFER, file)),
         written: 0,
     };
@@ -71,15 +74,16 @@ pub fn write(id: i64, data: &[u8]) -> std::io::Result<()> {
 
 /// Writes what is gathered, closes the file (with `sync`, forcing it to
 /// the disk first), and gives how many bytes it holds; the same again
-/// once finished.
+/// once finished. One that failed is not finished.
 pub fn finish(id: i64, sync: bool) -> std::io::Result<i64> {
     let mut all = writers();
     let w = all.get_mut(&id).ok_or_else(finished)?;
-    if let Some(file) = w.file.take() {
-        let file = file.into_inner().map_err(|e| e.into_error())?;
+    if let Some(file) = &mut w.file {
+        file.flush()?;
         if sync {
-            file.sync_all()?;
+            file.get_ref().sync_all()?;
         }
+        w.file = None;
     }
     Ok(w.written)
 }
@@ -91,7 +95,10 @@ pub fn close(id: i64) {
     };
     if let Some(file) = w.file {
         drop(file);
-        let _ = std::fs::remove_file(&w.path);
+        // A device, such as `/dev/null`, is not a file to delete.
+        if w.real.is_file() {
+            let _ = std::fs::remove_file(&w.real);
+        }
     }
 }
 

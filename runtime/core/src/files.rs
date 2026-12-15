@@ -77,10 +77,30 @@ pub fn write_durably(path: &str, data: &[u8]) -> std::io::Result<()> {
 }
 
 /// `data` into a temporary file beside `target`, renamed over it; forced
-/// to the disk first when `durable`. A step that fails removes the
-/// temporary file, so a full disk leaves nothing behind. Its name is
-/// the program's and a count, so two tasks never share one.
+/// to the disk first when `durable`.
 fn through_temp(target: &std::path::Path, data: &[u8], durable: bool) -> std::io::Result<()> {
+    replace_with(target, |temp| {
+        use std::io::Write;
+        let mut file = std::fs::File::create(temp)?;
+        // Held until the file is complete, so a sweep leaves it alone.
+        #[cfg(not(target_os = "wasi"))]
+        file.lock()?;
+        file.write_all(data)?;
+        if durable {
+            file.sync_all()?;
+        }
+        Ok(())
+    })
+}
+
+/// What `make` puts at a temporary path beside `target`, renamed over it.
+/// A step that fails removes the temporary file, so a full disk leaves
+/// nothing behind and `target` as it was. Its name is the program's and a
+/// count, so two tasks never share one.
+pub(crate) fn replace_with(
+    target: &std::path::Path,
+    make: impl Fn(&std::path::Path) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     // WASI has no process numbers (`std::process::id` panics) and no file
     // locks. There only the browser playground runs, one program writing
     // into a folder in memory no other program sees (decision 0170): its
@@ -91,43 +111,42 @@ fn through_temp(target: &std::path::Path, data: &[u8], durable: bool) -> std::io
     // before it is locked or after it is let go: the rename then finds
     // nothing, and the write starts again with a new one.
     for _ in 0..4 {
-        if write_and_rename(target, data, durable)? {
+        if make_and_rename(target, &make)? {
             return Ok(());
         }
     }
     Err(std::io::Error::other("its temporary file was removed"))
 }
 
-/// One try of `through_temp`: `false` when the temporary file was gone
+/// One try of `replace_with`: `false` when the temporary file was gone
 /// at the rename.
-fn write_and_rename(target: &std::path::Path, data: &[u8], durable: bool) -> std::io::Result<bool> {
-    use std::io::Write;
+fn make_and_rename(
+    target: &std::path::Path,
+    make: impl Fn(&std::path::Path) -> std::io::Result<()>,
+) -> std::io::Result<bool> {
     use std::sync::atomic::{AtomicU64, Ordering};
     static COUNT: AtomicU64 = AtomicU64::new(0);
-    let name = target
-        .file_name()
-        .map_or("file".into(), |n| n.to_string_lossy().to_string());
+    // The start of the name is enough, and fits where the name itself does.
+    let name: String = target.file_name().map_or("file".into(), |n| {
+        n.to_string_lossy().chars().take(50).collect()
+    });
     let n = COUNT.fetch_add(1, Ordering::Relaxed);
     let temp = target.with_file_name(format!(".{name}.kavach-{}-{n}.tmp", process_id()));
-    std::fs::File::create(&temp)
-        .and_then(|mut file| {
-            // Held until the file is complete, so a sweep leaves it alone.
-            #[cfg(not(target_os = "wasi"))]
-            file.lock()?;
-            file.write_all(data)?;
-            if durable {
-                file.sync_all()?;
-            }
-            Ok(())
-        })
-        .inspect_err(|_| {
-            let _ = std::fs::remove_file(&temp);
-        })?;
+    // Windows removes a link to a folder as a folder.
+    let discard = || std::fs::remove_file(&temp).or_else(|_| std::fs::remove_dir(&temp));
+    make(&temp).inspect_err(|_| {
+        let _ = discard();
+    })?;
     match std::fs::rename(&temp, target) {
         Ok(()) => Ok(true),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound && !temp.exists() => Ok(false),
+        Err(e)
+            if e.kind() == std::io::ErrorKind::NotFound
+                && std::fs::symlink_metadata(&temp).is_err() =>
+        {
+            Ok(false)
+        }
         Err(e) => {
-            let _ = std::fs::remove_file(&temp);
+            let _ = discard();
             Err(e)
         }
     }

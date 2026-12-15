@@ -1,0 +1,43 @@
+// Rule: `fs.copy_all` of a link onto itself, or over the file it leads to, fails with `Failed(from, …)` and keeps both.
+// Spec: 14.3
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.fs
+
+/// Whether the link was made; `false` where links aren't allowed.
+fn link(target: String, path: String) -> Bool uses Fs {
+    fs.symlink(target, path) catch e => match e {
+        fs.Denied(_) => return false,
+        _ => panic(`unexpected: {e}`),
+    }
+    true
+}
+
+fn refused(from: String, to: String) -> Bool uses Fs {
+    fs.copy_all(from, to) catch e => match e {
+        fs.Failed(_, reason) => return reason == "the two paths name the same file",
+        _ => return false,
+    }
+    false
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-link-same"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "source")
+    if link("a.txt", `{dir}/link.txt`) {
+        print(refused(`{dir}/link.txt`, `{dir}/link.txt`))
+        print(refused(`{dir}/link.txt`, `{dir}/a.txt`))
+        print((try fs.info(`{dir}/link.txt`)).kind == FileKind.Link)
+        print((try fs.read_text(`{dir}/a.txt`)) == "source")
+    } else {
+        // Windows without Developer Mode: no link to copy.
+        for _ in 0..4 {
+            print(true)
+        }
+    }
+    try fs.remove_all(dir)
+}

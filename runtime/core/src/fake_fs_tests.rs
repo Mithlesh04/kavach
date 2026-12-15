@@ -63,3 +63,54 @@ fn permissions_owners_and_links() {
     d.symlink("gone.txt", "dangling").unwrap();
     assert!(!d.exists("dangling"));
 }
+
+/// The disk refuses what the real one does when two paths meet, and the
+/// source is kept (`copy_all_tests.rs`).
+#[test]
+fn meeting_paths_keep_the_source() {
+    let mut d = Disk::new(7, true);
+    d.write("a.txt", b"source".to_vec(), false).unwrap();
+    d.create_dir("sub").unwrap();
+    d.symlink("a.txt", "link").unwrap();
+    let mut refused = |how: &str, from: &str, to: &str, reason: &str| {
+        let e = d.move_tree(how, from, to).unwrap_err();
+        assert_eq!(e.to_string(), reason, "{how} {from} {to}");
+        assert_eq!(d.read_text("a.txt").unwrap(), "source");
+        assert_eq!(d.read_text("link").unwrap(), "source");
+    };
+    let same = "the two paths name the same file";
+    for how in ["copy", "copy_all", "rename"] {
+        for to in ["a.txt", "./a.txt", "sub/../a.txt"] {
+            refused(how, "a.txt", to, same);
+            refused(how, "link", to, same);
+        }
+        refused(how, "a.txt", "sub", "is a folder");
+        refused(how, "link", "link", same);
+    }
+    refused("copy", "a.txt", "link", same);
+    refused("copy_all", "a.txt", "link", same);
+    refused(
+        "rename",
+        "sub",
+        "sub/",
+        "the two paths name the same folder",
+    );
+    refused(
+        "rename",
+        "sub",
+        "sub/in",
+        "the folder would be inside itself",
+    );
+
+    d.write("outer/b/x.txt", b"kept".to_vec(), false).unwrap();
+    d.move_tree("copy_all", "outer/b", "outer").unwrap();
+    assert_eq!(d.read_text("outer/x.txt").unwrap(), "kept");
+    d.write("outer/b/b/x.txt", b"other".to_vec(), false)
+        .unwrap();
+    let e = d.move_tree("copy_all", "outer/b", "outer").unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "the copy would write into the folder it copies"
+    );
+    assert_eq!(d.read_text("outer/b/x.txt").unwrap(), "kept");
+}

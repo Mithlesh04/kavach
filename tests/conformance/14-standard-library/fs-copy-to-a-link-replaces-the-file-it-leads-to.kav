@@ -1,0 +1,32 @@
+// Rule: `fs.copy` to a link keeps the link and replaces the file it leads to.
+// Spec: 14.3
+// expect output: true
+// expect output: true
+
+use std.fs
+
+/// Whether the link was made; `false` where links aren't allowed.
+fn link(target: String, path: String) -> Bool uses Fs {
+    fs.symlink(target, path) catch e => match e {
+        fs.Denied(_) => return false,
+        _ => panic(`unexpected: {e}`),
+    }
+    true
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-copy-through"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "new")
+    try fs.write_text(`{dir}/b.txt`, "old")
+    if link("b.txt", `{dir}/link.txt`) {
+        try fs.copy(`{dir}/a.txt`, `{dir}/link.txt`)
+        print((try fs.info(`{dir}/link.txt`)).kind == FileKind.Link)
+        print((try fs.read_text(`{dir}/b.txt`)) == "new")
+    } else {
+        // Windows without Developer Mode: no link to copy to.
+        print(true)
+        print(true)
+    }
+    try fs.remove_all(dir)
+}

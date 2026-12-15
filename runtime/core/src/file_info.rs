@@ -4,10 +4,12 @@
 
 //! A file's details, permissions and owner, renaming, copying a file and
 //! removing a folder with what is in it (spec 14.3), for the interpreter
-//! and native code alike; copying a folder is `copy_all.rs`. Errors are `io::Error`s; each caller turns them into an
-//! `FsError`.
+//! and native code alike; the copying itself is `copy_all.rs`. Errors are
+//! `io::Error`s; each caller turns them into an `FsError`.
 
+use crate::copy_all::{copy_file, is_inside, leads_to, same, same_entry};
 use std::io;
+use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 /// What is at `path`, as numbers: its kind (0 file, 1 folder, 2 link),
@@ -139,18 +141,32 @@ pub fn set_owner(path: &str, owner: i64, group: i64) -> io::Result<()> {
     }
 }
 
-/// Moves or renames `from` to `to`, replacing a file there.
+/// Moves or renames `from` to `to`, replacing a file there. A path onto
+/// itself, a link over the file it leads to (which would be lost) and a
+/// folder into itself are refused.
 pub fn rename(from: &str, to: &str) -> io::Result<()> {
+    let (source, target) = (Path::new(from), Path::new(to));
+    let folder = std::fs::symlink_metadata(source)?.is_dir();
+    if same_entry(source, target) || leads_to(source, target) {
+        return Err(same(if folder { "folder" } else { "file" }));
+    }
+    // The folder `to` goes in: `to` itself may be `from` in another case.
+    if folder
+        && let Some(parent) = crate::fs_scope::resolve(to).parent()
+        && std::fs::canonicalize(source).is_ok_and(|f| is_inside(parent, &f))
+    {
+        return Err(io::Error::other("the folder would be inside itself"));
+    }
     std::fs::rename(from, to)
 }
 
 /// Copies the file `from` to `to`, with its permissions, replacing a file
-/// there.
+/// there once the copy is complete.
 pub fn copy(from: &str, to: &str) -> io::Result<()> {
     if std::fs::metadata(from)?.is_dir() {
         return Err(io::Error::other("a folder: copy its files one by one"));
     }
-    std::fs::copy(from, to).map(|_| ())
+    copy_file(Path::new(from), Path::new(to))
 }
 
 /// A symbolic link at `link` to `target`, kept as written. Windows makes

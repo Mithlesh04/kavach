@@ -2,31 +2,57 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Copying a folder with everything in it (`fs.copy_all`, spec 14.3), for
-//! the interpreter and native code alike.
+//! Copying a file (`fs.copy`) and a folder with everything in it
+//! (`fs.copy_all`, spec 14.3), for the interpreter and native code alike.
+//! A file is copied beside its target and renamed over it, so a copy that
+//! fails leaves the target as it was, and the source is never written.
 
 use crate::file_info::symlink;
+use crate::files::replace_with;
+use crate::fs_scope::resolve;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Copies the folder `from` with everything in it to `to`, or the file
-/// `from` as `copy` does. Missing folders are made; a file or link already
-/// there is replaced (a link inside `to` is never written through), and
-/// what else is there is kept. Files keep their permissions; a link is
-/// copied as a link. A `to` inside `from` is refused: the copy would
-/// never end.
+/// `from` as `copy_file` does. Missing folders are made; a file or link
+/// already there is replaced (a link inside `to` is never written
+/// through), and what else is there is kept. Files keep their permissions;
+/// a link is copied as a link. A `to` inside `from` is refused, as the
+/// copy would never end, and so is one that would write into `from`.
 pub fn copy_all(from: &str, to: &str) -> io::Result<()> {
-    let (from, to) = (Path::new(from), Path::new(to));
-    let m = std::fs::symlink_metadata(from)?;
-    if !m.is_dir() {
-        return copy_entry(from, to, &m);
+    let (source, target) = (Path::new(from), Path::new(to));
+    let m = std::fs::symlink_metadata(source)?;
+    if m.is_symlink() {
+        return copy_link(source, target);
     }
-    if within(to, &std::fs::canonicalize(from)?)? {
+    if !m.is_dir() {
+        return copy_file(source, target);
+    }
+    let (folder, end) = (std::fs::canonicalize(source)?, resolve(to));
+    if is_inside(&end, &folder) {
         return Err(io::Error::other(
             "the copy would be inside the folder it copies",
         ));
     }
-    copy_folder(from, to)
+    // `outer/b` to `outer`: a folder `b` in it would be copied over it.
+    if let Ok(rest) = folder.strip_prefix(&end)
+        && std::fs::symlink_metadata(folder.join(rest)).is_ok_and(|m| m.is_dir())
+    {
+        return Err(io::Error::other(
+            "the copy would write into the folder it copies",
+        ));
+    }
+    copy_folder(&folder, target)
+}
+
+/// Copies the file `from` to `to`, with its permissions. A link at `to` is
+/// kept, and the file it leads to is replaced.
+pub(crate) fn copy_file(from: &Path, to: &Path) -> io::Result<()> {
+    if same_file(from, to) {
+        return Err(same("file"));
+    }
+    let end = std::fs::canonicalize(to);
+    replace_file(from, end.as_deref().unwrap_or(to))
 }
 
 fn copy_folder(from: &Path, to: &Path) -> io::Result<()> {
@@ -34,62 +60,146 @@ fn copy_folder(from: &Path, to: &Path) -> io::Result<()> {
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let (from, to) = (entry.path(), to.join(entry.file_name()));
-        unlink(&to)?;
         let m = std::fs::symlink_metadata(&from)?;
         if m.is_dir() {
+            unlink(&to)?;
             copy_folder(&from, &to)?;
+        } else if m.is_symlink() {
+            copy_link(&from, &to)?;
         } else {
-            copy_entry(&from, &to, &m)?;
+            replace_file(&from, &to)?;
         }
     }
     Ok(())
 }
 
-/// A file with its permissions, or a link as a link, in place of a file
-/// or link at `to`.
-fn copy_entry(from: &Path, to: &Path, m: &std::fs::Metadata) -> io::Result<()> {
-    if !m.file_type().is_symlink() {
-        return std::fs::copy(from, to).map(|_| ());
+/// The file `from` with its permissions, in place of a file or link at
+/// `to`, which stays as it was until the copy is complete.
+fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
+    match std::fs::symlink_metadata(to) {
+        Ok(m) if m.is_dir() => return Err(io::ErrorKind::IsADirectory.into()),
+        // A file that may not be written, such as a read-only one, is not
+        // replaced either.
+        Ok(m) if m.is_file() => {
+            std::fs::OpenOptions::new().write(true).open(to)?;
+        }
+        // A device, such as `/dev/null`, is written, never replaced.
+        Ok(m) if !m.is_symlink() => return std::fs::copy(from, to).map(|_| ()),
+        Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
+        _ => {}
     }
-    unlink(to)?;
-    if to.is_file() {
-        std::fs::remove_file(to)?;
+    replace_with(to, |temp| {
+        // Held while it is written, so another program's sweep leaves it
+        // alone. Windows' own copy keeps others from removing it, and
+        // macOS clones a file only to a path where there is none.
+        #[cfg(target_os = "linux")]
+        let held = std::fs::File::create(temp)?;
+        #[cfg(target_os = "linux")]
+        let _ = held.lock();
+        std::fs::copy(from, temp)?;
+        make_way(temp, to)
+    })
+}
+
+/// The link `from` as a link, in place of a file or link at `to`, but
+/// never of the file it leads to: that would be a link to itself.
+fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
+    if same_entry(from, to) || leads_to(from, to) {
+        return Err(same("file"));
+    }
+    if std::fs::symlink_metadata(to).is_ok_and(|m| m.is_dir()) {
+        return Err(io::ErrorKind::IsADirectory.into());
     }
     let target = std::fs::read_link(from)?;
-    symlink(&target.to_string_lossy(), &to.to_string_lossy())
+    replace_with(to, |temp| {
+        symlink(&target.to_string_lossy(), &temp.to_string_lossy())?;
+        make_way(temp, to)
+    })
+}
+
+/// Windows renames no link to a folder over anything, and nothing over
+/// one: what is at `to` is removed just before the rename.
+#[cfg(windows)]
+fn make_way(temp: &Path, to: &Path) -> io::Result<()> {
+    use std::os::windows::fs::FileTypeExt;
+    let folder_link =
+        |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink_dir());
+    if folder_link(to) {
+        return std::fs::remove_dir(to);
+    }
+    if folder_link(temp) && std::fs::symlink_metadata(to).is_ok() {
+        return std::fs::remove_file(to);
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn make_way(_: &Path, _: &Path) -> io::Result<()> {
+    Ok(())
 }
 
 /// Removes a link at `path`, so a copy never writes through it.
 fn unlink(path: &Path) -> io::Result<()> {
-    match std::fs::symlink_metadata(path) {
-        Ok(m) if m.file_type().is_symlink() => {
-            // Windows removes a link to a folder as a folder.
-            std::fs::remove_file(path).or_else(|_| std::fs::remove_dir(path))
-        }
-        _ => Ok(()),
+    if is_link(path) {
+        // Windows removes a link to a folder as a folder.
+        return std::fs::remove_file(path).or_else(|_| std::fs::remove_dir(path));
+    }
+    Ok(())
+}
+
+fn is_link(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink())
+}
+
+/// The error of an operation whose two paths are one `what`.
+pub(crate) fn same(what: &str) -> io::Error {
+    io::Error::other(format!("the two paths name the same {what}"))
+}
+
+/// Whether two paths lead to one place, through links and in any
+/// spelling. Another hard link to a file is another place.
+fn same_file(a: &Path, b: &Path) -> bool {
+    matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+}
+
+/// Whether `from` is a link and `to` the file or folder itself that it
+/// leads to.
+pub(crate) fn leads_to(from: &Path, to: &Path) -> bool {
+    is_link(from) && !is_link(to) && same_file(from, to)
+}
+
+/// Whether two paths are one name in one folder, with a link at the end
+/// taken as itself. A name in another case is another name.
+pub(crate) fn same_entry(a: &Path, b: &Path) -> bool {
+    let entry = |path: &Path| -> Option<PathBuf> {
+        let full = std::path::absolute(path).ok()?;
+        let folder = std::fs::canonicalize(full.parent()?).ok()?;
+        Some(folder.join(full.file_name()?))
+    };
+    matches!((entry(a), entry(b)), (Some(a), Some(b)) if a == b)
+}
+
+/// Whether `path` (`resolve`d, and perhaps not there yet) is the folder
+/// `folder` or inside it.
+pub(crate) fn is_inside(path: &Path, folder: &Path) -> bool {
+    // By the folder's number on Unix: one mounted at a second place has a
+    // second full path.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let id = |p: &Path| std::fs::metadata(p).map(|m| (m.dev(), m.ino())).ok();
+        let folder = id(folder);
+        folder.is_some() && path.ancestors().any(|p| id(p) == folder)
+    }
+    #[cfg(not(unix))]
+    {
+        path.starts_with(folder)
     }
 }
 
-/// Whether `path`, which may not be there yet, is `folder` (a full path
-/// with its links worked out) or inside it.
-fn within(path: &Path, folder: &Path) -> io::Result<bool> {
-    let full = std::path::absolute(path)?;
-    let mut rest = Vec::new();
-    let mut at = full.as_path();
-    loop {
-        if let Ok(real) = std::fs::canonicalize(at) {
-            let whole = rest.iter().rev().fold(real, |p, name| p.join(name));
-            return Ok(whole.starts_with(folder));
-        }
-        match (at.parent(), at.file_name()) {
-            (Some(parent), Some(name)) => {
-                rest.push(name.to_owned());
-                at = parent;
-            }
-            _ => return Ok(false),
-        }
-    }
-}
+#[cfg(test)]
+#[path = "copy_all_tests.rs"]
+mod meeting_paths;
 
 #[cfg(test)]
 mod tests {
