@@ -21,6 +21,6 @@ rows = [
   ["unicode-text-compared", "", "const greeting = \"你好，世界！\"\n    if greeting == \"你好，世界！\" {\n        print(greeting)\n    }", "你好，世界！"],
   ["empty-text-is-no-condition-but-a-test-is", "", "const name = \"\"\n    if name.is_empty() {\n        print(\"no name\")\n    }", "no name"],
   ["the-largest-int-compared", "", "const big = 9223372036854775807\n    if big == 9223372036854775807 {\n        print(\"largest\")\n    }", "largest"],
-  ["the-condition-is-worked-out-once", "fn ask() -> Bool {\n    print(\"asked\")\n    true\n}\n\n", "if ask() {\n        print(\"then\")\n    } else {\n        print(\"else\")\n    }", "asked\nthen"],
+  ["the-condition-is-worked-out-once", "fn is_open() -> Bool {\n    print(\"asked\")\n    true\n}\n\n", "if is_open() {\n        print(\"then\")\n    } else {\n        print(\"else\")\n    }", "asked\nthen"],
   ["a-branch-value-of-none", "", "const known = false\n    const found: Int? = if known { 1 } else { none }\n    print(found ?? 0)", "0"],
 ]

@@ -10,7 +10,7 @@
 // expect output: name?
 // expect output: Anna from Rome
 
-fn ask(question: String, answer: String) -> String {
+fn ask_user(question: String, answer: String) -> String {
     print(question)
     answer
 }
@@ -20,5 +20,5 @@ fn greeting(name: String, city: String) -> String {
 }
 
 fn main() {
-    print(greeting(city: ask("city?", "Rome"), name: ask("name?", "Anna")))
+    print(greeting(city: ask_user("city?", "Rome"), name: ask_user("name?", "Anna")))
 }

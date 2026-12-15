@@ -23,7 +23,8 @@ expect_output = ["{shape.shape}", "{shape.count}", "true", "true"]
 
 [axes]
 bind = ["let", "const"]
-elem = { from = "values", family = ["int", "float"] }
+# Every `int` and `float` type but the range one, which no matrix takes (14.33).
+elem = { from = "values", type = ["Int8", "Int16", "Int32", "Int", "UInt8", "UInt16", "UInt32", "UInt64", "Int<bits: 12>", "UInt<bits: 12>", "Float", "Float32"] }
 shape = [
   { name = "1x1", rows = "[[{elem.sample}]]",                                               shape = "[1, 1]", count = "1" },
   { name = "1x2", rows = "[[{elem.sample}, {elem.other}]]",                                 shape = "[1, 2]", count = "2" },

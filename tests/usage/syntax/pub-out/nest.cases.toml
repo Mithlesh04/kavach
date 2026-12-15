@@ -18,9 +18,9 @@ columns = ["what", "read", "out"]
 rows = [
   ["a-pub-field-of-a-pub-field", "money.Price(amount: money.Amount(cents: 250)).amount.cents", "250"],
   ["a-pub-out-function-taking-a-pub-out-type", "money.euros(money.Amount(cents: 250))", "2"],
-  ["a-pub-out-function-giving-a-pub-out-type", "money.free().amount.cents", "0"],
+  ["a-pub-out-function-giving-a-pub-out-type", "money.giveaway().amount.cents", "0"],
   ["a-pub-method-of-a-pub-out-type-giving-another", "money.Price(amount: money.Amount(cents: 900)).total().cents", "900"],
-  ["functions-inside-each-other", "money.euros(money.free().total())", "0"],
+  ["functions-inside-each-other", "money.euros(money.giveaway().total())", "0"],
 ]
 
 [files]
@@ -56,7 +56,7 @@ pub(out) fn euros(amount: Amount) -> Int {
     amount.cents / 100
 }
 
-pub(out) fn free() -> Price {
+pub(out) fn giveaway() -> Price {
     Price(amount: Amount(cents: 0))
 }
 '''

@@ -34,7 +34,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 23 | 344 |
 | [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 17 | 769 + 9 matrices |
 | [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 46 | 1520 + 47 matrices |
-| [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 114 + 1 matrix |
+| [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 113 + 1 matrix |
 | [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 830 + 27 matrices |
 | [optional/](optional/README.md) | Optional types `T?`: a value or `none` (spec 2.7). | 2 | 125 + 1 matrix |
 | [ptr/](ptr/README.md) | `Ptr<T>`: the address of `T` values in memory Kavach doesn't manage, as C has it. | 15 | 227 |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **26125** (8036 hand-written, 18089 table rows) + 296 matrices |
+| **All** | | | **26124** (8036 hand-written, 18088 table rows) + 296 matrices |
 
 ## Not covered yet
 

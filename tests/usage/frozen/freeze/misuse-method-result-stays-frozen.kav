@@ -12,6 +12,6 @@
 fn main() {
     const groups = {"a": ["x"]}.freeze()
     let tags = groups.get("a") ?? panic("no group a")
-    tags.push("y")                   // error: type-mismatch
+    tags.push("y")                   // error: cannot-change
     print(tags)
 }

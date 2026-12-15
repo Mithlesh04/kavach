@@ -31,7 +31,7 @@ fn store(listener: Listener, count: Int) ! NetError uses Net {
     }
 }
 
-fn ask(address: String, command: String) -> String ! NetError uses Net {
+fn ask_server(address: String, command: String) -> String ! NetError uses Net {
     const conn = try net.connect(address)
     try conn.write(command.bytes())
     let reply = Bytes([])
@@ -46,7 +46,7 @@ fn main() ! Error {
     const commands = ["SET city Berlin", "GET city", "GET zone"]
     const server = spawn store(listener, commands.len())
     for command in commands {
-        print(`{command}: {try ask(listener.address(), command)}`)
+        print(`{command}: {try ask_server(listener.address(), command)}`)
     }
     try server.wait()
 }

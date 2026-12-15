@@ -14,8 +14,8 @@ fn main() {{
 expect_compile_error = true
 columns = ["id", "line", "code", "why"]
 rows = [
-  ["brackets-literal",   'const ages = ["anna": 31]',                    "syntax",    "a dict is written with braces, `{\"anna\": 31}`"],
-  ["brackets-empty",     'const ages: Dict<String, Int> = [:]',          "syntax",    "an empty dict is written `{:}`"],
+  ["brackets-literal",   'const ages = ["anna": 31]',                    "not-kavach","a dict is written with braces, `{\"anna\": 31}`"],
+  ["brackets-empty",     'const ages: Dict<String, Int> = [:]',          "not-kavach","an empty dict is written `{:}`"],
   ["brackets-type",      'const ages: [String: Int] = {:}',              "syntax",    "a dict's type is written `{String: Int}`"],
   ["value-of-another-type", 'const ages: Dict<String, Int> = {"anna": "31"}', "type-mismatch", "the values are `Int`s, and \"31\" is text"],
   ["key-of-another-type", 'const ages: Dict<String, Int> = {31: 31}',    "type-mismatch", "the keys are text, and 31 is a number"],

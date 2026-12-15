@@ -1,0 +1,24 @@
+// Item: embed
+// Category: misuse
+// About: A program's own function can't be named embed: that name is the built-in one's.
+// Spec: 1.15, 10.16, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn embedded(name: String) -> String {
+//         `embedded {name}`
+//     }
+//
+//     fn main() {
+//         print(embedded("logo"))
+//     }
+// expect compile error
+
+fn embed(name: String) -> String {     // error: duplicate
+    `embedded {name}`
+}
+
+fn main() {
+    print(embed("logo"))
+}

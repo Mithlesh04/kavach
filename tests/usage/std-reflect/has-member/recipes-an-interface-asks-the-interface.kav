@@ -14,7 +14,7 @@ interface Plugin {
     fn name(self) -> String
 }
 
-type Clock: Plugin {
+type ClockPlugin: Plugin {
     zone: String
 
     fn name(self) -> String {
@@ -35,11 +35,11 @@ type Weather: Plugin {
 }
 
 fn main() {
-    const plugins: [Plugin] = [Clock(zone: "CET"), Weather(city: "Lisbon")]
+    const plugins: [Plugin] = [ClockPlugin(zone: "CET"), Weather(city: "Lisbon")]
     for plugin in plugins {
         print(`{plugin.name()}: stop {plugin.has_member("stop")}`)
     }
-    const clock = Clock(zone: "UTC")
+    const clock = ClockPlugin(zone: "UTC")
     if clock.has_member("stop") {
         print(clock.stop())
     }

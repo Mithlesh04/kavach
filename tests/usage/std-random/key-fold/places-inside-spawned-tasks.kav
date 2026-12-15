@@ -16,7 +16,7 @@ fn step(key: random.Key) -> Float {
 
 fn main() {
     const k = random.key(3)
-    const tasks = (0..4).map(i => spawn cores step(k.fold(i)))
+    const tasks = [for i in 0..4 { spawn cores step(k.fold(i)) }]
     const got = tasks.map(t => t.wait() catch -1.0)
     print(got == (0..4).map(i => step(k.fold(i))))
 }

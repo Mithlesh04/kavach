@@ -19,10 +19,11 @@ extend<T> [T] {
 }
 
 fn main() {
+    print("milk".shout(), ["tea", "soda"].second() ?? "")
     print({expr})
 }
 '''
-expect_output = ["{out}"]
+expect_output = ["MILK! soda", "{out}"]
 columns = ["chain", "expr", "out"]
 rows = [
   ["then-a-built-in-method", "\"soda\".shout().len()", "5"],

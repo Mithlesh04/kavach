@@ -29,7 +29,7 @@ fn check(c: H2Client) -> String {
     if c.going_away() { "replaced" } else { "reused" }
 }
 
-fn ask(c: H2Client) -> String uses Net {
+fn ask_server(c: H2Client) -> String uses Net {
     const reply = c.request([
         Header(name: ":method", value: "GET"),
         Header(name: ":scheme", value: "http"),
@@ -43,12 +43,12 @@ fn main() ! Error {
     const good = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(good, hello)
     const live = try h2.connect(try net.connect(good.address()))
-    const _answered = ask(live)
+    const _answered = ask_server(live)
     print(check(live))
     const bad = try net.listen("127.0.0.1:0")
     const _breaker = spawn hang_up(bad)
     const broken = try h2.connect(try net.connect(bad.address()))
-    const _failed = ask(broken)
+    const _failed = ask_server(broken)
     print(check(broken))
     live.close()
 }

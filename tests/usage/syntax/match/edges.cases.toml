@@ -17,7 +17,7 @@ rows = [
   ["only-a-catch-all", "const n = 7\n    print(match n { _ => \"anything\" })", "anything"],
   ["only-a-name", "const n = 7\n    print(match n { seen => seen * 2 })", "14"],
   ["every-guard-false-falls-through", "const n = 7\n    print(match n { a if a > 10 => \"big\", b if b < 0 => \"minus\", _ => \"small\" })", "small"],
-  ["the-first-of-two-matching-arms-wins", "const n = 5\n    print(match n { 1..=9 => \"digit\", 5 => \"five\", _ => \"other\" })", "digit"],
+  ["the-first-of-two-matching-arms-wins", "const n = 5\n    print(match n { 1..=5 => \"low\", 5..=9 => \"high\", _ => \"other\" })", "low"],
   ["empty-text", "const word = \"\"\n    print(match word { \"\" => \"empty\", _ => \"some\" })", "empty"],
   ["unicode-text", "const word = \"你好，世界！\"\n    print(match word { \"你好，世界！\" => \"chinese\", _ => \"other\" })", "chinese"],
   ["a-unicode-char", "const letter = 'é'\n    print(match letter { 'é' => \"e acute\", _ => \"other\" })", "e acute"],

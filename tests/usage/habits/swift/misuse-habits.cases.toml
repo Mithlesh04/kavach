@@ -26,5 +26,5 @@ rows = [
   ["nil", 'const ages = {"Anna": 31}', 'print(ages["Liam"] == nil)', 'print(ages["Liam"] == none)', 'print(ages.len())', "not-kavach", "A Swift habit: `nil` is refused; an optional that holds nothing is `none`."],
   ["is-empty-property", 'const queue: [String] = []', 'print(queue.isEmpty)', 'print(queue.is_empty())', 'print(queue.len())', "not-kavach", "A Swift habit: a list has no `isEmpty` property; Kavach's is the method `is_empty()`."],
   ["uppercased", 'const code = "abc"', 'print(code.uppercased())', 'print(code.upper())', 'print(code)', "not-kavach", "A Swift habit: text has no `uppercased()`; Kavach's is `upper()`."],
-  ["double-type", 'const qty = 2', 'const price: Double = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "unknown-name", "A Swift habit: `Double` is no Kavach type; a 64-bit float is `Float`."],
+  ["double-type", 'const qty = 2', 'const price: Double = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "not-kavach", "A Swift habit: `Double` is no Kavach type; a 64-bit float is `Float`."],
 ]

@@ -15,6 +15,6 @@ type Key {
 
 fn main() {
     const frozen = [1, 2].freeze()
-    const opened = frozen.unfreeze(key: Key(n: 1))      // error: type-mismatch
+    const opened = frozen.unfreeze(key: Key(n: 1))      // error: arguments
     print(opened)
 }

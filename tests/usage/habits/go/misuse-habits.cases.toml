@@ -26,7 +26,7 @@ rows = [
   ["fmt-println", 'const total = 42', 'fmt.Println(total)', 'print(total)', 'print(total * 2)', "not-kavach", "A Go habit: there is no `fmt` to import; Kavach writes to standard output with `print`."],
   ["append-function", 'let orders = [1, 2]', 'orders = append(orders, 3)', 'orders.push(3)', 'print(orders)', "not-kavach", "A Go habit: there is no `append` function; a `let` list grows in place with `push`."],
   ["var", 'const start = 1', 'var count = start', 'let count = start', 'print(count)', "not-kavach", "A Go habit: `var` is refused; a variable is `let`, and `kavach fix` writes it."],
-  ["float64-type", 'const qty = 3', 'const price: float64 = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "unknown-name", "A Go habit: `float64` is no Kavach type; a 64-bit float is `Float`."],
+  ["float64-type", 'const qty = 3', 'const price: float64 = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "not-kavach", "A Go habit: `float64` is no Kavach type; a 64-bit float is `Float`."],
   ["strconv-itoa", 'const count = 7', 'const text = strconv.Itoa(count)', 'const text = String(count)', 'print(text)', "unknown-name", "A Go habit: there is no `strconv`; a number becomes text with `String(count)`."],
   ["colon-equals", "const start = 1", "count := start", "let count = start", "print(count)", "not-kavach", "A Go habit: `:=` is refused; a variable is declared with `let`."],
 ]

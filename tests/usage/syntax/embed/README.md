@@ -10,7 +10,7 @@
 | [nest-index-the-result](nest-index-the-result.kav) | nest | positive | indexed where it is called |
 | [chain-bytes-to-text](chain-bytes-to-text.kav) | chain | positive | `.text()`, `trim`, `upper` |
 | [edges-unicode-as-utf-8-bytes](edges-unicode-as-utf-8-bytes.kav) | edges | positive | `é` as two bytes |
-| [edges-own-function-hides-it](edges-own-function-hides-it.kav) | edges | positive | the program's own `embed` is called instead |
+| [misuse-own-function-of-that-name](misuse-own-function-of-that-name.kav) | misuse | negative | `fn embed` is refused (`duplicate`): the name is the built-in one's |
 | [places.cases.toml](places.cases.toml) | places | positive, 8 rows | a module constant, a function with no `uses`, a `require`, a method, a lambda, a for loop, a match arm, a task |
 | [mix-compare-two-files](mix-compare-two-files.kav) | mix | positive | two files compared with `==` |
 | [misuse-backslash-in-the-path](misuse-backslash-in-the-path.kav) | misuse | negative | `\` in the path |

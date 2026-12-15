@@ -16,7 +16,7 @@ fn score(key: random.Key, i: Int) -> Float {
 
 fn main() {
     const key = random.key(2026)
-    const tasks = (0..4).map(i => spawn score(key, i))
+    const tasks = [for i in 0..4 { spawn score(key, i) }]
     let agree = 0
     for (i, t) in tasks.enumerate() {
         const value = t.wait() catch _ => -1.0

@@ -5,7 +5,6 @@ about = "A break {what} is refused: it goes only in a loop of the same function.
 spec = "4.6, 5.3, 4.3"
 since = "1.0.0"
 source = "ai"
-known_bug = { "in-a-catch-handler-of-a-function" = "`break` and `continue` outside a loop aren't refused (spec 4.6)", "in-a-function-called-from-a-loop" = "`break` and `continue` outside a loop aren't refused (spec 4.6)", "in-a-match-arm-outside-a-loop" = "`break` and `continue` outside a loop aren't refused (spec 4.6)" }
 uses = "catch, match, fn"
 template = '''
 {top}fn main() {

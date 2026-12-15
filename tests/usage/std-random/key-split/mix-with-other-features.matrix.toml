@@ -59,7 +59,7 @@ fn simulate(key: random.Key) -> Float {
 
 '''
 code = '''
-    const tasks = random.key(42).split(3).map(k => spawn cores simulate(k))
+    const tasks = [for k in random.key(42).split(3) { spawn cores simulate(k) }]
     print(tasks.map(t => t.wait() catch -1.0))'''
 
 [[axes.with]]

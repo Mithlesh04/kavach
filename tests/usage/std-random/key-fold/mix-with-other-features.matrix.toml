@@ -145,7 +145,7 @@ fn draw(base: random.Key, item: Int) -> Float32 {
 
 '''
 code = '''
-    const jobs = [0, 1, 2].map(i => spawn draw(random.key(3), i))
+    const jobs = [for i in [0, 1, 2] { spawn draw(random.key(3), i) }]
     print(jobs.map(j => j.wait() catch Float32(0.0)))'''
 
 [[axes.with]]

@@ -10,7 +10,7 @@
 // expect compile error
 
 fn youngest(s: Stream<(name: String, age: Int)>) {
-    print(s.min())                    // error: type-mismatch
+    print(s.min())                    // error: operators
 }
 
 fn main() {

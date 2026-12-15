@@ -9,7 +9,7 @@
 // expect output: 7 squared is 49
 // expect output: no answer for 12
 
-fn ask(requests: Sender<Int>, replies: Receiver<Int>, n: Int) -> String {
+fn ask_worker(requests: Sender<Int>, replies: Receiver<Int>, n: Int) -> String {
     requests.put(n)
     select {
         Taken.Item(answer) = replies.take() => `{n} squared is {answer}`,
@@ -27,7 +27,7 @@ fn main() {
             }
         }
     }
-    print(ask(send_request, replies, 7))
-    print(ask(send_request, replies, 12))
+    print(ask_worker(send_request, replies, 7))
+    print(ask_worker(send_request, replies, 12))
     send_request.close()
 }

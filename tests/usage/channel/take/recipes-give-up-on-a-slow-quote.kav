@@ -17,7 +17,7 @@ fn quote(reply: Sender<Int>, ms: Int, price: Int) {
     reply.put(price)
 }
 
-fn ask(shop: String, ms: Int) -> String {
+fn ask_shop(shop: String, ms: Int) -> String {
     const (reply, replies) = Channel<Int>(capacity: 1)
     const _worker = spawn quote(reply, ms, shop.len() * 10)
     const answer = replies.take().timeout(100.ms) catch _ => Taken.Closed
@@ -29,6 +29,6 @@ fn ask(shop: String, ms: Int) -> String {
 
 fn main() {
     for (shop, ms) in [("corner", 10), ("far away", 60_000)] {
-        print(ask(shop, ms))
+        print(ask_shop(shop, ms))
     }
 }

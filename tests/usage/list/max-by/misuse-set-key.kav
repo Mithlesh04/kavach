@@ -12,5 +12,5 @@
 
 fn main() {
     const teams = [Set.of("anna"), Set.of("liam", "mei")]
-    print(teams.max_by(t => t))         // error: type-mismatch
+    print(teams.max_by(t => t))         // error: operators
 }

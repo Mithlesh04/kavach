@@ -38,7 +38,7 @@ fn math(call: GrpcCall) -> GrpcReply {
     }
 }
 
-fn ask(method: String, message: Bytes) -> String ! GrpcError {
+fn ask_server(method: String, message: Bytes) -> String ! GrpcError {
     match math(GrpcCall(method: method, message: message, messages: [message])) {
         GrpcReply.Message(data) => (try grpc.decode<Answer>(data)).text,
         GrpcReply.Failed(code, message) => `failed {code}: {message}`,
@@ -47,7 +47,7 @@ fn ask(method: String, message: Bytes) -> String ! GrpcError {
 }
 
 fn main() ! GrpcError {
-    print(try ask("/calc.Math/Square", grpc.encode(Num(n: 12))))
-    print(try ask("/calc.Math/Greet", grpc.encode(Name(text: "anna"))))
-    print(try ask("/calc.Math/Cube", grpc.encode(Num(n: 3))))
+    print(try ask_server("/calc.Math/Square", grpc.encode(Num(n: 12))))
+    print(try ask_server("/calc.Math/Greet", grpc.encode(Name(text: "anna"))))
+    print(try ask_server("/calc.Math/Cube", grpc.encode(Num(n: 3))))
 }

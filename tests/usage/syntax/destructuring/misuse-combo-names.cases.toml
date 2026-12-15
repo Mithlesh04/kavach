@@ -98,7 +98,7 @@ type Order {
 ''', '''
     const order = Order(id: 7, lines: ["soda"]).freeze()
     let Order(id, lines) = order
-    lines.push("muffin")      // error: type-mismatch
+    lines.push("muffin")      // error: cannot-change
     print(id, lines)''', '''
     const order = Order(id: 7, lines: ["soda"]).freeze()
     const Order(id, lines) = order

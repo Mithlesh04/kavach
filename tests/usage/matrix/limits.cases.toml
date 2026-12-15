@@ -17,4 +17,5 @@ fn main() {{
 '''
 expect_output = ["[[{min}, {max}]]", "[1, 2]"]
 rows_from = "values"
-where = { family = "int" }
+# Every `int` type but the range one, which no matrix takes (14.33).
+where = { type = ["Int8", "Int16", "Int32", "Int", "UInt8", "UInt16", "UInt32", "UInt64", "Int<bits: 12>", "UInt<bits: 12>"] }

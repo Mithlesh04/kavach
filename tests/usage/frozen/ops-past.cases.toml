@@ -9,7 +9,7 @@ template = '''
 fn main() {
     let list = [1, 2].freeze()
     let stock = {"pen": 2}.freeze()
-    {code}      // error: type-mismatch
+    {code}      // error: cannot-change
     print(list, stock)
 }
 '''

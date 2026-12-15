@@ -11,7 +11,7 @@
 
 use std.json
 
-type Window {
+type Section {
     name: String
     span: Range<Int>
 }
@@ -21,7 +21,7 @@ fn total(r: Range<Int>) -> Int {
 }
 
 fn main() {
-    const w = Window(name: "w", span: 2..5)
+    const w = Section(name: "w", span: 2..5)
     print(total(w.span))
     print(json.stringify(w))
 }

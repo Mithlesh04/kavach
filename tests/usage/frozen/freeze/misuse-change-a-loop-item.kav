@@ -13,7 +13,7 @@ fn main() {
     const grid = [[1, 2], [3]].freeze()
     for row in grid {
         let row_copy = row
-        row_copy.push(0)              // error: type-mismatch
+        row_copy.push(0)              // error: cannot-change
         print(row_copy)
     }
 }

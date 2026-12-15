@@ -5,7 +5,6 @@ about = "`and`, `or` and `not` together with {with}."
 spec = "1.8, 2.15, 4.2, 4.4, 14.2"
 since = "1.0.0"
 source = "ai"
-known_bug = { "short-circuit-guards-an-index" = "`and` doesn't keep a known index on its right from being refused (spec 1.8)" }
 uses = "list.filter, list.any, for, if let, operator.is"
 template = '''
 {top}fn main() {

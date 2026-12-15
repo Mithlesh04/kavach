@@ -16,7 +16,7 @@ type Order {
 }
 
 fn note_length(order: Order) -> Int {
-    order.note?.trim()?.len() ?? 0
+    order.note?.trim().len() ?? 0
 }
 
 fn main() {

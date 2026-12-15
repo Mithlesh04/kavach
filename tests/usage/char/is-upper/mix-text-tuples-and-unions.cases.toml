@@ -32,7 +32,7 @@ rows = [
 ''', '''    print("I met Anna today".words().map(kind))''', '["pronoun", "word", "name", "word"]'],
   ["optional-chain-from-a-dict", "is_upper is called through a chain of ?. from a dict's get, and ?? gives false for a missing key.", "14.2, 2.2, 2.7, 1.7", "dict.get, operator.optional-chain, string.chars, list.first, operator.default, for", "", '''    const owners = {"paris": "Anna", "lisbon": "liam"}
     for city in ["paris", "lisbon", "berlin"] {
-        const capital = owners.get(city)?.chars()?.first()?.is_upper()
+        const capital = owners.get(city)?.chars().first()?.is_upper()
         print(`{city}: {capital ?? false}`)
     }''', "paris: true\nlisbon: false\nberlin: false"],
   ["tuple-taken-apart", "A function gives the counts of is_upper and is_lower as a tuple, taken apart with const and printed whole.", "14.2, 2.3, 1.12, 1.11", "tuple, destructuring, char.is_lower, list.count, string.chars, lambda", '''fn cases(text: String) -> (Int, Int) {

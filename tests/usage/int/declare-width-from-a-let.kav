@@ -13,6 +13,6 @@
 
 fn main() {
     let width = 12
-    const value: UInt<bits: width> = 7       // error: check
+    const value: UInt<bits: width> = 7       // error: literal
     print(value)
 }

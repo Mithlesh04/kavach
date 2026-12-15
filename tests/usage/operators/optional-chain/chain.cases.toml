@@ -18,9 +18,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "why"]
 rows = [
-  ["then-another-method", "note(true)?.trim()?.upper()", "TEA", "trimmed, then in capitals"],
-  ["three-steps", "note(true)?.trim()?.upper()?.len()", "3", "each step through `?.`"],
-  ["none-stops-the-chain", "note(false)?.trim()?.upper()?.len()", "none", "the first `none` is the result"],
+  ["then-another-method", "note(true)?.trim().upper()", "TEA", "trimmed, then in capitals"],
+  ["three-steps", "note(true)?.trim().upper().len()", "3", "one `?.` covers the whole chain"],
+  ["none-stops-the-chain", "note(false)?.trim().upper().len()", "none", "the first `none` is the result"],
   ["then-a-default-then-a-method", "(note(false)?.trim() ?? \"milk\").upper()", "MILK", "the default, then a plain call"],
   ["then-compared", "note(true)?.trim() == \"tea\"", "true", "an optional compares with a plain value"],
 ]

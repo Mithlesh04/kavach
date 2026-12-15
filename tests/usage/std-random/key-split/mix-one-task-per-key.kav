@@ -15,7 +15,7 @@ fn simulate(key: random.Key) -> Float {
 }
 
 fn run(seed: Int) -> [Float] {
-    const tasks = random.key(seed).split(4).map(k => spawn cores simulate(k))
+    const tasks = [for k in random.key(seed).split(4) { spawn cores simulate(k) }]
     tasks.map(t => t.wait() catch -1.0)
 }
 

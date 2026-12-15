@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: a number parameter isn't worked out from a String<max: n> argument (spec 2.9)
 // Uses: generics, let, const, for, if, string.words, string.bytes, bytes.len, template, operator.compound-assignment
 // expect output: soda and
 // expect output: muffins for

@@ -26,7 +26,7 @@ t = [
 form = [
   { name = "as a parameter",      body = "print(count({t.range}))",                                          decl = "fn count(r: Range<{t.type}>) -> Int {{\n    r.len()\n}}\n\n" },
   { name = "as a result",         body = "print(span().len())",                                             decl = "fn span() -> Range<{t.type}> {{\n    {t.range}\n}}\n\n" },
-  { name = "in a record field",   body = "print(Window(span: {t.range}).span.len())",                       decl = "type Window {{\n    span: Range<{t.type}>\n}}\n\n" },
+  { name = "in a record field",   body = "print(Section(span: {t.range}).span.len())",                       decl = "type Section {{\n    span: Range<{t.type}>\n}}\n\n" },
   { name = "in a list",           body = "const spans: [Range<{t.type}>] = [{t.range}]\n    print(spans[0].len())", decl = "" },
   { name = "as a dict value",     body = "const spans: {{String: Range<{t.type}>}} = {{\"a\": {t.range}}}\n    print(spans[\"a\"]?.len())", decl = "" },
 ]

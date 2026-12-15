@@ -26,6 +26,6 @@ rows = [
   ["null", 'const fallback = "guest"', 'const nickname: String? = null', 'const nickname: String? = none', 'print(nickname ?? fallback)', "not-kavach", "A C# habit: `null` is refused; a missing value is `none`, and `??` works as in C#."],
   ["count-property", 'const items = ["pen", "ink"]', 'print(items.Count)', 'print(items.len())', 'print(items)', "not-kavach", "A C# habit: a list has no `Count`; its size is the method `len()`."],
   ["to-upper", 'const code = "abc"', 'print(code.ToUpper())', 'print(code.upper())', 'print(code)', "not-kavach", "A C# habit: text has no `ToUpper`; method names are snake_case, and Kavach's is `upper()`."],
-  ["double-type", 'const qty = 2', 'const rate: double = 0.5', 'const rate: Float = 0.5', 'print(rate, qty)', "unknown-name", "A C# habit: `double` is no Kavach type; a 64-bit float is `Float`."],
+  ["double-type", 'const qty = 2', 'const rate: double = 0.5', 'const rate: Float = 0.5', 'print(rate, qty)', "not-kavach", "A C# habit: `double` is no Kavach type; a 64-bit float is `Float`."],
   ["console-writeline", "const total = 42", "Console.WriteLine(total)", "print(total)", "print(total + 1)", "not-kavach", "A C# habit: `Console.WriteLine` is refused; Kavach writes a line with `print`."],
 ]

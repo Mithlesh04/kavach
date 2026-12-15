@@ -45,7 +45,7 @@ rows = [
 
 ''', '''    const accounts = [Account(login: "anna", nick: "a_1"), Account(login: "liam", nick: none)]
     for a in accounts {
-        const clean = a.nick?.chars()?.all(c => c.is_alphanumeric()) ?? true
+        const clean = a.nick?.chars().all(c => c.is_alphanumeric()) ?? true
         print(`{a.login}: {clean}`)
     }''', "anna: false\nliam: true"],
   ["spawned-task", "A spawned task counts the letters and digits of a text with is_alphanumeric, and wait gives the count.", "14.2, 9.1", "spawn, task.wait, catch, list.count, string.chars, lambda", '''fn clean_count(text: String) -> Int {
