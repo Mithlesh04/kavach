@@ -1,0 +1,31 @@
+// Rule: A function with `->` can't end with a loop that can end: a `while` with a test, a `for`, or a `while true` that a `break` leaves.
+// Spec: 4.1
+// expect compile error
+
+fn tested(n: Int) -> Int {       // error: `tested` must return `Int`, but its last line has no value
+    while n > 3 { return n }
+}
+
+fn counted(n: Int) -> Int {      // error: `counted` must return `Int`, but its last line has no value
+    for i in 0..n { return i }
+}
+
+fn left(n: Int) -> Int {         // error: `left` must return `Int`, but its last line has no value
+    while true {
+        if n == 0 { break }
+        return n
+    }
+}
+
+fn left_by_name(n: Int) -> Int {    // error: `left_by_name` must return `Int`, but its last line has no value
+    outer: while true {
+        while true {
+            if n == 0 { break outer }
+            return n
+        }
+    }
+}
+
+fn main() {
+    print(tested(4) + counted(1) + left(1) + left_by_name(1))
+}

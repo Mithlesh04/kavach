@@ -26,6 +26,26 @@ fn sign(n: Int) -> Int {
 }
 ```
 
+The same holds for every path to the end of a function with `->`, and of a block whose value is used: it gives a value, or leaves with `return`, `fail`, `panic`, `break` or `continue`. A path that ends with a `const`, an assignment or a loop that can end gives none, and is a compile error. `while true` and `for i in 0..infinity` with no `break` out of them never end, so nothing is needed after them.
+
+```kavach
+fn size(n: Int) -> String {
+    if n > 9 {
+        const big = n          // error: this branch ends here without a `String`
+    } else {
+        "small"
+    }
+}
+
+fn first_square_over(n: Int) -> Int {
+    let i = 0
+    while true {               // never ends but by its `return`
+        i += 1
+        if i * i > n { return i * i }
+    }
+}
+```
+
 ## 4.2 if let
 
 Runs a block only when an optional has a value:

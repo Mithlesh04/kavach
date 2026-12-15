@@ -1,0 +1,72 @@
+// Rule: Nothing is needed after `while true` or `for i in 0..infinity` with no `break` out of it, as the code never comes there.
+// Spec: 4.1
+// expect output: 4
+// expect output: 6
+// expect output: 3
+// expect output: 10
+// expect output: small
+// expect output: 5
+// expect output: 2
+
+fn root_over(n: Int) -> Int {
+    let i = 0
+    while true {
+        i += 1
+        if i * i > n { return i }
+    }
+}
+
+fn even_from(n: Int) -> Int {
+    for i in n..infinity {
+        if i % 2 == 0 { return i }
+    }
+}
+
+// A `break` of a loop inside leaves only that one.
+fn summed(n: Int) -> Int {
+    let total = 0
+    while true {
+        for i in 0..9 {
+            if i > 2 { break }
+            total += i
+        }
+        if total >= n { return total }
+    }
+}
+
+fn in_a_branch(n: Int) -> Int {
+    let m = n
+    if n > 9 {
+        while true {
+            m -= 1
+            if m % 10 == 0 { return m }
+        }
+    } else {
+        n
+    }
+}
+
+fn size(n: Int) -> String {
+    if n > 9 { return "big" } else if n > 0 { return "small" } else { panic("none") }
+}
+
+fn each(f: fn(Int) -> Int) -> Int {
+    f(4)
+}
+
+fn main() {
+    print(root_over(9))
+    print(even_from(5))
+    print(summed(3))
+    print(in_a_branch(15))
+    print(size(4))
+    print(each(n => {
+        let m = n
+        while true {
+            m += 1
+            if m > n { return m }
+        }
+    }))
+    const left = if size(1) == "small" { 2 } else { while true { panic("no") } }
+    print(left)
+}

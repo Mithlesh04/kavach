@@ -25,6 +25,7 @@ pub mod loop_fields;
 pub mod loop_lens;
 pub mod moves;
 pub mod nan_watch;
+pub mod no_result;
 pub mod par;
 pub mod pass_set;
 pub mod prefetch;

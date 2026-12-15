@@ -1,0 +1,54 @@
+// Rule: Every path to the end of a function with `->` gives its value or leaves: a branch that ends with a `const`, an assignment or a loop that can end gives none.
+// Spec: 4.1
+// expect compile error
+
+fn size(n: Int) -> String {
+    if n > 9 {
+        const _big = n         // error: this branch ends here without a `String`
+    } else {
+        "small"
+    }
+}
+
+fn counted(n: Int) -> Int {
+    let i = 0
+    if n > 9 {
+        i = n                  // error: this branch ends here without an `Int`
+    } else if n > 5 {
+        return i
+    } else {
+        panic("too small")
+    }
+}
+
+fn first(xs: [Int]?) -> Int {
+    if let items = xs {
+        for x in items { return x }    // error: this branch ends here without an `Int`
+    } else {
+        return 0
+    }
+}
+
+fn nested(n: Int) -> String {
+    match n {
+        0 => return "none"
+        _ => {
+            if n > 0 { return "some" }    // error: this `if` has no `else`, so it has no `String` when its test fails
+        }
+    }
+}
+
+fn main() {
+    // The other branch says what the lambda gives.
+    print([1, 2].map(n => {
+        if n > 1 {
+            const _big = n     // error: this branch ends here without a `String`
+        } else {
+            "small"
+        }
+    }))
+    print(size(1))
+    print(counted(6))
+    print(first([3]))
+    print(nested(2))
+}

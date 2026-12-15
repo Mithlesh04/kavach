@@ -439,6 +439,7 @@ impl Checker<'_> {
             return Ty::Unit;
         }
         if let Some(t) = expected {
+            self.check_branch_end(e, &types, t);
             self.check_else(e, t);
             return t.clone();
         }

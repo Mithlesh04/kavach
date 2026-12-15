@@ -29,6 +29,10 @@ pub(crate) fn finish(
     FuncId,
     kavach_passes::gpu_later::Notes,
 ) {
+    // First, as the passes below keep what a program does.
+    functions
+        .iter_mut()
+        .for_each(kavach_passes::no_result::stop_without_result);
     let error_ty = l.error_type();
     let mut scoped: Vec<(usize, RtOp, String)> = Vec::new();
     for (i, (f, _)) in l.fns.iter().enumerate() {

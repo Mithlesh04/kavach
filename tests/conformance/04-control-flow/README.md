@@ -7,6 +7,9 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.1 | [conditions-must-be-bool.kav](conditions-must-be-bool.kav) | Conditions must be Bool; there is no truthiness. | compile error |
 | 4.1 | [if-is-an-expression.kav](if-is-an-expression.kav) | `if` is an expression; `else if` chains are allowed. | runs |
 | 4.1 | [an-if-whose-value-is-used-needs-else.kav](an-if-whose-value-is-used-needs-else.kav) | An `if` whose value is used needs an `else`, also as the last line of a function with `->`, even when it ends in a `return`. | compile error |
+| 4.1 | [a-branch-that-ends-without-its-value-is-refused.kav](a-branch-that-ends-without-its-value-is-refused.kav) | Every path to the end of a function with `->` gives its value or leaves: a branch that ends with a `const`, an assignment or a loop that can end gives none. | compile error |
+| 4.1 | [a-loop-that-can-end-gives-no-value.kav](a-loop-that-can-end-gives-no-value.kav) | A function with `->` can't end with a loop that can end: a `while` with a test, a `for`, or a `while true` that a `break` leaves. | compile error |
+| 4.1 | [an-endless-loop-may-end-a-function.kav](an-endless-loop-may-end-a-function.kav) | Nothing is needed after `while true` or `for i in 0..infinity` with no `break` out of it, as the code never comes there. | runs |
 | 4.1 | [condition-with-equals-is-an-error.kav](condition-with-equals-is-an-error.kav) | A condition written with `=` is a compile error that says to write `==`. | compile error |
 | 4.2 | [if-let.kav](if-let.kav) | `if let` runs a block only when an optional has a value. | runs |
 | 4.3 | [match-must-cover-every-case.kav](match-must-cover-every-case.kav) | A match must cover every possible case. | compile error |

@@ -232,7 +232,7 @@ impl Checker<'_> {
             (StmtKind::Expr(e), None) => self.value(e, None),
             _ => {
                 self.stmt(last);
-                Ty::Unit
+                crate::branch_values::end_of(last)
             }
         }
     }

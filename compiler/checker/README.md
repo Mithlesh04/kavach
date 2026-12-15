@@ -81,7 +81,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/iface_bounds.rs` | Interface bounds (spec 2.9) at a call, where a generic type is made, and where it is written with its arguments: met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
 | `src/type_args.rs` | Type arguments that must be known (spec 2.9): written in a signature (`Pair<Int>`, not `Pair`), and worked out or written at each call of a generic function |
 | `src/construct.rs` | Making records and variants: named arguments, type arguments, number bounds (spec 2.4) |
-| `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2) |
+| `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2), so never a part of `self` (2.5) or a value nothing keeps |
 | `src/numbers.rs` | Number bounds: `T: Number` and `T: Floating`, `T(x)`, literals of type `T`, and the check that each call and value gives a number type (spec 2.9) |
 | `src/methods.rs` | Method calls: a type's own, built-ins, `.timeout(d)`, and fields holding functions (spec 3.4) |
 | `src/collection_ext.rs` | Methods added to lists, dicts, sets and rings with `extend<T> [T]` (spec 2.5) |
@@ -94,7 +94,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/list_keys.rs` | Indexing a program's own type with a key of any length, `t[1, #1]`, or with more than one `Index` (spec 2.16, decision 0136) |
 | `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe`; and the check that raw memory is used only there |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
-| `src/branch_values.rs` | What the branches of an `if`, `if let` or `match` whose value is used give together: an `if` needs its `else` (spec 4.1), `none` in one branch makes the value optional (2.7) |
+| `src/branch_values.rs` | What the branches of an `if`, `if let` or `match` whose value is used give together: an `if` needs its `else`, and each branch ends with its value or leaves (spec 4.1), `none` in one branch makes the value optional (2.7) |
 | `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them, and fields taken by name or by place, not both (spec 4.3) |
 | `src/read_only.rs` | `pub(read)` fields (spec 10.1): changing one outside its type's module is refused |
