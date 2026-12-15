@@ -68,11 +68,11 @@ Because Kavach signatures carry errors, capabilities and contracts, the outline 
 kavach context orders.refund --budget 2000
 ```
 
-Returns the full code of `orders.refund`, plus the outline (13.3) of everything it uses: the types it reads, the functions it calls, the capabilities it touches. It ranks what matters most and stops at the token budget. One call replaces the five to twenty file reads an assistant would otherwise make.
+Returns the full code of `orders.refund`, plus the outline (13.3) of everything it uses: the types it reads, the functions it calls, the capabilities it touches. It ranks what matters most and stops at the token budget. The code of `orders.refund` itself is always given whole: when it alone passes the budget, nothing else comes with it, and the last line names what was left out (`// left out to fit 200 tokens: Order, pay`). One call replaces the five to twenty file reads an assistant would otherwise make.
 
 ## 13.5 Edit by name, not by text: `kavach edit`
 
-*Not built yet* (Phase 3, 13.11): `kavach edit` and `kavach rename`. Today they give "unknown command".
+*Not built yet* (Phase 3, 13.11): `kavach edit` and `kavach rename`. Today they give "unknown command" (10.5).
 
 The assistant writes only the new code. It never repeats unchanged lines to place an edit:
 
@@ -82,7 +82,8 @@ kavach edit add-field Order "discount: Decimal = 0"   # add a field
 kavach rename Order.amount total                       # rename everywhere, safely
 ```
 
-- An edit is checked before it is saved. If it breaks the build, nothing is written and the errors come back (13.6).
+- An edit, and a `rename`, is checked before it is saved. If it breaks the build, nothing is written and the errors come back (13.6).
+- `add-field` puts the field last, after the type's other fields and before its invariants and methods.
 - `rename` and other refactors update every use across the workspace, using the resolver, not text replacement.
 
 ## 13.6 Errors that carry their fix
@@ -127,6 +128,11 @@ kavach check --format json
 |---|---|---|
 | An argument of the wrong type | `type-mismatch` | `half("4")` |
 | An argument missing or extra, or a name no parameter has | `arguments` | `half(4, 2)` |
+| A function given where its type doesn't fit: too many parameters, another type | `type-mismatch` | `memo.new(f)` with an `f` of two parameters (14.37) |
+| A function that can fail given where one that can't is asked for | `can-fail` | `memo.new(load)` with `fn load(p: String) -> Text ! Error` (3.4) |
+| A value of a function that isn't one, called | `type-mismatch` | `total(3)` where `total` is an `Int` |
+| A type with no JSON schema given to `ask<T>` or `json.schema<T>` | `type-mismatch` | `ask<Bytes>`, or a record that holds itself (8.4, 2.12) |
+| A stream printed, compared or indexed | `type-mismatch` | `print(s)`: write `s.to_list()` (2.22) |
 | The two sides of an operator of different types | `type-mismatch` | `"Total: " + 5` |
 | A value that isn't a `Bool` in a condition or for `and`, `or`, `not` | `type-mismatch` | `if queue`, `not queue` (4.1) |
 | An optional where its value is needed | `type-mismatch` | `xs.first() + 1` (13.12) |
@@ -134,6 +140,7 @@ kavach check --format json
 | A whole-number literal where a `Float` is needed | `type-mismatch` | `const ratio: Float = 2`: write `2.0` (2.1) |
 | A `Char` given to `push` on a `TextBuilder` | `type-mismatch` | `b.push('a')`: write `b.push_char('a')` (2.18) |
 | An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts, `==` on a stream (2.22); `2.0 * m` on a matrix (2.16) |
+| Items or a key with no order, where one is asked for | `operators` | `max_by(p => p)` on records, `<` on optionals (1.8, 14.2) |
 | `x % 2 == 1` on a signed number (a warning) | `operators` | `if n % 2 == 1` (1.8) |
 | `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
@@ -155,10 +162,26 @@ kavach check --format json
 | A frozen value changed | `cannot-change` | `limits["cpu"] = 4` (2.20) |
 | A key given to `unfreeze` of a value with none, or left out for a sealed one | `arguments` | `limits.unfreeze(key: k)` (2.20) |
 | `fail` with a value that isn't of the function's error type; a `catch` handler that gives a value of another type | `type-mismatch` | `fail 3` in `fn f() ! AgeError` (5.1) |
+| A count of cores or threads below 1 | `wrong-place` | `on cores(0)` (4.9) |
+| A `Shared`, or a value that holds one, as a module constant | `wrong-place` | `const m = memo.new(f)` (1.13) |
+| An `extend` of a list, dict, set or ring of one written item type | `wrong-place` | `extend [Int] { … }`: write `extend<T> [T]` (2.5) |
+| `deprecated` before anything but a `fn` | `wrong-place` | `deprecated "…"` before a `const` (12.6) |
+| `with X = real` on a capability other than `Ai` | `arguments` | `with Window = real` (11.8) |
+| `try` in a function whose error type doesn't hold the call's error | `can-fail` | `try load()` of a `LoadError` in `fn f() ! SaveError` (5.2) |
+| A variant the value's union doesn't have, or of another union, in a `catch` or `match` | `unknown-name`, `type-mismatch` | `Status.Late`; `SaveError.Full` on a `LoadError` (2.6) |
+| A method used as a value, without its `()` | `no-field` | `id.version`: write `id.version()` |
+| A function in a contract that uses a capability | `contract` | `ensure shown(result)` where `shown` prints (7.5) |
 | A `fn` declared inside a function's body | `wrong-place` | `fn main() { fn double(n: Int) -> Int { n * 2 } }`: write `const double = (n: Int) => n * 2`, or move `fn double` to the top of the file (3.1) |
+| A type's width out of 1 to 65,535, or a range that holds no value | `literal` | `Int<bits: 70_000>`, `Int<range: 5..5>` (2.1) |
+| A type's number without its name, or missing | `arguments` | `Grid<Float, 2, 3>`, `Grid<Float>`: write `Grid<Float, rows: 2, cols: 3>` (2.9) |
+| A type's number known only while running | `literal` | `Bytes<len: n>` with `n` a `let` or a parameter (2.9) |
 | A `Decimal`'s `digits` or `places` out of its range | `check` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
 | A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
+| A fraction before a `Duration`'s unit | `literal` | `1.5.seconds`: write `1500.ms` (14.4) |
+| A `Model`'s `max_tokens` or `retries` out of its range | `literal` | `max_tokens: 200_000` (8.4) |
+| A port out of 1 to 65535 in `uses Net(…)` | `literal` | `uses Net(port: 70_000)` (8.1) |
+| A host, port or folder in `uses` that isn't written as plain text or a number | `capability` | `uses Net(host: h)` (8.1) |
 | A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |
 | A typed constant whose value overflows | `always-fails` | `const big: Int = 9223372036854775807 + 1` |
 | A loop over `0..=xs.len()` that reads `xs[i]` (a warning) | `always-fails` | `for i in 0..=xs.len()` (4.4) |
@@ -169,7 +192,7 @@ kavach check --format json
 | A `pub(read)` field changed outside its type's module: assigned, changed in place, passed `inout` or set with `with` | `private` | `a.balance = 100`, `a.history.push(3)` (10.1) |
 | A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |
 | A `select` arm whose wait isn't `take()` or `put(v)`; a `select` with no wait, two `after`s or two `else`s; an `else` with no `Taken.Item(…)` arm; a pattern that may not match; a pattern on a `put` | `select` | `select { r.try_take() => … }` (9.10) |
-| A value, call or capability a board doesn't have, in a project built for a board | `board` | `const xs = [1, 2, 3]` (10.19) |
+| A value, call or capability a board doesn't have, in a project built for a board | `board` | `xs.push(4)` on a list without a `max` (10.19) |
 | A contract in the wrong place: `require` or `ensure` in a body, `invariant` in a function or before a field, a clause out of order around a `require` or `ensure`, a contract or an `example` on a method with no body | `contract` | `ensure` before `uses` (7.8) |
 
 **Habits from other languages.** Each is a `not-kavach` error whose message names Kavach's way. A word is refused only where it is the habit: `public fn` is refused, and a variable named `public` or `console` is the program's own.
@@ -191,6 +214,7 @@ kavach check --format json
 | `import`, `#include` | `import json` | `use std.json` (10.2) |
 | `def`, `elif` | `def total(xs):` | `fn`, `else if` (3.1, 4.1) |
 | Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
+| A dict in brackets | `["Anna": 31]`, `[:]` | `{"Anna": 31}`, `{:}` (2.2) |
 | A function for what is a method or a conversion | `len(xs)`, `sorted(xs)`, `reversed(xs)`, `abs(x)`, `min(a, b)`, `append(xs, x)`, `str(x)`, `int(x)` | `xs.len()`, `xs.sort()`, `xs[::-1]`, `x.abs()`, `a.min(b)`, `xs.push(x)`, `String(x)`, `Int(x)` |
 | f-strings, `r"…"`, `"""` | `f"{n} cups"` | `` `{n} cups` `` (1.7) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |
