@@ -1,0 +1,37 @@
+// Rule: `pop`, `remove` and `remove_many` on a list may stand alone on a line: they are called for the change, so what they take out may be left unused, and it is let go there.
+// Spec: 3.7, 2.2, 6.1
+// expect output: drop first
+// expect output: 2
+// expect output: ["c, a longer piece of text"]
+// expect output: {"small": [2]}
+// expect output: end
+// expect output: drop second
+// expect output: drop third
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn trim(inout words: [String]) {
+    words.pop()
+    if words.len() > 2 {
+        words.remove_many(0..2)
+    }
+}
+
+fn main() uses Console {
+    let guards = [Guard(name: "first"), Guard(name: "second"), Guard(name: "third")]
+    guards.remove(0)
+    print(guards.len())
+    let words = ["a", "b", "c, a longer piece of text", "d"]
+    trim(words)
+    print(words)
+    let groups = {"small": [1, 2]}
+    groups["small"].remove(0)
+    print(groups)
+    print("end")
+}

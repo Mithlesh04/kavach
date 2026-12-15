@@ -27,6 +27,8 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.5 | [signature-order-is-fixed.kav](signature-order-is-fixed.kav) | The parts of a signature always come in the same order: ->, !, uses, require, ensure, example. | compile error |
 | 3.7 | [discard-with-underscore.kav](discard-with-underscore.kav) | `const _ =` throws a value away on purpose. | runs |
 | 3.7 | [unused-result-is-an-error.kav](unused-result-is-an-error.kav) | A call's value must be used or discarded with `const _ =`. | compile error |
+| 3.7, 2.2, 6.1 | [what-a-list-method-takes-out-may-be-left-unused.kav](what-a-list-method-takes-out-may-be-left-unused.kav) | `pop`, `remove` and `remove_many` on a list may stand alone on a line: they are called for the change, so what they take out may be left unused, and it is let go there. | runs |
+| 3.7, 14.2 | [a-changed-copy-must-be-used.kav](a-changed-copy-must-be-used.kav) | A method that gives a new value and changes nothing, and one whose result says what happened, must be used: only `update` and a list's `pop`, `remove` and `remove_many` may be left. | compile error |
 | 3.7 | [a-number-on-its-own-line-is-unused.kav](a-number-on-its-own-line-is-unused.kav) | A number literal on a line of its own is a value that is not used. | compile error |
 | 3.8, 5.6 | [stack-overflow-panics.kav](stack-overflow-panics.kav) | Running out of stack is a panic, at the line of the call that went too deep. | panic |
 | 3.8, 5.6 | [stack-overflow-through-failing-calls-panics.kav](stack-overflow-through-failing-calls-panics.kav) | Running out of stack through calls to a function that can fail is the same panic, at the line of the call that went too deep. | panic |

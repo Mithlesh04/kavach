@@ -213,7 +213,7 @@ kavach check --format json
 | `class`, `extends` | `class Dog extends Pet` | a record type, and an interface (2.4, 2.8) |
 | `public`, `private` | `public fn total()` | `pub fn total()`; the rest is private (10.1) |
 | `import`, `#include` | `import json` | `use std.json` (10.2) |
-| `del` | `del xs[0]`, `del ages["anna"]` | `const _ = xs.remove(0)`, `ages.remove("anna")` (2.2) |
+| `del` | `del xs[0]`, `del ages["anna"]` | `xs.remove(0)`, `ages.remove("anna")` (2.2) |
 | `def`, `elif` | `def total(xs):` | `fn`, `else if` (3.1, 4.1) |
 | Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
 | A dict in brackets | `["Anna": 31]`, `[:]` | `{"Anna": 31}`, `{:}` (2.2) |

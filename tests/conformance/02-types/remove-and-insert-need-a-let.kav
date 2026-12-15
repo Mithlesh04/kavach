@@ -4,8 +4,8 @@
 
 fn main() {
     const fixed = [1, 2, 3]
-    const _ = fixed.remove(0)         // error: `remove` changes `fixed`, but it is a `const`
-    const _ = fixed.remove_many([1])  // error: `remove_many` changes `fixed`, but it is a `const`
+    fixed.remove(0)         // error: `remove` changes `fixed`, but it is a `const`
+    fixed.remove_many([1])  // error: `remove_many` changes `fixed`, but it is a `const`
     fixed.insert(0, 4)      // error: `insert` changes `fixed`, but it is a `const`
     print(fixed)
 }

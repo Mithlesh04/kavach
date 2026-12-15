@@ -70,6 +70,20 @@ fn several(base: &Expr, method: &str, args: &[Arg]) -> String {
 }
 
 impl Checker<'_> {
+    /// Whether `e` is `xs.pop()`, `xs.remove(at)` or
+    /// `xs.remove_many(places)` on a list: called for the change, so what
+    /// was taken out may be left unused (spec 3.7, 14.2).
+    pub(crate) fn taken_out(&self, e: &Expr) -> bool {
+        let ExprKind::Call { callee, .. } = &e.kind else {
+            return false;
+        };
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return false;
+        };
+        (self.type_at(base.span))
+            .is_some_and(|t| crate::catalog::takes_out(&self.inf.resolve(&t), &name.name))
+    }
+
     fn whole_number(&self, t: &Ty) -> bool {
         match t {
             Ty::Var(v) => self.inf.kind(*v) == VarKind::IntLiteral,

@@ -4,20 +4,20 @@
 
 fn shorter(xs: [Int]) -> [Int] {
     let rest = xs
-    const _ = rest.remove(-1)             // error: index -1 is out of range
-    const _ = rest.remove_many([2, 2])    // error: `remove_many` was given position 2 twice
+    rest.remove(-1)             // error: index -1 is out of range
+    rest.remove_many([2, 2])    // error: `remove_many` was given position 2 twice
     rest
 }
 
 fn main() {
     let xs = [1, 2, 3]
-    const _ = xs.remove(0)
-    const _ = xs.remove(2)                // error: index 2 is out of range: the list has 2 items
+    xs.remove(0)
+    xs.remove(2)                // error: index 2 is out of range: the list has 2 items
     let ys = [1, 2, 3]
     ys.insert(3, 4)
     ys.insert(5, 6)             // error: index 5 is out of range: the list has 4 items
     let zs = [1, 2, 3]
-    const _ = zs.remove_many(1..4)        // error: index 3 is out of range: the list has 3 items
+    zs.remove_many(1..4)        // error: index 3 is out of range: the list has 3 items
     let ws = [1, 2, 3]
     ws.swap(0, 3)               // error: index 3 is out of range: the list has 3 items
     print(shorter(xs))

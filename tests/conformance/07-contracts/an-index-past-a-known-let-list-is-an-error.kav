@@ -6,7 +6,7 @@ fn main() {
     let xs = [1, 2, 3]
     xs.push(4)
     print(xs[3])
-    const _ = xs.pop()
+    xs.pop()
     print(xs[3])                        // error: index 3 is out of range: the list has 3 items
     let recent: [Int]<max: 2> = [1]
     recent.push(2)

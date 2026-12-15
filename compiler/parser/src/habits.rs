@@ -88,7 +88,7 @@ impl Parser<'_> {
                 "Kavach has no `throw` or `raise`: write `fail`, as in `fail Empty`, and `catch` after the call (spec 5)"
             }
             (TokenKind::Ident, "del") if next == TokenKind::Ident => {
-                "Kavach has no `del`: write `const _ = xs.remove(at)` to take an item out of a list by its position, or `ages.remove(key)` to take a key out of a dict (spec 2.2)"
+                "Kavach has no `del`: write `xs.remove(at)` to take an item out of a list by its position, or `ages.remove(key)` to take a key out of a dict (spec 2.2)"
             }
             (TokenKind::Ident, "except") if matches!(next, TokenKind::Ident | TokenKind::Colon) => {
                 "Kavach has no `except`: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)"

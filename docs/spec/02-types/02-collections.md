@@ -176,7 +176,7 @@ const late = queue.remove(5)           // compile error: index 5 is out of range
 ```
 
 - **A position out of range panics** with the message `xs[i]` gives, and the list doesn't change. So does one below 0: positions count from the start (2.19), and `#k` is written only in brackets. The last item is `xs.pop()`.
-- What they give back must be used, as any result (3.7): `const _ = xs.remove(at)` throws the item away on purpose.
+- What `remove` and `remove_many` give back may be left unused, as what `pop` gives may (3.7): `xs.remove(at)` alone on a line deletes the item.
 - **All the positions of `remove_many` mean the list as it was before the call**, so nothing shifts in between. On `["a", "b", "c", "d", "e"]`, `remove_many([1, 3])` takes `"b"` and `"d"`, while `remove(1)` and then `remove(3)` take `"b"` and `"e"`.
 - **`remove_many` is all or nothing.** Every position is checked first: one out of range, or the same one twice, panics and leaves the list as it was. An empty list or range takes nothing and gives `[]`.
 - A position that is certain to be wrong, from known values (1.8), is a compile error (`always-fails`, 7.7).
@@ -188,7 +188,7 @@ const late = queue.remove(5)           // compile error: index 5 is out of range
 ```kavach
 let names = ["Anna", "Liam", "Maria"]
 if let at = names.index_of("Liam") {
-    const _ = names.remove(at)         // names is now ["Anna", "Maria"]
+    names.remove(at)                   // names is now ["Anna", "Maria"]
 }
 ```
 

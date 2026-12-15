@@ -1,0 +1,22 @@
+// Rule: A method that gives a new value and changes nothing, and one whose result says what happened, must be used: only `update` and a list's `pop`, `remove` and `remove_many` may be left.
+// Spec: 3.7, 14.2
+// expect compile error
+
+type Bag {
+    items: [Int]
+
+    fn remove(self, n: Int) -> Int {
+        self.items.len() - n
+    }
+}
+
+fn main() {
+    const names = ["Anna", "Liam"]
+    names.filter(n => n != "Liam")      // error: is unused
+    names.sort()                        // error: is unused
+    const hits = Shared(0)
+    hits.update_with(n => (n + 1, n))   // error: is unused
+    const bag = Bag(items: [1])
+    bag.remove(1)                       // error: is unused
+    print(names)
+}

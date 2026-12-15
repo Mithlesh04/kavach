@@ -211,7 +211,13 @@ print("done")          // fine: print returns nothing
 
 A forgotten result is a common bug, for example making an updated copy with `order with { … }` and never using it. Errors are stricter still: they must be handled (chapter 5).
 
-The one exception is `Shared.update`, whose new value may be left unused: `counter.update(n => n + 1)` (6.2).
+The exceptions are methods called for the change they make, whose result is an extra: `Shared.update` (6.2), and a list's `pop`, `remove` and `remove_many`. [14.2](14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types) lists them:
+
+```kavach
+queue.remove(0)                  // fine: the item is gone, and nobody needs it
+counter.update(n => n + 1)       // fine: the new value isn't needed
+names.filter(n => n != "Liam")   // error: the result is unused, and `names` didn't change
+```
 
 ## 3.8 Recursion
 

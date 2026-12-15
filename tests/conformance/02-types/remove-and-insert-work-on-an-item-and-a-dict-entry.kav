@@ -10,7 +10,7 @@ type Day {
 }
 
 fn drop_first(inout xs: [Int]) {
-    const _ = xs.remove(0)
+    xs.remove(0)
 }
 
 fn main() {

@@ -50,7 +50,7 @@ fn main() {
     print(grid.is_full())
 
     let copy = log
-    const _ = copy.pop()
+    copy.pop()
     print(copy.is_full())
     let all = log + log
     print(all.len())

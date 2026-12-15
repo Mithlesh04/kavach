@@ -402,10 +402,10 @@ impl Checker<'_> {
         self.loops.pop();
     }
 
-    /// `counter.update(n => n + 1)`: the new value `update` gives may be
-    /// left unused (spec 6.2).
+    /// `counter.update(n => n + 1)` and `xs.remove(0)`: what they give
+    /// may be left unused (spec 3.7).
     fn droppable(&self, e: &Expr) -> bool {
-        self.updates.contains(&(e.span.start, e.span.end))
+        self.updates.contains(&(e.span.start, e.span.end)) || self.taken_out(e)
     }
 
     /// An expression on its own line: its value must not be thrown away (spec 3.7).

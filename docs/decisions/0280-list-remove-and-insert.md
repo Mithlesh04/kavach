@@ -1,6 +1,6 @@
 # 0280. Taking items out of a list, and putting one in
 
-- **Status:** Accepted (a maintainer decided on 2026-12-16)
+- **Status:** Accepted (a maintainer decided on 2026-12-16); point 8 is Proposed
 - **Date:** 2026-12-16
 - **Changes:** spec [2.2](../spec/02-types/02-collections.md), [14.2](../spec/14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types), [13.6](../spec/13-ai-tooling.md)
 
@@ -17,6 +17,7 @@ A list could grow and shrink only at its end (`push`, `pop`). Taking an item out
 5. **A position out of range panics** as `xs[i]` does, one below 0 too; certain from known values, it is a compile error.
 6. Otherwise they follow `push` and `pop`: they need a `let`, change the list in place when nothing else holds it, keep a limit, and are refused on a list of fixed length.
 7. **No `xs.remove(1, 3)`.** Its error names both things it may mean: `remove_many([1, 3])` and `remove_many(1..4)`.
+8. **Proposed (2026-12-16): `pop`, `remove` and `remove_many` may stand alone on a line**, an exception to "a result must be used" (3.7), as `Shared.update` is. The change to the list is the point, and the item given back is an extra. Without it, a newcomer who wants an item gone would have to write `const _ = xs.remove(0)`. No other built-in method gets it: each of the others that changes something gives a result whose loss hides a mistake (the table in 14.2).
 
 ## Consequences
 
@@ -31,3 +32,4 @@ A list could grow and shrink only at its end (`push`, `pop`). Taking an item out
 - **`remove` giving an optional, as `pop` does:** `pop` on an empty list is a common way to end a loop. A position out of range is a mistake, as it is for `xs[i]`.
 - **`splice(at, count, items)`:** one method for three jobs, with numbers that are easy to mix up.
 - **A second form, `remove(1, 3)`:** it reads as two positions to some and as a position and a count to others.
+- **`const _ = xs.remove(0)` to throw the item away (point 8):** the rule stays without an exception, but the usual way to delete an item reads as noise.

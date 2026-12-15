@@ -11,7 +11,7 @@ fn main() {
     let xs: [Int]<max: 3> = [1]
     put(xs, 2)
     put(xs, 3)
-    const _ = xs.remove(0)
+    xs.remove(0)
     put(xs, 4)
     print(xs)
     put(xs, 5)

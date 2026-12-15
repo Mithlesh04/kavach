@@ -6,11 +6,11 @@
 fn main() {
     const words = ["a", "b", "c"]
     let changed = words
-    const _ = changed.remove(0)
+    changed.remove(0)
     changed.insert(1, "x")
     print(`{words} {changed}`)
     const numbers = [1, 2, 3, 4]
     let fewer = numbers
-    const _ = fewer.remove_many(0..3)
+    fewer.remove_many(0..3)
     print(`{numbers} {fewer}`)
 }

@@ -63,6 +63,18 @@ Lists, in addition to 2.2:
 | `items.insert(at, item)` | Nothing: it puts `item` before position `at`, or at the end when `at` is the length (2.2). Like `push` it needs a `let` and panics on a full list; a position out of range panics: `queue.insert(0, "Anna")` |
 | `items.swap(i, j)` | Nothing: it swaps the items at `i` and `j` in place (2.2). It changes the list, so like `push` it needs a `let`; an index out of range panics, as `items[i]` does: `order.swap(0, 2)` |
 
+**What may be left unused** ([decision 0280](../../decisions/0280-list-remove-and-insert.md)). A result must be used (3.7), except where the change is the point and leaving the result can't hide a mistake. These are the built-in methods that change something, give something back and can't fail:
+
+| Method | Its result | May be left unused |
+|---|---|---|
+| A list's `pop()`, `remove(at)`, `remove_many(places)` | What was taken out | Yes: the list is shorter, as asked |
+| `Shared.update(f)` (6.2) | The new value | Yes |
+| `Shared.update_with(f)` (6.2) | What `f` chose to give | No: `update` is the one with nothing to say |
+| `send.try_put(v)` (9.4) | Whether `v` was put | No: `false` means it wasn't |
+| `receive.take()`, `receive.try_take()` (9.4) | A value, or that there is none | No: a value sent would be lost, and the end of the channel missed |
+
+A dict's and a set's `remove`, a set's `add`, a ring's `push` and a builder's methods give nothing, so there is nothing to leave. A method that gives a new value and changes nothing (`filter`, `sort`, `map`) must always be used, and so must anything that can fail.
+
 A negative count or width counts as 0, as for `List.capacity` (2.2): `"ab".repeat(-1)` is `""`, and `"ab".pad_left(-1)` is `"ab"`. Text that `repeat` would make past 1 GB is a `MemoryError`, a panic when not handled (5.10).
 
 Sets keep insertion order (2.2) and hold each value once:
