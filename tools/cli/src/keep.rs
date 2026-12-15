@@ -50,12 +50,14 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
         Err(code) => return code,
     };
     let kept = kavach_interp::keep(&compiled, opts);
+    // A case that still fails is a failing test (spec 11.4, 10.5).
+    let done = ExitCode::from(u8::from(kept.failing));
     for note in &kept.notes {
         eprintln!("note: kept as a found case: {note}");
     }
     if kept.examples.is_empty() {
         eprintln!("no found case passes yet: nothing to keep");
-        return ExitCode::SUCCESS;
+        return done;
     }
     let changed = match with_examples(path, &compiled, &kept.examples) {
         Ok(files) => files,
@@ -100,7 +102,7 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
     for (_, clause) in &kept.examples {
         eprintln!("kept: {clause}");
     }
-    ExitCode::SUCCESS
+    done
 }
 
 /// One file before and after its functions get their examples.

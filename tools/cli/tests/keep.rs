@@ -4,7 +4,8 @@
 
 //! Found cases (spec 11.4): where they are saved, and `kavach test
 //! --keep`: a found case that now passes becomes an `example` on its
-//! function and leaves the found file; one that still fails stays.
+//! function and leaves the found file; one that still fails stays, and
+//! the command ends with 1, as for a failing test (10.5).
 
 use std::process::Command;
 
@@ -37,8 +38,10 @@ fn passing_found_cases_become_examples() {
         .args(["test", "bank.kav", "--keep"])
         .output()
         .unwrap();
-    assert!(
-        out.status.success(),
+    // `withdraw(0, 1)` still fails (below).
+    assert_eq!(
+        out.status.code(),
+        Some(1),
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
@@ -58,6 +61,17 @@ fn passing_found_cases_become_examples() {
         left.contains("withdraw(0, 1)") && !left.contains("half(4)"),
         "{left}"
     );
+
+    // Alone, with nothing to keep, it fails the command too; with no
+    // case that fails, the command succeeds.
+    let keep = || {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        command.args(["test", "bank.kav", "--keep"]);
+        command.current_dir(&dir).output().unwrap().status.code()
+    };
+    assert_eq!(keep(), Some(1));
+    std::fs::write(&found, "half(6)\n").unwrap();
+    assert_eq!(keep(), Some(0));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -97,6 +111,7 @@ fn a_modules_found_cases_become_examples_there() {
     let left = std::fs::read_to_string(dir.join("tests/found/cart.kavf")).unwrap();
     assert!(left.ends_with("\ntwice(0)\n"), "{left}");
     assert!(said.contains("twice(0): it still fails"), "{said}");
+    assert_eq!(out.status.code(), Some(1), "{said}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -22,6 +22,8 @@ pub struct Kept {
     /// Each module's file of found cases, with the cases that stay in it.
     pub remaining: Vec<(PathBuf, Vec<String>)>,
     pub notes: Vec<String>,
+    /// Whether a case still fails, as a failing test does (spec 11.4).
+    pub failing: bool,
 }
 
 impl<'a> Interp<'a> {
@@ -88,6 +90,7 @@ impl<'a> Interp<'a> {
                     Err("it no longer meets the function's `require`".into())
                 }
                 Err(Flow::Panic(m, _)) => {
+                    kept.failing = true;
                     Err(format!("it still fails ({m}): fix the function first"))
                 }
                 _ => Err("its result can't be written as code".to_string()),
