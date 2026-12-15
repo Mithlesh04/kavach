@@ -62,7 +62,7 @@ fn simulate(key: random.Key) -> Float {
 }
 
 const keys = random.key(42).split(8)
-const runs = keys.map(k => spawn cores simulate(k))   // the same 8 numbers on 1 core or 64
+const runs = keys.parallel_map(k => simulate(k))   // the same 8 numbers on 1 core or 64
 ```
 
 | Call | Gives |

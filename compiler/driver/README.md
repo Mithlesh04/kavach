@@ -52,6 +52,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `tests/codes.rs` | Every message has the code it was made with (spec 13.6, decision 0165), and no error the conformance tests expect is the catch-all `check` |
 | `tests/codes_core.rs` | The codes spec 13.6 gives the mistakes of chapters 1 to 7 |
 | `tests/fuzz.rs` | The compiler never panics on hostile input: seeded random and broken programs and `kavach.toml` files |
+| `tests/lost_tasks.rs` | What each warning about a cancelled task says to write (spec 9.2), which checks with no message |
 | `tests/mixed_literals.rs` | Each type the help under a mixed list or dict literal writes compiles (spec 2.6) |
 | `tests/settings.rs` | Spec 10.11's list of settings matches the code, and `kavach.toml` is read once, when compiling |
 | `tests/syntax_first.rs` | A file with syntax errors gets only those (spec 13.6) |

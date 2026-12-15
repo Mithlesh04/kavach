@@ -108,6 +108,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/frozen_parts.rs` | The parts of a value frozen all the way down stay frozen: fields, items, slices, `for` items and pattern names (spec 2.20) |
 | `src/frozen_reads.rs` | Which functions only read a parameter, so a frozen value may be passed to it (spec 2.20); `frozen_reads/uses.rs`, the uses of the parameter and of its parts that can change in place |
 | `src/frozen_sealed.rs` | Where a sealed value, the record `Sealed<T, K>` while running, is read as its value (spec 2.20) |
+| `src/lost_tasks.rs` | Warnings for tasks cancelled before they do their work (spec 9.2): one a lambda spawns and gives back, and one nobody waits for that stops at its first wait |
 | `src/loop_place.rs` | `on cores` and `on threads` loops (spec 4.9): each round writes only its own slot or adds whole numbers, and does no I/O on cores |
 | `src/builtins.rs` | Prelude functions |
 | `src/builtin_methods.rs` | Methods of built-in types the catalog doesn't have, and `x.timeout(d)` |

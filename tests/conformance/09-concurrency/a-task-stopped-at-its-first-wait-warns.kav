@@ -1,0 +1,47 @@
+// Rule: a task nobody waits for, in a function that ends without waiting, gets a warning when the task surely comes to a wait, where it is stopped; a task that never waits, one that may end first, and one whose function may wait get none.
+// Spec: 9.2
+// expect warning
+// expect output: done
+// expect output: no wait
+// expect output: ticked
+
+use std.time
+
+fn work() {
+    time.sleep(1.ms)
+    print("never printed")
+}
+
+fn maybe(n: Int) {
+    if n == 0 {
+        return
+    }
+    time.sleep(1.ms)
+}
+
+fn quick() {
+    print("no wait")
+}
+
+fn lost() {
+    const _ = spawn work()                  // warning: stopped at its first wait
+    spawn work()                            // warning: stopped at its first wait
+    const _t = spawn {                      // warning: stopped at its first wait
+        const n = 1
+        time.sleep(1.ms)
+        print(n)
+    }
+    const _ = time.after(1.ms, () => print("never printed"))    // warning: stopped at its first wait
+    const _ = spawn maybe(0)
+    const _ = spawn quick()
+    print("done")
+}
+
+fn main() {
+    lost()
+    const _ticker = spawn {
+        time.sleep(1.ms)
+        print("ticked")
+    }
+    time.sleep(50.ms)
+}

@@ -1,7 +1,7 @@
 // Rule: a `Task` handed out of the function that spawned it was cancelled when that function returned: a task that only computes still runs its work to the end, but `.wait()` on it fails with `the task was cancelled`.
 // Spec: 9.2, 9.6
 // expect output: computed 10
-// expect output: the task was cancelled
+// expect output: the task was cancelled: the function or lambda that spawned it returned first
 
 fn start(n: Int) -> Task<Int> {
     spawn {

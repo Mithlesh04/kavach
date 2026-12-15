@@ -1,6 +1,6 @@
 // Rule: a `Task` handed out of the function that spawned it is cancelled even when its work ended before the function returned, so it never gives a value after its function returned.
 // Spec: 9.2, 9.6
-// expect output: the task was cancelled
+// expect output: the task was cancelled: the function or lambda that spawned it returned first
 
 use std.time
 

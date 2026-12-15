@@ -1,0 +1,24 @@
+// Rule: a lambda whose result is a task it spawned gets a warning, as the task is cancelled when the lambda returns; a task the lambda waits for, and one spawned on a line of its own, get none.
+// Spec: 9.2
+// expect warning
+// expect output: 3 3
+// expect output: [2, 4, 6]
+// expect output: [2, 4, 6]
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const tasks = [1, 2, 3].map(n => spawn double(n))   // warning: cancelled when the lambda returns
+    const named = [1, 2, 3].map(n => {
+        const t = spawn double(n)                       // warning: cancelled when the lambda returns
+        t
+    })
+    print(`{tasks.len()} {named.len()}`)
+    print([1, 2, 3].parallel_map(n => double(n)))
+    print([1, 2, 3].map(n => {
+        const t = spawn double(n)
+        t.wait() catch 0
+    }))
+}

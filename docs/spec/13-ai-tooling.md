@@ -190,6 +190,7 @@ kavach check --format json
 | `=` in a condition | `not-kavach` | `if x = 4`: write `==` (4.1) |
 | Something Kavach has taken away | `not-kavach` | `Int.parse(text)`: write `Int(text)` (12.7) |
 | A copy of an item or a field, changed and never read again (a warning) | `check` | `let t = todos[0]`, then `t.done = true`: write `todos[0].done = true` (6.1) |
+| A task given back by the lambda that spawned it; a task nobody waits for, stopped at its first wait (a warning) | `check` | `ids.map(id => spawn load(id))` (9.2) |
 | An `is` check that is always true (a warning) | `check` | `n is Int` where `n` is an `Int` (2.15) |
 | A `pub(read)` field changed outside its type's module: assigned, changed in place, passed `inout` or set with `with` | `private` | `a.balance = 100`, `a.history.push(3)` (10.1) |
 | A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |

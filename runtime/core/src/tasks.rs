@@ -67,6 +67,10 @@ pub enum Stop {
 /// Why a wait inside `Shared.update` is refused (spec 6.2).
 pub const HELD: &str = "can't wait inside `update`: the `Shared` value stays locked until its function returns. Get what the update needs first, then update (spec 6.2)";
 
+/// The error of `.wait()` on a task whose function has returned (9.2, 9.6).
+pub const RETURNED: &str =
+    "the task was cancelled: the function or lambda that spawned it returned first";
+
 thread_local! {
     /// How many `Shared` locks this thread's task holds (`hold`).
     static HOLDING: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };

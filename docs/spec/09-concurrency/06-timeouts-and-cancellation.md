@@ -86,7 +86,7 @@ fn main() {
 
 Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a task given `cancel()` while it ran fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`. A task that has already ended is not cancelled by `cancel()`: `.wait()` gives its value, or its own error.
 
-A `Task` handed out of the function that spawned it (returned, or put in a list, a channel or a field) was cancelled when that function returned (9.2), whether or not its work had ended by then. `.wait()` on it fails with `the task was cancelled`, so a task never gives a value after its function returned. Only a result a `.wait()` already got inside the function stays: waiting again gives it (9.1). So `xs.map(n => spawn f(n))` gives tasks that all fail, as the lambda is the function that spawned them. Wait for tasks in the function that spawns them, or use `parallel_map` (9.3):
+A `Task` handed out of the function that spawned it (returned, or put in a list, a channel or a field) was cancelled when that function returned (9.2), whether or not its work had ended by then. `.wait()` on it fails with `the task was cancelled: the function or lambda that spawned it returned first`, so a task never gives a value after its function returned. Only a result a `.wait()` already got inside the function stays: waiting again gives it (9.1). So `xs.map(n => spawn f(n))` gives tasks that all fail, as the lambda is the function that spawned them, and the compiler warns about it (9.2). Wait for tasks in the function that spawns them, or use `parallel_map` (9.3):
 
 ```kavach
 fn start(n: Int) -> Task<Int> {
@@ -96,7 +96,7 @@ fn start(n: Int) -> Task<Int> {
 fn main() {
     const t = start(4)
     const n = t.wait() catch e => {
-        print(e)                    // the task was cancelled
+        print(e)                    // the task was cancelled: the function or lambda …
         -1
     }
     print(n)                        // -1

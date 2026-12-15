@@ -42,8 +42,11 @@ impl<'a> Interp<'a> {
         // `.wait()` already got its result (9.1): its value is not given.
         let returned = t.unread.returned.as_ref();
         let returned = !was_read && returned.is_some_and(|r| r.load(relaxed));
-        if t.unread.called_off.load(relaxed) || returned {
-            let why = "the task was cancelled";
+        let why = match t.unread.called_off.load(relaxed) {
+            true => Some("the task was cancelled"),
+            false => returned.then_some(kavach_runtime_core::tasks::RETURNED),
+        };
+        if let Some(why) = why {
             return Err(Flow::Fail(Value::BuiltinError(why.into())));
         }
         match result.as_ref() {

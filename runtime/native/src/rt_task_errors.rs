@@ -119,12 +119,15 @@ pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     let off = crate::rt_tasks::with_task(task, |t| {
         let was_read = t.read.swap(true, Ordering::Relaxed);
         let returned = t.returned.as_ref();
-        t.called_off.load(Ordering::Relaxed)
-            || (!was_read && returned.is_some_and(|r| r.load(Ordering::Relaxed)))
+        if t.called_off.load(Ordering::Relaxed) {
+            return Some("the task was cancelled");
+        }
+        (!was_read && returned.is_some_and(|r| r.load(Ordering::Relaxed)))
+            .then_some(kavach_runtime_core::tasks::RETURNED)
     });
-    if off {
+    if let Some(why) = off {
         let text = crate::heap::first_of(&kavach_kir::Shape::Str);
-        let error = crate::shapes::new_text("the task was cancelled", text);
+        let error = crate::shapes::new_text(why, text);
         crate::rt_errors::set_error(error);
         return 0;
     }
