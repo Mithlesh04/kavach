@@ -21,8 +21,11 @@ VOLUME=kavach-memcheck-target
 CHECKS_ALL="asan-lib asan valgrind tsan-lib tsan miri"
 # The test modules Miri runs: pure Rust, no foreign calls. Not the four
 # that sort, read or hash 40,000 to 200,000 numbers, which would take Miri
-# hours; the tests of threads loop less under Miri (`cfg!(miri)`).
+# hours; the tests of threads loop less under Miri (`cfg!(miri)`). Nor
+# `mapped_lists::`, which `lists::` matches too: they map a file, and
+# Miri maps only anonymous private memory.
 MIRI_TESTS="lists:: pool:: radix:: rt_memory:: small_blocks:: send:: table:: text:: text_items:: rt_maps:: rt_whole:: rt_numbers:: rt_json
+    --skip mapped_lists::
     --skip radix::tests::sorts_like_the_standard_sort
     --skip rt_numbers::tests::plain_decimals_read_as_the_full_reader_does
     --skip table::tests::sequential_integer_keys_keep_the_cheap_hash
@@ -177,9 +180,13 @@ SYMBOLIZE=external_symbolizer_path=/usr/bin/addr2line
 # No ODR check: Rust can't break C++'s one-definition rule, and the
 # only C inside, SDL3 (`runtime/input`), has constant arrays the linker
 # merges into one, which the check reports as two definitions.
-ASAN="$SYMBOLIZE:detect_leaks=1:exitcode=86:detect_odr_violation=0:detect_stack_use_after_return=0:suppressions=$supp/asan.supp"
+# A block too big for the checker's allocator is refused with a null
+# pointer, as the system does, not stopped as an error: the runtime gives
+# a refusal back (`rt_memory::tests::a_refused_block_is_given_back_when_asked`
+# asks for 4 EB on purpose).
+ASAN="$SYMBOLIZE:detect_leaks=1:exitcode=86:detect_odr_violation=0:detect_stack_use_after_return=0:allocator_may_return_null=1:suppressions=$supp/asan.supp"
 export ASAN_OPTIONS=$ASAN LSAN_OPTIONS="exitcode=86:suppressions=$supp/lsan.supp"
-export TSAN_OPTIONS="$SYMBOLIZE:exitcode=66:halt_on_error=0:report_signal_unsafe=0:suppressions=$supp/tsan.supp"
+export TSAN_OPTIONS="$SYMBOLIZE:exitcode=66:halt_on_error=0:report_signal_unsafe=0:allocator_may_return_null=1:suppressions=$supp/tsan.supp"
 run build-kavach env CARGO_TARGET_DIR=/target/stable cargo build -p kavach-cli
 for check in $checks; do
     case $check in
@@ -201,8 +208,8 @@ for check in $checks; do
         # Valgrind runs a program 20 to 50 times slower, one thread at a
         # time. Not run under it: programs whose output depends on timing
         # (a sleep, a limit, a timeout), a stack overflow (hours), many
-        # clients on every core (past 10 minutes), and 300 tasks of 512 MB
-        # stacks each, more than Valgrind can map.
+        # clients on every core (past 10 minutes), and 200 or more tasks
+        # at once, whose 512 MB stacks take Valgrind past 12 GB of memory.
         export KAVACH_MEMCHECK_SKIP="08-capabilities/held-counts-calls-under-way.kav
             09-concurrency/each-spawn-chooses-how-it-runs.kav
             09-concurrency/parallel-map-keeps-order-and-limit.kav
@@ -212,8 +219,11 @@ for check in $checks; do
             09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav
             14-standard-library/http-idle-connections-are-closed.kav
             14-standard-library/http2-answers-come-as-they-are-ready.kav
+            14-standard-library/http2-clients-past-the-streams-allowed-are-cut-off.kav
             09-concurrency/a-stack-overflow-stops-only-its-task.kav
             14-standard-library/http-serves-many-clients-on-every-core.kav
+            09-concurrency/a-waiting-cores-task-gives-its-worker-to-others.kav
+            09-concurrency/many-file-reads-at-once-each-get-their-own-file.kav
             09-concurrency/ended-tasks-are-let-go.kav"
         run valgrind programs vg "$(linker vg "")" "valgrind -q --leak-check=full --show-leak-kinds=definite --errors-for-leak-kinds=definite --error-exitcode=99 --suppressions=$supp/valgrind.supp"
         unset KAVACH_MEMCHECK_SKIP
@@ -222,7 +232,11 @@ for check in $checks; do
     tsan)
         run tsan-runtime runtime_lib tsan -Zsanitizer=thread nightly
         cc=$(linker tsan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.tsan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
+        # Not the program that measures its own memory: ThreadSanitizer
+        # keeps about 50 KB for each task that panicked.
+        export KAVACH_MEMCHECK_SKIP=09-concurrency/a-panicking-task-frees-what-it-held.kav
         run tsan programs tsan "$cc" "" 09-concurrency/
+        unset KAVACH_MEMCHECK_SKIP
         ;;
     miri)
         # Only `MIRI_TESTS`: Miri can't run foreign (C or system) code.
