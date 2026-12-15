@@ -5,13 +5,13 @@
 // expect output: find failed: Parse(e: Bad(text: "x"))
 // expect output: looked up nothing: Missing(id: 7)
 
-type ParseError = Bad(text: String)
+type ReadError = Bad(text: String)
 type LookupError = Missing(id: Int)
-type AppError = Parse(e: ParseError) | Lookup(e: LookupError)
+type AppError = Parse(e: ReadError) | Lookup(e: LookupError)
 
-fn parse(text: String) -> Int ! ParseError {
+fn parse(text: String) -> Int ! ReadError {
     if text == "x" {
-        fail ParseError.Bad(text: text)
+        fail ReadError.Bad(text: text)
     }
     7
 }

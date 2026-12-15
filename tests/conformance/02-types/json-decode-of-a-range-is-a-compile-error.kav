@@ -4,12 +4,12 @@
 
 use std.json
 
-type Window {
+type Section {
     name: String
     span: Range<Int>
 }
 
 fn main() ! Error {
-    const w = try json.decode<Window>(`\{"name": "w", "span": "2..5"}`)     // error: `Range<Int>` can't be read from JSON
+    const w = try json.decode<Section>(`\{"name": "w", "span": "2..5"}`)     // error: `Range<Int>` can't be read from JSON
     print(w.name)
 }

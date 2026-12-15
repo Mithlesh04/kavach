@@ -108,6 +108,11 @@ impl Resolver {
                 .own
                 .first()
                 .is_some_and(|o| !o.contains_key("main"));
+        // `let total = total + i` in a loop: a new `total` (spec 1.4).
+        let hides_a_let = |id: &usize| {
+            let kind = self.res.hides.get(id).map(|&o| self.res.defs[o].kind);
+            kind == Some(DefKind::Local { mutable: true })
+        };
         let mut found = Vec::new();
         for (id, d) in self.res.defs.iter().enumerate() {
             let declared = matches!(d.kind, DefKind::Fn | DefKind::Type) && top.contains(&id);
@@ -143,7 +148,7 @@ impl Resolver {
                     "`{}` is `pub`, but nothing in this package uses it: remove it{out} (spec 10.1)",
                     d.name
                 )
-            } else if self.hides.contains_key(&id) {
+            } else if hides_a_let(&id) {
                 format!(
                     "`{0}` is never used: this makes a new `{0}`, hiding the one declared above. To change that one, write `{0} = …` without `let` (spec 1.4)",
                     d.name

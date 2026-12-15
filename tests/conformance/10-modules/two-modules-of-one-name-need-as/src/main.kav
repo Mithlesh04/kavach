@@ -1,0 +1,10 @@
+// Rule: Two modules whose last names are the same can't both be used under it: one is renamed with `as`.
+// Spec: 1.15, 10.2
+// expect compile error
+
+use shop.part
+use depot.part              // error: `use depot.part as depot_part`
+
+fn main() {
+    print(part.count())
+}

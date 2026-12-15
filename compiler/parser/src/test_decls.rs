@@ -11,10 +11,32 @@ use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
     pub(crate) fn test_decl(&mut self) -> TestDecl {
+        let word = self.span();
         self.bump();
         // Called only with the name's quotes next (`item`).
         let name_start = self.span();
         let kind = self.string();
+        // `test"abc"` with a tag `test` (spec 1.6): the test block wins.
+        if word.end == name_start.start && self.at_end_of_line() {
+            self.error(
+                word,
+                Code::Literal,
+                "`test` and text at the start of a line is a test block (spec 11.8), not a literal of the tag `test`: give the literal a name, `const t = test\"…\"`, or the test a `{ … }` (spec 1.6)",
+            );
+            return TestDecl {
+                name: Expr {
+                    kind,
+                    span: self.span_from(name_start),
+                },
+                uses: Vec::new(),
+                with: Vec::new(),
+                approvals: None,
+                body: Block {
+                    stmts: Vec::new(),
+                    span: word,
+                },
+            };
+        }
         let name = Expr {
             kind,
             span: self.span_from(name_start),

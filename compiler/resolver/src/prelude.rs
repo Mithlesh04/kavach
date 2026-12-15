@@ -128,12 +128,9 @@ pub const CAPABILITIES: &[&str] = &[
 ];
 
 /// Prelude functions (spec 10.2), the embedded files (10.16), a hook's
-/// `site_id` (3.11), `reveal`
-/// (8.7), the `unsafe` memory functions (6.4), and `log_write`,
-/// `test_random`, `random_bits`, `random_ints` and `room_for`, which only
-/// the standard library's `std.log` (14.12), `std.test` (14.7),
-/// `std.random` (14.15) and `std.tensor` (14.33, 5.10) may call.
-pub(crate) const FUNCTIONS: &[&str] = &[
+/// `site_id` (3.11), `reveal` (8.7) and the `unsafe` memory functions
+/// (6.4). A program can't declare one again (1.15).
+pub const FUNCTIONS: &[&str] = &[
     "print",
     "debug",
     "ask",
@@ -146,6 +143,12 @@ pub(crate) const FUNCTIONS: &[&str] = &[
     "reveal",
     "alloc",
     "free",
+];
+
+/// Functions only the standard library's `std.log` (14.12), `std.test`
+/// (14.7), `std.random` (14.15) and `std.tensor` (14.33, 5.10) may call:
+/// a program may use these names.
+pub(crate) const STD_ONLY: &[&str] = &[
     "log_write",
     "test_random",
     "random_bits",

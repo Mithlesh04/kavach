@@ -1,0 +1,12 @@
+// Rule: A program can't declare a type with a built-in type's name.
+// Spec: 1.15
+// expect compile error
+
+type Range {                     // error: `Range` is built into Kavach, so your program can't define its own
+    low: Int
+    high: Int
+}
+
+fn main() {
+    print(Range(low: 1, high: 2).high)
+}

@@ -1,0 +1,9 @@
+// Rule: A `use` can't bring a module's `print` in alone: a bare `print` is always Kavach's.
+// Spec: 1.15, 10.2
+// expect compile error
+
+use log.{print}             // error: `print` is built into Kavach, so a `use` can't give that name another meaning
+
+fn main() {
+    print("done")
+}

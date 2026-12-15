@@ -5,11 +5,11 @@
 
 use std.math
 
-fn ask(n: Int) -> Int {
+fn read_factorial(n: Int) -> Int {
     math.factorial(n)
 }
 
 fn main() {
-    print(`{ask(0)} {ask(20)}`)
-    print(ask(21))
+    print(`{read_factorial(0)} {read_factorial(20)}`)
+    print(read_factorial(21))
 }

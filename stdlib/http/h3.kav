@@ -321,15 +321,15 @@ fn number(n: Int) -> Bytes
 }
 
 /// A number read at `at`, and where what follows it starts.
-type Number {
+type ReadNumber {
     value: Int
     next: Int
 }
 
 /// The QUIC variable-length number at `at`.
-fn read_number(data: Bytes, at: Int) -> Number ! H3Error
+fn read_number(data: Bytes, at: Int) -> ReadNumber ! H3Error
     require at >= 0
-    example read_number(Bytes([123, 189]), 0) == Number(value: 15_293, next: 2)
+    example read_number(Bytes([123, 189]), 0) == ReadNumber(value: 15_293, next: 2)
 {
     const first = Int(data.get(at) ?? fail H3Error.Protocol(reason: "a number is cut off"))
     const size = 1 << (first >> 6)
@@ -342,7 +342,7 @@ fn read_number(data: Bytes, at: Int) -> Number ! H3Error
         value = (value << 8) | Int(data[i])
         i += 1
     }
-    Number(value: value, next: at + size)
+    ReadNumber(value: value, next: at + size)
 }
 
 /// `value` with an `n`-bit prefix, after the bits `flags` (RFC 7541 5.1,
@@ -369,7 +369,7 @@ fn prefixed(value: Int, n: Int, flags: Int) -> Bytes
 }
 
 /// The number with an `n`-bit prefix at `at`.
-fn prefix_number(data: Bytes, at: Int, n: Int) -> Number ! H3Error
+fn prefix_number(data: Bytes, at: Int, n: Int) -> ReadNumber ! H3Error
     require at >= 0
     require n >= 1 and n <= 8
 {
@@ -377,7 +377,7 @@ fn prefix_number(data: Bytes, at: Int, n: Int) -> Number ! H3Error
     let value = Int(data.get(at) ?? fail H3Error.Protocol(reason: "a number is missing")) & full
     let i = at + 1
     if value < full {
-        return Number(value: value, next: i)
+        return ReadNumber(value: value, next: i)
     }
     let shift = 0
     while true {
@@ -392,7 +392,7 @@ fn prefix_number(data: Bytes, at: Int, n: Int) -> Number ! H3Error
             break
         }
     }
-    Number(value: value, next: i)
+    ReadNumber(value: value, next: i)
 }
 
 /// A text read at `at`, and where what follows it starts.

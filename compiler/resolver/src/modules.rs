@@ -42,6 +42,8 @@ pub(crate) struct Modules {
     /// What each module offers other packages, by name: its own
     /// `pub(out)` names and those its `pub(out) use` re-exports.
     pub(crate) offered: HashSet<(usize, String)>,
+    /// What each module's `use`s brought in, by name (spec 1.15).
+    pub(crate) brought: HashMap<(usize, String), DefId>,
     /// The module whose items are being resolved.
     pub(crate) current: usize,
     /// A standard type name a module may not use alone, with the standard
@@ -50,7 +52,7 @@ pub(crate) struct Modules {
 }
 
 /// The name an item declares, if any.
-fn item_name(item: &Item) -> Option<&Ident> {
+pub(crate) fn item_name(item: &Item) -> Option<&Ident> {
     match &item.kind {
         ItemKind::Fn(f) => Some(&f.name),
         ItemKind::Type(t) => Some(&t.name),
@@ -152,6 +154,7 @@ impl Resolver {
                 }
             }
         }
+        self.keep_builtin_names(&ranges, &mut scopes);
         // The entry file's top-level `let`s, and the names its top-level
         // code takes apart, named when a function reads one.
         for item in ranges.first().copied().unwrap_or_default() {
@@ -388,11 +391,11 @@ impl Resolver {
                 let bound = alias.unwrap_or(&segs[segs.len() - 1]);
                 let def = self.add_def(&bound.name, DefKind::Module, Some(bound.span));
                 self.res.module_defs.insert(def, m);
-                scope.insert(bound.name.clone(), def);
+                self.bring_in(scope, bound, def, path);
             }
             for n in names {
                 if let Some(def) = self.member(m, n) {
-                    scope.insert(n.name.clone(), def);
+                    self.bring_in(scope, n, def, path);
                 }
             }
             return;
@@ -403,7 +406,7 @@ impl Resolver {
             segs.last(),
         ) {
             if let Some(def) = self.member(m, last) {
-                scope.insert(alias.unwrap_or(last).name.clone(), def);
+                self.bring_in(scope, alias.unwrap_or(last), def, path);
             }
             return;
         }

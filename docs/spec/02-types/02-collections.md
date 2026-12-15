@@ -227,7 +227,7 @@ print(parts[0] == 0..=1)     // true
 **A range's type** is written `Range<T>`, where `T` is the whole-number type it counts: `Range<Int>`, `Range<UInt8>`, `Range<Int<bits: 128>>` (a maintainer, 2026-12-06). It is the name messages show. So a parameter, a result, a record's field, a list's item or a dict's value can be a range, and `0..n` or `0..=n` goes in as written. A range counts whole numbers only (1.8), so `Range<Float>` is a compile error, and a range that never ends (`0..infinity`) can't be given to one, as only a `for` counts it. It prints and compares as above, and has the list methods that read it. In JSON it is written as its printed form, `"0..5"`, one way only, as a function is (2.12): `json.decode` of a type that holds a range is a compile error.
 
 ```kavach
-type Window {
+type Section {
     name: String
     span: Range<Int>
 }
@@ -236,7 +236,7 @@ fn total(r: Range<Int>) -> Int {
     r.sum(i => i)
 }
 
-const w = Window(name: "w", span: 2..5)
+const w = Section(name: "w", span: 2..5)
 print(total(w.span))          // 9
 print(json.stringify(w))      // {"name":"w","span":"2..5"}
 const bytes: Range<UInt8> = 250..=255

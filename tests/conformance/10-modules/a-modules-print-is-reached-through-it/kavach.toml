@@ -1,0 +1,4 @@
+[package]
+name = "a-modules-print-is-reached-through-it"
+version = "0.1.0"
+edition = "2026"

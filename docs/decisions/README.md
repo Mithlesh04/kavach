@@ -246,6 +246,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0282](0282-certain-failures-are-compile-errors.md) | A failure certain from known values is a compile error everywhere: known text, list lengths, invariants; nothing a test names is known in the code it decides about | Accepted |
 | [0284](0284-added-methods-need-their-module.md) | A method `extend` adds in another module needs a `use` of that module; a name the type has already is a `duplicate` error | Accepted |
 | [0285](0285-question-dot-covers-its-chain.md) | `?.` covers the rest of its chain, up to an operator, `with` or `.unwrap()` | Accepted |
+| [0288](0288-names-you-may-reuse.md) | Which names you may reuse: built-in functions, types and capabilities can't be declared again; a `use` never replaces a name; errors about a hidden name say which is meant; new prelude names only with an edition | Proposed |
 
 ## Open decisions
 

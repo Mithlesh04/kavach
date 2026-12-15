@@ -23,8 +23,6 @@ pub(crate) struct Resolver {
     pub(crate) testing: bool,
     /// Innermost last. Scope 0 is the prelude, scope 1 the module.
     scopes: Vec<HashMap<String, DefId>>,
-    /// Locals that hide a `let` of the same name in an outer scope.
-    pub(crate) hides: HashMap<DefId, DefId>,
     /// Names declared by `const`/`const` later in each open block, to explain
     /// "used before its `const`" instead of just "not defined".
     later: Vec<Vec<String>>,
@@ -71,7 +69,6 @@ impl Resolver {
             res: Resolution::default(),
             in_unsafe: 0,
             scopes: vec![HashMap::new()],
-            hides: HashMap::new(),
             later: Vec::new(),
             testing: false,
             top_lets: Default::default(),
@@ -93,7 +90,8 @@ impl Resolver {
         let builtins = prelude::TYPES
             .iter()
             .chain(prelude::CAPABILITIES)
-            .chain(prelude::FUNCTIONS);
+            .chain(prelude::FUNCTIONS)
+            .chain(prelude::STD_ONLY);
         for name in builtins {
             let id = r.add_def(name, DefKind::Builtin, None);
             r.scopes[0].insert(name.to_string(), id);
@@ -153,6 +151,11 @@ impl Resolver {
         self.scopes.last().and_then(|s| s.get(name)).copied()
     }
 
+    /// The built-in called `name`, if there is one.
+    pub(crate) fn builtin(&self, name: &str) -> Option<DefId> {
+        self.scopes[0].get(name).copied()
+    }
+
     pub(crate) fn push(&mut self) {
         self.scopes.push(HashMap::new());
     }
@@ -203,14 +206,17 @@ impl Resolver {
         {
             names.remove(i);
         }
-        // A local hiding one of an outer scope (`let total = total + i`
-        // in a loop): the unused warning says so (spec 1.4).
-        let outer = (self.scopes.iter().skip(1).rev())
-            .find_map(|scope| scope.get(&ident.name).copied())
-            .filter(|&o| matches!(self.res.defs[o].kind, DefKind::Local { mutable: true }));
+        // A name that hides one of an outer scope (`let math = 5` after
+        // `use std.math`): errors about it say so (spec 1.15).
+        let outer =
+            (self.scopes.iter().rev().skip(1)).find_map(|scope| scope.get(&ident.name).copied());
         let id = self.add_def(&ident.name, kind, Some(ident.span));
-        if let (DefKind::Local { .. }, Some(o)) = (kind, outer) {
-            self.hides.insert(id, o);
+        if let (
+            DefKind::Local { .. } | DefKind::Param | DefKind::GenericParam | DefKind::Import,
+            Some(o),
+        ) = (kind, outer)
+        {
+            self.res.hides.insert(id, o);
         }
         if earlier.is_some_and(|e| kind == DefKind::Fn && self.res.defs[e].kind == DefKind::Fn) {
             return Some(id);
@@ -225,7 +231,11 @@ impl Resolver {
     /// Adds a name to the innermost scope without duplicate checks
     /// (built-in names inside special scopes).
     pub(crate) fn define_quiet(&mut self, name: &str, kind: DefKind) {
+        let outer = self.lookup(name);
         let id = self.add_def(name, kind, None);
+        if let Some(o) = outer {
+            self.res.hides.insert(id, o);
+        }
         self.scopes.last_mut().unwrap().insert(name.to_string(), id);
     }
 

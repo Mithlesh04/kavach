@@ -1,0 +1,13 @@
+// Rule: A name a `use` brings in that the file has already is an error: the `use` doesn't win.
+// Spec: 1.15, 10.2
+// expect compile error
+
+use orders.{total}          // error: `total` is already declared in this file
+
+fn total() -> Int {
+    1
+}
+
+fn main() {
+    print(total())
+}

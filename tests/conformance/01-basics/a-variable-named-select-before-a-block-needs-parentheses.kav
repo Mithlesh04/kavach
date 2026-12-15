@@ -1,0 +1,10 @@
+// Rule: `if select { … }` reads `select {` as a wait on channels: a variable `select` there is written `(select)`.
+// Spec: 1.6, 9.10
+// expect compile error
+
+fn main() {
+    const select = true
+    if select {                  // error: to use the variable, write `(select)`
+        print("yes")
+    }
+}

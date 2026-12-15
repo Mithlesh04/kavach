@@ -14,7 +14,7 @@ fn echo(r: Request) -> Response {
 }
 
 /// Sends `body` on `c` and says how it came back.
-fn ask(c: H2Client, name: String, body: Bytes) -> String ! H2Error uses Net {
+fn ask_server(c: H2Client, name: String, body: Bytes) -> String ! H2Error uses Net {
     const reply = try c.request([
         Header(name: ":method", value: "POST"),
         Header(name: ":scheme", value: "http"),
@@ -37,9 +37,9 @@ fn main() ! Error {
     // 200 KB each, in frames of 16 KB; the answers come on their streams
     // at once, so their frames are mixed on the connection.
     const tasks = [
-        spawn ask(c, "a", body_of(1)),
-        spawn ask(c, "b", body_of(2)),
-        spawn ask(c, "c", body_of(3)),
+        spawn ask_server(c, "a", body_of(1)),
+        spawn ask_server(c, "b", body_of(2)),
+        spawn ask_server(c, "c", body_of(3)),
     ]
     for t in tasks {
         print(try t.wait())

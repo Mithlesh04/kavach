@@ -27,7 +27,7 @@ fn assets(r: Request) -> Response uses Fs.read {
 
 /// One request sent by hand, so its path goes as written: its status,
 /// and the header or body that matters.
-fn ask(address: String, method: String, path: String) -> String ! Error uses Net {
+fn ask_server(address: String, method: String, path: String) -> String ! Error uses Net {
     const crlf = `\u{D}\n`
     const conn = try net.connect(address)
     try conn.write(`{method} {path} HTTP/1.1{crlf}host: x{crlf}content-length: 0{crlf}connection: close{crlf}{crlf}`.bytes())
@@ -68,8 +68,8 @@ fn main() ! Error {
         "/static/.env", "/static/docs%5C..%5C..%5Csecret.txt", "/static/c:/secret.txt", "/static/%",
         "/static/nothing.txt", "/staticky/app.css", "/other/app.css",
     ] {
-        print(try ask(a, "GET", path))
+        print(try ask_server(a, "GET", path))
     }
-    print(try ask(a, "POST", "/static/app.css"))
+    print(try ask_server(a, "POST", "/static/app.css"))
     try fs.remove_all("kavach-site")
 }

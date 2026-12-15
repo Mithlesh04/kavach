@@ -1,0 +1,11 @@
+// Rule: A program can't define a function with a built-in function's name, so `panic(…)` stops the program in every file.
+// Spec: 1.15
+// expect compile error
+
+fn panic(message: String) {      // error: `panic` is built into Kavach, so your program can't define its own
+    print("ignored", message)
+}
+
+fn main() {
+    panic("negative age")
+}

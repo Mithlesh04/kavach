@@ -1,0 +1,4 @@
+[package]
+name = "a-use-never-replaces-a-name"
+version = "0.1.0"
+edition = "2026"

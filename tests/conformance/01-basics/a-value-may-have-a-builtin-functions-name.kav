@@ -1,0 +1,16 @@
+// Rule: A variable, a constant or a parameter that can't be called may have a built-in function's name.
+// Spec: 1.15
+// expect output: prod true
+// expect output: embed: 3
+
+const env = "prod"
+
+fn show(debug: Bool) -> String {
+    `{env} {debug}`
+}
+
+fn main() {
+    print(show(true))
+    const embed = 3
+    print(`embed: {embed}`)
+}

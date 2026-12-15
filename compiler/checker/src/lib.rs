@@ -20,6 +20,7 @@ mod builtin_methods;
 mod builtins;
 mod c_functions;
 mod call_args;
+mod callable_names;
 mod calls;
 mod cap_parts;
 mod capabilities;
@@ -264,6 +265,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_always_panics(file);
     checker.check_streams_once(file);
     checker.check_deprecated(file);
+    checker.check_callable_names();
     checker.check_unwraps(file);
     checker.check_secrets_later();
     let (hook_sites, found_hooks) = checker.check_hooks(file);

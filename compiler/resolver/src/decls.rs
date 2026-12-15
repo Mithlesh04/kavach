@@ -289,7 +289,10 @@ impl Resolver {
             // `width: Int`: a number parameter, named as a value is (2.9).
             match g.is_number() {
                 true => self.check_snake(&g.name, "number parameters"),
-                false => self.check_pascal(&g.name, "type parameters"),
+                false => {
+                    self.keep_builtin_from_param(&g.name);
+                    self.check_pascal(&g.name, "type parameters");
+                }
             }
             if let Some(d) = &g.default {
                 self.expr(d);
@@ -338,6 +341,7 @@ impl Resolver {
         {
             self.expr(r);
         }
+        self.no_result_param(f);
         self.push();
         self.define_quiet("result", DefKind::Result);
         for e in &f.ensures {

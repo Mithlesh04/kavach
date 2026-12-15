@@ -21,7 +21,21 @@ fn explain(e: fs.FsEror) -> String { … }   // error: module `std.fs` has no ty
 
 After `use std.m`, a standard library type may be written bare or through its module: `FsError` and `fs.FsError` are one type, in variants and patterns too (`fs.FsError.NotFound`). A name that two of the modules used share must be written through its module (14.1).
 
-The **prelude** is always available without `use`: built-in types, `print`, `debug`, `ask`, `panic`, `env`, `embed`, `embed_text`, `embed_dir` (10.16), `site_id` (inside a hook, 3.11), `Shared`, `Channel`.
+The **prelude** is always available without `use`. A program can't declare one of these names again, so each means the same everywhere ([1.15](../01-basics/15-reusing-names.md)):
+
+- **Functions:** `print`, `debug`, `ask`, `panic`, `env`, `embed`, `embed_text`, `embed_dir` (10.16), `site_id` (inside a hook, 3.11), `reveal` (8.7), and `alloc` and `free` (inside `unsafe`, 6.4).
+- **Types and interfaces:** the built-in ones, such as `Int`, `String`, `Range`, `Task`, `Shared`, `Channel`, `Error` and `Display`.
+- **Capabilities:** the built-in ones, such as `Fs`, `Net`, `Env` and `Ai` (8.1).
+
+**A new prelude name arrives only with a new edition** (10.8). A package on an older edition doesn't have the name, so its own function or type of that name keeps working; `kavach fix --edition` renames it when the package moves to the new edition. Other additions need no edition: a method, a standard library module, and a standard library type, which the program's own type of that name wins over (14.1).
+
+**A `use` never replaces a name.** A name a `use` brings in that the file has already, as a function, a type, a constant, a module or from another `use`, is the error `duplicate` (1.15). Rename one with `as`:
+
+```kavach
+use orders.{total}                   // error: `total` is already declared in this file
+
+fn total() -> Int { 3 }
+```
 
 **Re-exports.** `pub use` in a module makes the names it brings in part of that module too, for the package's other modules; `pub(out) use` offers them to other packages as well, so a package can declare each public type in a file of its own and show them all from its root ([decision 0101](../../decisions/0101-re-exports.md)):
 

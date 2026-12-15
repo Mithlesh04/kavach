@@ -152,7 +152,7 @@ fn junk(seed: Int, len: Int) -> Bytes {
     Bytes(xs)
 }
 
-fn ask(address: String, ca: String, method: String, path: String, body: Bytes) -> String ! H3Error uses Net {
+fn ask_server(address: String, ca: String, method: String, path: String, body: Bytes) -> String ! H3Error uses Net {
     const conn = net.connect_quic(address, ["h3"], roots: ca) catch e => fail H3Error.Network(error: e)
     const reply = try h3.request(conn, [
         Header(name: ":method", value: method),
@@ -190,8 +190,8 @@ fn main() ! Error {
     const page = try http.get(`http://{address}/one`)
     print(page.body.text() ?? "?")
     print((page.header("alt-svc") ?? "") == `h3=":{port}"`)
-    print(try ask(address, ca, "GET", "/two", Bytes([])))
-    print(try ask(address, ca, "POST", "/three", "hello".bytes()))
+    print(try ask_server(address, ca, "GET", "/two", Bytes([])))
+    print(try ask_server(address, ca, "POST", "/three", "hello".bytes()))
     for seed in 1..30 {
         const conn = try net.connect_quic(address, ["h3"], roots: ca)
         const s = try conn.open_stream(true)
@@ -211,7 +211,7 @@ fn main() ! Error {
     ]
     print(try raw(address, ca, h3.encode(good + [Header(name: "x-id", value: `7\r\nx-admin: yes`)])))
     print(try raw(address, ca, h3.encode(good) + Bytes([0x24]) + "X-Id".bytes() + Bytes([1, 0x37])))
-    print(try ask(address, ca, "GET", "/again", Bytes([])))
+    print(try ask_server(address, ca, "GET", "/again", Bytes([])))
 }
 "#;
 
@@ -242,7 +242,7 @@ fn hello(r: Request) -> Response {
     http.text(200, `{r.path} for {who}`)
 }
 
-fn ask(address: String, ca: String, cert: String, key: String) -> String ! H3Error uses Net {
+fn ask_server(address: String, ca: String, cert: String, key: String) -> String ! H3Error uses Net {
     const conn = net.connect_quic(address, ["h3"], roots: ca, cert: cert, key: key) catch e => fail H3Error.Network(error: e)
     const reply = try h3.request(conn, [
         Header(name: ":method", value: "GET"),
@@ -265,9 +265,9 @@ fn main() ! Error {
     const server = spawn http.serve(listener, hello, cert: cert, key: key, http3: true, clients: ca)
     const mine = try fs.read_text(`{dir}/client.pem`)
     const my_key = try fs.read_text(`{dir}/client.key`)
-    print(try ask(address, ca, mine, my_key))
+    print(try ask_server(address, ca, mine, my_key))
     // Without a certificate: refused in the handshake, or right after it.
-    const refused = ask(address, ca, "", "") catch e => "refused"
+    const refused = ask_server(address, ca, "", "") catch e => "refused"
     print(refused)
 }
 "#;

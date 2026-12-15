@@ -16,7 +16,7 @@ fn handle(r: Request) -> Response uses Clock {
     http.text(200, r.path)
 }
 
-fn ask(c: H2Client, path: String, order: Shared<[String]>) ! H2Error uses Net {
+fn ask_server(c: H2Client, path: String, order: Shared<[String]>) ! H2Error uses Net {
     const reply = try c.request([
         Header(name: ":method", value: "GET"),
         Header(name: ":scheme", value: "http"),
@@ -36,9 +36,9 @@ fn main() ! Error uses Clock {
     const _server = spawn http.serve(listener, r => handle(r))
     const c = try h2.connect(try net.connect(listener.address()))
     const order: Shared<[String]> = Shared([])
-    const slow = spawn ask(c, "/report", order)
+    const slow = spawn ask_server(c, "/report", order)
     time.sleep(50.ms)
-    const fast = spawn ask(c, "/ping", order)
+    const fast = spawn ask_server(c, "/ping", order)
     try fast.wait()
     try slow.wait()
     const got = order.get()

@@ -33,7 +33,7 @@ fn serve(listener: Listener) ! H2Error uses Net {
     }
 }
 
-fn ask(c: H2Client, path: String, size: Int) -> String ! H2Error uses Net {
+fn ask_server(c: H2Client, path: String, size: Int) -> String ! H2Error uses Net {
     const reply = try c.request([
         Header(name: ":method", value: "POST"),
         Header(name: ":scheme", value: "http"),
@@ -48,9 +48,9 @@ fn main() ! Error {
     const server = spawn serve(listener)
     const c = try h2.connect(try net.connect(listener.address()))
     // The second body is larger than the server's first window (65,535).
-    const a = spawn ask(c, "/a", 10)
-    const b = spawn ask(c, "/b", 100_000)
-    const d = spawn ask(c, "/c", 0)
+    const a = spawn ask_server(c, "/a", 10)
+    const b = spawn ask_server(c, "/b", 100_000)
+    const d = spawn ask_server(c, "/c", 0)
     print(try a.wait())
     print(try b.wait())
     print(try d.wait())

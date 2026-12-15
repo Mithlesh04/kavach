@@ -1,0 +1,12 @@
+// Rule: A variable can't have the name of a type.
+// Spec: 1.15
+// expect compile error
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    let Order = 5                // error: `Order` is a type, so a variable can't have its name
+    print("done")
+}

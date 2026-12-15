@@ -404,7 +404,7 @@ const z = w @ x                          // compile error: `@` needs [2, 3]'s la
 fn rows_of(m: Tensor<Float, dims: 2>) -> Int { m.shape[0] }
 rows_of(tensor.of([1.0, 2.0]))           // compile error: a tensor of 1 dimension where 2 are needed
 
-fn embed<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: [b, 64]> { … }
+fn embed_words<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: [b, 64]> { … }
 ```
 
 - A shape known while compiling is in the result's type: `tensor.zeros<Float>([3, 4])`, `of_rows` of a literal, `reshape([2, 6])`. A shape of 2 numbers worked out while running gives `dims: 2`.

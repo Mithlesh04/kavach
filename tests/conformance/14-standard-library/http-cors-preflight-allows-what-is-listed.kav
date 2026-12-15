@@ -18,7 +18,7 @@ fn api(r: Request) -> Response {
     http.text(200, "handler")
 }
 
-fn ask(url: String, origin: String, method: String, headers: String) -> Response ! Error uses Net {
+fn ask_server(url: String, origin: String, method: String, headers: String) -> Response ! Error uses Net {
     const sent = [
         Header(name: "origin", value: origin),
         Header(name: "access-control-request-method", value: method),
@@ -36,11 +36,11 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, api)
     const url = `http://{listener.address()}/orders`
-    const allowed = try ask(url, "https://app.example.com", "POST", "Content-Type, X-Id")
+    const allowed = try ask_server(url, "https://app.example.com", "POST", "Content-Type, X-Id")
     show("allowed", allowed)
-    show("other origin", try ask(url, "https://evil.example", "POST", "content-type"))
-    show("other method", try ask(url, "https://app.example.com", "DELETE", ""))
-    show("other header", try ask(url, "https://app.example.com", "GET", "x-admin"))
+    show("other origin", try ask_server(url, "https://evil.example", "POST", "content-type"))
+    show("other method", try ask_server(url, "https://app.example.com", "DELETE", ""))
+    show("other header", try ask_server(url, "https://app.example.com", "GET", "x-admin"))
     print(`vary: {allowed.header("vary") ?? "none"}`)
     const plain = try http.request("OPTIONS", url)
     print(`plain OPTIONS: {plain.status} {plain.body.text() ?? ""}`)

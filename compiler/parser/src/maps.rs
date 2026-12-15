@@ -37,8 +37,7 @@ impl Parser<'_> {
                 let loop_follows = matches!(
                     self.nth(after),
                     TokenKind::Keyword(Keyword::For | Keyword::While)
-                ) || (*self.nth(after) == TokenKind::Ident
-                    && self.nth_text(after) == "on");
+                ) || self.at_loop_place(after);
                 if loop_follows {
                     return false;
                 }

@@ -1,0 +1,4 @@
+[package]
+name = "a-use-cant-bring-in-a-builtin-functions-name"
+version = "0.1.0"
+edition = "2026"

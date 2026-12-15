@@ -11,6 +11,7 @@
 //! resolves those.
 
 mod assignable;
+mod builtin_names;
 mod decls;
 pub use decls::module_const;
 mod module_types;
@@ -32,7 +33,7 @@ mod walk;
 
 use kavach_ast::{Code, File, Span};
 pub use modules::Module;
-pub use prelude::{CAPABILITIES, TYPES as PRELUDE_TYPES};
+pub use prelude::{CAPABILITIES, FUNCTIONS as PRELUDE_FUNCTIONS, TYPES as PRELUDE_TYPES};
 use std::collections::HashMap;
 
 /// Index into [`Resolution::defs`].
@@ -109,6 +110,9 @@ pub struct Resolution {
     /// Module constants (spec 1.13): a top-level `const` of one name,
     /// which every function of its module can read.
     pub module_consts: std::collections::HashSet<DefId>,
+    /// Each variable, parameter, type parameter or module name that hides
+    /// another meaning of its name, and the one it hides (spec 1.15).
+    pub hides: HashMap<DefId, DefId>,
     /// The names marked `pub` (spec 10.1), for `m.members()` (14.32).
     pub public: std::collections::HashSet<DefId>,
     /// The types and functions of each name, in order, made on the first

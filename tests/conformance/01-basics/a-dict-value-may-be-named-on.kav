@@ -1,0 +1,8 @@
+// Rule: `on` is an ordinary name as a dict's value: only `on cores` and the like are keywords.
+// Spec: 1.6, 2.2
+// expect output: {"place": 2}
+
+fn main() {
+    const on = 2
+    print({place: on})
+}

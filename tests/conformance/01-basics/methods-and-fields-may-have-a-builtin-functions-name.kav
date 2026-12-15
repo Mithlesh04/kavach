@@ -1,0 +1,18 @@
+// Rule: A method and a field may have a built-in function's name: they are reached through their value.
+// Spec: 1.15
+// expect output: log: a
+// expect output: true
+
+type Log {
+    debug: Bool
+
+    fn print(self, text: String) {
+        print(`log: {text}`)
+    }
+}
+
+fn main() {
+    const log = Log(debug: true)
+    log.print("a")
+    print(log.debug)
+}

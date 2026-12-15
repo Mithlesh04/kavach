@@ -36,7 +36,7 @@ fn header(head: [String], name: String) -> String {
 }
 
 /// `GET path` with `accept-encoding: gzip`, sent by hand: the head's lines.
-fn ask(address: String, path: String) -> [String] ! Error uses Net {
+fn ask_server(address: String, path: String) -> [String] ! Error uses Net {
     const crlf = `\u{D}\n`
     const conn = try net.connect(address)
     try conn.write(`GET {path} HTTP/1.1{crlf}host: x{crlf}accept-encoding: gzip{crlf}connection: close{crlf}{crlf}`.bytes())
@@ -52,7 +52,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, site)
     for path in ["/small", "/picture", "/partial", "/encoded", "/no-transform", "/text"] {
-        const head = try ask(listener.address(), path)
+        const head = try ask_server(listener.address(), path)
         print(`{path}: {header(head, "content-encoding")}, vary {header(head, "vary")}`)
     }
 }

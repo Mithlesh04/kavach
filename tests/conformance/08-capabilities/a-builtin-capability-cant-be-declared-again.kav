@@ -1,0 +1,13 @@
+// Rule: A program can't declare a capability with a built-in one's name, so `uses Fs` always means files.
+// Spec: 1.15, 8.1
+// expect compile error
+
+type Refused = Denied(reason: String)
+
+capability Fs {                  // error: `Fs` is built into Kavach, so your program can't define its own
+    fn read(path: String) -> String ! Refused
+}
+
+fn main() {
+    print("done")
+}

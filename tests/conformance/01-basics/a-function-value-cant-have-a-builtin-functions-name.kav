@@ -1,0 +1,13 @@
+// Rule: A parameter that holds a function can't have a built-in function's name, as the call would mean something else.
+// Spec: 1.15
+// expect compile error
+
+fn each(xs: [Int], print: fn(Int)) {        // error: `print` is built into Kavach, so a name that holds a function can't be `print`
+    for x in xs {
+        print(x)
+    }
+}
+
+fn main() {
+    each([1, 2], x => debug(x))
+}

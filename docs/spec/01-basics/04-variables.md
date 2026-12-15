@@ -12,7 +12,7 @@ const limit: Int = 10  // an explicit type is optional
 - Assigning to a `const`, or calling a method that changes it (`push`), is a compile error that says to use `let`.
 - `var` is not Kavach: writing it is a compile error that says to write `let`.
 - Nor is `let mut`: a `let` can already change. `let mut count = 0` is a compile error that says to write `let count`.
-- A name must not be declared twice in the same scope. Inner scopes may reuse a name.
+- A name must not be declared twice in the same scope. Inner scopes may reuse a name. [1.15](15-reusing-names.md) says which names may be reused, and for what.
 - So two functions can't share a name: Kavach has no overloading. Where other languages overload, a function takes a default argument (3.2), a union (2.6) or a generic type (2.9), or the two get different names. The error says so, and calls go to the first function.
 - Every name must be declared. Using an unknown name is a compile error, and the error suggests similar names (`did you mean total?`).
 - Declarations at the top of a module (`fn`, `type`, `interface`, …) can be used anywhere in that module, before or after they appear. Local variables can be used only after their `const` or `let`.

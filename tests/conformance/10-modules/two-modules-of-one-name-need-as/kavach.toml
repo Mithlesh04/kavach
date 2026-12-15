@@ -1,0 +1,4 @@
+[package]
+name = "two-modules-of-one-name-need-as"
+version = "0.1.0"
+edition = "2026"

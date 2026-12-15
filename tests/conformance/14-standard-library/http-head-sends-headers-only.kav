@@ -24,7 +24,7 @@ fn pages(r: Request) -> Response {
 
 /// Sends one raw request and says how many `content-length` lines came,
 /// the first one's value, and what followed the head.
-fn ask(address: String, method: String, path: String) -> String ! Error uses Net {
+fn ask_server(address: String, method: String, path: String) -> String ! Error uses Net {
     const crlf = `\u{D}\n`
     const conn = try net.connect(address)
     try conn.write(`{method} {path} HTTP/1.1{crlf}host: x{crlf}connection: close{crlf}{crlf}`.bytes())
@@ -51,10 +51,10 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, pages)
     const address = listener.address()
-    print(try ask(address, "GET", "/"))
-    print(try ask(address, "HEAD", "/"))
-    print(try ask(address, "GET", "/given"))
-    print(try ask(address, "HEAD", "/file"))
+    print(try ask_server(address, "GET", "/"))
+    print(try ask_server(address, "HEAD", "/"))
+    print(try ask_server(address, "GET", "/given"))
+    print(try ask_server(address, "HEAD", "/file"))
     // Over HTTP/2 the headers end the stream.
     const conn = try net.connect(address)
     const headers = [

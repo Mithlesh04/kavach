@@ -7,7 +7,7 @@
 use std.http
 use std.net
 
-fn ask(address: String, client: Int) -> Int ! HttpError uses Net {
+fn ask_server(address: String, client: Int) -> Int ! HttpError uses Net {
     const session = try http.open(`http://{address}`)
     let right = 0
     for n in 0..10 {
@@ -31,7 +31,7 @@ fn main() ! Error {
     })
     let clients = []
     for client in 0..8 {
-        clients.push(spawn cores ask(address, client))
+        clients.push(spawn cores ask_server(address, client))
     }
     let right = 0
     for c in clients {

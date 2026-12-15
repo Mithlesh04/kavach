@@ -39,7 +39,7 @@ fn header(head: [String], name: String) -> String {
 
 /// `GET /` with `accept-encoding: accepted`, sent by hand: the head's
 /// lines and the body as it came.
-fn ask(address: String, accepted: String) -> (head: [String], body: Bytes) ! Error uses Net {
+fn ask_server(address: String, accepted: String) -> (head: [String], body: Bytes) ! Error uses Net {
     const crlf = `\u{D}\n`
     const conn = try net.connect(address)
     try conn.write(`GET / HTTP/1.1{crlf}host: x{crlf}accept-encoding: {accepted}{crlf}connection: close{crlf}{crlf}`.bytes())
@@ -55,7 +55,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, site)
     for accepted in ["gzip, deflate, br, zstd", "gzip;q=1, br;q=0.5", "zstd", "*;q=0.1, br;q=0", "identity"] {
-        const got = try ask(listener.address(), accepted)
+        const got = try ask_server(listener.address(), accepted)
         const coding = header(got.head, "content-encoding")
         const body = if let format = compress.from_name(coding) { try compress.decode(got.body, format) } else { got.body }
         const whole = body == page().bytes()

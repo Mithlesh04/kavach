@@ -1,0 +1,11 @@
+// Rule: A type parameter can't have a built-in type's name.
+// Spec: 1.15
+// expect compile error
+
+fn same<String>(x: String) -> String {      // error: `String` is built into Kavach, so a type parameter can't have its name
+    x
+}
+
+fn main() {
+    print(same(1))
+}

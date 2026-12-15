@@ -44,7 +44,9 @@ impl Resolver {
                 if let Some(ty) = ty {
                     self.type_expr(ty);
                 }
-                self.pattern(pattern, *mutable);
+                if !self.type_as_variable(pattern) {
+                    self.pattern(pattern, *mutable);
+                }
             }
             StmtKind::Assign { target, value, .. } => {
                 self.expr(target);
@@ -64,7 +66,9 @@ impl Resolver {
                 self.expr(iter);
                 self.push();
                 let first = self.res.defs.len();
-                self.pattern(pattern, false);
+                if !self.type_as_variable(pattern) {
+                    self.pattern(pattern, false);
+                }
                 self.taken.extend(first..self.res.defs.len());
                 self.block(body);
                 self.pop();

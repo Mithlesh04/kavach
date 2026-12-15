@@ -70,6 +70,11 @@ impl<'a> Parser<'a> {
         self.pos
     }
 
+    /// Reads again from `position`, a place given by `position()`.
+    pub(crate) fn go_back(&mut self, position: usize) {
+        self.pos = position;
+    }
+
     /// The kind of the token before the current one, if any.
     pub(crate) fn previous(&self) -> Option<&TokenKind> {
         self.pos.checked_sub(1).map(|i| &self.tokens[i].kind)

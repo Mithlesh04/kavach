@@ -21,6 +21,7 @@ mod fetch_checks;
 mod frozen;
 mod git_fetch;
 mod grants;
+mod hidden_names;
 pub mod hot_changes;
 mod indexing;
 mod limits;
@@ -370,6 +371,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         text: w.message.clone(),
         span: w.span,
     }));
+    hidden_names::explain(&mut messages[syntax_errors..], &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {
         if is_builtin(&s.path) {

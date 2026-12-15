@@ -26,7 +26,7 @@ fn post(extra: [Header]) -> [Header] {
 }
 
 /// What the server answers `POST /` with `extra` headers and `body`.
-fn ask(address: String, extra: [Header], body: Bytes) -> H2Message ! H2Error uses Net {
+fn ask_server(address: String, extra: [Header], body: Bytes) -> H2Message ! H2Error uses Net {
     const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
     const reply = h2.request(conn, post(extra), body) catch e => {
         conn.close()
@@ -56,17 +56,17 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, sizes, limits: limits)
     const at = listener.address()
-    const long = try ask(at, [Header(name: "x-long", value: "a".repeat(300))], Bytes([]))
+    const long = try ask_server(at, [Header(name: "x-long", value: "a".repeat(300))], Bytes([]))
     print(`long headers: {long.headers.get(":status") ?? "-"}`)
-    const said = try ask(at, [Header(name: "content-length", value: "50")], "hello".bytes())
+    const said = try ask_server(at, [Header(name: "content-length", value: "50")], "hello".bytes())
     print(`said too large: {said.headers.get(":status") ?? "-"}`)
-    const large = try ask(at, [], "x".repeat(50).bytes())
+    const large = try ask_server(at, [], "x".repeat(50).bytes())
     print(`too large: {large.headers.get(":status") ?? "-"}`)
     print(`too slow: {try never_ends(at)}`)
-    const fits = try ask(at, [], "hello".bytes())
+    const fits = try ask_server(at, [], "hello".bytes())
     print(`fits: {fits.headers.get(":status") ?? "-"} {fits.body.text() ?? "?"}`)
     const full = try net.listen("127.0.0.1:0")
     const _busy = spawn http.serve(full, sizes, limits: ServeLimits(max_in_flight: 0, retry_after: 7))
-    const busy = try ask(full.address(), [], Bytes([]))
+    const busy = try ask_server(full.address(), [], Bytes([]))
     print(`busy: {busy.headers.get(":status") ?? "-"}, retry-after {busy.headers.get("retry-after") ?? "none"}`)
 }

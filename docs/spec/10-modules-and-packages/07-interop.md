@@ -261,10 +261,10 @@ extern c "user32" {
         mouse: MouseInput
         key: KeyInput
     }
-    fn SendInput(count: UInt32, inputs: Ptr<Input>, size: Int32) -> UInt32
+    fn SendInput(count: UInt32, inputs: Ptr<KeyEvent>, size: Int32) -> UInt32
 }
 
-type Input {
+type KeyEvent {
     kind: UInt32                                      // 1: a key
     data: InputData
 }
@@ -272,8 +272,8 @@ type Input {
 fn press(key: UInt16) {
     unsafe {
         const down = KeyInput(key: key, scan: 0, flags: 0, time: 0, extra: Ptr.from_int(0))
-        const inputs: Ptr<Input> = alloc(1)
-        inputs[0] = Input(kind: 1, data: InputData(key: down))
+        const inputs: Ptr<KeyEvent> = alloc(1)
+        inputs[0] = KeyEvent(kind: 1, data: InputData(key: down))
         const _ = SendInput(1, inputs, 40)            // C's sizeof(INPUT) on 64-bit Windows
         free(inputs)
     }

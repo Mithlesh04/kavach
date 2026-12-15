@@ -7,12 +7,36 @@
 //! (spec 1.6).
 
 use crate::parser::Parser;
-use kavach_ast::{ExprKind, SelectArm, SelectWait};
+use kavach_ast::{Code, ExprKind, SelectArm, SelectWait};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
-    /// `select { arm, … }`, at the word `select`.
+    /// `select { arm, … }`, at the word `select`. In `if select { … }` it
+    /// could be a variable before a block: the wait wins, unless no block
+    /// follows it, where one error names both readings (spec 1.6).
     pub(crate) fn select_expr(&mut self) -> ExprKind {
+        let before_block = matches!(
+            self.previous(),
+            Some(TokenKind::Keyword(
+                Keyword::If | Keyword::While | Keyword::Match | Keyword::In
+            ))
+        );
+        let (word, start, errors) = (self.span(), self.position(), self.errors.len());
+        let wait = self.select_wait_block();
+        if !before_block || self.at(&TokenKind::LBrace) {
+            return wait;
+        }
+        self.errors.truncate(errors);
+        self.error(
+            word,
+            Code::Select,
+            "`select {` starts a wait on several channels (spec 9.10), not the variable `select` before a block: to use the variable, write `(select)` (spec 1.6)",
+        );
+        self.go_back(start);
+        ExprKind::Name(self.ident("a name"))
+    }
+
+    fn select_wait_block(&mut self) -> ExprKind {
         self.bump();
         let mut arms = Vec::new();
         if self.expect(&TokenKind::LBrace, "`{` to start the select's arms") {

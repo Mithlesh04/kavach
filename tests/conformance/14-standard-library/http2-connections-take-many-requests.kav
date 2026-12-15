@@ -17,7 +17,7 @@ fn hello(r: Request) -> Response {
     http.text(200, `{r.method} {r.path}|{r.peer}`)
 }
 
-fn ask(c: H2Client, path: String) -> String ! H2Error uses Net {
+fn ask_server(c: H2Client, path: String) -> String ! H2Error uses Net {
     const reply = try c.request([
         Header(name: ":method", value: "GET"),
         Header(name: ":scheme", value: "http"),
@@ -31,8 +31,8 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, hello)
     const c = try h2.connect(try net.connect(listener.address()))
-    let answers = [try ask(c, "/one"), try ask(c, "/two")]
-    const tasks = [spawn ask(c, "/a"), spawn ask(c, "/b"), spawn ask(c, "/c")]
+    let answers = [try ask_server(c, "/one"), try ask_server(c, "/two")]
+    const tasks = [spawn ask_server(c, "/a"), spawn ask_server(c, "/b"), spawn ask_server(c, "/c")]
     for t in tasks {
         answers.push(try t.wait())
     }
@@ -46,5 +46,5 @@ fn main() ! Error {
     print(`one connection: {same}`)
     print(`going away: {c.going_away()}`)
     c.close()
-    print(ask(c, "/late") catch e => `{e}`)
+    print(ask_server(c, "/late") catch e => `{e}`)
 }

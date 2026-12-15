@@ -1,0 +1,13 @@
+// Rule: In a function with an `ensure`, `result` is what it returns, so no parameter can be named `result`.
+// Spec: 1.15, 7.2
+// expect compile error
+
+fn raise(result: Int) -> Int     // error: a parameter of this function can't be named `result`
+    ensure result > 0
+{
+    result + 1
+}
+
+fn main() {
+    print(raise(3))
+}

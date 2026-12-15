@@ -19,7 +19,7 @@ fn main() uses Console {
 }
 ```
 
-- **They are built in,** in the prelude (10.2), like `env`. A function of the program named `embed` hides the built-in one.
+- **They are built in,** in the prelude (10.2), like `env`. A program can't define a function named `embed` of its own ([1.15](../01-basics/15-reusing-names.md)).
 - **The path is written as text,** in quotes or in backticks with no `{…}`, so it is known when the program is compiled. Anything else is a compile error:
 
   ```kavach
