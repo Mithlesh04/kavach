@@ -116,10 +116,17 @@ pub(super) fn first(text: &str) -> String {
 }
 
 /// Whether `have` holds `want`'s lines one after another, spaces at the
-/// ends left out: a `Fix:` may give only the lines it changes.
+/// ends and the marks of errors (`// error: literal`) left out: a `Fix:`
+/// may give only the lines it changes, and `kavach fix` keeps comments.
 pub(super) fn holds(have: &str, want: &str) -> bool {
+    let unmarked = |l: &str| -> String {
+        let mark = ["// error: ", "// warning: "]
+            .iter()
+            .find_map(|m| l.find(m));
+        l[..mark.unwrap_or(l.len())].trim().to_string()
+    };
     let trimmed = |t: &str| -> Vec<String> {
-        let lines = t.lines().map(|l| l.trim().to_string());
+        let lines = t.lines().map(unmarked);
         lines
             .filter(|l| !l.is_empty() && !l.starts_with("// "))
             .collect()
@@ -186,6 +193,8 @@ mod tests {
         let fixed = "// Item: let\nfn main() {\n    let count = 1\n    count = 2\n}\n";
         assert!(holds(fixed, "let count = 1\ncount = 2\n"));
         assert!(!holds(fixed, "const count = 1\n"));
+        let marked = "fn main() {\n    run(sql`select`)        // error: literal\n}\n";
+        assert!(holds(marked, "fn main() {\n    run(sql`select`)\n}\n"));
         assert!(has_tests("fn f() -> Int\n    ensure result > 0\n"));
         assert!(!has_tests("fn main() {\n    print(1)\n}\n"));
     }

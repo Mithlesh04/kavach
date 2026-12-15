@@ -98,11 +98,10 @@ pub(super) fn run_case(
                 if !wanted("check") {
                     safe_fix = run.check().1;
                 }
-                match safe_fix {
+                // A case that names the stage may say that `kavach fix`
+                // leaves the code: then its `Fix:` is the code itself.
+                match safe_fix || !named.is_empty() {
                     true => run.fix(),
-                    false if !named.is_empty() => {
-                        Stage::Fail("no fix marked safe is offered".into())
-                    }
                     false => Stage::Skip("no fix marked safe".into()),
                 }
             }
@@ -121,10 +120,17 @@ pub(super) fn run_case(
         && engine("interp")
         && !lines_named
         && case.get("Category") != "layout"
+        && !limits_lines(case)
     {
         out.extend(run.layouts());
     }
     Ok(out)
+}
+
+/// Whether the case's `kavach.toml` sets `[limits]` (spec 12.1): a
+/// variant has more lines than the case, so it would pass the limit.
+fn limits_lines(case: &RunCase) -> bool {
+    (case.files.iter()).any(|(path, text)| path == "kavach.toml" && text.contains("limits"))
 }
 
 /// The case's files in a new folder: its other files, then the case.
@@ -401,9 +407,12 @@ impl Runner<'_> {
         }
     }
 
-    /// `kavach fix`: the code must become its `Fix:` code.
+    /// `kavach fix` on each file with a `Fix:`: it must become that code.
     fn fix(&self) -> Stage {
-        let ran = self.kavach(&["fix", self.case.main_path()], 1);
+        let main = self.case.main_path();
+        let paths = (self.case.fixes.iter()).map(|(path, _)| path.as_deref().unwrap_or(main));
+        let args: Vec<&str> = std::iter::once("fix").chain(paths).collect();
+        let ran = self.kavach(&args, 1);
         if ran.timed_out {
             return Stage::Fail("fix: timed out".into());
         }

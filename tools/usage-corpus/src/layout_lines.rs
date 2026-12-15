@@ -20,7 +20,7 @@
 use super::layout::{Kind, Tok};
 
 /// Words before a `(` or `[` that make it not a call or an index.
-pub(super) const KEYWORDS: [&str; 31] = [
+pub(super) const KEYWORDS: [&str; 33] = [
     "fn",
     "let",
     "const",
@@ -43,6 +43,8 @@ pub(super) const KEYWORDS: [&str; 31] = [
     "spawn",
     "catch",
     "try",
+    "fail",
+    "assert",
     "with",
     "where",
     "test",
@@ -291,5 +293,8 @@ mod tests {
         );
         assert!(lines.contains("const m: [[Int<bits: 12>]] = []"), "{lines}");
         assert!(variant("fn main() {\n    print()\n}\n", "lines").is_none());
+        // A `(` after a keyword groups a value: it is no call.
+        let grouped = "test \"t\" {\n    assert (try job.wait()).unwrap() == 90\n}\n";
+        assert!(variant(grouped, "lines").is_none());
     }
 }
