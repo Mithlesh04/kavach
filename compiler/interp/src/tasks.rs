@@ -346,6 +346,7 @@ impl<'a> Interp<'a> {
             task: id,
             fs_scopes: kavach_runtime_core::fs_scope::inherited(&self.fs_scopes),
             provided: self.provided.clone(),
+            test_impls: self.test_impls.clone(),
             lambda_uses: self.lambda_uses.clone(),
             gen_rng: crate::testing::values::Rng::new(0),
             // Under `kavach test`, a `Random` fake of its own, seeded with

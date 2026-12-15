@@ -44,6 +44,22 @@ pub(crate) fn test_fakes(
     (fakes, events)
 }
 
+/// The implementations a `test` block gives capabilities (spec 11.8),
+/// `with Payments = FakePayments()`, by the capability's name.
+pub(crate) fn implementations(
+    with: &[(kavach_ast::Ident, kavach_ast::Expr)],
+) -> Vec<(&str, &kavach_ast::Expr)> {
+    use kavach_ast::ExprKind;
+    let word = |e: &kavach_ast::Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake" || n.name == "real");
+    (with.iter())
+        .filter(|(_, value)| match &value.kind {
+            ExprKind::Call { callee, .. } => !word(callee),
+            _ => !word(value),
+        })
+        .map(|(capability, value)| (capability.name.as_str(), value))
+        .collect()
+}
+
 /// Whether a `test` block asks a real model, `with Ai = real` (spec
 /// 11.8); without it, each `ask` gives a generated answer.
 pub(crate) fn real_ai(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> bool {

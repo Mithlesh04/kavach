@@ -7,11 +7,13 @@
 //! [...])`, whose events are checked as a list of `std.window`'s `Event`s
 //! and of `std.system`'s `SystemEvent`s, and a fake `Window`'s `tray:`
 //! clicks, a list of `std.app`'s `TrayEvent`s, or its `frames:`, a list
-//! of lists of `Event`s; and `with Ai = real`.
+//! of lists of `Event`s; `with Ai = real`; and an implementation of the
+//! program's own capability, `with Payments = FakePayments()`.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_ast::{Code, Expr, ExprKind, Ident};
+use kavach_resolver::DefKind;
 
 impl Checker<'_> {
     /// Checks the arguments of each `fake(...)` a test gives.
@@ -28,12 +30,18 @@ impl Checker<'_> {
                 );
                 continue;
             }
-            let ExprKind::Call { callee, args, .. } = &value.kind else {
-                continue;
-            };
-            if !matches!(&callee.kind, ExprKind::Name(n) if n.name == "fake") {
+            let named =
+                |e: &Expr, word: &str| matches!(&e.kind, ExprKind::Name(n) if n.name == word);
+            if named(value, "fake") || named(value, "real") {
                 continue;
             }
+            let args = match &value.kind {
+                ExprKind::Call { callee, args, .. } if named(callee, "fake") => args,
+                _ => {
+                    self.check_test_implementation(capability, value);
+                    continue;
+                }
+            };
             // `with Ai = fake(answers: [...])`: each answer of its own type.
             if capability.name == "Ai" {
                 self.check_answers(args);
@@ -112,6 +120,25 @@ impl Checker<'_> {
 }
 
 impl Checker<'_> {
+    /// `with Payments = FakePayments()` (spec 11.8): a value that
+    /// implements the capability, one the program declares.
+    fn check_test_implementation(&mut self, capability: &Ident, value: &Expr) {
+        let t = self.value(value, None);
+        let cap = (self.res.uses.get(&capability.span.start).copied())
+            .filter(|d| self.res.defs[*d].kind == DefKind::Capability);
+        match cap {
+            Some(cap) => self.check_implements(&t, cap, &capability.name, value.span),
+            None => {
+                let name = &capability.name;
+                self.error(
+                    value.span,
+                    Code::Arguments,
+                    format!("a test gives an implementation only for a capability the program declares: for `{name}`, write `with {name} = fake` (spec 11.8)"),
+                );
+            }
+        }
+    }
+
     /// `fake(answers: [...])` of `Ai` (spec 11.8): a list written in the
     /// test, each answer checked on its own, as each is for its own `ask`.
     fn check_answers(&mut self, args: &[kavach_ast::Arg]) {

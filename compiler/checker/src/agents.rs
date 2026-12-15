@@ -63,18 +63,7 @@ impl Checker<'_> {
                 continue;
             };
             given.insert(name.name.clone());
-            let ok = match self.inf.resolve(&t) {
-                Ty::Adt(d, _) => self.implements.get(&d).is_some_and(|s| s.contains(&cap)),
-                Ty::Error => true,
-                _ => false,
-            };
-            if !ok {
-                self.error(
-                    a.value.span,
-                    Code::TypeMismatch,
-                    format!("this value doesn't implement `{}`", name.name),
-                );
-            }
+            self.check_implements(&t, cap, &name.name, a.value.span);
         }
         for name in needs.keys().filter(|n| !given.contains(*n) && !unnamed) {
             self.error(
@@ -84,6 +73,23 @@ impl Checker<'_> {
             );
         }
         Ty::Adt(agent, Vec::new())
+    }
+
+    /// A value of type `t` given for capability `cap`, to an agent's
+    /// `start` or a `test` block (spec 11.8): it implements it.
+    pub(crate) fn check_implements(&mut self, t: &Ty, cap: DefId, name: &str, span: Span) {
+        let ok = match self.inf.resolve(t) {
+            Ty::Adt(d, _) => self.implements.get(&d).is_some_and(|s| s.contains(&cap)),
+            Ty::Error => true,
+            _ => false,
+        };
+        if !ok {
+            self.error(
+                span,
+                Code::TypeMismatch,
+                format!("this value doesn't implement `{name}`"),
+            );
+        }
     }
 
     /// Every capability method's error type is a union with a variant

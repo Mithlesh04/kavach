@@ -197,6 +197,8 @@ impl<'a> Interp<'a> {
                         ));
                         continue;
                     }
+                    // `with Payments = FakePayments()` (spec 11.8).
+                    let impls = crate::fake_script::implementations(&t.with);
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         // Each `ask` gives a generated answer, unless the
                         // test says `with Ai = real` (spec 11.8).
@@ -232,7 +234,8 @@ impl<'a> Interp<'a> {
                         let outer = i.fake.replace(world);
                         // `approvals: [yes, no]` (spec 11.8).
                         i.approval_script = t.approvals.as_deref().map(ScriptedApprovals::new);
-                        let mut ran = i.test_body(&t.body).map(|_| true);
+                        let mut ran = i.given_body(&impls, &t.body).map(|_| true);
+                        i.test_impls.clear();
                         let script = i.approval_script.take();
                         if let Some(why) = script.and_then(|s| s.unfinished())
                             && !matches!(ran, Err(Flow::Panic(..)))
@@ -415,6 +418,20 @@ impl<'a> Interp<'a> {
             v => self.out.push_str(&format!("{}\n", v.display())),
         }
         Ok(())
+    }
+
+    /// A `test` block's body, with the implementations it gives worked
+    /// out first (spec 11.8).
+    fn given_body(
+        &mut self,
+        impls: &[(&'a str, &'a kavach_ast::Expr)],
+        body: &'a kavach_ast::Block,
+    ) -> crate::value::Eval<'a> {
+        for (name, value) in impls {
+            let value = self.eval(value)?;
+            self.test_impls.push((name.to_string(), value));
+        }
+        self.test_body(body)
     }
 
     /// A `test` block's body, in a frame of its own: the tasks it spawned

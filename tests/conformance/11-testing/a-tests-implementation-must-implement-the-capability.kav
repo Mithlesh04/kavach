@@ -1,0 +1,17 @@
+// Rule: The value a `test` block gives with `with Payments = …` must implement that capability.
+// Spec: 11.8
+// expect compile error
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Int ! PriceError
+}
+
+type Shelf {
+    size: Int
+}
+
+test "a shelf gives no prices" with Prices = Shelf(size: 3) {        // error: this value doesn't implement `Prices`
+    assert (Prices.quote("soda") catch _ => 0) == 0
+}

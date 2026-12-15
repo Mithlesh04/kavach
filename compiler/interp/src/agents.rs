@@ -177,6 +177,12 @@ impl<'a> Interp<'a> {
             ));
         };
         let cap_name = cap.name.name.as_str();
+        // The implementation a `test` block gives (11.8), outside an agent.
+        let given = (self.test_impls.iter()).find(|(name, _)| name == cap_name);
+        if let (true, Some((_, implementation))) = (self.running.is_empty(), given.cloned()) {
+            let f = self.method_of(&implementation, decl, cap_name, method, span)?;
+            return self.call_fn(f, Some(implementation), args, span);
+        }
         // In a generated test, outside an agent: a fake answer (11.5).
         if self.testing && self.running.is_empty() {
             return self.fake(decl);
@@ -204,17 +210,7 @@ impl<'a> Interp<'a> {
         let (Some(agent), Some(implementation)) = (agent, implementation) else {
             return Err(self.denied(decl, &format!("no implementation of {cap_name}")));
         };
-        let def = match &implementation {
-            Value::Record { def, .. } => *def,
-            Value::Variant { union, .. } => *union,
-            _ => return Err(self.denied(decl, &format!("no implementation of {cap_name}"))),
-        };
-        let Some(f) = self.methods.get(&def).and_then(|m| m.get(method)).copied() else {
-            return Err(self.panic(
-                format!("the implementation of {cap_name} has no `{method}`"),
-                span,
-            ));
-        };
+        let f = self.method_of(&implementation, decl, cap_name, method, span)?;
         let named = named_args(decl, &args);
         let call = format!("{cap_name}.{method}");
         // An event run again after a crash: a call the journal has gives
@@ -234,6 +230,29 @@ impl<'a> Interp<'a> {
         let result = self.guarded_call(&agent, decl, f, implementation, args, named, &call, span);
         self.journal_record(&call, &result, span)?;
         result
+    }
+
+    /// The function `method` of `implementation`, a value given for the
+    /// capability `cap_name`, whose own is `decl`.
+    fn method_of(
+        &self,
+        implementation: &Value<'a>,
+        decl: &'a FnDecl,
+        cap_name: &str,
+        method: &str,
+        span: Span,
+    ) -> Result<&'a FnDecl, Flow<'a>> {
+        let def = match implementation {
+            Value::Record { def, .. } => *def,
+            Value::Variant { union, .. } => *union,
+            _ => return Err(self.denied(decl, &format!("no implementation of {cap_name}"))),
+        };
+        (self.methods.get(&def).and_then(|m| m.get(method)).copied()).ok_or_else(|| {
+            self.panic(
+                format!("the implementation of {cap_name} has no `{method}`"),
+                span,
+            )
+        })
     }
 
     /// The guard's checks, then the call, and the audit log.

@@ -190,6 +190,9 @@ pub(crate) struct Interp<'a> {
     /// The values `provide` gives the code running now, by their type's
     /// key, innermost last (spec 3.12); a spawned task copies them.
     pub(crate) provided: Vec<(i64, Value<'a>)>,
+    /// The implementations the running `test` block gives capabilities,
+    /// by name (spec 11.8); a spawned task copies them.
+    pub(crate) test_impls: Vec<(String, Value<'a>)>,
     /// The names each lambda's body uses, by generation and the body's
     /// span, worked out once (`eval.rs`, spec 3.3).
     pub(crate) lambda_uses: HashMap<(usize, u32, u32), Rc<[DefId]>>,
@@ -278,6 +281,7 @@ impl<'a> Interp<'a> {
             watch_nan: false,
             held: Vec::new(),
             provided: Vec::new(),
+            test_impls: Vec::new(),
             lambda_uses: HashMap::new(),
         };
         i.collect();

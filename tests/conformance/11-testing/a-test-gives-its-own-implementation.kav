@@ -1,0 +1,37 @@
+// Rule: A `test` block's `with Payments = …` answers the calls of the program's own capability with the implementation it gives, in the tasks it spawns too.
+// Spec: 11.8, 8.2
+// expect test pass
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Int ! PriceError
+}
+
+type FixedPrices: Prices {
+    price: Int
+
+    fn quote(self, item: String) -> Int ! PriceError {
+        if item == "" {
+            fail PriceError.Unknown
+        }
+        self.price
+    }
+}
+
+fn price_of(item: String) -> Int ! PriceError uses Prices {
+    try Prices.quote(item)
+}
+
+test "the test's prices answer" with Prices = FixedPrices(price: 20) {
+    assert (try price_of("soda")) == 20
+    const unnamed = price_of("") catch e => if e == PriceError.Unknown { -1 } else { -2 }
+    assert unnamed == -1
+    const job = spawn price_of("bread")
+    assert (try job.wait()) == 20
+}
+
+test "another test has none of them" uses Prices {
+    const refused = price_of("soda") catch _ => 0
+    assert refused == 0
+}
