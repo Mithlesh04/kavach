@@ -1,6 +1,6 @@
 # std.window.set_position
 
-`win.set_position(x, y)` moves the window there; a `Moved` event follows. On Wayland it does nothing. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`win.set_position(x, y)` moves the window there; a `Moved` event follows. On Wayland it does nothing. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md#115-capabilities-are-faked-automatically).
 
 | Case | Category | Check | About |
 |---|---|---|---|

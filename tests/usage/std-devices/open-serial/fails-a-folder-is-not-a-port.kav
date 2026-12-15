@@ -1,0 +1,20 @@
+// Item: std.devices.open_serial
+// Category: fails
+// About: A folder is not a serial port, so open_serial fails with Failed and the same words on every system.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// Needs: files
+// expect output: Failed(path: ".", reason: "not a serial port")
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const port = devices.open_serial(".", 9_600) catch e => {
+        print(e)
+        return
+    }
+    port.close()
+}

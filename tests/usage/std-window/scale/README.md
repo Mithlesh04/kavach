@@ -1,6 +1,6 @@
 # std.window.scale
 
-`win.scale() -> Float` gives how many pixels make one point on the window's screen: `2.0` on most high-DPI screens, and 1 on the fake window. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`win.scale() -> Float` gives how many pixels make one point on the window's screen: `2.0` on most high-DPI screens, and 1 on the fake window. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md#115-capabilities-are-faked-automatically).
 
 | Case | Category | Check | About |
 |---|---|---|---|

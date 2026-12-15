@@ -1,6 +1,6 @@
 # std.test.Sample
 
-`Sample` is the interface of a type that makes its own generated values: `fn sample(gen: Gen) -> Self`. Whenever `kavach test` needs a value of the type, it calls `sample` with a `Gen` it seeds, so a run can be repeated. A value that breaks the type's `invariant` is not used, and `sample` is called again. `sample` needs no `uses`, and `Sample` and `Gen` need no `use`. Spec [11.3](../../../../docs/spec/11-testing.md#113-generated-values), [14.7](../../../../docs/spec/14-standard-library/07-test.md).
+`Sample` is the interface of a type that makes its own generated values: `fn sample(gen: Gen) -> Self`. Whenever `kavach test` needs a value of the type, it calls `sample` with a `Gen` it seeds, so a run can be repeated. A value that breaks the type's `invariant` is not used, and `sample` is called again. `sample` needs no `uses`, and `Sample` and `Gen` need no `use`. Spec [11.3](../../../../docs/spec/11-testing/03-generated-values.md#113-generated-values), [14.7](../../../../docs/spec/14-standard-library/07-test.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

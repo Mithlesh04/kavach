@@ -9,7 +9,7 @@ uses = "require"
 files = { "kavach.toml" = "[package]\nname = \"bank\"\n\n{toml}\n" }
 template = '''
 fn withdraw(balance: Int, amount: Int) -> Int
-    require amount > 0
+    require balance >= 0 and amount > 0
 {
     balance - amount
 }

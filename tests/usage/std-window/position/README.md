@@ -1,6 +1,6 @@
 # std.window.position
 
-`win.position() -> (x: Int, y: Int)` gives where the window's outer top-left corner is, in pixels on the desktop; `(0, 0)` where the system doesn't say (Wayland), and once `close()` was called. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`win.position() -> (x: Int, y: Int)` gives where the window's outer top-left corner is, in pixels on the desktop; `(0, 0)` where the system doesn't say (Wayland), and once `close()` was called. Spec [14.22.3](../../../../docs/spec/14-standard-library/22-window/03-windows-for-applications.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md#115-capabilities-are-faked-automatically).
 
 | Case | Category | Check | About |
 |---|---|---|---|

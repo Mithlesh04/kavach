@@ -40,7 +40,9 @@ rows = [
     const port = net.free_port() catch _ => return `{plan.name ?? "server"}: stays at {plan.address}`
     `{plan.name ?? "server"}: port {port}`
 }''', '''assert pick(Plan(name: "shop")) == "shop: stays at 127.0.0.1:0"'''],
-  ["std.net.is_free", "is_free gives false for any port", '''fn usable(plan: Plan, port: Int) -> String uses Net {
+  ["std.net.is_free", "is_free gives false for any port", '''fn usable(plan: Plan, port: Int) -> String uses Net
+    require port >= 0 and port <= 65535
+{
     if net.is_free(port) {
         return `{plan.name ?? "server"} may take {port}`
     }

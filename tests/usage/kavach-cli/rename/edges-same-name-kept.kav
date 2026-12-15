@@ -13,7 +13,7 @@
 //     version = "0.1.0"
 // File: src/orders.kav
 //     pub type Order {
-//         id: Int
+//         pub id: Int
 //         amount: Int
 //     }
 //
@@ -22,7 +22,7 @@
 //     }
 // Expect-file: src/orders.kav
 //     pub type Order {
-//         id: Int
+//         pub id: Int
 //         total: Int
 //     }
 //

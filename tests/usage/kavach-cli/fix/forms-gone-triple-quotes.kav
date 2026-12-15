@@ -1,24 +1,30 @@
 // Item: kavach-cli.fix
 // Category: forms
 // About: kavach fix writes text in """, which is gone, in backticks, with \ and { escaped, so it is the same text.
-// Spec: 12.7, 1.7
+// Spec: 12.7, 1.7, 10.5
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: string
-// Stages: check, fix
-// Fix:
-//     fn main() {
-//         const folder = `
+// Uses: string, use
+// Command: kavach fix src/notes.kav
+// File: src/notes.kav
+//     pub fn folder() -> String {
+//         const place = """
+//             C:\shop\{daily}
+//             """
+//         place
+//     }
+// Expect-file: src/notes.kav
+//     pub fn folder() -> String {
+//         const place = `
 //             C:\\shop\\\{daily}
 //             `
-//         print(folder)
+//         place
 //     }
-// expect compile error
+// expect exit: 0
+
+use notes
 
 fn main() {
-    const folder = """
-        C:\shop\{daily}
-        """                            // error: not-kavach
-    print(folder)
+    print(notes.folder())
 }

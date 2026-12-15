@@ -15,7 +15,7 @@
 // expect output: 70
 
 fn withdraw(balance: Int, amount: Int) -> Int
-    require amount > 0
+    require balance >= 0 and amount > 0
 {
     balance - amount
 }

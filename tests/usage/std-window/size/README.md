@@ -1,6 +1,6 @@
 # std.window.size
 
-`win.size() -> (width: Int, height: Int)` gives the inside of the window, in pixels; `(0, 0)` once `close()` was called. The fake window has the size it was opened with. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`win.size() -> (width: Int, height: Int)` gives the inside of the window, in pixels; `(0, 0)` once `close()` was called. The fake window has the size it was opened with. Spec [14.22](../../../../docs/spec/14-standard-library/22-window/README.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md#115-capabilities-are-faked-automatically).
 
 | Case | Category | Check | About |
 |---|---|---|---|

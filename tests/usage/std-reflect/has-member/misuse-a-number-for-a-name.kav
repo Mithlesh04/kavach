@@ -10,5 +10,5 @@
 // expect compile error
 
 fn main() {
-    print("soda".has_member(3))     // error: type-mismatch
+    print("soda".has_member(3))     // error: arguments
 }

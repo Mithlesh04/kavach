@@ -52,7 +52,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-collections/](std-collections/README.md) | Usage cases for `std.collections`: `chunks`, `zip` and `flatten`, written in Kavach. | 3 | 84 |
 | [std-compress/](std-compress/README.md) | Usage cases for `std.compress`: gzip, deflate, zstd, brotli and lz4. | 7 | 160 + 3 matrices |
 | [std-crypto/](std-crypto/README.md) | Usage cases for `std.crypto`: hashes, message authentication, password hashing, signatures and encryption. | 21 | 267 |
-| [std-devices/](std-devices/README.md) | Usage tests for `std.devices` (spec 14.18): serial ports. | 3 | 24 |
+| [std-devices/](std-devices/README.md) | Usage tests for `std.devices` (spec 14.18): serial ports. | 2 | 21 |
 | [std-font/](std-font/README.md) | Usage tests for `std.font` (spec 14.31): fonts as values, shaped into glyphs and drawn into atlases. | 7 | 109 |
 | [std-fs/](std-fs/README.md) | Usage cases for `std.fs`, files and folders (spec 14.3), with the narrower `Fs` capabilities of 8.1. | 30 | 632 |
 | [std-grpc/](std-grpc/README.md) | Usage cases for `std.grpc`, gRPC clients and servers from Kavach types (spec 14.14). | 14 | 223 |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **26131** (8039 hand-written, 18092 table rows) + 296 matrices |
+| **All** | | | **26128** (8036 hand-written, 18092 table rows) + 296 matrices |
 
 ## Not covered yet
 

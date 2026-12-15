@@ -13,7 +13,7 @@
 //     version = "0.1.0"
 // File: src/boxes.kav
 //     pub type Box {
-//         items: Int
+//         pub items: Int
 //
 //         invariant items >= 0
 //     }

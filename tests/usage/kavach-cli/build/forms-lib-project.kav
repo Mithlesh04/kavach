@@ -5,18 +5,20 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: pub(out)
+// Uses: pub(out), pub, use
 // Command: kavach build --lib
 // File: kavach.toml
 //     [package]
 //     name = "geometry"
 //     version = "0.1.0"
 // File: src/lib.kav
+//     use main
+//
 //     pub(out) fn area(width: Float, height: Float) -> Float {
-//         width * height
+//         main.product(width, height)
 //     }
 // expect exit: 0
 
-fn main() {
-    print("geometry tools")
+pub fn product(width: Float, height: Float) -> Float {
+    width * height
 }

@@ -18,6 +18,7 @@
 //         false
 //     }
 // Expect-file: tests/found/lights.kavf
+//     // Found by `kavach test` (spec 11.4). Generated: commit it, never edit it.
 //     flip(false)
 // expect test fail
 // expect exit: 1

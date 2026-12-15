@@ -1,17 +1,17 @@
-// Item: std.devices.open_serial_id
+// Item: std.devices.open_serial
 // Category: edges
 // About: A baud rate is a whole number above 0, so a negative one fails with Failed too, before any port is opened.
 // Spec: 14.18
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.devices.close_serial, match, catch
+// Uses: match, catch
 // expect output: Failed: usage-no-such-port
 
 use std.devices
 
 fn main() uses Serial, Console {
-    const id = devices.open_serial_id("usage-no-such-port", -1) catch e => {
+    const port = devices.open_serial("usage-no-such-port", -1) catch e => {
         match e {
             DeviceError.Failed(path, _) => print(`Failed: {path}`),
             DeviceError.NotFound(path) => print(`NotFound: {path}`),
@@ -19,5 +19,5 @@ fn main() uses Serial, Console {
         }
         return
     }
-    devices.close_serial(id)
+    port.close()
 }

@@ -12,7 +12,7 @@
 | [forms-gone-int-parse](forms-gone-int-parse.kav) | forms | negative | kavach fix writes Int.parse(s), which is gone, as the conversion Int(s). |
 | [forms-gone-math-mean](forms-gone-math-mean.kav) | forms | negative | kavach fix writes math.mean(xs), which is gone, as the list method xs.mean(x => x). |
 | [forms-gone-term-ask](forms-gone-term-ask.kav) | forms | negative | kavach fix writes term.ask, the old name, as term.prompt. |
-| [forms-gone-triple-quotes](forms-gone-triple-quotes.kav) | forms | negative | kavach fix writes text in """, which is gone, in backticks, with \ and { escaped, so it is the same text. |
+| [forms-gone-triple-quotes](forms-gone-triple-quotes.kav) | forms | positive | kavach fix writes text in """, which is gone, in backticks, with \ and { escaped, so it is the same text. |
 | [forms-gone-var](forms-gone-var.kav) | forms | negative | kavach fix writes var, which isn't Kavach, as let. |
 | [forms-name-style](forms-name-style.kav) | forms | negative | kavach fix renames a variable in the wrong style to snake_case, with every use. |
 | [forms-odd-test](forms-odd-test.kav) | forms | warning | kavach fix makes x % 2 == 1 on a signed number x % 2 != 0, which negative odd numbers pass too. |
@@ -33,7 +33,7 @@
 | [edges-endless-while-left](edges-endless-while-left.kav) | edges | warning | A while loop that never ends has no one right fix, so kavach fix leaves it and its warning. |
 | [edges-pub-name-not-renamed](edges-pub-name-not-renamed.kav) | edges | negative | kavach fix leaves a pub name in the wrong style alone, as other files may use it; the error stays. |
 | [edges-taken-name-not-renamed](edges-taken-name-not-renamed.kav) | edges | negative | kavach fix leaves a wrongly styled name whose fixed spelling is already taken; the error stays. |
-| [edges-triple-quotes-on-one-line-left](edges-triple-quotes-on-one-line-left.kav) | edges | negative | Text in """ that starts on the line of its quotes and goes on to the next has no backtick form that reads the same, so kavach fix leaves it. |
+| [edges-triple-quotes-on-one-line-left](edges-triple-quotes-on-one-line-left.kav) | edges | positive | Text in """ that starts on the line of its quotes and goes on to the next has no backtick form that reads the same, so kavach fix leaves it. |
 | [misuse-unknown-option](misuse-unknown-option.kav) | misuse | failure | kavach fix has no --all: it applies every safe fix without being asked, and an option it doesn't take ends with exit code 2. |
 | [recipes-old-program-moved](recipes-old-program-moved.kav) | recipes | negative | A program written for an older Kavach, with Int.parse, a slice method and a changed const, moves to today's Kavach with one kavach fix. |
 | n/a | forms | | `--edition`: it waits for a second edition (10.8) |

@@ -1,0 +1,18 @@
+// Item: std.devices.open_serial
+// Category: misuse
+// About: open_serial_id, which open_serial is built on, is for the standard library only: a program opens a port with open_serial.
+// Spec: 14.18, 14.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// Fix:
+//     const port = try devices.open_serial("/dev/ttyUSB0", 115_200)
+//     port.close()
+// expect compile error
+
+use std.devices
+
+fn main() ! Error uses Serial {
+    const _id = try devices.open_serial_id("/dev/ttyUSB0", 115_200)    // error: wrong-place
+}

@@ -12,6 +12,7 @@
 //     name = "shop"
 //     version = "0.1.0"
 // expect test fail
+// expect exit: 1
 
 fn steps(n: Int) -> Int
     require n >= 0

@@ -12,8 +12,8 @@
 use std.gpu
 
 gpu kernel fn claim(i: Int32, inout slots: [Int32]) {
-    const (_old, swapped) = gpu.compare_exchange(slots[0], 0, i + 1)
-    if swapped {
+    const r = gpu.compare_exchange(slots[0], 0, i + 1)
+    if r.1 {
         const _ = gpu.atomic_add(slots[1], 1)
     }
 }

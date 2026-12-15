@@ -14,7 +14,7 @@
 // File: src/orders.kav
 //     pub type Order {
 //         id: Int
-//         amount: Int
+//         pub amount: Int
 //     }
 // File: src/refunds.kav
 //     use orders
@@ -25,7 +25,7 @@
 // Expect-file: src/orders.kav
 //     pub type Order {
 //         id: Int
-//         total: Int
+//         pub total: Int
 //     }
 // Expect-file: src/refunds.kav
 //     use orders
