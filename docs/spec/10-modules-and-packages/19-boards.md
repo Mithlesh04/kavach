@@ -24,9 +24,9 @@ fn main() {
 }
 ```
 
-- `[build] board` names a dependency that is a board package. With it, `kavach build` writes `blink.elf` for that board, through the LLVM backend, with the `no_heap` profile. Naming a board is the only switch.
+- `[build] board` names a dependency that is a board package; one with no `[board]` is an error (`settings`, 13.6). With it, `kavach build` writes `blink.elf` for that board, through the LLVM backend, with the `no_heap` profile. Naming a board is the only switch.
 - `kavach check` applies the profile too, so an editor shows its errors.
-- `kavach run` builds the program and runs it with the board's `run` command, an emulator such as QEMU. A board without `run` can't be run this way, and `kavach run` says so.
+- `kavach run` builds the program and runs it with the board's `run` command, an emulator such as QEMU. A board without `run` can't be run this way, and `kavach run` says so, with exit code 1.
 - `kavach test` runs on the development machine, with the whole language: tests may use lists without a limit, and text. Registers are faked with memory of the test's own (6.5).
 
 ## What `no_heap` allows
@@ -80,7 +80,7 @@ fn main() {
 - A text literal stays in the program's read-only data. A variable given only literals points at them: `const name = "pump"`.
 - A function takes text as a parameter, and reads it where it is.
 - Text may be a field of a record, a union, a tuple or an optional. A variable holding such a value has a room for each text written while running, as large as the `max` of what it is given, and the text is copied in when the variable is given a value. Literals are pointed at, not copied.
-- A function gives text back into a room its caller sets aside, as large as the `max` of its result: `-> String<max: 12>`. Text that is only literals is given back as it is. Text given back whose size isn't known when building is an error: `text given back whose size isn't known when building`.
+- A function gives text back into a room its caller sets aside, as large as the `max` of its result: `-> String<max: 12>`. Text that is only literals is given back as it is. Any other text's size isn't known when building, so giving it back is an error: `text given back whose size isn't known when building`; give the result a type `String<max: n>`.
 - `s = "x" + s` works: what `s` had is copied aside first.
 - Text's `len`, `is_empty`, `==`, `!=`, `starts_with`, `ends_with` and `contains` (with a `String` or a `Char`), slices `s[a:b]`, and `for c in s.chars()` work on a board. A slice is the same bytes, read where they are; given to a `String<max: n>` it is copied. Text's other methods are not built yet.
 
@@ -128,7 +128,7 @@ fn main() {
 ```
 
 - Each task runs on one of `[build] tasks` stacks (default 4), of `[build] task_stack` bytes each (default 2048), set aside when the program is linked. `main` runs on the board's own stack. A `spawn` when every stack is in use panics: `all 4 task stacks are in use: raise [build] tasks`.
-- A channel's items are kept in the function that made it. Its ends can't leave that function: returning one, or storing it in something made outside it, is a compile error, as for an arena's values (6.3).
+- A channel's items are kept in the function that made it. Its ends can't leave that function: returning one, or storing it in something made outside it, is a compile error (`board`, 13.6), as for an arena's values (6.3).
 - When every task waits and none can go on, the program panics (9.4).
 - `try_put` and `try_take` never wait (9.4). One that finds no room, or no value, first gives the other tasks a turn, so a loop that tries again lets them run (a maintainer's choice, 2026-12-10).
 - A panic in any task ends the program, as one in `main` does. A spawned function that fails with an error ends it too: a board doesn't keep a task's error for `wait` yet (a maintainer's choice, 2026-12-10).
@@ -142,6 +142,8 @@ Each is an error of `kavach build`, `kavach run` and `kavach check`, at the line
 - `alloc` and `free` (6.4), which use C's heap;
 - `parallel_map` and `on cores` (chapter 9);
 - every capability but `Console`, `ask`, and anything else that needs an operating system.
+
+Text given back without a known size is reported on the line of the function that gives it back. The `n` of a `String<max: n>` is known when building, as every number in a type is (2.9): one known only while running is `literal` (13.6), on a board and off one.
 
 ```kavach
 fn main() {

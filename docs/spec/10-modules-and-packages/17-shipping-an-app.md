@@ -33,7 +33,7 @@ A program built from one file (10.9) has no `kavach.toml`: its name, and so its 
 
 The settings, and `[build] icon` (10.5), are checked by every command that reads the project (`check`, `run`, `test` and `build`), on every system, so a project that builds on one system builds on the others, and a mistake shows before the first build:
 
-- `display_name` holds no `/`, `\` or control character, as it names a folder on macOS.
+- `display_name` isn't empty and holds no `/`, `\` or control character, as it names a folder on macOS.
 - Each of `categories` is letters, digits, `-` and `_`.
 - `identifier` is letters, digits, `-` and `.`, and doesn't start or end with `.`.
 - Each number of `version` is at most 65535, which is what Windows keeps (below).
@@ -192,7 +192,7 @@ MimeType=x-scheme-handler/notes;application/x-com.example.notes-note;
 ```
 
 - The scheme `notes` is the type `x-scheme-handler/notes`.
-- Each file type is a new type of the app's own, `application/x-<identifier>-<extension>`, named after its first extension (for a maintainer's review). `notes.xml` tells the system which files have it, by their extensions:
+- Each file type is a new type of the app's own, `application/x-<identifier>-<extension>`, named after its first extension (for a maintainer's review). `notes.xml` tells the system which files have it, by their extensions, with one `<glob>` line for each extension:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>

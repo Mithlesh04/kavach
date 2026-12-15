@@ -6,7 +6,7 @@ Kavach compiles to native machine code, but trying code should feel as quick as 
 |---|---|
 | One file | `kavach run hello.kav`: compiles it in memory with the fast backend and runs it. No project needed (1.3). |
 | One file, again on every save | `kavach run hello.kav --watch` |
-| One file, as a program to ship | `kavach build hello.kav`: writes the executable `hello` (`hello.exe` on Windows) in the current folder. `-o path` names it. |
+| One file, as a program to ship | `kavach build hello.kav`: writes the executable `hello` (`hello.exe` on Windows) in the current folder. `-o path` names it; on Windows `.exe` is added to a name that doesn't end in it. |
 | One function | `kavach run orders.kav --fn total_paid`: runs a function that takes no arguments |
 | A few lines, interactively | `kavach repl`: type code, see each result at once. Earlier lines stay defined. |
 | One expression | `kavach eval "[1, 2, 3].sum(n => n)"` prints `6` |

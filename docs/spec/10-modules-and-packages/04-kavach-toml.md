@@ -1,5 +1,7 @@
 # 10.4 kavach.toml
 
+`kavach.toml` is written in [TOML 1.0](https://toml.io/en/v1.0.0), all of it: dotted keys (`package.name = "my-app"`), inline tables, and numbers such as `0x1F4` and `1_000` too.
+
 ```toml
 [package]
 name = "my-app"

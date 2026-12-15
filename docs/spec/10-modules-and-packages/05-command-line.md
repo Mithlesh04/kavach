@@ -20,7 +20,7 @@
 | `kavach run --watch-nan`, `kavach build --watch-nan` | Run or build the program with the NaN watch: the first float operation that gives `NaN` panics, naming it (5.9) |
 | `kavach test` | Run generated and hand-written tests (chapter 11); those that reach C run in native code (11.2) |
 | `kavach fmt [files or folders] [--check]` | Set the layout of the `.kav` files given, and of every `.kav` file in the folders given; with none, of the project's `src/` and `tests/` (12.7). `--check` only lists the files not formatted. An option it doesn't know, or a path that is neither a `.kav` file nor a folder, is an error: nothing is written |
-| `kavach add <name> --path <folder>` / `kavach add <name> --git <url> [--tag T \| --branch B \| --rev C] [--unsafe]` | Add a dependency, fetch it, write the capabilities it uses into its `can` and write `kavach.lock` (10.12). For a package that uses `unsafe`, allowed with `--unsafe`, it also says that it may do anything: `geometry: unsafe = true: may do anything, its unsafe code and C are not checked` |
+| `kavach add <name> --path <folder>` / `kavach add <name> --git <url> [--tag T \| --branch B \| --rev C] [--unsafe]` | Add a dependency, fetch it, write the capabilities it uses into its `can` and write `kavach.lock` (10.12). For a package that uses `unsafe`, allowed with `--unsafe`, it also says on standard error, as everything it reports, that the package may do anything: `geometry: unsafe = true: may do anything, its unsafe code and C are not checked` |
 | `kavach update` | Fetch every git dependency again at the tag, branch or commit `kavach.toml` asks for, and rewrite `kavach.lock` with new sums of their files (10.12) |
 | `kavach audit [--fail-on-unsafe]` | List unsafe code, revealed secrets and capability use across all dependencies: the functions of the program and of its dependencies, not the standard library's, whose capabilities show on the functions that call them. It also lists each package's default capabilities (8.1, rule 7), each with the functions that use it: `audit-demo: Console (used by charge, main)`, or `none` for a package with `default = []`. Under unsafe code it lists each dependency allowed `unsafe`, which may do anything whatever its `can` says (10.12): `geometry: unsafe = true: may do anything, its unsafe code and C are not checked`. With `--fail-on-unsafe`, exit code 1 when it lists any unsafe code, such a dependency too, so CI can refuse it |
 | `kavach audit verify <log> [--key <public key>]` | Check an agent's audit log (8.6): each record carries the hash of the one before, and with `--key` (base64), each is signed by that key. Exit code 0 when it holds, 1 at the first record that breaks, with its number and line |
@@ -34,6 +34,8 @@
 | `kavach query callers\|uses\|fails\|type\|find <name> [file]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
 | `kavach context <name> [file] [--budget N]` | A declaration's code plus what it uses, within a token budget (13.4) |
 | `kavach mcp` | Serve `query`, `outline`, `context`, `check`, `test` and `run` to AI assistants over MCP, on stdin and stdout (13.8) |
+| `kavach edit replace <name>` / `kavach edit add-field <type> "<field>"` | *Not built yet:* change one declaration by its name, checked before it is saved (13.5) |
+| `kavach rename <name> <new name>` | *Not built yet:* rename a declaration and every use of it (13.5) |
 | `kavach api check` | Find breaking changes in `pub` signatures before a release (12.5) |
 | `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |
@@ -41,20 +43,22 @@
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `api check`, `repl`, `edit` and `rename` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then `api check` and `repl` say they are not built, `edit` and `rename` are unknown commands, and all four end with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 
 Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. Arguments after `--` go to the program: `kavach run -- --verbose`.
+
+`run` and `build` need a place to start: a `fn main`, or top-level statements (1.3). A file that only declares, such as one with only `test` blocks, is an error: `error: orders.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests`. (`kavach run file --fn name` needs none, 10.9.)
 
 **Exit codes.** One rule holds for every command (a maintainer, 2026-12-10):
 
 | Code | When |
 |---|---|
 | 0 | The command did what it was asked |
-| 1 | The command ran and found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a wrong setting in `kavach.toml`, a name `kavach new` refuses |
-| 2 | The command line is wrong, so nothing ran: a command `kavach` doesn't know, an option a command doesn't take (`--bogus`), an argument missing or extra, an option's value it can't read (`--budget lots`) |
-| 3 | The program is right, but Kavach couldn't build it: the linker failed, a library for this system is missing, or native code doesn't have a feature yet *(proposed, for a maintainer's review)* |
+| 1 | The command ran and found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a wrong setting in `kavach.toml`, a name `kavach new` refuses or a folder it would overwrite, a name or a package `kavach add` can't use, a request `approve` or `deny` doesn't find waiting, code with errors given to `outline`, `query`, `context` or `proto`, a file `version` finds no build in |
+| 2 | The command line is wrong, so nothing ran: a command `kavach` doesn't know, an option a command doesn't take (`--bogus`), an argument missing or extra, an option's value it can't read (`--budget lots`), options that don't go together (`kavach add geometry --path ../geometry --tag v1`), a command that isn't built yet |
+| 3 | The program is right, but Kavach couldn't build it: the linker failed, a library for this system is missing (as from `[c] libraries`, 10.7), or native code doesn't have a feature yet *(proposed, for a maintainer's review)* |
 
 `kavach run` ends with the program's own code instead (101 for a panic, 5.8).
 

@@ -17,7 +17,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[build]` | `version_flag` | `true`, `false` | `false` | 10.5: the program answers `--version` itself |
 | `[build]` | `icon` | a PNG file's path, relative to `kavach.toml` | none | 10.5: the Windows executable's icon; 10.17: a bundle's icon |
 | `[build]` | `console` | `true`, `false` | `true` | 10.5: `false` makes a Windows program with no console window |
-| `[build]` | `display_name` | text, with no `/`, `\` or control character | the package's `name` | 10.17: the name people see |
+| `[build]` | `display_name` | text, not empty, with no `/`, `\` or control character | the package's `name` | 10.17: the name people see |
 | `[build]` | `company` | text | `""` | 10.17: who makes the program |
 | `[build]` | `copyright` | text | `""` | 10.17: the copyright line |
 | `[build]` | `categories` | a list of freedesktop menu categories, such as `["Game"]` | `[]` | 10.17: where a Linux menu lists the program |
@@ -43,13 +43,13 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[test]` | `cases` | a whole number | `200` | 11.9 |
 | `[test]` | `deep_cases` | a whole number | `10000` | 11.9 |
 | `[test]` | `time_budget` | a time per call, a whole number then `ms`, `s` or `m`: `"500ms"`, `"1s"`, `"2m"` | `"1s"` | 11.9 |
-| `[ai]` | `provider` | `"anthropic"` | `"anthropic"` | 8.4 |
+| `[ai]` | `provider` | `"anthropic"`; another provider is chosen in the code, in a `Model` | `"anthropic"` | 8.4 |
 | `[agents]` | `folder` | a folder's path | `"agents"` | 8.5: each agent's state, journal and audit log go in `<folder>/<Name>/`; the rest of an agent's settings are in its code (`settings`) |
 | `[log]` | `level` | `"debug"`, `"info"`, `"warn"`, `"error"` | `"info"` | 14.12 |
 | `[log]` | `console` | `true`, `false` | `true` | 14.12 |
 | `[log]` | `file` | a file's path | none | 14.12 |
 | `[log]` | `max_bytes` | a whole number | `10000000` | 14.12 |
-| `[log]` | `keep` | a whole number | `5` | 14.12 |
+| `[log]` | `keep` | a whole number, 1 or more | `5` | 14.12 |
 | `[log.levels]` | a module or event type | a level, as in `[log]` | none | 14.12 |
 | `[log.otlp]` | `endpoint` | a URL; required in this section | none | 14.12 |
 | `[log.otlp]` | `service` | text | the package's `name` | 14.12 |
@@ -84,7 +84,7 @@ For running programs:
 | `GOOGLE_APPLICATION_CREDENTIALS` | the path of a file | A Google service account's JSON key file, which a provider's `Auth.GoogleToken` gets access tokens with, unless the `Model`'s `api_key_env` names another variable; never in `kavach.toml` | 8.4 |
 | `KAVACH_AI_URL` | a URL | Where `ask` sends its requests (a test server); under `kavach test`, those of a `Model` with an `api_url` too | 8.4 |
 | `NO_COLOR` | any text | No colors in what the program prints | 14.12 |
-| `KAVACH_CHECK_LEAKS` | any value | At the end, report heap objects that were never freed | 6.1 |
+| `KAVACH_CHECK_LEAKS` | any value | At the end, report on standard error heap objects that were never freed; the program's exit code stays | 6.1 |
 | `KAVACH_TRACE` | a file's path | Write every span to that file as a Chrome trace, for Perfetto and `chrome://tracing` | 14.12 |
 | `KAVACH_BACKEND` | `cranelift` | `kavach build` and `kavach build --lib` use Cranelift instead of LLVM | 10.5, 10.10 |
 | `SOURCE_DATE_EPOCH` | a whole number of seconds since 1970 | The moment `kavach build` writes into the program, instead of the clock's | 10.5 |
@@ -119,7 +119,7 @@ For work on the compiler (they print what a pass did, or turn one off):
 | `KAVACH_SROA_LOG` | Prints each record split |
 | `KAVACH_FUSE_LOG` | Prints each pair of loops fused into one |
 | `KAVACH_FUSE_SKELETON` | Prints `main`'s loops before and after fusing |
-| `KAVACH_PAR_LOG` | Prints each `on cores` loop spread over the cores, and each pipeline with the forms it can be compiled in during a frame (14.24.1), when building; when running, a note when `[run] cores` or `KAVACH_CORES` asks for more cores than the machine has, each GPU device opened or skipped, and each `map` split across GPUs (15.6) |
+| `KAVACH_PAR_LOG` | Prints on standard error each `on cores` loop spread over the cores, and each pipeline with the forms it can be compiled in during a frame (14.24.1), when building; when running, a note when `[run] cores` or `KAVACH_CORES` asks for more cores than the machine has, each GPU device opened or skipped, each `map` split across GPUs (15.6), and each piece of work sent to a GPU (15.5) |
 | `KAVACH_UNRECURSE_LOG` | Prints why a recursion did or didn't become a loop |
 | `KAVACH_FUZZ_CASES` | How many cases the fuzz tests try |
 | `KAVACH_ISOLATED` | `1` in a throwaway container: the runtime's tests may then free ports and add and remove users (14.25); they also need Docker's own `/.dockerenv`, so the setting alone changes nothing on a real machine |
