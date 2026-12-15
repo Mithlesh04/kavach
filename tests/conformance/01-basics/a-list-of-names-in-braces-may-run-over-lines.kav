@@ -1,0 +1,19 @@
+// Rule: The names of a pattern in braces may each be on a line of its own, with or without a comma after the last.
+// Spec: 1.1
+// expect output: Anna 31 8080
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const {
+        name,
+        age: years
+    } = User(name: "Anna", age: 31)
+    const {
+        "port": port,
+    } = {"port": 8080}
+    print(name, years, port)
+}

@@ -18,7 +18,7 @@ impl Checker<'_> {
         self.check_read_only_target(base, &format!("changed with `{method}`"));
         let how = format!("changed with `{method}`");
         let before = self.errors.len();
-        self.check_frozen_target(base, (Code::TypeMismatch, &how), false, false);
+        self.check_frozen_target(base, (Code::CannotChange, &how), false, false);
         let root = base.whole();
         let ExprKind::Name(id) = &root.kind else {
             if self.errors.len() == before && !self.through_pointer(base) {
@@ -42,7 +42,7 @@ impl Checker<'_> {
         if id.name == "?" {
             self.error(
                 root.span,
-                Code::CannotChange, format!("`?.{method}(…)` would change a copy of the value inside, not the value itself (spec 2.7): to change it only when it is there, test first, as `if d.contains_key(k) {{ d[k].{method}(…) }}` for a dict entry"),
+                Code::WrongPlace, format!("`?.{method}(…)` would change a copy of the value inside, not the value itself (spec 2.7): to change it only when it is there, test first, as `if d.contains_key(k) {{ d[k].{method}(…) }}` for a dict entry"),
             );
             return;
         }

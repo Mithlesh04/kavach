@@ -1,0 +1,18 @@
+// Rule: A name in a script with no capital letters may name a type, a variant, a function or a variable.
+// Spec: 1.5
+// expect output: 名前(年: 31) 晴れ 32
+
+type 名前 {
+    年: Int
+}
+
+type 天気 = 晴れ | 雨
+
+fn 来年(年: Int) -> Int {
+    年 + 1
+}
+
+fn main() {
+    const 人 = 名前(年: 31)
+    print(人, 天気.晴れ, 来年(人.年))
+}

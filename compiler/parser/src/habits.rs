@@ -67,8 +67,14 @@ impl Parser<'_> {
 
     /// At the start of a statement: `switch`, `throw`, `raise`, a
     /// `try { … } catch` block and a C-style `for` are refused, and the
-    /// line skipped with its blocks. Whether it was one.
+    /// line skipped with its blocks. So is a line that starts with `..`
+    /// (spec 1.1). Whether it was one.
     pub(crate) fn stmt_habit(&mut self) -> bool {
+        if matches!(self.kind(), TokenKind::DotDot | TokenKind::DotDotEq) {
+            self.error_here(Code::Syntax, "a line that starts with `..` doesn't continue the one before: write the range on one line (spec 1.1)");
+            self.recover_line();
+            return true;
+        }
         let next = self.nth(1).clone();
         let message = match (self.kind(), self.text()) {
             (TokenKind::Ident, "switch")

@@ -1,0 +1,15 @@
+// Rule: A statement continues when the next line starts with `?.`.
+// Spec: 1.1
+// expect output: ANNA
+
+type User {
+    name: String
+}
+
+fn main() {
+    const user: User? = User(name: "Anna")
+    const shown = user
+        ?.name
+        .upper()
+    print(shown ?? "nobody")
+}

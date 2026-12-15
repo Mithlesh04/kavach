@@ -1,0 +1,13 @@
+// Rule: Inside a collection, a `StrView` prints quoted, as a `String` does, and a `Json` as compact JSON with no quotes of its own.
+// Spec: 1.11
+// expect output: ["tea"]
+// expect output: [{"id":7,"tags":["a"]}]
+// expect output: [Bytes(6869), Bytes()]
+
+fn main() {
+    print(["tea".view()])
+    const order: Json = {"id": 7, "tags": ["a"]}
+    print([order])
+    const none_yet: Bytes = Bytes([])
+    print(["hi".bytes(), none_yet])
+}

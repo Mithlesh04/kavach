@@ -1,0 +1,15 @@
+// Rule: A module constant can't hold a stream, which is read once, or a record that holds one.
+// Spec: 1.13
+// expect compile error
+
+type Report {
+    lines: Stream<String>
+}
+
+const names: Stream<String> = ["Anna", "Liam"]      // error: so it can't hold a stream, which is read once
+const report = Report(lines: ["one"])               // error: so it can't hold a stream, which is read once
+
+fn main() {
+    print(names.count(n => n != ""))
+    print(report.lines.count(n => n != ""))
+}

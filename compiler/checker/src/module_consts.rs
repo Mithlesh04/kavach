@@ -12,9 +12,13 @@
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
 use kavach_ast::visit::{VisitMut, walk_expr};
-use kavach_ast::{Code, Expr, ExprKind, File, ItemKind, Stmt, StmtKind};
+use kavach_ast::{Code, Expr, ExprKind, File, Ident, ItemKind, Stmt, StmtKind};
 use kavach_resolver::DefId;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+
+/// A stream is read once (spec 2.22), and a constant as often as it is
+/// named.
+const STREAM: &str = "a stream, which is read once";
 
 /// Finds a `try` in a constant's value.
 struct FindsTry(bool);
@@ -22,6 +26,30 @@ struct FindsTry(bool);
 impl VisitMut for FindsTry {
     fn expr(&mut self, e: &mut Expr) {
         self.0 |= matches!(e.kind, ExprKind::Try { .. });
+        walk_expr(self, e);
+    }
+}
+
+/// Finds the module constants a constant's value reads as it is worked
+/// out.
+struct ReadsConsts<'r> {
+    consts: &'r HashSet<DefId>,
+    uses: &'r HashMap<u32, DefId>,
+    at: Vec<(Ident, DefId)>,
+}
+
+impl VisitMut for ReadsConsts<'_> {
+    fn expr(&mut self, e: &mut Expr) {
+        match &e.kind {
+            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) => return,
+            ExprKind::Name(id) => {
+                if let Some(d) = (self.uses.get(&id.span.start)).filter(|d| self.consts.contains(d))
+                {
+                    self.at.push((id.clone(), *d));
+                }
+            }
+            _ => {}
+        }
         walk_expr(self, e);
     }
 }
@@ -54,6 +82,9 @@ impl Checker<'_> {
                     }
                 }
             }
+            if let StmtKind::Let { value, .. } = &s.kind {
+                self.refuse_later_consts(def, value);
+            }
             let outer = self.current_fn.replace(def);
             self.with_ctx("a module constant", Ty::Unit, errors, None, |c| c.stmt(s));
             self.current_fn = outer;
@@ -61,9 +92,42 @@ impl Checker<'_> {
         }
     }
 
+    /// A constant's value reads only constants written before it, as they
+    /// are worked out in that order (spec 1.13). A lambda in it reads
+    /// them when it is called, so it may name any.
+    fn refuse_later_consts(&mut self, def: DefId, value: &Expr) {
+        let mut found = ReadsConsts {
+            consts: &self.res.module_consts,
+            uses: &self.res.uses,
+            at: Vec::new(),
+        };
+        found.expr(&mut value.clone());
+        let Some(own) = self.res.defs[def].span else {
+            return;
+        };
+        for (id, read) in found.at {
+            let later = (self.res.defs[read].span).is_some_and(|s| {
+                s.start >= own.start && self.res.module_at(s.start) == self.res.module_at(own.start)
+            });
+            if later {
+                let name = &id.name;
+                let message = match read == def {
+                    true => format!(
+                        "`{name}` isn't defined yet: its own value can't read it (spec 1.13)"
+                    ),
+                    false => format!(
+                        "`{name}` isn't defined yet: module constants are worked out in the order they are written, so move it above `{}` (spec 1.13)",
+                        self.res.defs[def].name
+                    ),
+                };
+                self.error(id.span, Code::UnknownName, message);
+            }
+        }
+    }
+
     /// A module constant is one value for the whole program, so it can't
-    /// hold state that lives or changes: a `Shared`, a task, a channel or
-    /// a value of a type that implements `Drop` (spec 1.13). A function is
+    /// hold state that lives or changes: a `Shared`, a task, a channel, a
+    /// stream or a value of a type that implements `Drop` (spec 1.13). A function is
     /// fine: one made again at each read behaves the same.
     fn refuse_held_state(&mut self, def: DefId, in_script: bool) {
         let Some(ty) = self.locals.get(&def).map(|t| self.inf.resolve(t)) else {
@@ -72,6 +136,10 @@ impl Checker<'_> {
         let Some(what) = self.held_state(&ty, &mut HashSet::new()) else {
             return;
         };
+        // A script's statement may open a stream with `try` (spec 1.3).
+        if what == STREAM && self.script_consts.contains(&def) {
+            return;
+        }
         let Some(span) = self.res.defs[def].span else {
             return;
         };
@@ -93,6 +161,7 @@ impl Checker<'_> {
             Ty::Builtin("Shared", _) => Some("a `Shared`".into()),
             Ty::Builtin("Task", _) => Some("a task".into()),
             Ty::Builtin("Sender" | "Receiver", _) => Some("a channel".into()),
+            Ty::Builtin("Stream", _) => Some(STREAM.into()),
             Ty::Adt(def, _) if self.implements_drop(def) => Some(format!(
                 "a `{}`, which implements `Drop`",
                 self.res.defs[def].name

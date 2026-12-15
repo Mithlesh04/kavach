@@ -1,0 +1,13 @@
+// Rule: A module constant's value can't name a constant written below it, or itself.
+// Spec: 1.13
+// expect compile error
+
+const area = width * 2      // error: `width` isn't defined yet: module constants are worked out in the order they are written, so move it above `area`
+const width = 3
+const count = count + 1     // error: `count` isn't defined yet: its own value can't read it
+const later = () => last    // fine: the lambda reads it when it is called
+const last = 5
+
+fn main() {
+    print(area, width, count, later())
+}

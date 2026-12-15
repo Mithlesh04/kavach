@@ -208,7 +208,8 @@ impl<'a> Lexer<'a> {
     }
 
     /// Spec 1.1: a line break ends a statement unless it is inside `(…)` or
-    /// `[…]`, the line ends with an operator, or the next line starts with `.`.
+    /// `[…]`, the line ends with an operator, or the next line starts with `.` or
+    /// `?.` (not `..`, a range).
     fn statement_continues(&self) -> bool {
         if matches!(
             self.delims.last(),
@@ -229,7 +230,7 @@ impl<'a> Lexer<'a> {
             } else if rest.starts_with("/*") {
                 rest = &rest[block_comment_len(rest).unwrap_or(rest.len())..];
             } else {
-                return rest.starts_with('.');
+                return rest.starts_with("?.") || rest.starts_with('.') && !rest.starts_with("..");
             }
         }
     }

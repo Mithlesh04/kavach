@@ -1,0 +1,11 @@
+// Rule: A tuple assignment can't name one variable for two places.
+// Spec: 1.14
+// expect compile error
+
+fn main() {
+    let a = 0
+    let b = 0
+    (a, a) = (1, 2)         // error: `a` is set twice here
+    (b, (a, b)) = (1, (2, 3))   // error: `b` is set twice here
+    print(a, b)
+}

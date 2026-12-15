@@ -66,6 +66,21 @@ impl Checker<'_> {
         self.set_own_items(target, &want, value.span);
     }
 
+    /// `(a, a) = (1, 2)`: one variable named for two places would keep
+    /// only the last value (spec 1.14).
+    pub(crate) fn places_twice(&mut self, target: &Expr) {
+        let mut seen: Vec<&str> = Vec::new();
+        for p in target.places() {
+            let ExprKind::Name(id) = &p.kind else {
+                continue;
+            };
+            if seen.contains(&id.name.as_str()) {
+                self.error(id.span, Code::Duplicate, format!("`{}` is set twice here, so only the last value would stay: give each value its own variable (spec 1.14)", id.name));
+            }
+            seen.push(&id.name);
+        }
+    }
+
     /// Whether `target` is an item of a program's own type (spec 2.16).
     fn own_item(&self, target: &Expr) -> bool {
         matches!(&target.kind, ExprKind::Index { base, index }

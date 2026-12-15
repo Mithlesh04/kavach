@@ -303,7 +303,7 @@ impl Checker<'_> {
         };
         self.error(
             span,
-            Code::WrongPlace, format!("`{what} {}` names no loop around it: {around}. A label goes before its loop, as `{}: for … {{`, in the same function (spec 4.6)", l.name, l.name),
+            Code::UnknownName, format!("`{what} {}` names no loop around it: {around}. A label goes before its loop, as `{}: for … {{`, in the same function (spec 4.6)", l.name, l.name),
         );
     }
 }

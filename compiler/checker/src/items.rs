@@ -322,6 +322,7 @@ impl Checker<'_> {
             }
             StmtKind::Assign { target, op, value } => {
                 if matches!(target.kind, ExprKind::Tuple(_)) {
+                    self.places_twice(target);
                     self.assign_tuple(target, value);
                     return self.flow_assign(target, value);
                 }
@@ -393,7 +394,7 @@ impl Checker<'_> {
         {
             self.error(
                     l.span,
-                    Code::TypeMismatch, format!("a loop inside the loop `{0}` can't be named `{0}` too: give it a name of its own", l.name),
+                    Code::Duplicate, format!("a loop inside the loop `{0}` can't be named `{0}` too: give it a name of its own", l.name),
                 );
         }
         self.loops.push(label.as_ref().map(|l| l.name.clone()));

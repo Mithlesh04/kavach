@@ -189,12 +189,12 @@ impl Checker<'_> {
         };
         match (sealed, key) {
             (None, Some(k)) => {
-                self.error(k.span, Code::TypeMismatch, format!("{who} isn't sealed with a key: write {plain} (spec 2.20)"));
+                self.error(k.span, Code::Arguments, format!("{who} isn't sealed with a key: write {plain} (spec 2.20)"));
                 self.value(k, None);
             }
             (Some(_), None) => self.error(
                 name.span,
-                Code::CannotChange, format!("{who} is sealed with a key: only {sealed_fix}, with the key it was frozen with, opens it (spec 2.20)"),
+                Code::Arguments, format!("{who} is sealed with a key: only {sealed_fix}, with the key it was frozen with, opens it (spec 2.20)"),
             ),
             (Some(want), Some(k)) => {
                 self.check_expect(k, &want);
@@ -380,7 +380,7 @@ impl Checker<'_> {
         let before = self.errors.len();
         self.check_frozen_target(
             target,
-            (Code::TypeMismatch, &how),
+            (Code::CannotChange, &how),
             true,
             op == AssignOp::Set,
         );
