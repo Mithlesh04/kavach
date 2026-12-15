@@ -23,7 +23,8 @@ fn parse_age(text: String) -> Int ! AgeError {
 
 - `fail value` returns an error from the function.
 - A function with no return value writes only `! E`: `fn save(user: User) ! DbError`.
-- Error types are ordinary types. An error's message is the text `print` shows for it (1.11), its name and fields: `AgeError.TooLarge(value: 200)` ending `main` prints `error: TooLarge(value: 200)`.
+- `E` may be a type parameter: `fn route<P, R, E>(input: P, handler: fn(P) -> R ! E) -> R ! E` (3.4).
+- Error types are ordinary types, so `fail` in a `! Error` function takes a value of any type (5.5). In any other, a value that isn't of its error type is a `type-mismatch`. An error's message is the text `print` shows for it (1.11), its name and fields: `AgeError.TooLarge(value: 200)` ending `main` prints `error: TooLarge(value: 200)`.
 
 ## 5.2 try: pass the error on
 
@@ -37,7 +38,7 @@ fn load_profile(path: String) -> Profile ! ProfileError {
 }
 ```
 
-`try` works when the callee's error is part of the caller's error type. For example, `ProfileError` could be `type ProfileError = FileError | ParseError`.
+`try` works when the callee's error is part of the caller's error type. For example, `ProfileError` could be `type ProfileError = FileError | ParseError`. Into a function whose `!` doesn't hold it, or that has none, it is a compile error (`can-fail`, 13.6).
 
 A built-in method that takes a function (`map`, `filter`, `sum`, `sort_by`, `Shared.update`, …) passes that function's error on: given a function that can fail with `E`, the call can fail with `E`, and the method stops at the first error. `update` then leaves the shared value as it was. A function written in Kavach does the same by saying so in its types (3.4).
 
@@ -48,7 +49,7 @@ const prices = try orders.map(price)              // fails with the first order'
 const total = orders.sum(o => price(o) catch _ => 0.0)  // handled inside: can't fail
 ```
 
-`try` or `catch` on something that can't fail is a warning, and does nothing. A conversion the compiler works out itself can't fail: `Int("2") catch 0` is just `2`, since the compiler read that text already (2.1).
+`try` or `catch` on something that can't fail is a warning (`can-fail`), and does nothing. Neither takes a block: `try { … }` is a block's value, and a call inside it that can fail still needs a `try` of its own. A conversion the compiler works out itself can't fail: `Int("2") catch 0` is just `2`, since the compiler read that text already (2.1).
 
 A call whose type can fail (`!`) always needs `try` or `catch`, even when its written argument was checked while compiling (a maintainer decided this, 2026-12-15). Its type says so, whatever it is given, so there is no warning:
 
@@ -68,7 +69,14 @@ const age = parse_age(input) catch e => {               // run code with the err
 }
 ```
 
-A handler may also leave instead of giving a value: `return` from the function, or `break` or `continue` in a loop.
+A handler may also leave instead of giving a value: `return` from the function, or `break` or `continue` in a loop, with or without the error's name: `Int(line) catch continue`.
+
+More about handlers:
+
+- After a call that gives nothing, the handler gives nothing: `save(user) catch e => print(e)`. A value there is a `type-mismatch`.
+- A handler that gives `none` makes the whole optional, as a branch does (2.7): `parse_age(input) catch none` is an `Int?` (for a maintainer's review).
+- `catch` groups to the left: `a catch b catch c` is `(a catch b) catch c`. A handler that can itself fail takes the rest with `=>`: `a catch _ => b catch c` handles `b`'s error with `c`.
+- A `match` on the error names only variants it can hold: one its type doesn't have is `unknown-name`, one of another type a `type-mismatch` (2.6).
 
 A call's `catch` handles that call's own error, never one raised while its arguments are worked out: a `fail` or `try` in an argument leaves the function, as it would with no `catch` around the call.
 
@@ -235,7 +243,7 @@ fn load_settings() -> Settings ! Error {
 }
 ```
 
-The error's message becomes `loading settings: <original message>`. The original error value is kept, so callers can still `match` on it.
+`context` takes any `String`: a literal, a template, a call, or an expression with operators in parentheses, worked out only when the call fails. A `try` takes one `context`; wrap the error again where a caller passes it on. The error's message becomes `loading settings: <original message>`; with empty text it stays as it was. The original error value is kept, so callers can still `match` on it.
 
 ## 5.8 When a program stops
 
