@@ -150,7 +150,7 @@ impl<'a> Lowerer<'a> {
                 expr,
                 binding,
                 handler,
-            } => return self.catch_expr(expr, binding.as_ref(), handler, line),
+            } => return self.catch_expr(expr, binding.as_ref(), handler, ty, line),
             ExprKind::Fail(x) => return self.fail_expr(x, line),
             ExprKind::Spawn(kind, x, within) => {
                 return self.spawn_within(*kind, x, within.as_deref(), ty, line);

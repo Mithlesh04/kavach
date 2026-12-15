@@ -1,0 +1,11 @@
+// Rule: With one hook's call inside another's argument, the argument's call has the earlier number, as it runs first.
+// Spec: 3.11
+// expect output: 1 then 2
+
+hook fn use_id(before: String) -> String {
+    if before == "" { `{site_id()}` } else { `{before} then {site_id()}` }
+}
+
+fn main() {
+    print(use_id(use_id("")))
+}

@@ -250,6 +250,7 @@ impl<'a> Lowerer<'a> {
         call: &'a ast::Expr,
         binding: Option<&'a ast::Ident>,
         handler: &'a ast::Expr,
+        ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
         if !self.can_fail(call) {
@@ -258,11 +259,12 @@ impl<'a> Lowerer<'a> {
                 .into_iter()
                 .find(|o| (self.c.caught_operands).contains(&(o.span.start, o.span.end)));
             return match caught {
-                Some(first) => self.catch_around(call, first, binding, handler, line),
+                Some(first) => self.catch_around(call, first, binding, handler, ty, line),
                 None => self.expr(call),
             };
         }
         let o = self.outcome(call)?;
+        let ty = self.caught_type(ty, o.ok);
         let mut on_error = Block::default();
         if self.c.error_trace {
             on_error
@@ -292,15 +294,19 @@ impl<'a> Lowerer<'a> {
             on_error.stmts.push(Stmt::Expr(failed));
         } else {
             let handled = self.expr(handler)?;
-            on_error.value = Some(Box::new(self.coerce(handled, o.ok)?));
+            on_error.value = Some(Box::new(self.coerce(handled, ty)?));
         }
+        let value = match self.value_of(&o, line) {
+            Some(v) => Some(Box::new(self.coerce(*v, ty)?)),
+            None => None,
+        };
         let on_success = Block {
             stmts: Vec::new(),
-            value: self.value_of(&o, line),
+            value,
         };
         let choice = ir::Expr {
             kind: K::If(Box::new(self.failed(o.error, line)), on_error, on_success),
-            ty: o.ok,
+            ty,
             line,
         };
         Ok(ir::Expr {
@@ -308,9 +314,18 @@ impl<'a> Lowerer<'a> {
                 stmts: vec![o.stmt],
                 value: Some(Box::new(choice)),
             }),
-            ty: o.ok,
+            ty,
             line,
         })
+    }
+
+    /// The type of a `catch` written at type `ty` around a call that gives
+    /// `ok`: optional when its handler gives `none` (spec 5.3), else `ok`.
+    pub(crate) fn caught_type(&self, ty: Type, ok: Type) -> Type {
+        match self.shapes.shape(ty) {
+            Some(Shape::Optional(inner)) if *inner == ok => ty,
+            _ => ok,
+        }
     }
 
     /// Whether a `try` of `call` adds a line to the error trace (spec

@@ -1,0 +1,23 @@
+// Rule: A `catch` whose handler gives `none` makes the whole optional.
+// Spec: 5.3
+// expect output: 12 none
+// expect output: Empty
+// expect output: none
+
+type AgeError = Empty | TooLarge
+
+fn parse(text: String) -> Int ! AgeError {
+    if text == "" { fail AgeError.Empty }
+    text.len() + 10
+}
+
+fn main() {
+    const a = parse("ok") catch none
+    const b = parse("") catch none
+    print(a, b)
+    const c: Int? = parse("") catch e => {
+        print(e)
+        none
+    }
+    print(c)
+}

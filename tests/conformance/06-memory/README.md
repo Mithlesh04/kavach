@@ -154,3 +154,4 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.3 | [arena-built-list-cannot-escape.kav](arena-built-list-cannot-escape.kav) | A list built inside an arena can't be stored outside it, even when no variable of the arena is in it. | compile error |
 | 6.3 | [arena-built-record-cannot-escape.kav](arena-built-record-cannot-escape.kav) | A record built inside an arena can't be stored outside it, even from literals. | compile error |
 | 6.3 | [arena-call-result-cannot-escape.kav](arena-call-result-cannot-escape.kav) | What a call gives inside an arena can't be stored outside it, even when the call uses nothing of the arena. | compile error |
+| 6.2 | [update-with-inside-its-own-update-panics.kav](update-with-inside-its-own-update-panics.kav) | An `update_with` of a `Shared` inside its own `update_with` panics, as `update` does. | panic |

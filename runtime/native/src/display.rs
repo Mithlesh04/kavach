@@ -129,7 +129,12 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
     if p != 0
         && let Data::Context(c) = &*crate::heap::data(p).borrow()
     {
-        return format!("{}: {}", c.0, show_error(c.1 as i64));
+        let error = show_error(c.1 as i64);
+        // An empty `context` adds nothing (spec 5.7).
+        return match c.0.is_empty() {
+            true => error,
+            false => format!("{}: {error}", c.0),
+        };
     }
     match shape(ty) {
         // An interface value prints as its concrete value (spec 2.15).

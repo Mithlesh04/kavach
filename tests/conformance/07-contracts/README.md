@@ -46,3 +46,5 @@ Conformance tests for spec chapter [7. Contracts](../../../docs/spec/07-contract
 | 7.8 | [a-contract-inside-a-body-is-refused.kav](a-contract-inside-a-body-is-refused.kav) | A `require` or `ensure` inside a function's body is a compile error that says it goes in the signature. | compile error |
 | 7.8 | [an-invariant-in-a-function-is-refused.kav](an-invariant-in-a-function-is-refused.kav) | An `invariant` in a function is a compile error that says it goes in a type's body. | compile error |
 | 7.8 | [a-clause-out-of-order-around-a-contract-is-refused.kav](a-clause-out-of-order-around-a-contract-is-refused.kav) | A signature clause written after an `ensure` it must come before is a compile error. | compile error |
+| 7.8 | [an-invariant-goes-after-the-fields.kav](an-invariant-goes-after-the-fields.kav) | An `invariant` written before one of its type's fields is a compile error. | compile error |
+| 7.8 | [a-method-with-no-body-takes-no-contract.kav](a-method-with-no-body-takes-no-contract.kav) | A method an interface declares with no body takes no contract and no example, as nothing would check it. | compile error |

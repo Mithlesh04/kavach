@@ -177,3 +177,4 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.3 | [a-lambda-parameter-may-have-its-type.kav](a-lambda-parameter-may-have-its-type.kav) | A lambda's parameter may be written with its type, `(n: Int) => …`. | runs |
 | 3.2 | [a-required-parameter-may-follow-a-defaulted-one.kav](a-required-parameter-may-follow-a-defaulted-one.kav) | A parameter without a default may follow one with a default. | runs |
 | 3.4 | [a-function-value-takes-no-named-arguments.kav](a-function-value-takes-no-named-arguments.kav) | A named argument in a call through a function value is a compile error. | compile error |
+| 3.11 | [a-hook-in-another-hooks-argument-is-numbered-first.kav](a-hook-in-another-hooks-argument-is-numbered-first.kav) | With one hook's call inside another's argument, the argument's call has the earlier number, as it runs first. | runs |

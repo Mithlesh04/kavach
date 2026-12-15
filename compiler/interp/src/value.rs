@@ -486,7 +486,10 @@ impl Value<'_> {
             }
             Value::BuiltinError(e) => out.push_str(e),
             Value::Context(text, inner) => {
-                let _ = write!(out, "{text}: ");
+                // An empty `context` adds nothing (spec 5.7).
+                if !text.is_empty() {
+                    let _ = write!(out, "{text}: ");
+                }
                 inner.write_as(out, true, union, shown);
             }
             Value::Ok(v) | Value::Err(v) => v.write_as(out, top, union, shown),

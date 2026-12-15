@@ -1,0 +1,19 @@
+// Rule: `context` with empty text leaves the error's message as it was.
+// Spec: 5.7
+// expect output: Missing
+// expect output: loading: Missing
+
+type LoadError = Missing
+
+fn read() -> Int ! LoadError { fail LoadError.Missing }
+
+fn load(why: String) -> Int ! Error { try read() context why }
+
+fn main() {
+    for why in ["", "loading"] {
+        const _ = load(why) catch e => {
+            print(e)
+            0
+        }
+    }
+}

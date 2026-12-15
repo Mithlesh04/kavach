@@ -1,0 +1,18 @@
+// Rule: A method an interface declares with no body takes no contract and no example, as nothing would check it.
+// Spec: 7.8
+// expect compile error
+
+interface Priced {
+    fn price(self, qty: Int) -> Int
+        require qty > 0         // error: `price` has no body here, so its contract would never be checked
+}
+
+type Pen: Priced {
+    cents: Int
+
+    fn price(self, qty: Int) -> Int { self.cents * qty }
+}
+
+fn main() {
+    print(Pen(cents: 120).price(2))
+}

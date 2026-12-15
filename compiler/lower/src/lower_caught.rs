@@ -32,6 +32,7 @@ impl<'a> Lowerer<'a> {
         first: &'a ast::Expr,
         binding: Option<&'a ast::Ident>,
         handler: &'a ast::Expr,
+        ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
         // The loop run once would catch their jumps.
@@ -52,6 +53,7 @@ impl<'a> Lowerer<'a> {
         self.catching.pop();
         let value = value?;
         let ok = value.ty;
+        let ty = self.caught_type(ty, ok);
         let result = self.new_local(ok);
         let bool_of = |b: bool| ir::Expr {
             kind: K::Bool(b),
@@ -92,11 +94,15 @@ impl<'a> Lowerer<'a> {
             on_error.stmts.push(Stmt::Expr(failed));
         } else {
             let handled = self.expr(handler)?;
-            on_error.value = Some(Box::new(self.coerce(handled, ok)?));
+            on_error.value = Some(Box::new(self.coerce(handled, ty)?));
         }
+        let value = match ok {
+            Type::Unit => None,
+            _ => Some(Box::new(self.coerce(self.local_expr(result, line), ty)?)),
+        };
         let on_success = Block {
             stmts: Vec::new(),
-            value: (ok != Type::Unit).then(|| Box::new(self.local_expr(result, line))),
+            value,
         };
         let not_done = ir::Expr {
             kind: K::Unary(UnOp::Not, Box::new(self.local_expr(done, line))),
@@ -105,7 +111,7 @@ impl<'a> Lowerer<'a> {
         };
         let choice = ir::Expr {
             kind: K::If(Box::new(not_done), on_error, on_success),
-            ty: ok,
+            ty,
             line,
         };
         Ok(ir::Expr {
@@ -113,7 +119,7 @@ impl<'a> Lowerer<'a> {
                 stmts: vec![Stmt::Let(done, bool_of(false)), run],
                 value: Some(Box::new(choice)),
             }),
-            ty: ok,
+            ty,
             line,
         })
     }
