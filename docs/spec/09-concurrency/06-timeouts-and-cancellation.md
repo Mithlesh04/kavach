@@ -48,7 +48,9 @@ worker.wait() catch _ => {}     // it ended, cancelled
 print(pool.get())               // 2: the slot came back
 ```
 
-**A time limit at spawn** stops a task that may get stuck, even one that holds the turn (9.7) so nothing else can run to cancel it. `within d` after the spawned call or block gives it `d` to finish; then it stops at its next such point, as if cancelled, and `.wait()` on it fails with `timed out after 5000 ms`:
+A task cancelled before it began stops at its first such point too: a spawned call at its start, so nothing of it runs, and a spawned block at its first wait, call or loop's round.
+
+**A time limit at spawn** stops a task that may get stuck, even one that holds the turn (9.7) so nothing else can run to cancel it. `within d` after the spawned call or block gives it `d` to finish; then it stops at its next such point, as if cancelled, and `.wait()` on it fails with `timed out after 5000 ms`. A limit of 0 or less has passed at once. A limit is measured in real time: a test's frozen clock (14.4) doesn't move it. The tasks it spawns have its limit too, or their own when that is sooner, so a child that only computes can't hold it past its time (for a maintainer's review):
 
 ```kavach
 const result = spawn search(board) within 5.seconds

@@ -15,7 +15,7 @@ fn main() {
 }
 ```
 
-`Priority = Low | Normal | High`. A thread starts at `Normal`.
+`Priority = Low | Normal | High`. A thread starts at `Normal`. Any other name, as `Priority.Top`, is `unknown-name`, as for every union (2.6).
 
 - It sets the priority of a **thread**, so it is called where the code has one of its own: in a `spawn thread` block, or in `main`. Called anywhere else, it is a compile error: in a function, as it could be called from any task; in a plain `spawn` or a `spawn cores` block, or in a function value, as these run on a thread other tasks share. Plain `spawn` tasks of `main` run on `main`'s thread (9.8), so they run at its priority too.
 - It is a request. Where the system refuses it, the thread keeps the priority it had, and the program goes on: no error, no panic. Linux lets a program raise a thread's priority only with the right permission (`CAP_SYS_NICE`, or a raised `RLIMIT_NICE`), and the same goes for going back to `Normal` after `Low`.

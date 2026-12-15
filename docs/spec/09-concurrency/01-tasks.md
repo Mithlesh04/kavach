@@ -52,6 +52,22 @@ A spawned block reads copies of the outside variables it uses, taken at the spaw
 
 The spawned code can fail without `try`: its error comes out of `.wait()`, which gives `T ! Error`. Above, a failed `fetch_profile` makes `try profile.wait()` pass the error on. A task's value or error stays in the `Task` until it is read; `.wait()` can be called again and gives the same.
 
+**`return`, `try` and `fail` in a spawned block belong to the task,** not to the function around it. `return` ends the task and gives its value; `try` and `fail` end it with an error, which comes out of `.wait()`, so the function needs no `!` for them. The block's `return`s and its last value are of one type, as a lambda's are (3.3). `break` and `continue` can't leave the block for a loop around it (for a maintainer's review):
+
+```kavach
+fn count(path: String) -> String uses Fs.read {
+    const t = spawn {
+        const text = try fs.read_text(path)    // a missing file fails the task
+        if text.is_empty() {
+            return 0                           // the task's value, not `count`'s
+        }
+        text.lines().len()
+    }
+    const n = t.wait() catch _ => return "no file"
+    `{n} lines`
+}
+```
+
 **A `Drop` value a task gave** is one value with each copy `.wait()` gave, so its `drop` runs once. Like any value, it drops when the last holder's block ends ([6.1](../06-memory.md#61-level-1-automatic)): the block that holds the `Task` and the copies, even an inner one, such as an `if` or a loop's round. A copy moved out of that block, returned or kept in a variable outside it, keeps the value alive there. A task still running when its `Task` is let go of hands its value over later; that value drops when the function that spawned the task lets go of it (9.2).
 
 ```kavach
@@ -97,6 +113,8 @@ fn main() {
 ```
 
 When the program ends early instead, by a stop (Ctrl+C), a panic or `cli.exit`, such errors are still printed, by the interpreter (`kavach run`) and native code alike; on a stop, in the order their tasks failed. They show in their plain form, without calling a `Display` the error's type gives: that code may need state the stop has already let go of (a maintainer's review, 2026-11-28). Each shows the text it had when its task failed, kept from that moment: as the program ends, another thread may be letting go of the task, and of its error with it (a maintainer's choice, 2026-12-06).
+
+Each such task prints its own error, one line for each, in the order the function spawned them.
 
 A `spawn` on a line of its own starts a task nobody waits for, as `go f()` does in Go: `spawn serve(app)` is the same as `const _t = spawn serve(app)`. The task is still cancelled when the function that spawned it returns (9.2), and an error in it is still printed. A `Task` kept in a name that is never used gets a warning (1.4); a name starting with `_`, as above, says nobody waits for it on purpose and silences the warning.
 

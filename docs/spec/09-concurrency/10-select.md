@@ -21,8 +21,10 @@ An arm is a wait, then `=>` and what to run:
 | `p = receive.take() => …` | `take()` can give something now: a value, or `Taken.Closed` (9.4). The pattern `p` takes the `Taken<T>` apart |
 | `receive.take() => …` | The same, and what was taken is not kept |
 | `send.put(v) => …` | `v` went into the channel |
-| `after d => …` | `d`, a `Duration`, passed since the `select` started, and no other arm could go on |
+| `after d => …` | `d`, a `Duration`, passed since the `select` started, and no other arm could go on, wherever the `after` is written |
 | `else => …` | Every other arm is left out (below): their channels are all closed and empty |
+
+Arms end at a comma or at a line end, as a `match`'s do (4.3).
 
 **What it works out first.** When the `select` starts, it works out each arm's channel and each `put`'s value, in the order written, then `after`'s duration. Each is worked out once, whichever arm runs.
 
@@ -42,7 +44,7 @@ fn main() {
 // fire
 ```
 
-**A closed channel.** `take()` on a closed, empty channel can always go on: it gives `Taken.Closed`. An arm whose pattern is `Taken.Item(…)` waits only for values, so once its channel is closed and empty, the `select` leaves the arm out. When every arm is left out, `else` runs; a `select` with no `else` then panics: `every channel of this select is closed`. So a loop can take from two channels until both are closed:
+**A closed channel.** `take()` on a closed, empty channel can always go on: it gives `Taken.Closed`. An arm whose pattern is `Taken.Item(…)` waits only for values, so once its channel is closed and empty, the `select` leaves the arm out. When every arm is left out, `else` runs; a `select` with no `else` then panics: `every channel of this select is closed`. It panics at once with an `after` too: nothing is left to wait for, and waiting would only hide that (for a maintainer's review). So a loop can take from two channels until both are closed:
 
 ```kavach
 fn merge(a: Receiver<Int>, b: Receiver<Int>) {
@@ -59,7 +61,7 @@ fn merge(a: Receiver<Int>, b: Receiver<Int>) {
 
 A `put` arm is never left out: a `put` into a closed channel, or one whose receivers are all gone, panics as `put` does (9.4), and so does a `select` waiting to put when that happens.
 
-**A time limit.** `after d` runs when `d` has passed since the `select` started and no other arm could go on first. `after 0.ms` tries each arm once and never waits: a `put` that sends only when there is room, as `try_put` does, but for one of several channels.
+**A time limit.** `after d` runs when `d` has passed since the `select` started and no other arm could go on first. `d` is any expression that gives a `Duration`: `after limit`, `after (end - now)`. `after 0.ms`, or a duration below 0, tries each arm once and never waits: a `put` that sends only when there is room, as `try_put` does, but for one of several channels.
 
 ```kavach
 select {

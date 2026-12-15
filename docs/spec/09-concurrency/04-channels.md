@@ -43,7 +43,7 @@ draw_frame()
 
 As optionals don't nest (2.7), a `none` that `try_take` gives on a `Channel<Order?>` may be a `none` that was put, or no value at all; `take()` keeps the two apart (for a maintainer's review).
 
-`for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`.
+`for v in receive` takes values until `take()` gives `Closed`. Waiting in `put` and `take` is waiting in the sense of 9.7: other tasks run meanwhile, and tasks waiting on one channel go on in the order they started waiting. If every task waits and none can go on (a receiver whose sender never closes, say), the program panics: `every task is waiting for another one (a deadlock)`. A task waiting with a time limit (`within` or `.timeout`, 9.6), in `time.sleep` or for the network can go on, so it is never part of a deadlock.
 
 `capacity` must be at least 1. As with a count in 4.9, one below 1 is a compile error when written as a number (or a `const` set to one), and a panic when worked out while running: `Channel<Int>(capacity: 0)` doesn't compile. Copies of an end share the channel, like `Shared` (6.2).
 
@@ -74,4 +74,4 @@ for frame in next_frame {
 }
 ```
 
-The sender is the first task that puts, with `put` or `try_put`. A `put` or `try_put` from any other task panics: `` `put` from a second task into a channel made with `one_sender: true` ``, even when that task holds a copy of the `Sender`. Any task may `close` it, and any number of tasks may take from it. `one_sender` is a `Bool`, written after `capacity`; `false`, or leaving it out, makes an ordinary channel (for a maintainer's review: a `Ring<T>` type was the other way to offer this).
+The sender is the first task that puts, with `put` or `try_put`. A `put` or `try_put` from any other task panics: `` `put` from a second task into a channel made with `one_sender: true` ``, even when that task holds a copy of the `Sender`, and even after the first one ended. Any task may `close` it, and any number of tasks may take from it. `one_sender` is a `Bool`. Both arguments are named, so they go in any order (3.2); `false`, or leaving it out, makes an ordinary channel (for a maintainer's review: a `Ring<T>` type was the other way to offer this).
