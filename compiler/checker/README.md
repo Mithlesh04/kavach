@@ -166,6 +166,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/always_panics/contracts.rs` | A call that always breaks a `require`, or a value that always breaks an `ensure` (spec 7.7) |
 | `src/always_panics/builtin_requires.rs` | A call that always breaks the `require` of a built-in the runtime keeps, as `gpu.run`'s count, from a table (spec 7.7) |
 | `src/unwraps.rs` | A warning for `.unwrap()` outside tests (spec 2.7) |
+| `src/written_keys.rs` | A warning for a key, a password or a token written in the program and given to the standard library (spec 8.7) |
 | `src/costly_invariants.rs` | A warning for a change in a loop to a record whose `invariant` walks a collection (spec 7.3) |
 | `src/deprecated.rs` | Calls to a deprecated function warn with its message (spec 12.6) |
 | `src/never_runs.rs` | Code that never runs (spec 4.7): `match` arms that can't match; `never_runs/chains.rs`, an `else if` an earlier condition covers; `never_runs/loops.rs`, a `while` that never ends, and a `for` over `0..=xs.len()` reading `xs[i]` (4.4) |

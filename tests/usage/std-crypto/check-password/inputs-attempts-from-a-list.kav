@@ -12,8 +12,9 @@
 use std.crypto
 
 fn main() {
-    const stored = crypto.hash_password("hunter2")
-    for attempt in ["hunter1", "hunter2"] {
+    const attempts = ["hunter1", "hunter2"]
+    const stored = crypto.hash_password(attempts[1])
+    for attempt in attempts {
         print(`{attempt} {crypto.check_password(attempt, stored)}`)
     }
 }

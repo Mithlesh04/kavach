@@ -10,5 +10,5 @@
 use std.crypto
 
 fn main() {
-    print(crypto.hmac_sha256("k".bytes(), "data".bytes())[16:].len())
+    print(crypto.hmac_sha256(crypto.aes_key(), "data".bytes())[16:].len())
 }

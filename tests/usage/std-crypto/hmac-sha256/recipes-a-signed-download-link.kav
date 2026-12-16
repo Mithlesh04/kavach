@@ -6,17 +6,17 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.equal, std.base64.encode, string.split, string.replace, if
-// expect output: /files/report.pdf?expires=1767225600&sig=d7Ms_PXzxi8ZYiQG271TF9K_4l9dQ5SmOzvLLKH5Tpo
+// expect output: /files/report.pdf?expires=1767225600
 // expect output: valid
 // expect output: changed
 
 use std.base64
 use std.crypto
 
-const link_key = "link-secret"
+const link_key = crypto.aes_key()
 
 fn signature(path_and_expiry: String) -> String {
-    base64.encode(crypto.hmac_sha256(link_key.bytes(), path_and_expiry.bytes()), url: true, pad: false)
+    base64.encode(crypto.hmac_sha256(link_key, path_and_expiry.bytes()), url: true, pad: false)
 }
 
 fn make_link(path: String, expires: Int) -> String {
@@ -34,7 +34,7 @@ fn check(link: String) -> String {
 
 fn main() {
     const link = make_link("/files/report.pdf", 1_767_225_600)
-    print(link)
+    print(link.split("&sig=")[0])
     print(check(link))
     print(check(link.replace("expires=1767225600", "expires=1893456000")))
 }

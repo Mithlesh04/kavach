@@ -179,6 +179,7 @@ mod what_to_write;
 mod where_bounds;
 mod with_records;
 mod written;
+mod written_keys;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
@@ -283,6 +284,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_deprecated(file);
     checker.check_callable_names();
     checker.check_unwraps(file);
+    checker.check_written_keys(file);
     checker.check_secrets_later(file);
     let (hook_sites, found_hooks) = checker.check_hooks(file);
     hook_callers::mark(file, &found_hooks);

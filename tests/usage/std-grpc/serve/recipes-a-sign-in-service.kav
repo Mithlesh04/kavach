@@ -35,11 +35,12 @@ fn sign_in(users: {String: String}, call: GrpcCall) -> GrpcReply {
 }
 
 fn main() ! Error {
-    const users = {"anna": crypto.hash_password("correct horse")}
+    const chosen = crypto.token()
+    const users = {"anna": crypto.hash_password(chosen)}
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, call => sign_in(users, call))
     const target = `http://{listener.address()}`
-    for (user, password) in [("anna", "correct horse"), ("anna", "wrong"), ("ben", "correct horse")] {
+    for (user, password) in [("anna", chosen), ("anna", "wrong"), ("ben", chosen)] {
         match grpc.call<SignIn, Session>(target, "/auth.Users/SignIn", SignIn(user: user, password: password)) {
             ok(s) => print(`welcome {s.user}`),
             err(e) => print(e),

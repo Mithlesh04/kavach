@@ -30,11 +30,12 @@ fn status(users: {String: String}, body: String) -> Int {
 }
 
 fn main() {
-    const users = {"anna": crypto.hash_password("correct horse")}
+    const password = crypto.token()
+    const users = {"anna": crypto.hash_password(password)}
     const bodies = [
-        `\{"user": "anna", "password": "correct horse"}`,
+        `\{"user": "anna", "password": "{password}"}`,
         `\{"user": "anna", "password": "wrong"}`,
-        `\{"user": "ben", "password": "correct horse"}`,
+        `\{"user": "ben", "password": "{password}"}`,
         `\{"user": "anna"}`,
     ]
     for body in bodies {

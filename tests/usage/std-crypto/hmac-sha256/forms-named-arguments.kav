@@ -10,7 +10,7 @@
 use std.crypto
 
 fn main() {
-    const shared = "webhook secret".bytes()
+    const shared = crypto.aes_key()
     const body = "order=7".bytes()
     print(crypto.hmac_sha256(key: shared, data: body) == crypto.hmac_sha256(shared, body))
 }

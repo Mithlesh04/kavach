@@ -373,7 +373,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         .filter(|w| !held.contains(&(w.span.start, w.span.end)))
         .filter(|w| !limits::unused_in(&made, w))
         .filter(|w| !limits::unused_by_error(src, &checked.errors, w))
-        .chain(&checked.warnings);
+        .chain(&checked.warnings)
+        .filter(|w| !limits::made_up_in_a_test(file_of(w.span.start), w));
     messages.extend(warnings.map(|w| Message {
         severity: Severity::Warning,
         code: w.code.as_str(),

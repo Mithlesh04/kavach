@@ -9,6 +9,10 @@
 
 use std.crypto
 
+fn mac(key: String, message: String) -> Bytes {
+    crypto.hmac_sha256(key.bytes(), message.bytes())
+}
+
 fn main() {
-    print(crypto.hmac_sha256("key".bytes(), "The quick brown fox jumps over the lazy dog".bytes()))
+    print(mac("key", "The quick brown fox jumps over the lazy dog"))
 }

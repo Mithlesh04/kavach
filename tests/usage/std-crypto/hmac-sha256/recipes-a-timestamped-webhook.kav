@@ -14,12 +14,12 @@
 use std.base64
 use std.crypto
 
-const webhook_key = "whsec-demo"
+const webhook_key = crypto.aes_key()
 const tolerance = 300
 
 fn mac(at: Int, body: String) -> Bytes {
     const signed = `{at}.{body}`
-    crypto.hmac_sha256(webhook_key.bytes(), signed.bytes())
+    crypto.hmac_sha256(webhook_key, signed.bytes())
 }
 
 fn verify(header: String, body: String, now: Int) -> String {

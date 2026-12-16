@@ -348,6 +348,7 @@ impl Checker<'_> {
             &format!("`{module}.{name}`"),
             "argument",
         );
+        self.note_keys(args, &params, &secret);
         // A private key made is a secret, as if it were `-> secret Bytes`.
         if module == "crypto" && crate::std_crypto::gives_secret(name) {
             self.secret.insert((span.start, span.end));

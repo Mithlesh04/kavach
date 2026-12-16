@@ -110,7 +110,7 @@ kavach check --format json
 | `can-fail` | An error not handled with `try`, `catch` or `match`, or handled where nothing fails |
 | `cannot-change` | A change to a `const` or to what isn't a variable |
 | `not-covered` | A `match` that misses a case |
-| `private`, `secret` | A private name used outside its module, a `pub(read)` field changed there, or a record with a private or `pub(read)` field made there (10.1); a secret value leaving (8.7) |
+| `private`, `secret` | A private name used outside its module, a `pub(read)` field changed there, or a record with a private or `pub(read)` field made there (10.1); a secret value leaving, or, as a warning, a key or a password written in the program (8.7) |
 | `always-fails` | A call or index that would always fail, found at compile time (7.7) |
 | `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice or a built-in name declared again (1.15), a value from a function that gives none, something used where it doesn't go |
 | `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a collection's limit (2.2) |

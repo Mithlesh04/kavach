@@ -348,6 +348,9 @@ impl Checker<'_> {
                 c.args_with(args, &params, &secret, e.span, &label, what);
             });
             self.c_through = false;
+            if tls {
+                self.note_keys(args, &params, &secret);
+            }
             let ret = self.nothing_collected(&name.name, args, &params, ret);
             self.note_fns_given_items(base, &name.name, args, &params);
             if let Some(Ty::Fn(ps, _, _)) = through {

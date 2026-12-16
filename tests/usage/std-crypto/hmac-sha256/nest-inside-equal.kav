@@ -11,7 +11,7 @@
 use std.crypto
 
 fn main() {
-    const key = "key".bytes()
+    const key = crypto.aes_key()
     const body = "The quick brown fox jumps over the lazy dog".bytes()
     const sent = crypto.hmac_sha256(key, body)
     if crypto.equal(crypto.hmac_sha256(key, body), sent) {

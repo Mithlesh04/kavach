@@ -10,5 +10,5 @@
 use std.crypto
 
 fn main() {
-    print(crypto.hash_password("correct horse").starts_with("$argon2id$v=19$"))
+    print(crypto.hash_password(crypto.token()).starts_with("$argon2id$v=19$"))
 }

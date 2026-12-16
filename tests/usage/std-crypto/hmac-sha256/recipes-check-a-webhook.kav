@@ -11,12 +11,12 @@
 
 use std.crypto
 
-fn receive(shared: Bytes, body: String, sent: Bytes) -> String {
+fn receive(secret shared: Bytes, body: String, sent: Bytes) -> String {
     if crypto.equal(crypto.hmac_sha256(shared, body.bytes()), sent) { "accepted" } else { "refused" }
 }
 
 fn main() {
-    const shared = "Jefe".bytes()
+    const shared = crypto.aes_key()
     const sent = crypto.hmac_sha256(shared, "what do ya want for nothing?".bytes())
     print(receive(shared, "what do ya want for nothing?", sent))
     print(receive(shared, "what do ya want for everything?", sent))

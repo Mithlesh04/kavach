@@ -1,0 +1,62 @@
+// Rule: a key, a password or a token made of nothing but literals and given to the standard library gets a warning; one with any other part, an empty one, data, and one in a `test` or `example` don't.
+// Spec: 8.7, 14.19, 14.11.11
+// expect warning
+// expect output: 32 32 32
+// expect output: false
+// expect output: authorization authorization
+// expect output: not started
+
+use std.base64
+use std.crypto
+use std.http
+use std.net
+
+const half = "made-up"
+const signing_key = `{half}-7731`
+
+type Signer {
+    secret key: Bytes
+}
+
+fn mac(secret key: Bytes, data: String) -> Bytes
+    example crypto.equal(mac("made-up".bytes(), "a"), crypto.hmac_sha256("made-up".bytes(), "a".bytes()))
+{
+    crypto.hmac_sha256(key, data.bytes())
+}
+
+fn named(name: String) -> Bytes {
+    crypto.hmac_sha256(`{name}-7731`.bytes(), "a".bytes())
+}
+
+fn main() ! Error uses Net, Env {
+    const a = crypto.hmac_sha256(signing_key.bytes(), "a".bytes())   // warning: this key is written in the program
+    const decoded = try base64.decode("bWFkZS11cA==")
+    const b = crypto.hmac_sha256(decoded, "a".bytes())   // warning: this key is written in the program
+    const c = crypto.hmac_sha256(key: Bytes([1, 2, 3]) + crypto.sha256("made-up".bytes()), data: "a".bytes())   // warning: this key is written in the program
+    print(a.len(), b.len(), c.len())
+    const stored = crypto.hash_password("made-up")   // warning: this password is written in the program
+    print(crypto.check_password("", stored))
+    const basic = http.basic("anna", "made-up")   // warning: this password is written in the program
+    const bearer = http.bearer("made-up")   // warning: this token is written in the program
+    print(basic.name, bearer.name)
+
+    // No warning: a value made or read while the program runs.
+    const signer = Signer(key: crypto.aes_key())
+    const _made = crypto.hmac_sha256(signer.key, "a".bytes())
+    const _from_outside = crypto.hmac_sha256((env("APP_KEY") catch _ => "").bytes(), "a".bytes())
+    const _passed_on = (mac("made-up".bytes(), "a"), named("anna"))
+    const _random = crypto.hmac_sha256(crypto.random_bytes(32), "a".bytes())
+    const _digest = crypto.sha256("made-up".bytes())
+    const _verified = crypto.ed25519_verify("made-up".bytes(), "a".bytes(), "b".bytes())
+    // A TLS key that isn't a private key is refused, not read by others.
+    const listener = net.listen_tls("127.0.0.1:0", "cert.pem", "key.pem") catch _ => {
+        print("not started")
+        return
+    }
+    listener.close()
+}
+
+test "a made-up key in a test" {
+    assert crypto.check_password("made-up", crypto.hash_password("made-up"))
+    assert crypto.hmac_sha256(signing_key.bytes(), "a".bytes()).len() == 32
+}

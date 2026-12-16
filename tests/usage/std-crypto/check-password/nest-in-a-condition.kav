@@ -11,8 +11,9 @@
 use std.crypto
 
 fn main() {
-    const stored = crypto.hash_password("open sesame")
-    if crypto.check_password("open sesame", stored) {
+    const password = crypto.token()
+    const stored = crypto.hash_password(password)
+    if crypto.check_password(password, stored) {
         print("welcome")
     } else {
         print("try again")

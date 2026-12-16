@@ -11,7 +11,7 @@
 use std.crypto
 
 fn main() {
-    const key: Bytes<len: 32> = crypto.sha256("master".bytes())
+    const key: Bytes<len: 32> = crypto.sha256(crypto.random_bytes(16))
     const mac: Bytes<len: 32> = crypto.hmac_sha256(key, "order 7".bytes())
     print(mac.len())
 }

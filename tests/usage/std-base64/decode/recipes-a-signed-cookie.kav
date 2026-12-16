@@ -13,10 +13,10 @@
 use std.base64
 use std.crypto
 
-const cookie_key = "cookie-key-2026"
+const cookie_key = crypto.aes_key()
 
 fn sign(value: String) -> String {
-    const mac = crypto.hmac_sha256(cookie_key.bytes(), value.bytes())
+    const mac = crypto.hmac_sha256(cookie_key, value.bytes())
     `{value}.{base64.encode(mac, url: true, pad: false)}`
 }
 
@@ -26,7 +26,7 @@ fn read_cookie(cookie: String) -> String {
         return "malformed"
     }
     const sent = base64.decode(parts[1], url: true) catch e => return `{e}`
-    const expected = crypto.hmac_sha256(cookie_key.bytes(), parts[0].bytes())
+    const expected = crypto.hmac_sha256(cookie_key, parts[0].bytes())
     if crypto.equal(sent, expected) { parts[0] } else { "forged" }
 }
 

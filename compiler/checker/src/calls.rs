@@ -256,6 +256,11 @@ impl Checker<'_> {
             .collect();
         let owner = format!("`{name}`");
         let fit = self.args_with(args, &params, &secret, span, &owner, "argument");
+        let module = (sig.def.and_then(|d| self.res.defs[d].span))
+            .map(|s| &self.res.modules[self.res.module_at(s.start)].name);
+        if module.is_some_and(|m| m.starts_with("std.")) {
+            self.note_keys(args, &params, &secret);
+        }
         if !numbered {
             self.name_written_type_args(sig, &subst, explicit.len(), args, before);
         }

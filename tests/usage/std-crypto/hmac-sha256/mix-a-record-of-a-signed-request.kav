@@ -14,13 +14,13 @@ type Signed {
     body: Bytes
     mac: Bytes
 
-    fn is_from(self, key: Bytes) -> Bool {
+    fn is_from(self, secret key: Bytes) -> Bool {
         crypto.equal(crypto.hmac_sha256(key, self.body), self.mac)
     }
 }
 
 fn main() {
-    const key = "shared".bytes()
+    const key = crypto.aes_key()
     const request = Signed(body: "order=7".bytes(), mac: crypto.hmac_sha256(key, "order=7".bytes()))
     print(`{request.is_from(key)} {request.is_from("guess".bytes())}`)
 }

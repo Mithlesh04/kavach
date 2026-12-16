@@ -21,9 +21,10 @@ fn log_in(users: {String: String}, name: String, typed: String) -> String {
 }
 
 fn main() {
+    const password = crypto.token()
     let users: {String: String} = {:}
-    users["anna"] = crypto.hash_password("correct horse")
-    print(`anna: {log_in(users, "anna", "correct horse")}`)
-    print(`anna: {log_in(users, "anna", "correct horses")}`)
-    print(`ben: {log_in(users, "ben", "correct horse")}`)
+    users["anna"] = crypto.hash_password(password)
+    print(`anna: {log_in(users, "anna", password)}`)
+    print(`anna: {log_in(users, "anna", `{password}s`)}`)
+    print(`ben: {log_in(users, "ben", password)}`)
 }

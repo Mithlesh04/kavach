@@ -11,9 +11,10 @@
 use std.crypto
 
 fn main() {
-    const stored = crypto.hash_password("tiger")
+    const tries = ["lion", "puma", "lynx", "tiger"]
+    const stored = crypto.hash_password(tries[3])
     let wrong = 0
-    for typed in ["lion", "puma", "lynx", "tiger"] {
+    for typed in tries {
         if crypto.check_password(typed, stored) {
             print("welcome")
             break

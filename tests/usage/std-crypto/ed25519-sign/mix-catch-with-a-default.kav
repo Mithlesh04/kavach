@@ -12,6 +12,6 @@ use std.crypto
 
 fn main() ! CryptoError {
     const public = try crypto.ed25519_public(crypto.ed25519_secret())
-    const signature = crypto.ed25519_sign("not a key".bytes(), "order 7".bytes()) catch _ => Bytes([])
+    const signature = crypto.ed25519_sign(crypto.aes_key(), "order 7".bytes()) catch _ => Bytes([])
     print(`{signature.len()} {crypto.ed25519_verify(public, "order 7".bytes(), signature)}`)
 }

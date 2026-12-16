@@ -57,3 +57,4 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `tests/mixed_literals.rs` | Each type the help under a mixed list or dict literal writes compiles (spec 2.6) |
 | `tests/settings.rs` | Spec 10.11's list of settings matches the code, and `kavach.toml` is read once, when compiling |
 | `tests/syntax_first.rs` | A file with syntax errors gets only those (spec 13.6) |
+| `tests/written_keys.rs` | Which values given to the standard library are keys written in the program (spec 8.7), across modules and test files |

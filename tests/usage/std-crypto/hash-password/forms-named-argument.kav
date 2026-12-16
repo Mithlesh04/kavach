@@ -11,6 +11,7 @@
 use std.crypto
 
 fn main() {
-    const stored = crypto.hash_password(password: "correct horse")
-    print(crypto.check_password("correct horse", stored))
+    const chosen = crypto.token()
+    const stored = crypto.hash_password(password: chosen)
+    print(crypto.check_password(chosen, stored))
 }

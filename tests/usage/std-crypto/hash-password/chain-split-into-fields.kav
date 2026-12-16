@@ -11,6 +11,6 @@
 use std.crypto
 
 fn main() {
-    const fields = crypto.hash_password("correct horse").split("$")
+    const fields = crypto.hash_password(crypto.token()).split("$")
     print(`{fields[1]} {fields[2]}`)
 }

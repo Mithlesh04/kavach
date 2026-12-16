@@ -16,7 +16,7 @@ type Message {
 }
 
 fn main() {
-    const key = "shared".bytes()
+    const key = crypto.aes_key()
     const good = crypto.hmac_sha256(key, "pay 10".bytes())
     const received = [Message(body: "pay 10", mac: good), Message(body: "pay 1000", mac: good)]
     const kept = received.filter(m => crypto.equal(crypto.hmac_sha256(key, m.body.bytes()), m.mac))

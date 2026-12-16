@@ -38,10 +38,11 @@ print(crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), again))
 ```kavach
 use std.crypto
 
-fn main() ! CryptoError {
-    const stored = crypto.hash_password("correct horse")
-    print(crypto.check_password("correct horse", stored))   // true
-    print(crypto.check_password("wrong", stored))           // false
+fn main() ! Error uses Env, Console {
+    const password = try env("APP_PASSWORD")
+    const stored = crypto.hash_password(password)
+    print(crypto.check_password(password, stored))          // true
+    print(crypto.check_password("", stored))                // false
 
     const key = crypto.aes_key()
     const sealed = try crypto.encrypt(key, "card 4242".bytes())
@@ -73,4 +74,4 @@ print(signer.key)                            // compile error: a secret
 try fs.write_bytes("signer.key", reveal(signer.key))   // saved on purpose, and visible in review
 ```
 
-A key the program reads itself, with `env` (10.13) or from a file, is given to these functions as it is: a plain value fits a `secret` parameter.
+A key the program reads itself, with `env` (10.13) or from a file, is given to these functions as it is: a plain value fits a `secret` parameter. One written in the program gets a warning (8.7).

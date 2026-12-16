@@ -12,8 +12,9 @@
 use std.crypto
 
 fn main() {
-    const stored = crypto.hash_password("pin 4821")
-    const results = ["pin 4820", "pin 4821", "pin 4822"].map(p => crypto.check_password(p, stored))
+    const tries = ["pin 4820", "pin 4821", "pin 4822"]
+    const stored = crypto.hash_password(tries[1])
+    const results = tries.map(p => crypto.check_password(p, stored))
     print(results)
     print(results.count(ok => ok))
 }

@@ -43,6 +43,12 @@ pub(crate) fn unused_in(made: &[std::ops::Range<u32>], w: &kavach_resolver::Diag
     w.code == kavach_ast::Code::Unused && made.iter().any(|r| r.contains(&w.span.start))
 }
 
+/// Whether `w` is about a key written in the test file `path`, where
+/// made-up ones are normal (spec 8.7).
+pub(crate) fn made_up_in_a_test(path: &str, w: &kavach_resolver::Diagnostic) -> bool {
+    w.code == kavach_ast::Code::Secret && path.ends_with(".test.kav")
+}
+
 /// Whether `w` is about an unused name (1.4) on a line with an error:
 /// `const total = xs.sum()` has no use yet as its value is wrong, and the
 /// error says it all.

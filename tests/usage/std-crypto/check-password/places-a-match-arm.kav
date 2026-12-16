@@ -20,8 +20,9 @@ fn allowed(attempt: Attempt, stored: String) -> Bool {
 }
 
 fn main() {
-    const stored = crypto.hash_password("tiger")
-    const right = allowed(Attempt.Password(text: "tiger"), stored)
+    const password = crypto.token()
+    const stored = crypto.hash_password(password)
+    const right = allowed(Attempt.Password(text: password), stored)
     const wrong = allowed(Attempt.Password(text: "lion"), stored)
     print(`{right} {wrong} {allowed(Attempt.Locked, stored)}`)
 }

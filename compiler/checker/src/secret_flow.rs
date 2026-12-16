@@ -39,6 +39,9 @@ pub(crate) struct Flow {
     pub(crate) its: Vec<Vec<crate::secrets::Hit>>,
     /// Each dot lambda given to a method, by its span: the receiver.
     pub(crate) dot_receivers: std::collections::HashMap<(u32, u32), Expr>,
+    /// What the standard library is given for its keys, passwords and
+    /// tokens (`written_keys.rs`).
+    pub(crate) keys: Vec<crate::written_keys::Given>,
 }
 
 /// A place a variable went that a secret may not, and the message if it

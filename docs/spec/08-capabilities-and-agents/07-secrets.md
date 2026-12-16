@@ -65,6 +65,25 @@ Inside `charge`, `card` is a secret like the field it came from, and so is a var
 
 A value read from the environment with `env(name)` is a secret too (10.13): keys and passwords usually come that way.
 
+**A key written in the program.** A plain value fits a `secret` parameter, so a key, a password or a token can be written in the code, where anyone who can read the program can read it. Giving one to the standard library gets a warning that says so, with the code `secret` (decided by a maintainer, 2026-12-16):
+
+```kavach
+const signing_key = "made-up-key-7731"
+
+fn sign(data: Bytes) -> Bytes {
+    crypto.hmac_sha256(signing_key.bytes(), data)        // warning: this key is written in the program
+}
+
+fn sign_well(data: Bytes) -> Bytes ! Error uses Env {
+    crypto.hmac_sha256((try env("APP_KEY")).bytes(), data)   // the key stays outside (10.13)
+}
+```
+
+- **Where:** the `secret` parameters `key`, `password` and `token` of the standard library's functions: `std.crypto`'s (14.19), the private key of TLS and `http.serve` (14.10, 14.11), `http.basic` and `http.bearer` (14.11.11), and `system.add_user` (14.25).
+- **What counts as written:** a value made of nothing but literals: text, a list of numbers as `Bytes`, a template or a sum of such parts, their `.bytes()`, `.repeat(n)`, `.trim()`, `.lower()` or `.upper()`, what `base64.decode` or a `crypto.sha…` hash makes of them, and a `const` set to one, in the function or in a module. A value with any other part, such as a parameter or what `env` gave, gets no warning. Nor does empty text, or a TLS `key` that isn't a private key's PEM text.
+- **Not in tests:** a `test` block, an `example` clause and a `name.test.kav` file use made-up keys, so they get no warning.
+- Data, public keys, hashes and signatures never get one.
+
 **Returning a secret.** A function that returns a secret says so in its result: `-> secret T` ([decision 0094](../../decisions/0094-secret-results.md)). A call to it gives a secret, like the field it came from. Returning a secret from a function whose result isn't `secret` is a compile error, so a helper can't turn a secret into plain text. Interface methods and the methods that implement them agree on it.
 
 ```kavach
