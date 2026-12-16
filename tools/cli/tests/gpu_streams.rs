@@ -174,7 +174,10 @@ fn main() {
 #[test]
 fn the_statement_keeps_its_own_checks_in_order() {
     let (_, cpu) = run(TOTAL_OVERFLOWS, "total-i", false, "off");
-    assert!(cpu.contains("integer overflow: 9223372036854774807 + 2000"), "{cpu}");
+    assert!(
+        cpu.contains("integer overflow: 9223372036854774807 + 2000"),
+        "{cpu}"
+    );
     same_everywhere(TOTAL_OVERFLOWS, "total");
 }
 
