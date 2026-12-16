@@ -254,7 +254,7 @@ Where the Spec column says *part of* a section, the rest of that section is stab
 | Libraries for other languages: `kavach build --lib`, its C header and its bindings; C and C++ files in a package (`[c]`). Stable: calling C with `extern` | [10.10](10-modules-and-packages/10-a-library-for-other-languages.md), part of [section 10.7](10-modules-and-packages/07-interop.md) |
 | Declaring a tag for tagged literals: `literal` with its checker, `param`, `schema` and `language` | [10.15](10-modules-and-packages/15-tagged-literals.md) |
 | Shipping an app: `kavach build --bundle` and the settings it reads | [10.17](10-modules-and-packages/17-shipping-an-app.md) |
-| `kavach run --hot`, `--tracy`, `--record` and `--replay` | part of [section 10.5](10-modules-and-packages/05-command-line.md), [10.18](10-modules-and-packages/18-recording-and-replaying-a-run.md) |
+| `kavach run --hot`, `--tracy`, `--dry-run`, `--record` and `--replay` | part of [section 10.5](10-modules-and-packages/05-command-line.md), [10.18](10-modules-and-packages/18-recording-and-replaying-a-run.md) |
 | What `kavach query`, `outline` and `context` print, and the tools of `kavach mcp` | [13.2](13-ai-tooling.md#132-ask-the-compiler-dont-read-files-kavach-query)–[13.4](13-ai-tooling.md#134-exactly-the-context-needed-kavach-context), [13.8](13-ai-tooling.md#138-one-guide-and-one-server-for-every-ai-tool) |
 
 Using an experimental feature gives no warning and needs no setting: this list and the mark on its pages in the docs say it.

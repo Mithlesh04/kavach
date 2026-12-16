@@ -35,7 +35,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Changes after this only through [editions](../spec/10-modules-and-packages/08-editions.md)
 - Governance moves to an independent foundation
 
-**What 1.0 covers** (a maintainer, 2026-12-16): the language, the standard library and the tools of Phase 1, and what Phase 2 has built by then (agents, capabilities, async I/O, C interop, the editor tools, GPU compute, boards), on Windows and Linux (x86-64). It ships when the [to-do](todo.md#now-one-queue-in-this-order)'s queue is done. What is left of Phase 2 with its exit test, the speed targets, the package registry, macOS and the rest of Phases 3 and 4 belong to version 2.0.
+**What 1.0 covers** (a maintainer, 2026-12-16): the language, the standard library and the tools of Phase 1, and what Phase 2 has built by then (agents, capabilities, async I/O, C interop, the editor tools, GPU compute, boards), on Windows and Linux (x86-64). A maintainer chose to release it on 2026-12-16, before the [to-do](todo.md#now-one-queue-in-this-order)'s queue is done: the rest of the queue comes in 1.x. [What 1.0 is, and what it isn't](version-1.md) says what that means for you. What is left of Phase 2 with its exit test, the speed targets, the package registry, macOS and the rest of Phases 3 and 4 belong to version 2.0.
 
 ## Phase 2: Agents (the "wow" release)
 
