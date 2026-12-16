@@ -204,6 +204,17 @@ fn a_load_granting_nothing_has_no_message() {
     }
 }
 
+/// Two loads of one interface give one type, the interface (spec 8.10).
+#[test]
+fn two_loads_of_one_interface_have_one_type() {
+    let program = SCORER.replace(
+        "plugin.load<Scorer>(\"score.kav\", \"\") catch _ => return",
+        "if 1.is_odd() {\n        plugin.load<Scorer>(\"a.kav\", \"\") catch _ => return\n    } else {\n        plugin.load<Scorer>(\"b.kav\", \"\") catch _ => return\n    }",
+    );
+    assert_ne!(program, SCORER);
+    assert_eq!(messages(&program), Vec::new());
+}
+
 #[test]
 fn a_generic_interface_is_refused_by_its_name() {
     for written in ["Greeter<String>", "Greeter<[String]>"] {

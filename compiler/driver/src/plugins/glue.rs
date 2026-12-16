@@ -364,7 +364,7 @@ pub(super) fn write(n: usize, d: &Decls<'_>) -> Result<String, String> {
         host.push('\n');
     }
     out.push_str(&format!(
-        "fn FUNCTION_NAME{generic}(name: String, source: String, {params}steps: Int = 1_000_000, memory: Int = 67_108_864) -> KvPlugin{n} ! plugin.PluginError {{\n    const serve = (call: String, args: String) => kv_plugin_serve_{n}({pass}call, args)\n    const conn = try plugin.open(name, source, {}, {}, steps, memory)\n    KvPlugin{n}(conn: conn, serve: serve)\n}}\n",
+        "fn FUNCTION_NAME{generic}(name: String, source: String, {params}steps: Int = 1_000_000, memory: Int = 67_108_864) -> {interface} ! plugin.PluginError {{\n    const serve = (call: String, args: String) => kv_plugin_serve_{n}({pass}call, args)\n    const conn = try plugin.open(name, source, {}, {}, steps, memory)\n    KvPlugin{n}(conn: conn, serve: serve)\n}}\n",
         template(&host),
         template(&checks)
     ));

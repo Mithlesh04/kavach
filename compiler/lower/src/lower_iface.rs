@@ -24,6 +24,11 @@ impl Lowerer<'_> {
         };
         let line = expr.line;
         let concrete = expr.ty;
+        // `load() catch e => { …; return }`: a handler that leaves gives
+        // no value to wrap.
+        if concrete == Type::Unit {
+            return Ok(expr);
+        }
         let cant = |f: &str| Unsupported {
             feature: f.to_string(),
             line,
@@ -34,9 +39,7 @@ impl Lowerer<'_> {
         let owner = match (def, self.shapes.shape(concrete)) {
             (Some(def), _) => Owner::Adt(def),
             (None, Some(Shape::Str)) => Owner::Builtin("String".into()),
-            (None, None) if concrete != Type::Unit => {
-                Owner::Builtin(crate::lower_calls::scalar_name(concrete).into())
-            }
+            (None, None) => Owner::Builtin(crate::lower_calls::scalar_name(concrete).into()),
             _ => return Err(cant("an interface value of this type")),
         };
         // The value goes into a local once: the box's first slot and

@@ -5,7 +5,6 @@ about = "plugin.load is called {where}; checked only, since loading starts a san
 spec = "8.10, {spec}"
 since = "1.0.0"
 source = "ai"
-known_bug = { "if-branch" = "two loads of one interface have two types (spec 8.10)" }
 uses = "interface, try, std.fs.read_text, {uses}"
 stages = "check"
 files = { "kavach.toml" = '''
