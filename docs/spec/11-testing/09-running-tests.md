@@ -10,6 +10,24 @@
 | `kavach test --real-ai` | Also the `test` blocks with `with Ai = real`, which ask a real model and cost money (11.8); without it they are skipped |
 | `kavach test --changed` | Only what is affected by uncommitted changes (12.3) |
 
+**Which tests run.** In a project, every command above without a file runs the whole project's, and a file narrows it to that file's. The project is checked whole either way, so a module's tests may call the modules it uses:
+
+| Command | Runs |
+|---|---|
+| `kavach test`, in the project or a folder of it | Every module of `src/` with its `name.test.kav`, and every file of `tests/` (11.8) |
+| `kavach test src/main.kav`, or a library's `src/lib.kav` | The same: the file a program starts at stands for the whole |
+| `kavach test src/orders.kav` or `src/orders.test.kav` | The module `orders`: its examples, generated tests and found cases, and the `test` blocks of both files |
+| `kavach test tests/refund.kav` | That file alone |
+| `kavach test fee.kav`, a file in no project | That file alone |
+| `kavach test` at a workspace's root | Each member in turn, as in its own folder (10.14) |
+
+`--fn` and `--test` pick from what the rest of the command runs.
+
+```
+$ kavach test src/orders.kav --fn total_paid
+✓ total_paid: example total_paid([]) == 0
+```
+
 A test or an `example` that runs past sixty times `time_budget` (a minute by default) is stopped, and `kavach test` names it and fails, so one waiting for something that never comes can't hang the run. A generated case stopped there, as on a slow machine before its budget of work runs out, is too slow for the budget, as above, and the run goes on.
 
 Under `kavach test` (generated cases, examples and `test` blocks, in both engines), `std.tensor`'s making functions ask for at most 1 GB, not the machine's memory (5.10): a bigger shape fails with a `MemoryError` at once, and a generated case is then too big for one go, as above.

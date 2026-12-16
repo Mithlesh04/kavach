@@ -256,14 +256,9 @@ impl<'a> Interp<'a> {
     /// The file of found cases for `t`'s module (spec 11.4): one file per
     /// module, `tests/found/orders.kavf` for `orders.kav`.
     pub(super) fn found_file(&self, opts: &TestOptions, t: &Target<'a>) -> Option<PathBuf> {
-        let base = opts.found_file.as_ref()?;
-        let res = &self.c.resolution;
-        let module = &res.modules.get(res.module_at(t.f.name.span.start))?.name;
-        let entry = res.modules.first().map(|m| m.name.as_str());
-        match module.is_empty() || Some(module.as_str()) == entry {
-            true => Some(base.clone()),
-            false => Some(base.with_file_name(format!("{module}.kavf"))),
-        }
+        let (path, _) = self.c.location(t.f.name.span.start);
+        let full = std::fs::canonicalize(path).ok()?;
+        Some(opts.project.as_ref()?.found_file(&full))
     }
 
     /// The found cases saved in `file`, one call per line.

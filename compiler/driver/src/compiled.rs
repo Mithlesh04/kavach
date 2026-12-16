@@ -41,6 +41,58 @@ impl Compiled {
         &self.files[i]
     }
 
+    /// The items of the file the program names `path`, as it was given.
+    pub fn items_in(&self, path: &str) -> &[Item] {
+        let Some(k) = self.files.iter().position(|f| f.path == path) else {
+            return &[];
+        };
+        let end = self.files.get(k + 1).map_or(u32::MAX, |f| f.start);
+        let items = &self.file.items;
+        let a = items.partition_point(|i| i.span.start < self.files[k].start);
+        let b = items.partition_point(|i| i.span.start < end);
+        &items[a..b]
+    }
+
+    /// The module whose tests `kavach test <path>` runs, and whose functions
+    /// `--fn` names (spec 11.9, 10.9): the one of a project's file. `None`
+    /// is the whole program: the project's main file, a library's root, and
+    /// a file in no project.
+    pub fn asked_module(&self, path: &str) -> Option<usize> {
+        let layout = crate::Layout::of(self.config.root.as_deref()?).ok()?;
+        let full = std::fs::canonicalize(path).ok()?;
+        if full == layout.entry() || !(layout.holds(&full) || layout.holds_story(&full)) {
+            return None;
+        }
+        let file = self.files.iter().find(|f| f.path == path)?;
+        Some(self.resolution.module_at(file.start))
+    }
+
+    /// Why running the file at `path` would run nothing (spec 10.5): it has
+    /// no `main` and no statements, or it is a module of a program that
+    /// starts at another file. `None` when there is something to run.
+    pub fn nothing_to_run(&self, path: &str) -> Option<String> {
+        use kavach_ast::ItemKind;
+        let items = self.items_in(path);
+        let entry = self.files.first().is_none_or(|f| f.path == path);
+        let starts = items.iter().any(|i| match &i.kind {
+            ItemKind::Fn(f) => f.name.name == "main",
+            ItemKind::Stmt(_) => true,
+            _ => false,
+        });
+        if entry && (starts || items.is_empty()) {
+            return None;
+        }
+        let tests = items.iter().any(|i| matches!(i.kind, ItemKind::Test(_)));
+        let help = match (tests, entry) {
+            (true, _) => "; `kavach test` runs its tests",
+            (_, false) => "; `kavach run` runs the project's program",
+            _ => "",
+        };
+        Some(format!(
+            "{path} has no `fn main` and no statements, so there is nothing to run{help} (spec 10.5)"
+        ))
+    }
+
     /// The file and the line in it (1-based) of a byte offset.
     pub fn location(&self, offset: u32) -> (&str, usize) {
         let f = self.file_at(offset);

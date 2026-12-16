@@ -16,6 +16,7 @@ let lexed = kavach_lexer::lex("let total = 1 +\n    2");
 | `src/token.rs` | `Token`, `TokenKind`, `Keyword` (spec 1.6), punctuation table, line-continuation rule |
 | `src/lexer.rs` | Main loop: spaces, comments, line breaks (spec 1.1), names, punctuation, brackets |
 | `src/literals.rs` | Numbers, characters and escapes |
+| `src/names.rs` | What a name may be: no keyword, no digit first (spec 1.5, 1.6) |
 | `src/strings.rs` | Plain strings in quotes, and templates in backticks with `{…}` filled in (spec 1.7) |
 | `src/comments.rs` | Comments (spec 1.2), and the two ways Python's habits meet them |
 | `src/quotes.rs` | Text written with another language's quotes (spec 1.7, 13.6) |

@@ -184,9 +184,18 @@ impl Layout {
     /// Whether `path`, written from the same root as this layout, is in the
     /// source folder.
     pub fn holds(&self, path: &Path) -> bool {
-        path.starts_with(&self.source)
+        self.is_in(&self.source, path)
+    }
+
+    /// As `holds`, for the tests folder: a file there is a story (spec 11.8).
+    pub fn holds_story(&self, path: &Path) -> bool {
+        self.is_in(&self.tests, path)
+    }
+
+    fn is_in(&self, top: &Path, path: &Path) -> bool {
+        path.starts_with(top)
             && !(path.ancestors().skip(1))
-                .take_while(|folder| *folder != self.source)
+                .take_while(|folder| folder != &top)
                 .any(|folder| self.skips(folder))
     }
 
@@ -198,11 +207,16 @@ impl Layout {
         out
     }
 
-    /// Every `.kav` file of the project: `sources`, then the tests folder's.
-    pub fn files(&self) -> Vec<PathBuf> {
-        let mut out = self.sources();
+    /// Every `.kav` file in the tests folder, in order: the stories.
+    pub fn stories(&self) -> Vec<PathBuf> {
+        let mut out = Vec::new();
         self.walk(&self.tests, &mut out);
         out
+    }
+
+    /// Every `.kav` file of the project: `sources`, then `stories`.
+    pub fn files(&self) -> Vec<PathBuf> {
+        [self.sources(), self.stories()].concat()
     }
 
     fn walk(&self, folder: &Path, out: &mut Vec<PathBuf>) {
@@ -222,14 +236,30 @@ impl Layout {
 
     /// The module of the file at `path` in the source folder:
     /// `billing.invoice` for `src/billing/invoice.kav`. A test file's is
-    /// the one it tests (spec 11.8).
+    /// the one it tests (spec 11.8). A story's is `tests/refund`, which no
+    /// `use` can write, so it is no other file's module.
     pub fn module_of(&self, path: &Path) -> String {
-        let rel = path.strip_prefix(&self.source).unwrap_or(path);
-        let name = rel
-            .with_extension("")
-            .to_string_lossy()
-            .replace(['/', '\\'], ".");
-        name.strip_suffix(".test").unwrap_or(&name).to_string()
+        let (rel, before, between) = match path.strip_prefix(&self.source) {
+            Ok(rel) if self.holds(path) => (rel, "", "."),
+            _ => (
+                path.strip_prefix(&self.tests).unwrap_or(path),
+                "tests/",
+                "/",
+            ),
+        };
+        let name = rel.with_extension("").to_string_lossy().to_string();
+        let name = name.strip_suffix(".test").unwrap_or(&name);
+        format!("{before}{}", name.replace(['/', '\\'], between))
+    }
+
+    /// Where `kavach test` saves the found cases of the file at `path`:
+    /// `tests/found/billing.invoice.kavf` (spec 11.4).
+    pub fn found_file(&self, path: &Path) -> PathBuf {
+        let name = match self.holds(path) || self.holds_story(path) {
+            true => self.module_of(path).replace('/', "."),
+            false => self.shown(&path.with_extension("")).replace('/', "."),
+        };
+        self.tests.join("found").join(format!("{name}.kavf"))
     }
 
     /// `path` from the project's root, with `/`, as messages name it:

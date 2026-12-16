@@ -28,7 +28,7 @@ pub struct Kept {
 
 impl<'a> Interp<'a> {
     pub(crate) fn keep_found(&mut self, opts: &TestOptions) -> Kept {
-        let (targets, _) = self.targets();
+        let (targets, _) = self.targets(opts.module);
         let mut kept = Kept::default();
         // Each module's found cases (spec 11.4), the entry file's first.
         let mut files: Vec<(PathBuf, Vec<&super::Target<'a>>)> = Vec::new();

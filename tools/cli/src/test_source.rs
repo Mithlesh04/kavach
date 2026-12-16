@@ -42,10 +42,17 @@ pub(crate) fn own_sources(c: &Compiled) -> Vec<(Source, u32)> {
             let blank = ch != '\n' && gone.iter().any(|s| s.start <= at && at < s.end);
             text.push(if blank { ' ' } else { ch });
         }
-        let module = &c.resolution.modules[c.resolution.module_at(f.start)];
+        let m = c.resolution.module_at(f.start);
+        let module = &c.resolution.modules[m];
+        // The new `main` writes it in a `use`: a story's can't be (11.8),
+        // nor can one of a file named as no module can be.
+        let usable = module.name.split('.').all(kavach_driver::is_name);
         let source = Source {
             path: f.path.clone(),
-            module: module.name.clone(),
+            module: match usable {
+                true => module.name.clone(),
+                false => format!("kavach_native_module_{m}"),
+            },
             text,
             package: module.package.clone(),
         };
@@ -84,7 +91,7 @@ pub(crate) fn texts(
         texts[f].push_str(&wrapper(i, t, freezes(c, t)));
         let module = c.resolution.module_at(sources[f].1);
         if module != entry {
-            let name = &c.resolution.modules[module].name;
+            let name = &sources[f].0.module;
             match imports.iter_mut().find(|(m, _)| m == name) {
                 Some((_, ids)) => ids.push(i),
                 None => imports.push((name.clone(), vec![i])),

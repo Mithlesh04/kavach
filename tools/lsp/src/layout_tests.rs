@@ -92,6 +92,34 @@ fn a_module_is_checked_with_its_program_in_every_layout() {
     }
 }
 
+/// A story in the tests folder is checked with the project's modules (spec
+/// 11.8), as `kavach check tests/story.kav` checks it.
+#[test]
+fn a_story_is_checked_with_its_project() {
+    for (i, (layout, main, orders, story)) in LAYOUTS.into_iter().enumerate() {
+        let toml = format!("[package]\nname = \"demo\"\n\n{layout}");
+        let text = "use orders\n\ntest \"one\" {\n    assert orders.count() == 1\n}\n";
+        let files = [
+            ("kavach.toml", &*toml),
+            (main, MAIN),
+            (orders, ORDERS),
+            (story, text),
+        ];
+        let p = Project::new(&format!("story {i}"), &files);
+        let checked = |text: &str| {
+            let document = json!({"uri": p.uri(story), "version": 1, "text": text});
+            let (sent, _) = run(&[
+                request(1, "initialize", json!({})),
+                notify("textDocument/didOpen", json!({"textDocument": document})),
+            ]);
+            codes(&sent, &p.uri(story))
+        };
+        assert_eq!(checked(text), Some(vec![]), "{layout}");
+        let wrong = checked(&text.replace("count()", "cuont()"));
+        assert_eq!(wrong, Some(vec!["unknown-name".into()]), "{layout}");
+    }
+}
+
 /// A wrong `[layout]` is shown, and the file still checked alone.
 #[test]
 fn a_wrong_layout_is_shown() {

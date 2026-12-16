@@ -28,15 +28,18 @@ pub(super) struct Target<'a> {
 impl<'a> Interp<'a> {
     /// The functions to test, and the others with why they aren't. A
     /// generic one is tested once for each filling of its type
-    /// parameters (`fill.rs`).
-    pub(super) fn targets(&mut self) -> (Vec<Target<'a>>, Vec<String>) {
+    /// parameters (`fill.rs`). With `module`, only that one's.
+    pub(super) fn targets(&mut self, module: Option<usize>) -> (Vec<Target<'a>>, Vec<String>) {
         let (mut targets, mut skipped) = (Vec::new(), Vec::new());
         // Each function, and the type it is a method of.
         let mut todo: Vec<(&'a FnDecl, Option<DefId>)> = Vec::new();
         let mut fns: Vec<&'a FnDecl> = self.fns.values().copied().collect();
         fns.sort_by_key(|f| f.name.span.start);
         // The program's own functions, not the standard library's.
-        let own = |i: &Self, f: &FnDecl| i.c.is_own(f.name.span.start);
+        let own = |i: &Self, f: &FnDecl| {
+            let at = f.name.span.start;
+            i.c.is_own(at) && i.is_of(module, at)
+        };
         let plain = fns.into_iter().filter(|f| f.name.name != "main");
         todo.extend(plain.filter(|f| own(self, f)).map(|f| (f, None)));
         let mut types: Vec<_> = self.methods.iter().collect();

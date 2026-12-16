@@ -139,7 +139,10 @@ fn call(name: &Value, args: &Value) -> Value {
     let outcome = (|| -> Result<String, String> {
         let path = text("file")?;
         // As `kavach check` does: the project, `kavach.toml`, dependencies.
-        let c = kavach_pipeline::check_file(&path, false)?;
+        let c = match name.as_str() {
+            Some("kavach_test") => kavach_pipeline::check_tests(&path)?,
+            _ => kavach_pipeline::check_file(&path, false)?,
+        };
         let needs_clean = |c: &kavach_driver::Compiled| {
             if c.has_errors() {
                 Err(c.render())
@@ -170,7 +173,11 @@ fn call(name: &Value, args: &Value) -> Value {
                     if name == "kavach_run" {
                         kavach_interp::run_stoppable(&c, stop)
                     } else {
-                        kavach_interp::test_stoppable(&c, &Default::default(), stop)
+                        let opts = kavach_interp::TestOptions {
+                            module: c.asked_module(&path),
+                            ..Default::default()
+                        };
+                        kavach_interp::test_stoppable(&c, &opts, stop)
                     }
                 });
                 let note = if stopped {

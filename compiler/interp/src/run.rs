@@ -94,8 +94,8 @@ type TestCase<'a> = Box<dyn Fn(&mut Interp<'a>) -> Result<bool, Flow<'a>> + 'a>;
 impl<'a> Interp<'a> {
     /// Runs `main`, or the top-level statements (spec 1.3).
     pub(crate) fn run_main(&mut self) -> Result<(), Flow<'a>> {
-        if let Some(name) = self.entry.take() {
-            return self.run_fn(&name);
+        if let Some((name, module)) = self.entry.take() {
+            return self.run_fn(&name, module);
         }
         // Module constants first (spec 1.13): a panic in one stops the
         // program before `main`.
@@ -149,6 +149,9 @@ impl<'a> Interp<'a> {
         // The tests that reached C, each with its place in the report.
         let mut native: Vec<(usize, NativeTest)> = Vec::new();
         for item in self.c.own_items() {
+            if !self.is_of(opts.module, item.span.start) {
+                continue;
+            }
             // A function's examples, and its methods' (spec 7.6): in a
             // type's body and in `extend` blocks.
             let mut fns = self.fns_of(item);
@@ -183,7 +186,9 @@ impl<'a> Interp<'a> {
                     .collect(),
                 ItemKind::Test(t)
                     if only.is_none()
-                        && block.is_none_or(|b| b == block_name(self.text(t.name.span))) =>
+                        && block.is_none_or(|b| {
+                            b == crate::one_fn::block_name(self.text(t.name.span))
+                        }) =>
                 {
                     let label = format!("test {}", self.text(t.name.span));
                     // `with Fs = fake`: those capabilities faked (11.8),
@@ -355,7 +360,10 @@ impl<'a> Interp<'a> {
     /// The functions `item` declares, each with its name in reports:
     /// itself, or the methods of a type or an `extend` block, each
     /// `Type.method` (spec 7.6).
-    fn fns_of(&self, item: &'a kavach_ast::Item) -> Vec<(String, &'a kavach_ast::FnDecl)> {
+    pub(crate) fn fns_of(
+        &self,
+        item: &'a kavach_ast::Item,
+    ) -> Vec<(String, &'a kavach_ast::FnDecl)> {
         match &item.kind {
             ItemKind::Fn(f) => vec![(f.name.name.clone(), f)],
             ItemKind::Type(t) => match &t.body {
@@ -365,15 +373,6 @@ impl<'a> Interp<'a> {
             ItemKind::Extend(x) => methods_of(self.text(x.target.span), &x.methods),
             _ => Vec::new(),
         }
-    }
-
-    /// The program's own function or method named `name` (`Type.method`),
-    /// for `--fn` (spec 10.9).
-    pub(crate) fn own_fn(&self, name: &str) -> Option<&'a kavach_ast::FnDecl> {
-        (self.c.own_items().iter())
-            .flat_map(|item| self.fns_of(item))
-            .find(|(n, _)| n == name)
-            .map(|(_, f)| f)
     }
 
     /// `kavach test`: examples and `test` blocks, then generated tests,
@@ -392,47 +391,6 @@ impl<'a> Interp<'a> {
             failed += self.explore_agents(opts);
         }
         i32::from(failed != 0)
-    }
-
-    /// `--fn` or `--test` naming nothing the program declares (spec 10.9).
-    fn missing(&self, opts: &crate::TestOptions) -> Option<String> {
-        if let Some(name) = opts.only.as_deref() {
-            let why = format!("kavach test --fn: the program declares no function `{name}`");
-            return self.own_fn(name).is_none().then_some(why);
-        }
-        let name = opts.block.as_deref()?;
-        let named = |item: &kavach_ast::Item| match &item.kind {
-            ItemKind::Test(t) => block_name(self.text(t.name.span)) == name,
-            _ => false,
-        };
-        let why = format!("kavach test --test: the program has no `test` block \"{name}\"");
-        (!self.c.own_items().iter().any(named)).then_some(why)
-    }
-
-    /// `kavach run file --fn name` (spec 10.9): runs the function `name`,
-    /// which takes no arguments, instead of `main`, and prints what it
-    /// gave unless it gave `()`.
-    pub(crate) fn run_fn(&mut self, name: &str) -> Result<(), Flow<'a>> {
-        let refuse = |i: &mut Self, why: String| {
-            i.err.push_str(&format!("error: kavach run --fn: {why}\n"));
-            Err(Flow::Exit(1))
-        };
-        let Some(f) = self.own_fn(name).filter(|_| !name.contains('.')) else {
-            return refuse(self, format!("the program declares no function `{name}`"));
-        };
-        if !f.params.is_empty() {
-            let why = format!("{name} takes arguments; it runs a function that takes none");
-            return refuse(self, why);
-        }
-        self.module_consts_first()?;
-        match self.call_fn(f, None, Vec::new(), f.name.span)? {
-            Value::Unit => {}
-            v => {
-                let shown = self.shown_value(f, &v);
-                self.out.push_str(&format!("{shown}\n"));
-            }
-        }
-        Ok(())
     }
 
     /// A `test` block's body, with the implementations it gives worked
@@ -482,18 +440,4 @@ fn methods_of<'a>(
             _ => None,
         })
         .collect()
-}
-
-/// `kavach run file --fn name` (spec 10.9): runs the function `name`
-/// instead of `main`, as [`crate::run_live_with_args`] runs `main`.
-pub fn run_fn_live(program: &kavach_driver::Compiled, name: &str) -> crate::Output {
-    crate::on_big_stack(program, true, Default::default(), |i| {
-        i.entry = Some(name.to_string());
-        crate::main_of(i, &[], false)
-    })
-}
-
-/// A `test` block's name as `--test` gives it: its text without quotes.
-pub(crate) fn block_name(written: &str) -> &str {
-    written.trim_matches('"')
 }

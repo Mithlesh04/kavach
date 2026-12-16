@@ -21,7 +21,7 @@ pub use kavach_backend_wgsl::check as check_shaders;
 pub use kavach_lower::{Library, Unsupported, given_name, library};
 pub use native::{build, build_library, cranelift_only, give_shaders, lower, run, run_hot};
 
-use kavach_driver::{Compiled, Config, Options, Source};
+use kavach_driver::{Compiled, Config, Options, Part, Source};
 use std::path::Path;
 
 /// The settings `path` is compiled with: its nearest `kavach.toml`'s
@@ -40,10 +40,24 @@ pub fn check_file(path: &str, library: bool) -> Result<Compiled, String> {
     check_file_with(path, library, "")
 }
 
+/// As `check_file`, with the project's stories when `path` is its main file
+/// or its root (spec 11.8): the program `kavach test` runs.
+pub fn check_tests(path: &str) -> Result<Compiled, String> {
+    check_part(path, Part::Tests, "")
+}
+
 /// As `check_file`, with `extra` added at the end of `path`'s text: a
 /// library's JSON wrappers (decision 0221), so the file's own lines keep
 /// their numbers.
 pub fn check_file_with(path: &str, library: bool, extra: &str) -> Result<Compiled, String> {
+    let part = match library {
+        true => Part::Library,
+        false => Part::Program,
+    };
+    check_part(path, part, extra)
+}
+
+fn check_part(path: &str, part: Part, extra: &str) -> Result<Compiled, String> {
     let file = Path::new(path);
     // First, as a wrong `[layout]` is why the file isn't there (spec 10.3).
     Config::for_file(file)?;
@@ -54,14 +68,13 @@ pub fn check_file_with(path: &str, library: bool, extra: &str) -> Result<Compile
         kavach_driver::deps::resolve(root, true)?;
     }
     let mut options = options(file)?;
-    options.library |= library;
+    options.library |= part == Part::Library;
     app_info(file)?;
-    if extra.is_empty() {
-        return Ok(check(file, &src, options));
+    let mut sources =
+        kavach_driver::sources_for(file, part).unwrap_or_else(|| vec![Source::single(path, &src)]);
+    if !extra.is_empty() {
+        sources[0].text = src;
     }
-    let mut sources = kavach_driver::project_sources(file)
-        .unwrap_or_else(|| vec![Source::single(&file.to_string_lossy(), &src)]);
-    sources[0].text = src;
     Ok(check_sources(sources, options))
 }
 

@@ -6,12 +6,12 @@
 //! `--deep`, `--real-ai` (11.8), `--fn` and `--test` (10.9).
 
 use crate::help::HELP;
-use crate::{command, config, keep, native_tests, project, watchdog};
+use crate::{command, config, keep, load_tests, native_tests, project, watchdog};
 use std::process::ExitCode;
 
 /// `kavach test`: examples, `test` blocks and generated tests (spec 11.9).
-/// Found cases go to the project's `tests/found/<file>.kavf`; a file in
-/// no project prints them instead.
+/// Found cases go to the project's `tests/found/`; a file in no project
+/// prints them instead.
 pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
     let settings = match config(path) {
         Ok(c) => c.test,
@@ -27,7 +27,8 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
         cases: settings.cases,
         // About a million loop rounds or calls per second of budget.
         step_budget: budget_ms * 1_000,
-        found_file: None,
+        project: project::of_file(path),
+        module: None,
         // Tests that reach C run in native code, each stopped as the
         // watchdog stops the others (spec 11.2, 11.9).
         native: Some(native_tests::runner(std::time::Duration::from_millis(
@@ -65,14 +66,14 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
             }
         }
     }
-    opts.found_file = project::found_file(std::path::Path::new(path));
     // This process only runs tests: nothing may change the machine.
     kavach_interp::forbid_changes();
     if keep {
-        return keep::keep(path, &opts);
+        return keep::keep(path, opts);
     }
     watchdog(budget_ms);
-    command(path, |c| {
+    command(load_tests(path), |c| {
+        opts.module = c.asked_module(path);
         // Pipelines draw into canvases in tests too (spec 11.5, 14.24.1).
         kavach_pipeline::give_shaders(c, true);
         kavach_interp::test(c, &opts)

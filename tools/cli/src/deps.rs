@@ -139,7 +139,7 @@ fn uses_of(lib: &Path) -> Vec<String> {
     let Ok(options) = kavach_pipeline::options(lib) else {
         return Vec::new();
     };
-    let Some(sources) = kavach_driver::project_sources(lib) else {
+    let Some(sources) = kavach_driver::sources_for(lib, kavach_driver::Part::Library) else {
         return Vec::new();
     };
     // The front end alone: what it uses is known once it is checked.

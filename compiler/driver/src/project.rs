@@ -11,7 +11,7 @@ use crate::Layout;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_type};
 use kavach_ast::{Expr, ExprKind, File, TypeExpr, TypeKind};
 use kavach_resolver::{DefKind, Diagnostic, MODULES_ARE, Resolution};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// One file of a program: its path, its module name and its text, and
 /// the package it belongs to: empty for the program's own files, else a
@@ -52,42 +52,60 @@ pub struct SourceFile {
     pub only_counted: bool,
 }
 
-/// The files of the project `entry` belongs to, entry first: every `.kav`
-/// file in the project's source folder (`Layout`, spec 10.3). `None` if
-/// `entry` is not in it.
-pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
-    let full = std::fs::canonicalize(entry).ok()?;
+/// What a project's files are read for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    /// The program, as `run`, `build` and `check` take it.
+    Program,
+    /// The library alone, as `build --lib` takes it: the file asked for is
+    /// its root, and the main file is left out, as in a dependency (10.12).
+    Library,
+    /// The program and its stories, as `kavach test` takes it (spec 11.9).
+    Tests,
+}
+
+/// The files of the program the file at `asked` belongs to, its entry
+/// first: every `.kav` file in the project's source folder (`Layout`, spec
+/// 10.3), and `asked` itself when it is a story in the tests folder (spec
+/// 11.8). `None` if it is in neither.
+pub fn project_sources(asked: &Path) -> Option<Vec<Source>> {
+    sources_for(asked, Part::Program)
+}
+
+/// As `project_sources`, for `part` of the project.
+pub fn sources_for(asked: &Path, part: Part) -> Option<Vec<Source>> {
+    let full = std::fs::canonicalize(asked).ok()?;
     let root = full.ancestors().find(|d| d.join("kavach.toml").is_file())?;
     let layout = Layout::of(root).ok()?;
-    if !layout.holds(&full) {
+    let story = layout.holds_story(&full);
+    if !story && !layout.holds(&full) {
         return None;
     }
-    let mut sources = vec![Source {
-        path: entry.to_string_lossy().to_string(),
-        module: layout.module_of(&full),
-        text: std::fs::read_to_string(&full).ok()?,
-        package: String::new(),
-    }];
-    for f in layout.sources().into_iter().filter(|f| *f != full) {
-        let r = f.strip_prefix(&layout.source).ok()?;
-        sources.push(Source {
-            path: r.to_string_lossy().replace('\\', "/"),
-            module: layout.module_of(&f),
-            text: std::fs::read_to_string(&f).ok()?,
+    // An application starts at its main file, whichever is asked for (spec
+    // 10.3). Without one, the file asked for may be a program of its own.
+    let entry = match part {
+        Part::Library => &full,
+        _ if layout.main.is_file() => &layout.main,
+        _ if story => layout.entry(),
+        _ => &full,
+    };
+    let mut files = layout.sources();
+    files.retain(|f| f != entry && (part != Part::Library || *f != layout.main));
+    if entry.is_file() {
+        files.insert(0, entry.to_path_buf());
+    }
+    let source = |f: &PathBuf| {
+        Some(Source {
+            path: match *f == full {
+                true => asked.to_string_lossy().to_string(),
+                false => named_as(asked, &full, root, f)?.replace('\\', "/"),
+            },
+            module: layout.module_of(f),
+            text: std::fs::read_to_string(f).ok()?,
             package: String::new(),
-        });
-    }
-    // Each test file right after its module's file, so the two make one
-    // range of the source (`compile_sources`).
-    let is_test = |s: &Source| s.path.ends_with(".test.kav");
-    let (tests, mut ordered): (Vec<Source>, Vec<Source>) = sources.into_iter().partition(is_test);
-    for t in tests {
-        match ordered.iter().position(|s| s.module == t.module) {
-            Some(i) => ordered.insert(i + 1, t),
-            None => ordered.push(t),
-        }
-    }
-    let mut sources = ordered;
+        })
+    };
+    let mut sources = with_tests_beside(files.iter().map(source).collect::<Option<_>>()?);
     // A library's root is named after its package, as it is where the
     // package is a dependency, so `use shapes` means the same in both.
     if let (true, Some(name)) = (layout.lib.is_file(), crate::deps::own_name(root)) {
@@ -96,19 +114,59 @@ pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
             s.module.clone_from(&name);
         }
     }
-    let local = sources.len();
+    let stories = match part {
+        Part::Tests if full == layout.entry() => layout.stories(),
+        _ if story => beside(&full),
+        _ => Vec::new(),
+    };
+    sources.extend(with_tests_beside(
+        stories.iter().map(source).collect::<Option<_>>()?,
+    ));
     sources.extend(crate::deps::sources(root));
-    // Paths in messages are relative to where the entry was named from.
-    let shown = entry.parent().map(Path::to_path_buf).unwrap_or_default();
-    let base = std::fs::canonicalize(&shown).unwrap_or(shown.clone());
-    for s in sources.iter_mut().take(local).skip(1) {
-        let full = layout.source.join(&s.path);
-        s.path = match full.strip_prefix(&base) {
-            Ok(r) => shown.join(r).to_string_lossy().replace('\\', "/"),
-            Err(_) => full.to_string_lossy().to_string(),
-        };
-    }
     Some(sources)
+}
+
+/// The path of the file `f` of the project at `root`, written as `asked` is,
+/// which names `full`: from the same place, so that a message says
+/// `src/orders.kav` whichever file was asked for.
+fn named_as(asked: &Path, full: &Path, root: &Path, f: &Path) -> Option<String> {
+    let (rel, of_root) = (full.strip_prefix(root).ok()?, f.strip_prefix(root).ok()?);
+    let depth = rel.components().count();
+    let folder = asked.parent().unwrap_or(Path::new(""));
+    let path = match f.strip_prefix(full.parent()?) {
+        _ if asked.ends_with(rel) => asked.ancestors().nth(depth)?.join(of_root),
+        Ok(below) => folder.join(below),
+        Err(_) if asked.is_absolute() => f.to_path_buf(),
+        Err(_) => folder.join("../".repeat(depth - 1)).join(of_root),
+    };
+    Some(path.to_string_lossy().to_string())
+}
+
+/// The file at `path` and its module's other one: `orders.test.kav` beside
+/// `orders.kav`.
+fn beside(path: &Path) -> Vec<PathBuf> {
+    let name = path.to_string_lossy();
+    let stem = name.strip_suffix(".test.kav");
+    let stem = stem.unwrap_or(name.strip_suffix(".kav").unwrap_or(&name));
+    ["kav", "test.kav"]
+        .map(|end| PathBuf::from(format!("{stem}.{end}")))
+        .into_iter()
+        .filter(|f| f.is_file())
+        .collect()
+}
+
+/// `sources` with each test file right after its module's file, so the two
+/// make one range of the source (`compile_sources`).
+fn with_tests_beside(sources: Vec<Source>) -> Vec<Source> {
+    let is_test = |s: &Source| s.path.ends_with(".test.kav");
+    let (tests, mut ordered): (Vec<Source>, Vec<Source>) = sources.into_iter().partition(is_test);
+    for t in tests {
+        match ordered.iter().position(|s| s.module == t.module) {
+            Some(i) => ordered.insert(i + 1, t),
+            None => ordered.push(t),
+        }
+    }
+    ordered
 }
 
 /// Says how to bring in a module the program at `entry` doesn't have,

@@ -5,6 +5,7 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | File | Job |
 |---|---|
 | `mod.rs` | The run: found cases first, generated cases, the report |
+| `options.rs` | What `kavach test` is told: which tests run, and how many cases |
 | `targets.rs` | Which functions are called and how their arguments are made; the others listed as not generated, with why (11.2) |
 | `fill.rs` | Generic code: the built-in types put in for its type parameters, the first two that meet each one's bounds (11.2) |
 | `values.rs` | Generators: edge cases first, then seeded random values (11.3) |

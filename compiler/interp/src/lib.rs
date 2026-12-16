@@ -72,6 +72,7 @@ mod names;
 mod net;
 mod numbers;
 mod on_threads;
+mod one_fn;
 mod ops;
 mod own_impls;
 mod own_order;
@@ -150,9 +151,10 @@ mod wide;
 
 pub use fake_script::REAL_ENV;
 use kavach_driver::Compiled;
+pub use one_fn::run_fn_live;
 pub use plugin_child::{Ask, Calls, serve_plugin};
 pub use processes::set_restart;
-pub use run::{longest_running, run_fn_live, stop_generated_case};
+pub use run::{longest_running, stop_generated_case};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 #[cfg(feature = "system")]

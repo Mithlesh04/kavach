@@ -105,7 +105,7 @@ pub(crate) struct Interp<'a> {
     pub(crate) args: Vec<String>,
     /// `kavach run --fn name` (spec 10.9): the function run instead of
     /// `main`.
-    pub(crate) entry: Option<String>,
+    pub(crate) entry: Option<(String, Option<usize>)>,
     /// A `test` block's scripted answers, `with Ai = fake(answers: [...])`
     /// (spec 11.8): those left, and how many were given. The tasks the
     /// test spawns take theirs from the same ones.

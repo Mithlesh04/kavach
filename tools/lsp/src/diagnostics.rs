@@ -36,7 +36,11 @@ pub fn check(
         Ok(options) => (options, None),
         Err(e) => (Options::default(), Some(e)),
     };
-    let project = kavach_driver::project_sources(&entry).map(|sources| {
+    // A story in the tests folder brings itself (spec 11.8). A document
+    // not on the disk yet has only the rest of its project.
+    let sources =
+        kavach_driver::project_sources(file).or_else(|| kavach_driver::project_sources(&entry));
+    let project = sources.map(|sources| {
         (sources.into_iter())
             .map(|s| Source {
                 text: open(&s.path).unwrap_or(s.text),

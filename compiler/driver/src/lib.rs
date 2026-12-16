@@ -59,12 +59,13 @@ pub use draw_forms::{draw_forms, pipeline_list};
 pub use embeds::{Embedded, LARGE, root_of};
 use kavach_ast::{Code, File, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
+pub use kavach_lexer::is_name;
 use kavach_resolver::Resolution;
 pub use layout::Layout;
 pub use limit_files::{Level, Limits};
 pub use literal_values::{Constant, LiteralFix};
 pub use options::Options;
-pub use project::{Source, SourceFile, project_sources};
+pub use project::{Part, Source, SourceFile, project_sources, sources_for};
 pub use render::{display_path, render};
 pub use run_config::set_watch_nan;
 pub use schema::{

@@ -44,12 +44,13 @@ fn add_clauses(src: &str, brace: usize, name: usize, clauses: &[String]) -> Stri
     format!("{}\n{lines}{indent}{}", &src[..sig_end], &src[brace..])
 }
 
-pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
-    let compiled = match crate::load(path) {
+pub(crate) fn keep(path: &str, mut opts: kavach_interp::TestOptions) -> ExitCode {
+    let compiled = match crate::load_tests(path) {
         Ok(c) => c,
         Err(code) => return code,
     };
-    let kept = kavach_interp::keep(&compiled, opts);
+    opts.module = compiled.asked_module(path);
+    let kept = kavach_interp::keep(&compiled, &opts);
     // A case that still fails is a failing test (spec 11.4, 10.5).
     let done = ExitCode::from(u8::from(kept.failing));
     for note in &kept.notes {
@@ -59,7 +60,7 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
         eprintln!("no found case passes yet: nothing to keep");
         return done;
     }
-    let changed = match with_examples(path, &compiled, &kept.examples) {
+    let changed = match with_examples(&compiled, &kept.examples) {
         Ok(files) => files,
         Err(e) => {
             eprintln!("error: {e}");
@@ -72,7 +73,7 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
         })
     };
     // Checked as the program it is now, then put back if it has errors.
-    let check = write(|c| &c.new).and_then(|()| match kavach_pipeline::check_file(path, false) {
+    let check = write(|c| &c.new).and_then(|()| match kavach_pipeline::check_tests(path) {
         Ok(c) if !c.has_errors() => Ok(()),
         Ok(c) => Err(c.render()),
         Err(e) => Err(e),
@@ -113,9 +114,8 @@ struct Changed {
 }
 
 /// The program's files, as `examples` (each by the start of its
-/// function's name) change them; the entry file is at `path`.
+/// function's name) change them.
 fn with_examples(
-    path: &str,
     compiled: &kavach_driver::Compiled,
     examples: &[(u32, String)],
 ) -> Result<Vec<Changed>, String> {
@@ -141,7 +141,7 @@ fn with_examples(
             continue;
         }
         targets.sort_by_key(|a| std::cmp::Reverse(a.0));
-        let path = if k == 0 { path } else { &file.path };
+        let path = &file.path;
         let old = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
         let mut new = old.clone();
         for (brace, name, clauses) in &targets {

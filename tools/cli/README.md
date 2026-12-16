@@ -73,6 +73,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
 | `tests/project.rs` | `kavach new` and commands without a file inside a project |
+| `tests/which_tests.rs` | Which tests `kavach test` runs: a project's, its stories in `tests/` too, a module's, a story's, a workspace's (spec 11.8, 11.9) |
 | `tests/layout.rs` | Every command that looks for files, in the usual layout and in three others, with spaces in folders' names (spec 10.3) |
 | `tests/layout_rules.rs` | The `[layout]`s refused, what `source = "."` leaves out, and the layouts of dependencies, members and boards (spec 10.3) |
 | `tests/length_limits.rs` | How long a file may be: a lone file, the settings its message names, `include` and `exclude` (spec 12.1) |

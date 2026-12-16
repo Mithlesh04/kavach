@@ -108,6 +108,7 @@ impl<'a> Interp<'a> {
     /// Returns how many failed.
     pub(crate) fn explore_agents(&mut self, opts: &crate::TestOptions) -> usize {
         let agents: Vec<&'a AgentDecl> = (self.c.own_items().iter())
+            .filter(|i| self.is_of(opts.module, i.span.start))
             .filter_map(|i| match &i.kind {
                 ItemKind::Agent(a) => Some(a),
                 _ => None,

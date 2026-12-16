@@ -213,42 +213,24 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
     })
 }
 
-/// Where `kavach test` saves found cases for `file`: `found/` in its
-/// project's tests folder. A file in no project saves none (spec 11.4).
-pub(crate) fn found_file(file: &Path) -> Option<PathBuf> {
-    let stem = file
-        .file_stem()
-        .map_or("main".into(), |s| s.to_string_lossy().to_string());
-    let root = kavach_driver::Config::for_file(file).ok()?.root?;
-    let tests = Layout::of(&root).ok()?.tests;
-    Some(tests.join("found").join(format!("{stem}.kavf")))
+/// The layout of the project the file at `path` is in (spec 10.3), whose
+/// `tests/found/` keeps its found cases; `None` in no project.
+pub(crate) fn of_file(path: &str) -> Option<Layout> {
+    let root = kavach_driver::Config::for_file(Path::new(path))
+        .ok()?
+        .root?;
+    Layout::of(&root).ok()
 }
 
 /// The program `path`, checked, to run or build: one with a place to start
-/// (spec 10.5). A file that only declares, as one with only `test` blocks,
-/// has no `main`.
+/// (spec 10.5). A file that only declares, as one with only `test` blocks
+/// or a module of a project, has none.
 pub(crate) fn startable(path: &str) -> Result<kavach_driver::Compiled, ExitCode> {
-    use kavach_ast::ItemKind;
     let compiled = crate::load(path)?;
-    let entry = (compiled.files.get(1)).map_or(u32::MAX, |next| next.start);
-    let mut own = (compiled.file.items.iter()).filter(|i| i.span.start < entry);
-    let starts = own.clone().any(|i| match &i.kind {
-        ItemKind::Fn(f) => f.name.name == "main",
-        ItemKind::Stmt(_) => true,
-        _ => false,
-    });
-    if starts || own.next().is_none() {
-        return Ok(compiled);
+    match compiled.nothing_to_run(path) {
+        None => Ok(compiled),
+        Some(why) => Err(crate::problem(&why)),
     }
-    let tests = (compiled.file.items.iter()).any(|i| matches!(i.kind, ItemKind::Test(_)));
-    let help = match tests {
-        true => "; `kavach test` runs its tests",
-        false => "",
-    };
-    eprintln!(
-        "error: {path} has no `fn main` and no statements, so there is nothing to run{help} (spec 10.5)"
-    );
-    Err(ExitCode::from(1))
 }
 
 /// `kavach new <name>`.

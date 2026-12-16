@@ -16,10 +16,12 @@ mod found;
 mod keep;
 pub(crate) mod native;
 mod printed;
+mod options;
 mod rng;
 
 pub use keep::Kept;
 pub use native::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
+pub use options::TestOptions;
 mod shrink;
 mod targets;
 #[cfg(test)]
@@ -33,48 +35,6 @@ use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use std::path::PathBuf;
 use targets::Target;
 use values::{Gen, Pick, Rng};
-
-/// How `kavach test` generates cases (spec 11.9).
-#[derive(Clone, Debug)]
-pub struct TestOptions {
-    pub seed: u64,
-    /// Generated cases per function.
-    pub cases: usize,
-    /// The time budget of one call, counted in loop rounds and calls, so
-    /// a run repeats exactly.
-    pub step_budget: u64,
-    /// Where the entry's found cases are read from and saved; another
-    /// module's are beside it, named after the module (`orders.kavf`).
-    /// `None`, for a file in no project, saves none: each found case is
-    /// shown in the report instead (spec 11.4).
-    pub found_file: Option<PathBuf>,
-    /// Runs the examples and `test` blocks that reach C as native code
-    /// (spec 11.2); `None` lists them as not run.
-    pub native: Option<NativeRunner>,
-    /// `kavach test --fn name` (spec 10.9): only that function's (or
-    /// `Type.method`'s) examples, found cases and generated tests.
-    pub only: Option<String>,
-    /// `kavach test --test "name"` (spec 10.9): only that `test` block.
-    pub block: Option<String>,
-    /// `kavach test --real-ai` (spec 11.8): run the `test` blocks with
-    /// `with Ai = real` too; without it they are skipped.
-    pub real_ai: bool,
-}
-
-impl Default for TestOptions {
-    fn default() -> Self {
-        TestOptions {
-            seed: 1,
-            cases: 200,
-            step_budget: 1_000_000,
-            found_file: None,
-            native: None,
-            only: None,
-            block: None,
-            real_ai: false,
-        }
-    }
-}
 
 enum Outcome {
     Pass,
@@ -236,7 +196,7 @@ impl<'a> Interp<'a> {
         opts: &TestOptions,
         examples_failed: &std::collections::HashSet<u32>,
     ) -> usize {
-        let (mut targets, mut skipped) = self.targets();
+        let (mut targets, mut skipped) = self.targets(opts.module);
         // `--fn name`: that function only, each filling of its types too.
         if let Some(only) = &opts.only {
             targets.retain(|t| targets::plain_name(&t.name) == *only);

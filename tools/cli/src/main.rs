@@ -182,9 +182,9 @@ fn cli() -> ExitCode {
         ["build", path] => native::build(path, None, compress, bundle),
         ["build", path, "-o", out] => native::build(path, Some(out), compress, bundle),
         // One function instead of `main` (spec 10.9).
-        ["run", path, "--fn", name] => command(path, |c| {
+        ["run", path, "--fn", name] => command(load(path), |c| {
             kavach_pipeline::give_shaders(c, false);
-            kavach_interp::run_fn_live(c, name)
+            kavach_interp::run_fn_live(c, name, c.asked_module(path))
         }),
         ["run", path, rest @ ..] if !path.starts_with("--") => {
             if let Some(code) = board::run(path) {
@@ -236,7 +236,7 @@ fn cli() -> ExitCode {
         ["context", name, "--budget", budget] => context::context(name, None, budget),
         ["context", name, path] => context::context(name, Some(path), "2000"),
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
-        ["query", "tokens", rest @ ..] => query_tokens(rest),
+        ["query", "tokens", rest @ ..] => context::query_tokens(rest),
         ["fix", rest @ ..] => fix::fix(rest),
         ["query", kind, name] => context::query(kind, name, None),
         ["query", kind, name, path] => context::query(kind, name, Some(path)),
@@ -289,30 +289,6 @@ fn cli() -> ExitCode {
     }
 }
 
-/// Reads and checks `path` without printing anything.
-/// `kavach query tokens [--format json] <files or folders>…`: the semantic
-/// marks of each file (spec 13.2), one JSON line each, for tools that color
-/// Kavach outside an editor, as the docs site does.
-fn query_tokens(args: &[&str]) -> ExitCode {
-    let paths: Vec<&str> = args
-        .iter()
-        .copied()
-        .filter(|a| !matches!(*a, "--format" | "json"))
-        .collect();
-    if paths.is_empty() {
-        eprintln!("error: give files or folders: `kavach query tokens src/main.kav`");
-        return ExitCode::from(2);
-    }
-    let mut files = Vec::new();
-    for p in paths {
-        kav_files(std::path::Path::new(p), &mut files);
-    }
-    for f in files {
-        println!("{}", kavach_lsp::tokens_json_line(&f));
-    }
-    ExitCode::SUCCESS
-}
-
 /// `path` if it is a file, or every `.kav` file under it, in order.
 fn kav_files(path: &std::path::Path, out: &mut Vec<String>) {
     if !path.is_dir() {
@@ -334,6 +310,7 @@ fn kav_files(path: &std::path::Path, out: &mut Vec<String>) {
     }
 }
 
+/// Reads and checks `path` without printing anything.
 fn read(path: &str) -> Result<Compiled, ExitCode> {
     read_as(path, false)
 }
@@ -343,11 +320,19 @@ fn read(path: &str) -> Result<Compiled, ExitCode> {
 /// A file that can't be read, or a setting that stops the check, is a
 /// problem found, with exit code 1 (spec 10.5).
 pub(crate) fn read_as(path: &str, library: bool) -> Result<Compiled, ExitCode> {
-    let compiled = kavach_pipeline::check_file(path, library).map_err(|e| {
+    checked(kavach_pipeline::check_file(path, library))
+}
+
+/// The program `kavach test <path>` runs, as `load` gives a program.
+pub(crate) fn load_tests(path: &str) -> Result<Compiled, ExitCode> {
+    shown(checked(kavach_pipeline::check_tests(path))?)
+}
+
+fn checked(compiled: Result<Compiled, String>) -> Result<Compiled, ExitCode> {
+    rooted(compiled.map_err(|e| {
         eprintln!("error: {e}");
         ExitCode::from(1)
-    })?;
-    rooted(compiled)
+    })?)
 }
 
 /// Whether C files of `c`'s project can't be used: then it printed why,
@@ -421,14 +406,15 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
 
 /// Runs the program `path`, which needs a place to start (spec 10.5).
 fn run_program(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {
-    match project::startable(path) {
-        Ok(compiled) => finish(run(&compiled)),
-        Err(code) => code,
-    }
+    command(project::startable(path), run)
 }
 
-fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {
-    match load(path) {
+/// Runs `program`, once it is checked.
+fn command(
+    program: Result<Compiled, ExitCode>,
+    run: impl FnOnce(&Compiled) -> kavach_interp::Output,
+) -> ExitCode {
+    match program {
         Ok(compiled) => finish(run(&compiled)),
         Err(code) => code,
     }

@@ -23,7 +23,8 @@ src/
 ├── orders.kav
 └── orders.test.kav      // test "total_paid counts only paid orders" { … }
 ```
-- A test in `tests/` names the modules of `src/` as they name each other: `use orders.{Order, total_paid}`.
+- A test in `tests/` names the modules of `src/` as they name each other: `use orders.{Order, total_paid}`. In a library, `use shapes` names its root, as in its modules.
+- A file in `tests/` is no module itself: nothing can `use` it, so it may have any name (`tests/refund-twice.kav`), and it has no `main`. Only `kavach test`, and a command given the file itself, as `kavach check tests/refund-twice.kav`, read it.
 - A test's name is text in quotes or backticks, shown in the report as it is written: a `{…}` in it is not filled in.
 - A `test` block is a function of its own for its tasks: those it spawned and left running are cancelled when it ends (9.2), so a server it started doesn't keep the run going.
 - `return` ends a test early, and the test has passed: every `assert` before it held (a maintainer's choice, 2026-12-01, as in Go). So a test that can't run on this machine ends there: `const canvas = gpu.canvas(2, 2) catch _ => return` passes where there is no GPU. A `fail`, a failing `try` or a panic still fails it.

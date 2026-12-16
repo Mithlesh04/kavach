@@ -30,6 +30,29 @@ pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
     }
 }
 
+/// `kavach query tokens [--format json] <files or folders>…`: the semantic
+/// marks of each file (spec 13.2), one JSON line each, for tools that color
+/// Kavach outside an editor, as the docs site does.
+pub(crate) fn query_tokens(args: &[&str]) -> ExitCode {
+    let paths: Vec<&str> = args
+        .iter()
+        .copied()
+        .filter(|a| !matches!(*a, "--format" | "json"))
+        .collect();
+    if paths.is_empty() {
+        eprintln!("error: give files or folders: `kavach query tokens src/main.kav`");
+        return ExitCode::from(2);
+    }
+    let mut files = Vec::new();
+    for p in paths {
+        crate::kav_files(std::path::Path::new(p), &mut files);
+    }
+    for f in files {
+        println!("{}", kavach_lsp::tokens_json_line(&f));
+    }
+    ExitCode::SUCCESS
+}
+
 /// `kavach query type` for a built-in type or a variable at a line,
 /// which the index doesn't hold (spec 13.2).
 fn type_answer(name: &str, path: Option<&str>) -> Option<String> {

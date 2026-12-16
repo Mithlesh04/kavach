@@ -98,6 +98,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/tagged_templates.rs` | Tagged templates with parameters (spec 10.15, decision 0142): the tag's record, its `params` holding the values |
 | `src/journal.rs` | Durable agents (spec 8.5, decision 0025): events and calls written to the journal (`runtime/core`), and events run again after a crash |
 | `src/sends.rs` | A send to an agent (spec 8.8): its handler run, and after a restart the same send of a durable agent finding its event again (decision 0314) |
+| `src/one_fn.rs` | `--fn` and `--test`: one function run instead of `main`, and the function or `test` block a name names |
 | `src/run.rs` | The two ways to run a file: `main` and its tests (`example` and `test`) |
 | `src/std_crypto.rs` | `std.crypto` (spec 14.19), from `runtime/net` |
 | `src/std_base64.rs` | `std.base64` (spec 14.20), from `runtime/core` |
