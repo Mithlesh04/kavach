@@ -1,0 +1,34 @@
+// Item: kavach-toml.layout.tests
+// Category: fails
+// About: A false assert in a story of the project's own tests folder fails kavach test, so the folder is read.
+// Spec: 10.3, 11.8, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, use, pub, kavach-cli.test
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     tests = "checks"
+// File: src/cart.kav
+//     pub fn delivery() -> Int {
+//         490
+//     }
+// File: checks/shopping.kav
+//     use cart.{delivery}
+//
+//     test "delivery is free" {
+//         assert delivery() == 0
+//     }
+// expect test fail
+// expect exit: 1
+
+use cart
+
+fn main() {
+    print(cart.delivery())
+}

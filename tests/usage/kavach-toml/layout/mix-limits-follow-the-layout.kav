@@ -1,0 +1,38 @@
+// Item: kavach-toml.layout
+// Category: mix
+// About: [limits.files] names files from the folder kavach.toml is in, whatever the source folder is: a module beside kavach.toml gets its own limit there.
+// Spec: 10.3, 12.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.limits, use, pub, match
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "."
+//     main = "src/main.kav"
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 100
+//     "rates.kav" = 20
+// File: rates.kav
+//     pub fn for_city(city: String) -> Int {
+//         match city {
+//             "Lisbon" => 23,
+//             "Berlin" => 19,
+//             _ => 20,
+//         }
+//     }
+// expect output: 23
+
+use rates
+
+fn main() {
+    print(rates.for_city("Lisbon"))
+}

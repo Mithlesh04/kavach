@@ -1,0 +1,40 @@
+schema = 1
+item = "kavach-toml.layout"
+category = "misuse"
+about = "[layout] has no key {key}: it has source, main, lib and tests."
+spec = "10.3, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print("open")
+}
+'''
+expect_compile_error = true
+columns = ["key", "value", "right"]
+rows = [
+  ["sources", '"src"',      'source = "src"'],
+  ["src",     '"src"',      'source = "src"'],
+  ["entry",   '"main.kav"', 'main = "main.kav"'],
+  ["test",    '"tests"',    'tests = "tests"'],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[layout]
+{key} = {value}  # error: settings
+'''
+
+[fix]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[layout]
+{right}
+'''

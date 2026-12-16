@@ -1,0 +1,39 @@
+// Item: kavach-toml.layout
+// Category: places
+// About: Each member of a workspace has its own layout: the root's is the usual one, and the member's main file is app/start.kav, checked with the rest.
+// Spec: 10.3, 10.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, kavach-cli.check
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["tools/stock"]
+// File: tools/stock/kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "app"
+//     main = "start.kav"
+// File: tools/stock/app/start.kav
+//     use shelves
+//
+//     fn main() {
+//         print(shelves.count())
+//     }
+// File: tools/stock/app/shelves.kav
+//     pub fn count() -> Int {
+//         12
+//     }
+// expect exit: 0
+
+fn main() {
+    print("shop ready")
+}

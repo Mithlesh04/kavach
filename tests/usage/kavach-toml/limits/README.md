@@ -9,18 +9,22 @@
 | [basic-level-warn.cases.toml](basic-level-warn.cases.toml) | basic | warning, 1 row | `level = "warn"`: a file past the limit is a warning |
 | [basic-fn-lines.cases.toml](basic-fn-lines.cases.toml) | basic | warning, 3 rows | a function past `fn_lines` is a warning at every level but `off` |
 | [edges-fn-lines-body-only](edges-fn-lines-body-only.kav) | edges | positive | `fn_lines` counts the body from `{` to `}`: signature lines before it don't count |
+| [edges-an-excluded-files-long-function](edges-an-excluded-files-long-function.kav) | edges | positive | an excluded `.kav` file's long function gets no warning |
 | [basic-exclude](basic-exclude.kav) | basic | positive | an excluded file isn't counted |
 | [basic-include-without-kav](basic-include-without-kav.kav) | basic | positive | `include` without `.kav` files |
 | [basic-file-exception-text](basic-file-exception-text.kav) | basic | positive | `[limits.files]` for a text file |
 | [misuse-file-over-limit.cases.toml](misuse-file-over-limit.cases.toml) | misuse | negative, 2 rows | a file over `file_lines` |
 | [misuse-include-other-file](misuse-include-other-file.kav) | misuse | negative | an included config file over the limit |
+| [misuse-patterns-that-match.cases.toml](misuse-patterns-that-match.cases.toml) | misuse | negative, 8 rows | `*` for a name or a part of one, `**` for no folder and for two, an exact path |
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 4 rows | keys `[limits]` doesn't have |
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | every key together |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 7 rows | a file's own limit under a header, as a literal key, an inline table, dotted keys, and as `0x3` and `1_0` |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 7 rows | `file_lines` and `fn_lines` at a file's and a body's own length and above, `warn`, and `off` with limits of 1 |
+| [inputs-patterns-that-dont-match.cases.toml](inputs-patterns-that-dont-match.cases.toml) | inputs | positive, 7 rows | files no pattern of `include` matches, or that `exclude` names, or in a folder with its own `kavach.toml` |
 | [nest-files-for-two-modules](nest-files-for-two-modules.kav) | nest | positive | `[limits.files]` for the entry and a module in a folder |
 | [places-dependency-not-counted](places-dependency-not-counted.kav) | places | positive | a dependency's files aren't counted; a member's own `[limits]` are [syntax/workspace mix-root-limits-not-on-members](../../syntax/workspace/mix-root-limits-not-on-members.kav) |
 | [recipes-team-limits](recipes-team-limits.kav) | recipes | positive | a team's limits with an exception for a data table |
+| [recipes-docs-kept-short](recipes-docs-kept-short.kav) | recipes | positive | guides held to the limit, the changes file left out |
 | [recipes-warnings-while-prototyping](recipes-warnings-while-prototyping.kav) | recipes | positive | tight limits as warnings, none reported |
 | [recipes-small-functions-by-rule](recipes-small-functions-by-rule.kav) | recipes | positive | `fn_lines = 12`, small named steps |
 | n/a | types | | each key takes one TOML type (10.11): whole numbers, a level word, lists of patterns; another type isn't covered (group README) |

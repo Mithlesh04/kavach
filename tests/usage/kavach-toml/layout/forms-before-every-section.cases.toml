@@ -1,0 +1,35 @@
+schema = 1
+item = "kavach-toml.layout"
+category = "forms"
+about = "The layout may stand above the first section, written as {say}."
+spec = "10.3, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub"
+template = '''
+use prices
+
+fn main() {
+    print(prices.soda())
+}
+'''
+expect_output = ["250"]
+columns = ["case", "say", "lines"]
+rows = [
+  ["an-inline-table", "an inline table", 'layout = { source = ".", main = "src/main.kav" }'],
+  ["dotted-keys",     "dotted keys",     "layout.source = \".\"\nlayout.main = \"src/main.kav\""],
+]
+
+[files]
+"kavach.toml" = '''
+{lines}
+
+[package]
+name = "shop"
+version = "0.1.0"
+'''
+"prices.kav" = '''
+pub fn soda() -> Int {
+    250
+}
+'''

@@ -1,0 +1,62 @@
+schema = 1
+item = "kavach-toml.limits.include"
+category = "misuse"
+about = "With {say}, the file {file} is counted, so it is refused when it is longer than the limit."
+spec = "12.1, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print("open")
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "file", "include", "exclude"]
+rows = [
+  ["one-star-in-a-folder",       "`*` for a whole name",                     "data/prices.toml",         '"data/*.toml"',     ""],
+  ["one-star-in-a-name",         "`*` for a part of a name",                 "data/prices.toml",         '"data/p*s.toml"',   ""],
+  ["two-stars-for-no-folder",    "`**` for no folder at all",                "data/prices.toml",         '"data/**/*.toml"',  ""],
+  ["two-stars-for-two-folders",  "`**` for two folders",                     "data/eu/fr/prices.toml",   '"data/**/*.toml"',  ""],
+  ["two-stars-first",            "`**` at the start, for a file beside kavach.toml", "prices.toml",      '"**/prices.toml"',  ""],
+  ["its-exact-path",             "its exact path",                           "data/prices.toml",         '"data/prices.toml"', ""],
+  ["the-second-pattern",         "the second of two patterns",               "data/prices.toml",         '"docs/*.md", "data/*.toml"', ""],
+  ["excluded-in-another-folder", "an exclude for another folder",            "data/prices.toml",         '"**/prices.toml"',  '"old/**"'],
+]
+
+[files]
+"{file}" = '''
+soda = 250
+muffin = 300
+tea = 180
+bread = 420  # error: too-long
+butter = 360
+'''
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[limits]
+file_lines = 3
+include = [{include}]
+exclude = [{exclude}]
+
+[limits.files]
+"src/main.kav" = 100
+'''
+
+[fix]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[limits]
+file_lines = 3
+include = [{include}]
+exclude = [{exclude}]
+
+[limits.files]
+"src/main.kav" = 100
+"{file}" = 10
+'''

@@ -1,0 +1,30 @@
+// Item: kavach-toml.limits.exclude
+// Category: edges
+// About: A .kav file that exclude names has no limit at all, so its function longer than fn_lines gets no warning either.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, let
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//     fn_lines = 3
+//     exclude = ["src/main.kav"]
+// expect output: 550
+
+fn total(prices: [Int]) -> Int {
+    let sum = 0
+    for price in prices {
+        sum = (sum + price.clamp(0, 1_000)) % 1_000_000
+    }
+    sum
+}
+
+fn main() {
+    print(total([250, 300]))
+}

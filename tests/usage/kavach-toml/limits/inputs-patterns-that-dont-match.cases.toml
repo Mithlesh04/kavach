@@ -1,0 +1,50 @@
+schema = 1
+item = "kavach-toml.limits.include"
+category = "inputs"
+about = "With {say}, the file {file} isn't counted, so it may be longer than the limit."
+spec = "12.1, 10.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print("open")
+}
+'''
+expect_output = ["open"]
+columns = ["case", "say", "file", "include", "exclude"]
+rows = [
+  ["one-star-is-one-name",    "`*`, which stands for one name and no folder",  "data/eu/prices.toml", '"data/*.toml"',    ""],
+  ["another-ending",          "a pattern for another ending",                  "data/prices.toml",    '"data/*.json"',    ""],
+  ["excluded-by-its-path",    "its path in exclude",                           "data/prices.toml",    '"data/*.toml"',    '"data/prices.toml"'],
+  ["excluded-by-its-folder",  "its folder and all in it in exclude",           "data/eu/prices.toml", '"data/**/*.toml"', '"data/eu/**"'],
+  ["no-pattern-at-all",       "an empty include",                              "data/prices.toml",    "",                 ""],
+  ["a-project-of-its-own",    "a folder that has a kavach.toml of its own",    "parts/prices.toml",   '"**/prices.toml"', ""],
+  ["kavachs-own-folder",      "a file in .kavach/",                            ".kavach/prices.toml", '"**/prices.toml"', ""],
+]
+
+[files]
+"{file}" = '''
+soda = 250
+muffin = 300
+tea = 180
+bread = 420
+butter = 360
+'''
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[limits]
+file_lines = 3
+include = [{include}]
+exclude = [{exclude}]
+
+[limits.files]
+"src/main.kav" = 100
+'''
+"parts/kavach.toml" = '''
+[package]
+name = "parts"
+version = "0.1.0"
+'''

@@ -1,0 +1,36 @@
+schema = 1
+item = "kavach-toml.layout"
+category = "forms"
+about = "[layout] may be written as {say}: the modules are beside kavach.toml either way."
+spec = "10.3, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub"
+template = '''
+use prices
+
+fn main() {
+    print(prices.soda())
+}
+'''
+expect_output = ["250"]
+columns = ["case", "say", "lines"]
+rows = [
+  ["a-section",       "a section",                                "[layout]\nsource = \".\"\nmain = \"src/main.kav\""],
+  ["literal-strings", "a section with paths in single quotes",    "[layout]\nsource = '.'\nmain = 'src/main.kav'"],
+  ["spaces-around",   "a section with spaces and a comment",      "[ layout ]\n  source  =  \".\"   # the whole folder\n  main = \"src/main.kav\""],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+{lines}
+'''
+"prices.kav" = '''
+pub fn soda() -> Int {
+    250
+}
+'''

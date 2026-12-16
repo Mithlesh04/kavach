@@ -10,6 +10,7 @@ Each folder also writes its section in each TOML form (a header, dotted keys, an
 |---|---|---|
 | [file/](file/README.md) | The file as a whole: missing, empty, unknown sections, sections together, a whole project's settings | 10.4, 10.9, 10.11 |
 | [package/](package/README.md) | `[package]`: `name`, `version`, `edition`, `description`, `unsafe` | 10.4, 10.8, 6.4 |
+| [layout/](layout/README.md) | `[layout]`: `source`, `main`, `lib`, `tests` | 10.3 |
 | [capabilities/](capabilities/README.md) | `[capabilities] default` | 8.1 |
 | [build/](build/README.md) | `[build]` (its board keys are in [board/](board/README.md)): `version_flag`, `icon`, `console`, the app settings, the links and files an app opens; `[build.release]` | 10.5, 10.17, 7.4 |
 | [limits/](limits/README.md) | `[limits]` and `[limits.files]` | 12.1 |

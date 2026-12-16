@@ -1,0 +1,34 @@
+// Item: kavach-toml.limits.include
+// Category: recipes
+// About: A team holds its guides to the limit as well as its code, and leaves out the changes file, which only grows.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 40
+//     include = ["**/*.kav", "docs/**/*.md"]
+//     exclude = ["docs/changes.md"]
+// File: docs/guide.md
+//     # Guide
+//
+//     Press the green button to open the shop.
+// File: docs/api/orders.md
+//     # Orders
+//
+//     Each order has an id and an amount in cents.
+// File: docs/changes.md
+//     # Changes
+//
+//     - 1.1: soda in cans
+//     - 1.0: the shop opens
+// expect output: ready
+
+fn main() {
+    print("ready")
+}

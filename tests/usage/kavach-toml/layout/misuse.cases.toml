@@ -1,0 +1,81 @@
+schema = 1
+item = "kavach-toml.layout"
+category = "misuse"
+about = "[layout] is refused when {why}."
+spec = "10.3, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print("open")
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "line"]
+rows = [
+  ["a-source-that-isnt-there",   "source names a folder that isn't there",                    'source = "app"'],
+  ["a-source-in-other-letters",  "source isn't written as the disk has it, `src`",            'source = "Src"'],
+  ["a-source-that-is-a-file",    "source names a file",                                       'source = "notes.txt"'],
+  ["an-empty-source",            "source is empty",                                           'source = ""'],
+  ["a-source-outside",           "source leaves the project",                                 'source = "../app"'],
+  ["a-source-from-the-root",     "source starts with `/`",                                    'source = "/app"'],
+  ["a-source-with-a-drive",      "source starts with a drive",                                'source = "C:/app"'],
+  ["a-source-with-a-backslash",  "source has a `\\` between its names",                       "source = 'code\\app'"],
+  ["the-tests-as-the-source",    "source is the tests folder",                                'source = "tests"'],
+  ["a-source-inside-the-tests",  "source is a folder inside the tests folder",                'source = "tests/app"'],
+  ["a-main-that-isnt-there",     "main names a file that isn't in the source folder",         'main = "start.kav"'],
+  ["a-main-from-the-project",    "main starts at the project's folder, not at the source folder", 'main = "src/main.kav"'],
+  ["a-main-without-kav",         "main leaves out `.kav`",                                    'main = "main"'],
+  ["a-main-that-is-a-test-file", "main names a test file",                                    'main = "orders.test.kav"'],
+  ["a-main-outside",             "main leaves the source folder",                             'main = "../notes.txt"'],
+  ["the-library-as-main",        "main and the library's root are one file",                  'main = "lib.kav"'],
+  ["main-as-the-library",        "lib and the main file are one file",                        'lib = "main.kav"'],
+  ["a-lib-that-isnt-there",      "lib names a file that isn't in the source folder",          'lib = "api.kav"'],
+  ["the-source-as-the-tests",    "tests is the source folder",                                'tests = "src"'],
+  ["the-project-as-the-tests",   "tests is the project's folder, so the source folder is in it", 'tests = "."'],
+  ["tests-that-are-a-file",      "tests names a file",                                        'tests = "notes.txt"'],
+  ["tests-outside",              "tests leaves the project",                                  'tests = "../tests"'],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[layout]
+{line}  # error: settings
+'''
+"notes.txt" = '''
+order more soda
+'''
+"src/lib.kav" = '''
+pub(out) fn opens_at() -> Int {
+    9
+}
+'''
+"src/orders.kav" = '''
+pub fn count() -> Int {
+    2
+}
+'''
+"src/orders.test.kav" = '''
+test "two orders" {
+    assert count() == 2
+}
+'''
+"tests/app/main.kav" = '''
+fn main() {
+    print("a story")
+}
+'''
+
+[fix]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[layout]
+source = "src"
+'''

@@ -1,0 +1,52 @@
+// Item: kavach-toml.layout
+// Category: recipes
+// About: A team moves a web service to Kavach and keeps its folders: modules in folders beside kavach.toml, stories in spec/.
+// Spec: 10.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, match, template
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "."
+//     main = "src/main.kav"
+//     tests = "spec"
+// File: server/routes.kav
+//     use store.orders.{Order}
+//
+//     pub fn answer(path: String, orders: [Order]) -> String {
+//         match path {
+//             "/orders" => `{orders.len()} orders, the first for {orders.first()?.name ?? "nobody"}`,
+//             _ => "not found",
+//         }
+//     }
+// File: store/orders.kav
+//     pub type Order {
+//         pub name: String
+//         pub cents: Int
+//     }
+//
+//     pub fn sample() -> [Order] {
+//         [Order(name: "Anna", cents: 1250), Order(name: "Kenji", cents: 480)]
+//     }
+// File: spec/ordering.kav
+//     use server.routes
+//     use store.orders
+//
+//     test "the first order is named" {
+//         assert routes.answer("/orders", orders.sample()) == "2 orders, the first for Anna"
+//     }
+// expect output: 2 orders, the first for Anna
+// expect output: not found
+
+use server.routes
+use store.orders
+
+fn main() {
+    print(routes.answer("/orders", orders.sample()))
+    print(routes.answer("/about", orders.sample()))
+}

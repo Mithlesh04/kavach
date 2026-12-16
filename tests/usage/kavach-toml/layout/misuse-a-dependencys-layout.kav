@@ -1,0 +1,40 @@
+// Item: kavach-toml.layout
+// Category: misuse
+// About: A mistake in a dependency's [layout] is an error in the dependency's own kavach.toml: its source folder can't be one of the project that uses it.
+// Spec: 10.3, 10.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     shapes = { path = "libs/shapes" }
+// File: libs/shapes/kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "../../src"  # error: settings
+// File: libs/shapes/code/lib.kav
+//     pub(out) fn sides() -> Int {
+//         4
+//     }
+// Fix: libs/shapes/kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "code"
+// expect compile error
+
+use shapes
+
+fn main() {
+    print(shapes.sides())
+}

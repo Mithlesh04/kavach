@@ -1,0 +1,38 @@
+// Item: kavach-toml.layout.source
+// Category: edges
+// About: With source = "." the modules are beside kavach.toml, and the tests folder, a folder whose name starts with a dot and a folder with a kavach.toml of its own are no part of them: each holds a file that doesn't compile, and the program runs.
+// Spec: 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// Stages: run, build, release
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "."
+//     main = "src/main.kav"
+// File: helpers.kav
+//     pub fn two() -> Int {
+//         2
+//     }
+// File: tests/story.kav
+//     fn broken( {
+// File: .cache/old.kav
+//     fn broken( {
+// File: side/kavach.toml
+//     [package]
+//     name = "side"
+//     version = "0.1.0"
+// File: side/broken.kav
+//     fn broken( {
+// expect output: 3
+
+use helpers.{two}
+
+fn main() {
+    print(two() + 1)
+}

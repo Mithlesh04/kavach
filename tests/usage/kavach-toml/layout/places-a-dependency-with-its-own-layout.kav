@@ -1,0 +1,43 @@
+// Item: kavach-toml.layout
+// Category: places
+// About: A dependency's layout is its own: the project that uses it writes nothing about it, and calls the library by its package's name, not by its root file's.
+// Spec: 10.3, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     shapes = { path = "libs/shapes" }
+// File: libs/shapes/kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "code"
+//     lib = "api.kav"
+// File: libs/shapes/code/api.kav
+//     use sizes
+//
+//     pub(out) fn area(width: Int) -> Int
+//         require width >= 0 and width <= 1_000
+//     {
+//         width * sizes.height()
+//     }
+// File: libs/shapes/code/sizes.kav
+//     pub(out) fn height() -> Int {
+//         4
+//     }
+// expect output: 12 4
+
+use shapes
+use shapes.sizes
+
+fn main() {
+    print(shapes.area(3), sizes.height())
+}

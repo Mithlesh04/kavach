@@ -1,0 +1,34 @@
+// Item: kavach-toml.layout.tests
+// Category: basic
+// About: tests = "checks" makes checks/ the folder for stories, and kavach test runs the story in it.
+// Spec: 10.3, 11.8, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, use, pub, kavach-cli.test
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     tests = "checks"
+// File: src/cart.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.fold(0, (sum, p) => (sum + p.clamp(0, 1_000)) % 1_000_000)
+//     }
+// File: checks/shopping.kav
+//     use cart.{total}
+//
+//     test "two sodas and a muffin" {
+//         assert total([250, 250, 300]) == 800
+//     }
+// expect test pass
+// expect exit: 0
+
+use cart
+
+fn main() {
+    print(cart.total([250, 300]))
+}

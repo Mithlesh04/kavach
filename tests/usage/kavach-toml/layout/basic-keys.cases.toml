@@ -1,0 +1,46 @@
+schema = 1
+item = "kavach-toml.layout"
+category = "basic"
+about = "[layout] with {say} is valid, and the program runs."
+spec = "10.3, 10.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print("open")
+}
+'''
+expect_output = ["open"]
+columns = ["case", "say", "lines"]
+rows = [
+  ["source-default",          "source as it is without the key",           'source = "src"'],
+  ["main-default",            "main as it is without the key",             'main = "main.kav"'],
+  ["lib-default",             "lib as it is without the key",              'lib = "lib.kav"'],
+  ["lib-in-a-folder",         "a library's root in a folder of src/",      'lib = "api/shop.kav"'],
+  ["tests-default",           "tests as it is without the key",            'tests = "tests"'],
+  ["tests-not-there-yet",     "a tests folder that isn't there yet",       'tests = "checks"'],
+  ["tests-in-the-source",     "a tests folder inside the source folder",   'tests = "src/checks"'],
+  ["source-the-whole-folder", "the settings' own folder as the source folder, and main in a folder of it", "source = \".\"\nmain = \"src/main.kav\""],
+  ["every-key",               "every key written with its default",        "source = \"src\"\nmain = \"main.kav\"\nlib = \"lib.kav\"\ntests = \"tests\""],
+  ["no-key",                  "no key at all",                             "# the defaults are fine"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[layout]
+{lines}
+'''
+"src/lib.kav" = '''
+pub(out) fn opens_at() -> Int {
+    9
+}
+'''
+"src/api/shop.kav" = '''
+pub(out) fn closes_at() -> Int {
+    18
+}
+'''

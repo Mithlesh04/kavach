@@ -1,0 +1,34 @@
+// Item: kavach-toml.layout.source
+// Category: inputs
+// About: With source = "app" and main = "start.kav", kavach run starts app/start.kav: src/ is an ordinary folder, and this file in it is no part of the program.
+// Spec: 10.3, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, kavach-cli.run
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [layout]
+//     source = "app"
+//     main = "start.kav"
+// File: app/start.kav
+//     use billing.invoice
+//
+//     fn main() {
+//         print(invoice.total([250, 300]))
+//     }
+// File: app/billing/invoice.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+// expect output: 550
+// expect exit: 0
+
+// The shop's first version, kept to read: it isn't compiled, so it may be wrong.
+fn main() {
+    print(old_prices())
+}
