@@ -54,7 +54,7 @@ pub(crate) fn run_lenses(c: &Compiled, path: &str, from: u32, end: u32) -> Vec<V
 
 /// The functions `item` declares, each named as `--fn` names it: itself,
 /// or a type's methods, `Type.method`.
-fn fns_of<'a>(c: &Compiled, item: &'a Item) -> Vec<(String, &'a FnDecl)> {
+pub(crate) fn fns_of<'a>(c: &Compiled, item: &'a Item) -> Vec<(String, &'a FnDecl)> {
     let methods = |ty: &str, items: &'a [Item]| -> Vec<(String, &'a FnDecl)> {
         let ty = ty.split('<').next().unwrap_or(ty).trim().to_string();
         (items.iter())

@@ -2,7 +2,7 @@
 
 Differential fuzzing of Kavach's three engines: the interpreter, Cranelift and LLVM (Phase 2, "Security, proven, not promised", in the [to-do](../../docs/vision/todo.md)). It is for the Kavach repository only, not a command of `kavach`.
 
-It generates small, well-typed programs from the language's types, the way Csmith does for C: functions over `Int`, `Int8`, `Int32`, `UInt8`, `Float`, `Bool`, `String` and `[Int]`, with the operators, conversions and methods that overflow or panic near the edges of their types, `if` and `match` values, templates, lambdas, `for` and `while` loops, `break`, `continue` and early `return`. Every program ends: a function calls only the functions before it, loops run over short known ranges, and a cost budget keeps each run short. The same seed always gives the same program.
+It generates small, well-typed programs from the language's types, the way Csmith does for C: functions over `Int`, `Int8`, `Int32`, `UInt8`, `Float`, `Bool`, `String` and `[Int]`, with the operators, conversions and methods that overflow or panic near the edges of their types, whole numbers written beside a `Float` or given as one (spec 2.1), `if` and `match` values, templates, lambdas, `for` and `while` loops, `break`, `continue` and early `return`. Every program ends: a function calls only the functions before it, loops run over short known ranges, and a cost budget keeps each run short. The same seed always gives the same program.
 
 Each program runs with `kavach run`, and as executables built by `kavach build` with `KAVACH_BACKEND=cranelift` and with LLVM. The output, the exit code and the panic's message and line must be the same in all three, as in the native suite (`tools/cli/tests/native.rs`). A program whose runs differ, or whose build crashes, is kept in `<out>/found/`, with a smaller program that still differs the same way.
 
@@ -32,6 +32,7 @@ A difference found becomes a conformance test with its fix, or a to-do line when
 | `ending` | A path of a function, a method, a lambda or a value's block that comes to its end without a value: an `if` with no `else`, a loop that can end, a `const` or nothing at all, nested in `if`, `if let`, `match` and `arena` (4.1) | `no-value`, `type-mismatch` |
 | `self` | A method that changes `self`: its fields, items, entries and nested parts, by assignment, a changing method or `inout` (2.5) | `cannot-change` |
 | `variant` | A variant of the wrong union, of none, with a wrong field, or without its union's name (2.6) | `type-mismatch`, `variant`, `unknown-name`, `arguments` |
+| `number` | Two number types mixed with no conversion: an `Int` variable, or what arithmetic gives, beside a `Float` or given as one; a `Decimal` with a `Float`; a `let` whose number type a later line would decide; a whole number a `Float` can't hold (1.7, 2.1) | `type-mismatch` |
 
 The checker is run in the process. It must accept the twin, and refuse the mistake with the kind's code and no other; then `kavach run` must refuse it too and print nothing, so the interpreter never runs a program the checker refused. A mutant that breaks one of these is kept in `<out>/refused/`: what was found, and both programs as projects.
 
@@ -53,6 +54,7 @@ It prints how many mutants were refused as they must be, how many it skipped (a 
 | `src/forms.rs` | The forms of the type, private field, `pub(read)` and variant mistakes |
 | `src/body_forms.rs` | The forms of the ending and `self` mistakes, in functions of their own |
 | `src/flow_forms.rs` | The forms of the capability and secret mistakes |
+| `src/number_forms.rs` | The forms of the number mistakes |
 | `src/refuse.rs` | Judging one mutant: the checker in the process, then `kavach run` |
 | `src/rng.rs` | The seeded generator |
 | `src/tests.rs` | The generator's own tests: same seed, same program; the programs pass the checker; mutants are refused and their twins accepted |

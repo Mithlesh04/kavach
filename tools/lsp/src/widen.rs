@@ -34,13 +34,14 @@ pub(crate) fn widen(c: &Compiled, base: usize, text: &str, at: usize, wide: &str
         true => format!("({wide})"),
         false => wide.to_string(),
     };
-    Some(Edit {
+    let e = Edit {
         title: format!("{TITLE}`{wide}`"),
         from,
         to,
         text: new,
         safe: true,
-    })
+    };
+    crate::kept::comments(text, &e).then_some(e)
 }
 
 /// The `+`, `-` or `*` that starts at `at` and widens to `wide`.

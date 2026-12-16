@@ -29,9 +29,9 @@ pub(crate) fn notify(method: &str, params: Value) -> Value {
     json!({"jsonrpc": "2.0", "method": method, "params": params})
 }
 
-const URI: &str = "file:///kavach-lsp-test/no-such-folder/main.kav";
+pub(crate) const URI: &str = "file:///kavach-lsp-test/no-such-folder/main.kav";
 
-fn open(text: &str) -> Value {
+pub(crate) fn open(text: &str) -> Value {
     notify(
         "textDocument/didOpen",
         json!({"textDocument": {"uri": URI, "languageId": "kavach", "version": 1, "text": text}}),

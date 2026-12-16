@@ -2,17 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Quick fixes: for code that never runs (spec 4.7), the `match` arm that
-//! can't match, or the `else if` that can't be true, taken out (the code
-//! is found in the compile's syntax tree, so the edit takes exactly it);
+//! Quick fixes: code that never runs taken out (spec 4.7, `dead_code.rs`);
 //! a call to a deprecated function rewritten (spec 12.6, `deprecated.rs`);
 //! what is gone from Kavach written the new way (spec 12.7, `gone.rs`);
 //! a tag checker's fix for its literal (spec 10.15, `literal_fix.rs`);
-//! and a plain `fn` called from a `gpu fn` marked `gpu` (spec 15.1).
+//! and a plain `fn` called from a `gpu fn` marked `gpu` (spec 15.1). A
+//! fix changes what its message names and nothing else (spec 12.7).
 
 use crate::{Document, position};
-use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
-use kavach_ast::*;
+use kavach_ast::ItemKind;
 use kavach_driver::{Compiled, Severity};
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -56,93 +54,16 @@ pub(crate) fn fix(c: &Compiled, path: &str, text: &str, message: &str, at: usize
         return Some(e);
     }
     if message.contains("` is deprecated: ") {
-        return crate::deprecated::rewrite(c, base, at);
+        return crate::deprecated::rewrite(c, path, (base, text), at);
     }
     if let Some(e) = crate::gone::fix(c, base, text, message, at) {
         return Some(e);
     }
-    if let Some((title, from, to)) = remove_dead(c, base, text, message, at) {
-        return Some(Edit {
-            title: title.to_string(),
-            from,
-            to,
-            text: String::new(),
-            safe: true,
-        });
+    if let Some(e) = crate::dead_code::remove(c, base, text, message, at) {
+        let after = crate::kept::after(path, text, &e);
+        return crate::kept::numbers(c, base, &e, &after).then_some(e);
     }
     crate::suggest::suggest(c, base, text, message, at)
-}
-
-/// Code that never runs: a title, and the bytes to take out.
-fn remove_dead(
-    c: &Compiled,
-    base: usize,
-    text: &str,
-    message: &str,
-    at: usize,
-) -> Option<(&'static str, usize, usize)> {
-    let mut find = Find {
-        at: (base + at) as u32,
-        arm: None,
-        branch: None,
-    };
-    walk_file(&mut find, &mut c.file.clone());
-    let local = |x: u32| (x as usize).checked_sub(base);
-    if message.starts_with("this arm never matches") {
-        let (start, end) = find.arm?;
-        let (start, end) = (local(start)?, local(end)?);
-        // The whole lines the arm is on, with its comma.
-        let from = text[..start].rfind('\n').map_or(0, |n| n + 1);
-        let to = text[end..].find('\n').map_or(text.len(), |n| end + n + 1);
-        return Some(("Remove this arm", from, to));
-    }
-    if message.starts_with("this condition is never true here") {
-        let (start, end) = find.branch?;
-        let (start, end) = (local(start)?, local(end)?);
-        // From the `else` before the `if` to the end of its block, and the
-        // spaces after it, so a following `else` joins the branch before.
-        let mut from = text[..start].rfind("else")?;
-        let rest = &text[end..];
-        let to = end + (rest.len() - rest.trim_start_matches([' ', '\t']).len());
-        // Nothing follows: the spaces before the `else` go too.
-        if !text[to..].starts_with("else") {
-            from = text[..from].trim_end_matches([' ', '\t']).len();
-        }
-        return Some(("Remove this branch", from, to));
-    }
-    None
-}
-
-/// The arm whose pattern starts at `at`, and the `else if` whose condition
-/// does: their spans in the combined source.
-struct Find {
-    at: u32,
-    arm: Option<(u32, u32)>,
-    branch: Option<(u32, u32)>,
-}
-
-impl VisitMut for Find {
-    fn expr(&mut self, e: &mut Expr) {
-        match &e.kind {
-            ExprKind::Match { arms, .. } => {
-                if let Some(a) = arms.iter().find(|a| a.pattern.span.start == self.at) {
-                    self.arm = Some((a.pattern.span.start, a.body.span.end));
-                }
-            }
-            ExprKind::If {
-                otherwise: Some(next),
-                ..
-            } => {
-                if let ExprKind::If { cond, then, .. } = &next.kind
-                    && cond.span.start == self.at
-                {
-                    self.branch = Some((next.span.start, then.span.end));
-                }
-            }
-            _ => {}
-        }
-        walk_expr(self, e);
-    }
 }
 
 impl crate::Server {
@@ -154,7 +75,7 @@ impl crate::Server {
         let Some(doc) = self.docs.get(uri) else {
             return json!([]);
         };
-        let mut actions = Vec::new();
+        let mut actions: Vec<Value> = self.result_range_action(uri, params).into_iter().collect();
         for d in params["context"]["diagnostics"]
             .as_array()
             .into_iter()
@@ -176,7 +97,7 @@ impl crate::Server {
             else {
                 continue;
             };
-            let Some(at) = plain_fn(&doc.text, name) else {
+            let Some(at) = self.plain_fn(doc, name) else {
                 continue;
             };
             let here = position::position(&doc.text, at);
@@ -202,6 +123,16 @@ impl crate::Server {
         let checked = self.checked(path, &doc.text);
         let (renames, _) = crate::names::renames(&checked.0, path, &doc.text);
         let mut r = renames.into_iter().find(|r| r.at.first() == Some(&at))?;
+        let places = crate::names::edits(&[&r]);
+        let fixed = crate::names::apply(&doc.text, places.clone());
+        let open = |p: &str| match crate::navigate::same_file(p, path) {
+            true => Some(fixed.clone()),
+            false => self.open(p).map(|(_, d)| d.text.clone()),
+        };
+        let after = crate::diagnostics::check(path, &fixed, open, None).0;
+        if !crate::kept::same_names(&checked.0, path, places, &after) {
+            return None;
+        }
         r.at.sort_unstable();
         r.at.dedup();
         let edits: Vec<Value> = (r.at.iter())
@@ -222,6 +153,22 @@ impl crate::Server {
         }))
     }
 
+    /// Where `fn name` is declared in `doc`, a plain function.
+    fn plain_fn(&self, doc: &Document, name: &str) -> Option<usize> {
+        let path = doc.path.as_ref()?;
+        let checked = self.checked(path, &doc.text);
+        let c = &checked.0;
+        let file = (c.files.iter()).find(|f| crate::navigate::same_file(&f.path, path))?;
+        c.file.items.iter().find_map(|item| match &item.kind {
+            ItemKind::Fn(f) if f.name.name == name => {
+                let at = (f.name.span.start.checked_sub(file.start)?) as usize;
+                let before = doc.text.get(..at)?.trim_end();
+                before.strip_suffix("fn").map(str::len)
+            }
+            _ => None,
+        })
+    }
+
     /// The quick fix for a warning with one right answer (`fix`).
     fn fix_action(&self, uri: &str, doc: &Document, d: &Value, message: &str) -> Option<Value> {
         let path = doc.path.as_ref()?;
@@ -237,16 +184,6 @@ impl crate::Server {
             "edit": {"changes": {uri: [{"range": range, "newText": e.text}]}},
         }))
     }
-}
-
-/// Where `fn name(` is declared in `text`, not already a `gpu fn`.
-fn plain_fn(text: &str, name: &str) -> Option<usize> {
-    let wanted = format!("fn {name}(");
-    text.match_indices(&wanted).map(|(i, _)| i).find(|&i| {
-        let before = text[..i].trim_end_matches([' ', '\t']);
-        let line_start = before.is_empty() || before.ends_with('\n');
-        line_start || before.ends_with("pub")
-    })
 }
 
 /// `kavach fix` (spec 10.4) on the file at `path`: the fixes that have one
@@ -309,6 +246,12 @@ pub fn fix_file(path: &str) -> std::io::Result<(Vec<String>, Vec<String>)> {
             true => errors(&after) >= errors(&c),
             false => errors(&after) > errors(&c),
         };
+        // What is added must take its message away, or it would be added
+        // again and again.
+        let still = |m: &kavach_driver::Message| {
+            m.text == key.0 && m.span.start as usize == start as usize + key.1
+        };
+        let worse = worse || (e.from == e.to && after.messages.iter().any(still));
         if worse {
             left_out.insert(key);
             continue;

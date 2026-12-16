@@ -32,9 +32,11 @@ pub enum Kind {
     Ending,
     /// A method that changes `self` (2.5).
     SelfChange,
+    /// Two number types mixed with no conversion (1.7, 2.1).
+    Number,
 }
 
-pub const KINDS: [Kind; 8] = [
+pub const KINDS: [Kind; 9] = [
     Kind::Type,
     Kind::Private,
     Kind::PubRead,
@@ -43,6 +45,7 @@ pub const KINDS: [Kind; 8] = [
     Kind::Variant,
     Kind::Ending,
     Kind::SelfChange,
+    Kind::Number,
 ];
 
 impl Kind {
@@ -56,6 +59,7 @@ impl Kind {
             Kind::Variant => "variant",
             Kind::Ending => "ending",
             Kind::SelfChange => "self",
+            Kind::Number => "number",
         }
     }
 
@@ -208,6 +212,7 @@ fn with_fixtures(src: &str, kind: Kind) -> String {
         Kind::Capability => ("use std.random\n", CAPABILITY),
         Kind::Secret => ("", SECRET),
         Kind::Variant => ("", VARIANT),
+        Kind::Number => ("", crate::number_forms::NUMBER),
     };
     let first = src.find('\n').map_or(0, |i| i + 1);
     format!("{}{uses}{}{decls}", &src[..first], &src[first..])

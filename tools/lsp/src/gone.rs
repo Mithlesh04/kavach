@@ -15,6 +15,12 @@ use kavach_driver::Compiled;
 /// The fix for `message` at byte `at` of the file `text`, which starts at
 /// byte `base` of the source, if it is about something gone.
 pub(crate) fn fix(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Option<Edit> {
+    let e = rewritten(c, base, text, message, at)?;
+    // What is in `"""` is text, not a comment.
+    (e.text.starts_with('`') || crate::kept::comments(text, &e)).then_some(e)
+}
+
+fn rewritten(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Option<Edit> {
     let edit = |title: String, from: usize, to: usize, new: String| {
         Some(Edit {
             title,
@@ -110,11 +116,17 @@ fn slice(c: &Compiled, base: usize, text: &str, message: &str, at: usize) -> Opt
     } else {
         ""
     };
-    let dot = text[..at].trim_end().strip_suffix('.')?.len();
     // A `.` on a line of its own joins the receiver's line: a `[` that
     // starts a line would start a list.
-    let from = text[..dot].trim_end().len();
-    let to = (call.span.end as usize).checked_sub(base)?;
+    let from = (call.receiver.end as usize).checked_sub(base)?;
+    let mut to = (call.span.end as usize).checked_sub(base)?;
+    // `(xs.take(2)).len()`: the brackets around the call are in its span,
+    // and stay.
+    let start = (call.span.start as usize).checked_sub(base)?;
+    let first = (call.callee.start as usize).checked_sub(base)?;
+    for _ in text.get(start..first)?.matches('(') {
+        to = text[..to].strip_suffix(')')?.trim_end().len();
+    }
     let new = format!("{view}{part}");
     Some(Edit {
         title: format!("Write the slice `{new}`"),
@@ -156,10 +168,13 @@ fn backticks(text: &str, at: usize) -> Option<Edit> {
     })
 }
 
-/// A method or module call: its span, its name, whether it is `a?.b(…)`,
-/// and its arguments.
+/// A method or module call: its span, with any brackets around it, its
+/// callee's, its receiver's, its name, whether it is `a?.b(…)`, and its
+/// arguments.
 struct Call {
     span: Span,
+    callee: Span,
+    receiver: Span,
     name: Ident,
     optional: bool,
     args: Vec<Arg>,
@@ -184,14 +199,20 @@ struct FindCall<'a> {
 
 impl VisitMut for FindCall<'_> {
     fn expr(&mut self, e: &mut Expr) {
-        if self.found.is_none()
-            && let ExprKind::Call { callee, args, .. } = &e.kind
-            && let ExprKind::Field { name, optional, .. } = &callee.kind
+        // The innermost one: `math.mean(xs).mean(f)` starts with two.
+        if let ExprKind::Call { callee, args, .. } = &e.kind
+            && let ExprKind::Field {
+                base,
+                name,
+                optional,
+            } = &callee.kind
             && name.name == self.name
             && (e.span.start == self.at || name.span.start == self.at)
         {
             self.found = Some(Call {
                 span: e.span,
+                callee: callee.span,
+                receiver: base.span,
                 name: name.clone(),
                 optional: *optional,
                 args: args.clone(),

@@ -44,9 +44,13 @@ pub(crate) fn left_unused(
         ) else {
             continue;
         };
-        // The whole line, with its line break.
+        // The whole line, with its line break and a comment about it.
         let from = text[..start].rfind('\n').map_or(0, |i| i + 1);
         let mut to = text[end..].find('\n').map_or(text.len(), |i| end + i + 1);
+        let after = text[end..to].trim();
+        if !text[from..start].trim().is_empty() || !(after.is_empty() || after.starts_with("//")) {
+            continue;
+        }
         // No blank line left at the start, or two in a row.
         if (from == 0 || text[..from].ends_with("\n\n")) && text[to..].starts_with('\n') {
             to += 1;

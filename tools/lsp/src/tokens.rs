@@ -310,7 +310,7 @@ impl Marks<'_> {
 
     /// The name of a receiver's type, for the program's own methods.
     fn owner(&self, base: &Expr) -> Option<String> {
-        let ty = self.c.expr_types.get(&(base.span.start, base.span.end))?;
+        let ty = self.c.expr_types.get(&base.type_key())?;
         Some(match ty {
             Ty::Adt(d, _) => self.c.resolution.defs[*d].name.clone(),
             Ty::Prim(p) => p.name().to_string(),

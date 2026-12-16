@@ -60,6 +60,21 @@ const FLOATS: &[&str] = &[
     "9007199254740993.0",
     "0.5",
 ];
+/// Whole numbers written alone, which a `Float` holds exactly: each fits
+/// where one goes and beside one (spec 2.1).
+const WHOLES: &[&str] = &[
+    "0",
+    "1",
+    "(-1)",
+    "2",
+    "3",
+    "(-7)",
+    "1_000",
+    "16777217",
+    "9007199254740992",
+    "(-9223372036854775808)",
+    "1180591620717411303424",
+];
 const STRS: &[&str] = &[
     "\"\"",
     "\"a\"",
@@ -271,7 +286,11 @@ impl Gen {
             0..=2 => {
                 let t = [Ty::Int, Ty::I8, Ty::U8, Ty::Float, Ty::Str, Ty::List][self.rng.below(6)];
                 let op = ["==", "!=", "<", "<=", ">", ">="];
-                let (a, b) = (self.expr(t, d), self.expr(t, d));
+                let (mut a, mut b) = (self.expr(t, d), self.expr(t, d));
+                if t == Ty::Float && self.rng.below(3) == 0 {
+                    let n = self.whole_float();
+                    *if self.rng.coin() { &mut a } else { &mut b } = n;
+                }
                 let o = op[self.rng.below(6)];
                 if self.rng.below(4) == 0 && t != Ty::List {
                     let c = self.expr(t, d);
@@ -302,8 +321,30 @@ impl Gen {
         }
     }
 
+    /// A whole number written alone, where a `Float` goes.
+    fn whole_float(&mut self) -> String {
+        WHOLES[self.rng.below(WHOLES.len())].to_string()
+    }
+
+    /// An expression given where a `t` is expected: for a `Float`, now and
+    /// then a whole number written alone (spec 2.1).
+    pub(crate) fn given(&mut self, t: Ty, depth: usize) -> String {
+        match t == Ty::Float && self.rng.below(5) == 0 {
+            true => self.whole_float(),
+            false => self.expr(t, depth),
+        }
+    }
+
     fn float(&mut self, d: usize) -> String {
-        match self.rng.below(7) {
+        match self.rng.below(9) {
+            7..=8 => {
+                let op = ["+", "-", "*", "/", "%"][self.rng.below(5)];
+                let (f, n) = (self.expr(Ty::Float, d), self.whole_float());
+                match self.rng.coin() {
+                    true => format!("({f} {op} {n})"),
+                    false => format!("({n} {op} {f})"),
+                }
+            }
             0..=2 => {
                 let op = ["+", "-", "*", "/"][self.rng.below(4)];
                 format!(

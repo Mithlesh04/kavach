@@ -6,7 +6,7 @@
 //! asks for, made. Each is found from the message and where it points.
 
 use crate::fixes::Edit;
-use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
+use kavach_ast::visit::{VisitMut, walk_expr, walk_file, walk_stmt};
 use kavach_ast::*;
 use kavach_driver::Compiled;
 
@@ -37,7 +37,13 @@ pub(crate) fn suggest(
         return Some(edit(&title, at, at + name.len(), full, true));
     }
     if message.starts_with("Kavach has no `!` for \"not\"") && text[at..].starts_with('!') {
-        return Some(edit("Write `not`", at, at + 1, "not ", true));
+        return Some(edit(
+            "Write `not`",
+            at,
+            at + 1,
+            &apart(text, at, at + 1, "not "),
+            true,
+        ));
     }
     // Another language's operator: `===`, `!==`, `&&`, `||` (spec 1.8).
     if let Some(rest) = message.strip_prefix("Kavach has no `") {
@@ -45,7 +51,8 @@ pub(crate) fn suggest(
         let fix = rest.split(": write `").nth(1)?.split('`').next()?;
         if ["===", "!==", "&&", "||"].contains(&op) && text[at..].starts_with(op) {
             let title = format!("Write `{fix}`");
-            return Some(edit(&title, at, at + op.len(), fix, true));
+            let to = at + op.len();
+            return Some(edit(&title, at, to, &apart(text, at, to, fix), true));
         }
     }
     // `a?.trim()?.upper()`: the second value is never missing (spec 2.7).
@@ -71,8 +78,15 @@ pub(crate) fn suggest(
         || message.contains("is a `const`, so it can't change: declare it with `let`")
     {
         let def = *c.resolution.uses.get(&((base + at) as u32))?;
-        let declared = (c.resolution.defs[def].span?.start as usize).checked_sub(base)?;
-        let from = text[..declared].rfind("const")?;
+        let mut find = ConstOf {
+            name: c.resolution.defs[def].span?.start,
+            found: None,
+        };
+        walk_file(&mut find, &mut c.file.clone());
+        let from = (find.found? as usize).checked_sub(base)?;
+        if !text.get(from..)?.starts_with("const") {
+            return None;
+        }
         return Some(edit("Declare it with `let`", from, from + 5, "let", true));
     }
     if message.contains("is wrong for a negative odd") {
@@ -119,6 +133,10 @@ pub(crate) fn suggest(
         // the code does, so the editor only.
         let from = text[..at].trim_end().strip_suffix("let")?.len();
         let name = message.strip_prefix('`')?.split('`').next()?;
+        // `let total: Int = …`: an assignment takes no type.
+        if !(text[at..].strip_prefix(name)?.trim_start()).starts_with('=') {
+            return None;
+        }
         let title = format!("Change the `{name}` declared above");
         return Some(edit(&title, from, at, "", false));
     }
@@ -197,31 +215,34 @@ impl VisitMut for UnwrapAt {
     }
 }
 
-/// `x % 2 == 1` made `x % 2 != 0`, and `x % 2 != 1` made `x % 2 == 0`.
+/// `x % 2 == 1` made `x % 2 != 0`, and `x % 2 != 1` made `x % 2 == 0`,
+/// whichever side the 1 is on.
 fn odd(c: &Compiled, base: usize, text: &str, at: usize) -> Option<Edit> {
     let mut find = Comparison {
         at: (base + at) as u32,
         found: None,
     };
     walk_file(&mut find, &mut c.file.clone());
-    let (op, left, whole) = find.found?;
+    let (op, halved, whole) = find.found?;
     let new = match op {
         BinaryOp::Eq => "!= 0",
         _ => "== 0",
     };
     let local = |x: u32| (x as usize).checked_sub(base);
-    let new = format!("{} {new}", &text[local(left.start)?..local(left.end)?]);
-    Some(Edit {
+    let new = format!("{} {new}", &text[local(halved.start)?..local(halved.end)?]);
+    let e = Edit {
         title: format!("Write `{new}`"),
         from: local(whole.start)?,
         to: local(whole.end)?,
         text: new,
         safe: true,
-    })
+    };
+    crate::kept::comments(text, &e).then_some(e)
 }
 
-/// The `==` or `!=` whose left side starts at `at`: its operator, its
-/// left side's span and its own.
+/// The `==` or `!=` whose left side starts at `at`: its operator, the span
+/// of the side that isn't the 1, and of both, without brackets around
+/// them.
 struct Comparison {
     at: u32,
     found: Option<(BinaryOp, Span, Span)>,
@@ -229,12 +250,54 @@ struct Comparison {
 
 impl VisitMut for Comparison {
     fn expr(&mut self, e: &mut Expr) {
-        if let ExprKind::Binary(op @ (BinaryOp::Eq | BinaryOp::NotEq), l, _) = &e.kind
+        if let ExprKind::Binary(op @ (BinaryOp::Eq | BinaryOp::NotEq), l, r) = &e.kind
             && l.span.start == self.at
         {
-            self.found = Some((*op, l.span, e.span));
+            let halved = match l.kind {
+                ExprKind::Int(1) => r.span,
+                _ => l.span,
+            };
+            let (start, end) = (l.span.start, r.span.end);
+            self.found = Some((*op, halved, Span { start, end }));
         }
         walk_expr(self, e);
+    }
+}
+
+/// The word `new` for what is at `from..to`, with a space where it would
+/// join the word beside it: `a&&b`.
+fn apart(text: &str, from: usize, to: usize, new: &str) -> String {
+    let word = |ch: Option<char>| ch.is_some_and(|ch| ch.is_alphanumeric() || ch == '_');
+    let joins = |a: Option<char>, b: Option<char>| word(a) && word(b);
+    let before = match joins(text[..from].chars().next_back(), new.chars().next()) {
+        true => " ",
+        false => "",
+    };
+    let after = match joins(new.chars().next_back(), text[to..].chars().next()) {
+        true => " ",
+        false => "",
+    };
+    format!("{before}{new}{after}")
+}
+
+/// Where the statement that declares the constant named at `name` starts.
+struct ConstOf {
+    name: u32,
+    found: Option<u32>,
+}
+
+impl VisitMut for ConstOf {
+    fn stmt(&mut self, s: &mut Stmt) {
+        if let StmtKind::Let {
+            mutable: false,
+            pattern,
+            ..
+        } = &s.kind
+            && (pattern.span.start..pattern.span.end).contains(&self.name)
+        {
+            self.found = Some(s.span.start);
+        }
+        walk_stmt(self, s);
     }
 }
 
@@ -249,21 +312,34 @@ fn add_uses(c: &Compiled, base: usize, text: &str, at: usize, uses: &str) -> Opt
         .min();
     let title = format!("Add `{uses}`");
     if let Some(clause) = first_clause {
-        // The clause's own line: `uses` goes on a line before it.
-        let clause = local(clause)?;
-        let line = text[..clause].rfind('\n')? + 1;
-        let indent: String = text[line..].chars().take_while(|c| *c == ' ').collect();
-        let new = format!("{indent}{uses}\n");
+        // The clause's own line: `uses` goes on a line before it. On the
+        // signature's line, it goes right before the clause.
+        let before = &text[..local(clause)?];
+        let word = (["require", "ensure", "example"].iter())
+            .filter_map(|w| before.rfind(w))
+            .max()?;
+        let line = before.rfind('\n').map_or(0, |n| n + 1);
+        let (from, new) = match text.get(line..word)?.trim().is_empty() {
+            true => (line, format!("{}{uses}\n", &text[line..word])),
+            false => (word, format!("{uses} ")),
+        };
         return Some(Edit {
             title,
-            from: line,
-            to: line,
+            from,
+            to: from,
             text: new,
             safe: true,
         });
     }
+    // After the signature, before any comment on its line.
     let body = local(f.body.as_ref()?.span.start)?;
-    let end = text[..body].trim_end().len();
+    let name = local(f.name.span.start)?;
+    let tokens = kavach_lexer::lex(text.get(name..body)?).tokens;
+    let last = tokens.iter().filter(|t| {
+        let t = t.span.text(&text[name..body]).trim();
+        !t.is_empty() && !t.starts_with("//") && !t.starts_with("/*")
+    });
+    let end = name + last.map(|t| t.span.end as usize).max()?;
     Some(Edit {
         title,
         from: end,

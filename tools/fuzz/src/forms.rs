@@ -10,6 +10,7 @@
 use crate::body_forms::{ending, self_change};
 use crate::flow_forms::{capability, secret};
 use crate::mutate::{Form, Kind};
+use crate::number_forms::number;
 use crate::program::{Fn, Gen, Slot, Ty};
 
 const ALL: [Ty; 8] = [
@@ -35,6 +36,7 @@ pub(crate) fn make(kind: Kind, g: &mut Gen, slot: &Slot, fns: &[Fn]) -> Option<F
         Kind::Variant => Some(variant(g)),
         Kind::Ending => Some(ending(g)),
         Kind::SelfChange => Some(self_change(g)),
+        Kind::Number => Some(number(g)),
     }
 }
 
@@ -76,7 +78,7 @@ fn other(g: &mut Gen, t: Ty) -> Ty {
 /// goes through its `h_` function, so a bare literal can't take another
 /// number type (spec 2.1). Never worked-out arithmetic, which could
 /// always panic and be refused for that alone (spec 1.8).
-fn fixed(g: &mut Gen, t: Ty) -> String {
+pub(crate) fn fixed(g: &mut Gen, t: Ty) -> String {
     let e = g.leaf(t);
     match t {
         Ty::Int | Ty::I8 | Ty::I32 | Ty::U8 => format!("h_{}({e})", t.name().to_lowercase()),

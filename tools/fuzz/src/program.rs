@@ -213,7 +213,7 @@ impl Gen {
         let n = 1 + self.rng.below(6);
         self.statements(n, 0);
         if let Some(t) = ret {
-            let e = self.expr(t, 0);
+            let e = self.given(t, 0);
             self.line(&e);
         }
         self.indent -= 1;
@@ -283,7 +283,7 @@ impl Gen {
             0..=3 => {
                 let t = self.pick_ty();
                 let name = self.fresh("v");
-                let e = self.expr(t, 0);
+                let e = self.given(t, 0);
                 self.line(&format!("let {name}: {} = {e}", t.name()));
                 self.declare(&name, t, true);
             }
@@ -317,7 +317,7 @@ impl Gen {
             13 if self.ret.is_some() => {
                 let t = self.ret.unwrap();
                 let c = self.expr(Ty::Bool, 1);
-                let e = self.expr(t, 1);
+                let e = self.given(t, 1);
                 self.line(&format!("if {c} {{ return {e} }}"));
             }
             14 => self.call_statement(),
@@ -361,7 +361,7 @@ impl Gen {
             return self.line("");
         }
         let v = vs[self.rng.below(vs.len())].clone();
-        let e = self.expr(t, 1);
+        let e = self.given(t, 1);
         let op = match t {
             Ty::Bool => "=",
             Ty::Float => ["=", "+=", "-=", "*="][self.rng.below(4)],
@@ -447,7 +447,7 @@ impl Gen {
         }
         self.cost += add;
         let params = self.fns[i].params.clone();
-        let args: Vec<String> = params.iter().map(|t| self.expr(*t, depth + 1)).collect();
+        let args: Vec<String> = params.iter().map(|t| self.given(*t, depth + 1)).collect();
         Some(format!("{}({})", self.fns[i].name, args.join(", ")))
     }
 }

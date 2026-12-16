@@ -13,6 +13,7 @@
 //! rename. Each rename is kept only if the file gets no new error from it
 //! (a new name that is already taken); the others are reported.
 
+use crate::kept::same_names;
 use crate::navigate::same_file;
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Expr, ExprKind, Item, ItemKind, Span, TypeBody};
@@ -129,21 +130,23 @@ pub(crate) fn fix_names(
             .count()
     };
     let before = errors(&c);
+    let fits = |chosen: &[&Rename]| {
+        let after = compile(&apply(src, edits(chosen)));
+        errors(&after) <= before && same_names(&c, path, edits(chosen), &after)
+    };
     let titles = |chosen: &[&Rename]| -> Vec<String> {
         (chosen.iter())
             .map(|g| format!("Rename `{}` to `{}`", g.old, g.new))
             .collect()
     };
     let all: Vec<&Rename> = groups.iter().collect();
-    let out = apply(src, edits(&all));
-    if errors(&compile(&out)) <= before {
-        return (out, titles(&all), left);
+    if fits(&all) {
+        return (apply(src, edits(&all)), titles(&all), left);
     }
     let mut kept: Vec<&Rename> = Vec::new();
     for g in &groups {
         kept.push(g);
-        let out = apply(src, edits(&kept));
-        if errors(&compile(&out)) > before {
+        if !fits(&kept) {
             kept.pop();
             left.push(format!(
                 "`{}` can't become `{}`: that name is already in use",
@@ -155,7 +158,7 @@ pub(crate) fn fix_names(
 }
 
 /// Each place to rename: where, the old name and the new one.
-fn edits(chosen: &[&Rename]) -> Vec<(usize, String, String)> {
+pub(crate) fn edits(chosen: &[&Rename]) -> Vec<(usize, String, String)> {
     chosen
         .iter()
         .flat_map(|g| g.at.iter().map(|a| (*a, g.old.clone(), g.new.clone())))
@@ -164,7 +167,7 @@ fn edits(chosen: &[&Rename]) -> Vec<(usize, String, String)> {
 
 /// The edits applied from the end, so earlier offsets stay right. An edit
 /// whose text isn't the old name (twice listed, or a bug) is skipped.
-fn apply(src: &str, mut edits: Vec<(usize, String, String)>) -> String {
+pub(crate) fn apply(src: &str, mut edits: Vec<(usize, String, String)>) -> String {
     edits.sort_by_key(|a| std::cmp::Reverse(a.0));
     edits.dedup_by_key(|e| e.0);
     let mut out = src.to_string();
@@ -306,7 +309,7 @@ impl Uses<'_> {
     }
 
     fn type_of(&self, e: &Expr) -> Option<&Ty> {
-        self.c.expr_types.get(&(e.span.start, e.span.end))
+        self.c.expr_types.get(&e.type_key())
     }
 
     fn rename(&mut self, owner: Option<usize>, name: &kavach_ast::Ident) {
@@ -399,6 +402,20 @@ mod tests {
         assert!(out.contains("const myTotal = 2") && out.contains("fn sharedName"));
         assert_eq!(done, ["Rename `otherOne` to `other_one`"]);
         assert_eq!(left.len(), 2, "{left:?}");
+    }
+
+    /// A new name that an inner lambda already has would change what the
+    /// lambda reads, with no error: it is left, and reported.
+    #[test]
+    fn a_rename_never_changes_what_a_name_means() {
+        let src = "fn main() {\n    const userName = \"a\"\n    const f = (user_name: String) => user_name + userName\n    print(f(\"b\"))\n}\n";
+        let (out, done, left) = fixed(src);
+        assert_eq!(
+            (out.as_str(), done.len(), left.len()),
+            (src, 0, 1),
+            "{left:?}"
+        );
+        assert!(left[0].contains("that name is already in use"), "{left:?}");
     }
 
     /// The editor's quick fix for the error renames the declaration and
