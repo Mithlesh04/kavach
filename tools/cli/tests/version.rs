@@ -57,10 +57,9 @@ fn program(dir: &Path, arg: &str) -> String {
 #[test]
 fn a_program_says_what_built_it_and_answers_version_only_when_asked_to() {
     let compiler = kavach(Path::new("."), &["--version"]);
-    assert!(
-        compiler.starts_with("kavach 0.") && compiler.contains(" (commit "),
-        "{compiler}"
-    );
+    // The workspace's version, a candidate's too (`1.0.0-rc.1`).
+    let starts = concat!("kavach ", env!("CARGO_PKG_VERSION"), " (commit ");
+    assert!(compiler.starts_with(starts), "{compiler}");
     let version = compiler.trim_start_matches("kavach ").trim();
     let says = format!("app 2.3.0\nbuilt by kavach {version}\n");
     // A built executable also says when, for what and how (`kavach run`
