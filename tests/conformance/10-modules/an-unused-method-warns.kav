@@ -1,7 +1,8 @@
-// Rule: A method whose name the package never writes after a `.` gets a warning; one an interface asks for, or whose name starts with `_`, gets none.
+// Rule: A method no call reaches gets a warning, also where another type's method has its name; one an interface asks for, or whose name starts with `_`, gets none.
 // Spec: 10.1
 // expect warning
 // expect output: 10
+// expect output: 1
 
 interface Named {
     fn name(self) -> String
@@ -16,6 +17,15 @@ type Box: Named {
     fn name(self) -> String { "box" }
 }
 
+type Crate {
+    n: Int
+
+    fn double(self) -> Int { self.n * 4 }       // warning: `Crate.double` is never called
+    fn full(self) -> Bool { self.n > 9 }        // called through a lambda
+    fn empty() -> Crate { Crate(n: 0) }         // called through its type
+}
+
 fn main() {
     print(Box(n: 5).double())
+    print([Crate.empty(), Crate(n: 12)].filter(.full()).len())
 }

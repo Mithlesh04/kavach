@@ -93,6 +93,16 @@ pub struct Diagnostic {
     pub span: Span,
 }
 
+/// A method that is never called, unless the checker finds a call of it
+/// (spec 10.1).
+#[derive(Clone, Debug)]
+pub struct UnusedMethod {
+    /// Whether the program writes its name after some `.`: in code with
+    /// errors, that may be the call.
+    pub named: bool,
+    pub warning: Diagnostic,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Resolution {
     pub defs: Vec<Def>,
@@ -103,6 +113,7 @@ pub struct Resolution {
     pub ambiguous: HashMap<u32, Vec<DefId>>,
     pub errors: Vec<Diagnostic>,
     pub warnings: Vec<Diagnostic>,
+    pub unused_methods: Vec<UnusedMethod>,
     /// The module each `DefKind::Module` definition names, by index into
     /// the modules given to [`resolve_modules`].
     pub module_defs: HashMap<DefId, usize>,

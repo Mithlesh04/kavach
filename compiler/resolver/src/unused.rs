@@ -8,7 +8,7 @@
 //! standard library's or a dependency's.
 
 use crate::resolver::Resolver;
-use crate::{DefKind, Diagnostic};
+use crate::{DefKind, Diagnostic, UnusedMethod};
 use kavach_ast::Code;
 use kavach_ast::{File, Item, ItemKind};
 use std::collections::HashSet;
@@ -22,12 +22,12 @@ impl Resolver {
         }
     }
 
-    /// Methods whose name the program never writes after a `.` (10.1): a
-    /// type is known only to the checker, so a method counts as used when
-    /// any method of its name may be. None for a method an interface asks
-    /// for, one a library offers, or a program that looks at its types'
-    /// members, with `Order.members()` or `x.has_member("pay")` (14.32).
-    pub(crate) fn warn_unused_methods(&mut self, file: &File) {
+    /// The methods that are unused unless a call reaches them (10.1),
+    /// which the checker finds out, as it knows each value's type. None
+    /// for a method an interface asks for, one a library offers, or a
+    /// program that looks at its types' members, with `Order.members()`
+    /// or `x.has_member("pay")` (14.32).
+    pub(crate) fn find_unused_methods(&mut self, file: &File) {
         let looked_at = ["members", "has_member"]
             .iter()
             .any(|m| self.members.contains(*m));
@@ -56,7 +56,7 @@ impl Resolver {
             let name = f.name.name.split('#').next().unwrap_or_default();
             let at = self.res.module_at(f.name.span.start);
             if name.starts_with('_')
-                || self.members.contains(name)
+                || (name == "len" && self.members.contains("#"))
                 || fixed.contains(&f.name.span.start)
                 || f.body.is_none()
                 || !self.own_module(f.name.span.start)
@@ -77,13 +77,16 @@ impl Resolver {
                     "`{shown}` is never called: remove it, or start its name with `_` if that is on purpose"
                 ),
             };
-            found.push(Diagnostic {
-                code: Code::Unused,
-                message,
-                span: f.name.span,
+            found.push(UnusedMethod {
+                named: self.members.contains(name),
+                warning: Diagnostic {
+                    code: Code::Unused,
+                    message,
+                    span: f.name.span,
+                },
             });
         }
-        self.res.warnings.extend(found);
+        self.res.unused_methods = found;
     }
 
     pub(crate) fn warn_unused(&mut self) {

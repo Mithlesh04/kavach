@@ -385,6 +385,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     let starts = files.iter().zip(&sources).map(|(f, s)| (f.start, &*s.text));
     let made = limits::made_by_tools(starts);
     let warnings = (resolution.warnings.iter())
+        .chain(limits::unused_methods(&resolution, &checked))
         .filter(|w| !held.contains(&(w.span.start, w.span.end)))
         .filter(|w| !limits::unused_in(&made, w))
         .filter(|w| !limits::unused_by_error(src, &checked.errors, w))

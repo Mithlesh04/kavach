@@ -8,6 +8,7 @@
 use crate::limit_files::{Level, Limits};
 use crate::{Message, Severity, SourceFile};
 use kavach_ast::{Code, Item, ItemKind, Span};
+use std::collections::HashSet;
 
 /// The offset where line `line` (1-based) starts.
 fn line_start(src: &str, line: usize) -> u32 {
@@ -47,6 +48,22 @@ pub(crate) fn unused_in(made: &[std::ops::Range<u32>], w: &kavach_resolver::Diag
 /// made-up ones are normal (spec 8.7).
 pub(crate) fn made_up_in_a_test(path: &str, w: &kavach_resolver::Diagnostic) -> bool {
     w.code == kavach_ast::Code::Secret && path.ends_with(".test.kav")
+}
+
+/// The methods no call reaches (10.1). In a program with errors, one whose
+/// name is written after a `.` may be what the wrong code meant to call.
+pub(crate) fn unused_methods<'r>(
+    resolution: &'r kavach_resolver::Resolution,
+    checked: &kavach_checker::Checked,
+) -> Vec<&'r kavach_resolver::Diagnostic> {
+    let called: HashSet<u32> = (checked.method_calls.values())
+        .filter_map(|d| Some(resolution.defs[*d].span?.start))
+        .collect();
+    (resolution.unused_methods.iter())
+        .filter(|m| !called.contains(&m.warning.span.start))
+        .filter(|m| !m.named || checked.errors.is_empty())
+        .map(|m| &m.warning)
+        .collect()
 }
 
 /// Whether `w` is about an unused name (1.4) on a line with an error:

@@ -153,7 +153,7 @@ impl Resolver {
             }
             // `x[#k]` calls the type's `len` (spec 2.16).
             ExprKind::FromEnd(x) => {
-                self.member_named("len");
+                self.member_named("#");
                 self.expr(x);
             }
             ExprKind::Unary(_, x)
