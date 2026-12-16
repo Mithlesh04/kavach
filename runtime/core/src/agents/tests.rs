@@ -19,7 +19,7 @@ fn guard(mode: Mode, state: Option<PathBuf>) -> Guard {
         Rule::new("Payments.refund", "amount <= 100", None),
         Rule::new("Payments", "count <= 2", Some("day")),
     ];
-    Guard::new(settings, rules)
+    Guard::new(settings, rules, &Program::default())
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn modes_decide_what_a_broken_limit_does() {
     let g = guard(Mode::Observe, None);
     let mut c = g.begin("Payments.refund", "refund()");
     assert!(!g.limit(&mut c, 0, false, false, None));
-    assert_eq!(c.notes, ["would be refused (limit broken: amount <= 100)"]);
+    assert_eq!(c.limits, ["would be refused (limit broken: amount <= 100)"]);
     assert_eq!(c.refused, None);
 
     let g = guard(Mode::Enforce, None);
@@ -176,7 +176,7 @@ fn saved_calls_count_after_a_reboot_and_a_clock_set_back() {
         under_way: UnderWay::Average,
     };
     let rules = vec![Rule::new("Payments", "count <= 5", Some("month"))];
-    let mut g = Guard::new(settings, rules);
+    let mut g = Guard::new(settings, rules, &Program::default());
     assert_eq!(g.totals(0), (None, 2));
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -190,13 +190,13 @@ fn a_call_counts_from_its_start() {
     let mut g = guard(Mode::Enforce, Some(path.clone()));
     let mut c = g.begin("Payments.refund", "refund()");
     g.limit(&mut c, 1, true, true, None);
-    g.start(&mut c);
+    assert!(g.start(&mut c));
     assert_eq!(g.totals(1), (None, 1));
     g.unrecord(&c);
     assert_eq!(g.totals(1), (None, 0));
     let mut c = g.begin("Payments.refund", "refund()");
     g.limit(&mut c, 1, true, true, None);
-    g.start(&mut c);
+    assert!(g.start(&mut c));
     // The program stops here, while the call runs.
     let mut again = guard(Mode::Enforce, Some(path));
     assert_eq!(again.totals(1), (None, 1));
@@ -209,7 +209,7 @@ fn ask_started(g: &mut Guard, bound: i64) -> Check {
     c.bound = bound;
     c.tokens.push(0);
     assert!(!g.limit(&mut c, 0, true, true, None));
-    g.start(&mut c);
+    assert!(g.start(&mut c));
     c
 }
 
@@ -227,7 +227,7 @@ fn asks_under_way_count_as_the_settings_say() {
             ..Settings::default()
         };
         let rules = vec![Rule::new("Ai", "tokens <= 100", Some("day"))];
-        let mut g = Guard::new(settings, rules);
+        let mut g = Guard::new(settings, rules, &Program::default());
         for took in [30, 50] {
             let mut c = ask_started(&mut g, 1000);
             c.took(took);
@@ -247,7 +247,7 @@ fn asks_under_way_count_as_the_settings_say() {
 #[test]
 fn before_the_first_answer_the_size_is_not_known() {
     let rules = vec![Rule::new("Ai", "tokens <= 100", Some("day"))];
-    let mut g = Guard::new(Settings::default(), rules);
+    let mut g = Guard::new(Settings::default(), rules, &Program::default());
     let first = ask_started(&mut g, 0);
     let mut c = g.begin("Ai.ask", "ask()");
     c.tokens.push(0);

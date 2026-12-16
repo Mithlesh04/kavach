@@ -179,6 +179,8 @@ pub(crate) struct Interp<'a> {
     pub(crate) block_lets: Vec<Vec<DefId>>,
     /// Inside a `drop`: the queued values before this index wait for it.
     pub(crate) drop_floor: usize,
+    /// What the handles of each agent share (decision 0313).
+    pub(crate) handles: crate::agents::Handles<'a>,
     /// The journaled events (spec 8.5) this task is in, innermost last:
     /// the calls it makes go to the journal under the last one.
     pub(crate) events: Vec<i64>,
@@ -226,6 +228,7 @@ impl<'a> Interp<'a> {
             calls: Vec::new(),
             place: Default::default(),
             totals: None,
+            handles: Default::default(),
             dry_run: false,
             no_changes: false,
             dry_calls: 0,

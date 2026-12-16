@@ -17,14 +17,17 @@ fn taken(text: &Mutex<String>) -> String {
 
 impl<'a> Interp<'a> {
     /// Runs `body`, and gives what it and the tasks it started printed,
-    /// to the output and to the errors, which stay out of the report.
+    /// to the output and to the errors, which stay out of the report. The
+    /// agents it starts count on their own (decision 0313).
     pub(crate) fn apart<T>(&mut self, body: impl FnOnce(&mut Self) -> T) -> (T, String, String) {
         let before = (
             std::mem::take(&mut self.out),
             std::mem::take(&mut self.err),
             (self.tasks.as_mut()).map(|t| (std::mem::take(&mut t.out), std::mem::take(&mut t.err))),
         );
+        let handles = std::mem::take(&mut self.handles);
         let result = body(self);
+        self.handles = handles;
         self.flush();
         let (out, err) = match &self.tasks {
             Some(t) => (taken(&t.out), taken(&t.err)),

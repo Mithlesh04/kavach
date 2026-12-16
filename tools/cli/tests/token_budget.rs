@@ -88,9 +88,10 @@ agent Writer {
 }
 
 fn main() ! Error uses Ai, Console {
-    const w = Writer.start()
+    const handles = [Writer.start(), Writer.start()]
     let asked: [Task<Bool>] = []
-    for _ in 0..10 {
+    for i in 0..10 {
+        const w = handles[i % HANDLES]
         asked.push(spawn w.write())
     }
     let answered = 0
@@ -106,7 +107,8 @@ fn main() ! Error uses Ai, Console {
 #[test]
 fn each_way_of_counting_asks_under_way_keeps_its_promise() {
     for (way, runs) in [("Average", 3), ("Largest", 2), ("NotCounted", 10)] {
-        for native in [false, true] {
+        // One handle of the agent, and two that count together.
+        for (handles, native) in [("1", false), ("1", true), ("2", false), ("2", true)] {
             let done = Arc::new(AtomicBool::new(false));
             let (url, server) = model(done.clone());
             let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
@@ -115,7 +117,11 @@ fn each_way_of_counting_asks_under_way_keeps_its_promise() {
             ));
             std::fs::create_dir_all(&dir).unwrap();
             let file = dir.join("writer.kav");
-            std::fs::write(&file, PROGRAM.replace("WAY", way)).unwrap();
+            std::fs::write(
+                &file,
+                PROGRAM.replace("WAY", way).replace("HANDLES", handles),
+            )
+            .unwrap();
             let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
             cmd.arg("run");
             if native {
@@ -134,8 +140,55 @@ fn each_way_of_counting_asks_under_way_keeps_its_promise() {
             let text = String::from_utf8_lossy(&out.stdout).into_owned()
                 + &String::from_utf8_lossy(&out.stderr);
             let want = format!("answered {runs}\n");
-            assert_eq!(text, want, "{way}, native: {native}");
+            assert_eq!(text, want, "{way}, {handles}, native: {native}");
             assert_eq!(asked, runs, "{way}, native: {native}: calls the model got");
         }
+    }
+}
+
+/// An `ask` that its time limit stopped is no longer under way: the next
+/// one, which the limit would refuse while others are, doesn't wait for it.
+#[test]
+fn an_ask_that_stopped_is_waited_for_no_more() {
+    let main = "fn main() ! Error uses Ai, Console {
+    const w = Writer.start()
+    print(w.write().timeout(30.ms) catch _ => false)
+    print(try w.write())
+}
+";
+    let program = PROGRAM.split("fn main()").next().unwrap().to_string() + main;
+    for native in [false, true] {
+        let done = Arc::new(AtomicBool::new(false));
+        let (url, server) = model(done.clone());
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join(format!("kavach-stopped-{}-{native}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("writer.kav");
+        std::fs::write(&file, program.replace("WAY", "Average")).unwrap();
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        cmd.args(if native {
+            &["run", "--native"][..]
+        } else {
+            &["run"]
+        });
+        let mut child = cmd
+            .arg(&file)
+            .current_dir(&dir)
+            .env("KAVACH_AI_URL", &url)
+            .env("ANTHROPIC_API_KEY", "sk-fake")
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while child.try_wait().unwrap().is_none() && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let _ = child.kill();
+        let out = child.wait_with_output().unwrap();
+        done.store(true, Ordering::SeqCst);
+        let _ = server.join();
+        let _ = std::fs::remove_dir_all(&dir);
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert_eq!(text, "false\ntrue\n", "native: {native}");
     }
 }

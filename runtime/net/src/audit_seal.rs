@@ -40,7 +40,7 @@ mod tests {
             signing_key: key,
             ..Settings::default()
         };
-        Guard::new(settings, Vec::new())
+        Guard::new(settings, Vec::new(), &Default::default())
     }
 
     fn log_path(name: &str) -> std::path::PathBuf {

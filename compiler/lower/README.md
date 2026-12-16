@@ -107,7 +107,8 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_own_bodies.rs` | Capabilities that are their own implementation (spec 8.2): their bodies, reached only by a guarded call, and left out of native tests |
 | `src/lower_agent_text.rs` | What the runtime is told of an agent at its `start`, as JSON: its settings, rules, approvals and the calls its guard checks (spec 8.3) |
 | `src/lower_dispatch.rs` | Capability calls (spec 8.2): through the running agent, or `Denied` |
-| `src/lower_guard.rs` | An agent's guarded call: its limits (`sum`, `count`), approvals and implementation (spec 8.3) |
+| `src/lower_guard.rs` | An agent's guarded call: its limits, approvals and implementation (spec 8.3) |
+| `src/lower_limits.rs` | Its `limit` rules: what `sum`, `count`, `held`, `tokens` and `cost` read, and the loop that checks them |
 | `src/lower_events.rs` | A send to an agent (spec 8.8, decision 0076): the event's function run through `AgentRun`, so a panic stops only the handler |
 | `src/lower_durable.rs` | Durable agents (spec 8.5, decision 0025): the journal opened at `start`, events and guarded calls written to it, unfinished events run again |
 | `src/std_ops.rs` | The op of each standard library function that is one op, its arguments as they are; `lower_std.rs` checks it first |

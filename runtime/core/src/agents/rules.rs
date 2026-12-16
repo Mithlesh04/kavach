@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! An agent's limit rules (spec 8.3): what each limits, its window, the
-//! calls it counted, and the calls under way that hold a place (`held`).
+//! An agent's limit rules (spec 8.3): what each limits, and its window.
+//! What they counted is in `totals.rs`.
 
-use super::{Check, Guard, Num};
 use std::time::Duration;
 
-/// One limit rule: what it limits, how (as written), and the calls that
-/// ran inside its window with what `sum(…)` added for each.
+/// One limit rule: what it limits, how (as written), and its window.
 #[derive(Debug)]
 pub struct Rule {
     /// `Payments.refund`, or `Ai` for a whole capability.
@@ -17,12 +15,6 @@ pub struct Rule {
     /// `sum(amount) <= 100 per day`.
     pub text: String,
     pub(super) window: Option<Duration>,
-    /// Each call's time on the steady clock (`steady_ms`), which is
-    /// negative for a call from before the program started; what it
-    /// added; and the id of a call still running (0 for one that ended).
-    pub(super) history: Vec<(i64, Option<Num>, u64)>,
-    /// The ids of the calls under way that hold a place, for `held`.
-    pub(super) under_way: Vec<u64>,
 }
 
 impl Rule {
@@ -35,8 +27,6 @@ impl Rule {
                 None => expr.to_string(),
             },
             window: per.and_then(window),
-            history: Vec::new(),
-            under_way: Vec::new(),
         }
     }
 
@@ -76,20 +66,4 @@ pub fn no_own_body_in_test(cap: &str) -> String {
     format!(
         "no implementation of {cap}: its own body never runs in a test, so give the agent one, `start({cap}: …)`"
     )
-}
-
-impl Guard {
-    /// The calls under way that hold a place in rule `i` (`held`, spec
-    /// 8.3), not counting the one being checked.
-    pub fn held(&self, i: usize) -> i64 {
-        self.rules[i].under_way.len() as i64
-    }
-
-    /// The call returned, failed or stopped: the places it held are free
-    /// again.
-    pub fn let_go(&mut self, c: &Check) {
-        for (i, id) in &c.holding {
-            self.rules[*i].under_way.retain(|x| x != id);
-        }
-    }
 }

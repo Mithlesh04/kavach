@@ -20,10 +20,13 @@ impl Guard {
             let name = Some(self.settings.name.as_str());
             super::costs::record(name, &m.usage, m.cost.as_ref().ok());
         }
-        let verdict = if c.notes.is_empty() {
+        let notes: Vec<&str> = (c.limits.iter().chain(&c.notes))
+            .map(String::as_str)
+            .collect();
+        let verdict = if notes.is_empty() {
             "allowed".to_string()
         } else {
-            c.notes.join("; ")
+            notes.join("; ")
         };
         // Under `kavach test`: kept in memory, never written (spec 11.6).
         if let Some(kept) = &self.kept {

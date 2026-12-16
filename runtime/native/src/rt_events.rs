@@ -71,11 +71,18 @@ pub(crate) fn running_depth() -> usize {
 }
 
 /// Pops the agents past the first `depth`: a panic skipped their pops.
+/// Their events are unfinished.
 pub(crate) fn pop_to(depth: usize) {
+    if let Some(j) = crate::rt_std::JOURNALED.get()
+        && running_depth() > depth
+    {
+        (j.left)();
+    }
     while let Some(left) = crate::rt_inside::RUNNING.with(|r| {
         let mut r = r.borrow_mut();
         (r.len() > depth).then(|| r.pop()).flatten()
     }) {
+        crate::rt_agents::let_go(&left);
         crate::heap::release(left.agent);
     }
 }

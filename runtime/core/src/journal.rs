@@ -9,11 +9,13 @@
 //! without running, so nothing happens twice. The interpreter and native
 //! code both keep it here, so either can finish what the other began.
 
+use crate::agents::Program;
 use crate::json::{self, Tree};
 use calls::{Numbered, Salt, is_time};
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 mod calls;
 pub use calls::{Call, Place};
@@ -123,11 +125,28 @@ impl Unfinished {
 /// (decision 0073): its first, and two more.
 pub const STARTS: u32 = 3;
 
+/// What every handle of a journal in the program shares (decision 0313).
+/// It is locked while the file is written, or read and written again.
+#[derive(Debug, Default)]
+pub(crate) struct InUse {
+    /// The next event's number.
+    next: i64,
+    /// The events that run now, or are about to: another start of the
+    /// agent leaves them alone.
+    running: HashSet<i64>,
+}
+
+pub(crate) type Shared = Arc<Mutex<InUse>>;
+
+fn lock(shared: &Shared) -> MutexGuard<'_, InUse> {
+    shared.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[derive(Debug)]
 pub struct Journal {
     agent: String,
     path: PathBuf,
-    next: i64,
+    shared: Shared,
     current: Vec<Current>,
     /// The events set aside when it was opened (decision 0073).
     pub set_aside: Vec<SetAside>,
@@ -211,11 +230,14 @@ impl Journal {
     /// file, which is written again with only the rest, so it never grows
     /// without end; a `next` line keeps the events' numbers going, as
     /// call keys (spec 14.16) must never repeat. Lines a crash cut off
-    /// go too.
-    pub fn open(agent: &str, path: PathBuf) -> (Journal, Vec<Unfinished>) {
+    /// go too. An event that runs now, through another handle of the agent
+    /// in `program`, stays as it is.
+    pub fn open(agent: &str, path: PathBuf, program: &Program) -> (Journal, Vec<Unfinished>) {
+        let shared = program.journal(&path);
+        let mut in_use = lock(&shared);
         let text = std::fs::read_to_string(&path).unwrap_or_default();
         let mut events: Vec<Unfinished> = Vec::new();
-        let mut next = 1;
+        let mut next = in_use.next.max(1);
         let mut dropped = false;
         for line in text.lines() {
             let Ok(t) = json::parse(line, &json::Limits::default()) else {
@@ -265,10 +287,12 @@ impl Journal {
         // An event that started `STARTS` times without finishing would
         // only stop the agent again: its lines move to `set-aside`. So do
         // those of one that could give a call another's outcome.
+        let (mut held, events): (Vec<Unfinished>, Vec<Unfinished>) =
+            (events.into_iter()).partition(|e| in_use.running.contains(&e.event));
         let (stuck, rest): (Vec<Unfinished>, Vec<Unfinished>) = events
             .into_iter()
             .partition(|e| e.unsure().is_some() || e.again + 1 >= STARTS);
-        let (mut events, mut held) = (rest, Vec::new());
+        let mut events = rest;
         let mut set_aside: Vec<SetAside> = Vec::new();
         if !stuck.is_empty() {
             let aside = path.with_file_name("set-aside");
@@ -310,10 +334,13 @@ impl Journal {
                 let _ = crate::files::write_durably(p, kept.as_bytes());
             }
         }
+        in_use.next = next;
+        in_use.running.extend(events.iter().map(|e| e.event));
+        drop(in_use);
         let journal = Journal {
             agent: agent.to_string(),
             path,
-            next,
+            shared,
             current: Vec::new(),
             set_aside,
         };
@@ -329,6 +356,7 @@ impl Journal {
 
     /// Writes line `t`, forced to the disk when `forced`.
     fn write(&self, t: &Tree, forced: bool) -> Result<(), String> {
+        let _in_use = lock(&self.shared);
         let new = !self.path.exists();
         if let Some(dir) = self.path.parent() {
             let _ = std::fs::create_dir_all(dir);
@@ -358,8 +386,13 @@ impl Journal {
     /// which the calls it makes are recorded under. Several events can be
     /// under way at once, in different tasks.
     pub fn begin(&mut self, handler: &str, args: Vec<Tree>) -> Result<i64, String> {
-        let event = self.next;
-        self.next += 1;
+        let event = {
+            let mut in_use = lock(&self.shared);
+            let event = in_use.next;
+            in_use.next += 1;
+            in_use.running.insert(event);
+            event
+        };
         under_way::started(&self.agent, &self.path, event);
         let salt = Salt::new();
         self.current.push(Current::new(event, salt));
@@ -405,10 +438,12 @@ impl Journal {
         };
         let c = self.current.remove(i);
         if let Some(why) = c.stopped {
+            self.left(event);
             return Err(why);
         }
         under_way::ended(&self.path, event);
         self.append(Tree::Object(vec![("done".into(), Tree::Int(event))]))?;
+        self.left(event);
         let Some(calls) = c.unasked() else {
             return Ok(None);
         };
@@ -417,6 +452,20 @@ impl Journal {
         );
         eprintln!("{}: {text} (spec 8.5)", self.agent);
         Ok(Some(text))
+    }
+
+    /// The handler of `event` stopped without returning: a panic, or the
+    /// function that started the agent returned. The event is unfinished,
+    /// and goes on when the agent starts again, in this program or the
+    /// next.
+    pub fn left(&mut self, event: i64) {
+        self.current.retain(|c| c.event != event);
+        lock(&self.shared).running.remove(&event);
+    }
+
+    /// The journal's file: two handles of an agent have the same.
+    pub fn path(&self) -> &Path {
+        &self.path
     }
 
     fn of(&mut self, event: i64) -> Option<&mut Current> {

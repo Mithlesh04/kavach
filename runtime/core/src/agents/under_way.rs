@@ -90,7 +90,8 @@ impl Guard {
             // (`counted_while_under_way`); this one adds its own.
             UnderWay::Largest => sum.saturating_add(c.bound),
             UnderWay::Average => {
-                let history = &self.rules[i].history;
+                let all = self.counted();
+                let history = &all.rules[i].history;
                 let under_way = history.iter().filter(|e| e.2 != 0).count() as i64;
                 let answered = (history.iter())
                     .filter(|e| e.2 == 0 && e.1.is_some())
@@ -116,7 +117,8 @@ impl Guard {
             UnderWay::NotCounted => sum,
             UnderWay::Largest => sum.add(c.cost_bound).unwrap_or(sum),
             UnderWay::Average => {
-                let history = &self.rules[i].history;
+                let all = self.counted();
+                let history = &all.rules[i].history;
                 let under_way = history.iter().filter(|e| e.2 != 0).count() as i128;
                 let answered = (history.iter())
                     .filter(|e| e.2 == 0 && e.1.is_some())
@@ -137,10 +139,11 @@ impl Guard {
     /// of a refusal (spec 8.3).
     pub(super) fn cost_so_far(&self, i: usize) -> Decimal {
         let rule = &self.rules[i];
-        let now = super::steady_ms() + self.shift_ms;
+        let all = self.counted();
+        let now = all.now();
         let inside = |t: i64| rule.window.is_none_or(|w| now - t < w.as_millis() as i64);
         let mut sum = Decimal::from_int(0);
-        for (t, x, id) in &rule.history {
+        for (t, x, id) in &all.rules[i].history {
             if let (true, 0, Some(Num::Decimal(d))) = (inside(*t), id, x) {
                 sum = sum.add(*d).unwrap_or(sum);
             }
@@ -157,7 +160,7 @@ impl Guard {
         self.settings.under_way == UnderWay::Average
             && self.settings.mode != Mode::Observe
             && reads
-            && self.rules[i].history.iter().any(|e| e.2 != 0)
+            && self.counted().rules[i].history.iter().any(|e| e.2 != 0)
     }
 
     /// What the call `c` adds to rule `i` while it runs: under `Largest`,

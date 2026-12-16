@@ -89,7 +89,10 @@ impl<'a> Interp<'a> {
                 })
                 .collect();
             let priced = Some((prompt.len(), &priced));
-            let c = self.check_call(agent, ("Ai.ask", &shown, bound), priced, &args, span)?;
+            // Its tokens are added once the answer is in.
+            let starts = !self.dry_run && !self.testing && !self.fake_ai;
+            let asked = ("Ai.ask", shown.as_str(), bound);
+            let c = self.check_call(agent, asked, priced, &args, starts, span)?;
             if let Some(why) = c.refused.clone() {
                 agent.guard.borrow().audit(&c, &format!("denied: {why}"));
                 if self.dry_run && !self.testing {
@@ -101,12 +104,6 @@ impl<'a> Interp<'a> {
                 // Journaled too, so a run after a crash gives the same
                 // refusal instead of asking the limit again.
                 return Err(Flow::Fail(self.builtin_variant("AiError", "Denied", v)));
-            }
-            let mut c = c;
-            // It counts from now (decision 0062); its tokens are added
-            // once the answer is in.
-            if !self.dry_run && !self.testing && !self.fake_ai {
-                agent.guard.borrow_mut().start(&mut c);
             }
             check = Some(c);
         }
@@ -175,7 +172,10 @@ impl<'a> Interp<'a> {
                     guard.unrecord(&c);
                     format!("error {}", e.display())
                 }
-                Err(_) => String::new(),
+                Err(_) => {
+                    guard.let_go(&c);
+                    String::new()
+                }
             };
             guard.audit(&c, &shown_result);
             drop(guard);

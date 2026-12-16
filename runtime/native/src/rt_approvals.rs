@@ -92,23 +92,23 @@ pub extern "C-unwind" fn kv_read_approvals() {
 }
 
 /// Step 4 for pending call `pending`, answered by the test's script:
-/// whether the call is refused, `None` without a script. A request after
+/// the verdict of `AgentDecide`, `None` without a script. A request after
 /// the last answer is a panic.
 pub(crate) fn scripted(pending: i64, line: i32) -> Option<i64> {
     let script = script()?;
     let mut s = script.lock().unwrap_or_else(|e| e.into_inner());
-    let refused = crate::rt_agents::with_pending(pending, |p, agent| {
+    let verdict = crate::rt_agents::with_pending(pending, |p, agent| {
         let (refused, _) = (agent.guard).step_answered(&mut p.check, |_| s.answer());
-        if !refused {
-            agent.guard.start(&mut p.check);
+        match refused {
+            true => 1,
+            false => crate::rt_agents::starts(p, agent),
         }
-        refused
     });
     if let Some(why) = s.ran_out() {
         drop(s);
         crate::rt::panic_with(&why, line)
     }
-    Some(i64::from(refused))
+    Some(verdict)
 }
 
 /// At the end of a test that returned: the test fails when its script

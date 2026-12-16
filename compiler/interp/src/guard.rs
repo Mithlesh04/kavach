@@ -189,13 +189,17 @@ impl<'a> Interp<'a> {
 
     /// Steps 3 and 4 for one call (`call` is `Cap.method`, `shown` the call
     /// as the audit log writes it, `bound` the most an `ask` can take,
-    /// `priced` its prompt's bytes and its models' prices).
+    /// `priced` its prompt's bytes and its models' prices). One that passes
+    /// counts from now when it `starts`, so a crash while it runs can't
+    /// leave it uncounted (decision 0062). Its limits are checked again
+    /// when another call started meanwhile (decision 0313).
     pub(crate) fn check_call(
         &mut self,
         agent: &Running<'a>,
         (call, shown, bound): (&str, &str, i64),
         priced: Option<(usize, &Priced)>,
         args: &[(String, Value<'a>)],
+        starts: bool,
         span: Span,
     ) -> Result<Check, Flow<'a>> {
         let mut c = agent.guard.borrow().begin(call, shown);
@@ -209,12 +213,31 @@ impl<'a> Interp<'a> {
         if let Some((bytes, models)) = priced {
             c.priced(bytes, models);
         }
-        let covering = agent.guard.borrow().rules_for(call);
+        self.check_limits(agent, &mut c, args, span)?;
+        if c.refused.is_none() {
+            self.check_approvals(agent, &mut c, args, span)?;
+        }
+        while starts && c.refused.is_none() && !agent.guard.borrow_mut().start(&mut c) {
+            self.check_limits(agent, &mut c, args, span)?;
+        }
+        Ok(c)
+    }
+
+    /// Step 3: the rules that cover the call, until one refuses it.
+    fn check_limits(
+        &mut self,
+        agent: &Running<'a>,
+        c: &mut Check,
+        args: &[(String, Value<'a>)],
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        let scene = self.scene.clone().filter(|_| self.running.len() == 1);
+        let covering = agent.guard.borrow().rules_for(&c.call);
         for i in covering {
             loop {
                 let (sum, count) = agent.guard.borrow_mut().totals(i);
-                let tokens_now = agent.guard.borrow_mut().tokens(i, &c);
-                let cost_now = agent.guard.borrow_mut().cost(i, &c);
+                let tokens_now = agent.guard.borrow_mut().tokens(i, c);
+                let cost_now = agent.guard.borrow_mut().cost(i, c);
                 let held_now = agent.guard.borrow().held(i);
                 let shown = {
                     let g = agent.guard.borrow();
@@ -249,7 +272,7 @@ impl<'a> Interp<'a> {
                 }
                 // `ask`s under way that may leave room: wait for their
                 // answers, then check again (spec 8.3).
-                if !ok && agent.guard.borrow().waits_for_asks(&c, i) {
+                if !ok && agent.guard.borrow().waits_for_asks(c, i) {
                     let next = std::time::Instant::now() + UNDER_WAY_LOOK;
                     self.sleep_until(next, span)?;
                     continue;
@@ -258,19 +281,26 @@ impl<'a> Interp<'a> {
                 if let Some(scene) = &scene {
                     scene.borrow_mut().rule_checked(i, ok);
                 }
-                if agent
-                    .guard
-                    .borrow()
-                    .limit(&mut c, i, ok, totals.used, added)
-                {
-                    return Ok(c);
+                if agent.guard.borrow().limit(c, i, ok, totals.used, added) {
+                    return Ok(());
                 }
                 break;
             }
         }
-        // Step 4: who must approve, each whose condition holds in turn.
+        Ok(())
+    }
+
+    /// Step 4: who must approve, each whose condition holds in turn.
+    fn check_approvals(
+        &mut self,
+        agent: &Running<'a>,
+        c: &mut Check,
+        args: &[(String, Value<'a>)],
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        let scene = self.scene.clone().filter(|_| self.running.len() == 1);
         for (k, a) in agent.approvals.iter().enumerate() {
-            if !covers(&a.target, call) {
+            if !covers(&a.target, &c.call) {
                 continue;
             }
             if self.with_args(a.when, &a.params, args)? == Value::Bool(true) {
@@ -293,24 +323,24 @@ impl<'a> Interp<'a> {
                 agent
                     .guard
                     .borrow()
-                    .need(&mut c, &by, &self.source_of(a.when), within);
+                    .need(c, &by, &self.source_of(a.when), within);
             }
         }
         // A `test` block's `approvals: [yes, no]` (spec 11.8): each request
         // takes the next answer; one after the last is a panic.
         if let Some(script) = self.approval_script.clone() {
             let mut script = script.borrow_mut();
-            (agent.guard.borrow()).step_answered(&mut c, |_| script.answer());
+            (agent.guard.borrow()).step_answered(c, |_| script.answer());
             if let Some(why) = script.ran_out() {
                 return Err(self.panic(why, span));
             }
-            return Ok(c);
+            return Ok(());
         }
         // A dry run asks no one (spec 8.5): each request is refused.
         if self.dry_run && !self.testing {
             use kavach_runtime_core::agents::Answered;
-            (agent.guard.borrow()).step_answered(&mut c, |_| Answered::Rejected);
-            return Ok(c);
+            (agent.guard.borrow()).step_answered(c, |_| Answered::Rejected);
+            return Ok(());
         }
         // Exploring the agent (spec 11.6): each request answered by the
         // scenario, a timed-out one moving the clock past its deadline.
@@ -318,15 +348,15 @@ impl<'a> Interp<'a> {
             let (_, waited) = agent
                 .guard
                 .borrow()
-                .step_answered(&mut c, |l| scene.borrow_mut().answer(l));
+                .step_answered(c, |l| scene.borrow_mut().answer(l));
             self.move_clock(agent, waited);
-            return Ok(c);
+            return Ok(());
         }
         // A request a person answers later (decision 0072): looked at each
         // second, while other tasks run.
         let key = self.call_key();
         let mut asked = false;
-        while agent.guard.borrow().step(&mut c, key.as_deref()) == Step::Wait {
+        while agent.guard.borrow().step(c, key.as_deref()) == Step::Wait {
             // A replayed event that gets here lets `start` return (0072).
             if !asked {
                 agent.asking.borrow_mut().push(self.task);
@@ -342,6 +372,6 @@ impl<'a> Interp<'a> {
         if asked {
             agent.asking.borrow_mut().retain(|t| *t != self.task);
         }
-        Ok(c)
+        Ok(())
     }
 }

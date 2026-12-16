@@ -25,12 +25,12 @@ fn an_event_that_never_finishes_is_set_aside() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     j.begin("stuck", vec![Tree::Int(1)]).unwrap();
     j.begin("fine", vec![Tree::Int(2)]).unwrap();
     // Two more starts of each: the program stopped in both every time.
     for _ in 0..2 {
-        let (mut j, unfinished) = Journal::open("Bot", path.clone());
+        let (mut j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
         assert_eq!(unfinished.len(), 2);
         assert!(j.set_aside.is_empty());
         for u in unfinished {
@@ -38,7 +38,7 @@ fn an_event_that_never_finishes_is_set_aside() {
         }
     }
     // The fourth start: both started 3 times, so both are set aside.
-    let (j, unfinished) = Journal::open("Bot", path.clone());
+    let (j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert!(unfinished.is_empty());
     assert_eq!(
         (j.set_aside.iter().map(|s| s.handler.as_str())).collect::<Vec<_>>(),
@@ -47,7 +47,7 @@ fn an_event_that_never_finishes_is_set_aside() {
     let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
     assert_eq!(aside.lines().count(), 6, "{aside}");
     // They are gone from the journal, and the numbers go on.
-    let (mut j, unfinished) = Journal::open("Bot", path.clone());
+    let (mut j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert!(unfinished.is_empty() && j.set_aside.is_empty());
     j.begin("next", Vec::new()).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
@@ -65,14 +65,14 @@ fn a_line_cut_off_by_a_crash_does_not_swallow_the_next() {
     let path = dir.join("journal");
     let text = "{\"event\":1,\"handler\":\"on_order\",\"args\":[7]}\n{\"of\":1,\"call\":\"pa";
     std::fs::write(&path, text).unwrap();
-    let (mut journal, unfinished) = Journal::open("Bot", path.clone());
+    let (mut journal, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert_eq!(unfinished.len(), 1);
     for u in unfinished {
         let event = journal.again(u).unwrap();
         let mut place = Place::handler();
         pays(&mut journal, event, &mut place, "pay", Tree::Bool(true));
     }
-    let (_, unfinished) = Journal::open("Bot", path);
+    let (_, unfinished) = Journal::open("Bot", path, &Default::default());
     assert_eq!(unfinished.len(), 1);
     assert_eq!(unfinished[0].calls.len(), 1, "the call's outcome was lost");
     let _ = std::fs::remove_dir_all(&dir);
@@ -85,12 +85,12 @@ fn a_journal_keeps_only_its_unfinished_events() {
     let dir = std::env::temp_dir().join(format!("kavach-journal-keep-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     let done = j.begin("done_one", Vec::new()).unwrap();
     j.end(done).unwrap();
     let cut = j.begin("cut_off", Vec::new()).unwrap();
     pays(&mut j, cut, &mut Place::handler(), "pay", Tree::Int(1));
-    let (mut j, unfinished) = Journal::open("Bot", path.clone());
+    let (mut j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert_eq!(unfinished.len(), 1);
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(!text.contains("done_one"), "{text}");
@@ -99,7 +99,7 @@ fn a_journal_keeps_only_its_unfinished_events() {
         let event = j.again(u).unwrap();
         j.end(event).unwrap();
     }
-    let (mut j, unfinished) = Journal::open("Bot", path.clone());
+    let (mut j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert!(unfinished.is_empty());
     let later = j.begin("later", Vec::new()).unwrap();
     let mut place = Place::handler();
@@ -117,7 +117,7 @@ fn events_under_way_at_once_keep_their_own_calls() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     let first = j.begin("request", vec![Tree::Int(1)]).unwrap();
     let second = j.begin("request", vec![Tree::Int(2)]).unwrap();
     let mut place = Place::handler();
@@ -126,7 +126,7 @@ fn events_under_way_at_once_keep_their_own_calls() {
     let (next, _) = j.call(first, &mut place, None, "pay", &Tree::Null).unwrap();
     assert_eq!(Journal::key(&next, "Bot"), "Bot-1-2");
     j.end(first).unwrap();
-    let (mut j, unfinished) = Journal::open("Bot", path.clone());
+    let (mut j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     assert_eq!(unfinished.len(), 1);
     let event = j.again(unfinished.into_iter().next().unwrap()).unwrap();
     assert_eq!(event, second);
@@ -145,7 +145,7 @@ fn a_journal_that_cant_be_written_says_so() {
     let dir = std::env::temp_dir().join(format!("kavach-journal-ro-{}", std::process::id()));
     // A folder where the journal file should be.
     std::fs::create_dir_all(dir.join("journal")).unwrap();
-    let (mut j, _) = Journal::open("Bot", dir.join("journal"));
+    let (mut j, _) = Journal::open("Bot", dir.join("journal"), &Default::default());
     let why = j.begin("x", Vec::new()).unwrap_err();
     assert!(why.contains("can't be written"), "{why}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -193,7 +193,7 @@ fn a_corrupted_journal_opens_without_panicking() {
         };
         let path = dir.join(format!("j{case}.jsonl"));
         std::fs::write(&path, &text).unwrap();
-        let (_, unfinished) = Journal::open("Bot", path);
+        let (_, unfinished) = Journal::open("Bot", path, &Default::default());
         // Opening also decided which events to replay; both survived.
         let _ = unfinished.len();
     }
@@ -211,12 +211,18 @@ fn an_event_with_uncertain_outcomes_is_set_aside_at_once() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     let both = j.begin("both", Vec::new()).unwrap();
     let mut task = Place::handler().spawn();
     pays(&mut j, both, &mut task, "pay", Tree::Int(1));
     let new = std::fs::read_to_string(&path).unwrap();
-    assert_eq!(Journal::open("Bot", path.clone()).1.len(), 1, "{new}");
+    assert_eq!(
+        Journal::open("Bot", path.clone(), &Default::default())
+            .1
+            .len(),
+        1,
+        "{new}"
+    );
     let salt = new.split("\"salt\":\"").nth(1).unwrap();
     let digit = if salt.starts_with('0') { "1" } else { "0" };
     let changed = new.replacen(&salt[..40], &format!("{digit}{}", &salt[1..40]), 1);
@@ -229,18 +235,18 @@ fn an_event_with_uncertain_outcomes_is_set_aside_at_once() {
         // A folder stands where the file goes.
         std::fs::create_dir_all(dir.join("set-aside").join("x")).unwrap();
         for _ in 0..2 {
-            let (j, unfinished) = Journal::open("Bot", path.clone());
+            let (j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
             assert_eq!(unfinished.len(), 1);
             assert_eq!(unfinished[0].handler, "alone");
             assert_eq!(j.set_aside[0].handler, "both");
             assert!(j.set_aside[0].why.contains(why), "{:?}", j.set_aside);
         }
         std::fs::remove_dir_all(dir.join("set-aside")).unwrap();
-        let (j, unfinished) = Journal::open("Bot", path.clone());
+        let (j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
         assert_eq!((unfinished.len(), j.set_aside.len()), (1, 1));
         let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
         assert!(aside.contains("\"task\":true"), "{aside}");
-        let (j, unfinished) = Journal::open("Bot", path.clone());
+        let (j, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
         assert_eq!((unfinished.len(), j.set_aside.len()), (1, 0));
         std::fs::remove_file(dir.join("set-aside")).unwrap();
     }

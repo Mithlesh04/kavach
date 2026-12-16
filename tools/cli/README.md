@@ -150,6 +150,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/gpu_split.rs` | One `map` split across GPUs (spec 15.6, decision 0144) |
 | `tests/fake_gpus.rs` | `system.gpus()` with `KAVACH_FAKE_GPUS`: GPUs of every vendor on any machine, best kind first (spec 14.25) |
 | `tests/agents.rs` | Agents in a project: their `settings`, modes, the audit log, and the state kept by default (spec 8.5, 8.6) |
+| `tests/agent_twice.rs` | An agent started twice is one agent (decision 0313): limits over both handles, at the same time and after an approval; events run once, stopped at any point |
 | `tests/agents_native.rs` | Agents in native code decide, log and keep totals exactly like the interpreter (spec 8.3–8.7) |
 | `tests/durable.rs` | Durable agents: a handler stopped half way runs again when the agent starts (spec 8.5, decision 0025) |
 | `tests/durable_overlap.rs` | Events of one durable agent under way at once, each journaled under its own event (spec 8.5) |

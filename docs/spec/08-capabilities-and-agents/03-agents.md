@@ -108,6 +108,8 @@ Calls under way end with the program, so the state file (8.5) keeps none: after 
 
 Windows are rolling, not calendar periods. Before each call, a limit counts the calls of the last 60 seconds (`per minute`), 1 hour, 24 hours (`per day`), 7 days (`per week`) or 30 days (`per month`). Time is measured on a clock that never jumps, so time zones, daylight saving time and the lengths of months don't change a window: `per day` never resets at midnight. With a state file (8.5), each call is saved with its time in UTC, so the windows carry on across restarts, a reboot of the machine too. A saved call the clock says is still to come (the clock was set back while the program was down) counts as made just now, so a limit never loosens. A clock set forward while the program was down does the opposite: saved calls look older and can leave their window early, and nothing on the machine can tell such a jump from time passing ([decision 0062](../../decisions/0062-crashes-restarts-and-clocks.md)).
 
+Calls at the same time can't pass a limit together: each is checked and counted as one step. A call that waited for a person is checked again when it starts, so it can be refused though it was approved. The totals belong to the agent, not to one `start` of it (8.8).
+
 A call that would break a limit is **not executed**. It fails with the error `Denied(reason)`, which every capability call can return. Limit counters live in the agent's state store (see 8.5), so they survive restarts.
 
 **`ask`s under way.** Many `ask`s can run at once (tasks, 9.1), and each answer's size is known only when it comes. So `tokens` also counts the `ask`s still waiting for their answer. The agent's settings choose how, with `asks_under_way` (8.5):

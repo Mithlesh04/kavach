@@ -146,6 +146,8 @@ pub(crate) struct Journaled {
     pub(crate) stopped_at: fn() -> Option<i64>,
     /// This task stops at its limit.
     pub(crate) stops_at: fn(i64, i32),
+    /// The handler running here panicked: its event is unfinished.
+    pub(crate) left: fn(),
 }
 
 /// Set by the journal when the first durable agent starts

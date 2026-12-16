@@ -28,6 +28,9 @@ pub struct Inside {
     pub(crate) journaled: Vec<Call>,
     pub(crate) spawned_in: usize,
     pub(crate) place: Place,
+    /// The checks of the calls under way that this task made itself
+    /// (`rt_agents::PENDING`).
+    pub(crate) checks: Vec<i64>,
     /// The outcome found for the call starting here, until it is read.
     pub(crate) found: Option<Outcome>,
 }
@@ -60,6 +63,7 @@ pub(crate) fn enter(agent: i64, kind: i64) {
         journaled: Vec::new(),
         spawned_in: 0,
         place: Place::handler(),
+        checks: Vec::new(),
         found: None,
     };
     RUNNING.with(|r| r.borrow_mut().push(inside));
@@ -106,6 +110,7 @@ pub(crate) fn inherited() -> Option<Inside> {
         Inside {
             place,
             spawned_in: t.journaled.len(),
+            checks: Vec::new(),
             ..t.clone()
         }
     })?;
@@ -123,6 +128,7 @@ pub(crate) fn inherit(agent: Option<Inside>) {
 /// The task has ended: its agents are let go of.
 pub(crate) fn leave() {
     while let Some(left) = RUNNING.with(|r| r.borrow_mut().pop()) {
+        crate::rt_agents::let_go(&left);
         release(left.agent);
     }
 }

@@ -196,7 +196,7 @@ fn a_stop_anywhere_loses_and_repeats_nothing() {
         asked(&steps, &mut want);
         let path = dir.join(format!("journal-{seed}"));
         let mut service = Service::new();
-        let (mut j, _) = Journal::open("Bot", path.clone());
+        let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
         let mut event = j.begin("go", Vec::new()).unwrap();
         // Two stops at most: a third start is the last (decision 0073).
         let mut how = Ran::Cut;
@@ -206,7 +206,7 @@ fn a_stop_anywhere_loses_and_repeats_nothing() {
             if how == Ran::ToItsEnd || start == 2 {
                 break;
             }
-            let (next, unfinished) = Journal::open("Bot", path.clone());
+            let (next, unfinished) = Journal::open("Bot", path.clone(), &Default::default());
             j = next;
             assert_eq!(j.set_aside, [], "seed {seed}");
             event = j.again(unfinished.into_iter().next().unwrap()).unwrap();
@@ -247,7 +247,7 @@ fn other_arguments(ended: bool) {
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
     let args = |n| Tree::Array(vec![Tree::Int(n)]);
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     let event = j.begin("go", Vec::new()).unwrap();
     let mut task = Place::handler().spawn();
     let (call, _) = j
@@ -257,7 +257,7 @@ fn other_arguments(ended: bool) {
     if ended {
         j.record(&call, Outcome::Ok(Tree::Null)).unwrap();
     }
-    let (mut j, mut unfinished) = Journal::open("Bot", path.clone());
+    let (mut j, mut unfinished) = Journal::open("Bot", path.clone(), &Default::default());
     let event = j.again(unfinished.remove(0)).unwrap();
     let mut handler = Place::handler();
     let mut task = handler.spawn();
@@ -274,7 +274,7 @@ fn other_arguments(ended: bool) {
     );
     assert_eq!(j.end(event).unwrap_err(), why);
     // It isn't done: the next start tries again.
-    assert_eq!(Journal::open("Bot", path).1.len(), 1);
+    assert_eq!(Journal::open("Bot", path, &Default::default()).1.len(), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -290,7 +290,7 @@ fn a_task_stopped_at_its_limit_stays_stopped() {
         j.call(event, place, None, "Pay.refund", &Tree::Int(5))
             .unwrap()
     };
-    let (mut j, _) = Journal::open("Bot", path.clone());
+    let (mut j, _) = Journal::open("Bot", path.clone(), &Default::default());
     let event = j.begin("go", Vec::new()).unwrap();
     let mut handler = Place::handler();
     let mut task = handler.spawn();
@@ -300,7 +300,7 @@ fn a_task_stopped_at_its_limit_stays_stopped() {
     let (again, _) = pay(&mut j, event, &mut handler);
     assert_ne!(Journal::key(&slow, "Bot"), Journal::key(&again, "Bot"));
     j.record(&again, Outcome::Ok(Tree::Int(7))).unwrap();
-    let (mut j, mut unfinished) = Journal::open("Bot", path);
+    let (mut j, mut unfinished) = Journal::open("Bot", path, &Default::default());
     let event = j.again(unfinished.remove(0)).unwrap();
     let mut handler = Place::handler();
     let task = handler.spawn();

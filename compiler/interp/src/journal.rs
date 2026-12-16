@@ -15,6 +15,7 @@ use kavach_checker::{Prim, Ty};
 use kavach_resolver::DefKind;
 use kavach_runtime_core::journal::{Journal, Outcome, Place, Unfinished};
 use kavach_runtime_core::json::Tree;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -22,6 +23,7 @@ use std::sync::Arc;
 /// handler, arguments and task (decision 0072).
 #[derive(Debug)]
 pub(crate) struct Replay<'a> {
+    journal: PathBuf,
     handler: String,
     args: Vec<Tree>,
     task: Arc<crate::tasks::TaskRef<'a>>,
@@ -41,6 +43,14 @@ impl Replayed<'_> {
     pub(crate) fn event(&self) -> String {
         let u = &self.unfinished;
         format!("event #{} of {}", u.number(), u.handler)
+    }
+}
+
+impl Running<'_> {
+    /// Its journal's file, the same for each handle of the agent.
+    fn journal_file(&self) -> PathBuf {
+        let journal = self.journal.as_ref();
+        journal.map_or(PathBuf::new(), |j| j.borrow().path().to_path_buf())
     }
 }
 
@@ -303,7 +313,9 @@ impl<'a> Interp<'a> {
         // `cli.exit` or the program ending while it waits (its task is
         // cancelled) leaves it unfinished, as a crash does: it runs again
         // next time.
-        if matches!(result, Ok(_) | Err(Flow::Fail(_))) {
+        if !matches!(result, Ok(_) | Err(Flow::Fail(_))) {
+            journal.borrow_mut().left(event);
+        } else {
             let ended = journal.borrow_mut().end(event);
             if let Some(text) = ended.map_err(|why| self.panic(why, span))? {
                 let _ = agent.guard.borrow().note(&text);
@@ -372,8 +384,12 @@ impl<'a> Interp<'a> {
                 }
                 continue;
             };
-            let Value::Task(task) = self.spawn_work(crate::tasks::Work::Replay(replayed), span)?
-            else {
+            // Started in another agent's handler, it is no task of that
+            // event: what the handler does next has the same place.
+            let place = self.place.clone();
+            let spawned = self.spawn_work(crate::tasks::Work::Replay(replayed), span);
+            self.place = place;
+            let Value::Task(task) = spawned? else {
                 continue;
             };
             loop {
@@ -381,7 +397,8 @@ impl<'a> Interp<'a> {
                     break;
                 }
                 if agent.asking.borrow().contains(&task.id) {
-                    agent.replays.borrow_mut().push(Replay {
+                    self.handles.replays.borrow_mut().push(Replay {
+                        journal: agent.journal_file(),
                         handler,
                         args: trees,
                         task,
@@ -416,7 +433,10 @@ impl<'a> Interp<'a> {
             _ => None,
         };
         let task = self.task;
-        agent.replays.borrow_mut().retain(|w| w.task.id != task);
+        self.handles
+            .replays
+            .borrow_mut()
+            .retain(|w| w.task.id != task);
         let outcome = match &result {
             Ok(_) if r.f.ret_secret => Some("ok <secret>".to_string()),
             Ok(v) => Some(format!("ok {}", v.display_code())),
@@ -441,7 +461,7 @@ impl<'a> Interp<'a> {
         name: &str,
         args: &crate::calls::Args<'a>,
     ) -> Option<Arc<crate::tasks::TaskRef<'a>>> {
-        let replays = agent.replays.borrow();
+        let replays = self.handles.replays.borrow();
         if replays.is_empty() {
             return None;
         }
@@ -449,9 +469,9 @@ impl<'a> Interp<'a> {
             .iter()
             .map(|(_, v)| json_encode(v, &self.unions))
             .collect();
-        replays
-            .iter()
-            .find(|w| w.handler == name && w.args == trees)
+        let journal = agent.journal_file();
+        (replays.iter())
+            .find(|w| w.journal == journal && w.handler == name && w.args == trees)
             .map(|w| Arc::clone(&w.task))
     }
 }

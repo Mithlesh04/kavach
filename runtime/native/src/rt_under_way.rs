@@ -22,7 +22,7 @@ use kavach_runtime_core::json::{self, Tree};
 const LOOK: std::time::Duration = std::time::Duration::from_millis(20);
 
 /// The verdict that checks the rule again (`compiler/lower/src/lower_guard.rs`).
-const AGAIN: i64 = 2;
+pub(crate) const AGAIN: i64 = 2;
 
 /// `AgentTokens`, `AgentCost`, `AgentLimit`, `AgentBound` and
 /// `AgentPrices`, for the call being checked `a` and its rule `b` (for

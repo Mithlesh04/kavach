@@ -350,7 +350,7 @@ impl<'a> Interp<'a> {
     /// scenario's `Clock` fake both move on (spec 11.6).
     pub(crate) fn move_clock(&mut self, agent: &Running<'a>, ms: i64) {
         if ms > 0 {
-            agent.guard.borrow_mut().shift_ms += ms;
+            agent.guard.borrow().move_clock(ms);
             let _ = self.fake_clock(i128::from(ms));
         }
     }
@@ -369,7 +369,7 @@ impl<'a> Interp<'a> {
         };
         let named = crate::agents::named_args(decl, &args);
         let shown = self.shown_call(call, &named, decl);
-        let mut check = self.check_call(&agent, (call, &shown, 0), None, &named, span)?;
+        let check = self.check_call(&agent, (call, &shown, 0), None, &named, true, span)?;
         if let Some(why) = check.refused.clone() {
             agent
                 .guard
@@ -378,7 +378,6 @@ impl<'a> Interp<'a> {
             self.called(call, false);
             return Err(self.denied(decl, &why));
         }
-        agent.guard.borrow_mut().start(&mut check);
         let result = self.fake(decl);
         {
             let shown = match &result {

@@ -17,6 +17,7 @@ use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_core::journal::{Journal, Outcome, Place, Unfinished};
 use kavach_runtime_core::json::Tree;
 use std::collections::VecDeque;
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 /// A started agent's journal; the events left to run again; and the one
@@ -99,6 +100,7 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 waited,
                 stopped_at,
                 stops_at,
+                left,
             });
             let path = text(b);
             if let Err(why) = kavach_runtime_core::agents::lock_folder(path.as_ref()) {
@@ -107,7 +109,8 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             static AT_END: std::sync::Once = std::sync::Once::new();
             AT_END.call_once(|| crate::rt_end::at_exit(say_unfinished));
             let agent = crate::rt_agents::name_of(a);
-            let (journal, unfinished) = Journal::open(&agent, path.into());
+            let (journal, unfinished) =
+                Journal::open(&agent, path.into(), crate::rt_agents::program());
             crate::rt_agents::note_set_aside(a, &journal.set_aside);
             let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
             all.retain(|d| d.handle != a);
@@ -165,7 +168,10 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         }
         // A handler whose task is being cancelled (the program ends while
         // it waits) didn't return: its event stays unfinished (spec 8.5).
-        RtOp::JournalEnd if crate::rt_tasks::CANCELLING.get() => 0,
+        RtOp::JournalEnd if crate::rt_tasks::CANCELLING.get() => {
+            left();
+            0
+        }
         RtOp::JournalEnd => {
             let event = top(|t| t.event).unwrap_or(0);
             match with(a, |d| d.journal.end(event)) {
@@ -283,6 +289,24 @@ fn waited(at: &str, passed: Option<i64>, line: i32) {
     if let Some(written) = here(|j, event, _| j.waited(event, at, passed)) {
         stopped(written, line);
     }
+}
+
+/// The handler running here stops without returning: its event is
+/// unfinished.
+fn left() {
+    if let Some((agent, event)) = top(|t| (slots(t.agent)[0] as i64, t.event))
+        && event != 0
+    {
+        with(agent, |d| d.journal.left(event));
+    }
+}
+
+/// The journal's file of agent `handle`, the same for each of the agent's
+/// handles; `None` when it has none.
+pub(crate) fn file_of(handle: i64) -> Option<PathBuf> {
+    let all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
+    let d = all.iter().find(|d| d.handle == handle)?;
+    Some(d.journal.path().to_path_buf())
 }
 
 /// The time limit at which this task stopped before a crash.

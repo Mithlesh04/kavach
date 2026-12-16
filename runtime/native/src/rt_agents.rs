@@ -12,10 +12,12 @@ use crate::display::display;
 use crate::heap::{release, retain, slots};
 use crate::rt::type_of;
 use crate::rt_agent_values::{first, num_of, shown, slot_of};
-use crate::rt_inside::{RUNNING, in_call, top};
+use crate::rt_inside::{Inside, RUNNING, in_call, top};
 use crate::shapes::{new_text, with_str};
 use kavach_kir::RtOp;
-use kavach_runtime_core::agents::{Check, Guard, Mode, Num, Rule, Settings, Step, UnderWay};
+use kavach_runtime_core::agents::{
+    Check, Guard, Mode, Num, Program, Rule, Settings, Step, UnderWay,
+};
 use kavach_runtime_core::json::{self, Tree};
 use std::cell::RefCell;
 use std::sync::{Mutex, OnceLock};
@@ -50,6 +52,14 @@ pub(crate) struct Pending {
 }
 
 static STARTED: Mutex<Vec<Started>> = Mutex::new(Vec::new());
+
+/// What the handles of each agent share: an agent that is started twice is
+/// one agent (decision 0313).
+pub(crate) fn program() -> &'static Program {
+    static PROGRAM: OnceLock<Program> = OnceLock::new();
+    PROGRAM.get_or_init(Program::default)
+}
+
 /// Sends the audit entries still waiting for a collector, at the
 /// program's end. `AgentStart`'s entry, in the features crate, sets it,
 /// so the programs that only run tasks link no network code.
@@ -88,6 +98,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::AgentPop => {
             if let Some(left) = RUNNING.with(|r| r.borrow_mut().pop()) {
+                let_go(&left);
                 release(left.agent);
             }
             0
@@ -122,7 +133,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 prompt_bytes,
             };
             let mut all = PENDING.lock().unwrap_or_else(|e| e.into_inner());
-            match all.iter().position(Option::is_none) {
+            let id = match all.iter().position(Option::is_none) {
                 Some(i) => {
                     all[i] = Some(pending);
                     i as i64
@@ -131,7 +142,9 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                     all.push(Some(pending));
                     (all.len() - 1) as i64
                 }
-            }
+            };
+            top(|t| t.checks.push(id));
+            id
         }
         RtOp::AgentCount => with_pending(a, |p, s| {
             p.used = true;
@@ -208,10 +221,10 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             match step {
                 Step::Done(refused) => {
                     crate::rt_replays::asking(false);
-                    if !refused {
-                        with_pending(a, |p, s| s.guard.start(&mut p.check));
-                    }
-                    return i64::from(refused);
+                    return match refused {
+                        true => 1,
+                        false => with_pending(a, starts),
+                    };
                 }
                 Step::Wait => {
                     // A replayed event that gets here lets `start` return.
@@ -233,6 +246,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::AgentDone => {
             in_call(|n| n.saturating_sub(1));
+            top(|t| t.checks.retain(|id| *id != a));
             let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner())[a as usize].take();
             let Some(p) = pending else {
                 return 0;
@@ -275,6 +289,26 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             0
         }
         _ => 0,
+    }
+}
+
+/// The call passed its checks: 0 when it starts, and 2 when its limits must
+/// be checked again, as another call started meanwhile (decision 0313).
+pub(crate) fn starts(p: &mut Pending, s: &mut Started) -> i64 {
+    match s.guard.start(&mut p.check) {
+        true => 0,
+        false => crate::rt_under_way::AGAIN,
+    }
+}
+
+/// The handler or task `left` is over: calls it still had under way stopped
+/// with it, by a panic or a cancel, and hold no place any more.
+pub(crate) fn let_go(left: &Inside) {
+    for id in &left.checks {
+        let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner())[*id as usize].take();
+        if let Some(p) = pending {
+            with_agent(p.agent, |s| s.guard.let_go(&p.check));
+        }
     }
 }
 
@@ -378,7 +412,7 @@ fn start(description: &str, line: i32) -> Started {
         })
         .collect();
     Started {
-        guard: Guard::new(settings, rules),
+        guard: Guard::new(settings, rules, program()),
         calls,
         approvals,
     }

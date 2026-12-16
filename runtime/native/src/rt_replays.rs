@@ -81,7 +81,13 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         // The event's task, from closure `a`, of agent `b`.
         RtOp::AgentReplay => {
             let (event, handler, args) = crate::rt_journal::replaying(b).unwrap_or_default();
+            // Started in another agent's handler, it is no task of that
+            // event: what the handler does next has the same place.
+            let place = crate::rt_inside::top(|t| t.place.clone());
             let task = crate::rt_tasks::spawn_task(a, code, line);
+            if let Some(place) = place {
+                crate::rt_inside::top(|t| t.place = place);
+            }
             let named = format!("event #{event} of {handler}");
             crate::rt_tasks::with_task(task, |t| *t.event.borrow_mut() = Some(named));
             replays().push(Replay {
@@ -158,12 +164,14 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             release(b);
             let args = trees(c);
             let all = replays();
+            let journal = crate::rt_journal::file_of(a);
             // A replayed event runs for itself, even when an equal one waits.
             let me = ME.get();
             let found = (!all.iter().any(|r| r.task == me))
                 .then(|| {
                     all.iter().find(|r| {
-                        r.agent == a && r.object != 0 && r.handler == handler && r.args == args
+                        let same = r.handler == handler && r.args == args;
+                        same && r.object != 0 && crate::rt_journal::file_of(r.agent) == journal
                     })
                 })
                 .flatten()

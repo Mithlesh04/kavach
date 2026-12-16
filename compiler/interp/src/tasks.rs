@@ -349,6 +349,7 @@ impl<'a> Interp<'a> {
                 false => self.place.clone(),
             },
             totals: None,
+            handles: self.handles.clone(),
             dry_run: self.dry_run,
             // A task a test spawns can't change the machine either.
             no_changes: self.no_changes,

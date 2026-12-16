@@ -15,7 +15,8 @@ use crate::json_encode::request_tree;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::{AgentDecl, AgentMember, CapabilityDecl, FnDecl, ItemKind, Span, TypeKind};
 use kavach_driver::AgentMode;
-use kavach_runtime_core::agents::{Guard, Mode, Settings};
+use kavach_runtime_core::agents::{Guard, Mode, Program, Settings};
+use kavach_runtime_core::journal::Journal;
 use kavach_runtime_core::json::Tree;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -32,13 +33,20 @@ pub(crate) struct Running<'a> {
     pub(crate) rules: Vec<RuleCode<'a>>,
     pub(crate) approvals: Vec<Approval<'a>>,
     /// The journal of a durable agent (spec 8.5).
-    pub(crate) journal: Option<RefCell<kavach_runtime_core::journal::Journal>>,
-    /// Events run again after a restart that went on inside the agent
-    /// while they wait for a person (decision 0072): a send of the same
-    /// event joins one.
-    pub(crate) replays: RefCell<Vec<crate::journal::Replay<'a>>>,
+    pub(crate) journal: Option<RefCell<Journal>>,
     /// The tasks of this agent that wait for a person's answer now.
     pub(crate) asking: RefCell<Vec<kavach_runtime_core::tasks::TaskId>>,
+}
+
+/// What the handles of each agent of the program share (decision 0313): an
+/// agent that is started twice is one agent. Each test has its own.
+#[derive(Clone, Default)]
+pub(crate) struct Handles<'a> {
+    pub(crate) program: Program,
+    /// Events run again after a restart that went on inside their agent
+    /// while they wait for a person (decision 0072): a send of the same
+    /// event joins one.
+    pub(crate) replays: Rc<RefCell<Vec<crate::journal::Replay<'a>>>>,
 }
 
 impl<'a> Interp<'a> {
@@ -65,7 +73,7 @@ impl<'a> Interp<'a> {
             locked.map_err(|why| self.panic(why, span))?;
         }
         let journal = (settings.journal.as_ref())
-            .map(|p| kavach_runtime_core::journal::Journal::open(&decl.name.name, p.into()));
+            .map(|p| Journal::open(&decl.name.name, p.into(), &self.handles.program));
         let signing_key = self.audit_seal(settings.audit_key_env.as_deref(), span)?;
         // Under `kavach test` no audit log is written or sent (spec 8.6);
         // explored (11.6), it is kept in memory.
@@ -91,7 +99,7 @@ impl<'a> Interp<'a> {
             Some((j, u)) => (Some(RefCell::new(j)), u),
             None => (None, Vec::new()),
         };
-        let mut guard = Guard::new(settings, rules);
+        let mut guard = Guard::new(settings, rules, &self.handles.program);
         guard.kept = exploring.then(Default::default);
         guard.unwritten = self.dry_run.then(Default::default);
         let agent = Rc::new(Running {
@@ -101,7 +109,6 @@ impl<'a> Interp<'a> {
             rules: code,
             approvals,
             journal,
-            replays: RefCell::default(),
             asking: RefCell::default(),
         });
         if let Some(j) = &agent.journal {
@@ -285,7 +292,8 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         let shown = self.shown_call(call, &named, decl);
-        let mut check = self.check_call(agent, (call, &shown, 0), None, &named, span)?;
+        let starts = !self.dry_run;
+        let mut check = self.check_call(agent, (call, &shown, 0), None, &named, starts, span)?;
         if let Some(why) = check.refused.clone() {
             agent
                 .guard
@@ -309,9 +317,6 @@ impl<'a> Interp<'a> {
             self.show_audit(agent);
             return Ok(v);
         }
-        // It counts from now, so a crash while it runs can't leave it
-        // uncounted (decision 0062).
-        agent.guard.borrow_mut().start(&mut check);
         let result = match &implementation {
             None if self.no_changes => self.own_body_in_test(decl, call),
             _ => self.call_fn(f, implementation, args, span),

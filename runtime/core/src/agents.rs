@@ -164,14 +164,15 @@ impl Asked {
 pub struct Guard {
     pub settings: Settings,
     pub rules: Vec<Rule>,
+    /// What the rules counted, the same for every handle of the agent in
+    /// the program (`totals.rs`).
+    totals: std::sync::Arc<std::sync::Mutex<totals::Totals>>,
     /// The number of the event being handled, for the audit log.
     request: u64,
     /// The audit log can't be written (decision 0073): why, and how many
     /// entries went to standard error instead. Until a line can be
     /// written again, the agent's calls are refused.
     broken: std::sync::Mutex<Option<(String, usize)>>,
-    /// How far `kavach test` moved the clock (spec 11.6): windows see it.
-    pub shift_ms: i64,
     /// Under `kavach test`, the audit log kept in memory (spec 11.6).
     pub kept: Option<std::sync::Mutex<Vec<String>>>,
     /// In a dry run, the audit log's entries not shown yet: none is
@@ -193,6 +194,10 @@ pub struct Check {
     pub model: Option<Asked>,
     /// Why the call is refused; `None` while it may run.
     pub refused: Option<String>,
+    /// The state of the totals when its limits were checked (`start`), and
+    /// what the limits add to the audit log.
+    seen: u64,
+    limits: Vec<String>,
     /// Who must approve it, once a condition said so: the role and the
     /// condition (`finance (amount > 5_000)`).
     needed: Option<String>,
@@ -249,25 +254,20 @@ impl Check {
 }
 
 impl Guard {
-    /// A guard with these rules; their calls are read from the state
-    /// file, if there is one.
-    pub fn new(settings: Settings, rules: Vec<Rule>) -> Guard {
-        let mut g = Guard {
+    /// A guard with these rules, for an agent of `program`. Their calls
+    /// are those the program's other handles of the agent count, else they
+    /// are read from the state file, if there is one.
+    pub fn new(settings: Settings, rules: Vec<Rule>, program: &Program) -> Guard {
+        let totals = program.totals(&settings, &rules);
+        Guard {
             settings,
             rules,
+            totals,
             request: 0,
             broken: std::sync::Mutex::new(None),
-            shift_ms: 0,
             kept: None,
             unwritten: None,
-        };
-        g.load_state();
-        g
-    }
-
-    /// A handler starts: its calls belong to the next request.
-    pub fn next_request(&mut self) {
-        self.request += 1;
+        }
     }
 
     /// Starts checking a call of `call` (`Cap.method`), shown as `shown`.
@@ -284,6 +284,8 @@ impl Guard {
                 .collect(),
             model: None,
             refused,
+            seen: self.counted().version(),
+            limits: Vec::new(),
             needed: (self.settings.mode == Mode::Suggest).then(|| "a person".to_string()),
             role: "a person".to_string(),
             within_ms: approvals::DEFAULT_WAIT_MS,
@@ -307,25 +309,6 @@ impl Guard {
         (0..self.rules.len())
             .filter(|i| covers(&self.rules[*i].target, call))
             .collect()
-    }
-
-    /// Rule `i`'s calls inside its window: their `sum(…)` total (`None`
-    /// when nothing was added) and their count. Older calls are dropped.
-    pub fn totals(&mut self, i: usize) -> (Option<Num>, i64) {
-        let now = steady_ms() + self.shift_ms;
-        let rule = &mut self.rules[i];
-        if let Some(w) = rule.window {
-            rule.history
-                .retain(|(t, _, _)| now - t < w.as_millis() as i64);
-        }
-        let mut sum: Option<Num> = None;
-        for x in rule.history.iter().filter_map(|(_, x, _)| x.as_ref()) {
-            sum = Some(match sum {
-                None => x.clone(),
-                Some(s) => s.add(x).unwrap_or(s),
-            });
-        }
-        (sum, rule.history.len() as i64)
     }
 
     /// Rule `i` was checked for the call: `ok` is its value; `used` says
@@ -358,10 +341,10 @@ impl Guard {
     /// The call is refused for `why`, or would be in observe mode.
     fn refuse(&self, c: &mut Check, why: String) -> bool {
         if self.settings.mode == Mode::Observe {
-            c.notes.push(format!("would be refused ({why})"));
+            c.limits.push(format!("would be refused ({why})"));
             return false;
         }
-        c.notes.push(format!("refused ({why})"));
+        c.limits.push(format!("refused ({why})"));
         c.refused = Some(why);
         true
     }
@@ -379,55 +362,6 @@ impl Guard {
             c.within_ms = within_ms;
         } else {
             c.later.push((label, by.to_string(), within_ms));
-        }
-    }
-
-    /// The call passed its checks and starts: it counts from now, and the
-    /// state file is written, so a crash while it runs can't leave it
-    /// uncounted (spec 8.5, decision 0062).
-    pub fn start(&mut self, c: &mut Check) {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static NEXT: AtomicU64 = AtomicU64::new(1);
-        let now = steady_ms() + self.shift_ms;
-        for (i, x) in &c.record {
-            let id = NEXT.fetch_add(1, Ordering::Relaxed);
-            self.rules[*i].history.push((now, x.clone(), id));
-            c.started.push((*i, id));
-        }
-        for &i in &c.holds {
-            let id = NEXT.fetch_add(1, Ordering::Relaxed);
-            self.rules[i].under_way.push(id);
-            c.holding.push((i, id));
-        }
-        self.save_state();
-    }
-
-    /// The call ran: it counts, with what it added (an `ask`'s tokens are
-    /// known only now), and the state file is written.
-    pub fn record(&mut self, c: &Check) {
-        self.let_go(c);
-        if c.started.is_empty() {
-            let now = steady_ms() + self.shift_ms;
-            for (i, x) in &c.record {
-                self.rules[*i].history.push((now, x.clone(), 0));
-            }
-        }
-        for ((i, id), (_, x)) in c.started.iter().zip(&c.record) {
-            if let Some(entry) = self.rules[*i].history.iter_mut().find(|e| e.2 == *id) {
-                *entry = (entry.0, x.clone(), 0);
-            }
-        }
-        self.save_state();
-    }
-
-    /// The call failed: it no longer counts.
-    pub fn unrecord(&mut self, c: &Check) {
-        self.let_go(c);
-        for (i, id) in &c.started {
-            self.rules[*i].history.retain(|e| e.2 != *id);
-        }
-        if !c.started.is_empty() {
-            self.save_state();
         }
     }
 }
@@ -482,7 +416,9 @@ pub use chain_check::{CheckSignature, verify_chain};
 mod lock;
 pub use lock::{lock_folder, unlock_all};
 mod state;
+mod totals;
 pub use audit::{utc_now, utc_of};
+pub use totals::Program;
 pub mod costs;
 mod under_way;
 pub use under_way::{TRIES, UnderWay, largest_ask, largest_cost};
