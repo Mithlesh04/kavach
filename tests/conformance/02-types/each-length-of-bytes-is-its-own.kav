@@ -1,0 +1,22 @@
+// Rule: `len()` gives the length of the `Bytes` it is called on, also when they end with the same expression.
+// Spec: 2.13, 6.1
+// expect output: 2 6
+// expect output: 2 3
+// expect output: 2 5
+// expect output: 2 6
+
+fn cut(data: Bytes, n: Int) -> Bytes {
+    data[:n]
+}
+
+fn main() {
+    print("ab".bytes().len(), "abcdef".bytes().len())
+    print(Bytes([1, 2]).len(), Bytes([1, 2, 3]).len())
+    print(cut("ab".bytes(), 3).len(), cut("abcdef".bytes(), 5).len())
+
+    const short = "ab".bytes()
+    const n = short.len()
+    const long = "abcdef".bytes()
+    const m = long.len()
+    print(n, m)
+}
