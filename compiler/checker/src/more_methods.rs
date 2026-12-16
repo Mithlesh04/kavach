@@ -243,6 +243,10 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
+            // Every number has a text for people, so a `T: Number` does.
+            Ty::Param(_) if name == "text" && self.number_param(recv, false) => {
+                self.more_methods(&Ty::Prim(Prim::Int), name)
+            }
             // The methods a `T`'s bounds give it (spec 2.16, 1.11).
             Ty::Param(_) => self.bound_method_sig(recv, name),
             _ => None,

@@ -41,11 +41,11 @@ impl Checker<'_> {
         };
         for (f, written) in fields.iter().zip(&r.fields) {
             if !plain(&f.ty) {
-                let shown = self.show(&f.ty);
+                let shown = crate::op_impls::a_shown(&self.show(&f.ty));
                 self.error(
                     written.ty.span,
                     Code::TypeMismatch,
-                    format!("a field of a `Columns` record is a number, `Bool` or `Char`: `{}` is a `{shown}` (spec 2.26)", f.name),
+                    format!("a field of a `Columns` record is a number, `Bool` or `Char`: `{}` is {shown} (spec 2.26)", f.name),
                 );
             }
         }

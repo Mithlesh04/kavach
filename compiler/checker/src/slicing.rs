@@ -187,6 +187,11 @@ impl Checker<'_> {
             Ty::Map(..) => format!(
                 "a dict has keys, not positions: it can't be {what}; read a key with `d[key]` (spec 2.19)"
             ),
+            // Slices of a stream aren't built yet (spec 2.22).
+            other if crate::streams::is_stream(other) => format!(
+                "`{}` can't be {what}: write `.to_list()` before the `[` to keep all of it in memory (spec 2.22)",
+                self.show(other)
+            ),
             other => format!("`{}` can't be {what} (spec 2.19)", self.show(other)),
         };
         self.error(index.span, Code::TypeMismatch, message);

@@ -205,7 +205,7 @@ impl Checker<'_> {
             let shown = self.show(ty);
             self.error(
                 p.span,
-                Code::Arguments,
+                Code::TypeMismatch,
                 format!("a list pattern takes a list apart, and this is `{shown}`"),
             );
         }
@@ -328,7 +328,7 @@ impl Checker<'_> {
         let shown = self.show(ty);
         self.error(
             p.span,
-            Code::Arguments,
+            Code::TypeMismatch,
             format!("a record pattern takes a record apart, and this is `{shown}`"),
         );
     }

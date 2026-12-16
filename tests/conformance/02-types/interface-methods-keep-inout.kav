@@ -6,10 +6,10 @@ interface Counter {
     fn bump(self, inout n: Int)
 }
 
-type Step: Counter {     // error: `n` of `Step.bump` is not `inout`
+type Step: Counter {
     size: Int
 
-    fn bump(self, n: Int) {
+    fn bump(self, n: Int) {     // error: `n` of `Step.bump` is not `inout`
         const _ = n + self.size
     }
 }

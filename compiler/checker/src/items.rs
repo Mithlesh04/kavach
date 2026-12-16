@@ -181,6 +181,10 @@ impl Checker<'_> {
                     _ => None,
                 };
                 let found = c.errors.split_off(before);
+                // `{ {} }` for a dict: that message says to write `{:}`.
+                if (found.iter()).any(|e| e.code == Code::NotKavach && Some(e.span) == last) {
+                    return c.errors.extend(found);
+                }
                 c.errors.extend(found.into_iter().filter(|e| {
                     Some(e.span) != last || !e.message.ends_with("but this returns nothing")
                 }));

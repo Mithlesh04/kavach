@@ -78,22 +78,24 @@ impl Parser<'_> {
         }
         Some(match word {
             "function" | "func" | "fun" | "def" if *self.nth(2) == TokenKind::LParen => {
-                let names = self.parameter_names(2);
+                let typed: Vec<String> = (self.parameter_names(2).iter())
+                    .map(|n| match *n {
+                        "self" => n.to_string(),
+                        _ => format!("{n}: …"),
+                    })
+                    .collect();
+                let params = typed.join(", ");
                 if in_body {
-                    let params = names.join(", ");
+                    let types = match typed.is_empty() {
+                        true => "",
+                        false => ", with a type for each parameter, such as `Int`",
+                    };
                     format!(
-                        "Kavach has no `{word}`, and a function inside another is a lambda: write `const {name} = ({params}) => …`, or `fn {name}` at the top of the file (spec 3.1, 3.3)"
+                        "Kavach has no `{word}`, and a function inside another is a lambda: write `const {name} = ({params}) => …`{types}, or `fn {name}` at the top of the file (spec 3.1, 3.3)"
                     )
                 } else {
-                    let typed: Vec<String> = (names.iter())
-                        .map(|n| match *n {
-                            "self" => n.to_string(),
-                            _ => format!("{n}: …"),
-                        })
-                        .collect();
                     format!(
-                        "Kavach has no `{word}`: write `fn {name}({}) -> …`, with a type for each `…`, such as `Int` or `String`; no `-> …` when it gives nothing back (spec 3.1)",
-                        typed.join(", ")
+                        "Kavach has no `{word}`: write `fn {name}({params}) -> …`, with a type for each `…`, such as `Int` or `String`; no `-> …` when it gives nothing back (spec 3.1)"
                     )
                 }
             }

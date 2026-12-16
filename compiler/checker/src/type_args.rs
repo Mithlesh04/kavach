@@ -143,11 +143,11 @@ impl Checker<'_> {
                 continue;
             }
             let help = format!(
-                "\nhelp: `{}` is `{}`, as the call writes it, so `{}` is a `{}`",
+                "\nhelp: `{}` is `{}`, as the call writes it, so `{}` is {}",
                 self.def_name(g),
                 self.show(&subst[&g]),
                 p.name,
-                self.show(&self.inf.subst(&p.ty, subst)),
+                crate::op_impls::a_shown(&self.show(&self.inf.subst(&p.ty, subst))),
             );
             self.errors[i].message.push_str(&help);
         }

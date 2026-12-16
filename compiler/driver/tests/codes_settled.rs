@@ -100,3 +100,94 @@ fn numbers_orders_and_written_parts_have_their_kinds() {
         assert_eq!(got, code, "{text}\n{src}");
     }
 }
+
+/// What the docs session found in batch 12's rules and the docs' programs
+/// (2026-12-16): patterns, branches with no value, and known text.
+#[test]
+fn patterns_branches_and_known_text_have_their_kinds() {
+    let assigned = "fn f(k: Int) {\n    let n = 0\n    const x = match k {\n        1 => 5,\n        _ => n = k,\n    }\n    print(x, n)\n}";
+    for (src, words, code) in [
+        (
+            "fn f() {\n    for [a] in [1, 2] {\n        print(a)\n    }\n}",
+            "a list pattern takes a list apart",
+            "type-mismatch",
+        ),
+        (
+            "fn f() {\n    for {name} in [1, 2] {\n        print(name)\n    }\n}",
+            "a record pattern takes a record apart",
+            "type-mismatch",
+        ),
+        (
+            assigned,
+            "one branch gives `Int` and another gives no value",
+            "no-value",
+        ),
+        (
+            &assigned.replace("const x =", "const x: Int ="),
+            "expected `Int`, but this returns nothing",
+            "no-value",
+        ),
+        (
+            "fn ages() -> {String: Int} { {} }",
+            "an empty dict is written `{:}`",
+            "not-kavach",
+        ),
+        (
+            "fn f() {\n    const d = Decimal(\"1e999999999\") catch _ => 0.0\n    print(d)\n}",
+            "`1e999999999` is not a valid Decimal",
+            "type-mismatch",
+        ),
+        (
+            "fn f() {\n    const c: Char | Int = \"h\"\n    print(c)\n}",
+            "expected `Char | Int`, found `String`",
+            "type-mismatch",
+        ),
+        (
+            "fn f(s: Stream<Int>) {\n    print(s[0:2].to_list())\n}",
+            "write `.to_list()` before the `[`",
+            "type-mismatch",
+        ),
+        (
+            "fn f() {\n    def double(n: int):\n        n * 2\n}",
+            "write `const double = (n: …) => …`, with a type for each parameter",
+            "not-kavach",
+        ),
+    ] {
+        let (got, text) = first_error(&format!("{src}\n\nfn main() {{}}\n"), "main.kav");
+        assert!(text.contains(words), "{text}\n{src}");
+        assert_eq!(got, code, "{text}\n{src}");
+    }
+}
+
+/// The program's own `type Error` takes only its own values, where
+/// Kavach's takes any error (spec 1.15).
+#[test]
+fn an_own_error_type_is_told_from_the_builtin_one() {
+    let own = "type Error {\n    why: String\n}\n\nfn f(x: Int) -> Int ! Error {\n";
+    let help =
+        "help: `Error` here is your type from line 1, not the built-in `Error` that any error fits";
+    for body in [
+        "    if x > 2 { fail \"too big\" }\n    x\n}\n",
+        "    try Int(`{x}`)\n}\n",
+    ] {
+        let (_, text) = first_error(&format!("{own}{body}\nfn main() {{}}\n"), "main.kav");
+        assert!(text.contains(help), "{text}");
+    }
+}
+
+/// The call meant the function the variable hides (spec 1.15), so the
+/// function gets no "never used" beside the error.
+#[test]
+fn a_function_hidden_where_it_is_called_is_not_unused() {
+    let src = |last: &str| {
+        format!(
+            "fn total() -> Int {{\n    3\n}}\n\nfn main() {{\n    const total = 5\n    print({last})\n}}\n"
+        )
+    };
+    let unused = |src: &str| {
+        let c = compile(src, "main.kav", Options::default());
+        c.messages.iter().any(|m| m.code == "unused")
+    };
+    assert!(!unused(&src("total()")));
+    assert!(unused(&src("total")));
+}

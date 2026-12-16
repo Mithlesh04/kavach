@@ -172,8 +172,10 @@ impl Checker<'_> {
                 for (h, w) in have.params.iter().zip(&want.params) {
                     if h.inout != w.inout {
                         let (is, not) = if w.inout { ("", "not ") } else { ("not ", "") };
+                        // On the method, as `same_types` reports its own.
+                        let at = (have.def).and_then(|d| self.res.defs[d].span);
                         self.error(
-                            i.span,
+                            at.unwrap_or(i.span),
                             Code::CannotChange, format!(
                                 "`{}` of {what} is {not}`inout`, and in `{iface_name}.{method}` it is {is}`inout`: they must match",
                                 h.name

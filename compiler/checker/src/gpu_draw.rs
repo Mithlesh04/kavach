@@ -9,6 +9,7 @@
 
 use crate::checker::{Checker, Shape};
 use crate::gpu::{gpu_type, vector};
+use crate::op_impls::a_shown;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -230,10 +231,10 @@ impl Checker<'_> {
         if takes.as_ref() != Some(&gives) {
             let (v, f) = (&self.res.defs[vd].name, &self.res.defs[fd].name);
             let (gives, takes) = (
-                self.show(&gives),
-                takes.map_or(String::new(), |t| self.show(&t)),
+                a_shown(&self.show(&gives)),
+                takes.map_or("no value".into(), |t| a_shown(&self.show(&t))),
             );
-            self.error(args[1].value.span, Code::Gpu, format!("`{f}` takes a `{takes}`, and `{v}` gives a `{gives}`: a fragment fn takes what the vertex fn gives (spec 15.3)"));
+            self.error(args[1].value.span, Code::Gpu, format!("`{f}` takes {takes}, and `{v}` gives {gives}: a fragment fn takes what the vertex fn gives (spec 15.3)"));
         }
         self.pipelines.insert((span.start, span.end), (vd, fd));
         let nothing = self.builtin_ty("NoInput");
@@ -258,8 +259,8 @@ impl Checker<'_> {
             if inputs[2] == nothing {
                 inputs[2] = shared.clone();
             } else if inputs[2] != *shared {
-                let (v, s) = (self.show(&inputs[2]), self.show(shared));
-                self.error(args[1].value.span, Code::Gpu, format!("the vertex fn takes a shared `{v}` and the fragment fn a `{s}`: a draw has one value shared by both (spec 15.3)"));
+                let (v, s) = (self.show(&inputs[2]), a_shown(&self.show(shared)));
+                self.error(args[1].value.span, Code::Gpu, format!("the vertex fn takes a shared `{v}` and the fragment fn {s}: a draw has one value shared by both (spec 15.3)"));
             }
         }
         inputs.push(match after.contains(&texture) || after.contains(&list) {
@@ -325,9 +326,15 @@ impl Checker<'_> {
                 .iter()
                 .any(|a| a.name.as_ref().is_some_and(|n| n.name == name));
             if inputs.get(k).is_some_and(|t| *t != nothing) && !given {
-                let t = self.show(&inputs[k]);
+                let t = a_shown(&self.show(&inputs[k]));
                 let who = if k == 3 { "fragment" } else { "vertex" };
-                self.error(span, Code::Gpu, format!("this pipeline's {who} fn takes a `{t}` too: give it as `{name}:` (spec 15.3)"));
+                self.error(
+                    span,
+                    Code::Gpu,
+                    format!(
+                        "this pipeline's {who} fn takes {t} too: give it as `{name}:` (spec 15.3)"
+                    ),
+                );
             }
         }
     }

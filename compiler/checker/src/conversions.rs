@@ -30,7 +30,8 @@ pub(crate) fn reads_as(text: &str, p: Prim) -> bool {
     }
 }
 
-/// `-12.50`, `1_000`, `2.5e-3`: what `Decimal` reads.
+/// `-12.50`, `1_000`, `2.5e-3`: what `Decimal` reads. An exponent past
+/// 10,000 either way isn't (spec 2.1), as `json::exponent_fits` has it.
 fn is_decimal(s: &str) -> bool {
     let s = s.replace('_', "");
     let (number, exponent) = match s.split_once(['e', 'E']) {
@@ -43,7 +44,10 @@ fn is_decimal(s: &str) -> bool {
     !(int.is_empty() && frac.is_empty())
         && all(int)
         && all(frac)
-        && exponent.is_none_or(|e| e.parse::<i32>().is_ok())
+        && exponent.is_none_or(|e| {
+            e.parse::<i32>()
+                .is_ok_and(|e| (-10_000..=10_000).contains(&e))
+        })
 }
 
 /// Whether `e` is a number written with a point whose nearest float is
@@ -168,6 +172,7 @@ impl Checker<'_> {
                     text.span,
                     Code::TypeMismatch, format!("`{literal}` is not a valid {name}, so `{name}(\"{literal}\")` would always fail. Text in a `let` is read while the program runs: `let text = \"{literal}\"`, then `{name}(text) catch …` (spec 2.1)"),
                 );
+                return Ty::Error;
             }
             return Ty::Prim(p);
         }

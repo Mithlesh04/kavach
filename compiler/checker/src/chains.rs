@@ -26,8 +26,9 @@ impl Checker<'_> {
                 // `a < b` calls `a`'s method, as it does alone (2.16).
                 Some(given) => {
                     if self.inf.resolve(&given) != bool {
-                        let (o, given) = (op.as_str(), self.show(&given));
-                        self.error(left.span, Code::Operators, format!("`{o}` gives a `{given}` here, not a `Bool`, so it can't be in a chain: compare each pair on its own (spec 1.8)"));
+                        let (o, given) =
+                            (op.as_str(), crate::op_impls::a_shown(&self.show(&given)));
+                        self.error(left.span, Code::Operators, format!("`{o}` gives {given} here, not a `Bool`, so it can't be in a chain: compare each pair on its own (spec 1.8)"));
                         return bool;
                     }
                     // With `Compare<Other, Bool>`, `x` has a type of its own.

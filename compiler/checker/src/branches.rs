@@ -195,6 +195,18 @@ impl Checker<'_> {
             } else if let Some(lifted) = self.with_none(&result, &t) {
                 // `none` in one branch makes the whole optional (spec 2.7).
                 result = lifted;
+            } else if matches!(t, Ty::Unit) || matches!(self.inf.shallow(&result), Ty::Unit) {
+                // An assignment, or a call that gives nothing (spec 4.3).
+                let given = match t {
+                    Ty::Unit => self.show(&result),
+                    _ => self.show(&t),
+                };
+                self.error(
+                    e.span,
+                    Code::NoValue,
+                    format!("one branch gives `{given}` and another gives no value, such as an assignment or a call that returns nothing: end each branch with a value"),
+                );
+                return Ty::Error;
             } else {
                 let (a, b) = (self.show(&result), self.show(&t));
                 let help = self.branches_help(&a, &b);

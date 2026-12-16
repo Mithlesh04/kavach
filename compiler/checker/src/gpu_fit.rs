@@ -9,6 +9,7 @@ use crate::checker::Checker;
 use crate::decl_info::FnSig;
 use crate::gpu::gpu_item;
 use crate::gpu_walk::Walk;
+use crate::op_impls::a_shown;
 use crate::ty::Ty;
 use kavach_ast::{File, FnDecl, ItemKind};
 use kavach_resolver::DefId;
@@ -58,12 +59,16 @@ impl Checker<'_> {
         for (p, info) in typed.zip(&sig.params) {
             let t = self.inf.resolve(&info.ty);
             if !gpu_item(self, &t) {
-                return Some(format!("it takes `{}`, a `{}`", p.name.name, self.show(&t)));
+                return Some(format!(
+                    "it takes `{}`, {}",
+                    p.name.name,
+                    a_shown(&self.show(&t))
+                ));
             }
         }
         let ret = self.inf.resolve(&sig.ret);
         if !gpu_item(self, &ret) {
-            return Some(format!("it gives a `{}`", self.show(&ret)));
+            return Some(format!("it gives {}", a_shown(&self.show(&ret))));
         }
         let mut walk = Walk::new(types, none);
         if let Some(body) = &f.body {
