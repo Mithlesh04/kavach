@@ -6,7 +6,7 @@
 # machine's system (kavach, the plugins' host, the runtime library) into
 # one file: each crate's name, version, licence, repository and licence
 # files, a text used by several once. Fails when a crate's source folder
-# isn't found, or its licence is missing or only a GPL.
+# isn't found, its licence is missing or only a GPL, or it has no text.
 #
 #   powershell -File scripts/list-licenses.ps1 <file>     (twin: list-licenses.sh)
 param([Parameter(Mandatory = $true)][string]$Out)
@@ -30,7 +30,7 @@ try {
     $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
     $registry = Join-Path $cargo "registry\src"
     $known = @{}
-    $list = New-Object Text.StringBuilder
+    $raw = @()
     $texts = New-Object Text.StringBuilder
     $bare = @()
     $sha = [Security.Cryptography.SHA256]::Create()
@@ -60,13 +60,36 @@ try {
             }
             if ($mine -notcontains $known[$sum]) { $mine += $known[$sum] }
         }
-        $which = $mine -join ", "
-        if (-not $which) {
-            $which = "none: its source has no licence file"
+        $authors = "not named in its Cargo.toml"
+        if (-not $mine) {
             $bare += "$crate | $licence"
+            $toml = [IO.File]::ReadAllText("$dir\Cargo.toml")
+            if ($toml -match '(?ms)^authors = \[(.*?)\]') {
+                $authors = ([regex]::Matches($Matches[1], '"([^"]*)"') | ForEach-Object { $_.Groups[1].Value }) -join ", "
+            }
         }
-        if (-not $repo) { $repo = "no repository named" }
-        [void]$list.Append("$crate | $licence | $repo | $which`n")
+        $raw += [pscustomobject]@{ Crate = $crate; Licence = $licence; Repo = $repo; Texts = $mine -join ", "; Authors = $authors }
+    }
+
+    # A crate with no licence file takes the texts of one from the same
+    # repository under the same licence, else those of one under its licence:
+    # Apache-2.0 where it may choose, as that asks for no copyright line.
+    $list = New-Object Text.StringBuilder
+    foreach ($c in $raw) {
+        $which = $c.Texts
+        if (-not $which) {
+            $near = $raw | Where-Object { $_.Texts -and $c.Repo -and $_.Repo -ceq $c.Repo -and $_.Licence -ceq $c.Licence } | Select-Object -First 1
+            if ($near) {
+                $which = "$($near.Texts) (no file of its own; from $($near.Crate), of the same repository)"
+            } else {
+                $want = if ($c.Licence -match 'Apache-2\.0' -and $c.Licence -notmatch 'WITH') { "Apache-2.0" } else { $c.Licence }
+                $alike = $raw | Where-Object { $_.Texts -and $_.Licence -ceq $want } | Select-Object -First 1
+                if (-not $alike) { throw "no licence text for $($c.Crate), under $($c.Licence)" }
+                $which = "$($alike.Texts) (no file of its own; $want, the text as in $($alike.Crate); authors: $($c.Authors))"
+            }
+        }
+        $home_page = if ($c.Repo) { $c.Repo } else { "no repository named" }
+        [void]$list.Append("$($c.Crate) | $($c.Licence) | $home_page | $which`n")
     }
     $head = @"
 The licences of the $($set.Count) Rust crates, and the C libraries in them, that
@@ -77,6 +100,10 @@ texts, which follow the list. Where a licence gives a choice with "OR",
 Kavach takes the one that isn't a GPL: HIDAPI (in sdl3-src) and zstd (in
 zstd-sys) are used under their BSD licences. The Rust standard library is
 under MIT OR Apache-2.0: https://github.com/rust-lang/rust
+
+Some crates have no licence file in their source. They point to the text of
+a crate from the same repository, or to the same licence's text in another
+crate, with their own authors named here.
 
 
 "@.Replace("`r", "")

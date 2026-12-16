@@ -7,7 +7,7 @@
 # machine's system (kavach, the plugins' host, the runtime library) into
 # one file: each crate's name, version, licence, repository and licence
 # files, a text used by several once. Fails when a crate's source folder
-# isn't found, or its licence is missing or only a GPL.
+# isn't found, its licence is missing or only a GPL, or it has no text.
 #
 #   sh scripts/list-licenses.sh <file>     (twin: list-licenses.ps1)
 set -e
@@ -63,12 +63,36 @@ while IFS='|' read -r crate licence home; do
         fi
         case ", $texts, " in *", $n, "*) ;; *) texts="${texts:+$texts, }$n" ;; esac
     done < "$tmp/files"
+    authors=""
     if [ -z "$texts" ]; then
-        texts="none: its source has no licence file"
         echo "$crate | $licence" >> "$tmp/bare"
+        authors=$(awk '/^authors = \[/ { on = 1 } on { print } on && /\]/ { exit }' "$dir/Cargo.toml" | grep -o '"[^"]*"' |
+            tr -d '"' | paste -sd, - | sed 's/,/, /g')
     fi
-    echo "$crate | $licence | ${home:-no repository named} | $texts" >> "$tmp/list"
+    echo "$crate|$licence|$home|$texts|${authors:-not named in its Cargo.toml}" >> "$tmp/raw"
 done < "$tmp/crates"
+
+# A crate with no licence file takes the texts of one from the same
+# repository under the same licence, else those of one under its licence:
+# Apache-2.0 where it may choose, as that asks for no copyright line.
+awk -F'|' '
+    NR == FNR {
+        if ($4 == "") next
+        if ($3 != "" && !(($3, $2) in near)) { near[$3, $2] = $4; who[$3, $2] = $1 }
+        if (!($2 in alike)) { alike[$2] = $4; whose[$2] = $1 }
+        next
+    }
+    {
+        texts = $4
+        if (texts == "" && ($3, $2) in near)
+            texts = near[$3, $2] " (no file of its own; from " who[$3, $2] ", of the same repository)"
+        if (texts == "") {
+            want = ($2 ~ /Apache-2\.0/ && $2 !~ /WITH/) ? "Apache-2.0" : $2
+            if (!(want in alike)) { print "error: no licence text for " $1 ", under " $2 > "/dev/stderr"; exit 1 }
+            texts = alike[want] " (no file of its own; " want ", the text as in " whose[want] "; authors: " $5 ")"
+        }
+        print $1 " | " $2 " | " ($3 == "" ? "no repository named" : $3) " | " texts
+    }' "$tmp/raw" "$tmp/raw" > "$tmp/list"
 
 count=$(wc -l < "$tmp/crates" | tr -d ' ')
 {
@@ -81,6 +105,10 @@ texts, which follow the list. Where a licence gives a choice with "OR",
 Kavach takes the one that isn't a GPL: HIDAPI (in sdl3-src) and zstd (in
 zstd-sys) are used under their BSD licences. The Rust standard library is
 under MIT OR Apache-2.0: https://github.com/rust-lang/rust
+
+Some crates have no licence file in their source. They point to the text of
+a crate from the same repository, or to the same licence's text in another
+crate, with their own authors named here.
 
 EOF
     cat "$tmp/list" "$tmp/texts"
