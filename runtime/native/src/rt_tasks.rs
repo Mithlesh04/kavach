@@ -304,7 +304,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
     // and the provided values (3.12), copied for another thread.
     let scopes = crate::rt_scopes::inherited(ahead || away.is_some());
     // And runs inside the agent running where it was spawned (spec 8.3).
-    let agent = crate::rt_inside::inherited();
+    let agent = crate::rt_inside::inherited(ahead || away.is_some());
     let ty = type_of(code);
     let returned = owner_flag();
     // The program's task object; the runtime's own, which the join of

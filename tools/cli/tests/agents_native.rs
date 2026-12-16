@@ -163,3 +163,26 @@ approval needed by finance: Payments.refund(order_id: 2, amount: 70, card: <secr
     std::fs::remove_dir_all(&interp).unwrap();
     std::fs::remove_dir_all(&native).unwrap();
 }
+
+/// A handler's tasks on every core (`spawn cores`) each have the agent as
+/// their own: in 1.0.0 they counted one record's references at the same
+/// time, and 2 of 3 such runs crashed.
+#[test]
+fn a_handlers_tasks_run_on_every_core() {
+    const SMALL: &str = include_str!(
+        "../../../tests/conformance/08-capabilities/a-handler-spawns-on-every-core.kav"
+    );
+    let text = (SMALL.replace("in 0..20 {", "in 0..300 {")).replace("all(100)", "all(200)");
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-agent-cores-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("desk.kav"), text).unwrap();
+    for _ in 0..4 {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        cmd.current_dir(&dir).args(["run", "--native", "desk.kav"]);
+        let out = cmd.output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "60000\n", "{err}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

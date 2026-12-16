@@ -99,9 +99,10 @@ pub(crate) fn swap(agents: Vec<Inside>) -> Vec<Inside> {
 }
 
 /// What a new task starts inside: the running agent, with a reference for
-/// the task.
-pub(crate) fn inherited() -> Option<Inside> {
-    let given = top(|t| {
+/// the task; a copy of its record for a task on `another_thread`, as
+/// reference counts aren't atomic.
+pub(crate) fn inherited(another_thread: bool) -> Option<Inside> {
+    let mut given = top(|t| {
         // What a call's implementation spawns isn't the event's.
         let place = match t.journaled.is_empty() {
             true => t.place.spawn(),
@@ -114,7 +115,12 @@ pub(crate) fn inherited() -> Option<Inside> {
             ..t.clone()
         }
     })?;
-    retain(given.agent);
+    if another_thread {
+        let ty = crate::heap::obj(given.agent).ty();
+        given.agent = crate::send::copy(given.agent as u64, ty) as i64;
+    } else {
+        retain(given.agent);
+    }
     Some(given)
 }
 

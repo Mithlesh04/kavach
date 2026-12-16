@@ -1,0 +1,36 @@
+// Rule: a handler's tasks may run on every core (`spawn cores`), and their calls go to the agent's implementations as any others do.
+// Spec: 8.3, 9.1
+// expect output: 2000
+
+type PayError = Declined | Denied(reason: String)
+
+capability Pay {
+    fn refund(n: Int) -> Int ! PayError {
+        n
+    }
+}
+
+agent Desk {
+    can Pay
+
+    on all(count: Int) -> Int ! Error {
+        let tasks: [Task<Int>] = []
+        for _ in 0..count {
+            tasks.push(spawn cores Pay.refund(1))
+        }
+        let sum = 0
+        for t in tasks {
+            sum += try Pay.refund(try t.wait())
+        }
+        sum
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start()
+    let sum = 0
+    for _ in 0..20 {
+        sum += try desk.all(100)
+    }
+    print(sum)
+}
