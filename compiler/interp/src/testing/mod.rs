@@ -7,6 +7,7 @@
 //! or broken invariant is a failure, shrunk to the smallest input, saved
 //! as a found case and shown with fix suggestions.
 
+mod decimals;
 pub(crate) mod explore;
 mod explore_report;
 mod fill;

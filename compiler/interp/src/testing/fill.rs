@@ -54,7 +54,7 @@ pub(super) fn gen_for(t: &Ty) -> Option<Gen> {
         Ty::Prim(Prim::String) => Gen::Str,
         Ty::Prim(Prim::Float) => Gen::Float,
         Ty::Prim(Prim::Float32) => Gen::Float32,
-        Ty::Prim(Prim::Decimal) => Gen::Decimal,
+        Ty::Prim(p @ (Prim::Decimal | Prim::Places(..))) => Gen::Decimal(*p),
         Ty::Prim(Prim::Bool) => Gen::Bool,
         Ty::Prim(Prim::Char) => Gen::Char,
         Ty::Prim(p) => Gen::Int(*p),

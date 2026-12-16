@@ -11,7 +11,6 @@ use crate::value::{Field, Value};
 use kavach_ast::{Span, TypeBody, TypeExpr, TypeKind};
 use kavach_checker::Prim;
 use kavach_resolver::{DefId, DefKind};
-use kavach_runtime_core::Decimal;
 use std::rc::Rc;
 
 pub(crate) use super::rng::Rng;
@@ -23,7 +22,8 @@ pub(crate) enum Gen {
     Float,
     /// A `Float32`: a float, not a whole number of that type.
     Float32,
-    Decimal,
+    /// `Decimal`, or a `Decimal<digits: d, places: p>` (spec 2.1).
+    Decimal(Prim),
     Bool,
     Char,
     Str,
@@ -85,7 +85,8 @@ impl<'a> Interp<'a> {
                         ("Bytes", []) => Gen::Bytes,
                         ("Float", []) => Gen::Float,
                         ("Float32", []) => Gen::Float32,
-                        ("Decimal", []) => Gen::Decimal,
+                        ("Decimal", []) => Gen::Decimal(Prim::Decimal),
+                        ("Decimal", numbers) => Gen::Decimal(self.places_in(numbers)?),
                         ("Bool", []) => Gen::Bool,
                         ("Char", []) => Gen::Char,
                         ("List", [t]) => Gen::List(Box::new(self.gen_of(t)?)),
@@ -177,25 +178,12 @@ impl<'a> Interp<'a> {
                     None => (rng.range(-1_000_000, 1_000_000) as f64 / 100.0) as f32,
                 })
             }
-            Gen::Decimal => {
-                let mut edges: Vec<String> =
-                    ["0", "1", "-1", "0.01", "0.1", "123.456", "999999999999.99"]
-                        .iter()
-                        .map(|s| s.to_string())
-                        .collect();
-                edges.extend(
-                    near.iter()
-                        .flat_map(|n| [n - 1, *n, n.saturating_add(1)])
-                        .map(|n| n.to_string()),
-                );
-                let text = match edge(edges.len()) {
-                    Some(i) => edges[i].clone(),
-                    None => {
-                        let units = rng.range(-1_000_000, 1_000_000);
-                        format!("{}.{:02}", units, rng.below(100))
-                    }
+            Gen::Decimal(p) => {
+                let at = match pick {
+                    Pick::Edge(i) => Some(i),
+                    Pick::Random => None,
                 };
-                Value::Decimal(Decimal::parse(&text).unwrap_or(Decimal::from_int(0)))
+                super::decimals::generate(*p, at, near, rng)
             }
             Gen::Bool => Value::Bool(match edge(2) {
                 Some(i) => i == 1,

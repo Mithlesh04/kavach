@@ -462,3 +462,42 @@ agent Desk {
         assert!(!out.contains("never asked"), "seed {seed}: {out}");
     }
 }
+
+/// A limited number in what `ask` answers (spec 2.1) is generated as any
+/// other, and always fits its type.
+#[test]
+fn limited_numbers_are_answered() {
+    let src = "type Plan {
+    refund: Decimal<digits: 8, places: 2>
+    tiny: Decimal<digits: 2, places: 2>
+    share: Int<range: 1..=100>
+    code: UInt<bits: 12>
+    fee: Fee
+}
+type Fee = distinct Decimal<digits: 4, places: 1>
+
+fn kept(x: Decimal<digits: 5, places: 2>) -> Decimal
+    ensure result <= 999.99 and result >= -999.99 and result.round(2) == result
+{
+    Decimal(x)
+}
+
+agent Desk {
+    can Ai
+
+    on ask_back(note: String) -> Decimal ! Error {
+        const plan = try ask<Plan>(`Refund? {note}`)
+        const refund = Decimal(plan.refund)
+        assert refund <= 999_999.99 and refund >= -999_999.99 and refund.round(2) == refund
+        assert Decimal(plan.tiny) < 1 and Decimal(plan.tiny) > -1
+        assert plan.share >= 1 and plan.share <= 100 and plan.code <= 4095
+        refund
+    }
+}
+";
+    let compiled = kavach_driver::compile(src, "desk.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default()).stdout;
+    assert!(out.contains("Desk   200 scenarios   ✓"), "{out}");
+    assert!(out.contains("✓ kept  200 cases"), "{out}");
+}
