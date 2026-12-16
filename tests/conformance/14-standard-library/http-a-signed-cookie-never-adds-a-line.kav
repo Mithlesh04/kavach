@@ -1,0 +1,24 @@
+// Rule: a signed cookie goes through `http.set_cookie` as any other: one whose value holds a line break, a `;` or a space is `BadMessage`, so it can't add a header or an attribute to the answer.
+// Spec: 14.11.8, 14.11
+// expect output: the value of cookie user holds a character a cookie can't hold
+// expect output: the value of cookie user holds a character a cookie can't hold
+// expect output: the value of cookie user holds a character a cookie can't hold
+// expect output: sent: user
+
+use std.http
+
+fn header(value: String, secret key: String) -> String {
+    const cookie = http.sign_cookie(Cookie(name: "user", value: value), key)
+    const h = http.set_cookie(cookie) catch e => match e {
+        HttpError.BadMessage(reason) => return reason,
+        _ => return "another error",
+    }
+    `sent: {h.value[:h.value.index_of("=") ?? 0]}`
+}
+
+fn main() {
+    const key = "0123456789abcdef".repeat(2)
+    for value in [`anna\u{D}\nx-evil: 1`, "anna; Path=/admin", "anna liam", "anna"] {
+        print(header(value, key))
+    }
+}
