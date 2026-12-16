@@ -154,10 +154,24 @@ struct Breaks<'l> {
 
 impl VisitMut for Breaks<'_> {
     fn stmt(&mut self, s: &mut Stmt) {
-        let own = matches!(s.kind, StmtKind::While { .. } | StmtKind::For { .. });
-        self.inside += u32::from(own);
-        walk_stmt(self, s);
-        self.inside -= u32::from(own);
+        // A loop's own test, range or list isn't inside it (spec 4.6): a
+        // `break` there leaves the loop around it.
+        let (head, body) = match &mut s.kind {
+            StmtKind::While { cond, body, .. } => (cond, body),
+            StmtKind::For {
+                place, iter, body, ..
+            } => {
+                if let Some(n) = place.as_mut().and_then(|p| p.count.as_mut()) {
+                    self.expr(n);
+                }
+                (iter, body)
+            }
+            _ => return walk_stmt(self, s),
+        };
+        self.expr(head);
+        self.inside += 1;
+        walk_block(self, body);
+        self.inside -= 1;
     }
 
     fn expr(&mut self, e: &mut Expr) {

@@ -1,0 +1,33 @@
+// Rule: A function with `->` can't end with a `while true` or an endless `for` that a `break` in the test, range or list of a loop inside it leaves.
+// Spec: 4.1, 4.6
+// expect compile error
+
+fn by_test(n: Int) -> Int {       // error: `by_test` must return `Int`, but its last line has no value
+    let i = 0
+    while true {
+        while (if i > n { break } else { i % 3 < 2 }) {
+            i += 1
+        }
+        i += 1
+    }
+}
+
+fn by_range(n: Int) -> Int {      // error: `by_range` must return `Int`, but its last line has no value
+    for i in 0..infinity {
+        for j in (if i > n { break } else { 0 })..2 {
+            if j > n { return j }
+        }
+    }
+}
+
+fn by_list(n: Int) -> Int {       // error: `by_list` must return `Int`, but its last line has no value
+    while true {
+        for x in (if n > 3 { break } else { [n] }) {
+            return x
+        }
+    }
+}
+
+fn main() {
+    print(by_test(4) + by_range(1) + by_list(1))
+}

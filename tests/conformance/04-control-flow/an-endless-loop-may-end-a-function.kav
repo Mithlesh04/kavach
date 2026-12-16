@@ -3,6 +3,7 @@
 // expect output: 4
 // expect output: 6
 // expect output: 3
+// expect output: 8
 // expect output: 10
 // expect output: small
 // expect output: 5
@@ -34,6 +35,18 @@ fn summed(n: Int) -> Int {
     }
 }
 
+// A `continue` in the test of a loop inside goes on with the endless one.
+fn went_on(n: Int) -> Int {
+    let i = 0
+    while true {
+        i += 1
+        if i > n + 1 { return i }
+        while (if i < n { continue } else { i < n + 2 }) {
+            i += 1
+        }
+    }
+}
+
 fn in_a_branch(n: Int) -> Int {
     let m = n
     if n > 9 {
@@ -58,6 +71,7 @@ fn main() {
     print(root_over(9))
     print(even_from(5))
     print(summed(3))
+    print(went_on(5))
     print(in_a_branch(15))
     print(size(4))
     print(each(n => {
