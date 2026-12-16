@@ -25,9 +25,11 @@ impl<'a> Interp<'a> {
     pub(crate) fn ask(&mut self, args: Args<'a>, e: &'a Expr) -> Eval<'a> {
         let span = e.span;
         self.refuse_if_held(span)?;
-        let Some(Ty::Result(t, _)) = self.c.expr_types.get(&(span.start, span.end)).cloned() else {
+        let Some(Ty::Result(t, _)) = self.c.expr_types.get(&(span.start, span.end)) else {
             return Err(self.panic("`ask` needs the type of its answer: `ask<T>(prompt)`", span));
         };
+        // In a generic function, what this call gives its `T`.
+        let t = self.concrete(t);
         let prompt = match args.into_iter().next() {
             Some((_, Value::Str(s))) => s.to_string(),
             Some((_, v)) => v.display(),
@@ -43,8 +45,7 @@ impl<'a> Interp<'a> {
             .resolution
             .std_type("AiError")
             .map(|d| Ty::Adt(d, Vec::new()));
-        if let Some(recorded) = self.journal_recorded("Ai.ask", Some((*t).clone()), ai_error, span)
-        {
+        if let Some(recorded) = self.journal_recorded("Ai.ask", Some(t.clone()), ai_error, span) {
             return recorded;
         }
         let shown = format!("ask(\"{}\")", prompt.chars().take(60).collect::<String>());

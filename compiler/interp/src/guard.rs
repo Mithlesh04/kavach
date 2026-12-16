@@ -296,7 +296,8 @@ impl<'a> Interp<'a> {
         }
         // A `test` block's `approvals: [yes, no]` (spec 11.8): each request
         // takes the next answer; one after the last is a panic.
-        if let Some(script) = &mut self.approval_script {
+        if let Some(script) = self.approval_script.clone() {
+            let mut script = script.borrow_mut();
             (agent.guard.borrow()).step_answered(&mut c, |_| script.answer());
             if let Some(why) = script.ran_out() {
                 return Err(self.panic(why, span));

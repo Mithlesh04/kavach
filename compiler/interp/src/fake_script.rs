@@ -11,6 +11,9 @@
 use crate::interp::Interp;
 use crate::value::Value;
 
+/// A `test` block's scripted answers: those left, and how many were given.
+pub(crate) type Answers<'a> = (std::collections::VecDeque<Value<'a>>, usize);
+
 /// The capabilities a `test` block fakes (spec 11.8), `with Fs = fake`
 /// or `with Window = fake(events: [...])`, and each one's events: a
 /// window's, or the machine's changes (`System`, 14.25).
@@ -96,10 +99,12 @@ impl<'a> Interp<'a> {
         t: &kavach_checker::Ty,
         span: kavach_ast::Span,
     ) -> Option<crate::value::Eval<'a>> {
-        let (left, given) = self.ai_script.as_mut()?;
-        let given = *given;
-        let n = given - left.len() + 1;
-        let Some(answer) = left.pop_front() else {
+        let script = self.ai_script.clone()?;
+        let (n, given, answer) = {
+            let (left, given) = &mut *script.borrow_mut();
+            (*given - left.len() + 1, *given, left.pop_front())
+        };
+        let Some(answer) = answer else {
             let why = format!("the test's scripted answers ran out ({given} given)");
             return Some(Err(self.panic(why, span)));
         };

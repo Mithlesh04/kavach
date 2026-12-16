@@ -1,0 +1,46 @@
+// Rule: A `test` block's scripted answers and approvals are its tasks' too: an `ask` in a spawned task, or under `.timeout` or `within`, takes the next answer, and an agent's request in one the next `yes` or `no`.
+// Spec: 11.8, 9.6
+// expect test pass
+
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(amount: Int) -> Int ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, amount: Int) -> Int ! PaymentError {
+        amount
+    }
+}
+
+agent Bot {
+    can Payments.refund
+    approve Payments.refund when amount > 50 by "finance"
+
+    on refund(amount: Int) -> Int ! PaymentError {
+        try Payments.refund(amount)
+    }
+}
+
+fn rate(review: String) -> Int ! AiError uses Ai {
+    try ask<Int>(`Stars for: {review}`)
+}
+
+test "asks in tasks" uses Ai with Ai = fake(answers: [5, 2, 4, AiError.Overloaded(message: "busy")]) {
+    assert (try rate("soda").timeout(5.seconds)) == 5
+    const limited = spawn rate("muffin") within 5.seconds
+    assert (try limited.wait()) == 2
+    const plain = spawn rate("tea")
+    assert (try plain.wait()) == 4
+    const busy = spawn rate("cake")
+    assert (busy.wait() catch _ => -1) == -1
+}
+
+test "approvals in tasks" uses Payments approvals: [yes, no] {
+    const bot = Bot.start(Payments: FakePayments())
+    const first = spawn bot.refund(80)
+    assert (try first.wait()) == 80
+    const second = spawn bot.refund(90)
+    assert (second.wait() catch _ => 0) == 0
+}

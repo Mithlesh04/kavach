@@ -12,6 +12,7 @@ use kavach_ast::*;
 use kavach_checker::Prim;
 use kavach_driver::Compiled;
 use kavach_resolver::DefId;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -103,14 +104,15 @@ pub(crate) struct Interp<'a> {
     /// `main`.
     pub(crate) entry: Option<String>,
     /// A `test` block's scripted answers, `with Ai = fake(answers: [...])`
-    /// (spec 11.8): those left, and how many were given.
-    pub(crate) ai_script: Option<(std::collections::VecDeque<Value<'a>>, usize)>,
+    /// (spec 11.8): those left, and how many were given. The tasks the
+    /// test spawns take theirs from the same ones.
+    pub(crate) ai_script: Option<Rc<RefCell<crate::fake_script::Answers<'a>>>>,
     /// What the running `test` block scripted for its fake window, as
     /// text, for native code if it reaches C (spec 11.2).
     pub(crate) native_script: String,
     /// A `test` block's answers to approval requests, `approvals: [yes,
-    /// no]` (spec 11.8).
-    pub(crate) approval_script: Option<kavach_runtime_core::agents::ScriptedApprovals>,
+    /// no]` (spec 11.8), its tasks' too.
+    pub(crate) approval_script: Option<Rc<RefCell<kavach_runtime_core::agents::ScriptedApprovals>>>,
     /// The scenario an agent's exploration runs now (spec 11.6).
     pub(crate) scene: Option<crate::testing::explore::Scene>,
     /// Running a generated test: the terminal gives no input.

@@ -1,0 +1,27 @@
+// Rule: `ask<T>` in a generic function answers with the type the call gives `T`, written there or found from its arguments, through several functions and with `T`'s own limits.
+// Spec: 8.4, 2.9, 11.8
+// expect test pass
+
+type Verdict {
+    approve: Bool
+}
+
+fn ask_for<T>(prompt: String) -> T ! AiError uses Ai {
+    try ask<T>(prompt)
+}
+
+fn all<T>(prompt: String) -> [T] ! AiError uses Ai {
+    try ask_for<[T]>(prompt)
+}
+
+fn ask_or<T>(prompt: String, fallback: T) -> T uses Ai {
+    ask<T>(prompt) catch _ => fallback
+}
+
+test "each gets its type" uses Ai with Ai = fake(answers: [5, Verdict(approve: true), ["a", "b"], 4095, AiError.Overloaded(message: "busy")]) {
+    assert (try ask_for<Int>("How many?")) == 5
+    assert (try ask_for<Verdict>("Refund?")).approve
+    assert (try all<String>("Which?")) == ["a", "b"]
+    assert (try ask_for<UInt<bits: 12>>("What reading?")) == 4095
+    assert ask_or("How long?", 7) == 7
+}

@@ -12,6 +12,8 @@ use crate::value::{Flow, Value};
 use kavach_ast::ItemKind;
 use kavach_runtime_core::agents::ScriptedApprovals;
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// The tests, examples and generated cases running now: their numbers,
@@ -214,7 +216,7 @@ impl<'a> Interp<'a> {
                             if capability == "Ai" {
                                 let answers = i.answers_of(e)?;
                                 let given = answers.len();
-                                i.ai_script = Some((answers.into(), given));
+                                i.ai_script = Some(Rc::new(RefCell::new((answers.into(), given))));
                                 continue;
                             }
                             let events = i.eval(e)?;
@@ -236,11 +238,12 @@ impl<'a> Interp<'a> {
                         let world = std::rc::Rc::new(std::cell::RefCell::new(world));
                         let outer = i.fake.replace(world);
                         // `approvals: [yes, no]` (spec 11.8).
-                        i.approval_script = t.approvals.as_deref().map(ScriptedApprovals::new);
+                        i.approval_script = (t.approvals.as_deref())
+                            .map(|a| Rc::new(RefCell::new(ScriptedApprovals::new(a))));
                         let mut ran = i.given_body(&impls, &t.body).map(|_| true);
                         i.test_impls.clear();
                         let script = i.approval_script.take();
-                        if let Some(why) = script.and_then(|s| s.unfinished())
+                        if let Some(why) = script.and_then(|s| s.borrow().unfinished())
                             && !matches!(ran, Err(Flow::Panic(..)))
                         {
                             ran = Err(i.panic(why, t.body.span));

@@ -367,9 +367,10 @@ impl<'a> Interp<'a> {
             std_modules: self.std_modules.clone(),
             args: self.args.clone(),
             entry: None,
-            ai_script: None,
+            // A `test` block's scripts are its tasks' too (spec 11.8).
+            ai_script: self.ai_script.clone(),
             native_script: String::new(),
-            approval_script: None,
+            approval_script: self.approval_script.clone(),
             scene: None,
             testing: self.testing,
             fake_ai: self.fake_ai,
