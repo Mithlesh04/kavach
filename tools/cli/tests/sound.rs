@@ -167,8 +167,12 @@ fn a_six_channel_sound_plays_on_the_output_chosen() {
 
 const FED: &str = "use std.audio
 
+fn samples(n: Int) -> [Float32] {
+    (0..n).map(_ => Float32(0.0))
+}
+
 fn block(frames: Int) -> [Float32] {
-    (0..frames * 2).map(_ => Float32(0.0))
+    samples(frames * 2)
 }
 
 fn main() uses Audio {
@@ -197,7 +201,7 @@ fn main() uses Audio {
     print(other.room())
     played.stop()
     out.stop()
-    out.feed([Float32(0.5)])
+    out.feed(samples(1))
 }
 ";
 
