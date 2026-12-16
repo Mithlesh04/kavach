@@ -55,6 +55,7 @@ impl Checker<'_> {
             std_contracts: HashMap::new(),
             records: HashMap::new(),
             hidden: Vec::new(),
+            rates: HashMap::new(),
             known_calls: Vec::new(),
             written: RefCell::new(Vec::new()),
             errors: Vec::new(),
@@ -119,6 +120,8 @@ struct Known<'c, 'r> {
     /// The `const`s a test that may leave the function asks about, known
     /// no more until its end (`walk.rs`).
     hidden: Vec<(DefId, Holds)>,
+    /// The `const`s that name a rate rounded too early.
+    rates: HashMap<DefId, lost_fractions::NamedRate>,
     errors: Vec<(Span, String)>,
     warnings: Vec<(Span, String)>,
 }

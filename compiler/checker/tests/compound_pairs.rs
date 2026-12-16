@@ -183,7 +183,7 @@ fn a_short_form_is_refused_exactly_where_its_long_form_is() {
             }
         }
     }
-    let files: Vec<&[Pair]> = pairs.chunks(90).collect();
+    let files: Vec<&[Pair]> = pairs.chunks(600).collect();
     let next = std::sync::atomic::AtomicUsize::new(0);
     let found = std::sync::Mutex::new(Vec::new());
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get().min(8));

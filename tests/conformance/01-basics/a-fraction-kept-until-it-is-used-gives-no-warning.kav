@@ -1,6 +1,8 @@
 // Rule: A whole part that is meant, a plain `Decimal`, a known rate that fits its places and a division done last give no warning about a lost fraction.
 // Spec: 1.8, 2.1
 // expect output: 3.0 3.5 82.5000 82.5 500.0 41.25
+// expect output: 333.33 999.99 0.08 1080.00 1500.0 676.66
+// expect output: 0.08 true
 
 fn main() {
     const a = 7
@@ -11,4 +13,16 @@ fn main() {
     const half: Decimal<digits: 10, places: 2> = 50
     const whole = Float(a.div_floor(2))
     print(whole, Float(a) / 2, net * (vat / 100), price * tax / 100, price * (half / 100), price * tax / 200)
+    // A third of a price is an amount, rounded on purpose; a rate that is
+    // shown too is what it says; and 1 + 0.50 is exact.
+    const each = price / 3
+    const rate = tax / 100
+    print(each, each * 3, rate, price + price * rate, price * (1 + half / 100), (5 + price / 3) * 2)
+    // Shown, and multiplied in a test that runs again each round.
+    const share = tax / 100
+    let limit: Decimal<digits: 10, places: 2> = 0
+    while price * share > limit {
+        limit += 80
+    }
+    print(share, limit == 80)
 }

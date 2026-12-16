@@ -92,6 +92,9 @@ impl VisitMut for Known<'_, '_> {
                 if let (Some(v), Some(d)) = (known, def) {
                     self.consts.insert(d, v);
                 }
+                if let Some(d) = def {
+                    self.rate_named(id, d, value);
+                }
             }
             StmtKind::Assign { target, op, value } => {
                 if op.binary() == Some(BinaryOp::Mul) {
@@ -175,6 +178,11 @@ impl VisitMut for Known<'_, '_> {
                 self.each_round(|k| k.list_method(e, callee, args));
                 self.clamp(e, callee, args);
                 self.converted_division(e, callee, args);
+                if let (ExprKind::Field { base, name, .. }, [by]) = (&callee.kind, &args[..])
+                    && name.name == "mul"
+                {
+                    self.rounded_rate(base, &by.value);
+                }
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);
                 }

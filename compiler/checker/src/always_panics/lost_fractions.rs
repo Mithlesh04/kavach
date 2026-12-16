@@ -5,7 +5,8 @@
 //! Warnings about a fraction that a division loses before it is used
 //! (spec 1.8, decision 0268): `Float(a / b)` of two whole numbers, which
 //! converts what is left, and `net * (vat / 100)` in a `Decimal` with
-//! places, which rounds the rate before it multiplies.
+//! places, which rounds the rate before it multiplies: also in
+//! `net * (1 + vat / 100)`, `net.mul(vat / 100)`, and through a `const`.
 
 use super::Known;
 use crate::constants::Exact;
@@ -13,7 +14,7 @@ use crate::number_advice::{cast, operation, text};
 use crate::ty::{Prim, Ty};
 use crate::written_places::places_of;
 use kavach_ast::*;
-use kavach_resolver::DefKind;
+use kavach_resolver::{DefId, DefKind};
 
 impl Known<'_, '_> {
     /// `Float(a / b)`, and `Float32` and `Decimal`, where a whole number is
@@ -54,34 +55,119 @@ impl Known<'_, '_> {
         self.warnings.push((e.span, message));
     }
 
-    /// `l * r`, with a side that divides in a `Decimal` with places.
+    /// `l * r`, with a side that is a rate divided in a `Decimal` with
+    /// places: `net * (vat / 100)`, `net * (1 + vat / 100)`.
     pub(super) fn rounded_rate(&mut self, l: &Expr, r: &Expr) {
-        if let Some((n, d, places)) = self.rounded_division(r) {
-            let first = multiplied(l, n);
-            self.warn_rounded(r, &operation(&first, BinaryOp::Div, d), places);
-        } else if let Some((n, d, places)) = self.rounded_division(l) {
-            let first = multiplied(n, r);
-            self.warn_rounded(l, &operation(&first, BinaryOp::Div, d), places);
+        for (x, rate, first) in [(l, r, false), (r, l, true)] {
+            if let Some(rounded) = self.rate(rate) {
+                let amount = match (first, rounded.whole) {
+                    (false, true) => after(&exactly(x), &exactly(rate)),
+                    (true, true) => after(&exactly(rate), &exactly(x)),
+                    (false, _) => multiplied(&exactly(x), &exactly(rate)),
+                    (true, _) => multiplied(&exactly(rate), &exactly(x)),
+                };
+                let fix = text(&cast(&amount, rounded.kind.name()));
+                return self.warn_rounded(&rounded, &fix);
+            }
+        }
+        for x in [l, r] {
+            self.rate_used(x);
         }
     }
 
     /// `x *= vat / 100`.
     pub(super) fn rounded_rate_assigned(&mut self, x: &Expr, value: &Expr) {
-        if let Some((n, d, places)) = self.rounded_division(value) {
-            let fix = operation(&multiplied(x, n), BinaryOp::Div, d);
-            self.warn_rounded(value, &format!("{} = {fix}", text(x)), places);
+        let Some(rounded) = self.rate(value) else {
+            return self.rate_used(value);
+        };
+        let amount = match rounded.whole {
+            true => after(&exactly(x), &exactly(value)),
+            false => multiplied(&exactly(x), &exactly(value)),
+        };
+        let fix = text(&cast(&amount, rounded.kind.name()));
+        self.warn_rounded(&rounded, &format!("{} = {fix}", text(x)));
+    }
+
+    /// The rounded rate `e` is: a division, or one with a written number
+    /// added or taken away (`1 + vat / 100`, `1 - off / 100`): 1, or any
+    /// beside a percentage.
+    fn rate(&self, e: &Expr) -> Option<Rate> {
+        if let Some(kind) = self.rounded_division(e) {
+            return Some(Rate {
+                division: e.clone(),
+                kind,
+                whole: true,
+            });
+        }
+        let ExprKind::Binary(BinaryOp::Add | BinaryOp::Sub, a, b) = &e.kind else {
+            return None;
+        };
+        let (division, beside) = match (written(a), written(b)) {
+            (true, false) => (b, a),
+            (false, true) => (a, b),
+            _ => return None,
+        };
+        // `5 + tip / 3` is an amount.
+        let one = crate::constants::const_int(beside).is_some_and(|n| n == 1.into());
+        if !one && !percent(division) {
+            return None;
+        }
+        Some(Rate {
+            kind: self.rounded_division(division)?,
+            division: (**division).clone(),
+            whole: false,
+        })
+    }
+
+    /// `const rate = vat / 100`: a rate, if each use of it multiplies. A
+    /// plain division is one only by 100, 1000, …: `total / 3` is an
+    /// amount, rounded on purpose.
+    pub(super) fn rate_named(&mut self, name: &Ident, def: DefId, value: &Expr) {
+        let Some(rounded) = self.rate(value) else {
+            return;
+        };
+        if rounded.whole && !percent(&rounded.division) {
+            return;
+        }
+        let uses = self.checker.res.uses.iter().filter(|(_, d)| **d == def);
+        let fix = format!("const {} = {}", name.name, text(&exactly(value)));
+        let left = uses.map(|(at, _)| *at).collect();
+        self.rates.insert(def, NamedRate { rounded, fix, left });
+    }
+
+    /// A side of a `*`: the last use of a named rate warns.
+    fn rate_used(&mut self, x: &Expr) {
+        let ExprKind::Name(id) = &x.kind else { return };
+        let Some(&def) = self.checker.res.uses.get(&id.span.start) else {
+            return;
+        };
+        let Some(named) = self.rates.get_mut(&def) else {
+            return;
+        };
+        // By its place, so a use walked twice counts once.
+        named.left.remove(&id.span.start);
+        if !named.left.is_empty() {
+            return;
+        }
+        if let Some(NamedRate { rounded, fix, .. }) = self.rates.remove(&def) {
+            let kind = rounded.kind.name();
+            self.warn_rounded(
+                &rounded,
+                &format!("{fix}`, and `{kind}(Decimal(x) * {})", id.name),
+            );
         }
     }
 
-    /// The sides of division `e` in a `Decimal` with places, and how many
-    /// it has: one that may be rounded. Known numbers may come out with no
+    /// The type of division `e`, a `Decimal` with places, when it may be
+    /// rounded. Known numbers may come out with no
     /// more places, and a constant of written numbers is exact or an error
     /// (`written_places.rs`).
-    fn rounded_division<'e>(&self, e: &'e Expr) -> Option<(&'e Expr, &'e Expr, u16)> {
+    fn rounded_division(&self, e: &Expr) -> Option<Prim> {
         let ExprKind::Binary(BinaryOp::Div, n, d) = &e.kind else {
             return None;
         };
-        let Some(Ty::Prim(Prim::Places(_, places))) = self.types.get(&(e.span.start, e.span.end))
+        let Some(Ty::Prim(kind @ Prim::Places(_, places))) =
+            self.types.get(&(e.span.start, e.span.end))
         else {
             return None;
         };
@@ -91,16 +177,78 @@ impl Known<'_, '_> {
                 .is_some_and(|needs| needs <= u32::from(*places)),
             _ => false,
         };
-        let written = crate::constants::const_exact(e).is_some();
-        (!fits && !written).then_some((&**n, &**d, *places))
+        (!fits && !written(e)).then_some(*kind)
     }
 
-    fn warn_rounded(&mut self, division: &Expr, fix: &str, places: u16) {
+    fn warn_rounded(&mut self, rate: &Rate, fix: &str) {
+        let Prim::Places(_, places) = rate.kind else {
+            return;
+        };
         let message = format!(
-            "`{}` is rounded to {places} places before it is multiplied, so the amount may change. Multiply first, then divide: `{fix}` (spec 2.1)",
-            text(division)
+            "`{}` is rounded to {places} places before it is multiplied, so the amount may change. Work it out in `Decimal`s, then round once: `{fix}` (spec 2.1)",
+            text(&rate.division)
         );
-        self.warnings.push((division.span, message));
+        self.warnings.push((rate.division.span, message));
+    }
+}
+
+/// A rate rounded before it multiplies: the division that rounds it, its
+/// type, and whether it is the `whole` rate.
+pub(super) struct Rate {
+    division: Expr,
+    kind: Prim,
+    whole: bool,
+}
+
+/// A rate a `const` names, what to write there, and its uses that
+/// haven't been seen to multiply.
+pub(super) struct NamedRate {
+    rounded: Rate,
+    fix: String,
+    left: std::collections::HashSet<u32>,
+}
+
+/// Whether `division` is by 100, 1000 or 10000, as a rate's is.
+fn percent(division: &Expr) -> bool {
+    let ExprKind::Binary(BinaryOp::Div, _, d) = &division.kind else {
+        return false;
+    };
+    crate::constants::const_int(d)
+        .is_some_and(|d| [100, 1000, 10_000].into_iter().any(|p: i64| d == p.into()))
+}
+
+/// Whether `e` is worked out from written numbers alone.
+fn written(e: &Expr) -> bool {
+    crate::constants::const_exact(e).is_some()
+}
+
+/// `e` worked out in plain `Decimal`s: each number in it converted, but
+/// for the written ones.
+fn exactly(e: &Expr) -> Expr {
+    match &e.kind {
+        _ if written(e) => e.clone(),
+        ExprKind::Binary(
+            op @ (BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div),
+            l,
+            r,
+        ) => Expr {
+            span: e.span,
+            kind: ExprKind::Binary(*op, Box::new(exactly(l)), Box::new(exactly(r))),
+        },
+        _ => cast(e, "Decimal"),
+    }
+}
+
+/// `l * r`, the sides of a division multiplied first: `n * x / d`.
+fn after(l: &Expr, r: &Expr) -> Expr {
+    let (n, d) = match (&l.kind, &r.kind) {
+        (_, ExprKind::Binary(BinaryOp::Div, n, d)) => (multiplied(l, n), d),
+        (ExprKind::Binary(BinaryOp::Div, n, d), _) => (multiplied(n, r), d),
+        _ => return multiplied(l, r),
+    };
+    Expr {
+        span: n.span,
+        kind: ExprKind::Binary(BinaryOp::Div, Box::new(n), d.clone()),
     }
 }
 

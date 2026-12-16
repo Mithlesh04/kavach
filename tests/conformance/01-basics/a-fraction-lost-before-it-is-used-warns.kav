@@ -7,6 +7,8 @@
 // expect output: 1080.00
 // expect output: 80.00
 // expect output: 80.00
+// expect output: 1080.00 920.00 1080.00 80.00 80.00 1080.00
+// expect output: 1082.50 917.50 1082.50 82.5 82.50 1082.50
 
 type Cart {
     total: Int
@@ -22,9 +24,28 @@ fn main() {
     print(Float(a / 2))                  // warning: write `Float(a) / 2`
     const net: Decimal<digits: 10, places: 2> = 1000
     const vat: Decimal<digits: 10, places: 2> = 8.25
-    print(net + net * (vat / 100))       // warning: Multiply first, then divide: `net * vat / 100`
-    print((vat / 100) * net)             // warning: Multiply first, then divide: `vat * net / 100`
+    print(net + net * (vat / 100))       // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(net) * Decimal(vat) / 100)`
+    print((vat / 100) * net)             // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(vat) * Decimal(net) / 100)`
     let total = net
-    total *= vat / 100                   // warning: Multiply first, then divide: `total = total * vat / 100`
+    total *= vat / 100                   // warning: then round once: `total = Decimal<digits: 10, places: 2>(Decimal(total) * Decimal(vat) / 100)`
     print(total)
+    // The same rate inside a factor, a method and a `const`.
+    const factor = 1 + vat / 100         // warning: then round once: `const factor = 1 + Decimal(vat) / 100`
+    const rate = vat / 100               // warning: then round once: `const rate = Decimal(vat) / 100`
+    const more = net * (1 + vat / 100)   // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(net) * (1 + Decimal(vat) / 100))`
+    const less = net * (1 - vat / 100)   // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(net) * (1 - Decimal(vat) / 100))`
+    const last = (vat / 100 + 1) * net   // warning: then round once: `Decimal<digits: 10, places: 2>((Decimal(vat) / 100 + 1) * Decimal(net))`
+    const tax = net.mul(vat / 100)       // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(net) * Decimal(vat) / 100)`
+    print(more, less, last, tax, net * rate, net * factor)
+    // What the warnings say to write.
+    const exact = Decimal(vat) / 100
+    const whole = 1 + Decimal(vat) / 100
+    print(
+        Decimal<digits: 10, places: 2>(Decimal(net) * (1 + Decimal(vat) / 100)),
+        Decimal<digits: 10, places: 2>(Decimal(net) * (1 - Decimal(vat) / 100)),
+        Decimal<digits: 10, places: 2>((Decimal(vat) / 100 + 1) * Decimal(net)),
+        Decimal<digits: 10, places: 2>(Decimal(net) * Decimal(vat) / 100),
+        Decimal<digits: 10, places: 2>(Decimal(net) * exact),
+        Decimal<digits: 10, places: 2>(Decimal(net) * whole),
+    )
 }
