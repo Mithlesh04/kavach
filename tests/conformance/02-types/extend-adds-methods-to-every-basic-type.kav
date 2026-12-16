@@ -1,0 +1,165 @@
+// Rule: `extend` adds methods to every basic type, called on the value, through a bound and through an interface value alike.
+// Spec: 2.5, 2.8, 2.15
+// expect output: 12/1 12/2 12/3
+// expect output: 1200/1 1200/2 1200/3
+// expect output: 120000/1 120000/2 120000/3
+// expect output: 42/1 42/2 42/3
+// expect output: 200/1 200/2 200/3
+// expect output: 60000/1 60000/2 60000/3
+// expect output: 4000000000/1 4000000000/2 4000000000/3
+// expect output: 18000000000000000000/1 18000000000000000000/2 18000000000000000000/3
+// expect output: 2.5/1 2.5/2 2.5/3
+// expect output: 0.5/1 0.5/2 0.5/3
+// expect output: 19.99/1 19.99/2 19.99/3
+// expect output: 123456789012345678901234567890/1 123456789012345678901234567890/2 123456789012345678901234567890/3
+// expect output: true/1 true/2 true/3
+// expect output: k/1 k/2 k/3
+// expect output: soda/1 soda/2 soda/3
+// expect output: Bytes(6869)/1 Bytes(6869)/2 Bytes(6869)/3
+// expect output: 7/1
+
+interface Tagged {
+    fn tagged(self, n: Int) -> String
+}
+
+extend Int8: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Int16: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Int32: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Int: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend UInt8: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend UInt16: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend UInt32: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend UInt64: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Float: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Float32: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Decimal: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend BigInt: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Bool: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Char: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend String: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+extend Bytes: Tagged {
+    fn tagged(self, n: Int) -> String {
+        `{self}/{n}`
+    }
+}
+
+fn held(t: Tagged) -> String {
+    t.tagged(3)
+}
+
+fn bound<T: Tagged>(t: T) -> String {
+    t.tagged(2)
+}
+
+fn main() {
+    const v0: Int8 = 12
+    print(v0.tagged(1), bound(v0), held(v0))
+    const v1: Int16 = 1200
+    print(v1.tagged(1), bound(v1), held(v1))
+    const v2: Int32 = 120_000
+    print(v2.tagged(1), bound(v2), held(v2))
+    const v3: Int = 42
+    print(v3.tagged(1), bound(v3), held(v3))
+    const v4: UInt8 = 200
+    print(v4.tagged(1), bound(v4), held(v4))
+    const v5: UInt16 = 60_000
+    print(v5.tagged(1), bound(v5), held(v5))
+    const v6: UInt32 = 4_000_000_000
+    print(v6.tagged(1), bound(v6), held(v6))
+    const v7: UInt64 = 18_000_000_000_000_000_000
+    print(v7.tagged(1), bound(v7), held(v7))
+    const v8: Float = 2.5
+    print(v8.tagged(1), bound(v8), held(v8))
+    const v9: Float32 = 0.5
+    print(v9.tagged(1), bound(v9), held(v9))
+    const v10: Decimal = 19.99
+    print(v10.tagged(1), bound(v10), held(v10))
+    const v11: BigInt = 123_456_789_012_345_678_901_234_567_890
+    print(v11.tagged(1), bound(v11), held(v11))
+    const v12: Bool = true
+    print(v12.tagged(1), bound(v12), held(v12))
+    const v13: Char = 'k'
+    print(v13.tagged(1), bound(v13), held(v13))
+    const v14: String = "soda"
+    print(v14.tagged(1), bound(v14), held(v14))
+    const v15: Bytes = Bytes([104, 105])
+    print(v15.tagged(1), bound(v15), held(v15))
+    // A `BigInt` small enough for an `Int` is a `BigInt` still.
+    const small: BigInt = 7
+    print(small.tagged(1))
+}

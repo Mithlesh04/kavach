@@ -11,7 +11,7 @@
 //! value and the error a failing function gives.
 
 use crate::Unsupported;
-use crate::lower::{Lowered, Lowerer, Owner};
+use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{ItemKind, Span};
 use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Stmt, Type, TypeId, type_code};
 use kavach_resolver::DefId;
@@ -59,14 +59,8 @@ impl Lowerer<'_> {
         // Whose methods the box holds: a declared type's, or a built-in
         // type's from `extend Int: Describe` (spec 2.15).
         let def = self.shapes.def_of(concrete);
-        let owner = match (def, self.shapes.shape(concrete)) {
-            (Some(def), _) => Owner::Adt(def),
-            (None, Some(Shape::Str)) => Owner::Builtin("String".into()),
-            (None, Some(Shape::Bytes)) => Owner::Builtin("Bytes".into()),
-            (None, Some(Shape::Decimal)) => Owner::Builtin("Decimal".into()),
-            (None, Some(Shape::BigInt)) => Owner::Builtin("BigInt".into()),
-            (None, None) => Owner::Builtin(crate::lower_calls::scalar_name(concrete).into()),
-            _ => return Err(cant("an interface value of this type")),
+        let Some(owner) = self.method_owner(concrete) else {
+            return Err(cant("an interface value of this type"));
         };
         // The value goes into a local once: the box's first slot and
         // every method closure hold it.

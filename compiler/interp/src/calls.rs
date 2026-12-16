@@ -373,7 +373,7 @@ impl<'a> Interp<'a> {
 pub(crate) fn type_name(v: &Value<'_>) -> Option<&'static str> {
     Some(match v {
         Value::Str(_) => "String",
-        Value::Int(_, p) => p.name(),
+        Value::Int(_, p) | Value::Wide(_, p) => p.name(),
         Value::Float(_) => "Float",
         Value::Float32(_) => "Float32",
         Value::Decimal(_) | Value::BigDecimal(_) => "Decimal",

@@ -49,6 +49,24 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// Whose methods a value of type `ty` has: a declared type's, or those
+    /// `extend` adds to a built-in type (spec 2.5). `None` for a type that
+    /// has none of its own: a list, an interface value.
+    pub(crate) fn method_owner(&self, ty: Type) -> Option<Owner> {
+        if let Some(def) = self.shapes.def_of(ty) {
+            return Some(Owner::Adt(def));
+        }
+        let name = match self.shapes.shape(ty) {
+            Some(Shape::Str) => "String",
+            Some(Shape::Bytes) => "Bytes",
+            Some(Shape::Decimal) => "Decimal",
+            Some(Shape::BigInt) => "BigInt",
+            Some(_) => return None,
+            None => crate::lower_calls::scalar_name(ty),
+        };
+        Some(Owner::Builtin(name.into()))
+    }
+
     /// Records the methods of `e` when it extends a list, map, set or
     /// ring; false for any other extend.
     pub(crate) fn add_collection_methods(&mut self, e: &'a ast::ExtendDecl) -> bool {

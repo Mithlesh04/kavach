@@ -186,20 +186,9 @@ impl<'a> Lowerer<'a> {
         if let Some(m) = self.collection_method(base, &name.name) {
             return self.collection_method_call(m, receiver, args, ty, line, call);
         }
-        let owner = match (
-            self.shapes.def_of(receiver.ty),
-            self.shapes.shape(receiver.ty),
-            receiver.ty,
-        ) {
-            (Some(def), _, _) => Some(Owner::Adt(def)),
-            (None, Some(Shape::Str), _) => Some(Owner::Builtin("String".into())),
-            (None, Some(Shape::Bytes), _) => Some(Owner::Builtin("Bytes".into())),
-            (None, Some(Shape::Decimal), _) => Some(Owner::Builtin("Decimal".into())),
-            (None, Some(Shape::BigInt), _) => Some(Owner::Builtin("BigInt".into())),
-            (None, None, t) if t != Type::Unit => {
-                Some(Owner::Builtin(crate::lower_calls::scalar_name(t).into()))
-            }
-            _ => None,
+        let owner = match receiver.ty {
+            Type::Unit => None,
+            ty => self.method_owner(ty),
         };
         if let Some(Owner::Adt(def)) = &owner
             && let Some(f) = self
