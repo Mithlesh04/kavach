@@ -11,8 +11,8 @@ use std.devices
 /// Why a device couldn't be opened, read or written.
 pub type DeviceError = NotFound(path: String) | Denied(path: String) | Failed(path: String, reason: String)
 
-/// An open serial port.
-pub type SerialPort {
+/// An open serial port. It closes when its last holder ends.
+pub type SerialPort: Drop {
     pub path: String
     id: Int
 
@@ -29,6 +29,10 @@ pub type SerialPort {
 
     /// Closes the port.
     pub fn close(self) uses Serial {
+        devices.close_serial(self.id)
+    }
+
+    fn drop(self) uses Serial {
         devices.close_serial(self.id)
     }
 }
