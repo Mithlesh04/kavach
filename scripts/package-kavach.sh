@@ -121,6 +121,11 @@ repository. Building programs also needs a C compiler (cc) for linking;
 kavach says so if it is missing. Docs: https://kavachlang.com/
 EOF
 
+# What users build with this package stays small (decision 0024).
+echo "checking the size of hello world"
+KAVACH_PACKAGED="$PWD/$dist/bin/kavach" cargo test -q --release -p kavach-cli --test size \
+    -- --ignored --nocapture
+
 tar -czf ".kavach/dist/$name.tar.gz" -C .kavach/dist "$name"
 (cd .kavach/dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
 rm -rf "$dist"

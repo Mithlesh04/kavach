@@ -132,6 +132,14 @@ function Write-Zip($from, $to) {
     }
     $zip.Dispose()
 }
+# What users build with this package stays small (decision 0024).
+Write-Host "checking the size of hello world"
+$env:KAVACH_PACKAGED = Join-Path (Get-Location) "$dist\bin\kavach.exe"
+cargo test -q --release -p kavach-cli --test size -- --ignored --nocapture
+$failed = $LASTEXITCODE -ne 0
+Remove-Item Env:KAVACH_PACKAGED
+if ($failed) { exit 1 }
+
 $zip = Join-Path (Get-Location) ".kavach\dist\$name.zip"
 Write-Zip $dist $zip
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()

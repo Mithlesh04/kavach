@@ -6,6 +6,7 @@
 //! links none of the runtime's features (TLS, regular expressions, JSON,
 //! tasks, agents), so it stays small.
 
+use std::ffi::OsStr;
 use std::process::Command;
 
 /// The most "hello world" may weigh in this test build. The runtime the
@@ -58,16 +59,28 @@ const PUSH_EXTRA: u64 = 300 * 1024;
 
 const HELLO: &str = "print(\"hi\")\n";
 
+/// The most "hello world" may weigh as users build it, with a packaged
+/// Kavach, in bytes. The decision sets 300 KB; what the rest is made of
+/// is in `docs/architecture/optimizer-review.md`, "What hello world is
+/// made of". On Linux it is 534,496 (2026-12-16). On Windows this is what
+/// it was before that work: to be lowered once the new size is measured.
+const RELEASE_BUDGET: u64 = if cfg!(windows) { 555_000 } else { 545_000 };
+
 /// Builds `source` with `kavach build`, runs it, and gives its size, its
 /// bytes and what it printed.
 fn build_and_run(name: &str, source: &str) -> (u64, Vec<u8>, String) {
+    build_and_run_with(env!("CARGO_BIN_EXE_kavach").as_ref(), name, source)
+}
+
+/// `build_and_run` with the compiler `kavach`.
+fn build_and_run_with(kavach: &OsStr, name: &str, source: &str) -> (u64, Vec<u8>, String) {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-size-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join(format!("{name}.kav"));
     std::fs::write(&file, source).unwrap();
     let exe = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
-    let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
+    let built = Command::new(kavach)
         .arg("build")
         .arg(&file)
         .arg("-o")
@@ -110,6 +123,22 @@ fn hello_world_stays_small() {
     assert!(
         !named(b"vcruntime140.dll"),
         "hello world needs VCRUNTIME140.dll"
+    );
+}
+
+/// The same with the Kavach a user installs: `KAVACH_PACKAGED` names its
+/// `kavach`. `scripts/package-kavach.sh` and `.ps1` run this on what they
+/// made, as a release build takes minutes.
+#[test]
+#[ignore = "needs a packaged Kavach: scripts/package-kavach runs it"]
+fn a_released_hello_world_stays_small() {
+    let kavach = std::env::var_os("KAVACH_PACKAGED").expect("KAVACH_PACKAGED names a kavach");
+    let (size, _, out) = build_and_run_with(&kavach, "hello-released", HELLO);
+    assert_eq!(out, "hi\n");
+    println!("a released hello world is {size} bytes");
+    assert!(
+        size <= RELEASE_BUDGET,
+        "a released hello world is {size} bytes, over the limit of {RELEASE_BUDGET}"
     );
 }
 

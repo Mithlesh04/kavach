@@ -65,7 +65,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/memcheck.rs` | Ignored by default: conformance programs built against a runtime library made for a memory checker and run under it; none may get a report, crash or differ from the interpreter (`scripts/memcheck.sh`, [memcheck.md](../../docs/architecture/memcheck.md)) |
 | `tests/times.rs` | `KAVACH_TIMES=1` prints each compiler stage's time, in order, for `build` and `run --native` (spec 10.11) |
 | `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms |
-| `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024) |
+| `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
 | `tests/project.rs` | `kavach new` and commands without a file inside a project |
 | `tests/workspaces.rs` | A workspace: one lock and `kavach_modules/` at the root, members using each other by path, `check` and `build` per member; a git dependency's `dir`, refused when it leaves the repository (spec 10.14) |

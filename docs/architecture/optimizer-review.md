@@ -235,9 +235,53 @@ Decision 0024 sets "hello world" under 300 KB for release builds. The repository
 None of this is large. Items 1 and 4 grow with the program. Item 1 can wait until a crash. Item 4 could be a table in binary form, written by the compiler and read in place. Start-up time was not measured; `hyperfine` on hello world against C's would show it.
 
 **Tests.**
-- A release-mode size test (or a release CI step) that holds hello world to decision 0024's 300 KB.
+- A release-mode size test: built 2026-12-16 (below), with a limit just above today's size, not yet the decision's 300 KB.
 - A second budget for "a list push in a loop": after splitting `kv_rt`, about hello world plus the list code.
 - A start-up row in `benchmarks/everyday`: hello world against C and Rust, measured with `hyperfine`.
+
+### What hello world is made of (2026-12-16)
+
+`print("hi")`, built by a released compiler on Linux, in bytes. The numbers come from the linker's map.
+
+| Part | Before | After |
+|---|---|---|
+| **The file** | **653,496** | **534,496** |
+| Rust's standard library | 384,796 | 354,375 |
+| `runtime/native` | 132,866 | 78,789 |
+| `compiler/kir`: the shape table's reader | 25,558 | 20,279 |
+| `runtime/core` | 40,099 | 18,678 |
+| Generic code placed in other crates | 7,264 | 7,071 |
+| The program's own code | 465 | 462 |
+| The linker's tables | 47,596 | 41,396 |
+
+| Section | Before | After |
+|---|---|---|
+| `.text` (code) | 451,844 | 364,213 |
+| `.eh_frame`, `.eh_frame_hdr`, `.gcc_except_table` (unwinding) | 75,852 | 61,244 |
+| `.rodata` (constants) | 52,235 | 45,234 |
+| `.rela` (addresses set at load) | 29,520 | 25,080 |
+| `.data` and the rest | about 44,000 | about 39,000 |
+
+**What was cut**, all of it code that hello world never runs:
+
+1. **Printing values.** Every program held the code that prints any value (records, floats, `Decimal`, JSON), for an error from `main` or from a task. The compiler now gives `kv_main` the function that prints `main`'s error (`kv_main_error`) only when `main` can fail. Top-level code counted as able to fail always; now only when it has a `try` or `fail`. A task holds what shows its error. This took about 100 KB.
+2. **Sorting the function table** at the start, which only a crash report needs.
+3. **The channel of files read ahead**, which freeing any object linked.
+4. **The shape table's reader**, written as plain loops.
+
+**What is left.** Two thirds is Rust's own standard library, which comes compiled. Its largest part prints a backtrace for a panic in Rust code (`gimli`, `addr2line`, `miniz_oxide`, `rustc_demangle`, and their unwinding tables). Kavach's own panics never use it. A trial link without it gave **310,816 bytes**, so it takes 224 KB, on Linux only: Windows has a system library for this.
+
+The first two savings are measured. The others are estimates, from which function refers to which.
+
+| Next step | Saves | Cost |
+|---|---|---|
+| Leave out the backtrace printer with a standard library of our own (`-Zbuild-std`) | about 224 KB (Linux) | A nightly feature of `cargo`; a release then needs Rust's source and one pinned Rust version. A bug in the runtime itself no longer shows a Rust backtrace |
+| The same with a linker option (`--defsym`), as in the trial | the same | The function's name changes with each Rust version, so each build must look it up |
+| A shape table read in place, not from text | up to about 18 KB | A change to each place that reads a shape (item 11 below) |
+| `main` run on a thread made without `std::thread` | about 15 KB (Linux) | More `unsafe`, and a stack overflow handler of our own |
+| The scheduler linked only with tasks | about 10 KB | Freeing a channel or a task asks the scheduler: each such place would go through a hook |
+
+So 300 KB needs the first or the second step on Linux, and one of the smaller ones. `tools/cli/tests/size.rs` holds a released hello world to its size: the package scripts run it on the Kavach they made.
 
 ## 7. What each backend asks of its code generator
 
@@ -383,6 +427,5 @@ The last three rows were measured the same way on 2026-12-09, after the rest (Cr
 
 - **No speed was measured.** Every benefit is an estimate from the IR. The benchmark rows named above are where to measure each change.
 - Probes ran only on Windows with the release build; Linux IR may differ in calling convention details, but not in the findings.
-- What makes up hello world's 540 KB, and whether front-end code reaches executables through `runtime/native → kir`, needs a symbol listing (`llvm-nm --size-sort`).
 - Cranelift-built executables were not run on an older CPU; finding 7.1 is from reading.
 - Start-up time was not measured; section 6 lists the work, not its cost.
