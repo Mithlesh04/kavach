@@ -134,7 +134,7 @@ pub fn refund(amount: Int) -> Int
 }
 ```
 
-A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require`, `ensure` or `invariant`; for a `require` of a standard-library function, it is the line of the call (5.6):
+A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require` or `ensure`; for an `invariant`, it is the line that made or changed the value, as the message names the invariant; for a `require` of a standard-library function, it is the line of the call (5.6):
 
 ```
 panic: contract failed: require amount > 0

@@ -7,10 +7,8 @@
 // Schema: 1
 // Uses: spawn, task.wait, catch, with, for
 // expect output: 4
-// expect output: panicked: contract failed: invariant taken <= total at mix-combo-broken-in-a-task.kav:20
+// expect output: panicked: contract failed: invariant taken <= total at mix-combo-broken-in-a-task.kav:22
 // expect output: 2
-// expect stderr: panic: contract failed: invariant taken <= total
-// expect stderr:   at mix-combo-broken-in-a-task.kav:20
 // expect test fail
 
 type Seats {

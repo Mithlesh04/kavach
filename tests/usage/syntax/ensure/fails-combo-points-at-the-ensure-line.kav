@@ -6,13 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: require, list.sum, lambda
+// Stages: check, run, test, fmt
 // expect output: 40
 // expect panic: contract failed: ensure result <= price
 // expect exit: 101
 // expect stderr: panic: contract failed: ensure result <= price
-// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:20
-// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:26
-// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:31
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:21
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:27
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:32
 // expect test fail
 
 fn discount(price: Int) -> Int
