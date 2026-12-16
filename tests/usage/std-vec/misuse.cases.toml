@@ -5,7 +5,6 @@ about = "Refused when compiling: {what}."
 spec = "14.28, 2.9, 3.2, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "mat4-rotation-y" = "one mistake gives two messages (spec 13.6)", "quat-rotate" = "one mistake gives two messages (spec 13.6)" }
 template = '''
 use std.vec
 

@@ -47,6 +47,18 @@ impl Checker<'_> {
         })
     }
 
+    /// The type parameter `p` of `f`, written `t`, has in its body: a
+    /// kernel's first one that isn't an `Int32` has its message at the
+    /// signature, so its uses get none (spec 15.7, 13.6).
+    pub(crate) fn kernel_param(&self, p: &Param, f: &FnDecl, t: &Ty) -> Ty {
+        let first = f.gpu_stage == GpuStage::Kernel
+            && (f.params.first()).is_some_and(|q| q.name.span == p.name.span);
+        match first && self.inf.resolve(t) != Ty::Prim(Prim::Int32) {
+            true => Ty::Error,
+            false => t.clone(),
+        }
+    }
+
     /// A kernel's signature: the item's number (`Int32`) first, then up to
     /// 6 lists, up to 4 `inout` textures and any values a `gpu fn` takes,
     /// giving nothing. Gives its list and texture parameters, for the

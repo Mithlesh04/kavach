@@ -238,7 +238,7 @@ impl Checker<'_> {
                 );
                 continue;
             }
-            let v = self.num_arg(value, what, &name.name);
+            let mut v = self.num_arg(value, what, &name.name);
             if let Ty::Num(x) = v
                 && !(0..=MAX_LIMIT).contains(&x)
             {
@@ -247,6 +247,7 @@ impl Checker<'_> {
                     Code::Literal,
                     format!("a limit is from 0 to 4,294,967,294, not {x} (spec 2.2)"),
                 );
+                v = Ty::Error;
             }
             found = Some((kind, v));
         }

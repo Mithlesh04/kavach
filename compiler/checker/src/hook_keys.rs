@@ -58,8 +58,14 @@ impl Checker<'_> {
     /// parameter named `key` on a hook, a function's or a method's (spec
     /// 3.11).
     pub(crate) fn check_keys<T>(&mut self, file: &File, hooks: &HashMap<DefId, T>) {
-        for (def, at, _) in self.hook_keys.clone() {
+        for (def, at, call) in self.hook_keys.clone() {
             if !hooks.contains_key(&def) {
+                // One mistake, one message: not its key's type too (13.6).
+                (self.errors).retain(|e| {
+                    !(e.message.starts_with("a hook's key is an `Int`")
+                        && call.start <= e.span.start
+                        && e.span.end <= call.end)
+                });
                 let name = self.res.defs[def].name.clone();
                 self.error(at, Code::Arguments, format!("`{name}` isn't a hook, so its call takes no key: `key:` is only for a hook's call (spec 3.11)"));
             }

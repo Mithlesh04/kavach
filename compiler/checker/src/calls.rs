@@ -100,10 +100,10 @@ impl Checker<'_> {
                 name,
                 optional: false,
             } => {
-                return self.method_call(e, base, name, generics, args);
                 if self.is_set_of(callee) {
                     return self.set_of(args, expected);
                 }
+                return self.method_call(e, base, name, generics, args);
             }
             _ => {}
         }
@@ -250,19 +250,19 @@ impl Checker<'_> {
             self.frozen.callee = crate::frozen::Callee::Fn(def);
         }
         let before = self.errors.len();
-        self.args_with(
-            args,
-            &params,
-            &secret,
-            span,
-            &format!("`{name}`"),
-            "argument",
-        );
+        let open: Vec<DefId> = (subst.iter())
+            .filter(|(_, t)| self.inf.is_open(t))
+            .map(|(g, _)| *g)
+            .collect();
+        let owner = format!("`{name}`");
+        let fit = self.args_with(args, &params, &secret, span, &owner, "argument");
         if !numbered {
             self.name_written_type_args(sig, &subst, explicit.len(), args, before);
         }
         self.check_inout_args(sig, args);
-        for (g, bounds) in &sig.generics {
+        // A type worked out from an argument that doesn't fit, or stands in
+        // another's place, says nothing of the bounds (spec 13.6).
+        for (g, bounds) in sig.generics.iter().filter(|_| fit) {
             self.check_number_bound(*g, &subst[g], span);
             self.iface_bounds(bounds, &subst[g], span);
         }
@@ -278,7 +278,11 @@ impl Checker<'_> {
         if self.in_contract && !sig.uses.is_empty() {
             self.error(span, Code::Contract, format!("a contract can't call `{name}`: it uses {}, and contracts must be pure (spec 7.5)", sig.uses.join(", ")));
         }
-        let ret = self.inf.subst(&sig.ret, &subst);
+        // An argument that doesn't fit says nothing of the types it gives.
+        let ret = match fit || !self.inf.params(&sig.ret).iter().any(|g| open.contains(g)) {
+            true => self.inf.subst(&sig.ret, &subst),
+            false => Ty::Error,
+        };
         let Some(err) = &sig.errors else {
             return ret;
         };
@@ -341,9 +345,12 @@ impl Checker<'_> {
                         let (_, subst) = self.instance(def);
                         let own: Vec<(DefId, Ty)> =
                             subst.iter().map(|(g, t)| (*g, t.clone())).collect();
+                        let before = self.errors.len();
                         let ty = self.apply(&sig, subst, generics, args, span, &name.name);
-                        for (g, t) in &own {
-                            self.check_type_bounds(*g, t, span);
+                        if self.errors.len() == before {
+                            for (g, t) in &own {
+                                self.check_type_bounds(*g, t, span);
+                            }
                         }
                         self.types_given.push((def, own, span, None));
                         Some(ty)

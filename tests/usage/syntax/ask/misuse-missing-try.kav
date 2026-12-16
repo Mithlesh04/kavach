@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: one mistake gives two messages (spec 13.6)
 // Fix:
 //     const r = try ask<Rating>(`Rate this review: {review}`)
 // expect compile error
@@ -16,7 +15,7 @@ type Rating {
 
 fn rate(review: String) -> Int ! AiError uses Ai {
     const r = ask<Rating>(`Rate this review: {review}`)     // error: can-fail
-    r.stars
+    Int(r.stars)
 }
 
 fn main() {

@@ -1,0 +1,10 @@
+// Rule: A call with an argument missing or extra gets that one message, not one for each argument now in another's place.
+// Spec: 3.2, 13.6
+// expect compile error
+
+fn add(width: Int, height: Int, name: String) -> Int { width * height + name.len() }
+
+fn main() {
+    print(add("lot", 4))           // error: missing argument `name`
+    print(add(2, "lot", 4, 5, 6))  // error: too many arguments
+}

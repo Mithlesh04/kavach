@@ -95,4 +95,3 @@ rows = [
 
 [known_bug]
 "tensor" = "the message has another code than the table's (spec 13.6)"
-"argsort" = "one mistake gives two messages (spec 13.6)"

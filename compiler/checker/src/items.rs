@@ -146,7 +146,8 @@ impl Checker<'_> {
                 self.check_expect(default, &info.ty);
             }
             if let Some(&def) = self.decl.get(&p.name.span.start) {
-                self.locals.insert(def, info.ty.clone());
+                let ty = self.kernel_param(p, f, &info.ty);
+                self.locals.insert(def, ty);
                 if p.is_secret {
                     self.secret_defs.insert(def);
                 }

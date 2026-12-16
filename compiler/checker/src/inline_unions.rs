@@ -152,6 +152,7 @@ impl Checker<'_> {
     ) -> Ty {
         let mut members: Vec<Ty> = Vec::new();
         let mut none = false;
+        let mut unknown = false;
         for m in written {
             if matches!(m.kind, TypeKind::None) {
                 none = true;
@@ -159,6 +160,7 @@ impl Checker<'_> {
             }
             let ty = self.lower(m, self_ty);
             let ty = self.inf.resolve(&ty);
+            unknown |= ty == Ty::Error;
             if members.contains(&ty) {
                 let shown = self.show(&ty);
                 self.error(
@@ -183,7 +185,13 @@ impl Checker<'_> {
             1 => members.remove(0),
             _ => self.union_of(members),
         };
-        let ty = if none { Ty::Optional(Box::new(ty)) } else { ty };
+        let ty = match (none, unknown) {
+            // A member with a message of its own: what the union holds
+            // isn't known (`String | null`, spec 13.6).
+            (_, true) => Ty::Error,
+            (true, _) => Ty::Optional(Box::new(ty)),
+            _ => ty,
+        };
         self.unions
             .facts
             .written

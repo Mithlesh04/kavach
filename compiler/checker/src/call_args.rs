@@ -8,7 +8,7 @@
 use crate::checker::Checker;
 use crate::list_edits::POSITION;
 use crate::ty::Ty;
-use kavach_ast::{Arg, Code, Span};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
 
 impl Checker<'_> {
     /// Matches arguments to parameters `(name, type, has_default)`.
@@ -25,7 +25,8 @@ impl Checker<'_> {
     }
 
     /// Like `args`; `secret` says which parameters may receive a secret
-    /// (spec 8.7). Any other parameter refuses one.
+    /// (spec 8.7). Any other parameter refuses one. Whether every argument
+    /// fits.
     pub(crate) fn args_with(
         &mut self,
         args: &[Arg],
@@ -34,7 +35,7 @@ impl Checker<'_> {
         span: Span,
         owner: &str,
         what: &str,
-    ) {
+    ) -> bool {
         // `total(4, 8, 15)` for `fn total(prices: [Int])`: Kavach has no
         // rest parameters, so the values go in a list (spec 3.1).
         if let [(name, Ty::List(_), _)] = params
@@ -51,8 +52,16 @@ impl Checker<'_> {
             for a in args {
                 self.value(&a.value, None);
             }
-            return;
+            return false;
         }
+        // The messages of the arguments of another type, and whether there
+        // are too many or too few: then that one message says it, as each
+        // after a missing one is in another's place (spec 13.6).
+        let mut unfit: Vec<std::ops::Range<usize>> = Vec::new();
+        let mut miscounted = false;
+        // Whether a name no parameter has is given: the one it is meant
+        // for isn't missing too.
+        let mut misnamed = false;
         self.secret_flow.checked.insert((span.start, span.end));
         let callee = std::mem::take(&mut self.frozen.callee);
         let mut filled = vec![false; params.len()];
@@ -80,19 +89,22 @@ impl Checker<'_> {
                             ),
                         };
                         self.error(n.span, code, message);
-                        self.value(&a.value, None);
+                        misnamed = true;
+                        self.stray(&a.value);
                         continue;
                     }
                 },
                 None => {
                     next += 1;
                     if next > params.len() {
-                        self.error(
-                            a.value.span,
-                            Code::Arguments,
-                            format!("too many arguments: {owner} takes {}", params.len()),
-                        );
-                        self.value(&a.value, None);
+                        if !std::mem::replace(&mut miscounted, true) {
+                            self.error(
+                                a.value.span,
+                                Code::Arguments,
+                                format!("too many arguments: {owner} takes {}", params.len()),
+                            );
+                        }
+                        self.stray(&a.value);
                         continue;
                     }
                     next - 1
@@ -108,6 +120,12 @@ impl Checker<'_> {
             filled[index] = true;
             let want = &params[index].1;
             let actual = self.value(&a.value, Some(want));
+            // A `T` given nothing has no type either.
+            let open = self.inf.is_open(want);
+            let actual = match open {
+                true => self.some_value(&a.value, actual, "use"),
+                false => actual,
+            };
             self.rethrow = passing.take();
             self.frozen.at = Some((callee, index, a.value.span));
             self.frozen.at_name = crate::frozen::shown(&a.value);
@@ -117,15 +135,11 @@ impl Checker<'_> {
                 || what == POSITION && self.range_as_places(&a.value, &actual, want);
             self.frozen.at = None;
             if !fits && !(what == POSITION && self.not_a_position(&a.value, &actual, want)) {
+                let before = self.errors.len();
                 self.mismatch(&a.value, want, &actual);
+                unfit.push(before..self.errors.len());
             }
             passing = self.rethrow.take();
-            // A `T` given nothing has no type either.
-            let open = self.inf.is_open(want);
-            let actual = match open {
-                true => self.some_value(&a.value, actual, "use"),
-                false => actual,
-            };
             if !secret.get(index).copied().unwrap_or(false) {
                 self.check_secret_arg(&a.value, what, &params[index].0, owner);
             }
@@ -133,12 +147,30 @@ impl Checker<'_> {
         self.rethrow = passing;
         for (p, done) in params.iter().zip(filled) {
             if !done && !p.2 {
+                miscounted = true;
+                if misnamed {
+                    continue;
+                }
                 self.error(
                     span,
                     Code::Arguments,
                     format!("missing {what} `{}` for {owner}", p.0),
                 );
             }
+        }
+        if miscounted && what != "field" {
+            for r in unfit.iter().rev() {
+                self.errors.drain(r.clone());
+            }
+        }
+        unfit.is_empty() && !miscounted && !misnamed
+    }
+
+    /// Checks `x`, given where no parameter takes it: a lambda's names
+    /// would have no types, which is no mistake of its own.
+    fn stray(&mut self, x: &Expr) {
+        if !matches!(x.kind, ExprKind::Lambda { .. } | ExprKind::DotLambda(_)) {
+            self.value(x, None);
         }
     }
 }
