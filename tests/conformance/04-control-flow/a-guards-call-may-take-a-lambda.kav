@@ -1,0 +1,26 @@
+// Rule: A lambda may stand inside the brackets of a guard; outside them, `=>` ends the guard.
+// Spec: 4.3, 3.3
+// expect output: a letter
+// expect output: long
+// expect output: other
+// expect output: ready
+
+fn kind(text: String, limit: Int) -> String {
+    match text {
+        "" => "empty",
+        t if t.chars().any(c => c.is_letter()) and t.len() < limit => "a letter",
+        t if [1, 2].map(n => n * limit).any((m) => m < t.len()) => "long",
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(kind("ab", 3))
+    print(kind("abcdefgh", 3))
+    print(kind("12", 3))
+    const ready = true
+    print(match 1 {
+        _ if ready => "ready",
+        _ => "not ready",
+    })
+}

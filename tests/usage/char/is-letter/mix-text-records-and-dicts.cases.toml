@@ -5,7 +5,6 @@ about = "{about}"
 spec = "{spec}"
 since = "1.0.0"
 source = "ai"
-known_bug = { "match-on-text-with-a-guard" = "a lambda in a match guard's call doesn't parse (spec 4.3)" }
 uses = "{uses}"
 template = '''
 {decls}fn main() {

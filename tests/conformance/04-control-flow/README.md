@@ -98,3 +98,4 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.3 | [a-range-of-characters-is-a-pattern.kav](a-range-of-characters-is-a-pattern.kav) | A range of characters is a pattern, and counts by code point. | runs |
 | 4.7 | [an-arm-inside-an-earlier-range-never-matches.kav](an-arm-inside-an-earlier-range-never-matches.kav) | An arm whose value or range lies inside an earlier arm's range gets a warning. | warning |
 | 4.4 | [a-loops-names-go-in-brackets.kav](a-loops-names-go-in-brackets.kav) | A `for` loop with several names has them in brackets: `for i, x in …` is a compile error that shows the loop to write. | compile error |
+| 4.3, 3.3 | [a-guards-call-may-take-a-lambda.kav](a-guards-call-may-take-a-lambda.kav) | A lambda may stand inside the brackets of a guard; outside them, `=>` ends the guard. | runs |

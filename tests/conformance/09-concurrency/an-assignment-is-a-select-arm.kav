@@ -1,0 +1,27 @@
+// Rule: An arm of a `select` may run one assignment, `else => more = false`.
+// Spec: 9.10
+// expect output: 6
+// expect output: last 3
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4)
+    for n in 1..4 {
+        send.put(n)
+    }
+    send.close()
+    let more = true
+    let total = 0
+    while more {
+        select { Taken.Item(n) = receive.take() => total += n, else => more = false }
+    }
+    print(total)
+
+    const (send_one, receive_one) = Channel<Int>(capacity: 1)
+    send_one.put(3)
+    let seen = [0]
+    select {
+        Taken.Item(n) = receive_one.take() => seen[0] = n,
+        after 1.minutes => print("late"),
+    }
+    print(`last {seen[0]}`)
+}

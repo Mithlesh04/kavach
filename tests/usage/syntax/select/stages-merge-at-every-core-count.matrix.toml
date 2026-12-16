@@ -61,23 +61,3 @@ load = [
 [run]
 cores = [1, 2, "all"]
 repeat = 5
-
-[known_bug]
-"kind=cores,cap=1,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=cores,cap=1,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=cores,cap=1,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=cores,cap=4,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=cores,cap=4,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=cores,cap=4,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=1,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=1,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=1,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=4,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=4,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=plain,cap=4,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=1,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=1,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=1,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=4,load=fifty-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=4,load=one-each" = "an assignment can't be an arm of a select (spec 9.10)"
-"kind=thread,cap=4,load=two-hundred-each" = "an assignment can't be an arm of a select (spec 9.10)"

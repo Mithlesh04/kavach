@@ -7,7 +7,7 @@
 //! (spec 1.6).
 
 use crate::parser::Parser;
-use kavach_ast::{Code, ExprKind, SelectArm, SelectWait};
+use kavach_ast::{Block, Code, Expr, ExprKind, SelectArm, SelectWait, Stmt, StmtKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -48,7 +48,7 @@ impl Parser<'_> {
                 let before = self.position();
                 let wait = self.select_wait();
                 self.expect(&TokenKind::FatArrow, "`=>` after the select's wait");
-                let body = self.expr();
+                let body = self.select_body();
                 arms.push(SelectArm { wait, body });
                 if !self.eat(&TokenKind::Comma) {
                     self.end_of_stmt();
@@ -60,6 +60,23 @@ impl Parser<'_> {
             self.expect(&TokenKind::RBrace, "`}` to close the select");
         }
         ExprKind::Select(arms)
+    }
+
+    /// What an arm runs: an expression, or one assignment, `else => more =
+    /// false`, read as a block that holds it.
+    fn select_body(&mut self) -> Expr {
+        let start = self.span();
+        let target = self.expr();
+        let kind = match self.assign(target) {
+            StmtKind::Expr(e) => return e,
+            kind => kind,
+        };
+        let span = self.span_from(start);
+        let stmts = vec![Stmt { kind, span }];
+        Expr {
+            kind: ExprKind::Block(Block { stmts, span }),
+            span,
+        }
     }
 
     /// What an arm waits for: `else`, `after d`, or a call after an
@@ -76,10 +93,7 @@ impl Parser<'_> {
         if self.at_word("after") && !named_after {
             self.bump();
             // `after d =>`: the arrow ends the duration, not a lambda.
-            let outer = std::mem::replace(&mut self.in_guard, true);
-            let d = self.expr();
-            self.in_guard = outer;
-            return SelectWait::After(d);
+            return SelectWait::After(self.guard());
         }
         let pattern = self.binds_before_wait().then(|| {
             let p = self.pattern();

@@ -5,7 +5,9 @@
 //! Blocks and statements (spec 1.4, 4.4, 4.5).
 
 use crate::parser::Parser;
-use kavach_ast::{AssignOp, Block, Code, ExprKind, Ident, PatternKind, Stmt, StmtKind, TypeKind};
+use kavach_ast::{
+    AssignOp, Block, Code, Expr, ExprKind, Ident, PatternKind, Stmt, StmtKind, TypeKind,
+};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
@@ -147,6 +149,11 @@ impl Parser<'_> {
         if self.at(&TokenKind::Comma) && self.python_assign(&target) {
             return StmtKind::Expr(target);
         }
+        self.assign(target)
+    }
+
+    /// `target`, or the assignment to it that follows.
+    pub(crate) fn assign(&mut self, target: Expr) -> StmtKind {
         let Some(op) = assign_op(self.kind()) else {
             return StmtKind::Expr(target);
         };

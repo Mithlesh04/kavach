@@ -49,7 +49,7 @@ impl Parser<'_> {
                 }
             }
             TokenKind::StrStart => self.string(),
-            TokenKind::Ident if *self.nth(1) == TokenKind::FatArrow && !self.in_guard => {
+            TokenKind::Ident if *self.nth(1) == TokenKind::FatArrow && !self.arrow_ends_guard() => {
                 let name = self.ident("a parameter name");
                 self.bump();
                 let body = Box::new(self.expr());
@@ -87,7 +87,9 @@ impl Parser<'_> {
                     ExprKind::Name(name)
                 }
             }
-            TokenKind::LParen if !self.in_guard && self.paren_is_lambda() => self.lambda(),
+            TokenKind::LParen if self.paren_is_lambda() && !self.arrow_ends_guard() => {
+                self.lambda()
+            }
             TokenKind::LParen => return self.paren_or_tuple(),
             TokenKind::LBracket => self.list_or_map(),
             TokenKind::LBrace if self.at_map() => self.map_literal(),
@@ -433,12 +435,7 @@ impl Parser<'_> {
                 }
                 let before = self.position();
                 let pattern = self.arm_pattern();
-                let guard = self.eat_kw(Keyword::If).then(|| {
-                    self.in_guard = true;
-                    let guard = self.expr();
-                    self.in_guard = false;
-                    guard
-                });
+                let guard = self.eat_kw(Keyword::If).then(|| self.guard());
                 self.expect(&TokenKind::FatArrow, "`=>` after the pattern");
                 let body = self.expr();
                 arms.push(MatchArm {

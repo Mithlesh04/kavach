@@ -5,7 +5,7 @@
 //! The token cursor and helpers shared by every part of the parser.
 
 use crate::SyntaxError;
-use kavach_ast::{Code, Ident, Path, Span};
+use kavach_ast::{Code, Expr, Ident, Path, Span};
 use kavach_lexer::{Keyword, Token, TokenKind};
 
 pub(crate) struct Parser<'a> {
@@ -19,9 +19,9 @@ pub(crate) struct Parser<'a> {
     pub(crate) errors: Vec<SyntaxError>,
     /// Above zero while parsing a dot lambda such as `.status == Paid`.
     pub(crate) dot_lambda: u32,
-    /// Set in a match guard, where `x => …` ends the guard instead of
-    /// starting a lambda.
-    pub(crate) in_guard: bool,
+    /// Where the match guard being read starts: there, outside brackets,
+    /// `x => …` ends the guard instead of starting a lambda.
+    guard_from: Option<usize>,
     /// Set where a `,` ends a type (a parameter list, type arguments, a
     /// tuple), so `User without a, b` there names only `a` (spec 2.24).
     pub(crate) comma_ends_type: bool,
@@ -42,9 +42,33 @@ impl<'a> Parser<'a> {
             in_other_type: false,
             errors: Vec::new(),
             dot_lambda: 0,
-            in_guard: false,
+            guard_from: None,
             comma_ends_type: false,
         }
+    }
+
+    /// An expression an arm's `=>` ends: a match guard (spec 4.3) or the
+    /// duration of a select's `after` (spec 9.10).
+    pub(crate) fn guard(&mut self) -> Expr {
+        let outer = self.guard_from.replace(self.pos);
+        let guard = self.expr();
+        self.guard_from = outer;
+        guard
+    }
+
+    /// Whether a `=>` here ends a guard: one is being read, and no bracket
+    /// is open in it, as in `if text.any(c => c == 'a')`.
+    pub(crate) fn arrow_ends_guard(&self) -> bool {
+        use TokenKind::*;
+        let Some(from) = self.guard_from else {
+            return false;
+        };
+        let opens = (self.tokens[from..self.pos].iter()).map(|t| match t.kind {
+            LParen | LBracket | LBrace | InterpStart => 1,
+            RParen | RBracket | RBrace | InterpEnd => -1,
+            _ => 0,
+        });
+        opens.sum::<i32>() == 0
     }
 
     pub(crate) fn kind(&self) -> &TokenKind {

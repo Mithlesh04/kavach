@@ -5,7 +5,6 @@ about = "A select {what}."
 spec = "9.10, 9.4, 2.1, 2.6, 2.7, 4.2, 4.3, 4.4, 4.5, 4.6, 5.3, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "collect-until-closed" = "an assignment can't be an arm of a select (spec 9.10)", "union-with-a-guard-in-the-arm" = "an assignment can't be an arm of a select (spec 9.10)" }
 uses = "sender.put, sender.close, receiver.take, catch, if let, optional, while, for, break, let, list.push, match, union, template, std.time.Duration"
 template = '''
 {top}fn main() {
