@@ -2,14 +2,14 @@
 
 > The Kavach course shows how code runs on the machine as animations:
 > the CPU, RAM, the stack, the heap, the OS. Here is each one as text:
-> a very short "caveman" summary, the code (a sample checked against a
+> a short summary, the code (a sample checked against a
 > real run), and every step with the line it runs and what happens.
 
 ## Part 1: Basics
 
 ### [print: a line is built, then written in one go](https://kavachlang.com/docs/basics/output/print/#scene-print)
 
-Caveman says: Print make whole line first, in memory. Number turn into digit. Line end with newline. Then whole line go to OS. OS give to screen. No half line.
+In short: print builds the whole line in memory first: numbers become digits, and the line ends with a newline. Then the line goes to the OS in one piece, and the OS shows it. So a line is never half written.
 
 ```kavach
 fn main() {
@@ -41,7 +41,7 @@ Hello
 
 ### [days_to_save(100, 30): one call, step by step](https://kavachlang.com/docs/functions/functions/returning-a-value/#scene-call)
 
-Caveman says: Main call function. 100 and 30 go in register. Call push way-back on stack. Function count in register only. Answer 4 go in rax. Frame pop. Main take 4.
+In short: main puts 100 and 30 in registers and calls the function. The call pushes the return address on the stack, and the function counts using registers alone. Its answer, 4, comes back in the register rax.
 
 ```kavach
 fn days_to_save(goal: Int, per_day: Int) -> Int {
@@ -83,7 +83,7 @@ It prints, checked against a real run:
 
 ### [factorial(10): the calls that really happen](https://kavachlang.com/docs/functions/recursion/#scene-factorial)
 
-Caveman says: Compiler copy factorial into itself. One real call do four step. main do 10, call 9. factorial(9) do 9, 8, 7, 6, call 5. factorial(5) do 5, 4, 3, 2. 1? Stop, no call. Answers multiply back. Two box on stack, not ten.
+In short: The compiler copies factorial into itself, so one real call does four steps. main does 10, factorial(9) does 9 to 6, and factorial(5) does 5 to 2, where it stops. There are two frames on the stack, not ten.
 
 ```kavach
 fn factorial(n: Int) -> Int {
@@ -122,7 +122,7 @@ It prints, checked against a real run:
 
 ### [A list in memory: index, push, grow, slice, swap](https://kavachlang.com/docs/collections/lists/#scene-list-buffer)
 
-Caveman says: List is box with count. Items in other box, side by side. Read item: check, then one load. Push: room? Put there. No room? Bigger box. Slice: new list, copy. Swap: two item trade place, nothing copy.
+In short: A list is an object with a count, and its items stand side by side in a buffer. Reading an item is a check and one load. Pushing uses free room, or moves to a bigger buffer when there is none. A slice copies its items into a new list, and a swap exchanges two of them in place.
 
 ```kavach
 let xs = [3, 1, 4]
@@ -156,7 +156,7 @@ It prints, checked against a real run:
 
 ### [A list in memory: index, push, grow, slice, swap](https://kavachlang.com/docs/collections/lists/swapping-items/#scene-list-buffer)
 
-Caveman says: List is box with count. Items in other box, side by side. Read item: check, then one load. Push: room? Put there. No room? Bigger box. Slice: new list, copy. Swap: two item trade place, nothing copy.
+In short: A list is an object with a count, and its items stand side by side in a buffer. Reading an item is a check and one load. Pushing uses free room, or moves to a bigger buffer when there is none. A slice copies its items into a new list, and a swap exchanges two of them in place.
 
 ```kavach
 let xs = [3, 1, 4]
@@ -190,7 +190,7 @@ It prints, checked against a real run:
 
 ### [map, filter, sum: as written, and fused into one loop](https://kavachlang.com/docs/collections/lists/map-filter-sum/#scene-chain)
 
-Caveman says: As written: map make list, filter make list, sum add. Fused: one loop, each item go all the way, no list in middle. Same answer.
+In short: As written, map makes a list, filter makes another, and sum adds it up. Fused, they are one loop that takes each item all the way through, with no list in between. The answer is the same.
 
 ```kavach
 const prices = [120, 40, 300, 75]
@@ -216,7 +216,7 @@ It prints, checked against a real run:
 
 ### [Finding a key in a dict, before and after it has an index](https://kavachlang.com/docs/collections/dicts/reading-a-value/#scene-dict-lookup)
 
-Caveman says: Dict keep things in order. Each key keep its hash. Few things? Check hashes one by one. Many things? Index say where. Few steps. Seed new each run.
+In short: A dict keeps its entries in order, each with the hash of its key. With few entries, it checks the hashes one by one. With many, an index says where to look, so a lookup takes a few steps. The seed is new on each run.
 
 ```kavach
 let ages = {"anna": 31, "liam": 27, "omar": 45}
@@ -246,7 +246,7 @@ It prints, checked against a real run:
 
 ### [Which sort runs, and when sorting copies](https://kavachlang.com/docs/collections/sorting/#scene-sorting)
 
-Caveman says: Whole numbers? Sort by digits, no compare. Few numbers? Compare. Text? Compare, keep equal ones in order. Nobody else hold list? Sort it where it is. Someone else hold it? Copy first.
+In short: Long lists of whole numbers are sorted by their digits, without comparing. Short ones are compared, and so is text, with equal items kept in order. A list nobody else holds is sorted in place; otherwise it is copied first.
 
 ```kavach
 const ages = [42, -7, 0, 1_000, 3]
@@ -286,7 +286,7 @@ It prints, checked against a real run:
 
 ### [A list changed while shared is copied then](https://kavachlang.com/docs/memory/values-not-references/#scene-memory-copy)
 
-Caveman says: Two name. One list. Change list? Copy first. Now two list.
+In short: Two names hold one list. When one of them changes it, the list is copied first, and then there are two.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -311,7 +311,7 @@ b=[2, 3, 4, 5, 6]
 
 ### [Does b = a take new memory?](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-share)
 
-Caveman says: Two name. One list. No copy. Count go up. Compiler look ahead. Know last use. Let go there.
+In short: Two names hold one list, and nothing is copied. A count says how many hold it. The compiler knows each name's last use, and lets go there.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -334,7 +334,7 @@ b=[2, 3, 4, 5]
 
 ### [A move: the last use hands the object over](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-move)
 
-Caveman says: Compiler look ahead. Old name not used again? Hand list over. No copy. Count stay same.
+In short: The compiler sees that the old name isn't used again, so it hands the list over. Nothing is copied, and the count stays the same.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -354,7 +354,7 @@ b=[2, 3, 4, 5]
 
 ### [Numbers are copied, 8 bytes at a time](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-numbers)
 
-Caveman says: Number small. Copy number. No need share. Change one? Other same.
+In short: A number is small, so it is copied rather than shared. Changing one leaves the other as it was.
 
 ```kavach
 const a = 7
@@ -376,7 +376,7 @@ a=7 b=8
 
 ### [A record that never becomes an object](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-record)
 
-Caveman says: Record of numbers. Only used here. No box. Each field own spot. Copy field. Done.
+In short: This record holds numbers and is used only here, so it never becomes an object in memory: each field has a place of its own. Copying it copies the fields.
 
 ```kavach
 type Point {
@@ -405,7 +405,7 @@ p=1 q=5
 
 ### [A list changed while shared is copied then](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-copy)
 
-Caveman says: Two name. One list. Change list? Copy first. Now two list.
+In short: Two names hold one list. When one of them changes it, the list is copied first, and then there are two.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -430,7 +430,7 @@ b=[2, 3, 4, 5, 6]
 
 ### [Text is shared and copied as a list is](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-text)
 
-Caveman says: Text same as list. Share. Change? Copy first.
+In short: Text works as a list does: it is shared, and copied only when one name changes it.
 
 ```kavach
 const s = "tea"
@@ -455,7 +455,7 @@ t=tea and cake
 
 ### [A list with one holder changes in place](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-loop)
 
-Caveman says: One name hold list. Push. No copy. List grow where it is.
+In short: Only one name holds the list, so push changes it in place, and nothing is copied.
 
 ```kavach
 let items: [Int] = []
@@ -479,7 +479,7 @@ It prints, checked against a real run:
 
 ### [A dict keeps its entries in order, and an index past 8](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-dict)
 
-Caveman says: Dict keep order. Small dict: no index. Big dict: index. Find fast.
+In short: A dict keeps its entries in order. A small one needs no index; a bigger one gets an index, so a key is found quickly.
 
 ```kavach
 let stock: {String: Int} = {:}
@@ -505,7 +505,7 @@ It prints, checked against a real run:
 
 ### [A dict changed while shared is copied then](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-dict-copy)
 
-Caveman says: Two name. One dict. Change dict? Copy first.
+In short: Two names hold one dict. When one of them changes it, the dict is copied first.
 
 ```kavach
 const prices = {"tea": 3, "cake": 5}
@@ -530,7 +530,7 @@ sale={"tea": 2, "cake": 5}
 
 ### [A set is a dict with keys only](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-set)
 
-Caveman says: Set is dict, keys only. Same key again? Nothing happen.
+In short: A set is a dict that has only keys. Adding a key it already has changes nothing.
 
 ```kavach
 let seen = Set.of("tea", "cake")
@@ -552,7 +552,7 @@ Set.of("tea", "cake", "jam")
 
 ### [Shared: two names, one changing value](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-shared)
 
-Caveman says: Shared is one box. Two name hold box. One change, both see.
+In short: Shared is one box that two names hold. A change made through one name is seen through both.
 
 ```kavach
 const a = Shared([2, 3])
@@ -574,7 +574,7 @@ It prints, checked against a real run:
 
 ### [Freezing costs nothing](https://kavachlang.com/docs/memory/automatic-memory/memory-step-by-step/#scene-memory-freeze)
 
-Caveman says: Freeze list. Same list. No copy. Compiler say: no change now.
+In short: Freezing a list copies nothing: it is the same list, and from then on the compiler refuses any change to it.
 
 ```kavach
 let a = [2, 3, 4, 5]
@@ -596,7 +596,7 @@ f=[2, 3, 4, 5, 6]
 
 ### [A fused chain reads the list as it was](https://kavachlang.com/docs/memory/automatic-memory/how-it-stays-fast/#scene-memory-fused)
 
-Caveman says: Map then filter. One loop, no list between. Change list after? Answer stay same.
+In short: map and filter run as one loop, with no list in between. Changing the list afterwards doesn't change the answer.
 
 ```kavach
 let xs = [1, 2, 3]
@@ -619,7 +619,7 @@ xs=[1, 2, 3, 10] ys=[4, 6]
 
 ### [A list changed while shared is copied then](https://kavachlang.com/docs/memory/automatic-memory/how-it-stays-fast/#scene-memory-copy)
 
-Caveman says: Two name. One list. Change list? Copy first. Now two list.
+In short: Two names hold one list. When one of them changes it, the list is copied first, and then there are two.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -644,7 +644,7 @@ b=[2, 3, 4, 5, 6]
 
 ### [Does b = a take new memory?](https://kavachlang.com/docs/memory/automatic-memory/freed-immediately/#scene-memory-share)
 
-Caveman says: Two name. One list. No copy. Count go up. Compiler look ahead. Know last use. Let go there.
+In short: Two names hold one list, and nothing is copied. A count says how many hold it. The compiler knows each name's last use, and lets go there.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -667,7 +667,7 @@ b=[2, 3, 4, 5]
 
 ### [Shared: two names, one changing value](https://kavachlang.com/docs/memory/shared-state/#scene-memory-shared)
 
-Caveman says: Shared is one box. Two name hold box. One change, both see.
+In short: Shared is one box that two names hold. A change made through one name is seen through both.
 
 ```kavach
 const a = Shared([2, 3])
@@ -691,7 +691,7 @@ It prints, checked against a real run:
 
 ### [A file's bytes: program, page cache, SSD](https://kavachlang.com/docs/standard-library/files/#scene-file-io)
 
-Caveman says: Write: bytes go to OS. OS keep them in RAM, write to disk later. Read: OS give bytes back from RAM, fast. Lines: small bucket, fill, take one line, fill again.
+In short: Writing hands the bytes to the OS, which keeps them in memory and writes them to the disk later. Reading gets them back from memory, which is fast. Reading by lines fills a small buffer, takes one line at a time, and fills it again.
 
 ```kavach
 use std.fs
@@ -734,7 +734,7 @@ cake
 
 ### [One frame through a drawing pipeline](https://kavachlang.com/docs/standard-library/gpu-screens/#scene-gpu-draw)
 
-Caveman says: Two small fn. One say where corner go. One say what color pixel is. Compiler turn both into GPU program. Runtime ready it before any frame. Each draw: send corners and dots to GPU. GPU paint. Screen show at its beat.
+In short: Two small functions do the drawing: one says where each corner goes, the other what color each pixel has. The compiler turns both into a GPU program, ready before the first frame. Each draw sends the corners and dots, the GPU paints, and the screen shows the picture at its next refresh.
 
 ```kavach
 use std.window
@@ -805,7 +805,7 @@ gpu-draw.kav: no errors
 
 ### [One HTTPS request: from your code to a server and back](https://kavachlang.com/docs/networks/http/sessions/#scene-https-get)
 
-Caveman says: Ask OS: where server? Shake hands. Make secret talk. Send few lines of text. Wait, not hold core. Answer come in pieces. Put together. Done? Say bye.
+In short: The program asks the OS for the server's address, connects, and agrees on encryption. It sends a few lines of text and waits without holding a core. The answer arrives in pieces, which are put together, and the connection is closed.
 
 ```kavach
 use std.http
@@ -841,7 +841,7 @@ https-get.kav: no errors
 
 ### [spawn: a task on the same thread](https://kavachlang.com/docs/concurrency/tasks/#scene-spawn)
 
-Caveman says: Spawn make small task. Same thread, own stack. Task wait in line. Main wait? Task run. Task done? Main go on.
+In short: spawn makes a small task on the same thread, with a stack of its own. The task waits in line and runs when main waits. When it is done, main goes on.
 
 ```kavach
 fn slow_double(n: Int) -> Int {
@@ -871,7 +871,7 @@ working meanwhile
 
 ### [A ticker, its timers, and its end](https://kavachlang.com/docs/concurrency/tasks-never-leak/#scene-ticker)
 
-Caveman says: Ticker wait one beat, then tick. Tick 0, tick 1. Sleep not hold core. Function end? Ticker stop. Nothing left running.
+In short: A ticker waits one interval, then ticks: 0, 1, 2 and so on. Waiting doesn't hold a core. When the function ends, the ticker stops, and nothing is left running.
 
 ```kavach
 use std.time
@@ -912,7 +912,7 @@ watching stopped
 
 ### [A channel between two tasks: full makes the sender wait, empty the receiver](https://kavachlang.com/docs/concurrency/channels/#scene-channel)
 
-Caveman says: Channel is small line of box. Line full? Putter wait. Line empty? Taker wait. Waiting task not hold core. Close? Taker stop when line empty.
+In short: A channel is a short line of slots. When it is full, the task that puts waits; when it is empty, the task that takes waits. A waiting task doesn't hold a core. After close, the taker stops once the line is empty.
 
 ```kavach
 fn main() {
@@ -956,7 +956,7 @@ It prints, checked against a real run:
 
 ### [Two tasks sleep: who wakes them, and when](https://kavachlang.com/docs/concurrency/taking-turns/#scene-turns)
 
-Caveman says: Task sleep? Not hold core. Scheduler write down wake time. Nothing to do? Thread sleep in OS. Time come? OS wake thread. Short sleep wake first.
+In short: A sleeping task doesn't hold a core. The scheduler notes when to wake it, and with nothing else to do, the thread sleeps in the OS until then. The shortest sleep wakes first.
 
 ```kavach
 use std.time
@@ -997,7 +997,7 @@ slow and fast are back
 
 ### [spawn, spawn cores, spawn thread: which thread runs each task](https://kavachlang.com/docs/concurrency/how-tasks-run/#scene-spawn-kinds)
 
-Caveman says: Plain spawn: same thread, take turn. Spawn cores: next worker, maybe other core. Spawn thread: new thread, always. Same answer every way.
+In short: A plain spawn shares the thread and takes turns. spawn cores goes to the next free worker, perhaps on another core. spawn thread always gets a thread of its own. The answer is the same each way.
 
 ```kavach
 fn sum_to(n: Int) -> Int {
@@ -1037,7 +1037,7 @@ It prints, checked against a real run:
 
 ### [From a .kav file to a running program, three ways](https://kavachlang.com/docs/tools/the-kavach-command/#scene-compiler)
 
-Caveman says: Read file. Cut in words. Make tree. Find names. Check types. Then three road. run: walk tree. run --native: make machine code in memory, go. build: make machine code, glue runtime, write file. GPU part get own code too.
+In short: The compiler reads the file, splits it into words, builds a tree, finds the names and checks the types. Then there are three ways on: run walks the tree, run --native makes machine code in memory, and build writes an executable with the runtime inside. GPU code is made separately.
 
 ```kavach
 gpu fn double(x: Float32) -> Float32 {
@@ -1073,7 +1073,7 @@ It prints, checked against a real run:
 
 ### [A map on the GPU: copied over, run at once, left there](https://kavachlang.com/docs/speed/gpu/#scene-gpu-map)
 
-Caveman says: Big list, heavy work? Runtime send to GPU. List go over. Many small cores work at once. Answer stay on GPU. CPU no wait. CPU read answer? Then answer come back. Once.
+In short: When the list is long and the work is heavy, the runtime sends it to the GPU, where many small cores work at once. The answer stays there, and the CPU doesn't wait. It comes back once, when the CPU reads it.
 
 ```kavach
 gpu fn glow(x: Float32, gain: Float32) -> Float32 {
@@ -1117,7 +1117,7 @@ true
 
 ### [A list changed while shared is copied then](https://kavachlang.com/docs/concepts/values-not-shared-references/#scene-memory-copy)
 
-Caveman says: Two name. One list. Change list? Copy first. Now two list.
+In short: Two names hold one list. When one of them changes it, the list is copied first, and then there are two.
 
 ```kavach
 const a = [2, 3, 4, 5]
@@ -1142,7 +1142,7 @@ b=[2, 3, 4, 5, 6]
 
 ### [Does b = a take new memory?](https://kavachlang.com/docs/concepts/memory-without-a-garbage-collector/#scene-memory-share)
 
-Caveman says: Two name. One list. No copy. Count go up. Compiler look ahead. Know last use. Let go there.
+In short: Two names hold one list, and nothing is copied. A count says how many hold it. The compiler knows each name's last use, and lets go there.
 
 ```kavach
 const a = [2, 3, 4, 5]
