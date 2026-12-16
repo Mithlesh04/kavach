@@ -1,0 +1,37 @@
+schema = 1
+item = "union"
+category = "literals"
+about = "Where an inline union has both String and Char, {say}."
+spec = "2.6, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "char, string, match, {uses}"
+template = '''
+fn kind(x: String | Char) -> String {
+    match x {
+        s: String => "text " + s,
+        c: Char => "character " + String(c),
+    }
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "uses", "body", "out"]
+rows = [
+  ["double-quotes", "one letter in double quotes is a String", "fn", '''print(kind("h"))''', "text h"],
+  ["single-quotes", "one letter in single quotes is a Char", "fn", '''print(kind('h'))''', "character h"],
+  ["backticks", "one letter in backticks is a String", "template", '''print(kind(`h`))''', "text h"],
+  ["a-constant-with-the-type", "a constant written with the union takes one letter in double quotes as a String", "const", '''const mark: String | Char = "é"
+    print(kind(mark))''', "text é"],
+  ["a-lists-items", "each item of a list literal takes its own type", "list", '''const marks: [String | Char] = ["a", 'b', "cd"]
+    for mark in marks {
+        print(kind(mark))
+    }''', "text a\ncharacter b\ntext cd"],
+  ["the-branches-of-an-if", "each branch of an if takes its own type", "if", '''for wide in [true, false] {
+        const mark: String | Char = if wide { "w" } else { 'n' }
+        print(kind(mark))
+    }''', "text w\ncharacter n"],
+]

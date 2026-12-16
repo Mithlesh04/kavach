@@ -7,6 +7,8 @@ Unions people declare: enums, variants with fields, variants that carry a number
 | [limits-many-variants](limits-many-variants.kav) | limits | 1 | An enum of 26 variants: no limit on how many (2.25) |
 | [limits-deep-nesting](limits-deep-nesting.kav) | limits | 1 | A variant that holds its own union, nested |
 | [literals.cases.toml](literals.cases.toml) | literals | 6 rows | Ways to write a variant's value |
+| [literals-one-letter-text.cases.toml](literals-one-letter-text.cases.toml) | literals | 6 rows | `"h"` where `String \| Char` is expected is a String, `'h'` a Char |
+| [literals-one-letter-text-past.cases.toml](literals-one-letter-text-past.cases.toml) | literals | 2 rows | Refused: `"h"` where `Char \| Int` is expected |
 | [declare.cases.toml](declare.cases.toml) | declare | 12 rows | Enums, fields, defaults, values, named inline unions |
 | [declare-inline.cases.toml](declare-inline.cases.toml) | declare | 2 rows | Inline unions written with no declaration |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | 5 rows | Refused: a bare variant, a wrong field type, a value that is no member |

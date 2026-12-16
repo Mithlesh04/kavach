@@ -1,0 +1,40 @@
+schema = 1
+item = "union"
+category = "literals"
+about = "An inline union with Char and no String takes only single quotes: {say} is refused."
+spec = "2.6, 2.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "char, match, {uses}"
+template = '''
+fn kind(x: Char | Int) -> String {
+    match x {
+        c: Char => "character " + String(c),
+        n: Int => "number " + String(n),
+    }
+}
+
+fn main() {
+    {wrong}      // error: type-mismatch
+    {rest}
+}
+'''
+fix = '''
+fn kind(x: Char | Int) -> String {
+    match x {
+        c: Char => "character " + String(c),
+        n: Int => "number " + String(n),
+    }
+}
+
+fn main() {
+    {right}
+    {rest}
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "uses", "wrong", "right", "rest"]
+rows = [
+  ["an-argument", "one letter in double quotes as an argument", "fn", '''print(kind("h"))''', '''print(kind('h'))''', "print(kind(7))"],
+  ["a-typed-constant", "one letter in double quotes for a constant with the union's type", "const", '''const mark: Char | Int = "h"''', "const mark: Char | Int = 'h'", "print(kind(mark))"],
+]
