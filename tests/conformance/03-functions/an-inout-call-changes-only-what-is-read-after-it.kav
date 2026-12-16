@@ -14,6 +14,7 @@
 // expect output: [8, 9, 1] P(x: 4, y: 0, xs: [3, 1]) [[1, 9], [2]]
 // expect output: [1, 2, 4, 4] [2, 8, 3] 3
 // expect output: P(x: 1, y: 0, xs: []) P(x: 2, y: 9, xs: [])
+// expect output: 3 3 P(x: 5, y: 5, xs: [])
 
 type P {
     x: Int
@@ -60,6 +61,8 @@ fn named(inout m: {String: Int}) -> Int {
 }
 
 fn both(inout item: Int, by: Int) { item += by }
+
+fn shown(a: Int, b: Int) -> String { `{a} {b}` }
 
 fn main() {
     let xs = [4]
@@ -117,4 +120,7 @@ fn main() {
     let u = z
     const changed = u with { y: moved(u) + 8 }
     print(w, changed)
+    let c = 1
+    const named = shown(b: bump(c), a: c)     // worked out as written
+    print(named, P(y: bump(c), x: c, xs: []))
 }

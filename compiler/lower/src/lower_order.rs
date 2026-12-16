@@ -94,7 +94,13 @@ impl<'a> Lowerer<'a> {
             (None, Some(_)) => true,
             _ => false,
         };
-        let reorder = (0..n).any(|j| (0..j).any(|i| acts[i] && acts[j] && swapped(i, j)));
+        // One sets a variable that the other reads: `f(b: next(n), a: n)`.
+        let changes = |i: usize, j: usize| {
+            acts[i] && reads(&values[j], &sets(&values[i]))
+                || acts[j] && reads(&values[i], &sets(&values[j]))
+        };
+        let seen = |i: usize, j: usize| acts[i] && acts[j] || changes(i, j);
+        let reorder = (0..n).any(|j| (0..j).any(|i| swapped(i, j) && seen(i, j)));
         if !reorder {
             return;
         }
