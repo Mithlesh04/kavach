@@ -6,6 +6,7 @@
 //! with patterns turned into conditions and bindings.
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_errors::Outcome;
 use crate::lower_expr::wrap;
 use kavach_ast::{self as ast, PatternKind};
 use kavach_checker::Ty;
@@ -36,27 +37,30 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         // A call that can fail is matched with `ok(…)` and `err(…)` (spec 5.4).
-        let (first, tmp, value_ty, outcome) = if self.can_fail(scrutinee) {
-            let o = self.outcome(scrutinee)?;
-            (o.stmt, o.value, o.ok, Some((o.error, o.err)))
+        let mut stmts = Vec::new();
+        let (tmp, value_ty, outcome) = if self.can_fail(scrutinee) {
+            let mut o = self.outcome(scrutinee)?;
+            let first = std::mem::replace(&mut o.stmt, Stmt::Break);
+            stmts.push(first);
+            let error = self.matched_error(&o, &mut stmts, line);
+            (o.value, o.ok, Some((o, error)))
         } else {
             let value = self.expr(scrutinee)?;
-            let tmp = self.new_local(value.ty);
-            let ty = value.ty;
-            (Stmt::Let(tmp, value), tmp, ty, None)
+            let (tmp, ty) = (self.new_local(value.ty), value.ty);
+            stmts.push(Stmt::Let(tmp, value));
+            (tmp, ty, None)
         };
-        let mut stmts = vec![first];
         let saved = self.error_views.len();
         let error_ty = self.error_type();
         if value_ty == error_ty {
             self.view_errors(arms, tmp, false, &mut stmts, line)?;
         }
-        if let Some((error, err_ty)) = outcome
-            && err_ty == error_ty
+        if let Some((o, error)) = &outcome
+            && o.err == error_ty
         {
-            self.view_errors(arms, error, true, &mut stmts, line)?;
+            self.view_errors(arms, *error, true, &mut stmts, line)?;
         }
-        let arms = self.match_arms(arms, tmp, value_ty, ty, want_value, line, outcome);
+        let arms = self.match_arms(arms, tmp, value_ty, ty, want_value, line, &outcome);
         self.error_views.truncate(saved);
         let block = Block {
             stmts,
@@ -79,7 +83,7 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         want_value: bool,
         line: u32,
-        outcome: Option<(ir::Local, Type)>,
+        outcome: &Option<(Outcome, ir::Local)>,
     ) -> Lowered<ir::Expr> {
         let mut rest = ir::Expr {
             kind: K::Panic("no `match` arm matched".into()),
@@ -87,7 +91,7 @@ impl<'a> Lowerer<'a> {
             line,
         };
         for (i, arm) in arms.iter().enumerate().rev() {
-            let (mut conds, binds) = (Vec::new(), &mut Vec::new());
+            let (mut conds, mut lets, binds) = (Vec::new(), Vec::new(), &mut Vec::new());
             // After a `none` arm, a name holds the value inside (spec 4.3).
             let after_none = (arms[..i].iter())
                 .any(|a| matches!(a.pattern.kind, PatternKind::None) && a.guard.is_none());
@@ -100,13 +104,20 @@ impl<'a> Lowerer<'a> {
                     let path = &mut vec![(Step::Unwrap, inner)];
                     self.pattern(&arm.pattern, tmp, path, inner, &mut conds, binds)?;
                 }
-                (PatternKind::Ok(inner), Some((error, _))) => {
-                    conds.push(self.succeeded(error, line));
+                (PatternKind::Ok(inner), Some((o, _))) => {
+                    conds.push(self.succeeded(o.error, line));
                     self.pattern(inner, tmp, &mut Vec::new(), value_ty, &mut conds, binds)?;
                 }
-                (PatternKind::Err(inner), Some((error, err_ty))) => {
-                    conds.push(self.failed(error, line));
-                    self.pattern(inner, error, &mut Vec::new(), err_ty, &mut conds, binds)?;
+                (PatternKind::Err(inner), Some((o, error))) => {
+                    conds.push(self.failed(o.error, line));
+                    if let PatternKind::Binding(name) = &inner.kind {
+                        self.name_error(name, o.error, o.plain, &mut lets, line);
+                    } else {
+                        // A plain number is read out of its box.
+                        let path = &mut Vec::from_iter(o.plain.map(|t| (Step::Unwrap, t)));
+                        let own = o.plain.unwrap_or(o.err);
+                        self.pattern(inner, *error, path, own, &mut conds, binds)?;
+                    }
                 }
                 _ => self.pattern(
                     &arm.pattern,
@@ -117,7 +128,7 @@ impl<'a> Lowerer<'a> {
                     binds,
                 )?,
             }
-            let lets: Vec<Stmt> = binds.drain(..).map(|(l, e)| Stmt::Let(l, e)).collect();
+            lets.extend(binds.drain(..).map(|(l, e)| Stmt::Let(l, e)));
             let mut body = Block::default();
             if let Some(g) = &arm.guard {
                 // Bind first, then test the guard, only once the pattern matched.

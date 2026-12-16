@@ -91,16 +91,19 @@ impl<'a> Interp<'a> {
             }
             (PatternKind::None, Value::None) => true,
             (PatternKind::Typed(id, _), v) => self.match_typed(p, id, v, out),
-            (PatternKind::Ok(inner), Value::Ok(x)) | (PatternKind::Err(inner), Value::Err(x)) => {
-                let mut x = (**x).clone();
-                while let Value::Context(_, inner_error) = x {
-                    x = *inner_error;
-                }
-                self.match_into(inner, &x, out)?
-            }
+            (PatternKind::Ok(inner), Value::Ok(x)) => self.match_into(inner, x, out)?,
+            // A name holds the error with its context (spec 5.7).
+            (PatternKind::Err(inner), Value::Err(x)) => match &inner.kind {
+                PatternKind::Binding(_) => self.match_into(inner, x, out)?,
+                _ => self.match_into(inner, crate::error_values::bare(x), out)?,
+            },
             // An `Error` with `context` added still matches the error it
-            // holds (spec 5.5, 5.7).
+            // holds (spec 5.5, 5.7), and one that was an inline union's
+            // member matches as that member.
             (PatternKind::Variant { .. }, Value::Context(_, inner)) => {
+                self.match_into(p, inner, out)?
+            }
+            (PatternKind::Variant { .. }, Value::Member(_, inner)) => {
                 self.match_into(p, inner, out)?
             }
             (

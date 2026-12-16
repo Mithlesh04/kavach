@@ -63,7 +63,7 @@ impl<'a> Lowerer<'a> {
             Some((outcome, f)) => {
                 let error = self.new_local(outcome.err);
                 let next = self.at(K::Rt(RtOp::ReaderTryNext, vec![reader]), opt, line);
-                let on_error = self.read_failed(*f, error, outcome.err, true, line)?;
+                let on_error = self.read_failed(*f, error, outcome.plain, true, line)?;
                 let failed = self.failed(error, line);
                 vec![
                     Stmt::LetResult {
@@ -112,7 +112,7 @@ impl<'a> Lowerer<'a> {
             return Ok(stmts);
         };
         // The open failed: no loop.
-        let on_error = self.read_failed(f, outcome.error, outcome.err, false, line)?;
+        let on_error = self.read_failed(f, outcome.error, outcome.plain, false, line)?;
         let failed = self.failed(outcome.error, line);
         let read = Block {
             stmts: setup,
@@ -125,12 +125,13 @@ impl<'a> Lowerer<'a> {
     }
 
     /// What a failed open (`in_loop` false) or read of a stream does with
-    /// the error in local `error`, of type `err`.
+    /// the error in local `error`; `plain` is its own type when it
+    /// travels boxed.
     fn read_failed(
         &mut self,
         failed: Failed<'a>,
         error: Local,
-        err: Type,
+        plain: Option<Type>,
         in_loop: bool,
         line: u32,
     ) -> Lowered<Block> {
@@ -142,7 +143,7 @@ impl<'a> Lowerer<'a> {
                 }
                 Ok(b)
             }
-            Failed::Header(iter) if in_loop => self.header_failed(iter, error, err, line),
+            Failed::Header(iter) if in_loop => self.header_failed(iter, error, plain, line),
             // A failed open is before the loop, as the header's `try` or
             // `catch` is worked out: `catch` runs its handler, which leaves.
             Failed::Header(iter) => match &iter.kind {
@@ -150,10 +151,8 @@ impl<'a> Lowerer<'a> {
                     binding, handler, ..
                 } if crate::lower_body::leaves(handler) => {
                     let mut b = Block::default();
-                    if let Some(name) = binding.as_ref().filter(|b| b.name != "_") {
-                        let bound = self.new_local(err);
-                        self.bind(name, bound);
-                        b.stmts.push(Stmt::Let(bound, self.local_expr(error, line)));
+                    if let Some(name) = binding {
+                        self.name_error(name, error, plain, &mut b.stmts, line);
                     }
                     self.expr_stmt(handler, &mut b.stmts)?;
                     Ok(b)
@@ -161,7 +160,7 @@ impl<'a> Lowerer<'a> {
                 ast::ExprKind::Catch { handler, .. } => {
                     Err(self.unsupported("a `catch` here that gives a stream", handler.span))
                 }
-                _ => self.header_failed(iter, error, err, line),
+                _ => self.header_failed(iter, error, plain, line),
             },
         }
     }

@@ -422,7 +422,7 @@ impl<'a> Lowerer<'a> {
                     ty: str_ty,
                     line: 0,
                 },
-                StrPart::Expr(x) => self.expr(x)?,
+                StrPart::Expr(x) => self.shown_expr(x)?,
             });
         }
         Ok(K::Format(values))

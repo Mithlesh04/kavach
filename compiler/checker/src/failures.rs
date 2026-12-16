@@ -118,6 +118,7 @@ impl Checker<'_> {
 
     pub(crate) fn try_expr(&mut self, expr: &Expr, context: Option<&Expr>) -> Ty {
         if let Some(c) = context {
+            self.unions.facts.contexts = true;
             self.check_expect(c, &STRING);
         }
         let checked = self.checked_construction(expr, None);

@@ -149,7 +149,7 @@ impl<'a> Interp<'a> {
                     match part {
                         StrPart::Text(t) => s.push_str(t),
                         StrPart::Expr(x) => {
-                            let v = self.eval(x)?;
+                            let v = self.eval_shown(x)?;
                             s.push_str(&self.shown(&v, true, e.span)?);
                         }
                     }
@@ -357,7 +357,7 @@ impl<'a> Interp<'a> {
                 }
             }
             ExprKind::Fail(x) => {
-                let v = self.eval(x)?;
+                let v = self.eval_failed(x)?;
                 self.leaving = true;
                 Err(Flow::Fail(v))
             }

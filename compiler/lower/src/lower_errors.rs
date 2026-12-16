@@ -203,8 +203,7 @@ impl<'a> Lowerer<'a> {
             return self.expr(call);
         }
         let o = self.outcome(call)?;
-        let error = self.local_expr(o.error, line);
-        let mut error = self.error_joins(error, o.plain, call.span)?;
+        let mut error = self.error_joins(o.error, o.plain, call.span, line)?;
         if let Some(text) = context {
             let text = self.expr(text)?;
             let ty = self.error_type();
@@ -272,18 +271,8 @@ impl<'a> Lowerer<'a> {
                 .stmts
                 .push(self.trace_op(RtOp::ErrorCaught, o.error, line));
         }
-        if let Some(name) = binding.filter(|b| b.name != "_") {
-            let bound = self.new_local(o.plain.unwrap_or(o.err));
-            self.bind(name, bound);
-            let mut error = self.local_expr(o.error, line);
-            if let Some(own) = o.plain {
-                error = ir::Expr {
-                    kind: K::Unwrap(Box::new(error)),
-                    ty: own,
-                    line,
-                };
-            }
-            on_error.stmts.push(Stmt::Let(bound, error));
+        if let Some(name) = binding {
+            self.name_error(name, o.error, o.plain, &mut on_error.stmts, line);
         }
         // `catch e => return x` (or `break`, `continue`): the error branch
         // leaves instead of giving a value, as `x ?? return y` does.
@@ -346,46 +335,12 @@ impl<'a> Lowerer<'a> {
 
     /// `fail value` (spec 5.1).
     pub(crate) fn fail_expr(&mut self, value: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
-        let error = self.expr(value)?;
-        let mut error = self.error_joins(error, None, value.span)?;
-        if !error.ty.is_ref() {
-            let held = self.held_error(error.ty);
-            error = ir::Expr {
-                kind: K::Some(Box::new(error)),
-                ty: held,
-                line,
-            };
-        }
+        let error = self.failed_value(value)?;
         Ok(ir::Expr {
             kind: K::Fail(Box::new(error)),
             ty: Type::Unit,
             line,
         })
-    }
-
-    /// Error `error`, of what `fail` or `try` takes at `at`, as the member
-    /// it is where the function fails with an inline union (spec 5.2).
-    /// `plain` is its own type when it travels boxed (`held_error`).
-    fn error_joins(
-        &mut self,
-        error: ir::Expr,
-        plain: Option<Type>,
-        at: ast::Span,
-    ) -> Lowered<ir::Expr> {
-        let Some((own, _)) = self.c.unions.errors.get(&(at.start, at.end)).cloned() else {
-            return Ok(error);
-        };
-        let want = self.kir_type(&own, at)?;
-        let line = error.line;
-        let error = match plain {
-            Some(ty) => ir::Expr {
-                kind: K::Unwrap(Box::new(error)),
-                ty,
-                line,
-            },
-            None => error,
-        };
-        self.coerce(error, want)
     }
 
     /// The error type of `call`, the call in a loop's `try` or `catch`
@@ -406,14 +361,13 @@ impl<'a> Lowerer<'a> {
         &mut self,
         iter: &'a ast::Expr,
         error: ir::Local,
-        err: Type,
+        plain: Option<Type>,
         line: u32,
     ) -> Lowered<Block> {
         let mut b = Block::default();
         match &iter.kind {
             ast::ExprKind::Try { expr, context } => {
-                let e = self.local_expr(error, line);
-                let mut e = self.error_joins(e, None, expr.span)?;
+                let mut e = self.error_joins(error, plain, expr.span, line)?;
                 if let Some(text) = context {
                     let text = self.expr(text)?;
                     let ty = self.error_type();
@@ -433,10 +387,8 @@ impl<'a> Lowerer<'a> {
             ast::ExprKind::Catch {
                 binding, handler, ..
             } => {
-                if let Some(name) = binding.as_ref().filter(|b| b.name != "_") {
-                    let bound = self.new_local(err);
-                    self.bind(name, bound);
-                    b.stmts.push(Stmt::Let(bound, self.local_expr(error, line)));
+                if let Some(name) = binding {
+                    self.name_error(name, error, plain, &mut b.stmts, line);
                 }
                 // `break` and `continue` there end this loop, as the
                 // interpreter does.

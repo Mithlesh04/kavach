@@ -1,0 +1,61 @@
+// Rule: The name a `catch` or a `match` gives an error with a `context` shows the context where it is printed or failed again, and is the original error where it is used as a value of its own type.
+// Spec: 5.7, 5.3, 5.4
+// expect output: loading: empty
+// expect output: EMPTY
+// expect output: 5
+// expect output: loading: 40 is past 41
+// expect output: forty
+// expect output: again: loading: 40
+
+fn size_of(text: String) -> Int ! String {
+    if text.is_empty() {
+        fail "empty"
+    }
+    text.len()
+}
+
+fn load(text: String) -> Int ! String {
+    try size_of(text) context "loading"
+}
+
+fn count(n: Int) -> Int ! Int {
+    if n > 9 {
+        fail n
+    }
+    n
+}
+
+fn counted(n: Int) -> Int ! Int {
+    try count(n) context "loading"
+}
+
+fn again(n: Int) -> Int ! Int {
+    const c = counted(n) catch e => fail e
+    c + 1
+}
+
+fn main() {
+    const size = load("") catch e => {
+        print(e)
+        print(e.upper())
+        e.len()
+    }
+    print(size)
+    match counted(40) {
+        ok(n) => print(n)
+        err(e) => print(`{e} is past {e + 1}`)
+    }
+    match counted(40) {
+        ok(n) => print(n)
+        err(40) => print("forty")
+        err(_) => print("another")
+    }
+    print(try_again(40))
+}
+
+fn try_again(n: Int) -> String {
+    const c = again(n) catch e => {
+        return `again: {e}`
+    }
+    `{c}`
+}

@@ -7,6 +7,7 @@
 //! String` in a `match`; and `x is T` (spec 2.15), whose narrowed uses
 //! read the member out. An `Unknown` (spec 2.23) is held the same way.
 
+use crate::error_values::bare;
 use crate::interp::Interp;
 use crate::json_decode::{problems_noted, take_back_problems};
 use crate::value::{Eval, Flow, Value};
@@ -27,7 +28,7 @@ impl<'a> Interp<'a> {
         }
         let mut v = self.eval_plain(e)?;
         if self.c.unions.unwraps.contains(&at)
-            && let Value::Member(_, inner) = &v
+            && let Value::Member(_, inner) = bare(&v)
         {
             v = (**inner).clone();
         }
@@ -48,15 +49,6 @@ impl<'a> Interp<'a> {
                 Ok(Value::Member(tag, Rc::new(v)))
             }
             _ => Ok(v),
-        }
-    }
-
-    /// Error `err` of `try`'s call at `call`, made the member it is where
-    /// the function fails with an inline union (spec 5.2).
-    pub(crate) fn error_joins(&self, err: Value<'a>, call: Span) -> Value<'a> {
-        match self.c.unions.errors.get(&(call.start, call.end)) {
-            Some((_, Some(tag))) => Value::Member(*tag, Rc::new(err)),
-            _ => err,
         }
     }
 
@@ -100,7 +92,7 @@ impl<'a> Interp<'a> {
         out: &mut Vec<(DefId, Value<'a>)>,
     ) -> bool {
         let at = (p.span.start, p.span.end);
-        let bound = match (self.c.unions.tests.get(&at), v) {
+        let bound = match (self.c.unions.tests.get(&at), bare(v)) {
             (Some(TypeTest::Member(tag)), Value::Member(t, inner)) if t == tag => (**inner).clone(),
             (Some(TypeTest::Members(tags)), Value::Member(t, _)) if tags.contains(t) => v.clone(),
             (Some(TypeTest::Type(ty)), _) => {
@@ -148,16 +140,17 @@ impl<'a> Interp<'a> {
         let Some(test) = self.c.unions.tests.get(&(span.start, span.end)) else {
             return Err(self.panic("this type check has a compile error", span));
         };
+        let v = bare(&v);
         Ok(Value::Bool(match test {
-            TypeTest::Member(tag) => matches!(&v, Value::Member(t, _) if t == tag),
-            TypeTest::Members(tags) => matches!(&v, Value::Member(t, _) if tags.contains(t)),
+            TypeTest::Member(tag) => matches!(v, Value::Member(t, _) if t == tag),
+            TypeTest::Members(tags) => matches!(v, Value::Member(t, _) if tags.contains(t)),
             TypeTest::Type(ty) => {
                 // `s is Slot<T>` in a generic function: the call's `T`.
                 let ty = self.concrete(ty);
-                holds(&v, &ty) && self.args_fit(&v, &ty)
+                holds(v, &ty) && self.args_fit(v, &ty)
             }
             TypeTest::Variant(name) => {
-                matches!(&v, Value::Variant { name: n, .. } if **n == **name)
+                matches!(v, Value::Variant { name: n, .. } if **n == **name)
             }
             TypeTest::Always(b) => *b,
         }))

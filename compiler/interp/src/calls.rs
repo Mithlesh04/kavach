@@ -32,10 +32,14 @@ impl<'a> Interp<'a> {
         // worked out once, here, and kept for the write-back (3.10).
         let keyed = self.keyed_inout(callee, &first, args);
         let mut held = Vec::new();
+        let prints =
+            matches!(&callee.kind, ExprKind::Name(n) if n.name == "print" || n.name == "debug");
         let mut values: Args<'a> = Vec::new();
         for (i, a) in args.iter().enumerate() {
             let value = match keyed.checked_shr(i as u32).unwrap_or(0) & 1 {
                 1 => self.hold_inout(&a.value, &mut held, e.span),
+                // `print(e)` shows an error's context (spec 5.7).
+                _ if prints => self.eval_shown(&a.value),
                 _ => self.eval(&a.value),
             };
             match value {

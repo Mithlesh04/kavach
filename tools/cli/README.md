@@ -112,6 +112,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/video.rs` | A clip as spec 14.38 shows it: 300 pictures drawn into a 1080 × 1920 canvas become 300 H.264 packets in order, key every 2 seconds, whose first 2 seconds decode back into textures in order, and a second of sound AAC packets of 1,024 frames, interpreted and natively, through Media Foundation; Windows only (spec 14.38) |
 | `tests/prompts.rs` | `std.term`'s prompts answered through a pipe, interpreted and natively (spec 14.13) |
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
+| `tests/error_mixes.rs` | An error of each type made an error of each type it fits, through every way it can go, then matched and printed; and an error with a `context` used as its own type (spec 5.2, 5.5, 5.7), interpreted and natively |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |
 | `tests/cores_everywhere.rs` | `spawn cores` tasks compute on several cores with `run --native` and both backends, and the conformance tests with `spawn cores` built with Cranelift print what the interpreter prints (spec 9.8) |
 | `tests/tls.rs` | TLS servers and mutual TLS, with certificates made for the test by `openssl` |

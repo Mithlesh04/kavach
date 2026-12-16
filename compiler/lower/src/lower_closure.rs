@@ -102,6 +102,7 @@ impl<'a> Lowerer<'a> {
                 captured.push(d);
             }
         }
+        captured.extend(self.errors_as_they_came(&captured));
         let mut outer: Vec<Local> = (captured.iter())
             .filter_map(|d| self.local_of(*d))
             .collect();

@@ -125,6 +125,10 @@ DecRound,
 /// `context`, as the optional of the result's type: `none` when it is
 /// of another type.
 ErrorAs,
+/// The error in `a` (owned) without its `context` (spec 5.7), and 0 when
+/// there is none; and error `b` (owned) with the context `a` (owned) has.
+ErrorBare,
+ErrorContextOf,
 /// `std.base64` (spec 14.20): `encode` (data, URL-safe, padded) and
 /// `decode` (text, URL-safe), which can fail.
 Base64Encode,

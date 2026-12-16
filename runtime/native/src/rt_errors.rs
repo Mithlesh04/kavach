@@ -7,7 +7,7 @@
 //! trace of `kavach run --native` (spec 5.8).
 
 use crate::display::display;
-use crate::heap::{Data, alloc, items_of, obj, release, shape, tag_of};
+use crate::heap::{Data, alloc, innermost, items_of, obj, release, shape, tag_of};
 use crate::rt::type_of;
 use kavach_kir::{Shape, Type};
 use std::cell::{Cell, RefCell};
@@ -31,19 +31,29 @@ pub(crate) fn swap_trace(t: Trace) -> Trace {
     TRACE.replace(t)
 }
 
-/// The address `error` (borrowed) is traced by: its own, past any
-/// `context`, and past the inline union a `try` made it a member of
-/// (spec 5.2).
+/// What `error` (borrowed) is traced by: its address, past any `context`
+/// and past the inline union a `try` made it a member of (spec 5.2); a
+/// plain number, which is boxed again there, by its value.
 fn traced_as(error: i64) -> i64 {
-    let p = crate::shapes::innermost(error);
+    let number = |v: u64| !(v as i64);
+    let p = innermost(error);
+    match (member(p), &*crate::heap::data(p).borrow()) {
+        (Some((slot, ty)), _) if ty.is_ref() => traced_as(slot),
+        (Some((slot, _)), _) => number(slot as u64),
+        (None, Data::Boxed(v)) => number(*v),
+        _ => p,
+    }
+}
+
+/// The value inline union `p` (borrowed) holds, and its type; `None` for
+/// any other object.
+fn member(p: i64) -> Option<(i64, Type)> {
     match shape(obj(p).ty()) {
         Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
-            match variants[tag_of(p) as usize].fields[0].ty.is_ref() {
-                true => traced_as(items_of(p)[0] as i64),
-                false => p,
-            }
+            let ty = variants[tag_of(p) as usize].fields[0].ty;
+            Some((items_of(p)[0] as i64, ty))
         }
-        _ => p,
+        _ => None,
     }
 }
 
@@ -105,21 +115,51 @@ pub extern "C-unwind" fn kv_take_error() -> i64 {
 
 /// The error `error` holds, past any `context`, when it is of type
 /// `want`, as a new reference; 0 (`none`) otherwise: a `match` on an
-/// `Error` (spec 5.5). `error` is borrowed.
+/// `Error` (spec 5.5). An inline union's member that became an `Error` is
+/// the error itself. `error` is borrowed.
 pub fn error_as(error: i64, want: Type) -> i64 {
     let mut p = error;
     while p != 0 {
-        let inner = match &*crate::heap::data(p).borrow() {
-            Data::Context(c) => c.1 as i64,
-            _ => break,
+        p = innermost(p);
+        if obj(p).ty() == want {
+            crate::rc::retain(p);
+            return p;
+        }
+        p = match member(p) {
+            Some((slot, ty)) if ty.is_ref() => slot,
+            _ => 0,
         };
-        p = inner;
     }
-    if p == 0 || crate::heap::obj(p).ty() != want {
+    0
+}
+
+/// `error` (owned) without its `context` (spec 5.7); 0 stays 0.
+pub fn bare(error: i64) -> i64 {
+    if error == 0 {
         return 0;
     }
+    let p = innermost(error);
     crate::rc::retain(p);
+    release(error);
     p
+}
+
+/// `error` (owned) with the context `from` (owned) has, and none of its
+/// own.
+pub fn with_context_of(from: i64, error: i64) -> i64 {
+    let made = wrapped_as(from, bare(error));
+    release(from);
+    made
+}
+
+/// `error` (owned) in the `context` wrappers `from` (borrowed) has.
+fn wrapped_as(from: i64, error: i64) -> i64 {
+    let (text, inner) = match &*crate::heap::data(from).borrow() {
+        Data::Context(c) => (c.0.clone(), c.1 as i64),
+        _ => return error,
+    };
+    let made = wrapped_as(inner, error);
+    alloc(obj(from).ty(), Data::Context(Box::new((text, made as u64))))
 }
 
 /// `error` with `text` added in front (`try … context "…"`, spec 5.7).

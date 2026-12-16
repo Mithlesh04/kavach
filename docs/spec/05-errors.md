@@ -145,7 +145,7 @@ const settings = load(path) catch e => match e {
 }
 ```
 
-- An arm matches when the error is of that type and that variant, whatever `context` was added to it (5.7).
+- An arm matches when the error is of that type and that variant, whatever `context` was added to it (5.7), and whichever way it became an `Error`: an error of a union of error types (2.6) that `try`, `fail` or a task's `.wait()` gave on is still the member it was.
 - The type's name is required: `NotFound` alone is an error, since an `Error` belongs to no single type.
 - The `match` must have a `_` arm (or a name), since an `Error` can hold any type, `Error("message")` too.
 
@@ -274,6 +274,27 @@ fn load_settings() -> Settings ! Error {
 ```
 
 `context` takes any `String`: a literal, a template, a call, or an expression with operators in parentheses, worked out only when the call fails. A `try` takes one `context`; wrap the error again where a caller passes it on. The error's message becomes `loading settings: <original message>`; with empty text it stays as it was. The original error value is kept, so callers can still `match` on it.
+
+The name a `catch` or a `match` gives the error has both. Printed, put in text or failed again, the error shows its context. Used as a value of its own type, it is the original error, whatever that type is:
+
+```kavach
+fn size_of(text: String) -> Int ! String {
+    if text.is_empty() {
+        fail "empty"
+    }
+    text.len()
+}
+
+fn load(text: String) -> Int ! String {
+    try size_of(text) context "loading"
+}
+
+const size = load("") catch e => {
+    print(e)               // loading: empty
+    print(e.upper())       // EMPTY
+    e.len()                // 5
+}
+```
 
 ## 5.8 When a program stops
 

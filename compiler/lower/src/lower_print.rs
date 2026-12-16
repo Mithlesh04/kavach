@@ -60,11 +60,11 @@ impl<'a> Lowerer<'a> {
                     for p in pieces {
                         parts.push(match p {
                             ast::StrPart::Text(t) => PrintPart::Text(t.clone()),
-                            ast::StrPart::Expr(x) => PrintPart::Value(self.expr(x)?),
+                            ast::StrPart::Expr(x) => PrintPart::Value(self.shown_expr(x)?),
                         });
                     }
                 }
-                _ => parts.push(PrintPart::Value(self.expr(v)?)),
+                _ => parts.push(PrintPart::Value(self.shown_expr(v)?)),
             }
         }
         let parts = self.values_first(parts, span, out);
@@ -131,7 +131,7 @@ impl<'a> Lowerer<'a> {
         let (mut sep, mut end) = (text(" "), text("\n"));
         let mut values = Vec::new();
         for a in args {
-            let mut v = self.expr(&a.value)?;
+            let mut v = self.shown_expr(&a.value)?;
             if !matches!(v.kind, K::Str(_)) {
                 let local = self.new_local(v.ty);
                 out.push(Stmt::Let(local, v));

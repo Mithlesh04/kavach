@@ -88,7 +88,7 @@ impl<'a> Lowerer<'a> {
                     error,
                     call: at(take, opt_ty, line),
                 });
-                let on_error = self.header_failed(iter, error, err, line)?;
+                let on_error = self.header_failed(iter, error, None, line)?;
                 first.push(Stmt::Expr(at(
                     K::If(
                         Box::new(self.failed(error, line)),

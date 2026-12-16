@@ -272,7 +272,12 @@ impl<'a> Interp<'a> {
             }
             return self.range(*op, a, b, base.span);
         }
-        self.eval(base)
+        let v = self.eval(base)?;
+        Ok(match &v {
+            // A method of the error, past its context (spec 5.7).
+            Value::Context(..) => crate::error_values::bare(&v).clone(),
+            _ => v,
+        })
     }
 
     /// The numbers of `a..b` as a list, or their count when they are

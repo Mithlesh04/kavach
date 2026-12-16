@@ -35,6 +35,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/conversions.rs` | `T(value)` between built-in types (spec 2.1): a number that doesn't fit panics, or under `try` fails with a `SizeError` |
 | `src/decimal_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1): each operator's result and each conversion rounded to the places and checked against the digits; JSON numbers that fit it |
 | `src/distinct.rs` | Distinct types (spec 2.21): a value is the value it holds, as in native code |
+| `src/error_values.rs` | The error a `catch` or a `match` names, without its `context` where it is read as its own type (spec 5.7), and an error made a union's member by `try` |
 | `src/enums.rs` | Enums (spec 2.6): `Type.all()`, `Type.parse`, `Type.from`, `v.name()` and `v.value()` |
 | `src/slicing.rs` | Indexing and slicing (spec 2.19), with the rules native code shares in `kavach_runtime_core::slices` |
 | `src/items.rs` | A list's items, and the most it may hold when made with `List.capacity(n)` (spec 2.2) |

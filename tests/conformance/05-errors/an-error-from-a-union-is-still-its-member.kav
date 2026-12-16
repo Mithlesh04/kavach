@@ -1,0 +1,62 @@
+// Rule: An error of a union of error types that became an `Error`, by `try`, by `fail` or in a task, matches as the member it was.
+// Spec: 5.5, 5.2, 2.6
+// expect output: no a.txt
+// expect output: no a.txt
+// expect output: too big: 12 in [1, 2]
+// expect output: locked
+// expect output: another: many
+
+type Place {
+    lines: [Int]
+}
+
+type FileError = Missing(path: String) | Locked
+type SizeError = TooBig(size: Int, at: Place)
+type LoadError = FileError | SizeError | String
+
+fn load(n: Int) -> Int ! LoadError {
+    if n == 1 {
+        fail FileError.Missing(path: "a.txt")
+    }
+    if n == 2 {
+        fail SizeError.TooBig(size: 12, at: Place(lines: [1, 2]))
+    }
+    if n == 3 {
+        fail FileError.Locked
+    }
+    fail "many"
+}
+
+fn by_try(n: Int) -> Int ! Error {
+    try load(n)
+}
+
+fn by_fail(n: Int) -> Int ! Error {
+    load(n) catch e => fail e
+}
+
+fn by_task(n: Int) -> Int ! Error {
+    const t = spawn load(n)
+    try t.wait() context "in a task"
+}
+
+fn say(f: fn(Int) -> Int ! Error, n: Int) {
+    const loaded = f(n) catch e => {
+        print(match e {
+            FileError.Missing(path) => `no {path}`,
+            FileError.Locked => "locked",
+            SizeError.TooBig(size, at) => `too big: {size} in {at.lines}`,
+            _ => `another: {e}`,
+        })
+        return
+    }
+    print(loaded)
+}
+
+fn main() {
+    say(by_try, 1)
+    say(by_task, 1)
+    say(by_fail, 2)
+    say(by_task, 3)
+    say(by_try, 4)
+}

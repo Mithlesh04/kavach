@@ -297,6 +297,8 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             release(a);
             found
         }
+        RtOp::ErrorBare => crate::rt_errors::bare(a),
+        RtOp::ErrorContextOf => crate::rt_errors::with_context_of(a, b),
         RtOp::PtrAlloc
         | RtOp::PtrFree
         | RtOp::PtrText

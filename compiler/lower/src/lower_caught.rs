@@ -73,18 +73,9 @@ impl<'a> Lowerer<'a> {
             },
         };
         let mut on_error = Block::default();
-        if let Some(name) = binding.filter(|b| b.name != "_") {
-            let bound = self.new_local(own);
-            self.bind(name, bound);
-            let mut e = self.local_expr(error, line);
-            if held != own {
-                e = ir::Expr {
-                    kind: K::Unwrap(Box::new(e)),
-                    ty: own,
-                    line,
-                };
-            }
-            on_error.stmts.push(Stmt::Let(bound, e));
+        if let Some(name) = binding {
+            let plain = (held != own).then_some(own);
+            self.name_error(name, error, plain, &mut on_error.stmts, line);
         }
         if ok == Type::Unit || crate::lower_body::leaves(handler) {
             self.expr_stmt(handler, &mut on_error.stmts)?;

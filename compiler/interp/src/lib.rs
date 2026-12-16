@@ -26,6 +26,7 @@ mod destructure;
 mod distinct;
 mod drops;
 mod enums;
+mod error_values;
 mod eval;
 mod fake_net;
 mod fake_script;

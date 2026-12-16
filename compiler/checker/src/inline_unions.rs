@@ -50,6 +50,8 @@ pub struct UnionFacts {
     /// the span of what `fail` or `try` takes: the union, and the member
     /// the error of a `try` is, unless it is an inline union too (5.2).
     pub errors: HashMap<(u32, u32), (Ty, Option<u32>)>,
+    /// Whether any `try` adds a `context` to its error (spec 5.7).
+    pub contexts: bool,
     /// The uses of a narrowed name that read its member out (2.15).
     pub unwraps: HashSet<(u32, u32)>,
     /// Each inline union written, by its span: its type, for code
