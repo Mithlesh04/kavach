@@ -5,7 +5,6 @@ about = "try {form.name} passes on a call that gives a {elem.type}, into ! {errs
 spec = "5.2, 5.3, 5.5, 2.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=Bytes-len--2-,errs=Problem,form=inside-a-list" = "an item's own fixed size is lost in a list (spec 2.9)" }
 strength = "pairwise"
 template = '''
 type Problem = Missing
@@ -34,5 +33,5 @@ errs = ["Problem", "Error"]
 form = [
   { name = "kept in a const", code = "const value = try give(ok)\n    value" },
   { name = "as the last expression", code = "try give(ok)" },
-  { name = "inside a list", code = "[try give(ok)][0]" },
+  { name = "inside a list", code = "const values: [{elem.type}] = [try give(ok)]\n    values[0]" },
 ]

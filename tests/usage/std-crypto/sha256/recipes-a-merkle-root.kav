@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: an item's own fixed size is lost in a list (spec 2.9)
 // Uses: list.map, list.push, while, for, bytes
 // expect output: Bytes(ea59a369466be42d1a4783f09ae0721a5a157d6dba9c4b053d407b5a4b9af145)
 

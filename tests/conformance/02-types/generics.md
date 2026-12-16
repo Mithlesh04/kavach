@@ -60,3 +60,4 @@ Conformance tests for spec section [2.9 Generics](../../../docs/spec/02-types/09
 | 2.9 | [an-equal-number-is-kept-where-values-meet.kav](an-equal-number-is-kept-where-values-meet.kav) | Where values meet whose types have the same collection's own number, the result keeps it. | runs |
 | 2.9 | [a-number-one-value-lacks-is-dropped.kav](a-number-one-value-lacks-is-dropped.kav) | A collection's own number that one of the values meeting doesn't have is dropped. | compile error |
 | 2.9 | [a-number-types-numbers-are-not-dropped.kav](a-number-types-numbers-are-not-dropped.kav) | `Int<range: …>`, `Int<bits: n>` and `Decimal<…>` types that differ don't meet in one literal. | compile error |
+| 2.9 | [a-call-keeps-the-size-its-function-gives.kav](a-call-keeps-the-size-its-function-gives.kav) | The type a call works out from a function it is given has that function's fixed size: `texts.map(digest)` is a list of `Bytes<len: 2>`. | runs |

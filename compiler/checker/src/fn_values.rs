@@ -55,7 +55,7 @@ impl Checker<'_> {
                 None => false,
             },
             (r, Ty::Result(want_ok, _)) => self.same(&r, &want_ok, Way::Out),
-            (r, want) => self.same(&r, &want, Way::Out),
+            (r, want) => self.keeps_number(ar, er) || self.same(&r, &want, Way::Out),
         }
     }
 

@@ -1,0 +1,17 @@
+// Rule: The type a call works out from a function it is given has that function's fixed size: `texts.map(digest)` is a list of `Bytes<len: 2>`.
+// Spec: 2.9
+// expect output: Bytes(0300) Bytes(0400)
+
+fn digest(text: String) -> Bytes<len: 2> {
+    Bytes([UInt8(text.len()), 0])
+}
+
+fn first(texts: [String]) -> Bytes<len: 2> {
+    const digests = texts.map(digest)
+    const again = texts.map(t => digest(t))
+    if digests.len() > 1 { digests[0] } else { again[0] }
+}
+
+fn main() {
+    print(first(["tea"]), first(["soup", "tea"]))
+}

@@ -79,6 +79,18 @@ impl Checker<'_> {
         }
     }
 
+    /// `level.map(t => crypto.sha256(t))`: the `U` the call works out is
+    /// what the function gives, `Bytes<len: 32>`, with its number (spec
+    /// 2.9); a `String<max: n>` is a plain `String` there (2.1). Whether
+    /// `gives` decided `want`.
+    pub(crate) fn keeps_number(&mut self, gives: &Ty, want: &Ty) -> bool {
+        let Ty::Sized(base, ..) = self.inf.shallow_keep(gives) else {
+            return false;
+        };
+        let text = matches!(self.inf.shallow(&base), Ty::Prim(crate::ty::Prim::String));
+        !text && self.inf.is_open(want) && self.inf.unify(want, gives)
+    }
+
     pub(crate) fn lambda(
         &mut self,
         params: &[LambdaParam],
@@ -91,9 +103,9 @@ impl Checker<'_> {
         };
         // A `try` or `fail` inside is the lambda's own (spec 3.3): its
         // error is the one wanted, or the first it meets.
-        let (want_ret, want_err) = match want_ret.map(|r| self.inf.shallow(&r)) {
+        let (want_ret, want_err) = match want_ret.as_ref().map(|r| self.inf.shallow(r)) {
             Some(Ty::Result(ok, err)) => (Some(*ok), Some(*err)),
-            other => (other, None),
+            _ => (want_ret, None),
         };
         let err = want_err.clone().unwrap_or_else(|| self.fresh());
         let outer_ctx = self.ctx.clone();
@@ -145,7 +157,11 @@ impl Checker<'_> {
                 r
             }
             Some(r) => {
-                self.check_expect(body, &r);
+                let t = self.value(body, Some(&r));
+                let kept = !written_bytes(body) && self.keeps_number(&t, &r);
+                if !kept && !self.fits(&t, &r, crate::fits::Flow::Value(body)) {
+                    self.mismatch(body, &r, &t);
+                }
                 r
             }
             // The last value fits what a `return` gave, as a value fits
@@ -194,6 +210,19 @@ fn ends_in_if(e: &Expr) -> bool {
         }
         ExprKind::If { otherwise, .. } | ExprKind::IfLet { otherwise, .. } => {
             otherwise.as_deref().is_none_or(ends_in_if)
+        }
+        _ => false,
+    }
+}
+
+/// Whether lambda body `e` ends with `Bytes([1, 2])`, whose length nobody
+/// wrote as a type: it isn't kept, as a list literal's items' isn't.
+fn written_bytes(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Block(b) => matches!(b.stmts.last().map(|s| &s.kind),
+            Some(StmtKind::Expr(x)) if written_bytes(x)),
+        ExprKind::Call { callee, .. } => {
+            matches!(&callee.kind, ExprKind::Name(n) if n.name == "Bytes")
         }
         _ => false,
     }
