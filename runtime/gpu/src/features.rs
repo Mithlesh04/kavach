@@ -15,9 +15,16 @@ use crate::listing::Kind;
 /// limits in `GpuLimits`' order; or why there is none.
 pub fn limits() -> Result<Vec<i64>, String> {
     let g = gpu().ok_or(crate::draw::NO_GPU)?;
-    let software = table()[g.index].listed.kind == Kind::Software;
+    Ok(limits_of(g, table()))
+}
+
+/// `limits` of `g`, which `table` may not hold: drawing opens a GPU ahead
+/// of the table (`first.rs`), and a driver that doesn't answer in time
+/// leaves the table empty (spec 15.6). Such a GPU is never software.
+fn limits_of(g: &Gpu, table: &[devices::Device]) -> Vec<i64> {
+    let software = (table.get(g.index)).is_some_and(|d| d.listed.kind == Kind::Software);
     let lists = g.device.features().contains(texture_lists());
-    Ok(numbers(g.index, software, &g.device.limits(), lists))
+    numbers(g.index, software, &g.device.limits(), lists)
 }
 
 /// What a GPU needs to read a list of textures in a fragment fn (spec
@@ -154,6 +161,20 @@ mod tests {
             ..big
         };
         assert_eq!(numbers(0, false, &bigger, true)[8], 500_000);
+    }
+
+    /// Listing that took too long leaves no table (spec 15.6), while the
+    /// GPU drawing opened ahead of it goes on.
+    #[test]
+    fn a_gpu_has_its_limits_with_no_table() {
+        let Some(g) = devices::compute_gpu() else {
+            eprintln!("no GPU: skipped");
+            return;
+        };
+        let listed = limits_of(g, table());
+        let alone = limits_of(g, &[]);
+        assert_eq!((alone[0], alone[1]), (g.index as i64, 0));
+        assert_eq!(alone[2..], listed[2..]);
     }
 
     #[test]
