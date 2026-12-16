@@ -97,6 +97,9 @@ impl VisitMut for Known<'_, '_> {
                 if op.binary() == Some(BinaryOp::Mul) {
                     self.rounded_rate_assigned(target, value);
                 }
+                if matches!(op, AssignOp::Div | AssignOp::Rem) {
+                    self.zero_assigned(s, target, value);
+                }
                 self.assign(s, target, *op, value);
             }
             _ => {}

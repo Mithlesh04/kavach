@@ -12,7 +12,7 @@ use super::{Holds, Known};
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
-use num_bigint::{BigInt, Sign};
+use num_bigint::BigInt;
 use std::collections::HashSet;
 
 /// The locals assigned in what it visits, and those it names.
@@ -191,15 +191,10 @@ impl Known<'_, '_> {
 
     /// `x op= v`: its value when it is known and fits.
     fn compound(&mut self, s: &Stmt, x: &Expr, op: BinaryOp, value: &Expr) -> Option<BigInt> {
-        let b = self.value(value);
         if matches!(op, BinaryOp::Div | BinaryOp::Rem) {
-            if b.as_ref().is_some_and(|b| b.sign() == Sign::NoSign) && self.whole(x).is_some() {
-                self.errors
-                    .push((s.span, super::DIVIDE_BY_ZERO.to_string()));
-            }
             return None;
         }
-        let (a, b) = (self.value(x)?, b?);
+        let (a, b) = (self.value(x)?, self.value(value)?);
         let p = self.whole(x)?;
         self.arithmetic(s.span, p, op, (a, b), super::Written::Assign(x, value))
     }

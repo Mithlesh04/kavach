@@ -77,6 +77,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [compound-assignment-for-bits.kav](compound-assignment-for-bits.kav) | `&= \|= ^= <<= >>=` change a variable as `x = x op v` would. | runs |
 | 1.8 | [default-groups-to-the-right.kav](default-groups-to-the-right.kav) | `a ?? b ?? c` is `a ?? (b ?? c)`: the first value present wins, and `b` may be an optional too. | runs |
 | 1.8 | [compound-assignment-checks-its-operator.kav](compound-assignment-checks-its-operator.kav) | `x op= v` is checked as `x op v` is. | compile error |
+| 1.8, 2.2, 2.7 | [a-short-form-is-refused-where-its-long-form-is.kav](a-short-form-is-refused-where-its-long-form-is.kav) | `x op= v` is refused wherever `x = x op v` is: on an optional, `@=` on numbers, and a division by a written zero. | compile error |
 | 1.8 | [shifts-move-bits.kav](shifts-move-bits.kav) | `<<` and `>>` shift bits; `>>` keeps the sign. | runs |
 | 1.8, 5.6 | [shift-overflow-panics.kav](shift-overflow-panics.kav) | `a << n` panics when the result doesn't fit. | panic |
 | 1.8, 5.6 | [shift-by-width-panics.kav](shift-by-width-panics.kav) | Shifting by a negative amount or by the width or more panics. | panic |

@@ -92,36 +92,50 @@ impl Checker<'_> {
     }
 
     /// `x op= v` is `x = x op v`, so `op` must apply to `x` (of type
-    /// `t`), as it would in `x op v`. A map item (`ages[name] += 1`) is
-    /// its value.
-    pub(crate) fn check_compound(&mut self, op: BinaryOp, target: &Expr, t: &Ty) {
+    /// `t`), as it would in `x op v`: whether it does. A dict's entry
+    /// (`ages[name] += 1`) is its value, which may itself be an optional.
+    pub(crate) fn check_compound(&mut self, op: BinaryOp, target: &Expr, t: &Ty) -> bool {
+        let whole = self.inf.resolve(t);
         // `v += xs` on a list of fixed length (spec 2.2).
         if op == BinaryOp::Add {
             self.check_fixed_change(t, "+=", target.span);
             self.note_text_append(t, target.span);
         }
-        let t = match self.inf.resolve(t) {
-            Ty::Optional(inner) => *inner,
-            other => other,
+        let t = match &target.kind {
+            ExprKind::Index { .. } => self.map_slot(target),
+            _ => None,
         };
+        let t = t.map_or(whole, |t| self.inf.resolve(&t));
+        if op == BinaryOp::MatMul {
+            return self.no_matrix_product(target, &t);
+        }
         // `log += ["step"]`: a list grows by another (spec 2.2).
         if op == BinaryOp::Add && matches!(t, Ty::Prim(Prim::String | Prim::Bytes) | Ty::List(_)) {
-            return;
+            return true;
         }
         let int_only = matches!(
             op,
             BinaryOp::BitAnd | BinaryOp::BitOr | BinaryOp::BitXor | BinaryOp::Shl | BinaryOp::Shr
         );
         if int_only && self.no_bits_on_range(target, &t, op.as_str()) {
-            return;
+            return false;
         }
-        if self.require_number(target, &t, int_only) {
-            if op == BinaryOp::Pow {
-                self.check_power(target, &t);
-            } else if int_only {
-                self.note_op(target.span, Op::Bits(op.as_str()), &t);
-            }
+        if !self.require_number(target, &t, int_only) {
+            return false;
         }
+        if int_only {
+            self.note_op(target.span, Op::Bits(op.as_str()), &t);
+        }
+        op != BinaryOp::Pow || self.check_power(target, &t)
+    }
+
+    /// `l @ r` or `l @= r` with `l`, of type `t`, no matrix: never right.
+    pub(crate) fn no_matrix_product(&mut self, l: &Expr, t: &Ty) -> bool {
+        if !matches!(self.inf.resolve(t), Ty::Error) {
+            let shown = self.show(t);
+            self.error(l.span, Code::TypeMismatch, format!("`@` is the matrix product, for a `Tensor` (spec 14.33) or a type with `MatMul` (2.16), and this is `{shown}`: multiply numbers with `*`"));
+        }
+        false
     }
 }
 

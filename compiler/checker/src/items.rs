@@ -329,9 +329,8 @@ impl Checker<'_> {
                 let user = op
                     .binary()
                     .is_some_and(|bin| self.user_assign(bin, target, value, &t));
-                if let Some(bin) = op.binary().filter(|_| !user) {
-                    self.check_compound(bin, target, &t);
-                }
+                let applies =
+                    user || (op.binary()).is_none_or(|bin| self.check_compound(bin, target, &t));
                 self.check_unsafe_index_target(target);
                 self.check_slice_target(target, *op);
                 self.check_round_assign(target, *op, value);
@@ -339,7 +338,10 @@ impl Checker<'_> {
                 self.check_read_only_target(target, "assigned");
                 self.check_bytes_unchanged(target);
                 self.check_captured_change(target);
-                if !user {
+                if !applies {
+                    // One message for the line (13.6).
+                    self.value(value, None);
+                } else if !user {
                     // `m[k] = v` stores a value, not the optional a read
                     // of `m[k]` gives (spec 2.2).
                     let slot = self.map_slot(target).unwrap_or(t);

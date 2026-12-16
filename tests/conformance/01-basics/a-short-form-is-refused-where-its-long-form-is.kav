@@ -1,0 +1,25 @@
+// Rule: `x op= v` is refused wherever `x = x op v` is: on an optional, `@=` on numbers, and a division by a written zero.
+// Spec: 1.8, 2.2, 2.7
+// expect compile error
+
+type Basket {
+    count: Int?
+}
+
+fn main() {
+    let basket = Basket(count: none)
+    basket.count += 5        // error: expected a number, found `Int?`: it may be `none`, so give a default with `?? 0`
+    let seats: Int? = 3
+    seats |= 4               // error: expected an integer, found `Int?`
+    let names: [String]? = none
+    names += ["Emma"]        // error: expected a number, found `[String]?`
+    let prices = [1.5, 2.0]
+    prices[0] @= 2.0         // error: `@` is the matrix product
+    let total: Decimal = 7
+    total /= 0               // error: this always panics: division by zero
+    let maybe: {String: Int?} = {"a": 1}
+    maybe["a"] += 1          // error: expected a number, found `Int?`
+    let ages = {"Liam": 30}
+    ages["Liam"] += 1        // an entry's value, and a missing key panics
+    print(basket, seats, names, prices, total, maybe, ages)
+}

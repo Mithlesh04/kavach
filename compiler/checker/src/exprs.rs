@@ -401,10 +401,7 @@ impl Checker<'_> {
                 }
                 if op == MatMul {
                     self.value(r, None);
-                    if !matches!(self.inf.resolve(&lt), Ty::Error) {
-                        let shown = self.show(&lt);
-                        self.error(l.span, Code::TypeMismatch, format!("`@` is the matrix product, for a `Tensor` (spec 14.33) or a type with `MatMul` (2.16), and this is `{shown}`: multiply numbers with `*`"));
-                    }
+                    self.no_matrix_product(l, &lt);
                     return Ty::Error;
                 }
                 if op == Add && matches!(self.inf.resolve(&lt), Ty::Prim(Prim::Bytes)) {

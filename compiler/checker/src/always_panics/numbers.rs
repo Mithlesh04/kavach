@@ -146,6 +146,29 @@ impl Known<'_, '_> {
         }
     }
 
+    /// `x /= 0` or `x %= 0`, as `x / 0` is (spec 1.8), whatever place `x`
+    /// is; a dict's entry is read as an optional.
+    pub(super) fn zero_assigned(&mut self, s: &Stmt, x: &Expr, value: &Expr) {
+        let exact = match self.types.get(&(x.span.start, x.span.end)) {
+            Some(Ty::Prim(p)) => *p,
+            Some(Ty::Optional(t)) => match **t {
+                Ty::Prim(p) => p,
+                _ => return,
+            },
+            _ => return,
+        };
+        let zero = match exact.is_int() {
+            true => self.value(value).is_some_and(|b| b.sign() == Sign::NoSign),
+            false if exact.is_decimal() || exact == Prim::BigInt => {
+                (self.exact(value)).is_some_and(|(m, _)| m.sign() == Sign::NoSign)
+            }
+            false => false,
+        };
+        if zero {
+            self.errors.push((s.span, DIVIDE_BY_ZERO.to_string()));
+        }
+    }
+
     /// `a / b`, `a % b` or `a op b` on `Decimal`s and `BigInt`s; true when
     /// `e` is one, so the whole-number rules don't look at it.
     pub(super) fn decimal_binary(&mut self, e: &Expr, op: BinaryOp, l: &Expr, r: &Expr) -> bool {

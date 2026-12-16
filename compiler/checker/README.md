@@ -201,6 +201,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `tests/chain_steps.rs` | Each step of a chain marked loud or quiet, and safe or able to fail or panic (spec 6.1) |
 | `tests/coverage_random.rs` | Thousands of random matches against a model that lists every value: refused only when they miss one (spec 4.3) |
 | `tests/clock_reads.rs` | Which functions read the clock, through what they call; a function's examples don't count (spec 7.6, 11.5) |
+| `tests/compound_pairs.rs` | `x op= v` against `x = x op v` for every operator and pair of types, in a variable, a field, an item, a tuple and a dict: refused alike (spec 1.8) |
 | `tests/method_calls.rs` | Which declared method each method call reaches (a type's own, an `extend`'s, an interface's, a static one), for an editor; built-in methods aren't recorded |
 | `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |
 | `tests/from_other_languages.rs` | Habits from other languages (`===`, `null`, inheritance, `2nd_place`, …) get one clear error that says what Kavach does instead |
