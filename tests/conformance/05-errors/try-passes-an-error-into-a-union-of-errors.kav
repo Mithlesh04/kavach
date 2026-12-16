@@ -1,0 +1,83 @@
+// Rule: `try` passes an error on into a union of error types it is a member of, where a `match` on its type finds it, and `fail` gives such a union too.
+// Spec: 5.2, 2.6
+// expect output: file: Missing(path: "you.txt")
+// expect output: parse: Broken(line: 1)
+// expect output: 4
+// expect output: in a smaller union: Broken(line: 7)
+// expect output: a number: 3
+// expect output: while loading: Missing(path: "x")
+
+type FileError = Missing(path: String)
+type ParseError = Broken(line: Int)
+type LoadError = FileError | ParseError
+
+fn read(path: String) -> String ! FileError {
+    if path == "you.txt" {
+        fail FileError.Missing(path: path)
+    }
+    path
+}
+
+fn parse(text: String) -> Int ! ParseError {
+    if text.len() < 3 {
+        fail ParseError.Broken(line: 1)
+    }
+    text.len()
+}
+
+fn load(path: String) -> Int ! LoadError {
+    const text = try read(path)
+    try parse(text)
+}
+
+fn say(path: String) -> String {
+    const n = load(path) catch e => {
+        return match e {
+            f: FileError => `file: {f}`,
+            p: ParseError => `parse: {p}`,
+        }
+    }
+    `{n}`
+}
+
+fn check(line: Int) -> Int ! ParseError | Int {
+    if line == 3 {
+        fail line
+    }
+    fail ParseError.Broken(line: line)
+}
+
+fn wider(line: Int) -> Int ! FileError | ParseError | Int {
+    try check(line)
+}
+
+fn labeled() -> Int ! LoadError {
+    fail FileError.Missing(path: "x")
+}
+
+fn outer() -> Int ! Error {
+    try labeled() context "while loading"
+}
+
+fn why(line: Int) -> String {
+    const n = wider(line) catch e => {
+        return match e {
+            p: ParseError => `in a smaller union: {p}`,
+            n: Int => `a number: {n}`,
+            _ => "another",
+        }
+    }
+    `{n}`
+}
+
+fn main() {
+    print(say("you.txt"))
+    print(say("a"))
+    print(say("four"))
+    print(why(7))
+    print(why(3))
+    const _ = outer() catch e => {
+        print(e)
+        0
+    }
+}

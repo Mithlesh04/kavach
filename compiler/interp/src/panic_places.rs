@@ -79,7 +79,7 @@ impl<'a> Interp<'a> {
         if self.c.in_std(at.start) {
             return;
         }
-        let (depth, error) = (self.frames.len(), crate::map::key_hash(err));
+        let (depth, error) = (self.frames.len(), trace_hash(err));
         let t = &mut self.panic_trail;
         if t.error != error || t.tries.last().is_none_or(|(d, _)| *d <= depth) {
             t.tries.clear();
@@ -91,7 +91,7 @@ impl<'a> Interp<'a> {
     /// A `catch` handles `err`: its error trace ends (spec 5.8).
     pub(crate) fn caught(&mut self, err: &Value<'a>) {
         let t = &self.panic_trail;
-        if !t.tries.is_empty() && t.error == crate::map::key_hash(err) {
+        if !t.tries.is_empty() && t.error == trace_hash(err) {
             self.panic_trail.error = 0;
             self.panic_trail.tries.clear();
         }
@@ -100,7 +100,7 @@ impl<'a> Interp<'a> {
     /// The error trace `main` prints under `err`: `  at file:line` for
     /// each `try` it passed, innermost first.
     pub(crate) fn trace_lines(&self, err: &Value<'a>) -> String {
-        if self.panic_trail.error != crate::map::key_hash(err) {
+        if self.panic_trail.error != trace_hash(err) {
             return String::new();
         }
         let line = |at: &Span| {
@@ -144,5 +144,15 @@ impl<'a> Interp<'a> {
             }
         }
         shown
+    }
+}
+
+/// Error `err` as its trace knows it: itself, past any `context`, also
+/// once a `try` made it a member of an inline union (spec 5.2).
+fn trace_hash(err: &Value<'_>) -> u64 {
+    match err {
+        Value::Context(_, inner) => trace_hash(inner),
+        Value::Member(_, inner) => trace_hash(inner),
+        err => crate::map::key_hash(err),
     }
 }

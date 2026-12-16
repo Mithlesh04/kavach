@@ -26,6 +26,11 @@ impl Checker<'_> {
                     self.value(x, None);
                 } else {
                     self.check_expect(x, &err);
+                    let own = self.inf.resolve(&err);
+                    if matches!(own, Ty::Union(_)) {
+                        let at = (x.span.start, x.span.end);
+                        self.unions.facts.errors.insert(at, (own, None));
+                    }
                 }
             }
             Some((name, None)) => {
@@ -104,6 +109,7 @@ impl Checker<'_> {
                 "`try` passes the error on, but `{name}` has no `!` in its signature: add `! {}`, or handle the error with `catch`",
                 self.show(&err)
             )),
+            Some(own) if self.error_joins(&err, &own, expr.span) => self.lambda_failed = true,
             Some(own) if !self.error_fits(&err, &own) => {
                 let (e, o) = (self.show(&err), self.show(&own));
                 // Some variants of a union (spec 2.24).
@@ -118,14 +124,15 @@ impl Checker<'_> {
         *ok
     }
 
-    /// Whether error type `err` is part of `own` (spec 5.2): the same type,
-    /// the `Error` catch-all, or a union with a variant of that name.
     /// Whether the function being checked is a `gpu fn`, which can't fail
     /// at all: its own message says so (`gpu_walk.rs`).
     pub(crate) fn in_gpu_fn(&self) -> bool {
         self.current_fn.is_some_and(|f| self.gpu_fns.contains(&f))
     }
 
+    /// Whether error type `err` is part of `own` (spec 5.2): the same type,
+    /// the `Error` catch-all, or a union with a variant of that name. An
+    /// inline union's member is `error_joins`'.
     pub(crate) fn error_fits(&mut self, err: &Ty, own: &Ty) -> bool {
         if let Some(fits) = self.variants_error_fits(err, own) {
             return fits;

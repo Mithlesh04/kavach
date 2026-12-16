@@ -51,6 +51,15 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// Error `err` of `try`'s call at `call`, made the member it is where
+    /// the function fails with an inline union (spec 5.2).
+    pub(crate) fn error_joins(&self, err: Value<'a>, call: Span) -> Value<'a> {
+        match self.c.unions.errors.get(&(call.start, call.end)) {
+            Some((_, Some(tag))) => Value::Member(*tag, Rc::new(err)),
+            _ => err,
+        }
+    }
+
     /// Whether the member with `tag` is an optional inline union, whose
     /// value, a member itself, goes into an `Unknown` whole (spec 2.23).
     fn whole_optional(&self, tag: u32) -> bool {

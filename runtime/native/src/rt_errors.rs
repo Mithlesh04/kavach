@@ -7,9 +7,9 @@
 //! trace of `kavach run --native` (spec 5.8).
 
 use crate::display::display;
-use crate::heap::{Data, alloc, release};
+use crate::heap::{Data, alloc, items_of, obj, release, shape, tag_of};
 use crate::rt::type_of;
-use kavach_kir::Type;
+use kavach_kir::{Shape, Type};
 use std::cell::{Cell, RefCell};
 
 thread_local! {
@@ -31,10 +31,26 @@ pub(crate) fn swap_trace(t: Trace) -> Trace {
     TRACE.replace(t)
 }
 
+/// The address `error` (borrowed) is traced by: its own, past any
+/// `context`, and past the inline union a `try` made it a member of
+/// (spec 5.2).
+fn traced_as(error: i64) -> i64 {
+    let p = crate::shapes::innermost(error);
+    match shape(obj(p).ty()) {
+        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
+            match variants[tag_of(p) as usize].fields[0].ty.is_ref() {
+                true => traced_as(items_of(p)[0] as i64),
+                false => p,
+            }
+        }
+        _ => p,
+    }
+}
+
 /// A `try` at `line` passes `error` (borrowed) on. Another error starts
 /// a new trace; a `context` around the same one keeps it.
 pub(crate) fn tried(error: i64, line: i32) {
-    let p = crate::shapes::innermost(error);
+    let p = traced_as(error);
     TRACE.with_borrow_mut(|(traced, lines)| {
         if *traced != p {
             *traced = p;
@@ -47,7 +63,7 @@ pub(crate) fn tried(error: i64, line: i32) {
 /// A `catch` handles `error` (borrowed): its trace ends, so an error at
 /// the same address later starts a new one.
 pub(crate) fn caught(error: i64) {
-    let p = crate::shapes::innermost(error);
+    let p = traced_as(error);
     TRACE.with_borrow_mut(|(traced, lines)| {
         if *traced == p {
             *traced = 0;
@@ -59,7 +75,7 @@ pub(crate) fn caught(error: i64) {
 /// The error trace `main` prints under `error` (borrowed): `  at
 /// file:line` for each `try` it passed, innermost first.
 pub(crate) fn trace_lines(error: i64) -> String {
-    let p = crate::shapes::innermost(error);
+    let p = traced_as(error);
     TRACE.with_borrow(|(traced, lines)| {
         let lines = lines.iter().filter(|_| *traced == p);
         lines

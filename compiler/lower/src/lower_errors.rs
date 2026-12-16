@@ -203,7 +203,8 @@ impl<'a> Lowerer<'a> {
             return self.expr(call);
         }
         let o = self.outcome(call)?;
-        let mut error = self.local_expr(o.error, line);
+        let error = self.local_expr(o.error, line);
+        let mut error = self.error_joins(error, o.plain, call.span)?;
         if let Some(text) = context {
             let text = self.expr(text)?;
             let ty = self.error_type();
@@ -345,7 +346,8 @@ impl<'a> Lowerer<'a> {
 
     /// `fail value` (spec 5.1).
     pub(crate) fn fail_expr(&mut self, value: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
-        let mut error = self.expr(value)?;
+        let error = self.expr(value)?;
+        let mut error = self.error_joins(error, None, value.span)?;
         if !error.ty.is_ref() {
             let held = self.held_error(error.ty);
             error = ir::Expr {
@@ -359,6 +361,31 @@ impl<'a> Lowerer<'a> {
             ty: Type::Unit,
             line,
         })
+    }
+
+    /// Error `error`, of what `fail` or `try` takes at `at`, as the member
+    /// it is where the function fails with an inline union (spec 5.2).
+    /// `plain` is its own type when it travels boxed (`held_error`).
+    fn error_joins(
+        &mut self,
+        error: ir::Expr,
+        plain: Option<Type>,
+        at: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let Some((own, _)) = self.c.unions.errors.get(&(at.start, at.end)).cloned() else {
+            return Ok(error);
+        };
+        let want = self.kir_type(&own, at)?;
+        let line = error.line;
+        let error = match plain {
+            Some(ty) => ir::Expr {
+                kind: K::Unwrap(Box::new(error)),
+                ty,
+                line,
+            },
+            None => error,
+        };
+        self.coerce(error, want)
     }
 
     /// The error type of `call`, the call in a loop's `try` or `catch`
@@ -384,8 +411,9 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<Block> {
         let mut b = Block::default();
         match &iter.kind {
-            ast::ExprKind::Try { context, .. } => {
-                let mut e = self.local_expr(error, line);
+            ast::ExprKind::Try { expr, context } => {
+                let e = self.local_expr(error, line);
+                let mut e = self.error_joins(e, None, expr.span)?;
                 if let Some(text) = context {
                     let text = self.expr(text)?;
                     let ty = self.error_type();

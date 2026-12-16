@@ -318,6 +318,7 @@ impl<'a> Interp<'a> {
             ExprKind::Try { expr, context } => {
                 match self.in_read_place(e.span, |me| me.eval_checked(expr)) {
                     Err(Flow::Fail(err)) => {
+                        let err = self.error_joins(err, expr.span);
                         let err = match context {
                             Some(c) => {
                                 let text = self.eval(c)?.display();

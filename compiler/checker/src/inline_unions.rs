@@ -46,6 +46,10 @@ pub struct UnionFacts {
     pub wraps: HashMap<(u32, u32), u32>,
     /// Each type check, by the span of its pattern or `is` expression.
     pub tests: HashMap<(u32, u32), TypeTest>,
+    /// The errors that leave a function failing with an inline union, by
+    /// the span of what `fail` or `try` takes: the union, and the member
+    /// the error of a `try` is, unless it is an inline union too (5.2).
+    pub errors: HashMap<(u32, u32), (Ty, Option<u32>)>,
     /// The uses of a narrowed name that read its member out (2.15).
     pub unwraps: HashSet<(u32, u32)>,
     /// Each inline union written, by its span: its type, for code
@@ -254,6 +258,24 @@ impl Checker<'_> {
         let tag = self.member_tag(&member);
         self.unions.facts.wraps.insert(at, tag);
         fits
+    }
+
+    /// Whether `try` on `call` passes error `err` on into `own`, an inline
+    /// union of error types (spec 5.2); the member it is there is kept for
+    /// running code.
+    pub(crate) fn error_joins(&mut self, err: &Ty, own: &Ty, call: Span) -> bool {
+        let (err, own) = (self.inf.resolve(err), self.inf.resolve(own));
+        let Ty::Union(members) = &own else {
+            return false;
+        };
+        let tag = match &err {
+            Ty::Union(xs) if xs.iter().all(|x| members.contains(x)) => None,
+            _ if members.contains(&err) => Some(self.member_tag(&err)),
+            _ => return false,
+        };
+        let at = (call.start, call.end);
+        self.unions.facts.errors.insert(at, (own, tag));
+        true
     }
 
     /// The member a value of type `a` is: the same type, or the one

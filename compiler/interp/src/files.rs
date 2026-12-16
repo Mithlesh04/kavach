@@ -182,7 +182,8 @@ impl<'a> Interp<'a> {
     /// when the loop should end.
     pub(crate) fn header_failed(&mut self, iter: &'a Expr, err: Value<'a>) -> Result<(), Flow<'a>> {
         match &iter.kind {
-            ExprKind::Try { context, .. } => {
+            ExprKind::Try { expr, context } => {
+                let err = self.error_joins(err, expr.span);
                 let err = match context {
                     Some(c) => {
                         let text = self.eval(c)?.display();
