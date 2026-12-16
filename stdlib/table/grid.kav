@@ -12,7 +12,7 @@ use std.json
 /// column as wide as its widest cell, numbers to the right. More than 10
 /// rows show the first 5 and the last 5, with a `…` line between; the
 /// size comes last.
-pub fn shown<R>(rows: [R], plan: [(name: String, kind: String, optional: Bool, required: Bool)]) -> String {
+pub fn shown<R>(rows: [R], plan: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)]) -> String {
     let picked: [R] = rows
     if rows.len() > 10 {
         picked = rows[:5] + rows[#5:]

@@ -218,8 +218,14 @@ impl Checker<'_> {
 }
 
 /// ` as "userId"` after the type of field `name` when it has another name
-/// in JSON (spec 2.12), which makes its record another type.
+/// in JSON, or ` as "userId" | "user_id"` (spec 2.12), which makes its
+/// record another type.
 fn json_as(made: &Made, name: &str) -> String {
-    made.json_name(name)
-        .map_or(String::new(), |j| format!(" as \"{j}\""))
+    let names: Vec<String> = (made.json_names(name).iter())
+        .map(|j| format!("\"{j}\""))
+        .collect();
+    match names.is_empty() {
+        true => String::new(),
+        false => format!(" as {}", names.join(" | ")),
+    }
 }

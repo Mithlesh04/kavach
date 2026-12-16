@@ -30,6 +30,12 @@ pub struct Ident {
     pub span: Span,
 }
 
+impl AsRef<str> for Ident {
+    fn as_ref(&self) -> &str {
+        &self.name
+    }
+}
+
 /// Dotted names such as `Payments.refund` or `billing.invoice`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Path {

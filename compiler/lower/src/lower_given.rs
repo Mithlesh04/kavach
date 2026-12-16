@@ -52,7 +52,7 @@ impl<'a> Lowerer<'a> {
                     name: "it".into(),
                     ty,
                     secret: false,
-                    json: None,
+                    json: Vec::new(),
                 }],
                 value: None,
             });

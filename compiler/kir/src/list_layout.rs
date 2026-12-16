@@ -95,7 +95,7 @@ mod tests {
                 name: format!("f{k}"),
                 ty: Type::F64,
                 secret: false,
-                json: None,
+                json: Vec::new(),
             })
             .collect();
         vec![

@@ -3,8 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A field's name in JSON (spec 2.12, *JSON names*, decision 0290):
-//! `kind: String as "type"` beside one field, and `json camel` on a
-//! record for all of them.
+//! `kind: String as "type"` beside one field, `as "userId" | "user_id"`
+//! for several, and `json camel` on a record for all of them.
 
 use crate::parser::Parser;
 use kavach_ast::{Code, ExprKind, Ident, StrPart};
@@ -41,11 +41,21 @@ impl Parser<'_> {
         camel
     }
 
-    /// `as "type"` after the type of `field`: its name in JSON.
-    pub(crate) fn json_name(&mut self, field: &Ident) -> Option<Ident> {
-        if !self.eat_kw(Keyword::As) {
-            return None;
+    /// `as "type"` after the type of `field`: its name in JSON, or its
+    /// names, `as "userId" | "user_id"`; empty when none is written.
+    pub(crate) fn json_names(&mut self, field: &Ident) -> Vec<Ident> {
+        let mut names = Vec::new();
+        if self.eat_kw(Keyword::As) {
+            names.extend(self.json_name(field));
+            while self.eat(&TokenKind::Pipe) {
+                self.skip_newlines();
+                names.extend(self.json_name(field));
+            }
         }
+        names
+    }
+
+    fn json_name(&mut self, field: &Ident) -> Option<Ident> {
         let start = self.span();
         if !self.at(&TokenKind::StrStart) {
             let message = format!(
@@ -83,16 +93,20 @@ impl Parser<'_> {
     }
 
     /// `as "type"` after the default of `field`, where it can't be: an
-    /// error, and the name.
-    pub(crate) fn late_json_name(&mut self, field: &Ident) -> Option<Ident> {
+    /// error, and the names.
+    pub(crate) fn late_json_names(&mut self, field: &Ident) -> Vec<Ident> {
         let start = self.span();
-        let json = self.json_name(field)?;
-        let span = self.span_from(start);
-        let message = format!(
-            "a JSON name goes before the default: `{}: … as \"{}\" = …` (spec 2.12)",
-            field.name, json.name
-        );
-        self.error(span, Code::Syntax, message);
-        Some(json)
+        let json = self.json_names(field);
+        if !json.is_empty() {
+            let span = self.span_from(start);
+            let names: Vec<String> = json.iter().map(|j| format!("\"{}\"", j.name)).collect();
+            let message = format!(
+                "a JSON name goes before the default: `{}: … as {} = …` (spec 2.12)",
+                field.name,
+                names.join(" | ")
+            );
+            self.error(span, Code::Syntax, message);
+        }
+        json
     }
 }

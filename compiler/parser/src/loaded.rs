@@ -153,7 +153,7 @@ impl Parser<'_> {
                 kind: TypeKind::List(Box::new(named("Int", 6))),
                 span: at(6),
             },
-            json: None,
+            json: Vec::new(),
             default: None,
             is_pub: false,
             is_read: false,

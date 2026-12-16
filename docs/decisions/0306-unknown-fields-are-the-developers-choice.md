@@ -28,7 +28,7 @@ A third variant is needed, not only a default with no name: `json.decode_fields`
 - A `match` on a `JsonUnknown` has one more variant to cover.
 - A program can move its data from one name to another: read both, write the new one, and drop the old name later.
 - `json.schema` lists a field once, by its first name, and all its names in `"x-names"` when it has several. `std.table` reads them there, so a CSV's header may use any. `ask<T>` leaves the note out, as structured outputs take only the keywords they know.
-- Data with no such mistake is read as fast as before: the check runs only for a field that is missing from the data.
+- Reading stays fast. Decoding 5,000 orders with their items takes 0.8% more instructions than before with or without JSON names, and 2.1% more when four in ten fields are skipped (native code, counted by callgrind on 2026-12-16). In time, the difference is below what the same program varies by from run to run.
 
 ## Alternatives considered
 

@@ -8,8 +8,9 @@
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
+use kavach_kir::ir::{self, ExprKind as K, Shape, Stmt, Type};
 use kavach_runtime_core::json::Limits;
+use kavach_runtime_core::json::names::Unknown;
 
 impl<'a> Lowerer<'a> {
     /// `json.decode<T>(text, limits…)`, `json.decode_value<T>(j)` and
@@ -61,20 +62,12 @@ impl<'a> Lowerer<'a> {
             let source = self.shapes.intern(Shape::Reader(bytes));
             first = self.coerce(first, source)?;
         }
-        // `unknown: JsonUnknown.Ignore` (variant 1), the default, as 1,
+        // `unknown:` as its variant's number, `CheckNames` unless given,
         // after the limits in the numbers the runtime is given (decision
-        // 0296).
-        let ignore = match given.last().copied().flatten() {
-            Some(e) => {
-                let value = self.expr(e)?;
-                let number = |n| ir::Block {
-                    stmts: Vec::new(),
-                    value: Some(Box::new(at(K::Int(n), Type::I64))),
-                };
-                let is = at(K::HasVariant(Box::new(value), 1), Type::Bool);
-                at(K::If(Box::new(is), number(1), number(0)), Type::I64)
-            }
-            None => at(K::Int(1), Type::I64),
+        // 0306).
+        let unknown = match given.last().copied().flatten() {
+            Some(e) => self.unknown_choice(e, line)?,
+            None => at(K::Int(Unknown::default() as i128), Type::I64),
         };
         let list = self.list_type(Type::I64);
         let (op, limits) = if name != "decode_value" {
@@ -89,7 +82,7 @@ impl<'a> Lowerer<'a> {
                     None => at(K::Int(default as i128), Type::I64),
                 });
             }
-            limits.push(ignore);
+            limits.push(unknown);
             limits.extend(plan.iter().map(|n| at(K::Int(*n), Type::I64)));
             let op = if name == "items" {
                 RtOp::JsonItems
@@ -98,7 +91,7 @@ impl<'a> Lowerer<'a> {
             };
             (op, at(K::List(limits), list))
         } else {
-            let mut numbers = vec![ignore];
+            let mut numbers = vec![unknown];
             numbers.extend(plan.iter().map(|n| at(K::Int(*n), Type::I64)));
             (RtOp::JsonDecodeValue, at(K::List(numbers), list))
         };
@@ -115,6 +108,34 @@ impl<'a> Lowerer<'a> {
                 value: Some(Box::new(decoded)),
             }),
             whole,
+        ))
+    }
+    /// The `JsonUnknown` `e` as its variant's number (decision 0306).
+    fn unknown_choice(&mut self, e: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
+        let at = |kind, ty| ir::Expr { kind, ty, line };
+        let value = self.expr(e)?;
+        let (ty, local) = (value.ty, self.new_local(value.ty));
+        let number = |n: Unknown| at(K::Int(n as i128), Type::I64);
+        let block = |value| ir::Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(value)),
+        };
+        // `n`, or `other` when the value is another variant.
+        let or = |n: Unknown, other| {
+            let value = Box::new(at(K::Local(local), ty));
+            let is = Box::new(at(K::HasVariant(value, n as u32), Type::Bool));
+            at(K::If(is, block(number(n)), block(other)), Type::I64)
+        };
+        let chosen = or(
+            Unknown::Refuse,
+            or(Unknown::Ignore, number(Unknown::CheckNames)),
+        );
+        Ok(at(
+            K::Block(ir::Block {
+                stmts: vec![Stmt::Let(local, value)],
+                value: Some(Box::new(chosen)),
+            }),
+            Type::I64,
         ))
     }
 }

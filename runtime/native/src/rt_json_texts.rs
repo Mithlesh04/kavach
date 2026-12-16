@@ -12,9 +12,12 @@ use crate::display::display;
 use crate::heap::{obj, release, slots};
 use crate::rt::{panic_with, type_of};
 use crate::rt_errors::set_error;
-use crate::rt_json_decode::{IGNORE, decode_every};
+use crate::rt_json_decode::decode_every;
+use crate::rt_json_fields::names_of;
+use crate::rt_json_problems::UNKNOWN;
 use crate::shapes::{items_of, new_str, shape, with_str};
 use kavach_kir::{Shape, Type};
+use kavach_runtime_core::json::names::Unknown;
 use kavach_runtime_core::json::{TextKind, Tree, path_field, text_tree};
 
 /// How a field of type `ty` reads its text.
@@ -55,14 +58,15 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     let mut problems = Vec::new();
     for (name, text) in names.iter().zip(texts.iter()) {
         let name = with_str(*name as i64, str::to_string);
-        let field = fields.iter().find(|f| f.json_name() == name);
-        let kind = field.map_or(TextKind::Text, |f| kind_of(f.ty));
+        let field = fields.iter().map(names_of).zip(&fields);
+        let field = field.into_iter().find(|(n, _)| n.has(&name));
+        let kind = field
+            .as_ref()
+            .map_or(TextKind::Text, |(_, f)| kind_of(f.ty));
         let value = match *text {
             0 => Tree::Null,
             t => with_str(t as i64, |s| text_tree(kind, s)).unwrap_or_else(|want| {
-                let own = field.map_or(String::new(), |f| {
-                    kavach_runtime_core::json::names::own(&f.name, f.json.as_deref())
-                });
+                let own = (field.as_ref()).map_or(String::new(), |(n, _)| n.own_after(&name));
                 problems.push((path_field("", &name), format!("{want}{own}")));
                 Tree::Null
             }),
@@ -70,9 +74,9 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         object.push((name, value));
     }
     let result = if problems.is_empty() {
-        IGNORE.with(|i| i.set(false));
+        UNKNOWN.set(Unknown::Refuse);
         let decoded = decode_every(&Tree::Object(object), ty, c);
-        IGNORE.with(|i| i.set(true));
+        UNKNOWN.set(Unknown::default());
         decoded
     } else {
         Err(problems)

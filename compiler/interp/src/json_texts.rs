@@ -11,11 +11,12 @@
 use crate::calls::Args;
 use crate::generics::subst;
 use crate::interp::Interp;
-use crate::json::names::json_of;
+use crate::json::names::{names, names_of};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Span, TypeBody};
 use kavach_checker::{Prim, Ty};
-use kavach_runtime_core::json::{TextKind, Tree, names as json_names, path_field, text_tree};
+use kavach_runtime_core::json::names::Unknown;
+use kavach_runtime_core::json::{TextKind, Tree, path_field, text_tree};
 use std::rc::Rc;
 
 /// How a field of type `ty` reads its text.
@@ -78,7 +79,7 @@ impl<'a> Interp<'a> {
         if !problems.is_empty() {
             return Err(Flow::Fail(self.invalid(&problems)));
         }
-        self.decode_tree(&Tree::Object(fields), &t, false)
+        self.decode_tree(&Tree::Object(fields), &t, Unknown::Refuse)
     }
 
     /// The type of the field named `json` in JSON of record type `t`, and
@@ -89,16 +90,16 @@ impl<'a> Interp<'a> {
                 let Some(TypeBody::Record(r)) = self.records.get(def).map(|d| &d.body) else {
                     return None;
                 };
-                let f = r.fields.iter().find(|f| f.json_name() == json)?;
+                let f = r.fields.iter().find(|f| names_of(f).has(json))?;
                 let name = f.name.name.as_str();
                 let params = self.type_params(*def, args);
                 let ty = self.field_ty(*def, name).map(|f| subst(&f, &params))?;
-                Some((ty, json_names::own(name, json_of(f))))
+                Some((ty, names_of(f).own_after(json)))
             }
             Ty::Anon(fields, made) => (fields.iter())
-                .map(|(n, f)| (n, f, made.json_name(n)))
-                .find(|(n, _, j)| j.unwrap_or(n) == json)
-                .map(|(n, f, j)| (f.clone(), json_names::own(n, j))),
+                .map(|(n, f)| (names(n, made.json_names(n)), f))
+                .find(|(n, _)| n.has(json))
+                .map(|(n, f)| (f.clone(), n.own_after(json))),
             _ => None,
         }
     }

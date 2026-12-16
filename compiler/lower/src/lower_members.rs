@@ -34,7 +34,7 @@ impl Lowerer<'_> {
                     name: "value".to_string(),
                     ty,
                     secret: false,
-                    json: None,
+                    json: Vec::new(),
                 }],
                 value: None,
             });

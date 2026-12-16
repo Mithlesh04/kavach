@@ -114,18 +114,28 @@ impl crate::resolver::Resolver {
         }
     }
 
-    /// Two of `fields` with one name in JSON are an error (spec 2.12).
+    /// Two of `fields` that share a name in JSON are an error, and so is
+    /// a name written twice for one field (spec 2.12).
     pub(crate) fn check_json_names(&mut self, fields: &[Field]) {
         for (i, f) in fields.iter().enumerate() {
-            let json = f.json_name();
-            let first = (fields[..i].iter()).find(|g| g.json_name() == json);
-            if let Some(g) = first.filter(|g| g.name.name != f.name.name) {
-                let message = format!(
-                    "`{}` and `{}` have the same JSON name, `{json}`: give one another with `as \"…\"` after its type (spec 2.12)",
-                    g.name.name, f.name.name
-                );
-                let at = f.json.as_ref().unwrap_or(&f.name).span;
-                self.error(at, Code::Duplicate, message);
+            for (n, json) in f.json_names().iter().enumerate() {
+                let name = &json.name;
+                let has = |g: &&Field| g.json_names().iter().any(|j| j.name == *name);
+                let first = fields[..i].iter().find(has);
+                let message = if f.json_names()[..n].iter().any(|j| j.name == *name) {
+                    format!(
+                        "`{}` has the JSON name `{name}` twice: write it once (spec 2.12)",
+                        f.name.name
+                    )
+                } else if let Some(g) = first.filter(|g| g.name.name != f.name.name) {
+                    format!(
+                        "`{}` and `{}` have the same JSON name, `{name}`: give one another with `as \"…\"` after its type (spec 2.12)",
+                        g.name.name, f.name.name
+                    )
+                } else {
+                    continue;
+                };
+                self.error(json.span, Code::Duplicate, message);
             }
         }
     }

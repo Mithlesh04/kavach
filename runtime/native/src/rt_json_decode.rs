@@ -18,57 +18,24 @@ use crate::rt::{type_code, type_of};
 use crate::rt_errors::set_error;
 pub(crate) use crate::rt_json_fields::template;
 use crate::rt_json_fields::{decode_fields, drop_all};
+pub(crate) use crate::rt_json_problems::Failed;
+use crate::rt_json_problems::{UNKNOWN, collected, problems_noted, start_collecting, stop_at};
 use crate::rt_json_wholes::part;
 use crate::shapes::{new_text, shape, with_str};
 use kavach_kir::{RtOp, Shape, Type, VariantValue};
+use kavach_runtime_core::json::names::{self as json_names, Unknown};
 use kavach_runtime_core::json::{self, Limits, Tree, expected, path_field, path_item};
 use kavach_runtime_core::{Decimal, format_float};
-
-/// Where decoding failed, and what it wanted there.
-pub(crate) type Failed = (String, String);
-
-thread_local! {
-    /// While `json.decode` decodes: the problems found so far. Decoding
-    /// then goes on after one, with an empty slot in its place, so the
-    /// error lists every problem (spec 2.12, decision 0086). Other callers
-    /// stop at the first.
-    static PROBLEMS: std::cell::RefCell<Option<Vec<Failed>>> =
-        const { std::cell::RefCell::new(None) };
-    /// Whether decoding skips fields its type doesn't have: unless
-    /// `json.decode` and its kin are given `unknown: JsonUnknown.Refuse`
-    /// (decision 0296).
-    pub(crate) static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
-}
-
-/// `e`, unless the problems are being collected: then it is noted, and
-/// decoding goes on.
-pub(crate) fn stop_at(e: Failed) -> Option<Failed> {
-    PROBLEMS.with(|p| match p.borrow_mut().as_mut() {
-        Some(all) => {
-            all.push(e);
-            None
-        }
-        None => Some(e),
-    })
-}
-
-/// How many problems have been noted so far.
-pub(crate) fn problems_noted() -> usize {
-    PROBLEMS.with(|p| p.borrow().as_ref().map_or(0, Vec::len))
-}
-
-/// Takes back the problems noted after the first `n`, to try another
-/// member of an inline union (`rt_json_members.rs`).
-pub(crate) fn take_back_problems(n: usize) {
-    PROBLEMS.with(|p| p.borrow_mut().as_mut().map(|all| all.truncate(n)));
-}
 
 /// Decodes `t` as type `ty` for `json.decode`, listing every problem:
 /// those of shape, or, when the shapes fit, each broken invariant.
 pub(crate) fn decode_every(t: &Tree, ty: Type, templates: i64) -> Result<u64, Vec<Failed>> {
-    PROBLEMS.with(|p| *p.borrow_mut() = Some(Vec::new()));
+    // Nothing is left of a decode that stopped half-way.
+    collected();
+    start_collecting();
+    json_names::forget_read_by();
     let result = decode_at(t, ty, "", templates, crate::rt_json_wholes::root());
-    let mut problems = PROBLEMS.with(|p| p.borrow_mut().take()).unwrap_or_default();
+    let mut problems = collected();
     let slot = match result {
         Ok(slot) => slot,
         Err(e) => {
@@ -90,13 +57,15 @@ pub(crate) fn decode_every(t: &Tree, ty: Type, templates: i64) -> Result<u64, Ve
 /// `json.decode_value<T>(json, 0, templates)`, all owned: a value of type
 /// `code`, or 0 with the error set.
 pub fn decode_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
-    // `b`'s numbers: the limits (for `json.decode`), whether unknown
-    // fields are skipped, then the plan of whole numbers with their own
+    // `b`'s numbers: the limits (for `json.decode`), what to do with
+    // unknown fields, then the plan of whole numbers with their own
     // limits (`rt_json_wholes.rs`).
     let words: Vec<i64> = slots(b).iter().map(|n| *n as i64).collect();
-    let skip_at = if op == RtOp::JsonDecode { 3 } else { 0 };
-    IGNORE.with(|i| i.set(words.get(skip_at).is_some_and(|n| *n != 0)));
-    crate::rt_json_wholes::begin(words.get(skip_at + 1..).unwrap_or_default());
+    let unknown_at = if op == RtOp::JsonDecode { 3 } else { 0 };
+    UNKNOWN.set(Unknown::from_index(
+        words.get(unknown_at).copied().unwrap_or(0),
+    ));
+    crate::rt_json_wholes::begin(words.get(unknown_at + 1..).unwrap_or_default());
     let tree = if op == RtOp::JsonDecode {
         let d = Limits::default();
         let limit = |i: usize, default: usize| {
@@ -111,16 +80,15 @@ pub fn decode_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             comments: false,
         };
         // The fast way first: straight from the text. Only when that
-        // fails is the text parsed into a tree, to say why.
+        // fails, or an invariant is broken, is the text parsed into a
+        // tree, to say why and where.
         let ty = type_of(code);
         if let Some(v) = with_str(a, |s| crate::rt_json_pull::decode(s, &limits, ty, c)) {
-            let broken = crate::rt_json_checks::broken(v, ty);
-            if broken.is_empty() {
+            json_names::forget_read_by();
+            if crate::rt_json_checks::broken(v, ty).is_empty() {
                 return finish(a, b, c, v as i64);
             }
             release_slot(v as i64, ty);
-            set_error(crate::rt_json::invalid(&broken));
-            return finish(a, b, c, 0);
         }
         let parsed = with_str(a, |s| json::parse(s, &limits));
         match parsed {
@@ -144,7 +112,7 @@ pub fn decode_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
 }
 
 fn finish(a: i64, b: i64, c: i64, result: i64) -> i64 {
-    IGNORE.with(|i| i.set(true));
+    UNKNOWN.set(Unknown::default());
     crate::rt_json_wholes::end();
     release(a);
     release(b);

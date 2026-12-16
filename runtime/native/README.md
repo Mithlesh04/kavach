@@ -81,6 +81,7 @@ Features built on other libraries (the network, the GPU, windows, sound, …) ar
 | `src/rt_json_decode.rs` | `json.decode<T>`: JSON into typed values by their shape, with record defaults passed in as templates; it tries `src/rt_json_pull.rs` first, which reads straight from the text |
 | `src/rt_json_fields.rs` | The fields of a record or variant read from JSON: from the text, the type's template of defaults, or `none` |
 | `src/rt_json_members.rs` | JSON read into an inline union (spec 2.6): the first member it fits, a `Json` member last |
+| `src/rt_json_problems.rs` | The problems decoding JSON has found so far, and what it does with fields a type doesn't have (spec 2.12, decision 0306) |
 | `src/rt_json_wholes.rs` | The plan of where whole numbers with their own limits (`UInt<bits: 12>`, `Int<range: …>`) and `Decimal<digits: d, places: p>`s are in a type `json.decode` reads, so their limits are checked |
 | `src/rt_json_build.rs` | `json.parse` straight into `Json` values: maps made at their final size, repeated values shared |
 | `src/rt_json.rs` | `std.json`: JSON text to and from `Json` values, with the parser from `runtime/core` |

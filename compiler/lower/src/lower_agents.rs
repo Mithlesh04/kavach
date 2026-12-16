@@ -229,7 +229,7 @@ impl<'a> Lowerer<'a> {
             name: "guard".into(),
             ty: Type::I64,
             secret: false,
-            json: None,
+            json: Vec::new(),
         }];
         for (name, cap) in self.needs(decl) {
             let ty = self.impl_union(&name, cap, span)?;
@@ -237,7 +237,7 @@ impl<'a> Lowerer<'a> {
                 name,
                 ty,
                 secret: false,
-                json: None,
+                json: Vec::new(),
             });
         }
         let name = decl.name.name.clone();

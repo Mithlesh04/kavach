@@ -17,7 +17,7 @@ fn point() -> Shape {
         name: name.into(),
         ty: Type::I32,
         secret: false,
-        json: None,
+        json: Vec::new(),
     };
     Shape::Record {
         name: "Point".into(),
@@ -178,7 +178,7 @@ fn text_and_records_inside_values_have_their_places() {
         name: name.into(),
         ty,
         secret: false,
-        json: None,
+        json: Vec::new(),
     };
     let shapes = [
         point(),

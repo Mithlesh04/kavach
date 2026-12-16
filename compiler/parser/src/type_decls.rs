@@ -43,7 +43,7 @@ impl Parser<'_> {
                         span,
                     },
                     ty: self.type_expr(),
-                    json: None,
+                    json: Vec::new(),
                     default: None,
                     is_pub: true,
                     is_read: false,
@@ -274,10 +274,10 @@ impl Parser<'_> {
         let may_skip = self.eat(&TokenKind::Question);
         self.expect(&TokenKind::Colon, "`:` and the field's type");
         let mut ty = self.type_expr();
-        let mut json = self.json_name(&name);
+        let mut json = self.json_names(&name);
         let mut default = self.eat(&TokenKind::Eq).then(|| self.expr());
-        if json.is_none() && default.is_some() {
-            json = self.late_json_name(&name);
+        if json.is_empty() && default.is_some() {
+            json = self.late_json_names(&name);
         }
         if may_skip {
             if matches!(ty.kind, TypeKind::Optional(_)) {

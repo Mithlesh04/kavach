@@ -285,16 +285,18 @@ impl<'c> Schemas<'c> {
                 };
                 for (own, ty) in fs {
                     // By its name in JSON (spec 2.12, *JSON names*).
-                    let name = made.json_name(own).unwrap_or(own);
+                    let names = made.json_names(own);
+                    let name = names.first().unwrap_or(own);
                     let ty = match self.apply(ty) {
                         Ty::Optional(inner) if made.is_partial() && !made.can_clear(own) => {
-                            let s = hidden(own, self.schema(&inner)?);
+                            let s = self.named(hidden(own, self.schema(&inner)?), names);
                             properties.push((name.to_string(), s));
                             continue;
                         }
                         ty => ty,
                     };
-                    properties.push((name.to_string(), hidden(own, self.schema(&ty)?)));
+                    let s = self.named(hidden(own, self.schema(&ty)?), names);
+                    properties.push((name.to_string(), s));
                     if !matches!(ty, Ty::Optional(_)) {
                         required.push(text(name));
                     }
@@ -414,9 +416,22 @@ impl<'c> Schemas<'c> {
             if f.default.is_none() && !matches!(ty, Ty::Optional(_)) {
                 required.push(text(&name));
             }
-            properties.push((name, s));
+            properties.push((name, self.named(s, &f.json)));
         }
         Some(closed(properties, required))
+    }
+
+    /// Schema `s` of a field with the JSON names `names`: noted in it when
+    /// they are several, which `ask` leaves out (decision 0306).
+    fn named<S: AsRef<str>>(&self, mut s: Tree, names: &[S]) -> Tree {
+        if names.len() > 1
+            && !self.ask
+            && let Tree::Object(parts) = &mut s
+        {
+            let names = names.iter().map(|n| text(n.as_ref())).collect();
+            parts.push(("x-names".into(), Tree::Array(names)));
+        }
+        s
     }
 }
 

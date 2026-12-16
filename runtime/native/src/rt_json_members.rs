@@ -5,17 +5,22 @@
 //! `json.decode` into an inline union (spec 2.6), as the interpreter
 //! does it (`compiler/interp/src/members.rs`): the first member, in the
 //! order written, that the JSON fits with no field left over, or else
-//! the first it fits with the others skipped (decision 0296); a `Json`
-//! member takes what the others don't, wherever it is written. An inline union is a union shape
-//! whose variants are its members, each holding the value as its one
-//! field (`compiler/lower/src/lower_members.rs`).
+//! the first it fits with the others skipped (decision 0296), unless a
+//! member would fit but for a field's own name in place of its JSON name
+//! (decision 0306); a `Json` member takes what the others don't, wherever
+//! it is written. An inline union is a union shape whose variants are its
+//! members, each holding the value as its one field
+//! (`compiler/lower/src/lower_members.rs`).
 
 use crate::heap::release_slot;
-use crate::rt_json_decode::{Failed, IGNORE, decode_at, fixed, problems_noted, take_back_problems};
+use crate::rt_json_decode::{decode_at, fixed};
+use crate::rt_json_problems::{
+    Failed, UNKNOWN, collected, problems_noted, start_collecting, take_back_problems,
+};
 use crate::shapes::shape;
 use kavach_kir::{Shape, Type, VariantShape};
 use kavach_runtime_core::json::Tree;
-use std::cell::Cell;
+use kavach_runtime_core::json::names::{Unknown, met_mistake};
 
 /// The members in the order they are tried: as written, `Json` last.
 fn in_order(variants: &[VariantShape]) -> impl Iterator<Item = (usize, &VariantShape)> {
@@ -44,27 +49,70 @@ pub(crate) fn decode(
     templates: i64,
     node: usize,
 ) -> Result<u64, Failed> {
-    // With fields to skip, first as if they were refused.
-    let skipping = IGNORE.with(Cell::get);
-    let json = |v: &VariantShape| crate::rt_json::is_json(v.fields[0].ty);
-    let strict = (in_order(variants).filter(|(_, v)| !json(v))).map(|m| (false, m));
-    let tries = strict
-        .filter(|_| skipping)
-        .chain(in_order(variants).map(|m| (skipping, m)));
-    for (skip, (i, v)) in tries {
-        IGNORE.with(|i| i.set(skip));
-        let noted = problems_noted();
-        let field = v.fields[0].ty;
-        let decoded = decode_at(t, field, path, templates, member_node(node, i));
-        IGNORE.with(|i| i.set(skipping));
-        match decoded {
-            Ok(slot) if problems_noted() == noted => return Ok(fixed(ty, i as u32, &[slot])),
-            Ok(slot) => {
-                release_slot(slot as i64, field);
-                take_back_problems(noted);
-            }
-            Err(_) => take_back_problems(noted),
+    // Every problem of a member is wanted, to tell why it doesn't fit.
+    if !start_collecting() {
+        return choose(t, ty, variants, path, templates, node);
+    }
+    let chosen = choose(t, ty, variants, path, templates, node);
+    match (collected().into_iter().next(), chosen) {
+        (Some(e), Ok(slot)) => {
+            release_slot(slot as i64, ty);
+            Err(e)
         }
+        (_, chosen) => chosen,
+    }
+}
+
+/// The same, with the problems collected: those of the member given, when
+/// it fits but for them.
+fn choose(
+    t: &Tree,
+    ty: Type,
+    variants: &[VariantShape],
+    path: &str,
+    templates: i64,
+    node: usize,
+) -> Result<u64, Failed> {
+    let unknown = UNKNOWN.get();
+    let noted = problems_noted();
+    // Member `i`, when `fits` the problems it has.
+    let read = |i: usize, unknown_now, fits: &dyn Fn((usize, usize)) -> bool| {
+        let field = variants[i].fields[0].ty;
+        UNKNOWN.set(unknown_now);
+        let decoded = decode_at(t, field, path, templates, member_node(node, i));
+        UNKNOWN.set(unknown);
+        match decoded {
+            Ok(slot) if fits(problems_noted()) => return Some(fixed(ty, i as u32, &[slot])),
+            Ok(slot) => release_slot(slot as i64, field),
+            Err(_) => {}
+        }
+        take_back_problems(noted);
+        None
+    };
+    let whole = |now| now == noted;
+    let order = || in_order(variants).map(|(i, _)| i);
+    let plain = || order().filter(|&i| !crate::rt_json::is_json(variants[i].fields[0].ty));
+    // With fields to skip, first as if they were refused.
+    if unknown != Unknown::Refuse {
+        let met = met_mistake(false);
+        let found = plain().find_map(|i| read(i, Unknown::Refuse, &whole));
+        let suspect = met_mistake(met);
+        if let Some(v) = found {
+            return Ok(v);
+        }
+        // Then one that fits but for a field's own name in place of its
+        // JSON name: no other is taken in its place without a word.
+        let but_for_names =
+            |now: (usize, usize)| now != noted && now.0 - noted.0 == now.1 - noted.1;
+        if suspect && unknown == Unknown::CheckNames {
+            let found = plain().find_map(|i| read(i, unknown, &but_for_names));
+            if let Some(v) = found {
+                return Ok(v);
+            }
+        }
+    }
+    if let Some(v) = order().find_map(|i| read(i, unknown, &whole)) {
+        return Ok(v);
     }
     let names: Vec<&str> = variants.iter().map(|v| v.name.as_str()).collect();
     Err((path.to_string(), format!("one of {}", names.join(", "))))

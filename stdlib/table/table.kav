@@ -21,7 +21,7 @@ use std.table.grid
 pub type Table<R>: Index<Int, R>, Slice, Display {
     kept: [R]
     /// The columns of `R` (`csv.columns`), worked out once.
-    plan: [(name: String, kind: String, optional: Bool, required: Bool)]
+    plan: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)]
 
     /// A table of `rows`, with this one's columns.
     fn with_rows(self, rows: [R]) -> Table<R> {
@@ -237,7 +237,7 @@ fn nan() -> Float
 /// The summary (14.2) of each number column of `rows` that has no empty
 /// cells and isn't `secret` (2.11), in column order: whole numbers as
 /// `Int`s, the others as `Float`s. An empty table gives an empty dict.
-fn summaries<R>(rows: [R], plan: [(name: String, kind: String, optional: Bool, required: Bool)]) -> {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} {
+fn summaries<R>(rows: [R], plan: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)]) -> {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} {
     let out: {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} = {:}
     const js = rows.map(r => json.of(r))
     const hidden = csv.secrets<R>()

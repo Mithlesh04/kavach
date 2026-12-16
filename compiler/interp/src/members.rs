@@ -9,12 +9,15 @@
 
 use crate::error_values::bare;
 use crate::interp::Interp;
-use crate::json_decode::{ignore_unknown, ignoring_unknown, problems_noted, take_back_problems};
+use crate::json::problems::{
+    collected, problems_noted, set_unknown, start_collecting, take_back_problems, unknown,
+};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Ident, Pattern, Span};
 use kavach_checker::{Prim, Ty, TypeTest};
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::Tree;
+use kavach_runtime_core::json::names::{Unknown, met_mistake};
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -112,40 +115,81 @@ impl<'a> Interp<'a> {
 
     /// `json.decode` into an inline union (spec 2.6): the first member,
     /// in the order written, that the JSON fits with no field left over,
-    /// or else the first it fits with the others skipped (decision 0296);
-    /// a `Json` member takes what the others don't, wherever it is
-    /// written.
+    /// or else the first it fits with the others skipped (decision 0296),
+    /// unless a member would fit but for a field's own name in place of
+    /// its JSON name (decision 0306); a `Json` member takes what the
+    /// others don't, wherever it is written.
     pub(crate) fn decode_member(&mut self, t: &Tree, members: &[Ty], path: &str) -> Eval<'a> {
+        // Every problem of a member is wanted, to tell why it doesn't fit.
+        if !start_collecting() {
+            return self.choose_member(t, members, path);
+        }
+        let chosen = self.choose_member(t, members, path);
+        match collected().into_iter().next() {
+            Some((at, want)) => self.no_field_at(&at, &want),
+            None => chosen,
+        }
+    }
+
+    /// The same, with the problems collected: those of the member given,
+    /// when it fits but for them.
+    fn choose_member(&mut self, t: &Tree, members: &[Ty], path: &str) -> Eval<'a> {
         let json = |m: &&Ty| matches!(m, Ty::Adt(d, _) if crate::json::is_json(*d));
-        if ignoring_unknown() && members.iter().any(|m| !json(&m)) {
-            ignore_unknown(false);
-            let plain: Vec<Ty> = members.iter().filter(|m| !json(m)).cloned().collect();
-            let noted = problems_noted();
-            let whole = self.decode_member(t, &plain, path);
-            ignore_unknown(true);
-            match whole {
-                Ok(v) if problems_noted() == noted => return Ok(v),
-                Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
-                Err(other) => return Err(other),
+        let plain = || members.iter().filter(|m| !json(m));
+        let noted = problems_noted();
+        let whole = |now| now == noted;
+        // With fields to skip, first as if they were refused.
+        if unknown() != Unknown::Refuse {
+            let before = set_unknown(Unknown::Refuse);
+            let met = met_mistake(false);
+            let found = self.first_member(t, plain(), path, whole);
+            let suspect = met_mistake(met);
+            set_unknown(before);
+            if let Some(v) = found? {
+                return Ok(v);
+            }
+            // Then one that fits but for a field's own name in place of
+            // its JSON name: no other is taken in its place in silence.
+            if suspect && before == Unknown::CheckNames {
+                let but_for_names =
+                    |now: (usize, usize)| now != noted && now.0 - noted.0 == now.1 - noted.1;
+                if let Some(v) = self.first_member(t, plain(), path, but_for_names)? {
+                    return Ok(v);
+                }
             }
         }
-        let plain = members.iter().filter(|m| !json(m));
-        for m in plain.chain(members.iter().filter(json)) {
-            let noted = problems_noted();
-            match self.decode(t, m, path) {
-                Ok(v) if problems_noted() == noted => {
-                    let tag = self.c.unions.tag_of(m).unwrap_or(0);
-                    return Ok(Value::Member(tag, Rc::new(v)));
-                }
-                Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
-                Err(other) => return Err(other),
-            }
+        let all = plain().chain(members.iter().filter(json));
+        if let Some(v) = self.first_member(t, all, path, whole)? {
+            return Ok(v);
         }
         let names: Vec<&str> = (members.iter())
             .filter_map(|m| self.c.unions.tag_of(m))
             .map(|tag| self.c.unions.names[tag as usize].as_str())
             .collect();
         self.problem(path, &one_of(&names))
+    }
+
+    /// `t` as the first of `members` whose problems, beside those already
+    /// noted, `fits` takes; the problems of the others are taken back.
+    fn first_member<'m>(
+        &mut self,
+        t: &Tree,
+        members: impl Iterator<Item = &'m Ty>,
+        path: &str,
+        fits: impl Fn((usize, usize)) -> bool,
+    ) -> Result<Option<Value<'a>>, Flow<'a>> {
+        let noted = problems_noted();
+        for m in members {
+            match self.decode(t, m, path) {
+                Ok(v) if fits(problems_noted()) => {
+                    let tag = self.c.unions.tag_of(m).unwrap_or(0);
+                    return Ok(Some(Value::Member(tag, Rc::new(v))));
+                }
+                Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
+                Err(other) => return Err(other),
+            }
+        }
+        Ok(None)
     }
 
     /// `x is T` (spec 2.15).

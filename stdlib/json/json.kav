@@ -27,10 +27,12 @@ pub type JsonError = Syntax(line: Int, column: Int, message: String) |
     DuplicateKey(key: String, line: Int, column: Int) |
     Invalid(problems: [JsonProblem])
 
-/// What decoding does with a field the type doesn't have (spec 2.12):
-/// `Ignore`, the default, skips it, as another program's JSON may gain
-/// fields; `Refuse` makes it a problem, so a misspelled one is caught.
-pub type JsonUnknown = Refuse | Ignore
+/// What decoding does with a field the type doesn't have (spec 2.12,
+/// decision 0306): `Refuse` makes it a problem, so a misspelled one is
+/// caught; `Ignore` skips it, as another program's JSON may gain fields;
+/// `CheckNames`, the default, skips it too, but when the data has a
+/// field's own name in place of its JSON name, that is a problem.
+pub type JsonUnknown = Refuse | Ignore | CheckNames
 
 /// One problem decoding found (spec 2.12): where in the document, and
 /// what the type wanted there.
@@ -208,7 +210,7 @@ pub type ParamSchema {
 /// database row's columns (spec 2.12): field `names[i]` from `values[i]`,
 /// as `decode_value` reads an object of them. A name given twice is a
 /// problem, as a key given twice in JSON text is an error.
-pub fn decode_fields<T>(names: [String], values: [Json], unknown: JsonUnknown = JsonUnknown.Ignore) -> T ! JsonError
+pub fn decode_fields<T>(names: [String], values: [Json], unknown: JsonUnknown = JsonUnknown.CheckNames) -> T ! JsonError
     require names.len() == values.len()
     example decode_fields<ParamSchema>(["name", "schema"], [Json.Text(value: "id"), Json.Null]).name == "id"
     example decode_fields<ParamSchema>(["name", "schema", "name"], [Json.Text(value: "a"), Json.Null, Json.Text(value: "b")]) fails JsonError.Invalid(problems: [JsonProblem(path: "name", expected: "one value for this field")])

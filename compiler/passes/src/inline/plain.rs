@@ -80,7 +80,7 @@ mod tests {
             name: name.into(),
             ty: Type::F32,
             secret: false,
-            json: None,
+            json: Vec::new(),
         };
         let shapes = vec![
             Shape::Record {

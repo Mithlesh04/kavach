@@ -239,10 +239,10 @@ pub struct RecordBody {
 pub struct Field {
     pub name: Ident,
     pub ty: TypeExpr,
-    /// Its name in JSON when that isn't its own (spec 2.12): written,
-    /// `kind: String as "type"`, or from `json camel` on its record, at
-    /// the field's name.
-    pub json: Option<Ident>,
+    /// Its names in JSON when those aren't just its own (spec 2.12), the
+    /// first for writing: written, `kind: String as "type" | "kind"`, or
+    /// from `json camel` on its record, at the field's name.
+    pub json: Vec<Ident>,
     pub default: Option<Expr>,
     pub is_pub: bool,
     /// `pub(read)` (spec 10.1): other modules read it, only its type's
@@ -253,9 +253,17 @@ pub struct Field {
 }
 
 impl Field {
-    /// Its name in JSON (spec 2.12).
+    /// The name it is written under in JSON (spec 2.12).
     pub fn json_name(&self) -> &str {
-        self.json.as_ref().unwrap_or(&self.name).name.as_str()
+        self.json_names()[0].name.as_str()
+    }
+
+    /// Every name it has in JSON (spec 2.12), the first for writing.
+    pub fn json_names(&self) -> &[Ident] {
+        match &self.json[..] {
+            [] => std::slice::from_ref(&self.name),
+            names => names,
+        }
     }
 }
 

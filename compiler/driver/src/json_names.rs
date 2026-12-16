@@ -28,13 +28,17 @@ pub(crate) fn settle(file: &mut File) {
 
 fn settle_fields(fields: &mut [Field], in_camel: bool) {
     for f in fields {
-        if in_camel && f.json.is_none() {
-            f.json = Some(Ident {
+        if in_camel && f.json.is_empty() {
+            f.json.push(Ident {
                 name: camel(&f.name.name),
                 span: f.name.span,
             });
         }
-        // Its own name is no other name.
-        f.json = f.json.take().filter(|j| j.name != f.name.name);
+        // Its own name alone is no other name.
+        if let [j] = &f.json[..]
+            && j.name == f.name.name
+        {
+            f.json.clear();
+        }
     }
 }

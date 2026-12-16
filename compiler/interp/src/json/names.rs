@@ -8,9 +8,12 @@
 //! same in native code.
 
 use crate::interp::Interp;
-use crate::value::{Field, Value};
+use crate::json::problems::unknown;
+use crate::value::{Eval, Field, Flow, Value};
+use kavach_ast::Ident;
 use kavach_checker::Made;
-use kavach_runtime_core::json::{Tree, names as json_names};
+use kavach_runtime_core::json::names::{self as json_names, Given, Names, Unknown};
+use kavach_runtime_core::json::{Tree, path_field};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -41,7 +44,7 @@ impl<'a> Field<'a> {
             name: Rc::from(f.name.name.as_str()),
             value,
             secret: f.is_secret,
-            json: f.json.as_ref().map(|j| Rc::from(j.name.as_str())),
+            json: f.json.first().map(|j| Rc::from(j.name.as_str())),
         }
     }
 
@@ -51,36 +54,37 @@ impl<'a> Field<'a> {
             name: Rc::from(name),
             value,
             secret: made.is_secret(name),
-            json: made.json_name(name).map(Rc::from),
+            json: made.json_names(name).first().map(|j| Rc::from(j.as_str())),
         }
     }
 
-    /// Its name in JSON.
+    /// The name it is written under in JSON.
     pub(crate) fn json_name(&self) -> &str {
         self.json.as_deref().unwrap_or(&self.name)
     }
 }
 
-/// The name of a field in the JSON being read, from its own name and its
-/// JSON name when that is another.
-pub(crate) fn key<'n>(name: &'n str, json: Option<&'n str>) -> &'n str {
+/// The names of field `own` in the JSON being read; `json`: those it has
+/// in JSON, when they aren't just its own.
+pub(crate) fn names<'n, S>(own: &'n str, json: &'n [S]) -> Names<'n, S> {
     match STATE.get() {
-        true => name,
-        false => json.unwrap_or(name),
+        true => Names { own, json: &[] },
+        false => Names { own, json },
     }
 }
 
-/// The JSON name of the declared field `f`, when it isn't its own.
-pub(crate) fn json_of(f: &kavach_ast::Field) -> Option<&str> {
-    f.json.as_ref().map(|j| j.name.as_str())
+/// The names of the declared field `f` in the JSON being read.
+pub(crate) fn names_of(f: &kavach_ast::Field) -> Names<'_, Ident> {
+    names(&f.name.name, &f.json)
 }
 
-/// What a missing field wants, pointing at the key of `given` that is
-/// nearly its name when unknown keys were skipped (else they were named).
-pub(crate) fn missing(name: &str, json: Option<&str>, given: &[(String, Tree)]) -> String {
-    let ignore = crate::json_decode::ignoring_unknown();
-    let near = given.iter().filter(|_| ignore).map(|(k, _)| k.as_str());
-    json_names::missing(name, json, near)
+/// A field of the object being read.
+pub(crate) enum Read<'t> {
+    /// The path of its value, its name in the data, and the value.
+    Found(String, &'t str, &'t Tree),
+    Missing,
+    /// Missing in a way whose problem is noted.
+    Noted,
 }
 
 /// The field's own name after `want`, when the value being read at `path`
@@ -101,20 +105,85 @@ impl<'a> Interp<'a> {
         out
     }
 
-    /// What `read` gives, reading field `name` at `path`, named `json` in
-    /// JSON when that is another.
+    /// A problem for each key of the object `given`, at `path`, that none
+    /// of `fields`, those of the type being read, has in JSON, when such
+    /// keys are refused (decision 0296).
+    pub(crate) fn unknown_fields<'n, S: AsRef<str> + 'n, F>(
+        &self,
+        given: &[(String, Tree)],
+        fields: impl Fn() -> F,
+        path: &str,
+    ) -> Result<(), Flow<'a>>
+    where
+        F: Iterator<Item = Names<'n, S>>,
+    {
+        if unknown() == Unknown::Refuse {
+            for (k, _) in given {
+                if !fields().any(|f| f.has(k)) {
+                    let want = json_names::no_field(k, fields());
+                    self.problem(&path_field(path, k), &want)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The field named `this` of the object `given`, at `path`, of a type
+    /// with `fields`; `optional`: it may be missing.
+    pub(crate) fn field_in<'t, 'n, S: AsRef<str> + 'n>(
+        &self,
+        this: &Names<'n, S>,
+        given: &'t [(String, Tree)],
+        fields: impl Iterator<Item = Names<'n, S>>,
+        path: &str,
+        optional: bool,
+    ) -> Result<Read<'t>, Flow<'a>> {
+        match this.given(given, fields) {
+            Given::Found(key, t, second) => {
+                json_names::note_read_by(path, this.first(), key);
+                if let Some((at, want)) = second {
+                    self.no_field_at(&path_field(path, at), &want)?;
+                }
+                Ok(Read::Found(path_field(path, key), key, t))
+            }
+            Given::Mistaken if unknown() != Unknown::Ignore => {
+                json_names::met_mistake(true);
+                if unknown() == Unknown::Refuse {
+                    return Ok(Read::Missing);
+                }
+                json_names::set_mistakes(json_names::mistakes() + 1);
+                self.no_field_at(path, &this.mistake(optional))?;
+                Ok(Read::Noted)
+            }
+            _ => Ok(Read::Missing),
+        }
+    }
+
+    /// The problem of the field named `this`, missing from the object
+    /// `given` at `path`, pointing at the key that is nearly its name when
+    /// unknown keys were skipped (else they were named).
+    pub(crate) fn missing_in<S: AsRef<str>>(
+        &self,
+        this: &Names<'_, S>,
+        given: &[(String, Tree)],
+        path: &str,
+    ) -> Eval<'a> {
+        let near = given.iter().filter(|_| unknown() != Unknown::Refuse);
+        self.no_field_at(path, &this.missing(near.map(|(k, _)| k.as_str())))
+    }
+
+    /// What `read` gives, reading the field at `path`; `own`: its own
+    /// name for a message, empty when the data has that.
     pub(crate) fn as_field<R>(
         &mut self,
         path: &str,
-        name: &str,
-        json: Option<&str>,
+        own: String,
         read: impl FnOnce(&mut Self) -> R,
     ) -> R {
-        if json.is_none() {
+        if own.is_empty() {
             return read(self);
         }
-        let here = (path.to_string(), json_names::own(name, json));
-        let before = FIELD.replace(Some(here));
+        let before = FIELD.replace(Some((path.to_string(), own)));
         let out = read(self);
         FIELD.set(before);
         out

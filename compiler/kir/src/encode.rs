@@ -8,7 +8,7 @@
 //! ```text
 //! str | dec | err | regex | list T | map K V | set T | shared T | opt T | tup T T…
 //! fn R P P… (a function value) | clo T T… (a closure's captures)
-//! rec Name field:T field:T:s…          (s: secret, jNAME: its JSON name)
+//! rec Name field:T field:T:s…          (s: secret, jNAME: a JSON name)
 //! union Name Variant=field:T,field:T…
 //! ```
 //!
@@ -56,7 +56,7 @@ fn parse_ty(text: &str) -> Option<Type> {
 
 fn field(f: &FieldShape) -> String {
     let secret = if f.secret { ":s" } else { "" };
-    let json = (f.json.as_ref()).map_or(String::new(), |j| format!(":j{}", name(j)));
+    let json: String = (f.json.iter()).map(|j| format!(":j{}", name(j))).collect();
     format!("{}:{}{secret}{json}", f.name, ty(f.ty))
 }
 
@@ -64,10 +64,10 @@ fn parse_field(text: &str) -> Option<FieldShape> {
     let mut parts = text.split(':');
     let name = parts.next()?.to_string();
     let ty = parse_ty(parts.next()?)?;
-    let (mut secret, mut json) = (false, None);
+    let (mut secret, mut json) = (false, Vec::new());
     for part in parts {
         match part.strip_prefix('j') {
-            Some(name) => json = Some(parse_name(name)?),
+            Some(name) => json.push(parse_name(name)?),
             None => secret = part == "s",
         }
     }
@@ -347,17 +347,17 @@ mod tests {
             name: name.into(),
             ty,
             secret,
-            json: None,
+            json: Vec::new(),
         };
         // Names in JSON may hold any character (spec 2.12).
         let named = |json: &str, secret| FieldShape {
-            json: Some(json.into()),
+            json: json.split('|').map(str::to_string).collect(),
             ..f("naam", Type::Ref(0), secret)
         };
         let shapes = vec![
             Shape::Record {
                 name: "Named".into(),
-                fields: vec![named("s", false), named("a: b,c=d~j%\n", true)],
+                fields: vec![named("s", false), named("a: b,c=d~j%\n|uid", true)],
                 drop: false,
                 columns: false,
             },

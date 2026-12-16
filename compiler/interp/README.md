@@ -79,6 +79,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/json_decode.rs` | `json.decode<T>`: JSON into typed values, with defaults and exact error paths |
 | `src/json_dates.rs` | `std.time`'s `Date`, `Time` and `DateTime` read by `json.decode` from their ISO 8601 text (spec 2.12) |
 | `src/json/names.rs` | The names fields have in JSON (spec 2.12, *JSON names*): on each field of a value, and which name decoding reads |
+| `src/json/problems.rs` | The problems decoding JSON has found so far, and what it does with fields a type doesn't have (spec 2.12, decision 0306) |
 | `src/json.rs` | `Json` and `std.json` (spec 2.12): parsing, writing, encoding, literals, `j["key"]`, printing |
 | `src/json_items.rs` | `json.items<T>` (spec 2.12): a stream of the items of a JSON array, cut out of a stream of bytes and decoded one at a time |
 | `src/json_encode.rs` | Values as JSON (spec 2.12, decision 0132): `secret` fields hidden by `json.of`, whole values kept for the journal and other processes |

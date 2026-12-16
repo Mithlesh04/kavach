@@ -12,10 +12,12 @@
 use crate::heap::{alloc_slots, release, release_slot, retain, slots};
 use crate::rt::type_code;
 use crate::rt_json_decode::{decimal, fixed, template};
+use crate::rt_json_problems::UNKNOWN;
 use crate::rt_json_wholes::part;
 use crate::shapes::{new_text, shape};
 use kavach_kir::{FieldShape, Shape, Type};
 use kavach_runtime_core::Decimal;
+use kavach_runtime_core::json::names::Unknown;
 use kavach_runtime_core::json::{Keys, Limits, Pull};
 
 /// The value of type `ty` written in `text`, as an owned slot, or `None`
@@ -155,9 +157,9 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
             let b = r.peek().ok_or(Wrong)?;
             let (i, at) = crate::rt_json_members::first_for(variants, node, b).ok_or(Wrong)?;
             // With a field left over, another member may fit better.
-            let skipping = crate::rt_json_decode::IGNORE.with(|i| i.replace(false));
+            let unknown = UNKNOWN.replace(Unknown::Refuse);
             let v = read(r, variants[i].fields[0].ty, templates, at);
-            crate::rt_json_decode::IGNORE.with(|i| i.set(skipping));
+            UNKNOWN.set(unknown);
             Ok(fixed(ty, i as u32, &[v?]))
         }
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
@@ -291,20 +293,34 @@ fn fields_of(
     let types: Vec<Type> = fields.iter().map(|f| f.ty).collect();
     let mut given: Vec<Option<u64>> = vec![None; fields.len()];
     let mut keys = Keys::default();
+    // The fields whose own names the data has, in place of JSON names.
+    let mut own: Vec<usize> = Vec::new();
     let failed = loop {
         let name = match r.field(&mut keys) {
             Ok(Some(name)) => name,
             Ok(None) => break false,
             Err(_) => break true,
         };
-        let Some(i) = fields.iter().position(|f| f.json_name() == &*name) else {
-            // Refused unknown fields are reported by the slower decoder.
-            let ignore = crate::rt_json_decode::IGNORE.with(std::cell::Cell::get);
-            if !ignore || r.skip().is_err() {
-                break true;
+        // By its first name in JSON, as almost always, or by another.
+        let first = fields.iter().position(|f| f.json_name() == &*name);
+        let i = match first.map_or_else(|| other_name(fields, &name), Other::Json) {
+            Other::Json(i) => i,
+            other => {
+                // Refused unknown fields are reported by the slower decoder.
+                let unknown = UNKNOWN.get();
+                if unknown == Unknown::Refuse || r.skip().is_err() {
+                    break true;
+                }
+                if let (Other::Own(i), Unknown::CheckNames) = (other, unknown) {
+                    own.push(i);
+                }
+                continue;
             }
-            continue;
         };
+        // Under a second name too.
+        if given[i].is_some() {
+            break true;
+        }
         match read(
             r,
             fields[i].ty,
@@ -330,7 +346,8 @@ fn fields_of(
     for (i, f) in fields.iter().enumerate() {
         let slot = match given[i] {
             Some(v) => v,
-            None => match template(templates, record) {
+            // A missing field whose own name the data has is a problem.
+            None => match template(templates, record).filter(|_| !own.contains(&i)) {
                 Some((p, defaults)) if i < 64 && defaults >> i & 1 == 1 => {
                     let slot = slots(p)[i];
                     if f.ty.is_ref() {
@@ -338,7 +355,12 @@ fn fields_of(
                     }
                     slot
                 }
-                _ if matches!(shape(f.ty), Shape::Optional(_)) && f.ty.is_ref() => 0,
+                _ if f.ty.is_ref()
+                    && matches!(shape(f.ty), Shape::Optional(_))
+                    && !own.contains(&i) =>
+                {
+                    0
+                }
                 _ => {
                     // A required field is missing.
                     for (v, t) in given.iter().zip(&types).skip(i) {
@@ -353,6 +375,30 @@ fn fields_of(
         built.push(slot);
     }
     Ok(built)
+}
+
+/// What a key that is no field's first name in JSON is.
+enum Other {
+    /// One of field `i`'s names in JSON.
+    Json(usize),
+    /// The own name of field `i`, which has others in JSON.
+    Own(usize),
+    Unknown,
+}
+
+fn other_name(fields: &[FieldShape], name: &str) -> Other {
+    let mut other = Other::Unknown;
+    for (i, f) in fields.iter().enumerate() {
+        if let [_, more @ ..] = &f.json[..] {
+            if more.iter().any(|j| j == name) {
+                return Other::Json(i);
+            }
+            if f.name == name {
+                other = Other::Own(i);
+            }
+        }
+    }
+    other
 }
 
 fn release_all(built: Vec<u64>, types: &[Type]) -> Wrong {

@@ -91,14 +91,15 @@ pub struct FieldShape {
     pub name: String,
     pub ty: Type,
     pub secret: bool,
-    /// Its name in JSON when that isn't `name` (spec 2.12).
-    pub json: Option<String>,
+    /// Its names in JSON when those aren't just `name` (spec 2.12), the
+    /// first for writing.
+    pub json: Vec<String>,
 }
 
 impl FieldShape {
-    /// Its name in JSON (spec 2.12).
+    /// The name it is written under in JSON (spec 2.12).
     pub fn json_name(&self) -> &str {
-        self.json.as_deref().unwrap_or(&self.name)
+        self.json.first().unwrap_or(&self.name)
     }
 }
 

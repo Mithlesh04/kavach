@@ -20,6 +20,7 @@ use kavach_runtime_core::json::{self, Error, Limits, Tree};
 use std::rc::Rc;
 
 pub(crate) mod names;
+pub(crate) mod problems;
 
 thread_local! {
     /// The `Json` union of the program being run, for printing.

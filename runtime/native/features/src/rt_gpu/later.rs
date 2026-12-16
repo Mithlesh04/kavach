@@ -260,7 +260,7 @@ mod tests {
             name: name.into(),
             ty: Type::I64,
             secret: false,
-            json: None,
+            json: Vec::new(),
         };
         crate::shapes::set_shapes(&[Shape::Record {
             name: "Pair".into(),

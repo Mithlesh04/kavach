@@ -16,6 +16,7 @@ use crate::tasks;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, Span};
 use kavach_driver::Compiled;
+use kavach_runtime_core::json::names::Unknown;
 use kavach_runtime_core::json::{self, Tree};
 
 /// How the host asks the game: a capability's method, as `Cap.method`,
@@ -99,7 +100,7 @@ impl Calls<'_, '_> {
             let Some((_, value)) = field else {
                 return denied(&format!("no value for `{}`", p.name.name));
             };
-            match i.decode_tree(value, &ty, true) {
+            match i.decode_tree(value, &ty, Unknown::default()) {
                 Ok(v) => given.push((None, v)),
                 Err(_) => return denied(&format!("`{}` doesn't fit its type", p.name.name)),
             }
@@ -181,7 +182,7 @@ impl<'a> Interp<'a> {
         };
         let decode = |me: &mut Self, t: Option<Tree>, ty: Option<&'a kavach_ast::TypeExpr>| {
             let ty = ty.and_then(|t| me.ty_of(t))?;
-            me.decode_tree(&t?, &ty, true).ok()
+            me.decode_tree(&t?, &ty, Unknown::default()).ok()
         };
         if matches!(&tree, Tree::Text(t) if t == "Ok") && decl.ret.is_none() {
             return Ok(Value::Unit);

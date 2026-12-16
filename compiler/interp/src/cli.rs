@@ -273,7 +273,7 @@ mod tests {
                 kind: TypeKind::Named { path, args: vec![] },
                 span,
             },
-            json: None,
+            json: Vec::new(),
             default: None,
             is_pub: true,
             is_read: false,

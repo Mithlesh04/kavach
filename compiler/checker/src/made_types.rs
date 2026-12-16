@@ -94,13 +94,14 @@ impl MadeFacts {
     }
 }
 
-/// The fields of a made type with another name in JSON (spec 2.12),
+/// The fields of a made type with other names in JSON (spec 2.12),
 /// sorted, as equal types have equal names.
 pub(crate) fn json_names<'f>(
     fields: impl IntoIterator<Item = &'f FieldInfo>,
-) -> Vec<(String, String)> {
-    let mut names: Vec<(String, String)> = (fields.into_iter())
-        .filter_map(|f| Some((f.name.clone(), f.json.clone()?)))
+) -> Vec<(String, Vec<String>)> {
+    let mut names: Vec<(String, Vec<String>)> = (fields.into_iter())
+        .filter(|f| !f.json.is_empty())
+        .map(|f| (f.name.clone(), f.json.clone()))
         .collect();
     names.sort();
     names
@@ -250,7 +251,7 @@ impl Checker<'_> {
                     .map(|(name, ty)| FieldInfo {
                         has_default: made.has_default(&name),
                         secret: made.is_secret(&name),
-                        json: made.json_name(&name).map(str::to_string),
+                        json: made.json_names(&name).to_vec(),
                         name,
                         ty,
                         is_pub: true,

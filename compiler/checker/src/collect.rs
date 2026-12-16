@@ -330,7 +330,7 @@ impl Checker<'_> {
                 secret: f.is_secret,
                 is_pub: f.is_pub,
                 read_only: f.is_read,
-                json: f.json.as_ref().map(|j| j.name.clone()),
+                json: f.json.iter().map(|j| j.name.clone()).collect(),
             })
             .collect()
     }

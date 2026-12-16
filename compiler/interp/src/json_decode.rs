@@ -11,7 +11,8 @@ use crate::calls::Args;
 use crate::enums::is_carried;
 use crate::generics::subst;
 use crate::interp::Interp;
-use crate::json::names::{self, json_of, key};
+use crate::json::names::{Read, names_of};
+use crate::json::problems::{collected, set_unknown, start_collecting, unknown_of};
 use crate::map::MapValue;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::{TypeBody, VariantValue};
@@ -19,48 +20,12 @@ use kavach_checker::{Prim, Ty};
 use kavach_resolver::DefId;
 use kavach_runtime_core::Decimal;
 use kavach_runtime_core::json::dates::Kind;
+use kavach_runtime_core::json::names::{Unknown, path_read};
 use kavach_runtime_core::json::{self, Limits, Tree, expected, path_field, path_item};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 type Decoded<'a> = Result<Value<'a>, Flow<'a>>;
-
-thread_local! {
-    /// While `json.decode` decodes: the problems found so far, each where
-    /// and what was wanted. Decoding then goes on after one, so the error
-    /// lists every problem (spec 2.12, decision 0086).
-    static PROBLEMS: std::cell::RefCell<Option<Vec<(String, String)>>> =
-        const { std::cell::RefCell::new(None) };
-    /// Whether decoding skips fields its type doesn't have: unless
-    /// `json.decode` and its kin are given `unknown: JsonUnknown.Refuse`
-    /// (decision 0296).
-    static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
-}
-
-/// Whether decoding skips fields its type doesn't have (decision 0296).
-pub(crate) fn ignoring_unknown() -> bool {
-    IGNORE.with(std::cell::Cell::get)
-}
-
-/// Sets that, giving what it was.
-pub(crate) fn ignore_unknown(ignore: bool) -> bool {
-    IGNORE.with(|i| i.replace(ignore))
-}
-
-/// How many problems are noted so far, to try an inline union's member
-/// and take its problems back (`members.rs`).
-pub(crate) fn problems_noted() -> Option<usize> {
-    PROBLEMS.with(|p| p.borrow().as_ref().map(Vec::len))
-}
-
-/// Takes back the problems noted after `noted`.
-pub(crate) fn take_back_problems(noted: Option<usize>) {
-    PROBLEMS.with(|p| {
-        if let (Some(all), Some(n)) = (p.borrow_mut().as_mut(), noted) {
-            all.truncate(n);
-        }
-    });
-}
 
 impl<'a> Interp<'a> {
     /// `json.decode<T>(text, limits…)` or `json.decode_value<T>(j)`; `ty` is
@@ -74,10 +39,7 @@ impl<'a> Interp<'a> {
             _ => &["value", "unknown"],
         };
         let a = crate::json::arrange(args, names);
-        let ignore = !matches!(
-            a.last(),
-            Some(Some(Value::Variant { name, .. })) if &**name == "Refuse"
-        );
+        let unknown = a.last().map_or(Unknown::default(), unknown_of);
         let tree = if name == "decode" {
             let text = match &a[0] {
                 Some(Value::Str(s)) => s.clone(),
@@ -94,16 +56,19 @@ impl<'a> Interp<'a> {
         } else {
             a[0].as_ref().map_or(Tree::Null, crate::json::json_tree)
         };
-        self.decode_tree(&tree, &t, ignore)
+        self.decode_tree(&tree, &t, unknown)
     }
 
     /// `tree` decoded as `t`, listing every problem, then the invariants.
-    pub(crate) fn decode_tree(&mut self, tree: &Tree, t: &Ty, ignore: bool) -> Eval<'a> {
-        PROBLEMS.with(|p| *p.borrow_mut() = Some(Vec::new()));
-        ignore_unknown(ignore);
+    pub(crate) fn decode_tree(&mut self, tree: &Tree, t: &Ty, unknown: Unknown) -> Eval<'a> {
+        // Nothing is left of a decode that stopped half-way.
+        collected();
+        start_collecting();
+        json::names::forget_read_by();
+        set_unknown(unknown);
         let decoded = self.decode(tree, t, "");
-        ignore_unknown(true);
-        let mut problems = PROBLEMS.with(|p| p.borrow_mut().take()).unwrap_or_default();
+        set_unknown(Unknown::default());
+        let mut problems = collected();
         let value = decoded?;
         // Once the shapes fit, the invariants (spec 7.3).
         if problems.is_empty() {
@@ -134,31 +99,6 @@ impl<'a> Interp<'a> {
         self.builtin_variant("JsonError", "Invalid", fields)
     }
 
-    /// A problem at `path`, where decoding wanted `want`: noted, with an
-    /// empty value in its place, while every problem is collected;
-    /// otherwise the error at once. A field's value named another way in
-    /// JSON says the field's own name too.
-    pub(crate) fn problem(&self, path: &str, want: &str) -> Decoded<'a> {
-        self.no_field_at(path, &names::with_own(path, want))
-    }
-
-    /// The same for a field missing from the object at `path`.
-    pub(crate) fn no_field_at(&self, path: &str, want: &str) -> Decoded<'a> {
-        let noted = PROBLEMS.with(|p| match p.borrow_mut().as_mut() {
-            Some(all) => {
-                all.push((path.to_string(), want.to_string()));
-                true
-            }
-            None => false,
-        });
-        match noted {
-            true => Ok(Value::Unit),
-            false => Err(Flow::Fail(
-                self.invalid(&[(path.to_string(), want.to_string())]),
-            )),
-        }
-    }
-
     /// Notes each invariant decoded `value` (of a record, or holding
     /// records) breaks, with the record's path.
     fn invariants_broken(
@@ -173,13 +113,13 @@ impl<'a> Interp<'a> {
                     out.push((path.to_string(), format!("invariant `{text}`")));
                 }
                 for f in fields.clone() {
-                    self.invariants_broken(&f.value, &path_field(path, f.json_name()), out)?;
+                    self.invariants_broken(&f.value, &path_read(path, f.json_name()), out)?;
                 }
             }
             Value::Variant { name, fields, .. } => {
                 let at = path_field(path, name);
                 for f in fields.clone() {
-                    self.invariants_broken(&f.value, &path_field(&at, f.json_name()), out)?;
+                    self.invariants_broken(&f.value, &path_read(&at, f.json_name()), out)?;
                 }
             }
             Value::List(items) => {
@@ -442,29 +382,22 @@ impl<'a> Interp<'a> {
         path: &str,
     ) -> Result<Vec<Field<'a>>, Flow<'a>> {
         let mut out = Vec::with_capacity(declared.len());
-        // A field the type doesn't have (decision 0296).
-        if !ignoring_unknown() {
-            for (k, _) in given {
-                if !declared.iter().any(|f| key(&f.name.name, json_of(f)) == k) {
-                    let all = declared.iter().map(|f| (f.name.name.as_str(), json_of(f)));
-                    let want = json::names::no_field(k, all);
-                    self.problem(&path_field(path, k), &want)?;
-                }
-            }
-        }
+        let all = || declared.iter().map(names_of);
+        self.unknown_fields(given, all, path)?;
         for f in declared {
             let name = f.name.name.as_str();
             let ty = self.field_ty(owner, name).map(|t| subst(&t, params));
-            let json = json_of(f);
-            let at = path_field(path, key(name, json));
-            let found = given.iter().find(|(k, _)| k == key(name, json));
+            let this = names_of(f);
+            let optional = f.default.is_some() || matches!(ty, Some(Ty::Optional(_)));
+            let found = self.field_in(&this, given, all(), path, optional)?;
             let value = match (found, &f.default, &ty) {
-                (Some((_, t)), _, Some(ty)) => {
-                    self.as_field(&at, name, json, |i| i.decode(t, ty, &at))?
+                (Read::Found(at, key, t), _, Some(ty)) => {
+                    self.as_field(&at, this.own_after(key), |i| i.decode(t, ty, &at))?
                 }
-                (None, Some(d), _) => self.eval(d)?,
-                (None, None, Some(Ty::Optional(_))) => Value::None,
-                _ => self.no_field_at(path, &names::missing(name, json, given))?,
+                (Read::Noted, ..) => Value::Unit,
+                (Read::Missing, Some(d), _) => self.eval(d)?,
+                (Read::Missing, None, Some(Ty::Optional(_))) => Value::None,
+                _ => self.missing_in(&this, given, path)?,
             };
             out.push(Field::declared(f, value));
         }

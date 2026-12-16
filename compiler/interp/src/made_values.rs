@@ -7,12 +7,12 @@
 //! type gets the default values of the fields it leaves out.
 
 use crate::interp::Interp;
-use crate::json::names::{self, key};
+use crate::json::names::{Read, names};
 use crate::partial_values::{left_out, record_name};
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::{Made, Ty};
-use kavach_runtime_core::json::{Tree, path_field};
+use kavach_runtime_core::json::Tree;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -131,37 +131,32 @@ impl<'a> Interp<'a> {
         made: &Made,
         path: &str,
     ) -> Eval<'a> {
-        if !crate::json_decode::ignoring_unknown() {
-            for (k, _) in given {
-                if !fs.iter().any(|(n, _)| key(n, made.json_name(n)) == k) {
-                    let names = fs.iter().map(|(n, _)| (n.as_str(), made.json_name(n)));
-                    let want = kavach_runtime_core::json::names::no_field(k, names);
-                    self.problem(&path_field(path, k), &want)?;
-                }
-            }
-        }
+        let all = || fs.iter().map(|(n, _)| names(n, made.json_names(n)));
+        self.unknown_fields(given, all, path)?;
         let mut fields = Vec::new();
         for (name, ty) in fs {
-            let json = made.json_name(name);
-            let at = path_field(path, key(name, json));
-            let value = match given.iter().find(|(k, _)| k == key(name, json)) {
-                Some((_, t)) => {
+            let this = names(name, made.json_names(name));
+            let optional = made.is_partial() || made.has_default(name);
+            let optional = optional || matches!(ty, Ty::Optional(_));
+            let value = match self.field_in(&this, given, all(), path, optional)? {
+                Read::Found(at, key, t) => {
                     let ty = match ty {
                         // `partial` (2.24): `null` clears a field that can
                         // be cleared.
                         Ty::Optional(inner) if made.is_partial() && !made.can_clear(name) => inner,
                         _ => ty,
                     };
-                    self.as_field(&at, name, json, |i| i.decode(t, ty, &at))?
+                    self.as_field(&at, this.own_after(key), |i| i.decode(t, ty, &at))?
                 }
-                None if made.is_partial() => Value::Unit,
-                None if made.has_default(name) => {
+                Read::Noted => Value::Unit,
+                Read::Missing if made.is_partial() => Value::Unit,
+                Read::Missing if made.has_default(name) => {
                     let mut one = Vec::new();
                     self.made_default(&mut one, made, name)?;
                     one.pop().map_or(Value::None, |f| f.value)
                 }
-                None if matches!(ty, Ty::Optional(_)) => Value::None,
-                None => self.no_field_at(path, &names::missing(name, json, given))?,
+                Read::Missing if matches!(ty, Ty::Optional(_)) => Value::None,
+                Read::Missing => self.missing_in(&this, given, path)?,
             };
             fields.push(Field::made(made, name, value));
         }

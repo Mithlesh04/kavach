@@ -21,7 +21,7 @@ impl<'a> Lowerer<'a> {
             name: name.to_string(),
             ty,
             secret: false,
-            json: None,
+            json: Vec::new(),
         };
         self.shapes.intern(Shape::Record {
             name: kavach_kir::SEALED.to_string(),

@@ -13,6 +13,7 @@ use crate::streams::{Node, Stream};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use kavach_checker::Ty;
+use kavach_runtime_core::json::names::Unknown;
 use kavach_runtime_core::json::{self, Items, ItemsFailed, Limits, expected};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -23,7 +24,7 @@ pub(crate) struct Reading {
     items: Items,
     ty: Ty,
     limits: Limits,
-    ignore: bool,
+    unknown: Unknown,
     /// The `try` or `catch` it was made in (spec 2.22, `files.rs`).
     place: Option<crate::files::ReadPlace>,
 }
@@ -47,17 +48,14 @@ impl<'a> Interp<'a> {
             max_fields: crate::json::int_or(&a[3], d.max_fields),
             comments: false,
         };
-        let ignore = !matches!(
-            &a[4],
-            Some(Value::Variant { name, .. }) if &**name == "Refuse"
-        );
+        let unknown = crate::json::problems::unknown_of(&a[4]);
         let source = a[0].clone().unwrap_or(Value::Unit);
         let source = self.as_stream(source, span)?;
         let reading = Reading {
             items: Items::new(limits.max_bytes),
             ty: item.into_iter().next().unwrap_or(Ty::Error),
             limits,
-            ignore,
+            unknown,
             place: self.opened_place(),
         };
         let node = Node::JsonItems(source, Box::new(reading));
@@ -115,11 +113,11 @@ impl<'a> Interp<'a> {
 
     /// The item whose text is `text`, decoded as `json.decode` decodes.
     fn json_item_value(&mut self, s: &Stream<'a>, text: &str) -> Eval<'a> {
-        let (ty, limits, ignore) = match &*s.borrow() {
-            Node::JsonItems(_, r) => (r.ty.clone(), r.limits, r.ignore),
+        let (ty, limits, unknown) = match &*s.borrow() {
+            Node::JsonItems(_, r) => (r.ty.clone(), r.limits, r.unknown),
             _ => return Ok(Value::Unit),
         };
         let tree = json::parse(text, &limits).map_err(|e| Flow::Fail(self.json_error(e)))?;
-        self.decode_tree(&tree, &ty, ignore)
+        self.decode_tree(&tree, &ty, unknown)
     }
 }

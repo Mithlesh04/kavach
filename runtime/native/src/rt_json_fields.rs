@@ -7,10 +7,12 @@
 //! Split from `rt_json_decode.rs`, which reads every other kind of value.
 
 use crate::heap::{obj, release_slot, retain, slots};
-use crate::rt_json_decode::{Failed, IGNORE, decode_at, stop_at};
+use crate::rt_json_decode::decode_at;
+use crate::rt_json_problems::{Failed, UNKNOWN, stop_at};
 use crate::shapes::shape;
 use kavach_kir::{FieldShape, Shape, Type};
-use kavach_runtime_core::json::{Tree, names as json_names, path_field};
+use kavach_runtime_core::json::names::{self as json_names, Given, Names, Unknown};
+use kavach_runtime_core::json::{Tree, path_field};
 
 thread_local! {
     /// Whether the JSON being read is the program's own state, a journal
@@ -27,26 +29,23 @@ pub(crate) fn as_state<R>(read: impl FnOnce() -> R) -> R {
     out
 }
 
-/// The name of `f` in the JSON being read.
-fn key(f: &FieldShape, state: bool) -> &str {
+/// The names of `f` in JSON.
+pub(crate) fn names_of(f: &FieldShape) -> Names<'_, String> {
+    Names {
+        own: &f.name,
+        json: &f.json,
+    }
+}
+
+/// The names of `f` in the JSON being read.
+fn names(f: &FieldShape, state: bool) -> Names<'_, String> {
     match state {
-        true => &f.name,
-        false => f.json_name(),
+        true => Names {
+            own: &f.name,
+            json: &[],
+        },
+        false => names_of(f),
     }
-}
-
-/// The fields' names and JSON names, for a message about a key.
-fn names(fields: &[FieldShape]) -> impl Iterator<Item = (&str, Option<&str>)> {
-    (fields.iter()).map(|f| (f.name.as_str(), f.json.as_deref()))
-}
-
-/// `e`, a problem of field `f`'s value at path `at`, with the field's own
-/// name when the path has another (spec 2.12).
-fn at_field(f: &FieldShape, at: &str, mut e: Failed) -> Failed {
-    if e.0 == at {
-        e.1.push_str(&json_names::own(&f.name, f.json.as_deref()));
-    }
-    e
 }
 
 /// The fields of a record (of type `record`, which may have a template)
@@ -61,12 +60,13 @@ pub(crate) fn decode_fields(
 ) -> Result<Vec<u64>, Failed> {
     let types: Vec<Type> = fields.iter().map(|f| f.ty).collect();
     let state = STATE.get();
-    let ignore = IGNORE.with(std::cell::Cell::get);
+    let unknown = UNKNOWN.get();
+    let all = || fields.iter().map(|f| names(f, state));
     // A field the type doesn't have (decision 0296).
-    if !ignore {
+    if unknown == Unknown::Refuse {
         for (k, _) in given {
-            if !fields.iter().any(|f| key(f, state) == k) {
-                let want = json_names::no_field(k, names(fields));
+            if !all().any(|f| f.has(k)) {
+                let want = json_names::no_field(k, all());
                 if let Some(e) = stop_at((path_field(path, k), want)) {
                     return Err(e);
                 }
@@ -81,57 +81,80 @@ pub(crate) fn decode_fields(
             _ => None,
         },
     };
+    // The default of field `i`, if its type's template has one.
+    let default = |i: usize| {
+        let (p, defaults) = template(templates, record)?;
+        (i < 64 && defaults >> i & 1 == 1).then(|| slots(p)[i])
+    };
     let mut built = Vec::with_capacity(fields.len());
     let mut mask = 0u64;
     for (i, f) in fields.iter().enumerate() {
-        if let Some(name) = partial {
-            let at = path_field(path, key(f, state));
-            let node = nodes.get(i).copied().unwrap_or(0);
-            let bit = 1u64.checked_shl(i as u32).unwrap_or(0);
-            let slot = match given.iter().find(|(k, _)| k == key(f, state)) {
-                _ if f.name == kavach_kir::GIVEN => Ok(mask),
-                None => Ok(0),
-                // `null` clears only a field that can be cleared.
-                Some((_, t)) if !crate::rt_partial::can_clear(name, i) => {
-                    mask |= bit;
-                    match (t, shape(f.ty)) {
-                        (Tree::Null, Shape::Optional(inner)) => {
-                            decode_at(t, *inner, &at, templates, node)
-                        }
-                        _ => decode_at(t, f.ty, &at, templates, node),
-                    }
-                }
-                Some((_, t)) => {
-                    mask |= bit;
-                    decode_at(t, f.ty, &at, templates, node)
-                }
-            };
-            match slot.map_err(|e| stop_at(at_field(f, &at, e))) {
-                Ok(s) => built.push(s),
-                Err(None) => built.push(0),
-                Err(Some(e)) => return Err(drop_all(built, &types, e)),
-            }
+        if partial.is_some() && f.name == kavach_kir::GIVEN {
+            built.push(mask);
             continue;
         }
-        let slot = match given.iter().find(|(k, _)| k == key(f, state)) {
-            Some((_, t)) => {
-                let node = nodes.get(i).copied().unwrap_or(0);
-                let at = path_field(path, key(f, state));
-                decode_at(t, f.ty, &at, templates, node).map_err(|e| at_field(f, &at, e))
+        let optional = f.ty.is_ref() && matches!(shape(f.ty), Shape::Optional(_));
+        let this = names(f, state);
+        let mut problem = None;
+        let mut mistaken = false;
+        let found = match this.given(given, all()) {
+            Given::Found(key, t, second) => {
+                json_names::note_read_by(path, this.first(), key);
+                problem = second.map(|(at, want)| (path_field(path, at), want));
+                Some((key, t))
             }
-            None => match template(templates, record) {
-                Some((p, defaults)) if i < 64 && defaults >> i & 1 == 1 => {
-                    let slot = slots(p)[i];
+            Given::Mistaken if unknown != Unknown::Ignore => {
+                json_names::met_mistake(true);
+                mistaken = unknown == Unknown::CheckNames;
+                None
+            }
+            _ => None,
+        };
+        if mistaken {
+            json_names::set_mistakes(json_names::mistakes() + 1);
+            let may_miss = optional || partial.is_some() || default(i).is_some();
+            problem = Some((path.to_string(), this.mistake(may_miss)));
+        }
+        if let Some(e) = problem.and_then(stop_at) {
+            return Err(drop_all(built, &types, e));
+        }
+        let node = nodes.get(i).copied().unwrap_or(0);
+        let slot = match found {
+            Some((key, t)) => {
+                let at = path_field(path, key);
+                mask |= partial.map_or(0, |_| 1u64.checked_shl(i as u32).unwrap_or(0));
+                // `null` clears only a field that can be cleared.
+                let ty = match (partial, t, f.ty.is_ref().then(|| shape(f.ty))) {
+                    (Some(name), Tree::Null, Some(Shape::Optional(inner)))
+                        if !crate::rt_partial::can_clear(name, i) =>
+                    {
+                        *inner
+                    }
+                    _ => f.ty,
+                };
+                // The field's own name after the problem of its value,
+                // when the path has another (spec 2.12).
+                decode_at(t, ty, &at, templates, node).map_err(|mut e| {
+                    if e.0 == at {
+                        e.1.push_str(&this.own_after(key));
+                    }
+                    e
+                })
+            }
+            // Its problem is noted.
+            None if mistaken || partial.is_some() => Ok(0),
+            None => match default(i) {
+                Some(slot) => {
                     if f.ty.is_ref() {
                         retain(slot as i64);
                     }
                     Ok(slot)
                 }
-                _ if matches!(shape(f.ty), Shape::Optional(_)) && f.ty.is_ref() => Ok(0),
-                _ => {
+                None if optional => Ok(0),
+                None => {
                     // A refused unknown key was named above.
-                    let near = given.iter().filter(|_| ignore).map(|(k, _)| k.as_str());
-                    let want = json_names::missing(&f.name, f.json.as_deref(), near);
+                    let near = (given.iter()).filter(|_| unknown != Unknown::Refuse);
+                    let want = this.missing(near.map(|(k, _)| k.as_str()));
                     Err((path.to_string(), want))
                 }
             },

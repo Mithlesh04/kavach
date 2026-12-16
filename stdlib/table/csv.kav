@@ -24,17 +24,19 @@ pub type CsvError = File(error: FsError) |
     Value(line: Int, column: String, expected: String, found: String)
 
 /// The columns of `R`, in the order its fields are written: each one's
-/// name; what its cells hold (`whole`, `number`, `bool`, `string` for a
+/// name; every name a file may give it, that one first (`as "Qty" |
+/// "Quantity"`, spec 2.12); what its cells hold (`whole`, `number`, `bool`, `string` for a
 /// `String`, `text` for other text: a `Char`, a date or a category);
 /// whether a cell may be empty for `none`; and whether the column must
 /// be there.
-pub fn columns<R>() -> [(name: String, kind: String, optional: Bool, required: Bool)] {
+pub fn columns<R>() -> [(name: String, names: [String], kind: String, optional: Bool, required: Bool)] {
     const schema = json.schema<R>()
     const required = (schema.get("required").list() ?? []).map(j => j.text() ?? "")
-    let out: [(name: String, kind: String, optional: Bool, required: Bool)] = []
+    let out: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)] = []
     for (name, field) in schema.get("properties").object() ?? {:} {
         const (kind, optional) = kind_of(field)
-        out.push((name: name, kind: kind, optional: optional, required: required.contains(name)))
+        const names = field.get("x-names").list()?.map(j => j.text() ?? "") ?? [name]
+        out.push((name: name, names: names, kind: kind, optional: optional, required: required.contains(name)))
     }
     out
 }
@@ -149,7 +151,7 @@ fn feed(inout r: Reader, text: String) -> [String]? ! CsvError
 /// The rows of CSV lines, read as the lines come: the first names the
 /// columns.
 type Rows<R> {
-    plan: [(name: String, kind: String, optional: Bool, required: Bool)]
+    plan: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)]
     unknown: CsvUnknown
     /// For each column of the file, its place in `plan`, or -1 when
     /// `R` has no field for it.
@@ -180,28 +182,28 @@ fn take<R>(inout into: Rows<R>, cells: [String], line: Int) -> R? ! CsvError {
             // An empty cell: `none`, `""`, or the field's default; else
             // reading it says what was wanted.
             if cell == "" and column.optional {
-                names.push(column.name)
+                names.push(into.header[i])
                 texts.push(none)
             } else if cell != "" or column.kind == "string" or column.required {
-                names.push(column.name)
+                names.push(into.header[i])
                 texts.push(cell)
             }
         }
     }
     json.decode_texts<R>(names, texts) catch e => {
-        fail refused(e, line, into.header, shown<R>(into.header, cells))
+        fail refused(e, line, into.header, shown<R>(into, cells))
     }
 }
 
 /// `cells` as an error may show them: those of a `secret` field of `R`
-/// (2.11) as `<secret>`.
-fn shown<R>(header: [String], cells: [String]) -> [String]
-    require header.len() == cells.len()
+/// (2.11) as `<secret>`, whichever of its names the file gives the column.
+fn shown<R>(from: Rows<R>, cells: [String]) -> [String]
+    require from.slots.len() == cells.len()
 {
     const hidden = secrets<R>()
     let out = cells
-    for (i, name) in header.enumerate() {
-        if hidden.contains(name) {
+    for (i, at) in from.slots.enumerate() {
+        if at >= 0 and hidden.contains(from.plan[at].name) {
             out[i] = "<secret>"
         }
     }
@@ -225,14 +227,18 @@ fn name_columns<R>(inout into: Rows<R>, names: [String]) ! CsvError {
         if names[0:i].contains(name) {
             fail CsvError.Syntax(line: 1, message: `the column \`{name}\` is named twice`)
         }
-        const at = into.plan.find_index(c => c.name == name) ?? -1
+        const at = into.plan.find_index(c => c.names.contains(name)) ?? -1
+        if at >= 0 and into.slots.contains(at) {
+            const first = names[into.slots.index_of(at) ?? 0]
+            fail CsvError.Syntax(line: 1, message: `the columns \`{first}\` and \`{name}\` are one field, \`{into.plan[at].name}\``)
+        }
         if at < 0 and into.unknown == CsvUnknown.Refuse {
             fail CsvError.Unknown(column: name)
         }
         into.slots.push(at)
     }
-    for column in into.plan {
-        if column.required and not column.optional and not names.contains(column.name) {
+    for (i, column) in into.plan.enumerate() {
+        if column.required and not column.optional and not into.slots.contains(i) {
             fail CsvError.Missing(column: column.name)
         }
     }
@@ -302,7 +308,7 @@ fn finish<R>(r: Reader, inout into: Rows<R>) ! CsvError {
 }
 
 /// `rows` as CSV text: a line of column names, then a line for each row.
-pub fn write<R>(rows: [R], plan: [(name: String, kind: String, optional: Bool, required: Bool)], sep: Char) -> String {
+pub fn write<R>(rows: [R], plan: [(name: String, names: [String], kind: String, optional: Bool, required: Bool)], sep: Char) -> String {
     let out = TextBuilder()
     out.push(plan.map(c => quoted(c.name, sep)).join(String(sep)))
     out.push_char('\n')
