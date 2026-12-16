@@ -4,7 +4,7 @@ The runtime records every capability call an agent makes. Nothing in the code ne
 
 ```
 2026-11-02T10:14:07Z RefundBot request#8812 Payments.refund(order_id: 1042, amount: 7499.00)
-  verdict: approval required (amount > 5_000) → approved by finance:maria at 10:31:55Z
+  verdict: approved by maria for finance (amount > 5_000)
   result: ok Receipt(id: "re_3Kx…")
 ```
 

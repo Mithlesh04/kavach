@@ -68,7 +68,7 @@ The state file holds each limit's calls inside its window, so totals such as `su
 
 | Mode | Capability calls | Limits and approvals |
 |---|---|---|
-| `observe` | Run normally | Evaluated and **reported only** ("would have blocked 3 refunds this week") |
+| `observe` | Run normally | Evaluated and **reported only**, in the audit log: `would be refused (limit broken: amount <= 10_000)`, `would need approval by finance (amount > 5_000)` |
 | `suggest` | Every call waits for a person to approve it | Shown alongside each request |
 | `enforce` | Run automatically when allowed | **Enforced**: blocked calls fail, approvals pause |
 
