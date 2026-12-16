@@ -186,7 +186,12 @@ impl<'a> Interp<'a> {
         };
         let mut values = Vec::new();
         for (a, item) in call.args.iter().zip(&items) {
-            let ty = self.c.expr_types.get(&(a.start, a.end)).cloned();
+            // A `MemoryError` nothing handled is a panic (spec 5.10): the
+            // value alone goes.
+            let ty = self.c.expr_types.get(&(a.start, a.end)).map(|t| match t {
+                Ty::Result(ok, _) => (**ok).clone(),
+                t => t.clone(),
+            });
             let v = match ty {
                 Some(ty) => self.decode(item, &ty, "an argument")?,
                 None => Value::Unit,

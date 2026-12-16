@@ -54,9 +54,13 @@ impl Checker<'_> {
             return;
         }
         for a in args {
-            let why = self
-                .type_at(a.value.span)
-                .and_then(|t| self.not_decodable(&t));
+            // `(0..n).to_list()` may fail with a `MemoryError`, which
+            // nothing has to handle (spec 5.10): its value is what goes.
+            let given = self.type_at(a.value.span).map(|t| match t {
+                Ty::Result(ok, _) => *ok,
+                t => t,
+            });
+            let why = given.and_then(|t| self.not_decodable(&t));
             if let Some(why) = why {
                 self.error(
                     a.value.span,

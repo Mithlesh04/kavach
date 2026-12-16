@@ -1,0 +1,11 @@
+// Rule: A value that may fail only with a `MemoryError`, as `(0..n).to_list()`, goes to another process as any value.
+// Spec: 9.8, 5.10
+// expect output: 499500
+
+fn total(xs: [Int]) -> Int {
+    xs.sum(x => x)
+}
+
+fn main() ! Error {
+    print(try (spawn process total((0..1_000).to_list())).wait())
+}
