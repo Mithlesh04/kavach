@@ -255,8 +255,8 @@ mod tests {
             vec![(9, FIRST + 2)],
             vec![(12, FIRST + 1)],
         ];
-        let inlined = [(3, 21), (102, FIRST), (100, 101)];
-        let table = table(functions, &inlined, |line| line >= 100);
+        let lines = [(3, 21), (102, FIRST), (100, 101)];
+        let table = table(functions, &lines, |line| line >= 100);
         set_table(table.leak());
         assert_eq!(line_at(0, 12), 5);
         assert_eq!(line_at(0, 40), 7);
