@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: an argument of the wrong type is taken (spec 13.6)
 // Fix:
 //     const _wait = 1_500.ms
 // expect compile error
@@ -13,5 +12,5 @@
 use std.time
 
 fn main() {
-    const _wait = 1.5.seconds        // error: no-field
+    const _wait = 1.5.seconds        // error: literal
 }

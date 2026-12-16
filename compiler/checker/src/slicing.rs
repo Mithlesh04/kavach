@@ -153,7 +153,7 @@ impl Checker<'_> {
 
     /// `xs[-1]`: a written negative number is a compile error that names
     /// the `#` form (spec 2.19).
-    fn no_written_negative(&mut self, base: &Expr, x: &Expr, place: &str) {
+    pub(crate) fn no_written_negative(&mut self, base: &Expr, x: &Expr, place: &str) {
         let Some(n) = written_negative(x) else {
             return;
         };

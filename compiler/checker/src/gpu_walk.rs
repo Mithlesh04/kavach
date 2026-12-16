@@ -49,6 +49,17 @@ fn is_fwidth(c: &Checker<'_>, def: DefId) -> bool {
             .is_some_and(|s| c.res.modules[c.res.module_at(s.start)].name == "std.math")
 }
 
+impl Checker<'_> {
+    /// `math.fwidth(x)`, called at `at` outside every `gpu fn` (spec
+    /// 14.5): those inside one are the walk's.
+    pub(crate) fn check_fwidth(&mut self, def: DefId, at: Span) {
+        let module = &self.res.modules[self.res.module_at(at.start)].name;
+        if is_fwidth(self, def) && !self.in_gpu_fn() && module != "std.math" {
+            self.error(at, Code::Gpu, FWIDTH);
+        }
+    }
+}
+
 /// Why a `gpu fn` can't touch the world outside it (spec 15.1).
 const OUTSIDE: &str = "it reaches outside the program (files, the network, the terminal, time, AI), and on the GPU a `gpu fn` runs alone, item by item, with only its own values";
 

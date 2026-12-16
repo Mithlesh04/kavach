@@ -206,6 +206,18 @@ impl Checker<'_> {
         if index_of.is_none() && slice_of.is_none() && set_of.is_none() {
             return None;
         }
+        // `data[-1]` on a table or a tensor, whose places count from the
+        // end as a list's do (spec 2.19, 14.33, 14.34).
+        if Some(def) == self.table_def() || Some(def) == self.tensor_def() {
+            match &index.kind {
+                ExprKind::Dims(parts) => {
+                    for p in parts {
+                        self.no_written_negative(base, p, "index");
+                    }
+                }
+                _ => self.no_written_negative(base, index, "index"),
+            }
+        }
         // A key of any length, or more than one `Index` (`list_keys.rs`).
         if self.has_many_keys(def)
             && let Some(ty) = self.many_index(def, &subst, base, index)

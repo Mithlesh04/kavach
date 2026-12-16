@@ -8,6 +8,7 @@
 //! a `const` set to one, can be; anything else is an error that says so.
 
 use crate::checker::Checker;
+use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_file, walk_stmt};
 use kavach_ast::*;
@@ -141,11 +142,20 @@ impl Checker<'_> {
                 }
             }
         }
-        let mut calls = Asks { found: Vec::new() };
+        let mut calls = Asks::default();
         walk_file(&mut calls, &mut file.clone());
         for (call, e) in calls.found {
             if let Some(model) = found(&e, &mut checked) {
                 asks.insert(call, model);
+            }
+        }
+        // Every other `Model(…)` written with plain values is checked too
+        // (spec 8.4, *Providers*), where it is written.
+        let each = calls.models.iter().filter(|m| self.is_model(m));
+        for e in each {
+            let model = self.model_of(e, &consts, 0, &mut providers);
+            if let Some(m) = model.filter(|m| checked.iter().all(|(_, c)| c != m)) {
+                checked.push((e.span, m));
             }
         }
         for (span, (code, why)) in wrong {
@@ -162,6 +172,18 @@ impl Checker<'_> {
             providers,
             written: checked,
         }
+    }
+
+    /// Whether call `e` of a `Model` makes a `std.ai` one, in the
+    /// program's own code.
+    fn is_model(&self, e: &Expr) -> bool {
+        let ExprKind::Call { callee, .. } = &e.kind else {
+            return false;
+        };
+        let made = self.res.uses.get(&callee.span.start);
+        let std = &self.res.modules[self.res.module_at(e.span.start)].name;
+        matches!((made, self.builtin_ty("Model")), (Some(d), Ty::Adt(m, _)) if *d == m)
+            && !std.starts_with("std.")
     }
 
     /// What the compiler knows the value of: each `const`, and each
@@ -313,7 +335,7 @@ impl Checker<'_> {
     pub(crate) fn check_model(&mut self, e: &Expr) {
         let model = self.builtin_ty("Model");
         match &e.kind {
-            ExprKind::List(_) => self.check_expect(e, &crate::ty::Ty::List(Box::new(model))),
+            ExprKind::List(_) => self.check_expect(e, &Ty::List(Box::new(model))),
             _ => self.check_expect(e, &model),
         };
     }
@@ -386,9 +408,11 @@ impl VisitMut for Consts<'_, '_> {
 }
 
 /// Each `ask`, `ai.ask_full` or `ai.count` with a `model:`: the call's
-/// span, and the model's value.
+/// span, and the model's value; and each call of a `Model`.
+#[derive(Default)]
 struct Asks {
     found: Vec<((u32, u32), Expr)>,
+    models: Vec<Expr>,
 }
 
 impl VisitMut for Asks {
@@ -402,6 +426,11 @@ impl VisitMut for Asks {
             }
             _ => false,
         };
+        if let ExprKind::Call { callee, .. } = &e.kind
+            && matches!(&callee.kind, ExprKind::Name(f) if f.name == "Model")
+        {
+            self.models.push(e.clone());
+        }
         if let ExprKind::Call { callee, args, .. } = &e.kind
             && asks(callee)
         {

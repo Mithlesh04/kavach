@@ -49,6 +49,7 @@ impl Checker<'_> {
                             return self.c_variable_called(id, args);
                         }
                         DefKind::Fn => {
+                            self.check_fwidth(def, id.span);
                             let args = match self.c_fns.contains_key(&def) {
                                 true => self.c_arguments(def, args),
                                 false => args,

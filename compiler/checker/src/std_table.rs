@@ -111,6 +111,14 @@ impl Checker<'_> {
         found.sort_by_key(|(s, _)| s.start);
         let mut seen = HashSet::new();
         for (span, row) in found {
+            // `table.of([1, 2])`: a literal's own type.
+            let row = match row {
+                Ty::Var(_) => self.defaulted(&row),
+                row => row,
+            };
+            if row == Ty::Error {
+                continue;
+            }
             if !self.inf.params(&row).is_empty() || has_var(&row) {
                 continue;
             }

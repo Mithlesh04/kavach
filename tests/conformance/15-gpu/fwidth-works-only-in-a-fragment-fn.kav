@@ -1,0 +1,13 @@
+// Rule: `math.fwidth` called in an ordinary function is a compile error.
+// Spec: 14.5, 15.3
+// expect compile error
+
+use std.math
+
+fn edge(x: Float32) -> Float32 {
+    math.fwidth(x)       // error: `math.fwidth` works only in a `gpu fragment fn`
+}
+
+fn main() {
+    print(edge(0.5))
+}

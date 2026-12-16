@@ -161,7 +161,8 @@ impl Checker<'_> {
             }
             "free" => {
                 self.need_unsafe("`free`", span);
-                one(self, None);
+                let to = self.fresh();
+                one(self, Some(Ty::Builtin("Ptr", vec![to])));
                 Ty::Unit
             }
             // `std.log`'s way out (spec 14.12): a level, a line, and the

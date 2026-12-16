@@ -1,0 +1,11 @@
+// Rule: Each `Model` the program writes with plain values is checked by its provider when the program is built, one no agent or `ask` names too.
+// Spec: 8.4
+// expect compile error
+
+fn careful() -> Model {
+    Model(name: "claude-opus-5-5", thinking: false)     // error: from Anthropic's check: always thinks
+}
+
+fn main() {
+    print(careful().name)
+}

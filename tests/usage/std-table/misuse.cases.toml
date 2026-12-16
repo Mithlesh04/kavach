@@ -72,11 +72,3 @@ rows = [
   ["describe", "std.table.Table.describe", "data.describe()[\"amount\"].mean", "type-mismatch", "data.describe()[\"amount\"]?.mean ?? 0.0"],
   ["print", "std.table.Table.print", "data, end: 5", "type-mismatch", "data, end: \"\""],
 ]
-
-[known_bug]
-"group-by" = "the message has another code than the table's (spec 13.6)"
-"inner-join" = "the message has another code than the table's (spec 13.6)"
-"len" = "the message has another code than the table's (spec 13.6)"
-"map" = "the message has another code than the table's (spec 13.6)"
-"index" = "an argument of the wrong type is taken (spec 13.6)"
-"of" = "an argument of the wrong type is taken (spec 13.6)"
