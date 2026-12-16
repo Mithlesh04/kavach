@@ -128,8 +128,8 @@ fn sums_in_a_loop_give_the_cpus_answers() {
     );
 }
 
-/// A sum that overflows in the third round, as the CPU adds it: the rounds
-/// before it are added, and the panic names the same line.
+/// A sum past `Int32` in the third round is an `Int` (spec 14.2), as the CPU
+/// adds it.
 const OVERFLOWS: &str = "gpu fn big(x: Int32) -> Int32 {
     x * 1000000
 }
@@ -141,16 +141,16 @@ fn main() {
         for i in 0..3000 {
             xs.push(Int32(if round == 2 { i % 3 } else { i % 2 - 1 }))
         }
-        total += Int(xs.map(big).sum(x => x))
+        total += xs.map(big).sum(x => x)
     }
     print(total)
 }
 ";
 
 #[test]
-fn a_sum_that_overflows_panics_as_the_cpu_adds_it() {
+fn a_sum_past_int32_is_an_int_as_the_cpu_adds_it() {
     let out = same_everywhere(OVERFLOWS, "overflows");
-    assert_eq!(out, "");
+    assert_eq!(out, "-4500000000\n");
 }
 
 /// The statement's own check, on the running total: the third round's.
@@ -159,7 +159,7 @@ const TOTAL_OVERFLOWS: &str = "gpu fn one(x: Int32) -> Int32 {
 }
 
 fn main() {
-    let total: Int32 = 2147483647 - 5000
+    let total = 9223372036854775807 - 5000
     for round in 0..6 {
         let xs: [Int32] = []
         for i in 0..2000 {
@@ -174,7 +174,7 @@ fn main() {
 #[test]
 fn the_statement_keeps_its_own_checks_in_order() {
     let (_, cpu) = run(TOTAL_OVERFLOWS, "total-i", false, "off");
-    assert!(cpu.contains("integer overflow: 2147482647 + 2000"), "{cpu}");
+    assert!(cpu.contains("integer overflow: 9223372036854774807 + 2000"), "{cpu}");
     same_everywhere(TOTAL_OVERFLOWS, "total");
 }
 
