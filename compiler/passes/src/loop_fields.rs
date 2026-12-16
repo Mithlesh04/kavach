@@ -90,13 +90,14 @@ fn promote(s: &mut Stmt, locals: &mut Vec<Type>, shapes: &[Shape]) -> (Vec<Stmt>
     let mut plan: Vec<(Local, Type, Vec<Kept>)> = Vec::new();
     {
         let (cond, body) = parts_ref(s);
-        if leaves_early(body) {
+        if leaves_early(body, cond) {
             return (before, after);
         }
         for r in records_used(body, cond, locals, shapes) {
             // The loop's own variable, or one it makes, has no value yet
-            // before the loop.
-            if made_in(s, r) {
+            // before the loop. A range's ends are worked out once, after
+            // the fields are read: they may only read the record too.
+            if made_in(s, r) || changed_in_range(s, r) {
                 continue;
             }
             let Some(fields) = fields_only(body, cond, r) else {
@@ -163,19 +164,15 @@ fn promote(s: &mut Stmt, locals: &mut Vec<Type>, shapes: &[Shape]) -> (Vec<Stmt>
 }
 
 /// Whether loop `s` gives `r` its value: its variable, or a `let` in any
-/// block inside it, however deep (a `print`'s value can hold one).
+/// block of it, however deep: in its body (a `print`'s value can hold
+/// one) or in its condition, where an inlined call keeps its values.
 fn made_in(s: &Stmt, r: Local) -> bool {
-    let mut copy = s.clone();
-    let (own, body) = match &mut copy {
-        Stmt::ForRange { var, body, .. } => (*var == r, body),
-        Stmt::ForEach {
-            var, index, body, ..
-        } => (*var == r || *index == r, body),
-        Stmt::While { body, .. } => (false, body),
-        _ => return true,
+    let mut whole = Block {
+        stmts: vec![s.clone()],
+        value: None,
     };
-    let mut found = own;
-    kavach_kir::walk::blocks_mut(body, &mut |b| {
+    let mut found = false;
+    kavach_kir::walk::blocks_mut(&mut whole, &mut |b| {
         found |= b.stmts.iter().any(|s| match s {
             Stmt::Let(l, _) => *l == r,
             Stmt::LetResult { value, error, .. } => *value == r || *error == r,
@@ -185,6 +182,26 @@ fn made_in(s: &Stmt, r: Local) -> bool {
         });
     });
     found
+}
+
+/// Whether the ends of a `for` over a range do more with `r` than read
+/// its fields: an inlined call given it as `inout` may set one.
+fn changed_in_range(s: &Stmt, r: Local) -> bool {
+    let Stmt::ForRange { start, end, .. } = s else {
+        return false;
+    };
+    let (mut uses, mut reads) = (0usize, 0usize);
+    let mut look = |e: &Expr| {
+        match &e.kind {
+            ExprKind::Local(l) | ExprKind::Move(l) | ExprKind::Assign(l, _) if *l == r => uses += 1,
+            ExprKind::GetField(base, _) if is_local(base, r) => reads += 1,
+            _ => {}
+        }
+        false
+    };
+    any_expr(start, &mut look);
+    any_expr(end, &mut look);
+    uses != reads
 }
 
 /// How many different fields of `r` the loop uses.
@@ -240,8 +257,9 @@ fn is_local(e: &Expr, r: Local) -> bool {
     matches!(e.kind, ExprKind::Local(l) | ExprKind::Move(l) if l == r)
 }
 
-/// Whether the loop can leave the function in the middle.
-fn leaves_early(body: &Block) -> bool {
+/// Whether the loop can leave the function in the middle, from its body or
+/// its condition.
+fn leaves_early(body: &Block, cond: Option<&Expr>) -> bool {
     fn stmts(b: &Block) -> bool {
         b.stmts.iter().any(|s| match s {
             Stmt::Return(_) | Stmt::LetResult { .. } => true,
@@ -251,13 +269,13 @@ fn leaves_early(body: &Block) -> bool {
             _ => false,
         })
     }
-    stmts(body)
-        || any_in_block(body, &mut |e| match &e.kind {
-            ExprKind::Fail(_) => true,
-            ExprKind::Block(b) => stmts(b),
-            ExprKind::If(_, a, b) => stmts(a) || stmts(b),
-            _ => false,
-        })
+    let mut leaves = |e: &Expr| match &e.kind {
+        ExprKind::Fail(_) => true,
+        ExprKind::Block(b) => stmts(b),
+        ExprKind::If(_, a, b) => stmts(a) || stmts(b),
+        _ => false,
+    };
+    stmts(body) || any_in_block(body, &mut leaves) || cond.is_some_and(|c| any_expr(c, &mut leaves))
 }
 
 /// The record locals the loop names.

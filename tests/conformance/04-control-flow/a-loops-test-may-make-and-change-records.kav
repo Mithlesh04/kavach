@@ -1,0 +1,92 @@
+// Rule: A `while`'s test and the ends of a `for`'s range may make records, change one or fail, and compiled code gives the same answers.
+// Spec: 4.4, 4.5
+// expect output: 10 P(x: 10.0, y: 0.0)
+// expect output: 4 P(x: 4.0, y: 0.0)
+// expect output: 6
+// expect output: 23
+// expect output: 5 is too many
+// expect output: rounds: 5
+
+type P {
+    x: Float
+    y: Float
+
+    fn minus(self, o: P) -> P {
+        P(x: self.x - o.x, y: self.y - o.y)
+    }
+
+    fn size(self) -> Float {
+        self.x * self.x + self.y * self.y
+    }
+
+    fn far(self, o: P) -> Float {
+        self.minus(o).size()
+    }
+}
+
+type Counter {
+    n: Int
+    names: [String]
+}
+
+fn bump(inout c: Counter) -> Int {
+    c.n += 3
+    c.n
+}
+
+fn few(n: Int) -> Bool ! Error {
+    if n > 4 { fail `{n} is too many` }
+    true
+}
+
+fn climb(inout c: Counter) ! Error {
+    while try few(c.n) {
+        c.n += 1
+    }
+}
+
+fn main() {
+    const pad = P(x: 8.0, y: 6.0)
+    let d = P(x: 0.0, y: 0.0)
+    let n = 0
+    while d.far(pad) > 1.0 {      // `minus` makes a record in the test
+        d = P(x: d.x + 1.0, y: d.y)
+        n += 1
+        if n > 9 { break }
+    }
+    print(n, d)
+
+    let e = P(x: 0.0, y: 0.0)
+    let m = 0
+    while e.far(pad) > 60.0 {
+        e = P(x: e.x + 1.0, y: e.y)
+        m += 1
+    }
+    print(m, e)
+
+    let c = Counter(n: 0, names: [])
+    for _ in 0..bump(c) {         // `bump` runs once, before the first round
+        c.n += 1
+    }
+    print(c.n)
+
+    let b = Counter(n: 0, names: [])
+    while bump(b) < 20 {          // `bump` runs before every round
+        b.n += 1
+    }
+    print(b.n)
+
+    let f = Counter(n: 0, names: [])
+    climb(f) catch e => print(e)
+    print(`rounds: {count_up()}`)
+}
+
+fn count_up() -> Int {
+    let c = Counter(n: 0, names: [])
+    let rounds = 0
+    while (few(c.n) catch _ => false) {
+        c.n += 1
+        rounds += 1
+    }
+    rounds
+}

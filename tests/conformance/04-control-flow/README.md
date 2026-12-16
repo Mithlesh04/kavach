@@ -39,6 +39,7 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.4 | [nested-loops-run-in-order.kav](nested-loops-run-in-order.kav) | Nested loops run every round in order, whatever the optimizer does: sums keep their order and effects happen one `j` at a time. | runs |
 | 4.4, 5.6 | [nested-loops-panic-in-order.kav](nested-loops-panic-in-order.kav) | When a row is too short, the nested loops still panic at the same round, after the output of the rounds before it. | panic |
 | 4.5 | [while-loop.kav](while-loop.kav) | `while` repeats while its condition is true. | runs |
+| 4.4, 4.5 | [a-loops-test-may-make-and-change-records.kav](a-loops-test-may-make-and-change-records.kav) | A `while`'s test and the ends of a `for`'s range may make records, change one or fail, and compiled code gives the same answers. | runs |
 | 4.6 | [break-and-continue.kav](break-and-continue.kav) | `continue` skips to the next iteration; `break` leaves the loop. | runs |
 | 4.6 | [break-leaves-innermost-loop.kav](break-leaves-innermost-loop.kav) | `break` leaves only the innermost loop. | runs |
 | 4.6 | [labeled-loops.kav](labeled-loops.kav) | A loop may have a label; `break name` leaves that loop and `continue name` goes on with its next round, from inside inner loops; a plain `break` still leaves the innermost. | runs |
