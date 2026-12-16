@@ -87,6 +87,7 @@ impl Checker<'_> {
     ) {
         let outer = self.ctx.replace(Ctx {
             name: name.to_string(),
+            result: ret.clone(),
             ret,
             ret_secret: false,
             errors,

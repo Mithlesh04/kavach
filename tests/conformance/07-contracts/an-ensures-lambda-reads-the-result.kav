@@ -1,0 +1,33 @@
+// Rule: In a lambda inside an `ensure`, `result` is still the function's return value.
+// Spec: 7.2, 3.3
+// expect output: 9
+// expect output: kiwi
+// expect output: [1, 2]
+
+fn largest<T: Comparable>(items: [T]) -> T
+    require items.len() > 0
+    ensure items.all(i => i <= result)
+{
+    let best = items[0]
+    for i in items {
+        if i > best {
+            best = i
+        }
+    }
+    best
+}
+
+fn kept(items: [Int], max: Int) -> [Int]
+    ensure result.all(r => items.any(i => i == r and result.len() <= items.len()))
+{
+    if max == 0 {
+        return []
+    }
+    items.filter(i => i <= max)
+}
+
+fn main() {
+    print(largest([3, 9, 2]))
+    print(largest(["kiwi", "apple"]))
+    print(kept([1, 5, 2], 2))
+}

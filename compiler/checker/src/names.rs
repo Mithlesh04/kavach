@@ -48,7 +48,7 @@ impl Checker<'_> {
             DefKind::Local { .. } | DefKind::Param => {
                 self.locals.get(&def).cloned().unwrap_or(Ty::Error)
             }
-            DefKind::Result => self.ctx.as_ref().map_or(Ty::Error, |c| c.ret.clone()),
+            DefKind::Result => self.ctx.as_ref().map_or(Ty::Error, |c| c.result.clone()),
             DefKind::Field => self.record_field(&id.name).unwrap_or(Ty::Error),
             // A C variable: its address, a `Ptr` (spec 10.7).
             DefKind::Fn if self.c_vars.contains(&def) => {

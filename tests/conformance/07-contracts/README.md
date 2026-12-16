@@ -57,3 +57,4 @@ Conformance tests for spec chapter [7. Contracts](../../../docs/spec/07-contract
 | 7.8 | [a-clause-out-of-order-around-a-contract-is-refused.kav](a-clause-out-of-order-around-a-contract-is-refused.kav) | A signature clause written after an `ensure` it must come before is a compile error. | compile error |
 | 7.8 | [an-invariant-goes-after-the-fields.kav](an-invariant-goes-after-the-fields.kav) | An `invariant` written before one of its type's fields is a compile error. | compile error |
 | 7.8 | [a-method-with-no-body-takes-no-contract.kav](a-method-with-no-body-takes-no-contract.kav) | A method an interface declares with no body takes no contract and no example, as nothing would check it. | compile error |
+| 7.2, 3.3 | [an-ensures-lambda-reads-the-result.kav](an-ensures-lambda-reads-the-result.kav) | In a lambda inside an `ensure`, `result` is still the function's return value. | runs |

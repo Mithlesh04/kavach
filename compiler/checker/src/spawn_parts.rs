@@ -42,6 +42,7 @@ impl Checker<'_> {
         let outer = self.ctx.replace(Ctx {
             name: "this task".into(),
             ret: returned.clone(),
+            result: Ty::Error,
             // What may be returned of a secret stays the function's rule.
             ret_secret: self.ctx.as_ref().is_some_and(|c| c.ret_secret),
             errors: Some(Ty::Builtin("Error", Vec::new())),

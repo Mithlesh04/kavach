@@ -91,7 +91,7 @@ impl<'a> Lowerer<'a> {
                 **at >= f.span.start
                     && **at < f.span.end
                     && !skipped(**at)
-                    && self.local_ids.contains_key(d)
+                    && self.local_of(**d).is_some()
             })
             .map(|(at, d)| (*at, *d))
             .collect();
@@ -102,7 +102,9 @@ impl<'a> Lowerer<'a> {
                 captured.push(d);
             }
         }
-        let mut outer: Vec<Local> = captured.iter().map(|d| self.local_ids[d]).collect();
+        let mut outer: Vec<Local> = (captured.iter())
+            .filter_map(|d| self.local_of(*d))
+            .collect();
         // `self` inside a lambda in a method is captured last.
         let uses_self = self.self_local.is_some() && mentions_self(self.text(f.span));
         if let (true, Some(s)) = (uses_self, self.self_local) {

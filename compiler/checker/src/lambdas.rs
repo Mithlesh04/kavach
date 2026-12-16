@@ -88,6 +88,7 @@ impl Checker<'_> {
             ret_secret: false,
             errors: None,
             self_ty: None,
+            result: Ty::Error,
         });
         ctx.name = "this lambda".into();
         // A `return` inside ends the lambda's call (spec 3.3), with the

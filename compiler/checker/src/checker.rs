@@ -27,6 +27,8 @@ pub(crate) struct Ctx {
     pub(crate) ret_secret: bool,
     pub(crate) errors: Option<Ty>,
     pub(crate) self_ty: Option<Ty>,
+    /// The type of `result` in an `ensure`, a lambda in it too (7.2).
+    pub(crate) result: Ty,
 }
 
 pub(crate) struct Checker<'a> {

@@ -214,18 +214,22 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn local(&self, id: &ast::Ident) -> Lowered<Local> {
-        let def = self.c.resolution.uses.get(&id.span.start);
-        match def.map(|d| (*d, self.c.resolution.defs[*d].kind)) {
-            Some((_, DefKind::Result)) => self
-                .result
-                .ok_or_else(|| self.unsupported("`result` here", id.span)),
-            Some((d, _)) => self
-                .local_ids
-                .get(&d)
-                .copied()
+        match self.c.resolution.uses.get(&id.span.start) {
+            Some(d) => self
+                .local_of(*d)
                 .ok_or_else(|| self.unsupported(format!("the value `{}`", id.name), id.span)),
             None => Err(self.unsupported(format!("the name `{}`", id.name), id.span)),
         }
+    }
+
+    /// The local of variable `def`, or of an `ensure`'s `result` (a lambda
+    /// in it holds its own copy, as of any variable).
+    pub(crate) fn local_of(&self, def: kavach_resolver::DefId) -> Option<Local> {
+        let result = || match self.c.resolution.defs[def].kind {
+            DefKind::Result => self.result,
+            _ => None,
+        };
+        self.local_ids.get(&def).copied().or_else(result)
     }
 }
 
