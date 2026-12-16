@@ -41,8 +41,11 @@ export const testsReachingCDoc: LessonDoc = {
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>
-          <C>Env</C>, for a <C>test</C> block given <C>with Env = fake</C>. It never reads a real variable, so{" "}
-          <C>&quot;the shop&apos;s mode is read&quot;</C> runs.
+          <C>Env</C>, for a <C>test</C> block given <C>with Env = fake</C>, and the{" "}
+          <Link href="/docs/errors/testing/test-blocks/#a-test-s-environment-is-empty">empty environment</Link> of one that says nothing of it. Neither reads a real variable, so{" "}
+          <C>&quot;the shop&apos;s mode is read&quot;</C> runs. A test may set its variables, as{" "}
+          <C>&quot;the shop is open&quot;</C> does. One with <C>with Env = real</C> runs too, and reads the real
+          environment.
         </li>
         <li>
           <C>Fs</C>, for a <C>test</C> block given <C>with Fs = fake</C>: an empty disk in memory, never full. Every
@@ -70,9 +73,9 @@ export const testsReachingCDoc: LessonDoc = {
         </li>
       </ul>
       <P>
-        A test that would reach the real <C>Env</C>, <C>Fs</C>, <C>Net</C> or clock, like{" "}
-        <C>&quot;the real mode&quot;</C>, isn&apos;t run. Its reason says to give it <C>with Env = fake</C>,{" "}
-        <C>with Fs = fake</C>, <C>with Net = fake</C> or <C>with Clock = fake</C>.
+        A test that would reach the real <C>Fs</C>, <C>Net</C> or clock, like{" "}
+        <C>&quot;the real table&quot;</C>, isn&apos;t run. Its reason says to give it <C>with Fs = fake</C>,{" "}
+        <C>with Net = fake</C> or <C>with Clock = fake</C>.
       </P>
       <H2>What native tests can&apos;t do yet</H2>
       <P>
@@ -94,21 +97,21 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · tests that reach C" />
-        <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" line={82} label="spec 11.2 · the fakes native code has" />
+        <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · the fakes native code has" />
         <SrcRef file="compiler/interp/src/testing/mod.rs" line={102} symbol="fn reached_native" label="set aside for native code" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={45} symbol="fn run" label="the native runner" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={24} symbol="NATIVE_FAKES" label="the fakes native code has" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={258} symbol="fn no_fake" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={47} symbol="fn run" label="the native runner" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={26} symbol="NATIVE_FAKES" label="the fakes native code has" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={269} symbol="fn no_fake" />
         <SrcRef file="runtime/core/src/fake_fs.rs" line={38} symbol="pub struct Disk" label="the Fs fake, shared" />
         <SrcRef file="runtime/core/src/fake_clock.rs" line={16} symbol="pub struct Clock" label="the Clock fake, shared" />
         <SrcRef file="runtime/core/src/fake_net.rs" line={44} symbol="pub fn open" label="the Net fake, shared" />
-        <SrcRef file="runtime/native/src/rt_fake_net.rs" line={32} symbol="fn open" label="the Net fake in native code" />
+        <SrcRef file="runtime/native/features/src/rt_fake_net.rs" symbol="fn open" label="the Net fake in native code" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={94} symbol="tests_that_reach_c_run_in_native_code" label="tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={156} symbol="without_a_linker_tests_that_reach_c_are_not_run" label="no linker, tested" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={199} symbol="native_tests_get_the_env_fake" label="the Env fake, tested" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={394} symbol="native_tests_get_the_fs_fake" label="the Fs fake, tested" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={263} symbol="native_tests_get_the_clock_fake" label="the Clock fake, tested" />
-        <SrcRef file="tools/cli/tests/c_tests.rs" line={339} symbol="native_tests_get_the_random_fake" label="the Random fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests_env.rs" line={16} symbol="native_tests_get_the_env_fake" label="the Env fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={330} symbol="native_tests_get_the_fs_fake" label="the Fs fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={199} symbol="native_tests_get_the_clock_fake" label="the Clock fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests.rs" line={275} symbol="native_tests_get_the_random_fake" label="the Random fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests_net.rs" line={105} symbol="native_tests_get_the_net_fake" label="the Net fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests_window.rs" line={85} symbol="native_tests_get_the_window_fakes" label="the Window fake and time.freeze, tested" />
       </div>

@@ -1,0 +1,1 @@
+error: expected a `Float`, and `7 / 2` is an `Int`: whole numbers divide to a whole number, so its fraction is gone already. Divide as `Float`s: `Float(7) / 2` (spec 2.1)

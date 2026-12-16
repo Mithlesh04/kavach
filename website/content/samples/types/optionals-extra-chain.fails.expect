@@ -1,0 +1,1 @@
+error: `?.` reads a value that may be missing, and this `String` is never `none`: write `word?.trim().upper()` (spec 2.7)

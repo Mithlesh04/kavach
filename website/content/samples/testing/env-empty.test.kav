@@ -1,0 +1,14 @@
+/// The port the shop listens on: 80 when nothing says otherwise.
+fn port() -> Int uses Env {
+    const text = reveal(env("SHOP_PORT") catch _ => return 80)
+    Int(text) catch _ => 80
+}
+
+test "with no port given, the shop uses 80" uses Env {
+    assert port() == 80
+}
+
+test "the shop has a key" uses Env {
+    const key = try env("SHOP_KEY")
+    assert reveal(key.len()) > 0
+}

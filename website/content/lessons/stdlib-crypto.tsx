@@ -19,9 +19,38 @@ export const cryptoDoc: LessonDoc = {
       <H2>Passwords</H2>
       <P>
         Never store a password itself. Store its hash, and check a login against it. <C>hash_password</C> uses
-        Argon2id with a new salt each time, so the same password never gives the same text twice:
+        Argon2id with a new salt each time, so the same password never gives the same text twice. The password goes
+        in through a <Link href="/docs/agents/secrets/secret-parameters/"><C>secret</C> parameter</Link>, so it
+        can&apos;t be printed on the way:
       </P>
       <Ex name="crypto/passwords" />
+      <P>
+        The hash isn&apos;t a secret by itself, and <C>check_password</C> takes it plain or secret. Whoever steals a
+        hash can guess at the password for as long as they like, so a <C>secret</C> field, as here, is a good place
+        for it.
+      </P>
+      <H2>Keys are secrets</H2>
+      <P>
+        A key that <C>ed25519_secret()</C>, <C>p256_secret()</C> or <C>aes_key()</C> makes is a{" "}
+        <Link href="/docs/agents/secrets/">secret</Link>. It can&apos;t be printed or logged:
+      </P>
+      <Ex name="crypto/key-print.fails" />
+      <P>
+        A field, a parameter or a result that holds one is marked <C>secret</C>, and the compile error says so when
+        it isn&apos;t. Here <C>secret key: Bytes</C> fixes it:
+      </P>
+      <Ex name="crypto/key-plain.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A function that makes a key and returns it says <C>-&gt; secret Bytes</C>.</li>
+        <li>To save a key on purpose, write <C>reveal(key)</C>, where review can see it.</li>
+        <li>The data you hash, sign, seal or compare may be a secret too. A public key, a signature and sealed data are for others to see, so their parameters take no secret.</li>
+        <li>A key read with <C>env</C> or from a file is given to these functions as it is. One written in the program gets a warning: see <Link href="/docs/agents/secrets/keys-in-the-program/">Keys in the program</Link>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/crypto-new-keys-are-secret.kav" label="new keys, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/crypto-only-keys-take-secrets.kav" label="what takes a secret, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/crypto-check-password-takes-a-secret-hash.kav" label="a secret hash, tested" />
+      </div>
       <H2>Sealing data</H2>
       <P>
         <C>encrypt</C> seals data with AES-256-GCM. Only the same key opens it. Another key, or sealed data that was
@@ -44,10 +73,11 @@ export const cryptoDoc: LessonDoc = {
       <P>
         Sizes, in bytes. A secret key is a PKCS #8 document that holds its public key too. A P-256 public key is the
         uncompressed point, <C>0x04</C> first, and its signature is <C>r</C> then <C>s</C>, 32 bytes each, as JWTs
-        (<C>ES256</C>) carry it. An AES key is 32 bytes:
+        (<C>ES256</C>) carry it. An AES key is 32 bytes. Even a secret key&apos;s length is a secret, so showing it
+        takes a <C>reveal</C>:
       </P>
       <Ex name="crypto/sizes" />
-      <SrcRef file={CRYPTO_SPEC} line={26} label="spec 14.19 · sizes and signing" />
+      <SrcRef file={CRYPTO_SPEC} label="spec 14.19 · sizes and signing" />
       <H2>Hashes, tokens and comparing</H2>
       <Ex name="crypto/hashes" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -56,15 +86,15 @@ export const cryptoDoc: LessonDoc = {
         <li><C>hmac_sha256</C> proves a message came from someone who knows the key, as payment webhooks do.</li>
         <li>Compare secrets with <C>crypto.equal</C>, not <C>==</C>: it takes the same time wherever they differ, so a secret can&apos;t be guessed a byte at a time from how long the answer takes.</li>
         <li><C>token()</C> gives 32 random bytes as 43 letters of URL-safe text: a session id or a reset link.</li>
-        <li><C>random_bytes(n)</C> fails with a <Link href="/docs/errors/">MemoryError</Link> when <C>n</C> is past 1 GB, or the system won&apos;t give that many, before asking for any; not handled, it is a panic.</li>
+        <li><C>random_bytes(n)</C> fails with a <Link href="/docs/errors/running-out-of-memory/">MemoryError</Link> when <C>n</C> is past 1 GB, or the system won&apos;t give that many, before asking for any; not handled, it is a panic.</li>
         <li>A negative <C>n</C> breaks its contract, <C>require n &gt;= 0</C>: a panic. A known negative <C>n</C>, as <C>random_bytes(-1)</C>, is a compile error.</li>
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="19-crypto.md" number="14.19" first="Function" />
       <P><C>CryptoError</C> is <C>BadKey(reason)</C> for a key of the wrong kind or size, or <C>Tampered</C>.</P>
       <Note>
-        Secret keys are <C>Bytes</C> to keep out of logs and prompts. Store them as a program stores any{" "}
-        <Link href="/docs/agents/secrets/">secret</Link>.
+        Keep keys outside the program, in the environment or a secret store: see{" "}
+        <Link href="/docs/tools/environment-variables/">Environment Variables</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={CRYPTO_SPEC} label="spec 14.19 · std.crypto" />

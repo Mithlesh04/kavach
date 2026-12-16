@@ -1,0 +1,1 @@
+error: fields use snake_case: write `user_id`; for JSON that has `userId`, write `user_id: … as "userId"` (spec 2.12)

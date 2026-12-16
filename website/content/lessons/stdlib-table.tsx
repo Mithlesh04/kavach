@@ -52,6 +52,12 @@ export const tableDoc: LessonDoc = {
       <P>A column name is checked when the program is compiled. A name that isn&apos;t a field lists the ones there are:</P>
       <Ex name="table/misspelled.fails" />
       <P>
+        The column of a <C>secret</C> field is a <Link href="/docs/agents/secrets/">secret</Link>, as the field is, so
+        it can&apos;t be printed:
+      </P>
+      <Ex name="table/secret-column.fails" />
+      <SrcRef file={`${TESTS}/table-a-secret-column-is-secret.kav`} label="a secret column, tested" />
+      <P>
         Each field must be something a cell can hold: a number, <C>Bool</C>, <C>Char</C>, <C>String</C>,{" "}
         <C>Decimal</C>, a <C>Date</C> or <C>DateTime</C>, a category (a union whose variants have no fields), or an
         optional of one. A list, a record or a dict is a compile error that names the field:
@@ -70,8 +76,8 @@ export const tableDoc: LessonDoc = {
       </ul>
       <P>
         <C>map</C> to a record whose fields are cells gives a table; anything else gives a list. Adding a column is a{" "}
-        <C>map</C> that writes every field again. An anonymous record&apos;s fields go in the order of their names, so
-        the columns here are <C>amount</C>, <C>region</C>, <C>tax</C>:
+        <C>map</C> that writes every field again. The columns come in the order the
+        record writes its fields, here <C>region</C>, <C>amount</C>, <C>tax</C>:
       </P>
       <Ex name="table/map" />
       <P>
@@ -81,7 +87,7 @@ export const tableDoc: LessonDoc = {
       <Ex name="table/join" />
       <P>
         <C>describe()</C> with no lambda sums up each number column, by name, in column order: count, mean, standard
-        deviation, smallest, quartiles and largest. An optional column is left out. With a lambda, it sums up one
+        deviation, smallest, quartiles and largest. An optional column is left out, and so is a <C>secret</C> one. With a lambda, it sums up one
         column, as on a list:
       </P>
       <Ex name="table/describe" />
@@ -107,11 +113,11 @@ export const tableDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 14.34 · std.table" />
         <SrcRef file="docs/decisions/0135-tables-and-grouping.md" label="decision 0135" />
-        <SrcRef file={`${SRC}/table.kav`} line={20} symbol="type Table" />
-        <SrcRef file={`${SRC}/table.kav`} line={229} symbol="fn of" />
-        <SrcRef file={`${SRC}/table.kav`} line={85} symbol="fn map" />
-        <SrcRef file={`${SRC}/table.kav`} line={185} symbol="fn inner_join" />
-        <SrcRef file={`${SRC}/grid.kav`} line={16} symbol="fn shown" />
+        <SrcRef file={`${SRC}/table.kav`} line={21} symbol="type Table" />
+        <SrcRef file={`${SRC}/table.kav`} line={262} symbol="fn of" />
+        <SrcRef file={`${SRC}/table.kav`} line={86} symbol="fn map" />
+        <SrcRef file={`${SRC}/table.kav`} line={186} symbol="fn inner_join" />
+        <SrcRef file={`${SRC}/grid.kav`} line={15} symbol="fn shown" />
         <SrcRef file={`${SRC}/table.kav`} line={240} symbol="fn summaries" />
         <SrcRef file={`${TESTS}/table-of-a-list-has-its-rows.kav`} label="rows, tested" />
         <SrcRef file={`${TESTS}/table-a-column-is-a-typed-list.kav`} label="columns, tested" />
@@ -122,6 +128,7 @@ export const tableDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/table-map-to-rows-gives-a-table.kav`} label="map, tested" />
         <SrcRef file={`${TESTS}/table-joins-take-a-table-or-a-list.kav`} label="joins, tested" />
         <SrcRef file={`${TESTS}/table-describe-summarizes-each-number-column.kav`} label="describe, tested" />
+        <SrcRef file={`${TESTS}/table-describe-leaves-out-secret-columns.kav`} label="describe and secrets, tested" />
         <SrcRef file={`${TESTS}/table-prints-as-a-grid.kav`} label="printing, tested" />
         <SrcRef file={`${TESTS}/table-prints-ten-rows-at-most.kav`} label="10 rows, tested" />
         <SrcRef file={`${TESTS}/table-json-is-an-array-of-rows.kav`} label="JSON, tested" />
@@ -158,11 +165,26 @@ export const tableCsvDoc: LessonDoc = {
       <Ex name="table/csv-file" />
       <H2>Columns and empty cells</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Each column name matches a field exactly, and the columns may come in any order.</li>
+        <li>Each column name matches a field exactly, and the columns may come in any order. A field with a JSON name is matched by that one (below).</li>
         <li>A field with no column takes its default, or <C>none</C> if it is optional.</li>
         <li>An empty cell is <C>none</C> for an optional field, <C>&quot;&quot;</C> for a <C>String</C>, and the default for a field with one.</li>
       </ul>
       <Ex name="table/csv-empty" />
+      <H2>Columns with other names</H2>
+      <P>
+        A file&apos;s column may have a name no field can have, such as <C>Order ID</C>. Give the field that name with{" "}
+        <C>as</C>, as its <Link href="/docs/standard-library/json/json-names/">JSON name</Link>. With several names, a
+        file may use any of them, and writing uses the first:
+      </P>
+      <Ex name="table/csv-names" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>json camel</C> on the record works too, for a file with <C>orderId</C>.</li>
+        <li>Two names of one field in the same file fail with <C>Syntax</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/csv-columns-have-the-json-names.kav`} label="JSON names, tested" />
+        <SrcRef file={`${TESTS}/a-csv-takes-any-of-a-columns-json-names.kav`} label="several names, tested" />
+      </div>
       <H2>Strict cells</H2>
       <P>
         A cell is read as <C>Int(s)</C>, <C>Float(s)</C> and <C>Decimal(s)</C> read text: <C>1,299</C> isn&apos;t a
@@ -171,6 +193,8 @@ export const tableCsvDoc: LessonDoc = {
         type, cell by cell, with <Link href="/docs/standard-library/json/decoding-into-a-type/#fields-read-from-text">json.decode_texts</Link>:
       </P>
       <Ex name="table/csv-types" />
+      <P>A number must fit its column&apos;s type: 110 in an <C>Int&lt;range: 0..=100&gt;</C> column is a <C>CsvError</C>, and so are three places in a <C>Decimal</C> with two.</P>
+      <SrcRef file={`${TESTS}/a-csv-cell-must-fit-a-limited-number.kav`} label="limits, tested" />
       <P>Each row is checked against the type&apos;s <C>invariant</C>s too. When no one column broke it, <C>column</C> is empty and <C>found</C> is the row:</P>
       <Ex name="table/csv-invariant" />
       <H2>Every error</H2>
@@ -197,8 +221,8 @@ export const tableCsvDoc: LessonDoc = {
         </table>
       </div>
       <P>
-        A column with no field is refused, as JSON refuses an unknown field. <C>unknown: CsvUnknown.Ignore</C> skips
-        such columns instead:
+        A column with no field is refused, as a file&apos;s first line says what all its rows hold. JSON, where another
+        program may add a field, skips it. <C>unknown: CsvUnknown.Ignore</C> skips such columns too:
       </P>
       <Ex name="table/csv-ignore" />
       <H2>Writing</H2>
@@ -216,6 +240,9 @@ export const tableCsvDoc: LessonDoc = {
       <Ex name="table/csv-floats" />
       <P>A <C>secret</C> field is written as <C>&lt;secret&gt;</C>, as JSON writes it, so a table never leaks one:</P>
       <Ex name="table/csv-secret" />
+      <P>Reading keeps it hidden too: an error about the cell of a <C>secret</C> field shows <C>&lt;secret&gt;</C>, not what the file held:</P>
+      <Ex name="table/csv-secret-cell" />
+      <SrcRef file={`${TESTS}/csv-errors-hide-secret-cells.kav`} label="hidden in errors, tested" />
       <H2>Every type</H2>
       <P>
         <C>CsvError</C> and <C>CsvUnknown</C> come from <C>std.table</C>&apos;s <C>csv.kav</C>, and are in scope with{" "}
@@ -223,13 +250,13 @@ export const tableCsvDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 14.34 · CSV" />
-        <SrcRef file={`${SRC}/csv.kav`} line={16} symbol="type CsvUnknown" />
-        <SrcRef file={`${SRC}/csv.kav`} line={19} symbol="type CsvError" />
-        <SrcRef file={`${SRC}/csv.kav`} line={235} symbol="fn parse" />
-        <SrcRef file={`${SRC}/csv.kav`} line={251} symbol="fn read" />
-        <SrcRef file={`${SRC}/csv.kav`} line={279} symbol="fn write" />
-        <SrcRef file={`${SRC}/table.kav`} line={234} symbol="fn read_csv" />
-        <SrcRef file={`${SRC}/table.kav`} line={239} symbol="fn parse_csv" />
+        <SrcRef file={`${SRC}/csv.kav`} line={17} symbol="type CsvUnknown" />
+        <SrcRef file={`${SRC}/csv.kav`} line={20} symbol="type CsvError" />
+        <SrcRef file={`${SRC}/csv.kav`} line={267} symbol="fn parse" />
+        <SrcRef file={`${SRC}/csv.kav`} line={283} symbol="fn read" />
+        <SrcRef file={`${SRC}/csv.kav`} line={311} symbol="fn write" />
+        <SrcRef file={`${SRC}/table.kav`} line={267} symbol="fn read_csv" />
+        <SrcRef file={`${SRC}/table.kav`} line={272} symbol="fn parse_csv" />
         <SrcRef file={`${TESTS}/csv-reads-a-header-and-quoted-cells.kav`} label="quotes, tested" />
         <SrcRef file={`${TESTS}/csv-a-quoted-cell-may-hold-a-line-break.kav`} label="line breaks, tested" />
         <SrcRef file={`${TESTS}/csv-columns-come-in-any-order.kav`} label="any order, tested" />

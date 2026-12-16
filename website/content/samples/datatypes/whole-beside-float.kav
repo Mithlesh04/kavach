@@ -1,0 +1,12 @@
+fn area(width: Float, height: Float) -> Float {
+    width * height
+}
+
+fn main() {
+    print(1 + 1.50)
+    print(area(2, 3))
+    const half: Float = 0.5
+    print(half * 2, half < 3)
+    const sizes: [Float] = [1, 2.5]
+    print(sizes)
+}

@@ -1,0 +1,7 @@
+fn cap(high: Bool, base: Int32) -> Int32 {
+    if high { 5_000_000_000 } else { base }
+}
+
+fn main() {
+    print(cap(true, 7))
+}

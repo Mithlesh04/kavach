@@ -1,0 +1,16 @@
+fn main() {
+    const (send, orders) = Channel<String>(capacity: 4)
+    send.put("soda")
+    send.put("muffin")
+    send.close()
+
+    let open = true
+    let letters = 0
+    while open {
+        select {
+            Taken.Item(order) = orders.take() => letters += order.len(),
+            else => open = false,
+        }
+    }
+    print(`{letters} letters`)
+}

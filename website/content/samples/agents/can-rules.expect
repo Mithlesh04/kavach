@@ -1,0 +1,3 @@
+refunded 40 on order 1
+refused: Denied(reason: "limit broken: amount > 0 and amount <= 500")
+refused: Denied(reason: "not approved by finance (amount > 100)")

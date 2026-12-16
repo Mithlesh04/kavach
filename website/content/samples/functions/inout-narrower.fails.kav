@@ -1,0 +1,9 @@
+fn add_bonus(inout percent: Int) {
+    percent += 30
+}
+
+fn main() {
+    let percent: Int<range: 0..=100> = 80
+    add_bonus(percent)
+    print(percent)
+}

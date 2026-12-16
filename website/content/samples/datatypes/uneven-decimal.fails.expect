@@ -1,0 +1,1 @@
+error: `18 / 100` divides whole numbers, which gives `0` where no `Decimal` is, so it could mean two numbers here: write the number you mean, `0.18` (spec 1.8)

@@ -21,7 +21,7 @@ const main = "src/main.kav";
 
 export const guideCoresDoc: LessonDoc = {
   lead: "One task from start to finish: find the number below 100,000 whose Collatz chain is longest, running one function on one core, on every core with on cores, and on the GPU with a map, and check that all three agree.",
-  simple: <>A computer has several cores, and often a GPU with thousands of small ones. Work that splits into many independent pieces can use them all. Kavach lets you say where a loop runs, and makes sure the answer doesn&apos;t change.</>,
+  simple: <>A computer has several cores, and often a GPU with thousands of small ones. Work that splits into many independent pieces can use them all. Kavach lets you say where a loop may run, and makes sure the answer doesn&apos;t change.</>,
   minutes: 14,
   before: ["speed/loops-on-all-cores", "speed/gpu"],
   body: (
@@ -42,7 +42,7 @@ export const guideCoresDoc: LessonDoc = {
       <CodeBlock code={chain.piece(main, "fn on_one_core")} file={main} />
       <H2>3. On every core</H2>
       <P>
-        <C>on cores</C> before the loop shares its rounds between the cores. Each round writes only its own place,{" "}
+        <C>on cores</C> before the loop says its rounds may be shared between the cores. Each round writes only its own place,{" "}
         <C>out[i]</C>, so the rounds can run in any order and the list comes out the same:
       </P>
       <CodeBlock code={chain.piece(main, "fn on_every_core")} file={main} />
@@ -51,6 +51,14 @@ export const guideCoresDoc: LessonDoc = {
         might reach the same place, is refused:
       </P>
       <Ex name="guides/cores-own-slot.fails" />
+      <Note>
+        Today this loop still runs on one core, also in a built program: each round calls <C>steps</C>, which has a loop
+        of its own and fills a list, and Kavach spreads only long sums so far. The answer is the same.{" "}
+        <Link href="/docs/speed/loops-on-all-cores/#when-it-uses-the-cores">When it uses the cores</Link> has the
+        limits. To run a function like this on several cores now, use{" "}
+        <Link href="/docs/concurrency/many-things-at-once/">parallel_map</Link> over a few big parts of the list, or{" "}
+        <C>spawn cores</C>.
+      </Note>
       <H2>4. On the GPU</H2>
       <P>
         A <C>map</C> whose function is a <C>gpu fn</C> runs on the GPU when the list is big enough for the GPU to
@@ -62,9 +70,9 @@ export const guideCoresDoc: LessonDoc = {
       <Terminal session={chain.said("check")} />
       <Terminal session={chain.said("run --native src/main.kav")} />
       <P>
-        <C>--native</C> compiles to machine code first, as this is a lot of work for the interpreter. Built with{" "}
-        <C>kavach build</C>, the <C>on cores</C> loop runs on all the program&apos;s cores at once. What each way costs
-        on real machines is in <Link href="/docs/benchmarks/">Benchmarks</Link>.
+        <C>--native</C> compiles to machine code first, as this is a lot of work for the interpreter.{" "}
+        <C>kavach build</C> makes the fastest program. This program isn&apos;t timed here; other programs, on one
+        core, on all of them and on the GPU, are in <Link href="/docs/benchmarks/">Benchmarks</Link>.
       </P>
       <H2>6. Test it</H2>
       <P>
@@ -80,6 +88,7 @@ export const guideCoresDoc: LessonDoc = {
       <CodeBlock code={chain.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.9 · where a loop runs" />
+        <SrcRef file="compiler/passes/src/par/analyze.rs" symbol="pub(super) fn eligible" label="which loops are spread" />
         <SrcRef file="docs/spec/15-gpu/02-running-on-the-gpu.md" label="spec 15.2 · running on the GPU" />
         <SrcRef file="website/content/samples/guides/longest-chain.project/runs" label="the commands this page runs" />
       </div>

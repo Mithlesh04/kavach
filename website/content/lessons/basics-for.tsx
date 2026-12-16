@@ -3,6 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P, Syntax } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- For Loop ----------
 
@@ -177,6 +178,9 @@ export const forRangeDoc: LessonDoc = {
       </ul>
       <P>A range counts whole numbers only, so <C>Range&lt;Float&gt;</C> is a compile error:</P>
       <Ex name="for/range-float.fails" />
+      <P>So its numbers are <C>Int</C>s, whatever you use them for. Beside a <C>Decimal</C>, convert them:</P>
+      <Ex name="for/range-decimal.fails" />
+      <SrcRef file="tests/conformance/01-basics/a-range-counts-whole-numbers-whatever-they-are-used-for.kav" label="tested" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/02-collections.md" line={227} symbol="A range's type" label="spec 2.2 · a range's type" />
         <SrcRef file="docs/spec/02-types/12-json.md" line={86} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
@@ -239,6 +243,49 @@ export const forMapDoc: LessonDoc = {
         <C>(name, age)</C> takes each entry apart into its two halves. The entries come in the order they were
         added, every time.
       </P>
+    </>
+  ),
+};
+
+export const forApartDoc: LessonDoc = {
+  lead: "The name of a for can take each item apart: for {title, price} in books gives two names each round.",
+  simple: <>Like unpacking each parcel as it comes off the belt: instead of holding the whole parcel and reaching into it, you get its parts in your hands, each with its own name.</>,
+  minutes: 3,
+  before: ["basics/variables/destructuring"],
+  body: (
+    <>
+      <Ex name="for/take-apart" />
+      <P>
+        The patterns are those of <Link href="/docs/basics/variables/destructuring/">const</Link>, with the same
+        rules, and they go inside each other:
+      </P>
+      <Table
+        header={["Each item is", "Written", "Example", "The first round gives"]}
+        rows={[
+          ["A list", "Brackets, by position", "`for [name, role = \"guest\"] in …`", "`name` is `\"Anna\"`, `role` is `\"admin\"`"],
+          ["A list", "`...rest` takes the items left", "`for [first, ...rest] in …`", "`first` is `1`, `rest` is `[2, 3]`"],
+          ["A record or a dict", "Braces, by field name or key", "`for { title, price: cost } in books`", "`title` is `\"Emma\"`, `cost` is `12`"],
+          ["A record", "Its type's name", "`for Point(x, y) in points`", "the point's `x` and `y`"],
+          ["A pair, as a dict gives", "Round brackets", "`for (region, { total }) in …`", "`region` is `\"north\"`, `total` is `120`"],
+        ]}
+      />
+      <P>
+        A list may be shorter than the pattern. So a name in <C>[ ]</C> is optional, as <C>name</C> and <C>first</C>{" "}
+        are above, unless it has a default, as <C>role</C> has.
+      </P>
+      <H2>It must fit every item</H2>
+      <P>
+        A pattern that may not match, such as one with a number in it or one variant of a union, is a compile error.
+        Use <Link href="/docs/basics/match/">match</Link> inside the loop for that:
+      </P>
+      <Ex name="for/take-apart-may-not-match.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.4 · for" />
+        <SrcRef file="docs/spec/01-basics/12-destructuring.md" label="spec 1.12 · destructuring" />
+        <SrcRef file="tests/conformance/04-control-flow/a-for-may-take-lists-and-records-apart.kav" label="lists, records and dicts, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/for-takes-items-apart-by-a-record-pattern.kav" label="by the type's name, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/a-for-pattern-must-match-every-item.kav" label="refused patterns, tested" />
+      </div>
     </>
   ),
 };

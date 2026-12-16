@@ -4,11 +4,11 @@ import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specBlockWith, specTables } from "@/lib/spec-tables";
 import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
-import { Table } from "./spec-table";
+import { ModuleTable, Table } from "./spec-table";
 
-// ---------- HTTP › Redirects and retries, Proxies ----------
+// ---------- HTTP › Redirects and retries, Kept cookies, Proxies ----------
 //
-// Spec 14.11.11 (decision 0244): what the client does around each request.
+// Spec 14.11.11 (decision 0244) and 14.11.12 (decision 0301): what the client does around each request.
 // It follows redirects, holds the request to its timeouts and decodes a
 // compressed body; retries, authorization and proxies are asked for.
 
@@ -96,9 +96,27 @@ export const httpAroundDoc: LessonDoc = {
       <H2>Saying who you are</H2>
       <Ex name="http/authorization" />
       <Table header={helpers.header} rows={helpers.rows} wrapFirst />
+      <ul className={list}>
+        <li>A token from <C>env</C> is a <Link href="/docs/agents/secrets/">secret</Link>, and goes in as it is: <C>{'http.bearer(try env("API_TOKEN"))'}</C>. There is nothing to reveal.</li>
+        <li>A header named <C>authorization</C>, <C>proxy-authorization</C>, <C>cookie</C> or <C>set-cookie</C> shows its value as <C>&lt;secret&gt;</C> wherever it is shown, also inside a <C>Request</C> or a <C>Response</C>. The server gets the real value.</li>
+        <li><C>h.value</C> and <C>{'r.header("authorization")'}</C> are plain text, so a program that prints them shows the token. Pass such a text on to a <C>secret</C> parameter.</li>
+      </ul>
+      <H2>How far it has come</H2>
       <P>
-        A token from <C>env</C> is a <Link href="/docs/agents/secrets/">secret</Link>, so it has to be revealed to go
-        in a header: <C>{'http.bearer(reveal(try env("API_TOKEN")))'}</C>.
+        For a progress bar, give <C>on_progress:</C> a function. It is called after each piece sent and each piece
+        that came:
+      </P>
+      <Ex name="http/progress" />
+      <SpecCode file={FILE} number="14.11.11" text="pub type FetchProgress" />
+      <ul className={list}>
+        <li><C>http.request</C>, a <C>Client</C>&apos;s <C>request</C> and <C>http.post_multipart</C> take it.</li>
+        <li>It counts the bytes on the wire: a compressed body&apos;s before it is unpacked. Each redirect starts again from 0.</li>
+        <li>It runs between two pieces, so a slow function slows the request down. To stop a request, cancel its task.</li>
+        <li>Over HTTP/3, <C>to_receive</C> is always <C>none</C>.</li>
+      </ul>
+      <P>
+        Over HTTP/1.1, a body over 64 KB is sent in pieces, each held to <C>read_timeout</C>. So a long upload that
+        keeps moving is not cut off.
       </P>
       <H2>Connections kept open</H2>
       <P>
@@ -114,9 +132,9 @@ export const httpAroundDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 14.11.11 · around a request" />
         <SrcRef file="docs/decisions/0244-http-client-defaults.md" label="decision 0244" />
-        <SrcRef file="stdlib/http/policy.kav" line={29} symbol="pub fn follow" label="redirects" />
-        <SrcRef file="stdlib/http/policy.kav" line={200} symbol="pub fn retrying" label="retries" />
-        <SrcRef file="stdlib/http/sending.kav" line={233} symbol="pub type Pool" label="kept connections" />
+        <SrcRef file="stdlib/http/policy.kav" symbol="pub fn follow" label="redirects" />
+        <SrcRef file="stdlib/http/policy.kav" symbol="pub fn retrying" label="retries" />
+        <SrcRef file="stdlib/http/sending.kav" symbol="pub type Pool" label="kept connections" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/http-redirects-are-followed.kav`} label="redirects, tested" />
@@ -124,6 +142,8 @@ export const httpAroundDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/http-client-timeouts-close-the-request.kav`} label="time limits, tested" />
         <SrcRef file={`${TESTS}/http-compressed-bodies-are-decoded.kav`} label="compression, tested" />
         <SrcRef file={`${TESTS}/http-retrying-tries-again.kav`} label="retries, tested" />
+        <SrcRef file={`${TESTS}/http-a-credential-header-hides-its-value.kav`} label="hidden headers, tested" />
+        <SrcRef file={`${TESTS}/http-progress-is-told-piece-by-piece.kav`} label="progress, tested" />
         <SrcRef file={`${TESTS}/http-clients-keep-connections.kav`} label="kept connections, tested" />
         <SrcRef file={`${TESTS}/http-requests-stop-when-their-task-is-cancelled.kav`} label="cancelled, tested" />
       </div>
@@ -138,6 +158,64 @@ export const httpAroundDoc: LessonDoc = {
       explain: "After a 301, 302 or 303 a POST becomes a GET with no body, as in a browser. A 307 or 308 keeps the method and the body.",
     },
   ],
+};
+
+const JAR_FILE = "14-standard-library/11-http/12-kept-cookies.md";
+
+export const httpJarDoc: LessonDoc = {
+  lead: "Give a client a CookieJar, and it keeps the cookies servers set and sends them back, so a program that logs in stays logged in.",
+  simple: <>When you log in to a site, it gives your browser a small note, a cookie, and your browser shows the note on every visit. A jar is where your program keeps such notes, and it never shows one site&apos;s note to another.</>,
+  minutes: 4,
+  before: ["networks/http/calling-an-api", "networks/http/cookies"],
+  body: (
+    <>
+      <P>A client keeps no cookies unless you give it a jar:</P>
+      <Ex name="http/kept-cookies" />
+      <ModuleTable file={JAR_FILE} number="14.11.12" first="Written" />
+      <ul className={list}>
+        <li>Cookies set on the way, by an answer that redirects, are kept and sent too.</li>
+        <li>Copies of a jar share what it holds, so several clients and <Link href="/docs/networks/http/sessions/">sessions</Link> can use one.</li>
+        <li>A new jar is empty. It lives in the program&apos;s memory only, and is gone when the program ends.</li>
+        <li>A request that gives a <C>cookie</C> header itself sends that one, and none from the jar.</li>
+      </ul>
+      <H2>Where a cookie goes</H2>
+      <P>The jar follows the rules browsers follow (RFC 6265bis):</P>
+      <Table
+        header={["The cookie says", "So it goes"]}
+        rows={[
+          ["nothing about the host", "back to the host that set it, on any port"],
+          ["`Domain=example.org`", "to that domain's other hosts only when `share` names the domain; else back to its own host alone"],
+          ["`Path=/shop`", "to the paths under it; with no `Path`, under the folder of the request that set it"],
+          ["`Secure`", "over `https://` only, and to this machine (`localhost`, `127.0.0.1`), which counts as safe"],
+          ["`Max-Age` or `Expires`", "until then, and for at most 400 days; 0 or a past date deletes it"],
+          ["neither", "for as long as the jar lives"],
+        ]}
+      />
+      <H2>Hosts that share cookies</H2>
+      <P>
+        Nothing in a URL says that <C>example.org</C> belongs to one owner and <C>co.uk</C> to everybody. Browsers
+        carry a list. A jar asks you: name the domains whose hosts may share cookies.
+      </P>
+      <SpecCode file={JAR_FILE} number="14.11.12" text={'share: ["example.org"]'} />
+      <H2>What a jar refuses</H2>
+      <ul className={list}>
+        <li>A <C>Domain</C> that the host isn&apos;t under.</li>
+        <li>A <C>Secure</C> cookie set over <C>http://</C>, and <C>SameSite=None</C> without <C>Secure</C>.</li>
+        <li>A name that starts with <C>__Secure-</C> or <C>__Host-</C> when the cookie doesn&apos;t keep that promise.</li>
+        <li>A cookie that isn&apos;t well formed, or has more than 4,096 bytes of name and value.</li>
+      </ul>
+      <P>
+        The answer is given all the same. A jar holds at most 50 cookies of one host or domain, and 3,000 in all. Past
+        either, the oldest goes.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${JAR_FILE}`} label="spec 14.11.12 · kept cookies" />
+        <SrcRef file="docs/decisions/0301-a-cookie-jar-without-a-suffix-list.md" label="decision 0301" />
+        <SrcRef file="stdlib/http/jar.kav" symbol="pub fn cookie_jar" />
+        <SrcRef file={`${TESTS}/http-cookie-jars-send-cookies-back.kav`} label="tested" />
+      </div>
+    </>
+  ),
 };
 
 export const httpProxyDoc: LessonDoc = {
@@ -173,7 +251,7 @@ export const httpProxyDoc: LessonDoc = {
         request could set it.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={86} symbol="## Proxies" label="spec 14.11.11 · proxies" />
+        <SrcRef file={SPEC} symbol="## Proxies" label="spec 14.11.11 · proxies" />
         <SrcRef file="stdlib/http/proxying.kav" line={18} symbol="pub type Proxy" />
         <SrcRef file="stdlib/http/proxying.kav" line={176} symbol="pub fn proxy_from_env" />
         <SrcRef file={`${TESTS}/http-proxies-carry-requests.kav`} label="tested" />

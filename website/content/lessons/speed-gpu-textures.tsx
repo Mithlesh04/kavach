@@ -114,6 +114,7 @@ export const gpuTexturesDoc: LessonDoc = {
       <ul className={list}>
         <li>The list is the fragment fn&apos;s last parameter. A draw&apos;s <C>textures:</C> gives the single textures first, in order, then the list&apos;s: at least one. Fewer is a panic.</li>
         <li>An index out of range gives the colour 0, all four parts, not a panic, as an item out of range does in a draw. On the CPU the same fn panics, as any index does.</li>
+        <li>Each pixel finds its texture by one step for each texture of the list, so a list of hundreds costs each pixel hundreds of steps.</li>
         <li>The list&apos;s textures share their sampling (<C>nearest:</C>, <C>edges:</C>) with the draw&apos;s other textures.</li>
         <li>Not every GPU reads a list of textures. <C>gpu.limits().texture_list</C> is the most a list holds on the GPU that draws, and 0 on one that reads none (OpenGL and some older GPUs). A longer list, or any list on such a GPU, is a panic.</li>
         <li>A pipeline whose fragment fn takes a list is compiled at its first draw with each length of list. Draw it once with each length while the program loads.</li>

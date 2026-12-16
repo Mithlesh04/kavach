@@ -1,0 +1,8 @@
+fn main() {
+    const monday = Set.of("Anna", "Liam", "Maria")
+    const tuesday = Set.of("Kenji", "Maria", "Anna")
+    print(monday.union(tuesday))            // came on either day
+    print(monday.intersection(tuesday))     // came on both days
+    print(monday.difference(tuesday))       // came on Monday only
+    print(monday)                           // as it was
+}

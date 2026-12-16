@@ -2,6 +2,7 @@ $ kavach run src/main.kav crash
 outside a call: none
 [pay] refund 7, key Bot-1-1
 [email] order 7, key Bot-1-2
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav
 [email] order 7, key Bot-1-2
 outside a call: none

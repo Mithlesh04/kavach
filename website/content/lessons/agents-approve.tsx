@@ -26,6 +26,10 @@ export const approveDoc: LessonDoc = {
         refused at once with <C>Denied</C>, the safe answer. A request waits only where someone could answer it: at a
         terminal, or in the agent&apos;s folder (below).
       </P>
+      <P>
+        The line may also go in the permission&apos;s <C>can</C>, as <C>approve when amount &gt; 100 by &quot;finance&quot;</C>:
+        see <Link href="/docs/agents/agents/can/#its-rules-in-the-same-place">its rules, in the same place</Link>.
+      </P>
       <P>The condition can test any parameter, text included:</P>
       <Ex name="agents/uc-deploy" />
       <H2>Several roles</H2>
@@ -37,6 +41,7 @@ export const approveDoc: LessonDoc = {
       </P>
       <Ex name="agents/approve-two" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each call has a request of its own, also when a handler makes several at once with the same values. An answer lets through only the call the person saw.</li>
         <li>Each role after the first gets a request of its own: if the first is <C>Refunder-1-2</C>, the second is <C>Refunder-1-2.2</C>.</li>
         <li>Limits are checked before any approval, so no one is asked to approve a call that would be refused anyway.</li>
         <li>In a <C>test</C> block, <Link href="/docs/errors/testing/test-blocks/#answering-approvals"><C>approvals: [yes, no]</C></Link> answers the requests in order.</li>
@@ -120,7 +125,8 @@ export const approveDoc: LessonDoc = {
       </ul>
       <P>
         A program can answer requests too, from a web page, a chat or an email: see{" "}
-        <Link href="/docs/standard-library/agents/">std.agents</Link>.
+        <Link href="/docs/standard-library/agents/">std.agents</Link>. A whole program, from the question to the answer, is in{" "}
+        <Link href="/docs/guides/an-agent-that-asks-a-person/">An Agent That Asks a Person</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/03-agents.md" label="spec 8.3 · approvals" />

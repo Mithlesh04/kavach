@@ -1,1 +1,1 @@
-error: expected `Float`, found `Int`: there are no implicit number conversions; convert with `Float(…)`, and write a float literal with a point, as `2.0` (spec 2.1)
+error: expected a `Float`, and `3 + 4` is an `Int`: only a number written alone takes another type, not what arithmetic gives. Convert it: `Float(3 + 4)` (spec 2.1)

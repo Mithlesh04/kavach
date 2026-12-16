@@ -63,7 +63,7 @@ export const conceptTestsDoc: LessonDoc = {
 };
 
 export const conceptOneCoreDoc: LessonDoc = {
-  lead: "A loop runs on one core unless it says on cores. Then its rounds run on every core, and the compiler checks that the answer is exactly the one-core answer, so using more cores never changes what a program does.",
+  lead: "A loop runs on one core unless it says on cores. Then its rounds may be shared between the cores, and the compiler checks that the answer is exactly the one-core answer, so using more cores never changes what a program does.",
   simple: <>Splitting work between helpers is faster, but only if nobody writes on someone else&apos;s page. Kavach lets a loop share its work out between cores, and checks that each round writes only its own part.</>,
   minutes: 5,
   before: ["speed/loops-on-all-cores"],
@@ -92,7 +92,7 @@ export const conceptOneCoreDoc: LessonDoc = {
       <H2>What it costs</H2>
       <ul className={ul}>
         <li>Some loops can&apos;t take <C>on cores</C> as written: a float <C>+=</C>, a <C>print</C> inside. Rewrite them so each round has its own slot.</li>
-        <li>You decide which loops use the cores. The compiler never decides that silently.</li>
+        <li>You decide which loops may use the cores. In 1.0 that speeds up long loops that add up a total; many others run on one core for now, with the same answer: see <Link href="/docs/speed/loops-on-all-cores/#when-it-uses-the-cores">When it uses the cores</Link>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0126-loops-on-one-core-unless-on-cores.md" label="decision 0126 · on cores" />

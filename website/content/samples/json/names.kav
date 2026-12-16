@@ -1,0 +1,17 @@
+use std.json
+
+/// A payment event, as a web service sends it.
+type Event json camel {
+    event_id: String
+    user_id: Int
+    kind: String as "type" = "unknown"
+    content_type?: String as "content-type"
+}
+
+fn main() ! JsonError {
+    const body = `\{"eventId": "ev_1", "userId": 42, "type": "paid"}`
+    const e = try json.decode<Event>(body)
+    print(e.user_id)                // in code, the field's own name
+    print(e)
+    print(json.stringify(e))        // in JSON, the other one
+}

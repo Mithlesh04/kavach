@@ -48,6 +48,10 @@ export const freedDoc: LessonDoc = {
         Its <C>drop</C> method runs when the block holding the value ends:
       </P>
       <Ex name="memory/drop" />
+      <P>
+        A <Link href="/docs/networks/sockets/tcp/">connection</Link>, a listener, a serial port and a file read as a stream are such values too: each closes
+        when the block of its last holder ends, so there is nothing to close by hand.
+      </P>
       <P>When a block holds several, the last one made goes first, as with stacked plates:</P>
       <Ex name="memory/drop-order" />
       <P>
@@ -78,12 +82,14 @@ export const freedDoc: LessonDoc = {
         <SrcRef file="tests/conformance/06-memory/drop-runs-for-generic-types.kav" label="generic types, tested" />
         <SrcRef file="tests/conformance/06-memory/drop-runs-at-the-end-of-each-round.kav" label="each round of a loop, tested" />
         <SrcRef file="tests/conformance/06-memory/drop-runs-for-what-a-failing-call-gave.kav" label="a failing call, tested" />
+        <SrcRef file="tests/conformance/06-memory/parameters-and-captures-drop-last-made-first.kav" label="parameters, tested" />
         <SrcRef file="tests/conformance/06-memory/drop-programs-return-from-catch.kav" label="return from catch, tested" />
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A value made without a name drops at the end of its statement.</li>
         <li>Giving a variable a new value drops the old one there.</li>
         <li>Copies are one value: <C>drop</C> runs once, when the last holder&apos;s block ends.</li>
+        <li>A function&apos;s parameters drop when its call ends, after the values of its block, the last parameter first. What only a lambda or a task still holds also drops the last made first.</li>
         <li>
           A panic in a task, or in an agent&apos;s handler, runs the <C>drop</C>s of what the calls it stops held,
           before the task ends: see <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. A

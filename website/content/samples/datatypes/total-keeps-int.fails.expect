@@ -1,0 +1,1 @@
+error: `total` is an `Int`: `let total = 0` has no type, so it keeps its number's own. Write the type there: `let total: Decimal = 0` for money and other exact amounts, or `let total: Float = 0` where the nearest float will do (spec 1.7)

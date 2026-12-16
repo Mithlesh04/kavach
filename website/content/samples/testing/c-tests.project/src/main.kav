@@ -31,9 +31,14 @@ test "the shop's mode is read" uses Env with Env = fake {
     print(`SHOP_MODE: {mode}`)
 }
 
-test "the real mode" uses Env {
+test "the shop is open" uses Env with Env = fake(vars: {"SHOP_MODE": "open"}) {
     assert error_function(0.0) == 0.0
-    const _mode = env("SHOP_MODE") catch _ => ""
+    assert reveal(try env("SHOP_MODE")) == "open"
+}
+
+test "the real table" uses Fs {
+    assert error_function(0.0) == 0.0
+    const _table = fs.read_text("erf.txt") catch _ => ""
 }
 
 fn main() {

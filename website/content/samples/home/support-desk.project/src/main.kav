@@ -1,0 +1,47 @@
+/// What the AI must answer. Kavach checks it before the agent sees it.
+type Decision {
+    refund: Bool
+    cents: Int
+    /// one friendly sentence for the customer
+    reply: String
+}
+
+type PayError = Declined | Unavailable
+
+/// Your own function. This one only prints: a real one calls your bank.
+fn send_back(order: Int, cents: Int) ! PayError {
+    print(`refunded {cents} cents on order {order}`)
+}
+
+capability Payments {
+    fn refund(order: Int, cents: Int) ! PayError uses Console {
+        try send_back(order, cents)
+    }
+}
+
+/// Reads a customer's message, and may refund the order.
+agent SupportDesk {
+    can Ai
+    // `cents` is the one that Payments.refund takes, above.
+    can Payments.refund {
+        cents > 0 and cents <= 200_00
+        sum(cents) <= 1_000_00 per day
+        approve when cents > 50_00 by "finance" within 2.days
+    }
+
+    on message(order: Int, text: String) -> String ! Error {
+        // The AI is called here: it fills in a Decision.
+        const d = try ask<Decision>(`Order {order}. They wrote: {text}`)
+        // The AI only decides. The rules above still apply.
+        if d.refund {
+            try Payments.refund(order, d.cents)
+        }
+        d.reply
+    }
+}
+
+fn main() ! Error {
+    // Nothing to stop later: the agent ends with the program.
+    const desk = SupportDesk.start()
+    print(try desk.message(1042, "The muffins (18 euros) came crushed."))
+}

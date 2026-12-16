@@ -1,0 +1,14 @@
+type Review {
+    item: String
+    stars: Int
+}
+
+fn weight(stars: Int<range: 1..=5>) -> Int {
+    stars
+}
+
+fn main() {
+    const stars: Int<range: 1..=5> = 4
+    print(weight(stars) + 100)
+    print(Review(item: "muffin", stars: stars))
+}

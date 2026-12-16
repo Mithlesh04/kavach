@@ -1,0 +1,90 @@
+use office
+use std.agents
+use std.cli
+use std.http
+use std.net
+use std.time
+
+type Invoice {
+    id: Int
+    supplier: String
+    amount: Decimal
+}
+
+/// What the agent may do in the world. This stand-in prints instead of paying.
+capability Bank {
+    fn pay(invoice: Int, supplier: String, amount: Decimal) uses Console {
+        print(`  bank: paid {amount} to {supplier} for invoice {invoice}`)
+    }
+}
+
+/// Pays invoices. People decide about the large ones.
+agent Cashier {
+    can Bank.pay {
+        amount > 0 and amount <= 100_000
+        sum(amount) <= 150_000 per day
+        approve when amount > 5_000 by "finance"
+        approve when amount > 50_000 by "director" within 2.seconds
+    }
+
+    on pay(invoice: Invoice) ! Error {
+        try Bank.pay(invoice.id, invoice.supplier, invoice.amount)
+    }
+}
+
+type Command =
+    | Pay(id: Int, amount: Decimal)
+    | Send(id: Int, amount: Decimal)
+    | Resume
+    | Desk(id: Int, amount: Decimal, answer: String = "yes")
+    | Office(port: Int = 8080)
+
+fn bakery(id: Int, amount: Decimal) -> Invoice {
+    Invoice(id: id, supplier: "Corner Bakery", amount: amount)
+}
+
+/// Sends one invoice to the agent, waits, and says what came of it.
+fn pay(bot: Cashier, invoice: Invoice) {
+    match bot.pay(invoice) {
+        ok(_) => print(`invoice {invoice.id}: paid`),
+        err(e) => print(`invoice {invoice.id}: not paid: {e}`),
+    }
+}
+
+/// Plays the person too: answers the first request from code.
+fn desk(invoice: Invoice, approved: Bool) ! Error {
+    const bot = Cashier.start()
+    const paying = spawn pay(bot, invoice)
+    while agents.waiting().is_empty() {
+        time.sleep(50.ms)
+    }
+    for r in agents.waiting() {
+        print(`{r.by} is asked: {r.call}, because {r.why}`)
+        try agents.answer(r.id, approved: approved, by: "maria", reason: if approved { "checked" } else { "already paid" })
+    }
+    try paying.wait()
+}
+
+fn main() ! Error {
+    match try cli.parse<Command>() {
+        Command.Pay(id, amount) => pay(Cashier.start(), bakery(id, amount)),
+        Command.Send(id, amount) => {
+            const bot = Cashier.start()
+            const _paying = spawn pay(bot, bakery(id, amount))
+            time.sleep(1.seconds)
+            print("the program ends, and the invoice waits")
+            cli.exit(0)
+        }
+        // Starting the agent is enough: it goes on with what was waiting.
+        Command.Resume => {
+            const _bot = Cashier.start()
+            print("nothing is left to do")
+        }
+        Command.Desk(id, amount, answer) => try desk(bakery(id, amount), answer == "yes"),
+        Command.Office(port) => {
+            const key = try env("OFFICE_KEY")
+            print(`answers are taken on http://127.0.0.1:{port}`)
+            try http.serve(try net.listen(`127.0.0.1:{port}`), r => office.answer(r, key))
+        }
+    }
+}

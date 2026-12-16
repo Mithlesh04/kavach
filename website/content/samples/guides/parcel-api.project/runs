@@ -1,0 +1,3 @@
+check
+CARRIER_KEY=made-up-key run src/main.kav demo
+test --seed 7

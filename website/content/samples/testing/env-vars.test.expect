@@ -1,0 +1,9 @@
+✓ test "the port comes from the environment"
+✓ test "a port that isn't a number"
+✓ test "the next test starts empty"
+3 passed, 0 failed
+seed 7
+✓ port  1 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  env-vars.kav:2   port

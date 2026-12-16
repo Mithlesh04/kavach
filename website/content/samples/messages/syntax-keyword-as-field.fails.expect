@@ -1,1 +1,1 @@
-error: `for` is a keyword, so it can't name a field: choose another name
+error: `for` is a keyword, so it can't name a field: choose another name; in JSON it can be `for`: `kind: … as "for"` (spec 2.12)

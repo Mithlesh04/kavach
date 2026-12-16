@@ -1,0 +1,1 @@
+error: a block of rules is for one permission: write `can Email.send { … }` on a line of its own (spec 8.3)

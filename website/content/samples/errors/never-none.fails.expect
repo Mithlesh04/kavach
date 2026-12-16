@@ -1,0 +1,1 @@
+error: `fail` needs an error, and this is `String?`, which may be `none`: check it first, as in `if let e = … { fail e }`, or give it a value with `??` (spec 5.1)

@@ -1,0 +1,16 @@
+type Version: Comparable {
+    major: Int
+    minor: Int
+
+    fn compare(self, other: Version) -> Int {
+        if self.major != other.major { self.major - other.major } else { self.minor - other.minor }
+    }
+}
+
+fn main() {
+    const oldest = Version(major: 1, minor: 2)
+    const newest = Version(major: 2, minor: 0)
+    const mine = Version(major: 1, minor: 9)
+    print(oldest <= mine < newest)
+    print(oldest < newest < mine)
+}

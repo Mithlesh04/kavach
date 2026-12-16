@@ -92,7 +92,7 @@ const groups: Group[] = [
         q: "Which AI assistants and editors work with it?",
         a: [
           "Any assistant that can read a web page can read [llms.txt](/llms.txt). Assistants that speak MCP, such as Claude Code or Cursor, can run `kavach mcp` to check, run and test code, and look things up with `kavach outline` and `kavach query` instead of reading whole files, which saves tokens.",
-          "For editors there is a VS Code extension in the repository, with highlighting, and errors as you type from `kavach lsp`. See [Tools for AI](/docs/tools/tools-for-ai/).",
+          "For editors there is a VS Code extension, with highlighting, and errors as you type from `kavach lsp`: two commands install it, as [Editor Setup](/docs/tools/editor-setup/) shows. See [Tools for AI](/docs/tools/tools-for-ai/).",
         ],
       },
     ],
@@ -103,8 +103,8 @@ const groups: Group[] = [
       {
         q: "Is Kavach ready for production?",
         a: [
-          "Not yet, and it's better to say that plainly. Kavach is before its first public release: the core language (Phase 1) is done, and Phase 2 (agents, concurrency, GPU compute and the `no_heap` profile for embedded devices) is under way. The compiler builds native programs on Windows and Linux, agents work end to end, and every conformance test passes in the interpreter and in native code. But the language can still change, and there is no stability promise until version 1.0.",
-          `Use it to learn, to try ideas and for internal tools. Wait for a stable release before you put a production system on it. The [roadmap](${ROADMAP}) says what each phase has to prove before the next one starts.`,
+          "For small parts, yes; for a whole critical system, not yet, and it's better to say that plainly. Since version 1.0 the language, the standard library and the tools are stable on Windows and Linux: code that compiles today keeps compiling, and does the same, as long as it uses only stable features. Agents, the GPU, windows and apps, and several libraries are still experimental and may change: see [Stable and Experimental](/docs/tools/stable-and-experimental/).",
+          `But 1.0 is new. We know of no one who uses it in production yet, and no outside firm has checked its security, so don't make it the only guard of something valuable. Start with an internal tool, one agent or one service you can replace, and grow from there. The [roadmap](${ROADMAP}) says what comes in 2.0.`,
         ],
       },
       {
@@ -169,7 +169,7 @@ const groups: Group[] = [
         q: "How do I try it?",
         a: [
           "The quickest way is the [playground](/playground/), right in your browser. To install it, follow [Install](/docs/start/install/), then write [your first program](/docs/start/your-first-program/).",
-          "Today it runs on Windows 10 or 11 and on Linux, on 64-bit Intel or AMD processors. macOS and ARM come later.",
+          "Today it runs on Windows 10 or 11 and on Linux, on 64-bit Intel or AMD processors. macOS and ARM are planned for version 2.0.",
         ],
       },
       {

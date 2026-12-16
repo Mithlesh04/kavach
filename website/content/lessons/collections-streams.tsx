@@ -57,6 +57,7 @@ export const streamsDoc: LessonDoc = {
         rows={[
           ["`map`, `filter`", "Give a new stream; nothing is read yet", "`xs.filter(x => x > 0)`", "a `Stream<Int>`"],
           ["`sum`, `count`", "Read every item and add or count", "`total(1..=5)` above", "`15`"],
+          ["`fold(start, f)`", "Read every item and make one value of them, starting from `start`", "`fold(1, (product, n) => product * n)` of 2 and 4 below", "`8`"],
           ["`any`, `find`", "Read until the answer is known, then stop", "`s.map(seen).any(x => x == 2)`", "`true`, after reading 1 and 2"],
           ["`to_list()`", "Read every item and keep them all in a list", "`xs.map(x => x * 2).to_list()`", "`[2, 4, 6]`"],
           ["`for`", "Read each item in turn", "`for x in s.map(seen)`", "one item through every step at a time"],

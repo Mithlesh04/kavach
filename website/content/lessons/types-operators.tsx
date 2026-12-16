@@ -197,7 +197,7 @@ export const ownOperatorsDoc: LessonDoc = {
       </P>
       <Ex name="types/own-slice-set" />
       <P>
-        <C>Part</C> is a record of <Link href="/docs/std/std-text-and-std-collections/">std.collections</Link>, written in Kavach,
+        <C>Part</C> is a record of <Link href="/docs/standard-library/text-and-collections/">std.collections</Link>, written in Kavach,
         which every file sees without a <C>use</C>. <C>part.bounds(len)</C> gives its start, end and step as plain
         numbers for <C>len</C> items, as Python&apos;s <C>slice.indices</C> does: <C>#k</C> becomes{" "}
         <C>len - k</C>, a missing step is 1, the missing ends are filled in, and both ends are clamped:

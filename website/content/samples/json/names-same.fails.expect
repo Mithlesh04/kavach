@@ -1,0 +1,1 @@
+error: `item_id` and `id` have the same JSON name, `itemId`: give one another with `as "…"` after its type (spec 2.12)

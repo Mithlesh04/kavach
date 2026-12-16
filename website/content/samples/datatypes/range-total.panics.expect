@@ -1,0 +1,2 @@
+6
+panic: integer overflow: 3 + 3 doesn't fit in Int<range: 1..=5>

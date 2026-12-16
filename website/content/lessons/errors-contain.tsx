@@ -45,7 +45,7 @@ export const containDoc: LessonDoc = {
       <ul className={list}>
         <li>The <C>drop</C>s run after the panic is printed and before the task ends, so <C>.wait()</C> gives the error after them.</li>
         <li>The innermost call&apos;s values go first, and in each call the last made goes first.</li>
-        <li>A <C>drop</C> that panics while this happens ends the program with code <C>101</C>.</li>
+        <li>A <C>drop</C> that panics while this happens ends the program with code <C>101</C>. In a task that had not panicked, it stops that task as any panic does, and the values still waiting drop all the same.</li>
         <li>An agent&apos;s handler that panics lets go of what it held the same way.</li>
         <li>A panic in the main task ends the program at once, and drops nothing.</li>
       </ul>
@@ -56,8 +56,8 @@ export const containDoc: LessonDoc = {
         runs no <C>drop</C>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={182} label="spec 5.6 · containing a panic" />
-        <SrcRef file={SPEC} line={194} label="spec 5.6 · what a panic frees" />
+        <SrcRef file={SPEC} label="spec 5.6 · containing a panic" />
+        <SrcRef file={SPEC} label="spec 5.6 · what a panic frees" />
         <SrcRef file="docs/decisions/0065-a-panic-stops-only-its-task.md" label="decision 0065" />
         <SrcRef file="docs/decisions/0160-a-panic-frees-what-its-task-held.md" label="decision 0160" />
         <SrcRef file="compiler/interp/src/tasks.rs" line={387} label="the panicked: error" />

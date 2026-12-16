@@ -102,7 +102,7 @@ export const agentsDoc: LessonDoc = {
     <>
       <Syntax
         code={
-          'agent Name {\n    model careful()\n    can Capability.method, Ai\n\n    limit Capability.method {\n        amount <= 500\n        count <= 100 per day\n    }\n\n    approve Capability.method when amount > 100 by "role"\n\n    on event(param: Type) ! Error {\n        …\n    }\n}'
+          'agent Name {\n    model careful()\n\n    can Ai { count <= 1_000 per day }\n    can Capability.method {\n        amount <= 500\n        sum(amount) <= 5_000 per day\n        approve when amount > 100 by "role"\n    }\n\n    on event(param: Type) ! Error {\n        …\n    }\n}'
         }
       />
       <Ex
@@ -131,8 +131,8 @@ export const agentsDoc: LessonDoc = {
             {[
               ["model", "which AI model its ask calls use", "when compiling"],
               ["can", "what the handlers may touch", "when compiling"],
-              ["limit", "how much: per call, and totals and counts over a rolling minute, hour, day, week or 30-day month", "on every call"],
-              ["approve … by … within", "when a person in a named role must say yes first, and how long to wait", "on every call"],
+              ["rules in a can, or limit", "how much: per call, and totals and counts over a rolling minute, hour, day, week or 30-day month", "on every call"],
+              ["approve when … by … within", "when a person in a named role must say yes first, and how long to wait", "on every call"],
               ["on", "the events the agent handles", "when compiling"],
             ].map(([part, says, when]) => (
               <tr key={part} className="border-b border-line align-top">
@@ -191,8 +191,9 @@ export const declareAgentDoc: LessonDoc = {
     <>
       <Ex name="agents/greeter" />
       <P>
-        The agent uses a capability, here <C>Email</C>, and gets an implementation of it when it starts (see{" "}
-        <Link href="/docs/agents/running-an-agent/">Running an Agent</Link>).
+        The agent uses a capability, here <C>Email</C>, whose method holds{" "}
+        <Link href="/docs/agents/your-own-capabilities/methods-with-their-own-code/">its own code</Link>. Any other gets an
+        implementation when the agent starts (see <Link href="/docs/agents/running-an-agent/">Running an Agent</Link>).
       </P>
       <P>
         Like any declaration, an agent is private to its module. Write <C>pub agent</C> and other modules can start it
@@ -214,6 +215,32 @@ export const canDoc: LessonDoc = {
       <P>Built-in capabilities count too, and an agent gets no defaults. A handler that prints needs <C>Console</C> in <C>can</C>:</P>
       <Ex name="agents/agent-console.fails" />
       <Note>The compiler works out what each handler uses, including through the functions it calls, so nothing slips past.</Note>
+      <H2>Its rules, in the same place</H2>
+      <P>
+        The rules of a permission go in a block after it: how much, and when a person must say yes. So everything about{" "}
+        <C>Payments.refund</C> stands together, and its name is written once:
+      </P>
+      <Ex name="agents/can-rules" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>amount</C> is the parameter of <C>Payments.refund</C>, by its name. Each rule looks at the value of the call being made. A name the method doesn&apos;t have is a compile error.</li>
+        <li>The refund of 40 goes through, 900 breaks the first rule, and 300 waits for <C>finance</C>. No one can be asked in this program, so it is refused.</li>
+        <li><C>amount &gt; 0</C> matters: without it, a negative refund would pass, and take money the other way.</li>
+        <li>One rule on a line. A block with one rule may be on one line: <C>{"can Email.send { count <= 2 per day }"}</C>.</li>
+        <li>Each kind of rule has its page: <Link href="/docs/agents/agents/limit/">limit</Link> and <Link href="/docs/agents/agents/approve/">approve</Link>.</li>
+      </ul>
+      <P>
+        The same rules can be written apart, as <C>{"limit Payments.refund { … }"}</C> and{" "}
+        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and many pages here use the longer one. When
+        an agent has both for one permission, every rule holds.
+      </P>
+      <P>A block belongs to one permission, so a list of them can&apos;t have one:</P>
+      <Ex name="agents/can-rules-two.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/03-agents.md" label="spec 8.3 · a permission's rules, in its can" />
+        <SrcRef file="docs/decisions/0309-rules-in-a-can.md" label="decision 0309 · why" />
+        <SrcRef file="tests/conformance/08-capabilities/a-permissions-rules-go-in-its-can.kav" label="rules in a can, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/a-permissions-block-and-limit-both-hold.kav" label="both forms, tested" />
+      </div>
     </>
   ),
 };
@@ -225,6 +252,10 @@ export const limitDoc: LessonDoc = {
   body: (
     <>
       <Ex name="agents/sub-limit" />
+      <P>
+        The same rules may go in the permission&apos;s <C>can</C>:{" "}
+        <Link href="/docs/agents/agents/can/#its-rules-in-the-same-place">its rules, in the same place</Link>.
+      </P>
       <P>The kinds of rule, as spec 8.3 lists them:</P>
       <LimitRules />
       <P>The method&apos;s parameters are in scope by name: <C>amount</C> is the <C>amount</C> of each call. Call by call:</P>
@@ -360,9 +391,16 @@ export const runningDoc: LessonDoc = {
       <Ex name="agents/agent-events" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>Concierge.start(Email: Outbox())</C> names each implementation by its capability.</li>
-        <li>Built-in capabilities, like <C>Ai</C> or <C>Console</C>, need none.</li>
+        <li>Built-in capabilities, like <C>Ai</C> or <C>Console</C>, need none. Nor does a capability whose methods hold <Link href="/docs/agents/your-own-capabilities/methods-with-their-own-code/">their own code</Link>.</li>
         <li>While a handler runs, its capability calls, and those of every function it calls, go to these implementations, checked against the agent&apos;s limits.</li>
       </ul>
+      <H2>There is no end() to call</H2>
+      <P>
+        <C>start</C> gives you a value, not a program running in the background. The agent works while one of its
+        handlers runs, and rests in between. So there is nothing to stop: it ends with the program. An event still
+        unfinished then, such as one that waits for a person, is kept in the project, and{" "}
+        <Link href="/docs/agents/durable-agents/">goes on at the next start</Link>.
+      </P>
       <P>A missing implementation, an extra one, or a value of the wrong type is a compile error:</P>
       <Ex name="agents/run-missing.fails" />
       <P>The running agent is a value, and its type is the agent&apos;s name, so a function can take one:</P>

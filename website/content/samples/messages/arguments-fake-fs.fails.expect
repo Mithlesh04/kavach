@@ -1,1 +1,1 @@
-error: only `Window`'s, `System`'s and `Ai`'s fakes take arguments: write `with Fs = fake` (spec 11.8)
+error: only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments: write `with Fs = fake` (spec 11.8)

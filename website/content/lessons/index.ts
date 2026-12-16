@@ -4,17 +4,16 @@
 
 import type { LessonDoc } from "@/lib/chapter";
 import { blockGivenDoc, breakDoc, whileDoc, whileEndlessDoc, whilePlainDoc } from "./basics-while";
-import { forDoc, forIndexDoc, forListDoc, forMapDoc, forRangeDoc, forTimesDoc } from "./basics-for";
+import { forApartDoc, forDoc, forIndexDoc, forListDoc, forMapDoc, forRangeDoc, forTimesDoc } from "./basics-for";
 import { commentsDoc, debugDoc, outputDoc, printDoc, valuesPrintDoc } from "./basics-output";
 import { blocksDoc, keywordsDoc, mainFunctionDoc, namesDoc, sourceFilesDoc, syntaxDoc } from "./basics-syntax";
 import { reuseNamesDoc } from "./basics-names";
 import { limitedTextDoc } from "./basics-strings-limit";
+import { numberTextDoc } from "./basics-number-text";
 import { changeDoc, constDoc, destructuringDoc, letDoc, moduleConstDoc, tupleAssignDoc, variablesDoc } from "./basics-variables";
 import { firstProgramDoc, homeDoc, smartDoc } from "./start";
 import { chainsDoc, classesDoc, extendDoc } from "./types-oop";
 import { ownOperatorsDoc } from "./types-operators";
-import { agentModelDoc } from "./agents-model";
-import { agentSettingsDoc } from "./agents-settings";
 import { deprecateDoc } from "./functions-deprecate";
 import { mistakesDoc } from "./start-mistakes";
 import { classicDoc } from "./start-classic";
@@ -42,11 +41,10 @@ import { errorKindsDoc } from "./errors-kinds";
 import { nanDoc } from "./errors-nan";
 import { memoryErrorDoc } from "./errors-memory";
 import { unknownDoc } from "./types-unknown";
-import { monitorDoc } from "./agents-monitor";
-import { practiceDoc } from "./agents-practice";
 import {
-  coresDoc, howFastDoc, nativeDoc, packedDoc, radixDoc, sizesDoc,
+  howFastDoc, nativeDoc, packedDoc, radixDoc, sizesDoc,
 } from "./speed";
+import { coresDoc } from "./speed-cores";
 import {
   leakDoc, manyDoc, racesDoc, taskFailsDoc, tasksDoc,
 } from "./concurrency";
@@ -54,6 +52,7 @@ import { channelsDoc, deadlockDoc, putTakeDoc, selectDoc, sendersDoc } from "./c
 import { timeoutsDoc as taskTimeoutsDoc } from "./concurrency-timeouts";
 import { howTasksRunDoc, priorityDoc, turnsDoc } from "./concurrency-running";
 import { httpLessons } from "./index-networks";
+import { agentLessons } from "./index-agents";
 import { quicDoc, socketOptionsDoc } from "./networks-quic";
 import { ipDoc, unixSocketsDoc } from "./networks-unix";
 import { streamsDoc } from "./collections-streams";
@@ -80,25 +79,7 @@ import { gpuGroupsDoc } from "./speed-gpu-groups";
 import { gpuGroupDoc, gpuTensorsDoc } from "./speed-gpu-tensors";
 import { gpuTexturesDoc } from "./speed-gpu-textures";
 import {
-  capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, netNarrowDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
-} from "./agents-capabilities";
-import {
-  agentsDoc, canDoc, checksOrderDoc, declareAgentDoc, limitDoc, onDoc, runningDoc,
-} from "./agents-core";
-import { approveDoc } from "./agents-approve";
-import { durableDoc, stateDoc } from "./agents-durable";
-import { aiFailsDoc, askDoc, modelDoc, typedAnswersDoc } from "./agents-ai";
-import { providersDoc } from "./agents-providers";
-import { costsDoc } from "./agents-costs";
-import { countDoc } from "./agents-count";
-import {
-  auditDoc, dryRunDoc, enforceDoc, modesDoc, observeDoc, suggestDoc,
-} from "./agents-trust";
-import { revealDoc, secretFieldsDoc, secretParamsDoc, secretResultsDoc, secretsDoc } from "./agents-secrets";
-import { pluginsDoc } from "./agents-plugins";
-import { useCasesDoc } from "./agents-uses";
-import {
-  catchDoc, contextDoc, errorCatchAllDoc, errorsDoc, matchErrorsDoc, panicsDoc, panicsWhatDoc, stopsDoc, tryDoc,
+  catchDoc, contextDoc, errorCatchAllDoc, errorsDoc, matchErrorsDoc, tryDoc,
 } from "./errors";
 import {
   contractsDoc, ensureDoc, exampleDoc, fakesDoc, fromTypesDoc, invariantDoc, ownValuesDoc,
@@ -119,7 +100,7 @@ import {
   addRemoveDoc, changeListDoc, listsDoc, makeListDoc, pipelineDoc, readListDoc, sortListDoc,
 } from "./collections";
 import {
-  changeMapDoc, checkSetDoc, makeMapDoc, makeSetDoc, mapsDoc, readMapDoc, setsDoc, tuplesDoc, walkMapDoc,
+  changeMapDoc, checkSetDoc, combineSetsDoc, makeMapDoc, makeSetDoc, mapsDoc, readMapDoc, setsDoc, tuplesDoc, walkMapDoc,
 } from "./collections-dicts-sets";
 import { capacityDoc, ringDoc } from "./collections-limits";
 import { slicingDoc } from "./collections-slicing";
@@ -133,13 +114,16 @@ import { dotDoc, lambdasDoc, writingLambdaDoc } from "./functions-lambdas";
 import { inoutDoc } from "./functions-inout";
 import { orderDoc } from "./functions-order";
 import { containDoc } from "./errors-contain";
+import { panicsDoc, panicsWhatDoc, stopsDoc } from "./errors-panics";
 import { hooksDoc } from "./functions-hooks";
 import { providedDoc } from "./functions-provide";
 import { manyParamsDoc } from "./functions-params";
 import { errorsIntroDoc, installDoc, programDoc, terminalDoc } from "./start-first-steps";
 import { askNumberDoc, askPasswordDoc, askTextDoc, inputDoc } from "./basics-input";
-import { bigintDoc, boolDoc, charDoc, convertDoc, dataTypesDoc, decimalDoc, floatDoc, intDoc, sizedDoc } from "./basics-types";
+import { bigintDoc, boolDoc, convertDoc, dataTypesDoc, decimalDoc, floatDoc, intDoc, sizedDoc } from "./basics-types";
 import { bitsDoc, rangeDoc } from "./basics-types-bits";
+import { charDoc } from "./basics-types-char";
+import { mixingDoc } from "./basics-types-mixing";
 import { interpolationDoc, joinDoc, lengthDoc, makeStringsDoc, searchDoc, splitDoc, stringsDoc, textViewsDoc, tidyDoc, toNumbersDoc } from "./basics-strings";
 import {
   arithmeticDoc, assignmentDoc, booleansDoc, comparisonDoc, logicalDoc, operatorsDoc, precedenceDoc,
@@ -216,6 +200,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/data-types/bool": boolDoc,
   "basics/data-types/char": charDoc,
   "basics/data-types/converting-types": convertDoc,
+  "basics/data-types/mixing-numbers": mixingDoc,
   "basics/operators": operatorsDoc,
   "basics/operators/arithmetic": arithmeticDoc,
   "basics/operators/assignment": assignmentDoc,
@@ -231,6 +216,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/strings/splitting": splitDoc,
   "basics/strings/tidying-and-padding": tidyDoc,
   "basics/strings/strings-to-numbers": toNumbersDoc,
+  "basics/strings/numbers-as-text": numberTextDoc,
   "basics/strings/text-views-and-builders": textViewsDoc,
   "basics/strings/text-with-a-limit": limitedTextDoc,
   "basics/math": mathDoc,
@@ -254,6 +240,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/for-loop/over-a-list": forListDoc,
   "basics/for-loop/over-a-range": forRangeDoc,
   "basics/for-loop/over-a-map": forMapDoc,
+  "basics/for-loop/taking-items-apart": forApartDoc,
   "basics/for-loop/with-an-index": forIndexDoc,
   "basics/for-loop/repeat-n-times": forTimesDoc,
   "basics/while-loop": whileDoc,
@@ -301,6 +288,7 @@ export const lessons: Record<string, LessonDoc> = {
   "collections/sets": setsDoc,
   "collections/sets/making-a-set": makeSetDoc,
   "collections/sets/adding-and-checking": checkSetDoc,
+  "collections/sets/combining-sets": combineSetsDoc,
   "collections/collections-with-a-limit": capacityDoc,
   "collections/rings": ringDoc,
   "collections/tuples": tuplesDoc,
@@ -438,49 +426,5 @@ export const lessons: Record<string, LessonDoc> = {
   "concurrency/taking-turns": turnsDoc,
   "concurrency/how-tasks-run": howTasksRunDoc,
   "concurrency/thread-priority": priorityDoc,
-  "agents/capabilities": capabilitiesDoc,
-  "agents/capabilities/uses": usesDoc,
-  "agents/capabilities/default-capabilities": defaultCapsDoc,
-  "agents/capabilities/pure-functions": pureDoc,
-  "agents/capabilities/narrower-file-access": fsNarrowDoc,
-  "agents/capabilities/narrower-network-access": netNarrowDoc,
-  "agents/your-own-capabilities": ownCapsDoc,
-  "agents/your-own-capabilities/declaring-a-capability": declareCapDoc,
-  "agents/your-own-capabilities/implementing-one": implementCapDoc,
-  "agents/your-own-capabilities/when-a-call-is-refused": refusedCapDoc,
-  "agents/agents": agentsDoc,
-  "agents/agents/declaring-an-agent": declareAgentDoc,
-  "agents/agents/can": canDoc,
-  "agents/agents/limit": limitDoc,
-  "agents/agents/approve": approveDoc,
-  "agents/agents/model": agentModelDoc,
-  "agents/agents/settings": agentSettingsDoc,
-  "agents/agents/the-order-of-checks": checksOrderDoc,
-  "agents/agents/on-events": onDoc,
-  "agents/running-an-agent": runningDoc,
-  "agents/ask": askDoc,
-  "agents/ask/typed-answers": typedAnswersDoc,
-  "agents/ask/when-the-ai-fails": aiFailsDoc,
-  "agents/ask/choosing-the-model": modelDoc,
-  "agents/ask/providers": providersDoc,
-  "agents/ask/usage-and-cost": costsDoc,
-  "agents/ask/counting-tokens": countDoc,
-  "agents/agent-modes": modesDoc,
-  "agents/agent-modes/observe": observeDoc,
-  "agents/agent-modes/suggest": suggestDoc,
-  "agents/agent-modes/enforce": enforceDoc,
-  "agents/agent-modes/dry-runs": dryRunDoc,
-  "agents/audit-log": auditDoc,
-  "agents/monitoring-agents": monitorDoc,
-  "agents/durable-agents": durableDoc,
-  "agents/durable-agents/limits-across-restarts": stateDoc,
-  "agents/secrets": secretsDoc,
-  "agents/secrets/secret-fields": secretFieldsDoc,
-  "agents/secrets/secret-parameters": secretParamsDoc,
-  "agents/secrets/secret-results": secretResultsDoc,
-  "agents/secrets/reveal": revealDoc,
-  "agents/plugins": pluginsDoc,
-  "agents/agent-use-cases": useCasesDoc,
-  "agents/agents-in-practice": practiceDoc,
-
+  ...agentLessons,
 };

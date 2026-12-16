@@ -3,6 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, Files, H2, P } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- JSON › Decoding into a type ----------
 //
@@ -28,7 +29,8 @@ export const jsonDecodingDoc: LessonDoc = {
           models write it for the fields they leave out.{" "}
           <SrcRef file="tests/conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav" label="tested" />
         </li>
-        <li>A field your type doesn&apos;t have is refused too, so a misspelled or smuggled field is caught. See below for reading a service that may add fields.</li>
+        <li>A field your type doesn&apos;t have is skipped, so a service can add fields without breaking your program. You can <Link href="#fields-your-type-doesn-t-have">choose otherwise</Link>.</li>
+        <li>A field may have another name in JSON, such as <C>userId</C> or <C>type</C>: see <Link href="/docs/standard-library/json/json-names/">JSON names</Link>.</li>
         <li>Decoding is strict about values: an integer field takes only a number written without a fraction or exponent that fits its type.</li>
         <li>A <C>BigInt</C> field takes a whole number of any size, a <C>Decimal</C> field any number exactly, and a <C>Float</C> field any number, as the nearest <C>Float</C>.</li>
       </ul>
@@ -55,7 +57,7 @@ export const jsonDecodingDoc: LessonDoc = {
       </P>
       <Ex name="json/decode-texts" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A field not named takes its default, as <C>ok</C> does here, and the invariants are checked.</li>
+        <li>A field not named takes its default, as <C>ok</C> does here, and the invariants are checked. A name that is no field of the type is refused.</li>
         <li>A number is read strictly, so <C>0,5</C> is a problem at the field&apos;s path, as in <C>decode</C>.</li>
         <li>An empty text is <C>none</C> for an optional field. A float takes <C>NaN</C>, <C>inf</C> and <C>-inf</C>, and a <C>Float32</C> keeps its own digits.</li>
         <li><C>std.table</C> reads and writes every CSV row this way.</li>
@@ -73,7 +75,7 @@ export const jsonDecodingDoc: LessonDoc = {
         <li><C>names</C> and <C>values</C> must be lists of the same length. Two lengths are a bug in the program, so they panic.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/json/json.kav" line={211} symbol="fn decode_fields" label="json.decode_fields, in std.json" />
+        <SrcRef file="stdlib/json/json.kav" line={213} symbol="fn decode_fields" label="json.decode_fields, in std.json" />
         <SrcRef file="tests/conformance/02-types/json-decode-fields-reads-each-value-as-decode-value-does.kav" label="tested" />
         <SrcRef file="tests/conformance/02-types/json-decode-fields-refuses-a-name-given-twice.kav" label="a name twice, tested" />
         <SrcRef file="tests/conformance/02-types/json-decode-fields-of-lists-of-different-lengths-panics.kav" label="two lengths, tested" />
@@ -91,7 +93,7 @@ export const jsonDecodingDoc: LessonDoc = {
       <H2>Types only their module may make</H2>
       <P>
         A record with a private or <C>pub(read)</C> field is{" "}
-        <Link href="/docs/modules/modules/">made only in its own module</Link>, so that module keeps control of what
+        <Link href="/docs/tools/modules/pub/">made only in its own module</Link>, so that module keeps control of what
         the field holds. Decoding makes a value, so it follows the same rule: outside the type&apos;s module,{" "}
         <C>json.decode</C>, <C>decode_value</C> and <C>decode_texts</C> of such a type are refused when compiling,
         wherever the type sits inside <C>T</C>. Otherwise text from outside could set <C>balance</C> to anything:
@@ -113,15 +115,25 @@ export const jsonDecodingDoc: LessonDoc = {
       </div>
       <H2>Fields your type doesn&apos;t have</H2>
       <P>
-        A field the type doesn&apos;t have is a problem at its path, as the type&apos;s schema says. Another
-        service&apos;s answers may gain fields over time, so to read them write{" "}
-        <C>unknown: JsonUnknown.Ignore</C>, and such fields are skipped:
+        Another program&apos;s JSON may gain fields over time, so a field the type doesn&apos;t have is skipped,
+        wherever it is, and its value never reaches your program. To catch a misspelled or smuggled field instead,
+        write <C>unknown: JsonUnknown.Refuse</C>, and each one is a problem at its path:
       </P>
       <Ex name="json/decode-unknown" />
-      <P>
-        <C>decode_value</C> takes <C>unknown</C> too. The <Link href="/docs/networks/http/">std.http</Link> client
-        skips unknown fields in the responses it decodes, so a service can add fields without breaking its clients.
-      </P>
+      <Table
+        header={["`unknown:`", "What happens to a field the type doesn't have"]}
+        rows={[
+          ["`JsonUnknown.CheckNames`, the default", "It is skipped. But a field's own name in the data, where its JSON name should be, is a problem"],
+          ["`JsonUnknown.Ignore`", "It is skipped, whatever it is"],
+          ["`JsonUnknown.Refuse`", "It is a problem at its path, expecting \"no field of this name\""],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>CheckNames</C> matters only for fields with a <Link href="/docs/standard-library/json/json-names/#data-with-the-old-name">JSON name</Link>: it catches data that still uses the old one.</li>
+        <li><C>decode</C>, <C>decode_value</C>, <C>decode_fields</C> and <C>items</C> take <C>unknown:</C>. Readers that don&apos;t, such as <C>http.get_json</C>, <C>read_json</C> and <C>ask&lt;T&gt;</C>, use the default.</li>
+        <li>A missing field that is required is a problem, whichever you choose. So a misspelled name is still caught there.</li>
+        <li>A type&apos;s schema says <C>&quot;additionalProperties&quot;: false</C> all the same: it tells a sender what to write.</li>
+      </ul>
       <H2>Dates and times</H2>
       <P>
         <C>std.time</C>&apos;s <C>Date</C>, <C>Time</C> and <C>DateTime</C> are ISO 8601 text in JSON, as their{" "}
@@ -137,8 +149,9 @@ export const jsonDecodingDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/02-types/json-dates-are-iso-text.kav" label="dates, tested" />
         <SrcRef file={`docs/spec/${JSON_SPEC}`} label="spec 2.12 · decoding" />
-        <SrcRef file="tests/conformance/02-types/json-decode-refuses-unknown-fields.kav" label="unknown fields, tested" />
-        <SrcRef file="docs/decisions/0096-unknown-fields-are-refused.md" label="decision 0096" />
+        <SrcRef file="tests/conformance/02-types/json-fields-the-type-lacks-are-skipped.kav" label="unknown fields, tested" />
+        <SrcRef file="tests/conformance/02-types/json-decode-refuses-unknown-fields.kav" label="Refuse, tested" />
+        <SrcRef file="docs/decisions/0306-unknown-fields-are-the-developers-choice.md" label="decision 0306" />
         <SrcRef file="tests/conformance/02-types/json-decode-lists-every-problem.kav" label="every problem, tested" />
         <SrcRef file="tests/conformance/02-types/json-decode-checks-invariants.kav" label="invariants, tested" />
         <SrcRef file="docs/decisions/0086-decoding-reports-every-problem.md" label="decision 0086" />

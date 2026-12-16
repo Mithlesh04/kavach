@@ -1,0 +1,16 @@
+use std.fs
+use std.http
+
+fn site(r: Request) -> Response uses Fs.read {
+    http.from_dir(r, "public", precompressed: true)
+}
+
+fn main() ! Error {
+    try fs.create_dir("public")
+    try fs.write_text("public/app.js", "the script")
+    try fs.write_text("public/app.js.br", "the packed script")     // made by a build tool
+    for accepts in ["br, gzip", "gzip"] {
+        const r = http.call(site, "GET", "/app.js", headers: [Header(name: "accept-encoding", value: accepts)])
+        print(`{accepts}: {r.header("content-encoding") ?? "as it is"}, {r.body.text() ?? ""}`)
+    }
+}

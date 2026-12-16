@@ -426,7 +426,8 @@ export const argumentsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A value may follow its option or be joined to it with <C>=</C>: <C>--limit 5</C> and <C>--limit=5</C> are the same.</li>
         <li>An option given twice keeps the last value.</li>
-        <li>A value that doesn&apos;t fit its field&apos;s type gives a <C>CliError</C> that names the option, as the last run shows. So does one out of the type&apos;s range, such as 300 for a <C>UInt8</C>.</li>
+        <li>A value that doesn&apos;t fit its field&apos;s type gives a <C>CliError</C> that names the option, as the last run shows. So does one out of the type&apos;s range, such as 300 for a <C>UInt8</C> or 7 for an <C>Int&lt;range: 1..=6&gt;</C>.</li>
+        <li>A <Link href="/docs/agents/secrets/secret-fields/"><C>secret</C></Link> field is read like any other, and stays secret: the usage shows its default as <C>&lt;secret&gt;</C>, and a value that doesn&apos;t fit isn&apos;t shown.</li>
         <li>Every argument is an option. One that doesn&apos;t start with <C>--</C> is an error: there are no positional arguments.</li>
       </ul>
       <SrcRef file="docs/spec/14-standard-library/06-io-and-cli.md" label="spec 14.6 · parsing arguments" />

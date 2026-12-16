@@ -24,6 +24,12 @@ export const tensorMakeDoc: LessonDoc = {
         <li><C>of_rows</C> requires every row as long; rows of different lengths break that <C>require</C>, a panic. Rows the compiler knows, as here, make it a compile error.</li>
       </ul>
       <Ex name="tensor/rows.fails" />
+      <P>
+        Not built yet: numbers with fixed places, such as <C>Decimal&lt;digits: 6, places: 2&gt;</C>. They are
+        refused, as they would not be rounded. Use plain <C>Decimal</C>s:
+      </P>
+      <Ex name="tensor/fixed-places.fails" />
+      <SrcRef file="tests/conformance/14-standard-library/a-tensor-has-no-fixed-places.kav" label="tested" />
       <H2>Counting</H2>
       <Ex name="tensor/ranges" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -104,7 +110,7 @@ export const tensorMakeDoc: LessonDoc = {
       <H2>Too big for memory</H2>
       <P>
         <C>full</C>, <C>zeros</C>, <C>ones</C>, <C>eye</C>, <C>arange</C>, <C>linspace</C>, <C>random</C>,{" "}
-        <C>normal</C>, <C>random_from</C> and <C>normal_from</C> fail with a <Link href="/docs/errors/">MemoryError</Link> before making any number when their
+        <C>normal</C>, <C>random_from</C> and <C>normal_from</C> fail with a <Link href="/docs/errors/running-out-of-memory/">MemoryError</Link> before making any number when their
         numbers would take more than the machine&apos;s physical memory, as <C>system.memory().total</C> gives it.
         Each number counts at its own size: 8 bytes for a <C>Float</C>, 4 for a <C>Float32</C>. So a trainer can try a
         smaller batch:
@@ -139,7 +145,7 @@ export const tensorMakeDoc: LessonDoc = {
         <SrcRef file="tests/conformance/11-testing/a-tensor-past-1-gb-fails-under-test.kav" label="1 GB under kavach test, tested" />
         <SrcRef file="runtime/process/src/machine.rs" line={87} symbol="pub fn past_memory" label="the limit: the machine's memory" />
         <SrcRef file="stdlib/system/system.kav" line={71} symbol="pub fn memory" label="system.memory, in std.system" />
-        <SrcRef file="docs/spec/05-errors.md" line={398} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
+        <SrcRef file="docs/spec/05-errors.md" line={426} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-counts-by-its-step.kav`} label="arange, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-linspace-ends-exactly-at-end.kav`} label="linspace, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-eye-has-ones-on-the-diagonal.kav`} label="eye, tested" />

@@ -1,7 +1,9 @@
 $ kavach run src/main.kav
 refunded order 3
+Desk stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav changed
 started
 panic: the journal of event #1 recorded `Payments.refund` here, but the handler now calls `Email.send`
   at src/main.kav:36
   at src/main.kav:47
+Desk stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)

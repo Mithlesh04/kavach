@@ -1,0 +1,30 @@
+capability Email {
+    fn send(to: String) uses Console {
+        print(`sent to {to}`)
+    }
+}
+
+agent Helper {
+    can Email.send
+
+    on greet(to: String) ! Error {
+        try Email.send(to)
+    }
+}
+
+/// Sends nothing: it only says yes.
+type FakeEmail: Email {
+    fn send(self, to: String) {}
+}
+
+test "the body never runs in a test" uses Email {
+    let refused = ""
+    Helper.start().greet("anna@example.com") catch e => {
+        refused = `{e}`
+    }
+    assert refused.contains("never runs in a test")
+}
+
+test "a test gives a fake" uses Email {
+    try Helper.start(Email: FakeEmail()).greet("anna@example.com")
+}

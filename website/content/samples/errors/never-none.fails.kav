@@ -1,0 +1,7 @@
+fn check(problem: String?) ! Error {
+    fail problem
+}
+
+fn main() {
+    check("empty") catch e => print(e)
+}

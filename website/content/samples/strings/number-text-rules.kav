@@ -1,0 +1,9 @@
+fn main() {
+    const held: Decimal = 2.675
+    print(2.675.text(places: 2))        // the float holds a little less
+    print(held.text(places: 2))         // the Decimal holds it exactly
+    print(2.5.text(places: 0))
+    print((-0.001).text(places: 2))
+    print(1e21.text(places: 0))
+    print(String(1e21))
+}

@@ -50,7 +50,8 @@ export const jsonDoc: LessonDoc = {
       <Ex name="json/sub-decode" />
       <P>
         <C>json.decode&lt;[Order]&gt;</C> reads the text straight into a list of <C>Order</C> records, checking
-        every field&apos;s type as it goes.
+        every field&apos;s type as it goes. When the JSON calls a field something else, such as <C>userId</C> or{" "}
+        <C>type</C>, the type can give it a <Link href="/docs/standard-library/json/json-names/">JSON name</Link>.
       </P>
       <H2>Two ways to read JSON</H2>
       <div className="overflow-x-auto">
@@ -103,6 +104,10 @@ export const jsonDoc: LessonDoc = {
       </div>
       <H2>Every function</H2>
       <ModuleTable file={JSON_SPEC} number="2.12" first="Function" heading="std.json" />
+      <P>
+        The choices for <C>unknown:</C> are in{" "}
+        <Link href="/docs/standard-library/json/decoding-into-a-type/#fields-your-type-doesn-t-have">Fields your type doesn&apos;t have</Link>.
+      </P>
       <H2>A type&apos;s schema</H2>
       <P>
         <C>json.schema&lt;T&gt;()</C> gives the <a href="https://json-schema.org">JSON Schema</a> of a type, as a{" "}
@@ -125,6 +130,10 @@ export const jsonDoc: LessonDoc = {
       <Ex name="json/schema-any" />
       <P>A record or union that holds itself, directly or through a list, optional or dict, has no schema, since it would never end:</P>
       <Ex name="json/schema-self.fails" />
+      <P>
+        Sets, tuples, functions and dicts whose keys aren&apos;t <C>String</C> have none either, and nor does{" "}
+        <C>BigInt</C>, which has no limits. <C>{"Int<bits: 256>"}</C> has one.
+      </P>
       <SrcRef file="docs/spec/02-types/12-json.md" line={158} label="spec 2.12 · a type's schema" />
       <H2>A function described</H2>
       <P>
@@ -179,7 +188,7 @@ export const jsonDoc: LessonDoc = {
       <P>An item that isn&apos;t a <C>T</C>, or text that isn&apos;t one array, fails with a <C>JsonError</C> when the reading gets there, after the items before it were given.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/12-json.md" line={242} symbol="An array read item by item" label="spec 2.12 · item by item" />
-        <SrcRef file="compiler/interp/src/json_items.rs" line={34} symbol="fn json_items" label="in the interpreter" />
+        <SrcRef file="compiler/interp/src/json_items.rs" line={35} symbol="fn json_items" label="in the interpreter" />
         <SrcRef file="tests/conformance/02-types/json-items-read-an-array-item-by-item.kav" label="tested" />
         <SrcRef file="tests/conformance/02-types/json-items-broken-text-goes-to-the-statements-catch.kav" label="broken text, tested" />
       </div>
@@ -308,6 +317,7 @@ export const jsonBuildingDoc: LessonDoc = {
         <li>A <C>Decimal</C> and a <C>BigInt</C> are written as numbers with all their digits: <C>5.00</C> stays <C>5.00</C>.</li>
         <li>A <C>Char</C> is text of one character; an optional that is <C>none</C> is <C>null</C>.</li>
         <li>A union case without fields is its name; one with fields is an object holding them, under its name.</li>
+        <li>A field with a <Link href="/docs/standard-library/json/json-names/">JSON name</Link> is written under that name, the first if it has several.</li>
         <li>A variant that carries a value (<Link href="/docs/types/unions/#values-on-variants">values on variants</Link>) is that value instead: its text, or its number.</li>
         <li>A <C>Date</C>, <C>Time</C> or <C>DateTime</C> is ISO 8601 text, a <C>DateTime</C> in UTC: see <Link href="/docs/standard-library/json/decoding-into-a-type/#dates-and-times">Dates and times</Link>.</li>
         <li><C>Shared(x)</C> is written as <C>x</C>. A <C>Weak</C> is its value while it lives, and <C>null</C> once it was freed.</li>
@@ -353,6 +363,12 @@ export const jsonBuildingDoc: LessonDoc = {
         can&apos;t leave in an API response by accident. <C>grpc.encode</C> writes it the same way:
       </P>
       <Ex name="json/sub-secret" />
+      <P>
+        Reading that text back into a <C>secret</C> field is an error, whatever the field&apos;s type: the real value was never
+        saved. To save one on purpose, write it with <C>reveal</C> into a type made for saving, or keep it in an{" "}
+        <Link href="/docs/tools/environment-variables/">environment variable</Link>:
+      </P>
+      <Ex name="json/secret-read" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/02-types/json-secret-fields-are-written-hidden.kav" label="secret fields, tested" />
         <SrcRef file="tests/conformance/02-types/json-stringify-hides-secret-fields-in-lists.kav" label="in lists, tested" />

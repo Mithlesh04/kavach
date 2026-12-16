@@ -101,8 +101,8 @@ export const dataTypesDoc: LessonDoc = {
         <C>none</C> becomes JSON&apos;s <C>null</C>; more on <Link href="/docs/standard-library/json/json-values/">Json values</Link>.
       </Note>
       <Note>
-        Kavach never turns one number type into another behind your back. An <C>Int</C> plus a <C>Float</C> is an
-        error until you say which you want: see <Link href="/docs/basics/data-types/converting-types/">Converting types</Link>.
+        Kavach never turns one number type into another behind your back. An <C>Int</C> variable plus a{" "}
+        <C>Float</C> is an error until you say which you want: see <Link href="/docs/basics/data-types/mixing-numbers/">Mixing numbers</Link>.
       </Note>
       <H2>Limits and sizes</H2>
       <Limits id="numbers" />
@@ -145,6 +145,9 @@ export const sizedDoc: LessonDoc = {
       <Ex name="datatypes/sized" />
       <P>A <C>UInt8</C> holds 0 to 255, an <C>Int8</C> -128 to 127. A number that can&apos;t fit is refused before the program runs, with the type to use instead:</P>
       <Ex name="datatypes/sized-too-big.fails" />
+      <P>That holds however the number gets its type. Here the other branch makes the <C>if</C> an <C>Int32</C>:</P>
+      <Ex name="datatypes/too-big-branch.fails" />
+      <SrcRef file="tests/conformance/02-types/a-number-too-big-for-its-place-is-an-error.kav" label="tested" />
       <P>
         Going past the limit while the program runs stops it, at the exact step. C and Go would wrap 255 + 1 round
         to 0 and carry on with a wrong number; Kavach never does:
@@ -192,14 +195,10 @@ export const floatDoc: LessonDoc = {
         <Link href="/docs/basics/data-types/decimal/">Decimal</Link>.
       </P>
       <P>
-        A whole literal is not a float. Where a <C>Float</C> or <C>Float32</C> is needed, write <C>2.0</C>, not{" "}
-        <C>2</C>; the message says so. A <C>Decimal</C> or a <C>BigInt</C> takes a whole literal as before:
+        A whole number written in the code fits where a <C>Float</C> or <C>Float32</C> goes: <C>x / 2</C>,{" "}
+        <C>area(2, 3)</C>. An <C>Int</C> variable doesn&apos;t: write <C>Float(n)</C>. See{" "}
+        <Link href="/docs/basics/data-types/mixing-numbers/">Mixing numbers</Link>.
       </P>
-      <Ex name="datatypes/float-whole-literal.fails" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={46} symbol="A whole-number literal is not a float" label="spec 2.1 · a whole literal" />
-        <SrcRef file="tests/conformance/02-types/a-whole-literal-is-not-a-float.kav" label="tested" />
-      </div>
       <P>
         A number literal must fit its type. A <C>Float32</C> reaches only about <C>3.4e38</C>, so a bigger literal is
         a compile error. A value worked out while the program runs that grows past it becomes <C>inf</C> instead:
@@ -291,23 +290,35 @@ export const decimalDoc: LessonDoc = {
       <Ex name="types/sub-decimal" />
       <P>
         A <C>Decimal</C> keeps its scale, the places after its point. <C>+</C> and <C>-</C> keep the larger count
-        of places of their two sides, <C>*</C> keeps the sum of the two counts, and a division that ends keeps the
-        fewest places that hold its result exactly. <C>==</C> compares the values, not the places. <C>Decimal(x)</C> of a <C>Float</C> goes through
+        of places of their two sides, and <C>*</C> keeps the sum of the two counts. A division that ends within 18
+        places keeps the fewest that hold its result exactly (more <a href="#division">below</a>). <C>==</C> compares the values, not the places. <C>Decimal(x)</C> of a <C>Float</C> goes through
         the float&apos;s shortest text, so <C>Decimal(0.1)</C> is exactly <C>0.1</C>:
       </P>
       <Ex name="datatypes/decimal-scale" />
-      <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={76} label="spec 2.1 · places of a result" />
+      <SrcRef file="docs/spec/02-types/01-built-in-types.md" label="spec 2.1 · places of a result" />
+      <H2>Division</H2>
+      <P>
+        A division works out 18 places after the point, or as many as its numbers have when that is more. What comes
+        after them is cut off, not rounded:
+      </P>
+      <Ex name="datatypes/decimal-division" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Cutting off is what makes your own rounding right. Rounding twice, at 18 places and then to cents, could be a cent off; here only <C>round(2)</C> rounds.</li>
+        <li>A number divided again and again reaches 0 in the end.</li>
+        <li>An uneven division of written whole numbers beside a <C>Decimal</C>, as <C>price * (18 / 100)</C>, is an error that says to write <C>0.18</C>: see <Link href="/docs/basics/data-types/mixing-numbers/#a-written-division">Mixing numbers</Link>.</li>
+      </ul>
+      <SrcRef file="tests/conformance/02-types/a-decimal-division-keeps-18-places-or-its-operands.kav" label="tested" />
       <H2>Rounding</H2>
       <Ex name="datatypes/rounding" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>round(2)</C> rounds to 2 places, a half away from zero: <C>2.345</C> becomes <C>2.35</C>, <C>-2.345</C> becomes <C>-2.35</C>. This is how most people round by hand.</li>
         <li><C>round_even(2)</C> rounds a half to the even digit, &quot;banker&apos;s rounding&quot;: <C>2.345</C> becomes <C>2.34</C>, <C>2.355</C> becomes <C>2.36</C>. Over many sums, halves then go up as often as down, so totals don&apos;t drift upward. Banks and statistics use it.</li>
+        <li>To show an amount with exactly 2 places, <C>4.50</C>, write <C>price.text(places: 2)</C>: see <Link href="/docs/basics/strings/numbers-as-text/">Numbers as text</Link>.</li>
       </ul>
       <H2>As big as it needs to be</H2>
       <P>
         There is no separate <C>BigDecimal</C> type to learn: a <C>Decimal</C> grows by itself. Up to about 38 digits
-        it is kept in a fast 128-bit form, and beyond that it keeps every digit, with no change to your code. A
-        division that never ends keeps 18 digits after the point.
+        it is kept in a fast 128-bit form, and beyond that it keeps every digit, with no change to your code.
       </P>
       <H2>Fixed places</H2>
       <P>
@@ -327,6 +338,9 @@ export const decimalDoc: LessonDoc = {
         <C>0.185</C> has 3 places:
       </P>
       <Ex name="datatypes/decimal-places-literal.fails" />
+      <P>So is a constant worked out from literals: <C>62 / 1000</C> is 0.062, which has 3 places. Multiply first, and the amount is rounded once, at the end:</P>
+      <Ex name="datatypes/decimal-places-constant.fails" />
+      <SrcRef file="tests/conformance/02-types/a-constant-is-not-rounded-to-its-decimal-places.kav" label="tested" />
       <P>
         A result with more digits before the point than the type has room for panics, as overflow does. When the
         compiler knows the values, as for <C>most + 1</C> with <C>most</C> a <C>const</C>, it always panics, so it is
@@ -346,7 +360,7 @@ export const decimalDoc: LessonDoc = {
       <Ex name="datatypes/decimal-places-sum" />
       <P>
         Not built yet: one given to a generic function, and a list&apos;s <C>mean</C>, <C>median</C>, <C>var</C>,{" "}
-        <C>std</C> and <C>describe</C>. Convert with <C>Decimal(x)</C> first.
+        <C>std</C> and <C>describe</C>, and an option read by <C>cli.parse</C>. Convert with <C>Decimal(x)</C> first.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/02-types/decimal-places-round-each-result.kav" label="rounding, tested" />
@@ -393,6 +407,11 @@ export const bigintDoc: LessonDoc = {
         <C>Int</C> into one with <C>BigInt(i)</C>. It is slower than <C>Int</C>, so use it only when numbers may
         really get that large.
       </P>
+      <P>
+        Where a type is written, a number of any size takes that type, in hex too, and must fit it:{" "}
+        <C>{"const all: UInt<bits: 128> = 2 ** 128 - 1"}</C>.
+      </P>
+      <SrcRef file="tests/conformance/02-types/a-long-hex-or-binary-number-is-read-whole.kav" label="tested" />
     </>
   ),
 };
@@ -409,41 +428,13 @@ export const boolDoc: LessonDoc = {
   ),
 };
 
-export const charDoc: LessonDoc = {
-  lead: "Char is one character, written in single quotes: 'k', '日'.",
-  simple: <>A <C>Char</C> is one letter, digit or symbol, like one tile in a word game. Text is a row of such tiles, and the letters can come from any writing system.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="datatypes/char" />
-      <P>
-        A <C>Char</C> can be any Unicode character. <C>Int(&apos;a&apos;)</C> gives its code, <C>97</C>, and{" "}
-        <C>chars()</C> splits text into its characters.
-      </P>
-      <P>
-        <C>Char(text)</C> reads text of exactly one character. It trims nothing, so a space is a <C>Char</C>, and
-        text with more than one character fails:
-      </P>
-      <Ex name="datatypes/char-text" />
-      <P>
-        A <C>Char</C> reads the escapes a template does, and <C>{"\\'"}</C> for its own quote. Its code may be too
-        big for a small whole-number type, and then converting panics, as for any number:
-      </P>
-      <Ex name="datatypes/char-escapes" />
-      <P>An escape a <C>Char</C> doesn&apos;t know is a compile error:</P>
-      <Ex name="datatypes/char-unknown-escape.fails" />
-      <Ex name="datatypes/char-too-big.panics" />
-    </>
-  ),
-};
-
 export const convertDoc: LessonDoc = {
   lead: "Convert a value with the name of the type you want: Float(n), Int(text), String(x).",
   simple: <>Sometimes you have a value of one kind and need another, such as the text &quot;2&quot; when you want the number 2. You ask for it by the type&apos;s name, and Kavach never changes a value&apos;s kind without being asked.</>,
   minutes: 4,
   body: (
     <>
-      <P>Kavach doesn&apos;t mix number types on its own. This is refused, with the fix in the message:</P>
+      <P>Kavach never changes a variable&apos;s number type on its own. This is refused, with the fix in the message:</P>
       <Ex name="types/sub-no-mixing.fails" />
       <P>Say what you want with the type&apos;s name:</P>
       <Ex name="types/sub-convert" />
@@ -465,16 +456,11 @@ export const convertDoc: LessonDoc = {
       <Ex name="types/convert-bool.fails" />
       <P>Typed values say which way to go:</P>
       <Ex name="types/sub-mixing" />
-      <P>Numbers written straight in the code don&apos;t mix either: a whole literal is not a float, so write <C>2.0 + 2.4</C>:</P>
-      <Ex name="types/literal-mixing.fails" />
-      <P>A <C>const</C> keeps its literal&apos;s own type, whatever you use it for later. Here <C>1.5</C> is a <C>Float</C>:</P>
-      <Ex name="types/const-keeps-type.fails" />
-      <P>Write the type to make it a <C>Decimal</C>:</P>
-      <Ex name="types/const-typed" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics/07-literals.md" line={16} symbol="with no written type" label="spec 1.7 · a const's literal" />
-        <SrcRef file="tests/conformance/01-basics/an-untyped-const-keeps-its-literals-type.kav" label="tested" />
-      </div>
+      <P>
+        Convert the numbers, not a division of them: <C>Float(a / b)</C> has lost the fraction already, and gives a
+        warning. Why a variable never converts by itself, which pairs go together, and what a number written in the
+        code may do: <Link href="/docs/basics/data-types/mixing-numbers/">Mixing numbers</Link>.
+      </P>
     </>
   ),
 };

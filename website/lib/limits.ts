@@ -23,7 +23,7 @@ export const limitAreas: LimitArea[] = [
       { what: "Int<range: a..=b>", value: "a to b, both known while compiling; a..b leaves b out", source: spec("02-types/01-built-in-types.md") },
       { what: "Float", value: "64 bits: about 15 to 17 significant digits, up to about 1.8e308", source: spec("02-types/01-built-in-types.md") },
       { what: "Float32", value: "32 bits: about 7 significant digits, up to about 3.4e38", source: spec("02-types/01-built-in-types.md") },
-      { what: "Decimal", value: "no limit: up to about 38 digits in a fast 128-bit form, more in a bigger one; a division that doesn't end keeps 18 digits after the point", source: spec("02-types/01-built-in-types.md") },
+      { what: "Decimal", value: "no limit: up to about 38 digits in a fast 128-bit form, more in a bigger one; a division keeps up to 18 digits after the point, or as many as its numbers have when that is more", source: spec("02-types/01-built-in-types.md") },
       { what: "BigInt", value: "no limit: as many digits as the number needs", source: spec("02-types/01-built-in-types.md") },
       { what: "Decimal(text)", value: "fails past 10^10,000 or below 10^-10,000; the same for cli.parse and json.decode_texts", source: spec("02-types/01-built-in-types.md") },
     ],

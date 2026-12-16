@@ -1,1 +1,1 @@
-error: `agent` is a keyword, so it can't name a field: choose another name
+error: `agent` is a keyword, so it can't name a field: choose another name; in JSON it can be `agent`: `kind: … as "agent"` (spec 2.12)

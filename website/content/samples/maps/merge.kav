@@ -1,0 +1,6 @@
+fn main() {
+    const defaults = {"host": "localhost", "port": "8080"}
+    const given = {"path": "/shop", "host": "example.com"}
+    print(defaults.merge(given))
+    print(defaults)
+}

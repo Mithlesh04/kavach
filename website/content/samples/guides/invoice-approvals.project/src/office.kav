@@ -1,0 +1,28 @@
+use std.agents
+use std.crypto
+use std.http
+use std.json
+
+type Answer {
+    approved: Bool
+    reason: String = ""
+}
+
+/// The requests that wait, and the answers to them, for a web page or a chat bot.
+pub fn answer(r: Request, secret key: String) -> Response uses Approvals {
+    const given = r.header("authorization") ?? ""
+    if not crypto.equal(given.bytes(), http.bearer(key).value.bytes()) {
+        return http.text(401, "sign in first")
+    }
+    if r.method == "GET" and r.path == "/requests" {
+        const waiting = agents.waiting().map(w => (id: w.id, call: w.call, by: w.by, why: w.why))
+        return http.json_response(200, json.of(waiting))
+    }
+    if r.method == "POST" and r.path.starts_with("/requests/") {
+        const a = http.read_json<Answer>(r) catch e => return http.text(400, `{e}`)
+        const id = r.path["/requests/".len():]
+        agents.answer(id, approved: a.approved, by: "maria", reason: a.reason) catch e => return http.text(409, `{e}`)
+        return http.text(200, "thank you")
+    }
+    http.text(404, "nothing here")
+}

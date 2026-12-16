@@ -121,11 +121,36 @@ export const rangeDoc: LessonDoc = {
         <li>Both ends are known while compiling. An empty range is a compile error.</li>
         <li>Arithmetic on two values of one range type gives that type. A number on the right of an operator or a comparison need only be an <C>Int</C>, since the result is what gets checked: <C>p - 1</C> is fine though 1 is not in 10 to 20.</li>
         <li><C>checked_add</C> gives <C>none</C> when the result is out of the range. <C>Int(p)</C> always converts back.</li>
+        <li>The range is checked everywhere, in built programs too: in lambdas, through interfaces, in generic code, and when a number comes from JSON or a CSV file.</li>
       </ul>
       <P>A number written in the code must be in the range:</P>
       <Ex name="datatypes/range-literal.fails" />
       <P>A result out of the range stops the program, as overflow does:</P>
       <Ex name="datatypes/range-overflow.panics" />
+      <H2>A range fits where an Int goes</H2>
+      <P>
+        A value of a range type is an <C>Int</C> with a promise about it. So it can be returned, passed, assigned or
+        put in a field where an <C>Int</C> is expected, with no conversion. It is the same number:
+      </P>
+      <Ex name="datatypes/range-as-int" />
+      <P>Beside an <C>Int</C> variable in an operator, convert it, so the code says which limits the result has:</P>
+      <Ex name="datatypes/range-beside-int.fails" />
+      <P>
+        Arithmetic on two range values is done first, in the range&apos;s type, whatever its result is given to. So{" "}
+        <C>stars + stars</C> panics past 5 though the function gives an <C>Int</C>. Convert first to add past it:
+      </P>
+      <Ex name="datatypes/range-total.panics" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A list&apos;s <Link href="/docs/collections/lists/map-filter-sum/#what-sum-adds"><C>sum</C></Link> is an <C>Int</C>: the limits are about each number, not about a total.</li>
+        <li>A range is never given to an <Link href="/docs/functions/inout-parameters/#the-variable-must-hold-what-comes-back"><C>inout</C></Link> <C>Int</C>: the function could give back a number outside it.</li>
+        <li>A function that says <C>-&gt; Int</C> gives its callers an <C>Int</C>, whatever range its values keep to. The editor offers to write the range there.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0269-a-range-fits-its-base-type.md" label="decision 0269" />
+        <SrcRef file={`${TESTS}/a-range-value-fits-where-an-int-is-expected.kav`} label="fits an Int, tested" />
+        <SrcRef file={`${TESTS}/a-range-and-an-int-do-not-mix-in-an-operator.kav`} label="operators, tested" />
+        <SrcRef file={`${TESTS}/arithmetic-on-a-range-is-checked-before-it-is-an-int.kav`} label="arithmetic first, tested" />
+      </div>
       <H2>Converting into a range</H2>
       <P>
         <C>Int&lt;range: 1..=65535&gt;(n)</C> checks <C>n</C>. Under <C>try</C> or <C>catch</C> it fails with a{" "}
@@ -144,10 +169,10 @@ export const rangeDoc: LessonDoc = {
       <Ex name="datatypes/range-bits.fails" />
       <P>
         Two ranges are two types, and a range is not a <C>bits</C> type: <C>Int&lt;range: 0..=255&gt;</C> is not{" "}
-        <C>UInt8</C>. Nor is a range an <C>Int</C>: give one where an <C>Int</C> is expected, and the compiler asks
-        you to convert it with <C>Int(…)</C>, which always works:
+        <C>UInt8</C>. A range doesn&apos;t become a <C>Float</C>, a <C>Decimal</C>, another size or another range by
+        itself, even a wider one, and a list of range values is not a list of <C>Int</C>s.
       </P>
-      <Ex name="datatypes/range-not-int.fails" />
+      <SrcRef file={`${TESTS}/a-range-fits-no-type-but-int.kav`} label="fits only an Int, tested" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.1 · Int<range: a..=b>" />
         <SrcRef file="docs/decisions/0137-numbers-in-types.md" label="decision 0137" />

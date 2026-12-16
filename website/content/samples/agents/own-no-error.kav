@@ -1,0 +1,9 @@
+capability Email {
+    fn send(to: String)
+}
+
+fn main() {
+    Email.send("anna@example.com") catch e => match e {
+        CapabilityError.Denied(reason) => print(`not sent: {reason}`),
+    }
+}

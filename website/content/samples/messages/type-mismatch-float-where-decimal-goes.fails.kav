@@ -1,0 +1,9 @@
+// A `Float` variable is given where a `Decimal` is expected.
+fn pay(amount: Decimal) {
+    print(amount)
+}
+
+fn main() {
+    const rate: Float = 0.1
+    pay(rate)
+}

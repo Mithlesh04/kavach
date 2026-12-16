@@ -48,6 +48,7 @@ import { gpuLostDoc } from "./stdlib-gpu-lost";
 import { textCollectionsDoc } from "./stdlib-text";
 import { jsonBuildingDoc, jsonDoc, jsonNestedDoc, jsonReadingDoc, jsonValuesDoc } from "./stdlib-json";
 import { jsonDecodingDoc } from "./stdlib-json-decode";
+import { jsonNamesDoc } from "./stdlib-json-names";
 import { bytesDoc } from "./stdlib-bytes";
 import {
   argumentsDoc, cliDoc, commandsDoc, fileInfoDoc, filesDoc, foldersDoc, readingDoc, watchDoc, writingDoc,
@@ -138,5 +139,6 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/json/reading": jsonReadingDoc,
   "standard-library/json/building": jsonBuildingDoc,
   "standard-library/json/decoding-into-a-type": jsonDecodingDoc,
+  "standard-library/json/json-names": jsonNamesDoc,
   "standard-library/bytes": bytesDoc,
 };

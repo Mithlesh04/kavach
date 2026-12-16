@@ -7,6 +7,7 @@ import { SrcRef } from "@/components/src-ref";
 import { VerifyBlock } from "@/components/verify-block";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- Dicts ----------
 
@@ -103,6 +104,22 @@ export const makeMapDoc: LessonDoc = {
         <C>values()</C> give lists, in the order the keys were first added:
       </P>
       <Ex name="maps/duplicate-key" />
+      <H2>From two dicts: merge</H2>
+      <P>
+        <C>a.merge(b)</C> gives a new dict with the keys of both. Where both have a key, <C>b</C>&apos;s value is
+        kept, so settings a person gave go over the defaults:
+      </P>
+      <Ex name="maps/merge" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>a</C>&apos;s keys come first, in their order, then those only <C>b</C> has.</li>
+        <li><C>a</C> and <C>b</C> stay as they were. To change a dict in a <C>let</C>, write <C>a = a.merge(b)</C>; Python&apos;s <C>update</C> is an error that says so.</li>
+        <li>The new dict has no limit, whatever limits <C>a</C> and <C>b</C> have.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" label="spec 14.2 · dicts" />
+        <SrcRef file="tests/conformance/14-standard-library/dict-merge-keeps-the-others-values.kav" label="merge, tested" />
+      </div>
+      <H2>With a limit</H2>
       <P>
         When a dict should never hold more than <C>n</C> entries, say so in its type: <C>{"{String: Int}<max: 100>"}</C>{" "}
         makes room for all of them at once. See <Link href="/docs/collections/collections-with-a-limit/">Collections with a Limit</Link>.
@@ -230,7 +247,7 @@ export const checkSetDoc: LessonDoc = {
       <H2>Asking about every value</H2>
       <P>
         A set has the list methods that ask about every value: <C>any</C>, <C>all</C>, <C>count</C>, <C>sum</C>,{" "}
-        <C>find</C> and <C>for_each</C>, over its values in insertion order. <C>map</C> and <C>filter</C> give a new
+        <C>fold</C>, <C>find</C> and <C>for_each</C>, over its values in insertion order. <C>map</C> and <C>filter</C> give a new
         set, so equal results are kept once:
       </P>
       <Ex name="sets/methods" />
@@ -238,6 +255,34 @@ export const checkSetDoc: LessonDoc = {
         <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · sets" />
         <SrcRef file="tests/conformance/14-standard-library/sets-walk-like-lists.kav" label="any, all, sum, find, tested" />
         <SrcRef file="tests/conformance/14-standard-library/set-map-and-filter-give-sets.kav" label="map and filter, tested" />
+      </div>
+    </>
+  ),
+};
+
+export const combineSetsDoc: LessonDoc = {
+  lead: "union gives the values in either of two sets, intersection those in both, and difference those in the first only.",
+  simple: <>Take two guest lists. Who came on either day? Who came on both? Who came on Monday but not on Tuesday? Each question makes a new list from the two, and the two stay as they were.</>,
+  minutes: 2,
+  body: (
+    <>
+      <Ex name="sets/combine" />
+      <Table
+        header={["Method", "Gives", "Example", "Result"]}
+        rows={[
+          ["`a.union(b)`", "The values in `a`, in `b` or in both", "`Set.of(1, 2).union(Set.of(2, 3))`", "`Set.of(1, 2, 3)`"],
+          ["`a.intersection(b)`", "The values in both", "`Set.of(1, 2).intersection(Set.of(2, 3))`", "`Set.of(2)`"],
+          ["`a.difference(b)`", "The values of `a` that aren't in `b`", "`Set.of(1, 2).difference(Set.of(2, 3))`", "`Set.of(1)`"],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The values come in <C>a</C>&apos;s order. <C>union</C> then adds those only <C>b</C> has, in <C>b</C>&apos;s order.</li>
+        <li>Each gives a new set. <C>a</C> and <C>b</C> don&apos;t change.</li>
+        <li>The new set has no limit, even when <C>a</C> was made with <Link href="/docs/collections/collections-with-a-limit/">a limit</Link>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" label="spec 14.2 · sets" />
+        <SrcRef file="tests/conformance/14-standard-library/set-union-intersection-and-difference.kav" label="tested" />
       </div>
     </>
   ),

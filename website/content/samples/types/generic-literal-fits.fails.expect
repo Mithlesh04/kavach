@@ -1,0 +1,1 @@
+error: `is_300` uses the number `300` as a `T`, and here that is `Int8`, which holds -128 to 127 (spec 2.9)

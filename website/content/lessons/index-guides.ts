@@ -7,6 +7,8 @@ import { guideCliDoc } from "./guides-cli";
 import { guideHttpDoc } from "./guides-http";
 import { guideDataDoc } from "./guides-data";
 import { guideAgentDoc } from "./guides-agent";
+import { guidePersonDoc } from "./guides-person";
+import { guideApiAgentDoc } from "./guides-api-agent";
 import { guideTestDoc } from "./guides-test";
 import { guideTensorsDoc } from "./guides-tensors";
 import { guideCoresDoc } from "./guides-cores";
@@ -17,6 +19,8 @@ export const guideLessons: Record<string, LessonDoc> = {
   "guides/write-an-http-service": guideHttpDoc,
   "guides/read-and-write-data-files": guideDataDoc,
   "guides/build-an-agent-with-limits-and-approvals": guideAgentDoc,
+  "guides/an-agent-that-asks-a-person": guidePersonDoc,
+  "guides/an-agent-that-calls-an-http-api": guideApiAgentDoc,
   "guides/test-with-contracts-and-generated-tests": guideTestDoc,
   "guides/data-work-with-tensors": guideTensorsDoc,
   "guides/use-every-core-and-the-gpu": guideCoresDoc,

@@ -1,0 +1,13 @@
+use std.table
+
+type Sale {
+    order_id: Int as "Order ID" | "orderId"
+    item: String as "Item"
+}
+
+fn main() ! CsvError {
+    const sales = try table.parse_csv<Sale>(`Item,orderId\npen,7\nink,8\n`)
+    print(sales["order_id"])        // in code, the field's own name
+    print(sales.columns())
+    print(sales.to_csv())
+}

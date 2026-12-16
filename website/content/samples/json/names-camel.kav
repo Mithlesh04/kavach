@@ -1,0 +1,19 @@
+use std.json
+
+type Row json camel {
+    id: Int
+    user_id: Int
+    created_at_ms: Int
+    user_url: Int
+    line_2: Int
+    x_1_y: Int
+    a__b: Int
+    _id: Int
+    type_: Int
+    home_url: Int as "homeURL"      // `as` wins over `json camel`
+}
+
+fn main() {
+    const row = Row(id: 1, user_id: 2, created_at_ms: 3, user_url: 4, line_2: 5, x_1_y: 6, a__b: 7, _id: 8, type_: 9, home_url: 10)
+    print(json.stringify(row, indent: 2))
+}

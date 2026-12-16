@@ -1,0 +1,6 @@
+use std.tensor
+
+fn main() {
+    const prices: [Decimal<digits: 6, places: 2>] = [19.99, 5.50]
+    print(tensor.of(prices))
+}

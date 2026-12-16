@@ -1,0 +1,14 @@
+use std.compress
+
+fn main() ! CompressError {
+    const lines = [`one soda\n`, `two muffins\n`, `one soda\n`]
+    let packed = Bytes([])
+    for line in lines {
+        packed += compress.deflate_piece(line.bytes(), 6)
+    }
+    packed += Bytes([3, 0])     // the end of the stream
+    const whole = try compress.decode(packed, Format.Deflate)
+    print(whole.text() ?? "")
+    const first = compress.crc32("one ".bytes(), 0)
+    print(compress.crc32("soda".bytes(), first) == compress.crc32("one soda".bytes(), 0))
+}

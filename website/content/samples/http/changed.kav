@@ -1,0 +1,17 @@
+use std.http
+
+/// Saves an order; `tag` names the version there is now.
+fn save(r: Request) -> Response {
+    const tag = `"v2"`
+    if let stop = http.changed(r, tag) {
+        return stop
+    }
+    http.text(200, "saved")
+}
+
+fn main() {
+    for read in [`"v2"`, `"v1"`] {
+        const r = http.call(save, "PUT", "/orders/7", headers: [Header(name: "if-match", value: read)])
+        print(`read {read}: {r.status}`)
+    }
+}

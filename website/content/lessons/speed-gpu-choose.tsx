@@ -99,11 +99,12 @@ export const gpuChooseDoc: LessonDoc = {
         <li>The list is in main memory. A list already in one GPU&apos;s memory is worked on there.</li>
         <li>Two or more GPUs can take the work. A GPU still opening doesn&apos;t hold it up: it opens meanwhile and takes parts of later work.</li>
         <li>A program ends only once no GPU is still opening, waiting at most 10 seconds. Ending while a GPU driver is still opening a device could leave the program hanging. So a short program may end up to one GPU&apos;s opening time later. A GPU still opening after those 10 seconds is left behind, and the program ends at once.</li>
-        <li>The work is big enough to pay for moving the data: about a second of the CPU&apos;s time, with enough work for each item moved. Once each GPU has done some work, its measured speed decides whether a split ends sooner.</li>
+        <li>The work is big enough to pay for moving the data: about a second of the CPU&apos;s time, with enough work for each item moved. Once each GPU has done some work, its measured speed decides whether a split ends sooner. On the <SrcRef file="benchmarks/gpu/README.md" label="benchmark laptop" />, the slower GPU inside the processor didn&apos;t help: after one split, the fast one worked alone.</li>
       </ul>
       <P>
         The best GPU takes the first items, the next GPU the next ones, each part as long as that GPU&apos;s speed. The
-        parts run at once, and their results come back as one list, in order. They are exactly the results one GPU, or
+        parts run at once, and their results come back as one list, in order. That list is in main memory: it doesn&apos;t
+        stay on a GPU for a later <C>map</C>. The results are exactly what one GPU, or
         the CPU, gives: each item is worked out by the same <C>gpu fn</C>, on its own. A GPU that fails during its part
         hands it to the next one, or to the CPU.
       </P>

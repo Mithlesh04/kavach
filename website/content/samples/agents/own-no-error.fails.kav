@@ -1,0 +1,7 @@
+capability Email {
+    fn send(to: String)
+}
+
+fn main() {
+    Email.send("anna@example.com")
+}

@@ -131,13 +131,18 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/cancel-cleanup" />
       <P>
         A panic runs them too, as it stops the task: see{" "}
-        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. The one exception is a
+        <Link href="/docs/errors/panics/containing-a-panic/">Containing a panic</Link>. The values drop in the order they
+        do when functions return: the innermost call&apos;s first, and in each call the last made first. Each{" "}
+        <C>drop</C> runs to its end. No cancel or time limit stops a wait in it, so one that waits long keeps the task
+        that long. The one exception is a
         cancelled <C>spawn process</C> task: its process ends at once, so no <C>drop</C> in it runs (
         <Link href="/docs/concurrency/how-tasks-run/#a-process-of-its-own">A process of its own</Link>).
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/09-concurrency/cancelled-tasks-run-their-cleanup.kav" label="tested" />
         <SrcRef file="tests/conformance/09-concurrency/cancelled-tasks-drop-at-once.kav" label="native code too, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-cancelled-tasks-values-drop-last-made-first.kav" label="the order, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-drop-that-waits-in-a-cancelled-task-runs-to-its-end.kav" label="to its end, tested" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" label="spec 9.6 · timeouts and cancellation" />

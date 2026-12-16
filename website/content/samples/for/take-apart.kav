@@ -1,0 +1,29 @@
+type Address {
+    city: String
+}
+
+type Book {
+    title: String
+    price: Int
+    shop: Address
+}
+
+type Total {
+    total: Int
+}
+
+fn main() {
+    for [name, role = "guest"] in [["Anna", "admin"], ["Liam"]] {
+        print(`{name ?? "?"}: {role}`)
+    }
+    const books = [Book(title: "Emma", price: 12, shop: Address(city: "Berlin"))]
+    for { title, price: cost, shop: { city } } in books {
+        print(`{title}: {cost} euros in {city}`)
+    }
+    for (region, { total }) in {"north": Total(total: 120), "south": Total(total: 80)} {
+        print(`{region}: {total}`)
+    }
+    for [first, ...rest] in [[1, 2, 3], [4]] {
+        print(first ?? 0, rest)
+    }
+}

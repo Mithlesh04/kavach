@@ -1,0 +1,8 @@
+check
+run src/main.kav pay --id 1 --amount 400
+run src/main.kav send --id 2 --amount 7000
+approve Cashier-2-1 --as maria
+run src/main.kav resume
+run src/main.kav desk --id 3 --amount 8000 --answer no
+run src/main.kav desk --id 4 --amount 60000
+test --seed 7

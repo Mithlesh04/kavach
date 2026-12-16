@@ -2,6 +2,7 @@ $ kavach run src/main.kav send
 started
 the program ends while the refund waits
 approval needed by finance: Payments.refund(order: 1, amount: 900) (request Refunder-1-1): kavach approve Refunder-1-1 --as <name>, or kavach deny
+Refunder stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav again
 started
 waiting: Refunder-1-1

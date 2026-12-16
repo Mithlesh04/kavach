@@ -1,0 +1,5 @@
+// `**` is used on numbers that are `Decimal`s only because of where the result goes.
+fn main() {
+    const kilo: Decimal = 2 ** 10
+    print(kilo)
+}

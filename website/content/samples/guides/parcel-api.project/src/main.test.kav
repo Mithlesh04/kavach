@@ -1,0 +1,29 @@
+use carrier.{Label}
+
+type PaperCarrier: Carrier {
+    fn book(self, order_id: Int, item: String, grams: Int) -> Label {
+        Label(tracking: `T{order_id}`)
+    }
+}
+
+test "a light parcel is booked" uses Carrier {
+    const bot = Shipper.start(Carrier: PaperCarrier())
+    assert (try bot.ship(1, "book", 400)) == "T1"
+}
+
+test "the warehouse decides about heavy ones" uses Carrier approvals: [no] {
+    const bot = Shipper.start(Carrier: PaperCarrier())
+    const why = bot.ship(1, "desk", 25_000) catch e => `{e}`
+    assert why.contains("not approved by warehouse")
+}
+
+test "the API client reads each answer" uses Carrier, Clock, Env, Net with Env = fake(vars: {"CARRIER_KEY": "made-up-key"}) {
+    const listener = try net.listen("127.0.0.1:0")
+    const seen: Seen = Shared({:})
+    const _server = spawn http.serve(listener, r => fake_carrier.answer(r, seen))
+    const bot = try start(`http://{listener.address()}`)
+    assert (try bot.ship(1, "book", 400)) == "T1"
+    assert (try bot.ship(2, "busy", 400)) == "T2"
+    const broken = bot.ship(3, "broken", 400) catch e => `{e}`
+    assert broken == "Down(status: 500)"
+}

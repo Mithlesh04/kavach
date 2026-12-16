@@ -1,0 +1,34 @@
+use std.json
+
+type Account json camel {
+    user_id: Int
+}
+
+type User {
+    user_id: Int
+}
+
+fn show(e: JsonError) {
+    match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`at "{p.path}": {p.expected}`)
+            }
+        }
+        _ => print(e),
+    }
+}
+
+fn account(text: String) {
+    const _a = json.decode<Account>(text) catch e => return show(e)
+}
+
+fn user(text: String) {
+    const _u = json.decode<User>(text) catch e => return show(e)
+}
+
+fn main() {
+    account("{}")
+    account(`\{"userId": "x"}`)
+    user(`\{"userId": 1}`)         // User gives no JSON name
+}

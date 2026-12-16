@@ -1,0 +1,4 @@
+fn main() {
+    const sizes = [2, 3, 4]
+    print(sizes.reduce((product, n) => product * n, 1))
+}

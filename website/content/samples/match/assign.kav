@@ -1,0 +1,14 @@
+type Event = Add(amount: Int) | Show | Stop
+
+fn main() {
+    let total = 0
+    let done = false
+    for event in [Event.Add(amount: 5), Event.Show, Event.Add(amount: 2), Event.Stop] {
+        match event {
+            Event.Add(amount) => total += amount
+            Event.Show => print(`so far: {total}`)
+            Event.Stop => done = true
+        }
+    }
+    print(total, done)
+}

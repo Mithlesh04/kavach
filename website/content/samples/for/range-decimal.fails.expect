@@ -1,0 +1,1 @@
+error: `price` is a `Decimal`, and `n` is an `Int`: a value keeps its number type. Convert the whole number (a fraction that dividing whole numbers lost before doesn't come back): `price * Decimal(n)` (spec 2.1)

@@ -1,0 +1,4 @@
+fn main() {
+    const word = "hello"
+    print(word[0] == "he")
+}

@@ -1,0 +1,3 @@
+Invalid(problems: [JsonProblem(path: "", expected: "a field `userId` (`user_id`); the data has `user_id`: write `user_id: … as \"userId\" | \"user_id\"` to read both, or decode with `unknown: JsonUnknown.Ignore` to skip it")])
+User(user_id: none)
+User(user_id: 2)

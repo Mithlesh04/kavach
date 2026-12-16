@@ -1,0 +1,21 @@
+use std.http
+
+fn answer(r: Request) -> Response {
+    http.websocket(r, ws => {
+        const words: [Bytes] = ["one soda, ".bytes(), "two muffins, ".bytes(), "no tea".bytes()]
+        try ws.send_pieces(words, text: true)
+        try ws.send_text("anything else?")
+    }, compress: true)
+}
+
+fn main() ! Error {
+    try http.test_server(answer, s => {
+        const ws = try http.websocket_connect(s.url.replace("http:", "ws:"), compress: true)
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Text(text) => print(text),
+                WsMessage.Binary(data) => print(`{data.len()} bytes`),
+            }
+        }
+    })
+}

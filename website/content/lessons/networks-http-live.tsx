@@ -25,7 +25,7 @@ const socketTable = () => {
   if (!first || !control) throw new Error("spec 14.11.6: no tables of http.websocket");
   // The control table says what a handshake and a close take in full, so its rows win.
   const own = first.rows.filter((r) => !/http\.websocket|ws\.close/.test(r[0]));
-  return { header: first.header, rows: [...control.rows, ...own].map((r) => r.map((c) => c.replace(" (above)", ""))) };
+  return { header: first.header, rows: [...control.rows, ...own].map((r) => r.map((c) => c.replace(/ \(above\)| \(\*[^*]+\*, below\)/g, ""))) };
 };
 
 export const httpSocketsDoc: LessonDoc = {
@@ -44,6 +44,7 @@ export const httpSocketsDoc: LessonDoc = {
         <li><C>ws.receive()</C> gives the next message, <C>WsMessage.Text</C> or <C>WsMessage.Binary</C>, or <C>none</C> once the other end closed, so <C>?? break</C> ends the loop.</li>
         <li>A request that isn&apos;t a WebSocket gets 400.</li>
         <li>Pings are answered without the program seeing them.</li>
+        <li>A session that panics ends alone: its connection closes, and the server goes on. So does an event feed.</li>
         <li>One task may <C>receive</C> while other tasks send on the same WebSocket. Sends take turns, in the order they asked, and each writes its whole message, so two messages never mix on the wire. Receiving is for one task at a time.</li>
       </ul>
       <H2>Events</H2>
@@ -52,6 +53,11 @@ export const httpSocketsDoc: LessonDoc = {
         <C>EventSource</C>. Each line of the data becomes a <C>data:</C> line:
       </P>
       <Ex name="http/events" />
+      <P>
+        A line break in an event&apos;s name or id would let text from outside add events of its own. So one there is a
+        compile error when the text is known, and a panic otherwise:
+      </P>
+      <Ex name="http/events-line.fails" />
       <P>
         A Kavach program reads such a stream with <C>http.event_source</C>: see{" "}
         <Link href="/docs/networks/http/reading-events/">Reading events</Link>.
@@ -84,10 +90,34 @@ export const httpSocketsDoc: LessonDoc = {
         <C>ws.heard_ms()</C> is when anything last came from it. One task pings while another receives:
       </P>
       <SpecCode file={SOCKETS_FILE} number="14.11.6" text="fn keep_alive" />
+      <H2>How long to wait</H2>
+      <P>
+        <C>ws.receive()</C> waits 30 seconds, and fails with <C>TimedOut</C> when nothing at all comes in that time.{" "}
+        <C>wait:</C> sets another time. The WebSocket goes on as it was, so you can simply call <C>receive</C> again:
+      </P>
+      <Ex name="http/ws-wait" />
+      <ul className={list}>
+        <li>A ping, a pong or a part of a message counts as something. A part that came is kept for the next <C>receive</C>.</li>
+        <li>Use <C>wait:</C>, not <C>.timeout(d)</C>: that one cancels the task that reads, and loses what it had read.</li>
+        <li>A send has 30 seconds to go out too, or its own <C>wait:</C>. When the other end doesn&apos;t read, the send fails with <C>TimedOut</C> and the connection is closed, as half a message may be out.</li>
+      </ul>
+      <H2>A message in pieces, and compressed</H2>
+      <P>
+        <C>ws.send_pieces</C> sends one message from a stream: a file, or a model&apos;s answer as it comes. Each piece
+        goes out at once, and the other end&apos;s <C>receive</C> gives the whole message. With <C>compress: true</C>{" "}
+        on both ends, messages can also go compressed. The program reads the same text either way:
+      </P>
+      <Ex name="http/ws-pieces" />
+      <ul className={list}>
+        <li><C>text: true</C> makes the message text; without it, it is bytes.</li>
+        <li>Another task&apos;s message waits until the last piece is out.</li>
+        <li>When only one end asks for compression, messages go as they are. Browsers offer it by themselves. A message under 128 bytes, or one that wouldn&apos;t come out smaller, is never compressed.</li>
+        <li>Compression is off by default. It costs time for each message, and a secret sent in one message with text an attacker chose can be guessed from its size.</li>
+      </ul>
       <H2>Every function</H2>
       <Table header={socketTable().header} rows={socketTable().rows} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A message larger than <C>max_body_bytes</C> closes the socket with status 1009.</li>
+        <li>A message larger than <C>max_body_bytes</C> closes the socket with status 1009, also one that only grows past it when unpacked. Text that isn&apos;t UTF-8 closes it with 1007, and a frame that breaks the protocol with 1002. <C>receive</C> then fails and says why.</li>
         <li>A WebSocket or an event stream counts as a connection, not as a request in flight.</li>
         <li>Over HTTP/2 and HTTP/3 neither is offered yet: such a request gets 501.</li>
       </ul>
@@ -99,6 +129,12 @@ export const httpSocketsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/http-websocket-close-codes-reach-the-other-end.kav`} label="closing, tested" />
         <SrcRef file={`${TESTS}/http-websocket-origins-are-checked.kav`} label="origins, tested" />
         <SrcRef file={`${TESTS}/http-websocket-pings-are-heard.kav`} label="pings, tested" />
+        <SrcRef file={`${TESTS}/websocket-waits-have-deadlines.kav`} label="waits, tested" />
+        <SrcRef file={`${TESTS}/websocket-pieces-go-as-one-message.kav`} label="pieces, tested" />
+        <SrcRef file={`${TESTS}/websocket-messages-are-compressed-when-both-agree.kav`} label="compression, tested" />
+        <SrcRef file={`${TESTS}/websocket-breaks-of-the-protocol-close-it.kav`} label="broken frames, tested" />
+        <SrcRef file={`${TESTS}/http-text-in-an-event-never-adds-a-line.kav`} label="events, tested" />
+        <SrcRef file="docs/decisions/0303-websocket-compression-message-by-message.md" label="decision 0303" />
         <SrcRef file="docs/decisions/0092-websockets-and-server-sent-events.md" label="decision 0092" />
       </div>
     </>
@@ -173,7 +209,7 @@ export const httpTestingDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TESTING_FILE}`} label="spec 14.11.9 · testing handlers" />
         <SrcRef file="stdlib/http/testing.kav" line={28} symbol="pub fn call" />
-        <SrcRef file="stdlib/http/testing.kav" line={51} symbol="pub fn test_server" />
+        <SrcRef file="stdlib/http/testing.kav" symbol="pub fn test_server" />
         <SrcRef file={`${TESTS}/http-call-runs-a-handler-without-a-socket.kav`} label="http.call, tested" />
         <SrcRef file={`${TESTS}/http-test-server-serves-while-its-block-runs.kav`} label="http.test_server, tested" />
       </div>

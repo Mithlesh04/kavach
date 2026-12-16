@@ -1,0 +1,17 @@
+/// The port the shop listens on: 80 when nothing says otherwise.
+fn port() -> Int uses Env {
+    const text = reveal(env("SHOP_PORT") catch _ => return 80)
+    Int(text) catch _ => 80
+}
+
+test "the port comes from the environment" uses Env with Env = fake(vars: {"SHOP_PORT": "3000"}) {
+    assert port() == 3000
+}
+
+test "a port that isn't a number" uses Env with Env = fake(vars: {"SHOP_PORT": "web"}) {
+    assert port() == 80
+}
+
+test "the next test starts empty" uses Env {
+    assert port() == 80
+}

@@ -1,0 +1,1 @@
+error: `stars` is an `Int<range: 1..=5>`, and `count` is an `Int`: both sides have one type, as a range checks its results. Convert the range: `Int(stars) + count` (spec 2.1)

@@ -23,6 +23,14 @@ const stuck = fileFigure("tools/cli/src/main.rs", /"(error: \{name\} has run for
   .replace("{}", "N")
   .replace("{}", "M");
 
+/** What a test block's `env(name)` reads (spec 11.8). */
+const TEST_ENV: [write: string, finds: string][] = [
+  ["uses Env", "only the variables kavach test --env gives"],
+  ['uses Env with Env = fake(vars: {"SHOP_PORT": "3000"})', "the variables the test sets, then those --env gives"],
+  ["uses Env with Env = fake", "made-up ones: each name is either not set, or set to generated text"],
+  ["uses Env with Env = real", "the real environment, as a running program does"],
+];
+
 export const testBlocksDoc: LessonDoc = {
   lead: "A test block checks a story of several steps that contracts can't express.",
   simple: <>Some checks are a little story: first do this, then that, then look at the result. A <C>test</C> block writes down such a story, for what contracts alone can&apos;t describe.</>,
@@ -36,7 +44,9 @@ export const testBlocksDoc: LessonDoc = {
       </P>
       <P>
         When an <C>assert</C> on <C>==</C>, <C>!=</C>, <C>&lt;</C>, <C>&gt;</C>, <C>&lt;=</C> or <C>&gt;=</C> fails,
-        it shows both sides, each worked out once, so you see what the code gave without adding a <C>print</C>:
+        it shows both sides, each worked out once, so you see what the code gave without adding a <C>print</C>.
+        A side made from a <Link href="/docs/agents/secrets/errors-and-panics/">secret</Link> shows as{" "}
+        <C>&lt;secret&gt;</C>:
       </P>
       <Ex name="testing/assert-sides.test" />
       <SrcRef file="tests/conformance/11-testing/a-failing-assert-shows-both-sides.kav" label="both sides, tested" />
@@ -87,8 +97,8 @@ export const testBlocksDoc: LessonDoc = {
       </P>
       <Ex name="testing/test-uses.fails" />
       <P>
-        Say what the test needs with <C>uses</C>. A test given <C>Fs</C>, <C>Net</C>, <C>Env</C> or <C>Clock</C>{" "}
-        reaches the real one. Add <C>with Fs = fake</C> to get an empty file system in memory instead, never full,
+        Say what the test needs with <C>uses</C>. A test given <C>Fs</C>, <C>Net</C> or <C>Clock</C> reaches
+        the real one. Add <C>with Fs = fake</C> to get an empty file system in memory instead, never full,
         so nothing the test writes reaches the disk:
       </P>
       <Ex name="testing/test-uses.test" />
@@ -97,8 +107,52 @@ export const testBlocksDoc: LessonDoc = {
         <li>A test can also hand in its own implementation of a capability the program declares: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>. It answers the calls of the test and of the tasks it spawns. An agent keeps the implementations it was started with.</li>
       </ul>
       <P>
-        <C>with Net = fake</C>, <C>with Env = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
+        <C>with Net = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
       </P>
+      <H2>A test&apos;s environment is empty</H2>
+      <P>
+        A test given <C>Env</C> sees none of the machine&apos;s{" "}
+        <Link href="/docs/tools/environment-variables/">environment variables</Link>. So a key on your machine never
+        reaches a test by chance, and the test gives the same result everywhere. Reading a variable that isn&apos;t
+        there fails, and the error says how to set it:
+      </P>
+      <Ex name="testing/env-empty.test" />
+      <P>A test sets its own with <C>{"with Env = fake(vars: {…})"}</C>, for this test only:</P>
+      <Ex name="testing/env-vars.test" />
+      <P>The four ways to choose what a test sees:</P>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[460px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-line text-muted">
+              <th className="py-2 pr-4 font-medium">After the test&apos;s name</th>
+              <th className="py-2 font-medium">What <C>env(name)</C> finds</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TEST_ENV.map(([write, finds]) => (
+              <tr key={write} className="border-b border-line align-top">
+                <td className="py-2 pr-4"><C>{write}</C></td>
+                <td className="py-2">{finds}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A variable the test sets wins over <C>kavach test --env</C>, which still gives those the test doesn&apos;t name.</li>
+        <li>A <C>.env</C> file and <C>[env.vars]</C> aren&apos;t read for an empty environment.</li>
+        <li>The values are <Link href="/docs/agents/secrets/">secrets</Link> when <C>env</C> reads them, as real ones are. Use made-up ones.</li>
+        <li>A name no variable can have, such as <C>MY PORT</C>, is a panic.</li>
+        <li>The tasks the test spawns see the same variables.</li>
+      </ul>
+      <P>A test that must read the real environment asks for it, with no flag needed:</P>
+      <Ex name="testing/env-real.test" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · a test's environment" />
+        <SrcRef file="tests/conformance/11-testing/a-tests-environment-is-empty.kav" label="empty, tested" />
+        <SrcRef file="tests/conformance/11-testing/a-test-may-set-its-own-variables.kav" label="its own variables, tested" />
+        <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-real-environment.kav" label="the real one, tested" />
+      </div>
       <H2>Devices are always fake</H2>
       <P>
         A test never reaches the machine&apos;s devices. A test given <C>Clipboard</C>, <C>Window</C>, <C>Input</C>,{" "}
@@ -115,18 +169,18 @@ export const testBlocksDoc: LessonDoc = {
       </ul>
       <P>
         Real devices are tried only by running a program. <C>ask</C> is the other way round: in a <C>test</C> block
-        it gets generated answers, as in a generated test, so a test never calls a model by chance. Only <C>Ai</C> takes{" "}
-        <C>real</C> (<Link href="#asking-a-real-model">below</Link>):
+        it gets generated answers, as in a generated test, so a test never calls a model by chance. Only{" "}
+        <C>Ai</C> (<Link href="#asking-a-real-model">below</Link>) and <C>Env</C> take <C>real</C>:
       </P>
       <Ex name="testing/real-disk.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · devices are fake" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · devices are fake" />
         <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-clipboard.kav" label="fake clipboard, tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-window.kav" label="fake window, tested" />
         <SrcRef file="tests/conformance/11-testing/ask-in-a-test-gets-generated-answers.kav" label="ask, tested" />
-        <SrcRef file="tests/conformance/11-testing/only-ai-takes-real.kav" label="only Ai is real, tested" />
+        <SrcRef file="tests/conformance/11-testing/only-ai-and-env-take-real.kav" label="only Ai and Env take real, tested" />
       </div>
       <H2>Scripted AI answers</H2>
       <P>
@@ -139,12 +193,13 @@ export const testBlocksDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>An answer must be a valid <C>T</C> of its <C>ask</C>, checked as a model&apos;s answer is. One that isn&apos;t is a panic that names the answer and the type.</li>
         <li>An <Link href="/docs/agents/ask/usage-and-cost/"><C>ai.ask_full</C></Link> takes the next answer too, as its <C>value</C>.</li>
-        <li><C>Window</C>, <C>System</C> and <C>Ai</C> are the only fakes that take arguments.</li>
+        <li>An <C>ask</C> in a task the test spawns takes its answer from the same list.</li>
+        <li><C>Window</C>, <C>System</C>, <C>Ai</C> and <C>Env</C> are the only fakes that take arguments.</li>
       </ul>
       <P>An <C>ask</C> after the last answer is a panic, so the test fails:</P>
       <Ex name="testing/ai-answers-out.test" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={38} label="spec 11.8 · scripted answers" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · scripted answers" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-gives-scripted-answers.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-answers-must-fit.kav" label="must fit, tested" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-answers-run-out.kav" label="running out, tested" />
@@ -160,7 +215,7 @@ export const testBlocksDoc: LessonDoc = {
         <li>A skipped test neither passed nor failed, and the exit code ignores it.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={37} label="spec 11.8 · --real-ai" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · --real-ai" />
         <SrcRef file="tests/conformance/11-testing/a-test-asking-a-real-model-is-skipped.kav" label="tested" />
       </div>
       <H2>Answering approvals</H2>
@@ -176,7 +231,7 @@ export const testBlocksDoc: LessonDoc = {
         <li>Without <C>approvals:</C> there is no one to ask, so the call is refused.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={39} label="spec 11.8 · approvals" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · approvals" />
         <SrcRef file="tests/conformance/11-testing/approvals-are-answered-in-order.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/approvals-left-unused-fail-the-test.kav" label="answers left, tested" />
         <SrcRef file="tests/conformance/11-testing/approvals-that-run-out-fail-the-test.kav" label="answers run out, tested" />

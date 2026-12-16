@@ -1,0 +1,28 @@
+// A small carrier to try the agent against. The item decides its answer.
+
+use carrier.{Booking, Label}
+use std.http
+use std.json
+use std.time
+
+/// How often each item was asked for.
+pub type Seen = Shared<{String: Int}>
+
+pub fn answer(r: Request, seen: Seen) -> Response uses Clock {
+    if r.header("authorization") != "Bearer made-up-key" {
+        return http.text(401, "who are you?")
+    }
+    const booking = http.read_json<Booking>(r) catch e => return http.text(400, `{e}`)
+    const item = booking.item
+    const times = seen.update(s => s.merge({[item]: (s[item] ?? 0) + 1}))[item] ?? 0
+    if item == "broken" or (item == "busy" and times < 3) {
+        return http.text(if item == "busy" { 429 } else { 500 }, "not now")
+    }
+    if item == "slow" {
+        time.sleep(10.seconds)
+    }
+    if item == "odd" {
+        return http.json_response(200, json.of((trackin: 7)))
+    }
+    http.json_response(200, json.of(Label(tracking: `T{booking.order_id}`)))
+}

@@ -1,0 +1,9 @@
+✓ test "with no port given, the shop uses 80"
+✗ test "the shop has a key"
+    failed with error environment variable `SHOP_KEY` is not set: a test's environment is empty. Set it for this test with `with Env = fake(vars: {"SHOP_KEY": "…"})` after the test's `uses`, fill it with `kavach test --env SHOP_KEY=…`, or write `with Env = real` to read the real one (spec 11.8)
+1 passed, 1 failed
+seed 7
+✓ port  1 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  env-empty.kav:2   port

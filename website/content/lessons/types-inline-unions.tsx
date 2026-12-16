@@ -86,6 +86,12 @@ export const inlineUnionsDoc: LessonDoc = {
       </P>
       <Ex name="types/inline-union-json" />
       <P>
+        For records, the first member that has every field of the object wins. When none has them all, it is the first
+        that fits with the other fields skipped:
+      </P>
+      <Ex name="types/inline-union-json-fields" />
+      <SrcRef file={`${TESTS}/json-an-inline-union-prefers-the-member-with-every-field.kav`} label="every field first, tested" />
+      <P>
         Two members that look the same in JSON, as <C>Int | Int32</C>, can&apos;t be told apart when reading, so{" "}
         <C>json.decode</C> refuses them when compiling. A <C>Json</C> member takes whatever the others don&apos;t.
       </P>

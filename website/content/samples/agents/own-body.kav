@@ -1,0 +1,24 @@
+type EmailError = NotSent | BadAddress
+
+capability Email {
+    fn send(to: String, text: String) ! EmailError uses Console {
+        if to.is_empty() {
+            fail EmailError.BadAddress
+        }
+        print(`to {to}: {text}`)
+    }
+}
+
+agent Helper {
+    can Email.send
+
+    on greet(to: String, name: String) ! Error {
+        try Email.send(to, `Hello, {name}`)
+    }
+}
+
+fn main() {
+    const helper = Helper.start()
+    helper.greet("anna@example.com", "Anna") catch e => print(`failed: {e}`)
+    helper.greet("", "Liam") catch e => print(`failed: {e}`)
+}

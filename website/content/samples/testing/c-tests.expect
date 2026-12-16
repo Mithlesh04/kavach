@@ -5,8 +5,9 @@ $ kavach test --seed 7
 ✓ test "the rates are fetched"
 SHOP_MODE: 8080
 ✓ test "the shop's mode is read"
-  not run: test "the real mode": uses the real Env, which a native test may not reach: give it `with Env = fake`
-5 passed, 0 failed, 1 not run
+✓ test "the shop is open"
+  not run: test "the real table": uses the real Fs, which a native test may not reach: give it `with Fs = fake`
+6 passed, 0 failed, 1 not run
 seed 7
 0 functions   0 ✓   0 ✗   0 weakly tested
   not generated: erf: a C function, which runs only in native code (10.7)

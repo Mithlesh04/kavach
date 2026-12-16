@@ -1,0 +1,15 @@
+use std.json
+
+type User json camel {
+    user_id?: Int
+}
+
+fn main() ! JsonError {
+    const old = `\{"user_id": 1}`                       // written before `json camel` was
+    match json.decode<User>(old) {
+        ok(u) => print(u)
+        err(e) => print(e)
+    }
+    print(try json.decode<User>(old, unknown: JsonUnknown.Ignore))
+    print(try json.decode<User>(`\{"userId": 2, "user_id": 1}`))
+}

@@ -1,0 +1,4 @@
+fn main() {
+    const cents = 110
+    print(cents * 1.1)
+}

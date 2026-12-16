@@ -31,11 +31,12 @@ export function Streams() {
       <P>
         A <C>for chunk in fs.chunks(path, size)</C> loop with pieces of 1 MB or more reads ahead: in a native program,
         the next piece is read on a helper thread while the loop works on this one. There is nothing to write. A{" "}
-        <Cell text={measured()} />, on Windows. Each row ran {runs()}, reading ahead off and on in turns, in ms:
+        <Cell text={measured()} />, on Windows, with{" "}
+        <C>KAVACH_GPU=on</C>. Each row ran {runs()}, reading ahead off and on in turns, in ms:
       </P>
       <Table header={streams().header} rows={streams().rows} wrapFirst />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The file was already in the system&apos;s cache, so the disk was as fast as it gets. A file read from the disk itself isn&apos;t measured.</li>
+        <li>The file was already in the system&apos;s cache, so the disk was as fast as it gets. Reading ahead isn&apos;t measured on a file read from the disk itself.</li>
         <li>The gain on the 200 steps is larger than the disk&apos;s share of the time explains, and that isn&apos;t understood yet.</li>
       </ul>
       <P>
@@ -120,6 +121,10 @@ export const gpuSumsDoc: LessonDoc = {
     <>
       <P>There is nothing to write. In a compiled program, a loop of this shape goes on while the GPU works:</P>
       <Ex name="gpu/sums-in-a-loop.native" />
+      <P>
+        These chunks hold two numbers each, so the sample runs on the CPU. With big chunks the <C>map</C>s{" "}
+        <Link href="/docs/speed/gpu/cpu-or-gpu/#how-big-is-big-enough">go to the GPU</Link>, and the loop no longer waits.
+      </P>
       <P>The loop goes on when all of this holds:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A statement like <C>total += xs.map(f).sum(g)</C> sets the total, with <C>sum</C>, <C>min</C> or <C>max</C> of a list a GPU <C>map</C> or <C>filter</C> made.</li>
@@ -130,7 +135,7 @@ export const gpuSumsDoc: LessonDoc = {
       <H2>Only the time changes</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each statement still runs once for each round, in order, with its checks, before any code after the loop. So <C>total</C> is right whenever it can be read.</li>
-        <li>A few rounds&apos; work may be under way at once, fewer for big chunks.</li>
+        <li>At most two rounds&apos; work is under way at once, fewer when their lists would take over 1 GB of GPU memory.</li>
         <li>
           Only the moment of a panic shows. If a statement overflows, the code after it in the loop, and later rounds,
           may have run by then, as for a <C>map</C> that doesn&apos;t wait.

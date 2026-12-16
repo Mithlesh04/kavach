@@ -46,6 +46,11 @@ export const deprecateDoc: LessonDoc = {
         <C>half_of((a + b) * 2)</C>, never <C>half_of(a + b * 2)</C>. A parameter the call leaves out stands for its
         default.
       </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The <C>fix</C> itself goes in parentheses beside an operator: with <C>fix n - 1</C>, <C>10 - before(5)</C> becomes <C>10 - (5 - 1)</C>.</li>
+        <li>A number keeps its type: with <C>fix n / 2</C> and <C>n: Decimal</C>, <C>half(1)</C> becomes <C>Decimal(1) / 2</C>, as <C>1 / 2</C> is 0.</li>
+        <li>A call stays as it is, with its warning, when the new code would not do the same. That is so when an argument that calls something would run twice, never or in another order, when a name in the <C>fix</C> is another variable there, or when a comment inside the call would be lost.</li>
+      </ul>
       <H2>Only before a function</H2>
       <P>Today only functions can be deprecated. Anywhere else, <C>deprecated</C> is an error:</P>
       <Ex name="tools/deprecated-where.fails" />

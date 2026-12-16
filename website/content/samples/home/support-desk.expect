@@ -1,0 +1,19 @@
+$ kavach test --seed 7
+refunded 1800 cents on order 1042
+✓ test "a small refund goes through"
+✓ test "a customer can't talk the AI past the limit"
+2 passed, 0 failed
+seed 7
+✓ send_back  200 cases
+✓ TestBank.refund  200 cases
+2 functions   2 ✓   0 ✗   2 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  src/main.kav:12   send_back
+  src/main.test.kav:3   TestBank.refund
+  not generated: Payments.refund: a capability's own body, which never runs in a test (8.2)
+SupportDesk   200 scenarios   ✓
+  ✓ limit Payments.refund: cents > 0 and cents <= 200_00: 186 calls allowed, 299 refused
+  ✓ limit Payments.refund: sum(cents) <= 1_000_00 per day: 186 calls allowed, 0 refused
+  ✓ approve Payments.refund when cents > 50_00 by "finance": 14 approved, 16 rejected, 14 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

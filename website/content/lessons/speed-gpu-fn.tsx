@@ -32,7 +32,7 @@ export const gpuFnDoc: LessonDoc = {
               ["Float32, Int32, UInt32, Bool", "Float, Int and other 64-bit types", "GPUs compute 32-bit numbers fast: consumer NVIDIA GPUs run 64-bit floats at 1/64 of the speed, and WebGPU's shading language has none"],
               ["those types, and records and tuples of 1 to 16 of them, as parameters and result", "text, lists, dicts, pointers", "each GPU thread holds a few fixed-size numbers; it can't make or grow a value in memory"],
               ["const, let, =, if/else, while, for over 0..n, return", "for over a list, match, try, recursion", "a GPU has no call stack, and nothing a thread could loop over but its own numbers"],
-              ["+ - * / % and comparisons; ** on Float32", "print, debug, capabilities (files, network, AI)", "thousands of threads run at once, cut off from the outside world"],
+              ["+ - * / %, comparisons, and, or, not; & | ^ ~ << >> on whole numbers; ** on Float32", "print, debug, capabilities (files, network, AI)", "thousands of threads run at once, cut off from the outside world"],
               ["Float32(n), Int32(x); abs, min, max, clamp, as methods or math.abs(x) …; math.sqrt, floor, ceil, round, trunc, sign, pow, fma, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, sinh, cosh, tanh, asinh, acosh, atanh, exp, exp2, ln, log2, smoothstep, mix; std.vec's Float32 types; on a random.Key: fold with a UInt32, uniform and normal of Float32", "a function that isn't a gpu fn, other std modules, math that is for the CPU only", "the compiler can only translate what it has checked follows these rules"],
             ].map(([ok, no, why]) => (
               <tr key={ok} className="border-b border-line align-top">

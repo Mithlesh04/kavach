@@ -1,0 +1,17 @@
+use std.compress
+use std.fs
+use std.http
+
+fn log(r: Request) -> Response uses Fs.read {
+    http.compressed(r, http.file("sales.txt") catch _ => return http.text(404, "no such file"))
+}
+
+fn main() ! Error {
+    const sales = `one soda, one muffin\n`.repeat(10_000)
+    try fs.write_text("sales.txt", sales)
+    const r = http.call(log, "GET", "/log", headers: [Header(name: "accept-encoding", value: "gzip")])
+    print(r.header("content-encoding") ?? "not compressed")
+    print(`content-length: {r.header("content-length") ?? "none"}`)
+    print(`smaller: {r.body.len() < sales.len()}`)
+    print(`the same text: {(try compress.decode(r.body, Format.Gzip)) == sales.bytes()}`)
+}

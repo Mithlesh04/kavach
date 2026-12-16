@@ -19,6 +19,12 @@ export const mathDoc: LessonDoc = {
     <>
       <Ex name="math/functions" />
       <P>Start the file with <C>use std.math</C>, then call each function as <C>math.name(…)</C>.</P>
+      <P>
+        A whole number written in the code fits the functions of floats: <C>math.sqrt(4)</C>. An <C>Int</C> variable
+        doesn&apos;t, so convert it. Why: <Link href="/docs/basics/data-types/mixing-numbers/">Mixing numbers</Link>.
+      </P>
+      <Ex name="math/whole-written" />
+      <SrcRef file="docs/spec/14-standard-library/05-math.md" label="spec 14.5 · whole numbers" />
     </>
   ),
 };
@@ -195,6 +201,7 @@ export const roundingDoc: LessonDoc = {
         <li><C>2.675</C> is held as a little less, so it rounds to <C>2.67</C>.</li>
         <li>A <Link href="/docs/basics/data-types/decimal/">Decimal</Link> holds the amount as written, so <C>price.round(2)</C> is <C>2.68</C>. Use one for money.</li>
         <li><C>places</C> below 0 panics, as for a <C>Decimal</C>.</li>
+        <li>The result is a number, so its zeros at the end aren&apos;t kept. To show <C>4.50</C>, write <C>price.text(places: 2)</C>: see <Link href="/docs/basics/strings/numbers-as-text/">Numbers as text</Link>.</li>
         <li>It is for the CPU only: a <C>gpu fn</C> can call <C>math.round(x)</C>, but not with <C>places</C> or <C>even:</C> (below).</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
@@ -216,7 +223,7 @@ export const roundingDoc: LessonDoc = {
         <li>It is for the CPU only: a <C>gpu fn</C> that calls it is a compile error, as the GPU&apos;s language has no such function.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/05-math.md" line={11} label="spec 14.5 · round(x, even: true)" />
+        <SrcRef file="docs/spec/14-standard-library/05-math.md" label="spec 14.5 · round(x, even: true)" />
         <SrcRef file="compiler/kir/src/rt_op/ops/text.ops" line={49} symbol="math.round" />
         <SrcRef file="tests/conformance/14-standard-library/math-round-half-to-even.kav" label="tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-has-no-round-half-to-even.kav" label="not in a gpu fn, tested" />

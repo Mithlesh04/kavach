@@ -1,0 +1,19 @@
+use std.http
+
+fn export(r: Request) -> Response uses Net {
+    const page = Shared(0)
+    const next = () => {
+        const n = page.update(n => n + 1)
+        if n > 3 {
+            return none
+        }
+        `page {n}\n`.bytes()
+    }
+    Response(status: 200, headers: [], body: `orders\n`.bytes(), stream: http.pieces(next))
+}
+
+fn main() ! Error {
+    try http.test_server(export, s => {
+        print((try http.get(s.url)).body.text() ?? "")
+    })
+}

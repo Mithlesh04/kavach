@@ -1,0 +1,15 @@
+use std.json
+
+type User {
+    user_id: Int as "userId" | "user_id"
+}
+
+fn main() ! JsonError {
+    print(try json.decode<User>(`\{"userId": 7}`))      // new data
+    print(try json.decode<User>(`\{"user_id": 7}`))     // old data
+    print(json.stringify(User(user_id: 7)))             // written with the first name
+    match json.decode<User>(`\{"userId": 7, "user_id": 8}`) {
+        ok(u) => print(u)
+        err(e) => print(e)                              // both at once
+    }
+}

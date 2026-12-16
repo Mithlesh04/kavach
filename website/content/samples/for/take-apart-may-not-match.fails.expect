@@ -1,0 +1,1 @@
+error: this pattern may not match, so it can't go in `const`, `let`, `for` or `if let`: use `match` (spec 1.12)

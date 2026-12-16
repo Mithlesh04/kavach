@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { C } from "@/components/inline-code";
+import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, P } from "./parts";
 
@@ -18,6 +19,21 @@ export const inoutDoc: LessonDoc = {
         new value goes back into <C>count</C>. The variable must be a <C>let</C>:
       </P>
       <Ex name="functions/inout-const.fails" />
+      <H2>The variable must hold what comes back</H2>
+      <P>
+        The function may put any value of the parameter&apos;s type in it. So a variable of a narrower type is
+        refused, even when its value fits on the way in. Here 80 + 30 would be outside 0 to 100:
+      </P>
+      <Ex name="functions/inout-narrower.fails" />
+      <P>
+        The same goes for a <C>String&lt;max: 4&gt;</C> given to an <C>inout</C> <C>String</C>, and an <C>Int</C>{" "}
+        given to an <C>inout</C> <C>Int?</C>. Give a copy of the wider type instead, and take back what fits.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/03-functions.md" label="spec 3.9 · what comes back" />
+        <SrcRef file="tests/conformance/02-types/a-range-is-never-given-to-an-inout-int.kav" label="ranges, tested" />
+        <SrcRef file="tests/conformance/03-functions/inout-takes-no-narrower-type.kav" label="other types, tested" />
+      </div>
       <H2>When the function fails after changing it</H2>
       <P>
         Here <C>withdraw</C> takes the money out first and checks afterwards. The second call fails after{" "}

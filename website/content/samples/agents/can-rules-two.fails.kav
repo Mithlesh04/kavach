@@ -1,0 +1,14 @@
+capability Email {
+    fn send(to: String)
+}
+
+agent Greeter {
+    can Ai, Email.send { count <= 2 per day }
+
+    on welcome(to: String) ! Error {
+        try Email.send(to)
+    }
+}
+
+fn main() {
+}

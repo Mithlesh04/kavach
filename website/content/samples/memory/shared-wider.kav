@@ -1,0 +1,11 @@
+fn sign(note: Shared<String>) {
+    note.update(n => n + ", Anna")
+}
+
+fn main() {
+    const code: String<max: 4> = "soda"
+    const note: Shared<String> = Shared(code)
+    sign(note)
+    print(note.get())
+    print(code)
+}

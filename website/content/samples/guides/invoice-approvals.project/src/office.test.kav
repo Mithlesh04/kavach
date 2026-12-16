@@ -1,0 +1,10 @@
+test "only a person with the key gets in" uses Approvals {
+    const r = http.call(r => answer(r, "made-up-key"), "GET", "/requests")
+    assert r.status == 401
+}
+
+test "a request that doesn't wait can't be answered" uses Approvals {
+    const signed_in = [http.bearer("made-up-key")]
+    const r = http.call(r => answer(r, "made-up-key"), "POST", "/requests/Cashier-9-9", headers: signed_in, body: `\{"approved": true}`.bytes())
+    assert r.status == 409
+}

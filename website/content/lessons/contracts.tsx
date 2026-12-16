@@ -154,7 +154,7 @@ export const invariantDoc: LessonDoc = {
         <SrcRef file="docs/spec/07-contracts.md" label="spec 7.3 · a value whose invariant may not hold" />
         <SrcRef file="tests/conformance/07-contracts/try-makes-a-value-whose-invariant-may-not-hold.kav" label="tested" />
         <SrcRef file="tests/conformance/07-contracts/a-value-made-in-the-fields-still-panics.kav" label="fields still panic, tested" />
-        <SrcRef file="compiler/checker/src/failures.rs" line={224} symbol="fn checked_construction" label="defined in the checker" />
+        <SrcRef file="compiler/checker/src/failures.rs" symbol="fn checked_construction" label="defined in the checker" />
       </div>
     </>
   ),
@@ -385,7 +385,8 @@ export const fakesDoc: LessonDoc = {
       <P>
         <C>Env</C> is a fake too: <C>env(name)</C> reads no real variable. Each name is decided the first time a case
         reads it: not set, so the call fails, or set to generated text (empty, a word, a number, a URL or{" "}
-        <C>true</C>). It stays that way for the rest of the case, and is a secret, as a real one is.
+        <C>true</C>). It stays that way for the rest of the case, and is a secret, as a real one is. In a{" "}
+        <C>test</C> block the environment is <Link href="/docs/errors/testing/test-blocks/#a-test-s-environment-is-empty">empty</Link> instead.
       </P>
       <SrcRef file="tests/conformance/11-testing/env-fake-stays-the-same-in-a-case.kav" label="Env fake, tested" />
       <H2>What else each fake does</H2>

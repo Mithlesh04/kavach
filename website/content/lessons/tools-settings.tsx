@@ -180,6 +180,15 @@ export const envDoc: LessonDoc = {
           reads a variable, under <C>kavach run</C> and <C>kavach test</C> as in a built program, and ends the
           program with exit code 2. A program that never calls <C>env</C> never sees it.
         </li>
+        <li>
+          The file is UTF-8 text. Any other kind, such as the UTF-16 that <C>&gt;</C> writes in Windows PowerShell 5, is
+          an error that says so.
+        </li>
+        <li>
+          <C>kavach build</C> writes its copy to <C>.kavach/bin/.env</C>, beside the program. It never replaces a{" "}
+          <C>.env</C> there that it didn&apos;t write: the build stops and says so, or, when that file is the
+          project&apos;s own, the program reads it.
+        </li>
         <li>Another file: <C>--env-file &lt;path&gt;</C>, or <C>file</C> in <C>[env]</C>. A dependency&apos;s <C>.env</C> is never read.</li>
       </ul>
       <CodeBlock code={specBlockWith(SPEC("13-environment-variables.md"), "10.13", "[env]")} file="kavach.toml" lang="toml" />
@@ -212,6 +221,11 @@ export const envDoc: LessonDoc = {
         <li>the <C>.env</C> file.</li>
       </ol>
       <P>So the place a built program runs always has the last word.</P>
+      <P>
+        A <C>test</C> block is apart: it sees only what <C>--env</C> gives, so a test never finds a key by chance. It
+        sets its own variables, which win over <C>--env</C>, or asks for the real environment: see{" "}
+        <Link href="/docs/errors/testing/test-blocks/#a-test-s-environment-is-empty">a test&apos;s environment</Link>.
+      </P>
       <H2>Built programs</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>kavach build</C> copies the file, with <C>[env.vars]</C> and <C>--env</C> written into it, beside the executable: <C>.kavach/bin/.env</C>. Its values are never compiled in, since an executable is shared and copied. <C>--no-env-file</C> builds without one.</li>
@@ -269,6 +283,7 @@ export const editionsDoc: LessonDoc = {
         <li>Packages on different editions work together in one program.</li>
         <li>Editions come out rarely, every few years, and only with a tool that upgrades code to the new one.</li>
         <li><C>2026</C> is the first and, so far, the only edition.</li>
+        <li>A package that names no edition counts as <C>2026</C>, so a later edition never changes it.</li>
       </ul>
       <P>An edition Kavach doesn&apos;t have is an error that names the ones it has:</P>
       <CodeBlock code={edition.files[0].code} file="kavach.toml" lang="toml" output={edition.output} outcome="refused" />

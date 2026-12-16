@@ -137,7 +137,7 @@ export const fastDoc: LessonDoc = {
         <li><strong className="text-ink">Moved, not copied.</strong> When a value is used for the last time, it is handed over instead of copied.</li>
         <li><strong className="text-ink">Shared and counted.</strong> A large value is shared inside, with a count of who holds it. The compiler removes most count updates while compiling.</li>
         <li><strong className="text-ink">Copied only on change.</strong> A value is copied only when it is changed while someone else still holds it. If nobody else does, it is changed in place. So <C>text += part</C> or <C>items.push(x)</C> in a loop copies only what is added, not the whole value each time.</li>
-        <li><strong className="text-ink">Chains fused into one loop.</strong> A chain such as <C>xs.map(f).filter(g).sum(h)</C> may run as one loop that builds no list between its steps. Its value is the one the steps give in turn, over the list as it was when the chain ran.</li>
+        <li><strong className="text-ink">Chains fused into one loop.</strong> A chain such as <C>xs.map(f).filter(g).sum(h)</C> runs as one loop that builds no list between its steps, when its functions only compute. Other chains may run step by step, as written. Its value is the one the steps give in turn, over the list as it was when the chain ran.</li>
       </ol>
       <P>
         <strong className="text-ink">No optimization changes what a program does.</strong> Moving, sharing, changing
@@ -236,11 +236,17 @@ export const fastDoc: LessonDoc = {
           Short text follows the same idea inside a list: in a built program, text of up to 15 bytes is kept right in
           the list&apos;s item, with no object and no count.
         </li>
+        <li>
+          So do small records: in a built program, a list of records with up to 8 fields, all numbers,{" "}
+          <C>Bool</C>s or <C>Char</C>s, keeps the fields themselves in the list, with no object for each record. A
+          record type with a <C>drop</C> is the exception.
+        </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/06-memory.md" label="spec 6.1 · where values live" />
         <SrcRef file="runtime/native/src/heap.rs" label="the 24-byte header" />
         <SrcRef file="runtime/native/src/text_items.rs" label="short text in a list" />
+        <SrcRef file="docs/architecture/flat-lists.md" label="records in a list" />
       </div>
       <P>What others say, if you want to read more:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -358,7 +364,8 @@ export const arenasDoc: LessonDoc = {
       <Ex name="memory/arena-tasks" />
       <P>
         A function&apos;s leftover tasks are <Link href="/docs/concurrency/tasks-never-leak/">cancelled</Link> when it
-        returns; an arena&apos;s are waited for, as their work is usually what the arena is for.
+        returns; an arena&apos;s are waited for, as their work is usually what the arena is for. When the task the arena
+        runs in is itself cancelled, the arena&apos;s tasks are cancelled too, not waited for.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/06-memory.md" label="spec 6.3 · arenas" />
@@ -366,6 +373,7 @@ export const arenasDoc: LessonDoc = {
         <SrcRef file="tests/conformance/06-memory/arena-return-and-fail-copy-their-value-out.kav" label="return and fail, tested" />
         <SrcRef file="tests/conformance/06-memory/arena-copied-parts-may-leave.kav" label="what may be assigned out, tested" />
         <SrcRef file="tests/conformance/06-memory/arena-built-text-cannot-escape.kav" label="built text, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-cancelled-arena-cancels-its-tasks.kav" label="a cancelled arena, tested" />
       </div>
     </>
   ),
@@ -413,7 +421,7 @@ export const unsafeDoc: LessonDoc = {
         <C>same</C> has no <C>unsafe</C>, as it only compares two addresses and reads no memory:
       </P>
       <CodeBlock code={held.files[0].code} file="src/main.kav" output={held.output} />
-      <SrcRef file="docs/spec/06-memory.md" line={335} symbol="itself is written anywhere" label="spec 6.4 · Ptr outside unsafe" />
+      <SrcRef file="docs/spec/06-memory.md" line={336} symbol="itself is written anywhere" label="spec 6.4 · Ptr outside unsafe" />
       <H2>Every operation</H2>
       <Table header={pointerOps().header} rows={pointerOps().rows} />
       <P>Two methods work on the address itself, for memory laid out in bytes:</P>
@@ -424,7 +432,7 @@ export const unsafeDoc: LessonDoc = {
         Under <C>kavach run</C>, the interpreter stops at the first pointer operation, <C>alloc</C> too, as a panic
         does, with exit code 101, and its message says to run with <C>kavach run --native</C>.
       </Note>
-      <SrcRef file="docs/spec/06-memory.md" line={405} label="spec 6 · pointers under kavach run" />
+      <SrcRef file="docs/spec/06-memory.md" line={406} label="spec 6 · pointers under kavach run" />
     </>
   ),
 };

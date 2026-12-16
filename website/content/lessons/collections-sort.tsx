@@ -81,10 +81,10 @@ export const sortingDoc: LessonDoc = {
           </thead>
           <tbody>
             {[
-              ["Whole numbers and Char, under 512 items", "a comparison sort (Rust's unstable sort, a quicksort variant)", "for a short list, counting digits costs more than comparing; equal whole numbers can't be told apart, so keeping their order doesn't matter"],
-              ["Whole numbers and Char, 512 items or more", "a radix sort, 8 bits of each number at a time", "a few passes over the list instead of n × log n comparisons; bits that are the same in every number are skipped"],
+              ["Whole numbers, Bool and Char, under 512 items", "a comparison sort (Rust's unstable sort, a quicksort variant)", "for a short list, counting digits costs more than comparing; equal whole numbers can't be told apart, so keeping their order doesn't matter"],
+              ["Whole numbers, Bool and Char, 512 items or more", "a radix sort, 8 bits of each number at a time", "a few passes over the list instead of n × log n comparisons; bits that are the same in every number are skipped"],
               ["… 65,536 items or more", "first split by the top 8 bits into 256 buckets", "each bucket is small enough to sort inside the processor's cache, where memory is fastest"],
-              ["… 1,048,576 items or more", "the buckets are sorted on all cores at once", "the buckets don't depend on each other, so the result is the same in any order"],
+              ["… 1,048,576 items or more", "the buckets are sorted on up to 8 cores at once", "the buckets don't depend on each other, so the result is the same in any order"],
               ["Floats, text, Decimal, BigInt, tuples", "a stable merge sort (Rust's standard sort)", "these need comparing (NaN, text by code point), and equal items, like 0.0 and -0.0, keep their order"],
               ["sort_by", "the keys are worked out once each, then sorted with the stable merge sort", "your key function runs once per item, not once per comparison, and equal keys keep their order"],
             ].map(([what, how, why]) => (

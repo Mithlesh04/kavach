@@ -39,6 +39,7 @@ export const durableDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The journal records each event, then the result of each capability call, then that the handler finished.</li>
         <li>At <C>start</C>, every event that never finished runs again from the beginning.</li>
+        <li>A program that ends while events are unfinished says so on standard error, such as <C>RefundBot stopped with 1 event unfinished: it goes on when the agent starts again</C>.</li>
         <li>A call already in the journal gives its recorded result without running: there is no second <C>[pay]</C> line, so the refund is paid once.</li>
         <li>The first call not in the journal, the email, runs for real.</li>
         <li>
@@ -100,7 +101,9 @@ export const durableDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>
           A handler&apos;s clock reads (<C>time.now_ms()</C>, <C>today()</C>, <C>now()</C>) go in the journal, so a
-          run after a crash sees the same time and makes the same calls.
+          run after a crash sees the same time and makes the same calls. The machine&apos;s zone, which{" "}
+          <C>today()</C> uses, is read again, so a handler that keeps a date uses{" "}
+          <Link href="/docs/standard-library/time/#time-zones">a named zone</Link>.
         </li>
         <li>
           <C>time.sleep</C> records when the wait ends. After a restart it waits only for what is left, and never more
@@ -151,6 +154,24 @@ export const durableDoc: LessonDoc = {
           next start, until it is set aside.
         </li>
       </ul>
+      <H2>Calls made at the same time</H2>
+      <P>
+        A handler can make several calls at once, each in a task of its own with <C>spawn</C>. While the program runs,
+        nothing changes. But if it stops before that event ends, the event can&apos;t go on by itself: the calls may have
+        ended in another order, so Kavach couldn&apos;t tell which call got which answer. At the next start the event is
+        set aside at once, with a message on standard error and in the audit log, for a person to check what was done.
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>If an event must go on after a restart, make its calls one after another.</li>
+        <li>
+          Calls under way at the same time in one event can have the same <C>agents.call_key()</C>, and a service that drops
+          repeated keys could then drop a real call. So there too, make them one after another.
+        </li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" label="spec 8.5 · an event whose tasks made calls" />
+        <SrcRef file="docs/vision/version-1.md" label="a limit of version 1.0" />
+      </div>
       <H2>One program per agent</H2>
       <P>
         An agent with a state file or a journal keeps them in its folder, and the program that starts it locks the

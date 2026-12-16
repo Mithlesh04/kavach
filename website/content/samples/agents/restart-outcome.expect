@@ -1,10 +1,10 @@
 $ kavach run src/main.kav crash
-
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav
 started
 Bot finished after a restart: event #1 of request: ok 7
 $ kavach run src/main.kav crash
-
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav decline
 started
 Bot finished after a restart: event #1 of request: ok 7

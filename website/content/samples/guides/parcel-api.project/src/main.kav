@@ -1,0 +1,67 @@
+// An agent that books parcels through a carrier's HTTP API.
+
+use carrier.{Carrier, HttpCarrier}
+use fake_carrier
+use fake_carrier.{Seen}
+use std.cli
+use std.http
+use std.net
+
+agent Shipper {
+    settings AgentSettings(audit: Audit())
+
+    can Carrier.book {
+        grams <= 30_000
+        count <= 200 per hour
+        approve when grams > 20_000 by "warehouse"
+    }
+
+    on ship(order_id: Int, item: String, grams: Int) -> String ! Error {
+        const label = try Carrier.book(order_id, item, grams)
+        label.tracking
+    }
+}
+
+type Command =
+    | Serve(port: Int = 8099)
+    | Ship(item: String = "book", grams: Int = 400, order: Int = 1)
+    | Demo
+
+fn start(url: String) -> Shipper ! Error uses Env {
+    Shipper.start(Carrier: HttpCarrier(url: url, api_key: try env("CARRIER_KEY")))
+}
+
+fn show(bot: Shipper, order: Int, item: String, grams: Int) uses Carrier, Console {
+    match bot.ship(order, item, grams) {
+        ok(tracking) => print(`{item}: {tracking}`)
+        err(e) => print(`{item}: {e}`)
+    }
+}
+
+/// The fake carrier and the agent in one program: every kind of answer.
+fn demo() ! Error uses Carrier, Clock, Console, Env, Net {
+    const listener = try net.listen("127.0.0.1:0")
+    const seen: Seen = Shared({:})
+    const server = spawn http.serve(listener, r => fake_carrier.answer(r, seen))
+    const bot = try start(`http://{listener.address()}`)
+    for (i, item) in ["book", "busy", "broken", "odd", "slow"].enumerate() {
+        show(bot, i + 1, item, 400)
+    }
+    show(bot, 9, "anvil", 31_000)
+    server.cancel()
+}
+
+fn main() ! Error {
+    match try cli.parse<Command>() {
+        Command.Serve(port) => {
+            print(`fake carrier on 127.0.0.1:{port}`)
+            const seen: Seen = Shared({:})
+            try http.serve(try net.listen(`127.0.0.1:{port}`), r => fake_carrier.answer(r, seen))
+        }
+        Command.Ship(item, grams, order) => {
+            const url = reveal(env("CARRIER_URL") catch "http://127.0.0.1:8099")
+            show(try start(url), order, item, grams)
+        }
+        Command.Demo => try demo()
+    }
+}

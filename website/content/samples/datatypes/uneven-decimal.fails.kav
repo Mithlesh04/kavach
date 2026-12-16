@@ -1,0 +1,7 @@
+fn vat(price: Decimal) -> Decimal {
+    price * (18 / 100)
+}
+
+fn main() {
+    print(vat(200))
+}

@@ -1,7 +1,7 @@
 import type { LessonDoc } from "@/lib/chapter";
 import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc } from "./networks-http";
 import { httpCompressionDoc, httpCookiesDoc, httpCorsDoc, httpFilesDoc } from "./networks-http-answers";
-import { httpAroundDoc, httpProxyDoc } from "./networks-http-client";
+import { httpAroundDoc, httpJarDoc, httpProxyDoc } from "./networks-http-client";
 import { httpFormsDoc, httpUrlsDoc } from "./networks-http-forms";
 import { httpEventSourceDoc, httpSocketsDoc, httpTestingDoc } from "./networks-http-live";
 import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
@@ -12,6 +12,7 @@ export const httpLessons: Record<string, LessonDoc> = {
   "networks/http": httpDoc,
   "networks/http/calling-an-api": httpCallDoc,
   "networks/http/redirects-and-retries": httpAroundDoc,
+  "networks/http/kept-cookies": httpJarDoc,
   "networks/http/proxies": httpProxyDoc,
   "networks/http/urls-in-parts": httpUrlsDoc,
   "networks/http/serving": httpServeDoc,

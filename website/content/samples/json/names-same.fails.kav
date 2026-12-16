@@ -1,0 +1,8 @@
+type Item {
+    item_id: Int as "itemId"
+    id: Int as "itemId"
+}
+
+fn main() {
+    print(Item(item_id: 1, id: 2))
+}

@@ -1,0 +1,9 @@
+fn main() {
+    const row = (7, [12, 40])
+    const (id, [low = 0, high = 0]) = row
+    print(id, low, high)
+
+    const entries: [(String, Int)] = []
+    const [(name, count) = ("nobody", 0)] = entries
+    print(name, count)
+}

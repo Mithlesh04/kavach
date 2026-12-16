@@ -80,7 +80,7 @@ export const memoryErrorDoc: LessonDoc = {
       </P>
       <Ex name="errors/memory-only.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/exprs.rs" line={23} symbol="MemoryError" label="the one error left unhandled" />
+        <SrcRef file="compiler/checker/src/failures.rs" symbol="MemoryError" label="the one error left unhandled" />
         <SrcRef file={`${TESTS}/an-unhandled-memory-error-is-a-panic.kav`} label="a panic, tested" />
         <SrcRef file={`${TESTS}/only-a-memory-error-may-go-unhandled.kav`} label="only MemoryError, tested" />
         <SrcRef file={`${TESTS}/methods-work-on-an-unhandled-memory-error-calls-value.kav`} label="its value, tested" />

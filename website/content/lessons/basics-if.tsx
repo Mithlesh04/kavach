@@ -177,9 +177,20 @@ export const matchDoc: LessonDoc = {
       <P>In a loop, <C>break</C> stops the loop and <C>continue</C> goes on to the next round:</P>
       <Ex name="match/leave-loop" />
       <P>200 stops the loop, so 7 is never added, and -3 is skipped: 5 + 10 is 15.</P>
+      <H2>An arm that sets a variable</H2>
+      <P>
+        An arm may run an assignment, with <C>=</C>, <C>+=</C> or another of them, and needs no braces around it:
+      </P>
+      <Ex name="match/assign" />
+      <P>
+        Such an arm gives no value. So where the <C>match</C>&apos;s value is used, an arm like it is a compile error:
+      </P>
+      <Ex name="match/assign-value.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.3 · match" />
-        <SrcRef file="tests/conformance/04-control-flow/a-match-arm-may-leave.kav" label="its conformance test" />
+        <SrcRef file="tests/conformance/04-control-flow/a-match-arm-may-leave.kav" label="an arm that leaves, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/a-match-arm-may-run-an-assignment.kav" label="an assignment, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/a-match-used-for-its-value-has-no-assignment.kav" label="no value, tested" />
       </div>
     </>
   ),
@@ -209,6 +220,9 @@ export const patternsDoc: LessonDoc = {
         <li>A union variant matches its own case: <Link href="/docs/types/records/">records and unions</Link> show it.</li>
         <li><C>s: String</C> matches a member of an <Link href="/docs/types/unions/inline-unions/">inline union</Link> by its type, and <C>_: Int</C> without a name.</li>
       </ul>
+      <P>A range is a pattern for every number type, fractions included: <C>0..10</C> matches 9.5 of a <C>Decimal</C>.</P>
+      <Ex name="match/range-fractions" />
+      <SrcRef file="tests/conformance/04-control-flow/a-range-pattern-takes-every-number-type.kav" label="tested" />
       <P>A range of characters works as a range of numbers does. Characters are ordered by their Unicode code points:</P>
       <Ex name="match/char-range" />
       <SrcRef file="tests/conformance/04-control-flow/a-range-of-characters-is-a-pattern.kav" label="tested" />
@@ -237,6 +251,18 @@ export const patternsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/04-control-flow/match-covers-nested-variants.kav" label="nested variants, tested" />
         <SrcRef file="tests/conformance/04-control-flow/match-on-an-optional-may-list-its-variants.kav" label="optionals, tested" />
+      </div>
+      <H2>Every mix of parts</H2>
+      <P>
+        To match two values at once, put them in a tuple. The arms cover it when, between them, they cover every mix
+        of its parts. The same goes for a record&apos;s fields:
+      </P>
+      <Ex name="match/tuple-mix" />
+      <P>Leave one mix out, and the compiler names it:</P>
+      <Ex name="match/tuple-mix.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/04-control-flow/a-match-covers-tuples-between-its-arms.kav" label="every mix, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/a-match-names-the-tuple-it-misses.kav" label="the missing mix, tested" />
       </div>
       <H2>Fields by position or by name</H2>
       <P>

@@ -1,0 +1,7 @@
+fn main() {
+    const bill: Decimal = 2
+    const share = bill / 3
+    print(share)             // 18 places, and the rest cut off
+    print(share.round(2))    // rounded once, here
+    print(bill / 4)          // ends sooner: the fewest places
+}

@@ -1,1 +1,1 @@
-error: there are no implicit number conversions: expected `Int`, found `Float`; convert with `Int(…)`
+error: `whole` is an `Int`, and `real` is a `Float`: a value keeps its number type, or an exact total could turn into an inexact float unseen. Convert it where that is meant: `Float(whole) == real` (spec 2.1)

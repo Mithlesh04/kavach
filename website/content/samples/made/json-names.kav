@@ -1,0 +1,13 @@
+use std.json
+
+type User json camel {
+    user_id: Int
+    nick_name?: String
+    secret password: String
+}
+
+fn main() ! JsonError {
+    const anna = User(user_id: 1, nick_name: "ann", password: "s3cret")
+    print(json.stringify(anna.without(password)))
+    print(try json.decode<User only user_id>(`\{"userId": 3}`))
+}

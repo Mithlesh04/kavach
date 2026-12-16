@@ -148,11 +148,17 @@ export const optionalReadDoc: LessonDoc = {
         the chain too. Write <C>?.</C> again only where the next value may be missing as well, as <C>order</C> below:
       </P>
       <Ex name="types/optionals-whole-chain" />
+      <P>
+        A <C>?.</C> on a value that is never missing is a compile error, and the message shows the chain to write. Here{" "}
+        <C>trim()</C> always gives a <C>String</C>, so the second <C>?.</C> has nothing to check:
+      </P>
+      <Ex name="types/optionals-extra-chain.fails" />
       <P>An operator such as <C>??</C>, <C>with</C> and <C>.unwrap()</C> end the chain: they work on the optional it gives.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0285-question-dot-covers-its-chain.md" label="decision 0285" />
         <SrcRef file="tests/conformance/02-types/question-dot-covers-the-rest-of-its-chain.kav" label="the whole chain, tested" />
         <SrcRef file="tests/conformance/02-types/unwrap-ends-a-question-dot-chain.kav" label="unwrap ends it, tested" />
+        <SrcRef file="tests/conformance/02-types/a-question-dot-on-a-value-never-missing-is-an-error.kav" label="a ?. too many, tested" />
       </div>
       <H2>On a line of its own</H2>
       <P>

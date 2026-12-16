@@ -1,1 +1,1 @@
-error: there are no implicit number conversions: expected `Decimal`, found `Float`; convert with `Decimal(…)`
+error: `rate` is a `Float`: `const rate = 1.5` has no type, so it keeps its number's own. Write the type there: `const rate: Decimal = 1.5` (spec 1.7)

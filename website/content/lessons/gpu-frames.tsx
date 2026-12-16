@@ -63,13 +63,14 @@ export function FramesFindings() {
   const opening = saidIn(/waits about ([\d,]+) ms for the GPU to open/);
   const frame = saidIn(/frames take about [\d,]+ ms, ([\d.]+) ms each/);
   const rest = saidIn(/frames take about ([\d,]+) ms, [\d.]+ ms each/);
+  const light = saidIn(/Without `KAVACH_GPU=on` the program takes (about [\d,]+ ms)/);
+  const beside = saidIn(/after a first frame, 300 frames take Kavach ([\d–]+) ms with `KAVACH_GPU=on`/);
+  const cudaBeside = saidIn(/300 frames take Kavach [\d–]+ ms with `KAVACH_GPU=on`, CUDA ([\d–]+) ms/);
   const kernel = saidIn(/300 frames of Kavach's own kernel take ([\d–]+) ms/);
   const vector = saidIn(/as one `vec4<f32>` takes ([\d–]+) ms/);
   const outside = saidIn(/The other (\d+) ms of the \d+ is the last line inside the timer/);
   const readBack = saidIn(/and the read ([\d–]+) ms/);
   const vec4Gain = saidIn(/frames took [\d–]+ ms against [\d–]+ ms, ([\d–]+)% less/);
-  const cuda = msOf("CUDA");
-  const cudaOpening = saidIn(/Opening the GPU takes CUDA ([\d,]+) ms/);
   return (
     <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
       <li>
@@ -78,16 +79,20 @@ export function FramesFindings() {
         After that, a frame takes the GPU {frame} ms, and one C++ core {Math.round((one / 300) * 10) / 10} ms.
       </li>
       <li>
-        <strong className="text-ink">CUDA&apos;s frames take {cuda} ms, Kavach&apos;s about {rest}.</strong> Both write
+        <strong className="text-ink">The GPU row was run with <C>KAVACH_GPU=on</C>.</strong> Without it, this light step
+        runs on the CPU while the GPU opens, then moves over, and the program takes {light}.
+      </li>
+      <li>
+        <strong className="text-ink">CUDA&apos;s frames are faster.</strong> Run side by side after a first frame, the 300 frames
+        took CUDA {cudaBeside} ms and Kavach {beside}. Both write
         each particle back where it was, so the particles can stay in the GPU&apos;s fast memory from frame to frame.
         Kavach does it when nothing but the <C>map</C> holds the list, as in <C>ps = ps.map(step)</C>; a list another
         variable still holds is never written over. Run on its own, the GPU code Kavach makes for the step takes{" "}
         {kernel} ms for the frames, as fast as the same written by hand. Written by hand to read each particle as one
         block of four numbers, it takes {vector} ms. So Kavach now sends a record of four 32-bit fields to the GPU as one
         such block, in and out: side by side with the build before, the frames took {vec4Gain}% less time. The other{" "}
-        {outside} ms is the last line inside the timer, <C>ps[999999]</C>: it brings the whole list back from the GPU,
+        {outside} ms of Kavach&apos;s about {rest} is the last line inside the timer, <C>ps[999999]</C>: it brings the whole list back from the GPU,
         16 MB, into fresh memory the system first fills with zeros. Timed apart, that read takes {readBack} ms.
-        Opening the GPU takes CUDA {cudaOpening} ms.
       </li>
       <li>
         A <C>map</C> whose list stays on the GPU doesn&apos;t wait for the GPU to finish, so frames run back to back. A

@@ -1,0 +1,4 @@
+User(user_id: 7)
+User(user_id: 7)
+{"userId":7}
+Invalid(problems: [JsonProblem(path: "user_id", expected: "one value for `user_id`; the data has `userId` too")])

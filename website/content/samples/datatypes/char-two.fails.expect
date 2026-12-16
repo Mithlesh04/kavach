@@ -1,0 +1,1 @@
+error: expected `Char`, found `String`: a `Char` is one character, and this text has 2 (spec 2.1)

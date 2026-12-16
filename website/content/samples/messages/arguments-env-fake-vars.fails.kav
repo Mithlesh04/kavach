@@ -1,0 +1,13 @@
+// A test gives `Env`'s fake something other than its variables, `vars:`.
+fn port() -> Int uses Env {
+    const text = reveal(env("SHOP_PORT") catch _ => return 80)
+    Int(text) catch _ => 80
+}
+
+test "the shop's port" uses Env with Env = fake(port: 3000) {
+    assert port() == 3000
+}
+
+fn main() uses Env, Console {
+    print(port())
+}

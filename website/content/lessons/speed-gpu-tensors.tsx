@@ -28,6 +28,10 @@ export const gpuGroupDoc: LessonDoc = {
         with no new words to learn:
       </P>
       <Ex name="gpu/rows" />
+      <P>
+        Four rows are too few for the GPU, so this sample runs on the CPU. With a list{" "}
+        <Link href="/docs/speed/gpu/cpu-or-gpu/#how-big-is-big-enough">big enough for the GPU</Link>:
+      </P>
       <Table
         header={["Written", "On the GPU"]}
         rows={[
@@ -42,9 +46,9 @@ export const gpuGroupDoc: LessonDoc = {
       <ul className={list}>
         <li>The rows are records or tuples of <C>Int32</C>, <C>UInt32</C>, <C>Float32</C> and <C>Bool</C>, and so is the key one of these. The lambdas follow the <Link href="/docs/speed/gpu/gpu-fn/">gpu fn</Link> rules.</li>
         <li>Keys come back in the order first seen, as on the CPU.</li>
-        <li>A <C>Float32</C> sum per key is exact and rounded once, so the GPU&apos;s order of adding can&apos;t change it. A whole-number sum that could overflow is done again on the CPU, so a panic names the same line.</li>
+        <li>A <C>Float32</C> sum per key is exact and rounded once, so the GPU&apos;s order of adding can&apos;t change it. A whole-number total is an <C>Int</C>: one that leaves its items&apos; type on the GPU is worked out on the CPU.</li>
         <li>A list that is only on the CPU stays there, unless <C>KAVACH_GPU=on</C>. Otherwise the CPU does the same work, with the same result.</li>
-        <li>The result comes back to the CPU.</li>
+        <li>The result comes back to the CPU. Only a <C>filter</C> of a list of numbers leaves its result in GPU memory.</li>
         <li>On a <Link href="/docs/standard-library/tables/">Table</Link> they work the same, when all its fields are of the four types.</li>
       </ul>
       <H2>Did it run on the GPU?</H2>
@@ -81,8 +85,13 @@ export const gpuTensorsDoc: LessonDoc = {
   body: (
     <>
       <Ex name="gpu/tensors.native" />
+      <P>
+        Its <C>map</C> is too light to go to the GPU by itself, so run as it is, this program stays on the CPU. With{" "}
+        <C>KAVACH_GPU=on</C>, or numbers from a heavier <C>map</C> (
+        <Link href="/docs/speed/gpu/cpu-or-gpu/#how-big-is-big-enough">how heavy</Link>), each step works like this:
+      </P>
       <ul className={list}>
-        <li>The <C>map</C> with a <C>gpu fn</C> makes the numbers. On a machine with a GPU it can leave them in GPU memory.</li>
+        <li>The <C>map</C> with a <C>gpu fn</C> makes the numbers. Run on the GPU, it leaves them in GPU memory.</li>
         <li><C>tensor.of</C> and <C>reshape</C> move nothing: the tensor holds the same numbers, wherever they are.</li>
         <li><C>*</C>, <C>+</C>, <C>transpose</C>, <C>@</C> and <C>max</C> then run on the GPU, one after the other, with no copy between them.</li>
         <li><C>.items[0:3]</C> reads numbers, so the result comes back to the CPU here, once.</li>

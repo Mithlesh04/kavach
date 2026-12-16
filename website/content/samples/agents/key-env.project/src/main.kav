@@ -1,0 +1,10 @@
+use std.crypto
+
+fn sign(secret key: String, data: String) -> Bytes {
+    crypto.hmac_sha256(key.bytes(), data.bytes())
+}
+
+fn main() ! Error uses Env, Console {
+    const key = try env("SHOP_KEY")
+    print(sign(key, "order 7").len())
+}

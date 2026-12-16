@@ -1,0 +1,6 @@
+fn main() {
+    const total = 7
+    const people = 2
+    print(Float(total / people))
+    print(Float(total) / Float(people))
+}

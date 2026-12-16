@@ -1,0 +1,1 @@
+error: `[Int]` has no method `reduce`: Kavach's is `fold(start, (so_far, x) => …)`

@@ -1,0 +1,11 @@
+fn main() {
+    const sizes = [2, 3, 4]
+    print(sizes.fold(1, (product, n) => product * n))
+
+    const words = ["soda", "muffin", "tea"]
+    const longest = words.fold("", (best, word) => if word.len() > best.len() { word } else { best })
+    print(longest)
+
+    const empty: [Int] = []
+    print(empty.fold(1, (product, n) => product * n))
+}

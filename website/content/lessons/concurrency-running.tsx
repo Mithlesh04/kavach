@@ -155,7 +155,7 @@ export const howTasksRunDoc: LessonDoc = {
           changes. A <C>spawn cores</C> task keeps a looser order: its own lines come out in order, whole, and a line
           it prints before it sends a value, spawns a task or ends comes before what the receiver prints after that.
         </li>
-        <li>Native code runs <C>spawn cores</C> tasks on every core: <C>run --native</C> and every <C>kavach build</C>, with LLVM or with Cranelift (<C>KAVACH_BACKEND=cranelift</C>, or a program LLVM doesn&apos;t build yet). The interpreter (<C>kavach run</C>) runs them on one core, in turn, and prints the same.{" "}<SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={23} label="spec 9.8 · every core" /></li>
+        <li>Native code runs <C>spawn cores</C> tasks on every core the program may use (all of them, or fewer with <C>[run] cores</C> or <C>KAVACH_CORES</C>): <C>run --native</C> and every <C>kavach build</C>, with LLVM or with Cranelift (<C>KAVACH_BACKEND=cranelift</C>, or a program LLVM doesn&apos;t build yet). The interpreter (<C>kavach run</C>) runs them on one core, in turn, and prints the same.{" "}<SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={23} label="spec 9.8 · every core" /></li>
       </ul>
       <H2>A task that waits gives its core away</H2>
       <P>
@@ -178,13 +178,13 @@ export const howTasksRunDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_tasks.rs" line={246} symbol="fn spawn" />
         <SrcRef file="runtime/native/src/rt_workers.rs" line={22} symbol="fn count" label="a worker per core" />
-        <SrcRef file="compiler/lower/src/lower_drops.rs" line={140} symbol="fn spawns_on_cores" label="workers start at the top" />
+        <SrcRef file="compiler/lower/src/lower_drops.rs" line={140} symbol="fn spawns_on_cores" label="workers made ready at the top" />
       </div>
       <H2>Waiting for the network</H2>
       <P>
-        A thread with nothing to run looks at its sockets for a moment before it sleeps. A reply usually comes in that
-        moment, so the thread skips going to sleep and being woken. Tasks of every kind do this, and there is nothing
-        to write in your code. When the looks keep finding nothing, because replies come later than a look lasts, the
+        On Linux, a thread with nothing to run looks at its sockets for a moment (0.1 ms) before it sleeps. A reply
+        often comes in that moment, so the thread skips going to sleep and being woken. There is nothing to write in
+        your code. When the looks keep finding nothing, because replies come later than a look lasts, the
         thread gives up: it sleeps at once, and only looks again now and then. Measured on Linux in WSL, in ms, as
         ranges over several rounds:
       </P>
@@ -209,9 +209,9 @@ export const howTasksRunDoc: LessonDoc = {
           between trips.
         </li>
         <li>
-          On Windows the look on <C>spawn cores</C>, measured before it learned to give up, moved neither the time nor
-          the CPU. Plain <C>spawn</C> and giving up were not measured there on their own. What takes the time on
-          Windows is something else, not yet profiled.
+          Windows has no look. There the system wakes a sleeping thread about as soon as a look would have found the
+          reply, so the look only cost CPU, and it was taken out.{" "}
+          <SrcRef file="runtime/net/src/net/poller/idle.rs" line={29} symbol="const LOOK" />
         </li>
       </ul>
       <div><SrcRef file={ALL_CORES} label="how tasks run on all cores: every run measured" /></div>

@@ -1,0 +1,52 @@
+// The carrier, as the agent sees it, and its HTTP API.
+
+use std.agents
+use std.http
+use std.json
+use std.time
+
+pub type Label {
+    pub tracking: String
+}
+
+pub type CarrierError =
+    | Busy
+    | Down(status: Int)
+    | BadAnswer(why: String)
+    | Unreachable(why: String)
+
+pub capability Carrier {
+    fn book(order_id: Int, item: String, grams: Int) -> Label ! CarrierError
+}
+
+pub type Booking {
+    pub order_id: Int
+    pub item: String
+    pub grams: Int
+}
+
+pub type HttpCarrier: Carrier {
+    pub url: String
+    pub secret api_key: String
+
+    fn book(self, order_id: Int, item: String, grams: Int) -> Label ! CarrierError uses Net, Clock {
+        const body = json.stringify(Booking(order_id: order_id, item: item, grams: grams)).bytes()
+        // The same key when a call runs again, so nothing is booked twice.
+        const key = agents.call_key() ?? `order-{order_id}`
+        const headers = [
+            http.bearer(self.api_key),
+            Header(name: "content-type", value: "application/json"),
+            Header(name: "idempotency-key", value: key),
+        ]
+        let last = CarrierError.Busy
+        for attempt in 1..=3 {
+            const r = http.request("POST", `{self.url}/parcels`, headers: headers, body: body).timeout(3.seconds) catch e => fail CarrierError.Unreachable(why: `{e}`)
+            if r.status == 200 {
+                return json.decode<Label>(r.body.text() ?? "") catch e => fail CarrierError.BadAnswer(why: `{e}`)
+            }
+            last = if r.status == 429 { CarrierError.Busy } else { CarrierError.Down(status: r.status) }
+            time.sleep(100.ms * attempt)
+        }
+        fail last
+    }
+}

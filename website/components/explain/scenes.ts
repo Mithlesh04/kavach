@@ -3,7 +3,6 @@ import { callScene } from "./scene-call";
 import { chainScene } from "./scene-chain";
 import { channelScene } from "./scene-channel";
 import { compilerScene } from "./scene-compiler";
-import { coresLoopScene } from "./scene-cores-loop";
 import { dictLookupScene } from "./scene-dict-lookup";
 import { factorialScene } from "./scene-factorial";
 import { fileIoScene } from "./scene-file-io";
@@ -40,7 +39,6 @@ export const KIT_SCENES: Record<string, Scene> = {
   [tickerScene.id]: tickerScene,
   [channelScene.id]: channelScene,
   [spawnKindsScene.id]: spawnKindsScene,
-  [coresLoopScene.id]: coresLoopScene,
   [callScene.id]: callScene,
   [compilerScene.id]: compilerScene,
   [printScene.id]: printScene,

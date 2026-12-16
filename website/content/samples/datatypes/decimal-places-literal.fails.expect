@@ -1,1 +1,1 @@
-error: `1.234` has 3 places, and `Decimal<digits: 10, places: 2>` has 2: write it with 2 or fewer (spec 2.1)
+error: `1.234` has 3 places, and `Decimal<digits: 10, places: 2>` has 2: a number is never rounded without a word, so use a type with 3 places, or a plain `Decimal` (spec 2.1)

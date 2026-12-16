@@ -8,25 +8,26 @@ import { Terminal } from "@/components/terminal";
 import { VerifyBlock } from "@/components/verify-block";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
+import { fileFigure } from "@/lib/spec-tables";
 import { FramesFindings, FramesTable } from "./gpu-frames";
 import { Streams } from "./gpu-streams";
 import { Ex, Files, H2, Note, P, Syntax } from "./parts";
 
 const late = loadProject("gpu/late", ["src/main.kav"]);
-
+const opening = () => fileFigure("benchmarks/gpu/README.md", /waits for the GPU to open \((about \d+ ms) through Vulkan\)/);
 
 // What runs where today (spec 15, its open questions, and runtime/gpu).
 const where: [op: string, runs: string, note: React.ReactNode][] = [
-  ["list.map(f)", "the GPU, when the list is long and f does enough work", <>with <C>f</C> a <C>gpu fn</C>, or a lambda of <C>gpu fn</C> calls</>],
+  ["list.map(f)", "the GPU, when the list is long and f does enough work", <>with <C>f</C> a <C>gpu fn</C>, or a lambda of <C>gpu fn</C> calls; how long is long enough: see <Link href="/docs/speed/gpu/cpu-or-gpu/">CPU or GPU</Link></>],
   ["calling a gpu fn directly", "the CPU", <>a <C>gpu fn</C> is also an ordinary function</>],
   ["sum, min, max of Int32 or UInt32", "the GPU, when the list is already in GPU memory", <>only the result comes back; a list on the CPU stays there</>],
-  ["filter of a list already in GPU memory", "the GPU, when its items are of the four types, or records and tuples of them, and its lambda fits a gpu fn", <>kept numbers stay there, in their order; kept records and tuples come back to the CPU</>],
+  ["filter of a list already in GPU memory", "the GPU, when its items are Float32, Int32 or UInt32, or records and tuples of the four types, and its lambda fits a gpu fn", <>kept numbers stay there, in their order; kept records and tuples come back to the CPU</>],
   ["count_by, unique_by, and a sum or count per key, of a list in GPU memory", "the GPU, by the same rules", <>see <Link href="/docs/speed/gpu/filtering-and-grouping/">Filtering and grouping</Link></>],
   ["operations on a tensor in GPU memory", "the GPU, for Float32, Int32 and UInt32", <>see <Link href="/docs/speed/gpu/tensors-on-the-gpu/">Tensors on the GPU</Link></>],
   ["a slice xs[a:b:step] of a list in GPU memory", "the GPU, when the list is only there or the slice stays there too", <>a <C>map</C>, <C>filter</C>, <C>sum</C>, <C>min</C> or <C>max</C> reads it in place; only the slice&apos;s items come back when the CPU reads it</>],
   ["(a..b).map(f) with Int32 or UInt32 ends", "the GPU, as list.map does", <>no list of the range&apos;s numbers is made or copied</>],
-  ["other filters; sum, min, max of floats", "the CPU, on one core", <>a loop of your own can use every core: see <Link href="/docs/speed/loops-on-all-cores/">Loops on All Cores</Link></>],
-  ["sort", "the CPU; a long list of whole numbers on every core", <>see <Link href="/docs/speed/fast-sorting/">Fast Sorting</Link></>],
+  ["other filters; sum, min, max of floats", "the CPU, on one core", <><C>on cores xs.sum(f)</C> spreads a <C>sum</C> over the cores: see <Link href="/docs/collections/grouping-and-statistics/#a-sum-on-every-core">A sum on every core</Link>. A loop of your own can use them too: see <Link href="/docs/speed/loops-on-all-cores/">Loops on All Cores</Link></>],
+  ["sort", "the CPU; a list of a million or more whole numbers on up to 8 cores", <>see <Link href="/docs/speed/fast-sorting/">Fast Sorting</Link></>],
 ];
 
 // ---------- GPU ----------
@@ -50,7 +51,7 @@ export const gpuDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each item is a parameter: there is no index to get wrong, and nothing to copy by hand.</li>
         <li>This list has three items, so it ran on the CPU: sending it to the GPU would cost more than the work. A long list goes to the GPU, with the same code.</li>
-        <li>It runs on NVIDIA, AMD, Intel and Apple GPUs, through Vulkan, DirectX 12 and Metal.</li>
+        <li>On Windows and Linux it uses NVIDIA, AMD and Intel GPUs, through Vulkan or DirectX 12. Nothing on macOS is tested yet.</li>
       </ul>
       <H2>What the machine does</H2>
       <P>
@@ -59,11 +60,11 @@ export const gpuDoc: LessonDoc = {
       </P>
       <Explainer id="gpu-map" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/rt_gpu.rs" line={39} symbol="worth_it" />
-        <SrcRef file="runtime/native/src/rt_gpu.rs" line={220} symbol="with_kernel_bytes" />
+        <SrcRef file="runtime/native/features/src/rt_gpu.rs" line={45} symbol="worth_it" />
+        <SrcRef file="runtime/native/features/src/rt_gpu.rs" line={209} symbol="with_kernel_bytes" />
         <SrcRef file="compiler/passes/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
         <SrcRef file="runtime/gpu/src/late.rs" line={61} symbol="finish" />
-        <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={30} symbol="struct Kept" label="lists kept on the GPU" />
+        <SrcRef file="runtime/native/features/src/rt_gpu/kept.rs" line={30} symbol="struct Kept" label="lists kept on the GPU" />
         <SrcRef file="docs/decisions/0061-gpu-maps-dont-wait.md" label="decision 0061 · GPU maps don't wait" />
       </div>
       <H2>What runs where today</H2>
@@ -104,8 +105,12 @@ export const gpuDoc: LessonDoc = {
       <P>
         A list a <C>map</C> read or made stays in GPU memory while the program holds it, so mapping it again copies
         nothing over. You never see it. Setting some of its items, <C>xs[i] = v</C> or <C>xs[a:b] = ys</C>, sends only
-        those items, and the CPU gets the list back once, at its first read after a GPU call changed it. That is why
-        the second <C>map</C> below is so much faster than the first.
+        those items, and the CPU gets the list back once, at its first read after a GPU call changed it.
+      </P>
+      <P>
+        Below, one <C>map</C> runs twice over the same list. Most of the first one&apos;s time is waiting for the GPU to
+        open: {opening()}, once per program. The second finds the GPU open and the list already there. Kavach on
+        the CPU uses one core here.
       </P>
       <RaceChart suite="gpu" id="first" />
       <RaceChart suite="gpu" id="second" />
@@ -134,8 +139,13 @@ export const gpuMapDoc: LessonDoc = {
   minutes: 3,
   body: (
     <>
-      <P>A million pixels, each through 100 steps. On a machine with a GPU, this <C>map</C> runs there:</P>
-      <Ex name="gpu/million.native" />
+      <P>A million pixels, each through 1,000 steps. On a machine with a GPU, this <C>map</C> runs there:</P>
+      <Ex name="explain/gpu-map.native" />
+      <P>
+        The 1,000 steps matter. The GPU is usually still opening when this <C>map</C> starts, and only heavy work waits for it.
+        With 100 steps, the same <C>map</C> would then run on the CPU: see{" "}
+        <Link href="/docs/speed/gpu/cpu-or-gpu/#how-big-is-big-enough">How big is big enough</Link>.
+      </P>
       <P>
         Only a compiled program uses the GPU: <C>kavach build</C> or <C>kavach run --native</C>, as here. Plain{" "}
         <C>kavach run</C> interprets the program, so the same <C>map</C> runs on the CPU, with the same results and much
@@ -176,6 +186,9 @@ export const gpuRecordsDoc: LessonDoc = {
         frame loop the list stays in GPU memory from one frame to the next; only the last one comes back:
       </P>
       <Ex name="gpu/frames" />
+      <P>
+        Two balls are too few for the GPU, so this sample runs on the CPU. A long list goes to the GPU with the same code.
+      </P>
       <P>
         Inside, it reads fields (<C>b.vy</C>, or <C>t.0</C> of a tuple) and makes a new record or tuple. It can&apos;t
         change the record it was given: the result is a new one. The answer is the same with{" "}
@@ -247,8 +260,8 @@ export const gpuWhereDoc: LessonDoc = {
             {[
               ["(not set)", "the runtime decides from the list's length and the work per item"],
               ["off or cpu", "everything on the CPU: use a debugger, or measure the CPU"],
-              ["on", "the GPU for a list of any length"],
-              ["check", "runs both, and panics at the first item whose results differ (floats compared with near)"],
+              ["on", "the GPU for a list of any length, and for a filter, sum, min, max or grouping of a list that isn't there yet"],
+              ["check", "runs each map on both, and panics at the first item whose results differ (floats compared with near); a filter, sum, min, max or grouping runs on the CPU only"],
               ["nvidia, amd, intel, … or 1", "the best device of that maker, or device 1: see Choosing a GPU"],
             ].map(([v, d]) => (
               <tr key={v} className="border-b border-line">
@@ -260,9 +273,27 @@ export const gpuWhereDoc: LessonDoc = {
         </table>
       </div>
       <P>
-        The runtime estimates each <C>gpu fn</C>&apos;s work from its operations, with a loop counted once per round. A
-        machine with no GPU runs everything on the CPU, with the same code and the same results.
+        A machine with no GPU runs everything on the CPU, with the same code and the same results.
       </P>
+      <H2>How big is big enough</H2>
+      <P>
+        The compiler counts the operations one item takes, with a loop counted once per round. The runtime multiplies
+        them by the list&apos;s length, and takes 0.1 ns of the CPU&apos;s time for each:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><strong className="text-ink">Once the GPU is open</strong>, a <C>map</C> goes there from about 2 ms of the CPU&apos;s time: 20 million operations in all. That is about 3,000 items of 7,000 operations each, or 4 million items of 5.</li>
+        <li><strong className="text-ink">While the GPU is still opening</strong>, at the program&apos;s start, only a <C>map</C> of about 0.3 s or more waits for it: 3,000 million operations. A lighter one runs on the CPU.</li>
+        <li>The compiler can&apos;t know the rounds of a <C>while</C>, or of a <C>for</C> whose ends aren&apos;t numbers written in the code. It counts 100. If your loop runs many more, a short list may stay on the CPU: <C>KAVACH_GPU=on</C> sends it.</li>
+        <li>For a <C>filter</C>, <C>sum</C>, <C>min</C>, <C>max</C> or grouping, the size doesn&apos;t count: each runs on the GPU when its list is already there.</li>
+      </ul>
+      <P>
+        To see what ran there, set <C>KAVACH_PAR_LOG=1</C>: a native program then prints a line on standard error for
+        each piece of work it sends to the GPU.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="runtime/native/features/src/rt_gpu.rs" line={45} symbol="worth_it" />
+        <SrcRef file="compiler/backend/wgsl/src/cost.rs" line={14} symbol="UNKNOWN_ROUNDS" label="how the work is counted" />
+      </div>
       <P>
         With <C>on</C> or <C>check</C>, work that no GPU can take still runs on the CPU, and the program says so once
         on standard error: <C>kavach: KAVACH_GPU=on, and no GPU could take the GPU work: it runs on the CPU</C>. So a
@@ -271,7 +302,7 @@ export const gpuWhereDoc: LessonDoc = {
       </P>
       <P>
         <C>KAVACH_GPU</C> is read in any case: <C>KAVACH_GPU=CPU</C> is <C>cpu</C>. A <C>map</C> too big for one pass
-        of the GPU runs in several passes, with the same results. For tests, <C>KAVACH_GPU_WORDS=1000</C> lets one pass
+        of the GPU runs in several passes, with the same results, and they come back to the CPU at once. For tests, <C>KAVACH_GPU_WORDS=1000</C> lets one pass
         hold at most 1,000 32-bit words, so a small list tests the passes on any machine.
       </P>
       <H2>Keep a program on the CPU</H2>
@@ -302,11 +333,11 @@ export const gpuWhereDoc: LessonDoc = {
 // row backed by a sample on this page or the ones it links.
 const canUse: [what: string, ok: boolean, instead: React.ReactNode][] = [
   ["Calling another gpu fn", true, <>Split work into small <C>gpu fn</C>s that call each other.</>],
-  ["if, while, for over 0..n", true, <>Loops may run as long as each item needs.</>],
+  ["if, while, for over 0..n", true, <>Each item may take its own number of rounds. But Windows stops GPU work that runs over 2 seconds, so split very long work into several <C>map</C>s.</>],
   ["A pipeline: map after map", true, <>Chain them in one expression, <C>xs.map(f).map(g)</C>: they run as one pass on the GPU, and the list between them is never made.</>],
-  ["sum, min or max after a GPU map", true, <>On whole numbers they run on the GPU too, and only the result comes back.</>],
-  ["filter after a GPU map", true, <>It runs on the GPU too when its lambda fits a <C>gpu fn</C>. Kept numbers stay there; kept records and tuples come back. Otherwise it runs on the CPU cores.</>],
-  ["sort after a GPU map", true, <>Allowed, and it runs on the CPU cores, on the results.</>],
+  ["sum, min or max after a GPU map", true, <>On whole numbers they run on the GPU too, and only the result comes back. On floats they run on the CPU.</>],
+  ["filter after a GPU map", true, <>It runs on the GPU too when its lambda fits a <C>gpu fn</C>. Kept numbers stay there; kept records and tuples come back. Otherwise it runs on the CPU.</>],
+  ["sort after a GPU map", true, <>Allowed, and it runs on the CPU, on the results.</>],
   ["Records and tuples as items", true, <>Of 1 to 16 fields of GPU types: see Records and two lists.</>],
   ["Pointers (Ptr)", false, <>Pass the numbers themselves; <C>map</C> hands each item over for you.</>],
   ["inout parameters", false, <>Give the new value back as the result, and <C>map</C> collects the results. This holds for a <C>gpu fn</C> called from another too: one rule for every <C>gpu fn</C>. To change a list in place, write a <Link href="/docs/speed/gpu/lists-kept-on-the-gpu/">gpu kernel fn</Link>.</>],
@@ -344,6 +375,11 @@ export const gpuCanDoc: LessonDoc = {
           </tbody>
         </table>
       </div>
+      <Note>
+        The lists in this page&apos;s samples are short, so the output fits. Run as they are, they stay on the CPU, with
+        the same results. What the text says about the GPU holds for long lists, or with <C>KAVACH_GPU=on</C> in a native
+        program.
+      </Note>
       <H2>A pipeline of maps</H2>
       <Ex name="gpu/chain" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -368,10 +404,11 @@ export const gpuCanDoc: LessonDoc = {
         <Link href="/docs/speed/gpu/same-results-as-the-cpu/">Same results as the CPU</Link>.
       </P>
       <P>
-        A GPU adds the items in another order, so it checks every partial sum. If any running sum, added in order as
-        the CPU would, leaves the type, the CPU adds the list again in order, so the panic names the same step:
+        A whole-number <C>sum</C> is an <C>Int</C>, so it may pass what an <C>Int32</C> holds. The GPU adds in the
+        items&apos; own type and checks every partial sum. If a running sum, added in order as the CPU would, leaves
+        that type, the CPU adds the list again, so the total is the same:
       </P>
-      <Ex name="gpu/sum-overflow.panics" />
+      <Ex name="gpu/sum-past-int32" />
       <P>
         A <C>map</C>, <C>filter</C>, <C>sum</C>, <C>min</C> or <C>max</C> of a slice of a list in GPU memory reads the slice in place, from its first item, every{" "}
         <C>step</C>th: the slice is never made as a list of its own. It is made only when the CPU
@@ -430,9 +467,9 @@ export const gpuUsesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Light work:</strong> adding 1 to each number is faster on the CPU than the trip to the GPU.</li>
         <li><strong className="text-ink">Text, dicts and files:</strong> a GPU works on numbers only.</li>
-        <li><strong className="text-ink">Sorting and float totals:</strong> these run on the CPU. A long list of whole numbers sorts on all cores (<Link href="/docs/speed/fast-sorting/">Fast Sorting</Link>), and a loop of your own can use them with <Link href="/docs/speed/loops-on-all-cores/"><C>on cores</C></Link>. Whole-number <C>sum</C>, <C>min</C> and <C>max</C> of a list already on the GPU run there.</li>
+        <li><strong className="text-ink">Sorting and float totals:</strong> these run on the CPU. A list of a million or more whole numbers sorts on up to 8 cores (<Link href="/docs/speed/fast-sorting/">Fast Sorting</Link>), and a float <C>sum</C> or a loop of your own can use every core with <Link href="/docs/speed/loops-on-all-cores/"><C>on cores</C></Link>. Whole-number <C>sum</C>, <C>min</C> and <C>max</C> of a list already on the GPU run there.</li>
       </ul>
-      <Note>These lists are short so the output fits on a page; with the same code, long lists run on the GPU.</Note>
+      <Note>These lists are short so the output fits on a page, so they run on the CPU. With the same code, long lists run on the GPU. The lighter the work for each item, the longer the list must be: the gray and the audio above need a million items or more, the Mandelbrot set only thousands. See <Link href="/docs/speed/gpu/cpu-or-gpu/#how-big-is-big-enough">How big is big enough</Link>.</Note>
     </>
   ),
 };

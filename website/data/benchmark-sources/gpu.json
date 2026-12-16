@@ -24,7 +24,7 @@
     },
     {
       "id": "kavach-cpu",
-      "label": "Kavach on the CPU",
+      "label": "Kavach, one core",
       "row": "Kavach, CPU (`KAVACH_GPU=off`)",
       "color": "kavach"
     }

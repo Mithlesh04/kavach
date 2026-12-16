@@ -1,0 +1,12 @@
+fn double(stars: Int<range: 1..=5>) -> Int {
+    Int(stars) + Int(stars)
+}
+
+fn double_in_range(stars: Int<range: 1..=5>) -> Int {
+    stars + stars
+}
+
+fn main() {
+    print(double(3))
+    print(double_in_range(3))
+}

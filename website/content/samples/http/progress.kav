@@ -1,0 +1,17 @@
+use std.http
+
+fn report(r: Request) -> Response {
+    http.text(200, `a soda and a muffin\n`.repeat(20_000))
+}
+
+fn main() ! Error {
+    const last = Shared(FetchProgress())
+    const hear: fn(FetchProgress) = p => {
+        const _ = last.update(_ => p)     // a real program would draw a bar here
+    }
+    try http.test_server(report, s => {
+        const _ = try http.request("GET", s.url, on_progress: hear)
+        const p = last.get()
+        print(`{p.received} of {p.to_receive ?? 0} bytes`)
+    })
+}

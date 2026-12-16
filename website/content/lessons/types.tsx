@@ -48,6 +48,10 @@ export const declareRecordDoc: LessonDoc = {
       <Ex name="records/missing-field.fails" />
       <P>A record may have no fields at all, as a marker: <C>{"type Ready {}"}</C>, made with <C>Ready()</C>:</P>
       <Ex name="records/empty-record" />
+      <P>
+        In JSON, a field may have another name, as <C>kind: String as &quot;type&quot;</C>: see{" "}
+        <Link href="/docs/standard-library/json/json-names/">JSON names</Link>.
+      </P>
     </>
   ),
 };
@@ -117,6 +121,8 @@ export const unionsDoc: LessonDoc = {
       <H2>Enums</H2>
       <P>A union whose variants carry nothing is an enum. It can list its variants, name them, and read them back from text:</P>
       <Ex name="records/sub-enum" />
+      <P>A long union goes over several lines, with <C>|</C> at the start of each:</P>
+      <Ex name="types/union-lines" />
       <Note>Other languages call these enums, tagged unions, sum types or variants.</Note>
       <P>
         To hold a value of one of a few types that already exist, with no cases to name, write them joined by{" "}

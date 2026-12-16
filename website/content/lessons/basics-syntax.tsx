@@ -174,7 +174,7 @@ export const keywordsDoc: LessonDoc = {
         reads on past it, so the rest of the file is still checked:
       </P>
       <Ex name="syntax/keyword-name.fails" />
-      <P>A keyword can&apos;t name a field either: the field could never be read, since <C>r.agent</C> can&apos;t be written.</P>
+      <P>A keyword can&apos;t name a field either: the field could never be read, since <C>r.agent</C> can&apos;t be written. Choose another name. When JSON needs the word, give the field a <Link href="/docs/standard-library/json/json-names/">JSON name</Link>, as the message shows:</P>
       <Ex name="syntax/keyword-field.fails" />
       <H2>One word, two readings</H2>
       <P>

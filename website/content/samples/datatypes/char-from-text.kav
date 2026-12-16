@@ -1,0 +1,18 @@
+fn kind(c: Char) -> String {
+    match c {
+        "a"..="z" => "a small letter"
+        "0" => "a zero"
+        _ => "something else"
+    }
+}
+
+fn main() {
+    const word = "hello"
+    print(word[0] == "h")
+    print("7".pad_left(3, "0"))
+    const vowels: [Char] = ["a", "e", "i", "o", "u"]
+    print(vowels.contains("e"))
+    print(kind("h"), kind("0"), kind("!"))
+    const first = "h"                       // nothing expects a Char: text
+    print(first.len())
+}

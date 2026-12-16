@@ -215,6 +215,10 @@ export const selectDoc: LessonDoc = {
         An arm whose pattern is a plain name also takes the end of the channel, as <C>Taken.Closed</C>:
       </P>
       <Ex name="select/closed-value" />
+      <H2>An arm that sets a variable</H2>
+      <P>An arm can run one assignment, with no braces around it. Here <C>else</C> runs once the channel is closed and empty:</P>
+      <Ex name="select/assign" />
+      <SrcRef file="tests/conformance/09-concurrency/an-assignment-is-a-select-arm.kav" label="tested" />
       <H2>Putting, and never waiting</H2>
       <P>
         An arm can put too. <C>after 0.ms</C> tries each arm once and never waits, so this loop sends a frame only where

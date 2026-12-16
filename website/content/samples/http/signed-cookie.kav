@@ -1,0 +1,19 @@
+use std.crypto
+use std.http
+
+/// Who sent `r`, when its `user` cookie is one this server signed.
+fn who(r: Request, secret key: String) -> String {
+    http.signed_cookie(r, "user", key) ?? "nobody we know"
+}
+
+fn sending(value: String) -> Request {
+    Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: `user={value}`)], body: Bytes([]))
+}
+
+fn main() {
+    const key = crypto.token()
+    const cookie = http.sign_cookie(Cookie(name: "user", value: "anna"), key)
+    print(who(sending(cookie.value), key))
+    print(who(sending(cookie.value.replace("anna", "liam")), key))
+    print(who(sending("liam"), key))
+}

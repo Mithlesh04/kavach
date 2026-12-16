@@ -111,8 +111,8 @@ export const whyDoc: LessonDoc = {
         AI&apos;s, is stopped before it does harm.
       </P>
       <Note>
-        Kavach is young: the core language (Phase 1) is done, Phase 2 (agents, concurrency and GPU compute) is under way, and there is no public release yet. Learn it, try it and build
-        tools with it now; see <Link href="/docs/start/who-kavach-is-for/">Who Kavach Is For</Link> for what comes later.
+        Kavach 1.0 is the first stable version, for Windows and Linux. See{" "}
+        <Link href="/docs/tools/stable-and-experimental/">what is stable and what may still change</Link>, and <Link href="/docs/start/who-kavach-is-for/">Who Kavach Is For</Link> for what comes later.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/vision/vision.md" label="the vision" />

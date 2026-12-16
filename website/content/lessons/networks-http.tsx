@@ -129,9 +129,9 @@ export const httpCallDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/http-requests-take-any-method-and-headers.kav" label="tested" />
-        <SrcRef file="stdlib/http/http.kav" line={240} symbol="pub fn request" label="http.request's roots" />
-        <SrcRef file="stdlib/http/http.kav" line={385} symbol="pub fn get3" label="http.get3's roots" />
-        <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="http2_and_http3_trust_roots_and_large_answers_come_quickly" label="roots, tested" />
+        <SrcRef file="stdlib/http/http.kav" symbol="pub fn request" label="http.request's roots" />
+        <SrcRef file="stdlib/http/http.kav" symbol="pub fn get3" label="http.get3's roots" />
+        <SrcRef file="tools/cli/tests/http_client.rs" symbol="http2_and_http3_trust_roots_and_large_answers_come_quickly" label="roots, tested" />
       </div>
       <H2>Limits on the answer</H2>
       <P>
@@ -177,8 +177,8 @@ export const httpCallDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${LIMITS_FILE}`} label="spec 14.11 · a client's limits, lengths" />
         <SrcRef file="tests/conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav" label="limits, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav" label="HTTP/2 limits, tested" />
-        <SrcRef file={`docs/spec/${LIMITS_FILE}`} line={71} symbol="in time in proportion to their size" label="spec 14.11 · read in time to size" />
-        <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="large_answers_come_quickly" label="large answers, tested" />
+        <SrcRef file={`docs/spec/${LIMITS_FILE}`} symbol="in time in proportion to their size" label="spec 14.11 · read in time to size" />
+        <SrcRef file="tools/cli/tests/http_client.rs" symbol="large_answers_come_quickly" label="large answers, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-a-response-without-a-length-runs-until-close.kav" label="no length, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-an-unreadable-content-length-is-bad-message.kav" label="bad length, tested" />
       </div>
@@ -256,7 +256,7 @@ export const httpServeDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/http-joins-traces.kav" label="joined traces, tested" />
         <SrcRef file="tests/conformance/14-standard-library/http-servers-can-start-their-own-traces.kav" label="own traces, tested" />
-        <SrcRef file="tools/cli/tests/log.rs" symbol="server_spans_are_named_by_method_not_path" line={387} label="named by method, tested" />
+        <SrcRef file="tools/cli/tests/log.rs" symbol="server_spans_are_named_by_method_not_path" label="named by method, tested" />
       </div>
       <H2>Limits</H2>
       <P>
@@ -327,7 +327,8 @@ export const httpServeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The 5-byte body fits in <C>buffered_body: 100</C>, so it is all in <C>r.body</C>, and <C>read_body</C> has nothing more.</li>
         <li>The 3000-byte body is not in <C>r.body</C>: the handler reads it with <C>read_body</C>.</li>
-        <li>A read fails with a <C>NetError</C> when the client goes away during the upload.</li>
+        <li>While the handler works on one piece, the server reads the next, over HTTP/1.1 and HTTP/3. It holds at most two.</li>
+        <li>A read fails with a <C>NetError</C> when the client goes away during the upload, or when no piece comes within <C>header_timeout</C>. Every read after it fails too.</li>
         <li><C>r.body_chunks()</C> gives the same pieces as a <C>Stream&lt;Bytes&gt;</C>, for code that takes a stream.</li>
       </ul>
       <H2>Sending a file</H2>
@@ -356,11 +357,25 @@ export const httpServeDoc: LessonDoc = {
         <li>A session (<C>http.open</C>) reads a <C>HEAD</C> answer&apos;s head alone, whatever length it names, then the next answer.</li>
       </ul>
       <SrcRef file="tests/conformance/14-standard-library/http-head-sends-headers-only.kav" label="tested" />
+      <H2>An answer made piece by piece</H2>
       <P>
         To send something else as it is read, give a <C>Response</C> a <C>stream</C> of <C>Bytes</C>: a reader from{" "}
         <C>fs.chunks</C>, a list of pieces, or <C>r.body_chunks()</C>, the request&apos;s own body. Its{" "}
-        <C>body</C> is sent first, then each piece.
+        <C>body</C> is sent first, then each piece. When the pieces don&apos;t exist yet, as with rows from a query,{" "}
+        <C>http.pieces(next)</C> makes the stream from a function:
       </P>
+      <Ex name="http/pieces" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The server calls <C>next</C>, sends the piece at once, then calls it again, until it gives <C>none</C>. So a slow client slows <C>next</C> down, and nothing piles up in memory.</li>
+        <li><C>next</C> runs after the handler returned. It keeps its place in a <C>Shared</C> value.</li>
+        <li>When <C>next</C> fails or panics, the answer is cut off, and the client sees that it isn&apos;t whole. The server goes on.</li>
+        <li>A <C>HEAD</C> request never calls it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/http-pieces-are-sent-as-they-are-made.kav" label="pieces, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/http-pieces-that-fail-cut-the-response-off.kav" label="cut off, tested" />
+        <SrcRef file="docs/decisions/0300-http-bodies-in-pieces.md" label="decision 0300" />
+      </div>
       <H2>More a server does</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><Link href="/docs/networks/http/forms/">Forms</Link>: what a page sends, with files.</li>
@@ -386,10 +401,15 @@ export const httpJsonDoc: LessonDoc = {
       <Ex name="http/sub-json" />
       <P>
         The client and the server share <C>Order</C>. A body that isn&apos;t an <C>Order</C> is refused with status
-        400 on the server, and with <C>BadJson</C> on the client. A status that isn&apos;t a success fails with{" "}
+        400 on the server, and with <C>BadJson</C> on the client. Fields that <C>Order</C> doesn&apos;t have are
+        skipped. A status that isn&apos;t a success fails with{" "}
         <C>Status(code)</C>:
       </P>
       <Ex name="http/sub-status" />
+      <P>
+        When the other side writes <C>userId</C> and your field is <C>user_id</C>, say so in the type: see{" "}
+        <Link href="/docs/standard-library/json/json-names/">JSON names</Link>. All four calls use them.
+      </P>
     </>
   ),
 };
@@ -419,7 +439,7 @@ export const httpSessionDoc: LessonDoc = {
       </P>
       <Explainer id="https-get" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={462} symbol="pub fn open" />
+        <SrcRef file="stdlib/http/http.kav" symbol="pub fn open" />
         <SrcRef file="runtime/net/src/net/connect.rs" line={49} label="connect.rs:49 · lookup and connect" />
         <SrcRef file="runtime/net/src/net/tls.rs" line={84} label="tls.rs:84 · rustls, Mozilla's roots" />
         <SrcRef file="runtime/net/src/net/poller.rs" line={5} label="poller.rs · the readiness queue" />

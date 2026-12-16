@@ -1,0 +1,10 @@
+use std.crypto
+
+type Signer {
+    secret key: Bytes
+}
+
+fn main() {
+    const signer = Signer(key: crypto.ed25519_secret())
+    print(signer.key)
+}

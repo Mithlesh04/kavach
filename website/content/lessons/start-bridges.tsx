@@ -146,7 +146,7 @@ export const bridgeDoc: LessonDoc = {
       <H2>What you give up</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Kavach is young. It has far fewer packages than pip, npm, Cargo or Go modules, so you lean on its standard library and on code you write.</li>
-        <li>It runs on Linux and Windows on x86-64 today. macOS and ARM64 are planned for a later phase of the roadmap.</li>
+        <li>It runs on Linux and Windows on x86-64 today. macOS and ARM64 are planned for version 2.0.</li>
         <li>Some habits are refused on purpose: there is no inheritance, no exception that passes up unseen, and no <C>null</C>.</li>
       </ul>
       <H2>No decorators</H2>
@@ -175,8 +175,10 @@ export const pythonDoc = bridge({
     ["`None`", "`none`, only in a type that ends in `?`", "types/optionals"],
     ["`codes.get(\"SPRING\", 0)`", "`codes[\"SPRING\"] ?? 0`", "collections/dicts/reading-a-value"],
     ["`f\"total {x}\"`", "`` `total {x}` ``: a template, in backticks", "basics/strings/interpolation"],
+    ["`f\"{price:.2f}\"`", "`price.text(places: 2)`", "basics/strings/numbers-as-text"],
     ["`sum(o.cost() for o in orders)`", "`orders.sum(o => o.cost())`", "collections/lists/map-filter-sum"],
     ["`-7 // 2` is `-4`, rounded down", "`-7 / 2` is `-3`, towards zero; `div_floor` rounds down", "basics/operators/arithmetic"],
+    ["`cents * 1.1` turns an int into a float", "an error for an `Int` variable, so money never turns into a float unseen: write `Decimal(cents) * 1.1`", "basics/data-types/mixing-numbers"],
     ["`b = a` shares a list", "`b = a` copies it", "memory/values-not-references/coming-from-javascript-and-python"],
     ["types checked by a separate tool, if at all", "every type checked before the program runs", "basics/data-types"],
     ["threads and the GIL, or `asyncio`", "`spawn` starts a task, `spawn cores` runs it on any core; there is no `async`", "concurrency/how-tasks-run"],
@@ -200,6 +202,7 @@ export const javascriptDoc = bridge({
     ["`new Map([[\"SPRING\", 10]])`", "`{\"SPRING\": 10}`", "collections/dicts/making-a-dict"],
     ["template strings, `` `total ${x}` ``", "`` `total {x}` ``: the same backticks, without the `$`", "basics/strings/interpolation"],
     ["`orders.reduce((s, o) => s + o.cost(), 0)`", "`orders.sum(o => o.cost())`", "collections/lists/map-filter-sum"],
+    ["`price.toFixed(2)`", "`price.text(places: 2)`", "basics/strings/numbers-as-text"],
     ["every number is a float, and `Math.trunc`", "`Int` for whole numbers, whose `/` gives a whole number; `Decimal` for exact amounts", "basics/data-types"],
     ["objects and arrays shared by reference", "values: `b = a` copies", "memory/values-not-references/coming-from-javascript-and-python"],
     ["`Object.freeze(obj)`", "`obj.freeze()`: frozen however deep, and every change refused before the program runs", "types/frozen-values"],

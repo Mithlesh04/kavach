@@ -1,0 +1,5 @@
+fn main() {
+    const cents: Int = 110
+    print(Float(cents) * 1.1)
+    print(Decimal(cents) * 1.1)
+}

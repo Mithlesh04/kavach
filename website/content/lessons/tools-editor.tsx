@@ -2,6 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
+import versions from "@/data/versions.json";
 import type { LessonDoc } from "@/lib/chapter";
 import { specTables } from "@/lib/spec-tables";
 import { H2, P, SpecCode } from "./parts";
@@ -11,6 +12,9 @@ import { Table } from "./spec-table";
 //
 // The VS Code extension (editors/vscode) and what `kavach lsp` shows in it:
 // spec 10.5 and 13.12, mistakes shown while you type, with their quick fixes.
+
+/** The extension's file in the newest release: its name has no version, so the link stays right. */
+const VSIX = `${versions.repo}/releases/latest/download/kavach-vscode.vsix`;
 
 /** Spec 13.12's table of mistakes the editor shows as you type. */
 function mistakes() {
@@ -88,19 +92,23 @@ export const editorDoc: LessonDoc = {
         <SrcRef file="tools/lsp/src/checking.rs" line={218} symbol="a_crashed_check_is_an_internal_error" label="a crashed check, tested" />
       </div>
       <H2>Install it</H2>
-      <P>The extension isn&apos;t on the Marketplace yet: it is built from the repository, with no npm needed.</P>
-      <Terminal
-        commands
-        session={
-          "cargo build --release -p kavach-cli\nsh scripts/package-vscode.sh\ncode --install-extension .kavach/kavach-vscode-0.2.0.vsix"
-        }
-      />
+      <P>
+        The extension isn&apos;t on the Marketplace yet. Each release of Kavach has it as a file, and two commands download
+        and install it. On Windows, in PowerShell:
+      </P>
+      <Terminal commands session={`irm ${VSIX} -OutFile $env:TEMP\\kavach-vscode.vsix\ncode --install-extension $env:TEMP\\kavach-vscode.vsix`} />
+      <P>On Linux:</P>
+      <Terminal commands session={`curl -fsSL -o /tmp/kavach-vscode.vsix ${VSIX}\ncode --install-extension /tmp/kavach-vscode.vsix`} />
       <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
-        <li>The first line builds <C>kavach</C> (it needs Rust). On Windows, package with <C>powershell -File scripts/package-vscode.ps1</C>.</li>
-        <li>If <C>kavach</C> isn&apos;t on your <C>PATH</C>, set <strong className="text-ink">Kavach: Path</strong> in the settings to the program the first line built.</li>
-        <li>Reload the window (<C>Ctrl+Shift+P</C>, <strong className="text-ink">Developer: Reload Window</strong>).</li>
+        <li>Reload the window: <C>Ctrl+Shift+P</C>, then <strong className="text-ink">Developer: Reload Window</strong>.</li>
+        <li>The extension uses the <C>kavach</C> on your <C>PATH</C>. If it is somewhere else, set <strong className="text-ink">Kavach: Path</strong> in the settings to it.</li>
         <li>Check it: write <C>const x: Int = &quot;text&quot;</C> in a <C>.kav</C> file, and a red line appears.</li>
       </ol>
+      <P>
+        Other editors built on VS Code take the same file: <a href={VSIX}>download it</a>, then choose{" "}
+        <strong className="text-ink">Install from VSIX…</strong> in their extensions view. To build the extension from the
+        repository instead, follow its <a href={`${versions.repo}/blob/main/editors/vscode/README.md#install`}>README</a>.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="editors/vscode/README.md" label="the extension's README" />
         <SrcRef file="editors/vscode/extension.js" line={105} symbol="restart" label="extension.js · restarts" />

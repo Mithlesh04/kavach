@@ -1,1 +1,1 @@
-error: list and record patterns go in `const` and `let` (spec 1.12)
+error: list and record patterns go in `const`, `let` and `for` (spec 1.12)

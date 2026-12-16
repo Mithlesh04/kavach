@@ -28,7 +28,9 @@ export function guideProject(name: string, files: string[]) {
     },
     /** What `kavach <command>` printed in the checked session, with its command line. */
     said(command: string): string {
-      const block = (project.output ?? "").split(/^(?=\$ kavach )/m).find((b) => b.startsWith(`$ kavach ${command}\n`));
+      // A command line may start with settings: `$ CARRIER_KEY=… kavach run …`.
+      const blocks = (project.output ?? "").split(/^(?=\$ (?:[A-Z_]+=\S+ )*kavach )/m);
+      const block = blocks.find((b) => b.split("\n")[0].replace(/^\$ (?:[A-Z_]+=\S+ )*kavach /, "") === command);
       if (!block) throw new Error(`guides/${name}: the session has no "kavach ${command}"`);
       return block.trimEnd();
     },

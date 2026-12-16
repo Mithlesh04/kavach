@@ -1,0 +1,1 @@
+error: a `Float` can't hold `9007199254740993` exactly: write `9007199254740993.0` to take the nearest `Float`, or keep every digit in a `Decimal` or a `BigInt` (spec 2.1)

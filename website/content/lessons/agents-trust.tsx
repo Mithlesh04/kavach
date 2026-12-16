@@ -319,7 +319,10 @@ export const auditDoc: LessonDoc = {
         with the dollars as text so no digit is lost, or <C>{'{"unknown": "no price for gpt-5.5"}'}</C>.
       </P>
       <H2>Secrets stay out</H2>
-      <P>An argument of a <C>secret</C> parameter is written as <C>&lt;secret&gt;</C>:</P>
+      <P>
+        An argument of a <C>secret</C> parameter is written as <C>&lt;secret&gt;</C>. So are a <C>secret</C> field
+        and the result of a method with <C>-&gt; secret T</C>:
+      </P>
       <CodeBlock code={secretAudit.files[0].code} file="src/main.kav" output={secretAudit.output} />
       <H2>A log that can&apos;t be written</H2>
       <P>

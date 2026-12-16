@@ -1,0 +1,29 @@
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    http.websocket(r, ws => {
+        const _ = try ws.receive()     // quiet until asked
+        try ws.send_text("two sodas")
+    })
+}
+
+fn hear(ws: WebSocket, wait: Duration) -> String uses Net {
+    const got = ws.receive(wait: wait) catch e => match e {
+        NetError.TimedOut(_) => return "nothing yet",
+        _ => return "the connection is lost",
+    }
+    match got ?? return "closed" {
+        WsMessage.Text(text) => text,
+        WsMessage.Binary(data) => `{data.len()} bytes`,
+    }
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        const ws = try http.websocket_connect(s.url.replace("http:", "ws:"))
+        print(hear(ws, 100.ms))
+        try ws.send_text("what is left?")
+        print(hear(ws, 30.seconds))
+    })
+}

@@ -1,0 +1,35 @@
+$ kavach check
+src/main.kav: no errors
+$ CARRIER_KEY=made-up-key kavach run src/main.kav demo
+book: T1
+busy: T2
+broken: Down(status: 500)
+odd: BadAnswer(why: "Invalid(problems: [JsonProblem(path: \"\", expected: \"a field `tracking`\")])")
+slow: Unreachable(why: "timed out after 3000 ms")
+anvil: Denied(reason: "limit broken: grams <= 30_000")
+$ kavach test --seed 7
+✓ test "a light parcel is booked"
+✓ test "the warehouse decides about heavy ones"
+✓ test "the API client reads each answer"
+3 passed, 0 failed
+seed 7
+✓ start  200 cases
+✓ demo  1 cases
+✓ PaperCarrier.book  200 cases
+✓ HttpCarrier.book  200 cases
+4 functions   4 ✓   0 ✗   4 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  src/main.kav:30   start
+  src/main.kav:42   demo
+  src/main.test.kav:4   PaperCarrier.book
+  src/carrier.kav:32   HttpCarrier.book
+  not generated: show: takes values that can't be generated yet
+  not generated: answer: takes values that can't be generated yet
+nothing checked by hand (no example, ensure, invariant or test) in:
+  src/carrier.kav
+Shipper   200 scenarios   ✓
+  ✓ limit Carrier.book: grams <= 30_000: 829 calls allowed, 144 refused
+  ✓ limit Carrier.book: count <= 200 per hour: 829 calls allowed, 0 refused
+  ✓ approve Carrier.book when grams > 20_000 by "warehouse": 24 approved, 24 rejected, 17 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

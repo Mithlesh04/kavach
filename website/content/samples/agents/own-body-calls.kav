@@ -1,0 +1,29 @@
+type PayError = Declined | Unavailable
+
+/// An ordinary function of the program.
+fn send_to_bank(order: Int, amount: Int) ! PayError {
+    if amount > 1_000 {
+        fail PayError.Declined
+    }
+    print(`bank: {amount} on order {order}`)
+}
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError uses Console {
+        try send_to_bank(order, amount)
+    }
+}
+
+agent Desk {
+    can Payments.refund { count <= 100 per day }
+
+    on refund(order: Int, amount: Int) ! Error {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() {
+    const desk = Desk.start()
+    desk.refund(1, 400) catch e => print(`refused: {e}`)
+    desk.refund(2, 5_000) catch e => print(`refused: {e}`)
+}

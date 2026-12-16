@@ -40,6 +40,19 @@ export const sharedDoc: LessonDoc = {
         <SrcRef file="tests/conformance/06-memory/shared-update-gives-a-result.kav" label="tested" />
         <SrcRef file="docs/decisions/0095-shared-update-gives-a-result.md" label="decision 0095" />
       </div>
+      <H2>Given only as its own type</H2>
+      <P>
+        Every copy of a <C>Shared</C> sees one value. Here <C>kept</C> promises at most 4 characters, and{" "}
+        <C>sign</C> could put a longer text in it. So it is refused, though a <C>String&lt;max: 4&gt;</C> on its own
+        fits where a <C>String</C> goes:
+      </P>
+      <Ex name="memory/shared-wider.fails" />
+      <P>Make it with the wider type from the start. The text that went in doesn&apos;t change:</P>
+      <Ex name="memory/shared-wider" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/06-memory/a-shared-is-given-only-as-its-own-type.kav" label="refused, tested" />
+        <SrcRef file="tests/conformance/06-memory/a-new-shared-takes-the-type-written.kav" label="the type written, tested" />
+      </div>
       <H2>The function given to update can&apos;t wait</H2>
       <P>
         While <C>update</C>&apos;s function runs, every other task that wants the value waits for it. A function that
@@ -83,7 +96,7 @@ export const sharedDoc: LessonDoc = {
         nothing panics.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={237} label="spec 6.2 · an update inside its own update" />
+        <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · an update inside its own update" />
         <SrcRef file="compiler/interp/src/shared_update.rs" line={33} label="the check, interpreter" />
         <SrcRef file="runtime/native/src/send.rs" line={285} label="the check, built programs" />
         <SrcRef file="tests/conformance/06-memory/update-inside-its-own-update-panics.kav" label="tested" />
@@ -110,7 +123,7 @@ export const sharedDoc: LessonDoc = {
         <li>The fix: never update two <C>Shared</C> values inside each other in both orders. Pick one order and keep it everywhere.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={249} label="spec 6.2 · crossed updates" />
+        <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · crossed updates" />
         <SrcRef file="docs/decisions/0153-crossed-updates-panic.md" label="decision 0153" />
         <SrcRef file="runtime/native/src/send/crossed.rs" line={27} label="the message" />
         <SrcRef file="tests/conformance/06-memory/crossed-updates-never-wait-for-ever.kav" label="tested" />

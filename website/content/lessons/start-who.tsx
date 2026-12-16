@@ -50,7 +50,7 @@ export const whoDoc: LessonDoc = {
       </div>
       <H2>Later, and not yet</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><strong className="text-ink">Later:</strong> a native UI toolkit, and kernels and bare-metal code, come in Phase 4 of the roadmap.</li>
+        <li><strong className="text-ink">Later:</strong> a native UI toolkit, and kernels and bare-metal code, come after 1.0, in Phase 4 of the roadmap.</li>
         <li><strong className="text-ink">Through Python:</strong> data-science notebooks; Kavach calls Python libraries instead of replacing them.</li>
         <li>
           <strong className="text-ink">Not a no-code tool:</strong> people who don&apos;t program will talk to AI in their own
@@ -58,8 +58,9 @@ export const whoDoc: LessonDoc = {
         </li>
       </ul>
       <Note>
-        Kavach is young: the core language (Phase 1) is done, Phase 2 (agents, concurrency and GPU compute) is under way, and there is no public release yet. It is ready to learn, try and build
-        tools with; wait for a stable release before betting a production system on it.
+        Kavach 1.0 is the first stable version, and it is new: few programs have run on it for long yet. Start with a
+        tool, one agent or one part of a system, and see{" "}
+        <Link href="/docs/tools/stable-and-experimental/">what is stable and what may still change</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/vision/vision.md" label="the vision: who it is for" />
@@ -89,7 +90,7 @@ const ideas: [level: string, color: string, list: Idea[]][] = [
   ["Expert projects", "text-ch-c", [
     { title: "A refund agent", what: "An AI agent that refunds orders, asks a person above a limit, logs everything and resumes after a crash.", uses: [["Agents", "agents/agents"], ["Capabilities", "agents/capabilities"], ["Durable Agents", "agents/durable-agents"]] },
     { title: "A gRPC service", what: "A typed service other languages call, with streaming and TLS.", uses: [["gRPC", "networks/grpc"], ["Tasks", "concurrency/tasks"]] },
-    { title: "A data cruncher on every core", what: "Sum, filter and sort hundreds of millions of items, with on cores spreading each loop over all cores.", uses: [["Loops on All Cores", "speed/loops-on-all-cores"], ["Channels", "concurrency/channels"]] },
+    { title: "A data cruncher on every core", what: "Sum, filter and sort hundreds of millions of items, with on cores sharing the long sums between all cores.", uses: [["Loops on All Cores", "speed/loops-on-all-cores"], ["Channels", "concurrency/channels"]] },
     { title: "A GPU simulation", what: "Millions of particles stepped on the GPU, results identical to the CPU.", uses: [["GPU", "speed/gpu"], ["Data Types", "basics/data-types"]] },
     { title: "A library for Python", what: "Write the fast part in Kavach and call it from Python, Node.js or Go.", uses: [["A Library for Any Language", "other-languages/a-library-for-any-language"], ["Calling C", "other-languages/calling-c"]] },
   ]],

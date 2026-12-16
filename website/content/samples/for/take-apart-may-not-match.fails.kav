@@ -1,0 +1,6 @@
+fn main() {
+    const pairs = [[1, 2], [3, 4]]
+    for [1, second] in pairs {
+        print(second ?? 0)
+    }
+}

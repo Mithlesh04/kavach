@@ -1,4 +1,4 @@
-// A part of a record is taken apart with a literal value instead of a name.
+// A part of a record is matched with a literal value, which not every record has.
 type Order {
     item: String
     count: Int

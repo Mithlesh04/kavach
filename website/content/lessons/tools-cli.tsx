@@ -205,7 +205,8 @@ export const runDoc: LessonDoc = {
       <H2>Running one function</H2>
       <P>
         <C>--fn name</C> runs that function instead of <C>main</C>, after the module&apos;s constants, and prints what
-        it gave, as <C>print</C> would. A function that gives nothing prints nothing. It must take no arguments, and the
+        it gave, as <C>print</C> would. A function that gives nothing prints nothing, and the result of one with{" "}
+        <C>-&gt; secret T</C> prints as <C>&lt;secret&gt;</C>. It must take no arguments, and the
         program must declare it; otherwise <C>kavach</C> says so and ends with exit code 1:
       </P>
       <CodeBlock code={runFn.files[0].code} file="src/main.kav" />

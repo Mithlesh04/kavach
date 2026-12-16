@@ -1,0 +1,9 @@
+// A `let` with no type holds an `Int`, and is used beside a smaller whole number.
+fn back(n: Int8) -> Int8 {
+    let step = -2
+    n + step
+}
+
+fn main() {
+    print(back(3))
+}

@@ -1,29 +1,19 @@
-type EmailError = NotSent | Denied(reason: String)
-
 capability Email {
-    fn send(to: String) ! EmailError
-}
-
-type Outbox: Email {
-    fn send(self, to: String) ! EmailError {
+    fn send(to: String) uses Console {
         print(`sent to {to}`)
     }
 }
 
 agent Greeter {
-    can Email.send
+    can Email.send { count <= 2 per day }
 
-    limit Email.send {
-        count <= 2 per day
-    }
-
-    on welcome(to: String) ! EmailError {
+    on welcome(to: String) ! Error {
         try Email.send(to)
     }
 }
 
 fn main() {
-    const bot = Greeter.start(Email: Outbox())
+    const bot = Greeter.start()
     bot.welcome("anna@example.com") catch e => print(`refused: {e}`)
     bot.welcome("omar@example.com") catch e => print(`refused: {e}`)
     bot.welcome("zoe@example.com") catch e => print(`refused: {e}`)

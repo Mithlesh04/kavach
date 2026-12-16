@@ -1,0 +1,12 @@
+type PayError = Declined | Unavailable
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+fn main() {
+    Payments.refund(7, 499) catch e => match e {
+        PayError.Declined => print("the bank said no"),
+        PayError.Unavailable => print("try again later"),
+    }
+}

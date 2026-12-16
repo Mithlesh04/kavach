@@ -1,0 +1,12 @@
+✓ test "the body never runs in a test"
+✓ test "a test gives a fake"
+2 passed, 0 failed
+seed 7
+✓ FakeEmail.send  200 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  own-body.kav:17   FakeEmail.send
+  not generated: Email.send: a capability's own body, which never runs in a test (8.2)
+Helper   200 scenarios   ✓
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

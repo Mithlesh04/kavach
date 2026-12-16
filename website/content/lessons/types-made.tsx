@@ -40,7 +40,9 @@ export const madeTypesDoc: LessonDoc = {
         </li>
         <li>
           The result is an <Link href="/docs/types/anonymous-records/">anonymous record</Link>, so{" "}
-          <C>User only id, name</C> is the same type as <C>(id: Int, name: String)</C> written out.
+          <C>User only id, name</C> is the same type as <C>(id: Int, name: String)</C> written out. A{" "}
+          <C>secret</C> field or a JSON name makes it another type: see{" "}
+          <Link href="#secret-fields">below</Link>.
         </li>
         <li>The type is worked out when compiling, so it costs nothing while the program runs.</li>
         <li>
@@ -59,9 +61,26 @@ export const madeTypesDoc: LessonDoc = {
       <P>Each name must be a field of the record, and the message lists the fields it has:</P>
       <Ex name="made/unknown-field.fails" />
       <P>A name written twice, and a <C>without</C> that leaves no field, are compile errors too.</P>
+      <H2>Secret fields</H2>
+      <P>
+        That a field is <C>secret</C> is part of the made type. So <C>User only password</C> doesn&apos;t fit where a
+        plain <C>(password: String)</C> is expected, and a secret can&apos;t lose its mark on the way:
+      </P>
+      <Ex name="made/secret.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The other way is refused too: a value whose <C>password</C> is plain doesn&apos;t fit <C>User only password</C>. A literal written there does, as <C>l</C> in the first example.</li>
+        <li><C>x with changes</C> can&apos;t put a secret field of the changes in a field of <C>x</C> that isn&apos;t secret.</li>
+        <li>Messages show the mark, as <C>(secret password: String)</C>. You can&apos;t write it in a type yourself.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/a-secret-field-fits-no-plain-one.kav`} label="secret to plain, tested" />
+        <SrcRef file={`${TESTS}/a-plain-field-fits-no-secret-one.kav`} label="plain to secret, tested" />
+        <SrcRef file={`${TESTS}/changes-put-no-secret-in-a-plain-field.kav`} label="with, tested" />
+        <SrcRef file="docs/decisions/0292-a-secret-field-is-part-of-the-type.md" label="decision 0292" />
+      </div>
       <H2>Defaults, optional fields, and where to write it</H2>
       <P>
-        Nothing else of the record comes along: no methods, no invariants, no interfaces. But a kept field with a
+        The record&apos;s methods, invariants and interfaces don&apos;t come along. But a kept field with a
         default value may still be left out of a literal, and so may a field written <C>nick?: String</C>:
       </P>
       <Ex name="made/defaults" />
@@ -75,9 +94,17 @@ export const madeTypesDoc: LessonDoc = {
       <H2>In JSON</H2>
       <P>
         JSON writes and reads the made type as the anonymous record it is. A field the type doesn&apos;t have is
-        refused, as always, so decoding into <C>User without password</C> can&apos;t let a password in:
+        skipped, as always, so decoding into <C>User without password</C> can&apos;t let a password in. To hear of
+        one, ask for <C>JsonUnknown.Refuse</C>:
       </P>
       <Ex name="made/json" />
+      <P>
+        The record&apos;s <Link href="/docs/standard-library/json/json-names/">JSON names</Link> come along. They are
+        part of the type, so <C>User only user_id</C> here isn&apos;t the same type as <C>(user_id: Int)</C> written
+        out, which has no other names. A literal fits both:
+      </P>
+      <Ex name="made/json-names" />
+      <SrcRef file={`${TESTS}/types-made-from-a-record-keep-its-json-names.kav`} label="JSON names, tested" />
       <P>Its JSON schema, from <C>json.schema</C>, lists only the kept fields.</P>
       <H2>Coming from TypeScript</H2>
       <P>
@@ -113,10 +140,10 @@ export const madeTypesDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.24 · types made from other types" />
-        <SrcRef file={SPEC} line={104} label="spec 2.24 · narrowing" />
-        <SrcRef file={SPEC} line={108} label="spec 2.24 · partial" />
+        <SrcRef file={SPEC} line={105} label="spec 2.24 · narrowing" />
+        <SrcRef file={SPEC} line={109} label="spec 2.24 · partial" />
         <SrcRef file="docs/decisions/0185-types-made-from-other-types.md" label="decision 0185" />
-        <SrcRef file="compiler/checker/src/made_types.rs" line={108} symbol="fn made_type" label="the type forms" />
+        <SrcRef file="compiler/checker/src/made_types.rs" line={138} symbol="fn made_type" label="the type forms" />
         <SrcRef file="compiler/checker/src/made_values.rs" line={17} symbol="fn made_value" label="without and only on a value" />
         <SrcRef file={`${TESTS}/types-made-from-types.md`} label="the tests" />
       </div>

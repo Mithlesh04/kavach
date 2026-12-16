@@ -1,0 +1,11 @@
+fn sum(prices: [Decimal]) -> Decimal {
+    let total: Decimal = 0
+    for p in prices {
+        total += p
+    }
+    total
+}
+
+fn main() {
+    print(sum([2.50, 1.25]))
+}

@@ -1,0 +1,11 @@
+fn vat<T: Number>(price: T) -> T {
+    price * 18 / 100
+}
+
+fn main() {
+    const price: Decimal = 200
+    print(price * 0.18)
+    print(vat(price), vat(200))
+    print(price * (100 / 25))
+    print(Decimal(1) / 3)
+}

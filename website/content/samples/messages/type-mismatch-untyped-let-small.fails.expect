@@ -1,0 +1,1 @@
+error: `step` is an `Int`: `let step = -2` has no type, so it keeps its number's own. Write the type there: `let step: Int8 = -2` (spec 1.7)

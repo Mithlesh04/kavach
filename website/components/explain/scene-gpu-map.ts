@@ -39,9 +39,10 @@ import type { HeapObject, LaneState, Scene, SceneFrame } from "./types";
 //   at the next CPU read of the list (kept.rs bring_back → finish_late),
 //   another GPU wait, or the program's end (kept.rs at_exit(finish_late);
 //   runtime/gpu/src/late.rs:61-84).
-// - Up to 4 lists, 512 MB, stay in GPU memory: the map's own list, when it
-//   went up from RAM in one dispatch, and its result (rt_gpu/kept.rs:19-20;
-//   runtime/gpu/src/map.rs:150-159).
+// - Lists stay in GPU memory while the program holds them (spec 15.7): the
+//   map's own list, when it went up from RAM in one dispatch, and its result.
+//   Full GPU memory lets go of the one used longest ago (rt_gpu/kept.rs
+//   keep_kept, make_room; runtime/gpu/src/map.rs).
 
 const core = "cpu.core0";
 const pixChip = "ram.chip2";
@@ -201,7 +202,7 @@ export const gpuMapScene: Scene = {
       lanes: lanes("run", "done"),
       output: "1000000\ntrue",
       caption:
-        "all runs on the CPU over lit's items: each is near 25, so it prints true. pixels and lit stay in GPU memory too: pixels went up in one piece, so it is kept. The runtime keeps up to 4 lists a map read or made, 512 MB at most, so a later map of either copies nothing over.",
+        "all runs on the CPU over lit's items: each is near 25, so it prints true. pixels and lit stay in GPU memory too: pixels went up in one piece, so it is kept. The runtime keeps them there while the program holds them, so a later map of either copies nothing over. When GPU memory runs out, the list used longest ago leaves it.",
     }),
   ],
   note: "A picture of the steps, not of the times. Simplified: the GPU's memory also holds a few small buffers for copying, and a list too big for one pass goes up in pieces and isn't kept there. Drawn on a graphics card: a GPU built into the CPU uses part of RAM as its memory, so its copies stay in RAM. Addresses are examples: they differ on every run. On a machine with no usable GPU, or with KAVACH_GPU set to cpu or off, the same program runs the map on the CPU and prints the same lines. Plain kavach run, the interpreter, always runs a map on the CPU.",

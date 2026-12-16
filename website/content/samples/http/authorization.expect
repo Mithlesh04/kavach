@@ -1,2 +1,4 @@
-Header(name: "authorization", value: "Basic YW5uYTpwYXNzIHdvcmQ=")
-Header(name: "authorization", value: "Bearer abc123")
+Header(name: "authorization", value: <secret>)
+Header(name: "authorization", value: <secret>)
+[Header(name: "authorization", value: <secret>), Header(name: "accept", value: "*/*")]
+a token came

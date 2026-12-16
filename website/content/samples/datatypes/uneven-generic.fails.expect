@@ -1,0 +1,1 @@
+error: `15 / 100` is `0` for an `Int` and `0.15` for a `Decimal`, and a `T` may be either: write `T(15) / 100`, which divides as a `T` does (spec 1.8)

@@ -1,11 +1,11 @@
 {
   "_how": "One entry per published docs version. 'latest' builds from main; every other entry needs a real git tag whose tree contains website/. scripts/build-versions.mjs builds each into out/<id>/ with its links pinned to that tag, gives it this file and today's version picker so it links to the others, marks its pages noindex with a banner naming the version, and writes a redirect stub for entries marked retired. Deleting a version: mark it retired (old links redirect to latest with a notice) or remove the entry entirely.",
-  "latest": "v0.2",
+  "latest": "v1.0",
   "versions": [
     {
-      "id": "v0.2",
+      "id": "v1.0",
       "tag": "main",
-      "label": "v0.2 · latest"
+      "label": "v1.0 · latest"
     },
     {
       "id": "v0.1",

@@ -1,0 +1,3 @@
+at "": a field `userId` (`user_id`)
+at "userId": a whole number that fits `Int` (`user_id`)
+at "": a field `user_id`; the data has `userId`: write `user_id: … as "userId"`, or `json camel` before the `{` of its type

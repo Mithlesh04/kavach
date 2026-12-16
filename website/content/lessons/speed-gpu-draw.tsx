@@ -33,7 +33,7 @@ export const gpuDrawDoc: LessonDoc = {
           -1 to 1 across the window, then depth and <C>w</C>, as four <C>Float32</C>s or a{" "}
           <Link href="/docs/standard-library/vectors/">Vec4&lt;Float32&gt;</Link>.
         </li>
-        <li>Its other fields go to the fragment fn, blended between the triangle&apos;s corners.</li>
+        <li>Its other fields, at most 8 and each a <C>Float32</C>, go to the fragment fn, blended between the triangle&apos;s corners.</li>
         <li>A <C>gpu fragment fn</C> gives the pixel&apos;s color: red, green, blue and opacity, each from 0 to 1, as four <C>Float32</C>s or a <C>Vec4&lt;Float32&gt;</C>.</li>
         <li>
           The GPU blends that color over what the frame holds, by its opacity. Blending may round differently from one
@@ -215,7 +215,9 @@ export const gpuDrawDoc: LessonDoc = {
         any other.
       </Note>
       <P>
-        A pipeline is compiled for the GPU when it is made, or when a screen opens, never in the middle of a frame.
+        A pipeline is compiled for the GPU when it is made, or when a screen opens. Some forms are compiled at their
+        first draw, and that frame waits: premultiplied blending, a mask, several colours at once, and a fragment fn
+        with a list of textures. Draw those once while the program loads.
         The window, the screen and the frame are on{" "}
         <Link href="/docs/standard-library/gpu-screens/">GPU Screens</Link>.
       </P>

@@ -104,7 +104,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <li>They come after the events the window&apos;s own changes give, such as the <C>Resized</C> after <C>set_size</C>.</li>
         <li>Keys, the mouse and other input come only after <C>listen_input()</C>, as on a real window. One the script reaches before that is lost.</li>
         <li>After the last event, <C>events()</C> gives <C>[]</C>.</li>
-        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s, <C>System</C>&apos;s and <C>Ai</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
+        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s, <C>System</C>&apos;s, <C>Ai</C>&apos;s and <C>Env</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
       </ul>
       <Note>
         A test never reaches the machine&apos;s devices. A <C>test</C> block given <C>Window</C> or <C>Input</C> with{" "}
@@ -136,7 +136,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <li>A button of a pad that isn&apos;t connected connects it, with the name <C>&quot;&quot;</C>. A trigger&apos;s button and its axis are separate events. A scripted pad has no gyroscope.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={41} label="spec 11.8 · frames and pads" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · frames and pads" />
         <SrcRef file="docs/decisions/0238-scripting-frames-and-pads.md" label="decision 0238" />
         <SrcRef file={SCRIPT} line={96} symbol="fn next_frame" />
         <SrcRef file={SCRIPT} line={115} symbol="fn follow_pad" />
@@ -168,7 +168,7 @@ export const windowsInTestsDoc: LessonDoc = {
         These samples are only compiled here: this site doesn&apos;t run their tests.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={54} label="spec 11.8 · fake(tray: [...])" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · fake(tray: [...])" />
         <SrcRef file="compiler/interp/src/fake_script.rs" line={33} symbol="tray" label="tray clicks scripted" />
         <SrcRef file="compiler/interp/src/std_window_access.rs" line={27} symbol="faking" label="the fake's tree" />
         <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />

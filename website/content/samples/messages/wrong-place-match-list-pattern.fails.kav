@@ -1,4 +1,4 @@
-// A `match` arm uses a list pattern, which only `const` and `let` take.
+// A `match` arm uses a list pattern, which only `const`, `let` and `for` take.
 fn main() {
     const guests = ["Anna", "Liam"]
     match guests {

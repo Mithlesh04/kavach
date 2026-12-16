@@ -134,6 +134,14 @@ export const typedAnswersDoc: LessonDoc = {
         <SrcRef file="runtime/net/src/ai/tests.rs" line={203} symbol="a_field_set_to_null_in_an_answer_is_missing" label="null is missing, tested" />
         <SrcRef file="tests/conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav" label="json.decode refuses it, tested" />
       </div>
+      <H2>A field with another name in JSON</H2>
+      <P>
+        A field with a <Link href="/docs/standard-library/json/json-names/">JSON name</Link>, as{" "}
+        <C>kind: String as &quot;type&quot;</C>, has that name in the schema the model gets and in its answer. With
+        several names, the schema has the first, and the answer may use any. A field the type doesn&apos;t have is
+        skipped.
+      </P>
+      <SrcRef file="tests/conformance/11-testing/ai-fake-answers-keep-their-json-names.kav" label="JSON names, tested" />
       <H2>Dicts and tuples</H2>
       <P>
         A provider&apos;s structured output takes only objects with fixed fields. So a dict and a tuple travel to the
@@ -148,8 +156,9 @@ export const typedAnswersDoc: LessonDoc = {
       </ul>
       <H2>What no answer can be</H2>
       <P>
-        Sets and functions have no schema, and models write <C>Bytes</C>&apos; base64 badly. So an <C>ask</C> for a
-        type that is one, or holds one, is a compile error at the call:
+        Sets, functions and <C>BigInt</C> have no schema, and models write <C>Bytes</C>&apos; base64 badly. So an{" "}
+        <C>ask</C> for a type that is one, or holds one, is a compile error at the call. For a big whole number, ask
+        for one with a limit, as <C>{"Int<bits: 256>"}</C>:
       </P>
       <Ex name="agents/ask-bytes.fails" />
       <P>
@@ -164,7 +173,8 @@ export const typedAnswersDoc: LessonDoc = {
         <SrcRef file="compiler/driver/src/schema/ask.rs" line={25} symbol="NO_SCHEMA" label="no schema" />
         <SrcRef file="tests/conformance/08-capabilities/ask-answers-with-a-dict-or-a-tuple.kav" label="tested" />
         <SrcRef file="tests/conformance/08-capabilities/ask-refuses-bytes-sets-and-functions.kav" label="Bytes, sets and functions, tested" />
-        <SrcRef file="tools/cli/tests/ai_shapes.rs" line={88} symbol="a_key_given_twice_is_asked_again" label="a key twice, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/a-bigint-has-no-json-schema.kav" label="BigInt, tested" />
+        <SrcRef file="tools/cli/tests/ai_shapes.rs" line={89} symbol="a_key_given_twice_is_asked_again" label="a key twice, tested" />
       </div>
     </>
   ),

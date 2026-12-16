@@ -4,8 +4,14 @@ import { specTables } from "./spec-tables";
 // in a minor version. The list is read from the spec's own table at build
 // time, so a feature that leaves it loses its badge with the next build.
 
-/** One row of spec 12.8's table: the feature as the spec words it, and the spec sections it covers. */
-export type ExperimentalRow = { feature: string; sections: string[] };
+/**
+ * One row of spec 12.8's table: the feature as the spec words it, the spec
+ * sections it covers whole, and those only a part of which it covers.
+ */
+export type ExperimentalRow = { feature: string; sections: string[]; parts: string[] };
+
+/** The sections a cell names as `part of [section 8.7](…)`: the rest of each is stable, so its pages get no badge. */
+const partsIn = (cell: string): string[] => [...cell.matchAll(/\[section (\d+\.\d+)\]/g)].map((m) => m[1]);
 
 /**
  * The section numbers a Spec cell cites: `[15](…)`, `[14.24](…)`, and a
@@ -29,6 +35,7 @@ export function citedIn(cell: string): string[] {
 export const experimentalRows: ExperimentalRow[] = specTables("12-maintainability.md", "12.8")[0].rows.map(([feature, spec]) => ({
   feature,
   sections: citedIn(spec),
+  parts: partsIn(spec),
 }));
 
 const cited = experimentalRows.flatMap((r) => r.sections);

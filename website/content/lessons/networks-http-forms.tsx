@@ -53,6 +53,7 @@ export const httpFormsDoc: LessonDoc = {
         <li>A <C>FormField</C> with a <C>filename</C> is a file; without one, a plain field.</li>
         <li>Its data is <C>value</C>, then each piece of <C>stream</C>. With <C>fs.chunks</C> as the <C>stream</C>, the file is read from disk as it is sent, never held whole.</li>
         <li>A file without a <C>content_type</C> is sent as <C>application/octet-stream</C>.</li>
+        <li><C>http.post_multipart</C> takes <C>on_progress:</C>, to show <Link href="/docs/networks/http/redirects-and-retries/#how-far-it-has-come">how far an upload has come</Link>.</li>
         <li>A form with no boundary, or cut off, fails with <C>BadMessage</C>.</li>
         <li>Reading the parts needs <C>Net</C>: the rest of the form may still be on its way.</li>
       </ul>
@@ -60,8 +61,8 @@ export const httpFormsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 14.11.3 · forms" />
         <SrcRef file="docs/decisions/0090-forms-read-part-by-part.md" label="decision 0090" />
-        <SrcRef file="stdlib/http/multipart.kav" line={228} symbol="pub fn form_fields" />
-        <SrcRef file="stdlib/http/multipart.kav" line={252} symbol="pub fn post_multipart" />
+        <SrcRef file="stdlib/http/multipart.kav" symbol="pub fn form_fields" />
+        <SrcRef file="stdlib/http/multipart.kav" symbol="pub fn post_multipart" />
         <SrcRef file={`${TESTS}/http-forms-are-sent-and-read.kav`} label="sent and read, tested" />
         <SrcRef file={`${TESTS}/http-forms-read-part-by-part.kav`} label="part by part, tested" />
       </div>

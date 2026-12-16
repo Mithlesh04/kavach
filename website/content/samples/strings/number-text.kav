@@ -1,0 +1,10 @@
+fn main() {
+    const price = 4.5
+    const visitors = 1234567
+    const total: Decimal = -1234567.895
+    print(`{price.text(places: 2)} euros`)
+    print(visitors.text(thousands: ","))
+    print(total.text(places: 2, thousands: ","))
+    print(total.text(thousands: " "))
+    print(visitors.text(places: 2))
+}

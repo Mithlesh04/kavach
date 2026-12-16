@@ -1,0 +1,6 @@
+// A `Decimal` is multiplied by a variable that holds a `Float`.
+fn main() {
+    const price: Decimal = 2.50
+    const rate: Float = 0.1
+    print(price * rate)
+}

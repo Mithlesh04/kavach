@@ -62,21 +62,24 @@ export const groupingDoc: LessonDoc = {
       <H2>A sum on every core</H2>
       <P>
         <C>sum(f)</C> runs on one core, as a loop does. Write <Link href="/docs/speed/loops-on-all-cores/#before-a-value">on cores</Link>{" "}
-        before it, or <C>on cores(n)</C> for at most <C>n</C>, and a list&apos;s sum is spread over the cores. Each core
+        before it, or <C>on cores(n)</C> for at most <C>n</C>, and a long list&apos;s sum is spread over the cores. Each core
         adds its part into an exact sum of its own, and the parts are merged exactly at the end, so the result has the
         same bits as on one core:
       </P>
       <Ex name="grouping/sum-on-cores" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It is spread in a program made with <C>kavach build</C>, through LLVM, for a list of 65,536 items or more. A shorter list, <C>kavach run</C> and <C>kavach run --native</C> use one core, and give the same value.</li>
+        <li>The items are <C>Int</C>, <C>Float</C> or <C>Float32</C>, or records whose number fields the lambda reads. A list of a sized whole number, such as <C>[Int32]</C>, is summed on one core.</li>
         <li>A sum of whole numbers is spread too. It panics on overflow only where the sum on one core does, at the same item.</li>
         <li>The lambda is spread when it does only arithmetic on the item, or on the number fields of a record item (<C>{"o => o.price * rate"}</C>), with numbers written in the code, numbers from outside, whole or float, and items of lists. Any other runs on one core, and gives the same value.</li>
-        <li>On one core, as on a machine with one, it runs as fast as a plain <C>sum(f)</C>.</li>
+        <li>On one core, as on a machine with one, it runs the same loop as a plain <C>sum(f)</C>.</li>
         <li>In other languages a parallel float sum usually changes with the number of threads, as each adds in its own order. Here it can&apos;t.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" line={150} label="spec 14.2 · sum on cores" />
         <SrcRef file="tests/conformance/14-standard-library/on-cores-float-sums-give-the-one-core-bits.kav" label="the same bits, tested" />
         <SrcRef file="tests/conformance/14-standard-library/on-cores-sums-of-captures-and-records-give-the-one-core-bits.kav" label="records and captures, tested" />
+        <SrcRef file="compiler/passes/src/par/exact.rs" symbol="pub(super) fn spread" label="which sums are spread" />
       </div>
       <H2>Statistics</H2>
       <Ex name="grouping/stats" />

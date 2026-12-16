@@ -1,0 +1,18 @@
+use std.fs
+use std.http
+
+fn song(r: Request) -> Response uses Fs.read {
+    http.send_file(r, "song.txt") catch _ => http.text(404, "no such file")
+}
+
+fn main() ! Error {
+    try fs.write_text("song.txt", "abcdefghijklmnopqrstuvwxyz")
+    const r = http.call(song, "GET", "/song", headers: [Header(name: "range", value: "bytes=0-2, -3")])
+    const kind = (r.header("content-type") ?? "").split("; ")
+    print(`{r.status} {kind[0]}`)
+    for line in (r.body.text() ?? "").lines() {
+        if line.starts_with("content-range") {
+            print(line)
+        }
+    }
+}

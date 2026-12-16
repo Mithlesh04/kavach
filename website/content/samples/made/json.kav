@@ -6,15 +6,11 @@ type User {
     password: String
 }
 
-fn main() {
-    const ok = json.decode<User without password>(`\{"id": 1, "name": "Anna"}`) catch _ => {
-        return
-    }
-    print(ok.name)
+fn main() ! JsonError {
     const sneaky = `\{"id": 1, "name": "Anna", "password": "x"}`
-    const bad = json.decode<User without password>(sneaky) catch e => {
-        print(e)                            // the field can't be smuggled in
-        return
+    print(try json.decode<User without password>(sneaky))       // the field can't be smuggled in
+    match json.decode<User without password>(sneaky, unknown: JsonUnknown.Refuse) {
+        ok(user) => print(user)
+        err(e) => print(e)
     }
-    print(bad.name)
 }

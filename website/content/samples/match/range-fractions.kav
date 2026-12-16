@@ -1,0 +1,11 @@
+fn tax_rate(income: Decimal) -> Decimal {
+    match income {
+        0..=10_000 => 0.10,
+        10_000..=40_000 => 0.20,
+        _ => 0.40,
+    }
+}
+
+fn main() {
+    print(tax_rate(10_000), tax_rate(10_000.01), tax_rate(50_000))
+}

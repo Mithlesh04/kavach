@@ -148,7 +148,7 @@ export const errorKindsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/a-known-loop-that-adds-past-its-type-is-an-error.kav" label="adds past its type, tested" />
         <SrcRef file="tests/conformance/01-basics/a-known-value-through-a-conversion-is-checked.kav" label="through a conversion, tested" />
         <SrcRef file="tests/conformance/01-basics/unwrap-of-a-known-none-is-an-error.kav" label="unwrap of none, tested" />
-        <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={54} symbol="Known values that always panic are compile errors" label="spec 2.1 · known conversions" />
+        <SrcRef file="docs/spec/02-types/01-built-in-types.md" symbol="Known values that always panic are compile errors" label="spec 2.1 · known conversions" />
         <SrcRef file="tests/conformance/02-types/decimal-division-by-a-known-zero-is-an-error.kav" label="division by 0, tested" />
         <SrcRef file="tests/conformance/14-standard-library/clamp-with-known-bounds-the-wrong-way-is-an-error.kav" label="clamp, tested" />
         <SrcRef file="docs/spec/07-contracts.md" line={243} symbol="Every other known panic" label="spec 7.7 · every known panic" />
@@ -180,7 +180,7 @@ export const errorKindsDoc: LessonDoc = {
       <P>
         Calls to a capability, such as <C>Payments.refund</C>, have one more case. Any of them can be refused, by a
         limit, by a person who says no, or because nothing implements the capability, so every capability&apos;s
-        error type has the case <C>Denied(reason: String)</C>, and the compiler insists on it. See{" "}
+        error has the case <C>Denied(reason: String)</C>. Kavach adds it, and a <C>match</C> must handle it. See{" "}
         <Link href="/docs/agents/your-own-capabilities/when-a-call-is-refused/">When a call is refused</Link>.
       </P>
 

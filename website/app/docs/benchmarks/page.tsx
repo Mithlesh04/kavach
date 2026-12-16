@@ -49,21 +49,29 @@ export default function BenchmarksPage() {
     <div className="px-10 pb-12 pt-[30px] max-md:px-5 max-sm:px-4 max-sm:pt-5" data-pagefind-meta="title:Benchmarks">
       <h1 className="m-0 mb-2 text-[38px] font-extrabold tracking-tight max-md:text-3xl">Benchmarks</h1>
       <p className="m-0 mb-6 max-w-[64ch] text-[17px] leading-relaxed text-muted">
-        {count} whole programs, each written in Kavach, C++ and often Python, Go or C#, run on one machine. Kavach is faster than
+        {count} benchmarks, each written in Kavach and in one or more of C++, Python, Go and C#, run on one machine. Kavach is faster than
         C++ in <strong className="text-ink">{wins} of the {total}</strong> that are like for like, and the others are here too.
       </p>
       <p className="m-0 mb-6 max-w-[64ch] text-[15px] leading-relaxed text-muted">
-        {waiting + left} more are not counted. In {waiting}, a side is still to measure: they used to compare Kavach on all
+        {waiting + left} more are not counted. In {waiting}, a side is still to measure: most used to compare Kavach on all
         cores with C++ on one, so they are being run again with both sides on one core, and both on all cores. In {left},
-        the two sides don&apos;t do the same work. Their charts say so and name no winner.
+        the two sides don&apos;t do the same work. Their charts say so and name no winner. The GPU races aren&apos;t
+        counted either, as a GPU against a processor isn&apos;t the same cores.
+      </p>
+      <p className="m-0 mb-6 max-w-[64ch] text-[15px] leading-relaxed text-muted">
+        A Linux server has run almost every race against C++ since then, though not the GPU&apos;s, with both sides on one core or
+        both on all: see <SrcRef file="benchmarks/sweep.md" label="every suite on the server" />. It is a busier and
+        different machine, so its times aren&apos;t mixed with the ones here.
       </p>
 
       <section aria-label="How these are measured" className="mb-8 rounded-xl border border-line bg-panel px-6 py-5 text-[15px] leading-relaxed">
         <h2 className="m-0 mb-2 text-lg font-extrabold">How these are measured</h2>
         <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-muted">
           <li>The same algorithm in every language, written the way a fluent programmer would.</li>
-          <li>Whole programs, start to finish, on the same machine; the best of several runs.</li>
-          <li>Like for like: each side on the same number of cores. A race where they aren&apos;t says so above its bars.</li>
+          <li>Most times are of a whole program, start to finish. The JSON steps, the tasks and the GPU maps time themselves inside their program.</li>
+          <li>Each figure is picked from several runs, as the line under its suite&apos;s title or its README says. Runs vary by about 10%, so read two close bars as level.</li>
+          <li>Like for like: both sides on one core, or both on several. Where the cores differ, the bars&apos; names say what each side ran on.</li>
+          <li>In pipe and pingpong, two tasks talk to each other. Kavach runs both on one core; C++ gives each a thread, so it may use two.</li>
           <li>Every number is read from the benchmark&apos;s README, where each run is recorded, never typed into this page.</li>
           <li>Each suite ends with one command to run it yourself.</li>
           <li>

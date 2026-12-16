@@ -53,7 +53,7 @@ export const limitedTextDoc: LessonDoc = {
         On a <Link href="/docs/tools/boards/">board</Link>, which has no heap, this is how a program keeps text.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={183} symbol="Text with a limit" label="spec 2.1 · text with a limit" />
+        <SrcRef file="docs/spec/02-types/01-built-in-types.md" symbol="Text with a limit" label="spec 2.1 · text with a limit" />
         <SrcRef file="docs/decisions/0222-embedded-no-heap.md" label="decision 0222" />
         <SrcRef file="compiler/checker/src/always_panics/texts.rs" line={90} symbol="doesn't fit String<max" label="the compile-time check" />
         <SrcRef file={`${TESTS}/text-with-a-limit-is-a-string-where-read.kav`} label="a String where read, tested" />

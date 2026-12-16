@@ -303,7 +303,7 @@
             },
             {
               "id": "kavach-cpu",
-              "label": "Kavach on the CPU",
+              "label": "Kavach, one core",
               "color": "kavach",
               "value": 7017
             }
@@ -335,7 +335,7 @@
             },
             {
               "id": "kavach-cpu",
-              "label": "Kavach on the CPU",
+              "label": "Kavach, one core",
               "color": "kavach",
               "value": 7059
             }

@@ -1,0 +1,19 @@
+fn size_of(text: String) -> Int ! String {
+    if text.is_empty() {
+        fail "empty"
+    }
+    text.len()
+}
+
+fn load(text: String) -> Int ! String {
+    try size_of(text) context "loading"
+}
+
+fn main() {
+    const size = load("") catch e => {
+        print(e)
+        print(e.upper())
+        e.len()
+    }
+    print(size)
+}

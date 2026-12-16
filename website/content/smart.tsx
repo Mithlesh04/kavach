@@ -114,6 +114,13 @@ export const smart: SmartThing[] = [
   },
   {
     group: "Numbers and types",
+    title: "A variable never changes its number type unseen",
+    what: <>110 cents times <C>1.1</C> is <C>121.00000000000001</C> as a <C>Float</C>. So <C>cents * 1.1</C> with an <C>Int</C> is an error that shows the type to write, never a slightly wrong amount.</>,
+    where: "basics/data-types/mixing-numbers",
+    proof: decision("0268-written-numbers-and-typed-variables.md", "decision 0268"),
+  },
+  {
+    group: "Numbers and types",
     title: "Decimal never runs out of digits",
     what: <>A <C>Decimal</C> keeps as many digits as it needs, so money adds up to the cent however large it gets.</>,
     where: "basics/data-types/decimal",
@@ -221,8 +228,8 @@ export const smart: SmartThing[] = [
   },
   {
     group: "Fast without effort",
-    title: "One word puts a loop on every core",
-    what: <><C>on cores</C> before a <C>for</C> splits it over all cores, and the compiler checks the result is exactly the one-core result, overflow checks included.</>,
+    title: "Two words spread a loop over the cores",
+    what: <><C>on cores</C> before a <C>for</C> shares a long loop that adds up a total between the cores in a built program, and the compiler checks the result is exactly the one-core result, overflow checks included.</>,
     where: "speed/loops-on-all-cores",
     proof: decision("0126-loops-on-one-core-unless-on-cores.md", "decision 0126"),
   },

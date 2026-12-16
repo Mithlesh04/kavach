@@ -1,0 +1,27 @@
+/// Takes the money nowhere. A capability's own code never runs in a test.
+type PaperBank: Bank {
+    fn pay(self, invoice: Int, supplier: String, amount: Decimal) {}
+}
+
+fn outcome(amount: Decimal) -> String uses Bank {
+    const bot = Cashier.start(Bank: PaperBank())
+    bot.pay(bakery(1, amount)) catch e => return `{e}`
+    "paid"
+}
+
+test "small invoices are paid at once" uses Bank {
+    assert outcome(5_000) == "paid"
+}
+
+test "finance decides above 5,000" uses Bank approvals: [yes, no] {
+    assert outcome(5_001) == "paid"
+    assert outcome(6_000).contains("not approved by finance")
+}
+
+test "above 50,000 the director is asked too" uses Bank approvals: [yes, no] {
+    assert outcome(60_000).contains("not approved by director")
+}
+
+test "nobody is asked above 100,000" uses Bank {
+    assert outcome(100_001).contains("limit broken")
+}

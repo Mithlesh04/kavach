@@ -1,0 +1,1 @@
+error: a tensor of fixed places, `Tensor<Decimal<digits: 6, places: 2>>`, is not built yet: its items would not be rounded. Use `Tensor<Decimal>`, and convert each number with `Decimal(x)` (spec 14.33)

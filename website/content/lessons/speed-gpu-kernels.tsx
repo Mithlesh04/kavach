@@ -51,15 +51,15 @@ export const gpuKernelsDoc: LessonDoc = {
         <li>An <C>inout</C> argument is a <C>let</C> list or a field of one, and one list can&apos;t be given twice when one is <C>inout</C>. So no two names reach one list.</li>
         <li>GPU calls happen in the order the program makes them: each sees what the calls before it wrote. Inside one <C>gpu.run</C>, the numbers run in no fixed order.</li>
         <li><C>gpu.run</C> doesn&apos;t wait for the GPU, and needs no capability. It runs where its lists are. With no GPU, with <C>KAVACH_GPU=off</C>, or when its lists don&apos;t fit, it runs on the CPU, the numbers in order from 0.</li>
-        <li>When none of its lists is in GPU memory yet, it goes there only when the work is big enough, as a <C>map</C> does; <C>KAVACH_GPU=on</C> sends it there anyway. <C>KAVACH_PAR_LOG=1</C> notes each list a run sends and each list copied back.</li>
+        <li>When none of its lists is in GPU memory yet, it goes there only when the work is big enough, as a <C>map</C> does; <C>KAVACH_GPU=on</C> sends it there anyway. It also runs on the CPU when a list it sets is held elsewhere too, such as in another variable. <C>KAVACH_PAR_LOG=1</C> notes each list a run sends and each list copied back.</li>
         <li><C>kernel</C> is a word only between <C>gpu</C> and <C>fn</C>.</li>
       </ul>
       <P>
         Called directly, a kernel runs one number on the CPU, as an ordinary function. An <C>n</C> below 0 or past the
-        largest <C>Int32</C> is a panic:
+        largest <C>Int32</C> is a panic, and a compile error where the compiler knows the number, as here:
       </P>
-      <Ex name="gpu/kernel-n.panics" />
-      <P>An index out of range and an overflow panic with the CPU&apos;s message and line, as in a <C>map</C>.</P>
+      <Ex name="gpu/kernel-n.fails" />
+      <P>The sample&apos;s lists are short, so it runs on the CPU: long ones go to the GPU, with the same results. An index out of range and an overflow panic with the CPU&apos;s message and line, as in a <C>map</C>.</P>
       <H2>Atomics</H2>
       <P>
         In a <C>gpu kernel fn</C>, these change an item of an <C>inout</C> list of <C>Int32</C>s or <C>UInt32</C>s
@@ -141,7 +141,7 @@ export const gpuKernelsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 15.7 · lists kept on the GPU" />
         <SrcRef file="docs/decisions/0172-lists-kept-on-the-gpu.md" label="decision 0172" />
-        <SrcRef file="compiler/checker/src/gpu_kernel.rs" line={133} symbol="compare_exchange" label="the atomics" />
+        <SrcRef file="compiler/checker/src/gpu_kernel.rs" line={178} symbol="compare_exchange" label="the atomics" />
         <SrcRef file="runtime/gpu/src/run.rs" label="run.rs · gpu.run" />
       </div>
       <div className="flex flex-wrap gap-2.5">

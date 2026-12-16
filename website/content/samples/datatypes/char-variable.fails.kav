@@ -1,0 +1,5 @@
+fn main() {
+    const word = "hello"
+    const first = "h"
+    print(word[0] == first)
+}

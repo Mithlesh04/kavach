@@ -1,0 +1,9 @@
+use std.crypto
+
+fn seal(key: Bytes, text: String) -> Bytes ! CryptoError {
+    try crypto.encrypt(key, text.bytes())
+}
+
+fn main() ! CryptoError {
+    print((try seal(crypto.aes_key(), "card 4242")).len())
+}

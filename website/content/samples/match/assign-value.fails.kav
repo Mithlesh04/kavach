@@ -1,0 +1,11 @@
+fn word(n: Int) -> String {
+    let last = 0
+    match n {
+        1 => "one"
+        _ => last = n
+    }
+}
+
+fn main() {
+    print(word(1))
+}

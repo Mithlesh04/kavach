@@ -1,0 +1,10 @@
+fn is_300<T: Number>(a: T) -> Bool {
+    a == 300
+}
+
+fn main() {
+    const wide: Int16 = 300
+    print(is_300(wide))
+    const small: Int8 = 44
+    print(is_300(small))
+}

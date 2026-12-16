@@ -1,12 +1,21 @@
+import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
+import { specTables } from "@/lib/spec-tables";
 import { Ex, H2, P } from "./parts";
-import { ModuleTable } from "./spec-table";
+import { ModuleTable, Table } from "./spec-table";
 
 // ---------- Compression ----------
 
 const SPEC = "docs/spec/14-standard-library/21-compress.md";
+
+/** The spec's table of the two functions for pieces of a stream. */
+const pieces = () => {
+  const t = specTables("14-standard-library/21-compress.md", "14.21").find((x) => x.rows.some((r) => r[0].includes("deflate_piece")));
+  if (!t) throw new Error("spec 14.21: no table of compress.deflate_piece");
+  return t;
+};
 
 export const compressDoc: LessonDoc = {
   lead: "std.compress makes bytes smaller and whole again, in gzip, deflate, zstd, brotli and lz4: the formats web servers, packages and games exchange.",
@@ -60,11 +69,25 @@ export const compressDoc: LessonDoc = {
       <SrcRef file="stdlib/compress/compress.kav" line={84} symbol="pub fn decode" />
       <H2>Every function</H2>
       <ModuleTable file="21-compress.md" number="14.21" first="Function" />
+      <H2>Data that comes in pieces</H2>
+      <P>
+        To send data compressed while it is still being made, pack each piece with <C>compress.deflate_piece</C>. The
+        pieces one after another, then the bytes <C>03 00</C>, are one deflate stream:
+      </P>
+      <Ex name="compress/pieces" />
+      <Table header={pieces().header} rows={pieces().rows} wrapFirst />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A reader has all of a piece&apos;s data as soon as the piece has come.</li>
+        <li><C>compress.crc32</C> works out a checksum piece by piece: it goes on from the one before, so the last line printed is <C>true</C>.</li>
+        <li>No piece refers to one before it, so many small pieces pack less well than one large one.</li>
+        <li><C>std.http</C> uses these for <Link href="/docs/networks/http/compression-and-caching/#a-file-or-a-stream">streamed answers</Link> and <Link href="/docs/networks/http/websockets-and-events/">WebSocket messages</Link>, so a web server seldom needs them itself.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 14.21 · std.compress" />
         <SrcRef file="tests/conformance/14-standard-library/compress-gives-back-what-it-took.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/compress-decoding-stops-at-most.kav" label="most, tested" />
         <SrcRef file="tests/conformance/14-standard-library/compress-levels-outside-the-range-panic.kav" label="levels, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/compress-deflate-pieces-join.kav" label="pieces, tested" />
         <SrcRef file="docs/decisions/0103-std-compress.md" label="decision 0103" />
       </div>
     </>

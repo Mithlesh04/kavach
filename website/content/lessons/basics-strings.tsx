@@ -149,6 +149,11 @@ export const interpolationDoc: LessonDoc = {
       <P>The braces can hold a calculation too. To write a brace itself in a template, put a backslash before it:</P>
       <Ex name="values/sub-interp" />
       <P>
+        To fill in a number with 2 places or with marks between its thousands, call <C>text</C> in the braces:{" "}
+        <C>{"`{price.text(places: 2)}`"}</C>. See{" "}
+        <Link href="/docs/basics/strings/numbers-as-text/">Numbers as text</Link>.
+      </P>
+      <P>
         A template may go over several lines when its text starts on the line after the backtick, and the
         indentation the lines share is removed (more in{" "}
         <Link href="/docs/basics/strings/making-strings/">Making strings</Link>):

@@ -223,7 +223,9 @@ export const leakDoc: LessonDoc = {
       <Ex name="tasks/sub-cancel" />
       <P>
         <C>watch</C> spawns a ticker that would tick forever, then returns after {watchMs} ms. The ticker is cancelled at
-        that moment, so nothing keeps running in the background by mistake.
+        that moment, so nothing keeps running in the background by mistake. The values of the function&apos;s block{" "}
+        <Link href="/docs/memory/automatic-memory/freed-immediately/#cleanup-of-your-own-drop">drop</Link> before its
+        tasks are cancelled, and its parameters after.
       </P>
       <H2>What the machine does</H2>
       <P>Sleeping tasks hold no core, and the ticker&apos;s first tick waits one interval:</P>

@@ -1,0 +1,1 @@
+error: `Email.send` has a body and `Email.check` has none: write a body for every method of `Email`, or for none (spec 8.2)

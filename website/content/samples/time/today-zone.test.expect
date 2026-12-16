@@ -1,0 +1,5 @@
+✓ test "the day changes at midnight in Tokyo"
+✓ test "the date in a place you name"
+2 passed, 0 failed
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested

@@ -1,0 +1,10 @@
+capability Email {
+    fn send(to: String) uses Console {
+        print(`sent to {to}`)
+    }
+
+    fn check(to: String) -> Bool
+}
+
+fn main() {
+}

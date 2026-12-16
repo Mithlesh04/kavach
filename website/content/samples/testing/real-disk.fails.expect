@@ -1,1 +1,1 @@
-error: only `Ai` takes `real`: a test asks a real model with `with Ai = real` (spec 11.8)
+error: only `Ai` and `Env` take `real`: a test asks a real model with `with Ai = real`, and reads the real environment with `with Env = real` (spec 11.8)

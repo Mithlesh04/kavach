@@ -1,0 +1,5 @@
+// A division of written whole numbers, whose fraction is cut off, is given where a `Float` is expected.
+fn main() {
+    const half: Float = 7 / 2
+    print(half)
+}

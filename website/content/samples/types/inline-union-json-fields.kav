@@ -1,0 +1,16 @@
+use std.json
+
+type Id {
+    id: Int
+}
+
+type User {
+    id: Int
+    name: String
+}
+
+fn main() ! JsonError {
+    print(try json.decode<Id | User>(`\{"id": 1, "name": "Anna"}`))       // only User has every field
+    print(try json.decode<Id | User>(`\{"id": 2}`))
+    print(try json.decode<Id | User>(`\{"id": 3, "city": "Lisbon"}`))     // neither has `city`: skipped
+}

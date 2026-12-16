@@ -84,7 +84,7 @@ export const terminalDoc: LessonDoc = {
 const requirements: [string, React.ReactNode][] = [
   [
     "Use Kavach",
-    <>Windows 10 or 11, or Linux, on a 64-bit Intel or AMD processor (x86-64). WSL works. On macOS you can build it yourself, untested so far (<a href="#on-macos">below</a>); full support for macOS and ARM processors (Apple silicon, Raspberry Pi) comes in Phase 3 of the <a href={`${versions.repo}/blob/main/docs/vision/roadmap.md`}>roadmap</a>.</>,
+    <>Windows 10 or 11, or Linux, on a 64-bit Intel or AMD processor (x86-64). WSL works. On macOS you can build it yourself, untested so far (<a href="#on-macos">below</a>); full support for macOS and ARM processors (Apple silicon, Raspberry Pi) is planned for version 2.0 of the <a href={`${versions.repo}/blob/main/docs/vision/roadmap.md`}>roadmap</a>.</>,
   ],
   [
     "Build Kavach",
@@ -137,6 +137,10 @@ export const installDoc: LessonDoc = {
         <li>No file for your system? Build Kavach from source, <Link href="#build-it">below</Link>. On macOS that is the way today.</li>
       </ul>
       <Terminal commands session={"kavach --version   # says which Kavach you have"} />
+      <P>
+        Do you use VS Code? <Link href="/docs/tools/editor-setup/#install-it">Install the Kavach extension</Link> too, with
+        two commands.
+      </P>
       <H2>Or install with a script</H2>
       <P>
         An install script downloads the newest release, unpacks it, puts <C>kavach</C> on your PATH, and checks for
@@ -190,8 +194,8 @@ export const installDoc: LessonDoc = {
       </Note>
       <H2>Build it</H2>
       <P>
-        Kavach is young and moves fast, so today you build it from source, with the tools above. Without CMake, the
-        build stops at once and says how to install it on your system.
+        To get changes newer than the last release, or on a system with no download, build Kavach from source, with the
+        tools above. Without CMake, the build stops at once and says how to install it on your system.
       </P>
       <Terminal commands session={`git clone ${versions.repo}\ncd kavach\ncargo build --release -p kavach-cli`} />
       <P>
@@ -218,7 +222,8 @@ export const installDoc: LessonDoc = {
       </Note>
       <H2>Your editor</H2>
       <P>
-        The VS Code extension in <C>editors/vscode</C> adds colors, errors as you type, and go-to-definition.
+        The VS Code extension adds colors, errors as you type, and go-to-definition. Two commands install it: see{" "}
+        <Link href="/docs/tools/editor-setup/#install-it">Editor Setup</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="rust-toolchain.toml" label="the Rust version" />

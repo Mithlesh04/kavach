@@ -1,0 +1,17 @@
+use std.json
+
+type Item {
+    item_id: Int
+}
+
+type Page json camel {
+    next_page: Int
+    all_items: [Item]
+}
+
+type Step = Paid(order_id: Int as "orderId") | Waiting
+
+fn main() {
+    print(json.stringify(Page(next_page: 2, all_items: [Item(item_id: 1)])))
+    print(json.stringify(Step.Paid(order_id: 7)))
+}

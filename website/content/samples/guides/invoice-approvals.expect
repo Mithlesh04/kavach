@@ -1,0 +1,51 @@
+$ kavach check
+src/main.kav: no errors
+$ kavach run src/main.kav pay --id 1 --amount 400
+  bank: paid 400 to Corner Bakery for invoice 1
+invoice 1: paid
+$ kavach run src/main.kav send --id 2 --amount 7000
+the program ends, and the invoice waits
+approval needed by finance: Bank.pay(invoice: 2, supplier: "Corner Bakery", amount: 7000) (request Cashier-2-1): kavach approve Cashier-2-1 --as <name>, or kavach deny
+Cashier stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
+$ kavach approve Cashier-2-1 --as maria
+Cashier-2-1: approved
+$ kavach run src/main.kav resume
+  bank: paid 7000 to Corner Bakery for invoice 2
+nothing is left to do
+$ kavach run src/main.kav desk --id 3 --amount 8000 --answer no
+finance is asked: Bank.pay(invoice: 3, supplier: "Corner Bakery", amount: 8000), because amount > 5_000
+invoice 3: not paid: Denied(reason: "not approved by finance (amount > 5_000): already paid")
+approval needed by finance: Bank.pay(invoice: 3, supplier: "Corner Bakery", amount: 8000) (request Cashier-3-1): kavach approve Cashier-3-1 --as <name>, or kavach deny
+$ kavach run src/main.kav desk --id 4 --amount 60000
+finance is asked: Bank.pay(invoice: 4, supplier: "Corner Bakery", amount: 60000), because amount > 5_000
+invoice 4: not paid: Denied(reason: "not approved by director (amount > 50_000) within 2 seconds")
+approval needed by finance: Bank.pay(invoice: 4, supplier: "Corner Bakery", amount: 60000) (request Cashier-4-1): kavach approve Cashier-4-1 --as <name>, or kavach deny
+approval needed by director: Bank.pay(invoice: 4, supplier: "Corner Bakery", amount: 60000) (request Cashier-4-1.2): kavach approve Cashier-4-1.2 --as <name>, or kavach deny
+$ kavach test --seed 7
+✓ test "small invoices are paid at once"
+✓ test "finance decides above 5,000"
+✓ test "above 50,000 the director is asked too"
+✓ test "nobody is asked above 100,000"
+✓ test "only a person with the key gets in"
+✓ test "a request that doesn't wait can't be answered"
+6 passed, 0 failed
+seed 7
+✓ bakery  200 cases
+✓ outcome  200 cases
+✓ PaperBank.pay  200 cases
+3 functions   3 ✓   0 ✗   3 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  src/main.kav:42   bakery
+  src/main.test.kav:6   outcome
+  src/main.test.kav:3   PaperBank.pay
+  not generated: pay: takes values that can't be generated yet
+  not generated: desk: uses Approvals (no fake for it yet)
+  not generated: answer: uses Approvals (no fake for it yet)
+  not generated: Bank.pay: a capability's own body, which never runs in a test (8.2)
+Cashier   200 scenarios   ✓
+  ✓ limit Bank.pay: amount > 0 and amount <= 100_000: 154 calls allowed, 743 refused
+  ✓ limit Bank.pay: sum(amount) <= 150_000 per day: 154 calls allowed, 0 refused
+  ✓ approve Bank.pay when amount > 5_000 by "finance": 35 approved, 25 rejected, 30 timed out
+  ✓ approve Bank.pay when amount > 50_000 by "director": 9 approved, 2 rejected, 6 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

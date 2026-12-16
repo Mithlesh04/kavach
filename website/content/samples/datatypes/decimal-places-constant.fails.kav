@@ -1,0 +1,7 @@
+fn insurance(gross: Decimal<digits: 10, places: 2>) -> Decimal<digits: 10, places: 2> {
+    gross * (62 / 1000)
+}
+
+fn main() {
+    print(insurance(2500))
+}

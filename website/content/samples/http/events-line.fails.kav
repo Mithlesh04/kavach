@@ -1,0 +1,12 @@
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send(`shop opens\nat nine`, event: "news")     // fine: two lines of data
+        try out.send("shop opens", event: `news\nid: 7`)
+    })
+}
+
+fn main() {
+    print(http.call(news, "GET", "/").status)
+}

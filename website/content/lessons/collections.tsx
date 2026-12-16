@@ -254,7 +254,7 @@ export const sortListDoc: LessonDoc = {
 };
 
 export const pipelineDoc: LessonDoc = {
-  lead: "map changes every item, filter keeps some, sum adds them up, and count, any, all and find ask questions.",
+  lead: "map changes every item, filter keeps some, sum adds them up, fold makes one value your own way, and count, any, all and find ask questions.",
   simple: <>Like a production line: each item passes stations that change it, drop it or count it, and at the end you get one answer. Each station is a word, so the whole line reads like a sentence.</>,
   minutes: 4,
   body: (
@@ -272,7 +272,7 @@ export const pipelineDoc: LessonDoc = {
       </P>
       <Ex name="lists/chain-huge-range" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The interpreter joins <C>map</C>, <C>filter</C>, <C>flat_map</C> and <C>enumerate</C> over a list or a range, ending in a step or in <C>sum</C>, <C>count</C>, <C>any</C>, <C>all</C>, <C>find</C>, <C>find_index</C>, <C>find_last_index</C> or <C>for_each</C>.</li>
+        <li>The interpreter joins <C>map</C>, <C>filter</C>, <C>flat_map</C> and <C>enumerate</C> over a list or a range, ending in a step or in <C>sum</C>, <C>count</C>, <C>any</C>, <C>all</C>, <C>find</C>, <C>find_index</C>, <C>find_last_index</C>, <C>for_each</C> or <C>fold</C>.</li>
         <li>Native code (Cranelift and LLVM) joins steps that only compute, over a list or a range written where it is read.</li>
         <li>A step that prints or does other outside work joins only where the output stays in the same order. Otherwise the chain runs as written.</li>
         <li>Not joined yet: slices, a <C>for</C> over a chain, the other ends such as <C>min</C> and <C>max</C>, and loud steps in native code. They run as written, with the same result.</li>
@@ -286,7 +286,7 @@ export const pipelineDoc: LessonDoc = {
         <Link href="/docs/memory/automatic-memory/how-it-stays-fast/">How It Stays Fast</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={114} symbol="Built so far" label="spec 6.1 · what is joined" />
+        <SrcRef file="docs/spec/06-memory.md" line={130} symbol="Built so far" label="spec 6.1 · what is joined" />
         <SrcRef file="compiler/checker/src/joined_chains.rs" line={34} symbol="pub const STEPS" label="quiet or loud steps" />
         <SrcRef file="compiler/interp/src/joined.rs" line={74} symbol="fn joined_chain" label="in the interpreter" />
         <SrcRef file="compiler/lower/src/lower_lambda.rs" line={25} symbol="LIST_LOOPS" />
@@ -301,6 +301,38 @@ export const pipelineDoc: LessonDoc = {
       <H2>What sum adds</H2>
       <P><C>sum</C> adds numbers: its function gives each item&apos;s number. A function that gives anything else is refused, with what to write:</P>
       <Ex name="lists/sum-text.fails" />
+      <P>
+        Whole numbers with limits of their own, such as <C>Int&lt;range: 0..=100&gt;</C> or <C>Int8</C>, add up to a
+        plain <C>Int</C>. The limits are about each number, not about the total:
+      </P>
+      <Ex name="lists/sum-limited" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The same holds for a set, a stream, a table and a sum per key.</li>
+        <li>A <C>UInt64</C> or a wider type keeps its own type, as an <C>Int</C> may not hold its total. So does a <C>Decimal</C> with fixed places.</li>
+        <li><C>min</C> and <C>max</C> give one of the numbers, so they keep its type.</li>
+        <li>To keep the total in the limits too, convert it: <C>{"Int<range: 0..=100>(marks.sum(m => m))"}</C>.</li>
+      </ul>
+      <SrcRef file="tests/conformance/02-types/a-sum-of-limited-whole-numbers-is-an-int.kav" label="tested" />
+      <H2>One value from all the items: fold</H2>
+      <P>
+        <C>fold(start, f)</C> goes through the items in order and calls <C>f(so_far, item)</C> for each.{" "}
+        <C>so_far</C> is <C>start</C> at first, and then what <C>f</C> gave last:
+      </P>
+      <Ex name="lists/fold" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An empty list gives <C>start</C>.</li>
+        <li><C>start</C> and what <C>f</C> gives are of one type.</li>
+        <li>For a plain total, write <C>sum</C>, which adds floats exactly.</li>
+        <li>When <C>f</C> can fail, its first error ends the <C>fold</C>.</li>
+        <li>A range, a set and a <Link href="/docs/collections/streams/">stream</Link> have <C>fold</C> too.</li>
+      </ul>
+      <P>Other languages call this <C>reduce</C>. The error names Kavach&apos;s form, where <C>start</C> comes first:</P>
+      <Ex name="lists/reduce.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/02-built-in-methods.md" label="spec 14.2 · lists" />
+        <SrcRef file="tests/conformance/14-standard-library/fold-goes-through-the-items-in-order.kav" label="fold, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fold-needs-a-start-of-its-results-type.kav" label="its start, tested" />
+      </div>
       <H2>The first items, and the rest</H2>
       <P>
         <C>scores[:2]</C> is the first two items, and <C>scores[2:]</C> all but them: a <em>slice</em>, written in

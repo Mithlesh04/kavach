@@ -1,0 +1,17 @@
+type BankError =
+    | NoMoney
+    | Closed(until: String)    // a holiday
+    | TooMuch(limit: Int)
+
+fn explain(e: BankError) -> String {
+    match e {
+        BankError.NoMoney => "not enough money",
+        BankError.Closed(until) => `the bank is closed until {until}`,
+        BankError.TooMuch(limit) => `at most {limit} at once`,
+    }
+}
+
+fn main() {
+    print(explain(BankError.Closed(until: "Monday")))
+    print(explain(BankError.TooMuch(limit: 500)))
+}

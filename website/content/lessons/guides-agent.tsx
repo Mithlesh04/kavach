@@ -31,7 +31,7 @@ export const guideAgentDoc: LessonDoc = {
       <H2>1. Say what may be done: a capability</H2>
       <P>
         A capability names actions in the world. Every action can be refused, so its error has a{" "}
-        <C>Denied(reason)</C> case:
+        <C>Denied(reason)</C> case. It is written out here; left out, Kavach adds it:
       </P>
       <CodeBlock code={desk.piece(main, "type PayError")} file={main} />
       <CodeBlock code={desk.piece(main, "capability Payments")} file={main} />

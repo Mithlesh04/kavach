@@ -10,6 +10,7 @@ fn main() {
     print(drinks().join(", "))
     print(drinks().contains("tea"), drinks().index_of("tea"))
     print(evens(1..=4).flat_map(n => [n, n]).to_list())
+    print(evens(1..=4).fold(1, (product, n) => product * n))
     for (place, drink) in drinks().enumerate() {
         print(place, drink)
     }

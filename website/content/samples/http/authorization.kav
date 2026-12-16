@@ -1,6 +1,16 @@
+use std.crypto
 use std.http
 
+fn account(r: Request) -> Response {
+    const given = r.header("authorization") ?? ""
+    http.text(200, if given.starts_with("Bearer ") { "a token came" } else { "no token" })
+}
+
 fn main() {
-    print(http.basic("anna", "pass word"))
-    print(http.bearer("abc123"))
+    const token = crypto.token()     // in a real program: try env("SHOP_TOKEN")
+    const header = http.bearer(token)
+    print(header)
+    print(http.basic("anna", token))
+    print([header, Header(name: "accept", value: "*/*")])
+    print(http.call(account, "GET", "/account", headers: [header]).body.text() ?? "")
 }

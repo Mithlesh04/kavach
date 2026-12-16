@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
-import { CoresSplit } from "@/components/cores-split";
-import { Explainer } from "@/components/explain/explainer";
 import { C } from "@/components/inline-code";
 import { RaceChart } from "@/components/race-chart";
 import { RadixDemo } from "@/components/radix-demo";
@@ -11,25 +9,27 @@ import { VerifyBlock } from "@/components/verify-block";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { Ex, H2, Note, P } from "./parts";
+import { BigSortsOnServer } from "./server-runs";
+import { Table } from "./spec-table";
 
 // ---------- How Kavach Is Fast ----------
 
 // Each way, the page that shows it, and what it saves (the pages hold the
 // measured numbers, read from the benchmark READMEs).
 const ways: [way: string, saves: string, page: string][] = [
-  ["Native machine code", "programs compile to machine code through LLVM or Cranelift, with no interpreter and no virtual machine in between", "/docs/speed/native-executables/"],
+  ["Native machine code", "kavach build compiles a program to machine code, through LLVM where it can and Cranelift otherwise, so no interpreter and no virtual machine runs it", "/docs/speed/native-executables/"],
   ["No garbage collector", "memory is freed the moment its last use ends, so a program never stops for a collector", "/docs/memory/automatic-memory/"],
   ["Values never alias", "a list has one owner, so the compiler can keep values in registers and split loops over the cores safely", "/docs/memory/values-not-references/"],
-  ["Loops on all cores", "on cores before a for splits it over every core, with the one-core result exactly", "/docs/speed/loops-on-all-cores/"],
-  ["Packed small numbers", "a list of bytes or Bools takes one byte per item, so eight times as many fit in the fast caches", "/docs/speed/byte-packed-lists/"],
-  ["Radix sort", "whole numbers sort in a few passes by digit, not by comparing pairs", "/docs/speed/fast-sorting/"],
-  ["Fused pipelines", "a chain of map, filter and sum runs as one loop, with no list built between the steps", "/docs/collections/lists/map-filter-sum/"],
-  ["The GPU", "a map with a gpu fn runs on thousands of GPU threads", "/docs/speed/gpu/"],
+  ["Loops on all cores", "on cores before a for shares a long loop that adds up a total between the cores, with the one-core result exactly", "/docs/speed/loops-on-all-cores/"],
+  ["Packed small numbers", "a list of bytes or Bools takes one byte per item, not eight, so more of them fit in the fast caches; 16- and 32-bit numbers take two and four", "/docs/speed/byte-packed-lists/"],
+  ["Radix sort", "a list of 512 or more whole numbers sorts in a few passes by digit, not by comparing pairs", "/docs/speed/fast-sorting/"],
+  ["Fused pipelines", "a chain of map, filter and sum whose functions only compute runs as one loop, with no list built between the steps", "/docs/collections/lists/map-filter-sum/"],
+  ["The GPU", "a map with a gpu fn runs on the GPU, when there is one and the list and the work are big enough to gain", "/docs/speed/gpu/"],
 ];
 
 export const howFastDoc: LessonDoc = {
-  lead: "Kavach is fast because it does less work: no interpreter, no garbage collector, no copies it can avoid, and every core when you ask for it.",
-  simple: <>A fast cook wastes no steps rather than rushing. Kavach is fast the same way: it skips work that isn&apos;t needed, and when you mark a job that can be shared, it shares it among all of the computer&apos;s cores, and the result never changes.</>,
+  lead: "A program made with kavach build is fast because it does less work: no interpreter, no garbage collector, no copies it can avoid, and several cores when you ask for them.",
+  simple: <>A fast cook wastes no steps rather than rushing. Kavach is fast the same way: it skips work that isn&apos;t needed, and when you mark a job that can be shared, it can share it among the computer&apos;s cores, and the result stays the same.</>,
   minutes: 4,
   body: (
     <>
@@ -52,275 +52,70 @@ export const howFastDoc: LessonDoc = {
         </table>
       </div>
       <P>
-        None of these change what a program prints. An <C>on cores</C> loop gives the one-core answer, the GPU gives the
-        CPU&apos;s, and a sum of floats keeps its order: speed never changes a result.
+        On the CPU, none of these change what a program prints: an <C>on cores</C> loop gives the one-core answer, and
+        floats added with <C>+=</C> keep their order. The GPU gives the CPU&apos;s answers for whole numbers; a{" "}
+        <C>Float32</C> may differ in its last bits there.
+      </P>
+      <P>
+        This page is about programs made with <C>kavach build</C>. <C>kavach run</C> starts at once in an interpreter,
+        which is slower and prints the same.
       </P>
       <Note>
-        Every speed claim on this site comes from a benchmark you can run yourself, against C++ and Python, with the
-        exact commands: see <Link href="/docs/benchmarks/">Benchmarks</Link>.
+        Every time and ratio on this site is read from a recorded run, most of them of programs you can run yourself
+        with one command: see <Link href="/docs/benchmarks/">Benchmarks</Link>. They show where Kavach loses too.
       </Note>
     </>
   ),
 };
 
-// ---------- Loops on All Cores ----------
-
-export const coresDoc: LessonDoc = {
-  lead: "Every loop runs on one core, in order, unless you write on cores before it. Then its rounds run on all the program's cores, and the compiler checks that the answer is the one-core answer, exactly.",
-  simple: <>Like a pile of exam papers marked by several teachers: each takes the next small stack until none are left, and the totals are added at the end. You ask for it with <C>on cores</C>, and Kavach agrees only when the answer comes out exactly the same.</>,
-  minutes: 6,
-  before: ["basics/for-loop", "speed/how-kavach-is-fast"],
-  body: (
-    <>
-      <CoresSplit />
-      <P>
-        A plain <C>for</C> runs on one core, in order, as in C, Go, Rust and JavaScript. Write <C>on cores</C>{" "}
-        before it, and its rounds are cut into many small ranges, and each core takes the next free range until
-        none are left. Each round here writes its own item, <C>ys[i]</C>:
-      </P>
-      <Ex name="speed/sub-elementwise" />
-      <P>
-        In <C>for (i, x) in xs.enumerate()</C>, the index <C>i</C> names the round&apos;s own slot in the same way:
-      </P>
-      <Ex name="speed/cores-enumerate" />
-      <P>
-        A round may also add whole numbers into a <C>let</C> with <C>+=</C>. Each range is summed on its own, and the
-        sums are added at the end, since whole numbers add up the same in any grouping:
-      </P>
-      <Ex name="speed/sub-sum" />
-      <P>
-        <C>total = total + n</C> is the same as <C>total += n</C>. A sum kept modulo a number written in the code
-        works too, as whole numbers give the same remainder in any grouping:
-      </P>
-      <Ex name="speed/cores-modulo" />
-      <P>
-        Native code spreads that one over the cores only where the compiler proves no part is negative; elsewhere it
-        runs in order. The answer is the same either way.
-      </P>
-      <P>
-        An overflow is still caught at the plain loop&apos;s round. The program stops with the same message the
-        loop gives on one core:
-      </P>
-      <Ex name="speed/cores-overflow.panics" />
-      <H2>What on cores refuses</H2>
-      <P>
-        Only three kinds of change keep the one-core answer: writing the round&apos;s own slot (<C>out[i]</C>, where{" "}
-        <C>i</C> is the loop&apos;s name or its <C>enumerate()</C> index), writing its own row of a grid kept in one
-        list (<Link href="#a-grid-kept-in-one-list">below</Link>), and adding whole numbers into a <C>let</C>.
-        Anything else is a compile error
-        that says why. <C>print</C> would show the rounds in a different order on each run:
-      </P>
-      <Ex name="speed/cores-print.fails" />
-      <P>Adding floats in another order changes their last bits, so a float <C>+=</C> is refused, with the fix:</P>
-      <Ex name="speed/cores-float.fails" />
-      <P>
-        Any other change to something every round shares is refused too. Here the last multiple of 7 depends on which
-        round runs last:
-      </P>
-      <Ex name="speed/cores-shared.fails" />
-      <P>
-        For each of these, keep the plain loop, or collect each round&apos;s value in its own slot and finish the work
-        after the loop. What a round reads is never limited.
-      </P>
-      <H2>How many cores</H2>
-      <P>
-        <C>on cores</C> uses all the cores the program may use. <C>on cores(n)</C> asks for at most <C>n</C>; asking
-        for more than the machine has uses all it may, so the same program runs on any machine:
-      </P>
-      <Ex name="speed/cores-count" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The program&apos;s cap is all the machine&apos;s cores, or fewer: <C>cores = 4</C> under <C>[run]</C> in <C>kavach.toml</C>, or <C>KAVACH_CORES=4</C> when it starts, which wins when both are set. <C>KAVACH_CORES=1</C> keeps every loop on one core. <C>KAVACH_CORES=0</C>, or text that isn&apos;t a number, stops the program before <C>main</C> runs, with exit code 2.</li>
-        <li>Asking for more cores than the machine has uses all it has. With <C>KAVACH_PAR_LOG</C> set, the program says so when it starts, for example <C>kavach: 11 cores asked for, and this machine has 10: using 10</C>.</li>
-        <li>A container or CPU limit counts: under <C>docker --cpus=2</C>, the cap is 2.</li>
-        <li><C>system.cores()</C> reports the cap, so a program that sizes its work by it follows the cap too.</li>
-      </ul>
-      <P>A count of 0 or less is a compile error when it is written as a number, a literal or a <C>const</C> set to one:</P>
-      <Ex name="speed/cores-zero.fails" />
-      <P>and a panic when it is worked out while the program runs:</P>
-      <Ex name="speed/cores-zero.panics" />
-      <H2>Leaving early</H2>
-      <P>
-        <C>return</C>, <C>break</C>, <C>continue</C>, <C>fail</C> and <C>?</C> work as on one core: the first round
-        in order that leaves decides, and rounds after it change nothing. Here the first item over 998 is at 999,
-        however the rounds were shared out:
-      </P>
-      <Ex name="speed/cores-early" />
-      <H2>Nested loops</H2>
-      <P>
-        <C>on</C> covers the one loop after it. A loop inside it runs on one core in each round, unless it has its own{" "}
-        <C>on</C>. A label comes first: <C>rows: on cores for …</C>. Here each round builds one row and writes it to its
-        own slot:
-      </P>
-      <Ex name="speed/cores-nested" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>while</C> can&apos;t take <C>on</C>: each round depends on the one before.</li>
-        <li><C>on</C>, <C>cores</C> and <C>threads</C> are ordinary names everywhere else.</li>
-      </ul>
-      <H2>A grid kept in one list</H2>
-      <P>
-        Images and matrices are often one long list, row after row. A round may write its own row of it,{" "}
-        <C>grid[row * w + col]</C> inside <C>for col in 0..w</C>, where <C>row</C> is the loop&apos;s name:
-      </P>
-      <Ex name="speed/cores-rows" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The parts may come in any order: <C>grid[col + w * row]</C> is the same row.</li>
-        <li>
-          <C>w</C> must be unable to change: a number written in the code, a <C>const</C> or a parameter. With a{" "}
-          <C>let</C>, rows could overlap, so it is refused:
-        </li>
-      </ul>
-      <Ex name="speed/cores-row-width.fails" />
-      <P>
-        A list is written one way in a loop: its own slots, or its rows with one <C>w</C>. Written both ways, two rounds
-        could reach the same item, so that is a compile error too:
-      </P>
-      <Ex name="speed/cores-two-ways.fails" />
-      <P>
-        A built program spreads the rows over the cores by how many items they hold, so even a few long rows are
-        shared out.
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-writes-each-rounds-own-row.kav" label="own row, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-refuses-a-list-written-two-ways.kav" label="two ways, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-refuses-a-row-whose-width-can-change.kav" label="a width that can change, tested" />
-      </div>
-      <H2>Rounds that wait: on threads</H2>
-      <P>
-        <C>on cores</C> is for rounds that compute. For rounds that mostly wait, on the network, a disk or a timer,
-        write <C>on threads(n)</C>. Its rounds run at the same time, at most <C>n</C> at once, and may do I/O and print:
-      </P>
-      <Ex name="speed/threads-at-once" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>The three waits overlap, so the loop takes about as long as the longest, not their sum.</li>
-        <li>What rounds print comes in the order of their turns: the round that waits least prints first.</li>
-        <li>
-          The result is still the one-core result. Each round gets copies of what it reads, and its slot writes and
-          whole-number sums are applied in round order, so <C>sizes</C> is <C>[0, 10, 20]</C> on every run.
-        </li>
-        <li>
-          Each round is a task of its own, as <C>spawn thread</C> makes it. Before round <C>i</C> starts, round{" "}
-          <C>i - n</C> is waited for, as <C>parallel_map</C> does, so <C>threads(1)</C> runs one round at a time.
-        </li>
-        <li>A loop whose body can leave early (<C>break</C>, <C>return</C>, <C>fail</C>, <C>?</C>) runs its rounds one after another, so the first round in order that leaves decides.</li>
-        <li><C>threads(n)</C> may be more than the cores, as its rounds mostly wait.</li>
-        <li>
-          The whole program runs at most <C>[run] threads</C> rounds at once (256 by default), across all its{" "}
-          <C>on threads</C> loops. At the cap, a loop waits for its own oldest round before starting another. A loop
-          with no round running still starts one, so nested loops can&apos;t wait for each other forever. With{" "}
-          <C>threads = 1</C>, each round ends before the next begins, whatever <C>threads(n)</C> asks.
-        </li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/04-control-flow/run-threads-caps-on-threads-rounds/src/main.kav" label="[run] threads, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-threads-rounds-run-at-once.kav" label="at once, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-threads-runs-at-most-n-rounds.kav" label="at most n, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-threads-leaving-early-runs-in-order.kav" label="leaving early, tested" />
-      </div>
-      <H2>Before a value</H2>
-      <P>
-        <C>on</C> also goes before a value, to say where the work inside it runs. <C>on cores(n)</C> limits library
-        work, such as a big <C>sort</C> or a matrix <C>@</C>, to at most <C>n</C> cores. <C>on cpu</C> keeps its{" "}
-        <Link href="/docs/speed/gpu/">GPU maps</Link> on the CPU:
-      </P>
-      <Ex name="speed/on-value" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>It covers the one value after it, with its whole chain of calls: in <C>on cores xs.sort().len() + 1</C>, all but the <C>+ 1</C>. It gives the same value as without it.</li>
-        <li><C>on cores xs.sum(f)</C> spreads a list&apos;s sum over the cores, with exact part sums, so even a float sum has the same bits: see <Link href="/docs/collections/grouping-and-statistics/#a-sum-on-every-core">A sum on every core</Link>.</li>
-        <li>A count of 0 or less is a compile error when written as a number, and a panic when worked out while running:</li>
-      </ul>
-      <Ex name="speed/on-value-zero.fails" />
-      <Ex name="speed/on-value-zero.panics" />
-      <P>
-        <C>on gpu(n) x</C> runs the GPU work of <C>x</C> on device <C>n</C>, of a machine with several GPUs: see{" "}
-        <Link href="/docs/speed/gpu/choosing-a-gpu/">Choosing a GPU</Link>.
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/04-control-flow/on-before-a-value-gives-the-same-value.kav" label="the same value, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-before-a-value-count-of-zero-is-an-error.kav" label="a count of 0, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-before-a-value-count-under-one-panics.kav" label="a count under 1, tested" />
-      </div>
-      <H2>What the machine does</H2>
-      <P>The loop above, step by step, as a program built with <C>kavach build</C> runs it on 4 cores:</P>
-      <Explainer id="cores-loop" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/passes/src/par.rs" line={5} symbol="outlined into a chunk function" label="the compiler moves the body out" />
-        <SrcRef file="runtime/native/src/rt_par.rs" line={254} symbol="fn fan_out" />
-        <SrcRef file="runtime/native/src/rt_par.rs" line={156} symbol="fn run_shares" label="taking the next free range" />
-      </div>
-    </>
-  ),
-  deeper: (
-    <>
-      <P>
-        Each range runs quietly: where the plain loop would panic, the range returns a flag instead. The runtime then
-        throws the ranges&apos; work away and runs the plain loop on one core, which panics at the exact round and line
-        you would have seen. Whole-number sums also record the highest and lowest each range&apos;s total reached, so a
-        total that would overflow in the middle, in one-core order, is caught too.
-      </P>
-      <P>
-        The race below is one core each: Kavach run with <C>KAVACH_CORES=1</C>, against the plain C++ loop. Kavach&apos;s
-        time is still to measure, and so is the race with both on all cores, against C++ with OpenMP. Until 2026-11-25
-        this chart compared Kavach on all cores with C++ on one, which says nothing about either language.
-      </P>
-      <RaceChart suite="loops" id="loop" />
-      <VerifyBlock suite="loops" id="loop" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/04-control-flow.md" label="spec 4.9 · where a loop runs" />
-        <SrcRef file="docs/decisions/0126-loops-on-one-core-unless-on-cores.md" label="decision 0126" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-gives-the-one-core-result.kav" label="the one-core result, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-keeps-a-sum-modulo-a-number.kav" label="a sum modulo a number, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/on-cores-writes-the-enumerate-index-slot.kav" label="the enumerate index, tested" />
-        <SrcRef file="tests/conformance/04-control-flow/big-loops-give-plain-results.kav" label="on cores(2), tested" />
-      </div>
-    </>
-  ),
-  quiz: [
-    {
-      type: "choice",
-      prompt: <>A plain <C>for</C> loop, with no <C>on</C> before it, sums a million numbers. Where does it run?</>,
-      options: ["On one core, in order", "On every core", "On the GPU"],
-      answer: 0,
-      explain: "Every loop runs on one core unless on cores says otherwise.",
-    },
-    {
-      type: "choice",
-      prompt: <>A round of an <C>on cores</C> loop hits an overflow. What does the program print?</>,
-      options: ["The exact panic the one-core loop gives", "A special parallel-overflow error", "Nothing: the range is skipped"],
-      answer: 0,
-      explain: "The loop runs again on one core and panics at the same round, with the same message.",
-    },
-  ],
-};
-
 // ---------- Byte-packed Lists ----------
 
 export const packedDoc: LessonDoc = {
-  lead: "A list of bytes stores bytes: [UInt8], [Int8] and [Bool] take one byte per item, so binary work runs at cache speed.",
-  simple: <>Like packing small things in a small box instead of a big one: Kavach stores each small number in one byte, so many more fit in the processor&apos;s fast memory, and work on them goes faster.</>,
+  lead: "In a built program, a list of small numbers is packed: [UInt8], [Int8] and [Bool] take one byte per item, and 16- and 32-bit numbers take two and four.",
+  simple: <>Like packing small things in a small box instead of a big one: Kavach gives a small number only the bytes it needs, so many more fit in the processor&apos;s fast memory.</>,
   minutes: 3,
   before: ["collections/lists", "basics/data-types/sized-integers"],
   body: (
     <>
       <Ex name="speed/sub-packed" />
       <P>
-        Nothing in the code changes: <C>len</C>, printing and indexing work as for any list. Many languages store each
-        item as a full 8-byte word or a pointer; Kavach fits eight items in that space, so eight times as many fit in each
-        line of the processor&apos;s cache.
+        Nothing in the code changes: <C>len</C>, printing and indexing work as for any list. Only the memory differs.
+        An <C>Int</C> takes 8 bytes, so eight bytes or <C>Bool</C>s fit where one <C>Int</C> does, and eight times as
+        many fit in each line of the processor&apos;s cache:
       </P>
+      <Table
+        header={["List of", "Bytes per item"]}
+        rows={[
+          ["`UInt8`, `Int8`, `Bool`", "1"],
+          ["`UInt16`, `Int16`", "2"],
+          ["`UInt32`, `Int32`, `Float32`", "4"],
+          ["`Int`, `UInt64`, `Float`, `Char`", "8"],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Only a list of the numbers themselves is packed. In a list of records, each number field takes 8 bytes, whatever its type.</li>
+        <li><C>kavach run</C> doesn&apos;t pack: the interpreter keeps every item its own way, and prints the same.</li>
+      </ul>
       <H2>Bytes and checksums</H2>
       <Ex name="speed/sub-bytes" />
-      <P><C>Bytes(list)</C> copies whole words at a time, and <C>crc32c</C> runs on the processor&apos;s own CRC instructions.</P>
+      <P><C>Bytes(list)</C> copies whole words at a time. <C>crc32c</C> uses the processor&apos;s own CRC instruction where it has one (SSE 4.2, on x86-64), and tables elsewhere, with the same result.</P>
       <H2>Still checked</H2>
       <Ex name="speed/sub-overflow.panics" />
     </>
   ),
   deeper: (
     <>
+      <P>
+        Both sides run on one core and use the processor&apos;s CRC instruction, so the checksum itself takes the same
+        time in both. Most of the rest is building the list:
+      </P>
       <RaceChart suite="bytes" id="crc" />
       <VerifyBlock suite="bytes" id="crc" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0030-byte-packed-lists.md" label="decision 0030" />
         <SrcRef file="docs/decisions/0045-packed-lists-of-small-numbers.md" label="decision 0045" />
+        <SrcRef file="compiler/kir/src/list_layout.rs" symbol="pub fn packed_size" label="which lists are packed" />
+        <SrcRef file="runtime/native/src/rt_bytes.rs" symbol="fn crc32c_fast" label="the CRC instruction" />
       </div>
     </>
   ),
@@ -329,26 +124,52 @@ export const packedDoc: LessonDoc = {
 // ---------- Fast Sorting ----------
 
 export const radixDoc: LessonDoc = {
-  lead: "Long lists of whole numbers sort with a radix sort, a few passes by digit instead of comparing pairs, with buckets on every core.",
+  lead: "In a built program, a list of 512 or more whole numbers sorts with a radix sort: a few passes by digit instead of comparing pairs.",
   simple: <>A post office doesn&apos;t sort letters by comparing them two at a time: it drops each into a box by its postcode, one digit after another. A radix sort sorts numbers the same way, which saves work on long lists.</>,
   minutes: 3,
   before: ["collections/sorting"],
   body: (
     <>
       <RadixDemo />
-      <Ex name="speed/sub-numbers" />
       <P>
-        The same <C>sort()</C> you always write: the algorithm is chosen for you. Text and floats need comparing, so
-        they use a stable merge sort. Which algorithm runs for which list, and why, is on{" "}
-        <Link href="/docs/collections/sorting/">Sorting</Link>.
+        The drawing uses the ten decimal digits. Kavach&apos;s own digit is 8 bits, so it has 256 buckets. A digit that is
+        the same in every number is skipped.
+      </P>
+      <H2>You write the same sort()</H2>
+      <P>
+        There is nothing to choose or switch on. Kavach looks at the length of the list when the program runs, so these
+        two lines use two algorithms:
+      </P>
+      <Ex name="speed/sort-short-long" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><strong className="text-ink">Under 512 numbers:</strong> a sort that compares. For a short list, counting digits costs more than it saves.</li>
+        <li><strong className="text-ink">512 or more:</strong> the radix sort, on one core.</li>
+        <li><strong className="text-ink">65,536 or more:</strong> the list is first split into 256 buckets by its highest digit, so each bucket fits in the processor&apos;s cache. Numbers that differ only in their lowest 16 bits need no split.</li>
+        <li><strong className="text-ink">1,048,576 or more:</strong> those buckets are sorted on up to 8 cores at once, with no <C>on cores</C> to write. <C>KAVACH_CORES=1</C> keeps it on one. The result is the same.</li>
+      </ul>
+      <P>
+        The radix sort is for whole numbers of any size up to 64 bits, <C>Bool</C> and <C>Char</C>, and it uses a second
+        list of the same length while it works. Text, floats and the rest need comparing, and so does <C>sort_by</C>: they
+        use a stable merge sort. <C>kavach run</C> uses the merge sort for everything, with the same results. The whole
+        list, with the reasons, is on <Link href="/docs/collections/sorting/">Sorting</Link>.
       </P>
     </>
   ),
   deeper: (
     <>
-      <RaceChart suite="loops" id="sort" />
-      <VerifyBlock suite="loops" id="sort" />
-      <div><SrcRef file="runtime/native/src/radix.rs" label="the radix sort" /></div>
+      <P>
+        A million whole numbers, against C++&apos;s <C>std::sort</C>. Both run on one core, as the list is just under the
+        length where Kavach uses more:
+      </P>
+      <RaceChart suite="sizes" id="sort-millions" />
+      <P>With a thousand numbers there is little to gain, and the two are level:</P>
+      <RaceChart suite="sizes" id="sort-thousands" />
+      <VerifyBlock suite="sizes" id="sort-millions" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="runtime/native/src/radix.rs" symbol="pub fn sort" label="the radix sort, with its limits" />
+        <SrcRef file="runtime/native/src/rt_text.rs" symbol="fn sort" label="which sort a list gets" />
+        <SrcRef file="benchmarks/sizes/README.md" label="the benchmark, at four sizes" />
+      </div>
     </>
   ),
 };
@@ -375,9 +196,9 @@ export const sizesDoc: LessonDoc = {
         and Python.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><strong className="text-ink">index</strong>: 50 million reads at random places in a list. The work is the same at every size; only the list&apos;s size changes.</li>
-        <li><strong className="text-ink">sort</strong>: sorting the whole list, more work as it grows.</li>
-        <li>Billions aren&apos;t measured: a billion whole numbers is 8 GB per language, more than the test machine holds with two running side by side.</li>
+        <li><strong className="text-ink">index</strong>: 50 million reads at random places in a list. The number of reads is the same at every size; only the list&apos;s size changes. Building the list is timed too, and that does grow.</li>
+        <li><strong className="text-ink">sort</strong>: sorting the whole list, more work as it grows. These charts are for one core on each side. Built as usual, Kavach sorts 1,048,576 whole numbers or more on up to 8 cores: see <Link href="/docs/speed/fast-sorting/">Fast Sorting</Link>.</li>
+        <li>Billions aren&apos;t measured: a billion whole numbers is 8 GB in Kavach and in C++, and several times that in Python, more than the test system&apos;s memory.</li>
       </ul>
       {(["index", "sort"] as const).map((bench) => (
         <section key={bench} aria-label={bench} className="flex flex-col gap-3">
@@ -390,6 +211,12 @@ export const sizesDoc: LessonDoc = {
           ))}
         </section>
       ))}
+      <BigSortsOnServer />
+      <P>
+        A list of a million still fits in the processor&apos;s caches. There Kavach&apos;s check of every index can show,
+        as C++ doesn&apos;t check. Past the caches, the wait for memory hides it. Runs vary by up to about 10%, so read two
+        close bars as level.
+      </P>
       <P>Each program takes its size as <C>--items N</C>, so one command reproduces every size:</P>
       <VerifyBlock suite="sizes" id="index-millions" />
     </>
@@ -410,7 +237,7 @@ export const sizesDoc: LessonDoc = {
 const native = loadProject("speed/native", ["hello.kav"]);
 
 export const nativeDoc: LessonDoc = {
-  lead: "kavach build turns a program into one executable file of native machine code, about half a megabyte, that runs on its own.",
+  lead: "kavach build turns a program into one executable file of native machine code that runs on its own: about half a megabyte for a program that only prints a line, and more as a program uses more.",
   simple: <>Your program becomes one file the computer understands directly, like a translated book that needs no translator at hand. Kavach&apos;s own runtime is packed inside it, so there is nothing of Kavach to install.</>,
   minutes: 3,
   before: ["tools/the-kavach-command"],
@@ -422,17 +249,22 @@ export const nativeDoc: LessonDoc = {
       <Terminal session={native.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The runtime, memory, tasks and printing, is linked into the file: there is no virtual machine to install.</li>
-        <li><C>kavach run --native</C> compiles to machine code in memory and runs it at once, without writing a file.</li>
+        <li><C>kavach build</C> goes through LLVM, which takes longer and makes faster code. A program LLVM can&apos;t build yet, or a Kavach without LLVM&apos;s tools, goes through Cranelift.</li>
+        <li><C>kavach run --native</C> always uses Cranelift, so don&apos;t measure speed with it: there an <C>on cores</C> loop, for one, stays on one core.</li>
         <li>Building needs the system&apos;s linker: the C++ Build Tools on Windows, a C compiler on Linux and macOS.</li>
-        <li>Windows and Linux are tested on every change; macOS is written but not yet tested.</li>
+        <li>Kavach&apos;s tests run on Windows and Linux. macOS is written but not yet tested.</li>
       </ul>
       <Note>
         On Windows, an executable needs nothing to be installed: only the Universal C runtime, which every Windows
-        from 10 on has. It doesn&apos;t need the Visual C++ runtime (<C>VCRUNTIME140.dll</C>).
+        from 10 on has. It doesn&apos;t need the Visual C++ runtime (<C>VCRUNTIME140.dll</C>). On Linux, it needs the system&apos;s C library
+        (glibc) to be about as new as on the machine that built it, or newer: so build on the oldest Linux you want to
+        support.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0016-native-runtime-and-executables.md" label="decision 0016" />
         <SrcRef file="docs/decisions/0018-llvm-backend-through-llvm-tools.md" label="decision 0018 · LLVM" />
+        <SrcRef file="compiler/pipeline/src/native.rs" symbol="pub fn build" label="LLVM, else Cranelift" />
+        <SrcRef file="docs/spec/10-modules-and-packages/17-shipping-an-app.md" label="spec 10.17 · what an executable needs" />
       </div>
     </>
   ),

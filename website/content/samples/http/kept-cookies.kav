@@ -1,0 +1,21 @@
+use std.http
+
+fn shop(r: Request) -> Response {
+    if r.path == "/login" {
+        const set = http.set_cookie(Cookie(name: "user", value: "anna")) catch e => return http.text(500, `{e}`)
+        return Response(status: 200, headers: [set], body: Bytes([]))
+    }
+    http.text(200, `hello, {http.cookies(r).get("user") ?? "stranger"}`)
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        const jar = http.cookie_jar()
+        const web = http.new_client(jar: jar)
+        print((try web.get(`{s.url}/`)).body.text() ?? "")
+        const _ = try web.get(`{s.url}/login`)
+        print((try web.get(`{s.url}/`)).body.text() ?? "")
+        print((try jar.cookies(s.url)).keys())
+        print((try http.get(`{s.url}/`)).body.text() ?? "")     // no jar
+    })
+}

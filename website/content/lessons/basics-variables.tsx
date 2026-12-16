@@ -145,6 +145,16 @@ export const letDoc: LessonDoc = {
       <P>Nor is there <C>let mut</C>: a <C>let</C> can already change.</P>
       <Ex name="habits/let-mut.fails" />
       <SrcRef file="tests/conformance/01-basics/let-mut-is-not-kavach.kav" label="tested" />
+      <H2>It keeps its type</H2>
+      <P>
+        The value can change, but not its type. <C>let total = 0</C> holds an <C>Int</C> for good, so 2.5 doesn&apos;t
+        fit later:
+      </P>
+      <Ex name="datatypes/total-keeps-int.fails" />
+      <P>
+        Write another type at the start, as in <C>let total: Decimal = 0</C>. Why a later line never changes it:{" "}
+        <Link href="/docs/basics/data-types/mixing-numbers/#a-name-keeps-the-type-of-its-first-number">Mixing numbers</Link>.
+      </P>
     </>
   ),
 };
@@ -200,6 +210,10 @@ export const destructuringDoc: LessonDoc = {
         <li><C>_</C> skips an item you don&apos;t need.</li>
       </ul>
       <P>
+        The name of a <C>for</C> takes each item apart by the same rules: see{" "}
+        <Link href="/docs/basics/for-loop/taking-items-apart/">Taking items apart</Link>.
+      </P>
+      <P>
         To set variables that already exist from a tuple, use{" "}
         <Link href="/docs/basics/variables/tuple-assignment/">tuple assignment</Link>: <C>(low, high) = (high, low)</C>.
       </P>
@@ -220,6 +234,12 @@ export const destructuringDoc: LessonDoc = {
         A list pattern can&apos;t hold a <C>Point(x, y)</C>, as any item of a list may be missing. Use{" "}
         <C>{"{ x, y }"}</C> there.
       </P>
+      <P>
+        Patterns go inside each other: a list, dict or record pattern can stand in a tuple&apos;s place, and a tuple
+        pattern in a list&apos;s. There too, an item that may be missing needs its default:
+      </P>
+      <Ex name="variables/tuple-nested" />
+      <SrcRef file="tests/conformance/01-basics/list-dict-and-record-patterns-nest-in-a-tuple.kav" label="patterns in a tuple, tested" />
       <H2>A dict pattern takes braces</H2>
       <P>
         A dict pattern is written in braces, as a dict literal is. Brackets, as older Kavach wrote it, are a compile

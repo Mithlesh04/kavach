@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import { codeHtml } from "@/components/code-block";
+import { HomeAgent } from "@/components/home-agent";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import project from "@/data/project.json";
@@ -11,8 +12,8 @@ import versions from "@/data/versions.json";
 import { CARD, DESCRIPTION, LOGO, PUBLISHER, SITE_URL } from "@/lib/site";
 
 // The benchmark itself, read from the repository: what runs is what shows. A
-// like-for-like race: each read waits on the one before, in every language, so
-// each side runs on one core.
+// like-for-like race: no program in it spreads its loop, so each side runs on one
+// core.
 const hero = fs.readFileSync(path.join(process.cwd(), "..", "benchmarks", "lookups", "kavach", "dict.kav"), "utf8").trimEnd();
 
 // The home page's own address, as every docs page has one.
@@ -146,6 +147,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      <HomeAgent />
 
       <section className="mx-auto w-full max-w-[1200px] min-[1600px]:max-w-[1480px] px-8 py-14 max-md:px-4 max-md:py-10">
         <h2 className="m-0 mb-5 text-[28px] font-extrabold tracking-tight">What kind of language is Kavach?</h2>

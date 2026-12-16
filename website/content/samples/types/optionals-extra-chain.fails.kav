@@ -1,0 +1,4 @@
+fn main() {
+    const word: String? = "  soda "
+    print(word?.trim()?.upper() ?? "nothing")
+}

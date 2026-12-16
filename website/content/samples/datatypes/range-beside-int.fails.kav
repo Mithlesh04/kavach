@@ -1,0 +1,7 @@
+fn more(stars: Int<range: 1..=5>, count: Int) -> Int {
+    stars + count
+}
+
+fn main() {
+    print(more(3, 10))
+}

@@ -38,8 +38,8 @@ export const gpuFeaturesDoc: LessonDoc = {
       <H2>Subgroups</H2>
       <P>
         A GPU runs a kernel&apos;s numbers in small groups that run together: a <strong className="text-ink">subgroup</strong>,
-        of 4 to 128 numbers, as the GPU chooses. Its numbers share values with no list in between, which makes sums and
-        counts of many items much faster. In a <C>gpu kernel fn</C>, these give a value from every number of the
+        of 4 to 128 numbers, as the GPU chooses. Its numbers share values with no list in between, so a sum needs
+        one atomic a subgroup, not one an item. In a <C>gpu kernel fn</C>, these give a value from every number of the
         subgroup that runs the call:
       </P>
       <ModuleTable file={FILE} number="15.8" first="Call" />

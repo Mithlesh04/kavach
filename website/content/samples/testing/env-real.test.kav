@@ -1,0 +1,4 @@
+test "this machine's own region" uses Env with Env = real {
+    const region = reveal(env("SHOP_REGION") catch _ => "Berlin")
+    assert region != ""
+}

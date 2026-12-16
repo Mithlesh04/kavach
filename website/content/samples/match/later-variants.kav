@@ -1,0 +1,13 @@
+use std.fs
+
+fn explain(e: FsError) -> String {
+    match e {
+        FsError.NotFound(path) => `there is no {path}`,
+        _ => `{e}`,
+    }
+}
+
+fn main() {
+    print(explain(FsError.NotFound(path: "prices.csv")))
+    print(explain(FsError.IsFolder(path: "orders")))
+}

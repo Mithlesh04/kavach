@@ -65,8 +65,8 @@ export const httpSafeDoc: LessonDoc = {
         <li>Both are written in Kavach, in <C>std.http</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={326} symbol="pub fn percent_encode" />
-        <SrcRef file="stdlib/http/http.kav" line={348} symbol="pub fn percent_decode" />
+        <SrcRef file="stdlib/http/http.kav" symbol="pub fn percent_encode" />
+        <SrcRef file="stdlib/http/http.kav" symbol="pub fn percent_decode" />
         <SrcRef file={`${TESTS}/http-percent-encode-keeps-only-unreserved-characters.kav`} label="encode, tested" />
         <SrcRef file={`${TESTS}/http-percent-decode-refuses-a-bad-escape.kav`} label="a bad escape, tested" />
       </div>
@@ -80,6 +80,7 @@ export const httpSafeDoc: LessonDoc = {
       <ul className={list}>
         <li>A tab and characters past ASCII in a value are fine.</li>
         <li>This holds in <C>http.request</C> and a session&apos;s <C>s.request</C>, over HTTP/1.1 and HTTP/2 alike. The other calls choose their method and headers themselves.</li>
+        <li>It holds for other text that becomes a line too: a <C>FormField</C>&apos;s <C>content_type</C>, the <C>last_event_id</C> of <C>http.event_source</C>, and the <C>protocols</C> of <C>http.websocket_connect</C>, each of which must be a token.</li>
       </ul>
       <H2>What a response may hold</H2>
       <P>
@@ -115,6 +116,7 @@ export const httpSafeDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/http-urls-never-add-a-line-to-a-request.kav`} label="URLs, tested" />
         <SrcRef file={`${TESTS}/http-urls-send-their-path-percent-encoded.kav`} label="paths, tested" />
         <SrcRef file={`${TESTS}/http-methods-and-headers-never-add-a-line-to-a-request.kav`} label="requests, tested" />
+        <SrcRef file={`${TESTS}/http-other-text-never-adds-a-line-to-a-request.kav`} label="other text, tested" />
         <SrcRef file={`${TESTS}/http-responses-never-add-a-line.kav`} label="responses, tested" />
         <SrcRef file={`${TESTS}/http-responses-carry-one-content-length.kav`} label="one length, tested" />
         <SrcRef file={`${TESTS}/http-malformed-request-headers-get-400.kav`} label="HTTP/1.1 400, tested" />
@@ -179,7 +181,7 @@ export const httpServe3Doc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={H3_SPEC} line={53} symbol="A request's body is read as over HTTP/1.1" label="spec 14.11 · HTTP/3 bodies, leaving, GOAWAY" />
-        <SrcRef file="stdlib/http/h3serving.kav" line={118} symbol="h3.goaway" label="GOAWAY sent" />
+        <SrcRef file="stdlib/http/h3serving.kav" symbol="h3.goaway" label="GOAWAY sent" />
         <SrcRef file="tools/cli/tests/http3_serving.rs" line={158} symbol="http3_serving_reads_bodies_and_watches_its_clients" label="bodies and leaving clients, tested" />
       </div>
       <H2>Mutual TLS</H2>
@@ -229,8 +231,8 @@ export const httpServe3Doc: LessonDoc = {
         <SrcRef file={H3_SPEC} line={59} symbol="Mutual TLS over HTTP/3." label="spec 14.11 · mutual TLS over HTTP/3" />
         <SrcRef file="tools/cli/tests/tls.rs" line={276} symbol="quic_clients_prove_who_they_are" label="mutual TLS, tested" />
         <SrcRef file={CLIENT_SPEC} line={64} symbol="A client that remembers." label="spec 14.11 · a client that remembers" />
-        <SrcRef file="stdlib/http/remembering.kav" line={120} symbol="pub fn new_client" />
-        <SrcRef file="tools/cli/tests/http_client.rs" line={80} symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
+        <SrcRef file="stdlib/http/remembering.kav" symbol="pub fn new_client" />
+        <SrcRef file="tools/cli/tests/http_client.rs" symbol="a_client_remembers_where_http3_is" label="remembering, tested" />
         <SrcRef file={`${TESTS}/http3-serving-needs-a-cert-and-key.kav`} label="a certificate needed, tested" />
       </div>
     </>

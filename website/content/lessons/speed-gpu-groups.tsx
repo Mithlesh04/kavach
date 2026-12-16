@@ -18,14 +18,14 @@ const TESTS = "tests/conformance/15-gpu";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const gpuGroupsDoc: LessonDoc = {
-  lead: "An unsafe gpu kernel fn runs in groups of numbers that share memory and wait for each other at barriers: the way fast sums, prefix sums and sorts are written on a GPU.",
+  lead: "An unsafe gpu kernel fn runs in groups of numbers that share memory and wait for each other at barriers: the way sums, prefix sums and sorts are written on a GPU.",
   simple: <>Counting a huge pile of coins alone is slow. Split into teams of 256: each team counts its share on one table, waits until everyone is done, then one person writes the team&apos;s total. A group is a team, its memory is the table, and a barrier is the moment the team waits.</>,
   minutes: 6,
   before: ["speed/gpu/lists-kept-on-the-gpu"],
   body: (
     <>
       <P>
-        A kernel&apos;s numbers run alone. Some work is much faster when numbers near each other share it: here each
+        A kernel&apos;s numbers run alone. In some work, numbers near each other share it: here each
         group of 256 numbers sums its 256 items in memory it shares, and writes out only its sum. It is{" "}
         <Link href="/docs/memory/unsafe/">unsafe</Link>: two numbers can race on the group&apos;s memory, and a barrier
         that some numbers never reach can hang the GPU. So the package says <C>unsafe = true</C>:
@@ -74,7 +74,7 @@ export const gpuGroupsDoc: LessonDoc = {
       </ul>
       <H2>On the CPU</H2>
       <P>
-        With no GPU, or under <C>KAVACH_GPU=off</C>, the groups run one after another. In a group, its numbers run in
+        With no GPU, for little work, or under <C>KAVACH_GPU=off</C>, the groups run one after another. In a group, its numbers run in
         order up to the first barrier, then in order up to the next, and so on. So the CPU and the GPU give the same
         results, unless numbers race. A race gives one of the values written, never broken memory.
       </P>

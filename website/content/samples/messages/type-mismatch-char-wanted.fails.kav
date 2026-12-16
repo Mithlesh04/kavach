@@ -1,6 +1,6 @@
-// A character is compared with text in double quotes.
-fn starts_with_a(name: String) -> Bool {
-    name[0] == "A"
+// A character is compared with text of two characters.
+fn starts_with_an(name: String) -> Bool {
+    name[0] == "An"
 }
 
-print(starts_with_a("Anna"))
+print(starts_with_an("Anna"))

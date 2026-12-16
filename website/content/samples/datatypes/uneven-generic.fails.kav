@@ -1,0 +1,11 @@
+type Bill<T: Number> {
+    net: T
+    rate: T = 15 / 100
+
+    fn tax(self) -> T { self.net * self.rate }
+}
+
+fn main() {
+    const net: Decimal = 200
+    print(Bill(net: net).tax())
+}

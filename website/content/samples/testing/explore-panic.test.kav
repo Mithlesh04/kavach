@@ -18,7 +18,8 @@ agent RefundBot {
 
     on request(order: Order) ! Error {
         const first = order.items[0]          // an order with no items panics here
-        const r = try Payments.refund(order.id)
-        assert r.id != first
+        if not first.is_empty() {
+            const _receipt = try Payments.refund(order.id)
+        }
     }
 }

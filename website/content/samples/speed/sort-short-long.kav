@@ -1,0 +1,13 @@
+fn main() {
+    const short = [3, 1, 4, 1, 5, 9, 2, 6].sort()
+    print(short)
+
+    let many: [Int] = []
+    let n = 1
+    for _ in 0..1000 {
+        many.push(n)
+        n = n * 48271 % 2147483647
+    }
+    const long = many.sort()
+    print(long.len(), long.first() ?? 0)
+}

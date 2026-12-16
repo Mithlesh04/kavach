@@ -1,0 +1,6 @@
+fn main() {
+    const net: Decimal<digits: 10, places: 2> = 1000
+    const vat: Decimal<digits: 10, places: 2> = 8.25
+    print(net * (vat / 100))
+    print(Decimal<digits: 10, places: 2>(Decimal(net) * Decimal(vat) / 100))
+}

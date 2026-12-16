@@ -121,6 +121,10 @@ export const timeDoc: LessonDoc = {
       <Ex name="time/freeze.test" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>
+          The machine&apos;s zone is <C>UTC</C> on a frozen clock. <C>time.freeze(ms, zone: z)</C> puts the machine in
+          the zone <C>z</C> instead: see <Link href="#today-here-and-elsewhere">Today, here and elsewhere</Link>.
+        </li>
+        <li>
           Calling it again jumps the clock forward or back, as when a person changes the machine&apos;s clock.{" "}
           <C>monotonic_ms</C> doesn&apos;t jump: it counts only what the test slept.
         </li>
@@ -145,6 +149,32 @@ export const timeDoc: LessonDoc = {
         zone, below, does the same for any place.
       </P>
       <ModuleTable file="04-time.md" number="14.4" first="Function or method" heading="Dates and times of day" />
+      <H2>Today, here and elsewhere</H2>
+      <P>
+        At 02:00 in Tokyo it is still yesterday in UTC. <C>time.today()</C> gives the date where the program runs, as
+        the clocks in <Link href="#the-machine-s-zone">the machine&apos;s zone</Link> show it. <C>time.now()</C> is in
+        UTC, whatever zone the machine is set to. So the two can be one day apart:
+      </P>
+      <Ex name="time/today-zone.test" />
+      <Table
+        wrapFirst
+        header={["You want", "Write", "In the first test above"]}
+        rows={[
+          ["The date where the program runs", "`time.today()`", "`2026-01-01`"],
+          ["The date in UTC", "`time.now().date`", "`2025-12-31`"],
+          ["The date in a place you name", "`tokyo.at(time.now_ms()).date`", "`2026-01-01`"],
+          ["The date and time of day where the program runs", "`time.local_zone().at(time.now_ms())`", "2026-01-01, 02:00"],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>now()</C> stays in UTC because a <C>DateTime</C> has no zone: kept in a file or read on another machine, a local one would mean another moment.</li>
+        <li>A server is often set to UTC. When its users are elsewhere, use the zone of each user.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" label="spec 14.4 · today, here and elsewhere" />
+        <SrcRef file="docs/decisions/0297-today-is-the-local-date.md" label="decision 0297" />
+        <SrcRef file={`${CONFORMANCE_14}/time-today-is-the-local-date.kav`} label="tested" />
+      </div>
       <H2>Time zones</H2>
       <P>
         A <C>Zone</C> is a named time zone, such as <C>Asia/Tokyo</C> or <C>America/New_York</C>: what the clocks
@@ -180,8 +210,8 @@ export const timeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It is found each time it is called, so a program sees a change the person makes while it runs.</li>
         <li>A name the zone database doesn&apos;t have is passed over, and so is a <C>TZ</C> written as a POSIX rule (<C>JST-9</C>). With none left, the zone is <C>UTC</C>, so <C>local_zone</C> never fails.</li>
-        <li>Under <C>kavach test</C>, on a fake or frozen clock, the zone is <C>UTC</C>, so a test gives the same answer on every machine.</li>
-        <li>A <Link href="/docs/tools/the-kavach-command/record-and-replay/">replayed run</Link> reads the zone again, so a replay on a machine in another zone can differ.</li>
+        <li>Under <C>kavach test</C>, on a fake or frozen clock, the zone is <C>UTC</C>, or the one given to <C>time.freeze</C>, so a test gives the same answer on every machine.</li>
+        <li>A <Link href="/docs/tools/the-kavach-command/record-and-replay/">replayed run</Link> reads the zone again, for <C>time.today()</C> too, so a replay on a machine in another zone can give another date.</li>
       </ul>
       <Table header={localSources().header} rows={localSources().rows} />
       <div className="flex flex-wrap gap-2.5">

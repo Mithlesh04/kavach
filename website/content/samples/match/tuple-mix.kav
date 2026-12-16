@@ -1,0 +1,13 @@
+fn access(member: Bool, paid: Bool) -> String {
+    match (member, paid) {
+        (true, _) => "come in",
+        (false, true) => "come in, guest",
+        (false, false) => "buy a ticket",
+    }
+}
+
+fn main() {
+    print(access(true, false))
+    print(access(false, true))
+    print(access(false, false))
+}

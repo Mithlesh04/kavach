@@ -230,7 +230,7 @@ export const cRecordsDoc: LessonDoc = {
         <li><C>bytes[4]</C> is <C>2</C> on a little-endian machine, which x86-64 and Arm64 are: the low byte comes first.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={365} label="spec 6.4 · offset and cast" />
+        <SrcRef file="docs/spec/06-memory.md" line={366} label="spec 6.4 · offset and cast" />
         <SrcRef file="compiler/checker/src/builtin_methods.rs" line={164} symbol="offset" />
         <SrcRef file="compiler/lower/src/lower_ptr.rs" line={91} symbol="cast" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={152} symbol="pointers_move_by_bytes_and_change_type" label="tested" />

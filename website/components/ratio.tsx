@@ -33,7 +33,10 @@ export function Ratio({ suite, id, ours = "kavach", vs = "cpp" }: { suite: strin
 /**
  * Of the published benchmarks with a C++ side that are like for like and
  * measured on both sides, how many Kavach wins. `left` counts those that
- * aren't comparable; `waiting`, those with a side still to measure.
+ * aren't comparable; `waiting`, those with a side still to measure. The GPU
+ * races aren't counted at all: a GPU against a CPU isn't the same cores. A
+ * suite with C++ on one core and on all (net-clients, where Kavach's tasks
+ * share one core) is counted against C++ on one.
  */
 export function winsAgainstCpp(): { wins: number; total: number; left: number; waiting: number } {
   let wins = 0;
@@ -41,10 +44,11 @@ export function winsAgainstCpp(): { wins: number; total: number; left: number; w
   let left = 0;
   let waiting = 0;
   for (const [suiteId, suite] of Object.entries(benchmarks.suites)) {
+    if (suiteId === "gpu") continue;
     for (const id of Object.keys(suite.benchmarks)) {
       const bench = findBench(suiteId, id);
       const k = bench.series.find((s) => s.id === "kavach");
-      const c = bench.series.find((s) => s.id === "cpp");
+      const c = bench.series.find((s) => s.id === "cpp-one-core") ?? bench.series.find((s) => s.id === "cpp");
       if (!k || !c) continue;
       if (bench.notLikeForLike) {
         left++;

@@ -1,0 +1,1 @@
+error: `cents` is an `Int`: `const cents = 110` has no type, so it keeps its number's own. Write the type there: `const cents: Decimal = 110` for money and other exact amounts, or `const cents: Float = 110` where the nearest float will do (spec 1.7)

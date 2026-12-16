@@ -72,6 +72,14 @@ export const genericsDoc: LessonDoc = {
       <Ex name="types/number-to-float" />
       <P>So <C>x &lt; 0</C> works for every number type. The <C>0</C> is a <C>T</C>, even when <C>T</C> is <C>Float</C>:</P>
       <Ex name="types/number-literal-t" />
+      <P>So the literal must fit each type the code is called with. A call where it doesn&apos;t is an error:</P>
+      <Ex name="types/generic-literal-fits.fails" />
+      <P>
+        <C>18 / 100</C> is an error in such code: it would be 0 for an <C>Int</C> and 0.18 for a <C>Decimal</C>. Write{" "}
+        <C>price * 18 / 100</C>: see{" "}
+        <Link href="/docs/basics/data-types/mixing-numbers/#a-written-division">Mixing numbers</Link>.
+      </P>
+      <SrcRef file={`${TESTS}/a-number-in-generic-code-fits-each-type-it-is-called-with.kav`} label="literals fit, tested" />
       <P><C>Float</C> as a bound is a compile error that names the right one:</P>
       <Ex name="types/float-bound.fails" />
       <P>A number with a fraction is a <C>T</C> only when <C>T</C> is <C>Floating</C>; 0.5 of an <C>Int</C> isn&apos;t one:</P>
@@ -98,7 +106,7 @@ export const genericsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A <C>where</C> bound is <C>Number</C>, <C>Floating</C>, or an operator&apos;s interface with no type arguments, as <C>BitAnd</C> (below). It names the type&apos;s own parameters.</li>
         <li>In the method&apos;s body the parameter has the bound, so <C>2.0</C> and <C>std.math</C> may be used on a <C>T</C>.</li>
-        <li>A float literal with no type of its own becomes a <C>Float</C> there: <C>Pair(a: 0.5, b: 2.5).mean()</C> is <C>1.5</C>. A whole literal is not a float, so <C>Pair(a: 1, b: 2).mean()</C> is an error that says to write <C>1.0</C>.</li>
+        <li>A float literal with no type of its own becomes a <C>Float</C> there: <C>Pair(a: 0.5, b: 2.5).mean()</C> is <C>1.5</C>. A whole number given for a <C>T</C> is an <C>Int</C>, so <C>Pair(a: 1, b: 2).mean()</C> is an error that says to write <C>1.0</C>.</li>
         <li>A function writes its bounds in <C>&lt;T: …&gt;</C>. <C>where</C> is a keyword only on a method&apos;s line; elsewhere it may be a name.</li>
       </ul>
       <P>Calling the method on a type that doesn&apos;t meet the bound is an error that names the bound:</P>

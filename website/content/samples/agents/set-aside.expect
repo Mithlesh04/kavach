@@ -1,9 +1,9 @@
 $ kavach run src/main.kav crash
-
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav crash
-
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav crash
-
+Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
 $ kavach run src/main.kav
 started
 set-aside: {"event":1,"handler":"request","args":[7]}

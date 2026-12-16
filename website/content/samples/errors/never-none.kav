@@ -1,0 +1,11 @@
+fn check(problem: String?) ! Error {
+    if let p = problem {
+        fail p
+    }
+}
+
+fn main() {
+    check("empty basket") catch e => print(`failed: {e}`)
+    check(none) catch e => print(`failed: {e}`)
+    print("done")
+}

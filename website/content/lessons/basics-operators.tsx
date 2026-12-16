@@ -32,7 +32,7 @@ export const operatorsDoc: LessonDoc = {
         false. Brackets group as usual: <C>(a == b)</C> is worked out first, to <C>true</C> or <C>false</C>, and that
         answer is then compared as one value. Whole chains join with <C>and</C>, <C>or</C> and <C>not</C>, with no
         brackets needed, since comparisons go first: <C>a == b == c or d == e == d</C>. There is no <C>===</C> or{" "}
-        <C>!==</C>: <C>==</C> and <C>!=</C> already compare contents, and types never mix.
+        <C>!==</C>: <C>==</C> and <C>!=</C> already compare contents, and no variable is converted to be compared.
       </Note>
       <P>
         Because a bracket gives a <C>Bool</C>, comparing it with a number is refused: <C>(a &lt; b) &lt; c</C> would
@@ -61,14 +61,17 @@ export const arithmeticDoc: LessonDoc = {
     <>
       <Ex name="operators/arithmetic.warns" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Two <C>Int</C>s divide to an <C>Int</C>: <C>7 / 2</C> is <C>3</C>. Use floats, <C>7.0 / 2.0</C>, for <C>3.5</C>.</li>
+        <li>Two <C>Int</C>s divide to an <C>Int</C>: <C>7 / 2</C> is <C>3</C>. Use a float, <C>7.0 / 2</C>, for <C>3.5</C>.</li>
         <li>Written with two numbers that don&apos;t divide evenly, as <C>7 / 2</C> is here, it also gets a warning: it rarely means what it says. Write <C>7.div_floor(2)</C> when the whole part is what you want.</li>
+        <li>Beside a <C>Decimal</C> and in generic code, an uneven written division is an error, as it could mean two numbers: see <Link href="/docs/basics/data-types/mixing-numbers/#a-written-division">Mixing numbers</Link>.</li>
+        <li><C>Float(a / b)</C> of two <C>Int</C>s gives a warning: the fraction is lost before the conversion. Write <C>Float(a) / Float(b)</C>.</li>
         <li><C>2 ** 10</C> is 2 to the power 10.</li>
         <li>A whole-number result too big for its type stops the program; it never wraps to a wrong number.</li>
       </ul>
       <P>
         <C>**</C> works on whole numbers and floats, both sides of one type. On a <C>Decimal</C> it is refused,
-        and the message says to multiply instead:
+        and the message says to multiply instead. That includes numbers that are <C>Decimal</C>s only because of
+        where they go, as in <C>const kilo: Decimal = 2 ** 10</C>:
       </P>
       <Ex name="operators/decimal-power.fails" />
       <H2>Negative numbers: two ways to divide</H2>
@@ -88,8 +91,8 @@ export const arithmeticDoc: LessonDoc = {
       <P>An unsigned number has no negative, so a minus before one is refused:</P>
       <Ex name="operators/unsigned-minus.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics/08-operators.md" line={30} label="spec 1.8 · a minus and a literal" />
-        <SrcRef file="docs/spec/01-basics/08-operators.md" line={5} label="spec 1.8 · unsigned minus" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · a minus and a literal" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · unsigned minus" />
       </div>
     </>
   ),
@@ -121,7 +124,7 @@ export const comparisonDoc: LessonDoc = {
         the message says:
       </P>
       <Ex name="operators/in-outside-for.fails" />
-      <SrcRef file="docs/spec/01-basics/08-operators.md" line={43} label="spec 1.8 · in belongs to for" />
+      <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · in belongs to for" />
       <H2>Chains</H2>
       <P>
         <C>18 &lt;= age &lt; 65</C> means <C>18 &lt;= age and age &lt; 65</C>, as in mathematics, and{" "}
@@ -141,6 +144,12 @@ export const comparisonDoc: LessonDoc = {
           Brackets group: <C>(a == b) != (c == d)</C> works out each bracket first, then compares the two answers.
         </li>
       </ul>
+      <P>
+        Your own types chain too. Each pair calls the type&apos;s own method, as it does outside a chain, so a type
+        that is <C>Comparable</C> needs nothing more:
+      </P>
+      <Ex name="operators/chain-own-type" />
+      <SrcRef file="tests/conformance/01-basics/a-chain-on-a-comparable-type-calls-its-compare.kav" label="own types in a chain, tested" />
       <P>
         One chain needs care. A <C>&lt;</C> after a name, closed by a <C>&gt;</C> right before a bracket, is a call with
         a type argument, as in <C>ask&lt;Decision&gt;(…)</C>. So <C>low &lt; mid &gt; (high)</C> isn&apos;t two
@@ -186,7 +195,7 @@ export const comparisonDoc: LessonDoc = {
       </P>
       <Ex name="operators/compare-functions-by-id" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/01-basics/08-operators.md" line={52} label="spec 1.8 · functions can't be compared" />
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · functions can't be compared" />
         <SrcRef file="compiler/checker/src/operators.rs" line={176} label="the check" />
         <SrcRef file="tests/conformance/01-basics/functions-cant-be-compared.kav" label="tested" />
         <SrcRef file="tests/conformance/01-basics/values-holding-functions-cant-be-compared.kav" label="values holding one, tested" />
@@ -224,7 +233,10 @@ export const comparisonDoc: LessonDoc = {
           ["==", "Records", "Equal when all their fields are equal", 'User(name: "Anna") == User(name: "Anna")'],
         ]}
       />
-      <P>Two kinds of number never compare silently: an <C>Int</C> against a <C>Float</C> is refused, with the fix:</P>
+      <P>
+        A whole number written in the code compares with a float, as in <C>x &lt; 3</C>. A variable is never converted
+        for it: an <C>Int</C> against a <C>Float</C> is refused, with the fix:
+      </P>
       <Ex name="operators/int-float.fails" />
       <P>
         An <Link href="/docs/types/optionals/">optional</Link> compares with a plain value of its type: <C>found == 5</C>{" "}
