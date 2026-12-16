@@ -239,7 +239,8 @@ impl Corpus {
     }
 
     /// The sum of what the corpus gives every case: its settings, its
-    /// values, its fixtures and the code of the packages it depends on.
+    /// values, its fixtures, its C libraries and the code of the packages
+    /// it depends on.
     pub(super) fn sum(&self) -> String {
         let mut text = format!(
             "{:?} {:?} {:?} {:?}",
@@ -250,6 +251,13 @@ impl Corpus {
         }
         for path in super::files(&self.root.join("fixtures")) {
             text.push_str(&super::read(&path));
+        }
+        for dir in &self.c_libs {
+            for name in super::entries(dir).0 {
+                let about = std::fs::metadata(dir.join(&name));
+                let about = about.map(|m| (m.len(), m.modified().ok()));
+                text.push_str(&format!("{name} {:?}", about.ok()));
+            }
         }
         let base = self.project.as_deref().unwrap_or("");
         let base = base.replace("{repo}", &slashes(&self.repo.to_string_lossy()));
