@@ -1,6 +1,6 @@
 # 0269. A range's value fits where an Int is expected
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-15
 - **Changes:** spec [2.1](../spec/02-types/01-built-in-types.md), [13.12](../spec/13-ai-tooling.md)
 

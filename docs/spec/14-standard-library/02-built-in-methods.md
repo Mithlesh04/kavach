@@ -216,7 +216,7 @@ print(marks.max())                       // 95, an `Int<range: 0..=100>?`
 ```kavach
 const total = on cores prices.sum(p => p * 1.2)    // all cores; the same bits as `prices.sum(p => p * 1.2)`
 ```
-- `mean` adds exactly too, with no overflow, and divides the exact sum by the count, rounding once: the result is the number nearest the true mean, for whole numbers, `Decimal`s and floats alike. A `Decimal` mean that doesn't end keeps 18 digits after the point, as a `Decimal` division does (2.1).
+- `mean` adds exactly too, with no overflow, and divides the exact sum by the count, rounding once: the result is the float nearest the true mean, for whole numbers and floats. A `Decimal` mean is exact; one that doesn't end keeps 18 digits after the point and leaves out the rest, as a `Decimal` division does (2.1).
 - `std` is the square root of `var`, rounded once as a `Float`'s square root is.
 - `var` works out the mean first. Each squared difference from it is a float, and they are added exactly, as `sum` adds.
 - `median` and `describe` sort as `sort` does: NaN after every number. A NaN makes `mean`, `var` and `std` NaN, as IEEE 754 does. Nothing is skipped without saying: to leave values out, `filter` them first.

@@ -152,7 +152,7 @@ When the text is a literal, the compiler reads it itself: `Int("2")` is the numb
 
 To find a number inside other text (`"order 23 shipped"`), use `std.text` (14.9).
 
-**`Decimal` has no size limit** ([decision 0042](../../decisions/0042-decimal-has-no-size-limit.md)): a value of up to about 38 digits is held in a fast 128-bit form, and a bigger or more precise one keeps all its digits in a bigger form, with no change to the code. A division keeps 18 digits after the point, or more when its operands have more (below).
+**`Decimal` has no size limit** ([decision 0042](../../decisions/0042-decimal-has-no-size-limit.md)): a value of up to about 38 digits is held in a fast 128-bit form, and a bigger or more precise one keeps all its digits in a bigger form, with no change to the code. A division keeps 18 digits after the point, or more when its operands have more (below), and leaves out the rest without rounding: `2 / 3` ends in `…666`. Rounding the result to cents afterwards (`.round(2)`, or a type with `places: 2`) is then always right, where rounding twice could be a cent off.
 
 ```kavach
 const rate: Decimal = 0.000000000000000000000000000001
