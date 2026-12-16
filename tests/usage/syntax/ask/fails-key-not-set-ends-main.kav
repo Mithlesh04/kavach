@@ -9,7 +9,7 @@
 // Stages: check, run
 // expect exit: 1
 // expect stderr: error: NoKey(variable: "KAVACH_USAGE_NO_SUCH_KEY")
-// expect stderr:   at fails-key-not-set-ends-main.kav:18
+// expect stderr:   at fails-key-not-set-ends-main.kav:19
 
 fn offline() -> Model {
     Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")

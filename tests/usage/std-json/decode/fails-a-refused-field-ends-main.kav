@@ -6,7 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, try
+// Stages: check, run
 // expect stderr: error: Invalid(problems: [JsonProblem(path: "colour", expected: "no field of this name")])
+// expect stderr:   at fails-a-refused-field-ends-main.kav:21
 // expect exit: 1
 
 use std.json

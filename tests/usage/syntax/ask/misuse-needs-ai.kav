@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     fn rate(review: String) -> Rating ! AiError uses Ai {
+//     fn rate(review: String) -> Rating ! AiError uses Console, Ai {
 //         try ask<Rating>(`Rate this review: {review}`)
 //     }
 // expect compile error

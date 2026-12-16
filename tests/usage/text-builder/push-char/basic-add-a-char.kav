@@ -9,7 +9,7 @@
 // expect output: soda
 
 fn main() {
-    let word = TextBuilder("cha")
-    word.push_char('i')
+    let word = TextBuilder("sod")
+    word.push_char('a')
     print(word.to_string())
 }

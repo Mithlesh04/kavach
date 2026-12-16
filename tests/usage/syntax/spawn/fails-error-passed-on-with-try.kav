@@ -9,7 +9,7 @@
 // Stages: check, run
 // expect output: saving
 // expect stderr: error: disk full while saving notes
-// expect stderr:   at fails-error-passed-on-with-try.kav:21
+// expect stderr:   at fails-error-passed-on-with-try.kav:22
 // expect exit: 1
 
 fn save(name: String) -> Int ! Error {

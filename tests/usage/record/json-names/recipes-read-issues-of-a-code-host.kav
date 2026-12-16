@@ -24,12 +24,14 @@ type Issue json camel {
     is_open: Bool
 }
 
-const answer = `[
-    \{"number": 12, "title": "Crash on start", "type": "bug", "openedBy": \{"login": "anna"}, "assignedTo": \{"login": "liam"}, "isOpen": true},
-    \{"number": 13, "title": "Add a dark theme", "type": "feature", "openedBy": \{"login": "maria"}, "isOpen": true},
-    \{"number": 14, "title": "Typo", "type": "bug", "openedBy": \{"login": "omar"}, "isOpen": false},
-    \{"number": 15, "title": "Wrong total", "type": "bug", "openedBy": \{"login": "kenji"}, "assignedTo": null, "isOpen": true}
-]`
+const answer = `
+    [
+        \{"number": 12, "title": "Crash on start", "type": "bug", "openedBy": \{"login": "anna"}, "assignedTo": \{"login": "liam"}, "isOpen": true},
+        \{"number": 13, "title": "Add a dark theme", "type": "feature", "openedBy": \{"login": "maria"}, "isOpen": true},
+        \{"number": 14, "title": "Typo", "type": "bug", "openedBy": \{"login": "omar"}, "isOpen": false},
+        \{"number": 15, "title": "Wrong total", "type": "bug", "openedBy": \{"login": "kenji"}, "assignedTo": null, "isOpen": true}
+    ]
+    `
 
 fn main() ! JsonError {
     const issues = try json.decode<[Issue]>(answer)
