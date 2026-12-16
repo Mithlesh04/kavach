@@ -39,3 +39,5 @@ Conformance tests for spec section [2.16 Operators for your own types](../../../
 | 2.16 | [an-index-method-is-pure.kav](an-index-method-is-pure.kav) | An `Index` method can't use capabilities or fail, as an operator method can't. | compile error |
 | 2.16 | [bit-xor-and-shifts-call-the-types-own-methods.kav](bit-xor-and-shifts-call-the-types-own-methods.kav) | A type that implements `BitXor`, `Shl` or `Shr` gets `^`, `<<` or `>>`, which call its methods; `x <<= n` is `x = x << n`. | runs |
 | 2.16, 2.19 | [own-types-set-from-the-end.kav](own-types-set-from-the-end.kav) | `x[#k] = v` on a program's own type is `x = x.index_set(x.len() - k, v)`. | runs |
+| 2.16, 1.11 | [a-bounds-methods-may-be-called-by-name.kav](a-bounds-methods-may-be-called-by-name.kav) | A method its bound gives may be called on a `T` by its name, as `a.add(b)`, `a.compare(b)` and, for `T: Display`, `a.display()`. | runs |
+| 1.11, 2.9 | [a-display-bound-must-be-met.kav](a-display-bound-must-be-met.kav) | A type given for a `T: Display` must implement `Display`: `Int` doesn't. | compile error |

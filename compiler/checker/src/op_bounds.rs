@@ -6,8 +6,11 @@
 //! code use `a + b` on two `T`s, which calls `add`: a program's own
 //! type's method, or a number's, as every number type meets `Add`, `Sub`,
 //! `Mul`, `Div`, `Rem`, `Neg` and `Comparable`. Text meets `Comparable`.
-//! Whole numbers and `Bool` meet `BitAnd`, `BitOr` and `BitNot`.
+//! Whole numbers and `Bool` meet `BitAnd`, `BitOr` and `BitNot`. The
+//! method may be called by its name too: `a.add(b)`, and `a.display()` on
+//! a `T: Display` (spec 1.11).
 
+use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
@@ -28,6 +31,10 @@ const BOUNDS: [(&str, &str); 10] = [
     ("BitNot", "bit_not"),
 ];
 
+/// The method a `T: Display` has (spec 1.11): a bound as the operators'
+/// are, but not one a method's `where` may name.
+const DISPLAY: &str = "display";
+
 /// The method of the operator interface a bound names, as `bit_and` for
 /// `BitAnd`.
 pub(crate) fn bound_method(name: &str) -> Option<&'static str> {
@@ -36,6 +43,9 @@ pub(crate) fn bound_method(name: &str) -> Option<&'static str> {
 
 /// The interface a bound's method comes from, as `BitAnd` for `bit_and`.
 pub(crate) fn bound_interface(method: &str) -> &'static str {
+    if method == DISPLAY {
+        return "Display";
+    }
     BOUNDS
         .iter()
         .find(|(_, m)| *m == method)
@@ -56,12 +66,37 @@ impl Checker<'_> {
                 continue;
             };
             let name = self.res.builtin_named(b);
+            if name == Some("Display") {
+                self.param_ops.entry(def).or_default().push(DISPLAY);
+            }
             if let Some((_, m)) = BOUNDS.iter().find(|(i, _)| Some(*i) == name)
                 && args.is_empty()
             {
                 self.param_ops.entry(def).or_default().push(m);
             }
         }
+    }
+
+    /// `a.add(b)`, `a.compare(b)` or `a.display()` on a `T`: the method a
+    /// bound gives it, or one every number has on a `T: Number`.
+    pub(crate) fn bound_method_sig(&self, t: &Ty, name: &str) -> Option<MethodSig> {
+        let m = (BOUNDS.iter().map(|(_, m)| *m))
+            .chain([DISPLAY])
+            .find(|m| *m == name)?;
+        if self.has_operator(t, m) != Some(true) {
+            return None;
+        }
+        let (params, ret) = match m {
+            DISPLAY => (Vec::new(), Ty::Prim(Prim::String)),
+            "neg" | "bit_not" => (Vec::new(), t.clone()),
+            "compare" => (vec![t.clone()], Ty::Prim(Prim::Int)),
+            _ => (vec![t.clone()], t.clone()),
+        };
+        Some(MethodSig {
+            params,
+            ret,
+            named: Vec::new(),
+        })
     }
 
     /// `a op b` with `a` a `T` bounded by the operator's interface: noted
@@ -111,9 +146,14 @@ impl Checker<'_> {
     /// Whether type `t` has operator method `m`: a number has them all
     /// but the bit operators, which only whole numbers and `Bool` have,
     /// text `compare`, a program's own type the ones it implements, and a
-    /// type parameter those its bounds give.
+    /// type parameter those its bounds give. `display` only a type that
+    /// implements `Display` has.
     pub(crate) fn has_operator(&self, t: &Ty, m: &str) -> Option<bool> {
         Some(match self.inf.resolve(t) {
+            Ty::Prim(p) if m == DISPLAY => {
+                (self.ext_methods.get(p.name())).is_some_and(|ms| ms.contains_key(m))
+            }
+            Ty::Adt(def, _) if m == DISPLAY => self.display_types.contains(&def),
             Ty::Prim(p) if p.is_numeric() => !is_bit(m) || p.is_int(),
             Ty::Prim(Prim::Bool) => is_bit(m),
             Ty::Prim(Prim::String) => m == "compare",
@@ -122,7 +162,7 @@ impl Checker<'_> {
             // `T` does too.
             Ty::Param(q) => {
                 self.param_ops.get(&q).is_some_and(|ms| ms.contains(&m))
-                    || (self.inf.numbers.contains_key(&q) && !is_bit(m))
+                    || (self.inf.numbers.contains_key(&q) && !is_bit(m) && m != DISPLAY)
             }
             Ty::Var(_) | Ty::Error | Ty::Never => return None,
             _ => false,
@@ -135,11 +175,14 @@ impl Checker<'_> {
         let Some(methods) = self.param_ops.get(&g).cloned() else {
             return;
         };
+        // A literal nothing decided is an `Int` or a `Float`.
+        let t = &self.defaulted(t);
         for m in methods {
             if self.has_operator(t, m) == Some(false) {
                 let (shown, name) = (self.show(t), &self.res.defs[g].name);
                 let iface = bound_interface(m);
-                self.error(span, Code::TypeMismatch, format!("`{shown}` doesn't implement `{iface}`, which `{name}` needs here (spec 2.16)"));
+                let spec = if m == DISPLAY { "1.11" } else { "2.16" };
+                self.error(span, Code::TypeMismatch, format!("`{shown}` doesn't implement `{iface}`, which `{name}` needs here (spec {spec})"));
             }
         }
     }

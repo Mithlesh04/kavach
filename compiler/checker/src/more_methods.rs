@@ -239,6 +239,8 @@ impl Checker<'_> {
                     _ => None,
                 }
             }
+            // The methods a `T`'s bounds give it (spec 2.16, 1.11).
+            Ty::Param(_) => self.bound_method_sig(recv, name),
             _ => None,
         }
     }

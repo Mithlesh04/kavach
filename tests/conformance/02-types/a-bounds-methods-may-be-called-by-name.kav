@@ -1,0 +1,25 @@
+// Rule: A method its bound gives may be called on a `T` by its name, as `a.add(b)`, `a.compare(b)` and, for `T: Display`, `a.display()`.
+// Spec: 2.16, 1.11
+// expect output: 8 10c
+// expect output: apple 1.5
+// expect output: 8 false
+// expect output: ["1c", "2c"]
+
+type Money: Add, Display {
+    cents: Int
+
+    fn add(self, other: Money) -> Money { Money(cents: self.cents + other.cents) }
+    fn display(self) -> String { `{self.cents}c` }
+}
+
+fn twice<T: Add>(x: T) -> T { x.add(x) }
+fn earlier<T: Comparable>(a: T, b: T) -> T { if a.compare(b) <= 0 { a } else { b } }
+fn both<T: BitAnd>(a: T, b: T) -> T { a.bit_and(b) }
+fn names<T: Display>(items: [T]) -> [String] { items.map(i => i.display()) }
+
+fn main() {
+    print(twice(4), twice(Money(cents: 5)))
+    print(earlier("pear", "apple"), earlier(2.5, 1.5))
+    print(both(12, 10), both(true, false))
+    print(names([Money(cents: 1), Money(cents: 2)]))
+}

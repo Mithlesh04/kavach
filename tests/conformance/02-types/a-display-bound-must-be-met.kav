@@ -1,0 +1,9 @@
+// Rule: A type given for a `T: Display` must implement `Display`: `Int` doesn't.
+// Spec: 1.11, 2.9
+// expect compile error
+
+fn shown<T: Display>(x: T) -> String { x.display() }
+
+fn main() {
+    print(shown(7))      // error: `Int` doesn't implement `Display`, which `T` needs here
+}
