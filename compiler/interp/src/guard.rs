@@ -200,7 +200,8 @@ impl<'a> Interp<'a> {
     ) -> Result<Check, Flow<'a>> {
         let mut c = agent.guard.borrow().begin(call, shown);
         // Exploring the agent (spec 11.6): each call needs an audit entry.
-        if let Some(scene) = &mut self.scene {
+        // One of an agent that its handler started is in that one's log.
+        if let (Some(scene), 1) = (&mut self.scene, self.running.len()) {
             scene.checked += 1;
         }
         c.bound = bound;
