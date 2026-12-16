@@ -131,19 +131,26 @@ pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
 }
 
 /// Says how to bring in a module the program at `entry` doesn't have,
-/// where the resolver can't tell: a standard one named without its `std.`,
-/// and any other in a file of no project, whose neighbours are not its
+/// where the resolver can't tell: a standard one used without its `use`
+/// (`ai.spent(…)`) or named without its `std.`, and any other in a file of no project, whose neighbours are not its
 /// modules (spec 10.1, 10.3).
 pub(crate) fn missing_modules(errors: &mut [Diagnostic], src: &str, entry: &str) {
     let entry = Path::new(entry);
     for e in errors {
-        let Some(head) = e.message.strip_suffix(MODULES_ARE) else {
-            continue;
-        };
         let path = &src[e.span.start as usize..e.span.end as usize];
         let name = path.split('.').next().unwrap_or(path);
         let beside = entry.with_file_name(format!("{name}.kav")).is_file();
         let standard = crate::std_module_names().contains(&format!("std.{name}"));
+        let used = src[e.span.end as usize..].starts_with('.');
+        if used && standard && !beside && e.message == format!("`{name}` is not defined") {
+            e.message += &format!(
+                ": for the standard library's module, write `use std.{name}` at the top of the file (spec 10.2)"
+            );
+            continue;
+        }
+        let Some(head) = e.message.strip_suffix(MODULES_ARE) else {
+            continue;
+        };
         let why = if standard && !beside {
             format!("for the standard library's, write `use std.{path}` (spec 10.2)")
         } else if !crate::root_of(entry).join("kavach.toml").is_file() {

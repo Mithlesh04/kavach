@@ -1,0 +1,7 @@
+// Rule: A standard library module is brought in with `use`: without it, its name is not defined.
+// Spec: 10.2
+// expect compile error
+
+fn main() {
+    print(math.sqrt(4.0))    // error: `math` is not defined: for the standard library's module, write `use std.math` at the top of the file
+}
