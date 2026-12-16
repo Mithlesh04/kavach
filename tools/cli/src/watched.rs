@@ -9,6 +9,7 @@
 //! (`kavach_runtime_core::reads`). Paths are shown from the project's
 //! root.
 
+use kavach_driver::Layout;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -22,6 +23,8 @@ pub(crate) struct Looker {
     home: PathBuf,
     /// The source folders and files, `kavach.toml` and the embedded files.
     build: Vec<PathBuf>,
+    /// Where the project's source folder ends, when one is in `build`.
+    layout: Option<Layout>,
     /// The log a program run as a child writes its reads to; `None` for
     /// one run in this process.
     log: Option<PathBuf>,
@@ -65,6 +68,7 @@ impl Looker {
         let mut looker = Looker {
             home,
             build: Vec::new(),
+            layout: None,
             log,
             read: Vec::new(),
             seen_build: Times::new(),
@@ -78,7 +82,11 @@ impl Looker {
     pub(crate) fn restart(&mut self, build: Vec<PathBuf>) {
         let full = |p: PathBuf| std::path::absolute(&p).unwrap_or(p);
         self.build = build.into_iter().map(full).collect();
-        self.seen_build = times(&self.build, true);
+        self.layout = (self.build.iter()).find_map(|p| {
+            let root = p.ancestors().find(|d| d.join("kavach.toml").is_file())?;
+            Layout::of(root).ok().filter(|l| l.source == *p)
+        });
+        self.seen_build = self.built();
         self.read.clear();
         self.seen_read.clear();
         match &self.log {
@@ -91,7 +99,7 @@ impl Looker {
 
     /// The files that changed since the last look, if any did.
     pub(crate) fn poll(&mut self) -> Option<Changes> {
-        let now_build = times(&self.build, true);
+        let now_build = self.built();
         let now_read = times(&self.read, false);
         // Read after looking: a file the program writes is noted as its
         // own before it is written, so a write seen above is known here.
@@ -126,6 +134,18 @@ impl Looker {
         self.seen_read = now_read;
         self.read = reads;
         (!out.names.is_empty()).then_some(out)
+    }
+
+    /// When each file the program is built from last changed.
+    fn built(&self) -> Times {
+        let Some(layout) = &self.layout else {
+            return times(&self.build, true);
+        };
+        let mut others = self.build.clone();
+        others.retain(|p| *p != layout.source);
+        let mut out = times(&others, true);
+        out.extend(times(&layout.sources(), false));
+        out
     }
 
     /// The files inside the project the program read and kept for itself.

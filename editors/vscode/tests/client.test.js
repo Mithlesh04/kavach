@@ -125,14 +125,14 @@ async function fixesAndColors() {
 /**
  * A change inside a body is checked in its file alone (13.12); saving it
  * checks the whole program, so the other file learns its `pub fn` is no
- * longer used.
+ * longer used. The project's files are in `source`, as `layout` says.
  */
-async function savingChecksTheWholeProgram() {
+async function savingChecksTheWholeProgram(source, layout) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-client-'));
   try {
-    const src = path.join(root, 'src');
+    const src = path.join(root, source);
     fs.mkdirSync(src);
-    const toml = '[package]\nname = "saving"\nversion = "0.1.0"\nedition = "2026"\n';
+    const toml = '[package]\nname = "saving"\nversion = "0.1.0"\nedition = "2026"\n' + layout;
     fs.writeFileSync(path.join(root, 'kavach.toml'), toml);
     const main = 'use money\n\nfn main() {\n    print(money.total())\n}\n';
     const money = 'pub fn total() -> Int {\n    3\n}\n';
@@ -180,7 +180,9 @@ async function all() {
   assert.deepStrictEqual([1, 2, 3, 4, undefined].map(protocol.severity), [0, 1, 2, 3, 0]);
   await main();
   await fixesAndColors();
-  await savingChecksTheWholeProgram();
+  await savingChecksTheWholeProgram('src', '');
+  // A project with a layout of its own (10.3).
+  await savingChecksTheWholeProgram('the app', '\n[layout]\nsource = "the app"\n');
   console.log('client test: ok');
 }
 

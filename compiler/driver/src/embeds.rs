@@ -151,19 +151,26 @@ pub fn root_of(file: &Path) -> PathBuf {
 /// The parts of `path`, or why it may not be read: it must be written
 /// with `/`, from the root, and stay inside it.
 pub(crate) fn parts(path: &str) -> Result<Vec<&str>, Refused> {
+    parts_for(path, "10.16")
+}
+
+/// As `parts`, for a path the section `spec` is about.
+pub(crate) fn parts_for<'p>(path: &'p str, spec: &str) -> Result<Vec<&'p str>, Refused> {
     let root = "the package's root, the folder with `kavach.toml`";
     if path.is_empty() {
-        return Err("the path is empty: name a file from the package's root (spec 10.16)".into());
+        return Err(format!(
+            "the path is empty: name a file from the package's root (spec {spec})"
+        ));
     }
     if path.contains('\\') {
         return Err(format!(
-            "`{path}` holds a `\\`: write paths with `/`, the same on every system (spec 10.16)"
+            "`{path}` holds a `\\`: write paths with `/`, the same on every system (spec {spec})"
         ));
     }
     let drive = path.len() >= 2 && path.as_bytes()[1] == b':';
     if path.starts_with('/') || drive {
         return Err(format!(
-            "`{path}` is an absolute path: write it from {root} (spec 10.16)"
+            "`{path}` is an absolute path: write it from {root} (spec {spec})"
         ));
     }
     let mut out = Vec::new();
@@ -173,7 +180,7 @@ pub(crate) fn parts(path: &str) -> Result<Vec<&str>, Refused> {
             ".." => {
                 if out.pop().is_none() {
                     return Err(format!(
-                        "`{path}` leaves the package: paths stay inside {root} (spec 10.16)"
+                        "`{path}` leaves the package: paths stay inside {root} (spec {spec})"
                     ));
                 }
             }

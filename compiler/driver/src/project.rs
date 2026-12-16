@@ -7,10 +7,11 @@
 //! table maps positions back to files, and `orders.total` is rewritten
 //! to the name `total` once the resolver has linked it.
 
+use crate::Layout;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_type};
 use kavach_ast::{Expr, ExprKind, File, TypeExpr, TypeKind};
 use kavach_resolver::{DefKind, Diagnostic, MODULES_ARE, Resolution};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// One file of a program: its path, its module name and its text, and
 /// the package it belongs to: empty for the program's own files, else a
@@ -48,51 +49,27 @@ pub struct SourceFile {
     pub first_line: usize,
 }
 
-pub(crate) fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    let mut entries: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
-    entries.sort();
-    for p in entries {
-        if p.is_dir() {
-            kav_files(&p, out);
-        } else if p.extension().is_some_and(|x| x == "kav") {
-            out.push(p);
-        }
-    }
-}
-
 /// The files of the project `entry` belongs to, entry first: every `.kav`
-/// file under the project's `src/`. `None` if `entry` is not in a
-/// project's `src/` folder.
+/// file in the project's source folder (`Layout`, spec 10.3). `None` if
+/// `entry` is not in it.
 pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
     let full = std::fs::canonicalize(entry).ok()?;
     let root = full.ancestors().find(|d| d.join("kavach.toml").is_file())?;
-    let src = root.join("src");
-    let rel = full.strip_prefix(&src).ok()?;
-    // `orders.test.kav` is the tests of `orders` (spec 11.8): the same module.
-    let module_of = |rel: &Path| {
-        let name = rel
-            .with_extension("")
-            .to_string_lossy()
-            .replace(['/', '\\'], ".");
-        let name = name.strip_suffix(".test").unwrap_or(&name);
-        name.trim_start_matches('.').to_string()
-    };
-    let mut files = Vec::new();
-    kav_files(&src, &mut files);
+    let layout = Layout::of(root).ok()?;
+    if !layout.holds(&full) {
+        return None;
+    }
     let mut sources = vec![Source {
         path: entry.to_string_lossy().to_string(),
-        module: module_of(rel),
+        module: layout.module_of(&full),
         text: std::fs::read_to_string(&full).ok()?,
         package: String::new(),
     }];
-    for f in files.into_iter().filter(|f| *f != full) {
-        let r = f.strip_prefix(&src).ok()?.to_path_buf();
+    for f in layout.sources().into_iter().filter(|f| *f != full) {
+        let r = f.strip_prefix(&layout.source).ok()?;
         sources.push(Source {
-            path: r.to_string_lossy().replace('\\', "/").to_string(),
-            module: module_of(&r),
+            path: r.to_string_lossy().replace('\\', "/"),
+            module: layout.module_of(&f),
             text: std::fs::read_to_string(&f).ok()?,
             package: String::new(),
         });
@@ -110,8 +87,9 @@ pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
     let mut sources = ordered;
     // A library's root is named after its package, as it is where the
     // package is a dependency, so `use shapes` means the same in both.
-    if let (true, Some(name)) = (src.join("lib.kav").is_file(), crate::deps::own_name(root)) {
-        for s in sources.iter_mut().filter(|s| s.module == "lib") {
+    if let (true, Some(name)) = (layout.lib.is_file(), crate::deps::own_name(root)) {
+        let lib = layout.module_of(&layout.lib);
+        for s in sources.iter_mut().filter(|s| s.module == lib) {
             s.module.clone_from(&name);
         }
     }
@@ -121,7 +99,7 @@ pub fn project_sources(entry: &Path) -> Option<Vec<Source>> {
     let shown = entry.parent().map(Path::to_path_buf).unwrap_or_default();
     let base = std::fs::canonicalize(&shown).unwrap_or(shown.clone());
     for s in sources.iter_mut().take(local).skip(1) {
-        let full = src.join(&s.path);
+        let full = layout.source.join(&s.path);
         s.path = match full.strip_prefix(&base) {
             Ok(r) => shown.join(r).to_string_lossy().replace('\\', "/"),
             Err(_) => full.to_string_lossy().to_string(),
@@ -159,6 +137,30 @@ pub(crate) fn missing_modules(errors: &mut [Diagnostic], src: &str, entry: &str)
             continue;
         };
         e.message = format!("{head}{why}");
+    }
+}
+
+/// The resolver's messages name the usual files, `src/main.kav`: those of
+/// the project at `entry`, when its `[layout]` says others (spec 10.3).
+pub(crate) fn name_the_layout(errors: &mut [Diagnostic], entry: &str) {
+    if errors.iter().all(|e| !e.message.contains("`src/")) {
+        return;
+    }
+    let root = crate::root_of(Path::new(entry));
+    let (Ok(own), usual) = (Layout::of(&root), Layout::usual(&root)) else {
+        return;
+    };
+    let modules = match own.shown(&own.source) {
+        folder if folder.is_empty() => "beside `kavach.toml`".to_string(),
+        folder => format!("in `{folder}/`"),
+    };
+    let main = format!("`{}`", own.shown(&own.main));
+    if own != usual {
+        for e in errors {
+            e.message = (e.message)
+                .replace("in `src/`", &modules)
+                .replace("`src/main.kav`", &main);
+        }
     }
 }
 

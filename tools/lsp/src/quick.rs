@@ -13,7 +13,7 @@
 //! out only the line breaks stay, so every declaration after it keeps
 //! its line and its column, where go to definition finds it.
 
-use crate::diagnostics::project_main;
+use crate::diagnostics::project;
 use kavach_ast::*;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -253,8 +253,8 @@ fn blank_bodies(text: &str, o: &Outline, keep: &[bool]) -> String {
 /// The declarations of a project's open files when it was last checked
 /// whole: while each is still the same, a change is checked quickly.
 pub(crate) struct Whole {
-    /// The project's `src/main.kav`, made absolute.
-    main: PathBuf,
+    /// The project's source folder, made absolute.
+    source: PathBuf,
     skeletons: HashMap<PathBuf, String>,
 }
 
@@ -262,18 +262,17 @@ impl Whole {
     /// The open files of the project of the file at `path`, as `server`
     /// holds them now: just checked whole.
     pub(crate) fn of(server: &crate::Server, path: &str) -> Option<Whole> {
-        let main = project_main(Path::new(path))?;
-        let main = std::fs::canonicalize(main).ok()?;
-        let src = main.parent()?;
+        let source = project(Path::new(path))?.source;
+        let source = std::fs::canonicalize(source).ok()?;
         let mut outlines = server.outlines.borrow_mut();
         let skeletons = (server.docs.values())
             .filter_map(|d| {
-                let full = d.canonical.as_ref().filter(|c| c.starts_with(src))?;
+                let full = d.canonical.as_ref().filter(|c| c.starts_with(&source))?;
                 let skeleton = outlines.of(d.path.as_ref()?, &d.text).skeleton.clone();
                 Some((full.clone(), skeleton))
             })
             .collect();
-        Some(Whole { main, skeletons })
+        Some(Whole { source, skeletons })
     }
 }
 
@@ -285,19 +284,16 @@ impl crate::Server {
         let (Some(doc), Some(whole)) = (self.docs.get(uri), &self.whole) else {
             return false;
         };
-        let main = (doc.path.as_deref())
-            .and_then(|p| project_main(Path::new(p)))
-            .and_then(|m| std::fs::canonicalize(m).ok());
-        let Some(src) = main
-            .as_ref()
-            .filter(|m| **m == whole.main)
-            .and_then(|m| m.parent())
-        else {
+        let source = (doc.path.as_deref())
+            .and_then(|p| project(Path::new(p)))
+            .and_then(|l| std::fs::canonicalize(l.source).ok())
+            .filter(|s| *s == whole.source);
+        let Some(source) = source else {
             return false;
         };
         let mut outlines = self.outlines.borrow_mut();
         self.docs.values().all(|d| {
-            let Some(full) = d.canonical.as_ref().filter(|c| c.starts_with(src)) else {
+            let Some(full) = d.canonical.as_ref().filter(|c| c.starts_with(&source)) else {
                 return true; // another project's, or a file alone
             };
             let now = d.path.as_ref().map(|p| &outlines.of(p, &d.text).skeleton);

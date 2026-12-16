@@ -103,13 +103,14 @@ pub fn members(root: &Path) -> Result<Vec<PathBuf>, String> {
     // Its own program is a package too, and nothing said so.
     let table = (std::fs::read_to_string(root.join("kavach.toml")).ok())
         .and_then(|t| t.parse::<toml::Table>().ok());
-    if table.is_some_and(|t| !t.contains_key("package"))
-        && root.join("src").join("main.kav").is_file()
-    {
-        return Err(
-            "the workspace's root has a src/main.kav and no `[package]`: give it one, or move the program into a member (spec 10.14)\n  --> kavach.toml:1"
-                .into(),
-        );
+    if table.is_some_and(|t| !t.contains_key("package")) {
+        let layout = crate::Layout::of(root)?;
+        if layout.main.is_file() {
+            return Err(format!(
+                "the workspace's root has a {} and no `[package]`: give it one, or move the program into a member (spec 10.14)\n  --> kavach.toml:1",
+                layout.shown(&layout.main)
+            ));
+        }
     }
     Ok(out)
 }

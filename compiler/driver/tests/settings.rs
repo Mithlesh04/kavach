@@ -66,6 +66,7 @@ fn every_key_of_the_code_is_in_the_list() {
         ("[package]", ""),
         ("[build]", ""),
         ("[build.release]", ""),
+        ("[layout]", ""),
         ("[limits]", ""),
         ("[test]", ""),
         ("[ai]", ""),
@@ -112,6 +113,9 @@ fn every_key_of_the_code_is_in_the_list() {
 fn every_default_is_the_listed_one() {
     let c = Config::parse("").unwrap();
     let lower = |d: &dyn std::fmt::Debug| format!("\"{}\"", format!("{d:?}").to_lowercase());
+    let usual = kavach_driver::Layout::usual(Path::new("app"));
+    let in_folder =
+        |folder: &Path, path: &Path| format!("{:?}", path.strip_prefix(folder).unwrap());
     let actual = [
         ("[package]", "name", format!("{:?}", c.package.name)),
         ("[package]", "version", format!("{:?}", c.package.version)),
@@ -141,6 +145,10 @@ fn every_default_is_the_listed_one() {
             "warnings",
             lower(&c.build.release.warnings),
         ),
+        ("[layout]", "source", in_folder(&usual.root, &usual.source)),
+        ("[layout]", "main", in_folder(&usual.source, &usual.main)),
+        ("[layout]", "lib", in_folder(&usual.source, &usual.lib)),
+        ("[layout]", "tests", in_folder(&usual.root, &usual.tests)),
         ("[limits]", "file_lines", c.limits.file_lines.to_string()),
         ("[limits]", "fn_lines", c.limits.fn_lines.to_string()),
         ("[limits]", "level", lower(&c.limits.level)),

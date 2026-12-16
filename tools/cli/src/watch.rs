@@ -60,10 +60,16 @@ fn start(me: &Path, args: &[String], log: &Path) -> Option<Child> {
     Command::new(me).args(args).env(READS, log).spawn().ok()
 }
 
-/// What to watch: the folder of the file given, or the project's `src/`
-/// and `kavach.toml`.
+/// What to watch: the project's source folder (spec 10.3) and
+/// `kavach.toml`; with a file given, the source folder it is in, or its
+/// own folder.
 pub(crate) fn folders(args: &[String]) -> Vec<PathBuf> {
     if let Some(file) = args.iter().find(|a| a.ends_with(".kav")) {
+        let full = std::path::absolute(file).unwrap_or_else(|_| PathBuf::from(file));
+        let layout = crate::project::layout(&kavach_driver::root_of(&full));
+        if layout.root.join("kavach.toml").is_file() && layout.holds(&full) {
+            return vec![layout.source];
+        }
         let folder = Path::new(file).parent().unwrap_or(Path::new("."));
         let folder = if folder.as_os_str().is_empty() {
             Path::new(".")
@@ -73,7 +79,10 @@ pub(crate) fn folders(args: &[String]) -> Vec<PathBuf> {
         return vec![folder.to_path_buf()];
     }
     match crate::project::root() {
-        Some(root) => vec![root.join("src"), root.join("kavach.toml")],
+        Some(root) => vec![
+            crate::project::layout(&root).source,
+            root.join("kavach.toml"),
+        ],
         None => vec![PathBuf::from(".")],
     }
 }
@@ -85,7 +94,7 @@ fn watched(args: &[String]) -> Vec<PathBuf> {
     let entry = match args.iter().find(|a| a.ends_with(".kav")) {
         Some(file) => PathBuf::from(file),
         None => match crate::project::root() {
-            Some(root) => root.join("src").join("main.kav"),
+            Some(root) => crate::project::layout(&root).main,
             None => return out,
         },
     };

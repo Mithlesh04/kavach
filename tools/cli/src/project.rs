@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Projects (spec 10.3, 10.5): `kavach new`, and running `run`, `build`,
-//! `test` and `check` on a project's `src/main.kav` when no file is given.
+//! `test` and `check` on a project's main file when no file is given.
 
+use kavach_driver::Layout;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -16,13 +17,40 @@ pub(crate) fn root() -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
+/// The layout of the project at `root`: the usual one when its `[layout]`
+/// is wrong, as the command that then reads `kavach.toml` says why.
+pub(crate) fn layout(root: &Path) -> Layout {
+    Layout::of(root).unwrap_or_else(|_| Layout::usual(root))
+}
+
+/// Every `.kav` file of the project at or above the current folder, and
+/// with `members` of its workspace's members, named from the current
+/// folder (`fmt` and `fix`, spec 10.5); `None` in no project.
+pub(crate) fn files(members: bool) -> Option<Result<Vec<PathBuf>, String>> {
+    let root = root()?;
+    let here = std::env::current_dir().unwrap_or_default();
+    let all = || {
+        let mut roots = vec![root.clone()];
+        if members {
+            roots.extend(kavach_driver::workspace::members(&root)?);
+        }
+        let mut out = Vec::new();
+        for root in roots {
+            let files = Layout::of(&root)?.files().into_iter();
+            out.extend(files.map(|f| f.strip_prefix(&here).map_or(f.clone(), Path::to_path_buf)));
+        }
+        Ok(out)
+    };
+    Some(all())
+}
+
 /// The package name from `kavach.toml`, or the folder's name.
 fn package_name(root: &Path) -> String {
     let fallback = || {
         root.file_name()
             .map_or("app".into(), |n| n.to_string_lossy().to_string())
     };
-    kavach_driver::Config::for_file(&root.join("src").join("main.kav"))
+    kavach_driver::Config::for_file(&root.join("kavach.toml"))
         .ok()
         .map(|c| c.package.name)
         .filter(|n| !n.is_empty())
@@ -97,15 +125,13 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
     };
     // A library has `src/lib.kav` instead (spec 10.3); `check` and `test`
     // take it when there is no `main.kav`.
-    let only_lib = !root.join("src").join("main.kav").is_file()
-        && root.join("src").join("lib.kav").is_file()
-        && matches!(command, "check" | "test");
-    let entry = if lib || only_lib {
-        "lib.kav"
-    } else {
-        "main.kav"
+    let layout = layout(&root);
+    let entry = match command {
+        _ if lib => &layout.lib,
+        "check" | "test" => layout.entry(),
+        _ => &layout.main,
     };
-    let main = root.join("src").join(entry).to_string_lossy().to_string();
+    let main = entry.to_string_lossy().to_string();
     // Everything after `--` belongs to the program.
     if let Some(i) = rest.iter().position(|a| a == "--") {
         rest.remove(i);
@@ -168,7 +194,9 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
             _ => eprintln!("{line}"),
         };
         say(&format!("== {shown}"));
-        if command == "build" && !member.join("src").join("main.kav").is_file() {
+        // A wrong `[layout]` is for the command in the member to say.
+        let library = Layout::of(&member).is_ok_and(|l| !l.main.is_file());
+        if command == "build" && library {
             say("a library: the packages that use it build it");
             continue;
         }
@@ -185,18 +213,15 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
     })
 }
 
-/// Where `kavach test` saves found cases for `file`: `tests/found/` of its
-/// project. A file in no project saves none (spec 11.4).
+/// Where `kavach test` saves found cases for `file`: `found/` in its
+/// project's tests folder. A file in no project saves none (spec 11.4).
 pub(crate) fn found_file(file: &Path) -> Option<PathBuf> {
     let stem = file
         .file_stem()
         .map_or("main".into(), |s| s.to_string_lossy().to_string());
-    let base = kavach_driver::Config::for_file(file).ok()?.root?;
-    Some(
-        base.join("tests")
-            .join("found")
-            .join(format!("{stem}.kavf")),
-    )
+    let root = kavach_driver::Config::for_file(file).ok()?.root?;
+    let tests = Layout::of(&root).ok()?.tests;
+    Some(tests.join("found").join(format!("{stem}.kavf")))
 }
 
 /// The program `path`, checked, to run or build: one with a place to start

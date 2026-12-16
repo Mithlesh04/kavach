@@ -15,10 +15,10 @@ const MAIN: &str = "use billing.invoice\nuse orders\nuse std.math\n\nfn main() {
 const ORDERS: &str = "/// How many orders there are.\npub fn count() -> Int\n    ensure result > 0\n    example count() == 1\n{\n    helper()\n}\n\nfn helper() -> Int {\n    1\n}\n";
 
 /// A project in a folder of its own, removed when dropped.
-struct Project(PathBuf);
+pub(crate) struct Project(PathBuf);
 
 impl Project {
-    fn new(name: &str, files: &[(&str, &str)]) -> Project {
+    pub(crate) fn new(name: &str, files: &[(&str, &str)]) -> Project {
         let dir = std::env::temp_dir().join(format!("kavach-lsp-{name}-{}", std::process::id()));
         for (file, text) in [("kavach.toml", "[package]\nname = \"demo\"\n")]
             .iter()
@@ -47,7 +47,7 @@ impl Project {
         )
     }
 
-    fn uri(&self, file: &str) -> String {
+    pub(crate) fn uri(&self, file: &str) -> String {
         uri::from_path(&self.0.join(file).to_string_lossy())
     }
 

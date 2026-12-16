@@ -275,6 +275,8 @@ impl EnvConfig {
 pub struct Config {
     pub package: Package,
     pub capabilities: crate::default_caps::CapabilitiesConfig,
+    /// Where the files are (spec 10.3): `Layout::of` reads it.
+    pub layout: crate::layout::LayoutConfig,
     pub limits: crate::Limits,
     pub test: TestConfig,
     pub ai: AiConfig,
@@ -432,6 +434,7 @@ impl Config {
                 if let Some(wrong) = config.run.wrong() {
                     return Err(format!("{wrong}\n  --> {}", relative_path(&path)));
                 }
+                crate::Layout::from(&config.layout, dir)?;
                 config.root = Some(dir.to_path_buf());
                 config.limits.root.clone_from(&config.root);
                 return Ok(config);

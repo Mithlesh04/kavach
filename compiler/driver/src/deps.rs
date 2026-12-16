@@ -15,6 +15,7 @@ use crate::dep_asked::{Above, Asked, From};
 use crate::dep_sums;
 use crate::fetch_checks::{is_commit, is_device_name, is_folder, unsafe_url};
 use crate::git_fetch::{checkout, commit_of};
+use crate::layout::Layout;
 use crate::lock_file::{Locked, lock_text, plain, read_lock};
 use crate::project::Source;
 use crate::toml_places::{dependency, place as toml_place};
@@ -72,21 +73,23 @@ pub(crate) fn own_name(root: &Path) -> Option<String> {
     is_name(name).then(|| name.to_string())
 }
 
-/// A library's root module has the package's name, so a module of `src/`
-/// may not have it too: `use shop` would name either (spec 10.12).
-fn own_module(root: &Path) -> Result<(), String> {
-    let src = root.join("src");
-    match own_name(root) {
-        Some(name)
-            if src.join("lib.kav").is_file() && src.join(format!("{name}.kav")).is_file() =>
-        {
-            Err(format!(
-                "`use {name}` names two modules: the package's `src/lib.kav` and `src/{name}.kav`: rename one of them (spec 10.12){}",
-                toml_place(root, "package", "name").unwrap_or_default()
-            ))
-        }
-        _ => Ok(()),
+/// A library's root module has the package's name, so another module of
+/// the package may not have it too: `use shop` would name either (spec
+/// 10.12).
+fn own_module(layout: &Layout) -> Result<(), String> {
+    let Some(name) = own_name(&layout.root).filter(|_| layout.lib.is_file()) else {
+        return Ok(());
+    };
+    let other = layout.source.join(format!("{name}.kav"));
+    if other == layout.lib || !other.is_file() {
+        return Ok(());
     }
+    Err(format!(
+        "`use {name}` names two modules: the package's `{}` and `{}`: rename one of them (spec 10.12){}",
+        layout.shown(&layout.lib),
+        layout.shown(&other),
+        toml_place(&layout.root, "package", "name").unwrap_or_default()
+    ))
 }
 
 /// The keys a dependency's entry may have (spec 10.11).
@@ -232,6 +235,7 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
     // A workspace keeps one lock and one `kavach_modules/` (spec 10.14).
     let home = &crate::workspace::home(top);
     let locked = read_lock(home);
+    let layout = Layout::of(top)?;
     let mut found: Vec<Package> = Vec::new();
     let mut asked: Vec<Asked> = Vec::new();
     // Each with the folder that names it, and what that one was granted
@@ -320,12 +324,19 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 root.display()
             ));
         }
-        let local = top.join("src");
-        if from_root == *top
-            && (local.join(format!("{}.kav", dep.name)).is_file() || local.join(&dep.name).is_dir())
-        {
+        let local = layout.source.join(&dep.name);
+        let file = local.with_extension("kav");
+        // A file in the folder stands for the folder: with `source = "."`,
+        // a member's folder beside it is no module.
+        let module = file.is_file() && file != layout.lib
+            || local.is_dir() && layout.holds(&local.join("x.kav"));
+        if from_root == *top && module {
+            let folder = match layout.shown(&layout.source) {
+                folder if folder.is_empty() => "beside kavach.toml".to_string(),
+                folder => format!("in {folder}/"),
+            };
             return Err(format!(
-                "the module `{0}` in src/ has the name of the dependency `{0}`: rename one of them (spec 10.2){1}",
+                "the module `{0}` {folder} has the name of the dependency `{0}`: rename one of them (spec 10.2){1}",
                 dep.name,
                 toml_place(top, "dependencies", &dep.name).unwrap_or_default()
             ));
@@ -345,11 +356,13 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             }
             continue;
         }
-        if !root.join("src").join("lib.kav").is_file() {
+        let its = Layout::of(&root)?;
+        if !its.lib.is_file() {
             return Err(format!(
-                "dependency `{}` is not a library: {} has no src/lib.kav",
+                "dependency `{}` is not a library: {} has no {}",
                 dep.name,
-                root.display()
+                root.display(),
+                its.shown(&its.lib)
             ));
         }
         let own = read_toml(&root)?;
@@ -404,7 +417,7 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             git,
         });
     }
-    own_module(top)?;
+    own_module(&layout)?;
     if fetch && !found.is_empty() {
         let text = lock_text(home, &found, (home != top).then_some(&locked));
         let lock = home.join("kavach.lock");
@@ -417,27 +430,22 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
 }
 
 /// The files of each dependency of the project at `top`, as modules of
-/// their package: `src/lib.kav` is the module named after the dependency,
-/// `src/shapes.kav` is `<name>.shapes`. Their test files are left out.
+/// their package, where its own `[layout]` says (spec 10.3): `src/lib.kav`
+/// is the module named after the dependency, `src/shapes.kav` is
+/// `<name>.shapes`. Their test files are left out.
 pub fn sources(top: &Path) -> Vec<Source> {
     let mut out = Vec::new();
     for p in resolve(top, false).unwrap_or_default() {
-        let src = p.root.join("src");
-        let mut files = Vec::new();
-        crate::project::kav_files(&src, &mut files);
-        for f in files {
-            let Ok(rel) = f.strip_prefix(&src) else {
-                continue;
-            };
-            let rel = rel.to_string_lossy().replace('\\', "/");
-            if rel.ends_with(".test.kav") || rel == "main.kav" {
+        let Ok(layout) = Layout::of(&p.root) else {
+            continue;
+        };
+        for f in layout.sources() {
+            if f == layout.main || f.to_string_lossy().ends_with(".test.kav") {
                 continue;
             }
-            let inner = rel.trim_end_matches(".kav").replace('/', ".");
-            let module = if inner == "lib" {
-                p.name.clone()
-            } else {
-                format!("{}.{inner}", p.name)
+            let module = match f == layout.lib {
+                true => p.name.clone(),
+                false => format!("{}.{}", p.name, layout.module_of(&f)),
             };
             let Ok(text) = std::fs::read_to_string(&f) else {
                 continue;

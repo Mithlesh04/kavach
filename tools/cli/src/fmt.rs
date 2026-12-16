@@ -54,14 +54,16 @@ pub(crate) fn fmt(args: &[&str]) -> ExitCode {
         }
     }
     if paths == 0 {
-        let Some(root) = crate::project::root() else {
-            eprintln!(
-                "error: give a file or folder (`kavach fmt app.kav`) or run it inside a project"
-            );
-            return ExitCode::from(2);
-        };
-        kav_files(&root.join("src"), &mut files);
-        kav_files(&root.join("tests"), &mut files);
+        match crate::project::files(false) {
+            Some(Ok(all)) => files = all,
+            Some(Err(e)) => return crate::problem(&e),
+            None => {
+                eprintln!(
+                    "error: give a file or folder (`kavach fmt app.kav`) or run it inside a project"
+                );
+                return ExitCode::from(2);
+            }
+        }
     }
     files.sort();
     let (mut changed, mut failed) = (0, 0);

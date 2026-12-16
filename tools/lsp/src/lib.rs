@@ -439,6 +439,8 @@ mod editor_tests;
 #[cfg(test)]
 mod embedded_tests;
 #[cfg(test)]
+mod layout_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod token_tests;

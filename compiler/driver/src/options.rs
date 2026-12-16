@@ -26,8 +26,9 @@ pub struct Options {
     /// Whether `kavach.toml` has a `[log.otlp]` collector (14.12), which an
     /// agent's `Audit(otlp: true)` needs (spec 8.6).
     pub log_otlp: bool,
-    /// Compiled as a library, as `kavach build --lib` does (spec 10.10):
-    /// it may offer names with `pub(out)` even outside `src/lib.kav`.
+    /// A library's program (spec 10.3), or one file compiled as a library,
+    /// as `kavach build --lib` does (10.10): it may offer names with
+    /// `pub(out)`.
     pub library: bool,
 }
 
@@ -86,7 +87,9 @@ impl Config {
             defaults,
             limits,
             log_otlp,
-            library: false,
+            library: (self.root.as_deref())
+                .and_then(|root| crate::Layout::from(&self.layout, root).ok())
+                .is_some_and(|layout| layout.lib.is_file()),
         }
     }
 }

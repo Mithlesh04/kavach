@@ -84,14 +84,16 @@ fn index(path: Option<&str>) -> Result<Index, ExitCode> {
     })
 }
 
-/// The project's `src/main.kav` (or `src/lib.kav`), relative to the
-/// current folder, so answers show short paths.
+/// The project's main file (or a library's root), relative to the current
+/// folder, so answers show short paths.
 fn project_entry() -> Option<String> {
     let root = crate::project::root()?;
     let here = std::env::current_dir().ok()?;
     let depth = here.strip_prefix(&root).ok()?.components().count();
-    let file = ["main.kav", "lib.kav"]
-        .into_iter()
-        .find(|f| root.join("src").join(f).is_file())?;
-    Some(format!("{}src/{file}", "../".repeat(depth)))
+    let layout = crate::project::layout(&root);
+    Some(format!(
+        "{}{}",
+        "../".repeat(depth),
+        layout.shown(layout.entry())
+    ))
 }

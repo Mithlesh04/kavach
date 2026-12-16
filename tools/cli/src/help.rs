@@ -11,7 +11,8 @@ pub(crate) const HELP: &str = "kavach: the Kavach programming language
 
 usage:
   kavach new <name>         create a project (spec 10.5); inside one, run, build,
-                            test and check need no file: they use src/main.kav
+                            test and check need no file: they use src/main.kav,
+                            or the main file `[layout]` names (spec 10.3)
   kavach run <file.kav> [args…]   check a file, then run it with these arguments
   kavach run <file.kav> --fn <name>   run that function, which takes no arguments,
                             instead of main, and print what it gives (spec 10.9)

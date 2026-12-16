@@ -98,7 +98,7 @@ pub fn add(args: &[&str]) -> ExitCode {
             // What it uses goes into its `can`, for the person adding it
             // to see (spec 10.12).
             let added = found.iter().find(|p| p.name == *name);
-            let lib = added.map(|p| p.root.join("src").join("lib.kav"));
+            let lib = added.map(|p| crate::project::layout(&p.root).lib);
             let caps = lib.map(|l| uses_of(&l)).unwrap_or_default();
             // `can` is no limit on its unsafe code and C: said plainly.
             if added.is_some_and(|p| p.allow_unsafe) {

@@ -8,13 +8,13 @@
 
 use crate::position::position;
 use crate::quick::{self, Outline, Outlines};
-use kavach_driver::{Compiled, Options, Severity, Source};
+use kavach_driver::{Compiled, Layout, Options, Severity, Source};
 use serde_json::{Value, json};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// Checks the file at `path` whose text is `text`. In a project, the
-/// whole program is checked: `src/main.kav` first, then every other file
-/// of `src/` (spec 10.1–10.3). `open` gives the editor's text of files
+/// whole program is checked: the main file first, then every other file of
+/// the source folder (spec 10.1–10.3). `open` gives the editor's text of files
 /// that are open, which may not be saved. Also returns the error in
 /// `kavach.toml`, if there is one. With `quick`, the other files'
 /// bodies that can't change this file's messages are left out
@@ -31,7 +31,7 @@ pub fn check(
     quick: Option<&mut Outlines>,
 ) -> (Compiled, Option<String>) {
     let file = Path::new(path);
-    let entry = project_main(file).unwrap_or_else(|| file.to_path_buf());
+    let entry = project(file).map_or_else(|| file.to_path_buf(), |l| l.main);
     let (options, config_error) = match kavach_pipeline::options(&entry) {
         Ok(options) => (options, None),
         Err(e) => (Options::default(), Some(e)),
@@ -115,12 +115,12 @@ pub(crate) fn lighten(sources: &mut [Source], path: &str, outlines: &mut Outline
     }
 }
 
-/// The `src/main.kav` of the project whose `src/` holds `file`.
-pub(crate) fn project_main(file: &Path) -> Option<PathBuf> {
+/// The layout (spec 10.3) of the project whose source folder holds `file`,
+/// when it has a main file, from which the program is checked.
+pub(crate) fn project(file: &Path) -> Option<Layout> {
     let root = file.ancestors().find(|d| d.join("kavach.toml").is_file())?;
-    let src = root.join("src");
-    let main = src.join("main.kav");
-    (file.starts_with(&src) && main.is_file()).then_some(main)
+    let layout = Layout::of(root).ok()?;
+    (layout.holds(file) && layout.main.is_file()).then_some(layout)
 }
 
 /// The diagnostics of each of the program's own files, by path. A file
