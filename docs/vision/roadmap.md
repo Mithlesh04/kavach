@@ -33,7 +33,6 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 
 - Spec frozen for edition 1; backward compatibility promise from here on
 - Changes after this only through [editions](../spec/10-modules-and-packages/08-editions.md)
-- Governance moves to an independent foundation
 
 **What 1.0 covers** (a maintainer, 2026-12-16): the language, the standard library and the tools of Phase 1, and what Phase 2 has built by then (agents, capabilities, async I/O, C interop, the editor tools, GPU compute, boards), on Windows and Linux (x86-64). A maintainer chose to release it on 2026-12-16, before the [to-do](todo.md#now-one-queue-in-this-order)'s queue is done: the rest of the queue comes in 1.x. [What 1.0 is, and what it isn't](version-1.md) says what that means for you. What is left of Phase 2 with its exit test, the speed targets, the package registry, macOS and the rest of Phases 3 and 4 belong to version 2.0.
 
@@ -85,4 +84,4 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 
 ## v2.0: Fast everywhere
 
-What is left of Phase 2, Phases 3 and 4, and the speed targets ([to-do](todo.md#for-version-20-phase-2-speed-then-phases-3-and-4)). Work on them starts after 1.0. What they add fits the promise of 1.0, or comes through an [edition](../spec/10-modules-and-packages/08-editions.md).
+What is left of Phase 2, Phases 3 and 4, the speed targets ([to-do](todo.md#for-version-20-phase-2-speed-then-phases-3-and-4)), and governance by an independent foundation (a maintainer, 2026-12-16). Work on them starts after 1.0. What they add fits the promise of 1.0, or comes through an [edition](../spec/10-modules-and-packages/08-editions.md).

@@ -1,6 +1,6 @@
 # 0288. Which names you may reuse
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** spec [1.15](../spec/01-basics/15-reusing-names.md) (new), [1.6](../spec/01-basics/06-keywords.md), [10.2](../spec/10-modules-and-packages/02-use.md), [10.16](../spec/10-modules-and-packages/16-embedded-files.md)
 

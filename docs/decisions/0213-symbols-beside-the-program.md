@@ -1,6 +1,6 @@
 # 0213. Symbols beside the program
 
-- **Status:** Proposed (for a maintainer's review: always, not only with `--debug`, as the game queue recommends)
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-09
 - **Changes:** spec [10.5](../spec/10-modules-and-packages/05-command-line.md) ("Symbols for profilers and debuggers"); to-do step 7, item 3, part (14)
 
