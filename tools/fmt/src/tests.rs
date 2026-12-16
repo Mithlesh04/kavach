@@ -49,6 +49,16 @@ const CASES: &[(&str, &str)] = &[
         "agent Bot {\ncan Ai { count <= 10 per day }\ncan Payments.refund {\n\namount <= 10 // each call\n      approve when amount > 5 by \"finance\"\n}\n}\n",
         "agent Bot {\n    can Ai { count <= 10 per day }\n    can Payments.refund {\n        amount <= 10 // each call\n        approve when amount > 5 by \"finance\"\n    }\n}\n",
     ),
+    // A union over lines (spec 2.6), with `|` at the start or the end of
+    // its lines: its comments stay with their variants.
+    (
+        "type E =\n  | A // one\n// two\n| B(n: Int)\n/// three\n| C\n/// next\ntype F = A\n| B\n\nconst x = 1\n",
+        "type E =\n    | A // one\n    // two\n    | B(n: Int)\n    /// three\n    | C\n/// next\ntype F = A\n    | B\n\nconst x = 1\n",
+    ),
+    (
+        "type E = A |\n/// two\nB | // three\nC\nconst x = 1\n",
+        "type E = A |\n    /// two\n    B | // three\n    C\nconst x = 1\n",
+    ),
     // A line starting with closers lines up with the line that opened
     // them, also when it opens again (`} else {` in a lambda in a call),
     // and `], arg)` with its call.

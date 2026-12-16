@@ -80,6 +80,20 @@ impl<'a> Parser<'a> {
         &self.tokens[i].kind
     }
 
+    /// The first place from `n` on that holds no line break and no doc
+    /// comment.
+    pub(crate) fn past_lines(&self, mut n: usize) -> usize {
+        while matches!(self.nth(n), TokenKind::Newline | TokenKind::DocComment(_)) {
+            n += 1;
+        }
+        n
+    }
+
+    /// Takes the tokens from `from` up to `to` places ahead away.
+    pub(crate) fn drop_tokens(&mut self, from: usize, to: usize) {
+        self.tokens.drain(self.pos + from..self.pos + to);
+    }
+
     /// The text of the token `n` places ahead.
     pub(crate) fn nth_text(&self, n: usize) -> &'a str {
         let i = (self.pos + n).min(self.tokens.len() - 1);

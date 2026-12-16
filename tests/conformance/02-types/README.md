@@ -435,6 +435,7 @@ The tests are listed in nine files, by section:
 | 2.1 | [a-bool-is-not-converted-to-a-number.kav](a-bool-is-not-converted-to-a-number.kav) | `Int(ready)` is a compile error that says to write `if ready { 1 } else { 0 }`: a `Bool` doesn't convert to a number. | compile error |
 | 2.4 | [a-record-may-have-no-fields.kav](a-record-may-have-no-fields.kav) | A record type may have no fields. | runs |
 | 2.6 | [a-union-may-have-one-variant.kav](a-union-may-have-one-variant.kav) | A union may have a single variant. | runs |
+| 2.6, 1.1 | [a-union-may-run-over-lines.kav](a-union-may-run-over-lines.kav) | In a type declaration, a line that starts with `\|` goes on with the union, and a `\|` may stand before the first variant; comments may stand between. | runs |
 | 2.6 | [a-variant-may-hold-its-own-union.kav](a-variant-may-hold-its-own-union.kav) | A variant's field may have its own union as its type. | runs |
 | 2.26 | [a-columns-record-gives-the-same-results.kav](a-columns-record-gives-the-same-results.kav) | A record type that implements `Columns` gives the same results as any record: only where its fields are kept in memory changes. | runs |
 | 2.26 | [a-columns-record-holds-only-plain-fields.kav](a-columns-record-holds-only-plain-fields.kav) | Only a record whose fields are numbers other than `Decimal` and `BigInt`, `Bool` or `Char` can implement `Columns`. | compile error |

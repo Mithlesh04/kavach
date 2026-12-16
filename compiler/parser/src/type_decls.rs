@@ -18,6 +18,7 @@ impl Parser<'_> {
         let implements = self.implements();
         let camel = self.json_camel();
         let body = if self.eat(&TokenKind::Eq) {
+            self.join_variant_lines();
             // `type Point = (x: Int, y: Int)` (spec 2.14), and `type Item
             // = String | [Int]`, an inline union only types can make (2.6).
             if self.at(&TokenKind::LParen) || self.type_union_ahead() {
@@ -83,6 +84,42 @@ impl Parser<'_> {
             generics,
             implements,
             body,
+        }
+    }
+
+    /// Makes one line of a union written over lines (spec 2.6): a line
+    /// that starts with `|` goes on with it, and a `|` may come before the
+    /// first variant. Doc comments before a variant are for readers.
+    fn join_variant_lines(&mut self) {
+        let mut at = 0;
+        let mut depth = 0i32;
+        let first = self.past_lines(at);
+        if *self.nth(first) == TokenKind::Pipe {
+            self.drop_tokens(at, first + 1);
+        }
+        loop {
+            // At a variant's start.
+            self.drop_tokens(at, self.past_lines(at));
+            loop {
+                use TokenKind::*;
+                match self.nth(at) {
+                    LParen | LBracket | LBrace => depth += 1,
+                    RParen | RBracket | RBrace => depth -= 1,
+                    Pipe if depth == 0 => break,
+                    Newline if depth <= 0 => {
+                        let next = self.past_lines(at);
+                        if *self.nth(next) != Pipe {
+                            return;
+                        }
+                        self.drop_tokens(at, next);
+                        break;
+                    }
+                    Eof => return,
+                    _ => {}
+                }
+                at += 1;
+            }
+            at += 1;
         }
     }
 

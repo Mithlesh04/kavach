@@ -9,7 +9,7 @@
 //!
 //! - indentation: 4 spaces per open `{`, `[` or `(`, and one more for a
 //!   line that continues the one before (after an operator, or starting
-//!   with `.`);
+//!   with `.`, or with `|` in a union);
 //! - trailing spaces removed, `\r\n` turned into `\n`, one final newline;
 //! - at most one blank line in a row, and none just inside `{ … }`;
 //! - text over lines is left exactly as it is.
@@ -175,6 +175,7 @@ fn layout(src: &str) -> Result<String, String> {
         let continuation = !in_brackets
             && (text.starts_with('.')
                 || text.starts_with("?.")
+                || variant_line(&tokens[next..])
                 || clause
                 || previous.is_some_and(continues));
         let kept = &stack[..stack.len().saturating_sub(leading_closers)];
@@ -198,7 +199,9 @@ fn layout(src: &str) -> Result<String, String> {
             out[at] = format!("{}{}", "    ".repeat(l as usize), out[at]);
         }
         out.push(format!("{}{text}", "    ".repeat(level as usize)));
-        if let Some(last) = on_line.last() {
+        // A doc comment between a union's variants doesn't end its line.
+        let code = on_line.iter().rfind(|t| !matches!(t, T::DocComment(_)));
+        if let Some(last) = code {
             // A `>` that closes a `<` of its line ends a type, as in
             // `connections: Shared<Int>`: the next line doesn't continue it.
             // `>>` closes two (`Shared<Slot<C>>`).
@@ -223,6 +226,13 @@ fn layout(src: &str) -> Result<String, String> {
         return Err("formatting would change the code; please report this as a bug".into());
     }
     Ok(formatted)
+}
+
+/// Whether the line that starts with these tokens goes on with a union
+/// (spec 2.6): it starts with `|`, or is a doc comment before such a line.
+fn variant_line(tokens: &[&Token]) -> bool {
+    let code = tokens.iter().find(|t| !matches!(t.kind, T::DocComment(_)));
+    code.is_some_and(|t| matches!(t.kind, T::Pipe))
 }
 
 /// Indentation levels for these open delimiters: one per line that

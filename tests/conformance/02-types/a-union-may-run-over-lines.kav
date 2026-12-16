@@ -1,0 +1,30 @@
+// Rule: In a type declaration, a line that starts with `|` goes on with the union, and a `|` may stand before the first variant; comments may stand between.
+// Spec: 2.6, 1.1
+// expect output: Closed(until: "Monday")
+// expect output: Big
+// expect output: 7
+// expect output: pen
+
+type BankError =
+    | NoMoney
+    /// It opens again.
+    | Closed(until: String)    // a holiday
+    // Not the bank's own answer.
+    | Denied(reason: String)
+
+type Size = Small
+    | Big
+
+type Item =
+    | Int
+    | String
+
+fn main() {
+    const e = BankError.Closed(until: "Monday")
+    print(e)
+    print(Size.Big)
+    const items: [Item] = [7, "pen"]
+    for i in items {
+        print(i)
+    }
+}

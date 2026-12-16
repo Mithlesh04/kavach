@@ -10,6 +10,15 @@ type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
 const s = Shape.Circle(radius: 2.0)
 ```
 
+- A union may run over lines, with the `|` at the start or at the end of each line. With `|` at the start, one may stand before the first variant too. Comments may stand between the variants; a doc comment (`///`) before a variant is for people who read the code, and isn't in the type's JSON schema (2.12), so `ask` doesn't send it (8.4).
+
+  ```kavach
+  type BankError =
+      | NoMoney
+      | Closed(until: String)    // a holiday
+      | Denied(reason: String)
+  ```
+
 - Variants may carry named fields. Like record fields (2.4), they may have defaults, which may be left out: `Circle(radius: Float = 1.0)`, then `Shape.Circle()`. A field may be marked `secret` (2.11): `Card(secret number: String)`.
 - A variant is always written with its union's name, as a value and in a `match` case alike: `Status.Paid`, `Shape.Circle(radius: 2.0)`, `FsError.NotFound(path)` ([decision 0070](../../decisions/0070-variants-are-written-with-their-type.md)). So what a name means never depends on which other unions exist. A bare variant name is a compile error that says what to write, and `kavach fix` rewrites it:
 

@@ -5,7 +5,7 @@
 //! Statements and declarations: source and the tree it must produce.
 
 mod common;
-use common::check_all;
+use common::{check_all, tree};
 
 #[test]
 fn statements() {
@@ -220,6 +220,24 @@ fn capabilities_and_agents() {
             "(agent Bot (approve Payments.refund (> amount 5000) (str \"finance\") (within (. 2 days))))",
         ),
     ]);
+}
+
+/// A line that starts with `|` goes on with a union, and a `|` may come
+/// before its first variant (spec 2.6).
+#[test]
+fn unions_over_lines() {
+    let one = tree("type E = A | B(n: Int) | C\nconst x = 1");
+    for src in [
+        "type E = A\n  | B(n: Int)\n  | C\nconst x = 1",
+        "type E =\n  | A\n  | B(\n    n: Int,\n  )\n\n  // why\n  | C\nconst x = 1",
+        "type E =\n  /// one\n  | A // a\n  /// two\n  /// more\n  | B(n: Int) |\n  /// three\n  C\n\nconst x = 1",
+    ] {
+        assert_eq!(tree(src), one, "{src}");
+    }
+    // Types make an inline union, and the next declaration keeps its docs.
+    let src = "type Item =\n  | [Int]\n  | String\n/// Adds.\nfn add() {\n}";
+    assert_eq!(tree("type Item = [Int] | String\nfn add() {\n}"), tree(src));
+    assert_eq!(kavach_parser::parse(src).file.items[1].docs, ["Adds."]);
 }
 
 /// `can` with a block of rules (spec 8.3) is the `can`, `limit` and
