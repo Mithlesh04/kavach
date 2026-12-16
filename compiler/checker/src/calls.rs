@@ -100,6 +100,9 @@ impl Checker<'_> {
                 optional: false,
             } => {
                 return self.method_call(e, base, name, generics, args);
+                if self.is_set_of(callee) {
+                    return self.set_of(args, expected);
+                }
             }
             _ => {}
         }
@@ -370,7 +373,6 @@ impl Checker<'_> {
             }
             DefKind::Agent if name.name == "start" => Some(self.agent_start(def, args, span)),
             DefKind::Import => self.std_call(def, &name.name, generics, args, span),
-            DefKind::Builtin if type_name == "Set" && name.name == "of" => Some(self.set_of(args)),
             DefKind::Builtin if type_name == "List" && name.name == "filled" => {
                 Some(self.list_filled(generics, args, span))
             }

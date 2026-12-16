@@ -5,7 +5,6 @@ about = "to_list of a set of {elem.type}, {fill.name}, gives its values in inser
 spec = "14.2"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=UInt64,fill=many" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,fill=one" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 strength = "pairwise"
 template = '''
 fn main() {

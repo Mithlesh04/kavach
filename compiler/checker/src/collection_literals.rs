@@ -169,9 +169,29 @@ impl Checker<'_> {
         Ty::Anon(fs, if same { made } else { Default::default() })
     }
 
-    /// `Set.of(a, b, …)`.
-    pub(crate) fn set_of(&mut self, args: &[Arg]) -> Ty {
-        let item = self.fresh();
+    /// A part of a tuple or a record with no type written for it.
+    fn part(&mut self, x: &Expr) -> Ty {
+        let t = self.value(x, None);
+        self.some_value(x, t, "use")
+    }
+
+    /// Whether `callee` is the built-in `Set.of`.
+    pub(crate) fn is_set_of(&self, callee: &Expr) -> bool {
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return false;
+        };
+        name.name == "of"
+            && matches!(&base.kind, ExprKind::Name(s) if s.name == "Set"
+                && self.res.def_at(s.span.start).is_none_or(|d| d.kind == DefKind::Builtin))
+    }
+
+    /// `Set.of(a, b, …)`: where a set is expected, each value is checked
+    /// against its item type, as a list's items are (spec 2.2).
+    pub(crate) fn set_of(&mut self, args: &[Arg], expected: Option<&Ty>) -> Ty {
+        let item = match expected.map(|t| self.inf.shallow(t)) {
+            Some(Ty::Set(t)) => *t,
+            _ => self.fresh(),
+        };
         for a in args {
             self.check_expect(&a.value, &item);
         }

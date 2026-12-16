@@ -1,0 +1,8 @@
+// Rule: `Set.of(…)` takes its item type from where the set goes, as a list literal does: `none` goes into a `Set<Int?>`.
+// Spec: 2.2
+// expect output: Set.of(95, none) true
+
+fn main() {
+    const marks: Set<Int?> = Set.of(95, none)
+    print(marks, marks.contains(none))
+}

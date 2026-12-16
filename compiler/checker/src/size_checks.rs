@@ -103,16 +103,9 @@ impl Checker<'_> {
         match &e.kind {
             ExprKind::List(items) => Some(items.len() as i64),
             ExprKind::Map(entries) => Some(distinct(&mut entries.iter().map(|(k, _)| k))),
-            ExprKind::Call { callee, args, .. } => match &callee.kind {
-                ExprKind::Field { base, name, .. }
-                    if name.name == "of"
-                        && matches!(&base.kind, ExprKind::Name(s) if s.name == "Set"
-                            && self.res.def_at(s.span.start).is_none_or(|d| d.kind == DefKind::Builtin)) =>
-                {
-                    Some(distinct(&mut args.iter().map(|a| &a.value)))
-                }
-                _ => None,
-            },
+            ExprKind::Call { callee, args, .. } if self.is_set_of(callee) => {
+                Some(distinct(&mut args.iter().map(|a| &a.value)))
+            }
             _ => None,
         }
     }
