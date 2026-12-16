@@ -187,6 +187,33 @@ fn project_toml_is_the_base_project_and_fixtures_are_copied() {
     assert_eq!(files[1].get(&corpus, 0).files[0].1, format!("{repo} 1\n"));
 }
 
+/// A result from before counts only while this stays the same.
+#[test]
+fn the_sum_changes_with_the_code_of_every_package() {
+    let t = Temp::new("sum");
+    let base = "[dependencies]\nurl = { path = \"{repo}/packages/url\" }\n";
+    t.write("lib/tests/project.toml", base);
+    t.write(
+        "lib/packages/url/kavach.toml",
+        "[dependencies]\ntext = { path = \"../text\" }\n",
+    );
+    t.write("lib/packages/text/src/lib.kav", "fn a() {}\n");
+    let sum = || {
+        let corpus = Corpus::open(&t.0.join("lib/tests"), &Place::default());
+        corpus.unwrap().sum()
+    };
+    let first = sum();
+    assert_eq!(first, sum());
+    // What a build leaves there doesn't count.
+    t.write("lib/packages/url/.kavach/x.kav", "fn no() {}\n");
+    assert_eq!(first, sum());
+    t.write("lib/packages/text/src/lib.kav", "fn b() {}\n");
+    let second = sum();
+    assert_ne!(first, second, "a package's own package");
+    t.write("lib/tests/fixtures/f.kav", "fn f() {}\n");
+    assert_ne!(second, sum());
+}
+
 #[test]
 fn settings_that_mean_nothing_are_refused() {
     for (line, want) in [

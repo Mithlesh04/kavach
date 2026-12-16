@@ -256,11 +256,10 @@ impl Corpus {
         for path in super::files(&self.root.join("fixtures")) {
             text.push_str(&super::read(&path));
         }
-        let mut left: Vec<PathBuf> = self
-            .dependencies
-            .iter()
-            .map(|(_, p, _)| p.clone())
-            .collect();
+        let base = self.project.as_deref().unwrap_or("");
+        let base = base.replace("{repo}", &slashes(&self.repo.to_string_lossy()));
+        let mut left = paths(&case::parse(&base).unwrap_or_default());
+        left.extend(self.dependencies.iter().map(|(_, path, _)| path.clone()));
         let mut seen = BTreeSet::new();
         while let Some(dir) = left.pop() {
             let dir = std::fs::canonicalize(&dir).unwrap_or(dir);
@@ -270,10 +269,7 @@ impl Corpus {
             code(&dir, &mut text);
             // A package's own packages, by their paths.
             let settings = case::parse(&super::read(&dir.join("kavach.toml"))).unwrap_or_default();
-            let named = settings.get("dependencies").and_then(Value::as_table);
-            for dependency in named.into_iter().flat_map(Table::values) {
-                left.extend(dependency.get("path").map(|p| dir.join(case::text(p))));
-            }
+            left.extend(paths(&settings).into_iter().map(|path| dir.join(path)));
         }
         for (name, _, keys) in &self.dependencies {
             text.push_str(&format!("{name} {keys}"));
@@ -390,6 +386,14 @@ impl Corpus {
         }
         out
     }
+}
+
+/// The folders a `kavach.toml` depends on.
+fn paths(settings: &Table) -> Vec<PathBuf> {
+    let named = settings.get("dependencies").and_then(Value::as_table);
+    let values = named.into_iter().flat_map(Table::values);
+    let paths = values.filter_map(|d| d.get("path"));
+    paths.map(|path| case::text(path).into()).collect()
 }
 
 /// Adds the code in a package's folder to `text`, a file's sum each: not
