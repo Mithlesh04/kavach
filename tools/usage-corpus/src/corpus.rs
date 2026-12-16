@@ -11,8 +11,7 @@
 
 use super::case;
 use super::output::sum;
-use super::runcase::RunCase;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
@@ -55,7 +54,7 @@ impl Place {
 }
 
 /// A path with `/` between its parts and none at its end.
-fn slashes(path: &str) -> String {
+pub(super) fn slashes(path: &str) -> String {
     path.replace('\\', "/").trim_end_matches('/').to_string()
 }
 
@@ -101,10 +100,6 @@ const SETTINGS: [(&str, &[&str]); 5] = [
     ("split", &["eval_below"]),
     ("c", &["libs"]),
 ];
-
-/// The `kavach.toml` of a case in a corpus with `[dependencies]`, when
-/// neither the case nor the corpus gives one.
-const PROJECT: &str = "[package]\nname = \"usage_case\"\nversion = \"0.1.0\"\nedition = \"2026\"\n";
 
 impl Corpus {
     /// This repository's corpus.
@@ -302,89 +297,6 @@ impl Corpus {
                 self.walk(&sub, out);
             }
         }
-    }
-
-    /// Whether every case runs as a project, with the case as
-    /// `src/main.kav`.
-    pub(super) fn is_project(&self) -> bool {
-        self.project.is_some() || !self.dependencies.is_empty() || !self.modules.is_empty()
-    }
-
-    /// The text of the fixture `name`.
-    pub(super) fn fixture(&self, name: &str) -> Option<String> {
-        let path = self.root.join("fixtures").join(format!("{name}.kav"));
-        path.is_file().then(|| super::read(&path))
-    }
-
-    /// Gives a case what its corpus gives every case: the project, the
-    /// modules, its fixtures, `{repo}`, and the stages `Needs: c` leaves.
-    pub(super) fn prepare(&self, case: &mut RunCase) {
-        let mut shared: BTreeMap<String, String> = BTreeMap::new();
-        for (name, text) in &self.modules {
-            shared.insert(format!("src/{name}"), text.clone());
-        }
-        for name in &case.fixtures {
-            if let Some(text) = self.fixture(name) {
-                shared.insert(format!("src/{name}.kav"), text);
-            }
-        }
-        if !self.own {
-            let repo = slashes(&self.repo.to_string_lossy());
-            for (_, text) in &mut case.files {
-                *text = text.replace("{repo}", &repo);
-            }
-            let given = case
-                .files
-                .iter_mut()
-                .find(|(path, _)| path == "kavach.toml");
-            if let Some((_, text)) = given {
-                *text = self.with_dependencies(text);
-            } else if self.is_project() {
-                let base = self.project.as_deref().unwrap_or(PROJECT);
-                let text = self.with_dependencies(&base.replace("{repo}", &repo));
-                shared.insert("kavach.toml".into(), text);
-            }
-        }
-        // C runs only in native code (spec 10.7); `kavach test` builds a
-        // test that reaches C itself.
-        if case.list("Needs").iter().any(|n| n == "c") {
-            let mut stages = case.list("Stages");
-            if stages.is_empty() {
-                stages = ["check", "build", "release"].map(str::to_string).to_vec();
-                stages.extend(case.expect.test.map(|_| "test".to_string()));
-            }
-            stages.retain(|s| s != "run");
-            case.headers.insert("Stages".into(), stages.join(", "));
-        }
-        // The second run `same-twice` compares the first with.
-        if case.list("Check").iter().any(|c| c == "same-twice") {
-            case.repeat = case.repeat.max(2);
-        }
-        case.probe = !self.own;
-        // A case's own file wins over a shared one.
-        shared.retain(|path, _| case.files.iter().all(|(own, _)| own != path));
-        case.shared = shared.into_iter().collect();
-        if !case.shared.is_empty() || self.is_project() {
-            case.main = "src/main.kav".into();
-        }
-    }
-
-    /// A `kavach.toml` with the corpus's dependencies it doesn't name
-    /// itself, each a table at its end, so its own lines keep their
-    /// numbers. One that can't be read stays as it is: the case is about
-    /// that mistake.
-    fn with_dependencies(&self, text: &str) -> String {
-        let Ok(table) = case::parse(text) else {
-            return text.to_string();
-        };
-        let named = table.get("dependencies").and_then(Value::as_table);
-        let mut out = text.to_string();
-        for (name, _, keys) in &self.dependencies {
-            if named.is_none_or(|n| !n.contains_key(name)) {
-                out.push_str(&format!("\n[dependencies.{name}]\n{keys}"));
-            }
-        }
-        out
     }
 }
 

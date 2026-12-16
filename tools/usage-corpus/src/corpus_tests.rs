@@ -6,6 +6,7 @@
 //! one: `shop`, with its cases in `shop/tests`.
 
 use super::*;
+use crate::runcase::RunCase;
 use crate::source::CaseFile;
 
 /// A new folder in the system's temporary one, removed at the end.
@@ -185,6 +186,17 @@ fn project_toml_is_the_base_project_and_fixtures_are_copied() {
         assert!(shared(&case, "kavach.toml").contains(&format!("{repo}/packages/url")));
     }
     assert_eq!(files[1].get(&corpus, 0).files[0].1, format!("{repo} 1\n"));
+    // What a case leaves unused of a fixture stops no release build.
+    let allows = |text: &str| {
+        let mut case = crate::runcase::parse("a/b/basic-x", "x", text, true);
+        corpus.prepare(&mut case);
+        shared(&case, "kavach.toml").contains("[build.release]\nwarnings = \"allow\"")
+    };
+    let main = "\nfn main() {}";
+    assert!(allows(&format!("// Fixture: forge\n{main}\n")));
+    assert!(!allows(&format!("// Item: x\n{main}\n")));
+    let warned = format!("// Fixture: forge\n{main} // warning: unused\n");
+    assert!(!allows(&warned));
 }
 
 /// A result from before counts only while this stays the same.

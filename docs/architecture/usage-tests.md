@@ -100,7 +100,7 @@ eval_below = 26          # `eval` when the first byte of the ID's hash is below 
 - **`project.toml`** is the `kavach.toml` of every case that gives none of its own. A case's own `File: kavach.toml` replaces it. `[dependencies]` of `corpus.toml` are added to either, unless it names them itself, as tables at its end, so its lines keep their numbers.
 - **Every case is a project** then, the case as `src/main.kav`, without its headers.
 - **`{repo}`** is the repository's path, in `project.toml` and in every `File:` (a table's `files` too).
-- **`Fixture: <name>`** (tables and matrices: `fixtures = ["<name>"]`) copies `fixtures/<name>.kav` into the case's `src/`. A fixture is plain Kavach and never a case. This repository's corpus may use them too.
+- **`Fixture: <name>`** (tables and matrices: `fixtures = ["<name>"]`) copies `fixtures/<name>.kav` into the case's `src/`. A fixture is plain Kavach and never a case. This repository's corpus may use them too. A case seldom uses all of a fixture or a module, so warnings in them are not the case's, and the case's release build allows warnings (`[build.release]`, spec 12.7), unless it marks a warning of its own or sets this itself.
 - **Values** with a `name` are named by it, and their other keys are their fields: `{mass.kg}`.
 - **No cases** are read from `fixtures/`, from `[modules]` folders, or from a folder with a `kavach.toml` of its own (a support package).
 - **`check`** takes any `Spec:` and `Since:`, and the categories the corpus's `format.md` adds: the names that start a row of a table headed `Category`.

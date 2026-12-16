@@ -7,7 +7,8 @@ Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kav
 | File | Job |
 |---|---|
 | `src/main.rs` | The commands, and finding `tests/usage` from the current folder |
-| `src/corpus.rs` | Which corpus is read, and with `--root` its settings: `corpus.toml`, `project.toml`, `fixtures/`; what each case gets from them |
+| `src/corpus.rs` | Which corpus is read, and with `--root` its settings: `corpus.toml`, `project.toml`, `fixtures/` |
+| `src/prepare.rs` | What each case gets from its corpus: the project, modules, fixtures, `{repo}`, its stages |
 | `src/source.rs` | A corpus's case files, each case made when it is asked for |
 | `src/select.rs` | Which cases `run`, `count` and `export` take: IDs, `--spec`, `--find`, `--seeds`, `--sample` |
 | `src/case.rs` | Reading a case: its header, a table's rows, and what kind of case it is |

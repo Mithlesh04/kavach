@@ -51,6 +51,7 @@ mod machines;
 mod map;
 mod matrix;
 mod output;
+mod prepare;
 mod probe;
 mod proc;
 mod run;

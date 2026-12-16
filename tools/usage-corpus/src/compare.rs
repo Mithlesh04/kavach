@@ -66,12 +66,19 @@ pub(super) fn message(line: &str, case: &RunCase) -> Option<Mark> {
         .into_iter()
         .find(|p| file == *p || file.ends_with(&format!("/{p}")))
         .unwrap_or(file);
+    let severity = json_text(line, "severity")?;
+    // A case uses part of what a shared file offers: the rest is no
+    // mistake of the case.
+    let shared = || (case.shared.iter()).any(|(p, _)| file.ends_with(p.as_str()));
+    if severity == "warning" && shared() {
+        return None;
+    }
     let after = line.split_once("\"line\":")?.1;
     let number: String = after.chars().take_while(char::is_ascii_digit).collect();
     Some(Mark {
         file,
         line: number.parse().unwrap_or(0),
-        severity: json_text(line, "severity")?,
+        severity,
         code: json_text(line, "code")?,
         count: None,
     })
@@ -271,6 +278,15 @@ mod tests {
             ("main.kav", 3, "unknown-name")
         );
         assert_eq!(json_text(line, "message").unwrap(), "`totl` \"q\"");
+        // A warning in a fixture isn't the case's; an error there is.
+        let mut case = case;
+        case.shared = vec![("src/forge.kav".into(), String::new())];
+        for (severity, kept) in [("warning", false), ("error", true)] {
+            let line = format!(
+                r#"{{"file":"src/forge.kav","line":3,"severity":"{severity}","code":"unused"}}"#
+            );
+            assert_eq!(message(&line, &case).is_some(), kept, "{severity}");
+        }
     }
 
     #[test]
