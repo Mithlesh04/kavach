@@ -139,7 +139,7 @@ It compares every `pub` signature with the last released version, the newest git
 
 | Change to a `pub` function | Breaking? |
 |---|---|
-| New optional parameter with a default | No |
+| New parameter with a default | Not for a call. Yes where the function is given as a value, as in `xs.map(scale)`: its type has one more parameter |
 | Removing a parameter, changing a type | Yes |
 | New error variant in `! E` | Yes: callers' `match` may no longer cover every case |
 | New capability in `uses` | Yes: callers must now grant it |
@@ -220,7 +220,7 @@ Many small rules matter at scale because they remove arguments between teams:
 
 ## 12.8 Stable and experimental features
 
-Every feature in this spec is **stable** unless the list below names it as **experimental** ([decision 0190](../decisions/0190-stable-and-experimental-features.md)). After 1.0, a stable feature changes only in a new major version, as 12.5 asks of a package's `pub` API. An experimental feature may still change in a minor version. When it settles, it leaves the list, and the release notes say so.
+Every feature in this spec is **stable** unless the list below names it as **experimental** ([decision 0190](../decisions/0190-stable-and-experimental-features.md)). After 1.0, a change that breaks a stable feature comes only in a new edition, which each package chooses. [10.8](10-modules-and-packages/08-editions.md#108-editions) says so, and what a minor version may add. An experimental feature may change in any minor version, also in a way that breaks programs. When it settles, it leaves the list, and the release notes say so.
 
 | Experimental feature | Spec |
 |---|---|

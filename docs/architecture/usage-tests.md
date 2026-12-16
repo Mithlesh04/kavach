@@ -117,7 +117,7 @@ Run results are not written into the indexes: they would change thousands of lin
 
 - **`Since:`** is stamped when a case is added: the version in the workspace's `Cargo.toml`. Cases written before 1.0 are stamped `1.0.0`. The check refuses a new case without it and a changed `Since:`.
 - **`Changed:`** is added when a case's code or result changes. The check compares each case with the last release tag: a changed result without a `Changed:` line for the version being made is refused.
-- **After 1.0, a changed result is a breaking change.** In a minor or patch version the check refuses it. Only a new major version may change what an existing case prints. The list of changed cases goes into the release notes: it is exactly the user code the release breaks.
+- **After 1.0, a changed result is a breaking change.** In a minor or patch version the check refuses it. Only a new edition may change what an existing case prints, unless the old result was wrong (spec [10.8](../spec/10-modules-and-packages/08-editions.md)). The list of changed cases goes into the release notes: it is exactly the user code the release breaks.
 - **Old versions** are kept on release branches, `release/1.x`, not in folders. Each branch has its own `tests/usage/` and runs it. A fix lands on `main` and is copied to each supported branch with its cases.
 - **What works from which version.** A case's `works_from` is the highest `Since` of its item and every item in `Uses:`, from the catalog.
 
