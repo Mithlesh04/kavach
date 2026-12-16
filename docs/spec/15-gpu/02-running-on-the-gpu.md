@@ -43,7 +43,7 @@ for _ in 0..100 {
 print(xs[7])                    // the one copy back
 ```
 
-`sum`, `min` and `max` of `Int32` or `UInt32` items, and `sum` of `Float32` items, can end such a pipeline on the GPU: when the list is in GPU memory, they run there, and only the result comes back. They give exactly what the CPU gives. A sum of `Float32`s is exact and rounded once (14.2), so the GPU's order of adding can't change its bits. A whole-number sum is an `Int` (14.2). The GPU adds in another order and in the items' own type, and every partial sum is checked: if any running sum, as the CPU adds the items in order, leaves that type, the CPU adds the list again, so the total is the same. A list on the CPU stays there: copying it over would cost more than the CPU's pass.
+`sum`, `min` and `max` of `Int32` or `UInt32` items can end such a pipeline on the GPU (a `sum` of `Float32` items runs on the CPU for now, 15.5): when the list is in GPU memory, they run there, and only the result comes back. They give exactly what the CPU gives. A sum of `Float32`s is exact and rounded once (14.2), so the GPU's order of adding can't change its bits. A whole-number sum is an `Int` (14.2). The GPU adds in another order and in the items' own type, and every partial sum is checked: if any running sum, as the CPU adds the items in order, leaves that type, the CPU adds the list again, so the total is the same. A list on the CPU stays there: copying it over would cost more than the CPU's pass.
 
 ```kavach
 for _ in 0..100 {
