@@ -134,18 +134,41 @@ fn assets(r: Request) -> Response uses Fs.read {
 
 ```kavach
 pub type Cors {
-    pub origins: [String]                     // exact, `https://app.example.com`; or ["*"]: any
+    pub origins: [String]                     // as browsers send them, `https://app.example.com`; or ["*"]: any
     pub methods: [String] = ["GET", "HEAD", "POST"]
     pub headers: [String] = []                // request headers a page may send
     pub expose: [String] = []                 // response headers a page may read
-    pub credentials: Bool = false             // cookies and `authorization` may come along
+    pub credentials: Bool = false             // cookies may come along
     pub max_age: Int = 600                    // seconds a browser keeps a preflight's answer
 }
 ```
 
 `http.preflight(r, cors)` answers a preflight, an `OPTIONS` request with `origin` and `access-control-request-method`, with `204`; any other request gets `none`, for the handler to answer. When the origin is listed, the method is one of `methods` and every header in `access-control-request-headers` is one of `headers` (in any case), the answer allows them: `access-control-allow-origin`, `-methods`, `-headers` and `-max-age`, and `-credentials: true` with `credentials`. Otherwise it allows nothing, and the browser stops the call.
 
-`http.with_cors(r, cors, response)` adds to `response` what lets the page read it, when `r`'s `origin` is listed: `access-control-allow-origin` naming that origin, `access-control-allow-credentials: true` with `credentials`, and `access-control-expose-headers` with `expose`. Both say `vary: origin`, as the answer depends on it. With `origins: ["*"]` the answer allows `*`, any origin, and never credentials: a browser sends no cookies with `*`, so `credentials` is left out then.
+`http.with_cors(r, cors, response)` adds to `response` what lets the page read it, when `r`'s `origin` is listed: `access-control-allow-origin` naming that origin, `access-control-allow-credentials: true` with `credentials`, and `access-control-expose-headers` with `expose`. Both say `vary: origin`, as the answer depends on it. With `origins: ["*"]` the answer allows `*`, any origin.
+
+**Credentials** are what the browser adds to a request by itself: cookies, TLS client certificates and its own HTTP logins. An `authorization` header that the page's code sets is not one of them: it needs `headers: ["authorization"]`, not `credentials` (the Fetch standard; `access-control-allow-headers: *` wouldn't cover it either, so it is always named). Two origins can't go with `credentials` (a maintainer decided this, 2026-12-16):
+
+| `origins` | `credentials: false` | `credentials: true` |
+|---|---|---|
+| has `"*"` | Allowed. Public data that every site may read: fonts, open data, a public API | Refused. Browsers refuse such an answer, so it never worked for anyone: list the sites |
+| has `"null"` | Allowed. Pages with no address of their own: a file opened from the disk, a sandboxed `<iframe>`, an app's built-in page | Refused. Any website can send `null`, from a sandboxed `<iframe>`, and would act as the signed-in user |
+
+Refused is a compile error when the values are known (7.7), and otherwise a panic where the `Cors` is made, not at the first request. The message says why and what to do:
+
+```kavach
+const page = Cors(origins: ["null"], credentials: true)     // compile error: any website can send the origin null …
+const open = Cors(origins: ["*"], credentials: true)        // compile error: browsers refuse credentials with * …
+const files = Cors(origins: ["null"], headers: ["authorization"])   // allowed: the page sends a token
+```
+
+A program that needs such pages to act for a user has three ways:
+
+1. **A token in a header.** The page sends `authorization: Bearer …`, and the `Cors` has `headers: ["authorization"]` without `credentials`. Another website doesn't have the token. This works with `"null"` and `"*"` alike.
+2. **The sites' addresses,** each listed in `origins`, with `credentials: true`. A page opened from the disk gets an address from a small local server: `http://localhost:3000`.
+3. **The headers written by hand** on the `Response` (`access-control-allow-origin`, `access-control-allow-credentials`), for a program that knows the risk and takes it. A review sees it there.
+
+**How an origin is compared.** An entry of `origins` is compared with the request's `origin` letter by letter, as browsers compare the answer. A browser sends the scheme and the host in lower case, a port only when it isn't the scheme's own, and no path and no slash at the end. So `http://localhost:3000` and `http://localhost:8080` are two origins, as are `http://` and `https://` of one host. An entry that no browser can send would never match, so it is refused in the same way: `https://app.example.com/`, `https://App.example.com`, `https://app.example.com:443`, `https://*.example.com` (there are no patterns) and `app.example.com`. A request whose `origin` differs in any letter comes from no browser's page of that site, and is not listed.
 
 ```kavach
 const api = Cors(origins: ["https://app.example.com"], methods: ["GET", "POST"], headers: ["content-type"])

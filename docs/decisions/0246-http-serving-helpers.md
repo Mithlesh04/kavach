@@ -13,7 +13,7 @@ Each of these has a part that needs care (a "zip bomb" upload, a path that climb
 ## Decision
 
 1. **Functions of a request and a response, called by the handler.** `http.compressed(r, response)`, `http.not_modified(r, response)`, `http.with_cors(r, cors, response)` and the others take what the handler has and give what it sends. `http.serve` itself changes nothing: no answer is compressed, cached or given CORS headers unless the handler asks. A framework wraps them as middleware; a small program calls them directly.
-2. **Safe defaults where it matters.** A cookie is `Secure`, `HttpOnly` and `SameSite=Lax` unless it says otherwise; a decoded request body stops at `most` bytes (10 MB); `from_dir` sends nothing outside its folder, no hidden file, and follows no link inside it; `*` with CORS never allows credentials.
+2. **Safe defaults where it matters.** A cookie is `Secure`, `HttpOnly` and `SameSite=Lax` unless it says otherwise; a decoded request body stops at `most` bytes (10 MB); `from_dir` sends nothing outside its folder, no hidden file, and follows no link inside it; `*` with CORS never allows credentials. Changed 2026-12-16 (a maintainer): a `Cors` with `credentials` and `*` or `"null"` is refused when it is made, as is an origin no browser sends, so `credentials` is never dropped without a word.
 3. **Reuse.** Compression is `std.compress` (14.21), dates are `std.time`'s patterns (14.4), ranges are mapped from the file with `fs.map` (14.3), and files are sent by `http.file`. Nothing is added to the runtime or the compiler.
 4. **The smallest set.** One range at a time (several in one answer are left for later), no precompressed files, no signed cookies, no `412`: each is an open question in 14.11.8.
 

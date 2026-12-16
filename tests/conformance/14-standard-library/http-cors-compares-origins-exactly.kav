@@ -1,0 +1,43 @@
+// Rule: `http.preflight` and `http.with_cors` compare a request's `origin` letter by letter: another case, port, scheme or a slash at the end is another origin. `"null"` without credentials lets a page with no address in, with the `authorization` header its `headers` name and no `access-control-allow-credentials`.
+// Spec: 14.11
+// expect output: http://a.example:3000: http://a.example:3000 true, preflight http://a.example:3000 true
+// expect output: http://A.example:3000: none none, preflight none none
+// expect output: http://a.example:3000/: none none, preflight none none
+// expect output: http://a.example: none none, preflight none none
+// expect output: http://a.example:8080: none none, preflight none none
+// expect output: https://a.example:3000: none none, preflight none none
+// expect output: null: none none, preflight none none
+// expect output: files, null: null none, preflight null none, headers authorization
+// expect output: anyone, null: * none, preflight * none, headers authorization
+
+use std.http
+
+fn ask_for(method: String, origin: String) -> Request {
+    Request(method: method, path: "/", headers: [
+        Header(name: "origin", value: origin),
+        Header(name: "access-control-request-method", value: "GET"),
+        Header(name: "access-control-request-headers", value: "authorization"),
+    ], body: Bytes([]))
+}
+
+/// The origin and the credentials `r` allows.
+fn shown(r: Response) -> String {
+    `{r.header("access-control-allow-origin") ?? "none"} {r.header("access-control-allow-credentials") ?? "none"}`
+}
+
+fn answers(cors: Cors, origin: String) -> (String, Response) {
+    const read = http.with_cors(ask_for("GET", origin), cors, http.text(200, "hi"))
+    const first = http.preflight(ask_for("OPTIONS", origin), cors) ?? http.text(500, "no preflight")
+    (`{shown(read)}, preflight {shown(first)}`, first)
+}
+
+fn main() {
+    const site = Cors(origins: ["http://a.example:3000"], headers: ["authorization"], credentials: true)
+    for origin in ["http://a.example:3000", "http://A.example:3000", "http://a.example:3000/", "http://a.example", "http://a.example:8080", "https://a.example:3000", "null"] {
+        print(`{origin}: {answers(site, origin).0}`)
+    }
+    for (name, origins) in [("files", ["null"]), ("anyone", ["*"])] {
+        const (text, first) = answers(Cors(origins: origins, headers: ["authorization"]), "null")
+        print(`{name}, null: {text}, headers {first.header("access-control-allow-headers") ?? "none"}`)
+    }
+}

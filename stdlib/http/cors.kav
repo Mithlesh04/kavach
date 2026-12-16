@@ -12,17 +12,60 @@ use std.http.caching
 
 /// Which origins may call a service, and how (spec 14.11.8).
 pub type Cors {
-    /// Exact origins (`https://app.example.com`), or `["*"]` for any.
+    /// Origins as a browser sends them (`https://app.example.com`), or
+    /// `["*"]` for any. `"null"` is every page with no address of its own.
     pub origins: [String]
     pub methods: [String] = ["GET", "HEAD", "POST"]
     /// Request headers a page may send.
     pub headers: [String] = []
     /// Response headers a page may read.
     pub expose: [String] = []
-    /// Cookies and `authorization` may come along; never with `*`.
+    /// What the browser adds by itself may come along: cookies, TLS client
+    /// certificates and its own HTTP logins. Not an `authorization` header
+    /// the page sets, which goes in `headers`. Never with `*` or `"null"`.
     pub credentials: Bool = false
     /// Seconds a browser keeps a preflight's answer.
     pub max_age: Int = 600
+
+    invariant holds(not (credentials and origins.contains("null")), "any website can send the origin null, so with credentials it could act as a signed-in user: list the site's address, or send a token in `authorization` without credentials")
+    invariant holds(not (credentials and origins.contains("*")), "browsers refuse credentials with *: list the sites")
+    invariant holds(origins.all(o => sent(o)), "an origin is written as browsers send it, like https://app.example.com: lower case, with no path, slash or default port")
+}
+
+/// `ok`, with what to do when it isn't: a broken contract shows its own
+/// text, and so `why` (spec 7.4).
+fn holds(ok: Bool, why: String) -> Bool {
+    ok
+}
+
+/// Whether a browser may send `origin` as it is written: `*`, `null`, or a
+/// scheme and a host, with a port when it isn't the scheme's own (the
+/// Fetch standard's `Origin`). Any other entry would never match.
+fn sent(origin: String) -> Bool
+    example sent("https://app.example.com")
+    example sent("http://localhost:3000")
+    example sent("http://[::1]:8080")
+    example sent("capacitor://localhost")
+    example not sent("https://app.example.com/")
+    example not sent("https://App.example.com")
+    example not sent("https://app.example.com:443")
+    example not sent("https://*.example.com")
+    example not sent("app.example.com")
+{
+    if origin == "*" or origin == "null" {
+        return true
+    }
+    const at = origin.index_of("://") ?? return false
+    const scheme = origin[:at]
+    const host = origin[at + 3:]
+    if scheme.is_empty() or scheme != scheme.lower() or host.chars().any(c => Int(c) < 33 or "/?#@*\\".contains(c)) {
+        return false
+    }
+    if scheme != "https" and scheme != "http" {
+        return true
+    }
+    const own_port = if scheme == "https" { ":443" } else { ":80" }
+    not host.is_empty() and host == host.lower() and host.chars().all(c => Int(c) < 127) and not host.ends_with(own_port)
 }
 
 /// Whether `cors` lets any origin call.
@@ -31,7 +74,8 @@ fn anyone(cors: Cors) -> Bool {
 }
 
 /// `headers` with what lets `origin`'s page read the answer: the
-/// origin allowed, and credentials when `cors` allows them.
+/// origin allowed, and credentials when `cors` allows them (a `Cors`
+/// with `*` never does).
 fn allowed(headers: [Header], origin: String, cors: Cors) -> [Header] {
     let out = headers
     if anyone(cors) {
