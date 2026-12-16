@@ -59,7 +59,7 @@ impl<'a> Interp<'a> {
                 }
                 let values = match name.name.as_str() {
                     "start_tls" | "accept_tls" => me.tls_args(&name.name, args),
-                    _ => args.into_iter().map(|(_, v)| v).collect(),
+                    n => crate::json::in_order(args, kavach_checker::net_params(n)),
                 };
                 return me.socket_method(s, &name.name, &values, Some(d), span);
             }

@@ -1,0 +1,16 @@
+// Rule: The arguments of a connection's methods may be given by name, as any call's.
+// Spec: 14.10, 3.2
+// expect output: Bytes(6869)
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    const other = try listener.accept()
+    conn.set_no_delay(on: true)
+    try conn.write(data: "hi".bytes())
+    print((try other.read()) ?? Bytes([]))
+    conn.close()
+    listener.close()
+}

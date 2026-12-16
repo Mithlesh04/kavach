@@ -454,11 +454,13 @@ impl<'a> Interp<'a> {
                 .collect(),
             // A regex's `text` and `new`, by position or by name (14.8).
             (Value::Regex(_), m) if !kavach_checker::regex_params(m).is_empty() => {
-                let placed = crate::json::arrange(args, kavach_checker::regex_params(m));
-                placed
-                    .into_iter()
-                    .map(|v| v.unwrap_or(Value::Unit))
-                    .collect()
+                crate::json::in_order(args, kavach_checker::regex_params(m))
+            }
+            // A connection's, such as `stream` and `done` (14.10).
+            (Value::Socket(_) | Value::FakeConn(_), m)
+                if !kavach_checker::net_params(m).is_empty() =>
+            {
+                crate::json::in_order(args, kavach_checker::net_params(m))
             }
             // `b.text(start, end)`, by position or by name (spec 2.13).
             (Value::Bytes(_), "text") if !args.is_empty() => {

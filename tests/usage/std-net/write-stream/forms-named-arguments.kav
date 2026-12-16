@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: a library method's parameters have no names (spec 3.2)
 // Uses: std.net.listen, std.net.connect, match
 // Needs: net
 // expect output: failed

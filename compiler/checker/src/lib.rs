@@ -175,7 +175,7 @@ mod written;
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
 pub use always_panics::{KnownCall, KnownCheck, KnownMake, widened};
-pub use catalog::{changes_in_place, is_function, takes_out, timed_wait};
+pub use catalog::{changes_in_place, is_function, net_params, takes_out, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};
 pub use failures::catch_operands;

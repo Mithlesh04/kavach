@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: a library method's parameters have no names (spec 3.2)
+// Known-bug: native: a listener is closed at its last use, not when its function ends (spec 14.10)
 // Uses: std.net.listen, std.net.connect
 // Needs: net
 // expect output: each write goes out at once

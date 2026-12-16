@@ -219,3 +219,20 @@ impl Checker<'_> {
         }
     }
 }
+
+/// The parameters of a connection's or a UDP socket's method `name`
+/// (spec 14.10); empty for one with none, and for `start_tls` and
+/// `accept_tls`, whose settings have defaults.
+pub fn net_params(name: &str) -> &'static [&'static str] {
+    match name {
+        "write" => &["data"],
+        "open_stream" => &["two_way"],
+        "read_stream" => &["stream"],
+        "write_stream" => &["stream", "data", "done"],
+        "set_no_delay" => &["on"],
+        "send" => &["data", "to"],
+        "send_all" => &["datagrams"],
+        "join_multicast" | "leave_multicast" => &["group"],
+        _ => &[],
+    }
+}

@@ -342,9 +342,11 @@ impl<'a> Lowerer<'a> {
             }
             return self.shared_update(receiver, &f.value, with, ty, line);
         }
-        // A regex's `text` and `new` given by name (spec 14.8).
+        // A regex's `text` and `new` given by name (spec 14.8), or a
+        // connection's `stream` (14.10).
         let names = match self.shapes.shape(receiver.ty) {
             Some(Shape::Regex) => kavach_checker::regex_params(&name.name),
+            Some(Shape::Socket) => kavach_checker::net_params(&name.name),
             _ => &[],
         };
         let mut values = vec![receiver];

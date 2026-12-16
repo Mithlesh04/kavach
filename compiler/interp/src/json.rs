@@ -53,6 +53,14 @@ pub(crate) fn arrange<'a>(args: Args<'a>, names: &[&str]) -> Vec<Option<Value<'a
     out
 }
 
+/// The arguments of a built-in method whose parameters are `names`, none
+/// with a default, in their order.
+pub(crate) fn in_order<'a>(args: Args<'a>, names: &[&str]) -> Vec<Value<'a>> {
+    (arrange(args, names).into_iter())
+        .map(|v| v.unwrap_or(Value::Unit))
+        .collect()
+}
+
 /// How `json.of` and `json.stringify` write: secrets hidden, and big
 /// numbers as text when `big_as_text` is true (decision 0132).
 fn written<'u>(big_as_text: &Option<Value<'_>>, unions: &'u Unions<'u>) -> Encode<'u> {
