@@ -52,7 +52,7 @@ const ticks = (n: number) => ["tick 0", "tick 1"].slice(0, n).join("\n") || unde
 export const tickerScene: Scene = {
   id: "ticker",
   title: "A ticker, its timers, and its end",
-  caveman: "Ticker wait one beat, then tick. Tick 0, tick 1. Sleep not hold core. Function end? Ticker stop. Nothing left running.",
+  summary: "A ticker waits one interval, then ticks: 0, 1, 2 and so on. Waiting doesn't hold a core. When the function ends, the ticker stops, and nothing is left running.",
   sample: "explain/ticker.native",
   code: "file",
   board: [

@@ -5,16 +5,16 @@ import { KIT_SCENES, sceneInfo } from "./scenes";
 import type { SceneInfo } from "./types";
 
 // What every explainer has around its animation, written by the server
-// into the page's HTML: the "Caveman says" summary above it, and "Every
+// into the page's HTML: the "In short" summary above it, and "Every
 // step, as text" below it (closed until opened), so readers, search
 // engines and AI tools get every step without running anything. The page
 // puts its <SrcRef> links under the scene, where scripts/check-refs.mjs
 // checks them.
 
-function Caveman({ text }: { text: string }) {
+function InShort({ text }: { text: string }) {
   return (
-    <aside aria-label="Caveman says" className="flex max-w-[72ch] flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg border border-line bg-accent-soft px-4 py-2.5">
-      <span className="shrink-0 pt-0.5 text-[11px] font-extrabold uppercase tracking-wider text-accent-text">Caveman says</span>
+    <aside aria-label="In short" className="flex max-w-[72ch] flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-lg border border-line bg-accent-soft px-4 py-2.5">
+      <span className="shrink-0 pt-0.5 text-[11px] font-extrabold uppercase tracking-wider text-accent-text">In short</span>
       <span className="text-[15px] font-semibold leading-snug text-ink">{text}</span>
     </aside>
   );
@@ -37,11 +37,11 @@ function StepsText({ info, lines }: { info: SceneInfo; lines: string[] }) {
   );
 }
 
-/** The frame around any animation: the caveman line, the animation, every step as text. */
+/** The frame around any animation: the summary, the animation, every step as text. */
 export function SceneShell({ info, lines, children }: { info: SceneInfo; lines: string[]; children: React.ReactNode }) {
   return (
     <section id={`scene-${info.id}`} aria-label={info.title} className="flex min-w-0 scroll-mt-20 flex-col gap-3">
-      <Caveman text={info.caveman} />
+      <InShort text={info.summary} />
       {children}
       <StepsText info={info} lines={lines} />
     </section>

@@ -88,8 +88,7 @@ const s2 = [main, f9, f5];
 export const factorialScene: Scene = {
   id: "factorial",
   title: "factorial(10): the calls that really happen",
-  caveman:
-    "Compiler copy factorial into itself. One real call do four step. main do 10, call 9. factorial(9) do 9, 8, 7, 6, call 5. factorial(5) do 5, 4, 3, 2. 1? Stop, no call. Answers multiply back. Two box on stack, not ten.",
+  summary: "The compiler copies factorial into itself, so one real call does four steps. main does 10, factorial(9) does 9 to 6, and factorial(5) does 5 to 2, where it stops. There are two frames on the stack, not ten.",
   sample: "explain/factorial.native",
   code: "file",
   board: [

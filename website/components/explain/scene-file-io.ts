@@ -182,7 +182,7 @@ checkHeap("file-io", frames);
 export const fileIoScene: Scene = {
   id: "file-io",
   title: "A file's bytes: program, page cache, SSD",
-  caveman: "Write: bytes go to OS. OS keep them in RAM, write to disk later. Read: OS give bytes back from RAM, fast. Lines: small bucket, fill, take one line, fill again.",
+  summary: "Writing hands the bytes to the OS, which keeps them in memory and writes them to the disk later. Reading gets them back from memory, which is fast. Reading by lines fills a small buffer, takes one line at a time, and fills it again.",
   sample: "explain/file-io.native",
   code: "file",
   board: [

@@ -86,8 +86,7 @@ const framed = [main, callee(true)];
 export const callScene: Scene = {
   id: "call",
   title: "days_to_save(100, 30): one call, step by step",
-  caveman:
-    "Main call function. 100 and 30 go in register. Call push way-back on stack. Function count in register only. Answer 4 go in rax. Frame pop. Main take 4.",
+  summary: "main puts 100 and 30 in registers and calls the function. The call pushes the return address on the stack, and the function counts using registers alone. Its answer, 4, comes back in the register rax.",
   sample: "explain/days-to-save.native",
   code: "file",
   board: [

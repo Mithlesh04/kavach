@@ -101,7 +101,7 @@ function step(line: number, text: string, f: Omit<SceneFrame, "line" | "at">): S
 export const gpuMapScene: Scene = {
   id: "gpu-map",
   title: "A map on the GPU: copied over, run at once, left there",
-  caveman: "Big list, heavy work? Runtime send to GPU. List go over. Many small cores work at once. Answer stay on GPU. CPU no wait. CPU read answer? Then answer come back. Once.",
+  summary: "When the list is long and the work is heavy, the runtime sends it to the GPU, where many small cores work at once. The answer stays there, and the CPU doesn't wait. It comes back once, when the CPU reads it.",
   sample: "explain/gpu-map.native",
   code: "file",
   board: [

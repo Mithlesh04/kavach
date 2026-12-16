@@ -23,8 +23,8 @@ export type SceneInfo = {
   id: string;
   /** A short title: the question the scene answers. */
   title: string;
-  /** The idea in very short, very simple words. */
-  caveman: string;
+  /** The idea in a few plain sentences, shown as "In short". */
+  summary: string;
   /** The sample under content/samples/, without `.kav`. */
   sample: string;
   /** Show the whole file, or only the body of `fn main()`. */

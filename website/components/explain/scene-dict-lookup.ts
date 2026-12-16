@@ -147,7 +147,7 @@ checkHeap("dict-lookup", frames);
 export const dictLookupScene: Scene = {
   id: "dict-lookup",
   title: "Finding a key in a dict, before and after it has an index",
-  caveman: "Dict keep things in order. Each key keep its hash. Few things? Check hashes one by one. Many things? Index say where. Few steps. Seed new each run.",
+  summary: "A dict keeps its entries in order, each with the hash of its key. With few entries, it checks the hashes one by one. With many, an index says where to look, so a lookup takes a few steps. The seed is new on each run.",
   sample: "explain/dict-lookup.native",
   code: "main",
   board: [

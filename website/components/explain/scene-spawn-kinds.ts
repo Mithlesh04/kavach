@@ -41,7 +41,7 @@ function step(line: number, at: string, who: Who, where: Record<string, string>,
 export const spawnKindsScene: Scene = {
   id: "spawn-kinds",
   title: "spawn, spawn cores, spawn thread: which thread runs each task",
-  caveman: "Plain spawn: same thread, take turn. Spawn cores: next worker, maybe other core. Spawn thread: new thread, always. Same answer every way.",
+  summary: "A plain spawn shares the thread and takes turns. spawn cores goes to the next free worker, perhaps on another core. spawn thread always gets a thread of its own. The answer is the same each way.",
   sample: "explain/spawn-kinds.native",
   code: "file",
   board: [

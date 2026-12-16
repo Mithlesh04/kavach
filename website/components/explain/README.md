@@ -5,8 +5,8 @@ stack, the heap, the GPU, disks, the network and the OS kernel. A **scene**
 is a checked sample and one frame per step; each frame names the line it
 runs, and the build fails when that line is not in the sample.
 
-Every scene has, written into the page's HTML: a **"Caveman says"** line
-(the idea in very short, very simple words), the animation, and **"Every
+Every scene has, written into the page's HTML: an **"In short"** summary
+(the idea in a few plain sentences), the animation, and **"Every
 step, as text"** (closed until opened). `/explainers.txt` (linked from
 `/llms.txt`) and the page's schema.org `LearningResource` data carry the same
 text. A page shows a scene with `<Explainer id="…" />`, puts its `<SrcRef>`
@@ -56,7 +56,7 @@ its position, so it can't move.
 | File | What it is |
 |---|---|
 | `types.ts` | The shapes: `SceneInfo`, `Scene`, `SceneFrame`, packets, slots, views |
-| `scenes.ts` | Every scene by id: the kit's, and the memory step-throughs' titles and caveman lines |
+| `scenes.ts` | Every scene by id: the kit's, and the memory step-throughs' titles and summaries |
 | `scene-factorial.ts` | The first kit scene: `factorial(10)`, the two calls native code really makes (Functions › Recursion) |
 | `scene-list-buffer.ts` | A list in memory: index check, push in place, growth, a slice copied, two items swapped (Collections › Lists) |
 | `scene-dict-lookup.ts` | A dict lookup by stored hashes, then through the index past 8 entries (Dicts › Reading a value) |
@@ -76,7 +76,7 @@ its position, so it can't move.
 | `scene-compiler.ts` | From a `.kav` file to a running program: `kavach run`, `run --native` and `build` (Projects & Tools › The kavach Command) |
 | `scene-https.ts` | One HTTPS request through a session: the name looked up and TCP and TLS on a helper thread, the request as text, the task waiting in the readiness queue, the reply read in pieces (Networks › HTTP) |
 | `scene-print.ts` | `print`: a line built whole, then written in one go through the OS to the terminal (Basics › Output › print) |
-| `explainer.tsx` | `Explainer` and `SceneShell`: caveman line, the animation, every step as text; checks the sample |
+| `explainer.tsx` | `Explainer` and `SceneShell`: summary, the animation, every step as text; checks the sample |
 | `scene-text.ts` | A scene as text: the step list, Markdown for `/explainers.txt`, schema.org data; `sceneCode` checks each step's line |
 | `scene-pages.ts` | Which scenes a page shows, read from its content |
 | `scene-player.tsx` | The animation: code, board, panels, views and step controls (`../step-player.tsx`) |

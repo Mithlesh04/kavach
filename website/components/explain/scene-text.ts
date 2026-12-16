@@ -29,13 +29,13 @@ export function stepsText(info: SceneInfo, lines: string[]): StepText[] {
   return info.steps.map((s, i) => ({ n: i + 1, line: s.line + 1, code: lines[s.line].trim(), what: s.caption }));
 }
 
-/** One scene as Markdown: its title, the caveman line, the code, what it prints, and every step. */
+/** One scene as Markdown: its title, the summary, the code, what it prints, and every step. */
 export function sceneMarkdown(info: SceneInfo, url: string): string[] {
   const { code, lines, output } = sceneCode(info);
   return [
     `### [${info.title}](${url}#scene-${info.id})`,
     "",
-    `Caveman says: ${info.caveman}`,
+    `In short: ${info.summary}`,
     "",
     "```kavach",
     code,
@@ -58,7 +58,7 @@ export function sceneStructured(info: SceneInfo, pageUrl: string) {
     learningResourceType: "Step-by-step animation",
     interactivityType: "mixed",
     inLanguage: "en",
-    abstract: info.caveman,
+    abstract: info.summary,
     about: { "@type": "ComputerLanguage", name: "Kavach" },
     isPartOf: { "@type": "TechArticle", url: pageUrl },
     text: stepsText(info, lines)

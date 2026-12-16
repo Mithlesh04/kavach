@@ -169,7 +169,7 @@ checkHeap("list-buffer", frames);
 export const listBufferScene: Scene = {
   id: "list-buffer",
   title: "A list in memory: index, push, grow, slice, swap",
-  caveman: "List is box with count. Items in other box, side by side. Read item: check, then one load. Push: room? Put there. No room? Bigger box. Slice: new list, copy. Swap: two item trade place, nothing copy.",
+  summary: "A list is an object with a count, and its items stand side by side in a buffer. Reading an item is a check and one load. Pushing uses free room, or moves to a bigger buffer when there is none. A slice copies its items into a new list, and a swap exchanges two of them in place.",
   sample: "explain/list-buffer.native",
   code: "main",
   board: [

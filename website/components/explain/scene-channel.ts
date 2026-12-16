@@ -58,7 +58,7 @@ const puts = [{ who: "producer", for: "room" as const }];
 export const channelScene: Scene = {
   id: "channel",
   title: "A channel between two tasks: full makes the sender wait, empty the receiver",
-  caveman: "Channel is small line of box. Line full? Putter wait. Line empty? Taker wait. Waiting task not hold core. Close? Taker stop when line empty.",
+  summary: "A channel is a short line of slots. When it is full, the task that puts waits; when it is empty, the task that takes waits. A waiting task doesn't hold a core. After close, the taker stops once the line is empty.",
   sample: "explain/channel.native",
   code: "file",
   board: [

@@ -63,7 +63,7 @@ function step(line: number, at: string, who: Who, caption: string, extra: Partia
 export const httpsScene: Scene = {
   id: "https-get",
   title: "One HTTPS request: from your code to a server and back",
-  caveman: "Ask OS: where server? Shake hands. Make secret talk. Send few lines of text. Wait, not hold core. Answer come in pieces. Put together. Done? Say bye.",
+  summary: "The program asks the OS for the server's address, connects, and agrees on encryption. It sends a few lines of text and waits without holding a core. The answer arrives in pieces, which are put together, and the connection is closed.",
   sample: "explain/https-get.shown",
   code: "file",
   board: [

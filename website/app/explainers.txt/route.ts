@@ -7,7 +7,7 @@ import { SITE_URL, visibleNodes } from "@/lib/site";
 export const dynamic = "force-static";
 
 // explainers.txt: every step-by-step animation on the site as Markdown,
-// for AI tools and readers that don't run them: each scene's caveman
+// for AI tools and readers that don't run them: each scene's
 // summary, its checked code and output, and every step in words. A scene
 // lives on the page that shows it; llms.txt links this file.
 export function GET() {
@@ -16,7 +16,7 @@ export function GET() {
     "",
     "> The Kavach course shows how code runs on the machine as animations:",
     "> the CPU, RAM, the stack, the heap, the OS. Here is each one as text:",
-    "> a very short \"caveman\" summary, the code (a sample checked against a",
+    "> a short summary, the code (a sample checked against a",
     "> real run), and every step with the line it runs and what happens.",
     "",
   ];

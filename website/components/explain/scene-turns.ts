@@ -48,7 +48,7 @@ const out = (n: number) => ["both started", "fast done", "slow done", "slow and 
 export const turnsScene: Scene = {
   id: "turns",
   title: "Two tasks sleep: who wakes them, and when",
-  caveman: "Task sleep? Not hold core. Scheduler write down wake time. Nothing to do? Thread sleep in OS. Time come? OS wake thread. Short sleep wake first.",
+  summary: "A sleeping task doesn't hold a core. The scheduler notes when to wake it, and with nothing else to do, the thread sleeps in the OS until then. The shortest sleep wakes first.",
   sample: "explain/turns.native",
   code: "file",
   board: [

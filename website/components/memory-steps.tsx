@@ -8,7 +8,7 @@ import { SCENARIOS } from "./memory-scenarios";
 
 /**
  * The step-through for `memory/step-<name>.kav`, in the explainer kit's
- * frame: the caveman line, the animation and every step as text. Its code
+ * frame: the summary, the animation and every step as text. Its code
  * and output come from the checked sample, and each frame must name a line
  * that is there (explain/scene-text.ts), so a changed sample fails the
  * build instead of showing a wrong picture. checkPlaces fails the build

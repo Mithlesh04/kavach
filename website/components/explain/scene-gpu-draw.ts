@@ -75,7 +75,7 @@ function step(line: number, text: string, s: Stage, f: Omit<SceneFrame, "line" |
 export const gpuDrawScene: Scene = {
   id: "gpu-draw",
   title: "One frame through a drawing pipeline",
-  caveman: "Two small fn. One say where corner go. One say what color pixel is. Compiler turn both into GPU program. Runtime ready it before any frame. Each draw: send corners and dots to GPU. GPU paint. Screen show at its beat.",
+  summary: "Two small functions do the drawing: one says where each corner goes, the other what color each pixel has. The compiler turns both into a GPU program, ready before the first frame. Each draw sends the corners and dots, the GPU paints, and the screen shows the picture at its next refresh.",
   sample: "explain/gpu-draw.shown",
   code: "file",
   board: [

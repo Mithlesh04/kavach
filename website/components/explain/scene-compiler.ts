@@ -57,8 +57,7 @@ function stage(line: number, at: string, chip: number, made: string, pipeline: P
 export const compilerScene: Scene = {
   id: "compiler",
   title: "From a .kav file to a running program, three ways",
-  caveman:
-    "Read file. Cut in words. Make tree. Find names. Check types. Then three road. run: walk tree. run --native: make machine code in memory, go. build: make machine code, glue runtime, write file. GPU part get own code too.",
+  summary: "The compiler reads the file, splits it into words, builds a tree, finds the names and checks the types. Then there are three ways on: run walks the tree, run --native makes machine code in memory, and build writes an executable with the runtime inside. GPU code is made separately.",
   sample: "explain/compiler",
   code: "file",
   board: [

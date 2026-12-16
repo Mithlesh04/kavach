@@ -160,7 +160,7 @@ checkHeap("sorting", frames);
 export const sortingScene: Scene = {
   id: "sorting",
   title: "Which sort runs, and when sorting copies",
-  caveman: "Whole numbers? Sort by digits, no compare. Few numbers? Compare. Text? Compare, keep equal ones in order. Nobody else hold list? Sort it where it is. Someone else hold it? Copy first.",
+  summary: "Long lists of whole numbers are sorted by their digits, without comparing. Short ones are compared, and so is text, with equal items kept in order. A list nobody else holds is sorted in place; otherwise it is copied first.",
   sample: "explain/sorting.native",
   code: "main",
   board: [

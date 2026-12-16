@@ -62,7 +62,7 @@ const onMain = "main's thread";
 export const spawnScene: Scene = {
   id: "spawn",
   title: "spawn: a task on the same thread",
-  caveman: "Spawn make small task. Same thread, own stack. Task wait in line. Main wait? Task run. Task done? Main go on.",
+  summary: "spawn makes a small task on the same thread, with a stack of its own. The task waits in line and runs when main waits. When it is done, main goes on.",
   sample: "explain/spawn.native",
   code: "file",
   board: [

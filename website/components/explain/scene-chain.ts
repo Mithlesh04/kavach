@@ -112,7 +112,7 @@ checkHeap("chain", frames);
 export const chainScene: Scene = {
   id: "chain",
   title: "map, filter, sum: as written, and fused into one loop",
-  caveman: "As written: map make list, filter make list, sum add. Fused: one loop, each item go all the way, no list in middle. Same answer.",
+  summary: "As written, map makes a list, filter makes another, and sum adds it up. Fused, they are one loop that takes each item all the way through, with no list in between. The answer is the same.",
   sample: "explain/chain.native",
   code: "main",
   board: [

@@ -58,7 +58,7 @@ function written(n: number, code: string, bytes: string, shown: string, output: 
 export const printScene: Scene = {
   id: "print",
   title: "print: a line is built, then written in one go",
-  caveman: "Print make whole line first, in memory. Number turn into digit. Line end with newline. Then whole line go to OS. OS give to screen. No half line.",
+  summary: "print builds the whole line in memory first: numbers become digits, and the line ends with a newline. Then the line goes to the OS in one piece, and the OS shows it. So a line is never half written.",
   sample: "explain/print-line",
   code: "file",
   board: [

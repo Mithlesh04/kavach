@@ -45,21 +45,21 @@ export const KIT_SCENES: Record<string, Scene> = {
   [httpsScene.id]: httpsScene,
 };
 
-/** Each memory step-through's title and caveman summary, by scenario name. */
-const MEMORY: Record<string, { title: string; caveman: string }> = {
-  share: { title: "Does b = a take new memory?", caveman: "Two name. One list. No copy. Count go up. Compiler look ahead. Know last use. Let go there." },
-  move: { title: "A move: the last use hands the object over", caveman: "Compiler look ahead. Old name not used again? Hand list over. No copy. Count stay same." },
-  numbers: { title: "Numbers are copied, 8 bytes at a time", caveman: "Number small. Copy number. No need share. Change one? Other same." },
-  copy: { title: "A list changed while shared is copied then", caveman: "Two name. One list. Change list? Copy first. Now two list." },
-  text: { title: "Text is shared and copied as a list is", caveman: "Text same as list. Share. Change? Copy first." },
-  loop: { title: "A list with one holder changes in place", caveman: "One name hold list. Push. No copy. List grow where it is." },
-  dict: { title: "A dict keeps its entries in order, and an index past 8", caveman: "Dict keep order. Small dict: no index. Big dict: index. Find fast." },
-  "dict-copy": { title: "A dict changed while shared is copied then", caveman: "Two name. One dict. Change dict? Copy first." },
-  set: { title: "A set is a dict with keys only", caveman: "Set is dict, keys only. Same key again? Nothing happen." },
-  fused: { title: "A fused chain reads the list as it was", caveman: "Map then filter. One loop, no list between. Change list after? Answer stay same." },
-  record: { title: "A record that never becomes an object", caveman: "Record of numbers. Only used here. No box. Each field own spot. Copy field. Done." },
-  freeze: { title: "Freezing costs nothing", caveman: "Freeze list. Same list. No copy. Compiler say: no change now." },
-  shared: { title: "Shared: two names, one changing value", caveman: "Shared is one box. Two name hold box. One change, both see." },
+/** Each memory step-through's title and summary, by scenario name. */
+const MEMORY: Record<string, { title: string; summary: string }> = {
+  share: { title: "Does b = a take new memory?", summary: "Two names hold one list, and nothing is copied. A count says how many hold it. The compiler knows each name's last use, and lets go there." },
+  move: { title: "A move: the last use hands the object over", summary: "The compiler sees that the old name isn't used again, so it hands the list over. Nothing is copied, and the count stays the same." },
+  numbers: { title: "Numbers are copied, 8 bytes at a time", summary: "A number is small, so it is copied rather than shared. Changing one leaves the other as it was." },
+  copy: { title: "A list changed while shared is copied then", summary: "Two names hold one list. When one of them changes it, the list is copied first, and then there are two." },
+  text: { title: "Text is shared and copied as a list is", summary: "Text works as a list does: it is shared, and copied only when one name changes it." },
+  loop: { title: "A list with one holder changes in place", summary: "Only one name holds the list, so push changes it in place, and nothing is copied." },
+  dict: { title: "A dict keeps its entries in order, and an index past 8", summary: "A dict keeps its entries in order. A small one needs no index; a bigger one gets an index, so a key is found quickly." },
+  "dict-copy": { title: "A dict changed while shared is copied then", summary: "Two names hold one dict. When one of them changes it, the dict is copied first." },
+  set: { title: "A set is a dict with keys only", summary: "A set is a dict that has only keys. Adding a key it already has changes nothing." },
+  fused: { title: "A fused chain reads the list as it was", summary: "map and filter run as one loop, with no list in between. Changing the list afterwards doesn't change the answer." },
+  record: { title: "A record that never becomes an object", summary: "This record holds numbers and is used only here, so it never becomes an object in memory: each field has a place of its own. Copying it copies the fields." },
+  freeze: { title: "Freezing costs nothing", summary: "Freezing a list copies nothing: it is the same list, and from then on the compiler refuses any change to it." },
+  shared: { title: "Shared: two names, one changing value", summary: "Shared is one box that two names hold. A change made through one name is seen through both." },
 };
 
 /** The scene id of memory scenario `name`. */
@@ -67,7 +67,7 @@ export const memoryId = (name: string) => `memory-${name}`;
 
 function memoryInfo(name: string): SceneInfo {
   const meta = MEMORY[name];
-  if (!meta) throw new Error(`memory scenario ${name}: give it a title and a caveman line in components/explain/scenes.ts`);
+  if (!meta) throw new Error(`memory scenario ${name}: give it a title and a summary in components/explain/scenes.ts`);
   return { id: memoryId(name), ...meta, sample: `memory/step-${name}`, code: "main", steps: SCENARIOS[name] };
 }
 
