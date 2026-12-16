@@ -29,9 +29,10 @@ fn while(n: Int) -> Int {    // error: `while` is a keyword, so it can't name a 
 | `context` | After a `try` expression: text added to a passed-on error (5.7) |
 | `where` | After a method's parameters or result: a bound, `where T: Floating` (2.9) |
 | `can`, `limit`, `approve`, `model`, `settings`, `on` | At the start of a line inside an `agent` body (8.3) |
+| `approve` | Before `when`, inside a `can`'s block of rules (8.3) |
 | `when`, `by` | Inside an `approve` rule (8.3) |
-| `per` | Inside a `limit` rule: the time window (8.3) |
-| `sum`, `count`, `tokens`, `cost`, `held` | Inside a `limit` rule: what has been used so far (8.3) |
+| `per` | Inside a `limit` rule, in a `limit` block or a `can`'s: the time window (8.3) |
+| `sum`, `count`, `tokens`, `cost`, `held` | Inside a `limit` rule, in a `limit` block or a `can`'s: what has been used so far (8.3) |
 | `within` | After `spawn` and its work, and in an `approve` rule: a time limit, `spawn search(q) within 5.seconds` (9.6, 8.3) |
 | `on` with `cores`, `threads`, `cpu` or `gpu` | Before a `for` or a value: where it runs, `on cores for x in xs { … }`, `on gpu(1) xs.map(f)` (4.9) |
 | `thread`, `cores`, `process` | Right after `spawn`, before a name, a block or a space and `(`: how the task runs, `spawn thread work()` (9.8) |

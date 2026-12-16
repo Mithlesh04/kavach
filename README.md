@@ -29,14 +29,12 @@ Kavach makes that visible and enforced:
 
 ```kavach
 agent RefundBot {
-    can Ai, Payments.refund, Email.send
-
-    limit Payments.refund {
+    can Ai, Email.send
+    can Payments.refund {
         amount <= 10_000
         sum(amount) <= 50_000 per day
+        approve when amount > 5_000 by "finance"
     }
-
-    approve Payments.refund when amount > 5_000 by "finance"
 
     on request(order: Order) ! Error {
         const decision = try ask<RefundDecision>(`Should we refund order {order.id}? Note: {order.note}`)

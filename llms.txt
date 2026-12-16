@@ -122,12 +122,12 @@ capability Payments {
 }
 
 agent RefundBot {
-    can Ai, Payments.refund
-    limit Payments.refund {
+    can Ai
+    can Payments.refund {
         amount <= 10_000
         sum(amount) <= 50_000 per day
+        approve when amount > 5_000 by "finance"
     }
-    approve Payments.refund when amount > 5_000 by "finance"
 
     on request(order: Order) ! Error {
         const decision = try ask<RefundDecision>(`Refund order {order.id}?`)
@@ -137,7 +137,7 @@ agent RefundBot {
     }
 }
 ```
-A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
+`can Ai, Email.send` lists several. Rules may also stand apart: `limit Payments.refund { … }`, `approve Payments.refund when … by …`. A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
 
 ## Memory
 Automatic, no garbage collector. `Shared(0)` for shared state, `arena { … }` for bulk allocation (values can't escape), `unsafe { … }` only when `kavach.toml` sets `unsafe = true`.

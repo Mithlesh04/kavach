@@ -9,7 +9,7 @@ This example is an **agent**: a program that handles events (here, refund reques
 
 The rules are in [spec chapter 8](../../docs/spec/08-capabilities-and-agents/README.md). This page explains them with this example.
 
-> **Status (2026-11-01):** the interpreter runs agents: `can` and `start` are checked at compile time; capability calls go to the agent's implementations through its limits and approvals; `ask<T>` calls the model; modes and the audit log come from the agent's `settings`; `kavach run --dry-run` answers every call with a generated value. Still to come: durable approvals (today a person answers at the terminal, and with no terminal the call is refused), limit totals that survive a restart, and native code.
+> **Status (2026-12-16):** agents run in the interpreter and in native code (`--dry-run` is the interpreter's only). `can` and `start` are checked at compile time; capability calls go to the agent's implementations through its limits and approvals; `ask<T>` calls the model. Limit totals, unfinished events and approvals that wait survive a restart: the agent keeps them in `agents/RefundBot/` beside `kavach.toml` ([spec 8.5](../../docs/spec/08-capabilities-and-agents/05-agent-modes.md)).
 
 ## The parts
 
@@ -75,7 +75,7 @@ In this order ([spec 8.3](../../docs/spec/08-capabilities-and-agents/03-agents.m
 |---|---|---|
 | 1. `can` | May this agent make this call at all? | The program doesn't compile |
 | 2. `--dry-run` | Is this a dry run? | (If yes: the call is checked and logged, but not executed; it gets a simulated result) |
-| 3. Limits | Does the call keep every limit rule, counting this call in its window's totals? | Refused: `Denied("amount <= 10_000")` |
+| 3. Limits | Does the call keep every limit rule, counting this call in its window's totals? | Refused: `Denied("limit broken: amount <= 10_000")` |
 | 4. Approval | Does an `approve` condition hold? Then: does the person approve? | Refused if rejected or timed out: `Denied(…)` |
 | 5. The call | Runs on the implementation given to `start` | (Its own errors, such as `Declined`) |
 
@@ -90,8 +90,8 @@ With the rules above, in `enforce` mode:
 | 1,499 | ok | not needed (1,499 is not over 5,000) | refunded at once |
 | 7,499 | ok | needed: the handler **pauses** until someone in `finance` decides | refunded if approved; `Denied` if rejected |
 | 12,000 | `amount <= 10_000` is broken | – | `Denied`: never executed, no one asked |
-| any, after 50,000 refunded today | `sum(amount) <= 50,000 per day` would be broken | – | `Denied` until the next day |
-| the 101st today | `count <= 100 per day` is broken | – | `Denied` until the next day |
+| any that takes the last 24 hours' total above 50,000 | `sum(amount) <= 50_000 per day` would be broken | – | `Denied` until older refunds are more than 24 hours old |
+| the 101st in 24 hours | `count <= 100 per day` is broken | – | `Denied` until older refunds are more than 24 hours old |
 
 A refused call fails with the error `Denied(reason)`. Every capability method's error type declares that variant (`type PaymentError = Declined | Unavailable | Denied(reason: String)`), and the compiler checks it, so code handles a refusal like any other error. Here `try` passes it on, so `bot.request(order)` fails with it.
 
@@ -106,7 +106,7 @@ settings AgentSettings(mode: AgentMode.Observe, audit: Audit(file: "audit/refund
 
 | Mode | Calls | Limits and approvals |
 |---|---|---|
-| `observe` | Run normally | Evaluated and **only reported** in the audit log ("would have blocked 3 refunds") |
+| `observe` | Run normally | Evaluated and **only reported** in the audit log ("would be refused (limit broken: amount <= 10_000)") |
 | `suggest` | Every call waits for a person | Shown with each request |
 | `enforce` | Run when allowed | **Enforced**: refused calls fail, approvals pause |
 
@@ -118,7 +118,7 @@ The runtime writes every capability call to the file the agent's `Audit` names (
 
 ```
 2026-11-02T10:14:07Z RefundBot request#8812 Payments.refund(order_id: 1042, amount: 7499.00)
-  verdict: approval required (amount > 5_000) → approved by finance:maria at 10:31:55Z
+  verdict: approved by maria for finance (amount > 5_000)
   result: ok Receipt(id: "re_3Kx…")
 ```
 
