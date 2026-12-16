@@ -416,3 +416,49 @@ agent Desk {
         assert!(out.contains(found), "seed {seed}: {out}");
     }
 }
+
+/// The numbers in an agent's rules are tried in what `ask` answers too
+/// (spec 11.6), so `approve` is reached when the model gives the amount,
+/// also as a `Decimal`.
+#[test]
+fn an_answer_reaches_the_rules() {
+    let src = "type PayError = Declined | Denied(reason: String)
+type Plan {
+    refund: Decimal
+    why: String
+}
+
+capability Payments {
+    fn refund(amount: Decimal) ! PayError
+}
+
+agent Desk {
+    can Ai, Payments.refund
+
+    limit Payments.refund {
+        amount <= 200
+    }
+    approve Payments.refund when amount > 50 by \"finance\"
+
+    on ask_back(note: String) -> String ! Error {
+        const plan = try ask<Plan>(`Refund? {note}`)
+        try Payments.refund(plan.refund)
+        plan.why
+    }
+}
+";
+    let compiled = kavach_driver::compile(src, "desk.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    for seed in [1, 2, 7] {
+        let opts = crate::TestOptions {
+            seed,
+            ..Default::default()
+        };
+        let out = crate::test(&compiled, &opts).stdout;
+        assert!(
+            out.contains("✓ approve Payments.refund"),
+            "seed {seed}: {out}"
+        );
+        assert!(!out.contains("never asked"), "seed {seed}: {out}");
+    }
+}

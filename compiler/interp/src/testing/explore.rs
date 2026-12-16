@@ -36,10 +36,12 @@ pub(crate) struct Scene {
     pub(crate) prompts: Vec<String>,
     /// The calls its guard checked: each needs an audit entry.
     pub(crate) checked: usize,
+    /// The numbers in the agent's rules: an answer may be one of them.
+    near: Vec<i128>,
 }
 
 impl Scene {
-    fn new(seed: u64) -> Scene {
+    fn new(seed: u64, near: Vec<i128>) -> Scene {
         Scene {
             rng: Rng::new(seed ^ 0xA9_9E0E),
             rules: Vec::new(),
@@ -48,6 +50,17 @@ impl Scene {
             calls: Vec::new(),
             prompts: Vec::new(),
             checked: 0,
+            near,
+        }
+    }
+
+    /// How the answer of an `ask` or of a capability is chosen: one in
+    /// four is a value always tried first, as an event's arguments are,
+    /// with the numbers in the agent's rules among them (spec 11.6).
+    pub(crate) fn pick(&self, rng: &mut Rng) -> (Pick, &[i128]) {
+        match rng.below(4) {
+            0 => (Pick::Edge(rng.below(1 << 16)), &self.near),
+            _ => (Pick::Random, &[]),
         }
     }
 
@@ -175,7 +188,8 @@ impl<'a> Interp<'a> {
         self.random = Some(Rng::new(seed));
         let world = crate::fakes::World::new(seed);
         self.fake = Some(Rc::new(std::cell::RefCell::new(world)));
-        self.scene = Some(Scene::new(seed));
+        let near = targets.iter().flat_map(|t| t.near.clone()).collect();
+        self.scene = Some(Scene::new(seed, near));
         let (ended, ..) = self.apart(|i| i.events(a, targets, seed, tally));
         self.scene = None;
         self.fake = None;
