@@ -31,4 +31,6 @@
 | n/a | misuse | | a `name.test.kav` with no `name.kav`: the spec doesn't say on which line the error goes |
 | [chain-after-fix](chain-after-fix.kav) | chain | positive | kavach fix writes var as let, so kavach test after it compiles the program and its example passes. |
 | [mix-path-dependency](mix-path-dependency.kav) | mix | positive | An example may call a path dependency's function; kavach test runs it, but none of the dependency's own tests. |
+| [mix-env-option-and-a-real-environment](mix-env-option-and-a-real-environment.kav) | mix | positive | `--env` gives a test its variables and no other: what the machine sets stays out |
+| [mix-env-option-and-a-tests-own-variables](mix-env-option-and-a-tests-own-variables.kav) | mix | positive | a variable the test sets wins over `--env`, which still gives the others |
 | n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

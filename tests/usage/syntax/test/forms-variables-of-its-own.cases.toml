@@ -1,0 +1,41 @@
+schema = 1
+item = "test"
+category = "forms"
+about = "A test sets its own environment variables with `with Env = fake(vars: …)`: {what}."
+spec = "11.8, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, catch, assert, {uses}"
+template = '''
+{top}fn setting(name: String) -> String uses Env {
+    reveal(env(name) catch "not set")
+}
+
+test "{name}" uses Env with Env = fake(vars: {vars}) {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["name", "what", "uses", "top", "vars", "body"]
+rows = [
+  ["one variable", "one variable", "dict", "", '{"SHOP_CITY": "Lisbon"}', 'assert setting("SHOP_CITY") == "Lisbon"'],
+  ["two variables", "two variables, and any other isn't set", "dict", "", '{"SHOP_CITY": "Lisbon", "SHOP_PORT": "3000"}', '''assert setting("SHOP_CITY") == "Lisbon"
+    assert setting("SHOP_PORT") == "3000"
+    assert setting("SHOP_NAME") == "not set"'''],
+  ["an empty value", "a variable set to empty text is set", "dict", "", '{"SHOP_CITY": ""}', 'assert setting("SHOP_CITY") == ""'],
+  ["no variables", "an empty dict sets none", "dict", "", "{:}", 'assert setting("SHOP_CITY") == "not set"'],
+  ["a value with spaces quotes and lines", "a value may hold any text", "dict", "", '{"SHOP_NOTE": `two "lines"\nof 日本語 = #1`}', 'assert setting("SHOP_NOTE") == `two "lines"\nof 日本語 = #1`'],
+  ["a value made of a constant", "a value may be worked out", "dict, module-constant, template", '''const region = "berlin"
+
+''', '{"SHOP_REGION": `{region}-2`}', 'assert setting("SHOP_REGION") == "berlin-2"'],
+  ["a dict with a name", "the whole dict may be a constant that several tests use", "dict, module-constant", '''const open_shop = {"SHOP_CITY": "Paris", "SHOP_PORT": "80"}
+
+''', "open_shop", '''assert setting("SHOP_CITY") == "Paris"
+    assert setting("SHOP_PORT") == "80"'''],
+  ["a dict a function gives", "the dict may come from a function", "dict, fn, string", '''fn shop_in(city: String) -> {String: String} {
+    {"SHOP_CITY": city, "SHOP_PORT": "8080"}
+}
+
+''', 'shop_in("Berlin")', '''assert setting("SHOP_CITY") == "Berlin"
+    assert setting("SHOP_PORT") == "8080"'''],
+]

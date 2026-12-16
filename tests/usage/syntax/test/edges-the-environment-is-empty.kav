@@ -1,0 +1,28 @@
+// Item: test
+// Category: edges
+// About: The machine sets USAGE_SHOP_CITY, and the program reads it, while a test sees an empty environment: the variable isn't set there, on any machine.
+// Spec: 11.8, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, catch, assert
+// Env: USAGE_SHOP_CITY=Lisbon
+// expect output: Lisbon
+// expect test pass
+
+fn city() -> String uses Env {
+    reveal(env("USAGE_SHOP_CITY") catch "Paris")
+}
+
+test "with no city given, the shop is in Paris" uses Env {
+    assert city() == "Paris"
+}
+
+test "the variable itself isn't there" uses Env {
+    const found = reveal(env("USAGE_SHOP_CITY") catch "")
+    assert found.is_empty()
+}
+
+fn main() uses Env, Console {
+    print(city())
+}

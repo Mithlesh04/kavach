@@ -1,0 +1,18 @@
+// Item: test
+// Category: forms
+// About: `with Env = real` after a test's `uses` gives it the real environment, with no option of kavach test; the test beside it still has an empty one.
+// Spec: 11.8, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, try, catch, assert
+// Env: USAGE_SHOP_CITY=Lisbon
+// expect test pass
+
+test "this machine names its city" uses Env with Env = real {
+    assert reveal(try env("USAGE_SHOP_CITY")) == "Lisbon"
+}
+
+test "nothing is set without it" uses Env {
+    assert reveal(env("USAGE_SHOP_CITY") catch "") == ""
+}

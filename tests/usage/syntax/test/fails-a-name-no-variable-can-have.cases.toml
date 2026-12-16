@@ -1,0 +1,21 @@
+schema = 1
+item = "test"
+category = "fails"
+about = "A test that sets {what} stops with a panic: a variable's name is letters, digits and `_`, so `env` could never read it."
+spec = "11.8, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, catch, assert, dict"
+template = '''
+test "the shop opens" uses Env with Env = fake(vars: {"{name}": "3000"}) {
+    assert reveal(env("SHOP_PORT") catch "") == ""
+}
+'''
+expect_test = "fail"
+columns = ["name", "what"]
+rows = [
+  ["SHOP-PORT", "a name with a `-`"],
+  ["SHOP PORT", "a name with a space"],
+  ["SHOP.PORT", "a name with a dot"],
+  ["", "an empty name"],
+]

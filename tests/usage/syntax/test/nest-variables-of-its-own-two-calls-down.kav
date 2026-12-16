@@ -1,0 +1,24 @@
+// Item: test
+// Category: nest
+// About: The variables a test sets reach every call it makes: a function two calls down, a lambda and a task.
+// Spec: 11.8, 10.13, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, catch, assert, spawn, task.wait, try, lambda, list.map
+// expect test pass
+
+fn setting(name: String) -> String uses Env {
+    reveal(env(name) catch "not set")
+}
+
+fn address() -> String uses Env {
+    `{setting("SHOP_HOST")}:{setting("SHOP_PORT")}`
+}
+
+test "the address is the test's" uses Env with Env = fake(vars: {"SHOP_HOST": "localhost", "SHOP_PORT": "3000"}) {
+    assert address() == "localhost:3000"
+    assert ["SHOP_PORT", "SHOP_NAME"].map(name => setting(name)) == ["3000", "not set"]
+    const task = spawn address()
+    assert (try task.wait()) == "localhost:3000"
+}

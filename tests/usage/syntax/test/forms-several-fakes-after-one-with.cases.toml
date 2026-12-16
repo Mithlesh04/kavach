@@ -1,0 +1,39 @@
+schema = 1
+item = "test"
+category = "forms"
+about = "One `with` in a test gives several capabilities, separated by commas: {what}."
+spec = "11.8, 11.5, 8.2"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, assert, {uses}"
+template = '''
+{top}
+test "the shop opens" uses {caps} with {fakes} {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "what", "uses", "top", "caps", "fakes", "body"]
+rows = [
+  ["files-and-variables", "an empty disk and the test's own variables", "std.fs.write_text, std.fs.read_text", "use std.fs\n", "Fs, Env", 'Fs = fake, Env = fake(vars: {"SHOP_FILE": "shop.txt"})', '''const file = reveal(try env("SHOP_FILE"))
+    try fs.write_text(file, "open")
+    assert (try fs.read_text(file)) == "open"'''],
+  ["the-other-way-round", "their order doesn't have to be that of `uses`", "std.fs.exists", "use std.fs\n", "Fs, Env", 'Env = fake(vars: {"SHOP_FILE": "shop.txt"}), Fs = fake', 'assert not fs.exists(reveal(try env("SHOP_FILE")))'],
+  ["a-fake-of-your-own", "a capability the program declares beside a built-in one", "capability, interface.implements, catch", '''capability Payments {
+    fn refund(order: Int, cents: Int) -> Bool
+}
+
+type FakePayments: Payments {
+    most: Int
+
+    fn refund(self, order: Int, cents: Int) -> Bool {
+        cents <= self.most
+    }
+}
+
+fn give_back(order: Int) -> Bool uses Payments, Env {
+    const cents = Int(reveal(env("SHOP_REFUND") catch "0")) catch 0
+    Payments.refund(order, cents) catch false
+}
+''', "Payments, Env", 'Payments = FakePayments(most: 500), Env = fake(vars: {"SHOP_REFUND": "450"})', "assert give_back(7)"],
+]

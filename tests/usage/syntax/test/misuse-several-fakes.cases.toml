@@ -1,0 +1,25 @@
+schema = 1
+item = "test"
+category = "misuse"
+about = "{what} is refused: one `with` takes every fake, separated by commas."
+spec = "11.8, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, assert, dict"
+expect_compile_error = true
+template = '''
+test "the port is the test's" uses Fs, Env with Fs = fake{wrong}Env = fake(vars: {"SHOP_PORT": "3000"}) {          // error: syntax
+    assert reveal(try env("SHOP_PORT")) == "3000"
+}
+'''
+fix = '''
+test "the port is the test's" uses Fs, Env with Fs = fake, Env = fake(vars: {"SHOP_PORT": "3000"}) {
+    assert reveal(try env("SHOP_PORT")) == "3000"
+}
+'''
+columns = ["case", "what", "wrong"]
+rows = [
+  ["a-second-with", "A second `with`", " with "],
+  ["no-comma", "Two fakes with only a space between them", " "],
+  ["and-for-the-comma", "`and` for the comma", " and "],
+]

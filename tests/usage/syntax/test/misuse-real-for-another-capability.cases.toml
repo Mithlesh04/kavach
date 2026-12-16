@@ -1,0 +1,25 @@
+schema = 1
+item = "test"
+category = "misuse"
+about = "Only Ai and Env take `real` in a test: {say}."
+spec = "11.8, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "assert, {uses}"
+template = '''
+{top}test "{name}" uses {cap} with {cap} = real {          // error: arguments
+    {body}
+}
+'''
+fix = '''
+{top}test "{name}" uses {cap}{right} {
+    {body}
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "uses", "top", "name", "cap", "right", "body"]
+rows = [
+  ["the-clock",     "a test given Clock has the real one already, so `with Clock = real` is refused", "std.time.now", "use std.time\n\n", "time goes on", "Clock", "", "const start = time.now().utc_ms()\n    assert time.now().utc_ms() >= start"],
+  ["the-disk",      "a test given Fs has the real disk already, and asks for the fake one by name",   "std.fs.exists", "use std.fs\n\n", "the list isn't there yet", "Fs", " with Fs = fake", 'assert not fs.exists("orders.txt")'],
+  ["the-clipboard", "a test's clipboard is always the fake one, empty at the start",                  "std.clipboard.read_text", "use std.clipboard\n\n", "the clipboard starts empty", "Clipboard", "", 'assert (try clipboard.read_text()) == ""'],
+]

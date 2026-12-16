@@ -1,0 +1,39 @@
+// Item: test
+// Category: recipes
+// About: A server's settings come from the environment, with defaults; one test for each thing that can happen: nothing set, all set, and a port that is no number.
+// Spec: 11.8, 10.13, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, catch, assert, record, fail, error-type, try, int, dict
+// expect test pass
+
+type Settings {
+    host: String
+    port: Int
+}
+
+type SettingsError = BadPort(text: String)
+
+fn load() -> Settings ! SettingsError uses Env {
+    const host = reveal(env("SHOP_HOST") catch "localhost")
+    const text = reveal(env("SHOP_PORT") catch "8080")
+    const port = Int(text) catch _ => fail SettingsError.BadPort(text: text)
+    Settings(host: host, port: port)
+}
+
+test "with nothing set, the defaults" uses Env {
+    assert (try load()) == Settings(host: "localhost", port: 8080)
+}
+
+test "both are read" uses Env with Env = fake(vars: {"SHOP_HOST": "shop.example.com", "SHOP_PORT": "443"}) {
+    assert (try load()) == Settings(host: "shop.example.com", port: 443)
+}
+
+test "a port that is no number is refused" uses Env with Env = fake(vars: {"SHOP_PORT": "http"}) {
+    const loaded = load() catch e => {
+        assert e == SettingsError.BadPort(text: "http")
+        return
+    }
+    assert loaded.port == 0
+}

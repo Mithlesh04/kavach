@@ -1,0 +1,22 @@
+// Item: test
+// Category: misuse
+// About: Only Env's fake takes vars: the fake disk takes no arguments, and the test writes its files itself.
+// Spec: 11.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write, std.fs.exists, assert, try
+// Fix:
+//     use std.fs
+//
+//     test "the list is saved" uses Fs with Fs = fake {
+//         try fs.write("list.txt", "soda")
+//         assert fs.exists("list.txt")
+//     }
+// expect compile error
+
+use std.fs
+
+test "the list is saved" uses Fs with Fs = fake(vars: {"list.txt": "soda"}) {     // error: arguments
+    assert fs.exists("list.txt")
+}

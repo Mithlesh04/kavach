@@ -1,0 +1,28 @@
+schema = 1
+item = "test"
+category = "misuse"
+about = "{what} is refused: the fake environment takes `vars:`, a dict of text by name."
+spec = "11.8, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, assert, dict"
+expect_compile_error = true
+template = '''
+test "the port is the test's" uses Env with Env = {wrong} {          // error: {code}
+    assert reveal(try env("SHOP_PORT")) == "3000"
+}
+'''
+fix = '''
+test "the port is the test's" uses Env with Env = fake(vars: {"SHOP_PORT": "3000"}) {
+    assert reveal(try env("SHOP_PORT")) == "3000"
+}
+'''
+columns = ["case", "what", "wrong", "code"]
+rows = [
+  ["a-number", "A number for a variable's value", 'fake(vars: {"SHOP_PORT": 3000})', "type-mismatch"],
+  ["pairs-in-a-list", "A list of pairs for the dict", 'fake(vars: [("SHOP_PORT", "3000")])', "type-mismatch"],
+  ["no-label", "The dict without `vars:`", 'fake({"SHOP_PORT": "3000"})', "arguments"],
+  ["another-label", "Another name for `vars:`", 'fake(values: {"SHOP_PORT": "3000"})', "arguments"],
+  ["a-label-for-each-variable", "A variable given as an argument of its own", 'fake(SHOP_PORT: "3000")', "arguments"],
+  ["nothing-given", "`fake()` with nothing in it", "fake()", "arguments"],
+]

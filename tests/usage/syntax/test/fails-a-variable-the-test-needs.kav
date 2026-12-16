@@ -1,0 +1,19 @@
+// Item: test
+// Category: fails
+// About: A test that reads a variable with `try` fails, since a test's environment is empty, though the machine sets the variable.
+// Spec: 11.8, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, try, assert
+// Stages: test
+// Env: USAGE_SHOP_CITY=Lisbon
+// expect test fail
+
+test "the shop has a city" uses Env {
+    assert reveal(try env("USAGE_SHOP_CITY")) == "Lisbon"
+}
+
+fn main() {
+    print("open")
+}

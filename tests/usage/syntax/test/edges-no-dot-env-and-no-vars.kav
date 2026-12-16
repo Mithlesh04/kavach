@@ -1,0 +1,32 @@
+// Item: test
+// Category: edges
+// About: A test reads neither the project's .env file nor [env.vars] in kavach.toml, which the program does read.
+// Spec: 11.8, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, kavach-toml.env.vars, reveal, catch, assert
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [env.vars]
+//     USAGE_SHOP_PORT = 8080
+// File: .env
+//     USAGE_SHOP_CITY=Lisbon
+// expect output: Lisbon 8080
+// expect test pass
+
+fn setting(name: String) -> String uses Env {
+    reveal(env(name) catch "none")
+}
+
+test "a test has none of the project's variables" uses Env {
+    assert setting("USAGE_SHOP_CITY") == "none"
+    assert setting("USAGE_SHOP_PORT") == "none"
+}
+
+fn main() uses Env, Console {
+    print(setting("USAGE_SHOP_CITY"), setting("USAGE_SHOP_PORT"))
+}

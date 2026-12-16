@@ -1,0 +1,33 @@
+// Item: kavach-cli.test
+// Category: mix
+// About: A variable the test sets itself wins over the one --env gives, and --env still gives the variables the test doesn't name.
+// Spec: 10.5, 10.13, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, env, reveal, catch
+// Command: kavach test --env USAGE_SHOP_PORT=9000 --env USAGE_SHOP_CITY=Lisbon
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test pass
+// expect exit: 0
+
+fn setting(name: String) -> String uses Env {
+    reveal(env(name) catch "none")
+}
+
+test "the test's own port wins" uses Env with Env = fake(vars: {"USAGE_SHOP_PORT": "3000"}) {
+    assert setting("USAGE_SHOP_PORT") == "3000"
+    assert setting("USAGE_SHOP_CITY") == "Lisbon"
+}
+
+test "a test that sets none has both from the command line" uses Env {
+    assert setting("USAGE_SHOP_PORT") == "9000"
+    assert setting("USAGE_SHOP_CITY") == "Lisbon"
+}
+
+fn main() {
+    print("open")
+}
