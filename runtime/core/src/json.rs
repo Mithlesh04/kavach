@@ -27,6 +27,8 @@ pub mod expected {
     pub const BYTES: &str = "base64 text";
     pub const ARRAY: &str = "an array";
     pub const OBJECT: &str = "an object";
+    /// For a `secret` field given only what JSON shows for one (`is_hidden`).
+    pub const SECRET: &str = "the secret itself: `<secret>` is what JSON shows in its place, so the value was never saved. To save it, write it with `reveal(…)` into a type made for saving, whose field isn't `secret`; or keep it in an environment variable or the system's secret store (spec 2.12)";
 
     /// For an integer field of type `name` (`Int`, `UInt8`…).
     pub fn integer(name: &str) -> String {
@@ -45,6 +47,12 @@ pub mod expected {
     pub fn variant(union: &str) -> String {
         format!("a variant of `{union}`")
     }
+}
+
+/// Whether `t` is what JSON shows in the place of a `secret` field's value
+/// (spec 2.12).
+pub fn is_hidden(t: &Tree) -> bool {
+    matches!(t, Tree::Text(s) if s == "<secret>")
 }
 
 /// Where a part of a document is: `items[2].price` (`""` for the whole).

@@ -11,9 +11,9 @@ use crate::interp::Interp;
 use crate::json::problems::unknown;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::Ident;
-use kavach_checker::Made;
+use kavach_checker::{Made, Ty};
 use kavach_runtime_core::json::names::{self as json_names, Given, Names, Unknown};
-use kavach_runtime_core::json::{Tree, path_field};
+use kavach_runtime_core::json::{self, Tree, path_field};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -172,9 +172,26 @@ impl<'a> Interp<'a> {
         self.no_field_at(path, &this.missing(near.map(|(k, _)| k.as_str())))
     }
 
+    /// The value `t` of the field at `at`, of type `ty`, whose own name
+    /// for a message is `own`. What JSON shows for a `secret` is no value
+    /// of one (spec 2.12).
+    pub(crate) fn field_value(
+        &mut self,
+        at: &str,
+        own: String,
+        secret: bool,
+        (t, ty): (&Tree, &Ty),
+    ) -> Eval<'a> {
+        let hidden = secret && !STATE.get() && json::is_hidden(t);
+        self.as_field(at, own, |i| match hidden {
+            true => i.problem(at, json::expected::SECRET),
+            false => i.decode(t, ty, at),
+        })
+    }
+
     /// What `read` gives, reading the field at `path`; `own`: its own
     /// name for a message, empty when the data has that.
-    pub(crate) fn as_field<R>(
+    fn as_field<R>(
         &mut self,
         path: &str,
         own: String,

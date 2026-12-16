@@ -146,7 +146,7 @@ impl<'a> Interp<'a> {
                         Ty::Optional(inner) if made.is_partial() && !made.can_clear(name) => inner,
                         _ => ty,
                     };
-                    self.as_field(&at, this.own_after(key), |i| i.decode(t, ty, &at))?
+                    self.field_value(&at, this.own_after(key), made.is_secret(name), (t, ty))?
                 }
                 Read::Noted => Value::Unit,
                 Read::Missing if made.is_partial() => Value::Unit,

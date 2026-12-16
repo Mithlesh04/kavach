@@ -392,7 +392,7 @@ impl<'a> Interp<'a> {
             let found = self.field_in(&this, given, all(), path, optional)?;
             let value = match (found, &f.default, &ty) {
                 (Read::Found(at, key, t), _, Some(ty)) => {
-                    self.as_field(&at, this.own_after(key), |i| i.decode(t, ty, &at))?
+                    self.field_value(&at, this.own_after(key), f.is_secret, (t, ty))?
                 }
                 (Read::Noted, ..) => Value::Unit,
                 (Read::Missing, Some(d), _) => self.knowing(params.clone(), |i| i.eval(d))?,

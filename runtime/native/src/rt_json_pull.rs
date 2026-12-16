@@ -280,6 +280,19 @@ fn map(r: &mut Pull<'_>, ty: Type, (k, v): (Type, Type), templates: i64, node: u
     Err(Wrong)
 }
 
+/// Whether the secret `slot` of type `ty`, read from text, may be what
+/// JSON shows in a secret's place: for a type that isn't text, always.
+fn may_be_hidden(slot: u64, ty: Type) -> bool {
+    let ty = match ty.is_ref().then(|| shape(ty)) {
+        Some(Shape::Optional(inner)) => *inner,
+        _ => ty,
+    };
+    match ty.is_ref().then(|| shape(ty)) {
+        Some(Shape::Str) => crate::shapes::with_str(slot as i64, |s| s == "<secret>"),
+        _ => true,
+    }
+}
+
 /// The fields of a record (of type `record`, which may have a template)
 /// or variant, after its `{`: each from the text, or its default, or
 /// `none`.
@@ -321,6 +334,9 @@ fn fields_of(
         if given[i].is_some() {
             break true;
         }
+        // Text for a secret may be only what JSON shows for one, which the
+        // slower decoder reports.
+        let text = fields[i].secret && r.peek() == Some(b'"');
         match read(
             r,
             fields[i].ty,
@@ -329,6 +345,9 @@ fn fields_of(
         ) {
             Ok(v) => given[i] = Some(v),
             Err(_) => break true,
+        }
+        if text && given[i].is_some_and(|v| may_be_hidden(v, fields[i].ty)) {
+            break true;
         }
     };
     let release_given = |given: &[Option<u64>]| {

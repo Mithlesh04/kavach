@@ -12,7 +12,7 @@ use crate::rt_json_problems::{Failed, UNKNOWN, stop_at};
 use crate::shapes::shape;
 use kavach_kir::{FieldShape, Shape, Type};
 use kavach_runtime_core::json::names::{self as json_names, Given, Names, Unknown};
-use kavach_runtime_core::json::{Tree, path_field};
+use kavach_runtime_core::json::{Tree, expected, is_hidden, path_field};
 
 thread_local! {
     /// Whether the JSON being read is the program's own state, a journal
@@ -132,9 +132,14 @@ pub(crate) fn decode_fields(
                     }
                     _ => f.ty,
                 };
+                // What JSON shows for a secret is no value of one.
+                let read = match f.secret && !state && is_hidden(t) {
+                    true => Err((at.clone(), expected::SECRET.to_string())),
+                    false => decode_at(t, ty, &at, templates, node),
+                };
                 // The field's own name after the problem of its value,
                 // when the path has another (spec 2.12).
-                decode_at(t, ty, &at, templates, node).map_err(|mut e| {
+                read.map_err(|mut e| {
                     if e.0 == at {
                         e.1.push_str(&this.own_after(key));
                     }
