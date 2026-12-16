@@ -37,7 +37,7 @@ test "hello says who" {
 `http.test_server` is for what needs a real connection: a client, a WebSocket, limits, HTTP/2. It listens on `127.0.0.1:0`, so the system picks a free port, and serves `handler` in a task while `run` runs. A task can't outlive the function that started it (9.2), so the server lives inside the call: when `run` returns, the server stops, and `test_server` gives what `run` gave. A port that can't be opened fails with its `NetError`.
 
 ```kavach
-test "the client gets the page" {
+test "the client gets the page" uses Net {
     try http.test_server(hello, s => {
         const page = try http.get(`{s.url}/home?tea`)
         assert page.body.text() == "hello tea"

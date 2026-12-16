@@ -5,7 +5,7 @@ What `std.http`'s client (14.11) does around each request: it follows redirects,
 | Function | Gives |
 |---|---|
 | `http.basic(user, password) -> Header` | `authorization: Basic …`, the user and password in base64 (RFC 7617). `user` holds no `:` (a `require`). `password` takes a secret (8.7) |
-| `http.bearer(token) -> Header` | `authorization: Bearer …` (RFC 6750). `token` takes a secret |
+| `http.bearer(token) -> Header` | `authorization: Bearer …` (RFC 6750), as it is given: an empty `token` gives `Bearer ` with nothing after it. `token` takes a secret |
 | `http.retrying(method, call, retry: Retry = Retry()) -> Response ! HttpError` | `call()`'s response, `call` run again while it fails as `retry` says (below). Needs `Clock`, for the waits |
 | `http.retry_after(value, now) -> Duration?` | How long a `retry-after` header's `value` asks to wait, at the moment `now` (milliseconds since 1970, `time.now_ms()`): seconds, or an HTTP date; `none` for anything else |
 | `http.proxy_from_env() -> Proxy` | The proxies the environment names (below). Needs `Env` |
@@ -45,7 +45,20 @@ pub type FetchLimits {
 const r = try http.request("GET", url, limits: FetchLimits(connect_timeout: 2.seconds, total_timeout: 10.seconds))
 ```
 
-Past one, the call fails with `Network(error: TimedOut(address:))`, naming the server's address, and the connection is closed. `read_timeout` limits each wait, not the whole body: a large download that keeps coming is never cut off by it. `total_timeout` limits the whole call, every redirect and connection included; `none` leaves only the others. A session holds each of its requests to `read_timeout`. Over HTTP/2 and HTTP/3, `connect_timeout` and `total_timeout` hold before the request is sent; the waits for the answer keep the network's own 30-second deadline (14.10).
+Past one, the call fails with `Network(error: TimedOut(address:))`, naming the server's address, and the connection is closed.
+
+- **`connect_timeout`** limits making the connection.
+- **`read_timeout`** limits each wait for more bytes, not the whole body. A large download that keeps coming is never cut off by it.
+- **`total_timeout`** limits the whole call, with every redirect and connection. `none` sets no such limit.
+
+Which limits hold depends on the protocol the connection speaks:
+
+| | HTTP/1.1 | HTTP/2 and HTTP/3 |
+|---|---|---|
+| Making the connection | `connect_timeout`, `total_timeout` | `connect_timeout`, `total_timeout` |
+| Sending the request and waiting for the answer | `read_timeout` for each wait, `total_timeout` | Neither yet: each wait has the network's own limit of 30 seconds (14.10) |
+
+An `https://` server may choose HTTP/2 by itself. To hold such a call to a time whatever the protocol, put `.timeout(d)` on it (below). When a `Client` can't connect over HTTP/3 in time, it sends the request over TCP. A session (`http.open`) speaks HTTP/1.1, and holds each of its requests to `read_timeout`.
 
 `.timeout(d)` on the call (9.6) is a time limit too, `http.get(url).timeout(5.seconds)`, but it fails with the `Error` of a task that ran out of time, not an `HttpError`.
 
@@ -57,7 +70,7 @@ A request that names `accept-encoding` itself gets the body as it came, so `acce
 
 ## Retries
 
-`http.retrying(method, call)` runs `call` again when it fails with a `Network` error (but `Denied`) or answers with a status in `retry.statuses`, until `retry.attempts` tries are made. Then it gives the last response or fails with the last error. A request with a method that isn't idempotent (RFC 9110 9.2.2: anything but `GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT` and `DELETE`) is tried once, as it may have reached the server, unless `any_method` is `true`.
+`http.retrying(method, call)` runs `call` again when it fails with a `Network` error (but `Denied`) or answers with a status in `retry.statuses`, until `retry.attempts` tries are made. Then it gives the last response or fails with the last error. A request with a method that isn't idempotent (RFC 9110 9.2.2: anything but `GET`, `HEAD`, `OPTIONS`, `TRACE`, `PUT` and `DELETE`) is tried once, as it may have reached the server, unless `any_method` is `true`. The first try is always made: `attempts` of 0 or less is the same as 1.
 
 ```kavach
 pub type Retry {
@@ -112,7 +125,7 @@ pub type Proxy {
 
 const via = Proxy(http: "http://proxy.local:3128", https: "http://proxy.local:3128", skip: ["internal.shop"])
 const r = try http.request("GET", "https://example.com/", proxy: via)
-const web = http.new_client(proxy: try http.proxy_from_env())
+const web = http.new_client(proxy: http.proxy_from_env())
 ```
 
 - **`http://` URLs** go to the proxy with the whole URL in the request line (`GET http://example.com:80/ HTTP/1.1`, RFC 9112 3.2.2).
@@ -122,7 +135,7 @@ const web = http.new_client(proxy: try http.proxy_from_env())
 - **`skip`** names hosts reached straight: a name matches itself and the names under it (`shop.local` matches `api.shop.local`; a leading `.` or `*.` is the same), an entry with a port only that port, and `*` every host. Names are compared in any case.
 - A `Client` with a proxy never moves to HTTP/3: QUIC doesn't go through an HTTP proxy.
 
-`http.proxy_from_env()` reads `http_proxy`, `https_proxy` and `no_proxy`, each also in capitals when the small one isn't set; `no_proxy` is a list split at commas. While the program serves a CGI request (`REQUEST_METHOD` is set), `HTTP_PROXY` in capitals is not read: there a client could set it with a `proxy:` header ("httpoxy"). Environment variables are secrets (10.13): the proxies' URLs are revealed into the `Proxy` (for a maintainer's review). Nothing reads them unless the program calls it.
+`http.proxy_from_env()` reads `http_proxy`, `https_proxy` and `no_proxy`, each also in capitals when the small one isn't set; `no_proxy` is a list split at commas. While the program serves a CGI request (`REQUEST_METHOD` is set), `HTTP_PROXY` in capitals is not read: there a client could set it with a `proxy:` header ("httpoxy"). On Windows the two spellings are one variable, so this can't protect a CGI program there: give it a `proxy` of its own. Environment variables are secrets (10.13): the proxies' URLs are revealed into the `Proxy` (for a maintainer's review). Nothing reads them unless the program calls it.
 
 ## A client's connections
 

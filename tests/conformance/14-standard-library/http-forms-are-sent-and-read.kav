@@ -47,7 +47,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, r => read(r, file) catch e => http.text(400, `{e}`))
     const base = `http://{listener.address()}`
-    const plain = try http.post_form(`{base}/plain`, [Param(name: "title", value: "Tea & cake"), Param(name: "n", value: "2")])
+    const plain = try http.post_form(url: `{base}/plain`, fields: [Param(name: "title", value: "Tea & cake"), Param(name: "n", value: "2")])
     print(plain.body.text() ?? "?")
     const sent = try http.post_multipart(`{base}/multi`, [
         FormField(name: "title", value: "Tea & cake".bytes()),

@@ -91,7 +91,8 @@ pub type Client {
         const target = hop.target
         const headers = client.traced(hop.headers)
         try client.check_request(hop.method, headers)
-        const conn = net.connect_quic(address, ["h3"], roots: self.roots) catch e => {
+        const wait = try sending.wait_for(w.limits.connect_timeout, w.until, address)
+        const conn = net.connect_quic(address, ["h3"], roots: self.roots).timeout(wait) catch _ => {
             self.forget(target.host)
             return none
         }

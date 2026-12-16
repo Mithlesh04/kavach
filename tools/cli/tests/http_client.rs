@@ -21,10 +21,16 @@ const PROGRAM: &str = r#"use std.cli
 use std.fs
 use std.http
 use std.net
+use std.time
 
-/// Server A: over TCP only, naming B (or C, for `/dead`) as its HTTP/3.
-fn from_a(r: Request, b: String, c: String) -> Response {
-    const port = if r.path == "/dead" { c } else { b }
+/// Server A: over TCP only, naming B (or C, for `/dead`, or the port
+/// nobody answers on, for `/silent`) as its HTTP/3.
+fn from_a(r: Request, b: String, c: String, silent: String) -> Response {
+    const port = match r.path {
+        "/dead" => c,
+        "/silent" => silent,
+        _ => b,
+    }
     Response(status: 200, headers: [Header(name: "alt-svc", value: `h3=":{port}"`)], body: `A {r.method} {r.path}`.bytes())
 }
 
@@ -59,7 +65,9 @@ fn main() ! Error {
     const _c = spawn http.serve(c_listener, r => http.text(200, `C {r.path}`), cert: wrong, key: wrong_key, http3: true)
     const a_listener = try net.listen_tls("127.0.0.1:0", cert, key, protocols: ["h2", "http/1.1"])
     const a = a_listener.address()
-    const _a = spawn http.serve(a_listener, r => from_a(r, b, c))
+    const mute = try net.bind("127.0.0.1:0")
+    const silent = mute.address().split(":")[1]
+    const _a = spawn http.serve(a_listener, r => from_a(r, b, c, silent))
 
     const web = http.new_client(roots: ca)
     print(said(try web.get(`https://{a}/one`)))
@@ -75,6 +83,12 @@ fn main() ! Error {
     print(said(try lost.get(`https://{a}/dead`)))
     print(said(try lost.get(`https://{a}/seven`)))
     print(said(try lost.get(`https://{a}/eight`)))
+    // `connect_timeout` holds for HTTP/3 too (14.11.11): TCP takes over
+    // long before the network's own 30 seconds.
+    const quick = http.new_client(limits: FetchLimits(connect_timeout: 2.seconds), roots: ca)
+    print(said(try quick.get(`https://{a}/silent`)))
+    const began = time.monotonic_ms()
+    print(said(try quick.get(`https://{a}/nine`)), time.monotonic_ms() - began < 20_000)
 }
 "#;
 
@@ -91,6 +105,8 @@ fn a_client_remembers_where_http3_is() {
 200 A GET /dead
 200 A GET /seven
 200 B GET /eight 0 -
+200 A GET /silent
+200 A GET /nine true
 ";
     certs::run_with_certificates("http-client", PROGRAM, expected);
 }

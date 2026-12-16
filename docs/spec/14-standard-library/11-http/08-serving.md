@@ -10,7 +10,7 @@ Helpers a handler of `http.serve` ([14.11.2](02-server.md)) calls to answer as b
 | `http.set_cookie(cookie) -> Header ! HttpError` | A `set-cookie` header for a `Cookie` |
 | `http.sign_cookie(cookie, key) -> Cookie` | `cookie`, its value signed with `key`, for `http.set_cookie` (*Signed cookies*) |
 | `http.signed_cookie(r, name, key) -> String?` | The value of the signed cookie `name` that `r` sent, or `none` when there is none or it was changed |
-| `http.date(ms) -> String` | The moment `ms` (14.4) as an HTTP date: `Wed, 04 Nov 2026 09:05:30 GMT` |
+| `http.date(ms) -> String` | The moment `ms` (14.4) as an HTTP date: `Wed, 04 Nov 2026 09:05:30 GMT`. `ms` is at most 31,000,000,000,000,000 either way, about a million years (a `require`) |
 | `http.cache_control(c) -> Header` | A `cache-control` header for a `CacheControl` (*Caching*) |
 | `http.not_modified(r, response) -> Response` | `304 Not Modified` in place of `response` when `r` already holds it, else `response` |
 | `http.changed(r, etag: String?, modified_ms: Int? = none) -> Response?` | `412 Precondition Failed` when `r` was made for another version than `etag`'s, or `none` to go on (*Writing only what was read*) |
@@ -89,7 +89,7 @@ pub type Cookie {
 }
 ```
 
-It fails with `BadMessage` when the header would be wrong: a name that isn't a token, a value with a character a cookie can't hold (a space, `"`, `,`, `;`, `\`, a control character or one past ASCII; encode such text first, with `http.percent_encode`), a path or domain with a `;` or a control character, a `same_site` other than the three, and `SameSite=None` or `partitioned` without `secure`, which browsers refuse.
+It fails with `BadMessage` when the header would be wrong: a name that isn't a token, a value with a character a cookie can't hold (a space, `"`, `,`, `;`, `\`, a control character or one past ASCII; encode such text first, with `http.percent_encode`), a path or domain with a `;` or a control character, a `same_site` other than the three (in any case: `lax` is `Lax`), and `SameSite=None` or `partitioned` without `secure`, which browsers refuse.
 
 ```kavach
 const id = try http.set_cookie(Cookie(name: "session", value: "abc123", max_age: 3600))

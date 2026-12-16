@@ -7,7 +7,7 @@ A client that reads a stream of server-sent events and reconnects when it ends (
 | Written | Gives |
 |---|---|
 | `source.next() -> ServerEvent? ! HttpError` | The next event, waiting for it; `none` once the server says there are no more. It needs `Net` and `Clock`, as it waits before reconnecting |
-| `source.last_id() -> String` | The last event id the server sent, sent back on reconnecting |
+| `source.last_id() -> String` | The last event id `next()` has read, sent back on reconnecting. An event that has come but that `next()` hasn't read yet doesn't count |
 | `source.close()` | Closes the connection |
 | `ServerEvent(event:, data:, id:)` | One event: its name (`"message"` when the server gave none), its data (its `data:` lines joined with `\n`), and the last id so far |
 

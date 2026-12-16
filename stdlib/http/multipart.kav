@@ -16,7 +16,7 @@ use std.http.hpack
 use std.http.message
 use std.http.progress
 use std.http.url
-use std.http.url.{Param}
+use std.http.url.{Param, query_text}
 use std.net
 
 /// The most a part's headers may take.
@@ -243,16 +243,16 @@ pub fn form_fields(r: Request) -> [Param] ! HttpError uses Net {
 }
 
 /// Posts `fields` as a plain form (spec 14.11).
-pub fn post_form(target: String, fields: [Param]) -> Response ! HttpError uses Net {
+pub fn post_form(url: String, fields: [Param]) -> Response ! HttpError uses Net {
     const kind = [Header(name: "content-type", value: "application/x-www-form-urlencoded")]
-    try client.call("POST", target, kind, url.query_text(fields).bytes(), FetchLimits(), "")
+    try client.call("POST", url, kind, query_text(fields).bytes(), FetchLimits(), "")
 }
 
 /// Posts `fields` as `multipart/form-data` over HTTP/1.1, in chunks, each
 /// field's stream sent a piece at a time as it is read (spec 14.11),
 /// telling `on_progress` how far it has come.
-pub fn post_multipart(target: String, fields: [FormField], on_progress: fn(FetchProgress)? = none) -> Response ! HttpError uses Net {
-    const t = try client.split_url(target)
+pub fn post_multipart(url: String, fields: [FormField], on_progress: fn(FetchProgress)? = none) -> Response ! HttpError uses Net {
+    const t = try client.split_url(url)
     // A field's `content_type` is a line of its part's head.
     try client.check_request("POST", fields.map(f => Header(name: "content-type", value: f.content_type)))
     const conn = if t.secure {
