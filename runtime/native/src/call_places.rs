@@ -88,7 +88,10 @@ fn words() -> &'static [u32] {
 fn inlined(line: u32) -> Option<(u32, u32)> {
     let i = line.checked_sub(FIRST)? as usize;
     let t = words();
-    let at = 3 + *t.first()? as usize + 2 * i;
+    if i >= *t.get(1)? as usize {
+        return None;
+    }
+    let at = 3 + t[0] as usize + 2 * i;
     Some((*t.get(at)?, *t.get(at + 1)?))
 }
 

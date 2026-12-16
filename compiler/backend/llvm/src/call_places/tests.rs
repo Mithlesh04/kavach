@@ -138,11 +138,9 @@ fn main() {
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();
-    // The division in `part`, called on line 8 from line 14, and on
-    // line 14 itself.
-    for chain in [vec![2, 8, 14], vec![2, 14]] {
-        assert!(found[0].contains(&chain), "{chain:?}: {found:?}");
-    }
+    // The division in `part`, called on line 8, from line 14: both calls
+    // are inlined.
+    assert!(found[0].contains(&vec![2, 8, 14]), "{found:?}");
     assert_eq!(found[0], found[1]);
 }
 
