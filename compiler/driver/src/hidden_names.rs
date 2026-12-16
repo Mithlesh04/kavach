@@ -9,8 +9,10 @@
 //! gets the line only where the two can be confused.
 
 use crate::{Message, Severity, SourceFile};
-use kavach_ast::{Code, Span};
+use kavach_ast::{Code, ItemKind, Span, TypeBody};
 use kavach_resolver::{DefId, DefKind, Resolution};
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 /// The kinds of error (spec 13.6) that can come from taking one name for
 /// another.
@@ -78,6 +80,15 @@ fn confused(text: &str, code: &str, name: &str, at_name: bool, res: &Resolution)
 
 /// Adds a help line to each error about a name that hides another.
 pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[SourceFile], src: &str) {
+    for m in messages.iter_mut() {
+        let name = src.get(m.span.start as usize..m.span.end as usize);
+        if m.code == Code::UnknownName.as_str()
+            && m.text.ends_with("is not defined")
+            && let Some(help) = name.and_then(web_variant)
+        {
+            m.text.push_str(&help);
+        }
+    }
     // Each use of a name that hides another: where, and what it names.
     let mut uses: Vec<(usize, DefId)> = (res.uses.iter())
         .filter(|(_, d)| res.hides.contains_key(d))
@@ -146,6 +157,41 @@ pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[Sourc
             ));
         }
     }
+}
+
+/// What to write for `BadUrl`, a variant of a type of HTTP's or gRPC's,
+/// which its name alone doesn't bring in (`std_modules.rs`).
+fn web_variant(name: &str) -> Option<String> {
+    // Each variant with its type and module, read once: a program can have
+    // many unknown names.
+    static VARIANTS: OnceLock<HashMap<String, (String, &str)>> = OnceLock::new();
+    let variants = VARIANTS.get_or_init(|| {
+        let mut out: HashMap<String, (String, &str)> = HashMap::new();
+        for (_, module, text) in crate::std_modules::BUILTIN.iter() {
+            if !module.starts_with("std.http") && !module.starts_with("std.grpc") {
+                continue;
+            }
+            for item in kavach_parser::parse(text).file.items {
+                if item.is_pub
+                    && let ItemKind::Type(t) = item.kind
+                    && let TypeBody::Union(variants) = t.body
+                {
+                    for v in variants {
+                        // `std.http`'s own before a module's inside it.
+                        let held = out.get(&v.name.name);
+                        if held.is_none_or(|(_, m)| module.len() < m.len()) {
+                            out.insert(v.name.name, (t.name.name.clone(), module));
+                        }
+                    }
+                }
+            }
+        }
+        out
+    });
+    let (t, module) = variants.get(name)?;
+    Some(format!(
+        "\nhelp: `{name}` is a variant of `{t}`: write `{t}.{name}`, with `use {module}` (decision 0070)"
+    ))
 }
 
 fn is_type(res: &Resolution, d: DefId) -> bool {

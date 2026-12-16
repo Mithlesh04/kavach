@@ -83,3 +83,25 @@ fn grpc_still_comes_with_its_own_names() {
         assert!(files(src).iter().any(|p| p == "std/grpc.kav"), "{src}");
     }
 }
+
+#[test]
+fn a_web_variant_without_its_type_says_what_to_write() {
+    for (name, fix) in [
+        ("BadUrl", "write `HttpError.BadUrl`, with `use std.http`"),
+        ("Status", "write `HttpError.Status`, with `use std.http`"),
+    ] {
+        let src = format!("fn main() {{\n    print({name}(1))\n}}\n");
+        let compiled = kavach_driver::compile(&src, "main.kav", Default::default());
+        let said: Vec<String> = compiled.messages.into_iter().map(|m| m.text).collect();
+        assert!(said.iter().any(|m| m.contains(fix)), "{said:#?}");
+    }
+    // With HTTP there, its own message says it, once.
+    let src = "use std.http\n\nfn main() {\n    print(BadUrl(1))\n}\n";
+    let compiled = kavach_driver::compile(src, "main.kav", Default::default());
+    let said: Vec<String> = compiled.messages.into_iter().map(|m| m.text).collect();
+    assert_eq!(
+        said.join("\n").matches("write `HttpError.BadUrl`").count(),
+        1,
+        "{said:#?}"
+    );
+}
