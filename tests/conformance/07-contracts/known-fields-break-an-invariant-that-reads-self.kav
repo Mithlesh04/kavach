@@ -1,0 +1,27 @@
+// Rule: Known fields that break an `invariant` that reads `self` are a compile error: `self.f` reads the field `f`, and any other use of `self` needs every field known.
+// Spec: 7.7, 7.3
+// expect compile error
+
+type Basket {
+    name: String
+    count: Int
+
+    invariant self.count >= 0
+    invariant self.valid()
+
+    fn valid(self) -> Bool {
+        self.name != "" or self.count == 0
+    }
+}
+
+fn opened(name: String, n: Int) {
+    const a = Basket(name: name, count: -5)     // error: from its known fields: `count` is -5
+    const b = Basket(name: "", count: 2)        // error: from its known fields: `name` is "", `count` is 2
+    const c = Basket(name: "", count: 0)
+    const d = Basket(name: "", count: n)
+    print(a, b, c, d)
+}
+
+fn main() {
+    opened("Maria", 0)
+}

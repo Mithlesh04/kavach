@@ -3,20 +3,22 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A call of a function, the standard library's or the program's own,
-//! whose `require` reads only arguments known while compiling (spec 7.7). Whatever the `require` calls (`all`
-//! over a list, `level_fits`, `patterns.fits`), the interpreter works it
-//! out once the program is checked (`kavach_interp::check_literals`): the
-//! checker only picks the calls and their known arguments. A `require`
-//! that compares parameters with numbers is checked here already
+//! with a part of a `require` that reads only arguments known while
+//! compiling (spec 7.7). Whatever the part calls (`all` over a list,
+//! `level_fits`, `patterns.fits`), the interpreter works it out once the
+//! program is checked (`kavach_interp::check_literals`): the checker only
+//! picks the calls, those parts and the known arguments. A part that
+//! compares a parameter with a number is checked here already
 //! (`contracts.rs`). The built-ins whose `require` the runtime keeps,
 //! with no Kavach code to work out (`Decimal.round`, `crypto.random_bytes`),
 //! are `builtin_requires.rs`'s.
 
+use super::reads::{KnownArg, Part, parts};
 use super::{Holds, Known, KnownCheck};
 use crate::ty::{Prim, Ty};
 use kavach_ast::*;
 use kavach_resolver::DefId;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// A call the interpreter checks against its function's `require`s.
 #[derive(Clone, Debug)]
@@ -27,12 +29,14 @@ pub struct KnownCall {
     pub callee: u32,
     /// The function as the call names it: `compress.encode`, `format`.
     pub name: String,
-    /// Each argument the call gives, by name when given by name: the
-    /// known value as written, or `none` for one no `require` reads.
-    pub args: Vec<(Option<String>, Expr)>,
+    /// Each argument the call gives, by its parameter's name, with where
+    /// it is written.
+    pub args: Vec<(String, Span, KnownArg)>,
     /// The known value a method is called on, for a `require` that
     /// reads `self`: `1.seconds` in `1.seconds * n`.
     pub receiver: Option<Expr>,
+    /// The parts of its `require`s whose every value is known.
+    pub parts: Vec<Part>,
 }
 
 /// A function with a `require` the interpreter checks.
@@ -47,8 +51,8 @@ pub(super) struct StdContract {
     /// Its parameters' names in order (not `self`), and whether each has
     /// a default.
     params: Vec<(String, bool)>,
-    /// The names its `require`s read: parameters, and `self`.
-    reads: HashSet<String>,
+    /// The parts of its `require`s.
+    parts: Vec<Part>,
 }
 
 /// Every function with a `require`, methods too, by definition: the
@@ -80,11 +84,11 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
         let Some(d) = k.checker.decl.get(&f.name.span.start) else {
             continue;
         };
-        let mut reads = HashSet::new();
-        for r in &f.requires {
-            names(r, &mut reads);
-        }
-        let params = f.params.iter().filter(|p| p.name.name != "self");
+        let params: Vec<_> = (f.params.iter())
+            .filter(|p| p.name.name != "self")
+            .map(|p| (p.name.name.clone(), p.default.is_some()))
+            .collect();
+        let names: Vec<String> = params.iter().map(|(n, _)| n.clone()).collect();
         out.insert(
             *d,
             StdContract {
@@ -97,10 +101,8 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
                 }),
                 decl: f.name.span.start,
                 owner,
-                params: params
-                    .map(|p| (p.name.name.clone(), p.default.is_some()))
-                    .collect(),
-                reads,
+                params,
+                parts: parts(&f.requires, &names, false),
             },
         );
     }
@@ -114,29 +116,8 @@ fn methods(items: &[Item]) -> impl Iterator<Item = &FnDecl> {
     })
 }
 
-/// The plain names `e` reads, and `self`; lambdas' own parameters too,
-/// which only makes the set larger than it need be.
-pub(super) fn names(e: &Expr, out: &mut HashSet<String>) {
-    struct Names<'o>(&'o mut HashSet<String>);
-    impl kavach_ast::visit::VisitMut for Names<'_> {
-        fn expr(&mut self, e: &mut Expr) {
-            match &e.kind {
-                ExprKind::Name(id) => {
-                    self.0.insert(id.name.clone());
-                }
-                ExprKind::SelfValue => {
-                    self.0.insert("self".to_string());
-                }
-                _ => {}
-            }
-            kavach_ast::visit::walk_expr(self, e);
-        }
-    }
-    kavach_ast::visit::VisitMut::expr(&mut Names(out), &mut e.clone());
-}
-
 impl Known<'_, '_> {
-    /// `e`, a call of a standard function whose `require`s read only
+    /// `e`, a call of a function with a part of a `require` that reads only
     /// known arguments: kept for the interpreter to check (spec 7.7).
     pub(super) fn std_call(&mut self, e: &Expr, callee: &Expr, args: &[Arg]) {
         let def = match &callee.kind {
@@ -189,7 +170,8 @@ impl Known<'_, '_> {
     }
 
     /// The call `e` of `c`, named `name`, on `receiver` with `args`, kept
-    /// for the interpreter when every value its `require`s read is known.
+    /// for the interpreter when a part of its `require`s reads only known
+    /// values.
     fn known_std_call(
         &mut self,
         e: &Expr,
@@ -206,47 +188,40 @@ impl Known<'_, '_> {
         {
             return;
         }
-        let receiver = match (c.reads.contains("self"), receiver) {
-            (false, _) => None,
-            (true, Some(r)) => match self.known_arg(r) {
-                Some(r) => Some(r),
-                None => return,
-            },
-            (true, None) => return,
+        let given = |param: &str, i: usize| {
+            let positional = args.iter().filter(|a| a.name.is_none()).nth(i);
+            let by_name = |a: &&Arg| a.name.as_ref().is_some_and(|n| n.name == param);
+            positional.or_else(|| args.iter().find(by_name))
         };
-        let mut given = Vec::new();
-        let positional = args.iter().filter(|a| a.name.is_none());
-        for ((name, _), a) in c.params.iter().zip(positional) {
-            given.push((name.as_str(), None, &a.value));
-        }
-        for a in args {
-            if let Some(n) = &a.name {
-                given.push((n.name.as_str(), Some(n.name.clone()), &a.value));
-            }
-        }
-        // Every parameter a `require` reads is given a known value, or
-        // left to its default.
-        let named: HashSet<&str> = given.iter().map(|(p, ..)| *p).collect();
-        if c.params
-            .iter()
-            .any(|(p, default)| !default && !named.contains(p.as_str()))
-        {
-            return;
-        }
         let mut out = Vec::new();
-        for (param, named, value) in given {
-            let read = c.reads.contains(param);
-            let known = match read {
-                true => match self.known_arg(value) {
-                    Some(v) => v,
-                    None => return,
-                },
-                false => Expr {
-                    kind: ExprKind::None,
-                    span: value.span,
-                },
+        // One left to its default is known: the interpreter reads it.
+        let mut known: HashMap<&str, KnownArg> = HashMap::new();
+        for (i, (param, default)) in c.params.iter().enumerate() {
+            let arg = match given(param, i) {
+                Some(a) => self.known_part(&a.value),
+                None if *default => KnownArg::Default,
+                None => return,
             };
-            out.push((named, known));
+            if let Some(a) = given(param, i) {
+                out.push((param.clone(), a.value.span, arg.clone()));
+            }
+            known.insert(param, arg);
+        }
+        let reads_self = c.parts.iter().any(|p| p.reads.contains("self"));
+        let receiver = receiver.filter(|_| reads_self);
+        let receiver = receiver.and_then(|r| self.known_arg(r));
+        if let Some(r) = &receiver {
+            known.insert("self", KnownArg::Value(r.clone()));
+        }
+        // The library's own defaults keep its `require`s.
+        let left_out =
+            |n: &String| c.module.is_some() && matches!(known.get(&**n), Some(KnownArg::Default));
+        let parts: Vec<Part> = (c.parts.iter())
+            .filter(|p| !p.reads.iter().all(left_out) && p.known(|n| known.get(n)))
+            .cloned()
+            .collect();
+        if parts.is_empty() {
+            return;
         }
         self.known_calls.push(KnownCheck::Call(KnownCall {
             span: e.span,
@@ -254,6 +229,7 @@ impl Known<'_, '_> {
             name,
             args: out,
             receiver,
+            parts,
         }));
     }
 

@@ -4,11 +4,15 @@
 
 use std.gpu
 
-fn main() uses Window {
-    const pixels: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255]
+// A parameter, so the length isn't known while compiling (7.7).
+fn show(pixels: [UInt8]) uses Window {
     const t = gpu.texture(2, 2, pixels) catch _ => {
         print("no GPU")
         return
     }
     print(t.width)
+}
+
+fn main() uses Window {
+    show([255, 0, 0, 255, 0, 255, 0, 255])
 }

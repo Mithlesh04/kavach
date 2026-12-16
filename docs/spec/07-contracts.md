@@ -199,7 +199,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
 
 ## 7.7 A call that always breaks a contract
 
-When the compiler knows what a call passes (the known values of 1.8), a call for which a `require` of the function is false is a compile error (`always-fails`, 13.6). A `require` that compares a parameter with a number needs only that parameter known; any other, every parameter it reads: one that compares two (`require low <= high`) or calls a function. It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked.
+When the compiler knows what a call passes (the known values of 1.8), a call for which a `require` of the function is false is a compile error (`always-fails`, 13.6). It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked, and a part needs only what it reads known: one that compares a parameter with a number, that parameter; one that compares two (`low <= high`) or calls a function, each of them. A part that reads a list only with `len()` or `is_empty()` needs only its length known: `[a, b]` breaks `require xs.len() >= 3`, whatever `a` and `b` are.
 
 ```kavach
 fn half(x: Int) -> Int
@@ -212,7 +212,7 @@ print(half(-4))     // error: this call always breaks `require x > 0` of `half`:
 ```
 
 - A literal default that the call leaves out is a known argument too: with `fn half(x: Int = -4)`, `half()` is the same error.
-- A method of the program's own is checked the same way: with `fn add(self, n: Int) require n > 0` on `Meter`, `meter.add(-4)` is the same error. A `require` that reads `self` is checked only while running.
+- A method of the program's own is checked the same way: with `fn add(self, n: Int) require n > 0` on `Meter`, `meter.add(-4)` is the same error. A part that reads `self` is checked only while running.
 - A generic function's own `require` that isn't such a comparison is checked only while running: its type may be known only for each call.
 - A call through a function value is checked only while running, even when the value is known: `const f = half`, then `f(-4)`, compiles and panics.
 
@@ -231,7 +231,7 @@ fn clamp_low(x: Int) -> Int
 
 A `for` over a range of known numbers passes its first and last values too, as in 1.8: `for i in -3..0 { half(i) }` is an error, with `i` as the first value that breaks the `require`.
 
-**The standard library's contracts** count too: a call of a standard function with a known value that breaks its `require` is a compile error, as for a program's own function. So are those that compare two parameters (`require until > from` of `random.int`, 14.15) or call a check of the library's own (`require level_fits(format, level)` of `compress.encode`, 14.21). Whatever a standard-library `require` calls, even `all` or `any` over a list, it is checked while compiling when every argument it reads is known (`key.categorical([1.0, -0.5])` is an error):
+**The standard library's contracts** count too: a call of a standard function with a known value that breaks its `require` is a compile error, as for a program's own function. So are those that compare two parameters (`require until > from` of `random.int`, 14.15) or call a check of the library's own (`require level_fits(format, level)` of `compress.encode`, 14.21). Whatever a part of a standard-library `require` calls, even `all` or `any` over a list, it is checked while compiling when every argument that part reads is known (`key.categorical([1.0, -0.5])` is an error):
 
 ```kavach
 const s = audio.sound([], 10, 1)                      // error: this call always breaks `require rate >= 1000` of `audio.sound`: `rate` is 10
@@ -244,7 +244,7 @@ print(test.is_close(a, b, ulps: -1))                  // error: always breaks `r
 
 - **A position or an index** outside a list whose length is known, or outside known text, and an item added to a list known to be full (2.2).
 - **Known text too long for its type**, `String<max: n>` (2.1).
-- **A record whose `invariant` known fields break** (7.3): `Account(balance: -5)`, `a with { balance: -5 }` and `a.balance = -5`. An invariant that also reads a field whose value isn't known is checked only while running. Under `try` or `catch` a broken invariant is an error value, so it is no compile error there.
+- **A record whose `invariant` known fields break** (7.3): `Account(balance: -5)`, `a with { balance: -5 }` and `a.balance = -5`. Its parts joined with `and` are each checked, as a `require`'s are, and a list field only counted needs only its length known. `self.balance` reads `balance`; any other use of `self`, such as `self.valid()`, needs every field known. A part that reads a field whose value isn't known is checked only while running. Under `try` or `catch` a broken invariant is an error value, so it is no compile error there.
 
 ```kavach
 type Account {

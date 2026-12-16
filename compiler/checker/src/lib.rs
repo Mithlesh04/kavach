@@ -198,7 +198,9 @@ mod written_whole;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
-pub use always_panics::{KnownCall, KnownCheck, KnownMake, results, widened};
+pub use always_panics::{
+    KnownArg, KnownCall, KnownCheck, KnownMake, Part, parts_of, results, widened,
+};
 pub use catalog::{changes_in_place, is_function, net_params, takes_out, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};

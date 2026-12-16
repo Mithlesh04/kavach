@@ -37,6 +37,15 @@ impl VisitMut for Mentions<'_, '_, '_> {
                 {
                     self.set.insert(d);
                 }
+                // `d["tea"] = 1` changes a dict's keys; `xs[0] = 1` keeps a
+                // list's length.
+                if let ExprKind::Index { base, .. } = &p.kind
+                    && let ExprKind::Name(id) = &base.kind
+                    && let Some(d) = self.def(id)
+                    && matches!(self.known.lets.get(&d), Some(Holds::Keys(_)))
+                {
+                    self.set.insert(d);
+                }
             }
         }
         walk_stmt(self, s);
@@ -135,6 +144,7 @@ impl Known<'_, '_> {
     /// `x = v` or `x op= v`, on a local: what the run would panic on, and
     /// what `x` is now.
     pub(super) fn assign(&mut self, s: &Stmt, target: &Expr, op: AssignOp, value: &Expr) {
+        target.places().iter().for_each(|p| self.key_set(p));
         // `(a, b) = (1, 127)` (spec 1.14): each name holds its item, when
         // known, as after `=`; every item is worked out before any is set.
         if let ExprKind::Tuple(places) = &target.kind {

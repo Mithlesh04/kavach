@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A call of a standard function whose `require`s read only arguments
-//! known while compiling (spec 7.7): its `require`s are worked out once,
-//! whatever they call, and one that is false is a compile error,
-//! `always-fails`. So is a record made from known fields that breaks an
-//! `invariant` (7.3). The checker picks the calls and the records
-//! (`KnownCheck`).
+//! A call with a part of a `require` that reads only arguments known
+//! while compiling (spec 7.7): the part is worked out once, whatever it
+//! calls, and one that is false is a compile error, `always-fails`. So is
+//! a record made from known fields that breaks an `invariant` (7.3). The
+//! checker picks the calls, the records and the parts (`KnownCheck`).
 
 use crate::interp::Interp;
-use crate::value::{Field, Flow, Value};
-use kavach_ast::{FnDecl, TypeBody};
-use kavach_checker::{KnownCheck, KnownMake};
+use crate::value::{Field, Value};
+use kavach_ast::{Expr, FnDecl, Span, TypeBody};
+use kavach_checker::{KnownArg, KnownCall, KnownCheck, KnownMake, Part, parts_of};
 use kavach_driver::{Message, Severity};
 use kavach_resolver::DefId;
 
@@ -21,70 +20,87 @@ const CHECK_STEPS: u64 = 1_000_000;
 
 impl<'a> Interp<'a> {
     pub(crate) fn broken_requires(&mut self) -> Vec<Message> {
-        let c = self.c;
         let mut out = Vec::new();
-        'calls: for check in &c.known_calls {
-            let call = match check {
-                KnownCheck::Call(call) => call,
-                KnownCheck::Make(made) => {
-                    out.extend(self.broken_record(made));
-                    continue;
-                }
-            };
-            let Some(f) = self.declared_at(call.callee) else {
-                continue;
-            };
-            let mut args = Vec::new();
-            for (name, e) in &call.args {
-                match self.eval(e) {
-                    Ok(v) => args.push((name.as_deref(), v)),
-                    Err(_) => continue 'calls,
-                }
-            }
-            // A method's known receiver: `1.seconds` in `1.seconds * n`.
-            let receiver = match &call.receiver {
-                Some(e) => match self.eval(e) {
-                    Ok(v) => Some(v),
-                    Err(_) => continue 'calls,
-                },
-                None => None,
-            };
-            self.steps = 0;
-            self.step_limit = Some(CHECK_STEPS);
-            // The numbers in a generic function's `require` are its `T`s.
-            let mut types = std::collections::HashMap::new();
-            self.types_at(call.span, &mut types);
-            self.next_generics = Some(types);
-            let scopes = self.enter_call(f, receiver, None);
-            let bound = self.bind_params(f, args, call.span);
-            self.fs_scopes.truncate(scopes);
-            self.frames.pop();
-            self.step_limit = None;
-            let Err(Flow::Panic(_, at)) = bound else {
-                continue;
-            };
-            let Some(broken) = f.requires.iter().find(|r| r.span == at) else {
-                continue;
-            };
-            let given = call.args.iter().map(|(_, e)| e);
-            let shown: Vec<String> = (call.receiver.iter().chain(given))
-                .filter(|e| !matches!(e.kind, kavach_ast::ExprKind::None))
-                .map(|e| format!("`{}`", self.text(e.span)))
-                .collect();
-            let text = format!(
-                "this call always breaks `require {}` of `{}`, from its known arguments {} (spec 7.7)",
-                self.text(broken.span),
-                call.name,
-                shown.join(", ")
-            );
-            out.push(Message {
-                severity: Severity::Error,
-                code: "always-fails",
-                text,
-                span: call.span,
+        for check in &self.c.known_calls {
+            out.extend(match check {
+                KnownCheck::Call(call) => self.broken_call(call),
+                KnownCheck::Make(made) => self.broken_record(made),
             });
         }
         out
+    }
+
+    /// The first part of a known call's `require`s that is false.
+    fn broken_call(&mut self, call: &'a KnownCall) -> Option<Message> {
+        let f = self.declared_at(call.callee)?;
+        // A method's known receiver: `1.seconds` in `1.seconds * n`.
+        let receiver = match &call.receiver {
+            Some(e) => Some(self.eval(e).ok()?),
+            None => None,
+        };
+        let mut values = Vec::new();
+        for p in f.params.iter().filter(|p| p.name.name != "self") {
+            let given = call.args.iter().find(|(n, ..)| *n == p.name.name);
+            let read = call.parts.iter().any(|x| x.reads.contains(&p.name.name));
+            let value = match (given, &p.default) {
+                _ if !read => continue,
+                (Some((.., a)), _) => self.given_value(a)?,
+                (None, Some(d)) => self.eval(d).ok()?,
+                (None, None) => return None,
+            };
+            values.push((*self.decl.get(&p.name.span.start)?, value));
+        }
+        // The numbers in a generic function's `require` are its `T`s.
+        let mut types = std::collections::HashMap::new();
+        self.types_at(call.span, &mut types);
+        self.next_generics = Some(types);
+        let scopes = self.enter_call(f, receiver, None);
+        self.frame().vars.extend(values);
+        let broken = self.false_part(&call.parts, &f.requires);
+        self.fs_scopes.truncate(scopes);
+        self.frames.pop();
+        let (part, e) = broken?;
+        let given = (call.args.iter())
+            .filter(|(n, ..)| part.reads.contains(n))
+            .map(|(_, at, _)| *at);
+        let receiver = call.receiver.iter().filter(|_| part.reads.contains("self"));
+        let shown: Vec<String> = (receiver.map(|e| e.span).chain(given))
+            .map(|at| format!("`{}`", self.text(at)))
+            .collect();
+        let text = format!(
+            "this call always breaks `require {}` of `{}`, from its known arguments {} (spec 7.7)",
+            self.text(e.span),
+            call.name,
+            shown.join(", ")
+        );
+        Some(always_fails(text, call.span))
+    }
+
+    /// The first of `parts`, some of those of `contracts`, that is false.
+    fn false_part(
+        &mut self,
+        parts: &'a [Part],
+        contracts: &'a [Expr],
+    ) -> Option<(&'a Part, &'a Expr)> {
+        let all = parts_of(contracts);
+        self.steps = 0;
+        self.step_limit = Some(CHECK_STEPS);
+        let broken = parts.iter().find_map(|p| {
+            let e = *all.get(p.place)?;
+            matches!(self.eval(e), Ok(Value::Bool(false))).then_some((p, e))
+        });
+        self.step_limit = None;
+        broken
+    }
+
+    /// What is known of an argument or a field: its value, or a list of
+    /// as many items, which a contract only counts.
+    fn given_value(&mut self, a: &'a KnownArg) -> Option<Value<'a>> {
+        match a {
+            KnownArg::Value(e) => self.eval(e).ok(),
+            KnownArg::Len(n) => Some(Value::List(std::rc::Rc::new(vec![Value::None; *n].into()))),
+            KnownArg::Default | KnownArg::Unknown => None,
+        }
     }
 
     /// The first of a known record's invariants that is false (spec 7.3).
@@ -93,26 +109,33 @@ impl<'a> Interp<'a> {
             return None;
         };
         let mut fields = Vec::new();
-        for (name, e) in &made.fields {
-            fields.push(Field::plain(name, self.eval(e).ok()?));
+        for (name, a) in &made.fields {
+            let value = match a {
+                // No part of `made` reads it.
+                KnownArg::Unknown => Value::Unit,
+                a => self.given_value(a)?,
+            };
+            fields.push(Field::plain(name, value));
         }
-        self.invariant_fields.push(fields.clone());
-        self.steps = 0;
-        self.step_limit = Some(CHECK_STEPS);
-        let mut broken = None;
-        for (i, reads) in &made.invariants {
-            let inv = r.invariants.get(*i)?;
-            if let Ok(Value::Bool(false)) = self.eval(inv) {
-                broken = Some((inv, reads));
-                break;
-            }
-        }
-        self.step_limit = None;
-        self.invariant_fields.pop();
-        let (inv, reads) = broken?;
-        let shown: Vec<String> = (fields.iter())
-            .filter(|f| reads.contains(&*f.name))
-            .map(|f| format!("`{}` is {}", f.name, f.value.display_code()))
+        let record = Value::Record {
+            def: made.record,
+            name: self.c.resolution.defs[made.record].name.as_str().into(),
+            fields: fields.clone(),
+            args: None,
+            life: None,
+        };
+        let outer = self.enter_invariant(&record);
+        let broken = self.false_part(&made.parts, &r.invariants);
+        self.leave_invariant(outer);
+        let (part, inv) = broken?;
+        let all = part.reads.contains("self");
+        let shown: Vec<String> = (made.fields.iter().zip(&fields))
+            .filter(|((name, _), _)| all || part.reads.contains(name))
+            .map(|((name, a), f)| match a {
+                KnownArg::Len(1) => format!("`{name}` has 1 item"),
+                KnownArg::Len(n) => format!("`{name}` has {n} items"),
+                _ => format!("`{name}` is {}", f.value.display_code()),
+            })
             .collect();
         let text = format!(
             "this always breaks `invariant {}` of `{}`, from its known fields: {} (spec 7.7)",
@@ -120,12 +143,7 @@ impl<'a> Interp<'a> {
             self.c.resolution.defs[made.record].name,
             shown.join(", ")
         );
-        Some(Message {
-            severity: Severity::Error,
-            code: "always-fails",
-            text,
-            span: made.span,
-        })
+        Some(always_fails(text, made.span))
     }
 
     /// The function `def` names: a type's own, kept once it is asked for
@@ -148,5 +166,14 @@ impl<'a> Interp<'a> {
         (self.fns.values().chain(methods))
             .find(|f| f.name.span.start == start)
             .copied()
+    }
+}
+
+fn always_fails(text: String, span: Span) -> Message {
+    Message {
+        severity: Severity::Error,
+        code: "always-fails",
+        text,
+        span,
     }
 }

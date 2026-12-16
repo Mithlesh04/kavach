@@ -361,7 +361,7 @@ impl<'a> Interp<'a> {
             consts_busy: Default::default(),
             frames: vec![frame],
             result: Vec::new(),
-            invariant_fields: Vec::new(),
+            invariant_of: Vec::new(),
             emptying: false,
             read_places: Vec::new(),
             held_receiver: None,

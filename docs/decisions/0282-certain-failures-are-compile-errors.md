@@ -20,7 +20,7 @@ Arithmetic, an index and a contract that always fail from known values were comp
 
 - A program that reached such a line only in a branch that never ran, with a `const` the branch's test names, now compiles.
 - A test of a panic passes the value through a parameter.
-- Still found only while running: a key missing from a known dict, an invariant that reads `self`, and a contract that reads a part of a value that isn't known whole, such as the length of a list with an unknown item.
+- Still found only while running: a key missing from a known dict, an invariant that reads `self`, and a contract that reads a part of a value that isn't known whole, such as the length of a list with an unknown item. Built on 2026-12-16: those three are compile errors too (1.8, 7.7).
 
 ## Alternatives considered
 

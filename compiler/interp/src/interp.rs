@@ -7,7 +7,7 @@
 //! `main` and tests, are in `run.rs`.
 
 use crate::files::ReadPlace;
-use crate::value::{Field, Flow, Value};
+use crate::value::{Flow, Value};
 use kavach_ast::*;
 use kavach_checker::Prim;
 use kavach_driver::Compiled;
@@ -78,7 +78,7 @@ pub(crate) struct Interp<'a> {
     /// `result` while checking `ensure` (spec 7.2).
     pub(crate) result: Vec<Value<'a>>,
     /// The record whose `invariant` is being checked (spec 7.3).
-    pub(crate) invariant_fields: Vec<Vec<Field<'a>>>,
+    pub(crate) invariant_of: Vec<Value<'a>>,
     /// A place is emptied for a moment while its list changes in place:
     /// invariants are checked when the list is put back (spec 7.3).
     pub(crate) emptying: bool,
@@ -247,7 +247,7 @@ impl<'a> Interp<'a> {
                 site: None,
             }],
             result: Vec::new(),
-            invariant_fields: Vec::new(),
+            invariant_of: Vec::new(),
             emptying: false,
             read_places: Vec::new(),
             held_receiver: None,

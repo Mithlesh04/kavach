@@ -1,0 +1,39 @@
+// Rule: A part of a `require`, between two `and`s, that known arguments break is a compile error, whatever it compares or calls, when the other parts read values that aren't known.
+// Spec: 7.7
+// expect compile error
+
+use std.video
+
+fn even(n: Int) -> Bool {
+    n % 2 == 0
+}
+
+type Meter {
+    total: Int
+
+    fn add(self, n: Int) -> Int
+        require self.total > 0 and even(n)
+    {
+        self.total + n
+    }
+}
+
+fn seats(rows: Int, width: Int) -> Int
+    require width > 0 and (rows == 1 or rows == 4)
+    require rows < width or width == 2
+{
+    rows * width
+}
+
+fn opened(height: Int, meter: Meter) {
+    print(meter.add(3))         // error: from its known arguments `3`
+    print(meter.add(4))
+    print(seats(3, height))     // error: from its known arguments `3`
+    print(seats(4, height))
+    const e = video.encoder(1081, height, 30) catch _ => return     // error: from its known arguments `1081`
+    print(e.width)
+}
+
+fn main() {
+    opened(1080, Meter(total: 1))
+}

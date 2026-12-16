@@ -1,0 +1,30 @@
+// Rule: `.unwrap()` on what a dict gives for a key it is known not to have is a compile error; a change whose key isn't known, or that may not run, leaves the dict's keys unknown.
+// Spec: 1.8, 7.7
+// expect compile error
+
+const prices = {"soda": 3, "tea": 2}
+
+fn opened(word: String, go: Bool) {
+    print(prices["milk"].unwrap())      // error: `.unwrap()` on `none`
+    const juice = prices["juice"]
+    print(juice.unwrap())               // error: `.unwrap()` on `none`
+    let seats = {1: "Anna"}
+    print(seats[2].unwrap())            // error: `.unwrap()` on `none`
+    seats[2] = "Liam"
+    print(seats[2].unwrap())
+    seats.remove(2)
+    print(seats[2].unwrap())
+    let stock = {"a": 1}
+    stock[word] = 4
+    print(stock["b"].unwrap())
+    let later = {"a": 1}
+    if go {
+        later["b"] = 2
+    }
+    print(later["b"].unwrap())
+    print(prices["milk"] ?? 0)
+}
+
+fn main() {
+    opened("b", true)
+}

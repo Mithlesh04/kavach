@@ -173,11 +173,13 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/always_panics/walk.rs` | The walk that finds them: what is known at each place, and nothing of what a test asks about in the code it decides about (spec 7.7) |
 | `src/always_panics/lists.rs` | Lists whose length is known: an index or a position outside one, an item added to a full one (spec 1.8, 2.2) |
 | `src/always_panics/lost_fractions.rs` | Warnings about a fraction a division loses before it is used: `Float(a / b)`, and `net * (vat / 100)` in a `Decimal` with places (spec 1.8) |
+| `src/always_panics/dicts.rs` | Dicts whose keys are known: `.unwrap()` on a key one doesn't have (spec 1.8) |
 | `src/always_panics/texts.rs` | Known text: too long for its `String<max: n>`, or indexed past its end (spec 2.1, 2.19) |
 | `src/always_panics/makes.rs` | Records made or changed with known fields that break an `invariant`, which the interpreter works out (spec 7.3, 7.7) |
 | `src/always_panics/powers.rs` | A unary `-`, `**` or a shift of known values that always panics, as `-low` with `low: Int8 = -128` or `1 << 64` (spec 1.8) |
 | `src/always_panics/rounds.rs` | A `for` over a range the compiler knows: its body sees each round's value, so a round that always panics is found (spec 1.8) |
 | `src/always_panics/contracts.rs` | A call that always breaks a `require`, or a value that always breaks an `ensure` (spec 7.7) |
+| `src/always_panics/reads.rs` | What each part of a contract reads, and whether it is known: a value, or a list's length (spec 7.7) |
 | `src/always_panics/builtin_requires.rs` | A call that always breaks the `require` of a built-in the runtime keeps, as `gpu.run`'s count, from a table (spec 7.7) |
 | `src/unwraps.rs` | A warning for `.unwrap()` outside tests (spec 2.7) |
 | `src/written_keys.rs` | A warning for a key, a password or a token written in the program and given to the standard library (spec 8.7) |

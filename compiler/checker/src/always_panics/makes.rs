@@ -6,15 +6,16 @@
 //! 7.7): `Account(balance: -5)`, `a with { balance: -5 }` and `a.balance =
 //! -5`. Whatever the invariant calls, the interpreter works it out once
 //! the program is checked (`kavach_interp::check_literals`), as it does a
-//! standard function's `require`: the checker picks the invariants whose
-//! fields are all known. A record made under `try` or `catch` fails with
+//! standard function's `require`: the checker picks the parts of the
+//! invariants whose fields are all known. A record made under `try` or `catch` fails with
 //! an `InvariantError` instead, so it isn't one.
 
+use super::reads::{KnownArg, Part, parts};
 use super::{Known, KnownCall};
 use crate::ty::Ty;
 use kavach_ast::*;
 use kavach_resolver::DefId;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// What the interpreter checks once the program is checked.
 #[derive(Clone, Debug)]
@@ -30,18 +31,16 @@ pub struct KnownMake {
     pub span: Span,
     pub record: DefId,
     /// The known fields, by name.
-    pub fields: Vec<(String, Expr)>,
-    /// The invariants that read only those, by their place in the type,
-    /// with the fields each reads.
-    pub invariants: Vec<(usize, HashSet<String>)>,
+    pub fields: Vec<(String, KnownArg)>,
+    /// The parts of the invariants that read only those.
+    pub parts: Vec<Part>,
 }
 
 /// A record with an `invariant`.
 pub(super) struct Record {
     /// Its fields in order, with their defaults.
     fields: Vec<(String, Option<Expr>)>,
-    /// The fields each invariant reads; `None` for one that reads `self`.
-    reads: Vec<Option<HashSet<String>>>,
+    parts: Vec<Part>,
 }
 
 /// The records with an `invariant`, by definition.
@@ -61,15 +60,9 @@ pub(super) fn records(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, Record> 
         let fields: Vec<_> = (r.fields.iter())
             .map(|f| (f.name.name.clone(), f.default.clone()))
             .collect();
-        let reads = |inv: &Expr| {
-            let mut names = HashSet::new();
-            super::std_contracts::names(inv, &mut names);
-            let whole = names.contains("self");
-            names.retain(|n| fields.iter().any(|(f, _)| f == n));
-            (!whole).then_some(names)
-        };
-        let reads = r.invariants.iter().map(reads).collect();
-        out.insert(*d, Record { fields, reads });
+        let names: Vec<String> = fields.iter().map(|(n, _)| n.clone()).collect();
+        let parts = parts(&r.invariants, &names, true);
+        out.insert(*d, Record { fields, parts });
     }
     out
 }
@@ -98,9 +91,8 @@ impl Known<'_, '_> {
         let mut known = Vec::new();
         for (name, default) in &r.fields {
             let value = given.get(name).copied().or(default.as_ref());
-            if let Some(v) = value.and_then(|v| self.known_arg(v)) {
-                known.push((name.clone(), v));
-            }
+            let arg = value.map_or(KnownArg::Unknown, |v| self.known_part(v));
+            known.push((name.clone(), arg));
         }
         self.check_record(e.span, d, known);
     }
@@ -113,12 +105,12 @@ impl Known<'_, '_> {
         };
         let d = *d;
         let known = (set.iter())
-            .filter_map(|(name, v)| Some((name.name.clone(), self.known_arg(v)?)))
+            .map(|(name, v)| (name.name.clone(), self.known_part(v)))
             .collect();
         self.check_record(span, d, known);
     }
 
-    fn check_record(&mut self, span: Span, record: DefId, fields: Vec<(String, Expr)>) {
+    fn check_record(&mut self, span: Span, record: DefId, fields: Vec<(String, KnownArg)>) {
         let Some(r) = self.records.get(&record) else {
             return;
         };
@@ -129,19 +121,26 @@ impl Known<'_, '_> {
         ) {
             return;
         }
-        let known = |n: &String| fields.iter().any(|(f, _)| f == n);
-        let invariants: Vec<_> = (r.reads.iter().enumerate())
-            .filter_map(|(i, reads)| Some((i, reads.as_ref()?.clone())))
-            .filter(|(_, names)| !names.is_empty() && names.iter().all(known))
+        let field = |n: &str| fields.iter().find(|(f, _)| f == n).map(|(_, v)| v);
+        // `self.valid()` may read any field.
+        let whole = (r.fields.iter()).all(|(f, _)| matches!(field(f), Some(KnownArg::Value(_))));
+        let record_itself = whole.then_some(KnownArg::Default);
+        let known = |n: &str| match n {
+            "self" => record_itself.as_ref(),
+            n => field(n),
+        };
+        let parts: Vec<Part> = (r.parts.iter())
+            .filter(|p| !p.reads.is_empty() && p.known(known))
+            .cloned()
             .collect();
-        if invariants.is_empty() {
+        if parts.is_empty() {
             return;
         }
         self.known_calls.push(KnownCheck::Make(KnownMake {
             span,
             record,
             fields,
-            invariants,
+            parts,
         }));
     }
 }

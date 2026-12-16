@@ -1,0 +1,47 @@
+// Rule: `self` in an invariant is the record being checked: its fields, its methods, and inside a lambda, also when the record is made inside another type's method.
+// Spec: 7.3
+// expect output: Basket(items: [1], name: "Anna", most: 2)
+// expect output: Basket(items: [4], name: "soda", most: 2)
+// expect output: invariant of `Basket` failed: self.named()
+// expect output: Basket(items: [5, 2], name: "Liam", most: 2)
+// expect panic: contract failed: invariant self.items.len() <= self.most
+
+type Basket {
+    items: [Int]
+    name: String
+    most: Int = 2
+
+    invariant self.items.len() <= self.most
+    invariant self.named()
+    invariant items.all(x => x < self.most * 100)
+
+    fn named(self) -> Bool {
+        self.name != ""
+    }
+}
+
+type Crate {
+    items: [String]
+
+    fn basket(self, n: Int) -> Basket {
+        Basket(items: [n], name: self.items[0])
+    }
+}
+
+fn made(n: Int, name: String) -> String {
+    const b = Basket(items: [n], name: name) catch e => {
+        return `{e}`
+    }
+    `{b}`
+}
+
+fn main() {
+    print(made(1, "Anna"))
+    print(Crate(items: ["soda", "tea", "milk"]).basket(4))
+    print(made(1, ""))
+    let b = Basket(items: [3, 2], name: "Liam")
+    b.items[0] = 5
+    print(b)
+    b.items.push(6)
+    print("never")
+}

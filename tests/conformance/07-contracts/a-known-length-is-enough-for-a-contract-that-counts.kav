@@ -1,0 +1,37 @@
+// Rule: A part of a `require` or an `invariant` that reads a list only for its length is checked while compiling when the length is known, whatever the items are.
+// Spec: 7.7, 1.8
+// expect compile error
+
+use std.audio
+
+type Crate {
+    items: [String]
+    most: Int = 2
+
+    invariant items.len() <= most
+    invariant not items.is_empty()
+}
+
+fn middle(xs: [Int]) -> Int
+    require xs.len() >= 3
+{
+    xs[xs.len() / 2]
+}
+
+fn opened(a: Int, loud: Float32, word: String) {
+    print(middle([a, a]))           // error: from its known arguments `[a, a]`
+    let two = [a]
+    two.push(7)
+    print(middle(two))              // error: from its known arguments `two`
+    two.push(8)
+    print(middle(two))
+    print(audio.sound([loud, loud, loud], 48_000, 2).rate)      // error: from its known arguments `[loud, loud, loud]`, `2`
+    const full = Crate(items: [word, word, word])       // error: from its known fields: `items` has 3 items, `most` is 2
+    const none_in = Crate(items: [])            // error: from its known fields: `items` is []
+    const fits = Crate(items: [word, word, word], most: 3)
+    print(full, none_in, fits)
+}
+
+fn main() {
+    opened(1, 0.5, "soda")
+}

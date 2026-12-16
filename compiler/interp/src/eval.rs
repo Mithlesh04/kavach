@@ -162,6 +162,8 @@ impl<'a> Interp<'a> {
                 .frames
                 .last()
                 .and_then(|f| f.self_value.clone())
+                // In an invariant, the record it is about (spec 7.3).
+                .or_else(|| self.invariant_of.last().cloned())
                 .unwrap_or(Value::Unit)),
             ExprKind::It => Ok(self
                 .frames

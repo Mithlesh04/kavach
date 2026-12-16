@@ -134,6 +134,8 @@ enum Holds {
     Exact(numbers::Exact),
     /// A list, by how many items it has (`lists.rs`).
     List(usize),
+    /// A dict, by its keys (`dicts.rs`).
+    Keys(Vec<String>),
     /// Text (`texts.rs`).
     Text(String),
     Nothing,
@@ -143,13 +145,14 @@ impl Holds {
     fn whole(&self) -> Option<&BigInt> {
         match self {
             Holds::Whole(n) => Some(n),
-            Holds::Exact(_) | Holds::List(_) | Holds::Text(_) | Holds::Nothing => None,
+            _ => None,
         }
     }
 }
 
 mod builtin_requires;
 mod contracts;
+mod dicts;
 pub(crate) mod help;
 mod lets;
 mod lists;
@@ -157,6 +160,7 @@ mod lost_fractions;
 mod makes;
 mod numbers;
 mod powers;
+mod reads;
 mod rounds;
 mod std_contracts;
 mod texts;
@@ -165,6 +169,7 @@ mod walk;
 use help::Written;
 pub use makes::{KnownCheck, KnownMake};
 pub(crate) use numbers::{compare as compare_exact, parse as exact};
+pub use reads::{KnownArg, Part, parts_of};
 pub use std_contracts::KnownCall;
 pub use {contracts::results, help::widened};
 
@@ -204,7 +209,7 @@ impl Known<'_, '_> {
     }
 
     /// What `e` holds when the compiler knows it: a whole number as
-    /// `value` gives it, a list's length, text, or `none`.
+    /// `value` gives it, a list's length, a dict's keys, text, or `none`.
     fn holds(&self, e: &Expr) -> Option<Holds> {
         if self.is_none(e) {
             return Some(Holds::Nothing);
@@ -212,6 +217,7 @@ impl Known<'_, '_> {
         (self.value(e).map(Holds::Whole))
             .or_else(|| self.decimal_literal(e))
             .or_else(|| self.list_len(e).map(Holds::List))
+            .or_else(|| self.dict_keys(e).map(Holds::Keys))
             .or_else(|| self.text(e).map(Holds::Text))
     }
 
@@ -226,6 +232,7 @@ impl Known<'_, '_> {
                 let known = self.consts.get(d).or_else(|| self.lets.get(d));
                 matches!(known, Some(Holds::Nothing))
             }
+            ExprKind::Index { base, index } => self.missing_key(base, index),
             _ => false,
         }
     }

@@ -31,11 +31,12 @@ impl<'a> Interp<'a> {
                 }
             }
             DefKind::Result => Ok(self.result.last().cloned().unwrap_or(Value::Unit)),
-            DefKind::Field => Ok(self
-                .invariant_fields
-                .last()
-                .and_then(|fs| fs.iter().find(|f| *f.name == *id.name))
-                .map_or(Value::Unit, |f| f.value.clone())),
+            DefKind::Field => Ok(match self.invariant_of.last() {
+                Some(Value::Record { fields, .. }) => (fields.iter())
+                    .find(|f| *f.name == *id.name)
+                    .map_or(Value::Unit, |f| f.value.clone()),
+                _ => Value::Unit,
+            }),
             // A C variable's address (spec 10.7) is native code's.
             DefKind::Fn if self.fns.get(&def).is_some_and(|f| f.c_variable) => {
                 self.reached_c = true;

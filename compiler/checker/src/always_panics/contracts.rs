@@ -361,7 +361,7 @@ fn show(e: &Expr) -> String {
 }
 
 /// The parts of `e` joined with `and`.
-fn conjuncts<'e>(e: &'e Expr, out: &mut Vec<&'e Expr>) {
+pub(super) fn conjuncts<'e>(e: &'e Expr, out: &mut Vec<&'e Expr>) {
     match &e.kind {
         ExprKind::Binary(BinaryOp::And, l, r) => {
             conjuncts(l, out);

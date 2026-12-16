@@ -2,12 +2,16 @@
 // Spec: 14.7
 // expect test fail
 
+// Not known while compiling, so the panic is the run's (7.7).
+fn names(known: [String]) -> [String] {
+    known
+}
+
 type Color: Sample {
     name: String
 
     fn sample(gen: Gen) -> Color {
-        const names: [String] = []
-        Color(name: gen.pick(names))
+        Color(name: gen.pick(names([])))
     }
 }
 

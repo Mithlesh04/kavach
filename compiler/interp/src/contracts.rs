@@ -32,7 +32,7 @@ impl<'a> Interp<'a> {
         if self.emptying {
             return Ok(());
         }
-        let Value::Record { def, fields, .. } = value else {
+        let Value::Record { def, .. } = value else {
             return Ok(());
         };
         let Some(TypeBody::Record(r)) = self.records.get(def).map(|t| &t.body) else {
@@ -41,7 +41,7 @@ impl<'a> Interp<'a> {
         if r.invariants.is_empty() {
             return Ok(());
         }
-        self.invariant_fields.push(fields.clone());
+        let outer_self = self.enter_invariant(value);
         // A generic type's parameters, its number parameters too, from the
         // checked type of the value made at `span` (spec 2.9, 7.3).
         let mut params = self.params_of(value);
@@ -51,19 +51,9 @@ impl<'a> Interp<'a> {
         {
             params.extend(self.type_params(*d, args));
         }
-        let outer = self.be_self(Some(value.clone()));
         let result = self.knowing(params, |i| i.broken_by(r, *def, span));
-        self.be_self(outer);
-        self.invariant_fields.pop();
+        self.leave_invariant(outer_self);
         result
-    }
-
-    /// Makes `value` the `self` of the code running, and gives the one it
-    /// was: in an invariant, `self` is the record checked (spec 7.3), also
-    /// where a method of another value made it.
-    fn be_self(&mut self, value: Option<Value<'a>>) -> Option<Value<'a>> {
-        let frame = self.frames.last_mut()?;
-        std::mem::replace(&mut frame.self_value, value)
     }
 
     /// The first invariant of `r`, the record `def`, that the fields being
@@ -93,19 +83,34 @@ impl<'a> Interp<'a> {
             })
     }
 
+    /// Before an `invariant` of `record` is worked out: its names and
+    /// `self` mean that record, not the code's around it. Gives that
+    /// code's `self`, for `leave_invariant`.
+    pub(crate) fn enter_invariant(&mut self, record: &Value<'a>) -> Option<Value<'a>> {
+        self.invariant_of.push(record.clone());
+        let frame = self.frames.last_mut()?;
+        frame.self_value.replace(record.clone())
+    }
+
+    pub(crate) fn leave_invariant(&mut self, outer: Option<Value<'a>>) {
+        self.invariant_of.pop();
+        if let Some(frame) = self.frames.last_mut() {
+            frame.self_value = outer;
+        }
+    }
+
     /// The texts of the invariants record `value` breaks, for decoding
     /// (spec 2.12): there a broken one is a problem, not a panic.
     pub(crate) fn broken_invariants(&mut self, value: &Value<'a>) -> Result<Vec<String>, Flow<'a>> {
-        let Value::Record { def, fields, .. } = value else {
+        let Value::Record { def, .. } = value else {
             return Ok(Vec::new());
         };
         let Some(TypeBody::Record(r)) = self.records.get(def).map(|t| &t.body) else {
             return Ok(Vec::new());
         };
         let mut broken = Vec::new();
-        self.invariant_fields.push(fields.clone());
-        let outer = self.be_self(Some(value.clone()));
         let params = self.params_of(value);
+        let outer = self.enter_invariant(value);
         let result = (r.invariants.iter()).try_for_each(|inv| {
             if !matches!(
                 self.knowing(params.clone(), |i| i.eval(inv))?,
@@ -115,8 +120,7 @@ impl<'a> Interp<'a> {
             }
             Ok(())
         });
-        self.be_self(outer);
-        self.invariant_fields.pop();
+        self.leave_invariant(outer);
         result.map(|()| broken)
     }
 }

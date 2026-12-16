@@ -194,7 +194,8 @@ impl Known<'_, '_> {
     }
 
     /// After `xs.push(x)` and the other methods that change a list held
-    /// in a `let`: its new length, or that it is known no more.
+    /// in a `let`: its new length, or that it is known no more, as a
+    /// dict's keys are after a method that changes it.
     pub(super) fn list_changed(&mut self, callee: &Expr, args: &[Arg]) {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return;
@@ -205,8 +206,13 @@ impl Known<'_, '_> {
         let Some(d) = self.checker.res.uses.get(&id.span.start).copied() else {
             return;
         };
-        let Some(Holds::List(len)) = self.lets.get(&d) else {
-            return;
+        let len = match self.lets.get(&d) {
+            Some(Holds::List(len)) => len,
+            Some(Holds::Keys(_)) if kavach_kir::catalog::changes("Map", &name.name) => {
+                self.lets.remove(&d);
+                return;
+            }
+            _ => return,
         };
         let len = match name.name.as_str() {
             "push" | "insert" => Some(len + 1),
