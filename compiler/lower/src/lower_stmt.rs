@@ -433,6 +433,7 @@ impl<'a> Lowerer<'a> {
 
     /// An expression used as a statement.
     pub(crate) fn expr_stmt(&mut self, e: &'a ast::Expr, out: &mut Vec<Stmt>) -> Lowered<()> {
+        let e = self.changing_call(e);
         match &e.kind {
             // `return print(e)` in a function that gives nothing: the call
             // as a statement, then a plain `return`.

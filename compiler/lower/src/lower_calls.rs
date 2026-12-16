@@ -395,6 +395,21 @@ impl<'a> Lowerer<'a> {
                 && !kavach_checker::takes_out(t, &name.name)
         })
     }
+
+    /// The call in `xs.push(3) catch e => print(e)` or `try xs.push(3)`:
+    /// it can't fail, as the compiler warns (spec 5.2), so it is the whole
+    /// statement, and changes `xs` as it does alone. Any other `e` is
+    /// itself.
+    pub(crate) fn changing_call(&self, e: &'a ast::Expr) -> &'a ast::Expr {
+        let mut call = e;
+        while let ExprKind::Try { expr, .. } | ExprKind::Catch { expr, .. } = &call.kind {
+            call = expr;
+        }
+        match &call.kind {
+            ExprKind::Call { callee, .. } if self.is_mutating_call(callee) => call,
+            _ => e,
+        }
+    }
 }
 
 /// The name `extend` uses for a scalar type.

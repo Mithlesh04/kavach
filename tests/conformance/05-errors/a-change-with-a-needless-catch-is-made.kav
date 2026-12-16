@@ -1,0 +1,29 @@
+// Rule: A method that changes a value and can't fail changes it under a `try` or a `catch` too: the two do nothing there, as the warning says.
+// Spec: 5.2, 5.3
+// expect warning
+// expect output: [1, 3] [0, 1]
+// expect output: {"tea": 2} [5, 6]
+
+fn put(inout xs: [Int]) ! Error {
+    try xs.insert(0, 0)
+    if xs.len() > 9 { fail "too many" }
+}
+
+type Shelf {
+    items: [Int]
+}
+
+fn main() {
+    let xs: [Int]<max: 3> = [1]
+    xs.push(3) catch e => print(e)
+    let ys = [1]
+    put(ys) catch e => print(e)
+    print(xs, ys)
+    let stock: {String: Int} = {"tea": 2, "soda": 1}
+    stock.remove("soda") catch _ => {}
+    let shelf = Shelf(items: [5])
+    shelf.items.push(6) catch e => {
+        print(e)
+    }
+    print(stock, shelf.items)
+}
