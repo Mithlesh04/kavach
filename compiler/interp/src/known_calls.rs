@@ -90,11 +90,7 @@ impl<'a> Interp<'a> {
         };
         let mut fields = Vec::new();
         for (name, e) in &made.fields {
-            fields.push(Field {
-                name: name.as_str().into(),
-                value: self.eval(e).ok()?,
-                secret: false,
-            });
+            fields.push(Field::plain(name, self.eval(e).ok()?));
         }
         self.invariant_fields.push(fields.clone());
         self.steps = 0;
