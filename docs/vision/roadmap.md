@@ -29,6 +29,14 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 
 **Exit test:** examples 01–04 run and pass `kavach test` with no hand-written test files; conformance tests for chapters 1–7 pass.
 
+## v1.0: Stability promise
+
+- Spec frozen for edition 1; backward compatibility promise from here on
+- Changes after this only through [editions](../spec/10-modules-and-packages/08-editions.md)
+- Governance moves to an independent foundation
+
+**What 1.0 covers** (a maintainer, 2026-12-16): the language, the standard library and the tools of Phase 1, and what Phase 2 has built by then (agents, capabilities, async I/O, C interop, the editor tools, GPU compute, boards), on Windows and Linux (x86-64). It ships when the [to-do](todo.md#now-one-queue-in-this-order)'s queue is done. What is left of Phase 2 with its exit test, the speed targets, the package registry, macOS and the rest of Phases 3 and 4 belong to version 2.0.
+
 ## Phase 2: Agents (the "wow" release)
 
 **Status (2026-11-01), the phase under way now:** agents work end to end, in the interpreter and in native code: capabilities, `can`, `limit`, `approve`, `ask<T>` with `std.ai`, the modes, `--dry-run`, the audit log, secrets, and limit totals kept across restarts ([refund example](../../examples/05-refund-bot/README.md)). Durable handlers work in both too: a journal, and events a crash cut short finish when the agent starts again ([decision 0025](../decisions/0025-agents-resume-by-replaying-a-journal.md)). Approvals wait across restarts, answered with `kavach approve` or in code ([decision 0072](../decisions/0072-approvals-that-wait-across-restarts.md), spec 8.3).
@@ -75,8 +83,6 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Static contract proving (SMT solver) for critical code
 - Security audit by an outside firm
 
-## v1.0: Stability promise
+## v2.0: Fast everywhere
 
-- Spec frozen for edition 1; backward compatibility promise from here on
-- Changes after this only through [editions](../spec/10-modules-and-packages/08-editions.md)
-- Governance moves to an independent foundation
+What is left of Phase 2, Phases 3 and 4, and the speed targets ([to-do](todo.md#for-version-20-phase-2-speed-then-phases-3-and-4)). Work on them starts after 1.0. What they add fits the promise of 1.0, or comes through an [edition](../spec/10-modules-and-packages/08-editions.md).
