@@ -178,7 +178,14 @@ impl Lowerer<'_> {
             "div_floor" => divided(self, ast::BinaryOp::Div),
             _ => self.zero_of(t, line),
         };
-        let r = divided(self, ast::BinaryOp::Rem);
+        // The quotient's remainder may be out of a range the quotient is
+        // in: `6.div_floor(2)` in `1..=6`.
+        let r = match p {
+            Some(p) if name == "div_floor" && !p.is_wide() => {
+                bin(self, BinOp::Rem, get(self, a), get(self, b), t)
+            }
+            _ => divided(self, ast::BinaryOp::Rem),
+        };
         let (q, r) = (local(self, q), local(self, r));
         let sign = |s: &Self, op: BinOp, l: ir::Local| {
             bin(s, op, get(s, l), s.zero_of(t, line), Type::Bool)

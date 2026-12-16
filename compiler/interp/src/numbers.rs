@@ -124,8 +124,13 @@ impl<'a> Interp<'a> {
                     "div_floor" => self.arith(Div, recv.clone(), arg(0), span)?,
                     _ => Value::Int(0, Prim::Int),
                 };
-                let r = self.arith(Rem, recv.clone(), arg(0), span)?;
-                let (Value::Int(q, p), Value::Int(r, _), Value::Int(n, _)) = (q, r, arg(0)) else {
+                // The quotient's remainder may be out of a range the
+                // quotient is in: `6.div_floor(2)` in `1..=6`.
+                let r = match (name, recv, arg(0)) {
+                    ("div_floor", Value::Int(a, p), Value::Int(b, _)) => Value::Int(a % b, *p),
+                    _ => self.arith(Rem, recv.clone(), arg(0), span)?,
+                };
+                let (Value::Int(q, _), Value::Int(r, p), Value::Int(n, _)) = (q, r, arg(0)) else {
                     return Ok(None);
                 };
                 let adjust = r != 0 && (r < 0) != (n < 0);

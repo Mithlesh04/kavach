@@ -1,0 +1,13 @@
+// Rule: `a.mod(b)` gives a number of `a`'s type, so arithmetic on it is checked at that type's limits.
+// Spec: 14.2, 2.16, 5.6
+// expect output: 1
+// expect panic: integer overflow: 100 + 100 doesn't fit in Int8
+
+fn later(a: Int8, b: Int8) -> Int8 {
+    a.mod(b) + 100
+}
+
+fn main() {
+    print(later(-98, 1) - 99)
+    print(later(100, 101))
+}

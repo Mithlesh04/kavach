@@ -1,0 +1,53 @@
+// Rule: An operator's method (`a.add(b)`) on an `Int<bits: n>`, a `UInt<bits: n>` or an `Int<range: …>` is checked against the type's limits, as the operator is.
+// Spec: 2.1, 2.16, 5.6
+// expect output: 4095 2 7 3
+// expect output: panicked: integer overflow: 4095 + 1 doesn't fit in UInt<bits: 12> at operator-methods-check-bits-and-ranges.kav:11
+// expect output: panicked: integer overflow: -(-8388608) doesn't fit in Int<bits: 24> at operator-methods-check-bits-and-ranges.kav:15
+// expect output: panicked: integer overflow: 1 / 2 doesn't fit in Int<range: 1..=6> at operator-methods-check-bits-and-ranges.kav:23
+// expect output: panicked: integer overflow: 170141183460469231731687303715884105727 + 1 doesn't fit in Int<bits: 128> at operator-methods-check-bits-and-ranges.kav:27
+// expect output: 0 0 1 0
+
+fn add(x: UInt<bits: 12>, y: UInt<bits: 12>) -> UInt<bits: 12> {
+    x.add(y)
+}
+
+fn neg(x: Int<bits: 24>) -> Int<bits: 24> {
+    x.neg()
+}
+
+fn flip(x: UInt<bits: 3>) -> UInt<bits: 3> {
+    x.bit_not()
+}
+
+fn half(x: Int<range: 1..=6>) -> Int<range: 1..=6> {
+    x.div_floor(2)
+}
+
+fn next(x: Int<bits: 128>) -> Int<bits: 128> {
+    x.add(1)
+}
+
+fn main() {
+    print(add(4000, 95), flip(5), neg(-7), half(6))
+    const added = spawn add(4095, 1)
+    const a = added.wait() catch e => {
+        print(e)
+        0
+    }
+    const negated = spawn neg(-8388608)
+    const b = negated.wait() catch e => {
+        print(e)
+        0
+    }
+    const halved = spawn half(1)
+    const c = halved.wait() catch e => {
+        print(e)
+        1
+    }
+    const counted = spawn next(Int<bits: 128>(2 ** 126 - 1 + 2 ** 126))
+    const d = counted.wait() catch e => {
+        print(e)
+        0
+    }
+    print(a, b, c, d)
+}
