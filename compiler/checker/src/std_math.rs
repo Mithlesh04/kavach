@@ -80,10 +80,12 @@ impl Checker<'_> {
         self.args(args, &params, span, &format!("`math.{name}`"), "argument");
         let resolved = self.inf.resolve(&t);
         let literal = matches!(resolved, Ty::Var(_));
-        if !literal && !crate::stdlib::number(&resolved) && resolved != Ty::Error {
+        // On a `T: Floating` too (spec 2.9).
+        let number = crate::stdlib::number(&resolved) || self.number_param(&resolved, true);
+        if !literal && !number && resolved != Ty::Error {
             self.error(
                 span,
-                Code::Arguments,
+                Code::TypeMismatch,
                 format!("`math.{name}` takes numbers, as the method `{name}` does (spec 14.2)"),
             );
             return Some(Ty::Error);

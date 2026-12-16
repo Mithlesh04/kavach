@@ -354,7 +354,7 @@ impl Checker<'_> {
         if module == "math" && self.inf.resolve(&ret) == Ty::Prim(Prim::Decimal) {
             self.error(
                 span,
-                Code::Arguments, format!("`math.{name}` takes a `Float` or a `Float32`, not a `Decimal`: convert with `Float(x)`"),
+                Code::TypeMismatch, format!("`math.{name}` takes a `Float` or a `Float32`, not a `Decimal`: convert with `Float(x)`"),
             );
         }
         Some(ret)

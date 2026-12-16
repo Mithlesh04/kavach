@@ -319,6 +319,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.5 | [math-isqrt-comb-and-perm.kav](math-isqrt-comb-and-perm.kav) | `math.isqrt(n)` is the whole square root; `math.comb(n, k)` and `math.perm(n, k)` count the ways to choose `k` of `n` things without and with their order, 0 when `k` is above `n`. | runs |
 | 14.5 | [math-comb-and-perm-past-int-are-none.kav](math-comb-and-perm-past-int-are-none.kav) | `math.comb(n, k)` and `math.perm(n, k)` are `none` when the result doesn't fit in `Int`. | runs |
 | 14.5 | [math-isqrt-of-a-negative-number-panics.kav](math-isqrt-of-a-negative-number-panics.kav) | `math.isqrt(n)` takes an `n` not below 0: a negative one breaks its contract, a panic. | panic |
+| 14.5, 2.9 | [math-number-functions-take-a-floating-t.kav](math-number-functions-take-a-floating-t.kav) | `math.abs`, `math.min`, `math.max` and `math.clamp` take a `T: Floating`, as the other functions of `std.math` do. | runs |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |

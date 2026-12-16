@@ -1,0 +1,11 @@
+// Rule: `math.abs`, `math.min`, `math.max` and `math.clamp` take a `T: Floating`, as the other functions of `std.math` do.
+// Spec: 14.5, 2.9
+// expect output: 0.25 1.0
+
+use std.math
+
+fn share<T: Floating>(x: T) -> T { math.clamp(math.abs(x), 0.0, 1.0) }
+
+fn main() {
+    print(share(-0.25), share(Float32(2.5)))
+}
