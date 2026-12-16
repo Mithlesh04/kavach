@@ -208,12 +208,16 @@ impl<'a> FnEmit<'a> {
         if !self.retains.is_empty() && !crate::heap::leaves_counts(&text) {
             self.write_retains();
         }
+        let may_panic = crate::unwind::as_invoke(&text)
+            .filter(|_| !std::mem::take(&mut self.never_panics))
+            .filter(|_| {
+                !crate::unwind::callee(&text).is_some_and(|f| {
+                    self.m.never_unwinds(f)
+                        || kavach_kir::RtOp::ENTRIES_THAT_NEVER_PANIC.contains(&f)
+                })
+            });
         if self.unwind
-            && let Some(invoke) = crate::unwind::as_invoke(&text)
-            && !std::mem::take(&mut self.never_panics)
-            && !crate::unwind::callee(&text).is_some_and(|f| {
-                self.m.never_unwinds(f) || kavach_kir::RtOp::ENTRIES_THAT_NEVER_PANIC.contains(&f)
-            })
+            && let Some(invoke) = &may_panic
         {
             let next = self.label();
             let pad = self.pad();
@@ -226,6 +230,13 @@ impl<'a> FnEmit<'a> {
         if ends {
             self.open = false;
         }
+        // LLVM must not end a function with a jump to a call that panics:
+        // the function would be gone from the stack, and from the calls the
+        // panic lists (spec 5.6).
+        let text = match may_panic.is_some() && !text.contains("notail call ") {
+            true => text.replacen("call ", "notail call ", 1),
+            false => text,
+        };
         let _ = writeln!(self.out, "  {text}");
     }
 
