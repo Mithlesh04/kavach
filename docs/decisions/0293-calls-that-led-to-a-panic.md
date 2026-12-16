@@ -40,7 +40,7 @@ Hello world's code grew by 368 bytes, which the file's page padding holds. The t
 
 Speed, as instructions run (counted by Valgrind, as the machine was busy): `fib` 767.0 million before and after with LLVM and 1,667.9 million with Cranelift, `lists` 400.4 and 700.4 million, `stacks` 1,000.3 and 1,200.3 million. Each grew by about 5,000 instructions, at its start.
 
-The `kavach` program grew from 70.6 to 71.0 MB (+0.6%), the two crates' readers included. @@BUILD@@
+The `kavach` program grew from 70.6 to 71.0 MB (+0.6%), the two crates' readers included. Compiling `kavach-backend-llvm` by itself takes about 11 seconds of processor time instead of 7; reading with `gimli` and `object` is the difference. `kavach build` of the refund bot takes as long as before (8.0 seconds of processor time, the middle of nine runs each).
 
 ## Consequences
 
