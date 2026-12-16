@@ -26,11 +26,12 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Whether `e`'s value is of a distinct type, so its `.value` is the
-    /// value itself.
+    /// value itself. An optional one's is too, through `?.`.
     pub(crate) fn distinct_expr(&self, e: &ast::Expr) -> bool {
-        matches!(
-            self.c.expr_types.get(&e.type_key()),
-            Some(Ty::Adt(def, _)) if self.distinct_decl(*def).is_some()
-        )
+        let ty = match self.c.expr_types.get(&e.type_key()) {
+            Some(Ty::Optional(inner)) => Some(&**inner),
+            ty => ty,
+        };
+        matches!(ty, Some(Ty::Adt(def, _)) if self.distinct_decl(*def).is_some())
     }
 }

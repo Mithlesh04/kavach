@@ -279,7 +279,7 @@ impl<'a> Lowerer<'a> {
         }
         let value = self.expr(base)?;
         // A distinct type's `value` is itself (spec 2.21).
-        if !optional && self.distinct_expr(base) {
+        if self.distinct_expr(base) {
             return self.coerce(value, ty);
         }
         if !optional {

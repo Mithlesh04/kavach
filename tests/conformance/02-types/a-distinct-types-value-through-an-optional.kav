@@ -1,0 +1,33 @@
+// Rule: `maybe?.value` of an optional distinct type gives the value it holds, or `none`.
+// Spec: 2.21, 2.7
+// expect output: liam
+// expect output: -
+// expect output: 0
+// expect output: 日本語
+// expect output: 8 none
+// expect output: 3
+
+type Login = distinct String
+type Seat = distinct Int
+
+type Guest {
+    login: Login?
+    seat: Seat?
+}
+
+fn find(name: String) -> Login? {
+    if name == "" { none } else { Login(name) }
+}
+
+fn main() {
+    print(find("liam")?.value ?? "-")
+    print(find("")?.value ?? "-")
+    const empty: Login? = Login("")
+    print((empty?.value ?? "-").len())
+    const guest = Guest(login: Login("日本語"), seat: Seat(7))
+    print(guest.login?.value ?? "-")
+    const next: Int? = guest.seat?.value
+    const nobody = Guest(login: none, seat: none)
+    print((next ?? 0) + 1, nobody.seat?.value)
+    print(guest.login?.value.len() ?? 0)
+}

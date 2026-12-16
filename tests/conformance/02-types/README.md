@@ -330,6 +330,7 @@ The tests are listed in nine files, by section:
 | 2.21 | [distinct-types-hold-built-in-values.kav](distinct-types-hold-built-in-values.kav) | A distinct type holds a built-in number, `Bool`, `Char` or `String`, nothing else. | compile error |
 | 2.21 | [distinct-types-have-no-methods-yet.kav](distinct-types-have-no-methods-yet.kav) | A distinct type has no methods of its own yet: `extend` of one is a compile error. | compile error |
 | 2.21, 2.1 | [a-distinct-type-may-hold-a-decimal-with-places.kav](a-distinct-type-may-hold-a-decimal-with-places.kav) | A distinct type may hold any built-in number, a `Decimal<digits: …, places: …>` too. | runs |
+| 2.21, 2.7 | [a-distinct-types-value-through-an-optional.kav](a-distinct-types-value-through-an-optional.kav) | `maybe?.value` of an optional distinct type gives the value it holds, or `none`. | runs |
 | 2.22 | [a-stream-reads-each-item-through-every-step.kav](a-stream-reads-each-item-through-every-step.kav) | Each item of a stream goes through every step before the next is read; on a list, each step runs over the whole list first. | runs |
 | 2.22 | [a-list-a-range-or-a-receiver-is-a-stream.kav](a-list-a-range-or-a-receiver-is-a-stream.kav) | A list, a range or a channel's receiver can be given where a stream is expected, and is read item by item. | runs |
 | 2.22 | [a-stream-method-stops-at-its-answer.kav](a-stream-method-stops-at-its-answer.kav) | A method that has its answer stops reading a stream. | runs |

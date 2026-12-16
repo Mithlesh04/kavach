@@ -219,7 +219,7 @@ impl<'a> Interp<'a> {
                     return d;
                 }
                 // A distinct type's `value` is itself (spec 2.21).
-                if !*optional && self.distinct_expr(base) {
+                if self.distinct_expr(base) {
                     return self.eval(base);
                 }
                 // `math.pi`: a constant of a standard module (spec 14.5).
