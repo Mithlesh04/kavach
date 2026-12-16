@@ -78,8 +78,8 @@ pub fn parse(src: &str) -> Parsed {
 /// library's from `own_end` on: what those declare is no name of the
 /// program's, which a message about a habit leaves alone (spec 1.15).
 /// `ends` is where each of the program's files ends: one whose block is
-/// never closed ends the program there, so the files after it aren't read
-/// as that block's statements.
+/// never closed ends there, so the files after it aren't read as that
+/// block's statements.
 pub fn parse_program(src: &str, own_end: usize, ends: &[usize]) -> Parsed {
     let lexed = kavach_lexer::lex(src);
     if let Some(end) = first_unclosed(&lexed.tokens, ends)
@@ -95,6 +95,15 @@ pub fn parse_program(src: &str, own_end: usize, ends: &[usize]) -> Parsed {
                 end: e.span.end.min(last),
             };
         }
+        // The files after it, each where it was: what they declare is there
+        // for this one's messages and an editor's completion.
+        let rest = format!("{}{}", " ".repeat(end), &src[end..]);
+        let later: Vec<usize> = ends.iter().copied().filter(|e| *e > end).collect();
+        let after = parse_program(&rest, own_end, &later);
+        parsed.file.items.extend(after.file.items);
+        parsed.file.plain_strings.extend(after.file.plain_strings);
+        (parsed.file.floor_divisions).extend(after.file.floor_divisions);
+        parsed.errors.extend(after.errors);
         return parsed;
     }
     let mut errors: Vec<SyntaxError> = lexed
