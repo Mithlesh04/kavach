@@ -12,6 +12,7 @@
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_errors::Outcome;
 use kavach_ast::{self as ast, ExprKind, ItemKind, TypeBody, TypeKind};
+use kavach_checker::Prim;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{
     self, BinOp, Block, ExprKind as K, FieldShape, Local, Shape, Stmt, Type, UnOp,
@@ -128,7 +129,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// What the runtime gets for a group of fields: per field
-    /// `option|required|kind|type text`; and the optional of each field's
+    /// `option|required|kind|type text`, the kind with the limits of a
+    /// whole-number type with its own (spec 2.1); and the optional of each field's
     /// plain type, which the runtime fills.
     fn cli_specs(
         &mut self,
@@ -145,7 +147,10 @@ impl<'a> Lowerer<'a> {
             let required = f.default.is_none()
                 && !matches!(f.ty.kind, TypeKind::Optional(_))
                 && !is_flag(&f.ty);
-            let kind = if is_flag(&f.ty) { "flag" } else { "value" };
+            let kind = match is_flag(&f.ty) {
+                true => "flag".to_string(),
+                false => self.cli_limits(&f.ty).unwrap_or_else(|| "value".into()),
+            };
             spec.push(format!(
                 "{}|{}|{kind}|{}",
                 option(&f.name.name),
@@ -160,6 +165,22 @@ impl<'a> Lowerer<'a> {
             slots.push(self.optional_type(plain));
         }
         (spec, slots)
+    }
+
+    /// `1 6` for a field of type `Int<range: 1..=6>`, and `U 100` for a
+    /// `UInt<bits: 100>`.
+    fn cli_limits(&self, t: &ast::TypeExpr) -> Option<String> {
+        let t = match &t.kind {
+            TypeKind::Optional(inner) => inner,
+            _ => t,
+        };
+        let p = self.c.numbers.wholes.get(&(t.span.start, t.span.end))?;
+        match p {
+            Prim::Bits(n, signed) if p.is_wide() => {
+                Some(format!("{} {n}", if *signed { "I" } else { "U" }))
+            }
+            p => p.int_range().map(|(lo, hi)| format!("{lo} {hi}")),
+        }
     }
 
     /// The fields' values from the runtime's slots, which start at slot

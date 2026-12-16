@@ -100,14 +100,14 @@ impl<'a> Lowerer<'a> {
         name: &str,
         ty: Type,
     ) -> Lowered<ir::Expr> {
-        let made = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+        let made = match self.c.expr_types.get(&e.type_key()) {
             Some(Ty::Anon(_, made)) => made.clone(),
             _ => Default::default(),
         };
         // A `partial` literal: the fields written are given (2.24).
         if made.is_partial() {
             let c = self.c;
-            let literal = self.kir_type(&c.expr_types[&(e.span.start, e.span.end)], e.span)?;
+            let literal = self.kir_type(&c.expr_types[&e.type_key()], e.span)?;
             let line = self.line(e.span);
             return Ok(match (name, self.literal_given(e, literal)) {
                 (kavach_kir::GIVEN, Some(mask)) => self.at(K::Int(mask), Type::I64, line),
@@ -133,7 +133,7 @@ impl<'a> Lowerer<'a> {
             _ => None,
         });
         match default {
-            Some(d) => self.field_default(def, d, Type::Unit),
+            Some(d) => self.field_default(d, Type::Unit),
             None => Ok(self.at(K::None, ty, self.line(e.span))),
         }
     }

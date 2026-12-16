@@ -9,6 +9,7 @@ use crate::interp::Interp;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -38,17 +39,13 @@ impl<'a> Interp<'a> {
                 true
             }
             (PatternKind::Literal(e), _) => self.eval(e)? == *v,
-            (PatternKind::Range { lo, hi, inclusive }, Value::Int(n, _)) => {
-                let (Value::Int(a, _), Value::Int(b, _)) = (self.eval(lo)?, self.eval(hi)?) else {
-                    return Ok(false);
-                };
-                *n >= a && if *inclusive { *n <= b } else { *n < b }
-            }
-            (PatternKind::Range { lo, hi, inclusive }, Value::Char(c)) => {
-                let (Value::Char(a), Value::Char(b)) = (self.eval(lo)?, self.eval(hi)?) else {
-                    return Ok(false);
-                };
-                *c >= a && if *inclusive { *c <= b } else { *c < b }
+            // Every number type and `Char`: what `<=` and `<` say of the
+            // value (spec 4.3). A `NaN` is in no range.
+            (PatternKind::Range { lo, hi, inclusive }, _) => {
+                let above = crate::ops::compare(&self.eval(lo)?, v);
+                let below = crate::ops::compare(v, &self.eval(hi)?);
+                above.is_some_and(Ordering::is_le)
+                    && below.is_some_and(|o| o.is_lt() || (*inclusive && o.is_eq()))
             }
             (PatternKind::Tuple(ps), Value::Tuple(items)) if ps.len() == items.len() => {
                 for (p, item) in ps.iter().zip(items) {

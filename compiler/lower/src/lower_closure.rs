@@ -171,7 +171,7 @@ impl<'a> Lowerer<'a> {
                 let local = self.new_local(param_types[0]);
                 params.push(local);
                 self.its.push(local);
-                Some(self.expr_as(b, ret)?)
+                Some(self.lambda_body(b, line)?)
             }
             _ => return Err(self.unsupported("this function value", f.span)),
         };

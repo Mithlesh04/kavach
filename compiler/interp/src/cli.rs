@@ -146,12 +146,18 @@ pub(crate) fn convert<'a>(i: &Interp<'a>, text: &str, t: &TypeExpr) -> Option<Va
     let TypeKind::Named { path, .. } = &t.kind else {
         return None;
     };
-    Some(match Prim::from_name(&path.segments[0].name)? {
+    // `Int<range: 1..=6>`, with its own limits (spec 2.1).
+    let own = i.c.numbers.wholes.get(&(t.span.start, t.span.end)).copied();
+    let name = path.segments[0].name.as_str();
+    let named = || Prim::from_name(name).or((name == "UInt").then_some(Prim::UInt64));
+    Some(match own.or_else(named)? {
         Prim::String => i.str_value(text),
         Prim::Bool => Value::Bool(text.parse().ok()?),
         Prim::Float32 => Value::Float32(text.parse().ok()?),
         Prim::Float => Value::Float(text.parse().ok()?),
         Prim::Decimal => Value::Decimal(Decimal::parse(text)?),
+        Prim::BigInt => Value::BigInt(Rc::new(text.parse().ok()?)),
+        p if p.is_wide() => crate::wide::from_text(text, p).filter(|_| text.trim() == text)?,
         p => Value::Int(crate::ops::fits(text.parse().ok()?, p)?, p),
     })
 }
@@ -181,10 +187,13 @@ impl<'a> Interp<'a> {
             return Err(self.panic("`cli.parse` needs a record or union type", span));
         };
         let args = self.args.clone();
+        let params = (self.type_args_at(span)).map(|t| self.type_params(def, &t));
+        let params = params.unwrap_or_default();
         match &decl.body {
             TypeBody::Record(r) => {
                 let usage = usage(self, None, &r.fields);
-                let fields = self.cli_fields(&args, &r.fields, &usage)?;
+                let read = |i: &mut Self| i.cli_fields(&args, &r.fields, &usage);
+                let fields = self.knowing(params, read)?;
                 let name = Rc::from(decl.name.name.as_str());
                 let args = self.type_args_at(span);
                 let life = self.life_for(def, &name, &fields, &args);
@@ -203,7 +212,8 @@ impl<'a> Interp<'a> {
                 let v = &variants[read_command(&args, variants)
                     .map_err(|m| fail(m, &commands_usage(self, variants)))?];
                 let usage = usage(self, Some(&command(&v.name.name)), &v.fields);
-                let fields = self.cli_fields(&args[1..], &v.fields, &usage)?;
+                let read = |i: &mut Self| i.cli_fields(&args[1..], &v.fields, &usage);
+                let fields = self.knowing(params, read)?;
                 let name = Rc::from(v.name.name.as_str());
                 let args = self.type_args_at(span);
                 let life = self.variant_life(def, &name, &fields, &args);

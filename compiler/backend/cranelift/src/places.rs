@@ -99,7 +99,7 @@ impl FnGen<'_, '_> {
                 self.field_value(obj, *f, e.ty)
             }
             ExprKind::Local(l) | ExprKind::Move(l) => {
-                let v = self.b.use_var(self.vars[*l as usize]);
+                let v = self.use_var(self.vars[*l as usize]);
                 self.read_of(*l, v)
             }
             _ => unreachable!("a place"),
@@ -111,7 +111,7 @@ impl FnGen<'_, '_> {
     /// (`is_ref`: a heap value), since it holds none of its own.
     pub(crate) fn moved(&mut self, l: kavach_kir::Local, is_ref: bool) -> Value {
         let var = self.vars[l as usize];
-        let v = self.b.use_var(var);
+        let v = self.use_var(var);
         if self.borrowed[l as usize] {
             if is_ref {
                 self.retain(v);
@@ -125,7 +125,7 @@ impl FnGen<'_, '_> {
             crate::abi::cl_type(self.types[l as usize]) == Some(cranelift_codegen::ir::types::I64);
         if wide {
             let empty = self.int(cranelift_codegen::ir::types::I64, 0);
-            self.b.def_var(var, empty);
+            self.def_var(var, empty);
         }
         v
     }

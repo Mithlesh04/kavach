@@ -81,7 +81,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_generic.rs` | Generic functions: type arguments and instances |
 | `src/lower_whole.rs` | Whole numbers with their own limits (`Int<bits: 24>`, `Int<range: 1..=65535>`, spec 2.1): operators, conversions and methods that check the limits; a type wider than 64 bits as `BigInt`s the runtime works on |
 | `src/lower_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1): each operator's result and each conversion rounded to the places and checked against the digits |
-| `src/lower_whole_generic.rs` | A generic function given such a number: a copy of its own, whose operators on `T` check `T`'s limits |
+| `src/lower_whole_generic.rs` | A generic function given such a number, or a type that holds one: a copy of its own, which checks `T`'s limits in its operators and where it reads a `T` |
 | `src/lower_sizes.rs` | Numbers in types (spec 2.9): limits from a type, `try List<Int, max: 2>(xs)`, `Ring<T, max: n>(…)`, number parameters |
 | `src/lower_numbers.rs` | Methods of numbers: `abs`, `min`, `max`, `clamp`, `div_floor`, `mod` (spec 14.2) |
 | `src/lower_number_text.rs` | `x.text(places:, thousands:)` on a number (spec 14.2): its text with the places asked for, then its thousands parted |

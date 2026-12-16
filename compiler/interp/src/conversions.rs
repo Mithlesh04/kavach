@@ -9,12 +9,22 @@
 use crate::interp::Interp;
 use crate::ops::fits;
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::Span;
+use kavach_ast::{Expr, ExprKind, Span, UnaryOp};
 use kavach_checker::Prim;
 use kavach_runtime_core::Decimal;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
+    /// `-x`, `not x` or `~x`. `-18` is one number, which the checker found
+    /// to fit: in `p - -18` on a range it need only be an `Int` (spec 2.1).
+    pub(crate) fn unary_expr(&mut self, op: UnaryOp, x: &'a Expr, span: Span) -> Eval<'a> {
+        let v = self.eval(x)?;
+        match (op, &x.kind, v) {
+            (UnaryOp::Neg, ExprKind::Int(_), Value::Int(n, p)) => Ok(Value::Int(-n, p)),
+            (_, _, v) => self.unary(op, v, span),
+        }
+    }
+
     /// `Float(n)`, `Int(x)`, `Decimal(n)`, `String(v)`: explicit conversions (spec 2.1).
     pub(crate) fn convert(&mut self, name: &str, v: Value<'a>, span: Span) -> Eval<'a> {
         // `Decimal<digits: 10, places: 2>(v)`: as to a `Decimal`, then
@@ -26,6 +36,17 @@ impl<'a> Interp<'a> {
         let Some(target) = self.int_type_target(name, span).or(Prim::from_name(name)) else {
             return Ok(Value::Unit);
         };
+        self.convert_to(target, places, v, span)
+    }
+
+    /// `v` as a `target`, or as a `Decimal` with the numbers of `places`.
+    pub(crate) fn convert_to(
+        &mut self,
+        target: Prim,
+        places: Option<Prim>,
+        v: Value<'a>,
+        span: Span,
+    ) -> Eval<'a> {
         let out = match (target, &v) {
             (Prim::String, v) => {
                 let text = self.shown(v, true, span)?;
@@ -46,7 +67,9 @@ impl<'a> Interp<'a> {
             (Prim::Float32, Value::Decimal(d)) => d.to_string().parse().ok().map(Value::Float32),
             (Prim::Float, Value::Float32(f)) => Some(Value::Float(f64::from(*f))),
             // From `Float32` to anything else: as from the same `Float`.
-            (_, Value::Float32(f)) => return self.convert(name, Value::Float(f64::from(*f)), span),
+            (_, Value::Float32(f)) => {
+                return self.convert_to(target, places, Value::Float(f64::from(*f)), span);
+            }
             (Prim::Float, Value::Int(n, _)) => Some(Value::Float(*n as f64)),
             (Prim::Float, Value::Decimal(d)) => Some(Value::Float(d.to_f64())),
             (Prim::Float, Value::Float(f)) => Some(Value::Float(*f)),

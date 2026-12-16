@@ -5,12 +5,13 @@
 //! `xs.group_by(key).map_values(g => g.sum(f))` (spec 14.2, decision
 //! 0135): one pass over the items, a running sum for each key, with no
 //! groups made, as native code runs it (`compiler/lower/src/grouped_sums.rs`).
-//! The checker's `grouped_sum` says which calls are one.
+//! The checker's `grouped_sum` says which calls are one. And what every
+//! `sum` adds: its numbers in the type of the total, from its zero.
 
 use crate::interp::Interp;
 use crate::map::MapValue;
 use crate::value::{Eval, Value};
-use kavach_ast::{BinaryOp, Expr};
+use kavach_ast::{BinaryOp, Expr, Span};
 use kavach_checker::{Prim, Ty};
 use kavach_runtime_core::math::exact::ExactSum;
 use std::rc::Rc;
@@ -26,10 +27,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn grouped_sum(&mut self, e: &'a Expr) -> Option<Eval<'a>> {
         let parts = kavach_checker::grouped_sum(e, &self.c.expr_types, &self.c.resolution)?;
         let sum_span = parts.sum.span;
-        let float = match self.c.expr_types.get(&(sum_span.start, sum_span.end)) {
-            Some(Ty::Prim(p @ (Prim::Float | Prim::Float32))) => Some(*p),
-            _ => None,
-        };
+        let float = (self.sum_type(sum_span)).filter(|p| matches!(p, Prim::Float | Prim::Float32));
         Some(self.sum_per_key(parts.items, parts.key, parts.value, float, sum_span))
     }
 
@@ -39,7 +37,7 @@ impl<'a> Interp<'a> {
         key: &'a Expr,
         value: &'a Expr,
         float: Option<Prim>,
-        span: kavach_ast::Span,
+        span: Span,
     ) -> Eval<'a> {
         let items = self.eval(items)?;
         let (key, value) = (self.eval(key)?, self.eval(value)?);
@@ -76,7 +74,7 @@ impl<'a> Interp<'a> {
                 (Running::Exact(s), Value::Float32(x)) => s.add(f64::from(x)),
                 (Running::Total(total), v) => {
                     *total = match std::mem::replace(total, Value::Unit) {
-                        Value::Unit => v,
+                        Value::Unit => self.summed(v, span),
                         before => self.arith(BinaryOp::Add, before, v, span)?,
                     };
                 }
@@ -88,10 +86,55 @@ impl<'a> Interp<'a> {
             let v = match (sum, float) {
                 (Running::Exact(s), Some(Prim::Float32)) => Value::Float32(s.value32()),
                 (Running::Exact(s), _) => Value::Float(s.value()),
-                (Running::Total(v), _) => v,
+                // Checked once, at its end, as `sum` alone is (spec 2.1).
+                (Running::Total(v), _) => match self.places_of(&v, span) {
+                    Some(p) => self.places_held(v, p, span)?,
+                    None => v,
+                },
             };
             out.insert(k, v);
         }
         Ok(Value::Map(Rc::new(out)))
+    }
+}
+
+impl<'a> Interp<'a> {
+    /// The number type sum `span` gives; in generic code, the one its `T`
+    /// is in the running call.
+    pub(crate) fn sum_type(&self, span: Span) -> Option<Prim> {
+        let ty = self.c.expr_types.get(&(span.start, span.end))?;
+        match self.concrete(ty) {
+            Ty::Prim(p) => Some(p),
+            // A function that can fail passes its error on (spec 5.2).
+            Ty::Result(ok, _) => match *ok {
+                Ty::Prim(p) => Some(p),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// `v`, one of the numbers sum `span` adds, in the sum's type: an
+    /// `Int8` is added as the `Int` its total is (spec 14.2).
+    pub(crate) fn summed(&self, v: Value<'a>, span: Span) -> Value<'a> {
+        match (v, self.sum_type(span)) {
+            (Value::Int(n, _), Some(Prim::Int)) => Value::Int(n, Prim::Int),
+            (v, _) => v,
+        }
+    }
+
+    /// An empty sum, call `span`'s: the zero of the call's type, `0.0` for
+    /// a `Float` lambda, as native code gives.
+    pub(crate) fn sum_zero(&self, span: Span) -> Value<'a> {
+        match self.sum_type(span) {
+            Some(Prim::Float) => Value::Float(0.0),
+            Some(Prim::Float32) => Value::Float32(0.0),
+            Some(p) if p.is_decimal() => crate::bigint::decimal_value(
+                kavach_runtime_core::AnyDecimal::parse("0").expect("0 is a number"),
+            ),
+            Some(p) if p.is_wide() => Value::Wide(Rc::new(0.into()), p),
+            Some(p) if p.is_int() => Value::Int(0, p),
+            _ => Value::Int(0, Prim::Int),
+        }
     }
 }

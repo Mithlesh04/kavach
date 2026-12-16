@@ -167,6 +167,7 @@ impl<'a> Lowerer<'a> {
             value: Some(Box::new(value)),
         };
         let value = self.at(K::Block(block), xt, line);
+        self.note_type_at(span);
         self.with_invariants(value)
     }
 

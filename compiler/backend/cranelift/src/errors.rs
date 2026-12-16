@@ -89,9 +89,9 @@ impl FnGen<'_, '_> {
             {
                 // A record built right here goes into the list field by field.
                 let item = self.flat_item(&args[1]);
-                let current = self.b.use_var(var);
+                let current = self.use_var(var);
                 let changed = self.flat_push(current, item, value.ty, value.line);
-                self.b.def_var(var, changed);
+                self.def_var(var, changed);
             }
             // An item of a list of text pushed or set as its two words, with
             // no object made (Sakshi's S7).
@@ -105,7 +105,7 @@ impl FnGen<'_, '_> {
                 let Some((low, high)) = self.pushed_words(item) else {
                     return;
                 };
-                let current = self.b.use_var(var);
+                let current = self.use_var(var);
                 let changed = match index {
                     Some(i) => {
                         self.text_set_words(current, i, (low, high, item.ty), value.ty, value.line)
@@ -115,7 +115,7 @@ impl FnGen<'_, '_> {
                         self.text_push(current, words, value.ty, value.line)
                     }
                 };
-                self.b.def_var(var, changed);
+                self.def_var(var, changed);
             }
             ExprKind::Rt(op, args) if op.changes_receiver() && is_local(&args[0], local) => {
                 // The other operands first: they may read the local.
@@ -123,7 +123,7 @@ impl FnGen<'_, '_> {
                 while slots.len() < 2 {
                     slots.push(self.int(types::I64, 0));
                 }
-                let current = self.b.use_var(var);
+                let current = self.use_var(var);
                 let list = self.is_list(value.ty);
                 let changed = match op {
                     RtOp::ListPush if self.text_list(value.ty) => {
@@ -149,18 +149,18 @@ impl FnGen<'_, '_> {
                     }
                     _ => self.rt_slots(*op, current, slots[0], slots[1], value.ty, value.line),
                 };
-                self.b.def_var(var, changed);
+                self.def_var(var, changed);
             }
             ExprKind::SetField(base, i, field) if is_local(base, local) => {
                 let slot = self.slot_of(field);
-                let current = self.b.use_var(var);
+                let current = self.use_var(var);
                 let changed = if self.has_fixed_fields(base.ty) {
                     self.set_field(current, *i, slot, field.ty)
                 } else {
                     let index = self.int(types::I64, *i as i64);
                     self.call_rt("kv_set", &[current, index, slot])[0]
                 };
-                self.b.def_var(var, changed);
+                self.def_var(var, changed);
             }
             _ => {
                 if let Some(v) = self.expr(value) {

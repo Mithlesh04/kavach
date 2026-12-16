@@ -24,7 +24,7 @@ impl<'a> Interp<'a> {
     /// the value itself.
     pub(crate) fn distinct_expr(&self, e: &Expr) -> bool {
         matches!(
-            self.c.expr_types.get(&(e.span.start, e.span.end)),
+            self.c.expr_types.get(&e.type_key()),
             Some(Ty::Adt(def, _)) if self.distinct_def(*def)
         )
     }

@@ -13,7 +13,7 @@ use crate::json::problems::{
     collected, problems_noted, set_unknown, start_collecting, take_back_problems, unknown,
 };
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::{Expr, Ident, Pattern, Span};
+use kavach_ast::{Expr, ExprKind, Ident, Pattern, Span};
 use kavach_checker::{Prim, Ty, TypeTest};
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::Tree;
@@ -24,6 +24,10 @@ impl<'a> Interp<'a> {
     /// `e`'s value, made the member the checker chose for it, or read out
     /// of its inline union where `is` narrowed the name.
     pub(crate) fn eval_member(&mut self, e: &'a Expr) -> Eval<'a> {
+        // What is noted at a dot lambda's span is its body's.
+        if matches!(e.kind, ExprKind::DotLambda(_)) {
+            return self.eval_plain(e);
+        }
         let at = (e.span.start, e.span.end);
         // `Order` compared with a `Type` (spec 14.32).
         if let Some(t) = self.c.unions.type_names.get(&at) {

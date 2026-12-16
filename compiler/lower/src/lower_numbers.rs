@@ -7,6 +7,8 @@
 
 use crate::lower::Lowerer;
 use crate::lower_std::wrap_value;
+use kavach_ast as ast;
+use kavach_checker::Prim;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 impl Lowerer<'_> {
@@ -140,11 +142,13 @@ impl Lowerer<'_> {
     /// `a.div_floor(b)` and `a.mod(b)` (decision 0051), through `/` and
     /// `%`, so a 0 or an overflow panics as they do: when the remainder
     /// and `b` differ in sign, the quotient goes one down and the
-    /// remainder takes `b`.
+    /// remainder takes `b`. In a type `p` with its own limits, `/` and `%`
+    /// check them (spec 2.1); what follows can't leave them.
     pub(crate) fn floor_method(
         &mut self,
         name: &str,
         values: Vec<ir::Expr>,
+        p: Option<Prim>,
         line: u32,
     ) -> ir::Expr {
         let t = values[0].ty;
@@ -162,11 +166,19 @@ impl Lowerer<'_> {
             s.at(K::Binary(op, Box::new(x), Box::new(y)), ty, line)
         };
         // `mod` needs no quotient: `Int.MIN.mod(-1)` is 0, as `%`.
-        let q = match name {
-            "div_floor" => bin(self, BinOp::Div, get(self, a), get(self, b), t),
-            _ => self.at(K::Int(0), t, line),
+        let divided = |s: &mut Self, op: ast::BinaryOp| {
+            let (x, y) = (get(s, a), get(s, b));
+            match (p, op) {
+                (Some(p), _) => s.whole_binary(op, x, y, p, line),
+                (None, ast::BinaryOp::Div) => bin(s, BinOp::Div, x, y, t),
+                _ => bin(s, BinOp::Rem, x, y, t),
+            }
         };
-        let r = bin(self, BinOp::Rem, get(self, a), get(self, b), t);
+        let q = match name {
+            "div_floor" => divided(self, ast::BinaryOp::Div),
+            _ => self.zero_of(t, line),
+        };
+        let r = divided(self, ast::BinaryOp::Rem);
         let (q, r) = (local(self, q), local(self, r));
         let sign = |s: &Self, op: BinOp, l: ir::Local| {
             bin(s, op, get(s, l), s.zero_of(t, line), Type::Bool)
@@ -182,7 +194,11 @@ impl Lowerer<'_> {
             line,
         );
         let (adjusted, plain) = if name == "div_floor" {
-            let one = self.at(K::Int(1), t, line);
+            let one = match t.is_ref() {
+                true => K::Decimal("1".into()),
+                false => K::Int(1),
+            };
+            let one = self.at(one, t, line);
             (bin(self, BinOp::Sub, get(self, q), one, t), get(self, q))
         } else {
             (

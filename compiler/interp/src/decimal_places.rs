@@ -20,7 +20,8 @@ impl<'a> Interp<'a> {
     pub(crate) fn places_at(&self, span: Span) -> Option<Prim> {
         let p = match self.c.expr_types.get(&(span.start, span.end))? {
             Ty::Prim(p) => *p,
-            Ty::Result(ok, _) => match **ok {
+            // Or the one `m[k] op= x` changes under its key.
+            Ty::Result(ok, _) | Ty::Optional(ok) => match **ok {
                 Ty::Prim(p) => p,
                 _ => return None,
             },

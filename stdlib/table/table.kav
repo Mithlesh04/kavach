@@ -113,8 +113,8 @@ pub type Table<R>: Index<Int, R>, Slice, Display {
     }
 
     /// The sum of `f` of each row.
-    pub fn sum<N: Number>(self, f: fn(R) -> N) -> N {
-        self.kept.sum(f)
+    pub fn sum<N: Number, M: Number>(self, f: fn(R) -> N) -> M {
+        self.kept.sum(r => M(f(r)))
     }
 
     /// Calls `f` on every row, in order.

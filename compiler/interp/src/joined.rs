@@ -15,7 +15,7 @@ use crate::interp::Interp;
 use crate::items::Items;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{BinaryOp, Expr, ExprKind, Span, StrPart};
-use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim, Ty};
+use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim};
 use kavach_runtime_core::math::exact::ExactSum;
 use std::rc::Rc;
 
@@ -311,9 +311,9 @@ impl<'a> Interp<'a> {
 
     fn sink_for(&self, end: &Stage<'a>) -> Sink<'a> {
         match end.name {
-            "sum" => match self.c.expr_types.get(&(end.span.start, end.span.end)) {
-                Some(Ty::Prim(p @ (Prim::Float | Prim::Float32))) => {
-                    Sink::Exact(Box::new(ExactSum::new()), *p)
+            "sum" => match self.sum_type(end.span) {
+                Some(p @ (Prim::Float | Prim::Float32)) => {
+                    Sink::Exact(Box::new(ExactSum::new()), p)
                 }
                 _ => Sink::Total(None),
             },
@@ -351,7 +351,7 @@ impl<'a> Interp<'a> {
                 let v = self.call_value(f, vec![item], at)?;
                 *total = Some(match total.take() {
                     Some(t) => self.arith(BinaryOp::Add, t, v, at)?,
-                    None => v,
+                    None => self.summed(v, at),
                 });
             }
             Sink::Count(n) => *n += i128::from(self.call_value(f, vec![item], at)? == yes),

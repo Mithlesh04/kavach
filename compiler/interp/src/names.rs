@@ -44,7 +44,7 @@ impl<'a> Interp<'a> {
                     span,
                 ))
             }
-            DefKind::Fn => Ok(Value::Func(def)),
+            DefKind::Fn => Ok(Value::Func(def, self.value_types(id.span))),
             // A number parameter: the number its call was given (2.9).
             DefKind::GenericParam if self.c.numbers.params.contains(&def) => self
                 .number_param(def)
@@ -115,7 +115,7 @@ impl<'a> Interp<'a> {
             return None;
         }
         if let Some(f) = self.c.method_calls.get(&name.span.start) {
-            return Some(Value::Func(*f));
+            return Some(Value::Func(*f, self.value_types(name.span)));
         }
         let TypeBody::Union(vs) = &self.unions.get(&def)?.body else {
             return None;

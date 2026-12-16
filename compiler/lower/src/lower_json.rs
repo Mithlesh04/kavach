@@ -124,7 +124,7 @@ impl<'a> Lowerer<'a> {
     /// Whether the checker gave `e` the type `Json`.
     pub(crate) fn is_json_typed(&self, e: &ast::Expr) -> bool {
         let json = self.c.resolution.builtin_type("std.json", "Json");
-        matches!(self.c.expr_types.get(&(e.span.start, e.span.end)),
+        matches!(self.c.expr_types.get(&e.type_key()),
             Some(kavach_checker::Ty::Adt(d, _)) if Some(*d) == json)
     }
 
@@ -203,10 +203,10 @@ impl<'a> Lowerer<'a> {
         };
         let (name, field) = match &e.kind {
             ast::ExprKind::Int(n) => number(&n.to_string(), false),
-            ast::ExprKind::Float(t) => number(t, false),
+            ast::ExprKind::Float(t) | ast::ExprKind::BigInt(t) => number(t, false),
             ast::ExprKind::Unary(_, x) => match &x.kind {
                 ast::ExprKind::Int(n) => number(&n.to_string(), true),
-                ast::ExprKind::Float(t) => number(t, true),
+                ast::ExprKind::Float(t) | ast::ExprKind::BigInt(t) => number(t, true),
                 _ => return Ok(self.json_variant(json, "Null", None, line)),
             },
             ast::ExprKind::Bool(b) => ("Boolean", at(K::Bool(*b), Type::Bool)),

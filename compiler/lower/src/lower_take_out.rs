@@ -21,7 +21,7 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<Option<ir::Expr>> {
-        let typed = self.c.expr_types.get(&(base.span.start, base.span.end));
+        let typed = self.c.expr_types.get(&base.type_key());
         if !matches!(typed, Some(kavach_checker::Ty::List(_))) {
             return Ok(None);
         }
@@ -88,7 +88,7 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<Option<ir::Expr>> {
-        let typed = self.c.expr_types.get(&(base.span.start, base.span.end));
+        let typed = self.c.expr_types.get(&base.type_key());
         let (Some(kavach_checker::Ty::List(_)), [at]) = (typed, args) else {
             return Ok(None);
         };

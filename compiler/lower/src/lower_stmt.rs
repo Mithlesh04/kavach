@@ -179,6 +179,7 @@ impl<'a> Lowerer<'a> {
                     line,
                 };
                 let changed = self.mark_given(changed, index, line);
+                self.note_type_at(base.span);
                 if let Some(local) = self.plain_local(base) {
                     return self.store_then_check(base, local, changed, &name.name);
                 }
@@ -328,7 +329,7 @@ impl<'a> Lowerer<'a> {
         }
         // `for tick in time.every_ms(ms)` (spec 14.4).
         if let Some(kavach_checker::Ty::Builtin("Ticker", _)) =
-            self.c.expr_types.get(&(iter.span.start, iter.span.end))
+            self.c.expr_types.get(&iter.type_key())
         {
             let period = self.expr(iter)?;
             let tick = match &pattern.kind {
@@ -354,7 +355,7 @@ impl<'a> Lowerer<'a> {
             return Ok(());
         }
         if let Some(kavach_checker::Ty::Builtin("Receiver" | "Stream", _)) =
-            self.c.expr_types.get(&(iter.span.start, iter.span.end))
+            self.c.expr_types.get(&iter.type_key())
         {
             return self.stream_for(pattern, iter, body, out);
         }

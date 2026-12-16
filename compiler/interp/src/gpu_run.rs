@@ -108,7 +108,7 @@ impl<'a> Interp<'a> {
         let int32 = Some(&kavach_checker::Ty::Prim(Prim::Int32));
         match v {
             Value::Int(n, Prim::Int)
-                if name == "len" && self.c.expr_types.get(&(e.span.start, e.span.end)) == int32 =>
+                if name == "len" && self.c.expr_types.get(&e.type_key()) == int32 =>
             {
                 Value::Int(n, Prim::Int32)
             }

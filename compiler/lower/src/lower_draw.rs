@@ -90,7 +90,7 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<Option<ir::Expr>> {
         use kavach_checker::Ty;
-        let typed = |e: &ast::Expr| self.c.expr_types.get(&(e.span.start, e.span.end)).cloned();
+        let typed = |e: &ast::Expr| self.c.expr_types.get(&e.type_key()).cloned();
         match typed(base) {
             Some(Ty::Adt(d, _)) if self.c.resolution.defs[d].name == "Frame" => {}
             _ => return Ok(None),

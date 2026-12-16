@@ -83,7 +83,7 @@ impl<'a> Interp<'a> {
     /// `add` or `push`, or a method added to lists (spec 2.5), is a
     /// method like any other, and `7.add(2)` is `7 + 2`.
     pub(crate) fn in_place(&self, base: &'a Expr, name: &'a Ident) -> bool {
-        (self.c.expr_types.get(&(base.span.start, base.span.end)))
+        (self.c.expr_types.get(&base.type_key()))
             .is_some_and(|ty| kavach_checker::changes_in_place(ty, &name.name))
     }
 

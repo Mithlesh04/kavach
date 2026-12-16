@@ -19,6 +19,7 @@ mod calls;
 mod channels;
 mod cli;
 mod collect;
+mod construct;
 mod contracts;
 mod conversions;
 mod decimal_places;

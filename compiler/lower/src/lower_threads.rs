@@ -77,7 +77,7 @@ impl<'a> Lowerer<'a> {
             }
             _ => {
                 let list = matches!(
-                    self.c.expr_types.get(&(iter.span.start, iter.span.end)),
+                    self.c.expr_types.get(&iter.type_key()),
                     Some(kavach_checker::Ty::List(_))
                 );
                 let Some(x) = name(pattern).filter(|_| list) else {

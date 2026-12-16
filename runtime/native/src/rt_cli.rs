@@ -10,16 +10,19 @@ use crate::heap::{Data, alloc, alloc_slots, new_str, release, shape, str_of};
 use crate::rt::{range, type_of};
 use crate::rt_errors::set_error;
 use kavach_kir::{Shape, Type};
-use kavach_runtime_core::Decimal;
+use kavach_runtime_core::wide::Wide;
+use kavach_runtime_core::{BigInt, Decimal};
 
 /// One field: its option, whether it is required, whether it is `secret`
-/// (spec 8.7), whether it is a flag, and its type as written (for
-/// messages).
+/// (spec 8.7), whether it is a flag, the limits of its number type when
+/// it has its own (spec 2.1), as `1 6` or `U 100`, and its type as
+/// written (for messages).
 struct Spec {
     option: String,
     required: bool,
     secret: bool,
     flag: bool,
+    limits: Option<(String, String)>,
     written: String,
 }
 
@@ -30,6 +33,8 @@ fn spec(line: &str) -> Spec {
         required: parts.get(1).is_some_and(|m| m.contains("required")),
         secret: parts.get(1).is_some_and(|m| m.contains("secret")),
         flag: parts.get(2) == Some(&"flag"),
+        limits: (parts.get(2).and_then(|k| k.split_once(' ')))
+            .map(|(lo, hi)| (lo.to_string(), hi.to_string())),
         written: parts.get(3).unwrap_or(&"").to_string(),
     }
 }
@@ -97,6 +102,24 @@ fn read(args: &[String], specs: &[Spec]) -> Result<Vec<Option<String>>, String> 
     Ok(given)
 }
 
+/// Whether the whole number `text` is inside `limits`.
+fn inside(text: &str, (lo, hi): &(String, String)) -> bool {
+    let Ok(n) = text.parse::<BigInt>() else {
+        return false;
+    };
+    match (lo.as_str(), hi.parse()) {
+        ("I" | "U", Ok(bits)) => Wide {
+            bits,
+            signed: lo == "I",
+        }
+        .fits(&n),
+        _ => {
+            lo.parse::<BigInt>().is_ok_and(|lo| lo <= n)
+                && hi.parse::<BigInt>().is_ok_and(|hi| n <= hi)
+        }
+    }
+}
+
 /// `text` as a slot of type `t`, owned, or `None` if it isn't one.
 fn convert(text: &str, t: Type) -> Option<i64> {
     Some(match t {
@@ -105,6 +128,7 @@ fn convert(text: &str, t: Type) -> Option<i64> {
         Type::Bool => text.parse::<bool>().ok()? as i64,
         Type::Ref(_) => match shape(t) {
             Shape::Decimal => alloc(t, Data::Decimal(Box::new(Decimal::parse(text)?))),
+            Shape::BigInt => crate::rt_bigint::new_big(text.parse().ok()?, crate::rt::type_code(t)),
             _ => new_str(text.to_string(), t),
         },
         t => {
@@ -170,7 +194,11 @@ pub fn cli_parse(spec: i64, usage: i64, code: i64, args: &[String]) -> i64 {
             _ => *opt,
         };
         let slot = match g {
-            Some(text) => match convert(&text, inner) {
+            Some(text) => match (s.limits.as_ref())
+                .is_none_or(|l| inside(&text, l))
+                .then(|| convert(&text, inner))
+                .flatten()
+            {
                 Some(v) if inner.is_ref() => v,
                 Some(v) => alloc(*opt, Data::Boxed(v as u64)),
                 None => {

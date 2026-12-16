@@ -176,8 +176,9 @@ impl<'a> Lowerer<'a> {
             "sum" if let Some(sum) = exact => self.exact_add(sum, value, line),
             "sum" => {
                 let total = self.local_expr(acc, line);
+                let value = self.added_as(value, ty);
                 let added = match self.whole_at(span) {
-                    // A sum of `Int<bits: n>`s is checked at `n` bits (2.1).
+                    // A sum of a `T`'s is checked against its limits (2.9).
                     Some(p) => self.whole_binary(ast::BinaryOp::Add, total, value, p, line),
                     None => at(K::Binary(BinOp::Add, Box::new(total), Box::new(value)), ty),
                 };

@@ -17,6 +17,29 @@ use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Stmt, Type, TypeId, typ
 use kavach_resolver::DefId;
 
 impl Lowerer<'_> {
+    /// `value`, of the expression at `at`, put in an interface's value
+    /// when it goes into one and its type arguments have limits of their
+    /// own (`UnionFacts::iface_values`), so that its methods check them.
+    /// Any other value is wrapped where it is needed (`coerce`).
+    pub(crate) fn limited_iface(&mut self, value: ir::Expr, at: Span) -> Lowered<ir::Expr> {
+        let c = self.c;
+        let Some((ty, iface)) = c.unions.iface_values.get(&(at.start, at.end)) else {
+            return Ok(value);
+        };
+        let kavach_checker::Ty::Adt(def, _) = ty else {
+            return Ok(value);
+        };
+        let wholes = self.owner_wholes(*def, ty);
+        if wholes.is_empty() {
+            return Ok(value);
+        }
+        let want = self.kir_type(iface, at)?;
+        let outer = std::mem::replace(&mut self.limits.iface, wholes);
+        let made = self.coerce(value, want);
+        self.limits.iface = outer;
+        made
+    }
+
     /// `expr` (a concrete value) wrapped as interface type `want`.
     pub(crate) fn iface_value(&mut self, expr: ir::Expr, want: Type) -> Lowered<ir::Expr> {
         let Some(Shape::Iface { methods, .. }) = self.shapes.shape(want).cloned() else {
@@ -58,7 +81,7 @@ impl Lowerer<'_> {
             let fid = match (self.method_ids.get(&(owner.clone(), name.clone())), def) {
                 (Some(&fid), _) => fid,
                 (None, Some(def)) => self
-                    .generic_method_for(def, concrete, name)
+                    .generic_method_for(def, concrete, name, self.limits.iface.clone())
                     .ok_or_else(|| cant("this method of a generic type in an interface value"))?,
                 (None, None) => return Err(cant("this method in an interface value")),
             };

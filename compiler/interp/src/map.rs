@@ -161,7 +161,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
         Value::Channel(c, end) => (std::rc::Rc::as_ptr(c), end.is_none()).hash(h),
         Value::Shared(cell) => std::rc::Rc::as_ptr(cell).hash(h),
         Value::Weak(cell) => cell.as_ptr().hash(h),
-        Value::Func(def) => def.hash(h),
+        Value::Func(def, _) => def.hash(h),
         Value::Agent(a) => std::rc::Rc::as_ptr(a).hash(h),
         Value::Unit | Value::None | Value::Closure(_) => 0u8.hash(h),
     }

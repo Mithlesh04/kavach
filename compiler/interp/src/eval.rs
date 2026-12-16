@@ -14,9 +14,11 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     pub(crate) fn eval(&mut self, e: &'a Expr) -> Eval<'a> {
-        // Text given to a `String<max: n>` (spec 2.1): `text_limits.rs`.
-        let texts = &self.c.numbers.texts;
-        if !texts.is_empty() && texts.contains_key(&(e.span.start, e.span.end)) {
+        // A `String<max: n>`, or a range as an `Int` (2.1, `text_limits.rs`).
+        let (n, at) = (&self.c.numbers, (e.span.start, e.span.end));
+        if !n.texts.is_empty() && n.texts.contains_key(&at)
+            || !n.widened.is_empty() && n.widened.contains(&at)
+        {
             return self.eval_noted(e);
         }
         // A value made an inline union's member, or read out of one
@@ -129,7 +131,7 @@ impl<'a> Interp<'a> {
                 if let Some(value) = self.literal_value(args, e.span) {
                     return value;
                 }
-                let def = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+                let def = match self.c.expr_types.get(&e.type_key()) {
                     Some(kavach_checker::Ty::Adt(def, _)) => *def,
                     _ => return Err(self.panic("this tagged literal has no type", e.span)),
                 };
@@ -203,10 +205,7 @@ impl<'a> Interp<'a> {
                     life: None,
                 })
             }
-            ExprKind::Unary(op, x) => {
-                let v = self.eval(x)?;
-                self.unary(*op, v, e.span)
-            }
+            ExprKind::Unary(op, x) => self.unary_expr(*op, x, e.span),
             ExprKind::Is(x, _) => self.is_check(x, e.span),
             ExprKind::Field {
                 base,

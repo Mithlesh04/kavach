@@ -178,7 +178,7 @@ impl<'a> Lowerer<'a> {
         let d = self.expr(&d.value)?;
         let ms = at(K::GetField(Box::new(d), 0), Type::I64, line);
         let f = &f.value;
-        let fn_ty = match self.c.expr_types.get(&(f.span.start, f.span.end)).cloned() {
+        let fn_ty = match self.c.expr_types.get(&f.type_key()).cloned() {
             Some(t) => self.kir_type(&t, f.span)?,
             None => return Err(self.unsupported("this function", f.span)),
         };

@@ -54,10 +54,7 @@ impl<'a> Lowerer<'a> {
         let values = self.arguments(self.decl_of(fid), args, x.span)?;
         let types: Vec<Type> = values.iter().map(|v| v.ty).collect();
         let args_ty = self.tuple_type(types);
-        let fails = matches!(
-            self.c.expr_types.get(&(x.span.start, x.span.end)),
-            Some(Ty::Result(..))
-        );
+        let fails = matches!(self.c.expr_types.get(&x.type_key()), Some(Ty::Result(..)));
         let site = self.process_entries.len() as i128;
         let saved = self.save_function(Type::Unit);
         let entry = self.process_entry(fid, args_ty, value_ty, fails, line);

@@ -439,14 +439,12 @@ impl<'a> Interp<'a> {
                     )),
                     _ => {
                         // Floats add exactly, rounded once (spec 14.2).
-                        let call_ty = self.c.expr_types.get(&(span.start, span.end));
-                        if let Some(kavach_checker::Ty::Prim(p @ (Prim::Float | Prim::Float32))) =
-                            call_ty
-                        {
-                            return Ok(crate::numbers::exact_sum(&mapped, *p));
+                        if let Some(p @ (Prim::Float | Prim::Float32)) = self.sum_type(span) {
+                            return Ok(crate::numbers::exact_sum(&mapped, p));
                         }
                         let mut values = mapped.into_iter();
-                        let mut total = values.next().unwrap_or_else(|| self.sum_zero(span));
+                        let first = values.next().map(|v| self.summed(v, span));
+                        let mut total = first.unwrap_or_else(|| self.sum_zero(span));
                         for v in values {
                             total = self.arith(BinaryOp::Add, total, v, span)?;
                         }
@@ -456,20 +454,6 @@ impl<'a> Interp<'a> {
             }
             _ => return Err(self.panic(format!("lists have no method `{name}`"), span)),
         })
-    }
-
-    /// An empty sum, call `span`'s: the zero of the call's type, `0.0` for
-    /// a `Float` lambda, as native code gives.
-    pub(crate) fn sum_zero(&self, span: Span) -> Value<'a> {
-        match self.c.expr_types.get(&(span.start, span.end)) {
-            Some(kavach_checker::Ty::Prim(Prim::Float)) => Value::Float(0.0),
-            Some(kavach_checker::Ty::Prim(Prim::Float32)) => Value::Float32(0.0),
-            Some(kavach_checker::Ty::Prim(Prim::Decimal)) => crate::bigint::decimal_value(
-                kavach_runtime_core::AnyDecimal::parse("0").expect("0 is a number"),
-            ),
-            Some(kavach_checker::Ty::Prim(p)) if p.is_int() => Value::Int(0, *p),
-            _ => Value::Int(0, Prim::Int),
-        }
     }
 
     /// `s.compare(t)` (spec 2.16), and a panic for any other name.

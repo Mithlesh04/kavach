@@ -26,8 +26,7 @@ impl<'a> Lowerer<'a> {
         let span = call.span;
         // A method of an error that stands in for one never made: this
         // code never runs (`lower_generic.rs`).
-        if let Some(kavach_checker::Ty::Param(p)) =
-            self.c.expr_types.get(&(base.span.start, base.span.end))
+        if let Some(kavach_checker::Ty::Param(p)) = self.c.expr_types.get(&base.type_key())
             && self.stand_ins.contains(p)
         {
             let why = "an error that is never made was used".to_string();
@@ -83,7 +82,7 @@ impl<'a> Lowerer<'a> {
         // TLS begun on a plain connection (spec 14.10).
         if matches!(name.name.as_str(), "start_tls" | "accept_tls")
             && matches!(
-                self.c.expr_types.get(&(base.span.start, base.span.end)),
+                self.c.expr_types.get(&base.type_key()),
                 Some(kavach_checker::Ty::Builtin("Connection", _))
             )
         {
@@ -367,6 +366,12 @@ impl<'a> Lowerer<'a> {
             && let Some(made) = self.whole_method(&name.name, &mut values, p, ty, line)
         {
             return Ok(made);
+        }
+        if let Some(p) = self.places_at(base.span)
+            && let Some(op) = crate::lower_places::operator(&name.name)
+            && let [l, r] = &values[..]
+        {
+            return Ok(self.places_binary(op, l.clone(), r.clone(), p, line));
         }
         self.value_method(&name.name, values, ty, line, span)
     }

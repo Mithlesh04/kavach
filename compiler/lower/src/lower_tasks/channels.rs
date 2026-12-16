@@ -213,7 +213,7 @@ impl<'a> Lowerer<'a> {
     /// The op of `base.name(…)`'s `.timeout` form, if it is a wait
     /// `.timeout` limits itself (spec 9.6), as the checker found.
     fn timed_op(&self, base: &ast::Expr, name: &str) -> Option<RtOp> {
-        let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
+        let recv = self.c.expr_types.get(&base.type_key());
         kavach_checker::timed_wait(recv, name)?.timed
     }
 

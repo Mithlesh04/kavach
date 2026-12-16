@@ -6,15 +6,13 @@
 
 use crate::frozen::{SEALED, compared_fields};
 use crate::map::MapValue;
+use crate::shown::Shown;
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
 use kavach_resolver::DefId;
 use kavach_runtime_core::Decimal;
 use std::cell::RefCell;
 use std::collections::HashMap;
-/// Texts `display()` gave, by the address of the value they show.
-pub(crate) type Shown = std::collections::HashMap<usize, String>;
-
 use std::fmt::Write;
 use std::rc::Rc;
 
@@ -100,7 +98,9 @@ pub enum Value<'a> {
         life: Option<Rc<Life<'a>>>,
     },
     Closure(Rc<Closure<'a>>),
-    Func(DefId),
+    /// A named function, with the type arguments a generic one is used
+    /// with (`prices.count(is_free)`).
+    Func(DefId, Option<Rc<HashMap<DefId, kavach_checker::Ty>>>),
     /// A started agent (spec 8.8).
     Agent(Rc<crate::agents::Running<'a>>),
     Shared(Rc<RefCell<Value<'a>>>),
@@ -274,7 +274,7 @@ impl PartialEq for Value<'_> {
             (Range(a, b, _), Range(c, d, _)) => a == c && b == d,
             (Context(_, a), b) | (b, Context(_, a)) => **a == *b,
             (Ok(a), Ok(b)) | (Err(a), Err(b)) => a == b,
-            (Func(a), Func(b)) => a == b,
+            (Func(a, _), Func(b, _)) => a == b,
             // Only `std.memo` compares functions: the very same value, or
             // the same lambda keeping no values, as native code does
             // (decision 0197).
@@ -474,7 +474,7 @@ impl Value<'_> {
                 }
                 fields(out, name, fs)
             }
-            Value::Closure(_) | Value::Func(_) => out.push_str("<function>"),
+            Value::Closure(_) | Value::Func(..) => out.push_str("<function>"),
             Value::Agent(a) => out.push_str(&format!("<agent {}>", a.decl.name.name)),
             Value::Shared(_) => out.push_str("<Shared>"),
             Value::Weak(_) => out.push_str("<Weak>"),

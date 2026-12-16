@@ -37,8 +37,24 @@ fn kind_of(ty: Type) -> TextKind {
     }
 }
 
-/// `json.decode_texts`: names `a`, texts `b` and templates `c`, all
-/// owned; a value of type `code`, or 0 with the error set.
+/// The plan of the numbers with their own limits (`rt_json_wholes.rs`)
+/// and the templates in `c`, which is the templates alone when the type
+/// has no such number.
+fn plan_of(c: i64) -> (Vec<i64>, i64) {
+    if c != 0
+        && let Shape::Tuple(ts) = shape(obj(c).ty())
+        && matches!(shape(ts[0]), Shape::List(_))
+    {
+        let held = slots(c);
+        let words = items_of(held[0] as i64);
+        let words = words.iter().map(|n| *n as i64).collect();
+        return (words, held[1] as i64);
+    }
+    (Vec::new(), c)
+}
+
+/// `json.decode_texts`: names `a`, texts `b` and templates `c` (`plan_of`),
+/// all owned; a value of type `code`, or 0 with the error set.
 pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     let ty = type_of(code);
     let (names, texts) = (items_of(a), items_of(b));
@@ -75,7 +91,10 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     }
     let result = if problems.is_empty() {
         UNKNOWN.set(Unknown::Refuse);
-        let decoded = decode_every(&Tree::Object(object), ty, c);
+        let (plan, templates) = plan_of(c);
+        crate::rt_json_wholes::begin(&plan);
+        let decoded = decode_every(&Tree::Object(object), ty, templates);
+        crate::rt_json_wholes::end();
         UNKNOWN.set(Unknown::default());
         decoded
     } else {

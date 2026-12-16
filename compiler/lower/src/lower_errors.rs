@@ -32,15 +32,11 @@ pub(crate) struct Outcome {
 impl<'a> Lowerer<'a> {
     /// Whether `e` is a call that can fail.
     pub(crate) fn can_fail(&self, e: &ast::Expr) -> bool {
-        matches!(
-            self.c.expr_types.get(&(e.span.start, e.span.end)),
-            Some(Ty::Result(..))
-        )
+        matches!(self.c.expr_types.get(&e.type_key()), Some(Ty::Result(..)))
     }
 
     pub(crate) fn outcome(&mut self, e: &'a ast::Expr) -> Lowered<Outcome> {
-        let Some(Ty::Result(_, err)) = self.c.expr_types.get(&(e.span.start, e.span.end)).cloned()
-        else {
+        let Some(Ty::Result(_, err)) = self.c.expr_types.get(&e.type_key()).cloned() else {
             return Err(self.unsupported("this call", e.span));
         };
         let own = self.kir_type(&err, e.span)?;

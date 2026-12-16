@@ -46,8 +46,8 @@ impl<'a> Lowerer<'a> {
 
     /// A lambda's body: a value, or for a body that gives nothing
     /// (`x => print(x)`), its statements, which `print` needs.
-    pub(super) fn lambda_body(&mut self, body: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
-        let ty = self.c.expr_types.get(&(body.span.start, body.span.end));
+    pub(crate) fn lambda_body(&mut self, body: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
+        let ty = self.c.expr_types.get(&body.type_key());
         if !matches!(ty, Some(kavach_checker::Ty::Unit)) {
             return self.expr(body);
         }

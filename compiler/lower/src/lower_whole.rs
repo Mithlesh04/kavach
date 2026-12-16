@@ -20,10 +20,41 @@ fn op_code(op: &str) -> i128 {
     WHOLE_OPS.iter().position(|o| *o == op).unwrap_or(0) as i128
 }
 
+/// Whether `e` is made of written numbers alone.
+fn constant(e: &ir::Expr) -> bool {
+    match &e.kind {
+        K::Int(_) => true,
+        K::Unary(_, x) | K::Convert(x, _) => constant(x),
+        K::Binary(_, a, b) => constant(a) && constant(b),
+        K::Rt(_, args) => !args.is_empty() && args.iter().all(constant),
+        _ => false,
+    }
+}
+
+/// Whether `e` is a constant past 2³¹, or one still to work out.
+fn far(e: &ir::Expr) -> bool {
+    match &e.kind {
+        K::Int(n) => n.unsigned_abs() > 1 << 31,
+        K::Unary(_, x) | K::Convert(x, _) => far(x),
+        K::Binary(..) | K::Rt(..) => constant(e),
+        _ => false,
+    }
+}
+
 impl<'a> Lowerer<'a> {
     /// The type of `e` when it is a whole number with its own limits.
     pub(crate) fn whole_of(&self, e: &ast::Expr) -> Option<Prim> {
         self.whole_at(e.span)
+    }
+
+    /// The same of `target`, which `op=` changes: in `m[k] += 1` the value
+    /// under that key, though `m[k]` is read as an optional.
+    pub(crate) fn whole_changed(&self, target: &ast::Expr) -> Option<Prim> {
+        let at = (target.span.start, target.span.end);
+        match self.c.expr_types.get(&at)? {
+            Ty::Optional(t) => self.narrow(t),
+            t => self.narrow(t),
+        }
     }
 
     /// The KIR type of a written `Int<bits: n>`, `UInt<bits: n>` or
@@ -122,7 +153,9 @@ impl<'a> Lowerer<'a> {
             let bin = crate::lower_expr::binary_op(op).unwrap_or(BinOp::BitAnd);
             return self.at(K::Binary(bin, Box::new(l), Box::new(r)), Type::I64, line);
         }
-        let small = lo >= -(1 << 31) && hi <= 1 << 31;
+        // `p * 4_611_686_018_427_387_904`: a written number need only be an
+        // `Int`, and the product may wrap round into `p`'s range.
+        let small = lo >= -(1 << 31) && hi <= 1 << 31 && !far(&l) && !far(&r);
         let fast = match op {
             B::Add => Some(ir::FastOp::Add),
             B::Sub => Some(ir::FastOp::Sub),
@@ -193,8 +226,10 @@ impl<'a> Lowerer<'a> {
         self.whole_call(op, x, zero, p, ty, line)
     }
 
-    /// `x.wrapping_add(y)`, `x.checked_add(y)` and the others on a number
-    /// of type `p` (spec 5.6), at its limits. `None` for other methods.
+    /// A method of a number of type `p` whose result is checked against its
+    /// limits: `x.add(y)` as `x + y` (spec 2.16), `x.checked_add(y)` and
+    /// the others (5.6), `abs`, `div_floor` and `mod` (14.2). `None` for a
+    /// method that can't leave them.
     pub(crate) fn whole_method(
         &mut self,
         name: &str,
@@ -205,6 +240,28 @@ impl<'a> Lowerer<'a> {
     ) -> Option<ir::Expr> {
         if name == "abs" && values.len() == 1 {
             return Some(self.whole_abs(values.pop()?, p, ty, line));
+        }
+        let op = match name {
+            "add" => Some(ast::BinaryOp::Add),
+            "sub" => Some(ast::BinaryOp::Sub),
+            "mul" => Some(ast::BinaryOp::Mul),
+            "div" => Some(ast::BinaryOp::Div),
+            "rem" => Some(ast::BinaryOp::Rem),
+            "bit_and" => Some(ast::BinaryOp::BitAnd),
+            "bit_or" => Some(ast::BinaryOp::BitOr),
+            _ => None,
+        };
+        match (op, name, values.len()) {
+            (Some(op), _, 2) => {
+                let b = values.pop()?;
+                return Some(self.whole_binary(op, values.pop()?, b, p, line));
+            }
+            (_, "neg", 1) => return Some(self.whole_unary("neg", values.pop()?, p, line)),
+            (_, "bit_not", 1) => return Some(self.whole_unary("~", values.pop()?, p, line)),
+            (_, "div_floor" | "mod", 2) => {
+                return Some(self.floor_method(name, std::mem::take(values), Some(p), line));
+            }
+            _ => {}
         }
         // Their bits counted at the type's own width (spec 14.2).
         if let Prim::Bits(n, _) = p
@@ -280,6 +337,13 @@ impl<'a> Lowerer<'a> {
         (p.is_narrow() || checked).then_some((p, checked))
     }
 
+    /// Whether the number `value` is one type `p` holds.
+    pub(crate) fn whole_fits(&mut self, value: ir::Expr, p: Prim, line: u32) -> ir::Expr {
+        let code = i128::from(type_code(value.ty));
+        let code = self.at(K::Int(code), Type::I64, line);
+        self.whole_call("fits", value, code, p, Type::Bool, line)
+    }
+
     /// `T(x)` for a whole-number type `p` with its own limits, or any
     /// whole-number type under `try` or `catch` (spec 2.1): a value that
     /// doesn't fit panics, or there sets the `SizeError` `outcome` reads.
@@ -301,8 +365,7 @@ impl<'a> Lowerer<'a> {
         let from = value.ty;
         let held = self.new_local(from);
         let get = |me: &Self| me.local_expr(held, line);
-        let code = self.at(K::Int(i128::from(type_code(from))), Type::I64, line);
-        let fits = self.whole_call("fits", get(self), code, p, Type::Bool, line);
+        let fits = self.whole_fits(get(self), p, line);
         let text_ty = self.str_type();
         let why = self.at(
             K::Format(vec![

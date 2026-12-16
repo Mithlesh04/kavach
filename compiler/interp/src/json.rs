@@ -89,18 +89,18 @@ impl<'a> Interp<'a> {
         match name {
             "decode" | "decode_value" => {
                 // Inside a generic function, `T` is the running call's.
-                let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
+                let ty = self.c.expr_types.get(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 let ty = self.decoded_as(e, ty);
                 self.json_decode(name, args, ty)
             }
             "items" => {
-                let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
+                let ty = self.c.expr_types.get(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 self.json_items(args, ty, span)
             }
             "decode_texts" => {
-                let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
+                let ty = self.c.expr_types.get(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 self.json_decode_texts(args, ty, span)
             }
@@ -166,7 +166,8 @@ impl<'a> Interp<'a> {
                     // A function value: a named function's description,
                     // `none` for a lambda (spec 2.12).
                     _ => match args.into_iter().next().map(|(_, v)| v) {
-                        Some(Value::Func(def)) => match kavach_driver::describe_def(self.c, def) {
+                        Some(Value::Func(def, _)) => match kavach_driver::describe_def(self.c, def)
+                        {
                             Some(tree) => Some(tree),
                             None => return Ok(Value::None),
                         },
@@ -198,7 +199,7 @@ impl<'a> Interp<'a> {
 
     /// Whether `e` was checked as a `Json`: a literal becomes one there.
     pub(crate) fn is_json_typed(&self, e: &Expr) -> bool {
-        match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+        match self.c.expr_types.get(&e.type_key()) {
             Some(Ty::Adt(def, _)) => is_json(*def),
             _ => false,
         }
@@ -219,10 +220,10 @@ impl<'a> Interp<'a> {
         };
         let (name, field) = match &e.kind {
             ExprKind::Int(n) => ("Number", number(&n.to_string(), false)),
-            ExprKind::Float(t) => ("Number", number(t, false)),
+            ExprKind::Float(t) | ExprKind::BigInt(t) => ("Number", number(t, false)),
             ExprKind::Unary(_, x) => match &x.kind {
                 ExprKind::Int(n) => ("Number", number(&n.to_string(), true)),
-                ExprKind::Float(t) => ("Number", number(t, true)),
+                ExprKind::Float(t) | ExprKind::BigInt(t) => ("Number", number(t, true)),
                 _ => return Ok(self.builtin_variant("Json", "Null", vec![])),
             },
             ExprKind::Bool(b) => ("Boolean", Value::Bool(*b)),

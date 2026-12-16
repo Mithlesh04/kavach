@@ -97,7 +97,12 @@ impl<'a> Lowerer<'a> {
             // `math.abs(x)` and the others are the number's methods (14.5).
             ("math", "abs" | "min" | "max" | "clamp") => {
                 let values = args.iter().map(|a| self.expr(&a.value));
-                let values = values.collect::<Lowered<Vec<_>>>()?;
+                let mut values = values.collect::<Lowered<Vec<_>>>()?;
+                if let Some(p) = args.first().and_then(|a| self.whole_of(&a.value))
+                    && let Some(made) = self.whole_method(name, &mut values, p, ty, line)
+                {
+                    return Ok(made);
+                }
                 let unsupported = self.unsupported(format!("`math.{name}`"), span);
                 return self
                     .more_method(name, values, ty, line)
@@ -268,7 +273,7 @@ impl<'a> Lowerer<'a> {
             return Some(Ok(e));
         }
         if recv.is_int() && matches!(name, "div_floor" | "mod") {
-            return Some(Ok(self.floor_method(name, values, line)));
+            return Some(Ok(self.floor_method(name, values, None, line)));
         }
         if recv.is_float() && matches!(name, "is_nan" | "is_finite" | "is_infinite") {
             let x = values.pop().expect("the receiver");
@@ -332,7 +337,7 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
-        let key = match self.c.expr_types.get(&(f.span.start, f.span.end)) {
+        let key = match self.c.expr_types.get(&f.type_key()) {
             Some(Ty::Fn(_, k, _)) => self.kir_type(&k.clone(), span)?,
             _ => return Err(self.unsupported("a key here", span)),
         };

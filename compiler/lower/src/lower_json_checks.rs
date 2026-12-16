@@ -72,6 +72,9 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<Stmt> {
         let at = |kind, ty| ir::Expr { kind, ty, line };
+        if invariants.iter().any(calculates) {
+            self.note_one_check(t);
+        }
         let func = self.check_function(t, invariants, line)?;
         let env = self.shapes_intern(Shape::Closure(Vec::new()));
         let fn_ty = self.shapes_intern(Shape::Func(vec![t], Type::I64, None));
@@ -167,4 +170,24 @@ impl<'a> Lowerer<'a> {
         }
         Ok(self.add_function(f))
     }
+}
+
+/// Whether `inv` works something out, so that limits may matter to it.
+fn calculates(inv: &ast::Expr) -> bool {
+    struct Find(bool);
+    impl ast::visit::VisitMut for Find {
+        fn expr(&mut self, e: &mut ast::Expr) {
+            use ast::BinaryOp::{Add, Div, Mul, Pow, Rem, Sub};
+            self.0 |= matches!(
+                e.kind,
+                ast::ExprKind::Binary(Add | Sub | Mul | Div | Rem | Pow, ..)
+                    | ast::ExprKind::Unary(ast::UnaryOp::Neg, _)
+                    | ast::ExprKind::Call { .. }
+            );
+            ast::visit::walk_expr(self, e);
+        }
+    }
+    let mut find = Find(false);
+    ast::visit::VisitMut::expr(&mut find, &mut inv.clone());
+    find.0
 }

@@ -163,9 +163,9 @@ impl AnyDecimal {
         {
             return Some(AnyDecimal::Small(d));
         }
-        // As `Decimal::div`: 18 places when it doesn't end, then trailing
-        // zeros dropped down to the scale of the operands; one that ends
-        // keeps the fewest places that hold it.
+        // As `Decimal::div`: 18 places, or its operands' when they have
+        // more, then trailing zeros dropped down to the scale of the
+        // operands; one that ends keeps the fewest places that hold it.
         let (x, y) = (self.big(), other.big());
         let mut scale = x.scale.max(y.scale).max(DIVISION_SCALE);
         let a = x.rescaled(scale + y.scale);

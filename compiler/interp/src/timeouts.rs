@@ -102,7 +102,7 @@ impl<'a> Interp<'a> {
     /// The built-in `base.name(…)` calls, if it is a wait `.timeout`
     /// limits itself (spec 9.6), as the checker found.
     fn timed_wait(&self, base: &Expr, name: &str) -> Option<&'static Builtin> {
-        let recv = self.c.expr_types.get(&(base.span.start, base.span.end));
+        let recv = self.c.expr_types.get(&base.type_key());
         kavach_checker::timed_wait(recv, name)
     }
 

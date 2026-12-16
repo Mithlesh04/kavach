@@ -169,7 +169,7 @@ impl<'a> Lowerer<'a> {
         }
         let ty = current.ty;
         let value = self.shift_amount(bin, value, ty);
-        let whole = self.whole_of(target);
+        let whole = self.whole_changed(target);
         Ok(match crate::lower_expr::binary_op(bin) {
             // `x += 1` on an `Int<bits: n>` or a range (spec 2.1).
             _ if let Some(p) = whole => self.whole_binary(bin, current, value, p, line),

@@ -24,6 +24,7 @@ mod hot;
 mod inline;
 mod jit_unwind;
 mod library;
+mod locals;
 mod loops;
 mod maps;
 mod object;
@@ -364,6 +365,7 @@ pub(crate) fn compile(
             rt: &rt,
             shapes: &program.shapes,
             vars,
+            slots: Vec::new(),
             types: f.locals.clone(),
             loops: Vec::new(),
             borrowed: vec![false; f.locals.len()],
@@ -381,11 +383,12 @@ pub(crate) fn compile(
                 g.borrowed[l as usize] = true;
             }
         }
+        g.locals_on_stack();
         // Heap locals start as null, so storing into them can release the old value.
         for (i, t) in f.locals.iter().enumerate() {
             if t.is_ref() && !f.params.contains(&(i as u32)) {
                 let null = g.int(cranelift_codegen::ir::types::I64, 0);
-                g.b.def_var(g.vars[i], null);
+                g.def_var(g.vars[i], null);
             }
         }
         if cores {
@@ -393,7 +396,7 @@ pub(crate) fn compile(
         }
         let args = g.b.block_params(entry).to_vec();
         for (p, v) in f.params.iter().zip(args) {
-            g.b.def_var(g.vars[*p as usize], v);
+            g.def_var(g.vars[*p as usize], v);
         }
         let value = g.block(&f.body);
         let value = if cl_type(f.ret).is_some() {

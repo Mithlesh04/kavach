@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Calls: functions, closures, records, variants and methods.
+//! Calls: functions, closures and methods.
 
 use crate::interp::{Frame, Interp};
 use crate::receivers::Receiver;
-use crate::value::{Eval, Field, Flow, Value};
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::*;
-use kavach_resolver::{DefId, DefKind};
-use std::rc::Rc;
+use kavach_resolver::DefKind;
 
 pub(crate) type Args<'a> = Vec<(Option<&'a str>, Value<'a>)>;
 
@@ -137,7 +136,7 @@ impl<'a> Interp<'a> {
                     else {
                         return Err(self.panic("this type isn't known here", e.span));
                     };
-                    return self.convert(p.name(), v, e.span);
+                    return self.convert_to(p, None, v, e.span);
                 }
                 DefKind::Type => return self.construct(def, None, values, e.span),
                 DefKind::Variant { of } => {
@@ -218,92 +217,13 @@ impl<'a> Interp<'a> {
                     other => other,
                 }
             }
-            Value::Func(def) => {
+            Value::Func(def, types) => {
                 let f = self.fn_of(def);
+                self.next_generics = types.map(|t| (*t).clone());
                 self.call_fn(f, None, args.into_iter().map(|v| (None, v)).collect(), span)
             }
             other => Err(self.panic(format!("{} is not a function", other.display()), span)),
         }
-    }
-
-    /// Creates a record, or a variant of a union when `variant` is set.
-    pub(crate) fn construct(
-        &mut self,
-        def: DefId,
-        variant: Option<&str>,
-        mut args: Args<'a>,
-        span: Span,
-    ) -> Eval<'a> {
-        let decl = match variant {
-            Some(_) => self.unions.get(&def),
-            None => self.records.get(&def),
-        };
-        let Some(decl) = decl.copied() else {
-            return Ok(Value::Unit);
-        };
-        // A C union's bytes are native code's (spec 10.7).
-        if let (TypeBody::Record(r), None) = (&decl.body, variant)
-            && r.c_union
-        {
-            self.reached_c = true;
-            return Err(self.panic(
-                format!("`{}` is a C union: it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)", decl.name.name),
-                span,
-            ));
-        }
-        // A distinct type's value is what it holds (spec 2.21).
-        if variant.is_none() && self.distinct_def(def) && args.len() == 1 {
-            return Ok(args.swap_remove(0).1);
-        }
-        let declared: &'a [kavach_ast::Field] = match (&decl.body, variant) {
-            (TypeBody::Record(r), None) => &r.fields,
-            (TypeBody::Union(vs), Some(v)) => vs
-                .iter()
-                .find(|x| x.name.name == v)
-                .map_or(&[], |x| &x.fields),
-            _ => &[],
-        };
-        let mut fields = Vec::new();
-        for (i, f) in declared.iter().enumerate() {
-            let given = args
-                .iter()
-                .position(|(n, _)| *n == Some(f.name.name.as_str()))
-                .or((i < args.len() && args[i].0.is_none()).then_some(i));
-            let value = match (given, &f.default) {
-                (Some(j), _) => std::mem::replace(&mut args[j].1, Value::Unit),
-                (None, Some(d)) => self.eval_default(d)?,
-                (None, None) => Value::Unit,
-            };
-            fields.push(Field::declared(f, value));
-        }
-        let value = match variant {
-            Some(v) => {
-                let name = Rc::from(v);
-                let args = self.type_args_at(span);
-                let life = self.variant_life(def, &name, &fields, &args);
-                Value::Variant {
-                    union: def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                }
-            }
-            None => {
-                let name: Rc<str> = Rc::from(decl.name.name.as_str());
-                let args = self.type_args_at(span);
-                let life = self.life_for(def, &name, &fields, &args);
-                Value::Record {
-                    def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                }
-            }
-        };
-        self.check_invariants(&value, span)?;
-        Ok(value)
     }
 
     fn method(
@@ -393,7 +313,7 @@ impl<'a> Interp<'a> {
         };
         // A stream's methods read it item by item (spec 2.22).
         // A stream a call that can fail opened, too.
-        if let Some(t) = self.c.expr_types.get(&(base.span.start, base.span.end))
+        if let Some(t) = self.c.expr_types.get(&base.type_key())
             && match t {
                 kavach_checker::Ty::Result(ok, _) => kavach_checker::is_stream(ok),
                 t => kavach_checker::is_stream(t),
@@ -428,7 +348,7 @@ impl<'a> Interp<'a> {
         if let Value::Record { fields, .. } = &receiver {
             let found = fields.iter().find(|f| &*f.name == name.name.as_str());
             if let Some(f) = found
-                && matches!(f.value, Value::Func(_) | Value::Closure(_))
+                && matches!(f.value, Value::Func(..) | Value::Closure(_))
             {
                 let value = f.value.clone();
                 let args = args.into_iter().map(|(_, v)| v).collect();

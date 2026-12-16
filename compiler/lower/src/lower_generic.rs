@@ -8,6 +8,7 @@
 //! a function written for that type.
 
 use crate::lower::{Lowered, Lowerer, Owner};
+use crate::lower_whole_generic::Wholes;
 use kavach_ast::{self as ast, TypeKind};
 use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Type};
 use kavach_resolver::{DefId, DefKind};
@@ -26,7 +27,7 @@ impl<'a> Lowerer<'a> {
         let span = e.span;
         let f = self.generic_fns[&def];
         let (args, key) = crate::lower_hooks::split_key(f, args);
-        let wholes = self.call_wholes(f, args, e, None);
+        let wholes = self.given_wholes(e.span);
         // The type arguments written at the call (`read<Point>(…)`), then
         // the ones the argument and result types show.
         let mut subst = HashMap::new();
@@ -93,15 +94,8 @@ impl<'a> Lowerer<'a> {
             .map(|(v, want)| self.coerce(v, want))
             .collect::<Lowered<Vec<_>>>()?;
         values.extend(self.site_arg(f, span, key, line)?);
-        let params: Vec<DefId> = (f.generics.iter())
-            .filter_map(|g| self.decl.get(&g.name.span.start).copied())
-            .collect();
-        type_args.extend(self.whole_key(&params, &wholes));
         let types = self.call_types(span);
-        let fid = self.typed_instance(def, f, type_args, subst, None, types);
-        if !wholes.is_empty() {
-            self.fn_wholes.insert(fid, wholes);
-        }
+        let fid = self.instance(def, f, type_args, subst, None, (wholes, types));
         if !stand_ins.is_empty() {
             self.fn_stand_ins.insert(fid, stand_ins);
         }
@@ -171,6 +165,7 @@ impl<'a> Lowerer<'a> {
         if let Some(r) = &f.ret {
             self.infer_args(r, ret, &mut subst);
         }
+        let wholes = self.given_wholes(span);
         let mut params = match owner {
             Some(_) => self.type_generics(def),
             None => Vec::new(),
@@ -183,7 +178,7 @@ impl<'a> Lowerer<'a> {
                 None => return Err(self.unsupported("generic functions as values", span)),
             }
         }
-        let fid = self.instance(def, f, type_args, subst, owner);
+        let fid = self.instance(def, f, type_args, subst, owner, (wholes, None));
         self.function_value(fid, ty, span)
     }
 
@@ -222,7 +217,7 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let span = call.span;
         let (args, key) = crate::lower_hooks::split_key(f, args);
-        let wholes = self.call_wholes(f, args, call, Some(owner));
+        let wholes = self.method_wholes(owner, call);
         let type_params = self.type_generics(owner);
         let mut subst = HashMap::new();
         if let Some(r) = &receiver {
@@ -261,7 +256,6 @@ impl<'a> Lowerer<'a> {
                 None => return Err(self.unsupported("this generic method call", span)),
             }
         }
-        type_args.extend(self.whole_key(&all_params, &wholes));
         let outer = std::mem::replace(&mut self.subst, subst.clone());
         let wants = params
             .map(|t| self.written_type(t))
@@ -274,10 +268,14 @@ impl<'a> Lowerer<'a> {
         }
         let types = self.call_types(span);
         all.extend(self.site_arg(f, span, key, line)?);
-        let fid = self.typed_instance(owner, f, type_args, subst, Some(Owner::Adt(owner)), types);
-        if !wholes.is_empty() {
-            self.fn_wholes.insert(fid, wholes);
-        }
+        let fid = self.instance(
+            owner,
+            f,
+            type_args,
+            subst,
+            Some(Owner::Adt(owner)),
+            (wholes, types),
+        );
         let call = ir::Expr {
             kind: K::Call(fid, all),
             ty,
@@ -289,13 +287,15 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Method `name` of generic type `def`, made for the type arguments of
-    /// `concrete`, for an interface value's box (`lower_iface.rs`). `None`
-    /// when the method has type parameters of its own.
+    /// `concrete`, those with limits of their own in `wholes`, for an
+    /// interface value's box (`lower_iface.rs`). `None` when the method has
+    /// type parameters of its own.
     pub(crate) fn generic_method_for(
         &mut self,
         def: DefId,
         concrete: Type,
         name: &str,
+        wholes: Wholes,
     ) -> Option<FuncId> {
         let f = self
             .generic_methods
@@ -311,10 +311,14 @@ impl<'a> Lowerer<'a> {
         }
         let subst = params.iter().copied().zip(args.iter().copied()).collect();
         let owner = Some(Owner::Adt(def));
-        Some(self.instance(def, f, args, subst, owner))
+        Some(self.instance(def, f, args, subst, owner, (wholes, None)))
     }
 
-    /// The function for `def` with these type arguments, made on first use.
+    /// The function for `def` with these type arguments, made on first
+    /// use: a copy of its own for `wholes`, its type parameters that
+    /// are or hold a number with its own limits (`lower_whole_generic.rs`),
+    /// and for `types`, the whole types of them all, when they decide what
+    /// goes into an `Unknown` (`lower_unknown.rs`).
     pub(crate) fn instance(
         &mut self,
         def: DefId,
@@ -322,23 +326,14 @@ impl<'a> Lowerer<'a> {
         type_args: Vec<Type>,
         subst: HashMap<DefId, Type>,
         owner: Option<Owner>,
+        (wholes, types): (Wholes, Option<Vec<(DefId, kavach_checker::Ty)>>),
     ) -> FuncId {
-        self.typed_instance(def, f, type_args, subst, owner, None)
-    }
-
-    /// `instance`, a copy of its own for `types`, the whole types of its
-    /// type parameters, when they decide what goes into an `Unknown`
-    /// (`lower_unknown.rs`).
-    pub(crate) fn typed_instance(
-        &mut self,
-        def: DefId,
-        f: &'a ast::FnDecl,
-        type_args: Vec<Type>,
-        subst: HashMap<DefId, Type>,
-        owner: Option<Owner>,
-        types: Option<Vec<(DefId, kavach_checker::Ty)>>,
-    ) -> FuncId {
-        let text = types.as_ref().map(|t| format!("{t:?}")).unwrap_or_default();
+        let mut text = types.as_ref().map(|t| format!("{t:?}")).unwrap_or_default();
+        if !wholes.is_empty() {
+            let mut all: Vec<_> = wholes.iter().collect();
+            all.sort_by_key(|(d, _)| **d);
+            text += &format!("{all:?}");
+        }
         let key = (def, f.name.name.clone(), type_args, text);
         if let Some(fid) = self.instances.get(&key) {
             return *fid;
@@ -346,6 +341,9 @@ impl<'a> Lowerer<'a> {
         let fid = self.fns.len() as FuncId;
         self.fns.push((Some(f), owner));
         self.fn_subst.insert(fid, subst);
+        if !wholes.is_empty() {
+            self.fn_wholes.insert(fid, wholes);
+        }
         if let Some(types) = types {
             self.fn_types.insert(fid, types.into_iter().collect());
         }

@@ -127,7 +127,7 @@ impl<'a> Interp<'a> {
             Some(ExprKind::Int(n)) => usize::try_from(*n).unwrap_or(0),
             _ => 0,
         };
-        let item = match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+        let item = match self.c.expr_types.get(&e.type_key()) {
             Some(Ty::List(item)) => self.zero(item),
             _ => Value::Unit,
         };

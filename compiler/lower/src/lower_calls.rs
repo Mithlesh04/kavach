@@ -79,6 +79,9 @@ impl<'a> Lowerer<'a> {
                     // `T(x)`: `x` converted to this copy's `T` (spec 2.9).
                     DefKind::GenericParam => match args {
                         [a] => {
+                            if let Some(p) = self.narrow(&Ty::Param(def)) {
+                                return self.whole_convert(&a.value, p, ty, line, false);
+                            }
                             let v = self.expr(&a.value)?;
                             Ok(ir::Expr {
                                 kind: K::Convert(Box::new(v), true),
@@ -325,7 +328,15 @@ impl<'a> Lowerer<'a> {
                 _ => K::Rt(RtOp::PanicText, vec![self.expr(arg)?]),
             },
             "alloc" | "free" => return self.ptr_builtin(name, arg, line, span),
-            "Shared" => K::Rt(RtOp::SharedNew, vec![self.expr(arg)?]),
+            // In the type written: a `Shared<Cost>` holds an interface's value.
+            "Shared" => {
+                let value = self.expr(arg)?;
+                let value = match self.shapes.shape(ty) {
+                    Some(&ir::Shape::Shared(inner)) => self.coerce(value, inner)?,
+                    _ => value,
+                };
+                K::Rt(RtOp::SharedNew, vec![value])
+            }
             "Bytes" => K::Rt(RtOp::BytesNew, vec![self.expr(arg)?]),
             "env" => K::Rt(RtOp::EnvGet, vec![self.expr(arg)?]),
             // `Error("disk full")`: an error that is only its message (spec 5.5).
@@ -344,7 +355,10 @@ impl<'a> Lowerer<'a> {
             // `String(x)` (spec 2.1): its text, as `"{x}"` gives it.
             "String" => K::Format(vec![self.expr(arg)?]),
             // `Int(text)` (spec 2.1): read, so it can fail.
-            _ if name != "String" && (Prim::from_name(name).is_some()) && self.is_text(arg) => {
+            _ if name != "String"
+                && (name == "UInt" || Prim::from_name(name).is_some())
+                && self.is_text(arg) =>
+            {
                 return self.convert_text(arg, ty, line, span);
             }
             "Char" if self.ty_of(arg)?.is_int() => return self.char_of(arg, ty, line),
@@ -358,7 +372,7 @@ impl<'a> Lowerer<'a> {
                 return self.whole_convert(arg, p, ty, line, checked);
             }
             _ if Prim::from_name(name).and_then(prim_type).is_some()
-                || matches!(name, "Decimal" | "BigInt") =>
+                || matches!(name, "Decimal" | "BigInt" | "UInt") =>
             {
                 K::Convert(Box::new(self.expr(arg)?), true)
             }
@@ -376,7 +390,7 @@ impl<'a> Lowerer<'a> {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return false;
         };
-        (self.c.expr_types.get(&(base.span.start, base.span.end))).is_some_and(|t| {
+        (self.c.expr_types.get(&base.type_key())).is_some_and(|t| {
             kavach_checker::changes_in_place(t, &name.name)
                 && !kavach_checker::takes_out(t, &name.name)
         })

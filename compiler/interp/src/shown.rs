@@ -8,8 +8,11 @@
 
 use crate::calls::Args;
 use crate::interp::Interp;
-use crate::value::{Eval, Flow, Shown, Value};
+use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, Span};
+
+/// Texts `display()` gave, by the address of the value they show.
+pub(crate) type Shown = std::collections::HashMap<usize, String>;
 
 impl<'a> Interp<'a> {
     /// `print(a, b, …, sep: s, end: e)`, to standard output, and

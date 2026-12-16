@@ -63,7 +63,7 @@ impl<'a> Interp<'a> {
         let process = Process {
             span: x.span,
             arguments: json::write(&Tree::Array(values), 0),
-            ty: self.c.expr_types.get(&(x.span.start, x.span.end)).cloned(),
+            ty: self.c.expr_types.get(&x.type_key()).cloned(),
         };
         self.spawn_work(Work::Process(process), x.span)
     }

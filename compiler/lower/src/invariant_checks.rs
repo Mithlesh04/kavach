@@ -10,6 +10,7 @@
 //! copy of the record each time).
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_whole_generic::Wholes;
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::{self as ast, ExprKind};
 use kavach_kir::ir::{self, Local, Stmt, Type};
@@ -37,7 +38,14 @@ pub(crate) fn may_read(inv: &ast::Expr, field: &str) -> bool {
 /// What `enter_invariant` replaced, for `leave_invariant` to put back.
 pub(crate) struct OuterInvariant {
     of: Option<(Local, Type)>,
+    within: Within,
+}
+
+/// What `enter_type` replaced: the types of the type parameters, and the
+/// limits of those that are numbers with their own.
+pub(crate) struct Within {
     subst: HashMap<DefId, Type>,
+    wholes: Wholes,
 }
 
 impl<'a> Lowerer<'a> {
@@ -46,21 +54,41 @@ impl<'a> Lowerer<'a> {
     /// parameters stand for its type arguments, so an invariant of
     /// `Range<T>` is lowered for each type it is made with (`Range<Int>`).
     pub(crate) fn enter_invariant(&mut self, local: Local, ty: Type) -> OuterInvariant {
-        let mut subst = self.subst.clone();
-        if let Some(def) = self.shapes.def_of(ty) {
-            let args = self.shapes.args_of(ty).unwrap_or_default().to_vec();
-            subst.extend(self.type_generics(def).into_iter().zip(args));
-        }
         OuterInvariant {
             of: self.invariant_of.replace((local, ty)),
-            subst: std::mem::replace(&mut self.subst, subst),
+            within: self.enter_type(ty),
         }
+    }
+
+    /// Starts lowering code of a type's declaration, a field's default or
+    /// an invariant, for a value of type `ty`: its type parameters stand
+    /// for the value's type arguments, with their limits (spec 2.1), as
+    /// the type was last lowered (`note_type_at`).
+    pub(crate) fn enter_type(&mut self, ty: Type) -> Within {
+        let (mut subst, mut wholes) = (self.subst.clone(), self.wholes.clone());
+        if let Some(def) = self.shapes.def_of(ty) {
+            let args = self.shapes.args_of(ty).unwrap_or_default().to_vec();
+            let params = self.type_generics(def);
+            wholes.retain(|d, _| !params.contains(d));
+            wholes.extend(self.ordered_limits(ty));
+            subst.extend(params.into_iter().zip(args));
+        }
+        Within {
+            subst: std::mem::replace(&mut self.subst, subst),
+            wholes: std::mem::replace(&mut self.wholes, wholes),
+        }
+    }
+
+    /// Ends what `enter_type` started.
+    pub(crate) fn leave_type(&mut self, outer: Within) {
+        self.subst = outer.subst;
+        self.wholes = outer.wholes;
     }
 
     /// Ends what `enter_invariant` started.
     pub(crate) fn leave_invariant(&mut self, outer: OuterInvariant) {
         self.invariant_of = outer.of;
-        self.subst = outer.subst;
+        self.leave_type(outer.within);
     }
 
     /// The checks of the invariants of `ty`, reading the record held in

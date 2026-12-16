@@ -5,16 +5,21 @@
 //! The type arguments of a generic function's call. The interpreter runs
 //! one body for every instance, so where the type matters at run time
 //! (`json.decode<T>`, spec 2.12), it uses the arguments of the call that
-//! is running: written at the call (`read<Point>(…)`), or found by
-//! matching the function's written types with the checker's types at the
-//! call. Native code makes one function per instance instead, so both
-//! decode alike.
+//! is running: those the checker worked out for it (`Settled::given`),
+//! written at the call (`read<Point>(…)`), or found by matching the
+//! function's written types with the checker's types at the call. A
+//! function value keeps its own, and a value made with type arguments
+//! gives them to its methods, its fields' defaults and its invariants.
+//! Native code makes one function per instance instead, so both decode,
+//! and count, alike.
 
 use crate::interp::Interp;
-use kavach_ast::{Arg, Expr, ExprKind, FnDecl, ItemKind, TypeExpr, TypeKind};
+use crate::value::Value;
+use kavach_ast::{Arg, Expr, ExprKind, FnDecl, GenericParam, ItemKind, Span, TypeExpr, TypeKind};
 use kavach_checker::Ty;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashMap;
+use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// `ty` with the running call's type arguments put in for its
@@ -32,7 +37,7 @@ impl<'a> Interp<'a> {
     /// The checker's type of the value `e` gives: a call whose
     /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
     pub(crate) fn value_ty(&self, e: &Expr) -> Option<&'a Ty> {
-        match self.c.expr_types.get(&(e.span.start, e.span.end))? {
+        match self.c.expr_types.get(&e.type_key())? {
             Ty::Result(ok, _) => Some(ok),
             t => Some(t),
         }
@@ -50,6 +55,82 @@ impl<'a> Interp<'a> {
         ids.zip(args.iter().map(|a| self.concrete(a))).collect()
     }
 
+    /// Adds to `out` the type arguments the checker worked out for the
+    /// call, or the generic function used as a value, at `span`.
+    pub(crate) fn types_at(&self, span: Span, out: &mut HashMap<DefId, Ty>) {
+        let found = self.c.numbers.given.get(&(span.start, span.end));
+        for (g, t) in found.into_iter().flatten() {
+            let t = self.concrete(t);
+            if !matches!(t, Ty::Param(_) | Ty::Error | Ty::Never) {
+                out.entry(*g).or_insert(t);
+            }
+        }
+    }
+
+    /// The type arguments of the function named at `span` as a value, its
+    /// type's own included (`Box.of`).
+    pub(crate) fn value_types(&self, span: Span) -> Option<Rc<HashMap<DefId, Ty>>> {
+        let mut types = HashMap::new();
+        self.types_at(span, &mut types);
+        (!types.is_empty()).then(|| Rc::new(types))
+    }
+
+    /// Runs `body` in the running function's frame with `params` known
+    /// too: what a generic type's declaration says (a field's default, an
+    /// `invariant`) is about the types the value is made with.
+    pub(crate) fn knowing<T>(
+        &mut self,
+        params: HashMap<DefId, Ty>,
+        body: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        if params.is_empty() {
+            return body(self);
+        }
+        let outer = self.frame().generics.clone();
+        self.frame().generics.extend(params);
+        let result = body(self);
+        self.frame().generics = outer;
+        result
+    }
+
+    /// The type parameters of the record or union `v`, with the types it
+    /// was made with.
+    pub(crate) fn params_of(&self, v: &Value<'a>) -> HashMap<DefId, Ty> {
+        match v {
+            Value::Record { def, args, .. }
+            | Value::Variant {
+                union: def, args, ..
+            } => args
+                .as_ref()
+                .map_or_else(HashMap::new, |args| self.type_params(*def, args)),
+            _ => HashMap::new(),
+        }
+    }
+
+    /// Before method `f` runs on `receiver` with the type arguments `out`:
+    /// those of the receiver's type, when the call doesn't show them, as
+    /// one through an interface, or by `print` or `==`.
+    pub(crate) fn receiver_types(
+        &self,
+        f: &'a FnDecl,
+        receiver: &Value<'a>,
+        out: &mut HashMap<DefId, Ty>,
+    ) {
+        if let Value::Record {
+            def,
+            args: Some(args),
+            ..
+        }
+        | Value::Variant {
+            union: def,
+            args: Some(args),
+            ..
+        } = receiver
+        {
+            self.owner_generics(f, *def, args, out);
+        }
+    }
+
     /// The type arguments of the call `e` of generic function `f`.
     pub(crate) fn type_args(&self, f: &FnDecl, e: &Expr, args: &[Arg]) -> HashMap<DefId, Ty> {
         let mut out = HashMap::new();
@@ -59,15 +140,19 @@ impl<'a> Interp<'a> {
                 out.insert(*g, self.concrete(t));
             }
         }
+        self.types_at(e.span, &mut out);
+        let known = |g: &GenericParam| {
+            (self.decl.get(&g.name.span.start)).is_some_and(|d| out.contains_key(d))
+        };
+        if f.generics.iter().all(known) {
+            return out;
+        }
         let types = &self.c.expr_types;
         if let ExprKind::Call { generics, .. } = &e.kind {
             for (g, written) in f.generics.iter().zip(generics) {
-                let at = (written.span.start, written.span.end);
-                let found = (self.c.made.args.get(&at).cloned())
-                    .or_else(|| self.ty_of(written))
-                    .map(|t| self.concrete(&t));
+                let found = self.ty_of(written).map(|t| self.concrete(&t));
                 if let (Some(&def), Some(t)) = (self.decl.get(&g.name.span.start), found) {
-                    out.insert(def, t);
+                    out.entry(def).or_insert(t);
                 }
             }
         }
@@ -80,8 +165,7 @@ impl<'a> Interp<'a> {
         }
         // A method's `self` has no written type and no argument.
         for (p, a) in f.params.iter().filter(|p| p.ty.is_some()).zip(args) {
-            let span = a.value.span;
-            if let (Some(written), Some(t)) = (&p.ty, types.get(&(span.start, span.end))) {
+            if let (Some(written), Some(t)) = (&p.ty, types.get(&a.value.type_key())) {
                 self.bind(written, &self.concrete(t), &mut out);
             }
         }
@@ -100,6 +184,7 @@ impl<'a> Interp<'a> {
             true => HashMap::new(),
             false => self.type_args(f, call, args),
         };
+        self.types_at(call.span, &mut out);
         if let ExprKind::Field { base, .. } = &callee.kind
             && let Some(t) = self.value_ty(base)
             && let Ty::Adt(def, ts) = self.concrete(t)
@@ -110,7 +195,7 @@ impl<'a> Interp<'a> {
             && let ExprKind::Name(id) = &base.kind
             && let Some(&owner) = self.c.resolution.uses.get(&id.span.start)
             && let Some(Ty::Adt(def, ts)) =
-                (self.c.expr_types.get(&(call.span.start, call.span.end))).map(|t| self.concrete(t))
+                (self.c.expr_types.get(&call.type_key())).map(|t| self.concrete(t))
             && def == owner
             && !ts.is_empty()
         {
@@ -133,6 +218,10 @@ impl<'a> Interp<'a> {
         ts: &[Ty],
         out: &mut HashMap<DefId, Ty>,
     ) {
+        // The checker told them all for this call (`types_at`).
+        if out.len() >= ts.len() + f.generics.len() {
+            return;
+        }
         let has = |items: &[kavach_ast::Item]| {
             items
                 .iter()
@@ -238,6 +327,11 @@ pub(crate) fn subst(ty: &Ty, generics: &HashMap<DefId, Ty>) -> Ty {
         Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
         Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),
         Ty::Result(ok, err) => Ty::Result(one(ok), one(err)),
+        Ty::Sized(t, kind, n) => Ty::Sized(one(t), *kind, one(n)),
+        Ty::Anon(fs, made) => {
+            let fs = fs.iter().map(|(n, t)| (n.clone(), subst(t, generics)));
+            Ty::Anon(fs.collect(), made.clone())
+        }
         t => t.clone(),
     }
 }

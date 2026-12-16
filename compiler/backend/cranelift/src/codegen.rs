@@ -12,7 +12,7 @@
 
 use crate::abi::{Runtime, cl_type};
 use crate::blobs::place_text;
-use cranelift_codegen::ir::{Block as CBlock, InstBuilder, Value, types};
+use cranelift_codegen::ir::{Block as CBlock, InstBuilder, StackSlot, Value, types};
 use cranelift_frontend::{FunctionBuilder, Variable};
 use cranelift_module::{DataId, FuncId as CFuncId, Module};
 use kavach_kir::{Block, Expr, ExprKind, Local, PrintPart, Stmt, Type};
@@ -54,6 +54,9 @@ pub(crate) struct FnGen<'a, 'b> {
     /// The program's heap shapes, by type id.
     pub(crate) shapes: &'a [kavach_kir::Shape],
     pub(crate) vars: Vec<Variable>,
+    /// The places on the stack of a huge function's heap locals, by local
+    /// (`locals.rs`).
+    pub(crate) slots: Vec<Option<StackSlot>>,
     /// The KIR type of each local.
     pub(crate) types: Vec<Type>,
     /// (continue target, exit) of each enclosing loop.
@@ -167,7 +170,7 @@ impl FnGen<'_, '_> {
         });
         for i in (0..self.vars.len()).rev() {
             if self.types[i].is_ref() && !self.borrowed[i] {
-                let v = self.b.use_var(self.vars[i]);
+                let v = self.use_var(self.vars[i]);
                 self.release(v);
             }
         }
@@ -187,10 +190,10 @@ impl FnGen<'_, '_> {
     pub(crate) fn set_local(&mut self, local: Local, v: Value) {
         let var = self.vars[local as usize];
         if self.types[local as usize].is_ref() && !self.borrowed[local as usize] {
-            let old = self.b.use_var(var);
+            let old = self.use_var(var);
             self.release(old);
         }
-        self.b.def_var(var, v);
+        self.def_var(var, v);
     }
 
     pub(crate) fn block(&mut self, block: &Block) -> Option<Value> {
@@ -205,7 +208,7 @@ impl FnGen<'_, '_> {
             // A capture a closure's function borrows: read in place.
             Stmt::Let(local, e) if self.borrowed[*local as usize] && self.is_place(e) => {
                 let v = self.place(e);
-                self.b.def_var(self.vars[*local as usize], v);
+                self.def_var(self.vars[*local as usize], v);
             }
             Stmt::Let(local, e) => {
                 if let Some(v) = self.expr(e) {
@@ -354,7 +357,7 @@ impl FnGen<'_, '_> {
             // hands over no value.
             ExprKind::Move(l) => ty.map(|_| self.moved(*l, e.ty.is_ref())),
             ExprKind::Local(l) => {
-                let v = self.b.use_var(self.vars[*l as usize]);
+                let v = self.use_var(self.vars[*l as usize]);
                 if e.ty.is_ref() {
                     self.retain(v);
                 }

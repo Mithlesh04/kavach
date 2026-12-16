@@ -128,11 +128,12 @@ pub(crate) struct Lowerer<'a> {
     /// never made (`lower_generic.rs`), and those of the one being made.
     pub(crate) fn_stand_ins: HashMap<FuncId, Vec<DefId>>,
     pub(crate) stand_ins: Vec<DefId>,
-    /// The type parameters of each instance given a whole number with its
-    /// own limits (`lower_whole_generic.rs`), and those of the one being
-    /// made.
-    pub(crate) fn_wholes: HashMap<FuncId, HashMap<DefId, kavach_checker::Prim>>,
-    pub(crate) wholes: HashMap<DefId, kavach_checker::Prim>,
+    /// The type parameters of each instance given a number with its own
+    /// limits, or a type that holds one (`lower_whole_generic.rs`), and
+    /// those of the one being made.
+    pub(crate) fn_wholes: HashMap<FuncId, crate::lower_whole_generic::Wholes>,
+    pub(crate) wholes: crate::lower_whole_generic::Wholes,
+    pub(crate) limits: crate::lower_whole_generic::Limits,
     /// The whole types of the type parameters of each instance made for
     /// an `Unknown` (`lower_unknown.rs`), and those of the one being made.
     pub(crate) fn_types: HashMap<FuncId, HashMap<DefId, kavach_checker::Ty>>,
@@ -270,6 +271,7 @@ fn lower_all(
         stand_ins: Vec::new(),
         fn_wholes: HashMap::new(),
         wholes: HashMap::new(),
+        limits: Default::default(),
         fn_types: HashMap::new(),
         types: HashMap::new(),
         std_modules: HashMap::new(),
@@ -388,12 +390,13 @@ fn lower_all(
     loop {
         let mut more = l.generic_drop_registrations()?;
         more.extend(l.generic_display_registrations()?);
-        if more.is_empty() {
+        if !l.more_served() && more.is_empty() {
             break;
         }
         registers.extend(more);
         collect_functions(&mut l, &mut functions, &mut failed)?;
     }
+    l.check_served(&functions)?;
     // Workers on every core start where `main` asks (`lower_drops.rs`).
     let cores = registers.iter().any(|s| {
         matches!(s, ir::Stmt::Expr(e) if matches!(e.kind, ir::ExprKind::Rt(kavach_kir::RtOp::TaskParallel, _)))
@@ -486,14 +489,5 @@ impl<'a> Lowerer<'a> {
                 def.name == name && def.span.is_some_and(|s| self.c.is_own(s.start))
             })
             .map(|(_, f)| *f)
-    }
-
-    /// The checker's type of the value `e` gives: a call whose
-    /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
-    pub(crate) fn value_ty(&self, e: &ast::Expr) -> Option<&'a kavach_checker::Ty> {
-        match self.c.expr_types.get(&(e.span.start, e.span.end))? {
-            kavach_checker::Ty::Result(ok, _) => Some(ok),
-            t => Some(t),
-        }
     }
 }

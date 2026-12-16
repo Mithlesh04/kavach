@@ -15,9 +15,13 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// The value of `e` when the checker worked it out: a `BigInt`
-    /// constant, or a float constant rounded once (decision 0043).
+    /// constant, a float constant rounded once (decision 0043), or one
+    /// that fits its type though a step of it doesn't (spec 2.1).
     pub(crate) fn big_constant(&self, e: &Expr) -> Option<Value<'a>> {
-        if self.c.big_constants.is_empty() && self.c.float_constants.is_empty()
+        let none = self.c.big_constants.is_empty()
+            && self.c.float_constants.is_empty()
+            && self.c.fitted_constants.is_empty();
+        if none
             || !matches!(
                 e.kind,
                 ExprKind::Int(_)
@@ -31,6 +35,13 @@ impl<'a> Interp<'a> {
         let span = (e.span.start, e.span.end);
         if let Some(f) = self.c.float_constants.get(&span) {
             return Some(Value::Float(*f));
+        }
+        if let Some((p, text)) = self.c.fitted_constants.get(&span) {
+            return Some(match p {
+                Prim::Places(..) => decimal_value(kavach_runtime_core::AnyDecimal::parse(text)?),
+                p if p.is_wide() => Value::Wide(Rc::new(text.parse().ok()?), *p),
+                p => Value::Int(text.parse().ok()?, *p),
+            });
         }
         let digits = self.c.big_constants.get(&span)?;
         Some(Value::BigInt(Rc::new(digits.parse().ok()?)))

@@ -27,9 +27,9 @@ impl FnGen<'_, '_> {
             self.expr(end).expect("an end"),
         );
         let end_var = self.b.declare_var(cty);
-        self.b.def_var(end_var, e);
+        self.def_var(end_var, e);
         let v = self.vars[var as usize];
-        self.b.def_var(v, s);
+        self.def_var(v, s);
         let held = self.hold_steady(body);
         let exit = self.b.create_block();
         let safe = self.safe_indexes(var, ty, body);
@@ -39,15 +39,15 @@ impl FnGen<'_, '_> {
             // Check once that every `list[var]` stays in range for the whole
             // loop; then run a copy of the loop without those checks.
             let (fast, slow) = (self.b.create_block(), self.b.create_block());
-            let first = self.b.use_var(v);
-            let last = self.b.use_var(end_var);
+            let first = self.use_var(v);
+            let last = self.use_var(end_var);
             let mut ok = self
                 .b
                 .ins()
                 .icmp_imm(IntCC::SignedGreaterThanOrEqual, first, 0);
             for &list in &safe {
                 let (_, len) = self.steady[list as usize].expect("a steady list");
-                let len = self.b.use_var(len);
+                let len = self.use_var(len);
                 let cc = if inclusive {
                     IntCC::SignedLessThan
                 } else {
@@ -89,7 +89,7 @@ impl FnGen<'_, '_> {
         );
         self.b.ins().jump(header, &[]);
         self.b.switch_to_block(header);
-        let (cur, last) = (self.b.use_var(v), self.b.use_var(end_var));
+        let (cur, last) = (self.use_var(v), self.use_var(end_var));
         let go = self.compare(kavach_kir::BinOp::Lt, ty, cur, last, inclusive);
         self.b.ins().brif(go, body_block, &[], exit, &[]);
         self.b.switch_to_block(body_block);
@@ -98,16 +98,16 @@ impl FnGen<'_, '_> {
         self.loops.pop();
         self.b.ins().jump(step, &[]);
         self.b.switch_to_block(step);
-        let (cur, last) = (self.b.use_var(v), self.b.use_var(end_var));
+        let (cur, last) = (self.use_var(v), self.use_var(end_var));
         if inclusive {
             // `..=` up to the largest value: stop before `+ 1` overflows.
             let more = self.b.ins().icmp(IntCC::NotEqual, cur, last);
             let next = self.b.ins().iadd_imm(cur, 1);
-            self.b.def_var(v, next);
+            self.def_var(v, next);
             self.b.ins().brif(more, body_block, &[], exit, &[]);
         } else {
             let next = self.b.ins().iadd_imm(cur, 1);
-            self.b.def_var(v, next);
+            self.def_var(v, next);
             let go = self.compare(kavach_kir::BinOp::Lt, ty, next, last, false);
             self.b.ins().brif(go, body_block, &[], exit, &[]);
         }
@@ -178,7 +178,7 @@ impl FnGen<'_, '_> {
                 && !kavach_kir::walk::sets_local(body, l)
         });
         for &l in &indexed {
-            let list = self.b.use_var(self.vars[l as usize]);
+            let list = self.use_var(self.vars[l as usize]);
             let (ptr, len) = (
                 self.b.declare_var(types::I64),
                 self.b.declare_var(types::I64),
@@ -197,8 +197,8 @@ impl FnGen<'_, '_> {
             self.b.ins().jump(done, &[p.into(), n.into()]);
             self.b.switch_to_block(done);
             let (p, n) = (self.b.block_params(done)[0], self.b.block_params(done)[1]);
-            self.b.def_var(ptr, p);
-            self.b.def_var(len, n);
+            self.def_var(ptr, p);
+            self.def_var(len, n);
             self.steady[l as usize] = Some((ptr, len));
         }
         indexed
@@ -235,10 +235,10 @@ impl FnGen<'_, '_> {
         }
         let iv = self.vars[index as usize];
         let zero = self.int(types::I64, 0);
-        self.b.def_var(iv, zero);
+        self.def_var(iv, zero);
         // The hidden list local never changes in the body: read its buffer
         // and length once.
-        let l = self.b.use_var(self.vars[list as usize]);
+        let l = self.use_var(self.vars[list as usize]);
         let (ptr, len) = (self.load(l, PTR), self.load(l, LEN));
         // By columns (spec 2.26): an item's fields are a stride apart, and
         // each read of a view in the body knows it (`columns.rs`).
@@ -256,11 +256,11 @@ impl FnGen<'_, '_> {
         );
         self.b.ins().jump(header, &[]);
         self.b.switch_to_block(header);
-        let i = self.b.use_var(iv);
+        let i = self.use_var(iv);
         let go = self.b.ins().icmp(IntCC::SignedLessThan, i, len);
         self.b.ins().brif(go, body_block, &[], exit, &[]);
         self.b.switch_to_block(body_block);
-        let i = self.b.use_var(iv);
+        let i = self.use_var(iv);
         let item = if text {
             let addr = self.text_addr(ptr, i);
             if self.text_views[var as usize] {
@@ -294,9 +294,9 @@ impl FnGen<'_, '_> {
         self.loops.pop();
         self.b.ins().jump(step, &[]);
         self.b.switch_to_block(step);
-        let i = self.b.use_var(iv);
+        let i = self.use_var(iv);
         let next = self.b.ins().iadd_imm(i, 1);
-        self.b.def_var(iv, next);
+        self.def_var(iv, next);
         let go = self.b.ins().icmp(IntCC::SignedLessThan, next, len);
         self.b.ins().brif(go, body_block, &[], exit, &[]);
         self.b.switch_to_block(exit);

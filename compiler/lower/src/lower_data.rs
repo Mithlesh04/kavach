@@ -106,7 +106,8 @@ impl<'a> Lowerer<'a> {
                 }
                 (None, Some(d)) => {
                     at.push(None);
-                    self.field_default(def, d, ty)?
+                    self.note_type_at(span);
+                    self.field_default(d, ty)?
                 }
                 (None, None) => return Err(self.unsupported("this constructor", span)),
             };
@@ -125,6 +126,7 @@ impl<'a> Lowerer<'a> {
         if variant.is_some() {
             return Ok(record);
         }
+        self.note_type_at(span);
         // Made under `try` or `catch`: a broken invariant fails (7.3).
         if self.checked_ctor == Some((span.start, span.end)) {
             return self.with_invariant_error(record);
@@ -178,21 +180,13 @@ impl<'a> Lowerer<'a> {
         let value = Some(Box::new(self.local_expr(tmp, line)));
         Ok(at(K::Block(Block { stmts, value }), ty))
     }
-    /// Default `d` of a field of type `def`, made as type `ty`: a default
-    /// of generic type (`items: [Item<S>] = []`) takes `ty`'s arguments.
-    pub(crate) fn field_default(
-        &mut self,
-        def: DefId,
-        d: &'a ast::Expr,
-        ty: Type,
-    ) -> Lowered<ir::Expr> {
-        let params = self.type_generics(def);
-        let args = self.shapes.args_of(ty).unwrap_or_default().to_vec();
-        let mut subst = self.subst.clone();
-        subst.extend(params.into_iter().zip(args));
-        let outer = std::mem::replace(&mut self.subst, subst);
+
+    /// Default `d` of a field of a value of type `ty`: a default of
+    /// generic type (`items: [Item<S>] = []`) takes `ty`'s arguments.
+    pub(crate) fn field_default(&mut self, d: &'a ast::Expr, ty: Type) -> Lowered<ir::Expr> {
+        let outer = self.enter_type(ty);
         let value = self.expr(d);
-        self.subst = outer;
+        self.leave_type(outer);
         value
     }
 

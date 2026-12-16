@@ -10,8 +10,8 @@
 use crate::interp::Interp;
 use crate::receivers::Receiver;
 use crate::value::{Eval, Value};
-use kavach_ast::{Expr, Span};
-use kavach_checker::TextUse;
+use kavach_ast::{Expr, ExprKind, Span};
+use kavach_checker::{Prim, TextUse};
 
 impl<'a> Interp<'a> {
     /// The `n` of the `String<max: n>` the checker noted at `span` for
@@ -24,17 +24,23 @@ impl<'a> Interp<'a> {
     }
 
     /// `e`, whose span the checker noted, worked out and checked when it
-    /// is given to a `String<max: n>`. Kept out of `eval`, so a call's
+    /// is given to a `String<max: n>`; a range's value given as an `Int`
+    /// is one from here on, and has an `Int`'s limits. Kept out of `eval`, so a call's
     /// stack stays small (spec 3.8).
     #[inline(never)]
     pub(crate) fn eval_noted(&mut self, e: &'a Expr) -> Eval<'a> {
+        // What is noted at a dot lambda's span is its body's.
+        if matches!(e.kind, ExprKind::DotLambda(_)) {
+            return self.eval_plain(e);
+        }
         let v = match self.c.unions.has_wraps() {
             true => self.eval_member(e),
             false => self.eval_plain(e),
         }?;
-        match self.text_limit_at(e.span, TextUse::Fit) {
-            Some(n) => self.fit_text(v, n, e.span),
-            None => Ok(v),
+        match (self.text_limit_at(e.span, TextUse::Fit), v) {
+            (Some(n), v) => self.fit_text(v, n, e.span),
+            (None, Value::Int(n, _)) => Ok(Value::Int(n, Prim::Int)),
+            (None, v) => Ok(v),
         }
     }
 

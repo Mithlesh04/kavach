@@ -213,6 +213,7 @@ impl<'a> Lowerer<'a> {
         let held = Box::new(self.at(K::Move(held), ty, line));
         let changed = self.at(K::SetField(held, index, Box::new(value)), ty, line);
         let changed = self.mark_given(changed, index, line);
+        self.note_type_at(base.span);
         let changed = self.with_invariants_on(changed, Some(field))?;
         stmts.push(self.assign_path(base, changed)?);
         Ok(Stmt::Expr(self.at(

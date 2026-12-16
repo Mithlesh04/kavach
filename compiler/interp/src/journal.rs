@@ -48,6 +48,10 @@ impl<'a> Interp<'a> {
     /// The checker's type for a written type, to read a recorded value
     /// back; `None` for what a journal can't hold.
     pub(crate) fn ty_of(&self, t: &TypeExpr) -> Option<Ty> {
+        // `Int<range: 1..=5>`, with its own limits (spec 2.1).
+        if let Some(p) = self.c.numbers.wholes.get(&(t.span.start, t.span.end)) {
+            return Some(Ty::Prim(*p));
+        }
         Some(match &t.kind {
             TypeKind::Named { path, args } => {
                 let first = &path.segments[0];

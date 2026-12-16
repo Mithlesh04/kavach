@@ -45,15 +45,17 @@ impl<'a> Lowerer<'a> {
         let [Some(names), Some(texts)] = [given[0], given[1]] else {
             return Err(self.unsupported("`json.decode_texts` without its lists", span));
         };
-        // Bits and range types get no checks here yet (round 7 merge).
-        if !self.whole_plan(span)?.is_empty() {
-            return Err(self.unsupported(
-                "decoding into an `Int<bits: n>` or an `Int<range: …>`",
-                span,
-            ));
-        }
+        // Where numbers with their own limits are (`lower_json_wholes.rs`):
+        // when there are any, in a tuple before the templates.
+        let plan = self.whole_plan(span)?;
         let (names, texts) = (self.expr(names)?, self.expr(texts)?);
-        let templates = self.templates(ty, line, span)?;
+        let mut templates = self.templates(ty, line, span)?;
+        if !plan.is_empty() {
+            let words = plan.iter().map(|n| at(K::Int(*n), Type::I64)).collect();
+            let words = at(K::List(words), self.list_type(Type::I64));
+            let pair = self.tuple_type(vec![words.ty, templates.ty]);
+            templates = at(K::Tuple(vec![words, templates]), pair);
+        }
         let decoded = at(
             K::Rt(RtOp::JsonDecodeTexts, vec![names, texts, templates]),
             ty,

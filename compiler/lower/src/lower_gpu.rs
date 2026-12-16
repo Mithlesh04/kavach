@@ -179,7 +179,7 @@ impl<'a> Lowerer<'a> {
                 if !matches!(closure.kind, K::Closure { .. }) {
                     return self.list_loop("sum", list, f, ty, span);
                 }
-                (RtOp::GpuSum, closure, ty)
+                (RtOp::GpuSum, closure, self.fn_gives(f)?)
             }
             (_, None) => {
                 let item = match self.shapes.shape(list.ty) {
@@ -215,7 +215,8 @@ impl<'a> Lowerer<'a> {
         };
         let got = self.local_expr(value, line);
         let got = match f {
-            Some(_) => got,
+            // `Int32`s added on the GPU, and the total an `Int` (14.2).
+            Some(_) => self.added_as(got, ty),
             None => at(K::Some(Box::new(got)), ty),
         };
         let value_of = |e: ir::Expr| Block {

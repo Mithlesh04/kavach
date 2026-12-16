@@ -286,7 +286,7 @@ impl<'a> Interp<'a> {
             }
             "pipeline" => {
                 let key = match args {
-                    [Value::Func(v), Value::Func(f), rest @ ..] => {
+                    [Value::Func(v, _), Value::Func(f, _), rest @ ..] => {
                         Some((*v, *f, pipeline_options(rest)))
                     }
                     _ => None,

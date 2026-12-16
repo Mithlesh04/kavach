@@ -118,6 +118,7 @@ impl<'a> Lowerer<'a> {
         call: &'a ast::Expr,
     ) -> Lowered<ir::Expr> {
         let span = call.span;
+        let wholes = self.given_wholes(span);
         let mut subst = HashMap::new();
         self.infer_args(&e.target, receiver.ty, &mut subst);
         if let ast::ExprKind::Call { generics, .. } = &call.kind {
@@ -158,7 +159,7 @@ impl<'a> Lowerer<'a> {
         for (v, want) in values.into_iter().zip(wants?) {
             all.push(self.coerce(v, want)?);
         }
-        let fid = self.instance(def, f, type_args, subst, None);
+        let fid = self.instance(def, f, type_args, subst, None, (wholes, None));
         let call = ir::Expr {
             kind: K::Call(fid, all),
             ty,

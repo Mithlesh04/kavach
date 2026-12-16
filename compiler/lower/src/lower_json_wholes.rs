@@ -40,6 +40,11 @@ impl<'a> Lowerer<'a> {
                 None => return Ok(Vec::new()),
             },
         };
+        // `json.items<T>`: each item is decoded as a `T`.
+        let t = match t {
+            Ty::Builtin("Stream", mut items) if items.len() == 1 => items.remove(0),
+            t => t,
+        };
         self.plan_of(&t, span)
     }
 
@@ -63,13 +68,16 @@ impl<'a> Lowerer<'a> {
         }
         let t = match t {
             Ty::Sized(x, ..) | Ty::Frozen(x, ..) => return self.plan_node(x, plan, span),
-            Ty::Param(d) => match self.wholes.get(d) {
-                Some(p) => &Ty::Prim(*p),
-                None => return Ok(0),
-            },
+            // In a generic function, the type this copy is made for.
+            Ty::Param(d) => {
+                return match self.wholes.get(d).cloned() {
+                    Some(t) => self.plan_node(&t, plan, span),
+                    None => Ok(0),
+                };
+            }
             t => t,
         };
-        if !self.holds_whole(t, true, &mut HashSet::new()) {
+        if !self.holds_whole(t, true) {
             return Ok(0);
         }
         let at = plan.nodes.len();
@@ -198,41 +206,53 @@ impl<'a> Lowerer<'a> {
 
     /// Whether `t` holds a whole number with its own limits, at any depth;
     /// with `fields`, in a record's or union's fields too.
-    pub(crate) fn holds_whole(&self, t: &Ty, fields: bool, seen: &mut HashSet<DefId>) -> bool {
-        match t {
-            Ty::Prim(p) => p.is_narrow() || matches!(p, kavach_checker::Prim::Places(..)),
-            Ty::Variants(..) => true,
-            Ty::Param(d) => self.wholes.contains_key(d),
-            Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.holds_whole(x, fields, seen),
-            Ty::Map(k, v) | Ty::Result(k, v) => {
-                self.holds_whole(k, fields, seen) || self.holds_whole(v, fields, seen)
+    pub(crate) fn holds_whole(&self, t: &Ty, fields: bool) -> bool {
+        let limited = fields.then(|| self.limits.types.get_or_init(|| limited_types(self.c)));
+        holds(t, &|d| self.wholes.contains_key(&d), limited)
+    }
+}
+
+/// Whether `t` holds a number with its own limits, where `param` says it
+/// of a type parameter; with `limited`, the records and unions whose
+/// fields hold one, there too.
+fn holds(t: &Ty, param: &dyn Fn(DefId) -> bool, limited: Option<&HashSet<DefId>>) -> bool {
+    let one = |t: &Ty| holds(t, param, limited);
+    match t {
+        Ty::Prim(p) => p.is_narrow() || matches!(p, kavach_checker::Prim::Places(..)),
+        Ty::Variants(..) => true,
+        Ty::Param(d) => param(*d),
+        Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Sized(x, ..) | Ty::Frozen(x, ..) => one(x),
+        Ty::Map(k, v) | Ty::Result(k, v) => one(k) || one(v),
+        Ty::Tuple(ts) | Ty::Builtin(_, ts) => ts.iter().any(one),
+        Ty::Anon(fs, _) => fs.iter().any(|(_, t)| one(t)),
+        Ty::Adt(def, args) => args.iter().any(one) || limited.is_some_and(|l| l.contains(def)),
+        _ => false,
+    }
+}
+
+/// The records and unions of the program whose fields hold a number with
+/// its own limits, at any depth.
+fn limited_types(c: &kavach_driver::Compiled) -> HashSet<DefId> {
+    let whose = |d: DefId| match c.resolution.defs[d].kind {
+        DefKind::Variant { of } => of,
+        _ => d,
+    };
+    let mut found: HashSet<DefId> = c.made.fields.keys().map(|(d, _)| whose(*d)).collect();
+    loop {
+        let before = found.len();
+        for ((d, _), t) in &c.field_types {
+            if !found.contains(&whose(*d)) && holds(t, &|_| false, Some(&found)) {
+                found.insert(whose(*d));
             }
-            Ty::Tuple(ts) | Ty::Builtin(_, ts) => {
-                ts.iter().any(|t| self.holds_whole(t, fields, seen))
-            }
-            Ty::Anon(fs, _) => fs.iter().any(|(_, t)| self.holds_whole(t, fields, seen)),
-            Ty::Sized(x, _, _) | Ty::Frozen(x, _, _) => self.holds_whole(x, fields, seen),
-            Ty::Adt(def, args) => {
-                if !seen.insert(*def) {
-                    return false;
-                }
-                let defs = &self.c.resolution.defs;
-                let of_def = |d: DefId| {
-                    d == *def || matches!(defs[d].kind, DefKind::Variant { of } if of == *def)
-                };
-                args.iter().any(|a| self.holds_whole(a, fields, seen))
-                    || (fields && self.c.made.fields.keys().any(|(d, _)| of_def(*d)))
-                    || (fields
-                        && (self.c.field_types.iter())
-                            .any(|((d, _), t)| of_def(*d) && self.holds_whole(t, true, seen)))
-            }
-            _ => false,
+        }
+        if found.len() == before {
+            return found;
         }
     }
 }
 
 /// `t` with each type parameter in `params` replaced by its type.
-fn substitute(t: &Ty, params: &HashMap<DefId, Ty>) -> Ty {
+pub(crate) fn substitute(t: &Ty, params: &HashMap<DefId, Ty>) -> Ty {
     let all = |ts: &[Ty]| ts.iter().map(|t| substitute(t, params)).collect();
     let one = |t: &Ty| Box::new(substitute(t, params));
     match t {

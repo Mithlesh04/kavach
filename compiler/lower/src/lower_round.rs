@@ -48,7 +48,7 @@ impl<'a> Lowerer<'a> {
             .collect();
         let mut read_types = Vec::new();
         for r in &reads {
-            match self.c.expr_types.get(&(r.span.start, r.span.end)) {
+            match self.c.expr_types.get(&r.type_key()) {
                 Some(t) => read_types.push(self.kir_type(&t.clone(), r.span)?),
                 None => return Err(self.unsupported("this `on threads` loop", r.span)),
             }

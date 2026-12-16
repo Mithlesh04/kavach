@@ -25,7 +25,7 @@ fn kind_of(ty: &Ty) -> TextKind {
         Ty::Optional(inner) => kind_of(inner),
         Ty::Prim(Prim::Float) => TextKind::Float,
         Ty::Prim(Prim::Float32) => TextKind::Float32,
-        Ty::Prim(Prim::Decimal) => TextKind::Decimal,
+        Ty::Prim(Prim::Decimal | Prim::Places(..)) => TextKind::Decimal,
         Ty::Prim(Prim::Bool) => TextKind::Bool,
         Ty::Prim(p) if p.is_int() || *p == Prim::BigInt => TextKind::Whole,
         _ => TextKind::Text,

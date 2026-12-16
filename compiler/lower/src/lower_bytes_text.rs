@@ -25,7 +25,7 @@ impl<'a> Lowerer<'a> {
         let at = |kind, ty| ir::Expr { kind, ty, line };
         let is_bytes = |e: &ast::Expr| {
             matches!(
-                self.c.expr_types.get(&(e.span.start, e.span.end)),
+                self.c.expr_types.get(&e.type_key()),
                 Some(Ty::Prim(Prim::Bytes))
             )
         };

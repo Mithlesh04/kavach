@@ -96,7 +96,7 @@ impl<'a> Lowerer<'a> {
         if !self.generic_methods.contains_key(&key) {
             return Ok(None);
         }
-        match self.generic_method_for(def, t, name) {
+        match self.generic_method_for(def, t, name, self.ordered_limits(t)) {
             Some(f) => Ok(Some(f)),
             None => Err(crate::Unsupported {
                 feature: format!("ordering this generic type by its `{name}`"),

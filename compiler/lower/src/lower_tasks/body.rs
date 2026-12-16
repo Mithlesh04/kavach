@@ -67,10 +67,7 @@ impl<'a> Lowerer<'a> {
         mut body: Block,
         line: u32,
     ) -> Lowered<Block> {
-        let fails = matches!(
-            self.c.expr_types.get(&(x.span.start, x.span.end)),
-            Some(Ty::Result(..))
-        );
+        let fails = matches!(self.c.expr_types.get(&x.type_key()), Some(Ty::Result(..)));
         match &x.kind {
             // Code run for what it does: its last line is a statement.
             ast::ExprKind::Block(b) if value_ty == Type::Unit && !fails => {

@@ -51,23 +51,18 @@ impl Lowerer<'_> {
     /// `display`, made for those type arguments. The caller asks again
     /// until none is left, as making one may make more instances.
     pub(crate) fn generic_display_registrations(&mut self) -> Lowered<Vec<Stmt>> {
-        let mut found: Vec<(kavach_resolver::DefId, Vec<Type>, u32)> = (self.shapes.adts.iter())
+        let mut found: Vec<(kavach_resolver::DefId, u32)> = (self.shapes.adts.iter())
             .filter(|((def, args), _)| !args.is_empty() && self.c.display_types.contains(def))
-            .map(|((def, args), id)| (*def, args.clone(), *id))
-            .filter(|(_, _, id)| !self.display_records.contains(id))
+            .map(|((def, _), id)| (*def, *id))
+            .filter(|(_, id)| !self.display_records.contains(id))
             .collect();
-        found.sort_by_key(|f| f.2);
+        found.sort_by_key(|f| f.1);
         let mut out = Vec::new();
-        for (def, args, id) in found {
+        for (def, id) in found {
             self.display_records.push(id);
-            let key = (def, "display".to_string());
-            let Some(f) = self.generic_methods.get(&key).copied() else {
+            let Some(fid) = self.served(def, Type::Ref(id), "display") else {
                 continue;
             };
-            let subst = (self.type_generics(def).into_iter())
-                .zip(args.iter().copied())
-                .collect();
-            let fid = self.instance(def, f, args, subst, Some(Owner::Adt(def)));
             let text = self.str_type();
             let fn_ty = self.shapes_intern(Shape::Func(vec![Type::Ref(id)], text, None));
             let closure = self.function_value(fid, fn_ty, Span::new(0, 0))?;

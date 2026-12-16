@@ -357,7 +357,7 @@ impl<'a> Lowerer<'a> {
         call: &'a ast::Expr,
     ) -> Option<Lowered<ir::Expr>> {
         let list = matches!(
-            self.c.expr_types.get(&(base.span.start, base.span.end)),
+            self.c.expr_types.get(&base.type_key()),
             Some(kavach_checker::Ty::List(_))
         );
         if ty != Type::I32 || name.name != "len" || !args.is_empty() || !list {

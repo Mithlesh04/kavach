@@ -18,13 +18,18 @@ impl<'a> Lowerer<'a> {
     /// expression lowering reads, so a missing type is a compiler bug: it
     /// stops the build at its line instead of becoming `()` unnoticed.
     pub(crate) fn ty_of(&mut self, e: &ast::Expr) -> Lowered<Type> {
-        match self.c.expr_types.get(&(e.span.start, e.span.end)).cloned() {
+        match self.c.expr_types.get(&e.type_key()).cloned() {
             Some(ty) => self.kir_type(&ty, e.span),
             None => Err(self.unsupported(NO_TYPE, e.span)),
         }
     }
 
     pub(crate) fn expr(&mut self, e: &'a ast::Expr) -> Lowered<ir::Expr> {
+        // What is noted at its span is its body's.
+        if matches!(e.kind, ExprKind::DotLambda(_)) {
+            let ty = self.ty_of(e)?;
+            return self.expr_plain(e, ty);
+        }
         let key = (e.span.start, e.span.end);
         if self.c.unhandled_memory.contains(&key) && self.failing_call != Some(key) {
             return self.memory_panic(e);
@@ -35,12 +40,12 @@ impl<'a> Lowerer<'a> {
         let ty = self.ty_of(e)?;
         let value = self.expr_as(e, ty)?;
         let value = self.fit_text(value, e.span)?;
+        let value = self.limited_iface(value, e.span)?;
         // Put into an `Unknown` here (spec 2.23).
         self.put_in_unknown(value, e.span)
     }
 
-    /// Lowers `e`, whose type is `ty`. (A dot lambda and its body share a
-    /// span, so the checker's type for that span is the lambda's.)
+    /// Lowers `e`, whose type is `ty`.
     pub(crate) fn expr_as(&mut self, e: &'a ast::Expr, ty: Type) -> Lowered<ir::Expr> {
         if let Some(list) = self.range_read_as_list(e, ty) {
             return list;
@@ -87,6 +92,14 @@ impl<'a> Lowerer<'a> {
                 ty,
                 line,
             });
+        }
+        // One that fits its type though a step of it doesn't (spec 2.1).
+        if let Some((_, text)) = self.c.fitted_constants.get(&(e.span.start, e.span.end)) {
+            let kind = match text.parse() {
+                Ok(n) if ty.is_int() => K::Int(n),
+                _ => K::Decimal(text.clone()),
+            };
+            return Ok(ir::Expr { kind, ty, line });
         }
         if let Some(digits) = self.c.big_constants.get(&(e.span.start, e.span.end)) {
             return Ok(ir::Expr {
@@ -339,6 +352,7 @@ impl<'a> Lowerer<'a> {
                     };
                     value = self.mark_given(value, index, line);
                 }
+                self.note_type_at(e.span);
                 return self.with_invariants(value);
             }
             ExprKind::List(items) => {

@@ -83,7 +83,7 @@ impl FnGen<'_, '_> {
     /// The item address held by `e`, a text view (`is_text_view`).
     pub(crate) fn text_view(&mut self, e: &Expr) -> Option<Value> {
         match e.kind {
-            ExprKind::Local(l) | ExprKind::Move(l) => Some(self.b.use_var(self.vars[l as usize])),
+            ExprKind::Local(l) | ExprKind::Move(l) => Some(self.use_var(self.vars[l as usize])),
             _ => None,
         }
     }

@@ -65,8 +65,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// The sum per key on the GPU, `key` and `value` its lambdas, with
-    /// `list` the held rows and `cpu` the CPU's loop over them: the
-    /// GPU's dict when it gives one, else the CPU's.
+    /// `list` the held rows and `cpu` the CPU's loop over them, a `ty`: the
+    /// GPU's dict, a `gives`, when it gives one, else the CPU's.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn gpu_group_sum(
         &mut self,
@@ -75,7 +75,7 @@ impl<'a> Lowerer<'a> {
         key: &'a ast::Expr,
         value: &'a ast::Expr,
         cpu: ir::Expr,
-        ty: Type,
+        (gives, ty): (Type, Type),
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
@@ -97,6 +97,6 @@ impl<'a> Lowerer<'a> {
             .filter(|d| !d.is_empty())
             .unwrap_or_else(|| self.kernel_device_line(value));
         let op = RtOp::GpuGroupSum;
-        Ok(self.gpu_try(op, hold, vec![list, pair], device, cpu, ty, line))
+        Ok(self.gpu_try(op, hold, vec![list, pair], device, cpu, (gives, ty), line))
     }
 }

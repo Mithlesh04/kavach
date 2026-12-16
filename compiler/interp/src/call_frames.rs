@@ -76,7 +76,10 @@ impl<'a> Interp<'a> {
         self_value: Option<Value<'a>>,
         site: Option<i64>,
     ) -> usize {
-        let generics = self.next_generics.take().unwrap_or_default();
+        let mut generics = self.next_generics.take().unwrap_or_default();
+        if let Some(receiver) = &self_value {
+            self.receiver_types(f, receiver, &mut generics);
+        }
         self.frames.push(Frame {
             vars: HashMap::new(),
             self_value,

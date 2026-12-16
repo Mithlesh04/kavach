@@ -21,6 +21,15 @@ use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
+    /// The checker's type of the value `e` gives: a call whose
+    /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
+    pub(crate) fn value_ty(&self, e: &ast::Expr) -> Option<&'a kavach_checker::Ty> {
+        match self.c.expr_types.get(&e.type_key())? {
+            kavach_checker::Ty::Result(ok, _) => Some(ok),
+            t => Some(t),
+        }
+    }
+
     /// The error type the functions of function type `ty` can fail with.
     pub(crate) fn fn_error(&self, ty: Type) -> Option<Type> {
         match self.shapes.shape(ty) {
@@ -282,14 +291,13 @@ impl<'a> Lowerer<'a> {
         };
         // A method of a program's own type calls the function as any
         // function value is called, so its error is handled there.
-        let base_ty = self.c.expr_types.get(&(base.span.start, base.span.end));
+        let base_ty = self.c.expr_types.get(&base.type_key());
         if matches!(base_ty, Some(kavach_checker::Ty::Adt(..))) {
             return None;
         }
         let fails = |a: &ast::Arg| {
-            let key = (a.value.span.start, a.value.span.end);
             matches!(
-                self.c.expr_types.get(&key),
+                self.c.expr_types.get(&a.value.type_key()),
                 Some(kavach_checker::Ty::Fn(_, r, _)) if matches!(**r, kavach_checker::Ty::Result(..))
             )
         };

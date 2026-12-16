@@ -395,7 +395,7 @@ impl<'a> Interp<'a> {
                     self.as_field(&at, this.own_after(key), |i| i.decode(t, ty, &at))?
                 }
                 (Read::Noted, ..) => Value::Unit,
-                (Read::Missing, Some(d), _) => self.eval(d)?,
+                (Read::Missing, Some(d), _) => self.knowing(params.clone(), |i| i.eval(d))?,
                 (Read::Missing, None, Some(Ty::Optional(_))) => Value::None,
                 _ => self.missing_in(&this, given, path)?,
             };

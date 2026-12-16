@@ -106,7 +106,7 @@ impl<'a> Lowerer<'a> {
             ));
         }
         let rows = self.local_expr(held, line);
-        Ok(self.gpu_try(op, hold, vec![rows, key], device, cpu, ty, line))
+        Ok(self.gpu_try(op, hold, vec![rows, key], device, cpu, (ty, ty), line))
     }
 
     /// `{ hold; op(args…, kernel) ?? cpu }`: the GPU's result when op
@@ -120,10 +120,10 @@ impl<'a> Lowerer<'a> {
         mut args: Vec<ir::Expr>,
         device: String,
         cpu: ir::Expr,
-        ty: Type,
+        (gives, ty): (Type, Type),
         line: u32,
     ) -> ir::Expr {
-        let maybe = self.shapes_intern(Shape::Optional(ty));
+        let maybe = self.shapes_intern(Shape::Optional(gives));
         let got = self.new_local(maybe);
         let str_ty = self.str_type();
         args.push(self.at(K::Str(device), str_ty, line));
@@ -133,7 +133,11 @@ impl<'a> Lowerer<'a> {
             Type::Bool,
             line,
         );
-        let taken = self.at(K::Unwrap(Box::new(self.local_expr(got, line))), ty, line);
+        let taken = self.at(K::Unwrap(Box::new(self.local_expr(got, line))), gives, line);
+        let taken = match gives == ty {
+            true => taken,
+            false => self.dict_added_as(taken, ty),
+        };
         let value_of = |e: ir::Expr| Block {
             stmts: Vec::new(),
             value: Some(Box::new(e)),
@@ -275,6 +279,6 @@ impl<'a> Lowerer<'a> {
             .unwrap_or_default();
         let rows = self.local_expr(held, line);
         let op = RtOp::GpuGroupCount;
-        Ok(self.gpu_try(op, hold, vec![rows, closures], device, cpu, ty, line))
+        Ok(self.gpu_try(op, hold, vec![rows, closures], device, cpu, (ty, ty), line))
     }
 }

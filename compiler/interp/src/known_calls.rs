@@ -51,6 +51,10 @@ impl<'a> Interp<'a> {
             };
             self.steps = 0;
             self.step_limit = Some(CHECK_STEPS);
+            // The numbers in a generic function's `require` are its `T`s.
+            let mut types = std::collections::HashMap::new();
+            self.types_at(call.span, &mut types);
+            self.next_generics = Some(types);
             let scopes = self.enter_call(f, receiver, None);
             let bound = self.bind_params(f, args, call.span);
             self.fs_scopes.truncate(scopes);

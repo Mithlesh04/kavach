@@ -320,7 +320,7 @@ impl<'a> Interp<'a> {
             return false;
         };
         matches!(
-            self.c.expr_types.get(&(base.span.start, base.span.end)),
+            self.c.expr_types.get(&base.type_key()),
             Some(kavach_checker::Ty::Map(..))
         )
     }

@@ -25,7 +25,7 @@ impl<'a> Lowerer<'a> {
     /// Whether the value of `e` is a stream, or a call that can fail
     /// opens one (spec 2.22).
     pub(crate) fn is_stream(&self, e: &ast::Expr) -> bool {
-        match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+        match self.c.expr_types.get(&e.type_key()) {
             Some(Ty::Result(ok, _)) => kavach_checker::is_stream(ok),
             Some(t) => kavach_checker::is_stream(t),
             None => false,

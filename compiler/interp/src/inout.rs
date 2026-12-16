@@ -126,7 +126,7 @@ impl<'a> Interp<'a> {
             if self
                 .c
                 .expr_types
-                .get(&at)
+                .get(&a.value.type_key())
                 .is_none_or(|t| self.may_hold_drop(t, &mut Vec::new()))
             {
                 continue;

@@ -219,7 +219,9 @@ impl Lowerer<'_> {
                     .iter()
                     .map(|t| self.kir_type(t, span))
                     .collect::<Lowered<Vec<_>>>()?;
-                self.adt_instance(*def, args, span)?
+                let made = self.adt_instance(*def, args, span)?;
+                self.note_kept_limits(made, *def, ty);
+                made
             }
             // An anonymous record (spec 2.14): a record shape with no
             // name, interned by its fields, so equal shapes share one, in

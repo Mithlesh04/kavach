@@ -13,6 +13,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
+use kavach_checker::Ty;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 
@@ -59,7 +60,8 @@ impl<'a> Lowerer<'a> {
         };
         // The GPU's try reads the rows held, as the CPU's loop does.
         let mut hold = None;
-        if self.gpu_group_sum_fits(span, key_ty, sum_ty) {
+        let value_ty = self.fn_gives(parts.value)?;
+        if self.gpu_group_sum_fits(span, key_ty, value_ty) {
             let held = self.new_local(list.ty);
             let rows = std::mem::replace(&mut list, self.local_expr(held, line));
             hold = Some((Stmt::Let(held, rows), held));
@@ -81,6 +83,7 @@ impl<'a> Lowerer<'a> {
         let item_value = self.local_expr(item, line);
         let key = self.inline_lambda(parts.key, vec![item_value.clone()], line)?;
         let value = self.inline_lambda(parts.value, vec![item_value], line)?;
+        let value = self.added_as(value, sum_ty);
         let mut body = vec![Stmt::Let(k, key), Stmt::Let(v, value)];
         let get_or = |this: &Self, map: ir::Local, k: ir::Local, value_ty: Type| {
             let args = vec![
@@ -199,9 +202,81 @@ impl<'a> Lowerer<'a> {
         match hold {
             Some((hold, held)) => {
                 let rows = self.local_expr(held, line);
-                self.gpu_group_sum(hold, rows, parts.key, parts.value, cpu, ty, span)
+                let gives = self.map_type(key_ty, value_ty);
+                self.gpu_group_sum(hold, rows, parts.key, parts.value, cpu, (gives, ty), span)
             }
             None => Ok(cpu),
+        }
+    }
+}
+
+impl<'a> Lowerer<'a> {
+    /// `value`, a number a sum of type `ty` adds, as a `ty`: each `Int8` is
+    /// added as the `Int` its total is (spec 14.2).
+    pub(crate) fn added_as(&self, value: ir::Expr, ty: Type) -> ir::Expr {
+        if value.ty == ty || ty != Type::I64 {
+            return value;
+        }
+        let line = value.line;
+        // An `Int` holds every one of these types' values.
+        self.at(K::Convert(Box::new(value), false), ty, line)
+    }
+
+    /// `dict`, each key's total, with its totals of `ty`'s type.
+    pub(crate) fn dict_added_as(&mut self, dict: ir::Expr, ty: Type) -> ir::Expr {
+        let (line, from) = (dict.line, dict.ty);
+        let (Some(Shape::Map(key_ty, of)), Some(Shape::Map(_, to))) = (
+            self.shapes.shape(from).cloned(),
+            self.shapes.shape(ty).cloned(),
+        ) else {
+            return dict;
+        };
+        let keys_ty = self.list_type(key_ty);
+        let (held, keys, out) = (
+            self.new_local(from),
+            self.new_local(keys_ty),
+            self.new_local(ty),
+        );
+        let (key, index) = (self.new_local(key_ty), self.new_local(Type::I64));
+        let zero = self.at(K::Int(0), of, line);
+        let args = vec![
+            self.local_expr(held, line),
+            self.local_expr(key, line),
+            zero,
+        ];
+        let total = self.at(K::Rt(RtOp::MapGetOr, args), of, line);
+        let total = self.added_as(total, to);
+        let args = vec![
+            self.local_expr(out, line),
+            self.local_expr(key, line),
+            total,
+        ];
+        let put = self.at(K::Rt(RtOp::MapInsert, args), ty, line);
+        let put = self.at(K::Assign(out, Box::new(put)), Type::Unit, line);
+        let all = vec![self.local_expr(held, line)];
+        let stmts = vec![
+            Stmt::Let(held, dict),
+            Stmt::Let(out, self.at(K::Map(Vec::new()), ty, line)),
+            Stmt::Let(keys, self.at(K::Rt(RtOp::MapKeys, all), keys_ty, line)),
+            Stmt::ForEach {
+                var: key,
+                index,
+                list: keys,
+                body: Block {
+                    stmts: vec![Stmt::Expr(put)],
+                    value: None,
+                },
+            },
+        ];
+        let value = Some(Box::new(self.local_expr(out, line)));
+        self.at(K::Block(Block { stmts, value }), ty, line)
+    }
+
+    /// The type of what function `f` gives.
+    pub(crate) fn fn_gives(&mut self, f: &ast::Expr) -> Lowered<Type> {
+        match self.c.expr_types.get(&f.type_key()) {
+            Some(Ty::Fn(_, gives, _)) => self.kir_type(gives, f.span),
+            _ => Err(self.unsupported("this function", f.span)),
         }
     }
 }

@@ -44,7 +44,7 @@ impl<'a> Lowerer<'a> {
     /// its width rounded up to whole 8-byte words (spec 5.6), 16 for 128
     /// bits. `e` is a number, a range or a list of them.
     pub(crate) fn wide_bytes(&self, e: &ast::Expr) -> Option<usize> {
-        let t = self.c.expr_types.get(&(e.span.start, e.span.end))?;
+        let t = self.c.expr_types.get(&e.type_key())?;
         let t = match t {
             Ty::Range(item) | Ty::List(item) => item,
             t => t,

@@ -413,11 +413,10 @@ impl<'a> Lowerer<'a> {
             };
             // A `Drop` value stays with the caller while the call runs, so
             // its old value drops after it (spec 6.1).
-            let at = (arg.value.span.start, arg.value.span.end);
             if self
                 .c
                 .expr_types
-                .get(&at)
+                .get(&arg.value.type_key())
                 .is_none_or(|t| self.holds_drop(t, 0))
             {
                 continue;

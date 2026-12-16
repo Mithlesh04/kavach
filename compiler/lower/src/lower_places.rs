@@ -14,13 +14,26 @@ use kavach_checker::{Prim, Ty};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt};
 
+/// The operator method `name` is (spec 2.16): `a.add(b)` is `a + b`.
+pub(crate) fn operator(name: &str) -> Option<BinOp> {
+    Some(match name {
+        "add" => BinOp::Add,
+        "sub" => BinOp::Sub,
+        "mul" => BinOp::Mul,
+        "div" => BinOp::Div,
+        "rem" => BinOp::Rem,
+        _ => return None,
+    })
+}
+
 impl<'a> Lowerer<'a> {
     /// The `Decimal<digits: d, places: p>` the checker gave `span`, if it
     /// gave one.
     pub(crate) fn places_at(&self, span: ast::Span) -> Option<Prim> {
         let p = match self.c.expr_types.get(&(span.start, span.end))? {
             Ty::Prim(p) => *p,
-            Ty::Result(ok, _) => match **ok {
+            // Or the one `m[k] op= x` changes under its key.
+            Ty::Result(ok, _) | Ty::Optional(ok) => match **ok {
                 Ty::Prim(p) => p,
                 _ => return None,
             },
@@ -192,7 +205,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Text `s` as an expression.
-    fn text_expr(&mut self, s: &str, line: u32) -> ir::Expr {
+    pub(crate) fn text_expr(&mut self, s: &str, line: u32) -> ir::Expr {
         let ty = self.str_type();
         self.at(K::Str(s.to_string()), ty, line)
     }

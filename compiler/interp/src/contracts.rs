@@ -9,7 +9,6 @@ use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Span, TypeBody};
 use kavach_checker::Ty;
-use std::collections::HashMap;
 
 impl<'a> Interp<'a> {
     /// A `require`, `ensure` or `invariant`: false is a panic that shows the
@@ -45,26 +44,33 @@ impl<'a> Interp<'a> {
         self.invariant_fields.push(fields.clone());
         // A generic type's parameters, its number parameters too, from the
         // checked type of the value made at `span` (spec 2.9, 7.3).
-        let params = match self.c.expr_types.get(&(span.start, span.end)) {
-            Some(Ty::Adt(d, args)) if d == def && !args.is_empty() => self.type_params(*d, args),
-            _ => HashMap::new(),
-        };
-        let outer = (!params.is_empty())
-            .then(|| self.frames.last_mut())
-            .flatten()
-            .map(|f| {
-                let outer = f.generics.clone();
-                f.generics.extend(params);
-                outer
-            });
-        let result = r
-            .invariants
+        let mut params = self.params_of(value);
+        if let Some(Ty::Adt(d, args)) = self.c.expr_types.get(&(span.start, span.end))
+            && d == def
+            && !args.is_empty()
+        {
+            params.extend(self.type_params(*d, args));
+        }
+        let result = self.knowing(params, |i| i.broken_by(r, *def, span));
+        self.invariant_fields.pop();
+        result
+    }
+
+    /// The first invariant of `r`, the record `def`, that the fields being
+    /// checked break, as an error or a panic at `span`.
+    fn broken_by(
+        &mut self,
+        r: &'a kavach_ast::RecordBody,
+        def: kavach_resolver::DefId,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        r.invariants
             .iter()
             .try_for_each(|inv| match self.eval(inv) {
                 Ok(Value::Bool(true)) => Ok(()),
                 // Made under `try` or `catch`: an error (spec 7.3).
                 Ok(_) if self.checked_ctor == Some(span) => {
-                    let name = &self.c.resolution.defs[*def].name;
+                    let name = &self.c.resolution.defs[def].name;
                     let text = self.text(inv.span);
                     let why = format!("invariant of `{name}` failed: {text}");
                     Err(Flow::Fail(Value::BuiltinError(why.into())))
@@ -74,12 +80,7 @@ impl<'a> Interp<'a> {
                     span,
                 )),
                 Err(flow) => Err(flow),
-            });
-        self.invariant_fields.pop();
-        if let (Some(outer), Some(f)) = (outer, self.frames.last_mut()) {
-            f.generics = outer;
-        }
-        result
+            })
     }
 
     /// The texts of the invariants record `value` breaks, for decoding
@@ -93,8 +94,9 @@ impl<'a> Interp<'a> {
         };
         let mut broken = Vec::new();
         self.invariant_fields.push(fields.clone());
+        let params = self.params_of(value);
         for inv in &r.invariants {
-            match self.eval(inv) {
+            match self.knowing(params.clone(), |i| i.eval(inv)) {
                 Ok(Value::Bool(true)) => {}
                 Ok(_) => broken.push(self.text(inv.span).to_string()),
                 Err(flow) => {
@@ -114,7 +116,7 @@ impl<'a> Interp<'a> {
     /// it as a call that can fail.
     pub(crate) fn eval_checked(&mut self, expr: &'a kavach_ast::Expr) -> Eval<'a> {
         let failing = matches!(
-            self.c.expr_types.get(&(expr.span.start, expr.span.end)),
+            self.c.expr_types.get(&expr.type_key()),
             Some(kavach_checker::Ty::Result(..))
         );
         let ctor = matches!(&expr.kind, kavach_ast::ExprKind::Call { callee, .. }

@@ -122,15 +122,15 @@ impl<'a> Lowerer<'a> {
                 let Some(arg) = args.into_iter().next() else {
                     return Err(self.unsupported("this lambda", f.span));
                 };
-                let ret = match self.c.expr_types.get(&(f.span.start, f.span.end)) {
+                let ret = match self.c.expr_types.get(&f.type_key()) {
                     Some(Ty::Fn(_, ret, _)) => self.kir_type(&ret.clone(), f.span)?,
                     _ => return Err(self.unsupported("this lambda", f.span)),
                 };
                 let local = self.new_local(arg.ty);
                 self.its.push(local);
-                let value = self.expr_as(body, ret);
+                let value = self.lambda_body(body, line);
                 self.its.pop();
-                (vec![Stmt::Let(local, arg)], value?)
+                (vec![Stmt::Let(local, arg)], self.coerce(value?, ret)?)
             }
             // A named function (`items.map(double)`): called directly, as
             // in `x => double(x)`, so the backend can inline it.

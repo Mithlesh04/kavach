@@ -28,7 +28,8 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/patterns.rs` | Pattern matching and `match`: the names a pattern binds, ended with their block (spec 6.1) |
 | `src/leaks.rs` | The report of `Shared` values still alive when a program ends (spec 6.2) |
 | `src/drops.rs` | `Drop` (spec 6.1): the identity copies share, and running `drop` at statement boundaries |
-| `src/calls.rs` | Calls: functions, closures, records, variants, methods |
+| `src/calls.rs` | Calls: functions, closures, methods |
+| `src/construct.rs` | Making records and variants: defaults for the type arguments it is made with (spec 2.4, 2.9), and invariants |
 | `src/frozen.rs` | `x.freeze(key: k)` and `f.unfreeze(key: k)` (spec 2.20): the sealed value made as the hidden record `Sealed<T, K>`, which prints, compares, hashes and encodes as its value; its key checked, its value given back |
 | `src/inout.rs` | `inout` arguments: lent to a call that can't fail, then written back (spec 3.9) |
 | `src/ops.rs` | Operators, with overflow checks per integer type |

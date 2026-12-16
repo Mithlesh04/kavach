@@ -42,7 +42,7 @@ impl<'a> Lowerer<'a> {
             Some(a) => self.expr(&a.value)?,
             None => at(K::Int(0), Type::I64, line),
         };
-        let fn_ty = match self.c.expr_types.get(&(f.span.start, f.span.end)).cloned() {
+        let fn_ty = match self.c.expr_types.get(&f.type_key()).cloned() {
             Some(t) => self.kir_type(&t, f.span)?,
             None => return Err(self.unsupported("this function", f.span)),
         };

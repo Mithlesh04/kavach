@@ -52,7 +52,14 @@ impl<'a> Interp<'a> {
             });
         }
         match (number, op, name) {
-            (true, Some(op), _) => return self.arith(op, recv.clone(), arg(0), span).map(Some),
+            (true, Some(op), _) => {
+                // In a `Decimal<digits: …, places: …>` (spec 2.1).
+                return match self.places_of(recv, span) {
+                    Some(p) => self.places_arith(op, recv.clone(), arg(0), p, span),
+                    None => self.arith(op, recv.clone(), arg(0), span),
+                }
+                .map(Some);
+            }
             (true, None, "neg") => return self.unary(UnaryOp::Neg, recv.clone(), span).map(Some),
             (true, None, "bit_not") => {
                 return self.unary(UnaryOp::BitNot, recv.clone(), span).map(Some);
@@ -128,6 +135,26 @@ impl<'a> Interp<'a> {
                     (_, true) => Value::Int(r + n, p),
                     (_, false) => Value::Int(r, p),
                 }
+            }
+            (Value::Wide(a, p), "div_floor" | "mod") => {
+                let Value::Wide(b, _) = arg(0) else {
+                    return Ok(None);
+                };
+                let floor = name == "div_floor";
+                // The quotient first, as its panic names `/`.
+                let q = floor.then(|| self.wide_op("/", a, &b, *p, span));
+                let q = q.transpose()?;
+                let Value::Wide(r, _) = self.wide_op("%", a, &b, *p, span)? else {
+                    return Ok(None);
+                };
+                let zero = kavach_runtime_core::BigInt::from(0);
+                let adjust = *r != zero && (*r < zero) != (*b < zero);
+                let n = match q {
+                    Some(Value::Wide(q, _)) => &*q - i32::from(adjust),
+                    _ if adjust => &*r + &*b,
+                    _ => (*r).clone(),
+                };
+                Value::Wide(std::rc::Rc::new(n), *p)
             }
             (Value::Decimal(d), "abs") => Value::Decimal(if d.mantissa < 0 { d.neg() } else { *d }),
             // Past the 128-bit form: a `Decimal` has no smallest value (14.2).

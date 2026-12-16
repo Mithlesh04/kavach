@@ -74,7 +74,7 @@ impl FnGen<'_, '_> {
         if let ExprKind::Local(l) = base.kind
             && let Some((ptr, len)) = self.steady[l as usize]
         {
-            return (self.b.use_var(ptr), self.b.use_var(len));
+            return (self.use_var(ptr), self.use_var(len));
         }
         (self.load(obj, PTR), self.load(obj, LEN))
     }
