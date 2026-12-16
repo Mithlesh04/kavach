@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
+- **2026-12-16:** a field may have several names, `as "userId" | "user_id"`, when the type writes them, and its own name in the data in place of its JSON name is a problem by default ([0306](0306-unknown-fields-are-the-developers-choice.md)). This changes point 3 and the fourth consequence.
 - **Changes:** a section in [2.12](../spec/02-types/12-json.md#json-names); a row in [1.6](../spec/01-basics/06-keywords.md)
 
 ## Context

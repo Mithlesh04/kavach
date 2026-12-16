@@ -252,12 +252,13 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0293](0293-calls-that-led-to-a-panic.md) | A panic under `kavach run` prints the calls that led to it, as `at <file>:<line>` lines: places only, the middle of a deep recursion left out; native code prints its own place only | Proposed |
 | [0294](0294-runtime-features-crate.md) | The runtime's features are a crate of their own, so no program loads a library it doesn't use | Accepted |
 | [0295](0295-text-of-one-character-as-a-char.md) | Text of one character is a `Char` where one is expected | Accepted |
-| [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted |
+| [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted (the default: changed by [0306](0306-unknown-fields-are-the-developers-choice.md)) |
 | [0297](0297-today-is-the-local-date.md) | `time.today()` is the local date; `time.now()` stays in UTC, and a test gives its clock a zone | Accepted |
 | [0300](0300-http-bodies-in-pieces.md) | HTTP bodies in pieces: a response's made over time by a function (`http.pieces`), a large request's read one piece ahead of its handler by a task | Proposed |
 | [0301](0301-a-cookie-jar-without-a-suffix-list.md) | A cookie jar for clients and sessions, by RFC 6265bis: a cookie is shared with a domain's other hosts only when the program lists the domain | Proposed |
 | [0302](0302-compressing-piece-by-piece.md) | A streamed response is compressed in gzip, each piece on its own, from two small functions of `std.compress`: `deflate_piece` and `crc32` | Proposed |
 | [0303](0303-websocket-compression-message-by-message.md) | WebSocket messages compressed one by one, only when asked, each held to the message limit once decompressed; deadlines on `receive` and the sends | Proposed |
+| [0306](0306-unknown-fields-are-the-developers-choice.md) | What decoding does with unknown fields is the developer's choice; the default, `JsonUnknown.CheckNames`, catches a field's own name; `as "userId" \| "user_id"` gives a field several JSON names | Accepted (a maintainer, 2026-12-16) |
 
 ## Open decisions
 

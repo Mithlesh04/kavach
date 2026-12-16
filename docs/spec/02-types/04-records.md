@@ -22,7 +22,7 @@ type Triage {
 const t = Triage(urgent: true)
 print(t.summary ?? "no summary")       // no summary
 ```
-- **A field's name in JSON** may be another: `kind: String as "type"`, or `json camel` for the whole record (2.12, [*JSON names*](12-json.md#json-names)).
+- **A field's name in JSON** may be another: `kind: String as "type"`, or several, `as "userId" | "user_id"`, or `json camel` for the whole record (2.12, [*JSON names*](12-json.md#json-names)).
 - Records are **values**: assigning or passing a record never shares it (see chapter 6).
 - A record may have no fields, as a marker: `type Ready {}`, made with `Ready()`.
 

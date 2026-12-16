@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
+- **2026-12-16:** the default is now `JsonUnknown.CheckNames`, which skips unknown fields but catches a field's own name in place of its JSON name; `Ignore` is as here when written out ([0306](0306-unknown-fields-are-the-developers-choice.md)). This changes points 1 to 3.
 - **Changes:** [0096](0096-unknown-fields-are-refused.md), spec [2.12](../spec/02-types/12-json.md#212-json) and [2.6](../spec/02-types/06-unions.md)
 
 ## Context

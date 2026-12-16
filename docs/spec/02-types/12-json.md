@@ -67,7 +67,7 @@ const order: Json = {
 | `json.decode_value<T>(j) ! JsonError` | A `T` read from the `Json` value `j` |
 | `json.decode_fields<T>(names, values) ! JsonError` | A record `T` read from its fields' names and `Json` values, such as a database row's columns: field `names[i]` from `values[i]` (below) |
 | `json.items<T>(source) -> Stream<T> ! JsonError` | The items of the JSON array in `source`, a `Stream<Bytes>`, read one at a time (below) |
-| `json.decode<T>(text, unknown: JsonUnknown.Refuse)` | The same, refusing fields `T` doesn't have, which are skipped otherwise (`decode_value`, `decode_fields` and `items` take it too) |
+| `json.decode<T>(text, unknown: JsonUnknown.Refuse)` | The same, saying what to do with fields `T` doesn't have: one of the [three choices](#unknown-fields) below (`decode_value`, `decode_fields` and `items` take it too) |
 | `json.of(value, big_as_text: false)` | `value` as a `Json`; `big_as_text: true` writes each `BigInt` and `Decimal` as text |
 | `json.stringify(value, indent: 0, big_as_text: false)` | JSON text for any value; `indent` above 0 puts each field and each item on its own line, indented by that many spaces a level, as JavaScript's `JSON.stringify` lays it out. Text is escaped as little as RFC 8259 allows: `"`, `\` and the control characters |
 | `json.schema<T>()` | The [JSON Schema](https://json-schema.org) of `T` as a `Json`: what `ask<T>` sends a model (8.4), for modules that work from a type's shape (14.14). A `secret` field (2.11) is marked `"writeOnly": true`, so a library sees that it can't be written out |
@@ -114,7 +114,7 @@ print(json.stringify(p))       // {"id":"pi_1","status":"requires_action"}
 print(json.of(Code.NotFound))  // 404, for `type Code = Ok = 200 | NotFound = 404`
 ```
 
-**Decoding** is the reverse, and strict about values: an integer field takes only a number written without a fraction or exponent that fits its type, and a `BigInt` field one of any size, or one written as text; a `Float` field takes any number, as the nearest `Float`; a `Decimal` field takes any number exactly, or one written as text, and a `Decimal<digits: d, places: p>` field only one it holds with no rounding (2.1); text, booleans, arrays and objects must match. A number that doesn't fit its field is a `Mismatch`, as any other value that doesn't fit is. A missing field takes its default or `none` if it has one, otherwise decoding fails. A field set to `null` is not missing: it is `none` for an optional field, and a `Mismatch` for any other, even one with a default (only `ask<T>` reads it as missing, 8.4). A field the type doesn't have is skipped, wherever it is, and its value never reaches the program: another program's JSON may gain fields (a maintainer, 2026-12-16, [decision 0296](../../decisions/0296-unknown-fields-are-skipped.md)). This holds for every reader of JSON into a type: `decode`, `decode_value`, `decode_fields` and `items`, a request's body and a response's (14.11), and `ask<T>` (8.4). It must still be JSON, within the limits below. With `unknown: JsonUnknown.Refuse`, such a field is a problem at its path, expecting "no field of this name", so a misspelled or smuggled one is caught. A type's schema says `additionalProperties: false` all the same, and so does what `ask<T>` sends a provider (8.4): a schema tells a sender what to write, so it lists every field there is, and structured outputs take only closed objects; reading takes what another program, maybe a newer one, did write. `kavach.toml` and the other files Kavach itself reads refuse a key they don't know. In a generic function, `json.decode<T>` of a type parameter is checked where the parameter gets a real type: the call `load<Step>(text)` is the compile error when `Step` holds a function, and so is each call through other generic functions that pass the parameter on. Decoding makes a value only where the code could make it itself: outside its type's module, `json.decode<T>`, `decode_value` and `decode_texts` of a `T` with a private or `pub(read)` field, or of a type private to its module, is a compile error that names the field, wherever the type is inside `T` (10.1); so are `http.get_json<T>` and `read_json` (14.11), `cli.parse<T>` (14.6) and `ask<T>` (8.4). Of a type parameter, `json.decode<T>` and `ask<T>` are checked for this where the parameter gets a real type, as for functions above. Otherwise text from outside could make the key of a sealed value (2.20).
+**Decoding** is the reverse, and strict about values: an integer field takes only a number written without a fraction or exponent that fits its type, and a `BigInt` field one of any size, or one written as text; a `Float` field takes any number, as the nearest `Float`; a `Decimal` field takes any number exactly, or one written as text, and a `Decimal<digits: d, places: p>` field only one it holds with no rounding (2.1); text, booleans, arrays and objects must match. A number that doesn't fit its field is a `Mismatch`, as any other value that doesn't fit is. A missing field takes its default or `none` if it has one, otherwise decoding fails. A field set to `null` is not missing: it is `none` for an optional field, and a `Mismatch` for any other, even one with a default (only `ask<T>` reads it as missing, 8.4). A field the type doesn't have is skipped, wherever it is, and its value never reaches the program: another program's JSON may gain fields (a maintainer, 2026-12-16, [decision 0296](../../decisions/0296-unknown-fields-are-skipped.md)). This holds for every reader of JSON into a type: `decode`, `decode_value`, `decode_fields` and `items`, a request's body and a response's (14.11), and `ask<T>` (8.4). It must still be JSON, within the limits below. One mistake is caught: a field's own name in the data where the field has JSON names. The call can choose otherwise ([Unknown fields](#unknown-fields)). A type's schema says `additionalProperties: false` all the same, and so does what `ask<T>` sends a provider (8.4): a schema tells a sender what to write, so it lists every field there is, and structured outputs take only closed objects; reading takes what another program, maybe a newer one, did write. `kavach.toml` and the other files Kavach itself reads refuse a key they don't know. In a generic function, `json.decode<T>` of a type parameter is checked where the parameter gets a real type: the call `load<Step>(text)` is the compile error when `Step` holds a function, and so is each call through other generic functions that pass the parameter on. Decoding makes a value only where the code could make it itself: outside its type's module, `json.decode<T>`, `decode_value` and `decode_texts` of a `T` with a private or `pub(read)` field, or of a type private to its module, is a compile error that names the field, wherever the type is inside `T` (10.1); so are `http.get_json<T>` and `read_json` (14.11), `cli.parse<T>` (14.6) and `ask<T>` (8.4). Of a type parameter, `json.decode<T>` and `ask<T>` are checked for this where the parameter gets a real type, as for functions above. Otherwise text from outside could make the key of a sealed value (2.20).
 
 ```kavach
 // in module `main`, for `pub type SessionKey { n: Int }` of module `session`
@@ -336,7 +336,7 @@ const none_left = json.decode<[Item]>(`[\{"name": "pen", "qty": 0}]`) catch e =>
 
 Web data uses names a Kavach field can't have: `userId` (fields use `snake_case`, 1.5), `type` (a keyword, 1.6), `content-type`. Two ways to write give a field another name in JSON ([decision 0290](../../decisions/0290-json-names-of-fields.md)). Nothing is renamed unless the type says so.
 
-- `kind: String as "type"` names one field. The name goes after the field's type and before its default.
+- `kind: String as "type"` names one field. The name goes after the field's type and before its default. It may be several, `as "userId" | "user_id"`: [reading takes any of them, writing uses the first](#several-names-for-one-field).
 - `json camel`, before a record's `{`, names every field of the record in camelCase: `user_id` is `userId`. A field's own `as` wins over it.
 
 ```kavach
@@ -361,7 +361,7 @@ fn main() ! JsonError {
 }
 ```
 
-In code the field is always `user_id`: only JSON sees the other name, both when reading and when writing. The name is the only one JSON has for the field: `user_id` in the data is then a field the type doesn't have, so it is skipped without a word: a required field is still a problem, but an optional one becomes `none` and one with a default takes it. When data written before a type got its JSON names may still arrive, decode with `unknown: JsonUnknown.Refuse`, which names such a field.
+In code the field is always `user_id`: only JSON sees the other name, both when reading and when writing. The JSON names are the only ones JSON has for the field: `user_id` in the data is then a field the type doesn't have, and a mistake that reading catches ([Unknown fields](#unknown-fields)).
 
 **The camelCase rule.** Each `_` between two parts of a name goes, and the first character after it becomes a capital. Everything else stays as it is.
 
@@ -378,7 +378,7 @@ In code the field is always `user_id`: only JSON sees the other name, both when 
 
 **Rules.**
 
-- **A name is text in quotes,** fixed when compiling, and not empty. Two fields of one record or variant with the same JSON name are a compile error.
+- **A name is text in quotes,** fixed when compiling, and not empty. Two fields of one record or variant that share a JSON name are a compile error, and so is one name written twice for a field.
 - **A union variant's field** takes `as` too: `Paid(order_id: Int as "orderId")`. `json camel` goes on a record only. A variant's own name isn't changed: one without fields may carry the text to write (2.6).
 - **`json camel` is for the record it is on.** A record inside it has its own names, or its own `json camel`. A generic record is named once, for every type argument.
 - **An anonymous record** (2.14) has no other names: declare a type to give them.
@@ -396,12 +396,13 @@ type Item {
 
 | Place | The name used |
 |---|---|
-| `json.decode`, `decode_value`, `items`, `of`, `stringify`, `schema`, `describe` | The JSON name |
-| `json.decode_fields` (a database row), `json.decode_texts` (a CSV row, a form) | The JSON name, in `names` |
-| `std.http`'s `get_json`, `read_json` and JSON responses (14.11) | The JSON name |
-| `ask<T>` (8.4) | The JSON name, in the schema the model is sent and in its answer |
-| A library's values that cross as JSON (10.10), and a plugin's (8.10) | The JSON name |
-| `std.table` (14.34) | The JSON name heads the column in a CSV and in `columns()`; `t["name"]` takes the field's name |
+| `json.decode`, `decode_value`, `items` | Any of the JSON names |
+| `json.of`, `stringify`, `schema`, `describe` | The first JSON name |
+| `json.decode_fields` (a database row), `json.decode_texts` (a CSV row, a form) | Any of the JSON names, in `names` |
+| `std.http`'s `get_json`, `read_json` and JSON responses (14.11) | Any for reading, the first for writing |
+| `ask<T>` (8.4) | The first, in the schema the model is sent; any, in its answer |
+| A library's values that cross as JSON (10.10), and a plugin's (8.10) | Any for reading, the first for writing |
+| `std.table` (14.34) | The first JSON name heads the column in a CSV and in `columns()`; a CSV that is read may use any; `t["name"]` takes the field's name |
 | An agent's journal (8.5), `spawn process` (9.8) | The field's own name: giving a type JSON names doesn't break a run that waits to go on |
 | `print`, the audit log (8.6), log fields (14.12), `members()` (14.32), `cli.parse` (14.6) | The field's own name |
 | gRPC (14.14) | None: Protocol Buffers sends a field's number. A field may have a JSON name |
@@ -427,3 +428,49 @@ print(json.decode<User>(`\{"userId": 1}`) catch e => e)
 print(json.decode<User>(`\{"userId": 1}`, unknown: JsonUnknown.Refuse) catch e => e)
 // at `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type; and at ``: a field `user_id`
 ```
+
+### Unknown fields
+
+A field in the data that the type doesn't have is an *unknown field*. What reading does with it is the developer's choice: each reader of `std.json` takes `unknown:` ([decision 0306](../../decisions/0306-unknown-fields-are-the-developers-choice.md)).
+
+| `unknown:` | An unknown field is |
+|---|---|
+| `JsonUnknown.CheckNames`, the default | skipped, but a field's own name in the data in place of its JSON name is a problem |
+| `JsonUnknown.Ignore` | skipped, whatever it is |
+| `JsonUnknown.Refuse` | a problem at its path, expecting "no field of this name", so a misspelled or smuggled one is caught |
+
+`CheckNames` catches data that would be lost without a word. It is a problem when all of these hold: the data has a field's own name, that isn't a JSON name of any field, and the data has none of the field's JSON names. The field may be optional, have a default or be required, and its value may be anything, `null` too. The problem is at the record, and there is one for the field, not two.
+
+```kavach
+type User json camel {
+    user_id: Int? = none
+}
+
+print(json.decode<User>(`\{"user_id": 1}`) catch e => e)
+// a field `userId` (`user_id`); the data has `user_id`: write `user_id: … as "userId" | "user_id"` to read both, or decode with `unknown: JsonUnknown.Ignore` to skip it
+print(try json.decode<User>(`\{"user_id": 1}`, unknown: JsonUnknown.Ignore))   // User(user_id: none)
+print(try json.decode<User>(`\{"user_id": 1, "userId": 2}`))                   // User(user_id: 2)
+```
+
+- A reader that takes no `unknown:` uses the default: `http.get_json`, `read_json`, `ask<T>` (which asks again), a library's arguments and a plugin's values. `json.decode_texts` refuses, as a CSV does unless it is given `CsvUnknown.Ignore` (14.34).
+- **An inline union** (2.6) is read as its first member with every field. When there is none, a member that would fit but for such a name is that problem, and no other member is taken in its place; otherwise it is the first member that fits with the others skipped.
+- **An agent's journal** and `spawn process` use the field's own names, so nothing is checked there and an old journal is read as before.
+
+### Several names for one field
+
+```kavach
+type User {
+    user_id: Int? as "userId" | "user_id"
+}
+
+print(try json.decode<User>(`\{"user_id": 7}`))   // User(user_id: 7)
+print(json.stringify(User(user_id: 7)))           // {"userId":7}
+print(json.decode<User>(`\{"userId": 7, "user_id": 7}`) catch e => e)
+// at `user_id`: one value for `user_id`; the data has `userId` too
+```
+
+- Reading takes any of the names, and writing uses the first. The field's own name is one only when it is written.
+- Data with two of them at once is a problem at the second, whatever `unknown:` says, even when their values are equal: nothing says which to keep.
+- `as` wins over `json camel` for all of them: write the camelCase name too when it should stay.
+- `json.schema` lists the first as the property, with all of them in `"x-names"`, a note for a program that reads the schema; `ask<T>` sends a model the first alone.
+- Types made from a record (2.24) keep all of a field's names, and are the same type only when those are the same, in the same order.
