@@ -126,7 +126,8 @@ pub fn run_with_certificates(name: &str, program: &str, expected: &str) {
             Command::new(&exe)
         } else {
             let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-            cmd.arg("run").arg(&file);
+            // Given to every program, also one that doesn't read it.
+            cmd.arg("run").arg(&file).arg("--");
             cmd
         };
         let started = std::time::Instant::now();

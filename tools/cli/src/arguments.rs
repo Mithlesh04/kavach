@@ -70,7 +70,7 @@ fn unread(path: &str, arg: &str) -> String {
         .min();
     let help = match closest {
         Some((_, o)) => format!("Kavach's own options come before the file: `kavach run {o} …`"),
-        None => "a program reads its arguments with `std.cli` (spec 14.6)".to_string(),
+        None => "a program reads its arguments with `std.cli`".to_string(),
     };
     format!("error: nothing in {path} reads the argument `{arg}`: {help} (spec 10.5)")
 }
