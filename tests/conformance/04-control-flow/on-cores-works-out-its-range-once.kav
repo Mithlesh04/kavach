@@ -1,0 +1,41 @@
+// Rule: An `on cores` loop works out the start of its range once, whether its rounds are spread over the cores or not.
+// Spec: 4.9
+// expect output: 10
+// expect output: from 10
+// expect output: 10 18 30
+// expect output: from 90010
+// expect output: 90010 270027 450050
+// expect output: from 90020
+// expect output: 90020 948194810
+
+fn from(inout n: Int) -> Int {
+    n += 10
+    print("from", n)
+    n
+}
+
+fn main() {
+    let out = [0]
+    for i in 1..100_000 {
+        out.push(i)
+    }
+    on cores for i in 0..100_000 {
+        out[i] = i * 2
+    }
+    print(out[5])
+    let n = 0
+    on cores for i in from(n)..100_000 {
+        out[i] = i * 3
+    }
+    print(n, out[9], out[10])
+    n = 90_000
+    on cores for i in from(n)..100_000 {
+        out[i] = i * 5
+    }
+    print(n, out[90_009], out[90_010])
+    let total = 0
+    on cores for i in from(n)..100_000 {
+        total += i
+    }
+    print(n, total)
+}

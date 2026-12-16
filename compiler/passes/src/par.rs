@@ -186,6 +186,25 @@ fn rewrite(
                 for inner in &body.stmts {
                     unshare_stmt(inner, fresh);
                 }
+                // The chunks' call and the plain loop both read the start:
+                // one that isn't a constant or a local is worked out once,
+                // before them.
+                if let Stmt::ForRange { start, .. } = &mut s
+                    && start.ty == Type::I64
+                    && !matches!(start.kind, ExprKind::Int(_) | ExprKind::Local(_))
+                    && ON_CORES.with(|m| m.borrow().contains(&start.line))
+                {
+                    nested(start, locals, name, fresh, next, chunks, shapes, scratch);
+                    unshare(start, fresh);
+                    let l = locals.len() as Local;
+                    locals.push(Type::I64);
+                    let read = Expr {
+                        kind: ExprKind::Local(l),
+                        ty: Type::I64,
+                        line: start.line,
+                    };
+                    b.stmts.push(Stmt::Let(l, std::mem::replace(start, read)));
+                }
                 if let Stmt::ForRange {
                     var,
                     start,
