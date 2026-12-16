@@ -74,6 +74,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 8.4, 2.9, 11.8 | [an-ask-in-a-generic-function-answers-its-type.kav](an-ask-in-a-generic-function-answers-its-type.kav) | `ask<T>` in a generic function answers with the type the call gives `T`, with its limits. | tests pass |
 | 11.8 | [approvals-that-run-out-fail-the-test.kav](approvals-that-run-out-fail-the-test.kav) | A request after the last scripted approval is a panic, and the test fails even when the call's error is caught. | tests fail |
 | 11.8 | [approvals-left-unused-fail-the-test.kav](approvals-left-unused-fail-the-test.kav) | A test that ends with scripted approvals left fails. | tests fail |
+| 8.2, 11.5, 11.6, 11.8 | [a-capabilitys-body-never-runs-in-a-test.kav](a-capabilitys-body-never-runs-in-a-test.kav) | `kavach test` never runs a capability's own body: generated cases and scenarios get fake answers, and in a `test` block the call is refused, unless the test gives the agent an implementation. | test passes |
 | 11.8 | [ai-fake-answers-must-fit.kav](ai-fake-answers-must-fit.kav) | A scripted answer that isn't a valid `T` of its `ask` is a panic. | tests fail |
 | 11.8 | [ai-fake-takes-only-answers.kav](ai-fake-takes-only-answers.kav) | `Ai`'s fake takes only `answers:`, a list written in the test. | compile error |
 | 11.6 | [agents-are-explored.kav](agents-are-explored.kav) | Each agent's handlers get generated events; a handler that panics fails the run. | tests fail |

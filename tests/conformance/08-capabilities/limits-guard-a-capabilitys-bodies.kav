@@ -1,0 +1,33 @@
+// Rule: A capability's own bodies run behind the agent's guard, as any implementation: a call that breaks a `limit` is refused with `Denied`, and its body doesn't run.
+// Spec: 8.2, 8.3
+// expect output: refunded 50
+// expect output: denied, limit broken: amount <= 100
+
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(amount: Int) ! PaymentError uses Console {
+        print(`refunded {amount}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund
+
+    limit Payments.refund {
+        amount <= 100
+    }
+
+    on refund(amount: Int) ! Error {
+        try Payments.refund(amount)
+    }
+}
+
+fn main() ! Error {
+    const bot = Bot.start()
+    try bot.refund(50)
+    bot.refund(150) catch e => match e {
+        PaymentError.Denied(reason) => print(`denied, {reason}`),
+        _ => print(`{e}`),
+    }
+}

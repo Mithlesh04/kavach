@@ -354,12 +354,20 @@ impl<'a> Lowerer<'a> {
         let unit = ret == Type::Unit;
         let mut chain: Option<Block> = None;
         for (k, def) in impls.iter().enumerate().rev() {
-            let Some(&fid) = self.method_ids.get(&(Owner::Adt(*def), method.to_string())) else {
+            // The capability's own bodies take no `self` (spec 8.2).
+            let own = *def == cap;
+            let fid = match own {
+                true => self.agents.bodies.get(&(cap, method.to_string())),
+                false => (self.method_ids).get(&(Owner::Adt(*def), method.to_string())),
+            };
+            let Some(&fid) = fid else {
                 return Err(self.unsupported("this implementation", span));
             };
-            let it_ty = self.adt_instance(*def, Vec::new(), span)?;
-            let it = expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line);
-            let mut values = vec![it];
+            let mut values = Vec::new();
+            if !own {
+                let it_ty = self.adt_instance(*def, Vec::new(), span)?;
+                values.push(expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line));
+            }
             values.extend(named.iter().map(|(_, l)| self.local_expr(*l, line)));
             let this = self.impl_call(fid, values, (ret, error), inout, line);
             chain = Some(match chain {

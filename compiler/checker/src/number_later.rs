@@ -139,6 +139,7 @@ fn functions(file: &File) -> Vec<&FnDecl> {
     for item in &file.items {
         match &item.kind {
             ItemKind::Extend(e) => fns.extend(of(&e.methods)),
+            ItemKind::Capability(c) => fns.extend(of(&c.methods)),
             ItemKind::Type(t) => {
                 if let TypeBody::Record(r) = &t.body {
                     fns.extend(of(&r.methods));

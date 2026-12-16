@@ -92,6 +92,7 @@ mod lower_numbers;
 mod lower_ops;
 mod lower_optional;
 mod lower_order;
+mod lower_own_bodies;
 mod lower_own_order;
 mod lower_partial;
 mod lower_pipeline_maker;

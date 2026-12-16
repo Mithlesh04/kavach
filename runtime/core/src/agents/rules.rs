@@ -70,6 +70,14 @@ pub fn covers(target: &str, call: &str) -> bool {
     target == call || call.split('.').next() == Some(target)
 }
 
+/// Why `kavach test` refuses a call that would run the own body of a
+/// method of the capability `cap` (spec 8.2, 11.8).
+pub fn no_own_body_in_test(cap: &str) -> String {
+    format!(
+        "no implementation of {cap}: its own body never runs in a test, so give the agent one, `start({cap}: …)`"
+    )
+}
+
 impl Guard {
     /// The calls under way that hold a place in rule `i` (`held`, spec
     /// 8.3), not counting the one being checked.

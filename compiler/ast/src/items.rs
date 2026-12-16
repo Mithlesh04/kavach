@@ -314,6 +314,14 @@ pub struct CapabilityDecl {
     pub methods: Vec<Item>,
 }
 
+impl CapabilityDecl {
+    /// Whether its methods have bodies, so it is its own implementation
+    /// (spec 8.2). The parser made sure all of them have one, or none.
+    pub fn has_bodies(&self) -> bool {
+        (self.methods.iter()).any(|m| matches!(&m.kind, ItemKind::Fn(f) if f.body.is_some()))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct AgentDecl {
     pub name: Ident,

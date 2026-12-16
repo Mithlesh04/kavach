@@ -1,0 +1,13 @@
+// Rule: A capability's method with a body takes no `self`: the capability has no value of its own.
+// Spec: 8.2
+// expect compile error
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(self, to: String) ! EmailError uses Console {       // error: it takes no `self`
+        print(to)
+    }
+}
+
+fn main() {}

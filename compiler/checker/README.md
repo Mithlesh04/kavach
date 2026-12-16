@@ -146,6 +146,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/decode_access.rs` | `json.decode<T>`, `json.decode_texts<T>`, `cli.parse<T>` and `ask<T>` can't make another module's private or `pub(read)` fields (spec 2.12, 10.1) |
 | `src/capabilities.rs` | Built-in capabilities: inferring and checking `uses` (spec 8.1) |
 | `src/cap_parts.rs` | Capabilities outside a function's own body (spec 8.1, 2.8, 7.5): an interface method's `uses` (decision 0147), each package's defaults (0148), a field's default |
+| `src/cap_bodies.rs` | What the bodies of a capability's own methods use (spec 8.2), apart from what a call of the method needs |
 | `src/agents.rs` | Agents and declared capabilities (spec 8.2, 8.3, 8.8): what `start` takes, the `Denied` variant every capability method's error needs, and `limit` and `approve` rules |
 | `src/agent_settings.rs` | Each agent's `settings` (spec 8.5, decision 0060), worked out when the program is built |
 | `src/ai_models.rs` | The `Model` of each agent and of each `ask` that names one (spec 8.4, decision 0056), worked out when the program is built |

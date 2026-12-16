@@ -185,6 +185,8 @@ kavach check --format json
 | A fraction before a `Duration`'s unit | `literal` | `1.5.seconds`: write `1500.ms` (14.4) |
 | A `Model`'s `max_tokens` or `retries` out of its range | `literal` | `max_tokens: 200_000` (8.4) |
 | A port out of 1 to 65535 in `uses Net(…)` | `literal` | `uses Net(port: 70_000)` (8.1) |
+| Some of a capability's methods with a body and some without; a `self` in one with a body | `capability` | `fn send(to: String) ! EmailError { … }` beside `fn check(to: String) ! EmailError` (8.2) |
+| A contract or an `example` on a capability's method | `contract` | `require to != ""` on `Email.send` (8.2, 7.8) |
 | A host, port or folder in `uses` that isn't written as plain text or a number | `capability` | `uses Net(host: h)` (8.1) |
 | A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |
 | A typed constant whose value overflows | `always-fails` | `const big: Int = 9223372036854775807 + 1` |

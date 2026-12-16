@@ -96,6 +96,7 @@ impl<'a> Hot<'a> {
                     _ => continue,
                 },
                 ItemKind::Extend(e) => &e.methods,
+                ItemKind::Capability(c) => &c.methods,
                 _ => continue,
             };
             for m in methods {

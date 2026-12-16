@@ -112,8 +112,8 @@ pub(crate) fn check(
                     .collect(),
                 _ => Vec::new(),
             },
-            ItemKind::Extend(e) => e
-                .methods
+            ItemKind::Extend(kavach_ast::ExtendDecl { methods, .. })
+            | ItemKind::Capability(kavach_ast::CapabilityDecl { methods, .. }) => methods
                 .iter()
                 .filter_map(|m| match &m.kind {
                     ItemKind::Fn(f) => Some(f),

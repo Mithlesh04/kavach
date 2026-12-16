@@ -1,0 +1,35 @@
+// Rule: An implementation given to `start` runs instead of the capability's own bodies.
+// Spec: 8.8, 8.2
+// expect output: the body: Anna
+// expect output: post office 7: Anna
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String) ! EmailError uses Console {
+        print(`the body: {to}`)
+    }
+}
+
+type PostOffice: Email {
+    number: Int
+
+    fn send(self, to: String) ! EmailError uses Console {
+        print(`post office {self.number}: {to}`)
+    }
+}
+
+agent Bot {
+    can Email.send
+
+    on greet(name: String) ! Error {
+        try Email.send(name)
+    }
+}
+
+fn main() ! Error {
+    const own = Bot.start()
+    const given = Bot.start(Email: PostOffice(number: 7))
+    try own.greet("Anna")
+    try given.greet("Anna")
+}

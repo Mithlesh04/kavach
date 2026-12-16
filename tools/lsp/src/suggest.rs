@@ -363,6 +363,7 @@ fn around(items: &[Item], at: u32) -> Option<&FnDecl> {
             ..
         }) => around(&r.methods, at),
         ItemKind::Extend(e) => around(&e.methods, at),
+        ItemKind::Capability(c) => around(&c.methods, at),
         _ => None,
     })
 }

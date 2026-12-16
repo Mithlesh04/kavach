@@ -38,6 +38,7 @@ fn bodies(c: &Compiled) -> Vec<Span> {
                 }
             }
             ItemKind::Extend(e) => methods(&e.methods, &mut add),
+            ItemKind::Capability(c) => methods(&c.methods, &mut add),
             _ => {}
         }
     }

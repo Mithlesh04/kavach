@@ -50,19 +50,19 @@ pub(crate) struct TestNeeds {
 const TEST_ALWAYS: [&str; 3] = ["Console", "Clock", "Random"];
 
 /// A function as this check sees it.
-struct FnInfo<'f> {
-    decl: &'f FnDecl,
-    is_pub: bool,
+pub(crate) struct FnInfo<'f> {
+    pub(crate) decl: &'f FnDecl,
+    pub(crate) is_pub: bool,
     /// What its `uses` clause lists; `None` when it has none.
-    declared: Option<BTreeSet<String>>,
+    pub(crate) declared: Option<BTreeSet<String>>,
     /// The agent whose handler it is: then `declared` is the agent's `can`.
-    agent: Option<&'f str>,
+    pub(crate) agent: Option<&'f str>,
     /// The interface whose method it is: what its `uses` lists is all a
     /// caller knows, and all an implementation may use (decision 0147).
-    iface: Option<&'f str>,
+    pub(crate) iface: Option<&'f str>,
     /// What it may use without listing it: its package's defaults, none
     /// for an agent's handler (spec 8.1, rule 7).
-    defaults: BTreeSet<String>,
+    pub(crate) defaults: BTreeSet<String>,
 }
 
 /// Whether `declared` covers `cap`: `Payments` covers `Payments.refund`.
@@ -225,7 +225,9 @@ impl Checker<'_> {
 
     /// Infers `uses` and reports every capability used without permission.
     pub(crate) fn check_capabilities(&mut self, file: &File) {
-        let infos = self.fn_infos(file);
+        let mut infos = self.fn_infos(file);
+        let mut needs = std::mem::take(&mut self.needs);
+        let bodies = self.split_bodies(file, &mut infos, &mut needs);
         // An interface's method may use its package's defaults (0148), in
         // a dependency only those its entry grants (spec 10.12): what a
         // dependency isn't granted, no implementation of it may use, so no
@@ -244,7 +246,6 @@ impl Checker<'_> {
                 (*d, caps)
             })
             .collect();
-        let mut needs = std::mem::take(&mut self.needs);
         // Logging needs no capability (spec 14.12): the program's owner
         // chooses where events go, not the code that writes them.
         needs.retain(|d, _| {
@@ -312,6 +313,7 @@ impl Checker<'_> {
             .iter()
             .map(|(d, caps)| (*d, caps.iter().cloned().collect()))
             .collect();
+        self.join_bodies(&bodies);
         // Module constants need no capability, but a script's (spec 1.13).
         let caps = |d: DefId| needed(d, &effective).first().cloned();
         self.settle_module_consts(file, &caps);

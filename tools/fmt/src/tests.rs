@@ -151,6 +151,16 @@ fn list_items_round_trip() {
     assert_eq!(format(&messy).as_deref(), Ok(tidy));
 }
 
+/// A capability's bodies (spec 8.2) are kept, laid out as any function's,
+/// and not changed by a second run.
+#[test]
+fn a_capabilitys_bodies_are_laid_out() {
+    let tidy = "capability Email {\n    // To one person.\n    fn send(to: String, body: String) ! EmailError uses Console {\n        if to == \"\" {\n            fail EmailError.NotSent\n        }\n        print(`[email to {to}] {body}`)\n    }\n\n    fn check(to: String) ! EmailError {}\n}\n";
+    assert_eq!(format(tidy).as_deref(), Ok(tidy));
+    let messy = tidy.replace("    ", "").replace("\n\n", "\n\n\n");
+    assert_eq!(format(&messy).as_deref(), Ok(tidy));
+}
+
 #[test]
 fn formatting_twice_changes_nothing() {
     for (input, _) in CASES {

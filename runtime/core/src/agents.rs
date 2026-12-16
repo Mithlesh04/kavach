@@ -469,7 +469,7 @@ pub use approvals::{
     Answer, AnswerError, Answered, DEFAULT_WAIT_MS, Step, answer_request, read_answer,
     request_fields, waiting,
 };
-pub use rules::{Rule, covers};
+pub use rules::{Rule, covers, no_own_body_in_test};
 pub use scripted::ScriptedApprovals;
 mod audit;
 mod chain;

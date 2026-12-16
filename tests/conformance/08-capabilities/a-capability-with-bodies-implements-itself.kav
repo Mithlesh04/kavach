@@ -1,0 +1,35 @@
+// Rule: A capability whose methods have bodies is its own implementation: `start` may leave it out, and the agent's calls run the bodies.
+// Spec: 8.2, 8.8
+// expect output: [email to anna@example.com] Hello, Anna
+// expect output: 11
+// expect output: failed: EmailError.NotSent
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String, body: String) -> Int ! EmailError uses Console {
+        if to == "" {
+            fail EmailError.NotSent
+        }
+        print(`[email to {to}] {body}`)
+        body.len()
+    }
+}
+
+agent Helper {
+    can Email.send
+
+    on greet(to: String, name: String) -> Int ! Error {
+        try Email.send(to, `Hello, {name}`)
+    }
+}
+
+fn main() ! Error {
+    const bot = Helper.start()
+    print(try bot.greet("anna@example.com", "Anna"))
+    const n = bot.greet("", "Liam") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(n)
+}

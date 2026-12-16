@@ -65,6 +65,14 @@ impl Checker<'_> {
                     top_level.push(s.clone())
                 }
                 ItemKind::Stmt(_) => {}
+                // A capability that is its own implementation (spec 8.2).
+                ItemKind::Capability(c) if c.has_bodies() => {
+                    for m in &c.methods {
+                        if let ItemKind::Fn(f) = &m.kind {
+                            self.function(f, None);
+                        }
+                    }
+                }
                 ItemKind::Interface(_) | ItemKind::Capability(_) | ItemKind::Use(_) => {}
             }
         }

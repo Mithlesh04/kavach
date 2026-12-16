@@ -4,7 +4,7 @@ All side effects go through capabilities (chapter 8). Because of that, `kavach t
 
 | Capability | Automatic fake |
 |---|---|
-| Your own (`Payments`, `Email`, …) | Each call returns a generated success value **or** one of its declared errors, including `Denied` |
+| Your own (`Payments`, `Email`, …) | Each call returns a generated success value **or** one of its declared errors, including `Denied`. A body the capability has (8.2) never runs |
 | `Fs` | In-memory file system |
 | `Net` | Generated responses, timeouts and connection errors; no real network |
 | `Clock` | A controlled clock that can jump forward; the machine's zone is `UTC` (14.4) |

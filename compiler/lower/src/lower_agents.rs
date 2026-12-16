@@ -45,6 +45,8 @@ pub(crate) enum Synth {
         /// The call's own `model:` (decision 0056).
         model: Option<Box<kavach_driver::AiModel>>,
     },
+    /// In a native test, in place of the body of `cap.method` (spec 8.2).
+    NoBody { cap: DefId, method: String },
     /// A durable agent's `start` runs its unfinished events again.
     Resume { agent: DefId },
 }
@@ -71,6 +73,9 @@ pub(crate) struct Agents<'a> {
     pub(crate) list: Vec<(DefId, &'a AgentDecl)>,
     pub(crate) caps: Vec<(DefId, &'a CapabilityDecl)>,
     pub(crate) synth: HashMap<FuncId, Synth>,
+    /// The bodies a capability's own methods have (spec 8.2,
+    /// `lower_own_bodies.rs`). Only a guarded call reaches them.
+    pub(crate) bodies: HashMap<(DefId, String), FuncId>,
     pub(crate) dispatchers: HashMap<(DefId, String), FuncId>,
     /// By agent, call (`Payments.refund`, `Ai.ask`) and result type.
     pub(crate) guarded: HashMap<(DefId, String, Type), FuncId>,
@@ -162,6 +167,7 @@ impl<'a> Lowerer<'a> {
                 span,
                 model,
             } => self.ask_fn(&ok, &err, span, model.map(|m| *m)),
+            Synth::NoBody { cap, method } => self.no_body_fn(cap, &method),
             Synth::Resume { agent } => self.resume_fn(agent),
         }
     }
@@ -197,7 +203,8 @@ impl<'a> Lowerer<'a> {
         needs
     }
 
-    /// The types that implement capability `cap`, in the order declared.
+    /// The types that implement capability `cap`, in the order declared,
+    /// then `cap` itself when its methods have bodies (spec 8.2).
     pub(crate) fn impls(&self, cap: DefId) -> Vec<DefId> {
         let res = &self.c.resolution;
         let mut out = Vec::new();
@@ -215,6 +222,7 @@ impl<'a> Lowerer<'a> {
                 out.push(def);
             }
         }
+        out.extend(self.has_bodies(cap).then_some(cap));
         out
     }
 
@@ -272,13 +280,18 @@ impl<'a> Lowerer<'a> {
         for f in &fields[1..] {
             let arg = args
                 .iter()
-                .find(|a| a.name.as_ref().is_some_and(|n| n.name == f.name))
-                .ok_or_else(|| self.unsupported("this `start`", span))?;
+                .find(|a| a.name.as_ref().is_some_and(|n| n.name == f.name));
+            let cap = needs[&f.name];
+            if arg.is_none() && self.has_bodies(cap) {
+                values.push(self.own_impl(cap, f.ty, line));
+                continue;
+            }
+            let arg = arg.ok_or_else(|| self.unsupported("this `start`", span))?;
             let value = self.expr(&arg.value)?;
             let variant = self
                 .shapes
                 .def_of(value.ty)
-                .and_then(|d| self.impls(needs[&f.name]).iter().position(|x| *x == d))
+                .and_then(|d| self.impls(cap).iter().position(|x| *x == d))
                 .ok_or_else(|| self.unsupported("this implementation", arg.value.span))?;
             let fields = vec![value];
             values.push(expr(

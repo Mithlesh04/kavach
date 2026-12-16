@@ -49,10 +49,8 @@ impl<'a> Interp<'a> {
         args: Args<'a>,
         span: Span,
     ) -> Eval<'a> {
-        let impls = args
-            .into_iter()
-            .filter_map(|(name, v)| Some((name?.to_string(), v)))
-            .collect();
+        let mut impls = self.own_impls(decl);
+        impls.extend((args.into_iter()).filter_map(|(name, v)| Some((name?.to_string(), v))));
         // Its settings in code, with the defaults worked out (decision
         // 0060): under `kavach test` or a dry run, no state or journal.
         let settings = self
@@ -208,7 +206,15 @@ impl<'a> Interp<'a> {
         let (Some(agent), Some(implementation)) = (agent, implementation) else {
             return Err(self.denied(decl, &format!("no implementation of {cap_name}")));
         };
-        let f = self.method_of(&implementation, decl, cap_name, method, span)?;
+        // The capability's own body (8.2), which takes no `self`.
+        let own = self.is_own_impl(&implementation);
+        let (f, implementation) = match own {
+            true => (decl, None),
+            false => (
+                self.method_of(&implementation, decl, cap_name, method, span)?,
+                Some(implementation),
+            ),
+        };
         let named = named_args(decl, &args);
         let call = format!("{cap_name}.{method}");
         // An event run again after a crash: a call the journal has gives
@@ -253,14 +259,15 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// The guard's checks, then the call, and the audit log.
+    /// The guard's checks, then the call, and the audit log. With no
+    /// `implementation`, `f` is the capability's own, with its body.
     #[allow(clippy::too_many_arguments)]
     fn guarded_call(
         &mut self,
         agent: &Rc<Running<'a>>,
         decl: &'a FnDecl,
         f: &'a FnDecl,
-        implementation: Value<'a>,
+        implementation: Option<Value<'a>>,
         args: Args<'a>,
         named: Vec<(String, Value<'a>)>,
         call: &str,
@@ -295,7 +302,10 @@ impl<'a> Interp<'a> {
         // uncounted (decision 0062).
         agent.guard.borrow_mut().start(&mut check);
         self.in_call += 1;
-        let result = self.call_fn(f, Some(implementation), args, span);
+        let result = match &implementation {
+            None if self.no_changes => self.own_body_in_test(decl, call),
+            _ => self.call_fn(f, implementation, args, span),
+        };
         self.in_call -= 1;
         match &result {
             Ok(v) => {

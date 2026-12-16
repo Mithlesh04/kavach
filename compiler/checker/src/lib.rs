@@ -23,6 +23,7 @@ mod c_functions;
 mod call_args;
 mod callable_names;
 mod calls;
+mod cap_bodies;
 mod cap_parts;
 mod capabilities;
 mod catalog;

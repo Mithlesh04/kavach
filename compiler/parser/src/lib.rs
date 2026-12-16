@@ -10,6 +10,7 @@
 
 mod agents;
 mod args;
+mod capability;
 mod exprs;
 mod fns;
 mod habits;

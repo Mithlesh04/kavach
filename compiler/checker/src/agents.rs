@@ -35,7 +35,8 @@ impl Checker<'_> {
     }
 
     /// `Bot.start(Payments: impl, …)`: one implementation, named by its
-    /// capability, for every declared capability the agent `can` use.
+    /// capability, for every declared capability the agent `can` use. One
+    /// whose methods have bodies may be left out: it implements itself.
     pub(crate) fn agent_start(&mut self, agent: DefId, args: &[Arg], span: Span) -> Ty {
         let needs = self.agent_needs.get(&agent).cloned().unwrap_or_default();
         let agent_name = self.res.defs[agent].name.clone();
@@ -65,7 +66,10 @@ impl Checker<'_> {
             given.insert(name.name.clone());
             self.check_implements(&t, cap, &name.name, a.value.span);
         }
-        for name in needs.keys().filter(|n| !given.contains(*n) && !unnamed) {
+        let missing = needs.iter().filter(|(name, cap)| {
+            !given.contains(*name) && !unnamed && !self.caps.with_bodies.contains(cap)
+        });
+        for name in missing.map(|(name, _)| name).collect::<Vec<_>>() {
             self.error(
                 span,
                 Code::TypeMismatch,

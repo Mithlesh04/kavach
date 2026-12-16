@@ -1,0 +1,18 @@
+// Rule: Outside a running agent a capability call fails with `Denied`, also when the capability's methods have bodies.
+// Spec: 8.2
+// expect output: denied: no implementation of Email
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String) ! EmailError uses Console {
+        print(`the body: {to}`)
+    }
+}
+
+fn main() {
+    Email.send("anna@example.com") catch e => match e {
+        EmailError.Denied(reason) => print(`denied: {reason}`),
+        EmailError.NotSent => print("not sent"),
+    }
+}

@@ -247,6 +247,22 @@ the game goes on
     );
 }
 
+/// A capability with bodies (spec 8.2) is granted as any other: the
+/// implementation given answers, and the plugin never sees a body.
+#[test]
+fn a_mod_runs_no_body_of_a_capability() {
+    let signature = "fn place_target(at: Spot) -> Int ! JobError\n}";
+    let body = "fn place_target(at: Spot) -> Int ! JobError uses Fs {\n        fs.write_text(\"ran.txt\", \"\") catch _ => fail JobError.NoRoom\n        7\n    }\n}";
+    assert!(GAME.contains(signature));
+    let dir = folder("bodies", &[("good.kav", GOOD)]);
+    std::fs::write(dir.join("game.kav"), GAME.replace(signature, body)).unwrap();
+    for native in [false, true] {
+        let out = play(&dir, native, &["good.kav"]);
+        assert!(out.starts_with("Layout(name: \"vault 47 -1\""), "{out}");
+    }
+    assert!(!dir.join("ran.txt").exists());
+}
+
 #[test]
 fn a_mod_that_reaches_further_is_refused_when_loaded() {
     let out = both("greedy", &[("greedy.kav", GREEDY), ("good.kav", GOOD)]);

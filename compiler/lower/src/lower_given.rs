@@ -54,6 +54,15 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn impl_union(&mut self, name: &str, cap: DefId, span: ast::Span) -> Lowered<Type> {
         let mut variants = Vec::new();
         for d in self.impls(cap) {
+            // The capability's own bodies need no value (spec 8.2).
+            if d == cap {
+                variants.push(VariantShape {
+                    name: name.to_string(),
+                    fields: Vec::new(),
+                    value: None,
+                });
+                continue;
+            }
             let ty = self.adt_instance(d, Vec::new(), span)?;
             variants.push(VariantShape {
                 name: self.c.resolution.defs[d].name.clone(),

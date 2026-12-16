@@ -51,3 +51,44 @@ const receipt = Payments.refund(order.id, order.amount) catch e => match e {
 ```
 
 A call is answered by the implementation the running agent was started with (8.8), or the one a test provides (11.8). Anywhere else nothing implements the capability, and the call fails with `Denied("no implementation of Payments")`.
+
+## Methods with a body
+
+A capability's methods may have bodies. Then the capability is its own implementation, and `start` may leave it out (8.8):
+
+```kavach
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String, body: String) ! EmailError uses Console {
+        print(`[email to {to}] {body}`)
+    }
+}
+
+agent Helper {
+    can Email.send
+    on greet(name: String) ! Error {
+        try Email.send("anna@example.com", `Hello, {name}`)
+    }
+}
+
+fn main() ! Error {
+    try Helper.start().greet("Anna")        // runs the body above
+}
+```
+
+- **Every method has a body, or none has.** Some with and some without is a compile error:
+
+```kavach
+capability Email {
+    fn send(to: String) ! EmailError uses Console { print(to) }
+    fn check(to: String) ! EmailError        // error: `Email.send` has a body and `Email.check` has none
+}
+```
+
+- A body is a function of its own: it takes no `self` (a compile error), and the capability has no fields. What needs a value, such as a key or a host, is a type that implements the capability, as above.
+- A body uses what its own `uses` lists, as an implementation's method does. The agent doesn't need those: its `can` lists `Email.send`. They stay in view in the signature, in `kavach audit` (10.5), and in what a dependency must be granted (10.12).
+- Everything that guards a call is the same as for an implementation given to `start`: `can`, limits and approvals (8.3), the agent's mode, `--dry-run`, which doesn't run the body, and the journal (8.5), and the audit log (8.6).
+- A body answers only an agent's calls. Anywhere else a call is refused, as above.
+- **`kavach test` never runs a body,** so a test can't send a real email by surprise. Generated cases and scenarios get the fakes of 11.5. An `example` is pure, so it reaches no agent (7.6). In a `test` block, an agent started without an implementation of `Email` has its call refused: `Denied("no implementation of Email: its own body never runs in a test, so give the agent one, `start(Email: …)`")`. A test gives a fake one as before: `Helper.start(Email: FakeEmail())`. Events a crash left in a journal aren't run again either, as a test keeps no journal (8.5).
+- So a method with a body has no contract and no `example` (7.6), a compile error: nothing would check them. Write them on a function that the body calls.

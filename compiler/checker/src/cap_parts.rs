@@ -14,7 +14,7 @@ use crate::checker::{Checker, FieldInfo};
 use crate::ty::{Prim, Ty};
 use kavach_ast::{Arg, Code, Expr, Field, Span};
 use kavach_resolver::DefId;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 /// Code outside any function: a record's (or variant's) field default,
 /// by field name, or its invariants (`None`).
@@ -40,6 +40,8 @@ pub(crate) struct CapParts {
     /// The code outside a function being checked, and what each uses.
     pub(crate) outside: Option<Outside>,
     pub(crate) outside_needs: HashMap<Outside, Vec<NeedAt>>,
+    /// The capabilities whose methods have bodies (spec 8.2).
+    pub(crate) with_bodies: HashSet<DefId>,
 }
 
 /// What `need` uses: a capability, a function's, or a field default's.

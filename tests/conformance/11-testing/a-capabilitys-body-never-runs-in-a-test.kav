@@ -1,0 +1,43 @@
+// Rule: `kavach test` never runs a capability's own body: generated cases and scenarios get fake answers, and in a `test` block the call is refused, unless the test gives the agent an implementation.
+// Spec: 8.2, 11.5, 11.6, 11.8
+// expect test pass
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String) -> Int ! EmailError {
+        panic(`the body ran for {to}`)
+    }
+}
+
+type FakeEmail: Email {
+    fn send(self, to: String) -> Int ! EmailError {
+        to.len()
+    }
+}
+
+agent Helper {
+    can Email.send
+
+    on greet(to: String) -> Int ! EmailError {
+        try Email.send(to)
+    }
+}
+
+fn said(to: String) -> String {
+    const sent = Helper.start().greet(to) catch e => return `{e}`
+    `sent {sent}`
+}
+
+test "with no implementation, the call is refused" uses Email {
+    assert said("Anna").contains("no implementation of Email")
+}
+
+test "a task the test spawns is refused too" uses Email {
+    const job = spawn said("Liam")
+    assert (try job.wait()).contains("no implementation of Email")
+}
+
+test "an implementation the test gives runs" uses Email {
+    assert (try Helper.start(Email: FakeEmail()).greet("Anna")) == 4
+}

@@ -152,12 +152,7 @@ impl Parser<'_> {
                     methods,
                 })
             }
-            TokenKind::Keyword(Keyword::Capability) => {
-                self.bump();
-                let name = self.ident("a capability name");
-                let methods = self.methods(false);
-                ItemKind::Capability(CapabilityDecl { name, methods })
-            }
+            TokenKind::Keyword(Keyword::Capability) => ItemKind::Capability(self.capability_decl()),
             TokenKind::Keyword(Keyword::Agent) => ItemKind::Agent(self.agent()),
             TokenKind::Keyword(Keyword::Use) => ItemKind::Use(self.use_decl()),
             // `test "name" { … }` (spec 11.8): `test` is a keyword only at

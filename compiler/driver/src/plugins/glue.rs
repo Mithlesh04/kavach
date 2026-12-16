@@ -10,7 +10,7 @@
 
 use super::declared;
 use crate::project::Source;
-use kavach_ast::{CapabilityDecl, FnDecl, Item, ItemKind, TypeBody, TypeExpr, TypeKind};
+use kavach_ast::{CapabilityDecl, FnDecl, Item, ItemKind, Span, TypeBody, TypeExpr, TypeKind};
 
 /// What a call needs: `T`'s methods, the granted capabilities, and every
 /// type their signatures name, each with its file's text.
@@ -373,8 +373,20 @@ pub(super) fn write(n: usize, d: &Decls<'_>) -> Result<String, String> {
 
 /// A type's declaration for `host`: a record's fields without defaults,
 /// invariants or methods; a union's variants; an alias; a capability's
-/// text as written.
+/// text as written, or its methods up to their errors when they have
+/// bodies (spec 8.2), which a plugin never runs.
 fn declaration(item: &Item, src: &str) -> String {
+    if let ItemKind::Capability(c) = &item.kind
+        && c.has_bodies()
+    {
+        let methods = fns_of(&c.methods).zip(&c.methods).filter_map(|(f, m)| {
+            let end = f.errors.as_ref()?.span.end;
+            let text = Span { end, ..m.span }.text(src).trim().to_string();
+            Some(format!("    {text}\n"))
+        });
+        let methods: String = methods.collect();
+        return format!("pub capability {} {{\n{methods}}}", c.name.name);
+    }
     let ItemKind::Type(t) = &item.kind else {
         let written = item.span.text(src).trim();
         return match written.starts_with("pub") {

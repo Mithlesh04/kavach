@@ -265,6 +265,7 @@ fn names(c: &Compiled, path: &str, at: usize) -> Vec<Value> {
                 }
             }
             ItemKind::Extend(e) => visit(&e.methods),
+            ItemKind::Capability(c) => visit(&c.methods),
             _ => {}
         }
     }

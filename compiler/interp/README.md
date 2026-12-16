@@ -89,6 +89,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/grouped_sums.rs` | `xs.group_by(key).map_values(g => g.sum(f))` in one pass, with no groups made, as native code runs it (spec 14.2) |
 | `src/cli.rs` | `cli.parse<T>()`: options from a record's fields, and the usage text |
 | `src/agents.rs` | Agents (spec 8.2, 8.3): `start`, handlers, capability calls through the guard, dry runs and test fakes |
+| `src/own_impls.rs` | Capabilities that are their own implementation (spec 8.2): what `start` holds when none is given, and the answer in place of a body under `kavach test` |
 | `src/guard.rs` | An agent's limits and approvals, evaluated per call; the bookkeeping is `runtime/core`'s |
 | `src/ai.rs` | `ask<T>` (spec 8.4): through the guard, the model call, the answer checked against `T` |
 | `src/ai/count.rs` | `ai.count(prompt)` (spec 8.4): a prompt's input tokens, counted by the model's provider or estimated offline |

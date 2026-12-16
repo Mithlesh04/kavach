@@ -330,6 +330,7 @@ fn lower_all(
             ItemKind::Capability(cap) => {
                 if let Some(&def) = l.decl.get(&cap.name.span.start) {
                     l.agents.caps.push((def, cap));
+                    l.add_own_bodies(def, cap);
                 }
             }
             ItemKind::Agent(a) => l.add_agent(a),

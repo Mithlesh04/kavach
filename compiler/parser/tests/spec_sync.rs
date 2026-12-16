@@ -111,6 +111,7 @@ const PIECES: &[&str] = &[
     "with ",
     "agent A ",
     "can A.b {",
+    "capability C { fn a() ! E {",
     "approve when ",
     "limit ",
     "per ",

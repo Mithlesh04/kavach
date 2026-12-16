@@ -129,6 +129,9 @@ impl Checker<'_> {
                     let Some(&def) = self.decl.get(&c.name.span.start) else {
                         continue;
                     };
+                    if c.has_bodies() {
+                        self.caps.with_bodies.insert(def);
+                    }
                     let mut sigs = self.method_sigs(&c.methods, None);
                     for (_, sig) in &mut sigs {
                         sig.uses = vec![c.name.name.clone()];

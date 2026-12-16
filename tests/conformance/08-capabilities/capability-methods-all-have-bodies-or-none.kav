@@ -1,0 +1,15 @@
+// Rule: Every method of a capability has a body, or none has.
+// Spec: 8.2
+// expect compile error
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String) ! EmailError uses Console {
+        print(to)
+    }
+
+    fn check(to: String) ! EmailError       // error: `Email.send` has a body and `Email.check` has none
+}
+
+fn main() {}

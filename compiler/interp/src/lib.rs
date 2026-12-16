@@ -73,6 +73,7 @@ mod net;
 mod numbers;
 mod on_threads;
 mod ops;
+mod own_impls;
 mod own_order;
 mod panic_places;
 mod parallel_map;

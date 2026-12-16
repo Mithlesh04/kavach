@@ -86,6 +86,20 @@ fn messages_point_at_the_problem() {
                 "1: `pub(out)` goes before `fn`, `type`, `const`, `interface`, `capability`, `agent`, `literal` or `use` (spec 10.1)",
             ],
         ),
+        // A capability's methods with bodies (spec 8.2).
+        (
+            "capability Email {\nfn send(to: String) ! E {\n}\nfn check() ! E\n}",
+            &[
+                "4: `Email.send` has a body and `Email.check` has none: write a body for every method of `Email`, or for none (spec 8.2)",
+            ],
+        ),
+        (
+            "capability Email {\nfn send(self) ! E\nexample a() == 1\n{\n}\n}",
+            &[
+                "2: `Email.send` has a body in its capability, so it takes no `self`: for a value with fields, write a type that implements `Email` (spec 8.2)",
+                "3: `Email.send` is a capability's method, so it has no contract: `kavach test` never runs its body. Write the contract on a function that the body calls (spec 8.2)",
+            ],
+        ),
         (
             "test \"t\" approvals: [yes, maybe] {\n}",
             &["1: an approval's answer is `yes` or `no` (spec 11.8)"],

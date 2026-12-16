@@ -1,0 +1,19 @@
+// Rule: A capability's body uses only what its own `uses` lists, and the package's defaults.
+// Spec: 8.2, 8.1
+// expect compile error
+
+use std.fs
+
+type NoteError = NotSaved | Denied(reason: String)
+
+capability Notes {
+    fn save(text: String) ! NoteError uses Fs {
+        fs.write_text("notes.txt", text) catch _ => fail NoteError.NotSaved
+    }
+
+    fn clear() ! NoteError {
+        fs.write_text("notes.txt", "") catch _ => fail NoteError.NotSaved       // error: `clear` uses Fs
+    }
+}
+
+fn main() {}
