@@ -428,3 +428,21 @@ fn a_file_with_no_main_has_nothing_to_run() {
     assert_eq!(String::from_utf8_lossy(&out.stdout), "3\n");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A file named without a folder, from its own folder, has the project's
+/// `kavach.toml` too, found above it (spec 10.4).
+#[test]
+fn a_bare_file_name_finds_the_projects_settings() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-bare-name-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("kavach.toml"), "[limits]\nfile_lines = 2\n").unwrap();
+    std::fs::write(dir.join("src/main.kav"), "fn main() {\n    print(1)\n}\n").unwrap();
+    for (from, file) in [(dir.clone(), "src/main.kav"), (dir.join("src"), "main.kav")] {
+        let out = kavach(&from, &["check", file]);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{file}: {err}");
+        assert!(err.contains("has 3 lines (limit 2)"), "{file}: {err}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -365,7 +365,10 @@ impl Config {
     /// The configuration for `file`: from the nearest `kavach.toml`, or the
     /// defaults when there is none.
     pub fn for_file(file: &Path) -> Result<Config, String> {
-        let start = file.parent().unwrap_or(Path::new("."));
+        // `main.kav` alone is in the current folder.
+        let start = (file.parent())
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
         let start = std::fs::canonicalize(start).unwrap_or_else(|_| start.to_path_buf());
         for dir in start.ancestors() {
             let path = dir.join("kavach.toml");
