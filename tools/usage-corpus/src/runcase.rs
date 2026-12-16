@@ -36,13 +36,16 @@ impl Expect {
     }
 }
 
-/// A mark at the end of a line: `// error: <code>` (`# error:` in TOML).
+/// A mark at the end of a line: `// error: <code>` (`# error:` in TOML),
+/// with a count after the code (`x2`) when that many are meant.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Mark {
     pub(super) file: String,
     pub(super) line: usize,
     pub(super) severity: String,
     pub(super) code: String,
+    /// Exactly this many on the line; `None` for at least one.
+    pub(super) count: Option<usize>,
 }
 
 /// One case, ready to run.
@@ -115,11 +118,15 @@ fn marks_in(file: &str, text: &str, comment: &str, skip: usize) -> Vec<Mark> {
                 let code: String = (rest.chars())
                     .take_while(|c| c.is_ascii_alphanumeric() || *c == '-')
                     .collect();
+                // ` x2`: a word of its own, right after the code.
+                let count = (rest[code.len()..].split_whitespace().next())
+                    .and_then(|w| w.strip_prefix('x')?.parse().ok());
                 found.push(Mark {
                     file: file.to_string(),
                     line: n + 1,
                     severity: severity.to_string(),
                     code,
+                    count,
                 });
             }
         }

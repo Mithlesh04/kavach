@@ -10,14 +10,15 @@ use super::proc::Ran;
 use super::runcase::{Mark, RunCase};
 
 /// A run's result against the case's `expect` lines. A command's output
-/// is checked only when the case gives it.
+/// is checked only when the case gives it, and so is a panicking run's.
 pub(super) fn compare(case: &RunCase, ran: &Ran, command: bool) -> Result<(), String> {
     let e = &case.expect;
     if ran.timed_out {
         return Err("timed out".into());
     }
     let got: Vec<&str> = ran.stdout.lines().collect();
-    if (!command || !e.output.is_empty()) && got != e.output {
+    let unchecked = e.output.is_empty() && (command || e.panic.is_some());
+    if !unchecked && got != e.output {
         let tail = if ran.exit() != 0 {
             format!(" (stderr: {})", first(&ran.stderr))
         } else {
@@ -71,7 +72,36 @@ pub(super) fn message(line: &str, case: &RunCase) -> Option<Mark> {
         line: number.parse().unwrap_or(0),
         severity: json_text(line, "severity")?,
         code: json_text(line, "code")?,
+        count: None,
     })
+}
+
+/// The messages `got`, each kind on a line once, with how many there are.
+pub(super) fn counted(mut got: Vec<Mark>) -> Vec<Mark> {
+    got.sort();
+    let mut out: Vec<Mark> = Vec::new();
+    for m in got {
+        match out.last_mut() {
+            Some(last) if same_kind(last, &m) => last.count = last.count.map(|n| n + 1),
+            _ => out.push(Mark {
+                count: Some(1),
+                ..m
+            }),
+        }
+    }
+    out
+}
+
+/// Whether the messages `got` (`counted`) are the marked ones: as many as
+/// a mark says, or at least one for a mark without a count.
+pub(super) fn as_marked(got: &[Mark], want: &[Mark]) -> bool {
+    got.len() == want.len()
+        && (got.iter().zip(want))
+            .all(|(g, w)| same_kind(g, w) && (w.count.is_none() || g.count == w.count))
+}
+
+fn same_kind(a: &Mark, b: &Mark) -> bool {
+    (&a.file, a.line, &a.severity, &a.code) == (&b.file, b.line, &b.severity, &b.code)
 }
 
 /// The text of `"key":"…"` in a JSON line, its escapes read.
@@ -100,7 +130,10 @@ fn json_text(line: &str, key: &str) -> Option<String> {
 pub(super) fn shown(marks: &[Mark]) -> String {
     let all: Vec<String> = marks
         .iter()
-        .map(|m| format!("{}:{} {}", m.file, m.line, m.code))
+        .map(|m| match m.count {
+            None | Some(1) => format!("{}:{} {}", m.file, m.line, m.code),
+            Some(n) => format!("{}:{} {} x{n}", m.file, m.line, m.code),
+        })
         .collect();
     format!("[{}]", all.join(", "))
 }
@@ -175,6 +208,57 @@ pub(super) fn first_difference(got: &str, want: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn case(text: &str) -> RunCase {
+        super::super::runcase::parse("x/main", "main.kav", text, false)
+    }
+
+    #[test]
+    fn a_panicking_case_without_output_lines_may_print() {
+        let ran = |stdout: &str| Ran {
+            code: Some(101),
+            stdout: stdout.into(),
+            stderr: "panic: too big 120\n".into(),
+            timed_out: false,
+        };
+        let alone = case("// expect panic: too big\n\nfn main() {}\n");
+        assert!(compare(&alone, &ran(""), false).is_ok());
+        assert!(compare(&alone, &ran("20\n"), false).is_ok());
+        let both = case("// expect output: 20\n// expect panic: too big\n\nfn main() {}\n");
+        assert!(compare(&both, &ran("20\n"), false).is_ok());
+        assert!(compare(&both, &ran("21\n"), false).is_err());
+        assert!(compare(&both, &ran(""), false).is_err());
+        // A case that ends well still prints exactly its lines.
+        let mut fine = ran("20\n");
+        (fine.code, fine.stderr) = (Some(0), String::new());
+        assert!(compare(&case("\nfn main() {}\n"), &fine, false).is_err());
+    }
+
+    #[test]
+    fn a_mark_may_say_how_many() {
+        let found = |n: usize, code: &str| {
+            let line = format!(
+                r#"{{"file":"main.kav","line":2,"severity":"error","code":"{code}","message":""}}"#
+            );
+            let one = message(&line, &case("")).unwrap();
+            counted(vec![one; n])
+        };
+        let marked = |mark: &str| case(&format!("fn main() {{\n    a(b)    {mark}\n}}\n")).marks();
+        let (plain, two) = (marked("// error: literal"), marked("// error: literal x2"));
+        // Without a count: at least one, and none is no match.
+        assert!(as_marked(&found(1, "literal"), &plain));
+        assert!(as_marked(&found(2, "literal"), &plain));
+        assert!(!as_marked(&found(0, "literal"), &plain));
+        // With one: exactly as many, of that code.
+        assert!(as_marked(&found(2, "literal"), &two));
+        assert!(!as_marked(&found(1, "literal"), &two));
+        assert!(!as_marked(&found(3, "literal"), &two));
+        assert!(!as_marked(&found(2, "syntax"), &two));
+        // Words after the code aren't a count.
+        let words = marked("// error: literal extra x2 times");
+        assert!(as_marked(&found(1, "literal"), &words));
+        assert_eq!(shown(&found(2, "literal")), "[main.kav:2 literal x2]");
+    }
 
     #[test]
     fn a_json_message_is_read_as_a_mark() {

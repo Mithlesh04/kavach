@@ -9,7 +9,9 @@
 //! error; `fmt`, `fix` and `test` run those commands. A case with
 //! `Command:` runs its commands instead.
 
-use super::compare::{compare, first, first_difference, has_tests, holds, message, shown};
+use super::compare::{
+    as_marked, compare, counted, first, first_difference, has_tests, holds, message, shown,
+};
 use super::proc::{self, Ran};
 use super::runcase::{Mark, RunCase};
 use std::path::{Path, PathBuf};
@@ -212,13 +214,8 @@ impl Runner<'_> {
         if ran.timed_out {
             return (Stage::Fail("check: timed out".into()), false);
         }
-        let mut got: Vec<Mark> = ran
-            .stdout
-            .lines()
-            .filter_map(|l| message(l, self.case))
-            .collect();
-        got.sort();
-        got.dedup();
+        let messages = ran.stdout.lines().filter_map(|l| message(l, self.case));
+        let got = counted(messages.collect());
         let safe = ran.stdout.contains("\"safe\":true");
         let want = self.case.marks();
         let errors = |m: &Vec<Mark>| {
@@ -233,7 +230,7 @@ impl Runner<'_> {
         } else if !compile_error && !errors(&got).is_empty() {
             Some(format!("compile errors: {}", shown(&errors(&got))))
         } else if compile_error {
-            (errors(&got) != errors(&want)).then(|| {
+            (!as_marked(&errors(&got), &errors(&want))).then(|| {
                 format!(
                     "errors {}, want {}",
                     shown(&errors(&got)),
@@ -241,7 +238,8 @@ impl Runner<'_> {
                 )
             })
         } else {
-            (got != want).then(|| format!("warnings {}, want {}", shown(&got), shown(&want)))
+            (!as_marked(&got, &want))
+                .then(|| format!("warnings {}, want {}", shown(&got), shown(&want)))
         };
         let stage = match wrong {
             Some(why) if ran.stdout.trim().is_empty() => {
