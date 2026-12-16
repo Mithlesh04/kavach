@@ -2,6 +2,7 @@
 // Spec: 4.7
 // expect warning
 // expect output: 3
+// expect output: 4
 
 fn spin(n: Int) {
     while n < 10 {    // warning: `n` never changes in the loop
@@ -22,9 +23,24 @@ fn count() -> Int {
     n
 }
 
+// Its test changes `n`: no warning.
+fn tested() -> Int {
+    let n = 0
+    while (if n < 9 {
+        n += 1
+        n % 4 != 0
+    } else {
+        false
+    }) {
+        print("", end: "")
+    }
+    n
+}
+
 fn main() {
     if count() > 5 {
         spin(0)
     }
     print(count())
+    print(tested())
 }

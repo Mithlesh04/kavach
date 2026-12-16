@@ -46,6 +46,8 @@ impl NeverRuns<'_> {
             changes: false,
             leaves: false,
         };
+        // The test runs each round too, and may change them or leave.
+        inside.expr(&mut cond.clone());
         walk_block(&mut inside, &mut body.clone());
         if inside.changes || inside.leaves {
             return;
