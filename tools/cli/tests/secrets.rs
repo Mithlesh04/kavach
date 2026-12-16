@@ -405,7 +405,52 @@ const ENDS: &[(&str, &str, &[&str])] = &[
         &[],
     ),
     ("audit", AGENT, &[]),
+    ("header", HEADER, &[]),
 ];
+
+/// A credential in a `Header` (spec 14.11.11), in every place one is
+/// shown: printed, logged, in the audit log and in the last error.
+const HEADER: &str = "use std.http
+
+type Refused = Bounced(sent: Header) | Denied(reason: String)
+
+type Asked: LogEvent {
+    request: Request
+}
+
+capability Mail {
+    fn send(to: String, sent: Header) -> Header ! Refused
+}
+
+type Post: Mail {
+    fn send(self, to: String, sent: Header) -> Header ! Refused {
+        if to.is_empty() { fail Refused.Bounced(sent: sent) }
+        sent
+    }
+}
+
+agent Clerk {
+    settings AgentSettings(audit: Audit(file: \"audit.log\"))
+    can Mail.send
+
+    on pass(to: String, secret token: String) -> Int ! Refused {
+        (try Mail.send(to, http.bearer(token))).value.len()
+    }
+}
+
+fn main() ! Error {
+    const u = user()
+    const sent = [http.bearer(u.password), http.basic(u.name, u.password)]
+    print(sent, `{sent}`)
+    debug(sent)
+    const r = Request(method: \"GET\", path: \"/\", headers: sent, body: Bytes([]))
+    print(r, Response(status: 200, headers: sent, body: Bytes([])))
+    log.info(Asked(request: r))
+    const clerk = Clerk.start(Mail: Post())
+    print(try clerk.pass(\"anna\", u.password))
+    print(try clerk.pass(\"\", u.password))
+}
+";
 
 const AGENT: &str = "
 type VaultError = Missing | Denied(reason: String)

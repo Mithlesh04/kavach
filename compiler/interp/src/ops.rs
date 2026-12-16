@@ -471,11 +471,11 @@ impl<'a> Interp<'a> {
                 return Ok(Value::Unit);
             }
             // A side made from a secret isn't shown (spec 8.7).
-            let shown = |side: &Expr, v: Value<'a>| {
+            let mut shown = |side: &Expr, v: Value<'a>| {
                 let at = (side.span.start, side.span.end);
                 match self.c.made.secret_sides.contains(&at) {
                     true => "<secret>".to_string(),
-                    false => v.display(),
+                    false => self.shown_in_line(&v, true),
                 }
             };
             let (a, b) = (shown(l, a), shown(r, b));

@@ -355,7 +355,7 @@ impl<'a> Interp<'a> {
             return self.fake(decl);
         };
         let named = crate::agents::named_args(decl, &args);
-        let shown = crate::agents::shown_call(call, &named, decl);
+        let shown = self.shown_call(call, &named, decl);
         let mut check = self.check_call(&agent, (call, &shown, 0), None, &named, span)?;
         if let Some(why) = check.refused.clone() {
             agent
@@ -368,16 +368,20 @@ impl<'a> Interp<'a> {
         agent.guard.borrow_mut().start(&mut check);
         let result = self.fake(decl);
         {
+            let shown = match &result {
+                Ok(v) => format!("ok {}", self.shown_value(decl, v)),
+                Err(Flow::Fail(e)) => format!("error {}", self.shown_in_line(e, true)),
+                Err(_) => String::new(),
+            };
             let mut guard = agent.guard.borrow_mut();
             match &result {
-                Ok(v) => {
+                Ok(_) => {
                     guard.record(&check);
-                    let v = crate::agents::shown_value(decl, v);
-                    guard.audit(&check, &format!("ok {v}"));
+                    guard.audit(&check, &shown);
                 }
-                Err(Flow::Fail(e)) => {
+                Err(Flow::Fail(_)) => {
                     guard.unrecord(&check);
-                    guard.audit(&check, &format!("error {}", e.display()));
+                    guard.audit(&check, &shown);
                 }
                 Err(_) => guard.let_go(&check),
             }

@@ -12,6 +12,7 @@ use std.compress
 use std.http
 use std.http.client
 use std.http.client.{Target}
+use std.http.hpack
 use std.net
 use std.time
 
@@ -74,7 +75,7 @@ pub fn redirect(hop: Hop, r: Response) -> Hop? ! HttpError {
         headers = headers.filter(h => h.name.lower() != "content-type")
     }
     if origin(target) != origin(hop.target) {
-        headers = headers.filter(h => not ["authorization", "proxy-authorization", "cookie"].contains(h.name.lower()))
+        headers = headers.filter(h => not hpack.credential(h.name))
     }
     Hop(method: method, target: target, headers: headers, body: body)
 }
@@ -163,19 +164,20 @@ pub fn idempotent(method: String) -> Bool
     ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"].contains(method)
 }
 
-/// `authorization: Basic …` for `user` and `password` (RFC 7617).
-pub fn basic(user: String, password: String) -> Header
+/// `authorization: Basic …` for `user` and `password` (RFC 7617). The
+/// value holds the password, so a `Header` shows it as `<secret>`.
+pub fn basic(user: String, secret password: String) -> Header
     require not user.contains(":")
     example basic("Aladdin", "open sesame").value == "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
 {
-    Header(name: "authorization", value: `Basic {base64.encode(`{user}:{password}`.bytes())}`)
+    Header(name: "authorization", value: `Basic {base64.encode(`{user}:{reveal(password)}`.bytes())}`)
 }
 
 /// `authorization: Bearer …` for `token` (RFC 6750).
-pub fn bearer(token: String) -> Header
+pub fn bearer(secret token: String) -> Header
     example bearer("abc").value == "Bearer abc"
 {
-    Header(name: "authorization", value: `Bearer {token}`)
+    Header(name: "authorization", value: `Bearer {reveal(token)}`)
 }
 
 /// When `http.retrying` tries a call again (spec 14.11.11).

@@ -9,7 +9,7 @@
 use crate::calls::Args;
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Shown, Value};
-use kavach_ast::Span;
+use kavach_ast::{FnDecl, Span};
 
 impl<'a> Interp<'a> {
     /// `print(a, b, …, sep: s, end: e)`, to standard output, and
@@ -65,6 +65,44 @@ impl<'a> Interp<'a> {
         let mut texts = Shown::new();
         self.display_each(v, &mut texts, span)?;
         Ok(v.write_shown(top, &texts))
+    }
+
+    /// `v` as `shown` gives it, for a line about the program: the audit
+    /// log's, a dry run's or a failed `assert`'s. In its plain form when
+    /// its `display()` stops.
+    pub(crate) fn shown_in_line(&mut self, v: &Value<'a>, top: bool) -> String {
+        match self.shown(v, top, Span::new(0, 0)) {
+            Ok(text) => text,
+            Err(_) if top => v.display(),
+            Err(_) => v.display_code(),
+        }
+    }
+
+    /// `Payments.refund(order_id: 1042, amount: 1499)`. Arguments of
+    /// `secret` parameters are written `<secret>` (spec 8.7).
+    pub(crate) fn shown_call(
+        &mut self,
+        call: &str,
+        named: &[(String, Value<'a>)],
+        decl: &FnDecl,
+    ) -> String {
+        let secret = |n: &str| decl.params.iter().any(|p| p.is_secret && p.name.name == n);
+        let args: Vec<String> = (named.iter())
+            .map(|(n, v)| match secret(n) {
+                true => format!("{n}: <secret>"),
+                false => format!("{n}: {}", self.shown_in_line(v, false)),
+            })
+            .collect();
+        format!("{call}({})", args.join(", "))
+    }
+
+    /// What the function `decl` gave, for the audit log and `kavach run
+    /// --fn`: `<secret>` when its result is `-> secret T` (spec 8.7).
+    pub(crate) fn shown_value(&mut self, decl: &FnDecl, v: &Value<'a>) -> String {
+        match decl.ret_secret {
+            true => "<secret>".to_string(),
+            false => self.shown_in_line(v, true),
+        }
     }
 
     /// Runs `display()` for `v` and each value inside it whose type

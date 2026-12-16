@@ -8,10 +8,24 @@
 // never the dynamic table, so it keeps no state between blocks, which
 // RFC 7541 allows.
 
-/// One header: its name and value.
-pub type Header {
+/// One header: its name and value. One that carries a credential shows
+/// its value as `<secret>` wherever it is printed (spec 14.11.11).
+pub type Header: Display {
     pub name: String
     pub value: String
+
+    fn display(self) -> String {
+        if credential(self.name) { `Header(name: "{self.name}", value: <secret>)` } else { `Header{(name: self.name, value: self.value)}` }
+    }
+}
+
+/// Whether the header `name` carries a credential: a password, a token or
+/// a session's cookie.
+pub fn credential(name: String) -> Bool
+    example credential("Authorization")
+    example not credential("content-type")
+{
+    ["authorization", "proxy-authorization", "cookie", "set-cookie"].contains(name.lower())
 }
 
 /// The value of a header named `name` that came as `old` before and now

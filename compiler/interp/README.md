@@ -44,7 +44,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/panic_places.rs` | Where a panic is shown: one from the standard library's code, leaving it for the program's, points at the program's call, and under it come the calls that led there (spec 5.6, decision 0293); the functions a crash report lists (14.30) |
 | `src/builtins.rs` | Prelude functions and methods of built-in types |
 | `src/shared_update.rs` | `update` and `update_with` on a `Shared` (spec 6.2): the function runs held, and an `update` inside its own `update` panics |
-| `src/shown.rs` | Values as `print` shows them, `Display` too (spec 1.11); `print` and `debug` with several values, `sep:` and `end:` (1.10) |
+| `src/shown.rs` | Values as `print` shows them, `Display` too (spec 1.11); `print` and `debug` with several values, `sep:` and `end:` (1.10); a call's line in the audit log (8.6) |
 | `src/bytes.rs` | `Bytes` (spec 2.13) |
 | `src/net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |
 | `src/fakes.rs` | The fakes of `Fs` and `Clock` in generated tests (spec 11.5): files in memory, a clock that jumps |

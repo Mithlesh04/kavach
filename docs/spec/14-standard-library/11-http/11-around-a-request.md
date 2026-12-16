@@ -4,8 +4,8 @@ What `std.http`'s client (14.11) does around each request: it follows redirects,
 
 | Function | Gives |
 |---|---|
-| `http.basic(user, password) -> Header` | `authorization: Basic …`, the user and password in base64 (RFC 7617). `user` holds no `:` (a `require`) |
-| `http.bearer(token) -> Header` | `authorization: Bearer …` (RFC 6750) |
+| `http.basic(user, password) -> Header` | `authorization: Basic …`, the user and password in base64 (RFC 7617). `user` holds no `:` (a `require`). `password` takes a secret (8.7) |
+| `http.bearer(token) -> Header` | `authorization: Bearer …` (RFC 6750). `token` takes a secret |
 | `http.retrying(method, call, retry: Retry = Retry()) -> Response ! HttpError` | `call()`'s response, `call` run again while it fails as `retry` says (below). Needs `Clock`, for the waits |
 | `http.retry_after(value, now) -> Duration?` | How long a `retry-after` header's `value` asks to wait, at the moment `now` (milliseconds since 1970, `time.now_ms()`): seconds, or an HTTP date; `none` for anything else |
 | `http.proxy_from_env() -> Proxy` | The proxies the environment names (below). Needs `Env` |
@@ -77,11 +77,27 @@ Each wait is up to a quarter longer than the doubling gives, taken from the cloc
 ## Authorization
 
 ```kavach
-const r = try http.request("GET", url, headers: [http.basic("ada", "pass word")])
-const s = try http.request("GET", url, headers: [http.bearer(reveal(try env("API_TOKEN")))])
+const r = try http.request("GET", url, headers: [http.basic("anna", try env("API_PASSWORD"))])
+const s = try http.request("GET", url, headers: [http.bearer(try env("API_TOKEN"))])
 ```
 
-A secret (8.7) has to be revealed to go in a header: `Header`'s fields are not secret (for a maintainer's review). A redirect to another origin drops the header (above).
+`password` and `token` are `secret` parameters (decided by a maintainer, 2026-12-16), so a key read with `env` goes in as it is, with no `reveal`. The header is sent like any other. A redirect to another origin drops it (above).
+
+**A header with a credential hides its value.** A `Header` named `authorization`, `proxy-authorization`, `cookie` or `set-cookie`, in any case, shows its value as `<secret>` wherever a value is shown: `print`, `debug`, text, logs, a failed `assert`, a dry run and the audit log, and inside a `Request`, a `Response` or a list. Other headers show their value.
+
+```kavach
+const h = http.bearer(try env("API_TOKEN"))
+print(h)                                     // Header(name: "authorization", value: <secret>)
+print([Header(name: "accept", value: "*/*")])   // [Header(name: "accept", value: "*/*")]
+```
+
+`Header`'s fields are not `secret`, as most headers hold nothing to hide and every program that reads one would need `reveal` (for a maintainer's review). So `h.value`, and `r.header("authorization")` in a handler, are plain text: a program that prints them, or writes the `Header` as JSON, shows the credential. Keep what a handler takes from one in a `secret` parameter or field:
+
+```kavach
+fn user_of(secret token: String) -> User? { … }
+
+const who = user_of((r.header("authorization") ?? "").remove_prefix("Bearer "))
+```
 
 ## Proxies
 

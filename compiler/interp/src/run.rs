@@ -317,7 +317,9 @@ impl<'a> Interp<'a> {
                         counts.failed_labels.push(label.clone());
                         let why = match flow {
                             Flow::Panic(m, _) => format!("panic: {m}"),
-                            Flow::Fail(e) => format!("failed with error {}", e.display()),
+                            Flow::Fail(e) => {
+                                format!("failed with error {}", self.shown_in_line(&e, true))
+                            }
                             _ => "stopped early".to_string(),
                         };
                         self.out.push_str(&format!("✗ {label}\n    {why}\n"));
@@ -426,7 +428,7 @@ impl<'a> Interp<'a> {
         match self.call_fn(f, None, Vec::new(), f.name.span)? {
             Value::Unit => {}
             v => {
-                let shown = crate::agents::shown_value(f, &v);
+                let shown = self.shown_value(f, &v);
                 self.out.push_str(&format!("{shown}\n"));
             }
         }

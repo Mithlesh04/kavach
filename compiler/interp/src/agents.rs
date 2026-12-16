@@ -193,11 +193,8 @@ impl<'a> Interp<'a> {
             return self.explored_call(decl, &format!("{}.{method}", cap.name.name), args, span);
         }
         if self.dry_run && self.running.is_empty() {
-            let shown = shown_call(
-                &format!("{cap_name}.{method}"),
-                &named_args(decl, &args),
-                decl,
-            );
+            let call = format!("{cap_name}.{method}");
+            let shown = self.shown_call(&call, &named_args(decl, &args), decl);
             return Ok(self.simulate(decl.ret.as_ref(), &shown));
         }
         // In a plugin's host program, outside an agent: the game answers
@@ -269,7 +266,7 @@ impl<'a> Interp<'a> {
         call: &str,
         span: Span,
     ) -> Eval<'a> {
-        let shown = shown_call(call, &named, decl);
+        let shown = self.shown_call(call, &named, decl);
         let mut check = self.check_call(agent, (call, &shown, 0), None, &named, span)?;
         if let Some(why) = check.refused.clone() {
             agent
@@ -286,9 +283,10 @@ impl<'a> Interp<'a> {
         if self.dry_run {
             let v = self.simulate(decl.ret.as_ref(), &shown);
             check.notes.push("dry run".into());
+            let outcome = format!("simulated {}", self.shown_value(decl, &v));
             let mut guard = agent.guard.borrow_mut();
             guard.record(&check);
-            guard.audit(&check, &format!("simulated {}", shown_value(decl, &v)));
+            guard.audit(&check, &outcome);
             drop(guard);
             self.show_audit(agent);
             return Ok(v);
@@ -304,14 +302,14 @@ impl<'a> Interp<'a> {
                 let shown_result = if *v == Value::Unit {
                     "ok".to_string()
                 } else {
-                    format!("ok {}", shown_value(decl, v))
+                    format!("ok {}", self.shown_value(decl, v))
                 };
                 let mut guard = agent.guard.borrow_mut();
                 guard.record(&check);
                 guard.audit(&check, &shown_result);
             }
             Err(Flow::Fail(e)) => {
-                let shown_result = format!("error {}", e.display());
+                let shown_result = format!("error {}", self.shown_in_line(e, true));
                 let mut guard = agent.guard.borrow_mut();
                 guard.unrecord(&check);
                 guard.audit(&check, &shown_result);
@@ -359,8 +357,9 @@ impl<'a> Interp<'a> {
         if value == Value::Unit {
             self.err.push_str(&format!("[dry run] {shown}\n"));
         } else {
+            let value = self.shown_in_line(&value, true);
             self.err
-                .push_str(&format!("[dry run] {shown} -> {}\n", value.display()));
+                .push_str(&format!("[dry run] {shown} -> {value}\n"));
         }
         value
     }
@@ -385,29 +384,6 @@ impl<'a> Interp<'a> {
             args: None,
             life: None,
         })
-    }
-}
-
-/// `Payments.refund(order_id: 1042, amount: 1499)`.
-/// Arguments of `secret` parameters are written `<secret>` (spec 8.7).
-pub(crate) fn shown_call(call: &str, named: &[(String, Value<'_>)], decl: &FnDecl) -> String {
-    let secret = |n: &str| decl.params.iter().any(|p| p.is_secret && p.name.name == n);
-    let args: Vec<String> = named
-        .iter()
-        .map(|(n, v)| match secret(n) {
-            true => format!("{n}: <secret>"),
-            false => format!("{n}: {}", v.display_code()),
-        })
-        .collect();
-    format!("{call}({})", args.join(", "))
-}
-
-/// What the function `decl` gave, for the audit log and `kavach run
-/// --fn`: `<secret>` when its result is `-> secret T` (spec 8.7).
-pub(crate) fn shown_value(decl: &FnDecl, v: &Value<'_>) -> String {
-    match decl.ret_secret {
-        true => "<secret>".to_string(),
-        false => v.display(),
     }
 }
 
