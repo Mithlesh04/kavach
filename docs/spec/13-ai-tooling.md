@@ -245,7 +245,7 @@ print(queue.iter())         // error: no-method: a list has no method `iter`
 ```
 
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
-- A message about a type that doesn't fit ends with what to write, where that is known, with the program's own names: `'h'` for `"h"` where a `Char` goes, `json.of(todo)` where a `Json` goes, `n ?? ""` or `if let value = n { … }` for a value that may be `none`, `people.sort_by(a => a.age)` for `people.sort((a, b) => a.age - b.age)`.
+- A message about a type that doesn't fit ends with what to write, where that is known, with the program's own names: `json.of(todo)` where a `Json` goes, `n ?? ""` or `if let value = n { … }` for a value that may be `none`, `people.sort_by(a => a.age)` for `people.sort((a, b) => a.age - b.age)`.
 - A name's "never used" warning isn't shown on a line that has an error: most often the error is why.
 - The same messages are shown to people in the friendly form (with the caret under the problem).
 - A file with syntax errors gets only those. The later checks would report on code the parser couldn't read: a string left open turns the lines after it into text, so a name or a function length found there would mislead whoever fixes the first error, person or AI.

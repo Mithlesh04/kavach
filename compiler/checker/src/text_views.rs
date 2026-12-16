@@ -111,7 +111,12 @@ impl Checker<'_> {
     /// `v == "text"`, `v < w`: when one side is a view, the other may be
     /// a view or a `String`. False when `left` is neither, and `right`
     /// is still to be checked.
-    pub(crate) fn compare_text(&mut self, left: &Ty, right: &kavach_ast::Expr) -> bool {
+    pub(crate) fn compare_text(
+        &mut self,
+        l: &kavach_ast::Expr,
+        left: &Ty,
+        right: &kavach_ast::Expr,
+    ) -> bool {
         let left = self.inf.resolve(left);
         if !is_text(&left) {
             return false;
@@ -119,6 +124,10 @@ impl Checker<'_> {
         let view = matches!(left, Ty::Builtin("StrView", _));
         let found = self.value(right, if view { None } else { Some(&left) });
         let found = self.inf.resolve(&found);
+        // `"h" == s[0]` compares `Char`s (spec 2.1).
+        if self.char_text(l, &found) {
+            return true;
+        }
         let fits = is_text(&found) || matches!(found, Ty::Error | Ty::Never);
         if !fits && !self.fits(&found, &left, crate::fits::Flow::Value(right)) {
             self.mismatch(right, &left, &found);

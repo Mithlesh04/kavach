@@ -1,0 +1,55 @@
+// Rule: A string literal of exactly one character is a `Char` where a `Char` is expected: in a comparison on either side, an argument, a pattern, a list, a dict's key, a default and a `Char?`.
+// Spec: 2.1
+// expect output: true true false true true
+// expect output: 007 é 🙂 h
+// expect output: ['a', 'e'] true 2 {'a': 1, 'b': 2}
+// expect output: small digit other other
+// expect output: - x ? h
+// expect output: h true 1
+
+const separator: Char = "/"
+
+type Row {
+    mark: Char = "x"
+    end: Char?
+}
+
+fn kind(c: Char) -> String {
+    match c {
+        "a"..="z" => "small"
+        "0" => "digit"
+        _ => "other"
+    }
+}
+
+fn shown(c: Char) -> String {
+    String(c)
+}
+
+fn pick(yes: Bool) -> Char {
+    if yes { "h" } else { "-" }
+}
+
+fn same<T>(a: T, b: T) -> Bool {
+    a == b
+}
+
+fn main() {
+    const s = "hello"
+    print(s[0] == "h", "h" == s[0], s[0] != `h`, "a" <= s[0] and s[0] <= "z", "a" <= s[0] <= "z")
+    print("7".pad_left(3, "0"), shown("é"), shown("🙂"), pick(true))
+
+    const vowels: [Char] = ["a", "e"]
+    let counts: {Char: Int} = {"a": 1}
+    counts["b"] = 2
+    print(vowels, vowels.contains("e"), counts["b"] ?? 0, counts)
+    print(kind("h"), kind("0"), kind("H"), kind(separator))
+
+    const row = Row(end: "?")
+    const last = "".chars().last() ?? "-"
+    print(last, row.mark, row.end, s.chars().find(c => c == "h") ?? "-")
+
+    // With no `Char` expected, it is text.
+    const first = "h"
+    print(first, same(s[0], "h") and same(first, "h"), first.len())
+}

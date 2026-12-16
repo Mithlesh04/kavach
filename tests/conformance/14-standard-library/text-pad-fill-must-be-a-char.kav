@@ -1,8 +1,9 @@
-// Rule: The `fill` of `pad_left` and `pad_right` is a `Char`; a `String` is a compile error.
+// Rule: The `fill` of `pad_left` and `pad_right` is a `Char`; a `String` is a compile error, and so is text of several characters.
 // Spec: 14.2
 // expect compile error
 
 fn main() {
     const s = "7"
-    print(s.pad_left(3, "0"))        // error: expected `Char`, found `String`
+    print(s.pad_left(3, s))          // error: expected `Char`, found `String`
+    print(s.pad_left(3, "00"))       // error: expected `Char`, found `String`
 }

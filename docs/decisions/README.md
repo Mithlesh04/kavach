@@ -249,6 +249,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0288](0288-names-you-may-reuse.md) | Which names you may reuse: built-in functions, basic types and capabilities can't be declared again, and another built-in type's name (`Task`) is the file's own when declared; a `use` never replaces a name; errors about a hidden name say which is meant; new prelude names only with an edition | Proposed |
 | [0293](0293-calls-that-led-to-a-panic.md) | A panic under `kavach run` prints the calls that led to it, as `at <file>:<line>` lines: places only, the middle of a deep recursion left out; native code prints its own place only | Proposed |
 | [0294](0294-runtime-features-crate.md) | The runtime's features are a crate of their own, so no program loads a library it doesn't use | Accepted |
+| [0295](0295-text-of-one-character-as-a-char.md) | Text of one character is a `Char` where one is expected | Accepted |
 
 ## Open decisions
 

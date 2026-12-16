@@ -29,6 +29,8 @@ fn total_fixed(price: Decimal) -> Decimal {
 
 A minus written before a number literal, whole or with a point, belongs to it, so the smallest value of each type can be written: `const low: Int8 = -128`, though `128` alone doesn't fit `Int8`, and `-9223372036854775808` is the smallest `Int`.
 
+A string literal of exactly one character is a `Char` where a `Char` is expected: `s[0] == "h"` ([2.1](../02-types/01-built-in-types.md#21-built-in-types)).
+
 ### Plain strings and templates
 
 Text in quotes is exactly what is written, on one line: no escapes, and nothing filled in ([decision 0131](../../decisions/0131-plain-strings-and-backtick-templates.md)). Paths and regular expressions need nothing special. Text that holds a `"`, as JSON almost always does, or goes over lines, is written in backticks, with `\{` for each brace (`` `{"id": 7}` `` would fill in a value).

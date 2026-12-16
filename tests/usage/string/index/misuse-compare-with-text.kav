@@ -1,6 +1,6 @@
 // Item: string.index
 // Category: misuse
-// About: An index gives a Char, so it is compared with a Char, not text.
+// About: An index gives one Char, so it is not compared with longer text.
 // Spec: 2.19, 13.6
 // Since: 1.0.0
 // Source: ai
@@ -10,5 +10,5 @@
 // expect compile error
 
 fn main() {
-    print("soda"[1] == "o")            // error: type-mismatch
+    print("soda"[1] == "od")           // error: type-mismatch
 }

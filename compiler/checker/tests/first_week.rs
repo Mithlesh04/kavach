@@ -63,17 +63,11 @@ fn errors(c: &Compiled) -> Vec<&str> {
 /// Each line written the old way, what its message must hold, and the
 /// line that follows it, which must compile.
 const CASES: &[(&str, &str, &str)] = &[
-    // One character is a `Char` (2.1).
-    ("print(s[0] == \"h\")", "write `'h'`", "print(s[0] == 'h')"),
+    // A `Char` is one character (2.1).
     (
-        "print(s[0] == \"'\")",
-        "write `'\\''`",
-        "print(s[0] == '\\'')",
-    ),
-    (
-        "print(s.pad_left(9, \"0\"))",
-        "write `'0'`",
-        "print(s.pad_left(9, '0'))",
+        "print(s[0] == \"he\")",
+        "a `Char` is one character, and this text has 2",
+        "print(s[0] == \"h\")",
     ),
     (
         "print(s[0].upper())",

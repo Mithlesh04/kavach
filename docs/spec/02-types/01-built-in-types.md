@@ -15,6 +15,27 @@
 | `Json` | A JSON value whose shape is known only when the program runs (2.12) |
 | `Unknown` | One value of any type, used only after `is` or `match` checks its type (2.23) |
 
+**A `Char` is one Unicode character**: one code point that isn't a surrogate, as `s.chars()` and `s.len()` count them. A character literal is written `'h'`. A string literal of exactly one character, `"h"`, is a `Char` too where a `Char` is expected: beside one in a comparison, as an argument, a pattern, an item of a `[Char]` or a key of a `{Char: T}`, or where a `Char?` goes ([decision 0295](../../decisions/0295-text-of-one-character-as-a-char.md)).
+
+```kavach
+const s = "hello"
+print(s[0] == "h")                   // true: as `s[0] == 'h'`
+print("7".pad_left(3, "0"))          // 007
+const vowels: [Char] = ["a", "e", "i", "o", "u"]
+const kind = match s[0] {
+    "a"..="z" => "a small letter"
+    _ => "something else"
+}
+
+print(s[0] == "he")                  // error: expected `Char`, found `String`: a `Char` is one character, and this text has 2
+const first = "h"
+print(s[0] == first)                 // error: expected `Char`, found `String`
+```
+
+- It is decided while compiling, by what is written, so it costs nothing while the program runs. A `String` variable never fits, whatever it holds: compare `String(c)` with it, or make a `Char` with `Char(text)`, which can fail.
+- With no `Char` expected, `"h"` is a `String`, as ever: `const first = "h"`.
+- What looks like one character may be several. `"é"` is one when it is written as U+00E9, and two when it is an `e` followed by U+0301, as some systems' file names are; an emoji of a family or a flag is several. The error for one of these lists its characters: `this text has 2 (U+0065 U+0301)`. A single emoji such as `"🙂"` is one.
+
 There are **no implicit conversions** between number types. Every conversion has one form, the type's name called with the value: `T(value)`.
 
 ```kavach

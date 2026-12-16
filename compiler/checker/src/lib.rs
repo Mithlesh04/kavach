@@ -28,6 +28,7 @@ mod capabilities;
 mod catalog;
 mod chains;
 mod changes;
+mod char_texts;
 mod checked;
 mod checker;
 mod cli_parse;
@@ -252,6 +253,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_capability_errors(file);
     checker.collect_gpu_fns(file);
     checker.check_file(file);
+    char_texts::as_chars(file, &checker.unions.char_texts);
     checker.drop_no_value_repeats();
     checker.no_distinct_methods(file);
     checker.check_frozen_passes(file);

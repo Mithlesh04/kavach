@@ -57,6 +57,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 31 | `T?` → inline union with `none` | `T` is a member, or an inline union with no other members | 2.6, 2.7 | `fits_ty`, `fits_union` |
 | 32 | list, range, receiver → `Stream<T>` | Its items are `T`; a range that never ends doesn't (1.8, `endless.rs`). A `Stream<T>` where a list is expected never fits: the message says to write `.to_list()`. A stream is read once (`streams_once.rs`). A method on a stream that a call opens and can fail with `E` gives a result that fails with `E` (`stream_base`, `opened_error`) | 2.22 | `fits_ty`, `source_item` (`streams.rs`) |
 | 33 | record → a shape made from it (`User only id`) | Never: the help line names `u.only(…)` or `u.without(…)`. The shape is an anonymous record (row 23); what it was made from is ignored by equality | 2.24 | `whole_record` (`made_types.rs`) |
+| 34 | string literal → `Char`, `Char?` | It is written out and holds exactly one character; it is then the `Char`. A value of type `String` never fits | 2.1 | `char_text` (`char_texts.rs`) |
 
 ### Function limits inside other types
 

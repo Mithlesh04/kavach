@@ -133,6 +133,8 @@ pub(crate) struct Unions {
     pub(crate) nothing: crate::mismatch::Nothing,
     /// The `?.` chains being checked (`extra_dots.rs`).
     pub(crate) chains: crate::extra_dots::Chains,
+    /// The texts of one character that are `Char`s (`char_texts.rs`).
+    pub(crate) char_texts: HashSet<(u32, u32)>,
     /// The names narrowed now by `is` (`is_checks.rs`).
     pub(crate) narrowed: Vec<DefId>,
     /// The names an `is` checks here but can't narrow, as the code it

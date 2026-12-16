@@ -54,7 +54,7 @@ columns = ["case", "func", "expr", "code", "fixed"]
 rows = [
   ["of", "std.table.of", "table.of([1, 2, 3]).len()", "type-mismatch", "table.of([(n: 1), (n: 2), (n: 3)]).len()"],
   ["parse-csv", "std.table.parse_csv", "table.parse_csv<Sale>(42) catch data", "type-mismatch", "table.parse_csv<Sale>(data.to_csv()) catch data"],
-  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: \";\")", "type-mismatch", "data.to_csv(sep: ';')"],
+  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: \";;\")", "type-mismatch", "data.to_csv(sep: ';')"],
   ["len", "std.table.Table.len", "data.length()", "not-kavach", "data.len()"],
   ["columns", "std.table.Table.columns", "data.columns(1)", "arguments", "data.columns()"],
   ["index", "std.table.Table.index", "data[-1].month", "not-kavach", "data[#1].month"],

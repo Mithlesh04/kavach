@@ -5,5 +5,7 @@
 fn main() {
     const c = 'a'
     print(String(c) == "a")        // fine: converted
-    print(c == "a")                // error: expected `Char`, found `String`
+    const text = "a"
+    print(c == text)               // error: expected `Char`, found `String`
+    print(text + c)                // error: expected `String`, found `Char`
 }

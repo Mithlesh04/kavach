@@ -38,18 +38,8 @@ impl Checker<'_> {
     /// write is known; empty otherwise.
     pub(crate) fn fit_help(&self, e: &Expr, want: &Ty, got: &Ty) -> String {
         match (want, got) {
-            // `s[0] == "h"`: one character is a `Char` (2.1).
-            (Ty::Prim(Prim::Char), Ty::Prim(Prim::String)) => {
-                let mut chars = plain_text(e).unwrap_or_default().chars();
-                let one = match (chars.next(), chars.next()) {
-                    (Some('\''), None) => "'\\''".to_string(),
-                    (Some('\\'), None) => "'\\\\'".to_string(),
-                    (Some('\n'), None) => "'\\n'".to_string(),
-                    (Some(c), None) if !c.is_control() => format!("'{c}'"),
-                    _ => return String::new(),
-                };
-                format!(": write `{one}`, as one character is a `Char` (spec 2.1)")
-            }
+            // `s[0] == "ab"`: a `Char` is one character (2.1).
+            (Ty::Prim(Prim::Char), Ty::Prim(Prim::String)) => Self::not_one_char(e),
             (Ty::Prim(Prim::String), Ty::Prim(Prim::Char)) => {
                 format!(": write `String({})` (spec 2.1)", text(e))
             }

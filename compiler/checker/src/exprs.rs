@@ -24,6 +24,10 @@ impl Checker<'_> {
     pub(crate) fn infer(&mut self, e: &Expr, expected: Option<&Ty>) -> Ty {
         let inner = expected.and_then(|t| self.literal_in_optional(e, t));
         let expected = inner.as_ref().or(expected);
+        // `"h"` where a `Char` is expected (spec 2.1).
+        if expected.is_some_and(|t| self.char_text(e, t)) {
+            return Ty::Prim(Prim::Char);
+        }
         let t = self.infer_kind(e, expected);
         let t = self.size_literal(e, expected, t);
         self.expr_types.push((e.span, t.clone()));
@@ -373,7 +377,7 @@ impl Checker<'_> {
                     return t;
                 }
                 // A view and a `String` compare by their text (spec 2.18).
-                if !self.compare_text(&lt, r) {
+                if !self.compare_text(l, &lt, r) {
                     self.expect_read(r, &lt);
                     self.check_compare(op, l, r, &lt);
                 }

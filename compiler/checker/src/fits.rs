@@ -75,6 +75,12 @@ impl Checker<'_> {
         {
             return fits;
         }
+        // `"h"` where a `Char` is needed (spec 2.1).
+        if let Flow::Value(e) = flow
+            && self.char_text(e, expected)
+        {
+            return true;
+        }
         let made = match flow {
             Flow::Value(e) => Some(self.made(e)),
             Flow::Typed => None,

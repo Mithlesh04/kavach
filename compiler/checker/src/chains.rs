@@ -36,7 +36,7 @@ impl Checker<'_> {
                     }
                 }
                 None => {
-                    self.expect_read(x, &t);
+                    t = self.read_beside(left, x, &t);
                     self.check_compare(*op, left, x, &t);
                     if orders {
                         self.require_order(&t, left.span, &format!("`{}`", op.as_str()));

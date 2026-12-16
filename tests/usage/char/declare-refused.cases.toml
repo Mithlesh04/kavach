@@ -14,7 +14,7 @@ fn main() {
 expect_compile_error = true
 columns = ["case", "code", "says"]
 rows = [
-  ["text",   '"a"',  "text of one character: text is a String"],
+  ["text",   '"ab"', "text of two characters"],
   ["number", "97",   "its code point: Char(97) converts it"],
   ["bool",   "true", "a Bool"],
 ]

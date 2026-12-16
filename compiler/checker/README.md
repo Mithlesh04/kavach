@@ -86,7 +86,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/numbers.rs` | Number bounds: `T: Number` and `T: Floating`, `T(x)`, literals of type `T`, and the check that each call and value gives a number type (spec 2.9) |
 | `src/methods.rs` | Method calls: a type's own, built-ins, `.timeout(d)`, and fields holding functions (spec 3.4) |
 | `src/lost_changes.rs`, `lost_changes/` | A copy taken out of a list, dict or field, changed and never read again (spec 6.1): a warning; `written.rs` writes code for messages |
-| `src/what_to_write.rs` | What to write instead, at the end of a message, with the program's own names (spec 13.6): `'h'` for `"h"`, `sort_by` for a comparing function |
+| `src/what_to_write.rs` | What to write instead, at the end of a message, with the program's own names (spec 13.6): `String(c)` for a `Char` given as text, `sort_by` for a comparing function |
 | `src/extra_dots.rs` | A `?.` on a value that is never missing (spec 2.7): one error for a chain, with the chain to write |
 | `src/no_method.rs` | The error for a method a type doesn't have: its code and what to write instead (spec 13.6) |
 | `src/collection_ext.rs` | Methods added to lists, dicts, sets and rings with `extend<T> [T]` (spec 2.5) |
@@ -122,6 +122,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_matrix.rs` | The signatures of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33), and of `matrix.gpu_id<T>` and `matrix.checked_id<T>`, behind tensors on the GPU (spec 15.10); only the standard library may use them |
 | `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
 | `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
+| `src/char_texts.rs` | Text of one character written where a `Char` is expected is that `Char` (spec 2.1): noted while checking, and put in its place in the program |
 | `src/joined_chains.rs` | Each step of a chain over a list or range (`map`, `filter`, …, `sum`, `any`, …): loud or quiet, and whether it can fail or panic (spec 6.1), the one answer both engines join chains by |
 | `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike, and which calls of grouping and tables may run on the GPU (spec 15.5) |
 | `src/more_methods.rs` | More methods of built-in types the catalog doesn't have: `Bytes`' typed reads, lists' with type conditions, numbers', regular expressions' (spec 14.2) |
