@@ -1,0 +1,8 @@
+// Rule: Dict keys known while compiling that are equal count once against a limit: `0.0` and `-0.0` are one key, as `1.5` and `1.50` are.
+// Spec: 2.2
+// expect output: 2 b
+
+fn main() {
+    const labels: {Float: String}<max: 2> = {0.0: "a", [-0.0]: "b", 1.5: "c", 1.50: "d"}
+    print(labels.len(), labels[0.0] ?? "-")
+}

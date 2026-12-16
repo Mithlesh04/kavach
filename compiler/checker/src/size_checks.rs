@@ -329,6 +329,15 @@ fn entries(e: &Expr, count: i64) -> String {
 fn const_key(e: &Expr) -> Option<String> {
     match &e.kind {
         ExprKind::Int(n) => Some(format!("i{n}")),
+        ExprKind::Float(text) => Some(format!("f{}", float_key(text))),
+        // `-0.0` is the key `0.0` is (spec 2.2).
+        ExprKind::Unary(UnaryOp::Neg, x)
+            if matches!(x.kind, ExprKind::Int(_) | ExprKind::Float(_)) =>
+        {
+            let key = const_key(x)?;
+            let zero = matches!(key.as_str(), "i0" | "f0");
+            Some(if zero { key } else { format!("-{key}") })
+        }
         ExprKind::Bool(b) => Some(format!("b{b}")),
         ExprKind::Char(c) => Some(format!("c{c}")),
         ExprKind::Str(parts) => {
@@ -343,4 +352,20 @@ fn const_key(e: &Expr) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// Number literal `text` without what changes nothing: `1.50` and
+/// `15e-1` are both `15e-1`, and every zero is `0`.
+fn float_key(text: &str) -> String {
+    let text = text.replace('_', "").to_lowercase();
+    let (number, power) = text.split_once('e').unwrap_or((&text, "0"));
+    let (whole, part) = number.split_once('.').unwrap_or((number, ""));
+    let digits = format!("{whole}{part}");
+    let short = digits.trim_end_matches('0');
+    if short.is_empty() {
+        return "0".to_string();
+    }
+    let moved = (digits.len() - short.len()) as i64 - part.len() as i64;
+    let power = power.parse::<i64>().unwrap_or(0).saturating_add(moved);
+    format!("{}e{power}", short.trim_start_matches('0'))
 }

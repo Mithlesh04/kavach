@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: the keys 0.0 and -0.0 count twice against a dict's limit (spec 2.2)
 // expect output: 1 true
 
 fn main() {
