@@ -102,6 +102,18 @@ pub fn is_name(name: &str) -> bool {
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
+/// The text of the `.env` file at `path`, shown as `shown` in errors. A
+/// file that isn't UTF-8 is one: UTF-16 without a byte order mark would
+/// pass as text with a NUL after each letter.
+pub fn read(path: &std::path::Path, shown: &str) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("can't read {shown}: {e}"))?;
+    (String::from_utf8(bytes).ok())
+        .filter(|text| !text.contains('\0'))
+        .ok_or_else(|| {
+            format!("can't read {shown}: a `.env` file is UTF-8 text, and this one isn't. Save it as UTF-8 (`>` in Windows PowerShell 5 writes UTF-16) (spec 10.13)")
+        })
+}
+
 /// The variables of a `.env` file's `text`, in order; `file` names it in
 /// errors.
 pub fn parse(text: &str, file: &str) -> Result<Vec<(String, String)>, String> {
@@ -217,8 +229,7 @@ fn load_for_program() -> Result<(), String> {
         }
     };
     let shown = path.display().to_string();
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("can't read {shown}: {e}"))?;
-    set(Vec::new(), parse(&text, &shown)?);
+    set(Vec::new(), parse(&read(&path, &shown)?, &shown)?);
     Ok(())
 }
 

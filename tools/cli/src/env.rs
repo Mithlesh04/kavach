@@ -89,9 +89,7 @@ fn sources(flags: &Flags, path: &str) -> Result<Sources, String> {
     };
     let text = match file {
         Some(f) => {
-            let shown = kavach_driver::relative_path(&f);
-            let text =
-                std::fs::read_to_string(&f).map_err(|e| format!("can't read {shown}: {e}"))?;
+            let text = env_file::read(&f, &kavach_driver::relative_path(&f))?;
             Some((f, text))
         }
         None => None,
@@ -140,24 +138,24 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
 /// `.env` there that `kavach build` wrote before is removed when there is
 /// nothing to write; any other is left alone. A copy that can't be
 /// removed fails the build: the program would read its old values. So does
-/// a `.env` there that a person wrote, unless it is the one to copy.
+/// anything else there (`ours`), unless it is the file to copy.
 pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
     let wanted = FOR_BUILD.lock().ok().and_then(|v| v.clone());
     let beside = out.with_file_name(".env");
-    let there = std::fs::read_to_string(&beside);
-    let ours = (there.as_ref()).is_ok_and(|t| t.starts_with("# Written by `kavach build`"));
+    let ours = ours(&beside);
     let has_text =
         |f: &Option<(PathBuf, String)>| f.as_ref().is_some_and(|f| !f.1.trim().is_empty());
     let Some((file, vars)) = wanted.filter(|(f, v)| has_text(f) || !v.is_empty()) else {
-        if ours {
+        if ours == Some(true) {
             std::fs::remove_file(&beside)
                 .map_err(|e| format!("can't remove {}: {e}", beside.display()))?;
         }
         return Ok(());
     };
-    if there.is_ok() && !ours {
+    if ours == Some(false) {
         let real = |f: &Path| std::fs::canonicalize(f).ok();
-        let same = (file.as_ref()).is_some_and(|(f, _)| real(f) == real(&beside));
+        let same =
+            (file.as_ref()).is_some_and(|(f, _)| real(f).is_some_and(|f| real(&beside) == Some(f)));
         if same && vars.is_empty() {
             return Ok(()); // the program reads that one
         }
@@ -181,6 +179,18 @@ pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
     only_owner_reads(&beside);
     eprintln!("wrote {}", kavach_driver::relative_path(&beside));
     Ok(())
+}
+
+/// Whether `kavach build` wrote what is at `path`; `None` when nothing is
+/// there. Only a file that starts as it writes one is: what can't be read,
+/// a folder or a link is a person's.
+fn ours(path: &Path) -> Option<bool> {
+    let there = match std::fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
+        there => there,
+    };
+    let text = (there.is_ok_and(|m| m.is_file())).then(|| std::fs::read(path));
+    Some(matches!(text, Some(Ok(t)) if t.starts_with(b"# Written by `kavach build`")))
 }
 
 /// Secrets: on Unix, only the file's owner may read it.

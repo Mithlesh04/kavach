@@ -149,6 +149,147 @@ fn a_build_keeps_a_dot_env_it_did_not_write() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// `text` as Windows PowerShell 5's `>` writes it.
+fn utf16(text: &str) -> Vec<u8> {
+    let marked = format!("\u{feff}{text}");
+    marked.encode_utf16().flat_map(u16::to_le_bytes).collect()
+}
+
+/// A project in a folder of its own, named for `name`, whose program
+/// prints `PORT`, which its `.env` sets.
+fn port_project(name: &str) -> std::path::PathBuf {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-env-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("kavach.toml"), "[package]\nname = \"envport\"\n").unwrap();
+    let main = "fn main() {\n    print(reveal(env(\"PORT\") catch _ => \"unset\"))\n}\n";
+    fs::write(dir.join("src/main.kav"), main).unwrap();
+    fs::write(dir.join(".env"), "PORT=8080\n").unwrap();
+    dir
+}
+
+/// What is at the place of a build's `.env` and can't be told to be one it
+/// wrote is never replaced, and never removed (spec 10.13): text in
+/// another encoding, a file that can't be read, a folder and a link.
+#[test]
+fn a_build_keeps_what_it_cannot_tell_is_its_own() {
+    let dir = port_project("keeps");
+    let there = |case: &str| dir.join(case).join(".env");
+    let ours = "# Written by `kavach build` (spec 10.13): don't commit it.\nPORT=1\n";
+    let mut cases = vec!["utf16", "latin1", "folder"];
+    for case in ["utf16", "latin1", "folder", "link", "locked"] {
+        fs::create_dir_all(dir.join(case)).unwrap();
+    }
+    fs::write(there("utf16"), utf16("OTHER=1\n")).unwrap();
+    fs::write(there("latin1"), b"NAME=caf\xe9\n").unwrap();
+    fs::create_dir(there("folder")).unwrap();
+    fs::write(there("folder").join("pyvenv.cfg"), "home = /usr\n").unwrap();
+    // A link to a file that looks like a build's. Windows asks for a right
+    // to make one, so it is left out there without it.
+    let target = dir.join("shared.env");
+    fs::write(&target, ours).unwrap();
+    #[cfg(unix)]
+    let linked = std::os::unix::fs::symlink(&target, there("link"));
+    #[cfg(windows)]
+    let linked = std::os::windows::fs::symlink_file(&target, there("link"));
+    if linked.is_ok() {
+        cases.push("link");
+    }
+    // A file that may be written but not read. The superuser reads it all
+    // the same, so it is left out for one.
+    fs::write(there("locked"), "SECRET=1\n").unwrap();
+    may_read(&there("locked"), false);
+    if fs::read(there("locked")).is_err() {
+        cases.push("locked");
+    }
+    let bytes = |case: &str| match case {
+        "folder" => fs::read(there(case).join("pyvenv.cfg")).unwrap(),
+        _ => fs::read(there(case)).unwrap_or_default(),
+    };
+    let before: Vec<_> = cases.iter().map(|c| bytes(c)).collect();
+    for (case, before) in cases.iter().zip(before) {
+        let out = format!("{case}/app");
+        let build = |flags: &[&str]| {
+            let args = [&["build"], flags, &["src/main.kav", "-o", &out]].concat();
+            run(&dir, env!("CARGO_BIN_EXE_kavach"), &args, &[])
+        };
+        let (with, without) = (build(&[]), build(&["--no-env-file"]));
+        let said = String::from_utf8_lossy(&with.stderr);
+        assert!(!with.status.success(), "{case}: {said}");
+        assert!(
+            said.contains("isn't one `kavach build` wrote"),
+            "{case}: {said}"
+        );
+        let said = String::from_utf8_lossy(&without.stderr);
+        assert!(without.status.success(), "{case}: {said}");
+        assert!(fs::symlink_metadata(there(case)).is_ok(), "{case} is gone");
+        assert_eq!(bytes(case), before, "{case}");
+    }
+    may_read(&there("locked"), true);
+    assert_eq!(fs::read_to_string(there("locked")).unwrap(), "SECRET=1\n");
+    assert_eq!(fs::read_to_string(&target).unwrap(), ours);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// Lets everyone read the file at `path`, or no one; it may be written
+/// either way.
+fn may_read(path: &Path, may: bool) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = if may { 0o600 } else { 0o200 };
+        fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+    }
+    #[cfg(windows)]
+    {
+        // Everyone, by the number that has no language: read data.
+        let rule: &[&str] = match may {
+            true => &["/remove:d", "*S-1-1-0"],
+            false => &["/deny", "*S-1-1-0:(RD)"],
+        };
+        let done = Command::new("icacls").arg(path).args(rule).output();
+        assert!(done.unwrap().status.success());
+    }
+}
+
+/// A project's `.env` is UTF-8, with or without a byte order mark; another
+/// encoding is an error that says so, never an empty file (spec 10.13).
+#[test]
+fn a_dot_env_that_is_not_utf8_says_so() {
+    let dir = port_project("encoding");
+    fs::write(dir.join(".env"), "\u{feff}PORT=8080\n").unwrap();
+    assert_eq!(kavach(&dir, &["run"], &[]), "8080\n");
+    let built = kavach(&dir, &["build"], &[]);
+    let exe = dir.join(format!(
+        ".kavach/bin/envport{}",
+        std::env::consts::EXE_SUFFIX
+    ));
+    let exe = exe.to_string_lossy().into_owned();
+    let out = run(&dir, &exe, &[], &[]);
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "8080\n", "{built}");
+    let marked = utf16("PORT=8080\n");
+    for text in [&marked[..], &marked[2..], b"PORT=8080 # caf\xe9\n"] {
+        fs::write(dir.join(".env"), text).unwrap();
+        for command in ["run", "build"] {
+            let out = run(&dir, env!("CARGO_BIN_EXE_kavach"), &[command], &[]);
+            let said = String::from_utf8_lossy(&out.stderr);
+            assert!(!out.status.success(), "{command}: {said}");
+            assert!(
+                said.contains("a `.env` file is UTF-8 text"),
+                "{command}: {said}"
+            );
+        }
+        assert_eq!(fs::read(dir.join(".env")).unwrap(), text);
+        // A built program says the same, and ends with exit code 2.
+        let out = run(&dir, &exe, &[], &[("KAVACH_ENV_FILE", ".env")]);
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{said}");
+        assert!(said.contains("a `.env` file is UTF-8 text"), "{said}");
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
 /// A lone file reads no `.env`: the error of a variable the one beside it
 /// sets says how to read it, and that command does (spec 10.13).
 #[test]
