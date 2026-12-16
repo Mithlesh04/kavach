@@ -219,19 +219,7 @@ fn cli() -> ExitCode {
                 ExitCode::from(1)
             }
         },
-        ["outline", path] => match load(path) {
-            Ok(c) => {
-                let text = kavach_ai::outline(&c);
-                print!("{text}");
-                let (short, full) = (text.chars().count(), c.src.chars().count().max(1));
-                eprintln!(
-                    "outline: {short} of {full} characters ({}%)",
-                    short * 100 / full
-                );
-                ExitCode::SUCCESS
-            }
-            Err(code) => code,
-        },
+        ["outline", given] => context::outline(given),
         ["context", name] => context::context(name, None, "2000"),
         ["context", name, "--budget", budget] => context::context(name, None, budget),
         ["context", name, path] => context::context(name, Some(path), "2000"),

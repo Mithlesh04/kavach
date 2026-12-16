@@ -52,7 +52,7 @@ fn shop() -> Compiled {
 
 #[test]
 fn outline_keeps_signatures_and_drops_bodies() {
-    let text = outline(&shop());
+    let text = outline(&shop(), "shop.kav");
     assert!(text.contains("/// Total of all paid orders.\npub fn total_paid(orders: [Order]) -> Decimal\n    example total_paid([]) == 0\n{ … }"));
     assert!(text.contains("fn pay(order: Order) -> Order ! ShopError uses Payments { … }"));
     assert!(text.contains("    fn charge(order_id: Int, amount: Decimal) ! ShopError"));

@@ -12,23 +12,23 @@ use kavach_resolver::DefKind;
 
 /// The answer about `name` (a type's name, or `variable:line`) in the
 /// compiled program `c`, or `None` when it names neither.
-pub fn type_answer(c: &Compiled, name: &str) -> Option<String> {
+pub fn type_answer(c: &Compiled, file: &str, name: &str) -> Option<String> {
     if let Some((var, line)) = name.rsplit_once(':')
         && let Ok(line) = line.parse::<usize>()
     {
-        return variable_at(c, var, line);
+        return variable_at(c, file, var, line);
     }
     let lines = kavach_driver::type_member_lines(name, &c.resolution)?;
     Some(format!("{name} (built in)\n{}\n", lines.join("\n")))
 }
 
-/// The type of the variable `var` used or declared on line `line` of the
-/// entry file.
-fn variable_at(c: &Compiled, var: &str, line: usize) -> Option<String> {
+/// The type of the variable `var` used or declared on line `line` of
+/// `file`.
+fn variable_at(c: &Compiled, file: &str, var: &str, line: usize) -> Option<String> {
     let res = &c.resolution;
     let on_line = |at: u32| {
         let (path, l) = c.location(at);
-        path == c.path && l == line
+        path == file && l == line
     };
     let is_var = |d: usize| {
         res.defs[d].name == var
@@ -68,7 +68,7 @@ mod tests {
     fn answer(name: &str) -> Option<String> {
         let c = kavach_driver::compile(SRC, "main.kav", Default::default());
         assert!(!c.has_errors(), "{}", c.render());
-        type_answer(&c, name)
+        type_answer(&c, "main.kav", name)
     }
 
     #[test]
@@ -82,7 +82,7 @@ mod tests {
             "fn main() {\n    const a: String | Int = 1\n    if a is String { print(a) }\n}\n";
         let c = kavach_driver::compile(src, "main.kav", Default::default());
         assert_eq!(
-            type_answer(&c, "a:3").as_deref(),
+            type_answer(&c, "main.kav", "a:3").as_deref(),
             Some("a: String | Int, then String\n")
         );
         assert_eq!(answer("total:5"), None);

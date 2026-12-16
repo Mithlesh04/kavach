@@ -115,7 +115,7 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
     let sources = folders(&[path.to_string()]);
     let home = home(Some(path));
     loop {
-        let program: &Compiled = match crate::load(path) {
+        let program: &Compiled = match crate::project::startable(path) {
             Ok(c) => Box::leak(Box::new(c)),
             Err(code) => return code,
         };

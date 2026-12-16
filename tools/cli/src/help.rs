@@ -67,7 +67,7 @@ usage:
                             to these, or to every file of the project and its workspace members
 
 tools for AI assistants (spec 13), which save reading whole files:
-  kavach outline <file.kav>                 declarations without function bodies
+  kavach outline <file.kav or module>       declarations without function bodies
   kavach query callers <name> [file.kav]    every place a name is used
   kavach query uses <Capability> [file.kav] functions that can touch it
   kavach query fails <ErrorType> [file.kav] functions that can fail with it

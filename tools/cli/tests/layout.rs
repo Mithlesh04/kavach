@@ -164,7 +164,8 @@ fn tools_for_ai_find_the_program() {
         let (_, out, err) = kavach(&dir, &["context", "total"]);
         let first = format!("// context for `total` in {}", l.main);
         assert!(out.starts_with(&first), "{l:?}: {out}{err}");
-        let (_, out, err) = kavach(&dir, &["outline", l.main]);
+        let invoice = format!("{}billing/invoice.kav", l.source);
+        let (_, out, err) = kavach(&dir, &["outline", &invoice]);
         assert!(out.contains("pub fn total() -> Int"), "{l:?}: {out}{err}");
         let (code, out, err) = kavach(&dir, &["audit"]);
         assert_eq!(code, 0, "{l:?}: {err}");

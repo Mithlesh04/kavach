@@ -152,7 +152,7 @@ fn call(name: &Value, args: &Value) -> Value {
         };
         match name.as_str().unwrap_or("") {
             "kavach_check" => Ok(crate::messages_json(&c)),
-            "kavach_outline" => needs_clean(&c).map(|_| crate::outline(&c)),
+            "kavach_outline" => needs_clean(&c).map(|_| crate::outline(&c, &path)),
             "kavach_query" => {
                 needs_clean(&c)?;
                 crate::query(
@@ -168,6 +168,9 @@ fn call(name: &Value, args: &Value) -> Value {
             }
             "kavach_run" | "kavach_test" => {
                 needs_clean(&c)?;
+                if let (true, Some(why)) = (name == "kavach_run", c.nothing_to_run(&path)) {
+                    return Err(why);
+                }
                 let limit = args["time_limit"].as_u64().unwrap_or(DEFAULT_LIMIT);
                 let (out, stopped) = with_time_limit(limit, |stop| {
                     if name == "kavach_run" {

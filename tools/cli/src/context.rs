@@ -2,11 +2,38 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach query` and `kavach context` (spec 13.2, 13.4). They answer
-//! from the program's index (13.9); inside a project they need no file.
+//! `kavach outline` (spec 13.3), and `kavach query` and `kavach context`
+//! (13.2, 13.4), which answer from the program's index (13.9); inside a
+//! project they need no file.
 
 use kavach_ai::{Index, NoIndex};
 use std::process::ExitCode;
+
+/// `kavach outline <file or module>` (spec 13.3).
+pub(crate) fn outline(given: &str) -> ExitCode {
+    let path = &module_file(given).unwrap_or_else(|| given.to_string());
+    let c = match crate::load(path) {
+        Ok(c) => c,
+        Err(code) => return code,
+    };
+    let text = kavach_ai::outline(&c, path);
+    print!("{text}");
+    let src = std::fs::read_to_string(path).unwrap_or_default();
+    let (short, full) = (text.chars().count(), src.chars().count().max(1));
+    eprintln!(
+        "outline: {short} of {full} characters ({}%)",
+        short * 100 / full
+    );
+    ExitCode::SUCCESS
+}
+
+/// The file of the current project's module `name`, `billing.invoice`.
+fn module_file(name: &str) -> Option<String> {
+    let root = crate::project::root().filter(|_| !name.ends_with(".kav"))?;
+    let layout = crate::project::layout(&root);
+    let file = (layout.sources().into_iter()).find(|f| layout.module_of(f) == name)?;
+    Some(file.to_string_lossy().to_string())
+}
 
 /// `kavach query <kind> <name> [file]`.
 pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
@@ -58,7 +85,7 @@ pub(crate) fn query_tokens(args: &[&str]) -> ExitCode {
 fn type_answer(name: &str, path: Option<&str>) -> Option<String> {
     let entry = path.map(str::to_string).or_else(project_entry)?;
     let compiled = kavach_pipeline::check_file(&entry, false).ok()?;
-    kavach_ai::type_answer(&compiled, name)
+    kavach_ai::type_answer(&compiled, &entry, name)
 }
 
 /// `kavach context <name> [file] [--budget N]`.

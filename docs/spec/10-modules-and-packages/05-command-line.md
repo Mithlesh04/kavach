@@ -30,7 +30,7 @@
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |
 | `kavach fix [files or folders]` | Apply safe fixes: compiler suggestions, a tag checker's fix for its literal (10.15), what is gone from Kavach written the new way (12.7), deprecations (12.6), names in the wrong style renamed with every use (1.5), edition upgrades (10.8). To the `.kav` files given and every `.kav` file in the folders given; with none, to every `.kav` file in `src/` and `tests/` of the project, and of each member of its workspace (10.14). It prints a line for each fix, then how many each file got: `src/main.kav: 3 fixes` |
-| `kavach outline <file>` | A file's declarations without function bodies (13.3) |
+| `kavach outline <file or module>` | A file's declarations without function bodies (13.3) |
 | `kavach query callers\|uses\|fails\|type\|find <name> [file]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
 | `kavach context <name> [file] [--budget N]` | A declaration's code plus what it uses, within a token budget (13.4) |
 | `kavach mcp` | Serve `query`, `outline`, `context`, `check`, `test` and `run` to AI assistants over MCP, on stdin and stdout (13.8) |
@@ -49,7 +49,14 @@ Not built yet: `api check`, `repl`, `edit` and `rename` (Phase 3 tools, [roadmap
 
 Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. Arguments after `--` go to the program: `kavach run -- --verbose`.
 
-`run` and `build` need a place to start: a `fn main`, or top-level statements (1.3). A file that only declares, such as one with only `test` blocks, is an error: `error: orders.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests`. (`kavach run file --fn name` needs none, 10.9.)
+**A module's file** may be given to any of them, and the command works on it as part of its project: the program is the project's, with its main file as the start. So `kavach check src/orders.kav` gives the errors `kavach check` gives, `kavach outline src/orders.kav` prints that file, and `kavach test src/orders.kav` runs that module's tests (11.9). A project with no main file, such as a library, has no other start, so there `kavach run src/demo.kav` runs the file given.
+
+```
+$ kavach check src/orders.kav
+src/orders.kav: no errors
+```
+
+`run` and `build` need a place to start: a `fn main`, or top-level statements (1.3). A file that only declares, such as one with only `test` blocks, is an error: `error: orders.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests`. So is a module of an application. (`kavach run file --fn name` needs none, 10.9.)
 
 **Exit codes.** One rule holds for every command (a maintainer, 2026-12-10):
 

@@ -9,11 +9,12 @@
 use kavach_ast::{AgentMember, Item, ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
 
-/// The outline of a whole file. Top-level statements are summarized.
-pub fn outline(c: &Compiled) -> String {
+/// The outline of the program's file `path`, as it was given (spec 13.3).
+/// Top-level statements are summarized.
+pub fn outline(c: &Compiled, path: &str) -> String {
     let mut parts = Vec::new();
     let mut statements = 0;
-    for item in c.own_items() {
+    for item in c.items_in(path) {
         match &item.kind {
             ItemKind::Stmt(_) => statements += 1,
             _ => parts.push(outline_item(c, item)),

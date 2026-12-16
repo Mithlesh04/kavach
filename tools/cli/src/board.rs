@@ -142,7 +142,7 @@ pub(crate) fn refused_json(path: &str, compiled: &kavach_driver::Compiled) -> bo
 
 /// Checks the program for the `no_heap` profile and builds it into `file`.
 fn built(path: &str, file: &std::path::Path, board: &Board) -> Result<(), ExitCode> {
-    let compiled = crate::load(path)?;
+    let compiled = crate::project::startable(path)?;
     kavach_pipeline::build_board(&compiled, board, file).map_err(|e| reported(&compiled, path, e))
 }
 
