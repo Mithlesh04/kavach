@@ -10,7 +10,9 @@
 // expect panic: contract failed: ensure result <= price
 // expect exit: 101
 // expect stderr: panic: contract failed: ensure result <= price
-// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:18
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:20
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:26
+// expect stderr:   at fails-combo-points-at-the-ensure-line.kav:31
 // expect test fail
 
 fn discount(price: Int) -> Int
