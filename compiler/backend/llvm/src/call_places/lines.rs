@@ -43,7 +43,8 @@ impl Lines {
             inlined: Vec::new(),
         };
         let dwarf = gimli::Dwarf::load(load).map_err(said)?;
-        let files = files(program);
+        let mut files = files(program);
+        files.retain(|f| !f.std);
         let mut units = dwarf.units();
         while let Some(header) = units.next().map_err(said)? {
             let unit = dwarf.unit(header).map_err(said)?;
@@ -64,7 +65,8 @@ impl Lines {
         let Some(program) = unit.line_program.clone() else {
             return Ok(());
         };
-        // The first line of each file the unit names, in the whole program.
+        // The first line of each file the unit names, in the whole program;
+        // not a standard library module's, whose calls no panic lists.
         let header = program.header().clone();
         let text = |v| -> Option<String> {
             let v = dwarf.attr_string(unit, v).ok()?;

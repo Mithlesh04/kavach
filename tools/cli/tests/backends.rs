@@ -69,16 +69,25 @@ fn build_and_run(
 
 /// Standard error, its lines sorted when tasks may print at the same
 /// time, and without what differs from run to run: a stack overflow's
-/// place, as each backend's frames differ in size (`panic_line`).
+/// place, as each backend's frames differ in size (`panic_line`), and the
+/// time an audit log's line starts with.
 fn said(out: &Output) -> Vec<String> {
     let text = String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n");
     let overflow = text.contains("stack overflow");
     let mut lines: Vec<String> = (text.lines())
         .filter(|l| !overflow || !l.starts_with("  "))
-        .map(String::from)
+        .map(|l| match l.split_once(' ') {
+            Some((time, rest)) if is_time(time) => rest.into(),
+            _ => l.into(),
+        })
         .collect();
     lines.sort();
     lines
+}
+
+/// Whether `word` is a moment as a log writes it: `2026-12-16T08:04:23Z`.
+fn is_time(word: &str) -> bool {
+    word.len() == 20 && word.ends_with('Z') && word.as_bytes()[10] == b'T'
 }
 
 /// Program `n` at `path` built both ways and compared: `None` when it

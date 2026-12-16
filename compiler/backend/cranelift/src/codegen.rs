@@ -134,8 +134,10 @@ impl FnGen<'_, '_> {
     /// Panics with `message` at `line` (never returns).
     pub(crate) fn panic(&mut self, message: &str, line: u32) {
         let (ptr, len) = self.constant_text(message);
+        let outer = self.at_line(line);
         let line = self.i32(line as i64);
         self.fail_check("kv_panic", &[ptr, len, line]);
+        self.at_line(outer);
         self.after_terminator();
     }
 
@@ -282,14 +284,12 @@ impl FnGen<'_, '_> {
                 line,
             } => {
                 let c = self.expr(cond).expect("a condition");
-                let outer = self.at_line(*line);
                 let (ok, fail) = (self.b.create_block(), self.b.create_block());
                 self.b.ins().brif(c, ok, &[], fail, &[]);
                 self.b.switch_to_block(fail);
                 self.panic(message, *line);
                 self.b.ins().jump(ok, &[]);
                 self.b.switch_to_block(ok);
-                self.at_line(outer);
             }
         }
     }

@@ -1,0 +1,19 @@
+// Rule: the calls that led to a panic are listed with the file each is in, also when the compiler puts a function of one file into another's.
+// Spec: 5.6, 10.2
+// expect panic: index 4 is out of range
+// expect stderr: panic: index 4 is out of range: the list has 2 items
+// expect stderr:   at prices.kav:2
+// expect stderr:   at orders.kav:6
+// expect stderr:   at orders.kav:10
+// expect stderr:   at main.kav:18
+
+use orders
+
+fn amounts() -> [Int] {
+    [1, 4]
+}
+
+fn main() {
+    const from = amounts()
+    print(orders.total(from))
+}

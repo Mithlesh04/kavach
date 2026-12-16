@@ -8,6 +8,7 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.2 | [a-standard-module-needs-its-use.kav](a-standard-module-needs-its-use.kav) | A standard library module is brought in with `use`; without it, the error says which line to write. | compile error |
 | 10.2 | [a-name-two-used-modules-share-goes-through-its-module.kav](a-name-two-used-modules-share-goes-through-its-module.kav) | A name that two of the modules used share must be written through its module. | compile error |
 | 10.2 | [modules-share-pub-names/](modules-share-pub-names/src/main.kav) | `use` brings in another module; its `pub` names are used through it, or directly. | runs |
+| 5.6, 10.2 | [a-panic-lists-calls-in-other-files/](a-panic-lists-calls-in-other-files/src/main.kav) | The calls that led to a panic are listed with the file each is in. | panic |
 | 10.2 | [re-exports-show-names-from-other-files/](re-exports-show-names-from-other-files/src/main.kav) | `pub use` makes names declared in another module part of this one, the same declarations, also when re-exported again. | runs |
 | 10.2 | [re-exports-name-items.kav](re-exports-name-items.kav) | `pub use` re-exports names, not a whole module. | compile error |
 | 10.2 | [a-type-named-through-a-module-must-be-there.kav](a-type-named-through-a-module-must-be-there.kav) | A type named through a standard module must be one the module has, wherever a type goes; the message offers the closest name. | compile error |

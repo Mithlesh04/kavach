@@ -204,7 +204,7 @@ pub(crate) type Calls = Vec<Vec<(u32, u32)>>;
 pub(crate) fn call_table(program: &Program, mut calls: Calls) -> Vec<u32> {
     calls.resize(program.functions.len(), Vec::new());
     let inlined: Vec<(u32, u32)> = program.inlined.iter().map(|l| (l.line, l.call)).collect();
-    runtime::call_places::table(&calls, &inlined)
+    runtime::call_places::table(calls, &inlined, program.std_lines())
 }
 
 /// Each function's start, name and line, for crash reports (14.30), and

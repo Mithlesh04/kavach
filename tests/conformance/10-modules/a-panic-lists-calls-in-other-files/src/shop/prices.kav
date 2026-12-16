@@ -1,0 +1,3 @@
+pub fn price(of: [Int], at: Int) -> Int {
+    of[at]
+}

@@ -1,0 +1,10 @@
+use shop.prices
+
+/// The price of every number in `rows`, added up.
+fn added(rows: [Int]) -> Int {
+    let sum = 0
+    for r in rows { sum += prices.price([4, 5], r) }
+    sum
+}
+
+pub fn total(rows: [Int]) -> Int { added(rows) + rows.len() }

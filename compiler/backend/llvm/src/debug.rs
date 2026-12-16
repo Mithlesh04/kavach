@@ -66,6 +66,8 @@ pub(crate) struct File {
     pub(crate) first: u32,
     pub(crate) dir: String,
     pub(crate) name: String,
+    /// A standard library module.
+    pub(crate) std: bool,
 }
 
 /// The program's files, from `Program::path`'s `first<TAB>path[<TAB>std]`
@@ -80,7 +82,13 @@ pub(crate) fn files(program: &Program) -> Vec<File> {
             let path = parts.next()?;
             if parts.next() == Some("std") {
                 let (dir, name) = (String::new(), path.to_string());
-                return Some(File { first, dir, name });
+                let std = true;
+                return Some(File {
+                    first,
+                    dir,
+                    name,
+                    std,
+                });
             }
             let full = std::path::absolute(path).unwrap_or_else(|_| path.into());
             let dir = full.parent().map(|d| d.display().to_string());
@@ -89,6 +97,7 @@ pub(crate) fn files(program: &Program) -> Vec<File> {
                 first,
                 dir: dir.unwrap_or_default(),
                 name: name.unwrap_or_else(|| path.to_string()),
+                std: false,
             })
         })
         .collect();
@@ -98,6 +107,7 @@ pub(crate) fn files(program: &Program) -> Vec<File> {
             first: 1,
             dir,
             name,
+            std: false,
         });
     }
     files
@@ -446,6 +456,7 @@ mod tests {
             first,
             dir: String::new(),
             name: name.into(),
+            std: false,
         };
         let m = Meta {
             files: vec![file(1, "main.kav"), file(40, "orders.kav")],

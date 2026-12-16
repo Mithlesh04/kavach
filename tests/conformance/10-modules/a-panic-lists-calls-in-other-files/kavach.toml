@@ -1,0 +1,4 @@
+[package]
+name = "a-panic-lists-calls-in-other-files"
+version = "0.1.0"
+edition = "2026"

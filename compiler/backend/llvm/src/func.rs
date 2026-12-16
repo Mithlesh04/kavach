@@ -411,7 +411,9 @@ impl<'a> FnEmit<'a> {
             ("i64", len.to_string()),
             ("i32", line.to_string()),
         ];
+        let outer = self.at_line(line);
         self.call_rt("kv_panic", "void", &args, true);
+        self.at_line(outer);
     }
 
     /// Releases the heap locals, then returns `value` (or the zero of the

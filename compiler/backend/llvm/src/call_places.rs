@@ -50,7 +50,8 @@ pub(crate) fn table_object(object: &[u8], program: &Program) -> Result<Vec<u8>, 
         Ok(Err(why)) => without_calls(program, &why),
         Err(_) => without_calls(program, "reading it panicked"),
     };
-    write_table(&kavach_runtime_native::call_places::table(&calls, &lines))
+    let words = kavach_runtime_native::call_places::table(calls, &lines, program.std_lines());
+    write_table(&words)
 }
 
 /// A table with no calls: only the inlined lines, which a panic's own

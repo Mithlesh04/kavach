@@ -90,6 +90,20 @@ impl Program {
         }
     }
 
+    /// `in_std` for many lines: the files are read once.
+    pub fn std_lines(&self) -> impl Fn(u32) -> bool + use<> {
+        let files: Vec<(u32, bool)> = (self.path.lines())
+            .filter_map(|l| {
+                let first = l.split('\t').next()?.parse().ok()?;
+                Some((first, l.ends_with("\tstd")))
+            })
+            .collect();
+        move |line| {
+            let file = files.iter().rfind(|(first, _)| *first <= line);
+            file.is_some_and(|(_, std)| *std)
+        }
+    }
+
     /// Whether line `line` of the whole program is in a standard library
     /// module (marked `std` in `path`).
     pub fn in_std(&self, line: u32) -> bool {

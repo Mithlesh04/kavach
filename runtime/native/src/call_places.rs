@@ -29,20 +29,38 @@ static TABLE: AtomicPtr<u32> = AtomicPtr::new(std::ptr::null_mut());
 
 /// The table of a program: `functions` has, for each one by number, its
 /// calls as (the bytes from its start to the return address, the line);
-/// `inlined` the line and the call of each inlined line. As 32-bit
+/// `inlined` the line and the call of each inlined line. A call all in
+/// the standard library (`in_std` of its lines), which no panic lists, is
+/// left out. As 32-bit
 /// words: how many functions and inlined lines there are, where each
 /// function's calls start and the last ones end, then both lists.
-pub fn table(functions: &[Vec<(u32, u32)>], inlined: &[(u32, u32)]) -> Vec<u32> {
+pub fn table(
+    mut functions: Vec<Vec<(u32, u32)>>,
+    inlined: &[(u32, u32)],
+    in_std: impl Fn(u32) -> bool,
+) -> Vec<u32> {
+    // Each inlined line comes after the line of its call.
+    let listed = |line: u32, known: &[bool]| match line.checked_sub(FIRST) {
+        Some(i) => known.get(i as usize).copied().unwrap_or(false),
+        None => line != 0 && !in_std(line),
+    };
+    let mut known = Vec::with_capacity(inlined.len());
+    for (line, call) in inlined {
+        known.push(listed(*line, &known) || listed(*call, &known));
+    }
+    for f in &mut functions {
+        f.retain(|(_, line)| listed(*line, &known));
+    }
     let mut out = vec![functions.len() as u32, inlined.len() as u32];
     let mut at = 0;
-    for f in functions {
+    for f in &functions {
         out.push(at);
         at += f.len() as u32;
     }
     out.push(at);
     out.extend(inlined.iter().flat_map(|(line, call)| [*line, *call]));
     let mut calls: Vec<(u32, u32)> = Vec::new();
-    for f in functions {
+    for f in &functions {
         let from = calls.len();
         calls.extend(f);
         calls[from..].sort_unstable();
@@ -231,19 +249,26 @@ mod tests {
     /// inlined line gives the line it was written on and its call's.
     #[test]
     fn a_call_is_found_by_where_it_returns_to() {
-        let functions = [vec![(40, 7), (12, 5)], vec![], vec![(12, FIRST + 1)]];
-        let table = table(&functions, &[(3, 21), (4, FIRST)]);
+        // Lines from 100 on are the library's.
+        let functions = vec![
+            vec![(40, 7), (12, 5), (30, 100)],
+            vec![(9, FIRST + 2)],
+            vec![(12, FIRST + 1)],
+        ];
+        let inlined = [(3, 21), (102, FIRST), (100, 101)];
+        let table = table(functions, &inlined, |line| line >= 100);
         set_table(table.leak());
         assert_eq!(line_at(0, 12), 5);
         assert_eq!(line_at(0, 40), 7);
         assert_eq!(line_at(0, 13), 0);
+        assert_eq!((line_at(0, 30), line_at(1, 9)), (0, 0));
         assert_eq!(line_at(1, 12), 0);
         assert_eq!(line_at(2, 12), FIRST + 1);
         assert_eq!(line_at(9, 12), 0);
-        assert_eq!(inlined(FIRST + 1), Some((4, FIRST)));
+        assert_eq!(inlined(FIRST + 1), Some((102, FIRST)));
         assert_eq!(inlined(FIRST), Some((3, 21)));
-        assert_eq!(inlined(FIRST + 2), None);
-        assert_eq!((written(FIRST as i32 + 1), written(9)), (4, 9));
+        assert_eq!(inlined(FIRST + 3), None);
+        assert_eq!((written(FIRST as i32 + 1), written(9)), (102, 9));
         TABLE.store(std::ptr::null_mut(), Ordering::Release);
     }
 }
