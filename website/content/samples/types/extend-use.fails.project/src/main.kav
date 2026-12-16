@@ -1,0 +1,6 @@
+use greetings
+
+fn main() {
+    print(greetings.hello())
+    print("anna".shout())
+}

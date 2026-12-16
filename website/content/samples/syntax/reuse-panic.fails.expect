@@ -1,0 +1,1 @@
+error: `panic` is built into Kavach, so your program can't define its own: choose another name, such as `stop_with` (spec 1.15)

@@ -1,0 +1,15 @@
+pub type Point {
+    x: Float
+    y: Float
+}
+
+pub type BadPoint = Far
+
+pub(out) fn mid(a: Point, b: Point) -> Point {
+    Point(x: (a.x + b.x) / 2.0, y: (a.y + b.y) / 2.0)
+}
+
+pub(out) fn near(p: Point) -> Point ! BadPoint {
+    if p.x > 1000.0 { fail BadPoint.Far }
+    p
+}

@@ -1,0 +1,3 @@
+$ kavach check
+error: workspace member `packages/prices` is in `members` twice (spec 10.14)
+  --> kavach.toml:2

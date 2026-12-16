@@ -1,0 +1,1 @@
+error: `totals` is not defined; did you mean `total`? To make a variable, write `let totals = …` (spec 1.4)

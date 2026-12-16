@@ -1,0 +1,6 @@
+// A file is closed at the end of a function with `defer`, as in Go.
+fn main() {
+    const name = "orders.txt"
+    defer close(name)
+    print(name)
+}

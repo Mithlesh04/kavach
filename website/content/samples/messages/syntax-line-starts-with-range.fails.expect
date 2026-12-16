@@ -1,0 +1,1 @@
+error: a line that starts with `..` doesn't continue the one before: write the range on one line (spec 1.1)

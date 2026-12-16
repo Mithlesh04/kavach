@@ -1,0 +1,1 @@
+error: Kavach has no `throw`: write `fail "not an even number"`, in a function that says it can fail, `! Error`, and `catch` after the call (spec 5)

@@ -1,0 +1,22 @@
+type Pump {
+    name: String<max: 16>
+    flow: Int32
+}
+
+fn label(n: Int32) -> String<max: 12> {
+    if n == 0 {
+        return "none"                  // a literal: given back as it is
+    }
+    `n{n}`                             // written into the caller's room
+}
+
+fn main() {
+    let line: String<max: 32> = "flow: "
+    let p = Pump(name: "main", flow: 3)
+    line += `{p.flow}`
+    print(line, line.is_full())        // flow: 3 false
+    p.name = `pump {label(p.flow)}`
+    print(p)                           // Pump(name: "pump n3", flow: 3)
+    print(p.name.starts_with("pump"))  // true
+    print(p.name[5:])                  // n3
+}

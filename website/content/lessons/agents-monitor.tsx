@@ -2,12 +2,13 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { H2, Note, P } from "./parts";
 
 const monitor = loadProject("agents/monitor", ["src/main.kav"]);
-const auditJson = loadProject("agents/audit-json.dry", ["src/main.kav"]);
+const auditJson = loadProject("agents/audit-json", ["src/main.kav"]);
 const otlpWrong = loadProject("agents/audit-otlp.fails", ["src/main.kav"]);
 
 // ---------- Monitoring Agents ----------
@@ -65,10 +66,12 @@ export const monitorDoc: LessonDoc = {
         A log shipper reads JSON without a parser written for it. With <C>Audit(format: AuditFormat.JsonLines)</C> in the
         agent&apos;s settings, each entry is one JSON object on a line of its own:
       </P>
-      <CodeBlock code={auditJson.files[0].code} file="src/main.kav" output={auditJson.output} />
+      <CodeBlock code={auditJson.files[0].code} file="src/main.kav" />
+      <Terminal session={auditJson.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Every entry has <C>time</C> (UTC), <C>agent</C>, <C>request</C>, <C>call</C>, <C>shown</C>, <C>verdict</C> and <C>result</C>. A refused call is there too, with the rule it broke.</li>
-        <li>An <C>ask</C> adds <C>model</C>, and in a real run <C>input_tokens</C> and <C>output_tokens</C>. A dry run, as here, has no token fields, and its verdict is <C>dry run</C>.</li>
+        <li>An <C>ask</C> adds <C>model</C>, <C>input_tokens</C> and <C>output_tokens</C>.</li>
+        <li>A dry run writes no log: it prints each entry to the error output instead, with the verdict <C>dry run</C>, no token fields and no <C>prev</C>.</li>
         <li>
           The last field is <C>prev</C>, the hash of the line before, so a changed line can be found. The program
           prints <C>…</C> for a hash that changes with the time.
@@ -77,9 +80,8 @@ export const monitorDoc: LessonDoc = {
         <li><C>Text</C> is the default format.</li>
       </ul>
       <P>
-        Before you trust a log, in either format, check it: <C>kavach audit verify agents/Support/audit.log</C> prints{" "}
-        <C>ok: 4 records, each following the one before</C> for this one. A line changed after it was written makes it
-        name the first record that breaks, and exit with code 1. See{" "}
+        Before you trust a log, in either format, check it with <C>kavach audit verify</C>, as above. A line changed
+        after it was written makes it name the first record that breaks, and exit with code 1. See{" "}
         <Link href="/docs/agents/audit-log/">Audit Log</Link>, which also shows how to sign each record.
       </P>
       <P>A log shipper (Vector, Fluent Bit, the OpenTelemetry Collector&apos;s file receiver) can carry the file on from there.</P>

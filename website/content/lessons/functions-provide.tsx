@@ -68,7 +68,7 @@ export const providedDoc: LessonDoc = {
         compile error. Whether an agent started inside a <C>provide</C> block sees its values is not decided.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={340} label="spec 3.12 · provided values" />
+        <SrcRef file={SPEC} line={397} label="spec 3.12 · provided values" />
         <SrcRef file="docs/decisions/0162-provided-values.md" label="decision 0162" />
         <SrcRef file="compiler/checker/src/provided.rs" line={19} symbol="fn provide" label="what can be provided" />
         <SrcRef file="compiler/checker/src/provided.rs" line={73} symbol="fn provided_read" label="current()" />

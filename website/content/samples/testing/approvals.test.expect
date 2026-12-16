@@ -1,0 +1,13 @@
+✓ test "a big refund needs finance"
+✗ test "an answer too many"
+    panic: the test used 1 of its 2 scripted approvals
+1 passed, 1 failed
+seed 7
+✓ FakePayments.refund  200 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  approvals.kav:8   FakePayments.refund
+Refunder   200 scenarios   ✓
+  ✓ approve Payments.refund when amount > 50 by "finance": 219 approved, 202 rejected, 207 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

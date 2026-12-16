@@ -1,0 +1,4 @@
+// Text in double quotes holds a quote, written `\"`.
+fn main() {
+    print("Anna said \"hello\"")
+}

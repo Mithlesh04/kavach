@@ -1,0 +1,14 @@
+type Code {
+    number: Int
+}
+
+fn check(n: Int) ! Error {
+    if n < 0 { fail "below zero" }
+    if n > 9 { fail Code(number: 404) }
+}
+
+fn main() {
+    for n in [-1, 5, 12] {
+        check(n) catch e => print(e)
+    }
+}

@@ -1,0 +1,20 @@
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    const other = try listener.accept()
+
+    const big = spawn conn.write("a".repeat(2_000_000).bytes())
+    const small = spawn conn.write("bbb".bytes())
+
+    let got = Bytes([])
+    while got.len() < 2_000_003 {
+        got += (try other.read()) ?? break
+    }
+    try big.wait()
+    try small.wait()
+    const text = got.text() ?? ""
+    print(`together: {text.contains("bbb")}`)
+    print(`the rest: {text.count('a')}`)
+}

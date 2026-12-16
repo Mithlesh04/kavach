@@ -1,0 +1,4 @@
+// An AI model is asked for a `Set`.
+fn main() {
+    print(ask<Set<String>>("Name three fruits") catch Set.of("apple"))
+}

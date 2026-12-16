@@ -1,1 +1,1 @@
-error: Kavach has no `def`: write `fn`, as in `fn total(xs: [Int]) -> Int` (spec 3.1)
+error: Kavach has no `def`: write `fn greet(name: …) -> …`, with a type for each `…`, such as `Int` or `String`; no `-> …` when it gives nothing back (spec 3.1)

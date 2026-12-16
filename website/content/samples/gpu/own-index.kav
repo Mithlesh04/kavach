@@ -1,0 +1,19 @@
+type Pair: Index<Int32, Float32> {
+    a: Float32
+    b: Float32
+
+    fn index(self, k: Int32) -> Float32
+        require k == 0 or k == 1
+    {
+        if k == 0 { self.a } else { self.b }
+    }
+}
+
+gpu fn larger(p: Pair) -> Float32 {
+    p[0].max(p[1])              // runs Pair's index, on the GPU too
+}
+
+fn main() {
+    const pairs = [Pair(a: 1.5, b: 4.0), Pair(a: 3.0, b: -2.0)]
+    print(pairs.map(larger))
+}

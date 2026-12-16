@@ -37,7 +37,7 @@ export const capacityDoc: LessonDoc = {
       </P>
       <Table header={written().header} rows={written().rows} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Room for all the entries is made at once, so filling it never stops to make room.</li>
+        <li>Room for all the entries is made at once, so filling it never stops to make room. A limit past 1,048,576 makes room for that many, and for more as it fills.</li>
         <li><C>is_full()</C> says whether it holds as many entries as its limit.</li>
         <li>Changing a key that is already in a dict, or adding a value a set already has, adds nothing, so it never panics.</li>
         <li>A limit is from 0 to 4,294,967,294 (2³² − 2); another is a compile error.</li>
@@ -74,7 +74,7 @@ export const capacityDoc: LessonDoc = {
       <H2>Which values keep the limit</H2>
       <P>
         The limit goes with the collection. A copy has it too (<C>let b = a</C>), and so does the collection after{" "}
-        <C>push</C>, <C>+=</C>, <C>add</C>, <C>remove</C>, <C>pop</C> or an item set in place. A new collection made
+        <C>push</C>, <C>insert</C>, <C>+=</C>, <C>add</C>, <C>remove</C>, <C>remove_many</C>, <C>pop</C> or an item set in place. A new collection made
         from it, as by <C>xs + ys</C>, <C>sort()</C>, <C>map</C>, <C>filter</C> or <C>keys()</C>, has no limit, and
         its type is the plain one:
       </P>
@@ -122,7 +122,7 @@ export const capacityDoc: LessonDoc = {
         <C>v</C>; it never fails, so it needs no <C>try</C>:
       </P>
       <Ex name="limits/fixed" />
-      <P><C>push</C>, <C>pop</C>, <C>remove</C> and <C>+=</C> would change how many items it holds, so they are compile errors:</P>
+      <P><C>push</C>, <C>insert</C>, <C>pop</C>, <C>remove</C>, <C>remove_many</C> and <C>+=</C> would change how many items it holds, so they are compile errors:</P>
       <Ex name="limits/fixed-push.fails" />
       <P>An index written as a number is checked while compiling:</P>
       <Ex name="limits/fixed-index.fails" />
@@ -147,6 +147,7 @@ export const capacityDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/capacity-mixed-and-nested.kav`} label="mixed and nested, tested" />
         <SrcRef file={`${TESTS}/a-fixed-length-list-is-filled.kav`} label="fixed length, tested" />
         <SrcRef file={`${TESTS}/a-fixed-length-list-has-no-push.kav`} label="no push, tested" />
+        <SrcRef file={`${TESTS}/a-fixed-length-list-has-no-remove-or-insert.kav`} label="no remove or insert, tested" />
       </div>
     </>
   ),

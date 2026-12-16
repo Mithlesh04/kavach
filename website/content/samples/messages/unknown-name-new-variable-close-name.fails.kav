@@ -1,0 +1,6 @@
+// A variable is given a value with no `let`, and its name is close to another.
+fn main() {
+    const total = 3
+    totals = total + 1
+    print(totals)
+}

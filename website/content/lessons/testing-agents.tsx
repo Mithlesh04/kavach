@@ -20,7 +20,7 @@ const VARIED: string[][] = [
   ["The agent", "A fresh one each time: no state file, no journal, its audit log kept in memory"],
   ["Capability calls", "Each call of the program's own capabilities gives a generated value or one of its declared errors"],
   ["AI answers", "`ask<T>` gives a generated `T`, so every answer the model could give is covered"],
-  ["Events", "1 to 8 events, each to one of the agent's handlers, with generated arguments"],
+  ["Events", "1 to 8 events, each to one of the agent's handlers, with generated arguments. The numbers in its `limit` and `approve` conditions are tried too, so `amount > 5_000` is reached with 5,001"],
   ["Time", "Before each event after the first, the clock moves on: not at all, 1 second, or just under or over a limit's window"],
   ["Approvals", "Each request is approved, rejected or timed out; a timed-out call is refused with `Denied`"],
 ];
@@ -28,8 +28,8 @@ const VARIED: string[][] = [
 /** The marks in the report, read from the samples on this page. */
 const MARKS: string[][] = [
   ["`✓`", "A rule held in every scenario", "`✓ every capability call is in the audit log`"],
-  ["`✗`", "A rule broke: the run fails, and the scenario's events are shown", "`✗ scenario 0: panicked (index 0 is out of range: the list has 0 items)`"],
-  ["`!`", "A finding: every rule held, but a reviewer should look", "`! Email.send fails after Payments.refund succeeded in 86 scenarios`"],
+  ["`✗`", "A rule broke: the run fails, and the scenario's events are shown", "`✗ scenario 1: panicked (index 0 is out of range: the list has 0 items)`"],
+  ["`!`", "A finding: every rule held, but a reviewer should look", "`! Email.send fails after Payments.refund succeeded in 91 scenarios`"],
 ];
 
 export const agentsInTestsDoc: LessonDoc = {

@@ -1,0 +1,20 @@
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = (n + 1) % 1000
+    }
+    n
+}
+
+fn work() -> Int ! Error {
+    const child = spawn spin()     // it only computes, and never ends
+    try child.wait()
+}
+
+fn main() {
+    const t = spawn work() within 50.ms
+    print(t.wait() catch e => {
+        print(e)
+        -1
+    })
+}

@@ -1,0 +1,9 @@
+// A record type is written with `struct`, as in C, Rust and Go.
+struct Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    print(Point(x: 1, y: 2))
+}

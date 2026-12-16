@@ -3,6 +3,7 @@ src/main.kav: no errors
 $ kavach run src/main.kav
 panic: `erf` is a C function (library "m"): it runs in native code, so run the program with `kavach run --native` or `kavach build` (spec 10.7)
   at src/main.kav:16
+  at src/main.kav:31
 $ kavach run --native src/main.kav
 50.0: better than 15.9% of students
 60.0: better than 50.0% of students

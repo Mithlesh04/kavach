@@ -1,0 +1,6 @@
+// An item is taken out with `removeAt`, as in Dart and Kotlin.
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    names.removeAt(0)
+    print(names)
+}

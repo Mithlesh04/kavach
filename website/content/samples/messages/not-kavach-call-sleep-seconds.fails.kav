@@ -1,0 +1,5 @@
+// A program waits with `sleep(2)`, as in Python.
+fn main() {
+    sleep(2)
+    print("ready")
+}

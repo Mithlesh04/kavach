@@ -33,7 +33,7 @@ export const recordsDoc: LessonDoc = {
   ),
   tryIt: {
     task: <>Declare a <C>Book</C> with a <C>title</C> and a number of <C>pages</C>, make one, and print its title.</>,
-    answer: <P><C>type Book {"{"} title: String  pages: Int {"}"}</C> (one field per line), then <C>const b = Book(title: &quot;Gitanjali&quot;, pages: 103)</C> and <C>print(b.title)</C>.</P>,
+    answer: <P><C>type Book {"{"} title: String  pages: Int {"}"}</C> (one field per line), then <C>const b = Book(title: &quot;Night Trains&quot;, pages: 103)</C> and <C>print(b.title)</C>.</P>,
   },
 };
 
@@ -78,6 +78,21 @@ export const methodsDoc: LessonDoc = {
         <li><C>r.area()</C> calls the method on <C>r</C>, which inside it is <C>self</C>.</li>
         <li>A function without <C>self</C>, like <C>square</C>, is called on the type: <C>Rect.square(4.0)</C>.</li>
       </ul>
+      <H2>self can&apos;t change</H2>
+      <P>
+        <C>self</C> is the caller&apos;s value, as a parameter is. So a method can&apos;t set its fields or call a
+        method that changes them:
+      </P>
+      <Ex name="types/method-self.fails" />
+      <P>Change a copy and give it back, and the caller puts it where it belongs:</P>
+      <Ex name="types/method-copy" />
+      <P>For one or two fields, <Link href="/docs/types/records/updating-with-with/">with</Link> makes the changed copy in one line.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/05-methods.md" label="spec 2.5 · self can't change" />
+        <SrcRef file="compiler/checker/src/changes.rs" line={74} symbol="can't change" label="the check" />
+        <SrcRef file="tests/conformance/02-types/a-method-cannot-change-self.kav" label="refused, tested" />
+        <SrcRef file="tests/conformance/02-types/a-method-gives-back-a-changed-copy.kav" label="a copy, tested" />
+      </div>
       <H2>Methods for any type</H2>
       <P><C>extend</C> adds methods to a type you didn&apos;t write, even a built-in one:</P>
       <Ex name="records/extend" />
@@ -165,7 +180,13 @@ export const declareUnionDoc: LessonDoc = {
         smaller sums, needs no wrapper type:
       </P>
       <Ex name="records/tree-union" />
-      <SrcRef file="docs/spec/02-types/06-unions.md" label="spec 2.6 · unions" />
+      <P>A variant is one of a union&apos;s values, not a type, so a parameter can&apos;t have it as its type. The message says what to write:</P>
+      <Ex name="types/variant-type.fails" />
+      <P><C>Shape only Circle</C> is a <C>Shape</C> that is surely a circle: see <Link href="/docs/types/types-made-from-other-types/#members-of-a-union">Types Made from Other Types</Link>.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/06-unions.md" label="spec 2.6 · unions" />
+        <SrcRef file="tests/conformance/02-types/a-variant-is-not-a-type.kav" label="not a type, tested" />
+      </div>
     </>
   ),
 };

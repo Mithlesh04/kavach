@@ -1,0 +1,5 @@
+// Text is filled up on the right with `padEnd`, as in JavaScript.
+fn main() {
+    const name = "Anna"
+    print(name.padEnd(10))
+}

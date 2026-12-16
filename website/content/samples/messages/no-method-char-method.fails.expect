@@ -1,0 +1,1 @@
+error: `Char` has no method `upper`: a `Char` is one character, not text: write `String(letter).upper()` (spec 2.1)

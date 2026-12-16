@@ -1,0 +1,1 @@
+error: this always panics: text of 9 bytes doesn't fit String<max: 8> (spec 2.1)

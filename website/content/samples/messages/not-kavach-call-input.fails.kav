@@ -1,0 +1,5 @@
+// A line is read with `input()`, as in Python.
+fn main() {
+    const name = input("Your name? ")
+    print(name)
+}

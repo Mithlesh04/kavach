@@ -1,0 +1,1 @@
+error: `sort` sorts the smallest first: write `prices.sort()[::-1]` for the largest first (spec 2.19)

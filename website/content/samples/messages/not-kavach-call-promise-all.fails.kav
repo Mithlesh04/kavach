@@ -1,0 +1,5 @@
+// Several calls are waited for with `Promise.all`, as in JavaScript.
+fn main() {
+    const pages = ["home", "shop"]
+    print(Promise.all(pages))
+}

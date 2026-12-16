@@ -1,0 +1,1 @@
+error: an empty dict is written `{:}`: `{}` is a block with nothing in it (spec 2.2)

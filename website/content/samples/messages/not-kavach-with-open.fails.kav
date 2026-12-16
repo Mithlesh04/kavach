@@ -1,0 +1,5 @@
+// A file is opened in a `with` block, as in Python.
+fn main() {
+    with open("names.txt") as f:
+        print(f.read())
+}

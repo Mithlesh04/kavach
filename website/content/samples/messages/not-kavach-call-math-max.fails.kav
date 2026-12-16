@@ -1,0 +1,6 @@
+// The larger of two numbers is asked for with `Math.max`, as in JavaScript.
+fn main() {
+    const a = 3
+    const b = 8
+    print(Math.max(a, b))
+}

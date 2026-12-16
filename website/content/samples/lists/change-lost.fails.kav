@@ -1,0 +1,6 @@
+fn numbers() -> [Int] { [1, 2] }
+
+fn main() {
+    numbers().push(3)
+    print(numbers())
+}

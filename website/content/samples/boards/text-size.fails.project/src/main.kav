@@ -1,0 +1,7 @@
+fn label(n: Int32) -> String {
+    `pump {n}`
+}
+
+fn main() {
+    print(label(3))
+}

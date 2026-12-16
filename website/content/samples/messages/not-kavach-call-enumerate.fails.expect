@@ -1,0 +1,1 @@
+error: Kavach has no `enumerate`: write `for (i, x) in names.enumerate()` (spec 2.2)

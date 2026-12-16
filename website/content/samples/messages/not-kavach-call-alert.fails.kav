@@ -1,0 +1,5 @@
+// A message is shown with `alert`, as in a browser.
+fn main() {
+    const name = "Omar"
+    alert(name)
+}

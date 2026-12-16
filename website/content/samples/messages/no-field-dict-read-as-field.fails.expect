@@ -1,0 +1,1 @@
+error: `{String: String}` has no field `name`: a dict's value is read by its key, `user["name"]` (spec 2.2). To read it as a field, make a record, `(name: …)`, not a dict (spec 2.14)

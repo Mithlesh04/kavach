@@ -1,0 +1,2 @@
+Tensor(shape: [4], items: [2, 4, 6, 8])
+panic: integer overflow: 2 * 2000000000 doesn't fit in Int32

@@ -1,0 +1,7 @@
+extern c "shop" {
+    fn print(code: Int32)
+}
+
+fn main() uses Foreign {
+    unsafe { print(1) }
+}

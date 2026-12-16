@@ -1,0 +1,1 @@
+error: `==` on a stream needs every item: compare `ns.to_list()` to keep them all in memory (spec 2.22)

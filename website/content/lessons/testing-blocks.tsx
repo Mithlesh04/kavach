@@ -94,7 +94,7 @@ export const testBlocksDoc: LessonDoc = {
       <Ex name="testing/test-uses.test" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock and seeds the numbers.</li>
-        <li>A test can also hand in its own implementation of a capability: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>.</li>
+        <li>A test can also hand in its own implementation of a capability the program declares: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>. It answers the calls of the test and of the tasks it spawns. An agent keeps the implementations it was started with.</li>
       </ul>
       <P>
         <C>with Net = fake</C>, <C>with Env = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
@@ -107,20 +107,20 @@ export const testBlocksDoc: LessonDoc = {
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The clipboard is a fake in memory, empty at the start: see <Link href="/docs/standard-library/clipboard/#in-tests">Clipboard</Link>.</li>
-        <li>Windows are in memory and get no events: <C>events()</C> gives <C>[]</C>. Dialogs cancel, <C>app.keep_awake</C> does nothing and <C>app.notify</C> shows nothing. There are no gamepads.</li>
+        <li>Windows are in memory and get no events: <C>events()</C> gives <C>[]</C>. Dialogs cancel, <C>app.keep_awake</C> does nothing and <C>app.notify</C> shows nothing. The only gamepads are those its scripted events connect.</li>
         <li>No serial port is connected: <C>devices.serial_ports()</C> gives <C>[]</C>, and <C>open_serial</C> fails with <C>NotFound</C>.</li>
         <li>There is no sound device: <C>play</C>, <C>voice</C>, <C>stream</C>, <C>listen</C> and <C>record</C> fail with <C>AudioError.Unavailable</C>. Sounds are still made and read as usual.</li>
         <li>The system&apos;s secret store is in memory, and empty at the start.</li>
-        <li>Writing <C>with Window = fake</C> or <C>with Input = fake</C> changes nothing, but <C>fake(events: [...])</C> still chooses a window&apos;s events: see <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
+        <li>Writing <C>with Window = fake</C> or <C>with Input = fake</C> changes nothing, but <C>fake(events: [...])</C> and <C>fake(frames: [...])</C> still choose a window&apos;s events: see <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>
       </ul>
       <P>
         Real devices are tried only by running a program. <C>ask</C> is the other way round: in a <C>test</C> block
-        it gets generated answers, as in a generated test, so a test never calls a model by chance. A test that means
-        to call the real model says <C>with Ai = real</C>. Only <C>Ai</C> takes <C>real</C>:
+        it gets generated answers, as in a generated test, so a test never calls a model by chance. Only <C>Ai</C> takes{" "}
+        <C>real</C> (<Link href="#asking-a-real-model">below</Link>):
       </P>
       <Ex name="testing/real-disk.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={33} label="spec 11.8 · devices are fake" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · devices are fake" />
         <SrcRef file="tests/conformance/11-testing/tests-use-nothing-unless-given.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav" label="fake disk, tested" />
         <SrcRef file="tests/conformance/11-testing/a-test-block-gets-the-fake-clipboard.kav" label="fake clipboard, tested" />
@@ -138,15 +138,48 @@ export const testBlocksDoc: LessonDoc = {
       <Ex name="testing/ai-answers.test" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>An answer must be a valid <C>T</C> of its <C>ask</C>, checked as a model&apos;s answer is. One that isn&apos;t is a panic that names the answer and the type.</li>
+        <li>An <Link href="/docs/agents/ask/usage-and-cost/"><C>ai.ask_full</C></Link> takes the next answer too, as its <C>value</C>.</li>
         <li><C>Window</C>, <C>System</C> and <C>Ai</C> are the only fakes that take arguments.</li>
       </ul>
       <P>An <C>ask</C> after the last answer is a panic, so the test fails:</P>
       <Ex name="testing/ai-answers-out.test" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · scripted answers" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={38} label="spec 11.8 · scripted answers" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-gives-scripted-answers.kav" label="tested" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-answers-must-fit.kav" label="must fit, tested" />
         <SrcRef file="tests/conformance/11-testing/ai-fake-answers-run-out.kav" label="running out, tested" />
+      </div>
+      <H2>Asking a real model</H2>
+      <P>
+        A test that asks the real model says <C>with Ai = real</C>. It costs money, so <C>kavach test</C> skips it and
+        says how to run it. Nothing in it runs:
+      </P>
+      <Ex name="testing/real-ai-skipped.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>kavach test --real-ai</C> runs these tests too. <C>--test &quot;name&quot;</C> needs the flag as well.</li>
+        <li>A skipped test neither passed nor failed, and the exit code ignores it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={37} label="spec 11.8 · --real-ai" />
+        <SrcRef file="tests/conformance/11-testing/a-test-asking-a-real-model-is-skipped.kav" label="tested" />
+      </div>
+      <H2>Answering approvals</H2>
+      <P>
+        An agent&apos;s <Link href="/docs/agents/agents/approve/">approve</Link> asks a person. A test answers for them
+        with <C>approvals: [yes, no]</C>, written last, right before the body. Each request takes the next answer:{" "}
+        <C>yes</C> approves it, and <C>no</C> refuses the call with <C>Denied</C>:
+      </P>
+      <Ex name="testing/approvals.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The second test gave one answer too many, so it fails. It also fails when a request comes after the last answer.</li>
+        <li>A call that needs two roles takes two answers.</li>
+        <li>Without <C>approvals:</C> there is no one to ask, so the call is refused.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={39} label="spec 11.8 · approvals" />
+        <SrcRef file="tests/conformance/11-testing/approvals-are-answered-in-order.kav" label="tested" />
+        <SrcRef file="tests/conformance/11-testing/approvals-left-unused-fail-the-test.kav" label="answers left, tested" />
+        <SrcRef file="tests/conformance/11-testing/approvals-that-run-out-fail-the-test.kav" label="answers run out, tested" />
       </div>
       <H2>A test ends with its tasks</H2>
       <P>
@@ -183,7 +216,7 @@ export const testBlocksDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · test blocks" />
-        <SrcRef file="compiler/interp/src/run.rs" line={233} symbol="Flow::Return" label="return passes" />
+        <SrcRef file="compiler/interp/src/run.rs" line={303} symbol="Flow::Return" label="return passes" />
         <SrcRef file="tests/conformance/11-testing/a-test-that-returns-has-passed.kav" label="tested" />
       </div>
       <H2>Where test blocks go</H2>
@@ -196,7 +229,8 @@ export const testBlocksDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>orders.test.kav</C> is part of the module <C>orders</C>: it uses the private <C>fee</C>, with no <C>use</C>.</li>
         <li><C>kavach run</C> leaves the tests out; <C>kavach test</C> runs them with the examples and the generated tests.</li>
-        <li>A story across many modules goes in the project&apos;s <C>tests/</C> folder instead, and a test block may also sit in the file it tests.</li>
+        <li>A story across many modules goes in the project&apos;s <C>tests/</C> folder instead. It names the modules as they name each other: <C>{"use orders.{Order, total_paid}"}</C>. A test block may also sit in the file it tests.</li>
+        <li>A test&apos;s name is text in quotes or backticks, shown as it is written: a <C>{"{…}"}</C> in it is not filled in.</li>
         <li>A test file must be named after a module beside it. Otherwise it is an error that says so:</li>
       </ul>
       <Files name="testing/orphan.fails" first={["src/invoice.test.kav"]} outcome="refused" />

@@ -1,0 +1,11 @@
+fn price(of: [Int], at: Int) -> Int {
+    of[at]
+}
+
+fn total(prices: [Int]) -> Int {
+    price(prices, 0) + price(prices, 3)
+}
+
+fn main() {
+    print(total([4, 5]))
+}

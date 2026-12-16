@@ -1,0 +1,1 @@
+error: `print` could be the C function this file declares, or Kavach's built-in one: for C's, write `use board` and `board.print(…)`; call Kavach's from another file (spec 1.15)

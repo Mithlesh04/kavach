@@ -1,0 +1,1 @@
+error: Kavach has no `Math.E`: write `math.e`, with `use std.math` (spec 14.5)

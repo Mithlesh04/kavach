@@ -1,0 +1,1 @@
+error: this always breaks `invariant balance >= 0` of `Account`, from its known fields: `balance` is -5 (spec 7.7)

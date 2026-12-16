@@ -1,0 +1,1 @@
+error: Kavach has no `JSON.stringify`: write `json.stringify(prices)`, with `use std.json` (spec 2.12)

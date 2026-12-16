@@ -268,7 +268,7 @@ export const fsNarrowDoc: LessonDoc = {
       <Ex name="agents/cap-folder-value.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={82} label="spec 8.1 · narrower file access" />
-        <SrcRef file="compiler/parser/src/fns.rs" line={224} symbol="fn uses_clause" label="where the folder is read" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={280} symbol="fn uses_clause" label="where the folder is read" />
         <SrcRef file="tests/conformance/08-capabilities/file-folders-are-written-in-the-code.kav" label="written in the code, tested" />
       </div>
     </>
@@ -306,7 +306,7 @@ export const netNarrowDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={113} label="spec 8.1 · narrower network access" />
         <SrcRef file="stdlib/net/net.kav" line={13} symbol="pub type NetError" label="std.net: NetError.Denied" />
-        <SrcRef file="compiler/parser/src/fns.rs" line={304} symbol="fn net_scope" label="where host and port are read" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={360} symbol="fn net_scope" label="where host and port are read" />
         <SrcRef file="runtime/core/src/fs_scope.rs" line={232} symbol="pub fn may_reach" label="the check" />
         <SrcRef file="runtime/native/src/rt_scopes.rs" line={88} symbol="fn may_reach" label="in native code" />
       </div>
@@ -381,6 +381,22 @@ export const implementCapDoc: LessonDoc = {
         A real payments implementation would need <C>Net</C> to reach the bank. An agent is granted a capability
         whole (<C>can Payments</C>) or one method at a time (<C>can Inbox.read</C>).
       </P>
+      <H2>It keeps the whole promise</H2>
+      <P>
+        An implementation has each of the capability&apos;s methods, with the same parameters, value and error. One left
+        out, or one that differs, is a compile error:
+      </P>
+      <Ex name="agents/own-missing-method.fails" />
+      <P>
+        Two things are its own. Its <C>uses</C> may differ, as with <C>./inbox</C> above. And a method that never fails
+        may leave out its error. The call can still be refused by a limit:
+      </P>
+      <Ex name="agents/own-never-fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/02-declaring-capabilities.md" line={29} symbol="An implementation keeps the promise" label="spec 8.2 · implementations" />
+        <SrcRef file="tests/conformance/08-capabilities/implementations-have-every-method.kav" label="every method, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/implementations-match-the-capabilitys-methods.kav" label="same methods, tested" />
+      </div>
     </>
   ),
 };

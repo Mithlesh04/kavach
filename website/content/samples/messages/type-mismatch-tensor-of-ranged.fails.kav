@@ -1,0 +1,8 @@
+// A tensor's items have a range.
+use std.tensor
+
+fn total(t: Tensor<Int<range: 0..10>>) -> Int {
+    t.len()
+}
+
+print(total(tensor.of([1, 2])))

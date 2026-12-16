@@ -1,0 +1,6 @@
+// A character is given where text goes.
+fn greet(name: String) {
+    print(`Hello, {name}`)
+}
+
+greet("Anna"[0])

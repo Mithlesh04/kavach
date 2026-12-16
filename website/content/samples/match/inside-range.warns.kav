@@ -1,0 +1,11 @@
+fn label(n: Int) -> String {
+    match n {
+        1..=9 => "one digit",
+        5 => "five",
+        _ => "more",
+    }
+}
+
+fn main() {
+    print(label(5))
+}

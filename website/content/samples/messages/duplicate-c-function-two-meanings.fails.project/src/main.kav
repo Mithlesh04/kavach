@@ -1,0 +1,6 @@
+use board
+
+fn main() uses Foreign {
+    board.hello()
+    unsafe { board.print(2) }
+}

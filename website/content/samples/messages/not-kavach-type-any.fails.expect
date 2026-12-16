@@ -1,0 +1,1 @@
+error: `any` is not a Kavach type: name the types it can be, as in `String | Int` (spec 2.6), or write `Json` for data of any shape (2.12), or `Unknown` (2.23)

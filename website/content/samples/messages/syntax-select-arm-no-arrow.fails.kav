@@ -1,0 +1,8 @@
+// An arm of a `select` has no `=>` after its wait.
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        Taken.Item(n) = receive.take() { print(n) }
+    }
+}

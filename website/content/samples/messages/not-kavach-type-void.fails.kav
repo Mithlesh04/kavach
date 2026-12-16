@@ -1,0 +1,8 @@
+// A function says it gives `void`, as in Java or TypeScript.
+fn greet(name: String) -> void {
+    print(`Hello, {name}`)
+}
+
+fn main() {
+    greet("Liam")
+}

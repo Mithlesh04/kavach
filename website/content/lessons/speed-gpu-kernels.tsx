@@ -34,7 +34,7 @@ export const gpuKernelsDoc: LessonDoc = {
       <ul className={list}>
         <li>A list any GPU call used (a <C>map</C>, <C>filter</C> or slice, a <C>gpu.run</C>, a draw&apos;s vertices, instances, indices or commands, or a list its shared value holds) stays in GPU memory until its last holder ends. Its type stays <C>[T]</C>.</li>
         <li>It is copied back once, at the first CPU read of its items after a GPU call changed it. <C>xs.len()</C> reads no items, so it copies nothing.</li>
-        <li>Setting items, <C>xs[i] = v</C> or <C>xs[a:b] = ys</C>, sends only those items. A change of length (<C>push</C>, <C>pop</C>) copies it back first if it must, and the next GPU use sends it whole.</li>
+        <li>Setting items, <C>xs[i] = v</C> or <C>xs[a:b] = ys</C>, sends only those items. A change of length (<C>push</C>, <C>insert</C>, <C>pop</C>, <C>remove</C>) copies it back first if it must, and the next GPU use sends it whole.</li>
         <li>When GPU memory runs out, the list used longest ago leaves it, copied back first if the CPU has no copy.</li>
         <li>Keeping GPU memory needs no capability, as a <C>map</C> needs none.</li>
         <li>A list one task kept stays kept in the task that gets it, as a task&apos;s value or through a channel. So a task that loads a level draws each mesh once, into a small canvas, and the frames that draw it then send nothing. Not built yet in an LLVM build&apos;s tasks that run at once on several cores, which get copies: there a copy is sent again at its first draw.</li>

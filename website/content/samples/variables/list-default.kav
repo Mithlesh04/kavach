@@ -1,0 +1,17 @@
+type Point {
+    x: Int
+    y: Int
+}
+
+fn find(n: Int) -> Point? {
+    if n > 0 { Point(x: n, y: n * 2) } else { none }
+}
+
+fn main() {
+    const sizes: [Int?] = [4, none]
+    const [first = 1, second = 2, third = 3] = sizes
+    print(first, second, third)
+    if let Point(x, y) = find(3) {
+        print(x + y)
+    }
+}

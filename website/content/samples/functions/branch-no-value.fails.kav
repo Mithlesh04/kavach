@@ -1,0 +1,11 @@
+fn size(n: Int) -> String {
+    if n > 9 {
+        const text = `big: {n}`
+    } else {
+        "small"
+    }
+}
+
+fn main() {
+    print(size(12))
+}

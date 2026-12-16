@@ -1,0 +1,1 @@
+error: Kavach has no `sleep`: write `time.sleep(500.ms)`, or `2.seconds`, with `use std.time` (spec 14.4)

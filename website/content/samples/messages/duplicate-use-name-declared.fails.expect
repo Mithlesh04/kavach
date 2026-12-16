@@ -1,0 +1,1 @@
+error: `total` is already declared in this file: rename one of them, or write `use orders.total as orders_total` (spec 1.15)

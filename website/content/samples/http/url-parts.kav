@@ -1,0 +1,15 @@
+use std.http
+
+fn main() ! Error {
+    const url = try http.parse_url("https://shop.example/search?q=green+soda&page=2#top")
+    print(`{url.scheme} | {url.host} | {url.port} | {url.path} | {url.fragment}`)
+    for p in url.query {
+        print(`{p.name} = {p.value}`)
+    }
+    const next = url with { query: [Param(name: "q", value: "soda & ice"), Param(name: "page", value: "3")], fragment: "" }
+    print(next.text())
+    match http.parse_url("ftp://shop.example/") {
+        ok(u) => print(u),
+        err(e) => print(e),
+    }
+}

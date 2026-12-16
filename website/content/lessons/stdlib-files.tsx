@@ -196,6 +196,7 @@ export const writingDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Only names of exactly that form are removed: <C>.notes.txt.tmp</C> stays, and nothing else in the folder is touched.</li>
         <li>A write in progress keeps its temporary file locked, so a write in another program never removes it.</li>
+        <li><C>fs.copy</C> and <C>fs.copy_all</C> write each file this way too, so a copy that fails leaves the old file as it was.</li>
       </ul>
       <SrcRef file="tests/conformance/14-standard-library/fs-writes-cut-short-are-cleaned-up.kav" label="cleaned up, tested" />
       <H2>Piece by piece</H2>
@@ -207,6 +208,7 @@ export const writingDoc: LessonDoc = {
       <ModuleTable file="03-fs.md" number="14.3" first="Function or method" heading="Writing a file piece by piece" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>After <C>finish</C>, <C>write</C> fails with <C>Failed(path, &quot;finished&quot;)</C>, as the last line shows, and <C>finish</C> gives the same count again.</li>
+        <li>Never open a writer on the file you are reading: it is emptied at once. Write another name, then rename it.</li>
         <li>It needs <C>Fs.write</C>, and with <C>uses Fs(&quot;…&quot;)</C> the path must be inside its folders, as for every file operation.</li>
       </ul>
       <P>A writer let go before <C>finish</C> closes its file and deletes it, so an upload cut short leaves nothing behind:</P>
@@ -253,6 +255,25 @@ export const foldersDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/fs-info-and-permissions.kav" label="tested" />
         <SrcRef file="tests/conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav" label="both paths inside the folder, tested" />
+      </div>
+      <H2>When the two paths meet</H2>
+      <P>
+        <C>fs.copy</C>, <C>fs.copy_all</C> and <C>fs.rename</C> never lose the file they are given. A call that would
+        fails, with the same error on every system, and names the path at fault:
+      </P>
+      <Ex name="files/two-paths" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Two paths are the same file in any spelling, through a link too, and in another case on Windows and macOS.</li>
+        <li>A file already at the new path is replaced, as the last call shows. One the program may not write, such as a read-only one, is kept: <C>fs.copy</C> fails with <C>Denied</C>.</li>
+        <li>A folder can&apos;t replace a folder that holds something: <C>fs.rename</C> fails with <C>NotEmpty</C>.</li>
+        <li>When the new path is a link, <C>fs.copy</C> writes the file it leads to, and <C>fs.rename</C> replaces the link itself.</li>
+        <li>Renaming <C>a.txt</C> to <C>A.txt</C> changes the name&apos;s case on every system.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={265} symbol="Two paths that meet" label="spec 14.3 · two paths that meet" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-copy-onto-itself-fails-and-keeps-the-file.kav" label="onto itself, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-rename-of-a-folder-onto-a-file-fails.kav" label="a folder onto a file, tested" />
+        <SrcRef file="tests/conformance/14-standard-library/fs-errors-name-the-folder-in-the-way.kav" label="a folder in the way, tested" />
       </div>
       <H2>Copying a whole folder</H2>
       <P>
@@ -405,6 +426,7 @@ export const argumentsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A value may follow its option or be joined to it with <C>=</C>: <C>--limit 5</C> and <C>--limit=5</C> are the same.</li>
         <li>An option given twice keeps the last value.</li>
+        <li>A value that doesn&apos;t fit its field&apos;s type gives a <C>CliError</C> that names the option, as the last run shows. So does one out of the type&apos;s range, such as 300 for a <C>UInt8</C>.</li>
         <li>Every argument is an option. One that doesn&apos;t start with <C>--</C> is an error: there are no positional arguments.</li>
       </ul>
       <SrcRef file="docs/spec/14-standard-library/06-io-and-cli.md" label="spec 14.6 · parsing arguments" />

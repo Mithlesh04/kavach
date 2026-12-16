@@ -168,6 +168,21 @@ export const jsonDoc: LessonDoc = {
       <Limits id="json" />
       <P>A call may lower a limit too, for a document that should be flat:</P>
       <Ex name="json/flat" />
+      <H2>A big array, item by item</H2>
+      <P>
+        <C>json.items&lt;T&gt;(source)</C> reads a JSON array from a{" "}
+        <Link href="/docs/collections/streams/">stream</Link> of bytes, such as a file&apos;s <C>fs.chunks</C>, and
+        gives its items one at a time. Only the item being read is in memory, so the array may be of any size. The
+        limits above hold for each item. Here the text comes in two pieces, cut in the middle of a word:
+      </P>
+      <Ex name="json/items" />
+      <P>An item that isn&apos;t a <C>T</C>, or text that isn&apos;t one array, fails with a <C>JsonError</C> when the reading gets there, after the items before it were given.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/12-json.md" line={242} symbol="An array read item by item" label="spec 2.12 · item by item" />
+        <SrcRef file="compiler/interp/src/json_items.rs" line={34} symbol="fn json_items" label="in the interpreter" />
+        <SrcRef file="tests/conformance/02-types/json-items-read-an-array-item-by-item.kav" label="tested" />
+        <SrcRef file="tests/conformance/02-types/json-items-broken-text-goes-to-the-statements-catch.kav" label="broken text, tested" />
+      </div>
       <H2>Comments, for configuration files</H2>
       <P>
         <C>json.parse</C> reads standard JSON (RFC 8259). Configuration files are often written with comments and a

@@ -1,0 +1,12 @@
+// A `finally` block holds what always runs, as in Java and Python.
+fn load() -> Int ! Error {
+    3
+}
+
+fn main() {
+    try {
+        print(load())
+    } finally {
+        print("done")
+    }
+}

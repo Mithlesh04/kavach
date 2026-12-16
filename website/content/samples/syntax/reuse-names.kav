@@ -1,0 +1,23 @@
+type Task {
+    title: String
+    test: Bool = false
+}
+
+fn switch(lamp: Int) -> String { `lamp {lamp} is on` }
+
+fn show(task: Task) -> String { task.title }
+
+fn total(on: Int, model: Int) -> Int { on + model }
+
+fn main() {
+    const env = "test"
+    let select = 2
+    select += 1
+    print(env, select)
+    print(show(Task(title: "buy soda")))
+    print(switch(2))
+    print(total(1, model: 2))
+    for select in ["inner"] {
+        print(select)
+    }
+}

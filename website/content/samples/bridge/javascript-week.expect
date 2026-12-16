@@ -1,0 +1,36 @@
+$ kavach check
+error: Kavach writes a line with `print(x)`: `console.log`, `println`, `printf`, `fmt.Println`, `System.out.println` and `Console.WriteLine` are other languages' (spec 1.10)
+ --> src/main.kav:3:5
+  |
+3 |     console.log(prices.length)
+  |     ^^^^^^^
+
+error: `[Int]` has no field `length`: Kavach's is the method `len()`
+ --> src/main.kav:3:24
+  |
+3 |     console.log(prices.length)
+  |                        ^^^^^^
+
+error: Kavach has no `Math.max`: write `3.max(5)` (spec 14.2)
+ --> src/main.kav:4:11
+  |
+4 |     print(Math.max(3, 5))
+  |           ^^^^^^^^
+
+error: Kavach has no `JSON.stringify`: write `json.stringify(prices)`, with `use std.json` (spec 2.12)
+ --> src/main.kav:5:11
+  |
+5 |     print(JSON.stringify(prices))
+  |           ^^^^^^^^^^^^^^
+
+error: Kavach has no `parseInt`: write `Int("42") catch 0`, as text may hold no number (spec 2.1)
+ --> src/main.kav:6:11
+  |
+6 |     print(parseInt("42"))
+  |           ^^^^^^^^
+
+error: Kavach has no `setTimeout`: write `time.sleep(100.ms)`, and after it what to do then, with `use std.time`. `try time.after(100.ms, f).wait()` does the same in a task (spec 14.4)
+ --> src/main.kav:7:5
+  |
+7 |     setTimeout(() => print("done"), 100)
+  |     ^^^^^^^^^^

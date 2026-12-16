@@ -1,0 +1,12 @@
+// A method reads its own fields through `this`, as in JavaScript and Java.
+type Account {
+    balance: Int
+
+    fn doubled(self) -> Int {
+        this.balance * 2
+    }
+}
+
+fn main() {
+    print(Account(balance: 5).doubled())
+}

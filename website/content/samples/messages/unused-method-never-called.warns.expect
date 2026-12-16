@@ -1,0 +1,2 @@
+warning: `Cart.count` is never called: remove it, or start its name with `_` if that is on purpose
+Cart(items: [])

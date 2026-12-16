@@ -1,0 +1,11 @@
+// A value's type is asked with `instanceof`, as in JavaScript and Java.
+type Circle { radius: Float }
+type Square { side: Float }
+type Shape = Circle | Square
+
+fn main() {
+    const x: Shape = Circle(radius: 1.0)
+    if x instanceof Circle {
+        print("a circle")
+    }
+}

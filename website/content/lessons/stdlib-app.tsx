@@ -104,6 +104,7 @@ export const appDoc: LessonDoc = {
       <AppTable n={1} first="app.open_file" />
       <Ex name="app/dialog-needs-window.fails" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Only the task that shows a dialog waits. The program&apos;s other tasks go on, and its windows keep drawing.</li>
         <li>A dialog gives a path the person chose; reading or writing it still needs <C>Fs</C>.</li>
         <li>On a machine with no screen, a dialog gives <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
         <li>Under <C>kavach test</C>, with <C>Window</C> faked, a dialog shows nothing and the person cancels: it gives <C>none</C>, or <C>false</C> for <C>confirm</C>. See <Link href="/docs/errors/testing/windows-in-tests/">Windows in tests</Link>.</li>

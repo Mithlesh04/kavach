@@ -1,0 +1,24 @@
+use std.http
+
+/// Two events, then one more when the client comes back, then no more.
+fn feed(r: Request) -> Response {
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    const after = r.header("last-event-id") ?? "nothing"
+    print(`(asked for events after {after})`)
+    match after {
+        "nothing" => Response(status: 200, headers: [kind], body: `retry: 20\nid: 1\ndata: soda in\n\nid: 2\ndata: muffin in\n\n`.bytes()),
+        "2" => Response(status: 200, headers: [kind], body: `id: 3\nevent: sold-out\ndata: soda\n\n`.bytes()),
+        _ => Response(status: 204, headers: [], body: Bytes([])),
+    }
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const news = try http.event_source(s.url)
+        while true {
+            const e = (try news.next()) ?? break
+            print(`{e.event}: {e.data}`)
+        }
+        print("no more events")
+    })
+}

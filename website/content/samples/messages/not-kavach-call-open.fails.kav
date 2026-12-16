@@ -1,0 +1,5 @@
+// A file is opened with `open`, as in Python.
+fn main() {
+    const file = open("names.txt")
+    print(file)
+}

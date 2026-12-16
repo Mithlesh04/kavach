@@ -1,0 +1,6 @@
+// A variable starts as `{}`, as an empty dict does in JavaScript and Python.
+fn main() {
+    let ages = {}
+    ages["Anna"] = 31
+    print(ages)
+}

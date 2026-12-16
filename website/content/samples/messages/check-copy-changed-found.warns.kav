@@ -1,0 +1,10 @@
+// A found item is a copy, and the copy is changed, so the list stays as it was.
+type Todo {
+    title: String
+    done: Bool
+}
+
+let todos = [Todo(title: "Buy soda", done: false)]
+let todo = todos.find(t => t.title == "Buy soda") ?? Todo(title: "", done: false)
+todo.done = true
+print(todos)

@@ -1,0 +1,5 @@
+// A value's type is asked with `isinstance`, as in Python.
+fn main() {
+    const x: String | Int = 3
+    print(isinstance(x, Int))
+}

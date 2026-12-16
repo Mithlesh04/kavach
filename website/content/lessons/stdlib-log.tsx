@@ -36,6 +36,11 @@ export const loggingDoc: LessonDoc = {
       <CodeBlock code={levels.files[0].code} file="kavach.toml" lang="toml" />
       <CodeBlock code={levels.files[1].code} file="src/main.kav" output={levels.output} />
       <P>The same settings send lines to a file, which starts a new one at a size you choose, or to an OpenTelemetry collector. See <Link href="/docs/tools/settings/">Settings</Link>.</P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>keep</C>, how many older files stay, is 1 or more: 0 is an error in <C>kavach.toml</C>.</li>
+        <li>A log file that can&apos;t be opened stops the program at the first event, with a panic that names the file, so a program never runs without the log you asked for.</li>
+        <li>A line that can&apos;t be written later, as on a full disk, is dropped, and the program goes on.</li>
+      </ul>
       <H2>No capability needed</H2>
       <Ex name="logging/no-uses" />
       <P>

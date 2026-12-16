@@ -1,0 +1,1 @@
+error: `take` has no body here, so its contract would never be checked: write it on each `take` that implements this one (spec 7.8)

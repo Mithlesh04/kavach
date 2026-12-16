@@ -1,0 +1,18 @@
+agent Counter {
+    can Console
+    on add(n: Int) -> Int {
+        print(`counting {n}`)
+        n + 1
+    }
+}
+
+/// Any function can be handed a running agent: its type is its name.
+fn serve(bot: Counter, orders: [Int]) ! Error {
+    for n in orders {
+        print(try bot.add(n))
+    }
+}
+
+fn main() ! Error {
+    try serve(Counter.start(), [3, 7])
+}

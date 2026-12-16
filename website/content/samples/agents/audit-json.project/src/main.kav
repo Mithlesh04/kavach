@@ -1,0 +1,39 @@
+use std.fs
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+type Bank: Payments {
+    fn refund(self, order: Int, amount: Int) ! PayError {
+        print(`refunded {amount} on order {order}`)
+    }
+}
+
+agent Support {
+    settings AgentSettings(audit: Audit(format: AuditFormat.JsonLines))
+    can Payments.refund
+
+    limit Payments.refund {
+        amount <= 500
+    }
+
+    on handle(order: Int, amount: Int) ! Error {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() ! Error {
+    const bot = Support.start(Payments: Bank())
+    try bot.handle(7, 40)
+    bot.handle(8, 900) catch e => print(`refused: {e}`)
+    for line in try fs.lines("agents/Support/audit.log") {
+        // The time changes every run, and so does the hash that covers it:
+        // both are cut out here.
+        const hash = line[line.len() - 66:line.len() - 2]
+        const end = if hash == "0".repeat(64) { hash } else { "…" }
+        print(`{line[:9]}…{line[29:line.len() - 66]}{end}"}`)
+    }
+}

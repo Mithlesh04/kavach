@@ -1,0 +1,16 @@
+use std.json
+
+type User {
+    name: String
+    nick: String?
+}
+
+type Changes = partial User
+
+fn main() {
+    let changes: Changes = ()            // every field left out
+    print(changes, changes.has(nick))
+    changes.nick = "ann"
+    print(changes)
+    print(json.stringify(changes))
+}

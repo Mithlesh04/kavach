@@ -1,0 +1,5 @@
+// JSON text is read with `JSON.parse`, as in JavaScript.
+fn main() {
+    const text = "[1, 2]"
+    print(JSON.parse(text))
+}

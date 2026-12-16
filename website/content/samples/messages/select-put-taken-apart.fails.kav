@@ -1,0 +1,8 @@
+// A `select` arm that puts a value has a name and `=` in front, as if it gave one.
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    select {
+        sent = send.put(1) => print(sent),
+    }
+    print(receive.take())
+}

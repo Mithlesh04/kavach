@@ -1,0 +1,17 @@
+use std.http
+
+/// Greets a browser that came before; gives a new one a cookie.
+fn home(r: Request) -> Response {
+    if let name = http.cookies(r).get("name") {
+        return http.text(200, `welcome back, {name}`)
+    }
+    const set = http.set_cookie(Cookie(name: "name", value: "Maria", max_age: 3600)) catch e => return http.text(500, `{e}`)
+    Response(status: 200, headers: [set], body: "hello".bytes())
+}
+
+fn main() {
+    const first = http.call(home, "GET", "/")
+    print(first.header("set-cookie") ?? "")
+    const again = http.call(home, "GET", "/", headers: [Header(name: "cookie", value: "name=Maria; theme=dark")])
+    print(again.body.text() ?? "")
+}

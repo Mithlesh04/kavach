@@ -93,7 +93,7 @@ export const pluginsDoc: LessonDoc = {
           outside world goes through code the program wrote, such as <C>GameJobs</C>.
         </li>
         <li><C>plugin.load</C> uses what it grants: <C>load_job</C> writes <C>uses Jobs</C>.</li>
-        <li><C>plugin.load&lt;T&gt;(…)</C> is written on one line.</li>
+        <li><C>plugin.load&lt;T&gt;</C> is written on one line. The arguments after it may go on lines of their own.</li>
       </ul>
       <H2>What a plugin may use</H2>
       <P>

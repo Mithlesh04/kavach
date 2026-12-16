@@ -1,0 +1,10 @@
+fn main() {
+    let queue = ["Anna", "Liam", "Omar", "Maria"]
+    queue.remove(0)     // the first is served
+    queue.pop()         // the last gave up waiting
+    print(queue)
+
+    const served = Shared(0)
+    served.update(n => n + 1)
+    print(served.get())
+}

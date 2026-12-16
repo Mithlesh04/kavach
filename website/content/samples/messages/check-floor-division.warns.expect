@@ -1,0 +1,2 @@
+warning: `//` starts a comment, so this is only `cookies`: to divide, write `cookies / 2`, which is a whole number when both are; if it is a note, say more than `2` (spec 1.2, 1.8)
+7

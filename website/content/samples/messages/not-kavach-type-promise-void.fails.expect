@@ -1,0 +1,1 @@
+error: `Promise<void>` is not a Kavach type: a function that gives nothing back has no `->`, and any function can wait (spec 3.1, 9)

@@ -1,0 +1,8 @@
+// A type is written `any`, as in TypeScript.
+fn show(value: any) {
+    print(value)
+}
+
+fn main() {
+    show(3)
+}

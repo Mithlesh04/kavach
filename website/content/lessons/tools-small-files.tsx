@@ -24,6 +24,7 @@ export const smallFilesDoc: LessonDoc = {
       <P>The limits are set in <C>kavach.toml</C>. This project sets a tiny one, to show what happens:</P>
       <CodeBlock code={limits.files[0].code} file="kavach.toml" lang="toml" />
       <CodeBlock code={limits.files[1].code} file="src/main.kav" output={limits.output} outcome="refused" />
+      <P>The error is at the first line past the limit, and a workspace&apos;s members are checked too.</P>
       <Limits id="files" />
       <P>
         A function whose body is longer than <C>fn_lines</C> gets a warning on its <C>fn</C> line. The body is

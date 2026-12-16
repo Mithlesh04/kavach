@@ -26,11 +26,12 @@ function section(file: string, number: string): string {
   return text.slice(start, end < 0 ? undefined : end);
 }
 
+/** A table row's cells: `\|` is a `|` inside a cell, not the end of one. */
 const cellsOf = (line: string) =>
   line
     .slice(1, line.endsWith("|") ? -1 : undefined)
-    .split("|")
-    .map((c) => c.trim());
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim().replaceAll("\\|", "|"));
 
 /** Every Markdown table in a text, indented in a list item or not, with the `##` or `###` heading it sits under ("" before the first). */
 function tablesIn(text: string, where: string): SpecTable[] {

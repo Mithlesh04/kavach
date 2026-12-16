@@ -1,0 +1,1 @@
+error: Kavach has no `function`: write `fn add(a: …, b: …) -> …`, with a type for each `…`, such as `Int` or `String`; no `-> …` when it gives nothing back (spec 3.1)

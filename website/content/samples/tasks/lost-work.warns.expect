@@ -1,0 +1,2 @@
+warning: nobody waits for this task, and `main` ends before it is done, so it is stopped at its first wait, `time.sleep(…)`: write `const task = spawn send("Anna")`, and `task.wait() catch e => print(e)` before `main` ends (spec 9.2)
+done

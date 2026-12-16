@@ -1,0 +1,6 @@
+// A line starts with `test` and text joined to it, so it reads as a test.
+test"adds two numbers"
+
+fn main() {
+    print(1 + 1)
+}

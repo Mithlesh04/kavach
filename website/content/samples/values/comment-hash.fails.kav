@@ -1,0 +1,4 @@
+# count the muffins
+fn main() {
+    print(3)
+}

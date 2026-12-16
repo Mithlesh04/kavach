@@ -1,0 +1,6 @@
+// A variable is deleted with `del`, as in Python.
+fn main() {
+    const names = ["Anna", "Liam"]
+    print(names)
+    del names
+}

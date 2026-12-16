@@ -1,0 +1,35 @@
+/* points.h: the C interface of the Kavach library `points`,
+   made by `kavach build --lib` (spec 10.10). */
+
+#ifndef POINTS_H
+#define POINTS_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct points_Point {
+    double x;
+    double y;
+} points_Point;
+
+
+#define POINTS_BAD_POINT_FAR 1
+#define POINTS_PANICKED -1
+
+points_Point points_mid(points_Point a, points_Point b);
+int32_t points_near(points_Point p, points_Point* result);
+
+/* Frees text this library gave (a `char*` result). */
+void points_free(char* text);
+/* The last error, as text to free with points_free; null before any. */
+char* points_last_error(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

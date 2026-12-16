@@ -1,0 +1,22 @@
+use std.http
+
+/// Two addresses that moved, and one that says what reached it.
+fn shop(r: Request) -> Response {
+    const to = match r.path {
+        "/old-form" => (303, "/orders"),
+        "/v1/orders" => (308, "/orders"),
+        _ => return http.text(200, `{r.method} {r.path}, {r.body.len()} bytes`),
+    }
+    Response(status: to.0, headers: [Header(name: "location", value: to.1)], body: Bytes([]))
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        for path in ["/old-form", "/v1/orders"] {
+            const r = try http.post(s.url + path, "soda".bytes())
+            print(`POST {path}: {r.body.text() ?? ""}`)
+        }
+        const raw = try http.request("POST", `{s.url}/old-form`, limits: FetchLimits(max_redirects: 0))
+        print(`followed none: {raw.status} {raw.header("location") ?? ""}`)
+    })
+}

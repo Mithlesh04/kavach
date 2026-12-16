@@ -1,0 +1,1 @@
+error: `Order` is a type, so a variable can't have its name: a variable's name is snake_case, as `order` (spec 1.15)

@@ -1,0 +1,6 @@
+// A block of `{}` is given where a dict goes.
+fn count(ages: {String: Int}) -> Int {
+    ages.len()
+}
+
+print(count({}))

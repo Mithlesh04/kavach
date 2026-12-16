@@ -1,0 +1,5 @@
+fn main() {
+    let line: String<max: 8> = "sum: "
+    line += "1000"
+    print(line)
+}

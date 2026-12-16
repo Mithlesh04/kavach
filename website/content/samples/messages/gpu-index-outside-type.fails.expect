@@ -1,0 +1,1 @@
+error: a `gpu fn` can't use `Steps[k]` here: its `index` method is written outside the type, and only one inside it is checked to fit (spec 15.4)

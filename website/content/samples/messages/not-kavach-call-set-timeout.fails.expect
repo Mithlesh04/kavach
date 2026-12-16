@@ -1,0 +1,1 @@
+error: Kavach has no `setTimeout`: write `time.sleep(100.ms)`, and after it what to do then, with `use std.time`. `try time.after(100.ms, f).wait()` does the same in a task (spec 14.4)

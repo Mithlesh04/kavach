@@ -1,0 +1,7 @@
+$ kavach run src/main.kav
+error: expected `Task`, found `built-in Task<String>`
+ --> src/main.kav:9:16
+  |
+9 |     print(show(running))
+  |                ^^^^^^^
+help: `Task` here is your type from line 1, not the built-in `Task` that `spawn` gives

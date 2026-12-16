@@ -1,0 +1,17 @@
+type User {
+    name: String?
+}
+
+fn main() {
+    const user: User? = User(name: "  Anna  ")
+    const name = user          // a note may follow a line
+        // and stand between two
+        ?.name
+        ?.trim()
+    print(name ?? "guest")
+    const places = [
+        "Berlin",
+        "Lisbon",              // the last comma changes nothing
+    ]
+    print(places)
+}

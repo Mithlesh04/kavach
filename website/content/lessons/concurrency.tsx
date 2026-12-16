@@ -8,7 +8,6 @@ import type { LessonDoc } from "@/lib/chapter";
 import { loadProject, loadSample } from "@/lib/samples";
 import benchmarks from "@/data/benchmarks.json";
 import { Ex, H2, Note, P, Syntax } from "./parts";
-import { Limits } from "./limits";
 
 // How long `watch` waits before it returns, read from the sample.
 const watchMs = (() => {
@@ -134,6 +133,22 @@ export const taskFailsDoc: LessonDoc = {
     <>
       <Ex name="tasks/wait-error" />
       <P><C>.wait()</C> gives the task&apos;s result or its error; <C>try</C> passes it on, <C>catch</C> handles it. Calling <C>.wait()</C> again gives the same.</P>
+      <H2>return and try inside a spawned block</H2>
+      <P>
+        In a spawned block, <C>return</C>, <C>try</C> and <C>fail</C> belong to the task, not to the function around it.{" "}
+        <C>return</C> ends the task and gives its value. <C>try</C> and <C>fail</C> end it with an error, which comes
+        out of <C>.wait()</C>:
+      </P>
+      <Ex name="tasks/return-in-spawn" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>count</C> needs no <C>!</C> for the <C>try</C> in the block: the error is the task&apos;s.</li>
+        <li>The block&apos;s <C>return</C>s and its last value are of one type, here <C>Int</C>.</li>
+        <li><C>break</C> and <C>continue</C> can&apos;t leave the block for a loop around it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/01-tasks.md" line={55} symbol="belong to the task" label="spec 9.1 · in a spawned block" />
+        <SrcRef file="tests/conformance/09-concurrency/a-return-in-a-spawned-block-gives-the-tasks-value.kav" label="tested" />
+      </div>
       <H2>An error nobody reads</H2>
       <P>
         A task that failed and is let go of before any <C>.wait()</C> read its error doesn&apos;t lose it: the error
@@ -147,6 +162,7 @@ export const taskFailsDoc: LessonDoc = {
           A task is let go of when the function that spawned it returns. A <C>Task</C> handed out to other code is let
           go of when its last holder lets it go; in native code, at the latest when the program ends.
         </li>
+        <li>Several such tasks each print their own error, one line for each, in the order the function spawned them.</li>
         <li>An error that a <C>.wait()</C> read, as in the first example, is not printed again.</li>
         <li>
           When the program ends early, by a stop (Ctrl+C), a panic or <C>cli.exit</C>, <C>kavach run</C> and native code
@@ -224,6 +240,26 @@ export const leakDoc: LessonDoc = {
         <C>try b.wait()</C> passes the error on, so <C>both</C> returns, and its other task, still sleeping, is
         cancelled before it prints. No half-finished work goes on unseen.
       </P>
+      <H2>Work that is lost</H2>
+      <P>
+        A task nobody waits for runs only until its first wait once its function ends. When the compiler sees that the
+        task surely waits, and that nothing after the <C>spawn</C> could, it warns that the rest is never done:
+      </P>
+      <Ex name="tasks/lost-work.warns" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The name <C>_</C> doesn&apos;t silence this warning: the work after the wait is lost under any name.</li>
+        <li>A task meant to run beside others, such as a ticker beside a server, gets no warning.</li>
+      </ul>
+      <P>
+        A lambda is a function too. A task it spawns is cancelled when the lambda returns, so a list of such tasks is a
+        list of cancelled ones. The compiler names what you meant,{" "}
+        <Link href="/docs/concurrency/many-things-at-once/"><C>parallel_map</C></Link>:
+      </P>
+      <Ex name="tasks/lambda-task.warns" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/02-tasks-never-leak.md" line={9} symbol="Two warnings for work that is lost" label="spec 9.2 · the two warnings" />
+        <SrcRef file="tests/conformance/09-concurrency/a-lambda-that-gives-back-its-task-warns.kav" label="tested" />
+      </div>
       <Note>
         Why it matters: in languages where tasks run on their own, a forgotten task can leak memory, hold a connection
         or write after the program thought it was done. Here the code&apos;s shape says how long every task lives.
@@ -271,156 +307,6 @@ export const manyDoc: LessonDoc = {
   ),
 };
 
-// ---------- Channels ----------
-
-export const channelsDoc: LessonDoc = {
-  lead: "A channel passes values from one task to another, in order. put adds a value, take takes the next, and close says no more will come.",
-  simple: <>A channel is like a conveyor belt between two workers: one puts things on, the other takes them off in the same order. Closing it says that nothing more is coming.</>,
-  minutes: 5,
-  before: ["concurrency/tasks"],
-  body: (
-    <>
-      <Syntax code={"const (send, receive) = Channel<T>(capacity: n)"} />
-      <Ex name="channels/sub-pipe" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>put</C> waits when the channel already holds <C>capacity</C> values: a fast producer can&apos;t run ahead and fill memory.</li>
-        <li><C>for n in receive</C> takes values until the channel is closed and empty.</li>
-        <li><C>capacity</C> must be at least 1. One written as a number, or a <C>const</C> set to one, is a compile error: <C>Channel&lt;Int&gt;(capacity: 0)</C> doesn&apos;t compile. One worked out while the program runs is a panic: see below.</li>
-        <li>Each value goes in as a value of its own: changing yours afterwards never changes what the taker gets. The runtime makes no copy unless one is needed. With one worker, an object goes in shared, its count raised; with several workers it is copied, as tasks on other threads must not share counts.</li>
-      </ul>
-      <Note>Channels are how tasks talk without sharing anything: one task produces, another consumes. There is no lock you can see, hold or wait on: a channel&apos;s own bookkeeping takes a few nanoseconds inside the runtime, and a full or empty channel parks only the task, never a thread or a core.</Note>
-      <H2>What the machine does</H2>
-      <P>A producer and a consumer, with room for only 2 values between them:</P>
-      <Explainer id="channel" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/rt_channels.rs" line={137} symbol="struct ChanState" />
-        <SrcRef file="runtime/native/src/rt_channels.rs" line={317} symbol="fn put" />
-        <SrcRef file="runtime/native/src/rt_channels.rs" line={395} symbol="fn next" label="take" />
-      </div>
-      <H2>Putting without waiting</H2>
-      <P>
-        <C>send.try_put(v)</C> adds <C>v</C> if the channel has room and gives <C>true</C>. When it is full or
-        closed, it gives <C>false</C> at once, and <C>v</C> is let go:
-      </P>
-      <Ex name="channels/try-put" />
-      <P>It never waits, so one slow taker can&apos;t hold up a task that sends to many, such as a server sending news to every listener.</P>
-      <SrcRef file="tests/conformance/09-concurrency/try-put-never-waits.kav" label="tested" />
-      <H2>Taking without waiting</H2>
-      <P>
-        <C>receive.try_take()</C> gives the next value if one is there, and <C>none</C> at once when the channel is
-        empty, or closed and empty. It never waits, so a task with other work, such as drawing a window&apos;s
-        frames, can look for messages between its steps:
-      </P>
-      <Ex name="channels/try-take" />
-      <P>
-        Optionals don&apos;t nest, so on a <C>{"Channel<Int?>"}</C> a <C>none</C> from <C>try_take</C> may be a{" "}
-        <C>none</C> that was put, or no value at all. <C>take()</C> keeps the two apart.
-      </P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/04-channels.md" line={26} symbol="receive.try_take()" label="spec 9.4 · try_take" />
-        <SrcRef file="tests/conformance/09-concurrency/try-take-never-waits.kav" label="tested" />
-        <SrcRef file="tests/conformance/09-concurrency/try-take-gives-none-once-closed.kav" label="closed, tested" />
-      </div>
-      <H2>When the receivers are gone</H2>
-      <P>
-        A receiver is gone once nothing holds it: every copy of the <C>Receiver</C> was let go, as when the task that
-        held it ended. Then <C>try_put</C> gives <C>false</C>, so a task that sends to many, such as a chat room,
-        sees at once that a member left:
-      </P>
-      <Ex name="channels/receivers-gone" />
-      <P>
-        <C>members.filter(m =&gt; m.try_put(…))</C> keeps the members that took the message: it drops those who left,
-        and those too slow to keep up. A <C>put</C> nobody could ever take panics, and so does a <C>put</C> waiting
-        for room when the last receiver goes:
-      </P>
-      <Ex name="channels/put-nobody-takes.panics" />
-      <P>A channel&apos;s ends live to the end of their block, so the receiver above is gone once its block ends.</P>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/09-concurrency/a-channel-with-no-receivers-takes-nothing.kav" label="tested" />
-        <SrcRef file="tests/conformance/09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav" label="a waiting put, tested" />
-      </div>
-      <H2>One sender</H2>
-      <P>
-        <C>Channel&lt;T&gt;(capacity: n, one_sender: true)</C> makes a channel that only one task puts into: a fast
-        lane between two tasks on different cores, such as a game&apos;s simulation handing each frame to its
-        renderer. It has the same methods, and they do the same, only faster:
-      </P>
-      <Ex name="channels/one-sender" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Its <C>capacity</C> slots are made with the channel and never grow.</li>
-        <li>While there are values to take and room to put, <C>put</C> and <C>take</C> take no lock.</li>
-        <li>A value only the sender holds goes over as it is, with no copy, even across cores. One the sender still holds is copied, as on any channel.</li>
-        <li>Any task may <C>close</C> it, and any number of tasks may take from it. Leaving <C>one_sender</C> out, or <C>false</C>, makes an ordinary channel.</li>
-      </ul>
-      <P>The sender is the first task that puts. A <C>put</C> or <C>try_put</C> from any other task panics, even when that task holds a copy of the <C>Sender</C>:</P>
-      <Ex name="channels/second-sender.panics" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/04-channels.md" line={56} label="spec 9.4 · one sender" />
-        <SrcRef file="runtime/native/src/rt_channels/one_sender.rs" line={28} symbol="pub struct Ring" label="the slots" />
-        <SrcRef file="tests/conformance/09-concurrency/a-one-sender-channel-hands-values-across-cores.kav" label="across cores, tested" />
-        <SrcRef file="tests/conformance/09-concurrency/a-second-sender-on-a-one-sender-channel-panics.kav" label="a second sender, tested" />
-      </div>
-      <H2>Limits and sizes</H2>
-      <Ex name="channels/capacity-zero-written.fails" />
-      <Ex name="channels/capacity-zero.panics" />
-      <SrcRef file="tests/conformance/09-concurrency/channel-capacity-is-at-least-one.kav" label="tested" />
-      <Limits id="tasks" />
-    </>
-  ),
-};
-
-export const putTakeDoc: LessonDoc = {
-  lead: "take() gives the next value as Taken.Item(value), or Taken.Closed once the channel is closed and empty.",
-  simple: <>Each <C>take()</C> hands you the next item, or tells you plainly that there is none, once the channel is closed and empty. That is how the receiver knows the work is over.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="channels/sub-take" />
-      <P>
-        <C>{"Taken<T> = Item(value: T) | Closed"}</C> keeps a value and the channel&apos;s end apart, even when the
-        values are optional. A <C>{"Channel<Int?>"}</C> can carry <C>none</C>, and <C>none</C> taken is{" "}
-        <C>Item(value: none)</C>, not <C>Closed</C>:
-      </P>
-      <Ex name="channels/take-none" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>for v in receive</C> takes values until <C>take()</C> gives <C>Closed</C>.</li>
-        <li>
-          Putting into a closed channel is a bug, so it panics: <C>`put` into a closed channel</C>. So does putting
-          into one whose receivers are all gone: <C>`put` into a channel whose receivers are all gone</C>.
-        </li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tests/conformance/09-concurrency/a-sent-none-is-not-the-end.kav" label="tested" />
-        <SrcRef file="docs/decisions/0097-take-gives-taken.md" label="decision 0097" />
-      </div>
-    </>
-  ),
-};
-
-export const sendersDoc: LessonDoc = {
-  lead: "Several tasks can put into one channel; close it once all of them are done.",
-  simple: <>Several cooks can put dishes on the same counter. Only when every cook has finished does someone say &quot;kitchen closed&quot;, so the waiter knows no more dishes are coming.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="channels/sub-workers" />
-      <P>A third task waits for both senders, then closes the channel, so the loop that takes knows when to stop.</P>
-    </>
-  ),
-};
-
-export const deadlockDoc: LessonDoc = {
-  lead: "If every task waits and none can go on, the program stops with a clear panic instead of hanging forever.",
-  simple: <>It is like waiting at a stop for a bus that will never come. Kavach notices when no task can ever move on, and stops the program with a clear message instead of letting it wait forever.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Ex name="channels/sub-deadlock.panics" />
-      <P>The channel is never closed, so the loop waits for a value that can&apos;t come. Kavach sees that no task can go on, and says so. The fix: <C>send.close()</C> after the last <C>put</C>.</P>
-    </>
-  ),
-};
-
 // ---------- No Data Races ----------
 
 export const racesDoc: LessonDoc = {
@@ -434,6 +320,12 @@ export const racesDoc: LessonDoc = {
       <Ex name="tasks/copy.warns" />
       <P>That is what makes data races impossible: there is nothing two tasks share by accident. To count across tasks, share the value on purpose with <C>Shared</C>, which locks for you:</P>
       <Ex name="tasks/sub-shared" />
+      <P>
+        A few values are handles, not copies: a <C>Task</C>, the two ends of a channel, a running program&apos;s{" "}
+        <C>Child</C> and a network connection. Give one to another task, and both hold the same one: <C>cancel()</C> on
+        a copy of a <C>Task</C> stops that one task.{" "}
+        <SrcRef file="docs/spec/09-concurrency/05-no-data-races.md" line={13} symbol="handles, not copies" label="spec 9.5" />
+      </P>
       <Note>
         In most languages, two threads adding to one counter can lose updates, a bug that shows up only sometimes. In
         Kavach the only shared value is a <C>Shared</C>, and its <C>update</C> takes the lock itself: there is no

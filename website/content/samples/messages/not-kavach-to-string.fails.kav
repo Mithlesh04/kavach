@@ -1,0 +1,5 @@
+// A number becomes text with `toString()`, as in JavaScript and Java.
+fn main() {
+    const price = 3
+    print(price.toString())
+}

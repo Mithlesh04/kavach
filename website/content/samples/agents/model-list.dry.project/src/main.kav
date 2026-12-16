@@ -1,4 +1,4 @@
-use std.fs
+use std.ai
 
 type Verdict {
     /// true if the text is risky
@@ -18,31 +18,19 @@ fn backup() -> Model {
     Model(name: "claude-haiku-5-5")
 }
 
-fn logged() -> AgentSettings {
-    AgentSettings(audit: Audit())
-}
-
 agent Reviewer {
     model [careful(), careful_second_key(), backup()]
-    settings logged()
     can Ai
-    on check(text: String) -> Verdict ! Error {
-        try ask<Verdict>(`Is this clause risky? {text}`)
+    on check(text: String) -> String ! Error {
+        (try ai.ask_full<Verdict>(`Is this clause risky? {text}`)).model
     }
-    on quick(text: String) -> Verdict ! Error {
-        try ask<Verdict>(`Is this rude? {text}`, model: [backup(), careful()])
+    on quick(text: String) -> String ! Error {
+        (try ai.ask_full<Verdict>(`Is this rude? {text}`, model: [backup(), careful()])).model
     }
 }
 
 fn main() ! Error {
     const bot = Reviewer.start()
-    const _c = try bot.check("The buyer pays all fees.")
-    const _q = try bot.quick("Hello there!")
-    for line in try fs.lines("agents/Reviewer/audit.log") {
-        if line.trim().starts_with("model:") {
-            print(line.trim())
-        } else if not line.starts_with(" ") {
-            print(line.split("Z ").last() ?? line)
-        }
-    }
+    print(try bot.check("The buyer pays all fees."))
+    print(try bot.quick("Hello there!"))
 }

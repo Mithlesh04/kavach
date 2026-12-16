@@ -1,0 +1,5 @@
+// A set is made with `new Set()`, as in JavaScript.
+fn main() {
+    const ids = new Set([1, 2])
+    print(ids)
+}

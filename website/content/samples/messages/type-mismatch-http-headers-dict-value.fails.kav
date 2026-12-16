@@ -1,0 +1,12 @@
+// The headers of an HTTP request are in a variable that holds a dict.
+use std.http
+
+fn load() -> Int ! Error uses Net {
+    const headers = {"Accept": "text/html"}
+    const answer = try http.request("GET", "https://example.com", headers: headers)
+    answer.status
+}
+
+fn main() {
+    print(load() catch 0)
+}

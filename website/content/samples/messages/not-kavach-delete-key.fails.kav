@@ -1,0 +1,6 @@
+// A key is taken out of a dict with `delete`, as in JavaScript.
+fn main() {
+    let ages = {"Anna": 31, "Liam": 28}
+    delete ages["Anna"]
+    print(ages)
+}

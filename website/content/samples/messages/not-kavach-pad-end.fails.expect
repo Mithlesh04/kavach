@@ -1,0 +1,1 @@
+error: `String` has no method `padEnd`: Kavach's is `pad_right(width, ' ')`

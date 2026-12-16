@@ -1,0 +1,8 @@
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after 1.seconds => print("too late"),
+    }
+}

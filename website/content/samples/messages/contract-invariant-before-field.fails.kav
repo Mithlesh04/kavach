@@ -1,0 +1,7 @@
+// An `invariant` is written before one of the type's fields.
+type Account {
+    invariant balance >= 0
+    balance: Int
+}
+
+print(Account(balance: 5))

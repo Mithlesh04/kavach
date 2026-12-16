@@ -1,0 +1,16 @@
+use std.http
+
+/// Answers with the address the request came from: one per connection.
+fn who(r: Request) -> Response {
+    http.text(200, r.peer)
+}
+
+fn main() ! Error {
+    try http.test_server(who, s => {
+        const web = http.new_client()
+        const kept = [try web.get(s.url), try web.get(s.url), try web.get(s.url)]
+        print(`a Client, 3 requests: {kept.unique_by(r => r.body.text() ?? "").len()} connection`)
+        const each = [try http.get(s.url), try http.get(s.url), try http.get(s.url)]
+        print(`http.get, 3 times: {each.unique_by(r => r.body.text() ?? "").len()} connections`)
+    })
+}

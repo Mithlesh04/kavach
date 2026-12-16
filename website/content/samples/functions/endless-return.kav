@@ -1,0 +1,11 @@
+fn first_square_over(n: Int) -> Int {
+    let i = 0
+    while true {
+        i += 1
+        if i * i > n { return i * i }
+    }
+}
+
+fn main() {
+    print(first_square_over(50))
+}

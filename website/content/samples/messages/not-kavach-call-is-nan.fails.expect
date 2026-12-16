@@ -1,0 +1,1 @@
+error: Kavach has no `isNaN`: write `ratio.is_nan()` (spec 14.2)

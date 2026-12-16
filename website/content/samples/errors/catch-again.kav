@@ -1,0 +1,8 @@
+fn read(text: String) -> Int ! Error {
+    try Int(text)
+}
+
+fn main() {
+    const age = read("thirty") catch _ => read("31?") catch 18
+    print(age)
+}

@@ -1,0 +1,12 @@
+// A type has a method that nothing calls.
+type Cart {
+    items: [String]
+
+    fn count(self) -> Int {
+        self.items.len()
+    }
+}
+
+fn main() {
+    print(Cart(items: []))
+}

@@ -1,0 +1,8 @@
+fn half(n: Int) -> Int {
+    require n > 0
+    n / 2
+}
+
+fn main() {
+    print(half(4))
+}

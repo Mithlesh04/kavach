@@ -1,0 +1,2 @@
+warning: `todo` is a copy of `todos.find(…)`, and nothing reads it after this change, so the change is lost: find its position, and change it there: `if let i = todos.find_index(t => t.title == "Buy soda") { todos[i].done = true }` (spec 6.1)
+[Todo(title: "Buy soda", done: false)]

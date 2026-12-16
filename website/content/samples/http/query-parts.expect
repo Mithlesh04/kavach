@@ -1,0 +1,4 @@
+/find?q=green+tea&page=2: 200 looking for green tea
+/find: 200 looking for nothing
+/find?q=100%: 400 BadUrl(url: "100%")
+q=soda%20%26%20ice&city=%E6%97%A5%E6%9C%AC

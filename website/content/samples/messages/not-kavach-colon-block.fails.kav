@@ -1,0 +1,6 @@
+// A block starts with a `:`, as in Python.
+fn main() {
+    const names = ["Anna", "Liam"]
+    for name in names:
+        print(name)
+}

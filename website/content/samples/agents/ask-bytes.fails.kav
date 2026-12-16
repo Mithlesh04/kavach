@@ -1,0 +1,9 @@
+type Photo {
+    name: String
+    data: Bytes
+}
+
+fn main() ! Error {
+    const photo = try ask<Photo>("Draw a muffin.")
+    print(photo.name)
+}

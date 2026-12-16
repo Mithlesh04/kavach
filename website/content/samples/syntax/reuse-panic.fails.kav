@@ -1,0 +1,7 @@
+fn panic(message: String) {
+    print("ignored")
+}
+
+fn main() {
+    panic("negative age")
+}

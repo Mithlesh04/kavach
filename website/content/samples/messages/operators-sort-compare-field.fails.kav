@@ -1,0 +1,5 @@
+// Records are sorted with a function of two items, as in JavaScript.
+fn main() {
+    const people = [(name: "Maria", age: 41), (name: "Omar", age: 19)]
+    print(people.sort((a, b) => a.age - b.age))
+}

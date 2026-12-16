@@ -1,0 +1,1 @@
+error: this call always breaks `require other == 0 or self.ms.abs() <= 1_000_000_000_000_000 / other.abs()` of `Duration.mul`, from its known arguments `1.seconds`, `1_000_000_000_001` (spec 7.7)

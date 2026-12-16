@@ -82,6 +82,18 @@ export const ifValueDoc: LessonDoc = {
         Each block&apos;s last line is its value. This replaces the <C>? :</C> operator of other languages, with
         words a beginner can read. Both branches must give the same type.
       </P>
+      <H2>It needs an else</H2>
+      <P>
+        Without an <C>else</C>, an <C>if</C> has no value when its condition is false. So where its value is used, that
+        is a compile error. The last line of a function with <C>-&gt;</C> counts too, even when the <C>if</C> ends in a{" "}
+        <C>return</C>:
+      </P>
+      <Ex name="if/no-else.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" line={21} symbol="whose value is used needs an" label="spec 4.1 · an if as a value" />
+        <SrcRef file="compiler/checker/src/branch_values.rs" line={18} symbol="fn check_else" label="the check" />
+        <SrcRef file="tests/conformance/04-control-flow/an-if-whose-value-is-used-needs-else.kav" label="tested" />
+      </div>
     </>
   ),
 };
@@ -101,6 +113,22 @@ export const ifLetDoc: LessonDoc = {
         <C>if let age = …</C> runs the block only when there is a value, and inside it <C>age</C> is a plain{" "}
         <C>Int</C>.
       </P>
+      <H2>Take the value apart</H2>
+      <P>
+        The value may be taken apart right there, as in a <C>const</C>: a tuple, a record or a list. Here the first
+        pair, if there is one, gives two names:
+      </P>
+      <Ex name="if/iflet-apart" />
+      <P>
+        The pattern must fit every value of the type. One that may not match, such as one variant of a union, is
+        refused: use <Link href="/docs/basics/match/">match</Link> for that:
+      </P>
+      <Ex name="if/iflet-variant.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" line={61} symbol="A pattern that fits every value of the type" label="spec 4.2 · if let" />
+        <SrcRef file="tests/conformance/04-control-flow/if-let-takes-a-value-apart.kav" label="tested" />
+        <SrcRef file="tests/conformance/04-control-flow/if-let-refuses-a-pattern-that-may-not-match.kav" label="refused patterns, tested" />
+      </div>
       <Note>
         Optional values have their own page: <Link href="/docs/types/optionals/">Optionals</Link>.
       </Note>
@@ -135,6 +163,9 @@ export const matchDoc: LessonDoc = {
       <H2>An arm that can never match</H2>
       <P>Arms are tried in order too. An arm after one that matches everything is dead code, and the compiler says so:</P>
       <Ex name="match/never-matches.warns" />
+      <P>So is a value or a range that lies inside an earlier arm&apos;s range:</P>
+      <Ex name="match/inside-range.warns" />
+      <SrcRef file="tests/conformance/04-control-flow/an-arm-inside-an-earlier-range-never-matches.kav" label="tested" />
       <P>In the <Link href="/docs/tools/editor-setup/">editor</Link>, the quick fix &quot;Remove this arm&quot; takes out the arm&apos;s whole lines, comma included.</P>
       <H2>An arm that leaves</H2>
       <P>
@@ -178,6 +209,20 @@ export const patternsDoc: LessonDoc = {
         <li>A union variant matches its own case: <Link href="/docs/types/records/">records and unions</Link> show it.</li>
         <li><C>s: String</C> matches a member of an <Link href="/docs/types/unions/inline-unions/">inline union</Link> by its type, and <C>_: Int</C> without a name.</li>
       </ul>
+      <P>A range of characters works as a range of numbers does. Characters are ordered by their Unicode code points:</P>
+      <Ex name="match/char-range" />
+      <SrcRef file="tests/conformance/04-control-flow/a-range-of-characters-is-a-pattern.kav" label="tested" />
+      <H2>Patterns on an optional</H2>
+      <P>
+        On an optional, a pattern such as a tuple&apos;s, a range or a record&apos;s matches a value that is there and
+        fits it. A missing value needs an arm of its own, <C>none</C>:
+      </P>
+      <Ex name="match/optional-tuple" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" line={146} symbol="Every other pattern on an optional" label="spec 4.3 · patterns on an optional" />
+        <SrcRef file="tests/conformance/04-control-flow/a-pattern-on-an-optional-matches-a-present-value.kav" label="tested" />
+        <SrcRef file="tests/conformance/04-control-flow/a-tuple-pattern-leaves-none-uncovered.kav" label="none needs its arm, tested" />
+      </div>
       <H2>Variants inside variants</H2>
       <P>
         A pattern can look inside a variant&apos;s field. Two arms that differ in that field cover the variant when,
@@ -206,7 +251,7 @@ export const patternsDoc: LessonDoc = {
         <C>Shape.Rect(width, _)</C> is fine:
       </P>
       <Ex name="match/field-mix.fails" />
-      <SrcRef file="docs/spec/04-control-flow.md" line={107} label="spec 4.3 · one way per pattern" />
+      <SrcRef file="docs/spec/04-control-flow.md" line={157} label="spec 4.3 · one way per pattern" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the

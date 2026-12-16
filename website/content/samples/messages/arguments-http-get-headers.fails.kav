@@ -1,0 +1,11 @@
+// Headers are given to `http.get`, which takes none.
+use std.http
+
+fn load() -> Int ! Error uses Net {
+    const answer = try http.get("https://example.com", headers: [])
+    answer.status
+}
+
+fn main() {
+    print(load() catch 0)
+}

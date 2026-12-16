@@ -1,0 +1,8 @@
+// A dict's type is written `dict`, as in Python, with no types for its keys and values.
+fn oldest(ages: dict) -> Int {
+    ages.values().max() ?? 0
+}
+
+fn main() {
+    print(oldest({"Anna": 31}))
+}

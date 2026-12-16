@@ -1,0 +1,6 @@
+// A loop counts with `range(from, to)`, as in Python.
+fn main() {
+    for i in range(1, 4) {
+        print(i)
+    }
+}

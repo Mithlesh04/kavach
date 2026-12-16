@@ -1,0 +1,1 @@
+error: `String[]` isn't how Kavach writes this type: write `[String]` (spec 2.2)

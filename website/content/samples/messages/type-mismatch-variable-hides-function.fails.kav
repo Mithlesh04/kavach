@@ -1,0 +1,9 @@
+// A variable has the name of a function, so calling the function finds the variable.
+fn total() -> Int {
+    3
+}
+
+fn main() {
+    const total = 5
+    print(total())
+}

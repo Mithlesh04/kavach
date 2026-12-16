@@ -1,0 +1,6 @@
+// `remove_many` is given two numbers instead of a list or a range.
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    names.remove_many(0, 2)
+    print(names)
+}

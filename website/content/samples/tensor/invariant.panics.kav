@@ -1,6 +1,10 @@
 use std.tensor
 
+fn row(items: [Float]) -> Tensor<Float> {
+    Tensor(shape: [2], items: items)
+}
+
 fn main() {
-    const t = Tensor(shape: [2], items: [1.0])
-    print(t.len())
+    print(row([1.0, 2.0]).len())
+    print(row([1.0]).len())
 }

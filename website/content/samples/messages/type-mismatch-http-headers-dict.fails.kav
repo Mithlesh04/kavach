@@ -1,0 +1,11 @@
+// The headers of an HTTP request are written as a dict.
+use std.http
+
+fn load() -> Int ! Error uses Net {
+    const answer = try http.request("GET", "https://example.com", headers: {"Accept": "text/html"})
+    answer.status
+}
+
+fn main() {
+    print(load() catch 0)
+}

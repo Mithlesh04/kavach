@@ -1,0 +1,1 @@
+error: Kavach has no `with` block: write `try fs.read_text("names.txt")`, after `use std.fs`; the file is closed by itself (spec 14.3)

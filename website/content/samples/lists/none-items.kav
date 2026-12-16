@@ -1,0 +1,6 @@
+fn main() {
+    const words = ["soda", "muffin", none]
+    const ages = {"anna": 31, "liam": none}
+    print(words, ages)
+    print(words[2] ?? "nothing")
+}

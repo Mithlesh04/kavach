@@ -98,7 +98,7 @@ export const tableDoc: LessonDoc = {
       <Note>
         Not built yet: a table keeping its columns side by side. Today it keeps its rows as one list, and{" "}
         <C>t[&quot;amount&quot;]</C> copies the column out when it is read; <C>tensor.of(t[&quot;amount&quot;])</C>{" "}
-        copies it once more. Tables on the GPU are not built yet either.
+        copies it once more. On the GPU, a table&apos;s <C>filter</C>, <C>count_by</C>, <C>unique_by</C> and sums per key run as <Link href="/docs/speed/gpu/filtering-and-grouping/">a list&apos;s do</Link>; the rest runs on the CPU.
       </Note>
       <H2>Every call</H2>
       {tableTable("Making and reading tables")}
@@ -112,7 +112,7 @@ export const tableDoc: LessonDoc = {
         <SrcRef file={`${SRC}/table.kav`} line={85} symbol="fn map" />
         <SrcRef file={`${SRC}/table.kav`} line={185} symbol="fn inner_join" />
         <SrcRef file={`${SRC}/grid.kav`} line={16} symbol="fn shown" />
-        <SrcRef file={`${SRC}/grid.kav`} line={67} symbol="fn summaries" />
+        <SrcRef file={`${SRC}/table.kav`} line={240} symbol="fn summaries" />
         <SrcRef file={`${TESTS}/table-of-a-list-has-its-rows.kav`} label="rows, tested" />
         <SrcRef file={`${TESTS}/table-a-column-is-a-typed-list.kav`} label="columns, tested" />
         <SrcRef file={`${TESTS}/table-a-misspelled-column-is-a-compile-error.kav`} label="misspelled, tested" />

@@ -1,0 +1,5 @@
+// A number loses its sign with `Math.abs`, as in JavaScript.
+fn main() {
+    const change = -4
+    print(Math.abs(change))
+}

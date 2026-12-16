@@ -1,0 +1,7 @@
+fn half(price: Int) -> Int {
+    price / 2
+}
+
+test "half of nine euros" {
+    assert half(9) == 4
+}

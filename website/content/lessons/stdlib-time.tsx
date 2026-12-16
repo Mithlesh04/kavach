@@ -83,11 +83,11 @@ export const timeDoc: LessonDoc = {
         A duration past those limits breaks the <C>require</C> of its arithmetic, a panic:
       </P>
       <Ex name="time/duration-far.panics" />
-      <Note>
-        When the numbers are known while compiling, as here, the spec makes this a compile error, and a unit whose
-        milliseconds don&apos;t fit in an <C>Int</C> (<C>200_000_000_000_000.days</C>) too. Not built yet: today they
-        compile, and panic when they run.
-      </Note>
+      <P>
+        When the numbers are known while compiling, it is a compile error, and so is a unit whose milliseconds
+        don&apos;t fit in an <C>Int</C>, such as <C>200_000_000_000_000.days</C>:
+      </P>
+      <Ex name="time/duration-known.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/14-standard-library/04-time.md" line={59} label="spec 14.4 · known durations" />
         <SrcRef file="tests/conformance/14-standard-library/durations-add-and-compare.kav" label="tested" />
@@ -135,7 +135,7 @@ export const timeDoc: LessonDoc = {
         <li><strong className="text-ink">Months are 1 to 12</strong>, never from 0 as in JavaScript.</li>
         <li><strong className="text-ink">A month too short for the day gives its last day:</strong> January 31 and one month is February 29 in 2024, a leap year, and February 28 in 2026.</li>
         <li><strong className="text-ink">Every year uses the Gregorian calendar:</strong> 1900 is not a leap year, 2000 is.</li>
-        <li><strong className="text-ink">A date that can&apos;t exist is refused.</strong> <C>parse_date</C> fails with <C>Invalid</C>, and making one stops the program:</li>
+        <li><strong className="text-ink">A date that can&apos;t exist is refused.</strong> <C>parse_date</C> fails with <C>Invalid</C>, and making one stops the program, or is a compile error when its numbers are known. February has no 30th:</li>
       </ul>
       <Ex name="time/impossible.panics" />
       <P>

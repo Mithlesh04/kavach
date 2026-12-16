@@ -1,0 +1,4 @@
+// Text with a line break is written in single quotes.
+fn main() {
+    print('soda\nmuffin')
+}

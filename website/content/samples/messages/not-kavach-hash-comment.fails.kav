@@ -1,0 +1,5 @@
+// A comment starts with `#`, as in Python.
+fn main() {
+    # greet the first guest
+    print("Hello, Omar")
+}

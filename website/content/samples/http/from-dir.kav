@@ -1,0 +1,20 @@
+use std.fs
+use std.http
+
+fn site(r: Request) -> Response uses Fs.read {
+    http.from_dir(r, "site/public", strip: "/static")
+}
+
+fn main() ! Error {
+    try fs.create_dir("site/public/docs")
+    try fs.write_text("site/secret.txt", "a secret")
+    try fs.write_text("site/public/.env", "SHOP_KEY=1")
+    try fs.write_text("site/public/app.css", "main { color: teal }")
+    try fs.write_text("site/public/docs/index.html", "the docs")
+    for path in ["/static/app.css", "/static/docs/", "/static/docs", "/static/../secret.txt", "/static/.env", "/app.css"] {
+        const r = http.call(site, "GET", path)
+        print(`GET {path}: {r.status} {r.header("location") ?? r.body.text() ?? ""}`)
+    }
+    const post = http.call(site, "POST", "/static/app.css")
+    print(`POST: {post.status}, allow: {post.header("allow") ?? ""}`)
+}

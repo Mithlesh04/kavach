@@ -1,0 +1,7 @@
+fn total() -> Int { 3 }
+
+fn total(price: Int) -> Int { price }
+
+fn main() {
+    print(total())
+}

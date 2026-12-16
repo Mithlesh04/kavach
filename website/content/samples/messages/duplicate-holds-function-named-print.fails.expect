@@ -1,0 +1,1 @@
+error: `print` is built into Kavach, so a name that holds a function can't be `print`: the call `print(…)` would mean something else; choose another name, such as `on_print` (spec 1.15)

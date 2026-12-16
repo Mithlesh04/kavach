@@ -1,0 +1,1 @@
+error: `[(name: String, age: Int)]` has no method `sort`: `sort` takes no function, and `sort_by` takes one that gives what to sort by: write `people.sort_by(a => a.age)`, and `[::-1]` after it for the largest first (spec 14.2)

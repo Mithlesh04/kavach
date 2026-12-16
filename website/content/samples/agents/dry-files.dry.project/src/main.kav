@@ -1,0 +1,13 @@
+use std.fs
+use std.process
+
+fn main() ! Error {
+    print(try fs.read_text("prices.txt"))          // the real file
+    try fs.write_text("prices.txt", "soda 2.80")   // only in memory
+    print(try fs.read_text("prices.txt"))          // the run reads its own change
+    try fs.rename("prices.txt", "old-prices.txt")
+    print(fs.exists("prices.txt"))
+    fs.write_text("reports/today.txt", "x") catch e => print(`failed: {e}`)
+    const pushed = try process.run("git", ["push"])
+    print(pushed)
+}

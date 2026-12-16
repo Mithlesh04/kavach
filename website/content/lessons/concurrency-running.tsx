@@ -103,6 +103,7 @@ export const turnsDoc: LessonDoc = {
         <li>Each call goes to another thread and back, some microseconds, once the program has spawned a task. A program without tasks makes the call on its own thread.</li>
         <li>A cancel or a time limit doesn&apos;t end the wait: the call finishes, and the cancel counts at the task&apos;s next wait.</li>
         <li>Inside <C>Shared.update</C>, where a task never waits, the call runs at once and keeps the turn.</li>
+        <li>A <Link href="/docs/standard-library/desktop-apps/#dialogs">dialog</Link> is a wait too: other tasks run until the person answers.</li>
         <li>
           Some file calls keep the turn while they work: streamed reads (<C>fs.lines</C>, <C>fs.chunks</C>), a
           writer&apos;s <C>write</C>, which gathers the data in memory, <C>fs.map</C>, <C>fs.watch</C>, and console

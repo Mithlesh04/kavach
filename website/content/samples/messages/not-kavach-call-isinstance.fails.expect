@@ -1,0 +1,1 @@
+error: Kavach has no `isinstance`: write `x is Int` (spec 2.15)

@@ -1,0 +1,5 @@
+// Tensors are joined with `concat`, as in PyTorch and TensorFlow.
+use std.tensor
+
+const a = tensor.of([1, 2])
+print(tensor.concat([a, a]))

@@ -1,0 +1,10 @@
+$ kavach run prices.kav
+error: prices.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests (spec 10.5)
+$ kavach test prices.kav --seed 7
+✓ test "half of nine euros"
+1 passed, 0 failed
+seed 7
+✓ half  200 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  prices.kav:1   half

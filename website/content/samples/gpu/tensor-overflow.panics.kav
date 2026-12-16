@@ -1,0 +1,12 @@
+use std.tensor
+
+gpu fn start(i: Int32) -> Int32 {
+    i + 1
+}
+
+fn main() {
+    const n: Int32 = 4
+    const t = tensor.of((0..n).map(i => start(i)))
+    print(t * 2)
+    print(t * 2_000_000_000)
+}

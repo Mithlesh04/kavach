@@ -1,0 +1,6 @@
+// A module constant's own value reads it.
+const total = total + 1
+
+fn main() {
+    print(total)
+}

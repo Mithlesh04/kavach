@@ -1,0 +1,1 @@
+error: `String` is built into Kavach, so a type parameter can't have its name: choose another name, such as `T` (spec 1.15)

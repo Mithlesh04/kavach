@@ -1,0 +1,6 @@
+$ kavach run src/main.kav
+80
+error: reading the size: `wide` is not a valid Int
+  at src/main.kav:2
+  at src/main.kav:6
+  at src/main.kav:12

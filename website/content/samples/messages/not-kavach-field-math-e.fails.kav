@@ -1,0 +1,4 @@
+// The number e is written `Math.E`, as in JavaScript.
+fn main() {
+    print(Math.E)
+}

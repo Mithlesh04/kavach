@@ -1,0 +1,1 @@
+error: Kavach has no `new`: write `User(…)`, with each field by its name, as in `User(id: 1)` (spec 2.4)

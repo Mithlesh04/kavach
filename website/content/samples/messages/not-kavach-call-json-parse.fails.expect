@@ -1,0 +1,1 @@
+error: Kavach has no `JSON.parse`: write `try json.parse(text)`, or `try json.decode<T>(text)` for a `T`, with `use std.json` (spec 2.12)

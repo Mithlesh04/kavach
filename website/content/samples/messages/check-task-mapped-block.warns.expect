@@ -1,0 +1,6 @@
+warning: this task is cancelled when the lambda that spawned it returns, so `.wait()` on it fails: write `[1, 2].parallel_map(id => { … })`, with no `spawn` in it, which runs them at the same time and gives their results in order (spec 9.2, 9.3)
+loading 1
+1
+loading 2
+2
+2

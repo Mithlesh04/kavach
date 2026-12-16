@@ -1,0 +1,1 @@
+error: a `for` in a list literal takes no label and no `on`: it runs in order, on one core (spec 2.2)

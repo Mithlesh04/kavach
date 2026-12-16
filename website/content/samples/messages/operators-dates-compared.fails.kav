@@ -1,0 +1,9 @@
+// Two dates are compared with `<`.
+use std.time
+use std.time.{Date}
+
+fn is_late(due: Date, today: Date) -> Bool {
+    due < today
+}
+
+print(is_late(Date(year: 2026, month: 3, day: 1), Date(year: 2026, month: 3, day: 9)))

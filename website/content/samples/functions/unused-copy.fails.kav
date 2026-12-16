@@ -1,0 +1,5 @@
+fn main() {
+    const names = ["Anna", "Liam"]
+    names.filter(n => n != "Liam")
+    print(names)
+}

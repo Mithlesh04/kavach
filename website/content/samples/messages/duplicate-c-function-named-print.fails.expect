@@ -1,0 +1,1 @@
+error: `print` is built into Kavach, so your program can't define its own: declare the C function in a module of its own with `pub`, and call it through the module (spec 1.15)

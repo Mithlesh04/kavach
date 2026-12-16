@@ -1,0 +1,7 @@
+use std.regex
+
+fn main() ! Error {
+    const two = Int("2")                    // no try: the compiler read the number
+    const word = try regex.new("[a-z]+")    // the type says it can fail
+    print(word.is_match("soda"), two)
+}

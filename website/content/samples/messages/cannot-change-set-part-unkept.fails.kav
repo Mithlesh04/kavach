@@ -1,0 +1,10 @@
+// A field of a value that nothing keeps is set.
+type Point { x: Int }
+
+fn origin() -> Point {
+    Point(x: 0)
+}
+
+fn main() {
+    origin().x = 3
+}

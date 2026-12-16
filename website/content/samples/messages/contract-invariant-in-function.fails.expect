@@ -1,0 +1,1 @@
+error: `invariant` goes in a type's body, after its fields; a function states its rules with `require` and `ensure` (spec 7.8)

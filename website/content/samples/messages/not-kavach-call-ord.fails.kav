@@ -1,0 +1,4 @@
+// A character's number is asked with `ord`, as in Python.
+fn main() {
+    print(ord('a'))
+}

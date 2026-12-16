@@ -1,0 +1,8 @@
+// A type that may have no value is written `| null`, as in TypeScript.
+fn greet(name: String | null) {
+    print(name ?? "guest")
+}
+
+fn main() {
+    greet("Kenji")
+}

@@ -139,7 +139,7 @@ export const tensorMakeDoc: LessonDoc = {
         <SrcRef file="tests/conformance/11-testing/a-tensor-past-1-gb-fails-under-test.kav" label="1 GB under kavach test, tested" />
         <SrcRef file="runtime/process/src/machine.rs" line={87} symbol="pub fn past_memory" label="the limit: the machine's memory" />
         <SrcRef file="stdlib/system/system.kav" line={71} symbol="pub fn memory" label="system.memory, in std.system" />
-        <SrcRef file="docs/spec/05-errors.md" line={344} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
+        <SrcRef file="docs/spec/05-errors.md" line={398} symbol="system.memory().total" label="spec 5.10 · a tensor's limit" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-arange-counts-by-its-step.kav`} label="arange, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-linspace-ends-exactly-at-end.kav`} label="linspace, tested" />
         <SrcRef file={`${TENSOR_TESTS}/tensor-eye-has-ones-on-the-diagonal.kav`} label="eye, tested" />

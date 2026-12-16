@@ -1,0 +1,14 @@
+type Meter {
+    reading: Int
+
+    fn add(self, n: Int) -> Meter
+        require n > 0
+    {
+        self with { reading: self.reading + n }
+    }
+}
+
+fn main() {
+    const meter = Meter(reading: 10)
+    print(meter.add(-4).reading)
+}

@@ -1,0 +1,32 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int<range: 1..=1_000>) -> String ! PayError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order: Int, amount: Int<range: 1..=1_000>) -> String ! PayError {
+        `receipt {order}`
+    }
+}
+
+agent Refunder {
+    can Payments.refund
+    approve Payments.refund when amount > 50 by "finance"
+    on refund(order: Int, amount: Int<range: 1..=1_000>) -> String ! Error {
+        try Payments.refund(order, amount)
+    }
+}
+
+test "a big refund needs finance" uses Payments approvals: [yes, no] {
+    const bot = Refunder.start(Payments: FakePayments())
+    assert (try bot.refund(7, 80)) == "receipt 7"           // yes: approved
+    const second = bot.refund(8, 90) catch e => `{e}`
+    assert second.contains("not approved by finance")       // no: refused
+    assert (try bot.refund(9, 20)) == "receipt 9"           // small: no one is asked
+}
+
+test "an answer too many" uses Payments approvals: [yes, yes] {
+    const bot = Refunder.start(Payments: FakePayments())
+    assert (try bot.refund(7, 80)) == "receipt 7"
+}

@@ -1,0 +1,13 @@
+type Todo {
+    id: Int
+    done: Bool
+}
+
+fn main() {
+    let todos = [Todo(id: 1, done: false), Todo(id: 2, done: false)]
+    todos[0].done = true
+    if let i = todos.find_index(t => t.id == 2) {
+        todos[i].done = true
+    }
+    print(todos.count(t => t.done))
+}

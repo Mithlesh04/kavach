@@ -67,8 +67,10 @@ export const agentModelDoc: LessonDoc = {
     <>
       <Syntax code={"agent Name {\n    model careful()\n    can Ai\n    …\n}"} />
       <P>
-        Two agents share <C>careful()</C>, and a third has no <C>model</C>. The audit log names the model each{" "}
-        <C>ask</C> used. This was a dry run, so no model was called and nothing cost:
+        Two agents share <C>careful()</C>, and a third has no <C>model</C>. Each asks with{" "}
+        <Link href="/docs/agents/ask/usage-and-cost/"><C>ai.ask_full</C></Link>, which is <C>ask</C> with the
+        model&apos;s name beside the answer, so the program can print it. This was a dry run: no model was called and
+        nothing cost, and the name is the model a real run would ask first:
       </P>
       <CodeBlock code={agentModel.files[0].code} file="src/main.kav" output={agentModel.output} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -105,7 +107,7 @@ export const agentModelDoc: LessonDoc = {
       </P>
       <CodeBlock code={modelList.files[0].code} file="src/main.kav" output={modelList.output} />
       <P>
-        This was a dry run, so no model was asked, and each line names the first model in its list. Each item is
+        This was a dry run, so no model was asked, and the program prints the first model in each list. Each item is
         written as a single model is: a <C>Model(…)</C> with plain values, a <C>const</C>, or a function with no
         parameters. A model may be in the list more than once. An empty list is refused:
       </P>

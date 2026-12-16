@@ -1,0 +1,1 @@
+error: `print` is built into Kavach, so a `use` can't give that name another meaning: use it through its module, or bring it in with `as` and another name (spec 1.15)

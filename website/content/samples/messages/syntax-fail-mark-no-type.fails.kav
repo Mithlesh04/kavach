@@ -1,0 +1,7 @@
+// A function says it can fail with `!` but not with which errors.
+fn half(n: Int) -> Int ! {
+    if n % 2 != 0 { fail "odd" }
+    n / 2
+}
+
+print(half(4) catch 0)

@@ -1,0 +1,4 @@
+// A test's `approvals:` has an answer with no list around it.
+test "a refund is approved" approvals: yes {
+    assert 1 + 1 == 2
+}

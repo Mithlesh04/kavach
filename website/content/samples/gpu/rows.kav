@@ -1,0 +1,23 @@
+type Reading {
+    sensor: UInt32
+    heat: Float32
+}
+
+gpu fn fahrenheit(r: Reading) -> Reading {
+    Reading(sensor: r.sensor, heat: r.heat * 1.8 + 32.0)
+}
+
+fn main() {
+    const celsius = [
+        Reading(sensor: 7, heat: 20.0),
+        Reading(sensor: 2, heat: 35.0),
+        Reading(sensor: 7, heat: 30.0),
+        Reading(sensor: 5, heat: 10.0),
+    ]
+    const rows = celsius.map(fahrenheit)
+    print(rows.filter(.heat > 80.0))
+    print(rows.count_by(.sensor))
+    print(rows.unique_by(.sensor).map(.heat))
+    print(rows.group_by(.sensor).map_values(g => g.sum(.heat)))
+    print(rows.group_by(.sensor).map_values(g => g.count(.heat > 80.0)))
+}

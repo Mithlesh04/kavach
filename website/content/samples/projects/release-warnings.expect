@@ -1,0 +1,8 @@
+$ kavach build --release
+warning: `spare` is never used: remove it, or start its name with `_` if that is on purpose
+ --> src/main.kav:2:11
+  |
+2 |     const spare = 1
+  |           ^^^^^
+
+error: `kavach build --release` stops on warnings (spec 12.7): fix them, or set `warnings = "allow"` in `[build.release]`

@@ -1,0 +1,5 @@
+// `remove_many` is given the same position twice.
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    print(names.remove_many([1, 1]))
+}

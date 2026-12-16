@@ -1,0 +1,17 @@
+type Reading {
+    pin: Int32
+    value: Int32
+}
+
+fn main() {
+    let seen: [Reading]<max: 8> = []
+    for pin in 0..3 {
+        seen.push(Reading(pin: Int32(pin), value: Int32(pin * 10)))
+    }
+    for r in seen {
+        print(r.pin, r.value)                           // 0 0, then 1 10, then 2 20
+    }
+    print(seen.len(), seen.is_full())                   // 3 false
+    print(seen.last())                                  // Reading(pin: 2, value: 20)
+    print(seen == [Reading(pin: 0, value: 0)])          // false
+}

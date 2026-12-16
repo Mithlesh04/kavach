@@ -1,0 +1,7 @@
+$ kavach run src/main.kav
+refunded 40 on order 7
+refused: Denied(reason: "limit broken: amount <= 500")
+{"time":"…","agent":"Support","request":1,"call":"Payments.refund","shown":"Payments.refund(order: 7, amount: 40)","verdict":"allowed","result":"ok","prev":"0000000000000000000000000000000000000000000000000000000000000000"}
+{"time":"…","agent":"Support","request":2,"call":"Payments.refund","shown":"Payments.refund(order: 8, amount: 900)","verdict":"refused (limit broken: amount <= 500)","result":"denied: limit broken: amount <= 500","prev":"…"}
+$ kavach audit verify agents/Support/audit.log
+ok: 2 records, each following the one before, signatures not checked (give --key)

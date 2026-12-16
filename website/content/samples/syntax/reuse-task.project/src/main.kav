@@ -1,0 +1,10 @@
+type Task {
+    title: String
+}
+
+fn show(task: Task) -> String { task.title }
+
+fn main() {
+    const running = spawn show(Task(title: "buy milk"))
+    print(show(running))
+}

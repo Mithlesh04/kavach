@@ -1,0 +1,1 @@
+error: `sort` takes no key: write `names.sort_by(n => n.len())` (spec 14.2)

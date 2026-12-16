@@ -1,0 +1,9 @@
+// `members` is asked for one member.
+use std.reflect
+
+type Point {
+    x: Int
+    y: Int
+}
+
+print(Point.members("x"))

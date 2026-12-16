@@ -1,0 +1,22 @@
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 4)
+    const (send_b, b) = Channel<Int>(capacity: 4)
+    spawn {
+        for n in [1, 2] { send_a.put(n) }
+        send_a.close()
+    }
+    spawn {
+        for n in [10, 20, 30] { send_b.put(n) }
+        send_b.close()
+    }
+    let open = true
+    let total = 0
+    while open {
+        select {
+            Taken.Item(n) = a.take() => { total += n },
+            Taken.Item(n) = b.take() => { total += n },
+            else => { open = false },       // both are closed and empty
+        }
+    }
+    print(total)
+}

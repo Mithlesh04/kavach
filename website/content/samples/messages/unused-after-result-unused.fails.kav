@@ -1,0 +1,7 @@
+// Something is set to run later, and its task is thrown away.
+use std.time
+
+fn main() {
+    time.after(1.seconds, () => print("late"))
+    print("done")
+}

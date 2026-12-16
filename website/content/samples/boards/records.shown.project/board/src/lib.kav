@@ -1,0 +1,6 @@
+// The board's registers Kavach code may use (spec 10.19, 6.5).
+
+// UART0's data register: a byte written there goes to QEMU's output.
+pub fn uart0_data() -> Int {
+    0x4000_C000
+}

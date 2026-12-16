@@ -1,0 +1,16 @@
+type Mood {
+    /// true if the customer is unhappy
+    unhappy: Bool
+}
+
+fn unhappy(note: String) -> Bool ! AiError uses Ai {
+    (try ask<Mood>(`Is this customer unhappy? {note}`)).unhappy
+}
+
+test "an unhappy note, scripted" uses Ai with Ai = fake(answers: [Mood(unhappy: true)]) {
+    assert try unhappy("My order never came.")
+}
+
+test "an unhappy note, real model" uses Ai with Ai = real {
+    assert try unhappy("My order never came.")
+}

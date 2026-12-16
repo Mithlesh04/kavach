@@ -1,0 +1,6 @@
+fn main() {
+    const people = [("Anna", 31), ("Liam", 27)]
+    if let (name, age) = people.first() {
+        print(`{name} is {age}`)
+    }
+}

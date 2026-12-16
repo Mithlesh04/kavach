@@ -1,0 +1,6 @@
+// A `select` waits on no channel, only for a time to pass.
+fn main() {
+    select {
+        after 10.ms => print("late"),
+    }
+}

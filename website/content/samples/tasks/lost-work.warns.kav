@@ -1,0 +1,11 @@
+use std.time
+
+fn send(to: String) {
+    time.sleep(1.seconds)
+    print(`sent to {to}`)
+}
+
+fn main() {
+    const _ = spawn send("Anna")
+    print("done")
+}

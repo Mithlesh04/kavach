@@ -1,0 +1,5 @@
+use areas
+
+pub type Square {
+    pub side: Int
+}

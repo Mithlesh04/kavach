@@ -1,0 +1,5 @@
+// A variable that holds a function has the name of a built-in function.
+fn main() {
+    const print = (n: Int) => n * 2
+    print(4)
+}

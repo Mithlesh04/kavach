@@ -1,0 +1,13 @@
+use std.input
+use std.window
+
+test "two mouse moves in one frame, then a pad's button" uses Window, Input with Window = fake(frames: [
+    [Event.MouseMoved(x: 1.0, y: 1.0), Event.MouseMoved(x: 5.0, y: 2.0)],
+    [Event.PadConnected(pad: 0, name: "Pad"), Event.PadButton(pad: 0, button: "South", down: true)],
+]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == 2               // the first frame
+    assert win.poll().len() == 2               // the second
+    assert input.pads()[0].is_down("South")    // the pad followed its events
+}

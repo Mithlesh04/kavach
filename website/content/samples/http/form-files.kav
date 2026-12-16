@@ -1,0 +1,34 @@
+use std.fs
+use std.http
+
+/// Counts each part's bytes as they come.
+fn upload(r: Request) -> Response uses Net {
+    const said = read_parts(r) catch e => return http.text(400, `{e}`)
+    http.text(200, said)
+}
+
+fn read_parts(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    let said: [String] = []
+    while true {
+        const part = (try form.next()) ?? break
+        let size = 0
+        while true {
+            const piece = (try part.read()) ?? break
+            size += piece.len()
+        }
+        said.push(`{part.name} ({part.filename ?? "a field"}): {size} bytes`)
+    }
+    said.join(", ")
+}
+
+fn main() ! Error {
+    try fs.write_text("cat.txt", "a cat ".repeat(50_000))
+    try http.test_server(upload, s => {
+        const r = try http.post_multipart(s.url, [
+            FormField(name: "title", value: "My cat".bytes()),
+            FormField(name: "picture", filename: "cat.txt", content_type: "text/plain", stream: try fs.chunks("cat.txt", 65_536)),
+        ])
+        print(r.body.text() ?? "")
+    })
+}

@@ -1,0 +1,1 @@
+error: `keep = 0` in `[log]`: a full log file is set aside, so at least one is kept: give 1 or more (spec 14.12)

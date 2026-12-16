@@ -1,1 +1,1 @@
-error: `Int` is a type, and a type argument has no name: write it before the numbers, as `Grid<Int, width: 3>` (spec 2.9)
+error: `Int` is a type, and a type argument has no name: write it before the numbers, as `Batch<Int, size: 3>` (spec 2.9)

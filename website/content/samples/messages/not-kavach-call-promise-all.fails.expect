@@ -1,0 +1,1 @@
+error: Kavach has no `Promise.all`: write `xs.parallel_map(x => load(x))`, which runs the function on every item at once and waits for them all (spec 9.3)

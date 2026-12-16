@@ -1,0 +1,6 @@
+// A fake window is given both `events:` and `frames:`.
+use std.window
+
+test "a window closes" uses Window with Window = fake(events: [], frames: []) {
+    assert true
+}

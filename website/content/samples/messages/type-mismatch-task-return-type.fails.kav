@@ -1,0 +1,9 @@
+// A task returns a number in one place and ends with text in another.
+fn main() {
+    const ready = true
+    const task = spawn {
+        if ready { return 1 }
+        "none"
+    }
+    print(task.wait() catch 0)
+}

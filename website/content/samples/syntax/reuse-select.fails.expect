@@ -1,0 +1,1 @@
+error: `select {` starts a wait on several channels (spec 9.10), not the variable `select` before a block: to use the variable, write `(select)` (spec 1.6)

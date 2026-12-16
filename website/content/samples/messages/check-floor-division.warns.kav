@@ -1,0 +1,6 @@
+// A division is written `//`, as in Python, so the rest of the line is a comment.
+fn main() {
+    const cookies = 7
+    const each = cookies // 2
+    print(each)
+}

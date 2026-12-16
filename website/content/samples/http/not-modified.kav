@@ -1,0 +1,17 @@
+use std.http
+
+const version = `"menu-7"`
+
+fn menu(r: Request) -> Response {
+    const keep = http.cache_control(CacheControl(max_age: 60, public: true))
+    const full = Response(status: 200, headers: [keep, Header(name: "etag", value: version)], body: "soda, muffin".bytes())
+    http.not_modified(r, full)
+}
+
+fn main() {
+    const first = http.call(menu, "GET", "/menu")
+    print(`{first.status}, {first.body.len()} bytes, {first.header("cache-control") ?? ""}`)
+    const etag = first.header("etag") ?? ""
+    const again = http.call(menu, "GET", "/menu", headers: [Header(name: "if-none-match", value: etag)])
+    print(`{again.status}, {again.body.len()} bytes`)
+}

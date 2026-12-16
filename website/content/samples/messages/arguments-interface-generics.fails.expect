@@ -1,1 +1,1 @@
-error: `Kiosk.first` has 0 type parameters, and `Shelf.first` has 1: they must match
+error: `Kiosk.first` has no type parameters, and `Shelf.first` has 1 type parameter: they must match

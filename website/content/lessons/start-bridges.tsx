@@ -66,6 +66,28 @@ const shared: Row[] = [
   ["any function may touch files or the network", "a function says what it may touch: `uses Fs`", "agents/capabilities"],
 ];
 
+/** What the compiler says to a program written from habit: each error gives the line to write (spec 13.6). */
+function FirstWeek({ language, name }: { language: string; name: string }) {
+  return (
+    <>
+      <H2>In your first week</H2>
+      <P>
+        You will type {language} by habit. The compiler knows the usual names, and each error says what to write
+        instead:
+      </P>
+      <Files name={name} first={["src/main.kav"]} />
+      <P>
+        Every habit it knows, with the way to write each in Kavach:{" "}
+        <Link href="/docs/reference/compiler-messages/not-kavach/">not-kavach</Link>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={203} label="spec 13.6 · habits from other languages" />
+        <SrcRef file="compiler/resolver/src/known_names.rs" line={109} symbol="fn function" label="the functions it knows" />
+      </div>
+    </>
+  );
+}
+
 /** One language's page: its version of the program beside Kavach's, then what changes. */
 function bridge(o: { language: string; file: string; lang: string; lead: string; rows: Row[]; also?: React.ReactNode }): LessonDoc {
   return {
@@ -161,6 +183,7 @@ export const pythonDoc = bridge({
     ["`pip` and `requirements.txt`", "`kavach.toml`, and `kavach add`", "tools/packages"],
     ["blocks by indentation", "blocks in braces, `{ … }`", "basics/syntax"],
   ],
+  also: <FirstWeek language="Python" name="bridge/python-week" />,
 });
 
 export const javascriptDoc = bridge({
@@ -189,6 +212,7 @@ export const javascriptDoc = bridge({
   ],
   also: (
     <>
+      <FirstWeek language="JavaScript" name="bridge/javascript-week" />
       <H2>Freezing</H2>
       <P>
         <C>Object.freeze</C> is shallow: a frozen object&apos;s inner arrays can still change. And a change to a

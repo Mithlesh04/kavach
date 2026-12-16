@@ -1,0 +1,11 @@
+// An error is thrown with `throw new Error(…)`, as in JavaScript.
+fn half(n: Int) -> Int ! Error {
+    if n % 2 != 0 {
+        throw new Error("not an even number")
+    }
+    n / 2
+}
+
+fn main() {
+    print(half(4) catch 0)
+}

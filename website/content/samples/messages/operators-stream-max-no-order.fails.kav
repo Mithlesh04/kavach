@@ -1,0 +1,8 @@
+// The largest of a stream's records is asked for, but records have no order.
+type Order { total: Int }
+
+fn largest(orders: Stream<Order>) -> Order? {
+    orders.max()
+}
+
+print(largest([Order(total: 3), Order(total: 5)]))

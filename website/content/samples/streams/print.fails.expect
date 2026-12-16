@@ -1,0 +1,1 @@
+error: printing a stream needs every item: print `numbers.to_list()` to keep them all in memory (spec 2.22)

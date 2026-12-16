@@ -70,6 +70,7 @@ export const costsDoc: LessonDoc = {
         <li><C>a.value</C> is the answer, the <C>Yes</C> that <C>ask&lt;Yes&gt;</C> would give.</li>
         <li><C>a.model</C> is the name of the model that answered: with a list of models, the one that got there.</li>
         <li><C>a.cost</C> prints as <C>about $…</C> with a note that says how far to trust it.</li>
+        <li>Where no model is asked, in a dry run or a test, <C>a.value</C> is the made-up or scripted answer, <C>a.model</C> the first model&apos;s name, and <C>a.cost</C> and every count in <C>a.usage</C> are <C>none</C>.</li>
         <li><C>ShopAi</C> gives the program&apos;s own price for one model (<Link href="#your-own-prices">below</Link>).</li>
       </ul>
       <P>The same program, asking other models, prints a different last line:</P>
@@ -171,7 +172,7 @@ export const costsDoc: LessonDoc = {
       <Ex name="agents/spent" />
       <AiFields type="Spent" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>An <C>ask</C> counts once it reached a model, whether it answered or failed. A dry run, a generated test or a <C>test</C> block without <C>with Ai = real</C> reaches none, so it adds nothing.</li>
+        <li>An <C>ask</C> counts once it reached a model, whether it answered or failed. A dry run or a test reaches none, so it adds nothing, unless the test <Link href="/docs/errors/testing/test-blocks/#asking-a-real-model">asks a real model</Link> with <C>with Ai = real</C> and <C>kavach test --real-ai</C>.</li>
         <li><C>ask</C> and <C>ai.ask_full</C> count alike.</li>
         <li>An <C>ask</C> with no known cost is counted in <C>unpriced</C> and left out of <C>cost</C>; the note says how many were left out.</li>
         <li><C>ai.spent</C> needs no capability. Its totals last while the program runs.</li>

@@ -11,7 +11,7 @@ $ kavach test --seed 7
 4 passed, 0 failed
 seed 7
 ✓ steps  200 cases
-✓ on_one_core  171 cases
-✓ on_every_core  188 cases
-✓ on_the_gpu  190 cases
+✓ on_one_core  200 cases
+✓ on_every_core  200 cases
+✓ on_the_gpu  200 cases
 4 functions   4 ✓   0 ✗   0 weakly tested

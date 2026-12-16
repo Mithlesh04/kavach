@@ -1,0 +1,9 @@
+fn span(low: Int, high: Int) -> Int
+    require low <= high
+{
+    high - low
+}
+
+fn main() {
+    print(span(5, 2))
+}

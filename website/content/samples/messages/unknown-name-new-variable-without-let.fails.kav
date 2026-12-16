@@ -1,0 +1,5 @@
+// A variable is given a value with no `let` or `const`, as in Python.
+fn main() {
+    total = 3
+    print(total)
+}

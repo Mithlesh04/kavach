@@ -1,0 +1,7 @@
+fn sign<T: Number>(x: T) -> Int {
+    if x < 0 { -1 } else if x > 0 { 1 } else { 0 }
+}
+
+fn main() {
+    print(sign(-2.5), sign(7), sign(0))
+}

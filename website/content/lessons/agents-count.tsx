@@ -136,8 +136,9 @@ export const countDoc: LessonDoc = {
       <CodeBlock code={rustConst(TESTS, "AGENT")} file="main.kav, run against a test model" output={rustStringAfter(TESTS, AGENT, 'out, "')} />
       <P>
         In an agent, each count has its own entry in the{" "}
-        <Link href="/docs/agents/audit-log/">audit log</Link>, <C>Ai.count</C>. A dry run, a generated test or a <C>test</C> block without <C>with Ai = real</C> counts nothing: the count is{" "}
-        <C>about 0 tokens (dry run: nothing was counted)</C>.
+        <Link href="/docs/agents/audit-log/">audit log</Link>, <C>Ai.count</C>. A dry run or a test counts nothing: the count is{" "}
+        <C>about 0 tokens (dry run: nothing was counted)</C>. Only a test that <Link href="/docs/errors/testing/test-blocks/#asking-a-real-model">asks a real model</Link>, with <C>with Ai = real</C> and{" "}
+        <C>kavach test --real-ai</C>, counts for real.
       </P>
       <Note>A count isn&apos;t kept in a durable agent&apos;s journal: an event run again after a restart counts again.</Note>
       <P><C>ai.count</C> takes a prompt and <C>model:</C>, and nothing else:</P>

@@ -1,0 +1,5 @@
+// A value becomes JSON text with `JSON.stringify`, as in JavaScript.
+fn main() {
+    const prices = [3, 2]
+    print(JSON.stringify(prices))
+}

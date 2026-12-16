@@ -1,0 +1,18 @@
+type Buffer {
+    at: Ptr<Int32>
+    len: Int
+}
+
+fn same(a: Buffer, b: Buffer) -> Bool {
+    a.at == b.at            // no unsafe: it reads no memory
+}
+
+fn main() {
+    unsafe {
+        const p: Ptr<Int32> = alloc(4)
+        const whole = Buffer(at: p, len: 4)
+        print(same(whole, Buffer(at: p, len: 2)))
+        print(same(whole, Buffer(at: p + 2, len: 2)))
+        free(p)
+    }
+}

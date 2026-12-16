@@ -33,6 +33,8 @@ export const inoutDoc: LessonDoc = {
       <H2>Fields and list items</H2>
       <P>An item of a list, or a field of a record, held in a <C>let</C> works too. A dict&apos;s entry doesn&apos;t (<Link href="#not-a-dict-s-entry">below</Link>).</P>
       <Ex name="functions/inout-places" />
+      <P>A field of a tuple doesn&apos;t work. Take the tuple apart into variables first, or use a record:</P>
+      <Ex name="functions/inout-tuple.fails" />
       <H2>Passing it on</H2>
       <P>
         An <C>inout</C> parameter is itself a place, so a function can pass it on as <C>inout</C> to another call, a

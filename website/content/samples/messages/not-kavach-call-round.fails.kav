@@ -1,0 +1,5 @@
+// A number is rounded with `round(x)`, as in Python.
+fn main() {
+    const price = 2.6
+    print(round(price))
+}

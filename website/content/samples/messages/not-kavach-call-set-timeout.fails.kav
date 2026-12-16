@@ -1,0 +1,4 @@
+// Something runs later with `setTimeout`, as in JavaScript.
+fn main() {
+    setTimeout(() => print("ready"), 100)
+}

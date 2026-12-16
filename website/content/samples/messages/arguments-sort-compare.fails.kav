@@ -1,0 +1,5 @@
+// A list is sorted with a function of two items, as in JavaScript.
+fn main() {
+    const prices = [3, 8, 5]
+    print(prices.sort((a, b) => a - b))
+}

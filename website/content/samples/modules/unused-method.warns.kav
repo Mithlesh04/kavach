@@ -1,0 +1,16 @@
+type Cart {
+    items: [String]
+
+    fn add(self, item: String) -> Cart {
+        Cart(items: self.items + [item])
+    }
+
+    fn clear(self) -> Cart {
+        Cart(items: [])
+    }
+}
+
+fn main() {
+    const cart = Cart(items: ["soda"])
+    print(cart.add("muffin"))
+}

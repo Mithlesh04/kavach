@@ -1,0 +1,7 @@
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn area(c: Shape.Circle) -> Float { c.radius }
+
+fn main() {
+    print(area(Shape.Circle(radius: 2.0)))
+}

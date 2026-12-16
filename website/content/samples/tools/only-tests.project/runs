@@ -1,0 +1,2 @@
+run prices.kav
+test prices.kav --seed 7

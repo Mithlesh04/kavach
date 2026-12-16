@@ -1,0 +1,11 @@
+// A type with two type parameters is given three.
+type Pair<A, B> {
+    first: A
+    second: B
+}
+
+fn show(p: Pair<Int, Int, String>) {
+    print(p.first)
+}
+
+print("ready")

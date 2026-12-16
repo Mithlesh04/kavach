@@ -1,0 +1,11 @@
+fn main() {
+    let queue = ["Anna", "Liam", "Maria"]
+    const first = queue.remove(0)
+    print(first, queue)
+    queue.insert(1, "Kenji")               // before position 1
+    print(queue)
+    queue.insert(3, "Omar")                // at the length: the end
+    print(queue)
+    const left = queue.remove_many([2, 0])
+    print(left, queue)
+}

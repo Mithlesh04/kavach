@@ -1,0 +1,5 @@
+// A list is tested with `all(xs)`, as in Python.
+fn main() {
+    const passed = [true, false]
+    print(all(passed))
+}

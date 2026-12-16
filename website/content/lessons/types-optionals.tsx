@@ -3,6 +3,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- Optionals ----------
 
@@ -97,6 +98,34 @@ export const optionalReadDoc: LessonDoc = {
       </P>
       <Ex name="types/optionals-chain" />
       <SrcRef file="tests/conformance/02-types/a-default-that-may-be-missing-gives-an-optional.kav" label="tested" />
+      <H2>?? and leave</H2>
+      <P>
+        When there is nothing useful to do without the value, leave. The right side of <C>??</C> may be{" "}
+        <C>return</C>, <C>return value</C>, <C>break</C>, <C>continue</C> or <C>fail</C>. The whole is then a plain{" "}
+        <C>T</C>, and the lines after it run only when there is one:
+      </P>
+      <Ex name="types/optionals-leave" />
+      <Table
+        header={["Written", "When the value is none", "Example", "Result"]}
+        rows={[
+          ["`a ?? return`", "Leaves the function, with a value or without one", "`greet(none)`", "prints nothing"],
+          ["`a ?? fail E`", "The function fails with the error", "`double(ages, \"omar\") catch 0`", "`0`"],
+          ["`a ?? continue`", "Goes on with the loop's next turn", "the total of `3`, `none` and `4`", "`7`"],
+          ["`a ?? break`", "Leaves the loop", "`price ?? break`", "the loop ends"],
+          ["`a ?? panic(\"…\")`", "Stops the program", "`name ?? panic(\"no name\")`", "a panic that says why"],
+        ]}
+      />
+      <P>
+        Each means what it means on a line of its own. Inside a <Link href="/docs/functions/lambdas/">lambda</Link>,{" "}
+        <C>return</C> leaves the lambda. A <Link href="/docs/errors/catch/">catch</Link> may leave in the same ways.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/07-optionals.md" label="spec 2.7 · leaving after ??" />
+        <SrcRef file="docs/decisions/0281-leaving-after-a-default.md" label="decision 0281" />
+        <SrcRef file="tests/conformance/02-types/a-default-may-return.kav" label="return, tested" />
+        <SrcRef file="tests/conformance/02-types/a-default-may-fail.kav" label="fail, tested" />
+        <SrcRef file="tests/conformance/02-types/a-default-may-break-or-continue.kav" label="break and continue, tested" />
+      </div>
       <H2>Optionals don&apos;t nest</H2>
       <P>
         A <C>T??</C> is a <C>T?</C>. So reading an optional field through an optional value gives one <C>none</C>, not
@@ -112,14 +141,28 @@ export const optionalReadDoc: LessonDoc = {
       </P>
       <Ex name="types/optionals-method" />
       <SrcRef file="tests/conformance/02-types/question-dot-calls-methods.kav" label="tested" />
+      <H2>One ?. for the whole chain</H2>
+      <P>
+        <C>?.</C> covers everything after it in the chain. In <C>user?.name.upper().len()</C>, all that follows{" "}
+        <C>?.</C> runs on the user inside, and the whole is one optional. An index and a tuple&apos;s field belong to
+        the chain too. Write <C>?.</C> again only where the next value may be missing as well, as <C>order</C> below:
+      </P>
+      <Ex name="types/optionals-whole-chain" />
+      <P>An operator such as <C>??</C>, <C>with</C> and <C>.unwrap()</C> end the chain: they work on the optional it gives.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0285-question-dot-covers-its-chain.md" label="decision 0285" />
+        <SrcRef file="tests/conformance/02-types/question-dot-covers-the-rest-of-its-chain.kav" label="the whole chain, tested" />
+        <SrcRef file="tests/conformance/02-types/unwrap-ends-a-question-dot-chain.kav" label="unwrap ends it, tested" />
+      </div>
+      <H2>On a line of its own</H2>
       <P>
         On a line of its own, <C>x?.m(a)</C> calls <C>m</C> when <C>x</C> holds a value and does nothing when it is{" "}
         <C>none</C>. Handy for something that may be switched off, such as a logger:
       </P>
       <Ex name="types/optional-call-line" />
       <P>
-        A method that changes its value (<C>push</C>, <C>pop</C>, <C>add</C>, <C>remove</C>) can&apos;t go through{" "}
-        <C>?.</C>. It would change a copy of what is inside, not the value itself, so it is refused:
+        A method that changes its value (<C>push</C>, <C>insert</C>, <C>pop</C>, <C>add</C>, <C>remove</C>) can&apos;t go through{" "}
+        <C>?.</C>, nor further along its chain. It would change a copy of what is inside, not the value itself, so it is refused:
       </P>
       <Ex name="types/optional-push.fails" />
       <P>Test first, then change the value where it is:</P>

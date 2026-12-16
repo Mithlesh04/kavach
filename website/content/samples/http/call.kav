@@ -1,0 +1,16 @@
+use std.http
+
+fn pages(r: Request) -> Response {
+    match r.path {
+        "/pieces" => Response(status: 200, headers: [], body: Bytes([]), stream: ["so".bytes(), "da".bytes()]),
+        "/breaks" => http.text(200, r.query.split("=")[1]),
+        _ => http.text(200, `{r.path} with {r.query}`),
+    }
+}
+
+fn main() {
+    for target in ["/find?q=tea", "/pieces", "/breaks?q"] {
+        const r = http.call(pages, "GET", target)
+        print(`{target}: {r.status} {r.body.text() ?? ""}`)
+    }
+}

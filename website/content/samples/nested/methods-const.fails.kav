@@ -10,6 +10,8 @@ fn main() {
     shelf.numbers[0] = 50
     shelf.numbers += [9]
     const _ = shelf.numbers.pop()
+    shelf.numbers.remove(0)
+    shelf.numbers.insert(0, 1)
     shelf.tags.add("cheap")
     shelf.ages["liam"] = 27
     shelf.ages.remove("anna")

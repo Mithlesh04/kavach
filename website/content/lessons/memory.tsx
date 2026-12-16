@@ -11,6 +11,8 @@ import { Table } from "./spec-table";
 
 const pointers = loadProject("memory/pointers.native", ["kavach.toml", "src/main.kav"]);
 
+const held = loadProject("memory/pointer-held.native", ["src/main.kav"]);
+
 const levels: [string, string, string, string][] = [
   ["1. Automatic", "nothing", "almost all code", "/docs/memory/automatic-memory/"],
   ["2. Shared state", "Shared<T>", "state several parts of a program change", "/docs/memory/shared-state/"],
@@ -38,6 +40,26 @@ export const valuesDoc: LessonDoc = {
         in the other. That &quot;who else changed my list?&quot; bug can&apos;t happen here. Each case, side by side:{" "}
         <Link href="/docs/memory/values-not-references/coming-from-javascript-and-python/">coming from JavaScript and Python</Link>.
       </Note>
+      <H2>A change that is lost</H2>
+      <P>
+        The habit can go wrong the other way too. <C>let t = todos[0]</C> gives <C>t</C> a copy of the item, so changing{" "}
+        <C>t</C> leaves the list as it was. When nothing reads the copy after the change, the compiler warns, and says
+        where to make it:
+      </P>
+      <Ex name="memory/lost-change.warns" />
+      <P>Change the item where it is, by its index. <C>find_index</C> gives the index of one you look for:</P>
+      <Ex name="memory/lost-change-fixed" />
+      <P>
+        A copy of a field, and what <C>first</C>, <C>last</C>, <C>find</C> and <C>find_last</C> give, are copies in the
+        same way. There is no warning when the copy is read later.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/06-memory.md" line={37} symbol="A change that is lost" label="spec 6.1 · a change that is lost" />
+        <SrcRef file="compiler/checker/src/lost_changes.rs" line={55} symbol="fn check_lost_changes" label="the check" />
+        <SrcRef file="tests/conformance/06-memory/a-change-to-a-copy-that-nothing-reads-is-a-warning.kav" label="tested" />
+        <SrcRef file="tests/conformance/06-memory/a-changed-copy-that-is-read-has-no-warning.kav" label="no warning when read, tested" />
+      </div>
+      <H2>When memory is copied</H2>
       <P>
         Does <C>b = a</C> take new memory, then? No: inside, <C>b</C> shares <C>a</C>&apos;s object until one of
         them changes, so nothing is copied until it must be. Every case is on{" "}
@@ -49,7 +71,7 @@ export const valuesDoc: LessonDoc = {
         One exception, asked for by name: a tensor made with <C>tensor.view_bytes</C> from a file mapped with{" "}
         <Link href="/docs/standard-library/files/reading/"><C>fs.map</C></Link> reads its numbers where the file is, so
         another program&apos;s writes to the file can show in it. Inside the program it is still a value: its first
-        change copies it. <SrcRef file="docs/spec/06-memory.md" line={47} label="spec 6.1 · the exception" />
+        change copies it. <SrcRef file="docs/spec/06-memory.md" line={61} label="spec 6.1 · the exception" />
       </Note>
       <H2>Four levels of control</H2>
       <div className="overflow-x-auto">
@@ -383,8 +405,15 @@ export const unsafeDoc: LessonDoc = {
         <li>A <C>Ptr&lt;Int32&gt;</C> is a C pointer. <C>alloc</C> and <C>free</C> are C&apos;s <C>calloc</C> and <C>free</C>, so C can free what Kavach allocated, and the other way round, when both use the same C library.</li>
         <li>On Linux and macOS a program has one C library. On Windows a library built with the static C runtime (<C>/MT</C>) has a heap of its own, and memory freed in the wrong heap is corrupted with no error at the time. Free memory with the library that allocated it. <SrcRef file="docs/spec/10-modules-and-packages/07-interop.md" label="spec 10.7 · freeing across the line" /></li>
         <li>C&apos;s syntax works inside <C>unsafe</C>: <C>*p</C>, <C>p[1]</C>, <C>p + 2</C>.</li>
+        <li>The type <C>Ptr&lt;T&gt;</C> may be written anywhere. Code outside <C>unsafe</C> can keep a pointer, pass it on and compare it; only using what it points at is unsafe (below).</li>
         <li>A package uses <C>unsafe</C> only with <C>unsafe = true</C> in its <C>kavach.toml</C>, and <C>kavach audit</C> lists every place.</li>
       </ul>
+      <H2>Holding a pointer is safe</H2>
+      <P>
+        <C>same</C> has no <C>unsafe</C>, as it only compares two addresses and reads no memory:
+      </P>
+      <CodeBlock code={held.files[0].code} file="src/main.kav" output={held.output} />
+      <SrcRef file="docs/spec/06-memory.md" line={335} symbol="itself is written anywhere" label="spec 6.4 · Ptr outside unsafe" />
       <H2>Every operation</H2>
       <Table header={pointerOps().header} rows={pointerOps().rows} />
       <P>Two methods work on the address itself, for memory laid out in bytes:</P>
@@ -395,7 +424,7 @@ export const unsafeDoc: LessonDoc = {
         Under <C>kavach run</C>, the interpreter stops at the first pointer operation, <C>alloc</C> too, as a panic
         does, with exit code 101, and its message says to run with <C>kavach run --native</C>.
       </Note>
-      <SrcRef file="docs/spec/06-memory.md" line={389} label="spec 6 · pointers under kavach run" />
+      <SrcRef file="docs/spec/06-memory.md" line={405} label="spec 6 · pointers under kavach run" />
     </>
   ),
 };

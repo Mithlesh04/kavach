@@ -1,0 +1,17 @@
+// A file's lines are read with a function that fails with another error.
+use std.fs
+
+type BadLine = Empty
+
+fn size(line: String) -> Int ! BadLine {
+    if line.is_empty() { fail BadLine.Empty }
+    line.len()
+}
+
+fn total(path: String) -> Int ! Error uses Fs.read {
+    try fs.lines(path).sum(l => try size(l))
+}
+
+fn main() {
+    print(total("orders.txt") catch 0)
+}

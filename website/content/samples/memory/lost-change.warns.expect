@@ -1,0 +1,2 @@
+warning: `t` is a copy of `todos[0]`, and nothing reads it after this change, so the change is lost: write `todos[0].done = true` (spec 6.1)
+false

@@ -1,0 +1,4 @@
+// Environment variables are read from `process.env`, as in JavaScript.
+fn main() {
+    print(process.env.SHOP_CITY)
+}

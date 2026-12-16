@@ -1,0 +1,5 @@
+warning: this task is cancelled when the lambda that spawned it returns, so `.wait()` on it fails: write `[1, 2].parallel_map(n => double(n))`, which runs them at the same time and gives their results in order (spec 9.2, 9.3)
+the task was cancelled: the function or lambda that spawned it returned first
+-1
+the task was cancelled: the function or lambda that spawned it returned first
+-1

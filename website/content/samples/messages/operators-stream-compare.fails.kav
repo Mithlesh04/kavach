@@ -1,0 +1,6 @@
+// A stream is compared with a list.
+fn same(ns: Stream<Int>) -> Bool {
+    ns == [1, 2, 3]
+}
+
+print(same([1, 2, 3]))

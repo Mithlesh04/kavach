@@ -1,0 +1,10 @@
+// A type is asked from a module that has nothing like it.
+use std.fs
+
+fn explain(e: fs.Trouble) -> String {
+    `{e}`
+}
+
+fn main() {
+    print(1)
+}

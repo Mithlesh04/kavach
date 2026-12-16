@@ -1,0 +1,6 @@
+// A name comes from a module with `from … import`, as in Python.
+from maths import add
+
+fn main() {
+    print(add(1, 2))
+}

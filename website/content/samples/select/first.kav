@@ -1,0 +1,12 @@
+fn main() {
+    const (send_urgent, urgent) = Channel<String>(capacity: 4)
+    const (send_normal, normal) = Channel<String>(capacity: 4)
+    send_normal.put("tidy up")
+    send_urgent.put("call Omar back")
+    for _ in 0..2 {
+        select {
+            Taken.Item(job) = urgent.take() => print(`urgent: {job}`),
+            Taken.Item(job) = normal.take() => print(`normal: {job}`),
+        }
+    }
+}

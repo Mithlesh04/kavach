@@ -1,0 +1,6 @@
+[package]
+name = "shop"
+version = "0.1.0"
+
+[test]
+time_budget = "two seconds"

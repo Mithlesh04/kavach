@@ -1,0 +1,5 @@
+// Text becomes a number with `parseFloat`, as in JavaScript.
+fn main() {
+    const typed = "1.5"
+    print(parseFloat(typed))
+}

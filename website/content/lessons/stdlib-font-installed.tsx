@@ -33,7 +33,7 @@ export const fontInstalledDoc: LessonDoc = {
         <li>A file holding several fonts (<C>.ttc</C>) gives its first, as <C>font.load</C> reads it.</li>
         <li><C>fallback</C> tries first the families the system&apos;s own text falls back to (on Windows: Segoe UI, Segoe UI Symbol, Segoe UI Emoji, Nirmala UI, Microsoft YaHei and others), then the rest by family; each family&apos;s regular style before its others.</li>
         <li>Spaces and control characters don&apos;t need a glyph.</li>
-        <li>A machine with no fonts, as a container, gives <C>[]</C> and <C>none</C>.</li>
+        <li>A machine with no fonts, as a container, gives <C>[]</C> and <C>none</C>. So does the fake <C>System</C> of a test, on every machine.</li>
       </ul>
       <P>
         Listing the fonts says something about the machine, as its other details do (see{" "}

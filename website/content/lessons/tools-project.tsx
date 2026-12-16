@@ -5,9 +5,8 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure, specBlockWith } from "@/lib/spec-tables";
+import { specBlockWith } from "@/lib/spec-tables";
 import { Ex, Files, H2, Note, P, Syntax } from "./parts";
-import { Cell } from "./spec-table";
 
 const privateMethod = loadProject("modules/private-method", ["src/main.kav"]);
 
@@ -27,10 +26,20 @@ export const modulesDoc: LessonDoc = {
         <li>Everything is private until marked <C>pub</C>, fields included.</li>
         <li><C>pub</C> shares a name with the package&apos;s other modules; <C>pub(out)</C> offers it to other packages too. See <Link href="/docs/tools/modules/pub/">pub</Link>.</li>
       </ul>
+      <H2>A file in no project</H2>
+      <P>
+        Your own modules need a project, a folder with a <C>kavach.toml</C>. A file outside one can use only the
+        standard library, not the files beside it:
+      </P>
+      <Ex name="modules/no-project.fails" />
       <Note>
         Private by default means you can change a module&apos;s inside freely: nothing outside can depend on what it
         doesn&apos;t make <C>pub</C>.
       </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/01-modules.md" line={5} label="spec 10.1 · a file in no project" />
+        <SrcRef file="compiler/driver/src/project.rs" line={130} symbol="missing_modules" label="the message" />
+      </div>
     </>
   ),
 };
@@ -48,12 +57,23 @@ export const useDoc: LessonDoc = {
       />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Names are looked up in your own modules first, then <C>std</C>, then dependencies.</li>
-        <li>Some names need no <C>use</C> at all: the built-in types, <C>print</C>, <C>debug</C>, <C>ask</C>, <C>panic</C>, <C>env</C>, <Link href="/docs/tools/embedded-files/"><C>embed</C>, <C>embed_text</C>, <C>embed_dir</C></Link>, <C>Shared</C> and <C>Channel</C>.</li>
+        <li>Some names need no <C>use</C> at all: the built-in types, <C>print</C>, <C>debug</C>, <C>ask</C>, <C>panic</C>, <C>env</C>, <Link href="/docs/tools/embedded-files/"><C>embed</C>, <C>embed_text</C>, <C>embed_dir</C></Link>, <C>Shared</C> and <C>Channel</C>. Which of these names your program may use for something of its own: <Link href="/docs/basics/syntax/reusing-names/">Reusing names</Link>.</li>
         <li>A dependency is used by its name the same way: see <Link href="/docs/tools/packages/">Packages</Link>.</li>
         <li><C>{"use std.time.{Date, utc}"}</C> names a standard module&apos;s types and functions that are written in Kavach. A function the runtime provides can&apos;t be named alone, and the message says what to write:</li>
       </ul>
       <Ex name="modules/std-runtime-name.fails" />
       <SrcRef file="tests/conformance/14-standard-library/runtime-functions-are-not-named-alone.kav" label="tested" />
+      <P>A standard module is named with its <C>std.</C>, and the message says so when it is left out:</P>
+      <Ex name="modules/std-bare.fails" />
+      <P>
+        A <C>use</C> never replaces a name the file has already, as a function, a type, a constant or from another{" "}
+        <C>use</C>. Rename one with <C>as</C>:
+      </P>
+      <Files name="modules/use-declared.fails" first={["src/main.kav", "src/orders.kav"]} outcome="refused" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/02-use.md" line={32} symbol="A `use` never replaces a name" label="spec 10.2 · a use replaces nothing" />
+        <SrcRef file="tests/conformance/10-modules/a-use-never-replaces-a-name/src/main.kav" label="tested" />
+      </div>
       <P>A module is not a value: it can&apos;t be stored or passed, only used through its names.</P>
       <Ex name="modules/module-value.fails" />
       <H2>A type through its module</H2>
@@ -62,7 +82,13 @@ export const useDoc: LessonDoc = {
         <C>regex.Regex</C>, <C>regex.RegexError</C>, <C>fs.FsError</C>. That works for parameters, results and errors:
       </P>
       <Ex name="modules/std-type-path" />
-      <SrcRef file="tests/conformance/10-modules/types-named-through-a-standard-module.kav" label="tested" />
+      <P>The module must have a type of that name. The message offers its closest public one:</P>
+      <Ex name="modules/type-misspelled.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/10-modules/types-named-through-a-standard-module.kav" label="tested" />
+        <SrcRef file="tests/conformance/10-modules/a-type-named-through-a-module-must-be-there.kav" label="a missing type, tested" />
+        <SrcRef file="compiler/resolver/src/module_types.rs" line={42} symbol="has no type" label="the message" />
+      </div>
       <P>
         A standard library type can also be named alone, as <C>AppWindow</C> or <C>Json</C> are, in a module that has
         no type of that name itself. When two standard modules have a type of one name, as <C>std.gpu</C> and{" "}
@@ -111,7 +137,11 @@ export const pubDoc: LessonDoc = {
         field holds. Another module that tries is refused:
       </P>
       <Files name="modules/private.fails" outcome="refused" />
-      <P>The fix is the one the message gives: a <C>pub fn</C> in <C>billing.invoice</C> that makes an <C>Invoice</C>, as <C>create</C> does.</P>
+      <P>
+        The fix is the one the message gives: a <C>pub fn</C> in <C>billing.invoice</C> that makes an{" "}
+        <C>Invoice</C>, as <C>create</C> does. A record whose fields are all <C>pub</C> can be made wherever its type
+        can be named, in another package too when the type is <C>pub(out)</C>.
+      </P>
       <H2>Fields others only read: pub(read)</H2>
       <P>
         <C>pub(read)</C> before a field lets other modules read it, while only the module that declares its type
@@ -157,14 +187,17 @@ export const pubDoc: LessonDoc = {
       <Ex name="modules/pub-out-app.fails" />
       <H2>Unused names</H2>
       <P>
-        A function, type or module constant that nothing uses gets a warning, as an unused variable does. The program
-        still runs:
+        A function, method, type or module constant that nothing uses gets a warning, as an unused variable does. The
+        program still runs:
       </P>
       <Ex name="modules/unused.warns" />
+      <P>Here <C>clear</C> is never called:</P>
+      <Ex name="modules/unused-method.warns" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A private name is unused when nothing in its module uses it; a <C>pub</C> one when nothing in its package does. In a library the warning adds &quot;or make it <C>pub(out)</C> if other packages use it&quot;.</li>
         <li>A <C>pub(out)</C> name is never unused: it is there for other packages.</li>
-        <li><C>main</C> and names that start with <C>_</C> get no warning, nor do the functions of an application&apos;s first file when it has no <C>main</C>: they are there to be tested.</li>
+        <li><C>main</C> and names that start with <C>_</C> get no warning, nor do the functions and methods of an application&apos;s first file when it has no <C>main</C>: they are there to be tested.</li>
+        <li>A method counts as used when the package writes its name after a <C>.</C> anywhere, whatever the type. One that an interface asks for never warns, nor does any method in a program that looks at its types&apos; members with <C>members()</C> or <C>has_member</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/01-modules.md" label="spec 10.1 · modules" />
@@ -173,6 +206,7 @@ export const pubDoc: LessonDoc = {
         <SrcRef file="tests/conformance/10-modules/other-packages-use-only-pub-out-names/src/main.kav" label="pub(out) names only, tested" />
         <SrcRef file="tests/conformance/10-modules/another-packages-module-without-offers-is-private/src/main.kav" label="a private module, tested" />
         <SrcRef file="tests/conformance/10-modules/unused-functions-and-types-are-warned.kav" label="unused, tested" />
+        <SrcRef file="tests/conformance/10-modules/an-unused-method-warns.kav" label="an unused method, tested" />
         <SrcRef file="tests/conformance/01-basics/unused-pub-constants-are-warned.kav" label="unused pub const, tested" />
       </div>
       <H2>An extend in the same package</H2>
@@ -227,6 +261,7 @@ const careToml = () => specBlockWith("10-modules-and-packages/12-dependencies.md
 
 const DEPS = "10-modules-and-packages/12-dependencies.md";
 const workspace = loadProject("projects/workspace", ["kavach.toml", "packages/prices/src/lib.kav", "packages/shop/kavach.toml", "packages/shop/src/main.kav"]);
+const twice = loadProject("projects/workspace-twice", ["kavach.toml"]);
 const WORKSPACES = "10-modules-and-packages/14-workspaces.md";
 
 export const workspacesDoc: LessonDoc = {
@@ -252,12 +287,20 @@ export const workspacesDoc: LessonDoc = {
         <li>Members use each other by <C>path</C>, as any package does: <C>{"prices = { path = \"../prices\" }"}</C>.</li>
         <li><C>kavach test</C> runs a package&apos;s own tests only: <C>shop</C> uses <C>prices</C>, but doesn&apos;t test <C>pens</C> again.</li>
         <li>Every member&apos;s git dependencies are fetched once, into the root&apos;s <C>kavach_modules/</C>, and recorded in the root&apos;s <C>kavach.lock</C>, so all members use the same commit of each.</li>
-        <li>A member&apos;s settings (<C>[build]</C>, <C>[test]</C>, <C>[env]</C>) are its own. The root may be a package too, with a <C>[package]</C> of its own.</li>
+        <li>A member&apos;s settings (<C>[build]</C>, <C>[test]</C>, <C>[env]</C>) are its own. The root may be a package too, with a <C>[package]</C> of its own, and use its members by their folders inside it: <C>{"router = { path = \"packages/router\" }"}</C>.</li>
         <li>A package in a folder of a git repository is named with <C>dir</C>: <C>{"router = { git = \"https://…\", dir = \"packages/router\" }"}</C>.</li>
       </ul>
+      <P>A folder listed twice is an error, here once by the <C>*</C> and once by its name:</P>
+      <CodeBlock code={twice.files[0].code} file="kavach.toml" lang="toml" />
+      <Terminal session={twice.output ?? ""} />
+      <P>
+        So are a member with a <C>[workspace]</C> of its own, and a root with a <C>src/main.kav</C> but no{" "}
+        <C>[package]</C>.
+      </P>
       <CodeBlock code={specBlockWith(WORKSPACES, "10.14", "# one for the whole workspace")} file="my-repo/" lang="text" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${WORKSPACES}`} label="spec 10.14 · workspaces" />
+        <SrcRef file="compiler/driver/src/workspace.rs" line={89} symbol="is in `members` twice" label="what a workspace may not be" />
         <SrcRef file="tools/cli/tests/workspaces.rs" label="tested" />
         <SrcRef file="docs/decisions/0091-workspaces.md" label="decision 0091" />
       </div>
@@ -276,7 +319,7 @@ export const packagesDoc: LessonDoc = {
       <CodeBlock code={dep.files[2].code} file={dep.files[2].path} also={[dep.files[1]]} output={dep.output} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The name in <C>[dependencies]</C> is the module name: <C>use geometry</C> is the package&apos;s <C>src/lib.kav</C>, and <C>use geometry.shapes</C> would be its <C>src/shapes.kav</C>.</li>
-        <li>Inside the package&apos;s own project, its <C>[package] name</C> names its modules the same way, so <C>shapes.kav</C> reaches the root&apos;s types with <C>{"use geometry.{Shape}"}</C> whichever project is built. <C>lib</C> names no module.</li>
+        <li>Inside the package&apos;s own project, its <C>[package] name</C> names its modules the same way, so <C>shapes.kav</C> reaches the root&apos;s types with <C>{"use geometry.{Shape}"}</C> whichever project is built. <C>lib</C> names no module. So beside <C>src/lib.kav</C>, no module may have the package&apos;s own name, as <C>src/geometry.kav</C> would here: <C>use geometry</C> would name two.</li>
         <li>Only the names it marks <C>pub(out)</C> can be used: <C>pub</C> alone is for its own modules. See <Link href="/docs/tools/modules/pub/">pub</Link>.</li>
         <li>From a git repository: <C>{"money = { git = \"https://…\", tag = \"v1.0.0\" }"}</C>, or <C>branch</C> or <C>rev</C> instead of <C>tag</C>. <C>kavach add geometry --path ../geometry</C> and <C>kavach add money --git &lt;url&gt;</C> write these lines for you.</li>
         <li>A fetched repository lands in <C>kavach_modules/money/</C> in your project, as npm keeps <C>node_modules/</C>. Never commit that folder — <C>kavach new</C> puts it in <C>.gitignore</C>. A path dependency is read where it is, not copied.</li>
@@ -371,118 +414,6 @@ ${specBlockWith(DEPS, "10.12", "no longer matches its sum")}`} />
         <SrcRef file="tools/cli/tests/packages.rs" label="every refusal tested" />
         <SrcRef file="tools/cli/tests/unsafe_dependencies.rs" line={40} symbol="add_and_audit_say_an_unsafe_dependency_may_do_anything" label="unsafe may do anything, tested" />
       </div>
-    </>
-  ),
-};
-
-// ---------- Tools for AI ----------
-
-const outline = loadProject("tools/ai-outline", ["src/main.kav"]);
-const query = loadProject("tools/ai-query", ["src/main.kav"]);
-const context = loadProject("tools/ai-context", ["src/main.kav"]);
-
-export const aiToolsDoc: LessonDoc = {
-  lead: "AI assistants pay for every token they read. Kavach hands them the part of the code they need, instead of whole files.",
-  simple: <>An AI assistant pays for every piece of code it reads. Instead of handing it the whole book, Kavach hands it the table of contents and the one page it needs, which costs far less.</>,
-  minutes: 4,
-  before: ["functions/signatures"],
-  body: (
-    <>
-      <P>
-        Most of an assistant&apos;s tokens go on finding and reading code, not on writing the change. A Kavach signature
-        already says what a function takes, gives, can fail with, can touch and promises, so the body is rarely needed.
-      </P>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[15px]">
-          <thead>
-            <tr className="border-b border-line text-left text-soft">
-              <th className="py-2 pr-4 font-bold">Command</th>
-              <th className="py-2 font-bold">Gives</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              ["kavach outline file.kav", "a file's declarations, without the bodies"],
-              ["kavach query callers | uses | fails | type | find", "one exact answer per question, instead of a text search and many reads"],
-              ["kavach context name --budget N", "a function, plus the types and signatures it uses, within a token budget"],
-              ["kavach mcp", "all of these, served to AI assistants over MCP"],
-            ].map(([cmd, gives]) => (
-              <tr key={cmd} className="border-b border-line align-top">
-                <td className="py-2 pr-4"><C>{cmd}</C></td>
-                <td className="py-2 text-muted">{gives}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <P>The program they answer about:</P>
-      <CodeBlock code={outline.files[0].code} file="src/main.kav" />
-    </>
-  ),
-};
-
-export const outlineDoc: LessonDoc = {
-  lead: "kavach outline shows a file's declarations, contracts and doc comments, with every body left out.",
-  simple: <><C>kavach outline</C> is like a book&apos;s table of contents: it shows what a file offers, the names and what each part promises, and leaves out the long details inside.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Terminal session={outline.output ?? ""} outputLang="kavach" />
-      <P>An assistant learns what the file offers for a fraction of the tokens the whole file would cost.</P>
-    </>
-  ),
-};
-
-export const queryDoc: LessonDoc = {
-  lead: "kavach query answers one question exactly: who calls a function, what a type holds, which names match.",
-  simple: <>Searching for a word finds it everywhere, even in notes and comments. <C>kavach query</C> is like asking a librarian instead of turning every page: you get the exact answer, such as who uses a function.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Terminal session={query.output ?? ""} />
-      <P>
-        A text search for <C>total</C> would also find it in comments and strings, and an assistant would read files
-        to sort them out. A query finds only real declarations and uses. <C>uses Console</C> lists the functions that
-        can touch a capability, here only <C>main</C>, which prints; <C>fails BankError</C> lists those that can fail
-        with an error.
-      </P>
-      <P>
-        <C>query type</C> also takes a variable and a line, <C>cell:3</C>, and gives its type there, narrowed where{" "}
-        <Link href="/docs/types/unions/inline-unions/"><C>is</C></Link> narrows it. A built-in type&apos;s name gives
-        its methods:
-      </P>
-      <Files name="tools/query-narrow" first={["src/main.kav"]} />
-    </>
-  ),
-};
-
-export const contextDoc: LessonDoc = {
-  lead: "kavach context gives a function, then what it uses, within a budget of tokens.",
-  simple: <>Like packing a suitcase with a weight limit: <C>kavach context</C> packs a function first, then the things it uses, and stops at the limit you set. An AI gets what it needs to change that function, and nothing else.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Terminal session={context.output ?? ""} outputLang="kavach" />
-      <P>Everything needed to change <C>report</C>, and nothing else.</P>
-    </>
-  ),
-};
-
-export const mcpDoc: LessonDoc = {
-  lead: "kavach mcp serves these tools to AI assistants such as Claude Code or Cursor, over the Model Context Protocol.",
-  simple: <>MCP is a common plug that AI assistants know how to use. <C>kavach mcp</C> offers Kavach&apos;s code tools through that plug, on your own machine, so your code never leaves it.</>,
-  minutes: 2,
-  body: (
-    <>
-      <Terminal commands session="kavach mcp" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>It runs on your machine and talks over standard input and output: your code never leaves the machine.</li>
-        <li>Add it to an assistant as an MCP server whose command is <C>kavach mcp</C>.</li>
-        <li>Inside a project, answers come from an index kept in <C>.kavach/index</C>, so they are quick.</li>
-        <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. So its <C>kavach_check</C> tool says what <C>kavach check</C> says, and each message carries its fix where the compiler knows one. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_project_checks_as_the_cli_checks_it" line={126} label="tested" /></li>
-        <li><Cell text={fileFigure("docs/spec/13-ai-tooling.md", /(A `run` or `test` that is still going after [^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_run_that_never_ends_is_stopped" line={100} label="tested" /></li>
-      </ul>
-      <Note>The site also serves <Link href="/llms.txt">llms.txt</Link>: a short guide to the whole language that an assistant reads once.</Note>
     </>
   ),
 };

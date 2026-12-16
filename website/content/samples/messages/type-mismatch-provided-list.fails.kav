@@ -1,0 +1,8 @@
+// A value is provided under a name that only stands for a list type.
+type Names = [String]
+
+fn main() {
+    provide Names = ["Anna"] {
+        print("ready")
+    }
+}

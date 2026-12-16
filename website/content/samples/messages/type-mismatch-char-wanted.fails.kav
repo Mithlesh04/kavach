@@ -1,0 +1,6 @@
+// A character is compared with text in double quotes.
+fn starts_with_a(name: String) -> Bool {
+    name[0] == "A"
+}
+
+print(starts_with_a("Anna"))

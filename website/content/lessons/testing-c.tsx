@@ -36,7 +36,7 @@ export const testsReachingCDoc: LessonDoc = {
       </ul>
       <H2>The fakes native code has</H2>
       <P>
-        Native code has five of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far. Each gives the same
+        Native code has seven of the <Link href="/docs/errors/testing/fakes/">fakes</Link> so far. Each gives the same
         values as the interpreter&apos;s, from one shared implementation:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -60,6 +60,11 @@ export const testsReachingCDoc: LessonDoc = {
           at 2026-01-01 00:00 UTC, and a sleep moves it on at once.
         </li>
         <li>
+          <C>Window</C> and <C>Input</C>, for every <C>test</C> block: the same windows in memory, with the{" "}
+          <Link href="/docs/errors/testing/windows-in-tests/">events the test scripted</Link>. Nothing is drawn on a
+          screen, and dialogs cancel.
+        </li>
+        <li>
           <C>Random</C>, always. Each test draws from a seed made from the run&apos;s seed and its name, and each task
           it spawns from a generator of its own, so a test gives the same numbers in both engines.
         </li>
@@ -72,9 +77,15 @@ export const testsReachingCDoc: LessonDoc = {
       <H2>What native tests can&apos;t do yet</H2>
       <P>
         A native test&apos;s output is captured, but nothing else real may be reached. So a test that reaches C and
-        uses any other capability but <C>Console</C> is not run, as one that opens a window: native code has no{" "}
-        <C>Window</C> fake yet. So is any other capability given with <C>with</C>, and a test that calls{" "}
-        <C>time.freeze</C>.
+        uses any other capability but <C>Console</C> is not run: <C>needs the Audio fake, which native code doesn&apos;t
+        have yet</C>. A capability the program declares is no such one: give it an implementation,{" "}
+        <C>with Payments = FakePayments()</C>, and the test runs. A test that calls <C>time.freeze</C> runs too, on a
+        fake clock from the freeze on.
+      </P>
+      <P>
+        A test that reaches C and asks an AI model runs only with <C>with Ai = real</C> and{" "}
+        <Link href="/docs/errors/testing/test-blocks/#asking-a-real-model"><C>--real-ai</C></Link>. Native code runs a
+        test from its start, so what it asked before it reached C is asked twice.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A test not run is listed with the reason, and it doesn&apos;t fail <C>kavach test</C>.</li>
@@ -84,10 +95,10 @@ export const testsReachingCDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · tests that reach C" />
         <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" line={82} label="spec 11.2 · the fakes native code has" />
-        <SrcRef file="compiler/interp/src/testing/mod.rs" line={89} symbol="fn reached_native" label="set aside for native code" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={38} symbol="fn run" label="the native runner" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={21} symbol="NATIVE_FAKES" label="the fakes native code has" />
-        <SrcRef file="tools/cli/src/native_tests.rs" line={195} symbol="fn no_fake" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={102} symbol="fn reached_native" label="set aside for native code" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={45} symbol="fn run" label="the native runner" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={24} symbol="NATIVE_FAKES" label="the fakes native code has" />
+        <SrcRef file="tools/cli/src/native_tests.rs" line={258} symbol="fn no_fake" />
         <SrcRef file="runtime/core/src/fake_fs.rs" line={38} symbol="pub struct Disk" label="the Fs fake, shared" />
         <SrcRef file="runtime/core/src/fake_clock.rs" line={16} symbol="pub struct Clock" label="the Clock fake, shared" />
         <SrcRef file="runtime/core/src/fake_net.rs" line={44} symbol="pub fn open" label="the Net fake, shared" />
@@ -98,7 +109,8 @@ export const testsReachingCDoc: LessonDoc = {
         <SrcRef file="tools/cli/tests/c_tests.rs" line={394} symbol="native_tests_get_the_fs_fake" label="the Fs fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={263} symbol="native_tests_get_the_clock_fake" label="the Clock fake, tested" />
         <SrcRef file="tools/cli/tests/c_tests.rs" line={339} symbol="native_tests_get_the_random_fake" label="the Random fake, tested" />
-        <SrcRef file="tools/cli/tests/c_tests_net.rs" line={103} symbol="native_tests_get_the_net_fake" label="the Net fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests_net.rs" line={105} symbol="native_tests_get_the_net_fake" label="the Net fake, tested" />
+        <SrcRef file="tools/cli/tests/c_tests_window.rs" line={85} symbol="native_tests_get_the_window_fakes" label="the Window fake and time.freeze, tested" />
       </div>
     </>
   ),

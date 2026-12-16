@@ -1,0 +1,7 @@
+// A lambda gives back the task it spawned, and the task ends with the lambda.
+fn load(id: Int) -> String {
+    `order {id}`
+}
+
+const start = (id: Int) => spawn load(id)
+print(start(1).wait() catch "stopped")

@@ -1,1 +1,1 @@
-error: `Muffin.price` takes 0 values, and `Priced.price` takes 1: they must match
+error: `Muffin.price` takes no values, and `Priced.price` takes 1 value: they must match

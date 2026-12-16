@@ -4,6 +4,7 @@ fn status() -> (Int, String) {
 
 fn main() {
     const pair = status()
+    print(pair.0)
     const (code, message) = pair
     print(`{code} {message}`)
 }

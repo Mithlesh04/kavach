@@ -1,0 +1,1 @@
+error: a tensor's items have no range, so `Tensor<Int<range: 0..=9>>` is not a type: arithmetic on items would leave it. Use `Tensor<Int>` (spec 14.33)

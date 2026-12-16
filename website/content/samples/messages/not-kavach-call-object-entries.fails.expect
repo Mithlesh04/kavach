@@ -1,0 +1,1 @@
+error: Kavach has no `Object.entries`: write `for (k, v) in ages` (spec 4.4)

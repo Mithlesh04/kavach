@@ -1,0 +1,5 @@
+// A dict's keys and values are asked for with `Object.entries`, as in JavaScript.
+fn main() {
+    const ages = {"Anna": 31, "Liam": 28}
+    print(Object.entries(ages))
+}

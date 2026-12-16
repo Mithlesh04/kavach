@@ -1,0 +1,1 @@
+error: `ask` can't answer with `Bytes`, as models write their base64 badly: ask for text (spec 8.4)

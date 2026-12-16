@@ -34,9 +34,9 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/timeout-inout.fails" />
       <P>A type with a <C>timeout</C> method of its own keeps it: <C>.timeout</C> on its value calls that method.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={94} label="spec 9.6 · a time limit on any call" />
-        <SrcRef file="compiler/checker/src/spawn_parts.rs" line={76} symbol="pub(crate) fn timed_call" />
-        <SrcRef file="compiler/checker/src/spawn_parts.rs" line={126} symbol="fn refuse_timed_change" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={114} label="spec 9.6 · a time limit on any call" />
+        <SrcRef file="compiler/checker/src/spawn_parts.rs" line={120} symbol="pub(crate) fn timed_call" />
+        <SrcRef file="compiler/checker/src/spawn_parts.rs" line={172} symbol="fn refuse_timed_change" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-on-any-call-stops-its-work.kav" label="tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-on-a-call-runs-its-cleanup.kav" label="cleanup, tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-type-keeps-its-own-timeout-method.kav" label="own method, tested" />
@@ -52,18 +52,18 @@ export const timeoutsDoc: LessonDoc = {
         </li>
         <li>
           Cancelling is not an error: <C>catch</C> and <C>match</C> don&apos;t see it, so a task can&apos;t refuse to
-          stop. Only <C>.wait()</C> on a task cancelled before it ended fails, with <C>the task was cancelled</C>:{" "}
+          stop. Only <C>.wait()</C> on a task given <C>cancel()</C> while it ran fails, with <C>the task was cancelled</C>:{" "}
           <C>t.cancel()</C>, then <C>t.wait() catch e =&gt; print(e)</C>, prints <C>the task was cancelled</C>.{" "}
           <SrcRef file="tests/conformance/09-concurrency/waiting-for-a-cancelled-task-fails.kav" label="tested" />
         </li>
       </ul>
       <P>
-        Cancelling a task that has already ended does nothing. It is not cancelled, so <C>.wait()</C> gives its
-        value, or its own error:
+        <C>cancel()</C> on a task that has already ended does nothing, so <C>.wait()</C> gives its value, or its own
+        error:
       </P>
       <Ex name="tasks/cancel-ended" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={85} symbol="A task that has already ended is not cancelled" label="spec 9.6 · an ended task" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={87} symbol="A task that has already ended is not cancelled" label="spec 9.6 · an ended task" />
         <SrcRef file="tests/conformance/09-concurrency/cancelling-an-ended-task-does-nothing.kav" label="tested" />
       </div>
       <P>
@@ -77,6 +77,23 @@ export const timeoutsDoc: LessonDoc = {
         computes finishes its work first, and the function waits for it:
       </P>
       <Ex name="tasks/finish-at-return" />
+      <H2>A task handed out of its function</H2>
+      <P>
+        A task given back from the function that spawned it, or put in a list, a channel or a field, was cancelled when
+        that function returned. <C>.wait()</C> on it always fails, even when the task had finished its work: a task
+        never gives a value after its function returned:
+      </P>
+      <Ex name="tasks/handed-out" />
+      <P>
+        Wait for a task in the function that spawns it, or use{" "}
+        <Link href="/docs/concurrency/many-things-at-once/"><C>parallel_map</C></Link>. A result that a{" "}
+        <C>.wait()</C> already got inside the function stays: waiting again gives it.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={89} symbol="handed out of the function that spawned it" label="spec 9.6 · handed out" />
+        <SrcRef file="tests/conformance/09-concurrency/a-handed-out-task-that-ended-first-is-still-cancelled.kav" label="ended first, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/a-result-waited-for-inside-stays-after-return.kav" label="waited for inside, tested" />
+      </div>
       <H2>A time limit at spawn</H2>
       <P>
         A task stuck in a loop holds its turn, so no other task runs to cancel it. <C>within d</C> after the spawned
@@ -88,6 +105,16 @@ export const timeoutsDoc: LessonDoc = {
         The error is the same as from <C>.timeout(d)</C>. The difference: <C>.timeout(d)</C> on a wait stops only the
         wait and leaves the task running, while <C>within d</C> stops the task.
       </P>
+      <P>
+        The tasks it spawns get its limit too, or their own when that is sooner. So a child that only computes
+        can&apos;t hold it past its time:
+      </P>
+      <Ex name="tasks/child-limit" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A limit of 0 or less has passed at once.</li>
+        <li>A limit is measured in real time: a test&apos;s frozen clock doesn&apos;t move it.</li>
+      </ul>
+      <SrcRef file="tests/conformance/09-concurrency/a-time-limit-passes-on-to-spawned-tasks.kav" label="passed on, tested" />
       <Note>
         Only a program that calls <C>cancel()</C> or gives a time limit somewhere gets these checks; others pay
         nothing. A counted loop whose body runs straight through, with no call and no inner loop, gets none: it ends

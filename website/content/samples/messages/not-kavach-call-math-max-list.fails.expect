@@ -1,0 +1,1 @@
+error: Kavach has no `Math.max`: write `xs.max()`, which is `none` for an empty list (spec 14.2)

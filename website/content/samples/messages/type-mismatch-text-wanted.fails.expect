@@ -1,0 +1,1 @@
+error: expected `String`, found `Char`: write `String("Anna"[0])` (spec 2.1)

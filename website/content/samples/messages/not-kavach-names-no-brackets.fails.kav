@@ -1,0 +1,7 @@
+// A loop's two names have no brackets around them, as in Python.
+fn main() {
+    const ages = {"Anna": 31, "Liam": 28}
+    for name, age in ages {
+        print(name, age)
+    }
+}

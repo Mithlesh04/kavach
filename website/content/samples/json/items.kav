@@ -1,0 +1,17 @@
+use std.json
+
+type Order {
+    item: String
+    price: Int
+}
+
+fn main() ! JsonError {
+    const pieces = [`[\{"item": "soda", "pri`.bytes(), `ce": 2}, \{"item": "muffin", "price": 3}]`.bytes()]
+    for order in try json.items<Order>(pieces) {
+        print(`{order.item}: {order.price}`)
+    }
+    const total = try json.items<Order>(pieces).sum(.price)
+    print(total)
+    const broken = json.items<Order>(["[1]".bytes()]).sum(.price) catch -1
+    print(broken)
+}

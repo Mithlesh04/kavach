@@ -1,0 +1,1 @@
+error: Kavach has no `ord`: write `Int('a')`, the number of a `Char` (spec 2.1)

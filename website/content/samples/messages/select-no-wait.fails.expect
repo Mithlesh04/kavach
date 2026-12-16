@@ -1,0 +1,1 @@
+error: a `select` waits on at least one channel: `Taken.Item(v) = receive.take() => …` or `send.put(v) => …` (spec 9.10)

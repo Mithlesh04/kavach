@@ -1,0 +1,6 @@
+// A stream's first item is asked for by its position.
+fn first(names: Stream<String>) -> String {
+    names[0]
+}
+
+print(first(["Anna", "Liam"]))

@@ -1,0 +1,6 @@
+// `remove` is given several positions.
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    names.remove([0, 2])
+    print(names)
+}

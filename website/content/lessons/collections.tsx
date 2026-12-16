@@ -7,6 +7,7 @@ import { VerifyBlock } from "@/components/verify-block";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
 import { Limits } from "./limits";
+import { Table } from "./spec-table";
 
 // ---------- Lists ----------
 
@@ -69,6 +70,8 @@ export const makeListDoc: LessonDoc = {
     <>
       <Ex name="lists/sub-build" />
       <P>An empty list has no items to guess the type from, so write it: <C>let a: [Int] = []</C>.</P>
+      <P>An item may be <C>none</C>. Then every item is an <Link href="/docs/types/optionals/">optional</Link>, here a <C>String?</C> and an <C>Int?</C>:</P>
+      <Ex name="lists/none-items" />
       <H2>if and for inside the brackets</H2>
       <P>
         An item may be an <C>if</C> or a <C>for</C>. An <C>if</C> gives its item, or no item when its condition is
@@ -84,7 +87,7 @@ export const makeListDoc: LessonDoc = {
       <Ex name="lists/items-blocks" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Every item has the list&apos;s item type, as in a plain literal. An item of another type is an error at that item.</li>
-        <li>A <C>for</C> here takes no label and no <C>on cores</C>.</li>
+        <li>A <C>for</C> here takes no label and no <C>on cores</C> or <C>on threads</C>.</li>
         <li>The length is known only while running, so where a list with a limit is expected, make it with <C>try</C>.</li>
       </ul>
       <Ex name="lists/items-type.fails" />
@@ -94,7 +97,7 @@ export const makeListDoc: LessonDoc = {
       </P>
       <Ex name="lists/items-break.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" line={238} label="spec 2.2 · if and for in a list" />
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={275} label="spec 2.2 · if and for in a list" />
         <SrcRef file="docs/decisions/0201-if-and-for-in-list-literals.md" label="decision 0201" />
         <SrcRef file="compiler/parser/src/list_items.rs" line={29} symbol="ItemsFor" />
       </div>
@@ -139,9 +142,9 @@ export const changeListDoc: LessonDoc = {
 };
 
 export const addRemoveDoc: LessonDoc = {
-  lead: "push adds an item to the end and pop takes the last one off; + joins two lists; filter keeps only the items you want.",
+  lead: "push and pop work at the end of a list; insert and remove work at any position; + joins two lists; filter keeps only the items you want.",
   simple: <>Adding is like putting one more thing in your basket. Filtering is like going through the basket and keeping only what passes a test you choose, and leaving the rest out.</>,
-  minutes: 3,
+  minutes: 6,
   body: (
     <>
       <Ex name="lists/add-remove" />
@@ -149,6 +152,57 @@ export const addRemoveDoc: LessonDoc = {
         <C>filter</C> makes a new list of the items its test is true for. Assigning it back to <C>cart</C>{" "}
         removes the rest.
       </P>
+      <H2>At any position</H2>
+      <P>
+        <C>push</C> and <C>pop</C> work at the end. <C>insert</C>, <C>remove</C> and <C>remove_many</C> work at the
+        positions you give, counted from 0. Each changes the list, so it must be a <C>let</C>:
+      </P>
+      <Ex name="lists/remove-insert" />
+      <Table
+        header={["Method", "What it does", "Example", "Result"]}
+        rows={[
+          ["`xs.push(item)`", "Adds at the end", "`[\"Anna\"]`, then `push(\"Liam\")`", "`[\"Anna\", \"Liam\"]`"],
+          ["`xs.insert(at, item)`", "Puts `item` before position `at`; the items from there on move up by one", "`[\"Liam\", \"Maria\"]`, then `insert(1, \"Kenji\")`", "`[\"Liam\", \"Kenji\", \"Maria\"]`"],
+          ["`xs.pop()`", "Takes out the last item and gives it, or `none`", "see below", "an optional"],
+          ["`xs.remove(at)`", "Takes out the item at position `at` and gives it; the items after it move down by one", "`queue.remove(0)`", "`Anna`"],
+          ["`xs.remove_many(places)`", "Takes out the items at several positions, a list or a range, and gives them in the order of `places`", "`queue.remove_many([2, 0])`", "`[\"Maria\", \"Liam\"]`"],
+        ]}
+      />
+      <P>
+        You don&apos;t have to use what <C>pop</C>, <C>remove</C> and <C>remove_many</C> give: <C>xs.remove(at)</C>{" "}
+        alone on a line deletes the item.
+      </P>
+      <H2>Several at once</H2>
+      <P>
+        All the positions of <C>remove_many</C> mean the list as it was before the call. So{" "}
+        <C>remove_many([1, 3])</C> takes <C>b</C> and <C>d</C>. Two calls of <C>remove</C> don&apos;t: after the first,
+        the rest has moved down, and position 3 holds <C>e</C>:
+      </P>
+      <Ex name="lists/remove-many" />
+      <P><C>remove</C> takes one position. Two of them could mean two things, and the error names both:</P>
+      <Ex name="lists/remove-two.fails" />
+      <H2>By its value</H2>
+      <P><C>remove</C> takes a position, never the item itself:</P>
+      <Ex name="lists/remove-value.fails" />
+      <P>Find its position first, or keep all the others with <C>filter</C>:</P>
+      <Ex name="lists/remove-value" />
+      <H2>A position out of range</H2>
+      <P>
+        It stops the program, as <C>xs[i]</C> does, and the list doesn&apos;t change. For <C>remove_many</C>, one wrong
+        position, or the same one twice, is enough, and nothing is taken out. When the compiler can see the mistake, it
+        is a compile error.
+      </P>
+      <Ex name="lists/remove-range.panics" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={161} symbol="Taking items out" label="spec 2.2 · remove and insert" />
+        <SrcRef file="docs/decisions/0280-list-remove-and-insert.md" label="decision 0280" />
+        <SrcRef file="compiler/checker/src/list_edits.rs" line={124} symbol="takes one position" label="the checks" />
+        <SrcRef file="runtime/native/src/list_edits.rs" line={96} symbol="fn remove_many" label="in native code" />
+        <SrcRef file="tests/conformance/02-types/remove-takes-out-the-item-at-a-position.kav" label="remove, tested" />
+        <SrcRef file="tests/conformance/02-types/insert-puts-an-item-before-a-position.kav" label="insert, tested" />
+        <SrcRef file="tests/conformance/02-types/remove-many-positions-are-from-before-the-call.kav" label="remove_many, tested" />
+        <SrcRef file="tests/conformance/02-types/remove-out-of-range-panics.kav" label="out of range, tested" />
+      </div>
       <H2>Two lists together</H2>
       <Ex name="lists/plus" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -162,12 +216,19 @@ export const addRemoveDoc: LessonDoc = {
         needs a <C>let</C> too:
       </P>
       <Ex name="lists/pop" />
+      <H2>A change nobody would see</H2>
+      <P>
+        A method that changes a list needs a list that some variable holds. Called on what a function gives, or on a
+        slice, the change would be lost at once, so it is refused:
+      </P>
+      <Ex name="lists/change-lost.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · lists" />
         <SrcRef file="tests/conformance/02-types/plus-joins-two-lists.kav" label="+, tested" />
         <SrcRef file="tests/conformance/02-types/plus-equals-adds-to-a-list.kav" label="+=, tested" />
         <SrcRef file="tests/conformance/14-standard-library/pop-takes-the-last-item.kav" label="pop, tested" />
         <SrcRef file="tests/conformance/14-standard-library/pop-on-a-const-list-is-an-error.kav" label="pop needs a let, tested" />
+        <SrcRef file="tests/conformance/02-types/a-changing-method-needs-a-kept-value.kav" label="a kept value, tested" />
       </div>
     </>
   ),

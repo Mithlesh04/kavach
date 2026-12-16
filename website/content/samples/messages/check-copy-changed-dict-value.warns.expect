@@ -1,0 +1,2 @@
+warning: `items` is a copy of `orders["Anna"]`, and nothing reads it after this change, so the change is lost: put the copy back after it: `orders["Anna"] = items` (spec 6.1)
+{"Anna": ["soda"]}

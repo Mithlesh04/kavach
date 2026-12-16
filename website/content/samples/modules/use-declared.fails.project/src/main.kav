@@ -1,0 +1,9 @@
+use orders.{total}
+
+fn total() -> Int {
+    3
+}
+
+fn main() {
+    print(total())
+}

@@ -1,0 +1,7 @@
+pub type Cart {
+    pub items: [String]
+
+    pub fn count(self) -> Int {
+        self.items.len()
+    }
+}

@@ -1,0 +1,1 @@
+error: a comment in Kavach starts with `//`, not `#`: write `// count the muffins` (spec 1.2)

@@ -1,0 +1,4 @@
+// The time now is asked for with `new Date()`, as in JavaScript.
+fn main() {
+    print(new Date())
+}

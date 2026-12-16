@@ -23,8 +23,9 @@ export const swapListDoc: LessonDoc = {
         <li>It works on an item or a dict entry too, as <C>push</C> does: <C>rows[1].swap(0, 1)</C> changes the list inside.</li>
         <li>When nothing else holds the list, the two items change places where they are. Nothing is copied, text and records included.</li>
       </ul>
-      <P>An index out of range stops the program, as <C>xs[i]</C> does, and the list doesn&apos;t change:</P>
+      <P>An index out of range stops the program, as <C>xs[i]</C> does, and the list doesn&apos;t change. Here the second call asks for position 3 of a list of 3:</P>
       <Ex name="lists/swap-range.panics" />
+      <P>When the compiler can see the mistake, as in <C>[&quot;tea&quot;, &quot;toast&quot;].swap(0, 3)</C> on a list written out, it refuses the program instead.</P>
       <P>Swapping changes the list, so like <C>push</C> it needs a <C>let</C>:</P>
       <Ex name="lists/swap-const.fails" />
       <P>

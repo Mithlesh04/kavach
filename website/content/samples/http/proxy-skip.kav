@@ -1,0 +1,23 @@
+use std.http
+
+/// Stands in for a proxy: says which URL it was asked for.
+fn proxy(r: Request) -> Response {
+    http.text(200, `the proxy got {r.path}`)
+}
+
+fn shop(r: Request) -> Response {
+    http.text(200, `the shop got {r.path}`)
+}
+
+fn main() ! Error {
+    try http.test_server(proxy, p => {
+        try http.test_server(shop, s => {
+            const all = Proxy(http: p.url)
+            const some = Proxy(http: p.url, skip: ["127.0.0.1"])
+            const url = `{s.url}/stock`
+            print((try http.request("GET", url, proxy: some)).body.text() ?? "")
+            const through = try http.request("GET", "http://shop.example/stock", proxy: all)
+            print(through.body.text() ?? `{through.status}`)
+        })
+    })
+}

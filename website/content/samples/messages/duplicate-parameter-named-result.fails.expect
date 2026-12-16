@@ -1,0 +1,1 @@
+error: `result` in an `ensure` is the value the function returns (spec 7.2), so a parameter of this function can't be named `result`: choose another name (spec 1.15)

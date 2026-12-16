@@ -1,0 +1,7 @@
+fn main() {
+    const people = 0
+    if people > 0 {
+        print(100 / people)    // no error: it never runs
+    }
+    print("done")
+}

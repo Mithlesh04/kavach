@@ -1,0 +1,4 @@
+// A small function is written with `lambda`, as in Python.
+fn main() {
+    print([3, 1, 2].map(lambda x: x + 1))
+}

@@ -1,0 +1,11 @@
+// One moment is subtracted from another.
+use std.time
+use std.time.{DateTime}
+
+fn waited(from: DateTime, to: DateTime) -> Int {
+    to - from
+}
+
+fn main() {
+    print(waited(time.now(), time.now()))
+}

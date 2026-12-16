@@ -1,0 +1,4 @@
+// A record is given where bytes go.
+use std.base64
+
+print(base64.encode((name: "soda", price: 2)))

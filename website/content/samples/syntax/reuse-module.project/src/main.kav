@@ -1,0 +1,6 @@
+use std.math
+
+fn main() {
+    let math = 5
+    print(math.sqrt(4.0))
+}

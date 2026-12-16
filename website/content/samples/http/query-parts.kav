@@ -1,0 +1,15 @@
+use std.http
+
+fn search(r: Request) -> Response {
+    const query = http.parse_query(r.query) catch e => return http.text(400, `{e}`)
+    const word = query.find(p => p.name == "q")?.value ?? "nothing"
+    http.text(200, `looking for {word}`)
+}
+
+fn main() {
+    for target in ["/find?q=green+tea&page=2", "/find", "/find?q=100%"] {
+        const r = http.call(search, "GET", target)
+        print(`{target}: {r.status} {r.body.text() ?? ""}`)
+    }
+    print(http.query_text([Param(name: "q", value: "soda & ice"), Param(name: "city", value: "日本")]))
+}

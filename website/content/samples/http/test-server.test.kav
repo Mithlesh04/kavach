@@ -1,0 +1,12 @@
+use std.http
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello from {r.path}`)
+}
+
+test "a client gets the page" uses Net {
+    try http.test_server(hello, s => {
+        const page = try http.get(`{s.url}/home`)
+        assert page.body.text() == "hello from /home"
+    })
+}

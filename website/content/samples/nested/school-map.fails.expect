@@ -1,1 +1,1 @@
-error: expected `String`, found `{String: [String]}`
+error: expected `String`, found `{String: [String]}`: a dict's values are of one type. For an object with fields, write a record, `(name: "Sunrise School", classes: {"3rd": ["Anna", "Liam"]})` (spec 2.14)

@@ -1,1 +1,1 @@
-error: `twelve` is not a valid Int, so `Int("twelve")` would always fail
+error: `twelve` is not a valid Int, so `Int("twelve")` would always fail. Text in a `let` is read while the program runs: `let text = "twelve"`, then `Int(text) catch …` (spec 2.1)

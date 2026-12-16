@@ -1,0 +1,8 @@
+// A slice of a list is given to a function that changes its argument.
+fn clear_first(inout xs: [Int]) {
+    xs[0] = 0
+}
+
+let ids = [1, 2, 3]
+clear_first(ids[1:])
+print(ids)

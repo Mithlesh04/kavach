@@ -1,0 +1,1 @@
+error: Kavach has no `fetch`: write `try http.get("https://example.com")`, or `try http.get_json<T>("https://example.com")` for JSON read as a `T`, with `use std.http` (spec 14.11)

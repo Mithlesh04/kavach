@@ -1,0 +1,1 @@
+error: `String?` has no method `upper`: it may be `none`, and a check such as `name != none` doesn't change its type. Write `name?.upper()`, or `if let value = name { value.upper() }` (spec 2.7)

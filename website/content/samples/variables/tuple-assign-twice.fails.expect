@@ -1,0 +1,1 @@
+error: `low` is set twice here, so only the last value would stay: give each value its own variable (spec 1.14)

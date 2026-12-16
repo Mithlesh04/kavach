@@ -1,0 +1,7 @@
+GET /static/app.css: 200 main { color: teal }
+GET /static/docs/: 200 the docs
+GET /static/docs: 301 /static/docs/
+GET /static/../secret.txt: 404 not found
+GET /static/.env: 404 not found
+GET /app.css: 404 not found
+POST: 405, allow: GET, HEAD

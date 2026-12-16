@@ -1,0 +1,1 @@
+error: `invariant` goes after the type's fields: move it below the last one (spec 7.8)

@@ -1,0 +1,4 @@
+frame 1: fast
+frame 2: slow
+frame 3: dropped: both are full
+1 2

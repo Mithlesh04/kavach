@@ -16,6 +16,7 @@ fn main() ! Error {
     const missing = try http.get(`{base}/missing`)
     print(missing.status)                  // a 404 is a Response, not an error
     const moved = try http.get(`{base}/old`)
-    print(moved.status)                    // redirects are not followed
-    print(moved.header("location") ?? "")
+    print(moved.body.text() ?? "")         // the 302 was followed to /new
+    const raw = try http.request("GET", `{base}/old`, limits: FetchLimits(max_redirects: 0))
+    print(`{raw.status} {raw.header("location") ?? ""}`)
 }

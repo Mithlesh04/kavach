@@ -1,0 +1,1 @@
+error: `void` is not a Kavach type: a function that gives nothing back has no `->` (spec 3.1)

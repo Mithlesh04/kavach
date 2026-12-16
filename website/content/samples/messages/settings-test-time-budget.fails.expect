@@ -1,0 +1,1 @@
+error: `time_budget = "two seconds"` in [test]: write a whole number then `ms`, `s` or `m`, like "1s" or "500ms" (spec 11.9)

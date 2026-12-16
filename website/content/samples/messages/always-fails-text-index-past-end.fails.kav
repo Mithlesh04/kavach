@@ -1,0 +1,5 @@
+// A character is read past the end of a known text.
+fn main() {
+    const name = "Anna"
+    print(name[4])
+}

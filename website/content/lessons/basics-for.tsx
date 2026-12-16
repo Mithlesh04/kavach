@@ -139,7 +139,7 @@ export const forRangeDoc: LessonDoc = {
       </P>
       <Ex name="for/range-methods" />
       <P>
-        Methods that change a list, such as <C>push</C> and <C>pop</C>, are not a range&apos;s: a range is always the
+        Methods that change a list, such as <C>push</C>, <C>pop</C> and <C>remove</C>, are not a range&apos;s: a range is always the
         same numbers.
       </P>
       <P>
@@ -159,7 +159,7 @@ export const forRangeDoc: LessonDoc = {
         <li>Two ranges are equal when their starts are equal and their ends, counted as left out, are equal: <C>0..=1 == 0..2</C> is <C>true</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" line={175} symbol="A range is a value" label="spec 2.2 · a range is a value" />
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={216} symbol="A range is a value" label="spec 2.2 · a range is a value" />
         <SrcRef file="tests/conformance/02-types/a-range-in-a-variable-reads-as-its-numbers.kav" label="held in a value, tested" />
         <SrcRef file="tests/conformance/02-types/a-range-prints-its-end-left-out.kav" label="printing, tested" />
         <SrcRef file="tests/conformance/02-types/ranges-are-equal-by-start-and-end-left-out.kav" label="equality, tested" />
@@ -178,7 +178,7 @@ export const forRangeDoc: LessonDoc = {
       <P>A range counts whole numbers only, so <C>Range&lt;Float&gt;</C> is a compile error:</P>
       <Ex name="for/range-float.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" line={186} symbol="A range's type" label="spec 2.2 · a range's type" />
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={227} symbol="A range's type" label="spec 2.2 · a range's type" />
         <SrcRef file="docs/spec/02-types/12-json.md" line={86} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
         <SrcRef file="compiler/resolver/src/prelude.rs" line={34} symbol="Range" label="Range, in the prelude" />
         <SrcRef file="compiler/checker/src/written.rs" line={180} symbol="fn written_range" label="Range<T> checked" />

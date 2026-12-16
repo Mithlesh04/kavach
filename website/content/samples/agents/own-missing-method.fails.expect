@@ -1,0 +1,1 @@
+error: `TestBank` says it implements `Payments`, so it needs the method `charge`

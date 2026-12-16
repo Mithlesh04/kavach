@@ -1,0 +1,2 @@
+warning: this task is cancelled when the lambda that spawned it returns, so `.wait()` on it fails: spawn it in the function that waits for it, or run a function on each item at once with `xs.parallel_map(…)` (spec 9.2, 9.3)
+stopped

@@ -1,0 +1,1 @@
+error: `test` and text at the start of a line is a test block (spec 11.8), not a literal of the tag `test`: give the literal a name, `const t = test"…"`, or the test a `{ … }` (spec 1.6)

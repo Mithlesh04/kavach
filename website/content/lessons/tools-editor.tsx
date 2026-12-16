@@ -58,7 +58,7 @@ export const editorDoc: LessonDoc = {
           <ul className="m-0 mt-1 flex list-[circle] flex-col gap-1 pl-5">
             <li>&quot;Mark <C>helper</C> as a <C>gpu fn</C>&quot;, when a <C>gpu fn</C> calls a plain function that fits the GPU&apos;s rules.</li>
             <li>Every fix that <Link href="/docs/tools/the-kavach-command/fix/">kavach fix</Link> makes, one at a time: &quot;Remove this arm&quot;, &quot;Remove this branch&quot;, &quot;Write <C>==</C>&quot;, &quot;Declare it with <C>let</C>&quot;, &quot;Add <C>uses Fs.read</C>&quot;, &quot;Rename <C>totalPrice</C> to <C>total_price</C>&quot; and the rest. <C>Ctrl+.</C> shows the ones for the line.</li>
-            <li>Two that may not be what you meant, so they are offered, never made for you: &quot;Change to <C>total</C>&quot; on a misspelled name, and &quot;Change the <C>total</C> declared above&quot; on a <Link href="/docs/basics/variables/changing-a-value/"><C>let</C> that hides another</Link>.</li>
+            <li>Three that may not be what you meant, so they are offered, never made for you: &quot;Change to <C>total</C>&quot; on a misspelled name, &quot;Change the <C>total</C> declared above&quot; on a <Link href="/docs/basics/variables/changing-a-value/"><C>let</C> that hides another</Link>, and &quot;Write the type <C>[String | Int]</C>&quot; on a list of mixed items, which is often a typo.</li>
           </ul>
           They find the code in the compiled program, not by matching text, so each changes exactly what its message is about.
         </li>
@@ -107,6 +107,7 @@ export const editorDoc: LessonDoc = {
         <SrcRef file="editors/vscode/tests/client.test.js" line={102} symbol="fixesAndColors" label="quick fixes and colors, tested" />
         <SrcRef file="tools/lsp/src/hover.rs" line={22} symbol="hover" label="hover" />
         <SrcRef file="tools/lsp/src/builtins.rs" line={42} symbol="signature" label="built-ins, from the catalog" />
+        <SrcRef file="tools/lsp/src/mixed_fix.rs" line={19} symbol="write_type" label="the type of a mixed list" />
         <SrcRef file="tools/lsp/src/rename.rs" line={42} symbol="rename" label="rename" />
         <SrcRef file="tools/lsp/src/calls.rs" line={90} symbol="calls" label="the call hierarchy" />
         <SrcRef file="tools/lsp/src/imports.rs" line={140} symbol="auto" label="completion that adds use" />

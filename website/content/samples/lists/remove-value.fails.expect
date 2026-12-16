@@ -1,0 +1,1 @@
+error: `remove` takes a position, not the item to take out: find its position first with `index_of(x)`, or keep the other items with `filter(y => y != x)` (spec 2.2)

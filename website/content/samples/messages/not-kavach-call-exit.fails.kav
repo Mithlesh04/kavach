@@ -1,0 +1,5 @@
+// A program ends with `exit(1)`, as in Python.
+fn main() {
+    print("no orders today")
+    exit(1)
+}

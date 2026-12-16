@@ -1,0 +1,6 @@
+// A range is written over two lines, with `..` at the start of the second.
+fn main() {
+    const days = 1
+        ..7
+    print(days)
+}

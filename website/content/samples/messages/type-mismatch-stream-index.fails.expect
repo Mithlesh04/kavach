@@ -1,0 +1,1 @@
+error: `names[i]` needs the items before it: write `names.to_list()[i]` to keep them all in memory (spec 2.22)

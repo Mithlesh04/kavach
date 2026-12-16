@@ -1,0 +1,5 @@
+// A list is sorted the largest first with `reverse=True`, as in Python.
+fn main() {
+    const prices = [3, 8, 5]
+    print(prices.sort(reverse: true))
+}

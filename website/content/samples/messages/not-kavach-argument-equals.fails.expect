@@ -1,0 +1,1 @@
+error: an argument's name is followed by `:`, not `=`: write `end: ""` (spec 3.2)

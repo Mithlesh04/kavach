@@ -1,0 +1,1 @@
+error: a fake `Window` takes `events:`, one an `events()` call, or `frames:`, a list of them a call, not both (spec 11.8)

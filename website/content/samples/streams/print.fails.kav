@@ -1,0 +1,4 @@
+fn main() {
+    const numbers: Stream<Int> = 1..=4
+    print(numbers)
+}

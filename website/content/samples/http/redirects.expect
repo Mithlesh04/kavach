@@ -1,0 +1,3 @@
+POST /old-form: GET /orders, 0 bytes
+POST /v1/orders: POST /orders, 4 bytes
+followed none: 303 /orders

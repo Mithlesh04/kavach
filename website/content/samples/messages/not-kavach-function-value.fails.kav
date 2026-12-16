@@ -1,0 +1,4 @@
+// A small function is written with `function`, as in JavaScript.
+fn main() {
+    print([3, 1, 2].map(function (x) { return x + 1 }))
+}

@@ -1,0 +1,6 @@
+// `join` is called on a stream of numbers.
+fn row(ns: Stream<Int>) -> String {
+    ns.join("-")
+}
+
+print(row([1, 2, 3]))

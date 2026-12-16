@@ -1,0 +1,8 @@
+// A type is written `number`, as in TypeScript.
+fn total(price: number, count: Int) -> Float {
+    price * Float(count)
+}
+
+fn main() {
+    print(total(1.5, 2))
+}

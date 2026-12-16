@@ -14,7 +14,9 @@ import { Ex, H2, Note, P } from "./parts";
 // Menus on the fake are told in prose, with their conformance tests.
 
 const TESTS = "tests/conformance/11-testing";
-const FAKE = "compiler/interp/src/fake_window.rs";
+const FAKE = "runtime/core/src/fake_window.rs";
+const MADE_UP = "runtime/core/src/fake_window/generated.rs";
+const SCRIPT = "runtime/core/src/fake_window/script.rs";
 
 export const windowsInTestsDoc: LessonDoc = {
   lead: "Under kavach test, windows live in memory and input is made up. A window's loop is tested with no screen, and a test can choose the events its window gets.",
@@ -40,8 +42,8 @@ export const windowsInTestsDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" label="spec 11.5 · capabilities are faked" />
-        <SrcRef file={FAKE} line={28} symbol="MOST_EVENTS" label="24 events, then Closed" />
-        <SrcRef file={FAKE} line={207} symbol="fn events" />
+        <SrcRef file={FAKE} line={62} symbol="MOST_EVENTS" label="24 events, then Closed" />
+        <SrcRef file={FAKE} line={193} symbol="fn events" />
         <SrcRef file={`${TESTS}/window-fake-loops-end.kav`} label="loops end, tested" />
       </div>
       <H2>What the fake window gives</H2>
@@ -59,9 +61,9 @@ export const windowsInTestsDoc: LessonDoc = {
         <li>The system&apos;s <Link href="/docs/standard-library/desktop-apps/#dialogs">dialogs</Link> show nothing: the person cancels, so they give <C>none</C>, or <C>false</C> for <C>confirm</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={FAKE} line={274} symbol="fn set" />
-        <SrcRef file={FAKE} line={29} symbol="MONITORS" label="the fake monitors" />
-        <SrcRef file="compiler/interp/src/std_app.rs" line={95} symbol="dialog_id" label="dialogs cancel" />
+        <SrcRef file={FAKE} line={257} symbol="fn set" />
+        <SrcRef file={FAKE} line={28} symbol="MONITORS" label="the fake monitors" />
+        <SrcRef file="compiler/interp/src/std_app.rs" line={105} symbol="dialog_id" label="dialogs cancel" />
         <SrcRef file={`${TESTS}/window-fake-reads-back-settings.kav`} label="settings, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-title-and-cursor-read-what-was-set.kav" label="title and cursor, tested" />
         <SrcRef file={`${TESTS}/window-fake-shows-nothing.kav`} label="no window, tested" />
@@ -79,7 +81,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <C>(r: 0.0, g: 0.47, b: 0.84)</C>, no high contrast, no reduced motion, and a text scale of <C>1.0</C>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/interp/src/fake_events.rs" line={114} symbol="fn preferences" />
+        <SrcRef file={MADE_UP} line={114} symbol="fn preferences" />
         <SrcRef file={`${TESTS}/window-fake-preferences-are-generated.kav`} label="generated, tested" />
         <SrcRef file={`${TESTS}/window-fake-gives-fixed-preferences.kav`} label="defaults, tested" />
       </div>
@@ -87,9 +89,10 @@ export const windowsInTestsDoc: LessonDoc = {
       <P>
         No real keyboard, mouse or gamepad is read. Keys and the mouse come from the fake window.{" "}
         <C>input.pads()</C> gives no pad, or one made-up pad, decided from the case, and <C>rumble</C> does nothing.
-        Under <C>with Input = fake</C>, <C>input.pads()</C> gives no pad.
+        In a <C>test</C> block, <C>input.pads()</C> gives the pads its <Link href="#several-events-in-one-frame">scripted events</Link>{" "}
+        connect, and no others.
       </P>
-      <SrcRef file="compiler/interp/src/fake_events.rs" line={141} symbol="fn pads" />
+      <SrcRef file={MADE_UP} line={158} symbol="fn pads" />
       <H2>Choosing the events</H2>
       <P>
         A <C>test</C> block chooses its window&apos;s events with <C>with Window = fake(events: [...])</C>, a list of{" "}
@@ -101,7 +104,7 @@ export const windowsInTestsDoc: LessonDoc = {
         <li>They come after the events the window&apos;s own changes give, such as the <C>Resized</C> after <C>set_size</C>.</li>
         <li>Keys, the mouse and other input come only after <C>listen_input()</C>, as on a real window. One the script reaches before that is lost.</li>
         <li>After the last event, <C>events()</C> gives <C>[]</C>.</li>
-        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s and <C>System</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
+        <li><C>with Window = fake</C> with no events gives a window that gets none of its own. Only <C>Window</C>&apos;s, <C>System</C>&apos;s and <C>Ai</C>&apos;s fakes take arguments: <C>System</C>&apos;s gives <Link href="/docs/standard-library/the-machine/#changes-while-it-runs">system events</Link>.</li>
       </ul>
       <Note>
         A test never reaches the machine&apos;s devices. A <C>test</C> block given <C>Window</C> or <C>Input</C> with{" "}
@@ -110,11 +113,35 @@ export const windowsInTestsDoc: LessonDoc = {
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" label="spec 11.8 · test blocks" />
-        <SrcRef file="compiler/interp/src/fake_script.rs" line={15} symbol="fn test_fakes" />
-        <SrcRef file={FAKE} line={171} symbol="fn scripted" />
+        <SrcRef file="compiler/interp/src/fake_script.rs" line={17} symbol="fn test_fakes" />
+        <SrcRef file={FAKE} line={157} symbol="fn scripted" />
         <SrcRef file={`${TESTS}/a-test-may-script-window-events.kav`} label="scripted events, tested" />
         <SrcRef file={`${TESTS}/scripted-input-needs-listening.kav`} label="listen first, tested" />
         <SrcRef file={`${TESTS}/only-window-and-system-fakes-take-arguments.kav`} label="only Window and System, tested" />
+      </div>
+      <H2>Several events in one frame</H2>
+      <P>
+        A game sees several mouse moves between two frames. <C>fake(frames: [...])</C> takes a list of frames, each a
+        list of events, and each <C>events()</C> or <C>poll()</C> gives the next frame&apos;s events together:
+      </P>
+      <Ex name="testing/frames.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An empty frame, <C>[]</C>, is a frame in which nothing happened.</li>
+        <li><C>events: [a, b]</C> is the same as <C>frames: [[a], [b]]</C>. A fake window takes one of the two, not both.</li>
+        <li>
+          <C>input.pads()</C> follows the pad events, as on a real system. <C>PadConnected</C> connects a pad,{" "}
+          <C>PadButton</C> and <C>PadAxis</C> move it, and <C>PadGone</C> takes it away. It moves even when the window
+          isn&apos;t listening.
+        </li>
+        <li>A button of a pad that isn&apos;t connected connects it, with the name <C>&quot;&quot;</C>. A trigger&apos;s button and its axis are separate events. A scripted pad has no gyroscope.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={41} label="spec 11.8 · frames and pads" />
+        <SrcRef file="docs/decisions/0238-scripting-frames-and-pads.md" label="decision 0238" />
+        <SrcRef file={SCRIPT} line={96} symbol="fn next_frame" />
+        <SrcRef file={SCRIPT} line={115} symbol="fn follow_pad" />
+        <SrcRef file={`${TESTS}/a-test-may-script-frames.kav`} label="frames, tested" />
+        <SrcRef file={`${TESTS}/scripted-pad-events-move-the-pads.kav`} label="pads, tested" />
       </div>
       <H2>Tray clicks, screen readers and menus</H2>
       <P>
@@ -141,9 +168,9 @@ export const windowsInTestsDoc: LessonDoc = {
         These samples are only compiled here: this site doesn&apos;t run their tests.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={36} label="spec 11.8 · fake(tray: [...])" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={54} label="spec 11.8 · fake(tray: [...])" />
         <SrcRef file="compiler/interp/src/fake_script.rs" line={33} symbol="tray" label="tray clicks scripted" />
-        <SrcRef file={FAKE} line={313} symbol="access" label="the fake's tree" />
+        <SrcRef file="compiler/interp/src/std_window_access.rs" line={27} symbol="faking" label="the fake's tree" />
         <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-access-actions-are-scripted-events.kav" label="screen reader's actions, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-menus-fake-shows-nothing.kav" label="menus on the fake, tested" />

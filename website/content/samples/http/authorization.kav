@@ -1,0 +1,6 @@
+use std.http
+
+fn main() {
+    print(http.basic("anna", "pass word"))
+    print(http.bearer("abc123"))
+}

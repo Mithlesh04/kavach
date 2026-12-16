@@ -1,0 +1,4 @@
+// A test's list of approvals is never closed.
+test "a refund is approved" approvals: [yes {
+    assert 1 + 1 == 2
+}

@@ -44,7 +44,7 @@ export const whileDoc: LessonDoc = {
     {
       type: "type-output",
       prompt: <>What is the last line this prints?</>,
-      code: 'let fuel = 3\nwhile fuel > 0 {\n    print("burn {fuel}")\n    fuel -= 1\n}\nprint("empty")',
+      code: 'let fuel = 3\nwhile fuel > 0 {\n    print(`burn {fuel}`)\n    fuel -= 1\n}\nprint("empty")',
       answer: "empty",
       explain: "When fuel reaches 0 the condition is false, the loop ends, and the line after it runs.",
     },
@@ -102,8 +102,9 @@ export const breakDoc: LessonDoc = {
       <Ex name="while/continue" />
       <Note>
         <C>break</C> and <C>continue</C> act on the innermost loop they are in. Both work in <C>for</C> and{" "}
-        <C>while</C> loops.
+        <C>while</C> loops. With no loop around them, they are a compile error:
       </Note>
+      <Ex name="while/break-outside.fails" />
       <H2>Leaving an outer loop: labels</H2>
       <P>
         To leave several loops at once, name the outer one: a label and <C>:</C> before <C>for</C> or{" "}

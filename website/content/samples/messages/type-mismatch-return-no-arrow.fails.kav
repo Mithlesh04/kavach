@@ -1,0 +1,6 @@
+// A function gives a value back, but nothing says which type.
+fn double(n: Int) {
+    return n * 2
+}
+
+double(4)

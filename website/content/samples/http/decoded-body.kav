@@ -1,0 +1,19 @@
+use std.compress
+use std.http
+
+fn upload(r: Request) -> Response {
+    const data = http.decoded_body(r, most: 1_000) catch e => return match e {
+        HttpError.TooLarge(_, limit) => http.text(413, `more than {limit} bytes`),
+        _ => http.text(400, "not readable"),
+    }
+    http.text(200, `got {data.len()} bytes`)
+}
+
+fn main() {
+    const gzip = [Header(name: "content-encoding", value: "gzip")]
+    for size in [600, 5_000_000] {
+        const packed = compress.encode("0".repeat(size).bytes(), Format.Gzip)
+        const r = http.call(upload, "POST", "/", headers: gzip, body: packed)
+        print(`{size} bytes packed: {r.status} {r.body.text() ?? ""}`)
+    }
+}

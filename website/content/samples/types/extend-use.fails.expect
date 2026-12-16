@@ -1,0 +1,1 @@
+error: `String` has `shout` only where module `loud`, which adds it, is used: write `use loud` at the top of this file (spec 2.5)

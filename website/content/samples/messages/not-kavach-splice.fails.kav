@@ -1,0 +1,6 @@
+// Items are taken out with `splice`, as in JavaScript.
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    names.splice(0, 1)
+    print(names)
+}

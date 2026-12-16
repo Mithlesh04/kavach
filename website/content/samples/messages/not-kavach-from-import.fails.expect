@@ -1,0 +1,1 @@
+error: Kavach has no `from … import`: write `use maths.{add}`; Kavach's own modules start with `std.`, as in `use std.json` (spec 10.2)

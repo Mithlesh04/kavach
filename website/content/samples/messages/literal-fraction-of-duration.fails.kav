@@ -1,0 +1,6 @@
+// A length of time is written with a fraction.
+use std.time
+
+fn main() {
+    time.sleep(1.5.seconds)
+}

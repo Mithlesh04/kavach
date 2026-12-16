@@ -1,0 +1,1 @@
+error: Kavach has no `export`: write `pub`, as in `pub fn total()`, so other files may use it (spec 10.1)

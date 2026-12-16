@@ -1,0 +1,17 @@
+// A `gpu fn` reads a type by position, but the type's `index` is written in an `extend`.
+type Steps {
+    first: Float32
+    size: Float32
+}
+
+extend Steps: Index<Int, Float32> {
+    fn index(self, k: Int) -> Float32 {
+        self.first + self.size * Float32(k)
+    }
+}
+
+gpu fn third(s: Steps) -> Float32 {
+    s[2]
+}
+
+print(third(Steps(first: 1.0, size: 2.0)))

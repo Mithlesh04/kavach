@@ -1,0 +1,1 @@
+error: Kavach has no `delete`: write `ages.remove("Anna")` (spec 2.2)

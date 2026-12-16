@@ -1,0 +1,1 @@
+error: `list` is not a Kavach type: write the items' type in brackets, as in `[Int]` (spec 2.2)

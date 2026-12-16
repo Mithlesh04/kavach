@@ -63,7 +63,7 @@ export const hooksDoc: LessonDoc = {
       </P>
       <Ex name="functions/hook-in-list-if.fails" />
       <Ex name="functions/hook-in-list-for.fails" />
-      <SrcRef file={SPEC} line={314} symbol="item in a list literal" label="spec 3.11 · items of a list literal" />
+      <SrcRef file={SPEC} line={321} symbol="item in a list literal" label="spec 3.11 · items of a list literal" />
       <H2>Calls that may be skipped</H2>
       <P>
         A call can be skipped without an <C>if</C> too. So these are refused as well: a call after an early{" "}
@@ -102,6 +102,7 @@ export const hooksDoc: LessonDoc = {
       <H2>How the ids are made</H2>
       <ul className={list}>
         <li>The compiler numbers the places where hooks are called: 1, 2, 3 and on, in the order they are written in the program.</li>
+        <li>When one hook&apos;s call is inside another&apos;s argument, the inner one is numbered first, as it runs first: in <C>use_box(use_label(&quot;a&quot;))</C>, <C>use_label</C> is 1 and <C>use_box</C> 2.{" "}<SrcRef file={`${TESTS}/a-hook-in-another-hooks-argument-is-numbered-first.kav`} label="tested" /></li>
         <li>A hook called from code that isn&apos;t a hook has its call&apos;s number as its id.</li>
         <li>A hook called from another hook, whose id is <C>outer</C>, has <C>outer * 1_000_003 + n</C>, where <C>n</C> is its call&apos;s number, wrapping on overflow. So a hook inside a hook has a different id for each place the outer hook is called from.</li>
         <li>A call through the hook&apos;s module, <C>ui.use_label(&quot;a&quot;)</C>, is a place like a plain call.</li>
@@ -131,7 +132,7 @@ export const hooksDoc: LessonDoc = {
       </P>
       <Ex name="functions/hook-key-not-hook.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={388} symbol="**Keys.**" label="spec 3.11 · keys" />
+        <SrcRef file={SPEC} line={385} symbol="**Keys.**" label="spec 3.11 · keys" />
         <SrcRef file="compiler/checker/src/hook_keys.rs" line={53} symbol="fn check_keys" label="the checks" />
         <SrcRef file="compiler/interp/src/hooks.rs" line={41} symbol="to_le_bytes" label="the key's id" />
         <SrcRef file="compiler/lower/src/lower_hooks.rs" line={19} symbol="fn split_key" label="in native code" />
@@ -161,8 +162,8 @@ export const hooksDoc: LessonDoc = {
       </P>
       <Ex name="functions/hook-method-interface.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={352} symbol="A method that calls a hook is a hook" label="spec 3.11 · methods" />
-        <SrcRef file={SPEC} line={371} symbol="A method that implements an interface can't call a hook" label="spec 3.11 · interface methods" />
+        <SrcRef file={SPEC} line={349} symbol="A method that calls a hook is a hook" label="spec 3.11 · methods" />
+        <SrcRef file={SPEC} line={368} symbol="A method that implements an interface can't call a hook" label="spec 3.11 · interface methods" />
         <SrcRef file="compiler/checker/src/hook_callers.rs" line={119} symbol="a method that implements an interface can't be one" label="the interface check" />
         <SrcRef file={`${TESTS}/a-method-that-calls-a-hook-is-a-hook.kav`} label="a method is a hook, tested" />
         <SrcRef file={`${TESTS}/a-hook-methods-caller-gets-an-id-at-each-place.kav`} label="an id at each place, tested" />
@@ -176,7 +177,7 @@ export const hooksDoc: LessonDoc = {
         reliably survive <Link href="/docs/tools/the-kavach-command/watch-and-hot/">--hot</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={304} label="spec 3.11 · hooks" />
+        <SrcRef file={SPEC} line={301} label="spec 3.11 · hooks" />
         <SrcRef file="docs/decisions/0161-hooks-marked-and-checked.md" label="decision 0161" />
         <SrcRef file="compiler/checker/src/hooks.rs" line={70} symbol="fn check_hooks" label="where a hook may be called" />
         <SrcRef file="compiler/checker/src/hooks.rs" line={22} symbol="SITE_STEP" label="the ids" />

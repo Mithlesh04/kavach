@@ -1,0 +1,9 @@
+fn room<n: Int>(text: String<max: n>) -> Int {
+    n - text.bytes().len()
+}
+
+fn main() {
+    const city: String<max: 20> = "Lisbon"
+    print(room(city))
+    print(room("abc"))
+}

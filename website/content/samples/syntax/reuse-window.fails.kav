@@ -1,0 +1,7 @@
+type Window {
+    title: String
+}
+
+fn main() {
+    print(Window(title: "Berlin").title)
+}

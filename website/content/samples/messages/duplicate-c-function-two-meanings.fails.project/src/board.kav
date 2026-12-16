@@ -1,0 +1,7 @@
+extern c "shop" {
+    pub fn print(code: Int32)
+}
+
+pub fn hello() uses Foreign {
+    unsafe { print(1) }
+}

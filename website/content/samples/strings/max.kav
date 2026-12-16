@@ -1,0 +1,10 @@
+fn main() {
+    let line: String<max: 12> = "sum: "
+    line += `{30}`
+    print(line, line.is_full())
+    line += " euro"
+    print(line.len(), line.is_full())
+    print(line.upper())                         // a String's methods
+    const place: String<max: 6> = "日本"
+    print(place.len(), place.is_full())         // 2 characters, 6 bytes
+}

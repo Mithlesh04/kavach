@@ -1,0 +1,6 @@
+fn main() {
+    const low = 1
+    const mid = 5
+    const high = 3
+    print(low < mid > (high))
+}

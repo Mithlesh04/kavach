@@ -15,13 +15,17 @@ fn main() {
     shelf.numbers.push(8)
     shelf.numbers[0] = 50
     shelf.numbers += [9, 10]
+    shelf.numbers.swap(0, 1)
+    shelf.numbers.insert(0, 1)
+    const taken = shelf.numbers.remove(2)
+    const both = shelf.numbers.remove_many([0, 2])
     const top = shelf.numbers.pop() ?? 0
     shelf.tags.add("cheap")
     shelf.tags.remove("new")
     shelf.ages["liam"] = 27
     shelf.ages.remove("anna")
     shelf.recent.push(3)
-    print(`popped {top}`)
+    print(`popped {top}, took {taken} and {both}`)
     print(shelf.numbers)
     print(shelf.tags)
     print(shelf.ages)

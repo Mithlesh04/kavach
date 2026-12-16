@@ -1,0 +1,1 @@
+error: Kavach has no `del`: a variable is freed by itself after its last use, so leave the line out (spec 6.1)

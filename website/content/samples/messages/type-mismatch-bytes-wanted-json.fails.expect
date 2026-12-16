@@ -1,0 +1,1 @@
+error: expected `Bytes`, found `(name: String, price: Int)`: as JSON it is `json.stringify(…).bytes()`, with `use std.json` (spec 2.12); to send JSON, `http.post_json` takes the value itself (spec 14.11)

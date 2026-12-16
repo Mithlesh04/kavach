@@ -1,0 +1,4 @@
+fn main() {
+    const select = true
+    if (select) { print("yes") }
+}

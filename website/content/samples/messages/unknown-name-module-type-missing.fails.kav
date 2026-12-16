@@ -1,0 +1,10 @@
+// A type is asked from a module under a name the module doesn't have.
+use std.fs
+
+fn explain(e: fs.FsEror) -> String {
+    `{e}`
+}
+
+fn main() {
+    print(fs.read_text("orders.txt") catch e => explain(e))
+}

@@ -1,0 +1,5 @@
+https | shop.example | 443 | /search | top
+q = green soda
+page = 2
+https://shop.example/search?q=soda%20%26%20ice&page=3
+BadUrl(url: "ftp://shop.example/")

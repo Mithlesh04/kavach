@@ -1,0 +1,1 @@
+error: `mid` is a value, not a type: `<` after a name and `>` before `(` make a call with a type argument, not two comparisons (spec 1.8)

@@ -1,0 +1,23 @@
+use std.fs
+
+/// What `act` did, or why it couldn't.
+fn attempt(what: String, act: fn() ! FsError) {
+    match act() {
+        ok(_) => print(`{what}: done`),
+        err(e) => print(`{what}: {e}`),
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir("work/photos")
+    try fs.write_text("work/notes.txt", "buy soda")
+    try fs.write_text("work/list.txt", "muffins")
+
+    attempt("onto itself", () => try fs.copy("work/notes.txt", "work/./notes.txt"))
+    attempt("a folder onto a file", () => try fs.rename("work/photos", "work/list.txt"))
+    attempt("a file onto a folder", () => try fs.copy("work/list.txt", "work/photos"))
+    attempt("a folder into itself", () => try fs.rename("work/photos", "work/photos/old"))
+    attempt("a file onto a file", () => try fs.rename("work/list.txt", "work/notes.txt"))
+    print(try fs.read_text("work/notes.txt"))
+    try fs.remove_all("work")
+}

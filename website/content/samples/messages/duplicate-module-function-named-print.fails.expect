@@ -1,0 +1,1 @@
+error: `print` is built into Kavach, so your program can't define its own: name it `print_line`, and to offer it as `log.print`, write `pub use log.print_line as print` (spec 1.15)

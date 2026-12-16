@@ -33,8 +33,8 @@ seed 7
 weakly tested (no contract or example; only checked for panics):
   src/main.kav:15   TestBank.refund
 Refunder   200 scenarios   ✓
-  ✓ limit Payments.refund: amount <= 500: 204 calls allowed, 258 refused
-  ✓ limit Payments.refund: sum(amount) <= 1_000 per day: 204 calls allowed, 0 refused
-  ✓ approve Payments.refund when amount > 100 by "finance": 0 approved, 1 rejected, 0 timed out
+  ✓ limit Payments.refund: amount <= 500: 250 calls allowed, 229 refused
+  ✓ limit Payments.refund: sum(amount) <= 1_000 per day: 250 calls allowed, 0 refused
+  ✓ approve Payments.refund when amount > 100 by "finance": 21 approved, 12 rejected, 13 timed out
   ✓ no secret reached the audit log, a prompt or the output
   ✓ every capability call is in the audit log

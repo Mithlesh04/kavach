@@ -1,0 +1,1 @@
+error: Kavach has no `with` block: a file or a connection closes by itself when nothing holds it any more (spec 6.1)

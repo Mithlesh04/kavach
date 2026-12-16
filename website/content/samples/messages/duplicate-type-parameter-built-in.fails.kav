@@ -1,0 +1,6 @@
+// A type parameter has the name of a built-in type.
+fn first<String>(xs: [String]) -> String? {
+    xs.first()
+}
+
+print(first([1, 2]))

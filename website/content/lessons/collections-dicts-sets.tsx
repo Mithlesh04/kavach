@@ -157,9 +157,10 @@ export const changeMapDoc: LessonDoc = {
   body: (
     <>
       <Ex name="maps/sub-change" />
+      <P>Removing a key that isn&apos;t there changes nothing, and is no error. A set&apos;s <C>remove</C> is the same.</P>
       <H2>Changing the value under a key</H2>
       <P>
-        When the value is a list or a set, <C>push</C>, <C>pop</C>, <C>add</C> and <C>remove</C> change it where it
+        When the value is a list or a set, <C>push</C>, <C>insert</C>, <C>pop</C>, <C>add</C> and <C>remove</C> change it where it
         is, inside the dict. <C>groups[&quot;small&quot;].push(3)</C> means the same as{" "}
         <C>groups[&quot;small&quot;] += [3]</C>:
       </P>
@@ -173,6 +174,7 @@ export const changeMapDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/02-collections.md" label="spec 2.2 · changing methods" />
         <SrcRef file="tests/conformance/02-types/a-changing-method-on-a-dict-entry-changes-it.kav" label="changes it, tested" />
+        <SrcRef file="tests/conformance/02-types/removing-what-isnt-there-does-nothing.kav" label="removing nothing, tested" />
         <SrcRef file="tests/conformance/02-types/a-changing-method-on-a-missing-dict-key-panics.kav" label="missing key, tested" />
         <SrcRef file="tests/conformance/02-types/adding-into-a-missing-dict-key-panics.kav" label="+= on a missing key, tested" />
       </div>
@@ -251,6 +253,10 @@ export const tuplesDoc: LessonDoc = {
   body: (
     <>
       <Ex name="types/tuples" />
+      <P>
+        Read one value by its place, counted from 0: <C>pair.0</C> is the first. In a <C>let</C>,{" "}
+        <C>pair.0 = 404</C> sets it.
+      </P>
       <P>A tuple is handy for giving back two values from a function. Take it apart into names in one line:</P>
       <Ex name="types/tuple-parts" />
       <P>

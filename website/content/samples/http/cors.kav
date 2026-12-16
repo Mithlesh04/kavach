@@ -1,0 +1,22 @@
+use std.http
+
+const shop = Cors(origins: ["https://app.example.com"], methods: ["GET", "POST"], headers: ["content-type"])
+
+fn api(r: Request) -> Response {
+    if let answer = http.preflight(r, shop) {
+        return answer
+    }
+    http.with_cors(r, shop, http.text(200, "3 sodas"))
+}
+
+fn main() {
+    for origin in ["https://app.example.com", "https://other.example"] {
+        const from = Header(name: "origin", value: origin)
+        const asks = Header(name: "access-control-request-method", value: "POST")
+        const preflight = http.call(api, "OPTIONS", "/stock", headers: [from, asks])
+        print(`{origin}`)
+        print(`  preflight: {preflight.status}, methods: {preflight.header("access-control-allow-methods") ?? "none"}`)
+        const got = http.call(api, "GET", "/stock", headers: [from])
+        print(`  GET: {got.status}, may read: {got.header("access-control-allow-origin") ?? "no"}`)
+    }
+}

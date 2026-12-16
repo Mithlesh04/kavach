@@ -1,0 +1,1 @@
+error: Kavach's loop has `in`, not `of`: write `for name in ["Anna", "Liam"]` (spec 4.4)

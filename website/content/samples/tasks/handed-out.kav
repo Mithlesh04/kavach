@@ -1,0 +1,13 @@
+fn start(n: Int) -> Task<Int> {
+    spawn { n * 2 }
+}
+
+fn main() {
+    const t = start(4)
+    const n = t.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(n)
+    print([1, 2, 3].parallel_map(x => x * 2))   // waits for them: the way to do it
+}

@@ -1,0 +1,17 @@
+use std.http
+use std.time
+
+/// Takes ten seconds to answer.
+fn slow(_r: Request) -> Response uses Clock {
+    time.sleep(10.seconds)
+    http.text(200, "done")
+}
+
+fn main() ! Error {
+    try http.test_server(slow, s => {
+        match http.get(s.url).timeout(200.ms) {
+            ok(page) => print(page.status),
+            err(e) => print(e),
+        }
+    })
+}

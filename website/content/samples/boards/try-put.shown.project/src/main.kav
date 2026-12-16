@@ -1,0 +1,5 @@
+fn main() {
+    const (send, receive) = Channel<Int32>(capacity: 2)
+    print(send.try_put(1), send.try_put(2), send.try_put(3))   // true true false
+    print(receive.try_take() ?? -1)                            // 1
+}

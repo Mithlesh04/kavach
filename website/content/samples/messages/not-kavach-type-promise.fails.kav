@@ -1,0 +1,9 @@
+// A function says it gives a `Promise` of a value, as in TypeScript.
+// Fix: write only the value's type: any Kavach function can wait.
+fn load(id: Int) -> Promise<String> {
+    `order {id}`
+}
+
+fn main() {
+    print(load(1))
+}

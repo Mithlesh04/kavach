@@ -1,0 +1,1 @@
+error: Kavach has no `setInterval`: write `for _ in time.every(1000.ms) { … }`, with `use std.time` (spec 14.4)

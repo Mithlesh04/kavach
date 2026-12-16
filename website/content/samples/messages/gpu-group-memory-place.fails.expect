@@ -1,1 +1,1 @@
-error: `gpu.group_memory<T>(n)` is made only in a `let` at the top of an unsafe kernel's body, with `n` a number written there: the GPU sets it aside before the group starts (spec 15.9)
+error: `gpu.group_memory<T>(n)` is made only in a `let` in an unsafe kernel's body itself, after any statement but not inside a branch, a loop or a block, with `n` a number written there: the GPU sets it aside before the group starts (spec 15.9)

@@ -1,0 +1,1 @@
+error: `max` needs items with an order, and `Order` has none: give it one with `Comparable` (spec 2.16), or map each item to a key that has one (spec 2.22)

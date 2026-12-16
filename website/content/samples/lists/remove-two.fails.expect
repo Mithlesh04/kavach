@@ -1,0 +1,1 @@
+error: `remove` takes one position: `letters.remove_many([1, 3])` takes out the items at 1 and 3, and `letters.remove_many(1..4)` the 3 items from 1 (spec 2.2)

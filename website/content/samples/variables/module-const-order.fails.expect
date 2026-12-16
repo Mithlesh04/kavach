@@ -1,0 +1,1 @@
+error: `width` isn't defined yet: module constants are worked out in the order they are written, so move it above `area` (spec 1.13)

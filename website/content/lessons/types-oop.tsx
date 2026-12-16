@@ -19,7 +19,7 @@ export const chainsDoc: LessonDoc = {
         Nothing is changed in place, so <C>name</C> is still as it was.
       </P>
       <H2>One step per line</H2>
-      <P>A line that starts with <C>.</C> carries on the line before it, so a long chain reads as a list of steps:</P>
+      <P>A line that starts with <C>.</C> or <C>?.</C> carries on the line before it, so a long chain reads as a list of steps:</P>
       <Ex name="types/chain-lines" />
       <H2>Chains of your own</H2>
       <P>
@@ -57,6 +57,28 @@ export const extendDoc: LessonDoc = {
         Inside <C>extend</C>, methods are written as in a record, with <C>self</C>. A union&apos;s methods go in an{" "}
         <C>extend</C> too, since a union has no body of its own.
       </P>
+      <H2>Where the added method is there</H2>
+      <P>
+        A method added in a module is there only in the files that <C>use</C> that module. Elsewhere the error names the
+        module to use. Here <C>greetings.kav</C> uses <C>loud</C>, and <C>main.kav</C> doesn&apos;t:
+      </P>
+      <Files name="types/extend-use.fails" outcome="refused" first={["src/main.kav", "src/loud.kav", "src/greetings.kav"]} />
+      <P>
+        There is one exception, for a type&apos;s own author. When the file that declares the type uses the module, the
+        method is there wherever the type is. So a library can spread a type&apos;s methods over files, and its users
+        write nothing more. Here <C>shapes.kav</C> uses <C>areas</C>, so <C>main.kav</C> needn&apos;t:
+      </P>
+      <Files name="types/extend-own" first={["src/main.kav", "src/shapes.kav", "src/areas.kav"]} />
+      <P>The methods a <Link href="/docs/tools/packages/">package</Link> adds come with any <C>use</C> of the package.</P>
+      <P>An added method can&apos;t take a name the type already has, from its own body, from another <C>extend</C> or from the language:</P>
+      <Ex name="types/extend-taken.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/02-types/05-methods.md" label="spec 2.5 · added methods" />
+        <SrcRef file="docs/decisions/0284-added-methods-need-their-module.md" label="decision 0284" />
+        <SrcRef file="compiler/checker/src/extend_names.rs" line={119} symbol="only where module" label="the check" />
+        <SrcRef file="tests/conformance/02-types/added-methods-need-their-module/src/main.kav" label="its module, tested" />
+        <SrcRef file="tests/conformance/02-types/an-added-method-cant-take-a-name-the-type-has.kav" label="a name it has, tested" />
+      </div>
       <H2>Extending a generic type</H2>
       <P>
         To extend a generic type, name its parameters after <C>extend</C>, as a generic function does:{" "}

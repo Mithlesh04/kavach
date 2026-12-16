@@ -1,0 +1,7 @@
+// A number is added to a JSON value.
+use std.json
+
+fn main() ! Error {
+    const order = try json.parse("[2, 3]")
+    print(order[0] + 1)
+}

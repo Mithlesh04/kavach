@@ -1,0 +1,1 @@
+error: Kavach has no `do`: write `while true { … }`, with `if done { break }` as its last line (spec 4.5)

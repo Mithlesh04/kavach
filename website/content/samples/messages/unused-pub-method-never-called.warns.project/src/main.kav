@@ -1,0 +1,6 @@
+// A `pub` method is never called in the whole program.
+use cart.{Cart}
+
+fn main() {
+    print(Cart(items: []))
+}

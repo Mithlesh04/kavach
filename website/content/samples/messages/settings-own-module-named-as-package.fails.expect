@@ -1,0 +1,1 @@
+error: `use shop` names two modules: the package's `src/lib.kav` and `src/shop.kav`: rename one of them (spec 10.12)

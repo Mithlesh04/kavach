@@ -1,0 +1,4 @@
+// The largest of several numbers is asked for with `Math.max`, as in JavaScript.
+fn main() {
+    print(Math.max(3, 8, 5))
+}

@@ -1,0 +1,6 @@
+// A loop has `of` where Kavach has `in`.
+fn main() {
+    for name of ["Anna", "Liam"] {
+        print(name)
+    }
+}

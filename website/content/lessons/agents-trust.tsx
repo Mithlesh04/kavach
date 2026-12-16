@@ -7,6 +7,7 @@ import type { LessonDoc } from "@/lib/chapter";
 import { loadProject, loadSample } from "@/lib/samples";
 import { specBlockWith } from "@/lib/spec-tables";
 import { Ex, H2, Note, P } from "./parts";
+import { Table } from "./spec-table";
 
 const SPEC = "docs/spec/08-capabilities-and-agents/06-audit-log.md";
 
@@ -24,6 +25,25 @@ const secretAudit = loadProject("agents/audit-secret", ["src/main.kav"]);
 const restartOutcome = main("agents/restart-outcome");
 const chain = main("agents/audit-chain");
 const auditText = main("agents/audit-text");
+const dryFiles = loadProject("agents/dry-files.dry", ["src/main.kav"]);
+
+/** What each built-in capability does in a dry run (spec 8.5). */
+const DRY: string[][] = [
+  ["`Fs.read`", "Real: the program's own files. What the run changed, it reads back changed"],
+  ["`Fs.write`", "Kept in memory. Nothing reaches the disk"],
+  ["`Net`", "A fake network, for reading too: a `connect` fails or reaches a fake server, and `listen` and `bind` fail"],
+  ["`Process`", "No program starts. `process.start` gives a child that printed nothing and ended with exit code 0"],
+  ["`Ai`", "Made-up answers, so nothing costs"],
+  ["`Approvals`", "No one is asked: a call that needs approval is refused"],
+  ["`Env`", "Real: the variables and `cli.args()`, which a program can't change"],
+  ["`System`", "Real: facts about the machine, and its changes"],
+  ["`System.critical`", "Reads are real. An action, such as `terminate` or `lock`, isn't taken, and succeeds"],
+  ["`Clipboard`, `Keychain`", "Empty ones in memory, for reading too: what a person keeps there is private"],
+  ["`Window`, `Input`", "Windows in memory with made-up events, which end in `Closed`. Dialogs cancel, and nothing is shown"],
+  ["`Audio`, `Microphone`, `Serial`", "As on a machine with no such device"],
+  ["`Console`, `Clock`, `Random`, `Gpu`", "Real: they change nothing outside the program"],
+  ["`Foreign`, `extern`", "C code can't be simulated: the run stops with a panic at the call, naming it"],
+];
 const signed = main("agents/audit-signed");
 
 /** The head of a sample's agent: its first line and its settings, the rest left out. */
@@ -141,9 +161,9 @@ export const enforceDoc: LessonDoc = {
 };
 
 export const dryRunDoc: LessonDoc = {
-  lead: "kavach run --dry-run runs a program without making any capability call, and answers each one with a made-up value.",
+  lead: "kavach run --dry-run shows what a program would do, and changes nothing: every call that acts on the outside world is simulated and printed.",
   simple: <>A dry run is a rehearsal: the program goes through every step, but nothing real happens. Each outside call gets a pretend answer, so you see what would happen without touching anything or paying for an AI.</>,
-  minutes: 3,
+  minutes: 5,
   body: (
     <>
       <Terminal commands session="kavach run --dry-run refunds.kav" />
@@ -158,6 +178,33 @@ export const dryRunDoc: LessonDoc = {
         Each <C>[dry run]</C> line goes to the error output, apart from what the program prints. These pages show
         them after the program&apos;s own lines.
       </Note>
+      <H2>Files, the network and programs</H2>
+      <P>
+        A dry run should show what the real run would do, so it reads the program&apos;s real files. It never writes
+        them: a write stays in memory, and the run reads it back from there. Nothing here changed{" "}
+        <C>prices.txt</C> on the disk, and <C>git</C> never started:
+      </P>
+      <CodeBlock code={dryFiles.files[0].code} file="src/main.kav" output={dryFiles.output} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each call that would have changed something, reached the network or started a program prints a line, with its path, address or name, but not what it writes.</li>
+        <li>A write fails where the real one would: here the folder <C>reports</C> doesn&apos;t exist. It also fails when a folder is in the way or the file is read-only. Other reasons, such as a full disk, aren&apos;t known, so it succeeds.</li>
+      </ul>
+      <P>What each built-in capability does:</P>
+      <Table header={["Capability", "In a dry run"]} rows={DRY} wrapFirst />
+      <H2>Good to know</H2>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An agent&apos;s <Link href="/docs/agents/audit-log/">audit log</Link> isn&apos;t written. Its entries go to the error output, each with the model an <C>ask</C> would use.</li>
+        <li><C>std.log</C>&apos;s events go to the console, not to the file or the collector <C>[log]</C> names.</li>
+        <li><C>app.data_dir</C> and the others give the real path, and make the folder in memory only.</li>
+        <li><C>fs.watch</C> hears the changes other programs make, not the run&apos;s own.</li>
+        <li>A <C>spawn process</C> child is a dry run too, with changes of its own.</li>
+        <li>Only <C>kavach run</C> has it: <C>--native</C> can&apos;t be given with it, and a built program has none.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" line={90} symbol="Built-in capabilities in a dry run" label="spec 8.5 · dry runs" />
+        <SrcRef file="docs/decisions/0276-a-dry-run-touches-nothing.md" label="decision 0276" />
+        <SrcRef file="tools/cli/tests/dry_run.rs" label="tested" />
+      </div>
     </>
   ),
 };
@@ -181,6 +228,7 @@ export const auditDoc: LessonDoc = {
         <li>Each entry starts with the time (left out here, so the output is the same on every run), the agent and the event.</li>
         <li><C>verdict</C> says what the checks decided, and why; <C>result</C> says what happened.</li>
         <li>Refused calls are written too. The log only grows: nothing is ever taken out.</li>
+        <li>A <Link href="/docs/agents/agent-modes/dry-runs/">dry run</Link> doesn&apos;t write the log: it prints the entries to the error output.</li>
         <li>
           Each record ends with <C>prev:</C>, the hash of the record before it (below). The program prints{" "}
           <C>…</C> in place of a hash that changes with the time.

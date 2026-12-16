@@ -1,0 +1,5 @@
+// A list is made with `Array.from`, as in JavaScript.
+fn main() {
+    const ids = Set.of(1, 2)
+    print(Array.from(ids))
+}

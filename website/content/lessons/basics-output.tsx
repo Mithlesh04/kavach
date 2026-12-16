@@ -75,6 +75,9 @@ export const printDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/print-with-no-values-writes-an-empty-line.kav" label="print(), tested" />
         <SrcRef file="tests/conformance/01-basics/print-writes-text-among-values-as-it-is.kav" label="text as it is, tested" />
       </div>
+      <P>A line is written only after all its values are worked out. So a value that panics leaves nothing of its line, here not even <C>rest:</C>:</P>
+      <Ex name="output/panic-in-line.panics" />
+      <SrcRef file="tests/conformance/01-basics/print-works-out-every-value-before-writing.kav" label="nothing of the line, tested" />
       <H2>What the machine does</H2>
       <P>
         A program can&apos;t draw on the screen itself. It hands its text to the operating system, which passes it
@@ -127,7 +130,10 @@ export const valuesPrintDoc: LessonDoc = {
           ["Tiny `Float`", "An exponent below 10^-5, but not for 0", "`0.0000015`", "`1.5e-6`"],
           ["Other `Float`", "A point", "`1234567.0`, `0.00001`", "`1234567.0`, `0.00001`"],
           ["Infinity, not-a-number", "Three words", "`1.0 / zero`, `-1.0 / zero`, `zero / zero`", "`inf`, `-inf`, `NaN`"],
-          ["`Char`", "As it is alone; in a collection or record quoted, with a `String`'s escapes", "`'k'`, `['k', 'é', '\\t']`", "`k`, `['k', 'é', '\\t']`"],
+          ["Negative zero", "With its sign", "`-zero`", "`-0.0`"],
+          ["`Char`", "As it is alone; in a collection or record quoted, with a `String`'s escapes, and `\\'` for its own quote", "`'k'`, `['k', 'é', '\\t', '\\'']`", "`k`, `['k', 'é', '\\t', '\\'']`"],
+          ["`Bytes`", "Its bytes in hexadecimal", "`Bytes([104, 105])`, `Bytes([])`", "`Bytes(6869)`, `Bytes()`"],
+          ["`Json`", "Compact JSON, with no quotes of its own, in a list too", "`doc`, `[doc]`", "`{\"id\":7}`, `[{\"id\":7}]`"],
           ["Empty dict", "A colon in braces, as it is written", "`{:}`", "`{:}`"],
           ["Set", "The way one is made", "`Set.of(1, 2)`", "`Set.of(1, 2)`"],
           ["Range", "Its start and the end it leaves out; `..=` when that end doesn't fit the type", "`0..=4`, `250..=top` (`UInt8`)", "`0..5`, `250..=255`"],
@@ -186,6 +192,19 @@ export const commentsDoc: LessonDoc = {
         <li><C>{"/// …"}</C> is a doc comment: it describes the declaration below it, and editors show it on hover.</li>
       </ul>
       <Ex name="values/sub-comments" />
+      <H2>Coming from Python</H2>
+      <P><C>#</C> starts no comment. The error shows the line as Kavach writes it:</P>
+      <Ex name="values/comment-hash.fails" />
+      <P>
+        And <C>{"//"}</C> doesn&apos;t divide: what follows it is a comment. When the comment is only a number or the
+        name of a value, a warning shows the division to write:
+      </P>
+      <Ex name="values/comment-divides.warns" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/02-comments.md" label="spec 1.2 · comments" />
+        <SrcRef file="compiler/resolver/src/floor_division.rs" line={34} symbol="starts a comment" label="the warning" />
+        <SrcRef file="tests/conformance/01-basics/a-comment-does-not-start-with-a-hash.kav" label="#, tested" />
+      </div>
       <Note>
         A comment says <em>why</em> the code is as it is. What the code does, the code itself should say.
       </Note>

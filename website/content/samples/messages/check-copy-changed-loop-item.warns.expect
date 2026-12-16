@@ -1,0 +1,2 @@
+warning: `items` is a copy of `cart.items`, and nothing reads it after this change, so the change is lost: use `items` after it, or give it back (spec 6.1)
+[Cart(items: ["soda"])]

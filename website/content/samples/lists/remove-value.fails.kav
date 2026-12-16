@@ -1,0 +1,5 @@
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    names.remove("Liam")
+    print(names)
+}

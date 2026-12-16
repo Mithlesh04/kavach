@@ -1,0 +1,1 @@
+error: Kavach has no `instanceof`: write `x is Circle` (spec 2.15)

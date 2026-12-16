@@ -1,0 +1,12 @@
+// A record is given where JSON goes.
+use std.json
+
+type Todo {
+    title: String
+}
+
+fn save(data: Json) {
+    print(json.stringify(data))
+}
+
+save(Todo(title: "Buy soda"))

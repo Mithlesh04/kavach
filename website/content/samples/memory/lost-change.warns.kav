@@ -1,0 +1,11 @@
+type Todo {
+    id: Int
+    done: Bool
+}
+
+fn main() {
+    let todos = [Todo(id: 1, done: false), Todo(id: 2, done: false)]
+    let t = todos[0]
+    t.done = true
+    print(todos[0].done)
+}

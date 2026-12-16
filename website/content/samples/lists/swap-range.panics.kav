@@ -1,5 +1,10 @@
+fn with_first_at(order: [String], place: Int) -> [String] {
+    let moved = order
+    moved.swap(0, place)
+    moved
+}
+
 fn main() {
-    let order = ["tea", "toast", "eggs"]
-    order.swap(0, 3)
-    print(order)
+    print(with_first_at(["tea", "toast", "eggs"], 2))
+    print(with_first_at(["tea", "toast", "eggs"], 3))
 }

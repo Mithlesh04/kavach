@@ -1,0 +1,1 @@
+error: `remove` takes one position: write `remove_many` to take out the items at several (spec 2.2)

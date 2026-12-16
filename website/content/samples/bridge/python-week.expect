@@ -1,0 +1,30 @@
+$ kavach check
+error: Kavach has no `range`: write `0..3`, as in `for i in 0..3` (spec 4.4)
+ --> src/main.kav:3:14
+  |
+3 |     for i in range(3) {
+  |              ^^^^^
+
+error: Kavach has no `sum`: write `prices.sum(x => x)` (spec 14.2)
+ --> src/main.kav:6:11
+  |
+6 |     print(sum(prices))
+  |           ^^^
+
+error: Kavach has no `str` function: write `String(x)` (spec 2.1)
+ --> src/main.kav:7:23
+  |
+7 |     print("items: " + str(len(prices)))
+  |                       ^^^
+
+error: Kavach has no `len` function: it is a method, so write `prices.len()`
+ --> src/main.kav:7:27
+  |
+7 |     print("items: " + str(len(prices)))
+  |                           ^^^
+
+error: Kavach has no `input`: write `io.read_line()`, with `use std.io`: the next line typed, or `none` at the end of the input (spec 14.6)
+ --> src/main.kav:8:18
+  |
+8 |     const name = input("Your name? ")
+  |                  ^^^^^

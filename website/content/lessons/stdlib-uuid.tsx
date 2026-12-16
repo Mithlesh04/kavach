@@ -79,7 +79,8 @@ export const uuidDoc: LessonDoc = {
         ids between them should share one type.
       </P>
       <ul className={list}>
-        <li>The random bits are <Link href="/docs/standard-library/random-numbers/">std.random</Link>&apos;s: from the system&apos;s secure generator when a program runs.</li>
+        <li>The random bits are <Link href="/docs/standard-library/random-numbers/">std.random</Link>&apos;s: from the system&apos;s secure generator when a program runs, and from the seed inside <C>random.seeded</C>, where one seed gives the same UUIDs.</li>
+        <li><C>uuid.v7()</C> panics when the clock is before 1970 or past the year 10889, whose times don&apos;t fit in 48 bits.</li>
         <li>Not yet: a 16-byte form (<C>u.bytes()</C>), and reading the form in braces or without dashes.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

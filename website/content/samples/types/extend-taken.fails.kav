@@ -1,0 +1,7 @@
+extend Int {
+    fn is_even(self) -> Bool { self % 2 == 0 }
+}
+
+fn main() {
+    print(10.is_even())
+}

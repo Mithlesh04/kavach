@@ -48,7 +48,7 @@ const changeCases: [sample: string, setup: string, step: string][] = [
 const methodKinds: [type: string, change: React.ReactNode, read: React.ReactNode][] = [
   [
     "List",
-    <><C>push</C>, <C>pop</C>, <C>items[i] = v</C>, <C>+=</C></>,
+    <><C>push</C>, <C>insert</C>, <C>pop</C>, <C>remove</C>, <C>remove_many</C>, <C>swap</C>, <C>items[i] = v</C>, <C>+=</C></>,
     <><C>len</C>, <C>is_empty</C>, <C>is_full</C>, <C>get</C>, <C>first</C>, <C>last</C>, <C>contains</C>, <C>index_of</C>, <C>count</C>, <C>find</C>, <C>find_index</C>, <C>find_last_index</C>, <C>for_each</C>, <C>min</C>, <C>max</C>, <C>sum</C>, <C>map</C>, <C>filter</C>, <C>flat_map</C>, <C>any</C>, <C>all</C>, <C>enumerate</C>, <C>sort</C>, <C>sort_by</C>, a slice <C>items[a:b]</C>, <C>join</C>, <C>+</C></>,
   ],
   [
@@ -240,7 +240,7 @@ export const nestedDoc: LessonDoc = {
       <ChangeTable />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A <C>const</C> never changes, at any depth. To change one, copy it into a <C>let</C>: the copy changes, and the original stays as it was.</li>
-        <li>In a <C>let</C>, a list&apos;s item (<C>b[0]</C>) and a record&apos;s field (<C>b.numbers</C>) change in place. A dict&apos;s value changes in place too, with <C>push</C>, <C>pop</C>, <C>add</C>, <C>remove</C> or <C>+=</C>; a missing key stops the program. Reading it gives an optional.</li>
+        <li>In a <C>let</C>, a list&apos;s item (<C>b[0]</C>) and a record&apos;s field (<C>b.numbers</C>) change in place. A dict&apos;s value changes in place too, with <C>push</C>, <C>insert</C>, <C>pop</C>, <C>add</C>, <C>remove</C> or <C>+=</C>; a missing key stops the program. Reading it gives an optional.</li>
         <li>Putting <C>a</C> into <C>b</C> puts in a copy. Changing <C>a</C> later leaves <C>b</C> as it was, and changing <C>b</C> leaves <C>a</C>.</li>
         <li>A name from <C>if let</C> is a <C>const</C>. To change what it holds, copy it into a <C>let</C>, change that, and put it back.</li>
       </ul>
@@ -291,7 +291,8 @@ export const nestedDoc: LessonDoc = {
         <Link href="/docs/reference/built-in-methods/">Built-in Methods</Link>.
       </P>
       <H2>Items of different types</H2>
-      <P>All the items of one collection have one type. Mixing types is refused:</P>
+      <P>All the items of one collection have one type. Mixing types is refused. The error&apos;s help line writes the type that would hold them all, here{" "}
+        <C>const things: [Int | String | Float] = …</C>, an <Link href="/docs/types/unions/inline-unions/">inline union</Link>:</P>
       <Ex name="nested/mixed.fails" />
       <P>
         To keep different kinds of items together, declare a <Link href="/docs/types/unions/">union</Link> with one

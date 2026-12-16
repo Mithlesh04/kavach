@@ -1,0 +1,13 @@
+fn area(size: (Int, Int)?) -> Int {
+    match size {
+        (0, _) => 0,
+        (w, h) => w * h,    // every other present pair
+        none => -1,
+    }
+}
+
+fn main() {
+    print(area((3, 4)))
+    print(area((0, 4)))
+    print(area(none))
+}

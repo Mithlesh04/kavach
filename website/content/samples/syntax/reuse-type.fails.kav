@@ -1,0 +1,8 @@
+type Order {
+    id: Int
+}
+
+fn main() {
+    let Order = 5
+    print(Order)
+}

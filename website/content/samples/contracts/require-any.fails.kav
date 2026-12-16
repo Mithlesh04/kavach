@@ -1,0 +1,14 @@
+fn is_even(n: Int) -> Bool {
+    n % 2 == 0
+}
+
+fn pairs(people: Int) -> Int
+    require is_even(people)
+{
+    people / 2
+}
+
+fn main() {
+    print(pairs(6))
+    print(pairs(5))
+}

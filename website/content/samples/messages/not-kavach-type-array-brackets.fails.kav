@@ -1,0 +1,8 @@
+// A list's type has its brackets after the item's type, as in TypeScript and Java.
+fn count(names: String[]) -> Int {
+    names.len()
+}
+
+fn main() {
+    print(count(["Anna", "Liam"]))
+}

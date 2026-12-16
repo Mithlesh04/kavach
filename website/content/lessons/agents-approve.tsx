@@ -39,6 +39,7 @@ export const approveDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each role after the first gets a request of its own: if the first is <C>Refunder-1-2</C>, the second is <C>Refunder-1-2.2</C>.</li>
         <li>Limits are checked before any approval, so no one is asked to approve a call that would be refused anyway.</li>
+        <li>In a <C>test</C> block, <Link href="/docs/errors/testing/test-blocks/#answering-approvals"><C>approvals: [yes, no]</C></Link> answers the requests in order.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/08-capabilities/a-method-may-have-two-approvals.kav" label="two approve lines, tested" />

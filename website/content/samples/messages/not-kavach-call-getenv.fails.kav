@@ -1,0 +1,4 @@
+// An environment variable is read with `os.getenv`, as in Python.
+fn main() {
+    print(os.getenv("SHOP_CITY"))
+}

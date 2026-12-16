@@ -1,0 +1,1 @@
+error: Kavach has no `random`: write `random.float()`, with `use std.random` (spec 14.15)

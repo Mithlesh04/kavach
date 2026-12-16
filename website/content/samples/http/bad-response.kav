@@ -11,7 +11,8 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, back)
     const url = `http://{listener.address()}/login`
-    const fine = try http.post(url, "/home".bytes())
+    const follow_none = FetchLimits(max_redirects: 0)
+    const fine = try http.request("POST", url, body: "/home".bytes(), limits: follow_none)
     print(`{fine.status} {fine.header("location") ?? "none"}`)
     const split = try http.post(url, `/home\r\nset-cookie: admin=1`.bytes())
     print(`{split.status} set-cookie: {split.header("set-cookie") ?? "none"}`)

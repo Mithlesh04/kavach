@@ -1,1 +1,1 @@
-error: `User` has no field `title`, which `partial Product`, that is `(id?: Int, title?: String)` has
+error: `User` has no field `title`, and the changes, `partial Product`, that is `(id?: Int, title?: String)`, have it: `with` can't set it (spec 2.24)

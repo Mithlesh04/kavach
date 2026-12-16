@@ -1,0 +1,13 @@
+fn main() {
+    const (send_fast, fast) = Channel<Int>(capacity: 1)
+    const (send_slow, slow) = Channel<Int>(capacity: 1)
+    for frame in 1..=3 {
+        const went = select {
+            send_fast.put(frame) => "fast",
+            send_slow.put(frame) => "slow",
+            after 0.ms => "dropped: both are full",
+        }
+        print(`frame {frame}: {went}`)
+    }
+    print(`{fast.try_take()} {slow.try_take()}`)
+}

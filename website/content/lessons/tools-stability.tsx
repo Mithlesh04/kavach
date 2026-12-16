@@ -79,8 +79,8 @@ export const stabilityDoc: LessonDoc = {
         the promise that a stable feature changes only in a major version starts at 1.0.
       </P>
       <Note>
-        Whether using an experimental feature should warn, or need a setting in <code>kavach.toml</code>, is not decided
-        yet. It is an open question in spec 12.
+        Using an experimental feature gives no warning and needs no setting in <code>kavach.toml</code>: this list and
+        the mark on its pages are what tell you.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/12-maintainability.md" label="spec 12.8 · stable and experimental features" />

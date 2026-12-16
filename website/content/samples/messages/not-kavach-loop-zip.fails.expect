@@ -1,0 +1,1 @@
+error: a loop's names go in brackets: write `for (name, age) in collections.zip(names, ages)`, after `use std.collections` (spec 4.4)

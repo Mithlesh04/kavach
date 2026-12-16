@@ -1,0 +1,4 @@
+// An approval in a test is answered with a word other than `yes` or `no`.
+test "a refund is approved" approvals: [ok] {
+    assert 1 + 1 == 2
+}

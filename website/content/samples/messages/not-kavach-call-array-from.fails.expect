@@ -1,0 +1,1 @@
+error: Kavach has no `Array.from`: write `ids.to_list()` (spec 14.2)

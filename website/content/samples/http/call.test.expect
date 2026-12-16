@@ -1,0 +1,6 @@
+✓ test "hello says who"
+✓ test "a HEAD request gets no body"
+2 passed, 0 failed
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested
+  not generated: hello: takes values that can't be generated yet

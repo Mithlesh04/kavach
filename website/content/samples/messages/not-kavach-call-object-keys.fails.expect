@@ -1,0 +1,1 @@
+error: Kavach has no `Object.keys`: write `ages.keys()` (spec 14.2)

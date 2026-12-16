@@ -1,0 +1,8 @@
+// A function says it gives a `Promise<void>`, as in TypeScript.
+fn save(name: String) -> Promise<void> {
+    print(`saving {name}`)
+}
+
+fn main() {
+    save("Maria")
+}

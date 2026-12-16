@@ -1,0 +1,3 @@
+/find?q=tea: 200 /find with q=tea
+/pieces: 200 soda
+/breaks?q: 500 the handler failed

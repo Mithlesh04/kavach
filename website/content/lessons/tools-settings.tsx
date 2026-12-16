@@ -67,7 +67,12 @@ export const settingsDoc: LessonDoc = {
       </P>
       <CodeBlock code={typo.files[0].code} file="kavach.toml" lang="toml" output={typo.output} outcome="refused" />
       <SettingsTables />
-      <P>Paths in <C>kavach.toml</C> are relative to the folder it is in.</P>
+      <P>
+        Paths in <C>kavach.toml</C> are relative to the folder it is in. The file is written in TOML 1.0, all of it:
+        dotted keys (<C>package.name = &quot;my-app&quot;</C>), inline tables and numbers such as <C>1_000</C> work
+        too. <C>[build.release]</C> is read only by{" "}
+        <Link href="/docs/tools/the-kavach-command/build/#debug-and-release-builds">kavach build --release</Link>.
+      </P>
       <P>
         <C>[run]</C>&apos;s keys (<C>cores</C>, <C>threads</C>, <C>gpu</C>, <C>watch_nan</C>) are read when the program
         is compiled: <C>kavach build</C> writes them into the program, which doesn&apos;t read <C>kavach.toml</C> when it
@@ -187,7 +192,7 @@ export const envDoc: LessonDoc = {
         <li>A <C>#</C> after a value is part of it, not a comment: <C>PORT=8080 # web</C> gives <C>&quot;8080 # web&quot;</C>.</li>
         <li>A name given twice keeps its last value.</li>
         <li>A file that <C>[env] file</C> or <C>--env-file</C> names must be there: a missing one is an error. A missing <C>.env</C> is not.</li>
-        <li>One file run outside a project reads no <C>.env</C>.</li>
+        <li>One file run outside a project reads no <C>.env</C>. When the one beside it sets the variable that is missing, the error says so, and names the <C>--env-file</C> that reads it.</li>
       </ul>
       <P>
         Here the second line of <C>shop.env</C> has no <C>=</C>. The file is read the first time the program reads a
@@ -230,7 +235,9 @@ export const envDoc: LessonDoc = {
       <P>
         Some variables are for Kavach itself, not for your code: <C>KAVACH_CORES</C> caps the cores a program uses,
         and <C>KAVACH_SERIAL</C>, set to anything, means one core and wins over <C>KAVACH_CORES</C>. Every one is
-        listed in <Link href="/docs/tools/settings/">Settings</Link>. <C>KAVACH_CORES</C> must be a whole number, 1
+        listed in <Link href="/docs/tools/settings/">Settings</Link>. They are read from the real environment when the
+        program starts: set in a <C>.env</C> file or <C>[env.vars]</C>, they are only text for <C>env</C> to read, and
+        change nothing. For those places, <C>[run]</C> has settings for the cores and the GPU. <C>KAVACH_CORES</C> must be a whole number, 1
         or more: 0, or a value that isn&apos;t a whole number, stops the program at its start, before <C>main</C> runs, with an error that names it and exit code 2:
       </P>
       <CodeBlock code={cores.files[0].code} file="src/main.kav" />

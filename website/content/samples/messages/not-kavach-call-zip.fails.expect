@@ -1,0 +1,1 @@
+error: Kavach has no `zip`: write `collections.zip(names, ages)`, with `use std.collections` (spec 14.9)

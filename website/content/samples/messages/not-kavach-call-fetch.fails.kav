@@ -1,0 +1,5 @@
+// A web page is asked for with `fetch`, as in JavaScript.
+fn main() {
+    const page = fetch("https://example.com")
+    print(page)
+}

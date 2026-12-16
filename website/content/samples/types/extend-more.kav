@@ -10,12 +10,12 @@ extend Status {
 }
 
 extend Int {
-    fn is_even(self) -> Bool {
-        self % 2 == 0
+    fn doubled(self) -> Int {
+        self * 2
     }
 }
 
 fn main() {
     print(Status.Paid.label())
-    print(10.is_even())
+    print(10.doubled())
 }

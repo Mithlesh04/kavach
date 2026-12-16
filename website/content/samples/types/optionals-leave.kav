@@ -1,0 +1,24 @@
+type AgeError = Missing(name: String)
+
+fn double(ages: {String: Int}, name: String) -> Int ! AgeError {
+    const age = ages[name] ?? fail AgeError.Missing(name: name)
+    age * 2                               // age is an Int here
+}
+
+fn greet(name: String?) {
+    const known = name ?? return          // nothing to greet
+    print(`hello {known}`)
+}
+
+fn main() {
+    const ages = {"anna": 31}
+    print(double(ages, "anna") catch 0)
+    print(double(ages, "omar") catch 0)
+    greet("Liam")
+    greet(none)
+    let total = 0
+    for price in [3, none, 4] {
+        total += price ?? continue        // the next price
+    }
+    print(total)
+}

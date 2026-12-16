@@ -1,0 +1,9 @@
+// A value is made with `new`, as in JavaScript and Java.
+type User {
+    name: String
+}
+
+fn main() {
+    const user = new User("Anna")
+    print(user)
+}

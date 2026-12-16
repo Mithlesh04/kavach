@@ -1,0 +1,8 @@
+// A dict's type is written `Map<…>`, as in TypeScript and Java.
+fn oldest(ages: Map<string, number>) -> Float {
+    ages.values().max() ?? 0.0
+}
+
+fn main() {
+    print(oldest({"Anna": 31.0}))
+}

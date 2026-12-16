@@ -1,0 +1,1 @@
+error: `tensor.concat` is another library's name: Kavach's is `tensor.concatenate` (spec 14.33)

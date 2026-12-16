@@ -338,11 +338,15 @@ export const decimalDoc: LessonDoc = {
         <C>x</C> doesn&apos;t fit. Under <C>try</C> or <C>catch</C> it fails with a <C>SizeError</C> instead. Text is
         read as a <C>Decimal</C> first: <C>Decimal&lt;digits: 10, places: 2&gt;(try Decimal(text))</C>.
       </P>
-      <P><C>abs</C>, <C>min</C>, <C>max</C> and <C>clamp</C> give the same type, with its places:</P>
-      <Ex name="datatypes/decimal-places-methods" />
       <P>
-        Not built yet: one given to a generic function, its other methods such as <C>round</C>, and a list&apos;s{" "}
-        <C>sum</C>; convert with <C>Decimal(x)</C> first.
+        <C>abs</C>, <C>min</C>, <C>max</C>, <C>clamp</C>, <C>round</C> and <C>round_even</C> give the same type, and so
+        does a list&apos;s <C>sum</C>, which is checked once, at the end:
+      </P>
+      <Ex name="datatypes/decimal-places-methods" />
+      <Ex name="datatypes/decimal-places-sum" />
+      <P>
+        Not built yet: one given to a generic function, and a list&apos;s <C>mean</C>, <C>median</C>, <C>var</C>,{" "}
+        <C>std</C> and <C>describe</C>. Convert with <C>Decimal(x)</C> first.
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/02-types/decimal-places-round-each-result.kav" label="rounding, tested" />
@@ -351,6 +355,8 @@ export const decimalDoc: LessonDoc = {
         <SrcRef file="tests/conformance/02-types/known-decimal-places-overflow-is-an-error.kav" label="known overflow, tested" />
         <SrcRef file="tests/conformance/02-types/try-into-decimal-places-fails-with-a-size-error.kav" label="SizeError, tested" />
         <SrcRef file="tests/conformance/02-types/decimal-places-have-abs-min-max-and-clamp.kav" label="abs, min, max, clamp, tested" />
+        <SrcRef file="tests/conformance/02-types/decimal-places-round-to-the-same-type.kav" label="round, tested" />
+        <SrcRef file="tests/conformance/02-types/a-sum-of-decimal-places-keeps-the-type.kav" label="sum, tested" />
         <SrcRef file="compiler/checker/src/decimal_places.rs" label="the checker's rules" />
       </div>
       <H2>Reading one from text</H2>
@@ -461,6 +467,14 @@ export const convertDoc: LessonDoc = {
       <Ex name="types/sub-mixing" />
       <P>Numbers written straight in the code don&apos;t mix either: a whole literal is not a float, so write <C>2.0 + 2.4</C>:</P>
       <Ex name="types/literal-mixing.fails" />
+      <P>A <C>const</C> keeps its literal&apos;s own type, whatever you use it for later. Here <C>1.5</C> is a <C>Float</C>:</P>
+      <Ex name="types/const-keeps-type.fails" />
+      <P>Write the type to make it a <C>Decimal</C>:</P>
+      <Ex name="types/const-typed" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/07-literals.md" line={16} symbol="with no written type" label="spec 1.7 · a const's literal" />
+        <SrcRef file="tests/conformance/01-basics/an-untyped-const-keeps-its-literals-type.kav" label="tested" />
+      </div>
     </>
   ),
 };

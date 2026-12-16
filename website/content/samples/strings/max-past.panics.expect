@@ -1,0 +1,2 @@
+sum: 30
+panic: text of 16 bytes doesn't fit String<max: 12>

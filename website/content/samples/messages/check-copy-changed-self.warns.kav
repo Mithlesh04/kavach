@@ -1,0 +1,13 @@
+// A method changes a copy of one of its fields, and gives nothing back.
+type Cart {
+    items: [String]
+
+    fn add(self, item: String) {
+        let items = self.items
+        items.push(item)
+    }
+}
+
+const cart = Cart(items: ["soda"])
+cart.add("muffin")
+print(cart)

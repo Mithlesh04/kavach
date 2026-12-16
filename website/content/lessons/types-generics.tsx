@@ -70,6 +70,8 @@ export const genericsDoc: LessonDoc = {
         <li>The bound is <C>Floating</C>, not <C>Float</C>, as <C>Float</C> is a type.</li>
       </ul>
       <Ex name="types/number-to-float" />
+      <P>So <C>x &lt; 0</C> works for every number type. The <C>0</C> is a <C>T</C>, even when <C>T</C> is <C>Float</C>:</P>
+      <Ex name="types/number-literal-t" />
       <P><C>Float</C> as a bound is a compile error that names the right one:</P>
       <Ex name="types/float-bound.fails" />
       <P>A number with a fraction is a <C>T</C> only when <C>T</C> is <C>Floating</C>; 0.5 of an <C>Int</C> isn&apos;t one:</P>
@@ -155,8 +157,19 @@ export const genericsDoc: LessonDoc = {
           value while running either way.
         </li>
         <li>Comparisons and arithmetic don&apos;t look at the number: <C>xs + ys</C> is a plain list.</li>
+        <li>
+          Where several values meet in one place, such as a list&apos;s items or the branches of an <C>if</C>, a
+          collection&apos;s number that differs between them is dropped. A number type&apos;s numbers are never dropped:{" "}
+          <C>Int&lt;bits: 12&gt;</C> beside <C>Int&lt;bits: 24&gt;</C> is an error.
+        </li>
       </ul>
       <Ex name="types/number-let" />
+      <Ex name="types/values-meet" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0278-values-that-meet-in-one-place.md" label="decision 0278" />
+        <SrcRef file="tests/conformance/02-types/a-number-that-differs-is-dropped-where-values-meet.kav" label="dropped, tested" />
+        <SrcRef file="tests/conformance/02-types/a-number-types-numbers-are-not-dropped.kav" label="kept for numbers, tested" />
+      </div>
       <P>
         Inside code with a number parameter, a literal can&apos;t be checked against <C>len: n</C>, as <C>n</C> is
         known only for each call. <C>List&lt;T, len: n&gt;.filled(v)</C> makes the list instead:

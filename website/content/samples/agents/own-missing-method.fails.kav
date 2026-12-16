@@ -1,0 +1,16 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn charge(order: Int, amount: Int) ! PayError
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+type TestBank: Payments {
+    fn refund(self, order: Int, amount: Int) ! PayError {
+        print(`refunded {amount} on order {order}`)
+    }
+}
+
+fn main() {
+    print(TestBank())
+}

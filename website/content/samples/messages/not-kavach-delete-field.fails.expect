@@ -1,0 +1,1 @@
+error: Kavach has no `delete`: a record keeps its fields: make the field optional, and write `user.email = none` (spec 2.7)

@@ -1,0 +1,9 @@
+// A task is spawned for each item in `map`, in a block that has more lines.
+fn main() {
+    const tasks = [1, 2].map(id => {
+        print(`loading {id}`)
+        const task = spawn print(id)
+        task
+    })
+    print(tasks.len())
+}

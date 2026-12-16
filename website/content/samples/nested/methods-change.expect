@@ -1,5 +1,5 @@
-popped 10
-[50, 2, 8, 9]
+popped 10, took 50 and [1, 8]
+[2, 9]
 Set.of("cheap")
 {"liam": 27}
 [2, 3]

@@ -1,0 +1,6 @@
+const area = width * 2
+const width = 3
+
+fn main() {
+    print(area)
+}

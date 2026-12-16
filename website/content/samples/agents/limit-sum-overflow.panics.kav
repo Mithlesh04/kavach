@@ -1,0 +1,27 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) ! PayError
+}
+
+type Bank: Payments {
+    fn refund(self, order: Int, amount: Int) ! PayError {
+        print(`refunded order {order}`)
+    }
+}
+
+agent Shop {
+    can Payments.refund
+    limit Payments.refund {
+        sum(amount) <= 50_000 per day
+    }
+    on refund(order: Int, amount: Int) ! Error {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() ! Error {
+    const shop = Shop.start(Payments: Bank())
+    try shop.refund(1, -9_000_000_000_000_000_000)
+    try shop.refund(2, -9_000_000_000_000_000_000)
+}

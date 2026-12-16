@@ -1,0 +1,9 @@
+// A copy of a constant list is changed, and nothing reads the copy.
+type Order {
+    items: [String]
+}
+
+const order = Order(items: ["soda"])
+let items = order.items
+items.push("muffin")
+print(order)

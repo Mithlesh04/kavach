@@ -1,0 +1,1 @@
+error: Kavach has no `sum`: write `prices.sum(x => x)` (spec 14.2)

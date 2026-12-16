@@ -74,8 +74,8 @@ export const sharedDoc: LessonDoc = {
       </P>
       <Ex name="memory/update-inside-others" />
       <P>
-        Updating the same <C>Shared</C> again inside its own <C>update</C> panics: the outer <C>update</C> would store
-        its value over the inner one&apos;s change, so that change would be lost without a word:
+        Updating the same <C>Shared</C> again, with <C>update</C> or <C>update_with</C>, inside its own panics: the
+        outer one would store its value over the inner one&apos;s change, so that change would be lost without a word:
       </P>
       <Ex name="memory/update-inside.panics" />
       <P>
@@ -83,11 +83,12 @@ export const sharedDoc: LessonDoc = {
         nothing panics.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={186} label="spec 6.2 · an update inside its own update" />
+        <SrcRef file="docs/spec/06-memory.md" line={237} label="spec 6.2 · an update inside its own update" />
         <SrcRef file="compiler/interp/src/shared_update.rs" line={33} label="the check, interpreter" />
         <SrcRef file="runtime/native/src/send.rs" line={285} label="the check, built programs" />
         <SrcRef file="tests/conformance/06-memory/update-inside-its-own-update-panics.kav" label="tested" />
         <SrcRef file="tests/conformance/06-memory/update-inside-update-reads-and-changes-others.kav" label="others, tested" />
+        <SrcRef file="tests/conformance/06-memory/update-with-inside-its-own-update-panics.kav" label="update_with, tested" />
         <SrcRef file="tests/conformance/06-memory/another-tasks-update-waits-for-the-lock.kav" label="another task waits, tested" />
       </div>
       <H2>Two updates that wait for each other</H2>
@@ -109,7 +110,7 @@ export const sharedDoc: LessonDoc = {
         <li>The fix: never update two <C>Shared</C> values inside each other in both orders. Pick one order and keep it everywhere.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/06-memory.md" line={198} label="spec 6.2 · crossed updates" />
+        <SrcRef file="docs/spec/06-memory.md" line={249} label="spec 6.2 · crossed updates" />
         <SrcRef file="docs/decisions/0153-crossed-updates-panic.md" label="decision 0153" />
         <SrcRef file="runtime/native/src/send/crossed.rs" line={27} label="the message" />
         <SrcRef file="tests/conformance/06-memory/crossed-updates-never-wait-for-ever.kav" label="tested" />

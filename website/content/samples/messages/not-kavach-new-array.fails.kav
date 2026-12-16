@@ -1,0 +1,5 @@
+// An empty list is made with `new Array()`, as in JavaScript.
+fn main() {
+    let names: [String] = new Array()
+    print(names)
+}

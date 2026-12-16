@@ -1,0 +1,7 @@
+$ kavach context report src/main.kav --budget 10
+// context for `report` in src/main.kav (~19 tokens)
+fn report(orders: [Order]) -> String {
+    `paid: {total_paid(orders)}`
+}
+
+// left out to fit 10 tokens: Order, total_paid

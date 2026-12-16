@@ -1,5 +1,8 @@
+fn power(of: Int8, to: Int8) -> Int8 {
+    of.pow(to)
+}
+
 fn main() {
-    const two: Int8 = 2
-    print(two.pow(6))
-    print(two.pow(7))    // 128 doesn't fit in an Int8
+    print(power(2, 6))
+    print(power(2, 7))    // 128 doesn't fit in an Int8
 }

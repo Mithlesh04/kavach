@@ -1,0 +1,11 @@
+// A field is deleted from a record with `delete`, as in JavaScript.
+type User {
+    name: String
+    email: String?
+}
+
+fn main() {
+    let user = User(name: "Maria", email: "maria@example.com")
+    delete user.email
+    print(user)
+}

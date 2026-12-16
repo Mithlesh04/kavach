@@ -1,0 +1,5 @@
+use prices
+
+fn main() {
+    print(prices.total())
+}

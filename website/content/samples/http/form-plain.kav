@@ -1,0 +1,16 @@
+use std.http
+
+/// Reads the plain form a page sent.
+fn order(r: Request) -> Response {
+    const fields = http.form_fields(r) catch e => return http.text(400, `{e}`)
+    http.text(200, fields.map(f => `{f.name}: {f.value}`).join(", "))
+}
+
+fn main() ! Error {
+    try http.test_server(order, s => {
+        const r = try http.post_form(s.url, [Param(name: "item", value: "soda & muffin"), Param(name: "count", value: "2")])
+        print(r.body.text() ?? "")
+        const wrong = try http.post(s.url, "item=soda".bytes())
+        print(`{wrong.status} {wrong.body.text() ?? ""}`)
+    })
+}

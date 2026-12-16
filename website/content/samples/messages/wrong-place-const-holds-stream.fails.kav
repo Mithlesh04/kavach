@@ -1,0 +1,6 @@
+// A module constant holds a stream, which can be read only once.
+const names: Stream<String> = ["Anna", "Liam"]
+
+fn main() {
+    print(names.count(n => n.len() > 4))
+}

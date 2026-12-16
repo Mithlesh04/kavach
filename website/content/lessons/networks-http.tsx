@@ -16,12 +16,6 @@ const SERVER_SPEC = `docs/spec/${HTTP_DIR}/02-server.md`;
 const LIMITS_FILE = `${HTTP_DIR}/07-limits-and-safety.md`;
 const computes = () => fileFigure(SERVER_SPEC, /a handler that computes answered in ([\d.–]+ s instead of [\d.–]+ s on one core)/);
 const idles = () => fileFigure(SERVER_SPEC, /one that does nearly nothing in ([\d–]+ ms instead of [\d–]+ ms)/);
-/** Spec 14.11's table of what a form and its parts give. */
-const formTable = () => {
-  const t = specTables(`${HTTP_DIR}/03-forms-and-urls.md`, "14.11.3").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("form.next()")));
-  if (!t) throw new Error("spec 14.11: no table of form.next()");
-  return t;
-};
 const servedSetup = () => fileFigure(SERVER_SPEC, /measured on (Windows \(\d+ cores, \d+ clients making \d+ requests each on kept-open connections\))/);
 
 export const httpDoc: LessonDoc = {
@@ -112,8 +106,9 @@ export const httpCallDoc: LessonDoc = {
       <H2>Every status is an answer</H2>
       <P>
         <C>http.get</C>, <C>http.post</C> and <C>http.request</C> give the server&apos;s response whatever its status:
-        a 404 or a 500 is a <C>Response</C>, so check <C>status</C>. They don&apos;t follow redirects: a 302 comes back
-        as it is, with its <C>location</C> header. Only <C>get_json</C> and <C>post_json</C> fail on a status:
+        a 404 or a 500 is a <C>Response</C>, so check <C>status</C>. Only <C>get_json</C> and <C>post_json</C> fail on
+        a status. A <Link href="/docs/networks/http/redirects-and-retries/">redirect</Link> is followed, so you get
+        the last answer, unless you ask for none:
       </P>
       <Ex name="http/status" />
       <H2>Any method, any headers</H2>
@@ -134,8 +129,8 @@ export const httpCallDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/http-requests-take-any-method-and-headers.kav" label="tested" />
-        <SrcRef file="stdlib/http/http.kav" line={193} symbol="pub fn request" label="http.request's roots" />
-        <SrcRef file="stdlib/http/http.kav" line={334} symbol="pub fn get3" label="http.get3's roots" />
+        <SrcRef file="stdlib/http/http.kav" line={240} symbol="pub fn request" label="http.request's roots" />
+        <SrcRef file="stdlib/http/http.kav" line={385} symbol="pub fn get3" label="http.get3's roots" />
         <SrcRef file="tools/cli/tests/http_client.rs" line={183} symbol="http2_and_http3_trust_roots_and_large_answers_come_quickly" label="roots, tested" />
       </div>
       <H2>Limits on the answer</H2>
@@ -209,7 +204,8 @@ export const httpServeDoc: LessonDoc = {
       </P>
       <Ex name="http/query" />
       <P>
-        The query is raw text today: reading its names and values, decoded, is an open question in the spec.
+        <C>http.parse_query(r.query)</C> splits it into names and values, decoded: see{" "}
+        <Link href="/docs/networks/http/urls-in-parts/#a-query-alone">URLs in parts</Link>.
       </P>
       <SrcRef file="docs/spec/14-standard-library/11-http/README.md" line={12} label="spec 14.11 · path and query" />
       <H2>Who sent it</H2>
@@ -332,6 +328,7 @@ export const httpServeDoc: LessonDoc = {
         <li>The 5-byte body fits in <C>buffered_body: 100</C>, so it is all in <C>r.body</C>, and <C>read_body</C> has nothing more.</li>
         <li>The 3000-byte body is not in <C>r.body</C>: the handler reads it with <C>read_body</C>.</li>
         <li>A read fails with a <C>NetError</C> when the client goes away during the upload.</li>
+        <li><C>r.body_chunks()</C> gives the same pieces as a <C>Stream&lt;Bytes&gt;</C>, for code that takes a stream.</li>
       </ul>
       <H2>Sending a file</H2>
       <P>
@@ -360,23 +357,21 @@ export const httpServeDoc: LessonDoc = {
       </ul>
       <SrcRef file="tests/conformance/14-standard-library/http-head-sends-headers-only.kav" label="tested" />
       <P>
-        To send something else as it is read, give a <C>Response</C> a reader from <C>fs.chunks</C> as its{" "}
-        <C>stream</C>: <C>Response(status: 200, headers: [], body: Bytes([]), stream: reader)</C>.
+        To send something else as it is read, give a <C>Response</C> a <C>stream</C> of <C>Bytes</C>: a reader from{" "}
+        <C>fs.chunks</C>, a list of pieces, or <C>r.body_chunks()</C>, the request&apos;s own body. Its{" "}
+        <C>body</C> is sent first, then each piece.
       </P>
-      <H2>Forms with files</H2>
-      <P>
-        An HTML form with files sends a <C>multipart/form-data</C> body. <C>http.form(r)</C> reads it a part at a
-        time, and each part&apos;s data as it comes, so a large upload is never all in memory:
-      </P>
-      <Syntax code={specBlockWith(`${HTTP_DIR}/03-forms-and-urls.md`, "14.11.3", "const form = try http.form(r)")} />
-      <Table header={formTable().header} rows={formTable().rows} />
-      <P>A form that isn&apos;t <C>multipart/form-data</C>, has no boundary, or is cut off fails with <C>BadMessage</C>.</P>
+      <H2>More a server does</H2>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><Link href="/docs/networks/http/forms/">Forms</Link>: what a page sends, with files.</li>
+        <li><Link href="/docs/networks/http/serving-files/">Serving files</Link>: a folder, or a part of a file.</li>
+        <li><Link href="/docs/networks/http/compression-and-caching/">Compression and caching</Link>, <Link href="/docs/networks/http/cookies/">Cookies</Link> and <Link href="/docs/networks/http/cors/">CORS</Link>.</li>
+        <li><Link href="/docs/networks/http/testing-handlers/">Testing handlers</Link>: call one with no network.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={HTTP_SPEC} label="spec 14.11 · large bodies, forms" />
+        <SrcRef file={HTTP_SPEC} label="spec 14.11 · large bodies" />
         <SrcRef file="tests/conformance/14-standard-library/http-large-bodies-stream.kav" label="bodies, tested" />
-        <SrcRef file="tests/conformance/14-standard-library/http-forms-read-part-by-part.kav" label="forms, tested" />
         <SrcRef file="docs/decisions/0089-streamed-http-bodies.md" label="decision 0089" />
-        <SrcRef file="docs/decisions/0090-forms-read-part-by-part.md" label="decision 0090" />
       </div>
     </>
   ),
@@ -424,8 +419,7 @@ export const httpSessionDoc: LessonDoc = {
       </P>
       <Explainer id="https-get" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={408} symbol="open" />
-        <SrcRef file="stdlib/http/http.kav" line={324} label="http.kav:324 · the request as text" />
+        <SrcRef file="stdlib/http/http.kav" line={462} symbol="pub fn open" />
         <SrcRef file="runtime/net/src/net/connect.rs" line={49} label="connect.rs:49 · lookup and connect" />
         <SrcRef file="runtime/net/src/net/tls.rs" line={84} label="tls.rs:84 · rustls, Mozilla's roots" />
         <SrcRef file="runtime/net/src/net/poller.rs" line={5} label="poller.rs · the readiness queue" />
@@ -442,58 +436,11 @@ export const httpSessionDoc: LessonDoc = {
         <li>A pool replaces a client whose <C>going_away()</C> is true: the server sent GOAWAY, or the connection broke.</li>
         <li>After <C>close()</C>, a request fails with <C>Protocol</C>.</li>
         <li>A stream the server resets fails only its own request.</li>
+        <li>Headers the server sends after the body are in the answer&apos;s <C>trailers</C>, apart from its <C>headers</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/14-standard-library/http2-connections-take-many-requests.kav" label="tested" />
         <SrcRef file="tests/conformance/14-standard-library/http2-requests-are-open-at-once.kav" label="open at once, tested" />
-      </div>
-    </>
-  ),
-};
-
-/** Spec 14.11's table of WebSockets and event streams. */
-const socketTable = () => {
-  const t = specTables(`${HTTP_DIR}/06-websockets.md`, "14.11.6").find((x) => x.header[0] === "Written" && x.rows.some((r) => r[0].includes("http.websocket(")));
-  if (!t) throw new Error("spec 14.11: no table of http.websocket");
-  return t;
-};
-
-export const httpSocketsDoc: LessonDoc = {
-  lead: "A handler can answer with a connection that stays open: a WebSocket, for messages both ways, or an event stream, for news the server sends.",
-  simple: <>A normal request is like a letter and its reply. A WebSocket is like a phone call: once it is open, both sides talk whenever they like. An event stream is like a radio: the server keeps sending, and the browser listens.</>,
-  minutes: 4,
-  before: ["networks/http/serving"],
-  body: (
-    <>
-      <P>
-        <C>http.websocket(r, session)</C> accepts a WebSocket, then hands the connection to <C>session</C>, on the
-        connection&apos;s own task, until it returns. This one answers every message:
-      </P>
-      <Ex name="http/websocket" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>ws.receive()</C> gives the next message, <C>WsMessage.Text</C> or <C>WsMessage.Binary</C>, or <C>none</C> once the other end closed, so <C>?? break</C> ends the loop.</li>
-        <li>A request that isn&apos;t a WebSocket gets 400.</li>
-        <li>Pings are answered without the program seeing them.</li>
-        <li>One task may <C>receive</C> while other tasks send on the same WebSocket. Sends take turns, in the order they asked, and each writes its whole message, so two messages never mix on the wire. Receiving is for one task at a time.</li>
-      </ul>
-      <H2>Events</H2>
-      <P>
-        <C>http.events(r, feed)</C> answers with server-sent events, which a browser reads with{" "}
-        <C>EventSource</C>. Each line of the data becomes a <C>data:</C> line:
-      </P>
-      <Ex name="http/events" />
-      <H2>Every function</H2>
-      <Table header={socketTable().header} rows={socketTable().rows} />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A message larger than <C>max_body_bytes</C> closes the socket with status 1009.</li>
-        <li>A WebSocket or an event stream counts as a connection, not as a request in flight.</li>
-        <li>Over HTTP/2 and HTTP/3 neither is offered yet: such a request gets 501.</li>
-      </ul>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={`docs/spec/${HTTP_DIR}/06-websockets.md`} label="spec 14.11 · WebSockets and events" />
-        <SrcRef file="tests/conformance/14-standard-library/http-websockets-and-events.kav" label="tested" />
-        <SrcRef file="tests/conformance/14-standard-library/websocket-sends-from-many-tasks-stay-whole.kav" label="sends from many tasks, tested" />
-        <SrcRef file="docs/decisions/0092-websockets-and-server-sent-events.md" label="decision 0092" />
       </div>
     </>
   ),

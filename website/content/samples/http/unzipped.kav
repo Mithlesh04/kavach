@@ -1,0 +1,16 @@
+use std.compress
+use std.http
+
+fn menu(r: Request) -> Response {
+    print(`accept-encoding: {r.header("accept-encoding") ?? "none"}`)
+    const body = compress.encode("soda, muffin".bytes(), Format.Gzip)
+    Response(status: 200, headers: [Header(name: "content-encoding", value: "gzip")], body: body)
+}
+
+fn main() ! Error {
+    try http.test_server(menu, s => {
+        const r = try http.get(s.url)
+        print(r.body.text() ?? "not text")
+        print(r.header("content-encoding") ?? "no content-encoding")
+    })
+}

@@ -1,0 +1,8 @@
+fn note(text: String) -> String<max: 12> {
+    text
+}
+
+fn main() {
+    print(note("sum: 30"))
+    print(note("sum: 30 and more"))
+}

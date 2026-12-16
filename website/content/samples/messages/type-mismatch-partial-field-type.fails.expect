@@ -1,1 +1,1 @@
-error: field `id` is a `Int` in `User`, and a `String?` in `partial Ticket`, that is `(id?: String, seat?: Int)` (spec 2.24)
+error: field `id` is an `Int` in `User`, and a `String?` in the changes, `partial Ticket`, that is `(id?: String, seat?: Int)` (spec 2.24)

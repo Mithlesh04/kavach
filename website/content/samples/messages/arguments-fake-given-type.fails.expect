@@ -1,0 +1,1 @@
+error: a test gives an implementation only for a capability the program declares: for `Console`, write `with Console = fake` (spec 11.8)

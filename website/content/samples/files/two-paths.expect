@@ -1,0 +1,6 @@
+onto itself: Failed(path: "work/notes.txt", reason: "the two paths name the same file")
+a folder onto a file: Failed(path: "work/list.txt", reason: "a folder can't replace a file")
+a file onto a folder: IsFolder(path: "work/photos")
+a folder into itself: Failed(path: "work/photos", reason: "the folder would be inside itself")
+a file onto a file: done
+muffins

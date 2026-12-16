@@ -1,0 +1,1 @@
+error: a `Duration` is a whole number of a unit: write a smaller unit, as `1500.ms` for a second and a half (spec 14.4)

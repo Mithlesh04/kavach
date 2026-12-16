@@ -1,0 +1,11 @@
+type Line {
+    name: String
+    price: Decimal<digits: 6, places: 2>
+}
+
+fn main() {
+    const price: Decimal<digits: 6, places: 2> = 19.95
+    print(price.round(1), price.round_even(1))
+    const lines = [Line(name: "soda", price: 2.50), Line(name: "muffin", price: 3.25)]
+    print(lines.sum(.price))
+}

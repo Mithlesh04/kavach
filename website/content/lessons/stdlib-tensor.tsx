@@ -131,9 +131,12 @@ export const tensorDoc: LessonDoc = {
       <Note>
         The spec&apos;s tables write how many dimensions a result has in its type, as{" "}
         <C>Tensor&lt;T, dims: 2&gt;</C>. Writing <C>dims:</C> or <C>shape:</C> in a type is not built yet: write{" "}
-        <C>Tensor&lt;T&gt;</C>, and the shapes are checked while the program runs. Tensors on the GPU are not built
-        yet either.
+        <C>Tensor&lt;T&gt;</C>, and the shapes are checked while the program runs.
       </Note>
+      <P>
+        A tensor of 32-bit numbers that a GPU <C>map</C> made is worked on by the GPU, with the same code: see{" "}
+        <Link href="/docs/speed/gpu/tensors-on-the-gpu/">Tensors on the GPU</Link>.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · std.tensor" />
         <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={27} symbol="type Tensor" />

@@ -1,0 +1,5 @@
+// A dict's value is read as a field, as in JavaScript.
+fn main() {
+    const user = {"name": "Anna", "city": "Berlin"}
+    print(user.name)
+}

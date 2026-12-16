@@ -1,0 +1,4 @@
+// Text is written in single quotes, as JavaScript and Python allow.
+fn main() {
+    print('it\'s late')
+}

@@ -1,0 +1,6 @@
+// A loop is written as in JavaScript, with `const` and `of` in brackets.
+fn main() {
+    for (const name of ["Anna", "Liam"]) {
+        print(name)
+    }
+}

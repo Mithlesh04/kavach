@@ -72,6 +72,8 @@ export const makeStringsDoc: LessonDoc = {
         backslash. A <C>{"}"}</C> needs nothing:
       </P>
       <Ex name="strings/raw-many" />
+      <P>JSON pasted with its quote marks escaped, as other languages write it, is an error that shows the template:</P>
+      <Ex name="strings/json-quotes.fails" />
       <H2>Text over lines</H2>
       <P>
         A template whose text starts on the line after its backtick spans lines. Its lines can be indented like
@@ -126,6 +128,7 @@ export const makeStringsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/a-quoted-string-that-looks-like-a-template-warns.kav" label="the warning, tested" />
         <SrcRef file="tests/conformance/01-basics/other-languages-fill-ins-warn.kav" label="other languages' fill-ins, tested" />
         <SrcRef file="tests/conformance/01-basics/r-strings-are-not-kavach.kav" label="no r, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-quote-inside-quotes-needs-backticks.kav" label="a quote in quotes, tested" />
       </div>
     </>
   ),
@@ -370,7 +373,7 @@ export const textViewsDoc: LessonDoc = {
       <H2>Builders: making text in place</H2>
       <P>
         <C>TextBuilder()</C> starts empty, <C>TextBuilder(text)</C> starts with <C>text</C>, and{" "}
-        <C>TextBuilder.capacity(n)</C> has room for <C>n</C> bytes before it grows. It changes in place, so it is a{" "}
+        <C>TextBuilder.capacity(n)</C> has room for <C>n</C> bytes before it grows (a hint, not a limit). It changes in place, so it is a{" "}
         <C>let</C>:
       </P>
       <Ex name="strings/builder" />
@@ -388,7 +391,7 @@ export const textViewsDoc: LessonDoc = {
         it had when it was taken:
       </P>
       <Ex name="strings/builder-copy" />
-      <P>A position past the end is clamped, as in a slice. A start after its end is a panic:</P>
+      <P>A position past the end is clamped, as in a slice, and one below 0 counts as 0. A start after its end is a panic:</P>
       <Ex name="strings/builder-range.panics" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${VIEWS}`} label="spec 2.18 · text views and builders" />

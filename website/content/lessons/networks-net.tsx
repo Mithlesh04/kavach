@@ -23,7 +23,7 @@ export const socketsDoc: LessonDoc = {
         <li><C>conn.read()</C> gives the bytes that came, or <C>none</C> once the other side has closed: <C>?? break</C> ends the loop then.</li>
         <li>While a task waits for the network, the program&apos;s other tasks run.</li>
         <li>Copies of a connection share it, so one task may read it while another writes to it: a write waiting for room doesn&apos;t hold up the read, nor the other way round.</li>
-        <li>Addresses are text, <C>&quot;host:port&quot;</C>; port <C>0</C> asks the system for a free one.</li>
+        <li>Addresses are text, <C>&quot;host:port&quot;</C>; port <C>0</C> asks the system for a free one. Text with no port, or a port past 65535, fails with <C>Failed(address, reason)</C>.</li>
       </ul>
       <H2>Every function</H2>
       <ModuleTable file="10-net.md" number="14.10" first="Function or method" />
@@ -54,6 +54,14 @@ export const tcpDoc: LessonDoc = {
     <>
       <Ex name="net/echo" />
       <P>TCP carries a stream of bytes, not messages: a protocol on top of it, as HTTP is, says where one message ends.</P>
+      <H2>Several tasks writing</H2>
+      <P>Tasks may share a connection and write to it at the same time. Each <C>write</C> goes out whole, one after the other, so their bytes never mix:</P>
+      <Ex name="net/whole-writes" />
+      <P>A write that is cancelled or runs out of time may have sent a part of its bytes. The next one goes on from there.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" label="spec 14.10 · one write at a time" />
+        <SrcRef file="tests/conformance/14-standard-library/net-writes-from-several-tasks-go-out-whole.kav" label="tested" />
+      </div>
       <H2>Closed when let go</H2>
       <P>
         <C>conn.close()</C> closes a connection, and so does letting it go: when its last holder&apos;s block ends, it is
@@ -213,7 +221,7 @@ export const timeoutsDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/net/src/net/connect.rs" line={78} symbol="connect_any" />
-        <SrcRef file="runtime/net/src/net/connect.rs" line={167} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
+        <SrcRef file="runtime/net/src/net/connect.rs" line={239} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
       </div>
       <H2>A port nobody listens on</H2>
       <P>

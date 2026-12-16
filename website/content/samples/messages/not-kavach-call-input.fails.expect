@@ -1,0 +1,1 @@
+error: Kavach has no `input`: write `io.read_line()`, with `use std.io`: the next line typed, or `none` at the end of the input (spec 14.6)

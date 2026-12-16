@@ -1,0 +1,14 @@
+use std.tensor
+
+gpu fn wave(i: Int32) -> Float32 {
+    Float32(i % 7) * 0.5
+}
+
+fn main() {
+    const n: Int32 = 10_000
+    const xs = (0..n).map(i => wave(i))
+    const t = tensor.of(xs).reshape([100, 100])
+    const y = (t * 2.0 + 1.0) @ t.transpose()
+    print(y.shape)
+    print(y.max(axis: 1).items[0:3])
+}

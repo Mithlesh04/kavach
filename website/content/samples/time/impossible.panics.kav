@@ -1,7 +1,10 @@
 use std.time
 
+fn rent_day(month: Int) -> time.Date {
+    time.Date(year: 2026, month: month, day: 30)
+}
+
 fn main() {
-    const month = 2
-    const day = time.Date(year: 2026, month: month, day: 30)
-    print(day.iso())
+    print(rent_day(1).iso())
+    print(rent_day(2).iso())
 }

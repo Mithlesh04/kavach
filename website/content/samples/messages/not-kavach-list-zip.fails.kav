@@ -1,0 +1,5 @@
+// Two lists are paired with `xs.zip(ys)`, as in Rust and Kotlin.
+fn main() {
+    const names = ["Anna", "Liam"]
+    print(names.zip([31, 28]))
+}

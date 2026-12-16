@@ -1,0 +1,4 @@
+// Something runs again and again with `setInterval`, as in JavaScript.
+fn main() {
+    setInterval(() => print("tick"), 1000)
+}

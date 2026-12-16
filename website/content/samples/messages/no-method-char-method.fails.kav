@@ -1,0 +1,5 @@
+// A text method is called on one character.
+fn main() {
+    const letter = 'a'
+    print(letter.upper())
+}

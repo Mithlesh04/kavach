@@ -1,0 +1,6 @@
+fn main() {
+    fn double(n: Int) -> Int {
+        n * 2
+    }
+    print(double(4))
+}

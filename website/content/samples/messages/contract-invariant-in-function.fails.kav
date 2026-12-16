@@ -1,0 +1,8 @@
+// A function states a rule with `invariant`.
+fn half(n: Int) -> Int
+    invariant n > 0
+{
+    n / 2
+}
+
+print(half(4))

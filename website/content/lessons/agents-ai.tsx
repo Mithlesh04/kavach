@@ -88,7 +88,8 @@ export const askDoc: LessonDoc = {
       <H2>How ask asks: the type in the prompt</H2>
       <P>
         The first try writes <C>T</C> into the prompt in a short form: its fields, their types, the choices of a union,
-        and the <C>{"///"}</C> notes. Kavach checks the answer against <C>T</C>. Only an answer that doesn&apos;t fit
+        and the <C>{"///"}</C> notes. Kavach checks the answer against <C>T</C> and every limit its types carry: 5000
+        doesn&apos;t fit a <C>{"UInt<bits: 12>"}</C>, which ends at 4095. Only an answer that doesn&apos;t fit
         is asked again in the provider&apos;s structured-output mode, which holds the model to the type. Measured when
         this was decided:
       </P>
@@ -144,9 +145,17 @@ export const typedAnswersDoc: LessonDoc = {
         <li>A tuple <C>(A, B)</C> is a record whose fields are named by position: <C>{'{"0": A, "1": B}'}</C>.</li>
         <li>The answer is turned back before it is checked, so the program sees only the dict or the tuple.</li>
         <li>An answer that gives one key twice doesn&apos;t fit the type: it is asked again, then fails with <C>InvalidOutput</C>.</li>
-        <li>Sets and functions have no schema, and models write <C>Bytes</C>&apos; base64 badly, so an <C>ask</C> for one stops with a message that says so.</li>
-        <li>A record or union that holds itself has no schema either. An <C>ask</C> for one is a compile error at the call, also when <C>T</C> is a type parameter that gets such a type:</li>
       </ul>
+      <H2>What no answer can be</H2>
+      <P>
+        Sets and functions have no schema, and models write <C>Bytes</C>&apos; base64 badly. So an <C>ask</C> for a
+        type that is one, or holds one, is a compile error at the call:
+      </P>
+      <Ex name="agents/ask-bytes.fails" />
+      <P>
+        A record or union that holds itself has no schema either, also when <C>T</C> is a type parameter that gets such
+        a type:
+      </P>
       <Ex name="agents/ask-recursive.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={20} symbol="a dict and a tuple travel" label="spec 8.4 · dicts and tuples" />
@@ -154,6 +163,7 @@ export const typedAnswersDoc: LessonDoc = {
         <SrcRef file="runtime/net/src/ai/unwire.rs" line={19} symbol="fn unwire" label="turned back" />
         <SrcRef file="compiler/driver/src/schema/ask.rs" line={25} symbol="NO_SCHEMA" label="no schema" />
         <SrcRef file="tests/conformance/08-capabilities/ask-answers-with-a-dict-or-a-tuple.kav" label="tested" />
+        <SrcRef file="tests/conformance/08-capabilities/ask-refuses-bytes-sets-and-functions.kav" label="Bytes, sets and functions, tested" />
         <SrcRef file="tools/cli/tests/ai_shapes.rs" line={88} symbol="a_key_given_twice_is_asked_again" label="a key twice, tested" />
       </div>
     </>
@@ -314,7 +324,8 @@ export const modelDoc: LessonDoc = {
         <li><C>ask&lt;T&gt;(prompt, model: quick())</C> chooses another for one call. The call&apos;s model wins over the agent&apos;s.</li>
         <li>Either can be a list, <C>model: [careful(), quick()]</C>, tried in turn when a model is busy or can&apos;t be reached: see <Link href="/docs/agents/agents/model/">Agents: model</Link>.</li>
         <li>With neither, <C>ask</C> uses <C>claude-haiku-5-5</C> with answers of at most 4,096 tokens.</li>
-        <li>This ran with <C>kavach run --dry-run</C>, so no model was called and nothing cost.</li>
+        <li><C>ai.ask_full</C> asks as <C>ask</C> does, and also gives the model&apos;s name: see <Link href="/docs/agents/ask/usage-and-cost/">Usage and cost</Link>.</li>
+        <li>This ran with <C>kavach run --dry-run</C>, so no model was called and nothing cost. The name is the model a real run would ask first.</li>
       </ul>
       <H2>A Model</H2>
       <Syntax code={"Model(name: \"claude-opus-5-5\", effort: Effort.High, max_tokens: 2000)"} />
@@ -376,7 +387,7 @@ export const modelDoc: LessonDoc = {
         </li>
         <li>
           Under <Link href="/docs/errors/testing/"><C>kavach test</C></Link>, in a test that calls the real model with{" "}
-          <C>with Ai = real</C> (without it, no model is called), <C>KAVACH_AI_URL</C> moves the calls of a{" "}
+          <C>with Ai = real</C> (it runs only with <C>--real-ai</C>), <C>KAVACH_AI_URL</C> moves the calls of a{" "}
           <C>Model</C> with an <C>api_url</C> too, so a test can send them to a fake server on a port picked when it
           runs. <C>kavach run</C> keeps them at their <C>api_url</C>: a proxy set for the whole program doesn&apos;t
           move a model the code sent somewhere on purpose.{" "}
@@ -386,9 +397,10 @@ export const modelDoc: LessonDoc = {
       </ul>
       <H2>In the audit log</H2>
       <P>
-        Each <C>ask</C> an agent makes is in its audit log with the model it used. In a dry run, as in the output
-        above, the line names the model a real run would use, so you can check each call&apos;s model before paying for
-        one. In a real run it gives the tokens too, so what each agent costs can be read from its log:
+        Each <C>ask</C> an agent makes is in its audit log with the model it used and the tokens it took, so what each
+        agent costs can be read from its log. A dry run doesn&apos;t write the log. It prints the entries to the error
+        output, each with the model a real run would use, <C>model: claude-opus-5-5 (dry run: no tokens)</C>, so you can
+        check every call&apos;s model before paying for one. An entry of a real run:
       </P>
       <CodeBlock code={specBlock("08-capabilities-and-agents/06-audit-log.md", "8.6", 1)} file="audit.log, as spec 8.6 shows it" lang="text" />
       <div className="flex flex-wrap gap-2.5">

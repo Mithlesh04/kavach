@@ -1,0 +1,5 @@
+// Text becomes a number with `parseInt`, as in JavaScript.
+fn main() {
+    const typed = "42"
+    print(parseInt(typed))
+}

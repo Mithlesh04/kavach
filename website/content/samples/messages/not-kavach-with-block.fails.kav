@@ -1,0 +1,6 @@
+// A `with` block holds something that must be closed, as in Python.
+fn main() {
+    const db = "shop.db"
+    with connect(db) as c:
+        print(c)
+}

@@ -1,0 +1,1 @@
+error: `require` goes in the function's signature, before its `{`: `fn half(n: Int) -> Int require n > 0 { … }`; inside a body, write `assert` (spec 7.8)

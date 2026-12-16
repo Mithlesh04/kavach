@@ -1,0 +1,6 @@
+// An item is added to a list that is already at its limit.
+fn main() {
+    let queue: [String]<max: 2> = ["Anna", "Liam"]
+    queue.push("Maria")
+    print(queue)
+}

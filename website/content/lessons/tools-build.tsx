@@ -4,8 +4,9 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { specBlockWith } from "@/lib/spec-tables";
+import { specBlockWith, specTables } from "@/lib/spec-tables";
 import { H2, P, SpecCode } from "./parts";
+import { Table } from "./spec-table";
 
 // ---------- The kavach Command › build ----------
 
@@ -13,6 +14,12 @@ const CLI = "10-modules-and-packages/05-command-line.md";
 const built = loadProject("tools/build", ["src/main.kav"]);
 // The spec's own example: the commit in it changes with every compiler, so no sample could hold it still.
 const versionShown = specBlockWith(CLI, "10.5", "$ kavach version");
+/** What each command builds, from spec 10.5. */
+function kinds() {
+  const t = specTables(CLI, "10.5").find((x) => x.header[1] === "Kind");
+  if (!t) throw new Error("spec 10.5: no table of debug and release builds");
+  return t;
+}
 
 export const buildDoc: LessonDoc = {
   lead: "kavach build writes an executable: one file that runs your program at native speed.",
@@ -24,7 +31,7 @@ export const buildDoc: LessonDoc = {
       <P>
         In a project, the executable goes to <C>.kavach/bin/</C>, named after the project. One file,{" "}
         <C>kavach build hello.kav</C>, becomes <C>hello</C> (<C>hello.exe</C> on Windows) in the current folder;{" "}
-        <C>-o</C> names it. See <Link href="/docs/speed/native-executables/">Native Executables</Link>.
+        <C>-o</C> names it, and on Windows <C>.exe</C> is added to a name that doesn&apos;t end in it. See <Link href="/docs/speed/native-executables/">Native Executables</Link>.
       </P>
       <P>
         The program may be running while it is built again. Windows can&apos;t overwrite a running program, so there
@@ -39,6 +46,19 @@ export const buildDoc: LessonDoc = {
         <SrcRef file="compiler/link/src/link.rs" line={80} symbol="pub fn build_folder" />{" "}
         <SrcRef file="tools/cli/tests/project.rs" line={303} symbol="a_build_works_in_the_project_folder" label="tested" />
       </P>
+      <H2>Debug and release builds</H2>
+      <P>Each command makes one kind of build:</P>
+      <Table header={kinds().header} rows={kinds().rows} wrapFirst />
+      <P>
+        <C>kavach build --release</C> is the one to ship. What it checks, and how to change that:{" "}
+        <Link href="/docs/errors/contracts/how-they-are-checked/">contracts</Link>. <C>--release</C> comes before the
+        file, and goes with the other options, as in <C>kavach build --release --bundle</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${CLI}`} line={207} label="spec 10.5 · debug and release builds" />
+        <SrcRef file="docs/decisions/0258-debug-and-release-builds.md" label="decision 0258" />
+        <SrcRef file="tools/cli/tests/release.rs" line={137} symbol="a_warning_stops_a_release_build" label="tested" />
+      </div>
       <H2>Symbols for profilers and debuggers</H2>
       <P>
         Every program and library <C>kavach build</C> writes has a symbol file beside it, with no flag:{" "}
@@ -79,7 +99,7 @@ export const buildDoc: LessonDoc = {
         <li>
           The third line says when <C>kavach build</C> ran, in UTC; the system the program is for, as{" "}
           <C>&lt;processor&gt;-&lt;system&gt;</C> (<C>x86_64-windows</C>, <C>aarch64-macos</C>); and the options that
-          change what is built: <C>--tracy</C>, <C>--watch-nan</C>, <C>--compress</C> and{" "}
+          change what is built: <C>--release</C>, <C>--tracy</C>, <C>--watch-nan</C>, <C>--compress</C> and{" "}
           <C>KAVACH_BACKEND=cranelift</C>. Without them, the line ends after the system.
         </li>
         <li>

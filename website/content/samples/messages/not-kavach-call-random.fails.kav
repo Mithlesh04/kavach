@@ -1,0 +1,4 @@
+// A random number is asked for with `random()`, as in Python.
+fn main() {
+    print(random())
+}

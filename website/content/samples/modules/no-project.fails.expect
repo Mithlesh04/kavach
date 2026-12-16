@@ -1,0 +1,1 @@
+error: there is no module `prices`: this file is in no project (no folder above it has a `kavach.toml`), so it can use only `std` modules. Run `kavach new my-app`, put your files in `my-app/src/`, this one as `main.kav`, and mark what the others offer `pub` (spec 10.3)

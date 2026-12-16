@@ -1,0 +1,4 @@
+// A character is made from its number with `chr`, as in Python.
+fn main() {
+    print(chr(97))
+}

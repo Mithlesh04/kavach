@@ -41,8 +41,13 @@ export const sourceFilesDoc: LessonDoc = {
       <P>A statement goes on to the next line when:</P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>the line ends with an operator such as <C>+</C>, or with <C>,</C> <C>(</C> <C>[</C> <C>{"{"}</C>;</li>
-        <li>the next line starts with <C>.</C>, as in a chain of method calls.</li>
+        <li>the next line starts with <C>.</C> or <C>?.</C>, as in a chain of method calls.</li>
       </ul>
+      <P>
+        Comments don&apos;t get in the way: one may follow the operator, and comment lines may stand between the lines
+        of a chain. A comma after the last item, argument or parameter is fine too, so each can have a line of its own:
+      </P>
+      <Ex name="syntax/continued-lines" />
       <P>Inside <C>( … )</C> and <C>[ … ]</C>, line breaks never end a statement, so long lists and calls can spread over lines freely.</P>
       <H2>Line ends and indentation</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -55,7 +60,12 @@ export const sourceFilesDoc: LessonDoc = {
         </li>
       </ul>
       <Ex name="syntax/tabs" />
-      <SrcRef file="docs/spec/01-basics/01-source-files.md" label="spec 1.1 · source files" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/01-source-files.md" label="spec 1.1 · source files" />
+        <SrcRef file="tests/conformance/01-basics/a-question-dot-continues-a-line.kav" label="?., tested" />
+        <SrcRef file="tests/conformance/01-basics/a-comment-never-ends-a-continued-line.kav" label="comments between, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-comma-may-follow-the-last-item.kav" label="the last comma, tested" />
+      </div>
     </>
   ),
 };
@@ -131,6 +141,10 @@ export const namesDoc: LessonDoc = {
         editor&apos;s quick fix, renames the name and every use of it. <C>kavach fmt</C> sets only the layout, and
         never renames.
       </Note>
+      <P>
+        Some names are Kavach&apos;s own, and some can be used again: see{" "}
+        <Link href="/docs/basics/syntax/reusing-names/">Reusing names</Link>.
+      </P>
     </>
   ),
 };
@@ -162,6 +176,12 @@ export const keywordsDoc: LessonDoc = {
       <Ex name="syntax/keyword-name.fails" />
       <P>A keyword can&apos;t name a field either: the field could never be read, since <C>r.agent</C> can&apos;t be written.</P>
       <Ex name="syntax/keyword-field.fails" />
+      <H2>One word, two readings</H2>
+      <P>
+        In a few spots, a word that is a keyword in one place could also be a name. There the keyword wins, and an error
+        names both readings (<Link href="/docs/basics/syntax/reusing-names/#a-variable-named-select">an example</Link>):
+      </P>
+      <ModuleTable file="01-basics/06-keywords.md" number="1.6" first="Written" />
       <H2>test: a keyword in one place</H2>
       <P>
         <C>test</C> is a keyword only at the start of a top-level line, before a name in quotes: a{" "}

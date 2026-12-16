@@ -1,0 +1,1 @@
+error: `join` joins text, and these items are `Int`: make each one text first, as `s.map(x => String(x)).join("-")` (spec 2.22)

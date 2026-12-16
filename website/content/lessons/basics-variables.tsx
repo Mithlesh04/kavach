@@ -80,7 +80,7 @@ export const variablesDoc: LessonDoc = {
       <Ex name="variables/digit.fails" />
       <P>A keyword can&apos;t be a name either, and the message says which keyword it is:</P>
       <Ex name="habits/keyword.fails" />
-      <P>Nor can it be declared twice in the same block. An inner block may reuse it, and the outer name comes back after:</P>
+      <P>Nor can it be declared twice in the same block. An inner block may reuse it, and the outer name comes back after. Which other names are free to use is in <Link href="/docs/basics/syntax/reusing-names/">Reusing names</Link>:</P>
       <Ex name="variables/twice.fails" />
       <Ex name="variables/scope" />
       <H2>Names that start with _</H2>
@@ -192,7 +192,7 @@ export const destructuringDoc: LessonDoc = {
           value&apos;s type says whether braces take apart a record or a dict. A dict pattern in brackets is a compile
           error that says to write braces.
         </li>
-        <li><C>= &quot;8080&quot;</C> is a default, used when the value is missing.</li>
+        <li><C>= &quot;8080&quot;</C> is a default, used when the value is missing, or there but <C>none</C>.</li>
         <li>
           When the value is a list literal with an item for every name, or a <C>const</C> set to one, no name can be
           missing, so each name gets the item&apos;s own type, not an optional.
@@ -207,9 +207,19 @@ export const destructuringDoc: LessonDoc = {
       <P>
         A record can also be taken apart with its type&apos;s name, as a{" "}
         <Link href="/docs/basics/match/patterns/">match</Link> arm does: <C>const Point(x, y) = p</C>. Fields go by
-        place or by name. It works in <C>const</C>, <C>let</C> and a <C>for</C> loop&apos;s name, and inside a tuple:
+        place or by name. It works in <C>const</C>, <C>let</C>, a <C>for</C> loop&apos;s name and{" "}
+        <Link href="/docs/basics/if-let/">if let</Link>, and inside a tuple:
       </P>
       <Ex name="variables/record-pattern" />
+      <P>
+        Below, <C>second</C> gets its default because its item is <C>none</C>, and <C>third</C> because there is no
+        third item. <C>if let Point(x, y)</C> runs only when there is a point:
+      </P>
+      <Ex name="variables/list-default" />
+      <P>
+        A list pattern can&apos;t hold a <C>Point(x, y)</C>, as any item of a list may be missing. Use{" "}
+        <C>{"{ x, y }"}</C> there.
+      </P>
       <H2>A dict pattern takes braces</H2>
       <P>
         A dict pattern is written in braces, as a dict literal is. Brackets, as older Kavach wrote it, are a compile
@@ -218,7 +228,7 @@ export const destructuringDoc: LessonDoc = {
       <Ex name="variables/dict-pattern-brackets.fails" />
       <H2>Only a pattern that always fits</H2>
       <P>
-        A pattern in <C>const</C>, <C>let</C> or <C>for</C> must fit every value it may get. One that may not, such as
+        A pattern in <C>const</C>, <C>let</C>, <C>for</C> or <C>if let</C> must fit every value it may get. One that may not, such as
         one variant of a union, a literal, a range, <C>none</C>, <C>ok(…)</C> or <C>err(…)</C>, is a compile error.
         Use <C>match</C>, which says what happens when the value doesn&apos;t fit:
       </P>
@@ -271,6 +281,8 @@ export const tupleAssignDoc: LessonDoc = {
       <H2>Mistakes it catches</H2>
       <P>Python writes it without parentheses. In Kavach that is an error that shows the form with them:</P>
       <Ex name="variables/tuple-assign-python.fails" />
+      <P>A variable named twice would keep only the last value, so it is refused:</P>
+      <Ex name="variables/tuple-assign-twice.fails" />
       <P>The right side needs one value for each place:</P>
       <Ex name="variables/tuple-assign-count.fails" />
       <P>Only <C>=</C> sets several places. <C>+=</C> and the others work on one place at a time:</P>
@@ -287,6 +299,8 @@ export const tupleAssignDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-needs-parentheses.kav" label="parentheses, tested" />
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-needs-one-value-per-place.kav" label="one value each, tested" />
         <SrcRef file="tests/conformance/01-basics/tuple-assignment-is-only-equals.kav" label="only =, tested" />
+        <SrcRef file="compiler/checker/src/tuple_assign.rs" line={78} symbol="is set twice here" label="named twice" />
+        <SrcRef file="tests/conformance/01-basics/a-tuple-assignment-sets-each-variable-once.kav" label="named once, tested" />
       </div>
     </>
   ),
@@ -314,6 +328,16 @@ export const moduleConstDoc: LessonDoc = {
         <li>Only a <C>const</C> can be at the top level of a file with <C>fn main</C>. Anything else there would never run, so it is a compile error: a <C>let</C>, a call, or <C>const (a, b) = pair()</C>.</li>
       </ul>
       <Ex name="variables/top-let.fails" />
+      <H2>Order matters</H2>
+      <P>
+        The constants are worked out from top to bottom, so one may read only the constants above it. Functions are
+        different: they may read any.
+      </P>
+      <Ex name="variables/module-const-order.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/checker/src/module_consts.rs" line={119} symbol="isn't defined yet" label="the check" />
+        <SrcRef file="tests/conformance/01-basics/a-module-constant-reads-only-constants-above-it.kav" label="tested" />
+      </div>
       <H2>A const that uses a capability</H2>
       <P>
         Reading a file, the clock or the network needs a <Link href="/docs/agents/capabilities/">capability</Link>. A
@@ -354,8 +378,8 @@ export const moduleConstDoc: LessonDoc = {
       </P>
       <H2>No shared state</H2>
       <P>
-        A module constant can&apos;t hold a <Link href="/docs/memory/shared-state/">Shared</Link>, a task, a channel or
-        a value whose type has a <C>Drop</C>, anywhere inside it. A constant is one value that never changes, so it
+        A module constant can&apos;t hold a <Link href="/docs/memory/shared-state/">Shared</Link>, a task, a channel, a{" "}
+        <Link href="/docs/collections/streams/">stream</Link> (which is read once) or a value whose type has a <C>Drop</C>, anywhere inside it. A constant is one value that never changes, so it
         must not hide state the whole program shares, or something that runs or must be cleaned up:
       </P>
       <Ex name="variables/module-const-shared.fails" />
@@ -383,6 +407,7 @@ export const moduleConstDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/constants-named-like-variants-get-one-error.kav" label="one error, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-shared.kav" label="no Shared, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-state-inside.kav" label="nothing inside either, tested" />
+        <SrcRef file="tests/conformance/01-basics/a-module-constant-cant-hold-a-stream.kav" label="no stream, tested" />
       </div>
     </>
   ),

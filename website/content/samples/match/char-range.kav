@@ -1,0 +1,14 @@
+fn kind(c: Char) -> String {
+    match c {
+        'a'..='z' => "small letter",
+        'A'..='Z' => "capital",
+        '0'..='9' => "digit",
+        _ => "something else",
+    }
+}
+
+fn main() {
+    for c in "Kv7!".chars() {
+        print(kind(c))
+    }
+}

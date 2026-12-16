@@ -1,0 +1,2 @@
+a Client, 3 requests: 1 connection
+http.get, 3 times: 3 connections

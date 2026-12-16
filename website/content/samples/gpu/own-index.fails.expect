@@ -1,0 +1,1 @@
+error: a `gpu fn` can't use `Steps[k]` here: it calls `Steps.index`, which doesn't fit a `gpu fn`, since it takes `k`, a `Int` (spec 15.4)

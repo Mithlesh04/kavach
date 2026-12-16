@@ -1,0 +1,5 @@
+// An empty dict is made with `new Map()`, as in JavaScript.
+fn main() {
+    let ages = new Map()
+    print(ages)
+}

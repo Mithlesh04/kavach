@@ -1,0 +1,1 @@
+error: a `select` has at most one `after` arm (spec 9.10)

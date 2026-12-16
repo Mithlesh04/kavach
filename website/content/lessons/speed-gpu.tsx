@@ -20,8 +20,10 @@ const where: [op: string, runs: string, note: React.ReactNode][] = [
   ["list.map(f)", "the GPU, when the list is long and f does enough work", <>with <C>f</C> a <C>gpu fn</C>, or a lambda of <C>gpu fn</C> calls</>],
   ["calling a gpu fn directly", "the CPU", <>a <C>gpu fn</C> is also an ordinary function</>],
   ["sum, min, max of Int32 or UInt32", "the GPU, when the list is already in GPU memory", <>only the result comes back; a list on the CPU stays there</>],
-  ["filter of a list already in GPU memory", "the GPU, when its items are one of the four number types and its lambda fits a gpu fn", <>the kept items stay there, in their order; not yet for records and tuples</>],
-  ["a slice xs[a:b:step] of a list in GPU memory", "the GPU, when the list is only there or the slice stays there too", <>a <C>map</C> reads it in place; only the slice&apos;s items come back when the CPU reads it</>],
+  ["filter of a list already in GPU memory", "the GPU, when its items are of the four types, or records and tuples of them, and its lambda fits a gpu fn", <>kept numbers stay there, in their order; kept records and tuples come back to the CPU</>],
+  ["count_by, unique_by, and a sum or count per key, of a list in GPU memory", "the GPU, by the same rules", <>see <Link href="/docs/speed/gpu/filtering-and-grouping/">Filtering and grouping</Link></>],
+  ["operations on a tensor in GPU memory", "the GPU, for Float32, Int32 and UInt32", <>see <Link href="/docs/speed/gpu/tensors-on-the-gpu/">Tensors on the GPU</Link></>],
+  ["a slice xs[a:b:step] of a list in GPU memory", "the GPU, when the list is only there or the slice stays there too", <>a <C>map</C>, <C>filter</C>, <C>sum</C>, <C>min</C> or <C>max</C> reads it in place; only the slice&apos;s items come back when the CPU reads it</>],
   ["(a..b).map(f) with Int32 or UInt32 ends", "the GPU, as list.map does", <>no list of the range&apos;s numbers is made or copied</>],
   ["other filters; sum, min, max of floats", "the CPU, on one core", <>a loop of your own can use every core: see <Link href="/docs/speed/loops-on-all-cores/">Loops on All Cores</Link></>],
   ["sort", "the CPU; a long list of whole numbers on every core", <>see <Link href="/docs/speed/fast-sorting/">Fast Sorting</Link></>],
@@ -262,6 +264,12 @@ export const gpuWhereDoc: LessonDoc = {
         machine with no GPU runs everything on the CPU, with the same code and the same results.
       </P>
       <P>
+        With <C>on</C> or <C>check</C>, work that no GPU can take still runs on the CPU, and the program says so once
+        on standard error: <C>kavach: KAVACH_GPU=on, and no GPU could take the GPU work: it runs on the CPU</C>. So a
+        test meant for the GPU can&apos;t pass on the CPU unnoticed. On a machine whose only GPU is a software one,{" "}
+        <C>on</C> and <C>check</C> use that.
+      </P>
+      <P>
         <C>KAVACH_GPU</C> is read in any case: <C>KAVACH_GPU=CPU</C> is <C>cpu</C>. A <C>map</C> too big for one pass
         of the GPU runs in several passes, with the same results. For tests, <C>KAVACH_GPU_WORDS=1000</C> lets one pass
         hold at most 1,000 32-bit words, so a small list tests the passes on any machine.
@@ -297,7 +305,7 @@ const canUse: [what: string, ok: boolean, instead: React.ReactNode][] = [
   ["if, while, for over 0..n", true, <>Loops may run as long as each item needs.</>],
   ["A pipeline: map after map", true, <>Chain them in one expression, <C>xs.map(f).map(g)</C>: they run as one pass on the GPU, and the list between them is never made.</>],
   ["sum, min or max after a GPU map", true, <>On whole numbers they run on the GPU too, and only the result comes back.</>],
-  ["filter after a GPU map", true, <>It runs on the GPU too when its items are numbers, not yet records or tuples, and its lambda fits a <C>gpu fn</C>. The kept items stay there. Otherwise it runs on the CPU cores.</>],
+  ["filter after a GPU map", true, <>It runs on the GPU too when its lambda fits a <C>gpu fn</C>. Kept numbers stay there; kept records and tuples come back. Otherwise it runs on the CPU cores.</>],
   ["sort after a GPU map", true, <>Allowed, and it runs on the CPU cores, on the results.</>],
   ["Records and tuples as items", true, <>Of 1 to 16 fields of GPU types: see Records and two lists.</>],
   ["Pointers (Ptr)", false, <>Pass the numbers themselves; <C>map</C> hands each item over for you.</>],
@@ -365,9 +373,9 @@ export const gpuCanDoc: LessonDoc = {
       </P>
       <Ex name="gpu/sum-overflow.panics" />
       <P>
-        A <C>map</C> of a slice of a list in GPU memory reads the slice in place, from its first item, every{" "}
-        <C>step</C>th: the slice is never made as a list of its own. It is made there only when something else reads
-        it, such as the CPU, <C>filter</C> or <C>sum</C>, and reading it brings back only its items. The results are
+        A <C>map</C>, <C>filter</C>, <C>sum</C>, <C>min</C> or <C>max</C> of a slice of a list in GPU memory reads the slice in place, from its first item, every{" "}
+        <C>step</C>th: the slice is never made as a list of its own. It is made only when the CPU
+        reads it, and that brings back only its items. The results are
         the CPU&apos;s, clamping and <C>#k</C> included:
       </P>
       <Ex name="gpu/slice-on-gpu" />
@@ -375,6 +383,7 @@ export const gpuCanDoc: LessonDoc = {
       <Ex name="gpu/range-map" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/15-gpu/gpu-map-reads-a-slice-in-place.kav" label="a slice in place, tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-sum-min-max-filter-read-a-slice-in-place.kav" label="sum and filter of a slice, tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-range-map-makes-no-list.kav" label="a range, tested" />
       </div>
       <Note>For speed on the GPU, keep the CPU out of the middle: chain maps in one expression, and read a GPU list only when you need its items. The less a list travels between GPU and CPU, the faster.</Note>

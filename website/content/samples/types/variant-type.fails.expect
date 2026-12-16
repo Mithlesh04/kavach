@@ -1,0 +1,1 @@
+error: `Shape.Circle` is a variant, not a type: write `Shape only Circle` (spec 2.24)

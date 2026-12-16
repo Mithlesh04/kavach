@@ -1,0 +1,9 @@
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("drinks.txt", `soda\ntea\nsoda\n`)
+    const sodas = try fs.lines("drinks.txt").count(line => line == "soda")
+    print(sodas)
+    const lost = fs.lines("no-such-file.txt").count(line => true) catch -1
+    print(lost)
+}

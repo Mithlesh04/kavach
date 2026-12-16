@@ -1,0 +1,8 @@
+fn main() {
+    const key = Bytes([1, 2, 3])                    // a Bytes<len: 3>
+    const either = if key[0] > 1 { key } else { Bytes([9]) }
+    print(either)                                   // a Bytes: the lengths differ
+    let parts = [("a", Bytes([1])), ("b", key)]     // a [(String, Bytes)]
+    parts.push(("c", Bytes([4, 5])))
+    print(parts.len())
+}

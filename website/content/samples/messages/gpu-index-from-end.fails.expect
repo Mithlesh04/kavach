@@ -1,0 +1,1 @@
+error: a `gpu fn` can't use `x[#k]`: it calls `len`, which gives an `Int`; count from the start instead (spec 15.4)

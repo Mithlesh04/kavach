@@ -1,0 +1,8 @@
+// A loop that tests after its block is written with `do`.
+fn main() {
+    let tries = 0
+    do {
+        tries += 1
+    } while (tries < 3)
+    print(tries)
+}

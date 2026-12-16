@@ -1,0 +1,1 @@
+error: `c` is `inout`, so it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy (spec 3.9)

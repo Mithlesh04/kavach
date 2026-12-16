@@ -1,0 +1,1 @@
+error: there is no module `prices`: modules are the `.kav` files in `src/` (spec 10.1)

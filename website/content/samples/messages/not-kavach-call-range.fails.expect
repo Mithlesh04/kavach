@@ -1,0 +1,1 @@
+error: Kavach has no `range`: write `0..3`, as in `for i in 0..3` (spec 4.4)

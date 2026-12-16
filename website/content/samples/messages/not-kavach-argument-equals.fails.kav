@@ -1,0 +1,4 @@
+// An argument's name is followed by `=`, as in Python.
+fn main() {
+    print("Hello", end="")
+}

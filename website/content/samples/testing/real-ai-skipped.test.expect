@@ -1,0 +1,8 @@
+✓ test "an unhappy note, scripted"
+  skipped: test "an unhappy note, real model": it asks a real model; run it with kavach test --real-ai
+1 passed, 0 failed, 1 skipped
+seed 7
+✓ unhappy  200 cases
+1 function   1 ✓   0 ✗   1 weakly tested
+weakly tested (no contract or example; only checked for panics):
+  real-ai-skipped.kav:6   unhappy

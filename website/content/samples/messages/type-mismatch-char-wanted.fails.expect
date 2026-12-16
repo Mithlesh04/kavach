@@ -1,0 +1,1 @@
+error: expected `Char`, found `String`: write `'A'`, as one character is a `Char` (spec 2.1)

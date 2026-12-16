@@ -1,0 +1,1 @@
+error: Kavach has no `del`: write `xs.remove(at)` to take an item out of a list by its position, or `ages.remove(key)` to take a key out of a dict (spec 2.2)

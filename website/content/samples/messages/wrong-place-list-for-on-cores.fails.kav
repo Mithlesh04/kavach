@@ -1,0 +1,5 @@
+// A `for` in a list literal asks for all cores.
+fn main() {
+    const doubled = [on cores for n in 1..4 { n * 2 }]
+    print(doubled)
+}

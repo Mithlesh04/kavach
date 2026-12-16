@@ -1,0 +1,8 @@
+// A loop goes over two lists with `zip`, as in Python, with no brackets around its names.
+fn main() {
+    const names = ["Anna", "Liam"]
+    const ages = [31, 28]
+    for name, age in zip(names, ages) {
+        print(name, age)
+    }
+}

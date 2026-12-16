@@ -1,0 +1,5 @@
+// `sort_by` is given a function of two items, as JavaScript's `sort` takes.
+fn main() {
+    const people = [(name: "Maria", age: 41), (name: "Omar", age: 19)]
+    print(people.sort_by((a, b) => a.age - b.age))
+}

@@ -1,0 +1,1 @@
+error: expected `Json`, found `Todo`: write `json.of(Todo(title: "Buy soda"))`, with `use std.json` (spec 2.12)

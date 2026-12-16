@@ -1,0 +1,1 @@
+error: Kavach has no `defer`: a file or a connection closes by itself when nothing holds it any more, and a type of yours cleans up in `drop` (spec 6.1)

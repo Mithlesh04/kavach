@@ -1,0 +1,4 @@
+// The program's arguments are read from `sys.argv`, as in Python.
+fn main() {
+    print(sys.argv)
+}

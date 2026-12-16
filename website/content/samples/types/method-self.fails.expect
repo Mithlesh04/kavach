@@ -1,0 +1,1 @@
+error: `self` can't change, and `push` would change it: change a copy and return it, as `let out = self`, `out.items.push(…)`, then `out` (spec 2.5)

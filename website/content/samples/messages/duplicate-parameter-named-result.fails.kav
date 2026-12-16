@@ -1,0 +1,8 @@
+// A parameter is named `result`, the word an `ensure` uses for what the function gives.
+fn double(result: Int) -> Int
+    ensure result > 0
+{
+    result * 2
+}
+
+print(double(4))

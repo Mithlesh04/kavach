@@ -1,0 +1,15 @@
+// A method gives its own value to a function that changes its argument.
+type Counter {
+    n: Int
+
+    fn bump(self) -> Counter {
+        add_one(self)
+        self
+    }
+}
+
+fn add_one(inout c: Counter) {
+    c.n += 1
+}
+
+print(Counter(n: 1).bump())

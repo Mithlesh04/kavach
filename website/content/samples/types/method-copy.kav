@@ -1,0 +1,16 @@
+type Stack {
+    items: [Int] = []
+
+    fn push(self, x: Int) -> Stack {
+        let out = self
+        out.items.push(x)
+        out
+    }
+}
+
+fn main() {
+    let s = Stack()
+    s = s.push(1)
+    s = s.push(2)
+    print(s)
+}

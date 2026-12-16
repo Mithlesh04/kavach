@@ -129,7 +129,7 @@ export const slicingDoc: LessonDoc = {
       <Ex name="slicing/set" />
       <P>
         <C>ys</C> must have as many items as the slice, so setting a slice never makes a list longer or shorter:{" "}
-        <C>push</C>, <C>pop</C>, <C>+=</C> and <C>remove</C> do that. Another length is a panic that names both:
+        <C>push</C>, <C>insert</C>, <C>pop</C>, <C>remove</C>, <C>remove_many</C> and <C>+=</C> do that. Another length is a panic that names both:
       </P>
       <Ex name="slicing/set-length.panics" />
       <P>The slice is clamped first, then the lengths are compared. When nothing else holds the list, it is changed in place.</P>

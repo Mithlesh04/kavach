@@ -1,0 +1,5 @@
+use shapes.{Square}
+
+extend Square {
+    pub fn area(self) -> Int { self.side * self.side }
+}

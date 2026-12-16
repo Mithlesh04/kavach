@@ -1,0 +1,1 @@
+error: `dict` is not a Kavach type: write the key's type and the value's, as in `{String: Int}` (spec 2.2)

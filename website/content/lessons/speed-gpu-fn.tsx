@@ -102,6 +102,25 @@ export const gpuFnDoc: LessonDoc = {
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-or-a-fallback.kav" label="tested" />
         <SrcRef file="tests/conformance/15-gpu/gpu-fn-inverse-needs-a-fallback.kav" label="a fallback needed, tested" />
       </div>
+      <H2>Your own type, with [ ]</H2>
+      <P>
+        A type of yours with <Link href="/docs/types/operators-for-your-types/">Index</Link> can be read
+        with <C>v[k]</C> in a <C>gpu fn</C>, when its <C>index</C> method follows these rules too. A{" "}
+        <C>require</C> that fails there panics with the CPU&apos;s message and line:
+      </P>
+      <Ex name="gpu/own-index" />
+      <P>A method that doesn&apos;t fit is refused, and the message says why. This one takes an <C>Int</C>, which has 64 bits:</P>
+      <Ex name="gpu/own-index.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>v[#k]</C>, counting from the end, doesn&apos;t work there: it needs the length, an <C>Int</C>.</li>
+        <li>A type with more than one <C>Index</C> can&apos;t be read this way in a <C>gpu fn</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/15-gpu/04-slicing-on-the-gpu.md" line={20} symbol="A program's own `Index` in a `gpu fn`." label="spec 15.4 · your own Index" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-reads-a-types-own-index.kav" label="tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-own-index-must-fit-a-gpu-fn.kav" label="must fit, tested" />
+        <SrcRef file="tests/conformance/15-gpu/gpu-fn-own-index-require-panics.kav" label="require, tested" />
+      </div>
       <H2>Limits and sizes</H2>
       <Limits id="gpu" />
     </>

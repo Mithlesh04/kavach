@@ -1,0 +1,2 @@
+warning: `items` is a copy of `self.items`, and nothing reads it after this change, so the change is lost: give back a changed copy of `self` after it: `self with { items: items }` (spec 6.1)
+Cart(items: ["soda"])

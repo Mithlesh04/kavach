@@ -1,0 +1,15 @@
+use std.http
+
+fn main() {
+    const tries = [
+        Cookie(name: "name", value: "Anna Berg"),
+        Cookie(name: "name", value: http.percent_encode("Anna Berg")),
+        Cookie(name: "id", value: "7", same_site: "None", secure: false),
+    ]
+    for c in tries {
+        match http.set_cookie(c) {
+            ok(header) => print(header.value),
+            err(e) => print(e),
+        }
+    }
+}

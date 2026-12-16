@@ -1,0 +1,1 @@
+error: `remove_many` takes one list or range of positions: `names.remove_many([0, 2])` takes out the items at 0 and 2, and `names.remove_many(0..2)` the 2 items from 0 (spec 2.2)

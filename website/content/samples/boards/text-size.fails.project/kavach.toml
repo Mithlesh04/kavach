@@ -1,0 +1,9 @@
+[package]
+name = "blink"
+version = "0.1.0"
+
+[dependencies]
+lm3s6965 = { path = "board", unsafe = true }   # its C files are unsafe
+
+[build]
+board = "lm3s6965"

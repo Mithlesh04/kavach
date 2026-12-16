@@ -1,0 +1,13 @@
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const tasks = [1, 2].map(n => spawn double(n))
+    for t in tasks {
+        print(t.wait() catch e => {
+            print(e)
+            -1
+        })
+    }
+}

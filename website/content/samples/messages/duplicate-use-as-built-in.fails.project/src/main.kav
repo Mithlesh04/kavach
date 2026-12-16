@@ -1,0 +1,5 @@
+use log.line as print
+
+fn main() {
+    print("soda")
+}

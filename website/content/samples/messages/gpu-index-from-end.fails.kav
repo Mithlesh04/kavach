@@ -1,0 +1,19 @@
+// A `gpu fn` counts from the end of a type that has its own `index`.
+type Steps: Index<Int, Float32> {
+    first: Float32
+    size: Float32
+
+    fn index(self, k: Int) -> Float32 {
+        self.first + self.size * Float32(k)
+    }
+
+    fn len(self) -> Int {
+        4
+    }
+}
+
+gpu fn last(s: Steps) -> Float32 {
+    s[#1]
+}
+
+print(last(Steps(first: 1.0, size: 2.0)))

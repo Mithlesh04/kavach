@@ -65,8 +65,8 @@ export const httpSafeDoc: LessonDoc = {
         <li>Both are written in Kavach, in <C>std.http</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="stdlib/http/http.kav" line={274} symbol="pub fn percent_encode" />
-        <SrcRef file="stdlib/http/http.kav" line={296} symbol="pub fn percent_decode" />
+        <SrcRef file="stdlib/http/http.kav" line={326} symbol="pub fn percent_encode" />
+        <SrcRef file="stdlib/http/http.kav" line={348} symbol="pub fn percent_decode" />
         <SrcRef file={`${TESTS}/http-percent-encode-keeps-only-unreserved-characters.kav`} label="encode, tested" />
         <SrcRef file={`${TESTS}/http-percent-decode-refuses-a-bad-escape.kav`} label="a bad escape, tested" />
       </div>
@@ -210,7 +210,8 @@ export const httpServe3Doc: LessonDoc = {
         <li>An <C>http://</C> URL always goes over TCP.</li>
       </ul>
       <Note>
-        Not part of this version: a client keeping its connections open for its next requests, an alternative on
+        Not part of this version: a client keeping its HTTP/2 and HTTP/3 connections open for its next requests (it
+        keeps <Link href="/docs/networks/http/redirects-and-retries/#connections-kept-open">HTTP/1.1 ones</Link>), an alternative on
         another host, and <C>alt-svc</C>&apos;s <C>ma</C> and <C>persist</C>. Over HTTP/3, also not yet: WebSockets
         and server-sent events (501), QPACK&apos;s dynamic table, and cancelling a handler when its client resets one
         request&apos;s stream alone.

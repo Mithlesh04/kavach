@@ -1,0 +1,1 @@
+error: Kavach has no `this.balance`: write `self.balance`, in a method that takes `self` (spec 2.5)

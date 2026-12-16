@@ -1,0 +1,19 @@
+use std.http
+
+/// Greets by the name in the query.
+fn hello(r: Request) -> Response {
+    http.text(200, `hello {r.query}`)
+}
+
+test "hello says who" {
+    const r = http.call(hello, "GET", "/hi?Anna")
+    assert r.status == 200
+    assert r.body.text() == "hello Anna"
+    assert r.header("Content-Type") == "text/plain; charset=utf-8"
+}
+
+test "a HEAD request gets no body" {
+    const r = http.call(hello, "HEAD", "/hi?Anna")
+    assert r.status == 200
+    assert r.body.len() == 0
+}

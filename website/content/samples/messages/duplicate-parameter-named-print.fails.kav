@@ -1,0 +1,6 @@
+// A parameter that holds a function has the name of a built-in function.
+fn each(names: [String], print: fn(String) -> Int) -> Int {
+    names.sum(n => print(n))
+}
+
+print(each(["Anna"], n => n.len()))

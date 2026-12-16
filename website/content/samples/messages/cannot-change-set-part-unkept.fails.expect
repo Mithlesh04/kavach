@@ -1,0 +1,1 @@
+error: this is a value that nothing keeps, so setting a part of it would be lost: put the value in a `let` first (spec 2.2)

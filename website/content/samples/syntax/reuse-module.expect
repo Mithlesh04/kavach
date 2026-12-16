@@ -1,0 +1,7 @@
+$ kavach run src/main.kav
+error: `Int` has no method `sqrt`
+ --> src/main.kav:5:16
+  |
+5 |     print(math.sqrt(4.0))
+  |                ^^^^
+help: `math` here is the variable from line 4, not the module `std.math`

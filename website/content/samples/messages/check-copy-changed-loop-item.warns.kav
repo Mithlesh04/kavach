@@ -1,0 +1,13 @@
+// A loop changes a copy of a field of each item, so the list stays as it was.
+type Cart {
+    items: [String]
+}
+
+fn main() {
+    let carts = [Cart(items: ["soda"])]
+    for cart in carts {
+        let items = cart.items
+        items.push("muffin")
+    }
+    print(carts)
+}

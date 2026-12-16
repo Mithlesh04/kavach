@@ -1,0 +1,6 @@
+fn main() {
+    for text in ["31", "thirty"] {
+        const age = Int(text) catch none    // an Int?
+        print(age)
+    }
+}

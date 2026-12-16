@@ -1,0 +1,6 @@
+// A program waits with `sleep(n)`, with a number from a variable.
+fn main() {
+    const wait = 500
+    sleep(wait)
+    print("ready")
+}

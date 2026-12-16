@@ -1,0 +1,6 @@
+// A test gives its own implementation of a built-in capability.
+type FakeConsole { lines: Int }
+
+test "prints nothing" with Console = FakeConsole(lines: 0) {
+    assert true
+}

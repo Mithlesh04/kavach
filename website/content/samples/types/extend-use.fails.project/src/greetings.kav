@@ -1,0 +1,3 @@
+use loud
+
+pub fn hello() -> String { "hello".shout() }

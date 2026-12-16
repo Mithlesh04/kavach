@@ -230,6 +230,16 @@ export const limitDoc: LessonDoc = {
       <P>The method&apos;s parameters are in scope by name: <C>amount</C> is the <C>amount</C> of each call. Call by call:</P>
       <LimitTrace />
       <Note>A refused call never runs, so it doesn&apos;t count toward the totals: after order 2, the day&apos;s total is still 400.</Note>
+      <P>
+        <C>sum</C> adds as <C>+</C> does everywhere. A total too big, or too small, for the amount&apos;s type panics and
+        names the rule, and the call isn&apos;t made. Two huge negative refunds do that here:
+      </P>
+      <Ex name="agents/limit-sum-overflow.panics" />
+      <P>
+        Give the amount a range, <C>{"amount: Int<range: 1..=20_000>"}</C>, and a total never gets that far in
+        practice.{" "}
+        <SrcRef file="tests/conformance/08-capabilities/a-limit-total-that-overflows-panics.kav" label="tested" />
+      </P>
       <H2>How long each window is</H2>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[15px]">
@@ -355,6 +365,8 @@ export const runningDoc: LessonDoc = {
       </ul>
       <P>A missing implementation, an extra one, or a value of the wrong type is a compile error:</P>
       <Ex name="agents/run-missing.fails" />
+      <P>The running agent is a value, and its type is the agent&apos;s name, so a function can take one:</P>
+      <Ex name="agents/agent-as-type" />
       <H2>Every send can fail</H2>
       <P>
         Calling a handler sends the agent an event. The send can fail with an <C>Error</C>, whatever the handler

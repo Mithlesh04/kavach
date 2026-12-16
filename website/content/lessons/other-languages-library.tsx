@@ -12,15 +12,16 @@ import { Table } from "./spec-table";
 // Spec 10.10 and decision 0221: kavach build --lib, values as JSON, a
 // panic in a function that can fail, capabilities in the header, and
 // --bind. The headers are real (.lib samples). The bindings need Python,
-// .NET, Java, Go or Node.js to run, so the page quotes the spec for them.
+// .NET, Java, Go, Node.js or Rust to run, so the page quotes the spec for them.
 
 const LIB = "10-modules-and-packages/10-a-library-for-other-languages.md";
 const mathlib = loadSample("interop/mathlib.lib");
 const shop = loadSample("interop/shop.lib");
+const points = loadSample("interop/points.lib");
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const libraryDoc: LessonDoc = {
-  lead: "kavach build --lib turns Kavach code into a shared library with a C header, and --bind writes ready bindings for Python, C#, Java, Go and Node.js.",
+  lead: "kavach build --lib turns Kavach code into a shared library with a C header, and --bind writes ready bindings for Python, C#, Java, Go, Node.js and Rust.",
   simple: <>Like a spare part that fits many makes of car, <C>kavach build --lib</C> turns your Kavach code into a piece other languages can plug in and use. You can write just one part of a program in Kavach.</>,
   minutes: 7,
   before: ["tools/modules/pub"],
@@ -36,13 +37,14 @@ export const libraryDoc: LessonDoc = {
       </ul>
       <Note>
         You don&apos;t have to rewrite a system to use Kavach in it: write the fast or safety-critical part in Kavach,
-        and call it from the code you have. The repository&apos;s own tests do exactly this from Python, C#, Java, Go
-        and Node.js.
+        and call it from the code you have. The repository&apos;s own tests do exactly this from Python, C#, Java,
+        Go, Node.js and Rust.
       </Note>
       <H2>Values as JSON</H2>
       <P>
-        Numbers, <C>Bool</C>, <C>Ptr</C> and <C>String</C> cross as C types. Every other value, a record, a list, a
-        dict, an optional or a union, crosses as UTF-8 JSON text, in the form <C>json.stringify</C> writes. The header
+        Numbers, <C>Bool</C>, <C>Ptr</C> and <C>String</C> cross as C types. So does a record of numbers and <C>Bool</C>s, as a{" "}
+        <a href="#records-as-c-structs">C struct</a>. Every other value, a record with text in it, a list, a dict, an
+        optional or a union, crosses as UTF-8 JSON text, in the form <C>json.stringify</C> writes. The header
         names the Kavach types in a comment above the function:
       </P>
       <CodeBlock code={shop.code} file={shop.file} />
@@ -50,7 +52,7 @@ export const libraryDoc: LessonDoc = {
       <Table
         header={["Kavach", "Crosses as", "In shop.h"]}
         rows={[
-          ["`Int`, `Float`, `Bool`", "`int64_t`, `double`, `bool`", "`int64_t under`"],
+          ["`Int`, `Float`, `Float32`, `Bool`", "`int64_t`, `double`, `float`, `bool`", "`int64_t under`"],
           ["`String` in, `String` out", "`const char*` in; `char*` out, freed with `shop_free`", "`const char* name`"],
           ["`[Item]`, and any other value", "JSON text, in and out", "`const char* items`, and a `char*` result"],
           ["`-> T ! E`", "an `int32_t` code; the value goes to a last parameter, `T* result`", "`int32_t shop_pick(…, int64_t* result)`"],
@@ -61,6 +63,24 @@ export const libraryDoc: LessonDoc = {
         <li>A function with type parameters, a hook, or one taking or giving a function, or a <C>Ptr</C> inside another type, is not exported. A type with no JSON form, such as a <C>Task</C>, isn&apos;t either. The build lists each one with the reason; they stay usable from Kavach.</li>
         <li>An error&apos;s code is its variant, counting from 1, as the <C>#define</C> lines name them.</li>
       </ul>
+      <H2>Records as C structs</H2>
+      <P>
+        A record whose fields are numbers, <C>Bool</C>s and records of the same kind crosses by value, with no JSON.
+        The header declares it as a C <C>struct</C> named after the library and the record, with its fields in their
+        order:
+      </P>
+      <CodeBlock code={points.code} file={points.file} />
+      <CodeBlock code={points.output ?? ""} file="out/points.h" lang="c" />
+      <ul className={list}>
+        <li>A function that can fail writes the record through its <C>result</C> pointer, as <C>points_near</C> does.</li>
+        <li>A record with text, a list, an optional, a <C>Ptr</C> or a secret field in it, one of a generic type, and one with no fields cross as JSON instead. So does a union.</li>
+        <li>A record coming in is checked against its <Link href="/docs/errors/contracts/invariant/">invariants</Link>: one that breaks a rule panics.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${LIB}`} line={49} symbol="Records as C structs" label="spec 10.10 · records as C structs" />
+        <SrcRef file="compiler/lower/src/library_struct.rs" line={144} symbol="typedef struct" label="the struct in the header" />
+        <SrcRef file="docs/decisions/0228-records-by-value-and-rust-bindings.md" label="decision 0228" />
+      </div>
       <H2>A panic in a function that can fail</H2>
       <P>
         In a function that can fail (<C>!</C>), a panic stops only that call, as a panic stops only its task. The call
@@ -84,7 +104,7 @@ export const libraryDoc: LessonDoc = {
       </div>
       <H2>Bindings for each language</H2>
       <P>
-        <C>kavach build --lib --bind python,csharp,java,go,node</C> also writes one source file per language named,
+        <C>kavach build --lib --bind python,csharp,java,go,node,rust</C> also writes one source file per language named,
         beside the library and its header. Each file loads the library, declares every export, copies text both ways,
         frees what the library gives, and turns JSON text into the language&apos;s own values:
       </P>
@@ -96,21 +116,25 @@ export const libraryDoc: LessonDoc = {
           ["`java`", "`Shop.java`", "the FFM API, Java 22 or later", "`checkAge`", "where the system finds libraries"],
           ["`go`", "`shop.go`, the package `shop`", "cgo", "`CheckAge`", "the package's folder, linked"],
           ["`node`", "`shop.js`", "the npm package `koffi`", "`checkAge`", "the bindings' own folder"],
+          ["`rust`", "`shop.rs`, a Rust module", "Rust's standard library only", "`check_age`", "the folder the crate's `build.rs` names"],
         ]}
       />
       <ul className={list}>
-        <li>An error becomes the language&apos;s own: an exception named after the error type, or Go&apos;s <C>(T, error)</C>, holding the variant&apos;s name and the error&apos;s text. A panic becomes <C>Panicked</C>.</li>
-        <li>Java has no values of its own for JSON, so its bindings keep the text.</li>
+        <li>An error becomes the language&apos;s own: an exception named after the error type, Go&apos;s <C>(T, error)</C>, or Rust&apos;s <C>Result&lt;T, Error&gt;</C>, holding the variant&apos;s name and the error&apos;s text. A panic becomes <C>Panicked</C>.</li>
+        <li>Java and Rust have no values of their own for JSON, so their bindings keep the text.</li>
+        <li>A record that crosses by value becomes the language&apos;s own struct, with the same fields.</li>
       </ul>
       <SpecCode file={LIB} number="10.10" text="import shop" name="main.py" lang="python" />
+      <SpecCode file={LIB} number="10.10" text="mod shop;" name="main.rs" lang="rust" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${LIB}`} label="spec 10.10 · bindings" />
         <SrcRef file="interop/bind/src/lib.rs" line={54} symbol="bindings" label="what --bind writes" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={168} symbol="python_calls_a_library_through_its_bindings" label="Python, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={302} symbol="csharp_calls_a_library_through_its_bindings" label="C#, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={348} symbol="java_calls_a_library_through_its_bindings" label="Java, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={265} symbol="go_calls_a_library_through_its_bindings" label="Go, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={215} symbol="node_calls_a_library_through_its_bindings" label="Node.js, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={210} symbol="python_calls_a_library_through_its_bindings" label="Python, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={370} symbol="csharp_calls_a_library_through_its_bindings" label="C#, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={431} symbol="java_calls_a_library_through_its_bindings" label="Java, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={325} symbol="go_calls_a_library_through_its_bindings" label="Go, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={265} symbol="node_calls_a_library_through_its_bindings" label="Node.js, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={475} symbol="rust_calls_a_library_through_its_bindings" label="Rust, tested" />
       </div>
       <H2>Kavach calling other languages</H2>
       <P>The other way round, Kavach reaches code in another language in one of three ways:</P>

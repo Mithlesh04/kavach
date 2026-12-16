@@ -1,0 +1,2 @@
+warning: `items` is a copy of `order.items`, and nothing reads it after this change, so the change is lost: declare `order` with `let`, and write `order.items.push("muffin")` (spec 6.1)
+Order(items: ["soda"])

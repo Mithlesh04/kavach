@@ -1,0 +1,1 @@
+error: Kavach has no `new`: a set is written `Set.of(1, 2)` (spec 2.2)

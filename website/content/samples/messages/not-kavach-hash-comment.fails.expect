@@ -1,0 +1,1 @@
+error: a comment in Kavach starts with `//`, not `#`: write `// greet the first guest` (spec 1.2)

@@ -1,0 +1,1 @@
+error: `invariant` goes in a type's body, after its fields: `type Account { balance: Int  invariant balance >= 0 }` (spec 7.8)

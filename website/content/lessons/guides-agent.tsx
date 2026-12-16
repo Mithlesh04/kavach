@@ -85,7 +85,7 @@ export const guideAgentDoc: LessonDoc = {
       <P>
         The last lines are the agent&apos;s exploration: <C>kavach test</C> sent it 200 made-up runs of refunds,
         answered its approvals, and counted what each rule allowed and refused. Without the{" "}
-        <C>require</C>, it finds two huge negative refunds that pass the limits and make the day&apos;s sum overflow.
+        <C>require</C>, it finds two negative refunds, one of them huge, that pass the limits and make the day&apos;s sum overflow.
         See <Link href="/docs/errors/testing/agents-in-tests/">Agents in tests</Link>.
       </P>
       <H2>5. Before it touches real money</H2>

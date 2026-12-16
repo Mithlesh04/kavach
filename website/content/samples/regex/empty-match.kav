@@ -1,0 +1,8 @@
+use std.regex
+
+fn main() ! RegexError {
+    const any = try regex.new("x*")          // none or more
+    print(any.find_all("axxb"))
+    const some = try regex.new("x+")         // one or more
+    print(some.find_all("axxb"))
+}

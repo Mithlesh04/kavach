@@ -224,7 +224,7 @@ export const coresDoc: LessonDoc = {
       </P>
       <Ex name="speed/on-value" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>It covers the one value after it, and gives the same value as without it.</li>
+        <li>It covers the one value after it, with its whole chain of calls: in <C>on cores xs.sort().len() + 1</C>, all but the <C>+ 1</C>. It gives the same value as without it.</li>
         <li><C>on cores xs.sum(f)</C> spreads a list&apos;s sum over the cores, with exact part sums, so even a float sum has the same bits: see <Link href="/docs/collections/grouping-and-statistics/#a-sum-on-every-core">A sum on every core</Link>.</li>
         <li>A count of 0 or less is a compile error when written as a number, and a panic when worked out while running:</li>
       </ul>

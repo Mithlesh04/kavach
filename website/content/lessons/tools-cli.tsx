@@ -6,7 +6,7 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure } from "@/lib/spec-tables";
+import { fileFigure, specBlockWith } from "@/lib/spec-tables";
 import { H2, Note, P } from "./parts";
 import { Table } from "./spec-table";
 
@@ -19,11 +19,13 @@ const today: [cmd: string, does: string][] = [
   ["kavach new my-app", "make a project: kavach.toml, src/main.kav and a .gitignore"],
   ["kavach run [file.kav] [-- args]", "check and run a file, or the project's src/main.kav"],
   ["kavach run file.kav --fn name", "run one function that takes no arguments instead of main, and print what it gave"],
-  ["kavach run --dry-run", "run without making any capability call"],
+  ["kavach run --dry-run", "show what the program would do, and change nothing: your files are read for real, what it writes stays in memory, and calls that act outside the program are simulated"],
   ["kavach run --native", "compile to machine code first"],
   ["kavach run --watch", "run, and run again each time a .kav file, kavach.toml, an embedded file or a file the program read changes"],
   ["kavach run --hot", "run, and swap in each function changed in a .kav file while the program goes on, keeping its values; --hot --native does it in native code"],
+  ["kavach eval \"[3, 1, 2].sort()\"", "work out one expression and print its value"],
   ["kavach build [file.kav] [-o out]", "write an executable"],
+  ["kavach build --release", "make a release build: by default only pub functions' contracts and invariants are checked, and a warning stops the build"],
   ["kavach build --bundle", "write the program as an app for this system, with its menu entry or app folder and its icon"],
   ["kavach build --compress [=max]", "write a smaller executable, packed without losing anything; it unpacks itself when it starts"],
   ["kavach build --lib lib.kav", "write a shared library and a C header, for other languages"],
@@ -34,6 +36,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach test file.kav --fn name", "run only that function's examples and tests; --test \"name\" runs only that test block"],
   ["kavach test --deep", "many more generated cases, for a run at night or before a release"],
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
+  ["kavach test --real-ai", "also run the test blocks with Ai = real, which ask a real model and cost money; without it they are skipped"],
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
   ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, a tag checker's fix for its literal, and what is gone from Kavach written the new way, among them"],
@@ -50,9 +53,10 @@ const today: [cmd: string, does: string][] = [
   ["kavach <command> --help", "print that command's usage (-h too); kavach --help prints every command's"],
 ];
 
-const later = ["kavach repl and kavach eval", "kavach api check", "kavach build --release", "kavach audit --panics", "kavach edit and kavach rename"];
+const later = ["kavach repl", "kavach api check", "kavach audit --panics", "kavach edit and kavach rename"];
 const help = loadProject("tools/help", ["src/main.kav"]);
 const unknown = loadProject("tools/unknown", []);
+const onlyTests = loadProject("tools/only-tests", ["prices.kav"]);
 
 // ---------- The kavach Command ----------
 
@@ -82,6 +86,12 @@ export const commandDoc: LessonDoc = {
         </table>
       </div>
       <P>Inside a project, <C>run</C>, <C>build</C>, <C>test</C> and <C>check</C> need no file name: they use <C>src/main.kav</C>.</P>
+      <P>
+        <C>run</C> and <C>build</C> need a place to start: a <C>fn main</C>, or lines outside any function. A file
+        with only tests has none, so <C>run</C> is an error, and <C>kavach test</C> is the command for it:
+      </P>
+      <CodeBlock code={onlyTests.files[0].code} file="prices.kav" />
+      <Terminal session={onlyTests.output ?? ""} />
       <P>Forgot a command&apos;s options? Add <C>--help</C> to it:</P>
       <Terminal session={help.output ?? ""} />
       <P>
@@ -95,8 +105,9 @@ export const commandDoc: LessonDoc = {
         header={["Code", "When"]}
         rows={[
           ["`0`", "the command did what it was asked"],
-          ["`1`", "it found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a name `kavach new` refuses"],
-          ["`2`", "`kavach` can't read the command line: an unknown command, or arguments a command doesn't take"],
+          ["`1`", "it ran and found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a wrong setting in `kavach.toml`, a name `kavach new` refuses"],
+          ["`2`", "the command line is wrong, so nothing ran: a command `kavach` doesn't know, an option the command doesn't take, an argument missing or extra, a command that isn't built yet"],
+          ["`3`", "the program is right, but Kavach couldn't build it: the linker failed, or a library for this system is missing"],
           ["the program's", "`kavach run` ends with the program's own code: `101` for a panic"],
         ]}
       />
@@ -118,10 +129,10 @@ export const commandDoc: LessonDoc = {
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={297} symbol="attach" />
         <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />
       </div>
-      <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each says it is not built yet.</Note>
+      <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each is refused with exit code 2.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={50} label="spec 10.5 · exit codes" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={54} label="spec 10.5 · exit codes" />
         <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={34} label="unknown commands, tested" />
       </div>
     </>
@@ -200,8 +211,16 @@ export const runDoc: LessonDoc = {
       <CodeBlock code={runFn.files[0].code} file="src/main.kav" />
       <Terminal session={runFn.output ?? ""} />
       <P>Not yet: <C>--fn</C> with <C>--native</C>.</P>
+      <H2>One expression</H2>
+      <P>
+        <C>kavach eval</C> works out one expression and prints its value, with no file at all. It runs alone, with no
+        project and no <C>use</C>. An expression with an error is shown as <C>kavach check</C> shows one, with exit
+        code 1:
+      </P>
+      <Terminal session={specBlockWith("10-modules-and-packages/09-running-code-quickly.md", "10.9", "$ kavach eval")} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={ONE_FN} label="spec 10.9 · --fn" />
+        <SrcRef file={ONE_FN} label="spec 10.9 · --fn and eval" />
+        <SrcRef file="tools/cli/src/eval.rs" line={14} symbol="eval" label="kavach eval" />
         <SrcRef file="tools/cli/tests/one_fn.rs" line={36} symbol="run_fn_runs_one_function_and_prints_its_result" label="tested" />
       </div>
     </>

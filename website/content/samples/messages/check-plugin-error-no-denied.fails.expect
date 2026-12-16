@@ -1,0 +1,1 @@
+error: `LoadError`, the error of `Greeter.greet`, must have the variant `Denied(reason: String)`: a plugin's call can always be refused (spec 8.10)

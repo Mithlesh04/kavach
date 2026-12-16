@@ -1,0 +1,5 @@
+// Pi is written `Math.PI`, as in JavaScript.
+fn main() {
+    const radius = 2.0
+    print(Math.PI * radius * radius)
+}

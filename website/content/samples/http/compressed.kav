@@ -1,0 +1,18 @@
+use std.http
+
+fn page(r: Request) -> Response {
+    const body = if r.path == "/short" { "hello" } else { "a muffin and a soda, ".repeat(500) }
+    http.compressed(r, http.text(200, body))
+}
+
+fn show(path: String, accepts: String) {
+    const r = http.call(page, "GET", path, headers: [Header(name: "accept-encoding", value: accepts)])
+    print(`{path}, accepts {accepts}: {r.header("content-encoding") ?? "not compressed"}, {r.body.len()} bytes`)
+}
+
+fn main() {
+    show("/long", "gzip, br")
+    show("/long", "gzip")
+    show("/long", "identity")
+    show("/short", "gzip, br")
+}

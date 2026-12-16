@@ -1,0 +1,1 @@
+error: `provider = "openai"` in `[ai]`: the only one is `"anthropic"`; another provider goes in the code, as `Model(name: "…", provider: …)` (spec 8.4)

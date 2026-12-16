@@ -1,0 +1,13 @@
+// A plugin interface's method has an error type with no `Denied` variant.
+use std.plugin
+
+type LoadError = Missing
+
+interface Greeter {
+    fn greet(name: String) -> String ! LoadError
+}
+
+fn main() ! Error {
+    const p = try plugin.load<Greeter>("greeter.kvp")
+    print(try p.greet("Anna"))
+}

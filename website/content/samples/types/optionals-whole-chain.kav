@@ -1,0 +1,18 @@
+type Order {
+    lines: [String]
+}
+
+type User {
+    name: String
+    order: Order?
+}
+
+fn main() {
+    const anna: User? = User(name: "Anna", order: Order(lines: ["soda", "muffin"]))
+    const nobody: User? = none
+    print(anna?.name.upper().len())
+    print(nobody?.name.upper().len() ?? 0)
+    print(anna?.order?.lines[1] ?? "nothing")
+    const answer: (Int, String)? = (200, "OK")
+    print(answer?.1)
+}

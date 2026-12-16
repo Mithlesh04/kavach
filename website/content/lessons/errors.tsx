@@ -14,6 +14,8 @@ import { Table } from "./spec-table";
 const stops = specTables("05-errors.md", "5.8")[0];
 
 const panicInTask = loadProject("tasks/panic-in-task", ["src/main.kav"]);
+const panicCalls = loadProject("errors/panic-calls", ["src/main.kav"]);
+const trace = loadProject("errors/trace", ["src/main.kav"]);
 const mainFields = loadProject("errors/main-fields", ["src/main.kav"]);
 const LIBRARY_PANIC = "tests/conformance/05-errors/a-panic-in-the-library-points-at-the-call.kav";
 const LIBRARY_REQUIRE = "tests/conformance/05-errors/a-library-require-points-at-the-call.kav";
@@ -85,6 +87,23 @@ export const tryDoc: LessonDoc = {
         <C>try</C> only works in a function that can fail with that error itself: here, both are{" "}
         <C>! AgeError</C>.
       </Note>
+      <H2>The type says when it is needed</H2>
+      <P>
+        A call whose type has a <C>!</C> always needs <C>try</C> or <C>catch</C>, even when the compiler has already
+        checked what you gave it. <C>regex.new</C> gives <C>Regex ! RegexError</C>, so it needs one whatever the
+        pattern. <C>Int(&quot;2&quot;)</C> doesn&apos;t: the compiler reads that number itself.
+      </P>
+      <Ex name="errors/checked-pattern" />
+      <P>Left out, it is refused:</P>
+      <Ex name="errors/checked-pattern.fails" />
+      <P>
+        <C>try</C> is for one call, not for a block of them as in Java or JavaScript: each call that can fail has its
+        own <C>try</C> or <C>catch</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/05-errors.md" line={54} symbol="always needs `try` or `catch`" label="spec 5.2 · the type decides" />
+        <SrcRef file="tests/conformance/05-errors/a-call-checked-while-compiling-needs-try.kav" label="tested" />
+      </div>
       <H2>Methods that take a function that can fail</H2>
       <P>
         A built-in method that takes a function (<C>map</C>, <C>filter</C>, <C>sum</C>, <C>sort_by</C>,{" "}
@@ -121,6 +140,27 @@ export const catchDoc: LessonDoc = {
       <H2>Skip and carry on</H2>
       <P>A handler can also leave: <C>continue</C> skips to the next round of a loop, <C>return</C> leaves the function.</P>
       <Ex name="errors/skip" />
+      <P>After a call that gives nothing, such as one that only saves a file, the handler gives nothing either.</P>
+      <H2>No value instead</H2>
+      <P>
+        A handler that gives <C>none</C> turns the error into a missing value, so the whole is an{" "}
+        <Link href="/docs/types/optionals/">optional</Link>:
+      </P>
+      <Ex name="errors/catch-none" />
+      <H2>A second try</H2>
+      <P>
+        When the handler itself can fail, give it a <C>catch</C> of its own after <C>=&gt;</C>. Here both reads fail,
+        so the age is 18:
+      </P>
+      <Ex name="errors/catch-again" />
+      <P>
+        Without the <C>_ =&gt;</C>, <C>a catch b catch c</C> means <C>(a catch b) catch c</C>: the last{" "}
+        <C>catch</C> doesn&apos;t handle an error of <C>b</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/05-errors.md" line={74} symbol="More about handlers" label="spec 5.3 · more about handlers" />
+        <SrcRef file="tests/conformance/05-errors/a-catch-that-gives-none-is-an-optional.kav" label="none, tested" />
+      </div>
       <H2>Only the call&apos;s own error</H2>
       <P>
         A call&apos;s <C>catch</C> handles that call&apos;s own error, never one raised while its arguments are worked
@@ -169,6 +209,8 @@ export const errorCatchAllDoc: LessonDoc = {
         and exits with code 1. <C>Error(&quot;…&quot;)</C> makes an error that is only a message:
       </P>
       <Ex name="safety/sub-message" />
+      <P><C>fail</C> takes a value of any type here: text, or a record of your own.</P>
+      <Ex name="errors/fail-any" />
       <P>
         An error with fields is printed as <C>print</C> shows it, with each field&apos;s name and value. That is
         why fields help: the message says which file was missing.
@@ -199,6 +241,12 @@ export const contextDoc: LessonDoc = {
         caller can still <C>match</C> on it, whatever context was added:
       </P>
       <Ex name="errors/match-error-context" />
+      <P>
+        The note is any <C>String</C>: text in quotes, text with values in it such as <C>{"`reading {path}`"}</C>, or a call.
+        It is worked out only when the call fails. A <C>try</C> takes one <C>context</C>; a caller that passes the error on
+        can add its own.
+      </P>
+      <SrcRef file="docs/spec/05-errors.md" line={265} symbol="5.7 Adding context" label="spec 5.7 · adding context" />
     </>
   ),
 };
@@ -241,6 +289,27 @@ export const panicsDoc: LessonDoc = {
         A <Link href="/docs/standard-library/desktop-apps/#crash-reports">crash report</Link> still lists the library&apos;s
         functions that were running.
       </P>
+      <H2>The calls that led to it</H2>
+      <P>
+        Under its place, <C>kavach run</C> also prints each call of your code that led to the panic, the innermost
+        first. Here line 2 panicked, called from line 6, called from line 10:
+      </P>
+      <CodeBlock code={panicCalls.files[0].code} file="src/main.kav" />
+      <Terminal session={panicCalls.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Only places are printed, never the values given to a call, as one may be a secret.</li>
+        <li>Calls in a row on one line show it once. Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown.</li>
+        <li>In a task, the list ends at its <C>spawn</C>; in an agent&apos;s handler, at the send.</li>
+        <li>Built programs and <C>kavach run --native</C> print only the panic&apos;s own place. Find the calls with <C>kavach run</C>.</li>
+        <li>A program that doesn&apos;t panic pays nothing for this.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/05-errors.md" line={233} symbol="The calls that led to a panic" label="spec 5.6 · the calls" />
+        <SrcRef file="compiler/interp/src/panic_places.rs" line={120} symbol="fn panic_lines" label="what is printed" />
+        <SrcRef file="docs/decisions/0293-calls-that-led-to-a-panic.md" label="decision 0293" />
+        <SrcRef file="tests/conformance/05-errors/a-panic-lists-the-calls-that-led-to-it.kav" label="tested" />
+        <SrcRef file="tests/conformance/05-errors/a-deep-recursions-panic-leaves-out-the-middle.kav" label="a deep recursion, tested" />
+      </div>
       <H2>A panic in a task</H2>
       <P>
         A panic in a <Link href="/docs/concurrency/tasks/">task</Link> stops only that task, as in Tokio and Java.
@@ -293,7 +362,7 @@ export const panicsWhatDoc: LessonDoc = {
       <Ex name="errors/panic-as-value.panics" />
       <P>So a <C>catch</C> handler may hold it too, for an error that means a bug:</P>
       <Ex name="errors/panic-in-catch.panics" />
-      <SrcRef file="docs/spec/05-errors.md" line={152} label="spec 5.6 · panic gives no value" />
+      <SrcRef file="docs/spec/05-errors.md" line={167} label="spec 5.6 · panic gives no value" />
       <H2>When overflow is possible</H2>
       <P>
         <C>checked_add</C> gives <C>none</C> instead of panicking, and <C>wrapping_add</C> wraps around on purpose,
@@ -347,6 +416,24 @@ export const stopsDoc: LessonDoc = {
       <P><C>cli.exit</C> shows it: the lock is never released.</P>
       <Ex name="errors/exit-skips-drop" />
       <SrcRef file="docs/decisions/0062-crashes-restarts-and-clocks.md" label="decision 0062 · crashes and clocks" />
+      <H2>The path an error took</H2>
+      <P>
+        When <C>main</C> ends with an error, <C>kavach run</C> and <C>kavach run --native</C> also print each{" "}
+        <C>try</C> the error passed through, the innermost first. The error here began at line 2, then passed
+        lines 6 and 12:
+      </P>
+      <CodeBlock code={trace.files[0].code} file="src/main.kav" />
+      <Terminal session={trace.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A <C>context</C> keeps the path, as the error inside is the same one.</li>
+        <li>A <C>catch</C> that handles the error ends its path. If the handler fails, a new path starts.</li>
+        <li>A program from <C>kavach build</C> prints only the message.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/05-errors.md" line={331} symbol="error trace" label="spec 5.8 · the error trace" />
+        <SrcRef file="tests/conformance/05-errors/an-error-trace-keeps-its-context.kav" label="context, tested" />
+        <SrcRef file="tests/conformance/05-errors/a-catch-ends-an-error-trace.kav" label="catch, tested" />
+      </div>
       <H2>Finishing before a stop</H2>
       <P>
         A program with work it must not cut off (requests being answered, a file half written, a queue to empty)

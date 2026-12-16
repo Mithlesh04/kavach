@@ -1,0 +1,7 @@
+// A dict's value is copied with a default, and the copy is changed, so the dict stays as it was.
+fn main() {
+    let orders = {"Anna": ["soda"]}
+    let items = orders["Anna"] ?? []
+    items.push("muffin")
+    print(orders)
+}

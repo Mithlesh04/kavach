@@ -57,6 +57,11 @@ export const durableDoc: LessonDoc = {
           its log fails: going on would break the promise.
         </li>
         <li>
+          What the journal holds is read back as its type is now, with every limit the type carries. If you narrowed a
+          type since, and a recorded value no longer fits, the event stops with a panic:{" "}
+          <C>the journal holds a value of another type</C>.
+        </li>
+        <li>
           A call the crash cut off, before its result was written, runs again: each call runs at least once, and may
           run twice.
         </li>

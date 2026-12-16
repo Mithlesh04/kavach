@@ -264,6 +264,8 @@ export const regexDoc: LessonDoc = {
       <H2>Find, split, replace</H2>
       <Ex name="regex/find" />
       <P>Empty text has no match to cut at, so <C>split</C> gives one empty part, <C>[&quot;&quot;]</C>, as a string&apos;s <C>split</C> does.</P>
+      <P>A pattern may match no characters. Here <C>x*</C> matches the empty place before the <C>a</C> and the one after the <C>b</C>; <C>x+</C> asks for at least one:</P>
+      <Ex name="regex/empty-match" />
       <Ex name="regex/replace" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>In the replacement, <C>${"{year}"}</C> and <C>$1</C> insert a group: in quotes, <C>{"{…}"}</C> is these characters, not a value filled in.</li>

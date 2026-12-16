@@ -1,0 +1,21 @@
+use std.fs
+
+fn count(path: String) -> String uses Fs.read {
+    const t = spawn {
+        const text = try fs.read_text(path)   // a missing file fails the task
+        if text.is_empty() {
+            return 0                          // the task's value, not count's
+        }
+        text.lines().len()
+    }
+    const n = t.wait() catch e => return `failed: {e}`
+    `{n} lines`
+}
+
+fn main() ! Error {
+    try fs.write_text("order.txt", `soda\nmuffin`)
+    try fs.write_text("empty.txt", "")
+    print(count("order.txt"))
+    print(count("empty.txt"))
+    print(count("missing.txt"))
+}

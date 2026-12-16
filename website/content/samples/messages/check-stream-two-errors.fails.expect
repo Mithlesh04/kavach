@@ -1,0 +1,1 @@
+error: the stream fails with `FsError` and the function given here with `BadLine`: give them one error type (spec 5.2)

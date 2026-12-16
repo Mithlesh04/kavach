@@ -1,0 +1,1 @@
+error: a `select` arm waits with `receive.take()` or `send.put(v)` on a channel's end (spec 9.10)

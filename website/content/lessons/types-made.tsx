@@ -10,9 +10,8 @@ import { WhatIsTested } from "./tested-table";
 //
 // Spec 2.24 (decision 0185): `User without password` and `User only id,
 // name` make a new record type from an existing one, and `u.without(…)`,
-// `u.only(…)` the value. Today the binary builds them on records; on
-// unions, and `partial`, it says "isn't built yet", so the page names
-// them as coming and shows nothing of them working.
+// `u.only(…)` the value; `partial User` makes every field one that may
+// be left out.
 
 const SPEC = "docs/spec/02-types/24-types-made-from-types.md";
 const TESTS = "tests/conformance/02-types";
@@ -104,7 +103,10 @@ export const madeTypesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A field is left out, given a value, or cleared with <C>none</C>, as in JSON Merge Patch. Only a field that is optional in the record can be cleared.</li>
         <li>Printing leaves out the fields left out, and <C>changes.has(nick)</C> says whether a field was given or cleared.</li>
+        <li><C>()</C> leaves every field out. Start from it when fields are given one by one:</li>
       </ul>
+      <Ex name="made/partial-empty" />
+      <SrcRef file={`${TESTS}/an-empty-partial-is-written-as-empty-parens.kav`} label="(), tested" />
       <P>
         A made value prints and is written to JSON with its fields in the order the record declares them, as the
         table above shows.

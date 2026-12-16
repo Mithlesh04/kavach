@@ -1,0 +1,1 @@
+error: Kavach has no `exit`: write `cli.exit(1)`, with `use std.cli` (spec 14.6)

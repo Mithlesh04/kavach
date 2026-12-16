@@ -1,0 +1,8 @@
+type Shape = Circle(radius: Float) | Dot
+
+fn main() {
+    const shapes = [Shape.Circle(radius: 2.0), Shape.Dot]
+    if let Shape.Circle(r) = shapes.first() {
+        print(r)
+    }
+}

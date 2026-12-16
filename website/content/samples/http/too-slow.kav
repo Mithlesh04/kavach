@@ -1,0 +1,17 @@
+use std.http
+use std.time
+
+fn slow(r: Request) -> Response uses Clock {
+    time.sleep(2.seconds)
+    http.text(200, "at last")
+}
+
+fn main() ! Error {
+    try http.test_server(slow, s => {
+        match http.request("GET", s.url, limits: FetchLimits(total_timeout: 200.ms)) {
+            ok(r) => print(r.status),
+            err(HttpError.Network(NetError.TimedOut(_))) => print("no answer in 200 ms"),
+            err(e) => print(e),
+        }
+    })
+}

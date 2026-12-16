@@ -1,0 +1,4 @@
+// A power is worked out with `pow`, as in Python and C.
+fn main() {
+    print(pow(2, 10))
+}

@@ -89,7 +89,8 @@ function Habits() {
     <>
       <H2>Habits from other languages</H2>
       <P>
-        A habit from another language is a <C>not-kavach</C> error whose message names Kavach&apos;s way. A word is
+        A habit from another language is a <C>not-kavach</C> error whose message names Kavach&apos;s way, with your
+        program&apos;s own names where it can. A word is
         refused only where it is the habit: <C>public fn</C> is refused, but a variable named <C>public</C> is the
         program&apos;s own.
       </P>

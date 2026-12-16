@@ -1,0 +1,1 @@
+error: `!` needs the type of the errors after it: write `-> Int ! Error`, which holds any error, or a type of your own (spec 5.1)

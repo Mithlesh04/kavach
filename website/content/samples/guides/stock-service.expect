@@ -8,11 +8,11 @@ GET /stock/jam: 404 no jam here
 POST /stock: 400 send a JSON object with an item and a count
 DELETE /stock/tea: 404 nothing at DELETE /stock/tea
 $ kavach test --seed 7
-✓ ask: example ask("GET", "/stock/tea", "").path == "/stock/tea"
+✓ incoming: example incoming("GET", "/stock/tea", "").path == "/stock/tea"
 ✓ test "a known item gives its count"
 ✓ test "a count below zero is refused and changes nothing"
 3 passed, 0 failed
 seed 7
-✓ ask  200 cases
+✓ incoming  200 cases
 1 function   1 ✓   0 ✗   0 weakly tested
   not generated: handle: takes values that can't be generated yet

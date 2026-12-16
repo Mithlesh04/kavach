@@ -1,0 +1,8 @@
+// A list's type is written `list`, as in Python, with no type for its items.
+fn count(names: list) -> Int {
+    names.len()
+}
+
+fn main() {
+    print(count(["Anna", "Liam"]))
+}

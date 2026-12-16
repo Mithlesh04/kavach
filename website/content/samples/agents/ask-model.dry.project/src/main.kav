@@ -1,4 +1,4 @@
-use std.fs
+use std.ai
 
 type Verdict {
     /// true if the text is risky
@@ -15,25 +15,17 @@ fn quick() -> Model {
 
 agent Reviewer {
     model careful()
-    settings AgentSettings(audit: Audit())
     can Ai, Console
 
     on check(text: String) ! Error {
-        const deep = try ask<Verdict>(`Is this clause risky? {text}`)
-        const fast = try ask<Verdict>(`Is this a greeting? {text}`, model: quick())
-        print(`risky: {deep.risky}, greeting: {fast.risky}`)
+        const deep = try ai.ask_full<Verdict>(`Is this clause risky? {text}`)
+        print(`{deep.model}: {deep.value.risky}`)
+        const fast = try ai.ask_full<Verdict>(`Is this a greeting? {text}`, model: quick())
+        print(`{fast.model}: {fast.value.risky}`)
     }
 }
 
 fn main() ! Error {
     const bot = Reviewer.start()
     try bot.check("The buyer pays all fees.")
-    const chain_start = "  prev: " + "0".repeat(64)
-    for line in try fs.lines("agents/Reviewer/audit.log") {
-        // The time changes every run, and so does the hash that covers it:
-        // both are cut out here.
-        const text = line.split("Z ").last() ?? line
-        const shown = if text.starts_with("  prev: ") and text != chain_start { "  prev: …" } else { text }
-        print(shown)
-    }
 }

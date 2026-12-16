@@ -1,0 +1,1 @@
+error: `Promise<String>` is not a Kavach type: write `String` (spec 2)

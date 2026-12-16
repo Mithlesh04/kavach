@@ -13,3 +13,9 @@ usage: main [options]
   --input <String>         (required)
   --limit <Int>            (default 10)
   --verbose                (default false)
+$ kavach run src/main.kav --input sales.csv --limit many
+--limit needs Int, not `many`
+usage: main [options]
+  --input <String>         (required)
+  --limit <Int>            (default 10)
+  --verbose                (default false)

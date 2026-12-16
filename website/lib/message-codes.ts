@@ -141,6 +141,6 @@ export function codeList(): { code: string; meaning: string }[] {
 /** The rows of "Which code a mistake gets" that give this code: mistake and example. */
 export function mistakesFor(code: string): string[][] {
   return codeTable("Mistake")
-    .rows.filter((r) => r[1] === `\`${code}\``)
+    .rows.filter((r) => r[1].includes(`\`${code}\``)) // a row may give two codes
     .map(([mistake, , example]) => [mistake, example]);
 }

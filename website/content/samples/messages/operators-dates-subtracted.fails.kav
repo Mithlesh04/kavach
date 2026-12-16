@@ -1,0 +1,9 @@
+// One date is subtracted from another.
+use std.time
+use std.time.{Date}
+
+fn days_open(from: Date, to: Date) -> Int {
+    to - from
+}
+
+print(days_open(Date(year: 2026, month: 3, day: 1), Date(year: 2026, month: 3, day: 9)))

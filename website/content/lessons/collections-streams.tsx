@@ -10,14 +10,13 @@ import { WhatIsTested } from "./tested-table";
 //
 // Spec 2.22 (decision 0177): a `Stream<T>` gives its items one at a time,
 // so only the item being worked on is in memory. Only what the binary
-// runs today is taught here; the spec's "Not built yet" list is named,
-// not shown working.
+// runs today is taught here; what is still to come is named, not shown.
 
 const SPEC = "docs/spec/02-types/22-streams.md";
 const TESTS = "tests/conformance/02-types";
 
 export const streamsDoc: LessonDoc = {
-  lead: "A Stream<T> gives its items one at a time, so only the item being worked on is in memory. A list, a range or a channel's receiver can be given where a stream is expected.",
+  lead: "A Stream<T> gives its items one at a time, so only the item being worked on is in memory. A file's lines are one, and a list, a range or a channel's receiver can be given where one is expected.",
   simple: <>A list is a basket: every apple is in it at once. A stream is a conveyor belt: apples come past one by one, you handle each as it comes, and the belt can be as long as you like without filling the room.</>,
   minutes: 6,
   before: ["collections/lists", "functions/lambdas"],
@@ -34,22 +33,46 @@ export const streamsDoc: LessonDoc = {
         <li>A receiver gives its values until its channel is closed and empty, as <C>for v in receive</C> does.</li>
         <li>The list given stays as it was: the stream only reads it.</li>
       </ul>
+      <H2>Where streams come from</H2>
+      <Table
+        header={["Written", "What it gives", "Example", "Result"]}
+        rows={[
+          ["`fs.lines(path)`", "A file's lines, a `Stream<String>`", "`try fs.lines(\"drinks.txt\").count(line => line == \"soda\")`", "`2` below"],
+          ["`fs.chunks(path, size)`", "A file's bytes in pieces, a `Stream<Bytes>`", "`fs.chunks(\"photo.raw\", 65_536)`", "pieces of at most 65,536 bytes"],
+          ["`json.items<T>(source)`", "The items of a JSON array, a `Stream<T>`", "`json.items<Order>(pieces)`", "one `Order` at a time"],
+          ["`r.body_chunks()`", "The body of an HTTP request, a `Stream<Bytes>`", "`for piece in try r.body_chunks()`", "pieces as they arrive"],
+          ["A list, a range, a receiver", "Its items, where a stream is expected", "`total(1..=5)` above", "`15`"],
+        ]}
+      />
+      <Ex name="streams/file-lines" />
+      <P>
+        Only one line of the file is in memory at a time. More on files is in{" "}
+        <Link href="/docs/standard-library/files/reading/">Reading files</Link>, and on <C>json.items</C> in{" "}
+        <Link href="/docs/standard-library/json/#a-big-array-item-by-item">JSON</Link>.
+      </P>
       <H2>Methods</H2>
       <P>A stream has the list methods that read the items in order, with the same names:</P>
       <Table
         header={["Method", "What it does", "Example", "Result"]}
         rows={[
-          ["`map`, `filter`", "Give a new stream; nothing is read yet (in native code, read it where it is written)", "`xs.filter(x => x > 0)`", "a `Stream<Int>`"],
+          ["`map`, `filter`", "Give a new stream; nothing is read yet", "`xs.filter(x => x > 0)`", "a `Stream<Int>`"],
           ["`sum`, `count`", "Read every item and add or count", "`total(1..=5)` above", "`15`"],
           ["`any`, `find`", "Read until the answer is known, then stop", "`s.map(seen).any(x => x == 2)`", "`true`, after reading 1 and 2"],
           ["`to_list()`", "Read every item and keep them all in a list", "`xs.map(x => x * 2).to_list()`", "`[2, 4, 6]`"],
           ["`for`", "Read each item in turn", "`for x in s.map(seen)`", "one item through every step at a time"],
+          ["`max`, `min`", "Read every item and give the largest or smallest, or `none`", "`kept.max() ?? 0` below", "`10`"],
+          ["`join(sep)`", "Read every text and join them", "`drinks().join(\", \")` below", "`soda, tea`"],
+          ["`contains`, `index_of`", "Read until the value is found", "`drinks().index_of(\"tea\")` below", "`1`"],
+          ["`flat_map`", "A new stream of every list the function gives", "`flat_map(n => [n, n])` below", "`[2, 2, 4, 4]`"],
+          ["`enumerate`", "A new stream of positions and items", "`drinks().enumerate()` below", "`0 soda`, `1 tea`"],
         ]}
       />
       <P>
         <C>all</C>, <C>for_each</C> and <C>find_index</C> read a stream too. Every result above comes from the
-        samples on this page.
+        samples on this page. A step such as <C>filter</C> may be kept in a variable or given back by a function, as{" "}
+        <C>evens</C> does here, and read later:
       </P>
+      <Ex name="streams/more-methods" />
       <H2>One item at a time</H2>
       <P>
         Each item goes through every step before the next item is read. That is how a stream differs from a list: on a
@@ -74,7 +97,9 @@ export const streamsDoc: LessonDoc = {
         written down, where a reader can see it:
       </P>
       <Ex name="streams/to-list" />
-      <P>A stream given where a list is expected is refused the same way:</P>
+      <P>Printing a stream, comparing it with <C>==</C> and reading <C>s[i]</C> need the items too, so they are refused the same way:</P>
+      <Ex name="streams/print.fails" />
+      <P>So is a stream given where a list is expected:</P>
       <Ex name="streams/not-a-list.fails" />
       <H2>Read once</H2>
       <P>
@@ -93,16 +118,21 @@ export const streamsDoc: LessonDoc = {
         can&apos;t yet, and neither can a lambda or a task:
       </P>
       <Ex name="streams/in-a-lambda.fails" />
+      <H2>When a read fails</H2>
+      <P>
+        A file or a network body can fail in the middle. When the stream is read in the statement that opens it, the
+        failed read goes to the <C>try</C> or <C>catch</C> written there, as in the file sample above. The
+        items before it have been worked on by then.
+      </P>
+      <P>
+        A stream kept in a variable and read later, or given to a function, has no <C>try</C> of its own any more. A
+        failed read is then a <Link href="/docs/errors/panics/">panic</Link>. So read a file in the statement that
+        opens it whenever a failure matters.
+      </P>
+      <P>A range that never ends, <C>1..infinity</C>, is not a stream: only a <C>for</C> counts it.</P>
       <Note>
-        <strong>Not built yet:</strong> files and network bodies as streams. Today <C>fs.lines</C> and{" "}
-        <C>fs.chunks</C> give types of their own, <C>Lines</C> and <C>Chunks</C>, which only a <C>for</C> reads (see{" "}
-        <Link href="/docs/standard-library/files/reading/">Reading files</Link>). Also still to come:{" "}
-        <C>r.body_chunks()</C>, <C>json.items</C>, slices of a stream, failed reads sent to the statement&apos;s{" "}
-        <C>try</C> or <C>catch</C>, endless ranges refused as streams, and the compile errors for printing, comparing
-        and indexing a stream: today printing one gives <C>[1, 2]</C> in <C>kavach run</C> but <C>Reader</C> in native
-        code. In native code these are not built yet, and the compiler says so and points to{" "}
-        <C>kavach run</C>: a step kept in a value (<C>const m = s.map(f)</C>, read later), and <C>flat_map</C>,{" "}
-        <C>enumerate</C>, <C>contains</C>, <C>index_of</C>, <C>min</C>, <C>max</C> and <C>join</C> on a stream.
+        <strong>Not built yet:</strong> slices of a stream, such as <C>s[:10]</C>. In native code, also{" "}
+        <C>enumerate</C> and <C>flat_map</C> in a step kept in a value, and functions that can fail there.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.22 · streams" />
@@ -113,6 +143,9 @@ export const streamsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-list-a-range-or-a-receiver-is-a-stream.kav`} label="a list, a range, a receiver, tested" />
         <SrcRef file={`${TESTS}/a-stream-reads-each-item-through-every-step.kav`} label="one item at a time, tested" />
         <SrcRef file={`${TESTS}/a-stream-is-read-once.kav`} label="read once, tested" />
+        <SrcRef file={`${TESTS}/a-failed-read-goes-to-the-statements-catch.kav`} label="a failed read, tested" />
+        <SrcRef file={`${TESTS}/a-step-kept-in-a-value-is-read-later.kav`} label="a step kept, tested" />
+        <SrcRef file={`${TESTS}/printing-comparing-or-indexing-a-stream-is-an-error.kav`} label="printing, tested" />
       </div>
       <WhatIsTested number="2.22" />
     </>

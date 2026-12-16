@@ -1,0 +1,11 @@
+// A dict is given where a request's bytes go.
+use std.http
+
+fn send() -> Int ! Error uses Net {
+    const answer = try http.post("https://example.com/orders", {"item": "soda"})
+    answer.status
+}
+
+fn main() {
+    print(send() catch 0)
+}

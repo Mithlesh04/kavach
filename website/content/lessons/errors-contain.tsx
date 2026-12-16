@@ -56,8 +56,8 @@ export const containDoc: LessonDoc = {
         runs no <C>drop</C>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={SPEC} line={156} label="spec 5.6 · containing a panic" />
-        <SrcRef file={SPEC} line={168} label="spec 5.6 · what a panic frees" />
+        <SrcRef file={SPEC} line={182} label="spec 5.6 · containing a panic" />
+        <SrcRef file={SPEC} line={194} label="spec 5.6 · what a panic frees" />
         <SrcRef file="docs/decisions/0065-a-panic-stops-only-its-task.md" label="decision 0065" />
         <SrcRef file="docs/decisions/0160-a-panic-frees-what-its-task-held.md" label="decision 0160" />
         <SrcRef file="compiler/interp/src/tasks.rs" line={387} label="the panicked: error" />

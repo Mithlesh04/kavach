@@ -1,0 +1,4 @@
+// The time now is asked for with `Date.now()`, as in JavaScript.
+fn main() {
+    print(Date.now())
+}

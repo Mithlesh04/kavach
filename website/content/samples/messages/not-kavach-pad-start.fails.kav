@@ -1,0 +1,5 @@
+// Text is filled up with spaces with `padStart`, as in JavaScript.
+fn main() {
+    const price = "3"
+    print(price.padStart(5))
+}

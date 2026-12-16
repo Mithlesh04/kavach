@@ -1,0 +1,6 @@
+// A type with a few named values is written with `enum`.
+enum Color { Red, Green }
+
+fn main() {
+    print(Color.Red)
+}

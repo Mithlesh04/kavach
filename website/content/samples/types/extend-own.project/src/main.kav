@@ -1,0 +1,5 @@
+use shapes
+
+fn main() {
+    print(shapes.Square(side: 3).area())
+}

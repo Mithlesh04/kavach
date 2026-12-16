@@ -1,0 +1,9 @@
+// A method is called on a value that may be `none`, after a check that it isn't.
+fn shout(name: String?) -> String {
+    if name != none {
+        return name.upper()
+    }
+    "nobody"
+}
+
+print(shout("Anna"))

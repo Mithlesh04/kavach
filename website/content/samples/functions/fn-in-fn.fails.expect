@@ -1,0 +1,1 @@
+error: a `fn` can't be declared inside a function: write a lambda, `const double = (…) => …`, or move `fn double` to the top of the file (spec 3.1)

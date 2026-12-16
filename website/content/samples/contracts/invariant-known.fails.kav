@@ -1,0 +1,14 @@
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn open(owner: String) -> Account {
+    Account(owner: owner, balance: -5)
+}
+
+fn main() {
+    print(open("Anna").balance)
+}

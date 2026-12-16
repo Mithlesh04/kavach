@@ -1,0 +1,10 @@
+fn without(names: [String], at: Int) -> [String] {
+    let left = names
+    left.remove(at)
+    left
+}
+
+fn main() {
+    print(without(["Anna", "Liam", "Maria"], 1))
+    print(without(["Anna", "Liam", "Maria"], 3))
+}

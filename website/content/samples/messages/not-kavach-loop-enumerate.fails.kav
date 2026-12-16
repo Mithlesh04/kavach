@@ -1,0 +1,7 @@
+// A loop counts with `enumerate(xs)`, as in Python.
+fn main() {
+    const names = ["Anna", "Liam"]
+    for i, name in enumerate(names) {
+        print(i, name)
+    }
+}

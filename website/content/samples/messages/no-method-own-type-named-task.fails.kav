@@ -1,0 +1,12 @@
+// The file has its own type `Task`, so `Task` no longer means the one `spawn` gives.
+type Task {
+    title: String
+}
+
+fn result_of(t: Task) -> Int {
+    t.wait() catch 0
+}
+
+fn main() {
+    print(result_of(spawn { 3 }))
+}

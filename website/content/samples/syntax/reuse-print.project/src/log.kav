@@ -1,0 +1,5 @@
+pub use log.print_line as print    // other files write `log.print(…)`
+
+pub fn print_line(message: String) {
+    print(`[log] {message}`)       // Kavach's `print`, as in every file
+}

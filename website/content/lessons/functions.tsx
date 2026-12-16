@@ -57,6 +57,15 @@ export const declaringDoc: LessonDoc = {
       </P>
       <P>So its last line can&apos;t be a value. One there is a mistake, and the message says what to write if a result was meant:</P>
       <Ex name="functions/no-arrow-value.fails" />
+      <H2>No function inside a function</H2>
+      <P>A <C>fn</C> goes at the top of a file, or in a type as a method. Inside another function&apos;s body it is refused:</P>
+      <Ex name="functions/fn-in-fn.fails" />
+      <P>For a small helper used in one place, keep a <Link href="/docs/functions/lambdas/">lambda</Link> in a <C>const</C>:</P>
+      <Ex name="functions/fn-in-fn-lambda" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/03-functions.md" line={15} symbol="A function is declared at the top of a file" label="spec 3.1 · where a function goes" />
+        <SrcRef file="tests/conformance/03-functions/a-fn-cant-be-declared-inside-a-function.kav" label="tested" />
+      </div>
       <H2>One function per name</H2>
       <P>
         Two functions can&apos;t share a name: Kavach has no overloading. The error says what to do instead:
@@ -122,6 +131,24 @@ export const returningDoc: LessonDoc = {
         can&apos;t end with a value, because it would be thrown away; the compiler says what to add:
       </P>
       <Ex name="functions/no-arrow.fails" />
+      <H2>Every way to the end gives a value</H2>
+      <P>
+        A function with <C>-&gt;</C> must give its result whichever way its code goes. Each branch at its end gives a
+        value, or leaves with <C>return</C>, <C>fail</C> or <C>panic</C>. A branch that ends with a <C>const</C> gives
+        none:
+      </P>
+      <Ex name="functions/branch-no-value.fails" />
+      <P>
+        An endless loop with no <C>break</C> out of it, <C>while true</C> or <C>for i in 0..infinity</C>, never reaches
+        the end, so nothing is needed after it:
+      </P>
+      <Ex name="functions/endless-return" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" line={29} symbol="The same holds for every path to the end of a function" label="spec 4.1 · every path" />
+        <SrcRef file="compiler/checker/src/branch_values.rs" line={57} symbol="fn check_branch_end" label="the check" />
+        <SrcRef file="tests/conformance/04-control-flow/a-branch-that-ends-without-its-value-is-refused.kav" label="a branch, tested" />
+        <SrcRef file="tests/conformance/04-control-flow/an-endless-loop-may-end-a-function.kav" label="an endless loop, tested" />
+      </div>
       <H2>What the machine does</H2>
       <P>
         A call hands its arguments over in registers, inside the CPU, and the result comes back the same way. The
@@ -209,9 +236,17 @@ export const resultsDoc: LessonDoc = {
       </P>
       <Ex name="functions/discard" />
       <P>
-        The one exception is <C>Shared.update</C>, whose new value may be left unused:{" "}
-        <C>counter.update(n =&gt; n + 1)</C>. See <Link href="/docs/memory/shared-state/">Shared State</Link>.
+        A few methods are called for the change they make, and what they give back is an extra. Their result may be left
+        unused: a list&apos;s <C>pop</C>, <C>remove</C> and <C>remove_many</C>, and the <C>update</C> of a{" "}
+        <Link href="/docs/memory/shared-state/">Shared</Link>:
       </P>
+      <Ex name="functions/unused-ok" />
+      <P>A method such as <C>filter</C> changes nothing: it gives a new list. So leaving its result unused is always a mistake:</P>
+      <Ex name="functions/unused-copy.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/03-functions.md" line={214} symbol="The exceptions are methods called for the change they make" label="spec 3.7 · the exceptions" />
+        <SrcRef file="tests/conformance/03-functions/what-a-list-method-takes-out-may-be-left-unused.kav" label="tested" />
+      </div>
     </>
   ),
 };

@@ -1,0 +1,8 @@
+interface Shelf {
+    fn take(self, n: Int) -> Int
+        require n > 0
+}
+
+fn main() {
+    print("open")
+}

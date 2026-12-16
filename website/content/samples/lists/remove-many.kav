@@ -1,0 +1,10 @@
+fn main() {
+    const letters = ["a", "b", "c", "d", "e"]
+    let together = letters
+    print(together.remove_many([1, 3]), together)
+    let in_turn = letters
+    print(in_turn.remove(1), in_turn.remove(3), in_turn)
+    let front = letters
+    print(front.remove_many(0..2), front)   // a range of positions
+    print(front.remove_many([]), front)     // none
+}

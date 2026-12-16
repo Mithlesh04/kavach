@@ -44,71 +44,6 @@ export const contractsDoc: LessonDoc = {
   ),
 };
 
-export const requireDoc: LessonDoc = {
-  lead: "require states what callers must make true. A call that breaks it stops the program, naming the rule.",
-  simple: <><C>require</C> is like the sign at a fair ride: &quot;you must be this tall&quot;. If a caller doesn&apos;t meet it, the program stops and names the rule, and sometimes Kavach spots it before the program even runs.</>,
-  minutes: 3,
-  body: (
-    <>
-      <Ex name="contracts/require.panics" />
-      <P>
-        In the terminal, the panic&apos;s next line says where: <C>at require.panics.kav:2</C>, the line of the{" "}
-        <C>require</C>, in the form every panic uses. The page shows only the first line. Naming the call and the
-        values involved below it (<C>in speed(distance, hours)</C>, <C>hours = 0.0</C>) is not built yet.
-      </P>
-      <H2>Found before it runs</H2>
-      <P>
-        When the compiler knows what a call passes (a literal, a <C>const</C> set to one, or a <C>let</C> set to one
-        with nothing in between that may change it), and the <C>require</C> compares a parameter with a number, a call that would always break it is a compile error, with the contract
-        and the value:
-      </P>
-      <Ex name="contracts/require-known.fails" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li><C>half(10)</C> keeps the rule, so only the second call is refused.</li>
-        <li>Decimals count too: <C>speed(120.0, -2.0)</C> against <C>require hours &gt; 0.0</C> is refused the same way. Whole numbers compare exactly; anything with a decimal compares as <C>Float</C>.</li>
-        <li>A <C>require</C> with parts joined by <C>and</C> has each part checked, and the message names every value involved.</li>
-        <li>A literal default that the call leaves out is a known argument too (below).{" "}<SrcRef file="tests/conformance/07-contracts/a-left-out-literal-default-is-a-known-argument.kav" label="tested" /></li>
-        <li>A call through a function value is checked only while running, even when the value is known: <C>const f = half</C>, then <C>f(-4)</C>, compiles and panics.</li>
-        <li>
-          Standard-library contracts count too, even those that compare two parameters or call a check of the
-          library&apos;s own, whenever every argument the <C>require</C> reads is known. When one is broken while the
-          program runs, the panic names the line of the call.
-        </li>
-        <li>A value the compiler can&apos;t know, read from input or worked out in a loop as in <C>speed</C> above, is still checked when the program runs.</li>
-      </ul>
-      <P>
-        A <C>for</C> over a range of known numbers passes its first and last values, when nothing in its body can leave
-        early. The message names the first value that breaks the rule:
-      </P>
-      <Ex name="contracts/require-loop.fails" />
-      <P>Here <C>half</C>&apos;s default, <C>-4</C>, breaks its <C>require</C>, so <C>half()</C> is refused:</P>
-      <Ex name="contracts/require-default.fails" />
-      <Ex name="contracts/require-std-two.fails" />
-      <P>Whatever a standard <C>require</C> calls, even <C>all</C> over a list, it is checked while compiling when every argument it reads is known:</P>
-      <Ex name="contracts/require-std-list.fails" />
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/07-contracts.md" line={214} label="spec 7.7 · the standard library" />
-        <SrcRef file="tests/conformance/07-contracts/a-standard-library-require-is-checked-whatever-it-calls.kav" label="whatever it calls, tested" />
-      </div>
-      <H2>A contract only reads</H2>
-      <P>
-        A contract checks; it never changes anything. A check that changed what it checks would hide the change, so
-        a call that changes a value, such as <C>pop</C>, is a compile error in <C>require</C>, <C>ensure</C> and{" "}
-        <C>invariant</C>:
-      </P>
-      <Ex name="contracts/pure.fails" />
-      <P>
-        Nor may a contract use a capability. A function value could do anything the code that made it could, so a
-        contract may call one only when its type says it uses nothing at all: <C>uses ()</C>, which rules out even
-        the package&apos;s default capabilities:
-      </P>
-      <Ex name="contracts/fn-value-pure.fails" />
-      <P>With <C>uses ()</C> in its type, the call is allowed, and a lambda that prints can&apos;t be given:</P>
-      <Ex name="contracts/fn-value-pure" />
-    </>
-  ),
-};
-
 export const ensureDoc: LessonDoc = {
   lead: "ensure states what the function promises; result is the value it gives back.",
   simple: <><C>ensure</C> is like a guarantee card that comes with a product: it says what will be true of the answer the function gives back, and Kavach checks that the promise is kept.</>,
@@ -140,6 +75,12 @@ export const invariantDoc: LessonDoc = {
     <>
       <Ex name="contracts/invariant.panics" />
       <P>The invariant is checked every time an <C>Account</C> is made or changed: the first change is fine, the second would make the balance negative.</P>
+      <P>
+        When the compiler knows the fields, it needs no run to see that the value can&apos;t exist: making it, or
+        changing a field to such a value, is a compile error:
+      </P>
+      <Ex name="contracts/invariant-known.fails" />
+      <SrcRef file="tests/conformance/07-contracts/known-fields-that-break-an-invariant-are-an-error.kav" label="known fields, tested" />
       <P>
         Growing a list in a field is a change too. The invariant is checked after each <C>push</C>, so the third push
         here, which makes four items, is stopped:
@@ -202,7 +143,7 @@ export const invariantDoc: LessonDoc = {
       <Ex name="contracts/invariant-catch" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>InvariantError</C> is built in, like <C>ParseError</C>: no import needed.</li>
-        <li>Without <C>try</C> or <C>catch</C>, a broken invariant is still a panic.</li>
+        <li>Without <C>try</C> or <C>catch</C>, a broken invariant is still a panic, or a compile error when the fields are known.</li>
         <li>
           Only the value made right there is checked this way. A value made inside its fields still panics, so make
           each one with its own <C>try</C>:
@@ -213,7 +154,7 @@ export const invariantDoc: LessonDoc = {
         <SrcRef file="docs/spec/07-contracts.md" label="spec 7.3 · a value whose invariant may not hold" />
         <SrcRef file="tests/conformance/07-contracts/try-makes-a-value-whose-invariant-may-not-hold.kav" label="tested" />
         <SrcRef file="tests/conformance/07-contracts/a-value-made-in-the-fields-still-panics.kav" label="fields still panic, tested" />
-        <SrcRef file="compiler/checker/src/failures.rs" line={183} symbol="fn checked_construction" label="defined in the checker" />
+        <SrcRef file="compiler/checker/src/failures.rs" line={224} symbol="fn checked_construction" label="defined in the checker" />
       </div>
     </>
   ),
@@ -246,35 +187,16 @@ export const exampleDoc: LessonDoc = {
         itself stays pure, so other contracts may still call it:
       </P>
       <Ex name="contracts/example-uses.fails" />
+      <P>
+        Random numbers are a capability too, so a function that uses <C>Random</C> takes no <C>example</C>. Test it in
+        a <Link href="/docs/errors/testing/test-blocks/">test block</Link>, whose random numbers come from the
+        run&apos;s seed.
+      </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/07-contracts/what-an-example-calls-is-not-in-its-functions-uses.kav" label="an example's capability, tested" />
         <SrcRef file="tests/conformance/07-contracts/wrong-method-example-fails-tests.kav" label="examples on methods, tested" />
         <SrcRef file="tests/conformance/07-contracts/examples-see-a-frozen-clock.kav" label="a frozen clock, tested" />
       </div>
-    </>
-  ),
-};
-
-export const checkedDoc: LessonDoc = {
-  lead: "Every contract is checked today, in every build. A release build that keeps only public functions' contracts and every invariant is planned, not built yet.",
-  simple: <>Kavach checks every contract, like a teacher checking every step of homework. A planned release build will keep only the checks on functions marked <C>pub</C>, and on every always-true rule.</>,
-  minutes: 3,
-  body: (
-    <>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[15px]">
-          <tbody>
-            <tr className="border-b border-line"><td className="py-2 pr-4"><C>kavach run</C>, <C>kavach test</C>, debug builds</td><td className="py-2">every contract</td></tr>
-            <tr className="border-b border-line"><td className="py-2 pr-4"><C>kavach build --release</C> (not built yet)</td><td className="py-2">contracts of <C>pub</C> functions, and every invariant</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <P>
-        The <C>[build.release]</C> section of <C>kavach.toml</C>, which will choose what a release build checks, is read
-        today but changes nothing yet.
-      </P>
-      <P>A contract must only read values: it can&apos;t change anything or use a capability, so checking it never changes what the program does.</P>
-      <div><SrcRef file="docs/spec/07-contracts.md" label="spec 7.4 · release settings" /></div>
     </>
   ),
 };
@@ -309,12 +231,12 @@ export const testingDoc: LessonDoc = {
       <Terminal session={kept.output ?? ""} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>--keep</C> wrote <C>example average([]) == 0</C> into <C>stats.kav</C>, and the case left <C>tests/found/</C>.</li>
-        <li>A case that still fails stays found, and <C>--keep</C> says why.</li>
+        <li>A case that still fails stays found, and <C>--keep</C> says why and ends with exit code 1, as for any failing test.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/04-shrinking-and-found-cases.md" label="spec 11.4 · found cases" />
         <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
-        <SrcRef file="tools/cli/tests/keep.rs" line={67} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
+        <SrcRef file="tools/cli/tests/keep.rs" line={122} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
         <SrcRef file="compiler/interp/src/testing/mod.rs" line={331} symbol="not saved (no kavach.toml)" label="where the case is printed" />
       </div>
       <H2>A case that can&apos;t happen any more</H2>

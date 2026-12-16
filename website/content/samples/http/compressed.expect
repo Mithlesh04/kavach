@@ -1,0 +1,4 @@
+/long, accepts gzip, br: br, 34 bytes
+/long, accepts gzip: gzip, 83 bytes
+/long, accepts identity: not compressed, 10500 bytes
+/short, accepts gzip, br: not compressed, 5 bytes

@@ -1,0 +1,5 @@
+// Text becomes a number with `Number(…)`, as in JavaScript.
+fn main() {
+    const typed = "42"
+    print(Number(typed))
+}

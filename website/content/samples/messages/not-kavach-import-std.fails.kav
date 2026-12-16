@@ -1,0 +1,6 @@
+// A standard module is brought in with `import`, as in Python.
+import json
+
+fn main() {
+    print(json.stringify([1, 2]))
+}

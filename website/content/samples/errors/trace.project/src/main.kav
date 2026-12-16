@@ -1,0 +1,13 @@
+fn read_size(text: String) -> Int ! Error {
+    try Int(text)
+}
+
+fn load(text: String) -> Int ! Error {
+    const size = try read_size(text) context "reading the size"
+    size * 2
+}
+
+fn main() ! Error {
+    print(try load("40"))
+    print(try load("wide"))
+}

@@ -1,0 +1,6 @@
+200, 26 bytes, accept-ranges: bytes
+bytes=0-4: 206 bytes 0-4/26 abcde
+bytes=20-: 206 bytes 20-25/26 uvwxyz
+bytes=-3: 206 bytes 23-25/26 xyz
+bytes=99-: 416 bytes */26 range not satisfiable
+same etag: 304

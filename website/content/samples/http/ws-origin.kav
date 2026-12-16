@@ -1,0 +1,19 @@
+use std.http
+
+fn chat(r: Request) -> Response {
+    http.websocket(r, ws => ws.close(), origins: ["https://app.example.com"])
+}
+
+fn main() {
+    for origin in ["https://shop.example.com", "https://app.example.com", "https://other.example"] {
+        const r = http.call(chat, "GET", "/chat", headers: [
+            Header(name: "host", value: "shop.example.com"),
+            Header(name: "upgrade", value: "websocket"),
+            Header(name: "connection", value: "Upgrade"),
+            Header(name: "sec-websocket-key", value: "dGhlIHNhbXBsZSBub25jZQ=="),
+            Header(name: "sec-websocket-version", value: "13"),
+            Header(name: "origin", value: origin),
+        ])
+        print(`{origin}: {r.status}`)
+    }
+}

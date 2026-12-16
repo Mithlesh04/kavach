@@ -1,0 +1,8 @@
+fn main() {
+    let names = ["Anna", "Liam", "Maria", "Liam"]
+    if let at = names.index_of("Liam") {
+        names.remove(at)                        // the first one
+    }
+    print(names)
+    print(names.filter(n => n != "Liam"))       // every one, in a new list
+}

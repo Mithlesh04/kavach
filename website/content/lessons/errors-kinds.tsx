@@ -115,6 +115,12 @@ export const errorKindsDoc: LessonDoc = {
       <Ex name="errors/known-convert.fails" />
       <Ex name="errors/known-decimal-zero.fails" />
       <P>
+        So are known fields that break an <Link href="/docs/errors/contracts/invariant/">invariant</Link>, an index past
+        a list whose length is known, and known text too long for its type:
+      </P>
+      <Ex name="errors/index-known.fails" />
+      <Ex name="errors/text-known.fails" />
+      <P>
         A <C>let</C> is known no more once a branch, a loop or a lambda may set it, once an <C>if</C>, <C>while</C> or{" "}
         <C>match</C> tests it, or once it is passed to an <C>inout</C> parameter. The test may be what keeps the
         arithmetic safe, so this one compiles and runs:
@@ -145,6 +151,10 @@ export const errorKindsDoc: LessonDoc = {
         <SrcRef file="docs/spec/02-types/01-built-in-types.md" line={54} symbol="Known values that always panic are compile errors" label="spec 2.1 · known conversions" />
         <SrcRef file="tests/conformance/02-types/decimal-division-by-a-known-zero-is-an-error.kav" label="division by 0, tested" />
         <SrcRef file="tests/conformance/14-standard-library/clamp-with-known-bounds-the-wrong-way-is-an-error.kav" label="clamp, tested" />
+        <SrcRef file="docs/spec/07-contracts.md" line={243} symbol="Every other known panic" label="spec 7.7 · every known panic" />
+        <SrcRef file="docs/decisions/0282-certain-failures-are-compile-errors.md" label="decision 0282" />
+        <SrcRef file="tests/conformance/07-contracts/an-index-past-a-known-let-list-is-an-error.kav" label="an index, tested" />
+        <SrcRef file="tests/conformance/07-contracts/known-text-that-does-not-fit-is-an-error.kav" label="text, tested" />
         <SrcRef file="tests/conformance/01-basics/a-loop-that-may-not-reach-a-round-is-not-assumed.kav" label="loops not checked, tested" />
       </div>
       <Note>

@@ -7,6 +7,8 @@ import { blockGivenDoc, breakDoc, whileDoc, whileEndlessDoc, whilePlainDoc } fro
 import { forDoc, forIndexDoc, forListDoc, forMapDoc, forRangeDoc, forTimesDoc } from "./basics-for";
 import { commentsDoc, debugDoc, outputDoc, printDoc, valuesPrintDoc } from "./basics-output";
 import { blocksDoc, keywordsDoc, mainFunctionDoc, namesDoc, sourceFilesDoc, syntaxDoc } from "./basics-syntax";
+import { reuseNamesDoc } from "./basics-names";
+import { limitedTextDoc } from "./basics-strings-limit";
 import { changeDoc, constDoc, destructuringDoc, letDoc, moduleConstDoc, tupleAssignDoc, variablesDoc } from "./basics-variables";
 import { firstProgramDoc, homeDoc, smartDoc } from "./start";
 import { chainsDoc, classesDoc, extendDoc } from "./types-oop";
@@ -46,12 +48,12 @@ import {
   coresDoc, howFastDoc, nativeDoc, packedDoc, radixDoc, sizesDoc,
 } from "./speed";
 import {
-  channelsDoc, deadlockDoc, leakDoc, manyDoc, putTakeDoc, racesDoc, sendersDoc, taskFailsDoc, tasksDoc,
+  leakDoc, manyDoc, racesDoc, taskFailsDoc, tasksDoc,
 } from "./concurrency";
+import { channelsDoc, deadlockDoc, putTakeDoc, selectDoc, sendersDoc } from "./concurrency-channels";
 import { timeoutsDoc as taskTimeoutsDoc } from "./concurrency-timeouts";
 import { howTasksRunDoc, priorityDoc, turnsDoc } from "./concurrency-running";
-import { httpCallDoc, httpDoc, httpJsonDoc, httpServeDoc, httpSessionDoc, httpSocketsDoc } from "./networks-http";
-import { httpSafeDoc, httpServe3Doc } from "./networks-http-safe";
+import { httpLessons } from "./index-networks";
 import { quicDoc, socketOptionsDoc } from "./networks-quic";
 import { ipDoc, unixSocketsDoc } from "./networks-unix";
 import { streamsDoc } from "./collections-streams";
@@ -75,6 +77,7 @@ import { gpuDrawDoc } from "./speed-gpu-draw";
 import { gpuKernelsDoc } from "./speed-gpu-kernels";
 import { gpuFeaturesDoc } from "./speed-gpu-features";
 import { gpuGroupsDoc } from "./speed-gpu-groups";
+import { gpuGroupDoc, gpuTensorsDoc } from "./speed-gpu-tensors";
 import { gpuTexturesDoc } from "./speed-gpu-textures";
 import {
   capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, netNarrowDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
@@ -98,9 +101,10 @@ import {
   catchDoc, contextDoc, errorCatchAllDoc, errorsDoc, matchErrorsDoc, panicsDoc, panicsWhatDoc, stopsDoc, tryDoc,
 } from "./errors";
 import {
-  checkedDoc, contractsDoc, ensureDoc, exampleDoc, fakesDoc, fromTypesDoc, invariantDoc, ownValuesDoc, requireDoc,
+  contractsDoc, ensureDoc, exampleDoc, fakesDoc, fromTypesDoc, invariantDoc, ownValuesDoc,
   testingDoc,
 } from "./contracts";
+import { checkedDoc, contractPlacesDoc, requireDoc } from "./contracts-checked";
 import { testBlocksDoc } from "./testing-blocks";
 import { windowsInTestsDoc } from "./testing-windows";
 import { testsReachingCDoc } from "./testing-c";
@@ -184,6 +188,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/syntax/blocks-are-values": blocksDoc,
   "basics/syntax/names": namesDoc,
   "basics/syntax/keywords": keywordsDoc,
+  "basics/syntax/reusing-names": reuseNamesDoc,
   "basics/output": outputDoc,
   "basics/output/print": printDoc,
   "basics/output/how-values-print": valuesPrintDoc,
@@ -227,6 +232,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/strings/tidying-and-padding": tidyDoc,
   "basics/strings/strings-to-numbers": toNumbersDoc,
   "basics/strings/text-views-and-builders": textViewsDoc,
+  "basics/strings/text-with-a-limit": limitedTextDoc,
   "basics/math": mathDoc,
   "basics/math/math-functions": mathFunctionsDoc,
   "basics/math/constants": constantsDoc,
@@ -354,6 +360,7 @@ export const lessons: Record<string, LessonDoc> = {
   "errors/contracts/invariant": invariantDoc,
   "errors/contracts/example": exampleDoc,
   "errors/contracts/how-they-are-checked": checkedDoc,
+  "errors/contracts/where-contracts-go": contractPlacesDoc,
   "errors/testing": testingDoc,
   "errors/testing/tests-from-types": fromTypesDoc,
   "errors/testing/your-own-values": ownValuesDoc,
@@ -397,17 +404,12 @@ export const lessons: Record<string, LessonDoc> = {
   "speed/gpu/textures": gpuTexturesDoc,
   "speed/gpu/choosing-a-gpu": gpuChooseDoc,
   "speed/gpu/lists-kept-on-the-gpu": gpuKernelsDoc,
+  "speed/gpu/filtering-and-grouping": gpuGroupDoc,
+  "speed/gpu/tensors-on-the-gpu": gpuTensorsDoc,
   "speed/gpu/gpu-features": gpuFeaturesDoc,
   "speed/gpu/groups-in-unsafe-kernels": gpuGroupsDoc,
   "speed/gpu/use-cases": gpuUsesDoc,
-  "networks/http": httpDoc,
-  "networks/http/calling-an-api": httpCallDoc,
-  "networks/http/serving": httpServeDoc,
-  "networks/http/json-over-http": httpJsonDoc,
-  "networks/http/sessions": httpSessionDoc,
-  "networks/http/websockets-and-events": httpSocketsDoc,
-  "networks/http/safe-urls-and-headers": httpSafeDoc,
-  "networks/http/serving-http-3": httpServe3Doc,
+  ...httpLessons,
   "networks/sockets": socketsDoc,
   "networks/sockets/tcp": tcpDoc,
   "networks/sockets/udp": udpDoc,
@@ -430,6 +432,7 @@ export const lessons: Record<string, LessonDoc> = {
   "concurrency/channels/put-and-take": putTakeDoc,
   "concurrency/channels/many-senders": sendersDoc,
   "concurrency/channels/deadlocks": deadlockDoc,
+  "concurrency/waiting-on-several-channels": selectDoc,
   "concurrency/no-data-races": racesDoc,
   "concurrency/timeouts-and-cancellation": taskTimeoutsDoc,
   "concurrency/taking-turns": turnsDoc,

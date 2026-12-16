@@ -1,1 +1,1 @@
-error: a dict pattern is written with braces, as a dict is: `{"asha": a}` (spec 1.12)
+error: a dict pattern is written with braces, as a dict is: `{"anna": a}` (spec 1.12)

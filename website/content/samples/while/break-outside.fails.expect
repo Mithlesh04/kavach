@@ -1,0 +1,1 @@
+error: `break` is only for loops, and there is none around it (spec 4.6)

@@ -46,14 +46,15 @@ export const embedDoc: LessonDoc = {
       <Table header={what().header} rows={what().rows} />
       <P>
         All three are built in, in the prelude like <C>print</C> and <C>env</C>, so no <C>use</C> is needed. A
-        function of the program named <C>embed</C> hides the built-in one. A project with a few small files:
+        program can&apos;t declare a function named <C>embed</C> of its own:{" "}
+        <Link href="/docs/basics/syntax/reusing-names/">Reusing names</Link>. A project with a few small files:
       </P>
       <CodeBlock code={tree} file="shop/" lang="text" />
       <Files name="embed/shop" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><strong className="text-ink">Paths start at the package&apos;s root,</strong> the folder with its <C>kavach.toml</C>. So <C>&quot;assets/name.txt&quot;</C> means the same file from <C>src/main.kav</C> and from <C>src/ui/header.kav</C>. A file in no project reads from its own folder.</li>
         <li><C>embed_text</C> gives the file as it is, line ends kept: the blank line after the help text is the file&apos;s last line end.</li>
-        <li><C>embed_dir</C> reads the folder and its folders. Each key is the file&apos;s path inside the folder, with <C>/</C>, in the order of its text. Names that start with <C>.</C>, such as <C>.draft.svg</C>, are left out.</li>
+        <li><C>embed_dir</C> reads the folder and its folders. Each key is the file&apos;s path inside the folder, with <C>/</C>, in the order of its text. Names that start with <C>.</C>, such as <C>.draft.svg</C>, are left out. An empty folder gives <C>{"{:}"}</C>, the empty map.</li>
         <li><strong className="text-ink">No capability.</strong> Nothing is read when the program runs, so <C>title()</C> needs no <C>Fs</C>: a pure function and a contract may embed.</li>
       </ul>
       <CodeBlock code={assets.files[0].code} file="kavach.toml" lang="toml" />

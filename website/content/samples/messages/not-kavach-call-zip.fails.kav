@@ -1,0 +1,6 @@
+// Two lists are paired with `zip(xs, ys)`, as in Python.
+fn main() {
+    const names = ["Anna", "Liam"]
+    const ages = [31, 28]
+    print(zip(names, ages))
+}

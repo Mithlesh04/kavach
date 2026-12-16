@@ -1,0 +1,16 @@
+fn evens(numbers: Stream<Int>) -> Stream<Int> {
+    numbers.filter(n => n % 2 == 0)         // a step kept in a value
+}
+
+fn drinks() -> Stream<String> { ["soda", "tea"] }
+
+fn main() {
+    const kept = evens(1..=10)
+    print(kept.max() ?? 0)
+    print(drinks().join(", "))
+    print(drinks().contains("tea"), drinks().index_of("tea"))
+    print(evens(1..=4).flat_map(n => [n, n]).to_list())
+    for (place, drink) in drinks().enumerate() {
+        print(place, drink)
+    }
+}

@@ -1,0 +1,1 @@
+error: Kavach has no `parseInt`: write `Int(typed) catch 0`, as text may hold no number (spec 2.1)

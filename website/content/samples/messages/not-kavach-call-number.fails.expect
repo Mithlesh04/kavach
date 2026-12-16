@@ -1,0 +1,1 @@
+error: Kavach has no `Number`: write `Int(typed) catch 0`, or `Float(typed) catch 0.0`, as text may hold no number (spec 2.1)

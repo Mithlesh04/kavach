@@ -1,0 +1,6 @@
+https://app.example.com
+  preflight: 204, methods: GET, POST
+  GET: 200, may read: https://app.example.com
+https://other.example
+  preflight: 204, methods: none
+  GET: 200, may read: no

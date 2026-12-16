@@ -141,6 +141,13 @@ export const comparisonDoc: LessonDoc = {
           Brackets group: <C>(a == b) != (c == d)</C> works out each bracket first, then compares the two answers.
         </li>
       </ul>
+      <P>
+        One chain needs care. A <C>&lt;</C> after a name, closed by a <C>&gt;</C> right before a bracket, is a call with
+        a type argument, as in <C>ask&lt;Decision&gt;(…)</C>. So <C>low &lt; mid &gt; (high)</C> isn&apos;t two
+        comparisons. Leave the brackets out, or join two comparisons with <C>and</C>:
+      </P>
+      <Ex name="operators/angles-call.fails" />
+      <SrcRef file="tests/conformance/01-basics/a-value-between-angles-is-read-as-a-type-argument.kav" label="tested" />
       <H2>Contents, not places</H2>
       <P>
         <C>==</C> looks inside: two lists are equal when their items are, two dicts when their entries are, in any
@@ -283,12 +290,15 @@ export const precedenceDoc: LessonDoc = {
       </P>
       <Ex name="operators/try-catch-order" />
       <P>
-        So <C>count(&quot;x&quot;) + 1 catch 0</C> reads <C>(count(&quot;x&quot;) + 1) catch 0</C>. A{" "}
-        <C>catch</C> handles a call&apos;s own error, and the sum is not a call, so the compiler says <C>count</C>{" "}
-        is still not handled. Put brackets around the call and its <C>catch</C>, as above:
+        So <C>count(&quot;x&quot;) + 1 catch 0</C> reads <C>(count(&quot;x&quot;) + 1) catch 0</C>. When{" "}
+        <C>count</C> fails, the whole sum is <C>0</C>, not <C>1</C>. To use <C>0</C> for the call alone, put brackets
+        around the call and its <C>catch</C>, as above:
       </P>
-      <Ex name="operators/catch-loosest.fails" />
-      <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · precedence" />
+      <Ex name="operators/catch-loosest" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/01-basics/08-operators.md" label="spec 1.8 · precedence" />
+        <SrcRef file="tests/conformance/01-basics/catch-is-the-loosest-operator.kav" label="catch, tested" />
+      </div>
       <Note><C>kavach fmt</C> never removes parentheses that help a reader.</Note>
     </>
   ),

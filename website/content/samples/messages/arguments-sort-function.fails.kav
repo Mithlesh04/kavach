@@ -1,0 +1,5 @@
+// A list is sorted with a function, as if `sort` took a key.
+fn main() {
+    const names = ["Maria", "Omar"]
+    print(names.sort(n => n.len()))
+}

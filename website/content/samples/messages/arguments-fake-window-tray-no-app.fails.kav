@@ -1,0 +1,6 @@
+// A fake window is given something it doesn't take.
+use std.window
+
+test "a window closes" uses Window with Window = fake(clicks: []) {
+    assert true
+}

@@ -1,0 +1,7 @@
+// An `invariant` is written inside a function's body.
+fn half(n: Int) -> Int {
+    invariant n > 0
+    n / 2
+}
+
+print(half(4))

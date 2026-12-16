@@ -1,0 +1,1 @@
+error: Kavach has no `open`: write `try fs.read_text("names.txt")`, or `try fs.write_text("names.txt", text)`, with `use std.fs` (spec 14.3)

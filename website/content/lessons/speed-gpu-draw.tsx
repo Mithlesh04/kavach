@@ -59,7 +59,7 @@ export const gpuDrawDoc: LessonDoc = {
           A list a draw used stays in GPU memory while the program holds it. Drawn again unchanged, it sends nothing,
           and its indices aren&apos;t checked again: a mesh is sent at its first draw only. Setting some of its items,{" "}
           <C>ground[3] = c</C>, sends only those. With <C>KAVACH_PAR_LOG=1</C>, each list a draw sends is noted.{" "}
-          <SrcRef file="tools/cli/tests/gpu_kept.rs" line={130} symbol="an_unchanged_list_is_drawn_without_sending_it" label="tested" />
+          <SrcRef file="tools/cli/tests/gpu_kept.rs" line={174} symbol="an_unchanged_list_is_drawn_without_sending_it" label="tested" />
         </li>
       </ul>
       <H2>A value every pixel reads</H2>

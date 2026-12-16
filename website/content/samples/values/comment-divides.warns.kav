@@ -1,0 +1,5 @@
+fn main() {
+    const total = 7
+    const half = total // 2
+    print(half)
+}

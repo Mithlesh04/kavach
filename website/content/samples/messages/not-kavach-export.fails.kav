@@ -1,0 +1,8 @@
+// A function is offered to other files with `export`, as in JavaScript.
+export fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    print(total([2, 3]))
+}
