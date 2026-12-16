@@ -1,0 +1,24 @@
+// Item: record.json_names
+// Category: mix
+// About: A log line shows an event's fields by their own names, not their JSON names.
+// Spec: 2.12, 14.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.info, std.json.stringify
+// expect output: INFO Shipped(order_id: 7, kind: "gift")
+// expect output: {"orderId":7,"type":"gift"}
+
+use std.json
+use std.log
+
+type Shipped: LogEvent json camel {
+    order_id: Int
+    kind: String as "type"
+}
+
+fn main() {
+    const event = Shipped(order_id: 7, kind: "gift")
+    log.info(event)
+    print(json.stringify(event))
+}

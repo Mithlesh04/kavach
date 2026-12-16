@@ -1,0 +1,39 @@
+schema = 1
+item = "record.json_names"
+category = "misuse"
+about = "{what} would both be `{json}` in JSON, which is refused."
+spec = "2.12, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+expect_compile_error = true
+template = '''
+use std.json
+
+type Row{head} {
+    {first}
+    {second}       // error: duplicate
+}
+
+fn main() {
+    print(json.stringify(Row({values})))
+}
+'''
+fix = '''
+use std.json
+
+type Row{head} {
+    {first}
+    {fixed}
+}
+
+fn main() {
+    print(json.stringify(Row({values})))
+}
+'''
+columns = ["name", "what", "json", "head", "first", "second", "fixed", "values"]
+rows = [
+  ["as-a-camel-name", "A field json camel names and one named with `as`", "userId", " json camel", "user_id: Int", 'owner: Int as "userId"', 'owner: Int as "ownerId"', "user_id: 1, owner: 2"],
+  ["two-camel-names", "Two fields that differ only in how many `_` they have", "userId", " json camel", "user_id: Int", "user__id: Int", 'user__id: Int as "secondUserId"', "user_id: 1, user__id: 2"],
+  ["as-with-a-default", "Two fields named with `as`, one with a default", "id", "", 'user_id: Int as "id"', 'order_id: Int as "id" = 0', 'order_id: Int as "orderId" = 0', "user_id: 1"],
+]

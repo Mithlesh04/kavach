@@ -1,0 +1,46 @@
+// Item: task.cancel
+// Category: mix
+// About: A cancelled task cleans up as if each function it is in returned: the innermost call's values first, the last made first, and a call's parameters after its own.
+// Spec: 9.6, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, drop, channel, sender.put, receiver.take, std.time.sleep
+// Needs: clock
+// expect output: released row
+// expect output: released table
+// expect output: released copy
+// expect output: released backup
+// expect output: released database
+// expect output: cancelled
+
+use std.time
+
+type Lock: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn copy_rows(_copy: Lock, ready: Sender<Bool>) {
+    const _table = Lock(name: "table")
+    const _row = Lock(name: "row")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn back_up(ready: Sender<Bool>) {
+    const _database = Lock(name: "database")
+    const _backup = Lock(name: "backup")
+    copy_rows(Lock(name: "copy"), ready)
+}
+
+fn main() {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const job = spawn back_up(ready)
+    const _started = started.take()
+    job.cancel()
+    job.wait() catch _ => print("cancelled")
+}

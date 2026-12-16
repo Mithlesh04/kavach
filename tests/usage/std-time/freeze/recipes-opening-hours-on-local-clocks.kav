@@ -1,0 +1,25 @@
+// Item: std.time.freeze
+// Category: recipes
+// About: Code that reads the machine's clocks is tested as if it ran in two cities at one moment: the shop is open in Berlin and closed in New York.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, operator.compare, std.time.local_zone, std.time.now_ms
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn is_open() -> Bool {
+    const hour = time.local_zone().at(time.now_ms()).time.hour
+    9 <= hour < 18
+}
+
+test "ten in the morning in Berlin is four at night in New York" {
+    const at = 1_782_892_800_000                    // 2026-07-01 08:00 UTC
+    time.freeze(at, zone: time.Zone(name: "Europe/Berlin"))
+    assert is_open()
+    time.freeze(at, zone: time.Zone(name: "America/New_York"))
+    assert not is_open()
+}

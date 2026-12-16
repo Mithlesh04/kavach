@@ -11,6 +11,7 @@
 | [types-shapes.cases.toml](types-shapes.cases.toml) | types | positive, 7 rows | a record, a union, a list, a dict, a tuple, an optional, a list of records |
 | [types-scripted-answers.cases.toml](types-scripted-answers.cases.toml) | types | positive, values.toml rows | under `kavach test`, a scripted answer of each built-in type with a schema comes back as given (11.8) |
 | [types-scripted-shapes.cases.toml](types-scripted-shapes.cases.toml) | types | positive, 16 rows | scripted answers of floats, records (with a default, nested, a sized field, generic), a union with a payload, optionals, lists, dicts, a tuple |
+| [types-scripted-json-names.cases.toml](types-scripted-json-names.cases.toml) | types | positive, 2 rows | under `kavach test`, answers whose types have JSON names |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 7 rows | in a template, an argument, a list literal, another ask's handler, an `if` branch, a `match` arm, a loop body |
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the value with its `catch` feeds `upper`, `len`, `min`, `map` and `sum`, `split` |
 | [places.cases.toml](places.cases.toml) | places | positive, 9 rows | `main`, a function with `uses Ai`, a `pub` one, one that passes the error on, a lambda, a method, a task, an agent handler, a loop |

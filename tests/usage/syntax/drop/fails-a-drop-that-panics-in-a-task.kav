@@ -1,0 +1,38 @@
+// Item: drop
+// Category: fails
+// About: A drop that panics stops its task, as any panic does, and the values still waiting are dropped all the same.
+// Spec: 5.6, 6.1, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, panic, if
+// Only: interp
+// Stages: check, run
+// expect output: working
+// expect output: putting away the cup
+// expect output: putting away the glass
+// expect output: putting away the plate
+// expect output: the task stopped
+// expect output: main goes on
+
+type Held: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`putting away the {self.name}`)
+        if self.name == "glass" {
+            panic("the glass broke")
+        }
+    }
+}
+
+fn main() {
+    const job = spawn {
+        const _first = Held(name: "plate")
+        const _second = Held(name: "glass")
+        const _third = Held(name: "cup")
+        print("working")
+    }
+    job.wait() catch _ => print("the task stopped")
+    print("main goes on")
+}

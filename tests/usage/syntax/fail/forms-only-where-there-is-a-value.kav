@@ -1,0 +1,23 @@
+// Item: fail
+// Category: forms
+// About: A value that may be none is failed with inside `if let`, only where there is one.
+// Spec: 5.1, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, list.find, catch, for
+// expect output: all fine
+// expect output: late: pen
+
+fn check(notes: [String]) -> String ! Error {
+    if let late = notes.find(n => n.starts_with("late")) {
+        fail late
+    }
+    "all fine"
+}
+
+fn main() {
+    for notes in [["sent: pen"], ["sent: ink", "late: pen"]] {
+        print(check(notes) catch e => `{e}`)
+    }
+}

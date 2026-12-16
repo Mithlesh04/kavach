@@ -9,6 +9,7 @@
 | [forms-a-call-that-gives-nothing](forms-a-call-that-gives-nothing.kav) | forms | positive | context on a call with no value |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | plain text, a template with a parameter and with a call, a template over lines, an escape |
 | [types.cases.toml](types.cases.toml) | types | positive, 5 rows | an `Error` from a message, a variant with and without fields, a record |
+| [types-the-error-used-as-itself.cases.toml](types-the-error-used-as-itself.cases.toml) | types | positive, 4 rows | printed with its context, used as the original `Int`, list, record, union |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 8 rows | in an argument, a template, arithmetic, a `const`, an `if`, a `match` arm, a loop, a `return` |
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 3 rows | the value feeds `upper`, `split` and `len`, `map` and `join` |
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | context naming the line that failed |

@@ -1,0 +1,28 @@
+schema = 1
+item = "std.json.decode"
+category = "types"
+about = "decode<{type}> skips the field a User doesn't have."
+spec = "2.12, 2.2, 2.3, 2.7, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "record, try"
+template = '''
+use std.json
+
+type User {
+    id: Int
+}
+
+fn main() ! JsonError {
+    print(try json.decode<{type}>({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "text", "shown"]
+rows = [
+  ["a-list",         "[User]",         '`[\{"id": 1, "age": 30}, \{"id": 2}]`',  "[User(id: 1), User(id: 2)]"],
+  ["a-dict",         "{String: User}", '`\{"anna": \{"id": 1, "age": 30}}`',     '{"anna": User(id: 1)}'],
+  ["an-optional",    "User?",          '`\{"id": 1, "age": 30}`',                "User(id: 1)"],
+  ["a-tuple",        "(User, Int)",    '`[\{"id": 1, "age": 30}, 5]`',           "(User(id: 1), 5)"],
+  ["lists-in-a-dict", "{String: [User]}", '`\{"team": [\{"id": 1, "age": 30}]}`', '{"team": [User(id: 1)]}'],
+]

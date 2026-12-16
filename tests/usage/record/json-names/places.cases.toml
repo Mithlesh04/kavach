@@ -1,0 +1,38 @@
+schema = 1
+item = "record.json_names"
+category = "places"
+about = "A record with JSON names is written {where}, under those names."
+spec = "2.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, {uses}"
+template = '''
+use std.json
+
+type User json camel {
+    user_id: Int
+}
+
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ['{"userId":7}']
+columns = ["name", "where", "spec", "uses", "top", "body"]
+rows = [
+  ["a-module-constant", "from a module constant", "1.13", "module-constant", "const anna = User(user_id: 7)", "print(json.stringify(anna))"],
+  ["a-generic-function", "in a generic function", "2.9", "generics", '''fn written<T>(value: T) -> String {
+    json.stringify(value)
+}''', "print(written(User(user_id: 7)))"],
+  ["a-lambda", "in a lambda given to map", "3.3", "lambda, list.map, list.join", "const users = [User(user_id: 7)]", 'print(users.map(u => json.stringify(u)).join(", "))'],
+  ["a-match-arm", "in a match arm", "4.3", "match", "const found: User? = User(user_id: 7)", '''match found {
+        none => print("nobody"),
+        u => print(json.stringify(u)),
+    }'''],
+  ["a-task", "in a spawned task", "9.1", "spawn, task.wait, catch", '''fn written(u: User) -> String {
+    json.stringify(u)
+}''', '''const job = spawn written(User(user_id: 7))
+    print(job.wait() catch _ => "stopped")'''],
+]

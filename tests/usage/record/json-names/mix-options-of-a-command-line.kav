@@ -1,0 +1,22 @@
+// Item: record.json_names
+// Category: mix
+// About: cli.parse names a command's options by the fields' own names, while JSON has their JSON names.
+// Spec: 2.12, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.parse, std.json.stringify, try
+// args: --page-size 20
+// expect output: {"pageSize":20}
+
+use std.cli
+use std.json
+
+type Options json camel {
+    page_size: Int
+}
+
+fn main() ! Error {
+    const options = try cli.parse<Options>()
+    print(json.stringify(options))
+}

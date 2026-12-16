@@ -1,0 +1,18 @@
+// Item: std.time.today
+// Category: misuse
+// About: today takes no zone: it is the machine's date. The date in another zone is asked of that zone.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.now_ms, try
+// Fix:
+//     print(tokyo.at(time.now_ms()).date.iso())
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const tokyo = try time.zone("Asia/Tokyo")
+    print(time.today(tokyo).iso())       // error: arguments
+}

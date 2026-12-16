@@ -15,6 +15,7 @@ Unions people declare: enums, variants with fields, variants that carry a number
 | [declare-layout-defaults.matrix.toml](declare-layout-defaults.matrix.toml) | declare | pairwise | A variant field's default with `=` on either line: inside parentheses both go on (1.1) |
 | [convert.cases.toml](convert.cases.toml) | convert | 4 rows | To text and a template |
 | [convert-json.cases.toml](convert-json.cases.toml) | convert | 5 rows | To JSON: names, fields, values |
+| [convert-json-fields-left-over.cases.toml](convert-json-fields-left-over.cases.toml) | convert | 8 rows | From JSON into an inline union, with fields no member has |
 | [ops.cases.toml](ops.cases.toml) | ops | 6 rows | `==` and `!=` by variant and fields |
 | [ops-past.cases.toml](ops-past.cases.toml) | ops | 3 rows | Refused: no order and no arithmetic |
 | [all/](all/README.md) | `union.all` | 7 | Every variant of an enum, in written order |

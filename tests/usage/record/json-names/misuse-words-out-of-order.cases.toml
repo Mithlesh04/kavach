@@ -1,0 +1,36 @@
+schema = 1
+item = "record.json_names"
+category = "misuse"
+about = "{what} is refused: {rule}."
+spec = "2.12, 1.6, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{wrong}
+}
+
+fn main() {
+    print(Label(kind: "gift").kind)
+}
+'''
+fix = '''
+{right}
+}
+
+fn main() {
+    print(Label(kind: "gift").kind)
+}
+'''
+columns = ["name", "what", "rule", "wrong", "right"]
+rows = [
+  ["as-before-the-type", "A JSON name between a field's name and its type", "it goes after the type", '''type Label {
+    kind as "type": String       // error: syntax''', '''type Label {
+    kind: String as "type"'''],
+  ["camel-alone", "`camel` with no `json` before it", "the two words go together", '''type Label camel {       // error: syntax
+    kind: String''', '''type Label json camel {
+    kind: String'''],
+  ["json-camel-before-the-interface", "`json camel` before the type's interface", "it goes last, right before the `{`", '''type Label json camel: LogEvent {       // error: syntax
+    kind: String''', '''type Label: LogEvent json camel {
+    kind: String'''],
+]

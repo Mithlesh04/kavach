@@ -1,0 +1,56 @@
+schema = 1
+item = "record.json_names"
+category = "forms"
+about = "A field's JSON name written {how}: the value is written under that name and read back the same."
+spec = "2.12, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode, try"
+template = '''
+use std.json
+
+{decl}
+
+fn main() ! JsonError {
+    const user: {type} = {value}
+    const text = json.stringify(user)
+    print(text)
+    print((try json.decode<{type}>(text)) == user)
+}
+'''
+expect_output = ["{text}", "true"]
+columns = ["name", "how", "decl", "type", "value", "text"]
+rows = [
+  ["as-on-one-field", "with `as` on one field, the other keeping its own", '''type User {
+    user_id: Int as "userId"
+    city: String
+}''', "User", 'User(user_id: 7, city: "Lisbon")', '{"userId":7,"city":"Lisbon"}'],
+  ["as-before-a-default", "with `as` between the type and the default", '''type User {
+    user_id: Int
+    city: String as "town" = "Paris"
+}''', "User", "User(user_id: 7)", '{"user_id":7,"town":"Paris"}'],
+  ["as-on-a-field-left-out", "with `as` on a field that may be left out", '''type User {
+    user_id: Int
+    nick?: String as "nickName"
+}''', "User", "User(user_id: 7)", '{"user_id":7,"nickName":null}'],
+  ["as-on-an-optional-type", "with `as` after an optional type", '''type User {
+    user_id: Int
+    nick: String? as "nickName"
+}''', "User", 'User(user_id: 7, nick: "leo")', '{"user_id":7,"nickName":"leo"}'],
+  ["json-camel", "with `json camel` for every field", '''type User json camel {
+    user_id: Int
+    home_city: String
+}''', "User", 'User(user_id: 7, home_city: "Berlin")', '{"userId":7,"homeCity":"Berlin"}'],
+  ["as-wins-over-json-camel", "with `json camel`, and `as` on the field that has another name", '''type User json camel {
+    user_id: Int
+    home_city: String as "home-city"
+}''', "User", 'User(user_id: 7, home_city: "Berlin")', '{"userId":7,"home-city":"Berlin"}'],
+  ["as-keeps-the-own-name", "with `json camel`, and `as` giving one field its own name back", '''type User json camel {
+    user_id: Int
+    home_city: String as "home_city"
+}''', "User", 'User(user_id: 7, home_city: "Berlin")', '{"userId":7,"home_city":"Berlin"}'],
+  ["json-camel-after-type-parameters", "with `json camel` after a type parameter", '''type User<T> json camel {
+    user_id: T
+    home_city: String
+}''', "User<String>", 'User(user_id: "u7", home_city: "Berlin")', '{"userId":"u7","homeCity":"Berlin"}'],
+]

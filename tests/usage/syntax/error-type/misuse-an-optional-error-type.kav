@@ -1,0 +1,27 @@
+// Item: error-type
+// Category: misuse
+// About: An error type can't be optional, as `none` says that nothing failed; a function's result may be.
+// Spec: 5.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, operator.default
+// Fix:
+//     fn find_price(item: String) -> Int? ! String {
+//         if item.is_empty() {
+//             fail "no item given"
+//         }
+//         if item == "soda" { 250 } else { none }
+//     }
+// expect compile error
+
+fn find_price(item: String) -> Int ! String? {       // error: can-fail
+    if item.is_empty() {
+        fail "no item given"
+    }
+    250
+}
+
+fn main() {
+    print(find_price("soda") catch _ => 0)
+}

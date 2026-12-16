@@ -1,0 +1,41 @@
+// Item: spawn
+// Category: edges
+// About: A function that returns drops its block's values first, then cancels and waits for the task it left running, and drops its parameters last.
+// Spec: 9.2, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: drop, channel, sender.put, receiver.take, std.time.sleep
+// Needs: clock
+// expect output: put away the sign
+// expect output: put away the cook's apron
+// expect output: put away the key
+// expect output: closed
+
+use std.time
+
+type Held: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`put away the {self.name}`)
+    }
+}
+
+fn cook(ready: Sender<Bool>) {
+    const _apron = Held(name: "cook's apron")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn open_shop(_key: Held) {
+    const _sign = Held(name: "sign")
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _cooking = spawn cook(ready)
+    const _started = started.take()
+}
+
+fn main() {
+    open_shop(Held(name: "key"))
+    print("closed")
+}

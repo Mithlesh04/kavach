@@ -8,6 +8,7 @@ The cases give lists of `Bytes` where the `Stream<Bytes>` goes, so none needs fi
 |---|---|---|---|
 | [basic-count-the-items](basic-count-the-items.kav) | basic | positive | the items of an array in two pieces, counted |
 | [forms-unknown-ignored](forms-unknown-ignored.kav) | forms | positive | with `unknown: JsonUnknown.Ignore` |
+| [forms-unknown-refused](forms-unknown-refused.kav) | forms | positive | with `unknown: JsonUnknown.Refuse`, after the item before it |
 | n/a | layout | | one argument; line breaks change nothing |
 | n/a | inputs | | a list of `Bytes`, the one source a case can give without files or the network; a parameter is in places |
 | [types.cases.toml](types.cases.toml) | types | positive, 4 rows | items of `Int`, `String`, `Bool` and `[Int]` |
@@ -16,6 +17,7 @@ The cases give lists of `Bytes` where the `Stream<Bytes>` goes, so none needs fi
 | [places-function-taking-a-stream](places-function-taking-a-stream.kav) | places | positive | in a function that takes a `Stream<Bytes>` |
 | [mix-optional-fields-in-a-for-loop.cases.toml](mix-optional-fields-in-a-for-loop.cases.toml) | mix | positive, 3 rows | a `for` over the items, a default and an optional, a guarded `match` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an empty array, an item across pieces, one character a piece, a character split between pieces, white space |
+| [edges-items-with-more-fields](edges-items-with-more-fields.kav) | edges | positive | unknown fields skipped, one cut between pieces |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | a read that can fail must be handled |
 | [fails-bad-item-after-good-ones](fails-bad-item-after-good-ones.kav) | fails | failure | an item that isn't the type, after one that is |
 | [recipes-count-big-orders](recipes-count-big-orders.kav) | recipes | positive | the big orders of an array that arrives in pieces |

@@ -1,0 +1,24 @@
+// Item: record.json_names
+// Category: basic
+// About: json camel names a record's fields in camelCase in JSON, and `as` names one field; in code each field keeps its own name.
+// Spec: 2.12, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, try
+// expect output: Event(event_id: "ev_1", user_id: 42, kind: "paid")
+// expect output: {"eventId":"ev_1","userId":42,"type":"paid"}
+
+use std.json
+
+type Event json camel {
+    event_id: String
+    user_id: Int
+    kind: String as "type"
+}
+
+fn main() ! JsonError {
+    const e = try json.decode<Event>(`\{"eventId": "ev_1", "userId": 42, "type": "paid"}`)
+    print(e)
+    print(json.stringify(e))
+}

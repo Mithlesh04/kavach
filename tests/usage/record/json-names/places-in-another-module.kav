@@ -1,0 +1,28 @@
+// Item: record.json_names
+// Category: places
+// About: A public record keeps its JSON names where another module decodes and writes it.
+// Spec: 2.12, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, pub, use
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order json camel {
+//         pub order_id: Int
+//         pub kind: String as "type"
+//     }
+// expect output: 7 gift
+// expect output: {"orderId":7,"type":"gift"}
+
+use orders
+use std.json
+
+fn main() ! JsonError {
+    const o = try json.decode<orders.Order>(`\{"orderId": 7, "type": "gift"}`)
+    print(o.order_id, o.kind)
+    print(json.stringify(o))
+}

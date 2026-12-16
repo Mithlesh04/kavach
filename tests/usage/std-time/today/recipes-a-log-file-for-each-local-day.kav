@@ -1,0 +1,25 @@
+// Item: std.time.today
+// Category: recipes
+// About: A log file is named by the day on the person's clocks, so at two in the morning in Tokyo it is already the new day's file.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, template, std.time.freeze, std.time.sleep, std.time.Date.iso
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn log_file() -> String {
+    `orders-{time.today().iso()}.log`
+}
+
+test "a night shift in Tokyo" {
+    time.freeze(1_777_827_600_000, zone: time.Zone(name: "Asia/Tokyo"))     // 2026-05-04 02:00 in Tokyo
+    assert log_file() == "orders-2026-05-04.log"
+    time.sleep(21.hours)
+    assert log_file() == "orders-2026-05-04.log"
+    time.sleep(1.hours)
+    assert log_file() == "orders-2026-05-05.log"
+}

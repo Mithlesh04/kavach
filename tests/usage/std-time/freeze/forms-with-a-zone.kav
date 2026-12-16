@@ -1,0 +1,19 @@
+// Item: std.time.freeze
+// Category: forms
+// About: freeze takes the machine's zone as `zone:`, which local_zone and today then use; now stays in UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try, std.time.zone, std.time.local_zone, std.time.today
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "a machine in Lisbon in summer" {
+    time.freeze(1_782_863_999_999, zone: try time.zone("Europe/Lisbon"))     // 2026-06-30 23:59:59.999 UTC
+    assert time.local_zone().name == "Europe/Lisbon"
+    assert time.today().iso() == "2026-07-01"
+    assert time.now().iso() == "2026-06-30T23:59:59.999"
+}

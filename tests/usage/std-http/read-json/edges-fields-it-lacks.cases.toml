@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.read_json"
+category = "edges"
+about = "read_json skips a field the type doesn't have: {what}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "record, try"
+template = '''
+use std.http
+
+type Line {
+    item: String
+    qty: Int = 1
+}
+
+type Order {
+    id: Int
+    lines: [Line] = []
+}
+
+fn main() ! Error {
+    const request = Request(method: "POST", path: "/orders", headers: [], body: {body}.bytes())
+    print(try http.read_json<Order>(request))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "what", "body", "shown"]
+rows = [
+  ["beside-the-others",    "one in the body's object",                              '`\{"id": 7, "source": "app"}`',                                   "Order(id: 7, lines: [])"],
+  ["in-a-list",            "one in an item of a list",                              '`\{"id": 7, "lines": [\{"item": "soda", "cold": true}]}`',       'Order(id: 7, lines: [Line(item: "soda", qty: 1)])'],
+  ["a-misspelled-default", "a misspelled one, so the real field takes its default", '`\{"id": 7, "lines": [\{"item": "soda", "qyt": 3}]}`',           'Order(id: 7, lines: [Line(item: "soda", qty: 1)])'],
+]

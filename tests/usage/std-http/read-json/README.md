@@ -9,11 +9,14 @@
 | [nest-in-a-handler](nest-in-a-handler.kav) | nest | positive | Inside a handler with `catch` |
 | [chain-read-then-total](chain-read-then-total.kav) | chain | positive | A list read, mapped and summed |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Empty list and text, past ASCII, negative, `null` |
+| [edges-fields-it-lacks.cases.toml](edges-fields-it-lacks.cases.toml) | edges | positive, 3 rows | Unknown fields skipped: in the body's object, in a list, a misspelled one |
 | [misuse-result-without-try](misuse-result-without-try.kav) | misuse | negative | The result used without `try` |
+| [misuse-unknown-given](misuse-unknown-given.kav) | misuse | negative | `unknown:` is `json.decode`'s argument |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | Not JSON, empty, a number for a record |
 | [recipes-check-an-order-before-taking-it](recipes-check-an-order-before-taking-it.kav) | recipes | positive | An order read, checked and taken or refused |
 | [recipes-validate-a-signup](recipes-validate-a-signup.kav) | recipes | positive | Every problem with a signup listed: 201, 422 or 400 |
 | [recipes-tally-a-batch-of-orders](recipes-tally-a-batch-of-orders.kav) | recipes | positive | A list of orders tallied into a dict, answered as JSON |
+| [recipes-a-strict-endpoint-beside-a-lenient-one](recipes-a-strict-endpoint-beside-a-lenient-one.kav) | recipes | positive | One endpoint skips unknown fields, the other refuses them |
 | [conformance: http-json-shares-types](../../../conformance/14-standard-library/http-json-shares-types.kav) | basic | positive | Covered by conformance: in a served handler |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |

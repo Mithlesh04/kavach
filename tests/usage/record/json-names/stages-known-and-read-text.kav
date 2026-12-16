@@ -1,0 +1,27 @@
+// Item: record.json_names
+// Category: stages
+// About: Text written in the program and the same text read while running give equal records by their JSON names.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.io.read_line, module-constant, try
+// Stdin:
+//     {"userId": 7, "type": "guest"}
+// expect output: User(user_id: 7, kind: "guest") true
+
+use std.io
+use std.json
+
+type User json camel {
+    user_id: Int
+    kind: String as "type"
+}
+
+const written = `\{"userId": 7, "type": "guest"}`
+
+fn main() ! JsonError {
+    const known = try json.decode<User>(written)
+    const read = try json.decode<User>(io.read_line() ?? "")
+    print(read, known == read)
+}

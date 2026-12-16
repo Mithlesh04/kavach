@@ -1,0 +1,21 @@
+// Item: std.time.today
+// Category: edges
+// About: Where the clocks go back, a day lasts 25 hours: 24 hours after its midnight it is still today, and an hour later it is tomorrow.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try, std.time.freeze, std.time.zone, std.time.sleep, std.time.Date.iso
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "the night Berlin leaves summer time" {
+    time.freeze(1_792_879_200_000, zone: try time.zone("Europe/Berlin"))     // 2026-10-25 00:00 in Berlin
+    assert time.today().iso() == "2026-10-25"
+    time.sleep(24.hours)
+    assert time.today().iso() == "2026-10-25"
+    time.sleep(1.hours)
+    assert time.today().iso() == "2026-10-26"
+}

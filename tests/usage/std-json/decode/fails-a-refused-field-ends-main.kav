@@ -1,0 +1,21 @@
+// Item: std.json.decode
+// Category: fails
+// About: A refused field that main passes on with try ends the program with its problem on standard error and exit code 1.
+// Spec: 2.12, 5.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, try
+// expect stderr: error: Invalid(problems: [JsonProblem(path: "colour", expected: "no field of this name")])
+// expect exit: 1
+
+use std.json
+
+type Settings {
+    page_size: Int = 20
+}
+
+fn main() ! JsonError {
+    const settings = try json.decode<Settings>(`\{"colour": "red"}`, unknown: JsonUnknown.Refuse)
+    print(settings)
+}

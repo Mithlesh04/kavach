@@ -1,0 +1,65 @@
+schema = 1
+item = "record.json_names"
+category = "nest"
+about = "JSON names with {how}: each record is written and read by its own names only."
+spec = "2.12, 2.2, 2.3, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode, try"
+template = '''
+use std.json
+
+{decl}
+
+fn main() ! JsonError {
+    const value: {type} = {value}
+    const text = json.stringify(value)
+    print(text)
+    print((try json.decode<{type}>(text)) == value)
+}
+'''
+expect_output = ["{text}", "true"]
+columns = ["name", "how", "decl", "type", "value", "text"]
+rows = [
+  ["a-plain-record-in-a-camel-one", "a record without them inside a `json camel` one", '''type Place {
+    zip_code: String
+}
+
+type Person json camel {
+    home_place: Place
+}''', "Person", 'Person(home_place: Place(zip_code: "1000"))', '{"homePlace":{"zip_code":"1000"}}'],
+  ["a-camel-record-in-a-plain-one", "a `json camel` record inside one without", '''type Place json camel {
+    zip_code: String
+}
+
+type Person {
+    home_place: Place
+}''', "Person", 'Person(home_place: Place(zip_code: "1000"))', '{"home_place":{"zipCode":"1000"}}'],
+  ["a-dicts-keys", "a dict in a field, whose keys are data and stay as they are", '''type Shelf json camel {
+    items_left: {String: Int}
+}''', "Shelf", 'Shelf(items_left: {"blue_pen": 3})', '{"itemsLeft":{"blue_pen":3}}'],
+  ["records-in-a-list", "records in a list", '''type Line json camel {
+    unit_price: Int
+}''', "[Line]", "[Line(unit_price: 5), Line(unit_price: 8)]", '[{"unitPrice":5},{"unitPrice":8}]'],
+  ["records-in-a-dict", "records as a dict's values", '''type Line {
+    unit_price: Int as "price"
+}''', "{String: Line}", '{"red_ink": Line(unit_price: 5)}', '{"red_ink":{"price":5}}'],
+  ["a-record-in-a-tuple", "a record in a tuple", '''type Line json camel {
+    unit_price: Int
+}''', "(Line, Int)", "(Line(unit_price: 5), 2)", '[{"unitPrice":5},2]'],
+  ["an-optional-record", "an optional record in a field", '''type Place json camel {
+    zip_code: String
+}
+
+type Person json camel {
+    home_place: Place?
+    work_place: Place?
+}''', "Person", 'Person(home_place: Place(zip_code: "1000"), work_place: none)', '{"homePlace":{"zipCode":"1000"},"workPlace":null}'],
+  ["a-generic-record-in-itself", "a generic record whose argument is the same record", '''type Box<T> json camel {
+    first_item: T
+}''', "Box<Box<Int>>", "Box(first_item: Box(first_item: 5))", '{"firstItem":{"firstItem":5}}'],
+  ["a-record-that-holds-itself", "a tree of records", '''type Folder json camel {
+    folder_name: String
+    sub_folders: [Folder]
+}''', "Folder", 'Folder(folder_name: "a", sub_folders: [Folder(folder_name: "b", sub_folders: [])])', '{"folderName":"a","subFolders":[{"folderName":"b","subFolders":[]}]}'],
+]

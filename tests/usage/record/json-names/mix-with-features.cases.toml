@@ -1,0 +1,35 @@
+schema = 1
+item = "record.json_names"
+category = "mix"
+about = "With JSON names on a record, {what}."
+spec = "2.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.json
+
+type Event json camel {
+    user_id: Int
+    kind: String as "type" = "seen"
+}
+
+fn main() ! JsonError {
+    const events = try json.decode<[Event]>(`[\{"userId": 7, "type": "paid"}, \{"userId": 8}]`)
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "spec", "uses", "body", "out"]
+rows = [
+  ["destructured", "taking a value apart uses the fields' own names", "1.12", "destructuring, std.json.decode, list.index", "const {user_id, kind} = events[0]\n    print(user_id, kind)", "7 paid"],
+  ["matched", "a pattern uses the fields' own names", "4.3", "match, for, std.json.decode", '''for e in events {
+        match e {
+            Event(user_id, kind: "paid") => print(`{user_id} paid`),
+            Event(user_id, kind) => print(`{user_id}: {kind}`),
+        }
+    }''', "7 paid\n8: seen"],
+  ["sorted-and-mapped", "a lambda reads the fields by their own names", "14.2", "lambda, list.sort_by, list.map, std.json.decode", "print(events.sort_by(e => -e.user_id).map(e => e.kind))", '["seen", "paid"]'],
+  ["members", "members() lists the fields' own names", "14.32", "std.reflect.members, list.len, list.map, std.json.decode", "print(events.len(), Event.members().map(m => m.name))", '2 ["kind", "user_id"]'],
+  ["as-texts", "encode_texts gives the values, and the JSON names head them", "2.2", "std.json.encode_texts, std.json.of, json.object, dict.keys, operator.default, std.json.decode", "print((json.of(events[0]).object() ?? {:}).keys())\n    print(json.encode_texts(events[0]))", "[\"userId\", \"type\"]\n[\"7\", \"paid\"]"],
+]

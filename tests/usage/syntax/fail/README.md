@@ -17,11 +17,13 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty and Korean text, the smallest `Int`, the last round, after changes, the third of three checks |
 | [misuse-a-value-of-another-type](misuse-a-value-of-another-type.kav) | misuse | negative | fail of text in a function that fails with `AgeError` |
 | [misuse-no-error-type-in-the-signature](misuse-no-error-type-in-the-signature.kav) | misuse | negative | fail in a function without `! E` |
+| [misuse-a-value-that-may-be-none.cases.toml](misuse-a-value-that-may-be-none.cases.toml) | misuse | negative, 3 rows | `none`, a list's first item, a search's result |
 | [fails-reaches-main](fails-reaches-main.kav) | fails | failure | fail in `main`: `error: Bad(code: 3)` on standard error, exit code 1 |
 | [fails-passed-on-to-main](fails-passed-on-to-main.kav) | fails | failure | passed on to `main` with `try`: exit code 1, the next line never runs |
 | [recipes-check-a-sign-up-form](recipes-check-a-sign-up-form.kav) | recipes | positive | check sign-up forms and say why each is refused |
 | [fail-and-catch-default](../../../conformance/05-errors/fail-and-catch-default.kav) | basic | conformance | fail and a catch default |
 | [errors-can-be-any-type](../../../conformance/05-errors/errors-can-be-any-type.kav) | forms | conformance | fail with an `Int` or a `Float` |
+| [forms-only-where-there-is-a-value](forms-only-where-there-is-a-value.kav) | forms | positive | `if let` before fail, for a value that may be `none` |
 | [a-calls-catch-handles-only-its-own-error](../../../conformance/05-errors/a-calls-catch-handles-only-its-own-error.kav) | places | conformance | fail inside a catch handler |
 | [errors-are-not-failures](../../../conformance/11-testing/errors-are-not-failures.kav) | stages | conformance | under `kavach test`, a `fail` for a generated value is an expected result, not a failure |
 | n/a | layout | | made by the tool from other cases |

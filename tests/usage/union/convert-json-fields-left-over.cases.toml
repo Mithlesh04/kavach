@@ -1,0 +1,36 @@
+schema = 1
+item = "union"
+category = "convert"
+about = "JSON read into {type}: {what}."
+spec = "2.6, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "record, std.json.decode, try"
+template = '''
+use std.json
+
+type Id {
+    id: Int
+}
+
+type User {
+    id: Int
+    name: String
+}
+
+fn main() ! JsonError {
+    print(try json.decode<{type}>({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "type", "what", "text", "shown"]
+rows = [
+  ["every-field-fits",        "User | Id",         "the first member that has every field of the object is read",                   '`\{"id": 1, "name": "Anna"}`',                        'User(id: 1, name: "Anna")'],
+  ["a-field-missing",         "User | Id",         "a member whose field is missing doesn't fit, so the next one is read",          '`\{"id": 2}`',                                        "Id(id: 2)"],
+  ["left-over-in-both",       "Id | User",         "with a field left over in every member, the first that fits without it is read", '`\{"id": 3, "name": "Emma", "age": 40}`',             "Id(id: 3)"],
+  ["left-over-the-other-way", "User | Id",         "with a field left over in every member, the order written decides",             '`\{"id": 3, "name": "Emma", "age": 40}`',             'User(id: 3, name: "Emma")'],
+  ["each-value-of-a-dict",    "{String: Id | User}", "each value of a dict is read as the member it fits",                           '`\{"a": \{"id": 4, "name": "Liam"}, "b": \{"id": 5}}`', '{"a": User(id: 4, name: "Liam"), "b": Id(id: 5)}'],
+  ["none-fits-but-json",      "Json | Id | User",  "a Json member takes what no other fits, wherever it is written",                '`\{"name": "Maria"}`',                                '{"name":"Maria"}'],
+  ["before-json",             "Json | Id | User",  "a member that fits comes before a Json one",                                    '`\{"id": 6, "name": "Omar"}`',                        'User(id: 6, name: "Omar")'],
+  ["null-for-none",           "Id | User | none",  "null is none",                                                                  '"null"',                                              "none"],
+]

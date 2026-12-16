@@ -15,6 +15,7 @@
 | [mix-events-by-kind](mix-events-by-kind.kav) | mix | positive | in a for loop, with a match that picks the type |
 | [mix-generic-total-with-a-bound.cases.toml](mix-generic-total-with-a-bound.cases.toml) | mix | positive, 5 rows | in a generic function with a `Number` bound, as `Int`, `Decimal` and `Float` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | `null`, empty array and object, `Json` itself, Unicode, an exponent |
+| [edges-a-part-with-more-fields](edges-a-part-with-more-fields.kav) | edges | positive | unknown fields skipped in a list's objects |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error must be handled |
 | [fails-missing-part-reads-null](fails-missing-part-reads-null.kav) | fails | failure | a key the document lacks is `Null`, which no record is |
 | [conformance: json-decode-refuses-null-in-a-field-with-a-default](../../../conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav) | fails | conformance | `null` is not a missing field |

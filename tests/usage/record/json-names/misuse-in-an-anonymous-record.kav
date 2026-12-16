@@ -1,0 +1,33 @@
+// Item: record.json_names
+// Category: misuse
+// About: An anonymous record has no other names in JSON; declare a type to give them.
+// Spec: 2.12, 2.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, anonymous-record
+// Fix:
+//     use std.json
+//
+//     type Login {
+//         user_id: Int as "userId"
+//     }
+//
+//     fn body(login: Login) -> String {
+//         json.stringify(login)
+//     }
+//
+//     fn main() {
+//         print(body(Login(user_id: 7)))
+//     }
+// expect compile error
+
+use std.json
+
+fn body(login: (user_id: Int as "userId")) -> String {       // error: syntax
+    json.stringify(login)
+}
+
+fn main() {
+    print(body((user_id: 7)))
+}

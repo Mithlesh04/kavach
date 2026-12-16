@@ -1,0 +1,21 @@
+// Item: std.time.today
+// Category: mix
+// About: today is the date on the machine's clocks; the date in UTC and in another zone are asked for by name, and can be another day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try, std.time.freeze, std.time.zone, std.time.local_zone, std.time.now_ms
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "three places at one moment" {
+    time.freeze(1_777_827_600_000, zone: try time.zone("Europe/Berlin"))     // 2026-05-03 17:00 UTC
+    const tokyo = try time.zone("Asia/Tokyo")
+    assert time.today().iso() == "2026-05-03"
+    assert time.now().date.iso() == "2026-05-03"
+    assert tokyo.at(time.now_ms()).date.iso() == "2026-05-04"
+    assert time.local_zone().at(time.now_ms()).iso() == "2026-05-03T19:00:00"
+}

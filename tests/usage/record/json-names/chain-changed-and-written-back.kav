@@ -1,0 +1,21 @@
+// Item: record.json_names
+// Category: chain
+// About: JSON is decoded, one field changed by its own name with `with`, and the record written back under its JSON names, in one chain.
+// Spec: 2.12, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, with, try
+// expect output: {"userId":7,"homeCity":"Lisbon"}
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    home_city: String
+}
+
+fn main() ! JsonError {
+    const body = `\{"userId": 7, "homeCity": "Paris"}`
+    print(json.stringify((try json.decode<User>(body)) with { home_city: "Lisbon" }))
+}

@@ -21,4 +21,5 @@
 | [recipes-rows-of-a-query](recipes-rows-of-a-query.kav) | recipes | positive | the rows of a query made into records and summed |
 | [recipes-users-from-database-rows](recipes-users-from-database-rows.kav) | recipes | positive | database rows made into users, broken rows reported |
 | [recipes-settings-table](recipes-settings-table.kav) | recipes | positive | a settings table read into a record with defaults |
+| [recipes-more-columns-than-fields](recipes-more-columns-than-fields.kav) | recipes | positive | a query's rows, with columns the record lacks |
 | n/a | stages | | only `T` is checked while compiling; the names and values are read while running, whether written in the code or not |

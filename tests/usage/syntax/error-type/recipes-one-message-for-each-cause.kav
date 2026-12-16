@@ -1,0 +1,46 @@
+// Item: error-type
+// Category: recipes
+// About: A loader fails with a union of two error types, main's helper passes it on as an Error with context, and a match still finds which error it was.
+// Spec: 5.5, 5.2, 5.7, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, fail, try, context, catch, match, for
+// expect output: loaded 3
+// expect output: create menu.txt first
+// expect output: fix line 2 of broken.txt
+// expect output: loading big.txt: too large
+
+type FileError = Missing(path: String)
+type MenuError = Broken(line: Int)
+type LoadError = FileError | MenuError | String
+
+fn load(path: String) -> Int ! LoadError {
+    match path {
+        "menu.txt" => fail FileError.Missing(path: path),
+        "broken.txt" => fail MenuError.Broken(line: 2),
+        "big.txt" => fail "too large",
+        _ => 3,
+    }
+}
+
+fn load_named(path: String) -> Int ! Error {
+    try load(path) context `loading {path}`
+}
+
+fn report(path: String) -> String {
+    const count = load_named(path) catch e => {
+        return match e {
+            FileError.Missing(path: missing) => `create {missing} first`,
+            MenuError.Broken(line) => `fix line {line} of {path}`,
+            _ => `{e}`,
+        }
+    }
+    `loaded {count}`
+}
+
+fn main() {
+    for path in ["prices.txt", "menu.txt", "broken.txt", "big.txt"] {
+        print(report(path))
+    }
+}

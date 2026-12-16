@@ -1,0 +1,38 @@
+// Item: task.cancel
+// Category: edges
+// About: A cancelled task's drop runs to its end, also when it waits: the cancel doesn't cut the wait short.
+// Spec: 9.6, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, drop, channel, sender.put, receiver.take, std.time.sleep
+// Needs: clock
+// expect output: saving the draft
+// expect output: draft saved
+// expect output: editor closed
+
+use std.time
+
+type Draft: Drop {
+    title: String
+
+    fn drop(self) {
+        print(`saving the {self.title}`)
+        time.sleep(5.ms)
+        print(`{self.title} saved`)
+    }
+}
+
+fn edit(ready: Sender<Bool>) {
+    const _draft = Draft(title: "draft")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn main() {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const editing = spawn edit(ready)
+    const _started = started.take()
+    editing.cancel()
+    editing.wait() catch _ => print("editor closed")
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "ask"
+category = "types"
+about = "Under kavach test, a scripted answer whose type has JSON names ({what}) fits its ask and is read by the fields' own names."
+spec = "8.4, 2.12, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, try, record.json_names"
+stages = "test"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+{decl}
+
+const given: {type} = {value}
+
+test "an answer with JSON names" uses Ai with Ai = fake(answers: [given]) {
+    const answer = try ask<{type}>("Answer in this shape.", model: offline())
+    assert answer == given
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["name", "what", "decl", "type", "value", "check"]
+rows = [
+  ["a-nested-record", "one inside another", '''type Place json camel {
+    street_name: String
+}
+
+type Delivery json camel {
+    order_id: Int
+    kind: String as "type"
+    home_place: Place
+}''', "Delivery", 'Delivery(order_id: 7, kind: "gift", home_place: Place(street_name: "Main Street"))', 'answer.home_place.street_name == "Main Street"'],
+  ["a-list", "in a list", '''type Tag {
+    label_text: String as "label"
+}''', "[Tag]", '[Tag(label_text: "new"), Tag(label_text: "sale")]', 'answer[1].label_text == "sale"'],
+]

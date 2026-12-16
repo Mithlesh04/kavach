@@ -1,0 +1,38 @@
+schema = 1
+item = "record.json_names"
+category = "inputs"
+about = "A JSON name may be {what}: the field is written and read under exactly that text."
+spec = "2.12, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode, try"
+template = '''
+use std.json
+
+type Row {
+    value: Int as "{json}"
+}
+
+fn main() ! JsonError {
+    const text = json.stringify(Row(value: 1))
+    print(text)
+    print(try json.decode<Row>(text))
+}
+'''
+expect_output = ['{"{json}":1}', "Row(value: 1)"]
+columns = ["name", "what", "json"]
+rows = [
+  ["one-letter",          "one letter",                          "v"],
+  ["a-keyword",           "a Kavach keyword",                    "match"],
+  ["all-capitals",        "all capitals",                        "ID"],
+  ["capitals-at-the-end", "a name with several capitals",        "valueURL"],
+  ["starts-with-a-digit", "a name that starts with a digit",     "1st"],
+  ["an-at-sign",          "a name with `@`, as linked data has", "@value"],
+  ["a-dollar-sign",       "a name with `$`, as JSON Schema has", "$ref"],
+  ["a-dot",               "a name with a dot, one key and not a path", "total.value"],
+  ["spaces",              "a name with a space in it",           "first value"],
+  ["only-a-space",        "a space alone, which is not empty",   " "],
+  ["an-accent",           "a word with accents",                 "été"],
+  ["another-script",      "a name in another script",            "日本語"],
+  ["words-of-json",       "a word JSON uses as a value",         "null"],
+]

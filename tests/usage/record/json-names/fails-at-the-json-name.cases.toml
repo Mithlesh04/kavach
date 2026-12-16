@@ -1,0 +1,47 @@
+schema = 1
+item = "record.json_names"
+category = "fails"
+about = "Decoding by JSON names fails at the name the data has: {what}."
+spec = "2.12, 5.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.decode, catch, match, for, return"
+template = '''
+use std.json
+
+type Line json camel {
+    unit_price: Int
+}
+
+type Order json camel {
+    order_id: Int
+    all_lines: [Line] = []
+    first_line?: Line
+}
+
+fn main() {
+    const order = json.decode<Order>({text}) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`at "{{p.path}}"`)
+                }
+            }
+            JsonError.DuplicateKey(key) => print(`twice: {{key}}`)
+            _ => print(e)
+        }
+        return
+    }
+    print(order.order_id, order.all_lines.len(), order.first_line)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "text", "out"]
+rows = [
+  ["a-nested-field",             "a text where a nested field is a number",         '`\{"orderId": 1, "firstLine": \{"unitPrice": "5"}}`',                      'at "firstLine.unitPrice"'],
+  ["a-field-in-a-list",          "a fraction in the second item of a list",         '`\{"orderId": 1, "allLines": [\{"unitPrice": 5}, \{"unitPrice": 2.5}]}`',   'at "allLines[1].unitPrice"'],
+  ["a-missing-nested-field",     "a nested object without its field",               '`\{"orderId": 1, "firstLine": \{}}`',                                       'at "firstLine"'],
+  ["the-fields-own-name",        "data with the field's own name, which is another name", '`\{"order_id": 1}`',                                                   'at ""'],
+  ["two-problems",               "two wrong fields, each at its name",              '`\{"orderId": "a", "allLines": 3}`',                                        "at \"orderId\"\nat \"allLines\""],
+  ["a-name-given-twice",         "one JSON name twice in the data",                 '`\{"orderId": 1, "orderId": 2}`',                                           "twice: orderId"],
+]

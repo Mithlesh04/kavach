@@ -1,0 +1,31 @@
+// Item: std.time.today
+// Category: stages
+// About: Run, today is the date in the zone TZ names; under kavach test, on a frozen clock given no zone, it is the date in UTC.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, operator.compare, operator.logic, std.time.local_zone, std.time.now_ms, std.time.freeze
+// Env: TZ=Pacific/Kiritimati
+// Needs: clock
+// expect output: true
+// expect test pass
+
+use std.time
+
+fn local_date() -> time.Date {
+    time.local_zone().at(time.now_ms()).date
+}
+
+fn main() {
+    // Asked before and after, as midnight may pass in between.
+    const before = local_date()
+    const today = time.today()
+    const after = local_date()
+    print(today == before or today == after)
+}
+
+test "the zone TZ names isn't used" {
+    time.freeze(1_767_175_200_000)     // 2025-12-31 10:00 UTC, 2026-01-01 in Kiritimati
+    assert time.today().iso() == "2025-12-31"
+}

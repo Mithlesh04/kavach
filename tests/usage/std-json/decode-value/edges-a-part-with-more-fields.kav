@@ -1,0 +1,20 @@
+// Item: std.json.decode_value
+// Category: edges
+// About: decode_value skips fields the type doesn't have, also in the objects of a list.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.index, try
+// expect output: [User(name: "Anna"), User(name: "Liam")]
+
+use std.json
+
+type User {
+    name: String
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"users": [\{"name": "Anna", "age": 30}, \{"id": 2, "name": "Liam"}], "total": 2}`)
+    print(try json.decode_value<[User]>(doc["users"]))
+}

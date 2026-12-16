@@ -1,0 +1,42 @@
+// Item: record.json_names
+// Category: recipes
+// About: A webhook's handler reads a payment event by its JSON names and answers with a record that has JSON names too.
+// Spec: 2.12, 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.read_json, std.http.json_response, std.http.text, std.json.of, catch, for, operator.default
+// expect output: 200 {"eventId":"ev_1","wasHandled":true}
+// expect output: 200 {"eventId":"ev_2","wasHandled":false}
+// expect output: 400 not an event
+
+use std.http
+use std.json
+
+type Event json camel {
+    event_id: String
+    kind: String as "type"
+}
+
+type Receipt json camel {
+    event_id: String
+    was_handled: Bool
+}
+
+fn on_event(r: Request) -> Response {
+    const e = http.read_json<Event>(r) catch _ => return http.text(400, "not an event")
+    const receipt = Receipt(event_id: e.event_id, was_handled: e.kind == "payment.paid")
+    http.json_response(200, json.of(receipt))
+}
+
+fn main() {
+    const bodies = [
+        `\{"eventId": "ev_1", "type": "payment.paid"}`,
+        `\{"eventId": "ev_2", "type": "payment.seen"}`,
+        `\{"event_id": "ev_3", "kind": "payment.paid"}`,
+    ]
+    for body in bodies {
+        const answer = on_event(Request(method: "POST", path: "/events", headers: [], body: body.bytes()))
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

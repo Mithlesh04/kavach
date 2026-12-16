@@ -1,0 +1,58 @@
+// Item: std.http.read_json
+// Category: recipes
+// About: One endpoint takes orders from apps of any age and skips what it doesn't know; the one for prices refuses a body with a misspelled field.
+// Spec: 14.11, 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.json.decode, match, catch, list.map, list.join, for, return, operator.default
+// expect output: 200 took 2 x soda
+// expect output: 200 soda costs 250 cents
+// expect output: 400 not known: currancy
+
+use std.http
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+type Price {
+    item: String
+    cents: Int
+    currency: String = "EUR"
+}
+
+fn take_order(r: Request) -> Response {
+    const order = http.read_json<Order>(r) catch _ => return http.text(400, "not an order")
+    http.text(200, `took {order.qty} x {order.item}`)
+}
+
+fn set_price(r: Request) -> Response {
+    match json.decode<Price>(r.body.text() ?? "", unknown: JsonUnknown.Refuse) {
+        ok(price) => http.text(200, `{price.item} costs {price.cents} cents`),
+        err(JsonError.Invalid(problems)) => http.text(400, `not known: {problems.map(p => p.path).join(", ")}`),
+        err(_) => http.text(400, "not JSON"),
+    }
+}
+
+fn handle(r: Request) -> Response {
+    match r.path {
+        "/orders" => take_order(r),
+        "/prices" => set_price(r),
+        _ => http.text(404, "nothing here"),
+    }
+}
+
+fn main() {
+    const sent = [
+        ("/orders", `\{"item": "soda", "qty": 2, "app_version": "9.1"}`),
+        ("/prices", `\{"item": "soda", "cents": 250}`),
+        ("/prices", `\{"item": "soda", "cents": 250, "currancy": "USD"}`),
+    ]
+    for (path, body) in sent {
+        const answer = handle(Request(method: "POST", path: path, headers: [], body: body.bytes()))
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

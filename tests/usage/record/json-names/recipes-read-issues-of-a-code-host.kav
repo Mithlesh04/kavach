@@ -1,0 +1,44 @@
+// Item: record.json_names
+// Category: recipes
+// About: List the open bugs from a code host's answer, whose names are camelCase and one of them a keyword.
+// Spec: 2.12, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, list.filter, for, if let, try
+// expect output: #12 Crash on start, opened by anna for liam
+// expect output: #15 Wrong total, opened by kenji
+
+use std.json
+
+type Person {
+    login: String
+}
+
+type Issue json camel {
+    number: Int
+    title: String
+    kind: String as "type"
+    opened_by: Person
+    assigned_to?: Person
+    is_open: Bool
+}
+
+const answer = `[
+    \{"number": 12, "title": "Crash on start", "type": "bug", "openedBy": \{"login": "anna"}, "assignedTo": \{"login": "liam"}, "isOpen": true},
+    \{"number": 13, "title": "Add a dark theme", "type": "feature", "openedBy": \{"login": "maria"}, "isOpen": true},
+    \{"number": 14, "title": "Typo", "type": "bug", "openedBy": \{"login": "omar"}, "isOpen": false},
+    \{"number": 15, "title": "Wrong total", "type": "bug", "openedBy": \{"login": "kenji"}, "assignedTo": null, "isOpen": true}
+]`
+
+fn main() ! JsonError {
+    const issues = try json.decode<[Issue]>(answer)
+    for i in issues.filter(issue => issue.is_open and issue.kind == "bug") {
+        const line = `#{i.number} {i.title}, opened by {i.opened_by.login}`
+        if let person = i.assigned_to {
+            print(`{line} for {person.login}`)
+        } else {
+            print(line)
+        }
+    }
+}

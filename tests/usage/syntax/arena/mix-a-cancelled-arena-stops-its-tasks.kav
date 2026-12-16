@@ -1,0 +1,31 @@
+// Item: arena
+// Category: mix
+// About: An arena waits for the tasks spawned in it, but when its own task is cancelled they are cancelled too, not waited for.
+// Spec: 9.6, 6.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.cancel, task.wait, catch, channel, sender.put, receiver.take, std.time.sleep
+// Needs: clock
+// expect output: stopped
+
+use std.time
+
+fn index_page(ready: Sender<Bool>) {
+    ready.put(true)
+    time.sleep(1.hours)
+    print("page indexed")
+}
+
+fn main() {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const indexing = spawn {
+        arena {
+            const _page = spawn index_page(ready)
+        }
+        print("all pages indexed")
+    }
+    const _started = started.take()
+    indexing.cancel()
+    indexing.wait() catch _ => print("stopped")
+}

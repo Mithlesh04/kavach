@@ -1,0 +1,37 @@
+schema = 1
+item = "record.json_names"
+category = "edges"
+about = "json camel names the field {field} `{json}`: {why}."
+spec = "2.12, 1.5"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode, try"
+template = '''
+use std.json
+
+type Row json camel {
+    {field}: Int
+}
+
+fn main() ! JsonError {
+    const text = json.stringify(Row({field}: 1))
+    print(text)
+    print(try json.decode<Row>(text))
+}
+'''
+expect_output = ['{"{json}":1}', "Row({field}: 1)"]
+columns = ["field", "json", "why"]
+rows = [
+  ["x",            "x",          "one letter has nothing to change"],
+  ["a_b",          "aB",         "each part is one letter"],
+  ["x_y_z",        "xYZ",        "every part after the first starts with a capital"],
+  ["utf_8_text",   "utf8Text",   "a digit has no capital, the letter after the next `_` has"],
+  ["v2_1",         "v21",        "a digit on both sides of the `_`"],
+  ["a___b",        "aB",         "a run of three `_` counts as one"],
+  ["_user_id",     "_userId",    "the `_` at the start stays, the one between two parts goes"],
+  ["user_id_",     "userId_",    "the `_` at the end stays, the one between two parts goes"],
+  ["größe_über",   "größeÜber",  "a letter with a mark has a capital too"],
+  ["имя_автора",   "имяАвтора",  "Cyrillic has capitals"],
+  ["αρχή_τέλος",   "αρχήΤέλος",  "Greek has capitals"],
+  ["日本_語",       "日本語",      "a script with no capitals only loses the `_`"],
+]

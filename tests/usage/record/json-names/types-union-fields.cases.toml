@@ -1,0 +1,37 @@
+schema = 1
+item = "record.json_names"
+category = "types"
+about = "A union's JSON names: {how}, written and read back the same."
+spec = "2.12, 2.6"
+since = "1.0.0"
+source = "ai"
+uses = "union, std.json.stringify, std.json.decode, try"
+template = '''
+use std.json
+
+{decl}
+
+fn main() ! JsonError {
+    const value: {type} = {value}
+    const text = json.stringify(value)
+    print(text)
+    print((try json.decode<{type}>(text)) == value)
+}
+'''
+expect_output = ["{text}", "true"]
+columns = ["name", "how", "decl", "type", "value", "text"]
+rows = [
+  ["one-name-in-two-variants", "two variants may each have a field of the same name", '''type Move = Left(steps_left: Int as "steps") | Right(steps_right: Int as "steps")''', "[Move]", "[Move.Left(steps_left: 1), Move.Right(steps_right: 2)]", '[{"Left":{"steps":1}},{"Right":{"steps":2}}]'],
+  ["a-variants-default", "`as` goes before a variant field's default", '''type Step = Paid(order_id: Int as "orderId", pay_method: String as "payMethod" = "card") | Waiting''', "Step", "Step.Paid(order_id: 7)", '{"Paid":{"orderId":7,"payMethod":"card"}}'],
+  ["a-variants-optional", "`as` goes after a variant field's optional type", '''type Step = Sent(tracking_id: String? as "trackingId") | Waiting''', "Step", "Step.Sent(tracking_id: none)", '{"Sent":{"trackingId":null}}'],
+  ["a-record-in-a-variant", "a `json camel` record in a variant keeps its names", '''type Order json camel {
+    order_id: Int
+}
+
+type Step = Placed(first_order: Order as "order") | Waiting''', "Step", "Step.Placed(first_order: Order(order_id: 7))", '{"Placed":{"order":{"orderId":7}}}'],
+  ["camel-stops-at-a-union", "`json camel` on a record doesn't reach the fields of a union inside it", '''type Step = Paid(order_id: Int) | Waiting
+
+type Log json camel {
+    last_step: Step
+}''', "Log", "Log(last_step: Step.Paid(order_id: 7))", '{"lastStep":{"Paid":{"order_id":7}}}'],
+]

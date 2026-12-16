@@ -12,6 +12,7 @@ A type that implements `Drop` has `fn drop(self)`, its cleanup. A value of such 
 | [edges-a-thousand-in-a-loop](edges-a-thousand-in-a-loop.kav) | edges | positive | 1 000 values, each dropped at the end of its round |
 | [misuse-no-drop-method](misuse-no-drop-method.kav) | misuse | negative | `: Drop` without `fn drop(self)` |
 | [fails-a-panic-in-main-runs-no-drop](fails-a-panic-in-main-runs-no-drop.kav) | fails | failure | a panic in `main` ends the program before any `drop` |
+| [fails-a-drop-that-panics-in-a-task](fails-a-drop-that-panics-in-a-task.kav) | fails | failure | a `drop` that panics stops its task; the others still run |
 | [recipes-sections-of-a-job](recipes-sections-of-a-job.kav) | recipes | positive | a job's sections print where they begin and end |
 | [types: conformance](../../../conformance/06-memory/README.md) | types | conformance | a generic type and a union that implement `Drop`: [drop-runs-for-generic-types](../../../conformance/06-memory/drop-runs-for-generic-types.kav), [drop-runs-for-unions](../../../conformance/06-memory/drop-runs-for-unions.kav), linked, not copied |
 | n/a | layout | | made by the tool from the cases above |

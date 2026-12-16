@@ -1,0 +1,29 @@
+// Item: record.json_names
+// Category: recipes
+// About: Write a product as linked data for a search engine, whose names start with `@`.
+// Spec: 2.12, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, record
+// expect output: {"@context":"https://schema.org","@type":"Product","name":"Blue pen","offers":{"@type":"Offer","price":"2.50","priceCurrency":"EUR"}}
+
+use std.json
+
+type Offer json camel {
+    kind: String as "@type" = "Offer"
+    price: String
+    price_currency: String = "EUR"
+}
+
+type Product {
+    context: String as "@context" = "https://schema.org"
+    kind: String as "@type" = "Product"
+    name: String
+    offers: Offer
+}
+
+fn main() {
+    const pen = Product(name: "Blue pen", offers: Offer(price: "2.50"))
+    print(json.stringify(pen))
+}

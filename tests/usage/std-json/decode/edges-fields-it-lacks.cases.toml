@@ -1,0 +1,39 @@
+schema = 1
+item = "std.json.decode"
+category = "edges"
+about = "decode skips a field the type doesn't have: {what}."
+spec = "2.12, 2.4, 2.6"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, try"
+template = '''
+use std.json
+
+type Item {
+    id: Int
+    size: String = "small"
+}
+
+type Payment = Cash | Card(last4: String)
+
+type Order {
+    item: Item
+    payment: Payment = Payment.Cash
+}
+
+fn main() ! JsonError {
+    print(try json.decode<Order>({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "what", "text", "shown"]
+rows = [
+  ["beside-the-others",      "one beside the others",                               '`\{"item": \{"id": 1}, "note": "gift"}`',                                             'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["first-in-the-object",    "one that comes first",                                '`\{"version": 2, "item": \{"id": 1}}`',                                              'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["in-a-nested-record",     "one in a nested record",                              '`\{"item": \{"id": 1, "hot": true}}`',                                               'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["in-a-variant",           "one beside a variant's fields",                       '`\{"item": \{"id": 1}, "payment": \{"Card": \{"last4": "4242", "bank": "North"}}}`', 'Order(item: Item(id: 1, size: "small"), payment: Card(last4: "4242"))'],
+  ["a-null",                 "one set to null",                                     '`\{"item": \{"id": 1}, "coupon": null}`',                                            'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["a-whole-document",       "one that holds lists and objects",                    '`\{"item": \{"id": 1}, "history": [1, \{"a": [null, 2.5]}]}`',                       'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["a-misspelled-default",   "a misspelled one, so the real field takes its default", '`\{"item": \{"id": 1, "sise": "large"}}`',                                          'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+  ["in-other-capitals",      "one whose name differs only in capitals",             '`\{"item": \{"id": 1, "ID": 5}}`',                                                   'Order(item: Item(id: 1, size: "small"), payment: Cash)'],
+]

@@ -1,0 +1,29 @@
+// Item: std.json.decode_fields
+// Category: recipes
+// About: A query gives every column of a table; each row is read into a record with only the fields the report needs.
+// Spec: 2.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of, for, record, try
+// expect output: pen: 12
+// expect output: ink: 0
+
+use std.json
+
+type Stock {
+    name: String
+    in_stock: Int
+}
+
+fn main() ! JsonError {
+    const columns = ["id", "name", "added_on", "in_stock"]
+    const rows: [[Json]] = [
+        [1, "pen", "2026-01-05", 12],
+        [2, "ink", none, 0],
+    ]
+    for row in rows {
+        const s = try json.decode_fields<Stock>(columns, row)
+        print(`{s.name}: {s.in_stock}`)
+    }
+}

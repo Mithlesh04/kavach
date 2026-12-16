@@ -1,0 +1,30 @@
+schema = 1
+item = "std.time.today"
+category = "edges"
+about = "With the machine in {zone}, {says}, today is {day} while the date in UTC is {utc}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, try, std.time.freeze, std.time.zone, std.time.Date.iso"
+needs = "clock"
+template = '''
+use std.time
+
+test "a day's edge in one zone" {
+    time.freeze({ms}, zone: try time.zone("{zone}"))
+    assert time.today().iso() == "{day}"
+    assert time.now().date.iso() == "{utc}"
+}
+'''
+expect_test = "pass"
+columns = ["case", "zone", "ms", "says", "day", "utc"]
+rows = [
+  ["last-ms-furthest-east",   "Pacific/Kiritimati", "1_767_175_199_999", "a millisecond before its new year",        "2025-12-31", "2025-12-31"],
+  ["first-ms-furthest-east",  "Pacific/Kiritimati", "1_767_175_200_000", "at its new year, 14 hours before UTC's",  "2026-01-01", "2025-12-31"],
+  ["last-ms-west",            "Pacific/Pago_Pago",  "1_767_265_199_999", "a millisecond before its new year, 11 hours after UTC's", "2025-12-31", "2026-01-01"],
+  ["first-ms-west",           "Pacific/Pago_Pago",  "1_767_265_200_000", "at its new year",                          "2026-01-01", "2026-01-01"],
+  ["a-quarter-hour-offset",   "Asia/Kathmandu",     "1_772_302_500_000", "5 hours and 45 minutes ahead at midnight", "2026-03-01", "2026-02-28"],
+  ["a-fixed-offset",          "+05:45",             "1_772_302_499_999", "a millisecond before its midnight",        "2026-02-28", "2026-02-28"],
+  ["a-leap-day",              "Asia/Tokyo",         "1_835_362_800_000", "at the start of a leap day",               "2028-02-29", "2028-02-28"],
+  ["utc-named",               "UTC",                "1_772_323_199_999", "a millisecond before midnight",            "2026-02-28", "2026-02-28"],
+]

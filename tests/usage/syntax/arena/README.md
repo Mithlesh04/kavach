@@ -14,6 +14,7 @@
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | the arena's value feeds `len`, `map` and `join`, `upper`, `max` |
 | [places-in-a-method](places-in-a-method.kav) | places | positive | a method's body is an arena |
 | [mix-on-cores-loop-inside](mix-on-cores-loop-inside.kav) | mix | positive | an `on cores` loop writes numbers out |
+| [mix-a-cancelled-arena-stops-its-tasks](mix-a-cancelled-arena-stops-its-tasks.kav) | mix | positive | cancelled, an arena cancels its tasks and doesn't wait for them |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | a literal as its value, a literal and copied values assigned out, empty text, a large list, Unicode, `return` from a loop |
 | n/a | fails | | an arena adds no failure while running: what can't leave it is refused while compiling (6.3), and a panic inside it is a panic as anywhere (5.6) |
 | [misuse-keeps-a-made-lambda-outside](misuse-keeps-a-made-lambda-outside.kav) | misuse | negative | a lambda made inside is kept outside |

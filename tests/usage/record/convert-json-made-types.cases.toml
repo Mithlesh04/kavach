@@ -1,0 +1,30 @@
+schema = 1
+item = "record"
+category = "convert"
+about = "JSON read into {type}: the fields the type leaves out are skipped, so they can't be smuggled in."
+spec = "2.24, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "without, only, partial, std.json.decode, std.json.stringify, try"
+template = '''
+use std.json
+
+type User {
+    id: Int
+    name: String
+    is_admin: Bool = false
+}
+
+fn main() ! JsonError {
+    print(json.stringify(try json.decode<{type}>({text})))
+}
+'''
+expect_output = ["{written}"]
+columns = ["name", "type", "text", "written"]
+rows = [
+  ["only",                "User only name",               '`\{"id": 1, "name": "Anna"}`',                        '{"name":"Anna"}'],
+  ["without-in-a-list",   "[User without is_admin]",      '`[\{"id": 1, "name": "Anna", "is_admin": true}]`',    '[{"id":1,"name":"Anna"}]'],
+  ["partial",             "partial User",                 '`\{"name": "Liam", "role": "owner"}`',                '{"name":"Liam"}'],
+  ["partial-without",     "partial User without is_admin", '`\{"name": "Liam", "is_admin": true}`',              '{"name":"Liam"}'],
+  ["nothing-left",        "partial User without is_admin", '`\{"is_admin": true}`',                              "{}"],
+]

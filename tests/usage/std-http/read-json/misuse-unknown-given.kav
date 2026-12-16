@@ -1,0 +1,27 @@
+// Item: std.http.read_json
+// Category: misuse
+// About: read_json takes only the request; a handler that must refuse unknown fields decodes the body's text with json.decode.
+// Spec: 14.11, 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, operator.default, try
+// Fix:
+//     try json.decode<Order>(r.body.text() ?? "", unknown: JsonUnknown.Refuse)
+// expect compile error
+
+use std.http
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn read(r: Request) -> Order ! JsonError {
+    try http.read_json<Order>(r, unknown: JsonUnknown.Refuse)       // error: arguments
+}
+
+fn main() {
+    const r = Request(method: "POST", path: "/orders", headers: [], body: `\{"id": 7}`.bytes())
+    print(http.json_response(200, json.of(read(r) catch _ => Order(id: 0))).status)
+}

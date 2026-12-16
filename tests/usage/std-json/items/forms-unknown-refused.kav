@@ -1,0 +1,34 @@
+// Item: std.json.items
+// Category: forms
+// About: With JsonUnknown.Refuse, items fails at the first item that has a field the type lacks, after the items before it; the path starts at the item.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, try, catch, match, string.bytes
+// expect output: 1
+// expect output: refused note
+
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn show_ids(chunks: [Bytes]) ! JsonError {
+    for o in try json.items<Order>(chunks, unknown: JsonUnknown.Refuse) {
+        print(o.id)
+    }
+}
+
+fn main() {
+    const chunks = [`[\{"id": 1}, \{"id": 2, "note": "gift"}, \{"id": 3}]`.bytes()]
+    show_ids(chunks) catch e => match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`refused {p.path}`)
+            }
+        }
+        _ => print(e),
+    }
+}

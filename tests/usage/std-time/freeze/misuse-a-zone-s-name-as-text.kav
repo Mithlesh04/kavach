@@ -1,0 +1,18 @@
+// Item: std.time.freeze
+// Category: misuse
+// About: The zone given to freeze is a Zone, not its name as text.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.today
+// Fix:
+//     time.freeze(1_767_225_600_000, zone: time.Zone(name: "Asia/Tokyo"))
+// expect compile error
+
+use std.time
+
+test "new year in Tokyo" {
+    time.freeze(1_767_225_600_000, zone: "Asia/Tokyo")       // error: type-mismatch
+    assert time.today().iso() == "2026-01-01"
+}

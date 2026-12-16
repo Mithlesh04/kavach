@@ -1,0 +1,34 @@
+// Item: record.json_names
+// Category: fails
+// About: Data written before a type got its JSON names has the fields' own names, which are skipped without a word; with JsonUnknown.Refuse each is a problem.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, catch, match, for, return
+// expect output: User(user_id: 7, home_city: none)
+// expect output: refused: home_city
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    home_city?: String
+}
+
+fn main() ! JsonError {
+    const old = `\{"userId": 7, "home_city": "Paris"}`
+    print(try json.decode<User>(old))
+    const user = json.decode<User>(old, unknown: JsonUnknown.Refuse) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`refused: {p.path}`)
+                }
+            }
+            _ => print(e)
+        }
+        return
+    }
+    print(user)
+}

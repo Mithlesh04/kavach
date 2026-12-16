@@ -1,0 +1,37 @@
+schema = 1
+item = "context"
+category = "types"
+about = "An error of type {type} with context shows the context where it is printed, and is the original error where it is used: {what}."
+spec = "5.7, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch, {uses}"
+template = '''
+{decl}fn read(ready: Bool) -> Int ! {type} {
+    if not ready {
+        fail {value}
+    }
+    1
+}
+
+fn load(ready: Bool) -> Int ! {type} {
+    try read(ready) context "loading"
+}
+
+fn main() {
+    const got = load(false) catch e => {
+        print(e)
+        print({use})
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["loading: {shown}", "{out}", "0"]
+columns = ["name", "type", "what", "uses", "decl", "value", "use", "shown", "out"]
+rows = [
+  ["an-int",        "Int",     "in arithmetic",        "operator.plus", "",                                                    "404",                   "e + 1",         "404",              "405"],
+  ["a-list",        "[Int]",   "its sum",              "list.sum",      "",                                                    "[3, 4]",                "e.sum(n => n)", "[3, 4]",           "7"],
+  ["a-record",      "Problem", "a field",              "record.field",  "type Problem {\n    code: Int\n}\n\n",                "Problem(code: 3)",      "e.code",        "Problem(code: 3)", "3"],
+  ["a-union",       "Problem", "its variant's name",   "union.name",    "type Problem = Missing | Bad(code: Int)\n\n",         "Problem.Bad(code: 3)",  "e.name()",      "Bad(code: 3)",     "Bad"],
+]

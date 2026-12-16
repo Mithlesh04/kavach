@@ -1,0 +1,24 @@
+// Item: record.json_names
+// Category: recipes
+// About: A field got a better name in the code; `as` keeps the old name in JSON, so notes saved before still load and old programs still read new ones.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, with, try
+// expect output: Note(headline: "Buy milk", done: false)
+// expect output: {"title":"Buy milk","done":true}
+
+use std.json
+
+type Note {
+    headline: String as "title"
+    done: Bool = false
+}
+
+fn main() ! JsonError {
+    const saved = `\{"title": "Buy milk"}`
+    const note = try json.decode<Note>(saved)
+    print(note)
+    print(json.stringify(note with { done: true }))
+}

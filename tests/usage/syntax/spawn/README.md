@@ -22,6 +22,7 @@
 | [mix-nested-a-parent-panics-while-its-child-waits](mix-nested-a-parent-panics-while-its-child-waits.kav) | mix | failure | a spawned parent panics while its child sleeps: the wait gives `panicked: …`, and the child never wakes |
 | [mix-return-and-try-in-a-block.cases.toml](mix-return-and-try-in-a-block.cases.toml) | mix | positive, 4 rows | `return`, `try` and `fail` in a spawned block end the task, not the function |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, matrix | 0, 1, 2 and 1000 tasks of each kind, repeated |
+| [edges-own-values-drop-before-its-tasks](edges-own-values-drop-before-its-tasks.kav) | edges | positive | a function's values drop before the tasks it left running, its parameters after |
 | [misuse-arithmetic-on-the-task](misuse-arithmetic-on-the-task.kav) | misuse | negative | `spawn f(x) * 10` multiplies a task |
 | [misuse-task-used-as-its-value](misuse-task-used-as-its-value.kav) | misuse | negative | a `Task` is not its value |
 | [misuse-nested-an-inner-wait-left-unhandled](misuse-nested-an-inner-wait-left-unhandled.kav) | misuse | negative | inside a spawned block, an inner task's wait used in arithmetic without `catch` |

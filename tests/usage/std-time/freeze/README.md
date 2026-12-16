@@ -8,6 +8,7 @@ These cases are `test` blocks and examples, run with `kavach test` (`expect test
 |---|---|---|---|
 | [basic-freeze-reads-back](basic-freeze-reads-back.kav) | basic | positive | `now_ms` and `now` read the frozen moment |
 | n/a | forms | | one way to write it: a function of the module with one argument |
+| [forms-with-a-zone](forms-with-a-zone.kav) | forms | positive | `zone:`, the machine's zone |
 | n/a | layout | | made by the tool from other cases |
 | [inputs-an-expression](inputs-an-expression.kav) | inputs | positive | an expression |
 | n/a | types | | it takes an `Int` and gives nothing |
@@ -20,10 +21,12 @@ These cases are `test` blocks and examples, run with `kavach test` (`expect test
 | [mix-two-freezes-and-a-default-argument.cases.toml](mix-two-freezes-and-a-default-argument.cases.toml) | mix | positive, 4 rows | frozen twice in a test, a function with a `require` and a default argument reads `today` |
 | [edges-the-moment-zero-and-before](edges-the-moment-zero-and-before.kav) | edges | positive | the moment 0 and -1 |
 | [misuse-a-duration-for-a-moment](misuse-a-duration-for-a-moment.kav) | misuse | negative | a `Duration` is refused |
+| [misuse-a-zone-s-name-as-text](misuse-a-zone-s-name-as-text.kav) | misuse | negative | a zone's name given as text |
 | n/a | fails | | the spec names no failure: any `Int` is a moment |
 | [recipes-a-trial-that-ends](recipes-a-trial-that-ends.kav) | recipes | positive | a 30-day trial, checked at once |
 | [recipes-a-timesheet-with-a-lunch-break](recipes-a-timesheet-with-a-lunch-break.kav) | recipes | positive | minutes worked around a lunch break |
 | [recipes-a-token-that-expires](recipes-a-token-that-expires.kav) | recipes | positive | a token's 15 minutes, and the clock set back |
+| [recipes-opening-hours-on-local-clocks](recipes-opening-hours-on-local-clocks.kav) | recipes | positive | one moment in two cities |
 | [stages-an-example-sees-a-frozen-clock](stages-an-example-sees-a-frozen-clock.kav) | stages | positive | under `kavach test`, an example's clock starts frozen at 2026-01-01 |
 
 A second freeze and the monotonic clock: conformance [tests-freeze-the-clock](../../../conformance/14-standard-library/tests-freeze-the-clock.kav).

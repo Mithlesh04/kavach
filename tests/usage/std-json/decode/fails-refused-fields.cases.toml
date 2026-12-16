@@ -1,0 +1,36 @@
+schema = 1
+item = "std.json.decode"
+category = "fails"
+about = "With JsonUnknown.Refuse, decode refuses {what} and gives its path."
+spec = "2.12, 5.4"
+since = "1.0.0"
+source = "ai"
+uses = "record, match, list.map, list.join"
+template = '''
+use std.json
+
+type Buyer {
+    name: String
+}
+
+type Order {
+    id: Int
+    buyer?: Buyer
+}
+
+fn main() {
+    match json.decode<[Order]>({text}, unknown: JsonUnknown.Refuse) {
+        ok(orders) => print(orders),
+        err(JsonError.Invalid(problems)) => print(problems.map(p => p.path).join(", ")),
+        err(e) => print(e),
+    }
+}
+'''
+expect_output = ["{paths}"]
+columns = ["name", "what", "text", "paths"]
+rows = [
+  ["in-a-list",              "a field in the second item of a list",       '`[\{"id": 1}, \{"id": 2, "note": "gift"}]`',                "[1].note"],
+  ["two-in-one-object",      "two fields, each a problem,",                '`[\{"id": 1, "note": "gift", "size": 3}]`',                 "[0].note, [0].size"],
+  ["in-a-nested-record",     "a field of a nested record",                 '`[\{"id": 1, "buyer": \{"name": "Anna", "age": 30}}]`',     "[0].buyer.age"],
+  ["beside-a-wrong-value",   "a field next to a value of the wrong type",  '`[\{"note": "gift", "id": "7"}]`',                          "[0].note, [0].id"],
+]

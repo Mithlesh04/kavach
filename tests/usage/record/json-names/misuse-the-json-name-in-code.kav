@@ -1,0 +1,19 @@
+// Item: record.json_names
+// Category: misuse
+// About: Code reads a field by its own name; its JSON name is no field.
+// Spec: 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(u.user_id)
+// expect compile error
+
+type User json camel {
+    user_id: Int
+}
+
+fn main() {
+    const u = User(user_id: 7)
+    print(u.userId)       // error: no-field
+}

@@ -1,0 +1,38 @@
+// Item: std.json.decode
+// Category: recipes
+// About: A weather client keeps working when its service starts to send more fields than the client was written for.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.join, for, try
+// expect output: Berlin 21.5, Paris 24.0
+// expect output: Berlin 21.5, Paris 24.0
+
+use std.json
+
+type Reading {
+    city: String
+    celsius: Float
+}
+
+type Report {
+    readings: [Reading]
+}
+
+const first_version = `\{"readings": [\{"city": "Berlin", "celsius": 21.5}, \{"city": "Paris", "celsius": 24.0}]}`
+const next_version = `\{
+    "version": 2,
+    "readings": [
+        \{"city": "Berlin", "celsius": 21.5, "wind": \{"speed": 4, "from": "west"}},
+        \{"city": "Paris", "celsius": 24.0, "wind": null}
+    ],
+    "next_update": "2026-12-16T12:00:00Z"
+}`
+
+fn main() ! JsonError {
+    for answer in [first_version, next_version] {
+        const report = try json.decode<Report>(answer)
+        print(report.readings.map(r => `{r.city} {r.celsius}`).join(", "))
+    }
+}

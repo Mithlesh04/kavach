@@ -1,0 +1,18 @@
+// Item: std.time.today
+// Category: edges
+// About: With the machine's clocks 14 hours ahead, today is the date in UTC or the day after it, never another.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date.days_until, operator.compare
+// Env: TZ=Pacific/Kiritimati
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const ahead = time.now().date.days_until(time.today())
+    print(0 <= ahead <= 1)
+}

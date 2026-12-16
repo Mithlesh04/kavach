@@ -1,0 +1,33 @@
+schema = 1
+item = "std.json.decode"
+category = "fails"
+about = "A field decode skips must still be JSON within the limits: {what} fails with {variant}."
+spec = "2.12, 5.4"
+since = "1.0.0"
+source = "ai"
+uses = "record, match"
+template = '''
+use std.json
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    match json.decode<Order>({text}, max_depth: 4) {
+        ok(order) => print(order),
+        err(JsonError.Syntax(_, _, _)) => print("Syntax"),
+        err(JsonError.TooDeep(limit)) => print(`TooDeep past {{limit}}`),
+        err(JsonError.DuplicateKey(key, _, _)) => print(`DuplicateKey {{key}}`),
+        err(e) => print(e),
+    }
+}
+'''
+expect_output = ["{variant}"]
+columns = ["name", "what", "text", "variant"]
+rows = [
+  ["not-a-json-number",  "a value JSON has no word for",               '`\{"id": 1, "score": NaN}`',          "Syntax"],
+  ["left-open",          "a text left open",                           '`\{"id": 1, "note": "gift}`',         "Syntax"],
+  ["too-deep",           "lists deeper than max_depth",                '`\{"id": 1, "more": [[[[[1]]]]]}`',   "TooDeep past 4"],
+  ["given-twice",        "a skipped name given twice",                 '`\{"id": 1, "note": 1, "note": 2}`',  "DuplicateKey note"],
+]

@@ -1,0 +1,35 @@
+schema = 1
+item = "fail"
+category = "misuse"
+about = "fail with {what} is refused: an error is always a value."
+spec = "5.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "catch, if, if let, list.first, list.find"
+expect_compile_error = true
+template = '''
+fn check(problems: [String]) -> Int ! Error {
+    {wrong}       // error: can-fail
+    0
+}
+
+fn main() {
+    print(check(["late"]) catch -1)
+}
+'''
+fix = '''
+fn check(problems: [String]) -> Int ! Error {
+    {right}
+    0
+}
+
+fn main() {
+    print(check(["late"]) catch -1)
+}
+'''
+columns = ["name", "what", "wrong", "right"]
+rows = [
+  ["none",                "`none`",                        'if not problems.is_empty() { fail none }',  'if not problems.is_empty() { fail "there are problems" }'],
+  ["an-optional-item",    "a list's first item, an optional,", 'fail problems.first()',                 'if let p = problems.first() { fail p }'],
+  ["an-optional-search",  "what a search may find",        'fail problems.find(p => p == "late")',     'if let p = problems.find(p => p == "late") { fail p }'],
+]

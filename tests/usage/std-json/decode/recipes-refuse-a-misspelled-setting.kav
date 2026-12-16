@@ -1,0 +1,37 @@
+// Item: std.json.decode
+// Category: recipes
+// About: A program reads its own settings with JsonUnknown.Refuse, so a misspelled name is reported and not lost to a default.
+// Spec: 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, catch, match, for, return
+// expect output: Settings(theme: "dark", page_size: 50)
+// expect output: unknown setting: pagesize
+
+use std.json
+
+type Settings {
+    theme: String = "light"
+    page_size: Int = 20
+}
+
+fn show_settings(text: String) {
+    const settings = json.decode<Settings>(text, unknown: JsonUnknown.Refuse) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`unknown setting: {p.path}`)
+                }
+            }
+            _ => print(`not settings: {e}`)
+        }
+        return
+    }
+    print(settings)
+}
+
+fn main() {
+    show_settings(`\{"theme": "dark", "page_size": 50}`)
+    show_settings(`\{"theme": "dark", "pagesize": 50}`)
+}
