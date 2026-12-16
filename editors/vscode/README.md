@@ -76,12 +76,12 @@ powershell -File scripts/package-vscode.ps1     # Windows
 sh scripts/package-vscode.sh                    # Linux, macOS, Git Bash
 ```
 
-This writes `.kavach/kavach-vscode-0.2.0.vsix`.
+This writes `.kavach/kavach-vscode-1.0.0.vsix`.
 
 **3. Install it in VS Code:**
 
 ```
-code --install-extension .kavach/kavach-vscode-0.2.0.vsix
+code --install-extension .kavach/kavach-vscode-1.0.0.vsix
 ```
 
 Or in VS Code: open the Extensions view (`Ctrl+Shift+X`), click `…` at its top, choose **Install from VSIX…**, and pick the file.
@@ -98,7 +98,7 @@ In `settings.json` this is `"kavach.path": "D:\\Projects\\kavach\\target\\releas
 
 **6. Check that it works.** Open a `.kav` file and write a mistake, such as `const x: Int = "text"`: a red line appears under it. Hover over a name to see its type, press `F12` on a name to go to where it is declared, and type a variable's name and `.` to see its fields and methods. If VS Code says it can't start `kavach lsp`, the path in step 4 is wrong.
 
-**After you change Kavach or the extension,** repeat steps 1 and 2, install again with `code --install-extension .kavach/kavach-vscode-0.2.0.vsix --force`, and reload (step 5).
+**After you change Kavach or the extension,** repeat steps 1 and 2, install again with `code --install-extension .kavach/kavach-vscode-1.0.0.vsix --force`, and reload (step 5).
 
 If you have npm, `cd editors/vscode` then `npm run package` makes the same `.vsix` with Microsoft's `vsce` tool.
 
@@ -185,7 +185,7 @@ A maintainer publishes the extension to the [VS Code Marketplace](https://market
 
 **Each version.** From `editors/vscode`:
 
-1. Raise `version` in `package.json` (the first one published is 0.2.0) and add its section to `CHANGELOG.md`. Change the file name `kavach-vscode-0.2.0.vsix` in [Install](#install) to match.
+1. Raise `version` in `package.json` (the first one published is 0.2.0) and add its section to `CHANGELOG.md`. Change the file name `kavach-vscode-1.0.0.vsix` in [Install](#install) to match.
 2. Run the tests (see [Test](#test)), then package: `npm run package`. This writes `kavach-<version>.vsix` here (git-ignored), with the README's relative links pointing at GitHub. Check that it lists no warnings and only the files the extension needs (`npx --yes @vscode/vsce@3.2.1 ls` lists them).
 3. Publish that file to both:
 

@@ -2,6 +2,15 @@
 
 What changed in each published version of the Kavach extension.
 
+## 1.0.0
+
+For Kavach 1.0. It needs `kavach` 1.0 for everything but highlighting.
+
+- **Run** links above `fn main`, above each `example` line and above each `test` block. Their output goes to the **Kavach: Run** panel.
+- Words that are keywords only in one place, such as `inout`, `select` and `after`, are coloured only there.
+- A tagged literal is coloured by the language its tag declares, whatever the tag is called.
+- Colours for the JSON names of fields.
+
 ## 0.2.0
 
 The first version on the VS Code Marketplace and Open VSX.
