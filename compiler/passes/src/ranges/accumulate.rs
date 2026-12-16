@@ -106,11 +106,12 @@ fn set_otherwise(b: &mut Block, l: Local, nested: bool, lets: &mut usize) -> boo
     walk::blocks_mut(b, &mut |inner| {
         for s in &inner.stmts {
             match s {
-                Stmt::While { body, .. } | Stmt::ForEach { body, .. } => {
-                    bad |= nested && walk::sets_local(body, l);
+                // A `while`'s condition and a range's ends may set `l` too.
+                Stmt::While { .. } | Stmt::ForEach { .. } => {
+                    bad |= nested && walk::stmt_sets_local(s, l);
                 }
-                Stmt::ForRange { var, body, .. } => {
-                    bad |= *var == l || (nested && walk::sets_local(body, l));
+                Stmt::ForRange { var, .. } => {
+                    bad |= *var == l || (nested && walk::stmt_sets_local(s, l));
                 }
                 Stmt::LetResult { value, error, .. } => bad |= *value == l || *error == l,
                 Stmt::Let(x, _) if *x == l => *lets += 1,
