@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called in a test block that uses Net, against a server the test itself runs, and checked with assert."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10, 11.2, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+needs = "net"
+uses = "test, assert, std.http.text"
+template = '''
+use std.http
+
+test "{func} in a test" uses Net {
+    try http.test_server({handler}, s => {
+        {body}
+    })
+}
+'''
+expect_test = "pass"
+columns = ["func", "handler", "body"]
+rows = [
+  ["post_form", '''r => http.text(200, r.body.text() ?? "")''', '''const page = try http.post_form(s.url, [Param(name: "item", value: "soda")])
+        assert page.body.text() == "item=soda"'''],
+  ["post_multipart", '''r => http.text(200, r.method)''', '''const page = try http.post_multipart(s.url, [FormField(name: "item", value: "soda".bytes())])
+        assert page.body.text() == "POST"'''],
+  ["test_server", '''r => http.text(200, `hello {r.query}`)''', '''const page = try http.get(`{s.url}/home?anna`)
+        assert page.body.text() == "hello anna"'''],
+  ["event_source", '''r => http.events(r, out => try out.send("open"))''', '''const source = try http.event_source(s.url)
+        assert (try source.next())?.data == "open"'''],
+  ["EventSource.last_id", '''r => http.events(r, out => try out.send("open", id: "7"))''', '''const source = try http.event_source(s.url)
+        const _open = try source.next()
+        assert source.last_id() == "7"'''],
+  ["WebSocket.heard_ms", '''r => http.websocket(r, ws => try ws.send_text("open"))''', '''const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const before = ws.heard_ms()
+        const _open = try ws.receive()
+        assert ws.heard_ms() >= before'''],
+]

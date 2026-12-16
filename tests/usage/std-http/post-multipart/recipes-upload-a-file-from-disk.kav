@@ -1,0 +1,33 @@
+// Item: std.http.post_multipart
+// Category: recipes
+// About: A backup of 200,000 bytes is uploaded with fs.chunks as the field's stream, so it is never whole in memory, and the server counts the bytes as they come.
+// Spec: 14.11.3, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.chunks, std.fs.write_text, std.fs.remove, std.http.form, std.http.test_server, std.http.text, string.repeat, while
+// Needs: net, files
+// expect output: backup.log: 200000 bytes
+
+use std.fs
+use std.http
+
+fn count(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    const part = (try form.next()) ?? return "no part"
+    let size = 0
+    while true {
+        size += ((try part.read()) ?? break).len()
+    }
+    `{part.filename ?? "no file"}: {size} bytes`
+}
+
+fn main() ! Error {
+    const path = "usage-http-multipart-backup.log"
+    try fs.write_text(path, "0123456789".repeat(20_000))
+    try http.test_server(r => http.text(200, count(r) catch _ => "cut off"), s => {
+        const file = FormField(name: "file", filename: "backup.log", stream: try fs.chunks(path, 65_536))
+        print((try http.post_multipart(s.url, [file])).body.text() ?? "")
+    })
+    try fs.remove(path)
+}

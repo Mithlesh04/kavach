@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.query_text"
+category = "inputs"
+about = "http.query_text takes its params as {how}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map"
+template = '''
+use std.http
+
+fn size(word: String) -> [Param] {
+    [Param(name: "size", value: word)]
+}
+
+fn main() {
+    const params = size("big cup")
+    print(http.query_text({arg}))
+    print(params.len())
+}
+'''
+expect_output = ["size=big%20cup", "1"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", '''[Param(name: "size", value: "big cup")]'''],
+  ["a-variable", "params"],
+  ["a-call-result", '''size("BIG CUP".lower())'''],
+  ["a-mapped-list", '''["big cup"].map(word => Param(name: "size", value: word))'''],
+  ["a-slice", "params[:1]"],
+]

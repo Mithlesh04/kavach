@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.query_text"
+category = "edges"
+about = "http.query_text of {how} gives [{shown}]."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    print(`[{{http.query_text({params})}}]`)
+}
+'''
+expect_output = ["[{shown}]"]
+columns = ["how", "params", "shown"]
+rows = [
+  ["no-params", "[]", ""],
+  ["an-empty-value", '''[Param(name: "note", value: "")]''', "note="],
+  ["separators-in-both", '''[Param(name: "a&b", value: "=?/#")]''', "a%26b=%3D%3F%2F%23"],
+  ["a-plus-and-a-percent", '''[Param(name: "sum", value: "1+1"), Param(name: "off", value: "50%")]''', "sum=1%2B1&off=50%25"],
+  ["a-name-twice", '''[Param(name: "tag", value: "new"), Param(name: "tag", value: "sale")]''', "tag=new&tag=sale"],
+  ["three-byte-characters", '''[Param(name: "word", value: "日本語")]''', "word=%E6%97%A5%E6%9C%AC%E8%AA%9E"],
+  ["only-unreserved", '''[Param(name: "a-b_c", value: "d.e~9")]''', "a-b_c=d.e~9"],
+]

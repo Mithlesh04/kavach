@@ -1,0 +1,40 @@
+schema = 1
+item = "std.http.{func}"
+category = "nest"
+about = "{func} is called {where}."
+spec = "14.11.3, 14.11.8, 14.11.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "where", "body", "out"]
+rows = [
+  ["query_text", "inside the template that writes a link", '''print(`/search?{http.query_text([Param(name: "q", value: "green tea")])}`)''', "/search?q=green%20tea"],
+  ["form_fields", "as the list a for loop counts", '''const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    let count = 0
+    for _ in try http.form_fields(Request(method: "POST", path: "/", headers: [kind], body: "a=1&b=2".bytes())) {
+        count += 1
+    }
+    print(count)''', "2"],
+  ["parse_url", "inside an if's condition", '''print(if (try http.parse_url("https://shop.example/")).port == 443 { "secure" } else { "plain" })''', "secure"],
+  ["decoded_body", "inside a template", '''const r = Request(method: "POST", path: "/", headers: [], body: "soda".bytes())
+    print(`{(try http.decoded_body(r)).len()} bytes`)''', "4 bytes"],
+  ["set_cookie", "in a response's list of headers", '''const page = Response(status: 200, headers: [try http.set_cookie(Cookie(name: "cart", value: "7"))], body: Bytes([]))
+    print(page.headers[0].name)''', "set-cookie"],
+  ["cache_control", "in a response's list of headers", '''const page = Response(status: 200, headers: [http.cache_control(CacheControl(no_store: true))], body: Bytes([]))
+    print(page.header("cache-control") ?? "none")''', "no-store"],
+  ["not_modified", "as the response given to http.with_cors", '''const r = Request(method: "GET", path: "/", headers: [Header(name: "if-none-match", value: `"v1"`)], body: Bytes([]))
+    const page = Response(status: 200, headers: [Header(name: "etag", value: `"v1"`)], body: "soda".bytes())
+    print(http.with_cors(r, Cors(origins: ["*"]), http.not_modified(r, page)).status)''', "304"],
+  ["preflight", "on the left of ??, the handler's own answer on the right", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    print((http.preflight(r, Cors(origins: ["*"])) ?? http.text(200, "2 orders")).body.text() ?? "")''', "2 orders"],
+  ["with_cors", "as the response given to http.not_modified", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    print(http.not_modified(r, http.with_cors(r, Cors(origins: ["*"]), http.text(200, "2 orders"))).header("vary") ?? "none")''', "origin"],
+  ["retry_after", "inside a template, with a wait of its own when there is none", '''print(`wait {(http.retry_after("soon", 0) ?? 1.seconds).ms} ms`)''', "wait 1000 ms"],
+]

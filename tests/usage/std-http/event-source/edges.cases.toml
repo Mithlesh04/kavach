@@ -1,0 +1,44 @@
+schema = 1
+item = "std.http.event_source"
+category = "edges"
+about = "source.next() reads a stream with {how} as {shown}."
+spec = "14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, while, string.replace"
+template = '''
+use std.http
+
+fn feed(r: Request) -> Response {
+    if r.header("last-event-id") != none {
+        return Response(status: 204, headers: [], body: Bytes([]))
+    }
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `retry: 10\nid: 1\n{stream}`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source(s.url)
+        while true {
+            const e = (try source.next()) ?? break
+            print(`{{e.event}} [{{e.data.replace(`\n`, "|")}}]`)
+        }
+    })
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "stream", "shown"]
+rows = [
+  ["two-data-lines", '''data: soda\ndata: muffin\n\n''', "message [soda|muffin]"],
+  ["no-space-after-the-colon", '''data:soda\n\n''', "message [soda]"],
+  ["a-colon-in-the-data", '''data: 10:30\n\n''', "message [10:30]"],
+  ["a-comment", ''': still here\n\ndata: soda\n\n''', "message [soda]"],
+  ["a-field-it-does-not-know", '''colour: red\ndata: soda\n\n''', "message [soda]"],
+  ["a-name-with-no-data", '''event: lost\n\ndata: soda\n\n''', "message [soda]"],
+  ["empty-data", '''event: tick\ndata:\n\n''', "tick []"],
+  ["cr-lf-line-ends", '''data: soda\r\n\r\nevent: price\r\ndata: 250\r\n\r\n''', "message [soda]\nprice [250]"],
+  ["three-byte-characters", '''data: 日本語\n\n''', "message [日本語]"],
+  ["an-event-cut-off-at-the-end", '''data: soda\n\ndata: muf''', "message [soda]"],
+]

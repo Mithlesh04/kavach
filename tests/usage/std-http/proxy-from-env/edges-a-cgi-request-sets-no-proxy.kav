@@ -1,0 +1,19 @@
+// Item: std.http.proxy_from_env
+// Category: edges
+// About: While a CGI request is served (REQUEST_METHOD is set), HTTP_PROXY is not read, as a client could have set it with a proxy header; HTTPS_PROXY still is.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: linux, macos
+// Env: REQUEST_METHOD=GET HTTP_PROXY=http://evil.example:3128 HTTPS_PROXY=http://proxy.example:3129
+// expect output: http: []
+// expect output: https: [http://proxy.example:3129]
+
+use std.http
+
+fn main() {
+    const proxy = http.proxy_from_env()
+    print(`http: [{proxy.http}]`)
+    print(`https: [{proxy.https}]`)
+}

@@ -1,0 +1,35 @@
+// Item: std.http.form_fields
+// Category: inputs
+// About: A form sent over HTTP/2 is read the same way, as a handler sees the same Request over either version.
+// Spec: 14.11.3, 14.11.4, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.request, std.http.test_server, std.http.text, std.net.connect, catch
+// Needs: net
+// expect output: 200
+// expect output: item is green tea
+
+use std.http
+use std.http.h2
+use std.net
+
+fn order(r: Request) -> Response {
+    const fields = http.form_fields(r) catch _ => return http.text(400, "not a form")
+    http.text(200, `{fields[0].name} is {fields[0].value}`)
+}
+
+fn main() ! Error {
+    try http.test_server(order, s => {
+        const conn = try net.connect(s.url.remove_prefix("http://"))
+        const reply = try h2.request(conn, [
+            Header(name: ":method", value: "POST"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/orders"),
+            Header(name: "content-type", value: "application/x-www-form-urlencoded"),
+        ], "item=green+tea".bytes())
+        print(reply.headers.get(":status") ?? "?")
+        print(reply.body.text() ?? "?")
+    })
+}

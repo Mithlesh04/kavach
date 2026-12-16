@@ -1,0 +1,20 @@
+// Item: std.http.proxy_from_env
+// Category: nest
+// About: http.proxy_from_env is called inside the call that makes a client; making one sends nothing.
+// Spec: 14.11.11, 14.11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.new_client, std.http.test_server, std.http.text
+// Needs: net
+// Env: http_proxy=http://proxy.example:3128 no_proxy=127.0.0.1
+// expect output: straight
+
+use std.http
+
+fn main() ! Error {
+    try http.test_server(_r => http.text(200, "straight"), s => {
+        const web = http.new_client(proxy: http.proxy_from_env())
+        print((try web.get(s.url)).body.text() ?? "")
+    })
+}

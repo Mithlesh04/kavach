@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.not_modified"
+category = "inputs"
+about = "http.not_modified, given {how}, answers {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/menu", headers: [Header(name: "{asks}", value: `{value}`)], body: Bytes([]))
+    const page = Response(status: 200, headers: [Header(name: "{says}", value: `{version}`)], body: "soda".bytes())
+    const answer = http.not_modified(r, page)
+    print(`{{answer.status}}, {{answer.body.len()}} bytes`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "asks", "value", "says", "version", "shown"]
+rows = [
+  ["the-same-tag", "if-none-match", '"v1"', "etag", '"v1"', "304, 0 bytes"],
+  ["another-tag", "if-none-match", '"v2"', "etag", '"v1"', "200, 4 bytes"],
+  ["a-weak-tag-for-a-strong-one", "if-none-match", 'W/"v1"', "etag", '"v1"', "304, 0 bytes"],
+  ["a-strong-tag-for-a-weak-one", "if-none-match", '"v1"', "etag", 'W/"v1"', "304, 0 bytes"],
+  ["the-same-date", "if-modified-since", "Wed, 04 Nov 2026 09:05:30 GMT", "last-modified", "Wed, 04 Nov 2026 09:05:30 GMT", "304, 0 bytes"],
+  ["a-date-one-second-before", "if-modified-since", "Wed, 04 Nov 2026 09:05:29 GMT", "last-modified", "Wed, 04 Nov 2026 09:05:30 GMT", "200, 4 bytes"],
+]

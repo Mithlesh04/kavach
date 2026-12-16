@@ -60,6 +60,51 @@ Every case that uses the network has `Needs: net` and talks only to a server the
 | `mix`: 5 items | [mix-header-blocks-with-other-features.cases.toml](mix-header-blocks-with-other-features.cases.toml) | 12 (12 positive) | - |
 | `nest`: 5 items | [nest-header-blocks.cases.toml](nest-header-blocks.cases.toml) | 5 (5 positive) | - |
 | `chain`: 3 items | [chain-header-blocks.cases.toml](chain-header-blocks.cases.toml) | 3 (3 positive) | - |
+| `std.http.post_form` | [post-form/](post-form/README.md) | 12 (12 positive) | - |
+| `std.http.query_text` | [query-text/](query-text/README.md) | 14 (14 positive) | - |
+| `std.http.post_multipart` | [post-multipart/](post-multipart/README.md) | 11 (11 positive) | - |
+| `std.http.form_fields` | [form-fields/](form-fields/README.md) | 16 (11 positive, 5 failure) | - |
+| `std.http.parse_url` | [parse-url/](parse-url/README.md) | 36 (25 positive, 11 failure) | - |
+| `std.http.WebSocket.heard_ms` | [heard-ms/](heard-ms/README.md) | 3 (3 positive) | - |
+| `std.http.decoded_body` | [decoded-body/](decoded-body/README.md) | 17 (12 positive, 5 failure) | - |
+| `std.http.set_cookie` | [set-cookie/](set-cookie/README.md) | 29 (15 positive, 14 failure) | - |
+| `std.http.cache_control` | [cache-control/](cache-control/README.md) | 14 (14 positive) | - |
+| `std.http.not_modified` | [not-modified/](not-modified/README.md) | 14 (14 positive) | - |
+| `std.http.send_file` | [send-file/](send-file/README.md) | 16 (13 positive, 1 negative, 2 failure) | - |
+| `std.http.from_dir` | [from-dir/](from-dir/README.md) | 24 (24 positive) | edges |
+| `std.http.preflight` | [preflight/](preflight/README.md) | 16 (16 positive) | - |
+| `std.http.with_cors` | [with-cors/](with-cors/README.md) | 13 (13 positive) | - |
+| `std.http.test_server` | [test-server/](test-server/README.md) | 9 (8 positive, 1 failure) | - |
+| `std.http.event_source` | [event-source/](event-source/README.md) | 21 (17 positive, 4 failure) | edges |
+| `std.http.EventSource.last_id` | [last-id/](last-id/README.md) | 6 (6 positive) | - |
+| `std.http.retry_after` | [retry-after/](retry-after/README.md) | 17 (17 positive) | - |
+| `std.http.proxy_from_env` | [proxy-from-env/](proxy-from-env/README.md) | 13 (11 positive, 2 negative) | - |
+| `forms`: 10 items | [forms-helpers-named-arguments.cases.toml](forms-helpers-named-arguments.cases.toml) | 10 (10 positive) | - |
+| `forms`: 10 items | [forms-helpers-named-by-use.cases.toml](forms-helpers-named-by-use.cases.toml) | 10 (10 positive) | - |
+| `forms`: 4 items | [forms-helpers-network-named-arguments.cases.toml](forms-helpers-network-named-arguments.cases.toml) | 4 (4 positive) | - |
+| `forms`: 4 items | [forms-helpers-network-named-by-use.cases.toml](forms-helpers-network-named-by-use.cases.toml) | 4 (4 positive) | - |
+| `types`: 10 items | [types-helpers.cases.toml](types-helpers.cases.toml) | 10 (10 positive) | - |
+| `types`: 6 items | [types-helpers-network.cases.toml](types-helpers-network.cases.toml) | 6 (6 positive) | - |
+| `types`: 2 items | [types-helpers-files.cases.toml](types-helpers-files.cases.toml) | 2 (2 positive) | - |
+| `nest`: 10 items | [nest-helpers.cases.toml](nest-helpers.cases.toml) | 10 (10 positive) | - |
+| `nest`: 6 items | [nest-helpers-network.cases.toml](nest-helpers-network.cases.toml) | 6 (6 positive) | - |
+| `nest`: 2 items | [nest-helpers-files.cases.toml](nest-helpers-files.cases.toml) | 2 (2 positive) | - |
+| `chain`: 10 items | [chain-helpers.cases.toml](chain-helpers.cases.toml) | 10 (10 positive) | - |
+| `chain`: 6 items | [chain-helpers-network.cases.toml](chain-helpers-network.cases.toml) | 6 (6 positive) | - |
+| `chain`: 2 items | [chain-helpers-files.cases.toml](chain-helpers-files.cases.toml) | 2 (2 positive) | - |
+| `places`: 12 items | [places-helpers-in-a-test-block.cases.toml](places-helpers-in-a-test-block.cases.toml) | 12 (12 positive) | - |
+| `places`: 6 items | [places-helpers-network-in-a-test-block.cases.toml](places-helpers-network-in-a-test-block.cases.toml) | 6 (6 positive) | - |
+| `places`: 10 items | [places-helpers-in-a-lambda.cases.toml](places-helpers-in-a-lambda.cases.toml) | 10 (10 positive) | - |
+| `places`: 5 items | [places-helpers-in-a-module-constant.cases.toml](places-helpers-in-a-module-constant.cases.toml) | 5 (5 positive) | - |
+| `places`: 6 items | [places-helpers-in-a-spawned-task.cases.toml](places-helpers-in-a-spawned-task.cases.toml) | 6 (6 positive) | - |
+| `places`: 2 items | [places-helpers-files-in-a-lambda.cases.toml](places-helpers-files-in-a-lambda.cases.toml) | 2 (2 positive) | - |
+| `mix`: 10 items | [mix-helpers.cases.toml](mix-helpers.cases.toml) | 10 (10 positive) | - |
+| `mix`: 6 items | [mix-helpers-network.cases.toml](mix-helpers-network.cases.toml) | 6 (6 positive) | - |
+| `mix`: 2 items | [mix-helpers-files.cases.toml](mix-helpers-files.cases.toml) | 2 (2 positive) | - |
+| `misuse`: 17 items | [misuse-helpers.cases.toml](misuse-helpers.cases.toml) | 17 (17 negative) | - |
+| `fails`: 4 items | [fails-helpers-bad-urls.cases.toml](fails-helpers-bad-urls.cases.toml) | 4 (4 failure) | - |
+| `fails`: 3 items | [fails-helpers-nobody-answers.cases.toml](fails-helpers-nobody-answers.cases.toml) | 3 (3 failure) | - |
+| `stages`: 6 items | [stages-helpers-test-needs-uses.cases.toml](stages-helpers-test-needs-uses.cases.toml) | 6 (6 negative) | - |
 
 ## Open questions
 

@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.not_modified"
+category = "edges"
+about = "http.not_modified for {how} answers {shown}, though the request names the tag v1."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "{method}", path: "/menu", headers: [Header(name: "if-none-match", value: `"v1"`)], body: Bytes([]))
+    const page = Response(status: {status}, headers: [Header(name: "{says}", value: `{version}`)], body: "soda".bytes())
+    print(http.not_modified(r, page).status)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "method", "status", "says", "version", "shown"]
+rows = [
+  ["a-head-request", "HEAD", "200", "etag", '"v1"', "304"],
+  ["a-put-request", "PUT", "200", "etag", '"v1"', "200"],
+  ["a-page-not-found", "GET", "404", "etag", '"v1"', "404"],
+  ["a-page-made-just-now", "GET", "201", "etag", '"v1"', "201"],
+  ["a-page-with-no-tag", "GET", "200", "x-version", '"v1"', "200"],
+]

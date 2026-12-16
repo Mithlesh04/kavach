@@ -1,0 +1,16 @@
+// Item: std.http.proxy_from_env
+// Category: chain
+// About: The hosts no_proxy names are sorted and joined in one chain from http.proxy_from_env.
+// Spec: 14.11.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.join
+// Env: no_proxy=shop.example,localhost,api.example
+// expect output: api.example localhost shop.example
+
+use std.http
+
+fn main() {
+    print(http.proxy_from_env().skip.sort().join(" "))
+}

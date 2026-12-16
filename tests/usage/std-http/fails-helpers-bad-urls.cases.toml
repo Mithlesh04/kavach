@@ -1,0 +1,28 @@
+schema = 1
+item = "std.http.{func}"
+category = "fails"
+about = "{func} of a URL with a password in it, port 0 or another scheme fails with BadUrl, naming the URL, before anything is sent."
+spec = "14.11.3, 14.11.10"
+since = "1.0.0"
+source = "ai"
+uses = "for, match"
+template = '''
+use std.http
+
+fn main() {
+    for url in ["http://anna:pass@shop.example/", "http://shop.example:0/", "ftp://shop.example/"] {
+        match {call} {
+            ok(_) => print("taken"),
+            err(e) => print(e),
+        }
+    }
+}
+'''
+expect_output = ['BadUrl(url: "http://anna:pass@shop.example/")', 'BadUrl(url: "http://shop.example:0/")', 'BadUrl(url: "ftp://shop.example/")']
+columns = ["func", "call"]
+rows = [
+  ["parse_url", "http.parse_url(url)"],
+  ["post_form", "http.post_form(url, [])"],
+  ["post_multipart", "http.post_multipart(url, [])"],
+  ["event_source", "http.event_source(url)"],
+]

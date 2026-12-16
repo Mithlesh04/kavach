@@ -1,0 +1,23 @@
+schema = 1
+item = "std.http.cache_control"
+category = "edges"
+about = "http.cache_control with {how} writes {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    print(http.cache_control(CacheControl({fields})).value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "fields", "shown"]
+rows = [
+  ["nothing-set", "", "no-cache"],
+  ["fields-that-say-false", "public: false, immutable: false", "no-cache"],
+  ["an-age-of-0", "max_age: 0", "max-age=0"],
+  ["another-order", "immutable: true, public: true, max_age: 60", "max-age=60, public, immutable"],
+  ["every-field", "max_age: 60, public: true, private: true, no_cache: true, no_store: true, must_revalidate: true, immutable: true", "max-age=60, public, private, no-cache, no-store, must-revalidate, immutable"],
+]

@@ -1,0 +1,19 @@
+// Item: std.http.proxy_from_env
+// Category: edges
+// About: With both http_proxy and HTTP_PROXY set, the small one is read. Windows has one variable for both names, so the case is for the other systems.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: linux, macos
+// Env: HTTP_PROXY=http://capital.example:1 http_proxy=http://small.example:2 HTTPS_PROXY=http://capital.example:3 https_proxy=http://small.example:4
+// expect output: http://small.example:2
+// expect output: http://small.example:4
+
+use std.http
+
+fn main() {
+    const proxy = http.proxy_from_env()
+    print(proxy.http)
+    print(proxy.https)
+}

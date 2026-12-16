@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.send_file"
+category = "inputs"
+about = "http.send_file takes its path as {how}."
+spec = "14.11.8, 14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.write_text, std.fs.remove, std.http.text"
+template = '''
+use std.fs
+use std.http
+
+fn named(name: String) -> String {
+    `{{name}}.txt`
+}
+
+fn menu(r: Request) -> Response {
+    const name = "usage-http-send-{how}"
+    const answer = http.send_file(r, {path}) catch _ => http.text(404, "no menu")
+    http.compressed(r, answer with { headers: answer.headers + [Header(name: "x-file", value: named(name))] })
+}
+
+fn main() ! Error {
+    try fs.write_text("usage-http-send-{how}.txt", "soda")
+    const page = http.call(menu, "GET", "/usage-http-send-{how}.txt")
+    print(`{{page.status}} {{page.body.text() ?? ""}}`)
+    try fs.remove("usage-http-send-{how}.txt")
+}
+'''
+expect_output = ["200 soda"]
+columns = ["how", "path"]
+rows = [
+  ["a-literal", '''"usage-http-send-a-literal.txt"'''],
+  ["a-template", '''`{name}.txt`'''],
+  ["a-call-result", "named(name)"],
+  ["the-path-asked-for", "r.path[1:]"],
+]

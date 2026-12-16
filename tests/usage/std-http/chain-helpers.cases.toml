@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.{func}"
+category = "chain"
+about = "What {func} gives feeds the next call: {what}."
+spec = "14.11.3, 14.11.8, 14.11.11, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "POST", path: "/", headers: [Header(name: "content-type", value: "application/x-www-form-urlencoded")], body: "item=soda&qty=2".bytes())
+    {body}
+    print(r.method)
+}
+'''
+expect_output = ["{out}", "POST"]
+columns = ["func", "what", "body", "out"]
+rows = [
+  ["query_text", "parsed again, then a value taken", '''print((try http.parse_query(http.query_text([Param(name: "q", value: "a&b")])))[0].value)''', "a&b"],
+  ["form_fields", "its names mapped and joined", '''print((try http.form_fields(r)).map(f => f.name).join(", "))''', "item, qty"],
+  ["parse_url", "its query filtered and written again", '''print(http.query_text((try http.parse_url("https://shop.example/?q=tea&page=2")).query.filter(p => p.name != "page")))''', "q=tea"],
+  ["decoded_body", "read as text, then split", '''print(((try http.decoded_body(r)).text() ?? "").split("&").len())''', "2"],
+  ["set_cookie", "its value split into parts", '''print((try http.set_cookie(Cookie(name: "cart", value: "7"))).value.split("; ")[0])''', "cart=7"],
+  ["cache_control", "its value split into rules", '''print(http.cache_control(CacheControl(max_age: 60, public: true)).value.split(", ").len())''', "2"],
+  ["not_modified", "its body read as text", '''print(http.not_modified(r, http.text(200, "soda")).body.text() ?? "none")''', "soda"],
+  ["preflight", "a header read through ?.", '''const asked = Request(method: "OPTIONS", path: "/", headers: [Header(name: "origin", value: "https://shop.example"), Header(name: "access-control-request-method", value: "POST")], body: Bytes([]))
+    print(http.preflight(asked, Cors(origins: ["*"]))?.header("access-control-allow-origin")?.len() ?? 0)''', "1"],
+  ["with_cors", "a header of its answer split", '''print((http.with_cors(r, Cors(origins: ["*"]), http.text(200, "soda")).header("content-type") ?? "").split(";")[0])''', "text/plain"],
+  ["retry_after", "its milliseconds through ?.", '''print((http.retry_after("90", 0)?.ms ?? 0) / 1_000)''', "90"],
+]

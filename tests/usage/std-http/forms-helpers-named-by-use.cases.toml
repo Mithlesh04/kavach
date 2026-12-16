@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} is named alone after use brings it in by name, with the types it takes."
+spec = "14.11.3, 14.11.8, 14.11.11, 14.11, 10.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "body", "out"]
+rows = [
+  ["query_text", "use std.http.{query_text, Param}", '''print(query_text([Param(name: "q", value: "soda")]))''', "q=soda"],
+  ["form_fields", "use std.http.{form_fields, Header, Request}", '''const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    print((try form_fields(Request(method: "POST", path: "/", headers: [kind], body: "item=soda".bytes())))[0].value)''', "soda"],
+  ["parse_url", "use std.http.{parse_url}", '''print((try parse_url("https://shop.example/menu")).host)''', "shop.example"],
+  ["decoded_body", "use std.http.{decoded_body, Request}", '''print((try decoded_body(Request(method: "POST", path: "/", headers: [], body: "soda".bytes()))).text() ?? "")''', "soda"],
+  ["set_cookie", "use std.http.{set_cookie, Cookie}", '''print((try set_cookie(Cookie(name: "cart", value: "7"))).name)''', "set-cookie"],
+  ["cache_control", "use std.http.{cache_control, CacheControl}", '''print(cache_control(CacheControl(no_store: true)).value)''', "no-store"],
+  ["not_modified", "use std.http.{not_modified, text, Request}", '''print(not_modified(Request(method: "GET", path: "/", headers: [], body: Bytes([])), text(200, "soda")).status)''', "200"],
+  ["preflight", "use std.http.{preflight, Cors, Request}", '''print(preflight(Request(method: "GET", path: "/", headers: [], body: Bytes([])), Cors(origins: ["*"])) == none)''', "true"],
+  ["with_cors", "use std.http.{with_cors, text, Cors, Request}", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    print(with_cors(r, Cors(origins: ["*"]), text(200, "soda")).header("vary") ?? "none")''', "origin"],
+  ["retry_after", "use std.http.{retry_after}", '''print(retry_after("2", 0) == 2.seconds)''', "true"],
+]

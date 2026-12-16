@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} takes every argument by name, the ones with a default too."
+spec = "14.11.3, 14.11.9, 14.11.10, 3.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text"
+known_bug = { "post_form" = "short of spec 14.11.3: the first parameter is named `target`, not `url`", "post_multipart" = "short of spec 14.11.3: the first parameter is named `target`, not `url`" }
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try http.test_server(handler: shop, run: s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "handler", "body", "out"]
+rows = [
+  ["post_form", '''http.text(200, r.body.text() ?? "")''', '''print((try http.post_form(url: s.url, fields: [Param(name: "item", value: "soda")])).body.text() ?? "")''', "item=soda"],
+  ["post_multipart", '''http.text(200, r.method)''', '''print((try http.post_multipart(url: s.url, fields: [FormField(name: "item", value: "soda".bytes())])).body.text() ?? "")''', "POST"],
+  ["test_server", '''http.text(200, r.path)''', '''print((try http.get(url: `{s.url}/menu`)).body.text() ?? "")''', "/menu"],
+  ["event_source", '''const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `data: {r.header("x-shop") ?? "?"} {r.header("last-event-id") ?? "?"}\n\n`.bytes())''', '''const source = try http.event_source(url: s.url, headers: [Header(name: "x-shop", value: "berlin")], last_event_id: "7", roots: "")
+        print((try source.next())?.data ?? "no event")''', "berlin 7"],
+]

@@ -1,0 +1,31 @@
+// Item: std.http.with_cors
+// Category: recipes
+// About: A service lets any site read its prices, and its orders only to its own app, cookies included.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, match, for
+// expect output: /prices from https://news.example: *, credentials none
+// expect output: /orders from https://news.example: none, credentials none
+// expect output: /orders from https://app.shop.example: https://app.shop.example, credentials true
+
+use std.http
+
+fn service(r: Request) -> Response {
+    const everyone = Cors(origins: ["*"])
+    const app = Cors(origins: ["https://app.shop.example"], credentials: true)
+    match r.path {
+        "/prices" => http.with_cors(r, everyone, http.text(200, "soda 250")),
+        _ => http.with_cors(r, app, http.text(200, "2 orders")),
+    }
+}
+
+fn main() {
+    const news = "https://news.example"
+    for (path, origin) in [("/prices", news), ("/orders", news), ("/orders", "https://app.shop.example")] {
+        const answer = http.call(service, "GET", path, headers: [Header(name: "origin", value: origin)])
+        const allowed = answer.header("access-control-allow-origin") ?? "none"
+        print(`{path} from {origin}: {allowed}, credentials {answer.header("access-control-allow-credentials") ?? "none"}`)
+    }
+}

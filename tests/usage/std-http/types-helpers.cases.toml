@@ -1,0 +1,59 @@
+schema = 1
+item = "std.http.{func}"
+category = "types"
+about = "{func}'s arguments and result, held in variables with their types written: {what}."
+spec = "14.11.3, 14.11.8, 14.11.11, 1.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "body", "out"]
+rows = [
+  ["query_text", "a [Param] gives a String", '''const params: [Param] = [Param(name: "q", value: "soda")]
+    const query: String = http.query_text(params)
+    print(query)''', "q=soda"],
+  ["form_fields", "a Request gives a [Param] of String names and values", '''const kind: Header = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    const r: Request = Request(method: "POST", path: "/", headers: [kind], body: "item=soda".bytes())
+    const fields: [Param] = try http.form_fields(r)
+    const value: String = fields[0].value
+    print(value)''', "soda"],
+  ["parse_url", "a String gives a Url, its port an Int and its query a [Param]", '''const url: Url = try http.parse_url("https://shop.example/menu?page=2")
+    const port: Int = url.port
+    const query: [Param] = url.query
+    const path: String = url.path
+    print(`{path} {port} {query.len()}`)''', "/menu 443 1"],
+  ["decoded_body", "a Request and an Int give Bytes", '''const r: Request = Request(method: "POST", path: "/", headers: [], body: "soda".bytes())
+    const most: Int = 10
+    const data: Bytes = try http.decoded_body(r, most: most)
+    print(data.len())''', "4"],
+  ["set_cookie", "a Cookie, its max_age an Int?, gives a Header", '''const age: Int? = none
+    const cookie: Cookie = Cookie(name: "cart", value: "7", max_age: age)
+    const header: Header = try http.set_cookie(cookie)
+    print(header.name)''', "set-cookie"],
+  ["cache_control", "a CacheControl gives a Header", '''const rule: CacheControl = CacheControl(max_age: 60)
+    const header: Header = http.cache_control(rule)
+    print(header.name)''', "cache-control"],
+  ["not_modified", "a Request and a Response give a Response", '''const r: Request = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    const page: Response = http.text(200, "soda")
+    const answer: Response = http.not_modified(r, page)
+    const status: Int = answer.status
+    print(status)''', "200"],
+  ["preflight", "a Request and a Cors give a Response?", '''const r: Request = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    const cors: Cors = Cors(origins: ["*"])
+    const answer: Response? = http.preflight(r, cors)
+    print(answer == none)''', "true"],
+  ["with_cors", "a Request, a Cors and a Response give a Response", '''const r: Request = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    const cors: Cors = Cors(origins: ["*"])
+    const answer: Response = http.with_cors(r, cors, http.text(200, "soda"))
+    const body: Bytes = answer.body
+    print(body.len())''', "4"],
+  ["retry_after", "a String and an Int give a Duration?", '''const now: Int = 0
+    const wait: Duration? = http.retry_after("2", now)
+    print(wait == 2.seconds)''', "true"],
+]

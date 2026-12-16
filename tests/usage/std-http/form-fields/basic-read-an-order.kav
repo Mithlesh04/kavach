@@ -1,0 +1,19 @@
+// Item: std.http.form_fields
+// Category: basic
+// About: http.form_fields gives the names and values of a plain form, in order.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: item = soda
+// expect output: qty = 2
+
+use std.http
+
+fn main() ! HttpError {
+    const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    const order = Request(method: "POST", path: "/orders", headers: [kind], body: "item=soda&qty=2".bytes())
+    for field in try http.form_fields(order) {
+        print(`{field.name} = {field.value}`)
+    }
+}

@@ -1,0 +1,21 @@
+// Item: std.http.parse_url
+// Category: edges
+// About: A host name may have 253 characters; one with 254 fails with BadUrl.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.repeat, match, for
+// expect output: 253: 253
+// expect output: 254: BadUrl
+
+use std.http
+
+fn main() {
+    for size in [253, 254] {
+        match http.parse_url(`http://{"a".repeat(size)}/`) {
+            ok(url) => print(`{size}: {url.host.len()}`),
+            err(_) => print(`{size}: BadUrl`),
+        }
+    }
+}

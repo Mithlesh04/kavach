@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.decoded_body"
+category = "edges"
+about = "http.decoded_body takes {how}: {size} bytes."
+spec = "14.11.8, 14.21"
+since = "1.0.0"
+source = "ai"
+uses = "std.compress.encode, string.repeat"
+template = '''
+use std.compress
+use std.http
+
+fn main() ! HttpError {
+    const plain = Request(method: "POST", path: "/", headers: [], body: "a".repeat({size}).bytes())
+    const coding = Header(name: "content-encoding", value: "gzip")
+    const packed = Request(method: "POST", path: "/", headers: [coding], body: compress.encode("a".repeat({size}).bytes(), Format.Gzip))
+    print((try http.decoded_body(plain, most: {size})).len())
+    print((try http.decoded_body(packed, most: {size})).len())
+}
+'''
+expect_output = ["{size}", "{size}"]
+columns = ["how", "size"]
+rows = [
+  ["a-body-of-exactly-most-bytes", "5000"],
+  ["one-byte", "1"],
+]

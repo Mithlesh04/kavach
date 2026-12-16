@@ -1,0 +1,33 @@
+// Item: std.http.not_modified
+// Category: edges
+// About: A 304 keeps the response's headers, its etag and cache-control included, but not the ones that describe the body it leaves out.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: etag: "v1"
+// expect output: cache-control: max-age=60
+// expect output: x-shop: open
+// expect output: content-type: none
+// expect output: content-length: none
+// expect output: content-encoding: none
+
+use std.http
+
+fn main() {
+    const tag = `"v1"`
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "if-none-match", value: tag)], body: Bytes([]))
+    const page = Response(status: 200, headers: [
+        Header(name: "content-type", value: "text/plain"),
+        Header(name: "content-length", value: "4"),
+        Header(name: "content-encoding", value: "br"),
+        Header(name: "etag", value: tag),
+        Header(name: "cache-control", value: "max-age=60"),
+        Header(name: "x-shop", value: "open"),
+    ], body: "soda".bytes())
+    const answer = http.not_modified(r, page)
+    for name in ["etag", "cache-control", "x-shop", "content-type", "content-length", "content-encoding"] {
+        print(`{name}: {answer.header(name) ?? "none"}`)
+    }
+}

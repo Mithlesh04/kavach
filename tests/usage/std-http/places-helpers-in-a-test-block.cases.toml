@@ -1,0 +1,47 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called in a test block{grant}, and its result is checked with assert."
+spec = "14.11.3, 14.11.8, 14.11.11, 11.2, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, assert"
+template = '''
+{imports}
+
+test "{func} in a test"{grant} {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["func", "grant", "imports", "body"]
+rows = [
+  ["query_text", "", "use std.http", '''assert http.query_text([Param(name: "q", value: "green tea")]) == "q=green%20tea"'''],
+  ["form_fields", " uses Net", "use std.http", '''const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    const r = Request(method: "POST", path: "/", headers: [kind], body: "item=soda".bytes())
+    assert (try http.form_fields(r)) == [Param(name: "item", value: "soda")]'''],
+  ["parse_url", "", "use std.http", '''assert (try http.parse_url("wss://chat.example/live")).port == 443'''],
+  ["decoded_body", " uses Net", "use std.http", '''const r = Request(method: "POST", path: "/", headers: [], body: "soda".bytes())
+    assert (try http.decoded_body(r)) == "soda".bytes()'''],
+  ["set_cookie", "", "use std.http", '''assert (try http.set_cookie(Cookie(name: "cart", value: "7"))).value.contains("HttpOnly")'''],
+  ["cache_control", "", "use std.http", '''assert http.cache_control(CacheControl()).value == "no-cache"'''],
+  ["not_modified", "", "use std.http", '''const r = Request(method: "GET", path: "/", headers: [Header(name: "if-none-match", value: `"v1"`)], body: Bytes([]))
+    const page = Response(status: 200, headers: [Header(name: "etag", value: `"v1"`)], body: "soda".bytes())
+    assert http.not_modified(r, page).status == 304'''],
+  ["preflight", "", "use std.http", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    assert http.preflight(r, Cors(origins: ["*"])) == none'''],
+  ["with_cors", "", "use std.http", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    const answer = http.with_cors(r, Cors(origins: ["https://shop.example"]), http.text(200, "soda"))
+    assert answer.header("vary") == "origin"
+    assert answer.header("access-control-allow-origin") == none'''],
+  ["retry_after", "", "use std.http", '''assert http.retry_after("2", 0) == 2.seconds
+    assert http.retry_after("soon", 0) == none'''],
+  ["send_file", " uses Fs with Fs = fake", "use std.fs\nuse std.http", '''try fs.write_text("menu.txt", "soda")
+    const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    assert (try http.send_file(r, "menu.txt")).status == 200'''],
+  ["from_dir", " uses Fs with Fs = fake", "use std.fs\nuse std.http", '''try fs.create_dir("public")
+    try fs.write_text("public/menu.txt", "soda")
+    const r = Request(method: "GET", path: "/menu.txt", headers: [], body: Bytes([]))
+    assert http.from_dir(r, "public").status == 200'''],
+]

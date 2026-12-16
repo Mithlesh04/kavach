@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called in a lambda that is the handler, reading a path from the function around it."
+spec = "14.11.8, 14.11.9, 3.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "lambda, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.text"
+template = '''
+use std.fs
+use std.http
+
+fn main() ! Error {
+    const dir = "usage-http-lambda-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/menu.txt`, "soda")
+    const handler = (r: Request) => {call}
+    for path in ["/menu.txt", "/gone.txt"] {
+        const page = http.call(handler, "GET", path)
+        print(page.status)
+    }
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["200", "404"]
+columns = ["func", "call"]
+rows = [
+  ["send_file", '''http.send_file(r, dir + r.path) catch _ => http.text(404, "none")'''],
+  ["from_dir", '''http.from_dir(r, dir)'''],
+]

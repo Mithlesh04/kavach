@@ -1,0 +1,35 @@
+// Item: std.http.test_server
+// Category: recipes
+// About: A client that waits for a service to be ready is tested against a server that answers 503 twice and then 200, with no real service needed.
+// Spec: 14.11.9, 14.11.11, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text, shared, shared.update, shared.get, while, return
+// Needs: net
+// expect output: ready after 3 tries
+// expect output: 3 requests
+
+use std.http
+
+fn wait_until_ready(url: String) -> Int ! HttpError uses Net {
+    let tries = 0
+    while true {
+        tries += 1
+        if (try http.get(url)).status == 200 {
+            return tries
+        }
+    }
+}
+
+fn main() ! Error {
+    const seen = Shared(0)
+    const starting = (_r: Request) => {
+        const count = seen.update(n => n + 1)
+        if count < 3 { http.text(503, "starting") } else { http.text(200, "ready") }
+    }
+    try http.test_server(starting, s => {
+        print(`ready after {try wait_until_ready(s.url)} tries`)
+    })
+    print(`{seen.get()} requests`)
+}

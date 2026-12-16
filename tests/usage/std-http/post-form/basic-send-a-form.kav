@@ -1,0 +1,24 @@
+// Item: std.http.post_form
+// Category: basic
+// About: http.post_form posts names and values as a plain form, with the content-type a form has.
+// Spec: 14.11.3, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, std.http.text
+// Needs: net
+// expect output: POST application/x-www-form-urlencoded
+// expect output: item=soda&qty=2
+
+use std.http
+
+fn order(r: Request) -> Response {
+    http.text(200, `{r.method} {r.header("content-type") ?? "none"}\n{r.body.text() ?? ""}`)
+}
+
+fn main() ! Error {
+    try http.test_server(order, s => {
+        const page = try http.post_form(`{s.url}/orders`, [Param(name: "item", value: "soda"), Param(name: "qty", value: "2")])
+        print(page.body.text() ?? "")
+    })
+}

@@ -1,0 +1,37 @@
+schema = 1
+item = "std.http.{func}"
+category = "types"
+about = "{func}'s arguments and result, held in variables with their types written: {what}."
+spec = "14.11.8, 14.11, 1.4"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+use std.http
+
+fn look(r: Request, dir: String) -> String ! Error {
+    {body}
+}
+
+fn main() ! Error {
+    const dir = "usage-http-types-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/menu.txt`, "soda")
+    print(try look(Request(method: "GET", path: "/menu.txt", headers: [], body: Bytes([])), dir))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "body", "out"]
+rows = [
+  ["send_file", "a Request and a String give a Response, its file a String?", '''const path: String = `{dir}/menu.txt`
+    const answer: Response = try http.send_file(r, path)
+    const file: String? = answer.file
+    `{answer.status} {file != none}`''', "200 true"],
+  ["from_dir", "a Request and two Strings give a Response, its headers a [Header]", '''const strip: String = ""
+    const answer: Response = http.from_dir(r, dir, strip: strip)
+    const headers: [Header] = answer.headers
+    `{answer.status} {headers.is_empty()}`''', "200 false"],
+]

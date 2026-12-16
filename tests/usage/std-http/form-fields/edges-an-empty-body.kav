@@ -1,0 +1,16 @@
+// Item: std.http.form_fields
+// Category: edges
+// About: A form with nothing in its body has no fields, which isn't an error.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+use std.http
+
+fn main() ! HttpError {
+    const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    const r = Request(method: "POST", path: "/", headers: [kind], body: Bytes([]))
+    print((try http.form_fields(r)).len())
+}

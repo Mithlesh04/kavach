@@ -1,0 +1,28 @@
+// Item: std.http.test_server
+// Category: fails
+// About: An error the block fails with is what http.test_server fails with, so a test's try inside it ends the test.
+// Spec: 14.11.9, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text, fail, catch
+// Needs: net
+// expect output: asked
+// expect output: the check failed
+// expect output: done
+
+use std.http
+
+fn check(s: TestServer) ! Error {
+    const page = try http.get(s.url)
+    print("asked")
+    if page.status != 200 {
+        fail HttpError.Status(code: page.status)
+    }
+    print("all well")
+}
+
+fn main() {
+    http.test_server(_r => http.text(503, "closed"), check) catch _ => print("the check failed")
+    print("done")
+}

@@ -1,0 +1,23 @@
+// Item: std.http.query_text
+// Category: recipes
+// About: A shop page builds its page links from the query it was asked with: the page number is replaced and every other field kept as it was.
+// Spec: 14.11.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.parse_query, list.filter, for, try
+// expect output: /search?q=tea%20%26%20toast&sort=price&page=2
+// expect output: /search?q=tea%20%26%20toast&sort=price&page=3
+
+use std.http
+
+fn page_link(query: String, page: Int) -> String ! HttpError {
+    const kept = (try http.parse_query(query)).filter(p => p.name != "page")
+    `/search?{http.query_text(kept + [Param(name: "page", value: `{page}`)])}`
+}
+
+fn main() ! HttpError {
+    for page in [2, 3] {
+        print(try page_link("q=tea+%26+toast&page=1&sort=price", page))
+    }
+}

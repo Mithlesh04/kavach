@@ -1,0 +1,30 @@
+// Item: std.http.from_dir
+// Category: recipes
+// About: A client asks again for a style sheet with the etag it got, and http.from_dir answers 304 with no body, as it sends files with http.send_file.
+// Spec: 14.11.8, 14.11.9, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all
+// Needs: files
+// expect output: 200, 15 bytes
+// expect output: 304, 0 bytes
+
+use std.fs
+use std.http
+
+fn assets(r: Request) -> Response {
+    http.from_dir(r, "usage-http-dir-kept", strip: "/static")
+}
+
+fn main() ! Error {
+    const dir = "usage-http-dir-kept"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.css`, "p { margin: 0 }")
+    const first = http.call(assets, "GET", "/static/app.css")
+    print(`{first.status}, {first.body.len()} bytes`)
+    const held = Header(name: "if-none-match", value: first.header("etag") ?? "")
+    const again = http.call(assets, "GET", "/static/app.css", headers: [held])
+    print(`{again.status}, {again.body.len()} bytes`)
+    try fs.remove_all(dir)
+}

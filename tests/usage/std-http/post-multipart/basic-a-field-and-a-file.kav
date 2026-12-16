@@ -1,0 +1,39 @@
+// Item: std.http.post_multipart
+// Category: basic
+// About: http.post_multipart sends a plain field and a small file made in memory, and the server reads both parts.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.form, std.http.test_server, std.http.text, while, list.join
+// Needs: net
+// expect output: title: Cat; photo: cat.txt, meow
+
+use std.http
+
+fn parts_of(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    let seen: [String] = []
+    while true {
+        const part = (try form.next()) ?? break
+        if let file = part.filename {
+            seen.push(`{part.name}: {file}, {try part.text()}`)
+        } else {
+            seen.push(`{part.name}: {try part.text()}`)
+        }
+    }
+    seen.join("; ")
+}
+
+fn upload(r: Request) -> Response {
+    http.text(200, parts_of(r) catch _ => "not a form")
+}
+
+fn main() ! Error {
+    try http.test_server(upload, s => {
+        const title = FormField(name: "title", value: "Cat".bytes())
+        const photo = FormField(name: "photo", filename: "cat.txt", value: "meow".bytes())
+        const answer = try http.post_multipart(s.url, [title, photo])
+        print(answer.body.text() ?? "")
+    })
+}

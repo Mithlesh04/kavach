@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.post_form"
+category = "edges"
+about = "http.post_form with {how} sends the body {sent}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, std.http.text"
+template = '''
+use std.http
+
+fn echo(r: Request) -> Response {
+    http.text(200, `[{{r.body.text() ?? ""}}]`)
+}
+
+fn main() ! Error {
+    try http.test_server(echo, s => {
+        const page = try http.post_form(s.url, {fields})
+        print(page.body.text() ?? "")
+    })
+}
+'''
+expect_output = ["[{sent}]"]
+columns = ["how", "fields", "sent"]
+rows = [
+  ["no-fields", "[]", ""],
+  ["separators-in-a-name-and-a-value", '''[Param(name: "a&b", value: "1=2")]''', "a%26b=1%3D2"],
+  ["an-empty-value", '''[Param(name: "note", value: "")]''', "note="],
+  ["a-name-twice", '''[Param(name: "tag", value: "new"), Param(name: "tag", value: "sale")]''', "tag=new&tag=sale"],
+  ["three-byte-characters", '''[Param(name: "drink", value: "日本語")]''', "drink=%E6%97%A5%E6%9C%AC%E8%AA%9E"],
+]

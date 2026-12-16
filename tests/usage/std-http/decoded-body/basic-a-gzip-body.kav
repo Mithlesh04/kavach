@@ -1,0 +1,19 @@
+// Item: std.http.decoded_body
+// Category: basic
+// About: http.decoded_body gives the text a client sent compressed with gzip.
+// Spec: 14.11.8, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode
+// expect output: two sodas, one muffin
+
+use std.compress
+use std.http
+
+fn main() ! HttpError {
+    const packed = compress.encode("two sodas, one muffin".bytes(), Format.Gzip)
+    const coding = Header(name: "content-encoding", value: "gzip")
+    const r = Request(method: "POST", path: "/orders", headers: [coding], body: packed)
+    print((try http.decoded_body(r)).text() ?? "not text")
+}

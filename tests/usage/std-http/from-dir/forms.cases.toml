@@ -1,0 +1,34 @@
+schema = 1
+item = "std.http.from_dir"
+category = "forms"
+about = "http.from_dir written with {way} answers with the file."
+spec = "14.11.8, 3.2, 10.2"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+{imports}
+
+fn site(r: Request) -> Response {
+    {call}
+}
+
+fn main() ! Error {
+    const dir = "usage-http-dir-{way}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/menu.txt`, "soda")
+    print(http.call(site, "GET", "{path}").body.text() ?? "")
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["soda"]
+columns = ["way", "path", "imports", "call"]
+rows = [
+  ["strip-left-out", "/menu.txt", "use std.http", '''http.from_dir(r, "usage-http-dir-strip-left-out")'''],
+  ["strip-by-name", "/static/menu.txt", "use std.http", '''http.from_dir(r, "usage-http-dir-strip-by-name", strip: "/static")'''],
+  ["strip-by-position", "/static/menu.txt", "use std.http", '''http.from_dir(r, "usage-http-dir-strip-by-position", "/static")'''],
+  ["every-argument-by-name", "/static/menu.txt", "use std.http", '''http.from_dir(r: r, root: "usage-http-dir-every-argument-by-name", strip: "/static")'''],
+  ["the-function-named-by-use", "/menu.txt", "use std.http\nuse std.http.{from_dir}", '''from_dir(r, "usage-http-dir-the-function-named-by-use")'''],
+]

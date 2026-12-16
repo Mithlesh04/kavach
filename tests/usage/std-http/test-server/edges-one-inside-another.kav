@@ -1,0 +1,24 @@
+// Item: std.http.test_server
+// Category: edges
+// About: A test server started inside another one's block has a port of its own, so a handler can call the service it depends on.
+// Spec: 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text, catch
+// Needs: net
+// expect output: price: 250 cents
+
+use std.http
+
+fn main() ! Error {
+    try http.test_server(_r => http.text(200, "250"), prices => {
+        const shop = (_r: Request) => {
+            const page = http.get(prices.url) catch _ => return http.text(502, "no price")
+            http.text(200, `price: {page.body.text() ?? "?"} cents`)
+        }
+        try http.test_server(shop, s => {
+            print((try http.get(s.url)).body.text() ?? "")
+        })
+    })
+}

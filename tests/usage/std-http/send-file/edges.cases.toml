@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.send_file"
+category = "edges"
+about = "http.send_file for {how} answers {shown}."
+spec = "14.11.8, 14.11.2, 14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.write_text, std.fs.remove, std.http.text"
+template = '''
+use std.fs
+use std.http
+
+fn menu(r: Request) -> Response {
+    http.send_file(r, "usage-http-send-{how}.txt") catch _ => http.text(404, "no menu")
+}
+
+fn main() ! Error {
+    try fs.write_text("usage-http-send-{how}.txt", "{text}")
+    const first = http.call(menu, "GET", "/")
+    const asked = Header(name: "{name}", value: {value})
+    const answer = http.call(menu, "{method}", "/", headers: [asked])
+    print(`{{answer.status}} {{answer.header("content-length") ?? "none"}} [{{answer.body.text() ?? ""}}] {{first.status}}`)
+    try fs.remove("usage-http-send-{how}.txt")
+}
+'''
+expect_output = ["{shown} 200"]
+columns = ["how", "text", "method", "name", "value", "shown"]
+rows = [
+  ["an-empty-file", "", "GET", "accept", '''"*/*"''', "200 0 []"],
+  ["a-head-request", "soda", "HEAD", "accept", '''"*/*"''', "200 4 []"],
+  ["the-same-tag", "soda", "GET", "if-none-match", '''first.header("etag") ?? "none"''', "304 none []"],
+  ["the-same-date", "soda", "GET", "if-modified-since", '''first.header("last-modified") ?? "none"''', "304 none []"],
+  ["another-tag", "soda", "GET", "if-none-match", '''`"old"`''', "200 4 [soda]"],
+]

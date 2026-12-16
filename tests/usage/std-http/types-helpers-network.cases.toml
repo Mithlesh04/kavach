@@ -1,0 +1,54 @@
+schema = 1
+item = "std.http.{func}"
+category = "types"
+about = "{func}'s arguments and result, held in variables with their types written: {what}."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10, 1.4"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const handler: fn(Request) -> Response = shop
+    const run: fn(TestServer) ! Error = s => {
+        const url: String = s.url
+        {body}
+    }
+    try http.test_server(handler, run)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "handler", "body", "out"]
+rows = [
+  ["post_form", "a String and a [Param] give a Response", '''http.text(200, r.body.text() ?? "")''', '''const fields: [Param] = [Param(name: "item", value: "soda")]
+        const page: Response = try http.post_form(url, fields)
+        const status: Int = page.status
+        print(status)''', "200"],
+  ["post_multipart", "a String and a [FormField], its value Bytes and its filename a String?, give a Response", '''http.text(200, r.method)''', '''const value: Bytes = "soda".bytes()
+        const filename: String? = none
+        const field: FormField = FormField(name: "item", value: value, filename: filename)
+        const page: Response = try http.post_multipart(url, [field])
+        print(page.status)''', "200"],
+  ["test_server", "a function from Request to Response and one that takes a TestServer", '''http.text(200, r.path)''', '''const page: Response = try http.get(url + "/menu")
+        print(page.body.text() ?? "")''', "/menu"],
+  ["event_source", "a String gives an EventSource, whose next gives a ServerEvent? of three Strings", '''http.events(r, out => try out.send("open", event: "news", id: "7"))''', '''const source: EventSource = try http.event_source(url)
+        const first: ServerEvent? = try source.next()
+        const name: String = first?.event ?? "none"
+        const data: String = first?.data ?? "none"
+        const id: String = first?.id ?? "none"
+        print(`{name} {data} {id}`)''', "news open 7"],
+  ["EventSource.last_id", "a String", '''http.events(r, out => try out.send("open", id: "7"))''', '''const source: EventSource = try http.event_source(url)
+        const _first = try source.next()
+        const id: String = source.last_id()
+        print(id)''', "7"],
+  ["WebSocket.heard_ms", "an Int", '''http.websocket(r, ws => try ws.send_text("open"))''', '''const ws: WebSocket = try http.websocket_connect(`ws{url[4:]}`)
+        const _open = try ws.receive()
+        const heard: Int = ws.heard_ms()
+        print(heard == ws.heard_ms())''', "true"],
+]

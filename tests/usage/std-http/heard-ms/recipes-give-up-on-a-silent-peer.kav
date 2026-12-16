@@ -1,0 +1,38 @@
+// Item: std.http.WebSocket.heard_ms
+// Category: recipes
+// About: A client pings every 20 milliseconds while a peer answers nothing, and closes the WebSocket with code 1001 once it has heard nothing for 100.
+// Spec: 14.11.6, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.websocket, std.http.websocket_connect, std.http.test_server, std.time.sleep, std.time.monotonic_ms, while, return
+// Needs: net, clock
+// expect output: closed: no answer
+
+use std.http
+use std.time
+
+/// Pings until the peer has been silent for longer than `most`.
+fn keep_alive(ws: WebSocket, most: Duration) ! NetError uses Net, Clock, Console {
+    while true {
+        time.sleep(20.ms)
+        if time.monotonic_ms() - ws.heard_ms() > most.ms {
+            ws.close(code: 1001, reason: "no answer")
+            print("closed: no answer")
+            return
+        }
+        try ws.ping()
+    }
+}
+
+fn busy(r: Request) -> Response {
+    // Never receives, so it never answers a ping.
+    http.websocket(r, _ws => time.sleep(30.seconds))
+}
+
+fn main() ! Error {
+    try http.test_server(busy, s => {
+        const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        try keep_alive(ws, 100.ms)
+    })
+}

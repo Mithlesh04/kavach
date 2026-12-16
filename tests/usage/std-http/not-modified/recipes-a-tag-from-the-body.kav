@@ -1,0 +1,43 @@
+// Item: std.http.not_modified
+// Category: recipes
+// About: A price list gets its etag from a SHA-256 of its text, so a client that polls it downloads it again only after a price changed.
+// Spec: 14.11.8, 14.11.9, 14.19, 14.20, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256, std.base64.encode, std.http.text, shared, shared.get, shared.update, list.push, for, if
+// expect output: 200 soda 250
+// expect output: 304 still soda 250
+// expect output: 200 soda 260
+// expect output: 304 still soda 260
+
+use std.base64
+use std.crypto
+use std.http
+
+fn list_page(r: Request, text: String) -> Response {
+    let page = http.text(200, text)
+    const tag = base64.encode(crypto.sha256(text.bytes()), url: true, pad: false)
+    page.headers.push(Header(name: "etag", value: `"{tag}"`))
+    http.not_modified(r, page)
+}
+
+fn main() {
+    const prices = Shared("soda 250")
+    let tag = ""
+    let kept = ""
+    for round in 0..4 {
+        if round == 2 {
+            const _now = prices.update(_ => "soda 260")
+        }
+        const held = Header(name: "if-none-match", value: tag)
+        const answer = http.call(r => list_page(r, prices.get()), "GET", "/prices", headers: [held])
+        if answer.status == 304 {
+            print(`304 still {kept}`)
+        } else {
+            kept = answer.body.text() ?? ""
+            tag = answer.header("etag") ?? ""
+            print(`{answer.status} {kept}`)
+        }
+    }
+}

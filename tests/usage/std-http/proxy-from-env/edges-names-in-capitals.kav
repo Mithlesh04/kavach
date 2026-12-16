@@ -1,0 +1,20 @@
+// Item: std.http.proxy_from_env
+// Category: edges
+// About: A variable in capitals is read when the small one isn't set.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: HTTP_PROXY=http://proxy.example:1 HTTPS_PROXY=http://proxy.example:2 NO_PROXY=shop.example
+// expect output: http://proxy.example:1
+// expect output: http://proxy.example:2
+// expect output: ["shop.example"]
+
+use std.http
+
+fn main() {
+    const proxy = http.proxy_from_env()
+    print(proxy.http)
+    print(proxy.https)
+    print(proxy.skip)
+}

@@ -1,0 +1,26 @@
+// Item: std.http.not_modified
+// Category: basic
+// About: A page with an etag is sent whole the first time, and answered with 304 and no body once the request names that etag.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, list.push
+// expect output: 200 [soda and muffins]
+// expect output: 304 []
+
+use std.http
+
+fn menu(r: Request) -> Response {
+    let page = http.text(200, "soda and muffins")
+    page.headers.push(Header(name: "etag", value: `"menu-7"`))
+    http.not_modified(r, page)
+}
+
+fn main() {
+    const first = http.call(menu, "GET", "/menu")
+    print(`{first.status} [{first.body.text() ?? ""}]`)
+    const held = Header(name: "if-none-match", value: first.header("etag") ?? "")
+    const second = http.call(menu, "GET", "/menu", headers: [held])
+    print(`{second.status} [{second.body.text() ?? ""}]`)
+}

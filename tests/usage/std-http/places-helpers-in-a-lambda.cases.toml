@@ -1,0 +1,40 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called inside a lambda that map runs on each item: {what}."
+spec = "14.11.3, 14.11.8, 14.11.11, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "origin", value: "https://shop.example")], body: Bytes([]))
+    print({list}.map({lambda}))
+    print(r.path)
+}
+'''
+expect_output = ["{out}", "/"]
+columns = ["func", "what", "list", "lambda", "out"]
+rows = [
+  ["query_text", "a link's query for each page", "[1, 2]", '''n => http.query_text([Param(name: "page", value: `{n}`)])''', '''["page=1", "page=2"]'''],
+  ["form_fields", "the number of fields in each body, 0 for a request that isn't a form", '''["application/x-www-form-urlencoded", "text/plain"]''', '''kind => (http.form_fields(r with { headers: [Header(name: "content-type", value: kind)], body: "a=1&b=2".bytes() }) catch _ => []).len()''', "[2, 0]"],
+  ["parse_url", "the port of each address, 0 for one that can't be read", '''["http://shop.example", "https://shop.example", "shop"]''', '''text => match http.parse_url(text) {
+        ok(url) => url.port,
+        err(_) => 0,
+    }''', "[80, 443, 0]"],
+  ["decoded_body", "the size of each body, -1 past the limit", '''["soda", "muffin"]''', '''text => match http.decoded_body(r with { body: text.bytes() }, most: 5) {
+        ok(data) => data.len(),
+        err(_) => -1,
+    }''', "[4, -1]"],
+  ["set_cookie", "whether each name makes a cookie", '''["cart", "my cart"]''', '''name => match http.set_cookie(Cookie(name: name, value: "7")) {
+        ok(_) => true,
+        err(_) => false,
+    }''', "[true, false]"],
+  ["cache_control", "a header's value for each age", "[0, 60]", '''age => http.cache_control(CacheControl(max_age: age)).value''', '''["max-age=0", "max-age=60"]'''],
+  ["not_modified", "the status for each status the page has", "[200, 404]", '''status => http.not_modified(r, http.text(status, "soda")).status''', "[200, 404]"],
+  ["preflight", "whether each method asked is a preflight", '''["OPTIONS", "GET"]''', '''method => http.preflight(r with { method: method, headers: r.headers + [Header(name: "access-control-request-method", value: "GET")] }, Cors(origins: ["*"])) != none''', "[true, false]"],
+  ["with_cors", "the origin allowed by each list", '''["https://shop.example", "https://news.example"]''', '''origin => http.with_cors(r, Cors(origins: [origin]), http.text(200, "soda")).header("access-control-allow-origin") != none''', "[true, false]"],
+  ["retry_after", "the milliseconds of each value, -1 for none", '''["1", "soon"]''', '''value => http.retry_after(value, 0)?.ms ?? -1''', "[1000, -1]"],
+]

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} works out a module constant before main starts, as it needs no capability; a call that can fail has its catch."
+spec = "14.11.3, 14.11.8, 14.11.11, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant"
+template = '''
+use std.http
+
+const {name} = {value}
+
+fn main() {
+    print({name})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "name", "value", "out"]
+rows = [
+  ["query_text", "first_page", '''http.query_text([Param(name: "q", value: "soda"), Param(name: "page", value: "1")])''', "q=soda&page=1"],
+  ["parse_url", "shop_port", '''(http.parse_url("https://shop.example:8443/") catch _ => Url(scheme: "https", host: "shop.example", port: 443)).port''', "8443"],
+  ["set_cookie", "sign_out", '''(http.set_cookie(Cookie(name: "session", value: "", max_age: 0)) catch _ => Header(name: "set-cookie", value: "")).value''', "session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"],
+  ["cache_control", "keep_a_day", '''http.cache_control(CacheControl(max_age: 86_400)).value''', "max-age=86400"],
+  ["retry_after", "pause_ms", '''http.retry_after("30", 0)?.ms ?? 0''', "30000"],
+]

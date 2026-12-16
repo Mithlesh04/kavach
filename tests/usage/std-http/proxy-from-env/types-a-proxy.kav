@@ -1,0 +1,18 @@
+// Item: std.http.proxy_from_env
+// Category: types
+// About: http.proxy_from_env gives a Proxy, whose http and https are text and whose skip is a list, none of them secret.
+// Spec: 14.11.11, 10.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: http_proxy=http://proxy.example:3128 https_proxy=http://proxy.example:3129 no_proxy=shop.example
+// expect output: 2 1
+
+use std.http
+
+fn main() {
+    const proxy: Proxy = http.proxy_from_env()
+    const urls: [String] = [proxy.http, proxy.https]
+    const skip: [String] = proxy.skip
+    print(`{urls.len()} {skip.len()}`)
+}

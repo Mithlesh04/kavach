@@ -1,0 +1,129 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} {what}."
+spec = "14.11.3, 14.11.8, 14.11.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{imports}
+
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "func", "what", "spec", "uses", "imports", "top", "body", "out"]
+rows = [
+  ["a-dict-as-a-query", "query_text", "writes a dict's entries, each made a Param in a loop", "2.2, 4.4", "dict, for, list.push", "use std.http", '''fn query(filters: {String: Int}) -> String {
+    let params: [Param] = []
+    for (name, value) in filters {
+        params.push(Param(name: name, value: `{value}`))
+    }
+    http.query_text(params)
+}''', '''print(query({"page": 2, "most": 250}))''', "page=2&most=250"],
+  ["a-form-into-a-record", "form_fields", "fills a record with a default, a bad number caught", "2.4, 4.3, 5.3", "record, for, match, catch", "use std.http", '''type Order {
+    item: String = "?"
+    qty: Int = 1
+}
+
+fn order_of(r: Request) -> Order ! HttpError {
+    let order = Order()
+    for field in try http.form_fields(r) {
+        match field.name {
+            "item" => {
+                order.item = field.value
+            },
+            "qty" => {
+                order.qty = Int(field.value) catch _ => 1
+            },
+            _ => print(`skipped {field.name}`),
+        }
+    }
+    order
+}''', '''const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    print(try order_of(Request(method: "POST", path: "/", headers: [kind], body: "item=green+tea&qty=two&gift=yes".bytes())))''', "skipped gift\nOrder(item: \"green tea\", qty: 1)"],
+  ["a-url-as-a-union", "parse_url", "is sorted into a union by its scheme, with match guards", "2.6, 4.3, 5.3", "union, match, catch, for", "use std.http", '''type Link = Page(host: String) | Live(host: String) | Bad
+
+fn kind_of(text: String) -> Link {
+    const url = http.parse_url(text) catch _ => return Link.Bad
+    match url.scheme {
+        scheme if scheme.starts_with("ws") => Link.Live(host: url.host),
+        _ => Link.Page(host: url.host),
+    }
+}''', '''for text in ["https://shop.example/", "wss://chat.example/", "menu"] {
+        print(kind_of(text))
+    }''', "Page(host: \"shop.example\")\nLive(host: \"chat.example\")\nBad"],
+  ["bodies-decoded-in-tasks", "decoded_body", "decodes two bodies in tasks, waited for in order", "9.1, 4.4, 14.21", "spawn, task.wait, for, list.push, std.compress.encode", "use std.compress\nuse std.http", '''fn packed(text: String) -> Request {
+    const coding = Header(name: "content-encoding", value: "gzip")
+    Request(method: "POST", path: "/", headers: [coding], body: compress.encode(text.bytes(), Format.Gzip))
+}''', '''let tasks: [Task<Bytes>] = []
+    for text in ["soda", "muffin"] {
+        tasks.push(spawn http.decoded_body(packed(text)))
+    }
+    for task in tasks {
+        print((try task.wait()).text() ?? "")
+    }''', "soda\nmuffin"],
+  ["a-record-that-makes-its-cookie", "set_cookie", "is called in a record's method, an optional field giving its age", "2.4, 2.5, 2.7", "record, record.methods", "use std.http", '''type Visit {
+    id: String
+    hours: Int? = none
+
+    fn cookie(self) -> Header ! HttpError {
+        let age: Int? = none
+        if let hours = self.hours {
+            age = hours * 3_600
+        }
+        try http.set_cookie(Cookie(name: "session", value: self.id, max_age: age))
+    }
+}''', '''for visit in [Visit(id: "a7"), Visit(id: "b8", hours: 2)] {
+        print((try visit.cookie()).value.contains("Max-Age=7200"))
+    }''', "false\ntrue"],
+  ["a-rule-changed-with-with", "cache_control", "writes a rule from a module constant, and a copy of it with one field changed", "1.13, 2.4", "module-constant, with", "use std.http", '''const shared_page = CacheControl(max_age: 60, public: true)''', '''print(http.cache_control(shared_page).value)
+    print(http.cache_control(shared_page with { must_revalidate: true }).value)''', "max-age=60, public\nmax-age=60, public, must-revalidate"],
+  ["statuses-counted-in-a-loop", "not_modified", "answers requests in a loop, and a match counts the bytes sent", "4.3, 4.4", "for, match", "use std.http", '''fn asked(tag: String) -> Request {
+    Request(method: "GET", path: "/", headers: [Header(name: "if-none-match", value: tag)], body: Bytes([]))
+}''', '''const page = Response(status: 200, headers: [Header(name: "etag", value: `"v2"`)], body: "soda".bytes())
+    let sent = 0
+    for tag in [`"v1"`, `"v2"`, `"v1", "v2"`, "*"] {
+        const answer = http.not_modified(asked(tag), page)
+        match answer.status {
+            304 => print("held"),
+            _ => {
+                sent += answer.body.len()
+            },
+        }
+    }
+    print(`{sent} bytes sent`)''', "held\nheld\nheld\n4 bytes sent"],
+  ["an-answer-opened-with-if-let", "preflight", "is opened with if let in a loop over methods, return leaving for a preflight", "4.2, 4.4", "if-let, for, return", "use std.http", '''const api = Cors(origins: ["https://app.example.com"], methods: ["GET", "PUT"])
+
+fn verdict(method: String) -> String {
+    const r = Request(method: "OPTIONS", path: "/", headers: [
+        Header(name: "origin", value: "https://app.example.com"),
+        Header(name: "access-control-request-method", value: method),
+    ], body: Bytes([]))
+    if let answer = http.preflight(r, api) {
+        return if answer.header("access-control-allow-methods") == none { "refused" } else { "allowed" }
+    }
+    "not a preflight"
+}''', '''for method in ["GET", "PUT", "DELETE"] {
+        print(`{method}: {verdict(method)}`)
+    }''', "GET: allowed\nPUT: allowed\nDELETE: refused"],
+  ["a-filter-keeps-the-allowed", "with_cors", "is asked by a filter's lambda, which keeps the origins it allows", "1.13, 3.3", "module-constant, lambda, list.filter", "use std.http", '''const listed = ["https://shop.example", "https://app.example.com"]
+
+fn allowed(origin: String) -> Bool {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "origin", value: origin)], body: Bytes([]))
+    http.with_cors(r, Cors(origins: listed), http.text(200, "ok")).header("access-control-allow-origin") == origin
+}''', '''print(["https://news.example", "https://shop.example"].filter(origin => allowed(origin)))''', '''["https://shop.example"]'''],
+  ["a-wait-matched-with-guards", "retry_after", "is matched with none and a guard, so a long wait is refused", "2.7, 4.3, 4.4", "match, for", "use std.http", '''fn plan(value: String) -> String {
+    match http.retry_after(value, 0) {
+        none => "try now",
+        wait if wait > 60.seconds => "give up",
+        wait => `wait {wait.ms} ms`,
+    }
+}''', '''for value in ["5", "3600", "?"] {
+        print(plan(value))
+    }''', "wait 5000 ms\ngive up\ntry now"],
+]

@@ -1,0 +1,37 @@
+schema = 1
+item = "std.http.post_form"
+category = "inputs"
+about = "http.post_form takes its arguments as {how}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, std.http.text, list.map"
+template = '''
+use std.http
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.body.text() ?? "")
+}
+
+fn one(item: String) -> [Param] {
+    [Param(name: "item", value: item)]
+}
+
+fn main() ! Error {
+    const fields = one("soda")
+    try http.test_server(echo, s => {
+        const page = try http.post_form({url}, {fields})
+        print(page.body.text() ?? "")
+        print(fields.len())
+    })
+}
+'''
+expect_output = ["item=soda", "1"]
+columns = ["how", "url", "fields"]
+rows = [
+  ["a-variable", "s.url", "fields"],
+  ["a-call-result", "s.url", '''one("soda")'''],
+  ["a-mapped-list", "s.url", '''["soda"].map(name => Param(name: "item", value: name))'''],
+  ["a-joined-url", '''s.url + "/orders"''', "fields"],
+]

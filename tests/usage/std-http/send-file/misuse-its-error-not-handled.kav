@@ -1,0 +1,29 @@
+// Item: std.http.send_file
+// Category: misuse
+// About: http.send_file may fail with an FsError, so a handler must catch it to give a Response.
+// Spec: 14.11.8, 5.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text
+// Fix:
+//     use std.http
+//
+//     fn video(r: Request) -> Response uses Fs.read {
+//         http.send_file(r, "./clip.mp4") catch _ => http.text(404, "no such file")
+//     }
+//
+//     fn main() {
+//         print(http.call(video, "GET", "/").status)
+//     }
+// expect compile error
+
+use std.http
+
+fn video(r: Request) -> Response uses Fs.read {
+    http.send_file(r, "./clip.mp4")       // error: can-fail
+}
+
+fn main() {
+    print(http.call(video, "GET", "/").status)
+}

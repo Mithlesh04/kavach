@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} takes every argument by name, as any parameter can be passed."
+spec = "14.11.3, 14.11.8, 14.11.11, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "origin", value: "https://shop.example")], body: "soda".bytes())
+    {body}
+    print(r.path)
+}
+'''
+expect_output = ["{out}", "/"]
+columns = ["func", "body", "out"]
+rows = [
+  ["query_text", '''print(http.query_text(params: [Param(name: "q", value: "green tea")]))''', "q=green%20tea"],
+  ["form_fields", '''const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    print((try http.form_fields(r: r with { headers: [kind] }))[0].name)''', "soda"],
+  ["parse_url", '''print((try http.parse_url(text: "https://shop.example/menu")).path)''', "/menu"],
+  ["decoded_body", '''print((try http.decoded_body(r: r, most: 100)).text() ?? "")''', "soda"],
+  ["set_cookie", '''print((try http.set_cookie(cookie: Cookie(name: "cart", value: "7"))).name)''', "set-cookie"],
+  ["cache_control", '''print(http.cache_control(c: CacheControl(no_store: true)).value)''', "no-store"],
+  ["not_modified", '''print(http.not_modified(r: r, response: http.text(200, "soda")).status)''', "200"],
+  ["preflight", '''print(http.preflight(r: r, cors: Cors(origins: ["*"])) == none)''', "true"],
+  ["with_cors", '''const answer = http.with_cors(r: r, cors: Cors(origins: ["*"]), response: http.text(200, "soda"))
+    print(answer.header("access-control-allow-origin") ?? "none")''', "*"],
+  ["retry_after", '''print(http.retry_after(value: "2", now: 0)?.ms ?? -1)''', "2000"],
+]

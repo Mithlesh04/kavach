@@ -1,0 +1,25 @@
+// Item: std.http.test_server
+// Category: edges
+// About: The server stops when its block returns, so a request to its address afterwards fails to connect.
+// Spec: 14.11.9, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text, shared, shared.get, shared.update, match
+// Needs: net
+// expect output: in the block: 200
+// expect output: after it: no answer
+
+use std.http
+
+fn main() ! Error {
+    const address = Shared("")
+    try http.test_server(_r => http.text(200, "open"), s => {
+        const _kept = address.update(_ => s.url)
+        print(`in the block: {(try http.get(s.url)).status}`)
+    })
+    match http.get(address.get()) {
+        ok(page) => print(`after it: {page.status}`),
+        err(_) => print("after it: no answer"),
+    }
+}

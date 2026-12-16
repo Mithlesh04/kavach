@@ -1,0 +1,21 @@
+// Item: std.http.parse_url
+// Category: recipes
+// About: A link's tracking fields (utm_source and the others) are dropped, and the rest of the URL stays as it was.
+// Spec: 14.11.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with, list.filter, string.starts_with, try
+// expect output: https://news.example/story?id=7&lang=fr#photos
+
+use std.http
+
+fn clean(link: String) -> String ! HttpError {
+    const url = try http.parse_url(link)
+    const kept = url.query.filter(p => not p.name.starts_with("utm_"))
+    (url with { query: kept }).text()
+}
+
+fn main() ! HttpError {
+    print(try clean("https://news.example/story?utm_source=mail&id=7&utm_medium=link&lang=fr#photos"))
+}

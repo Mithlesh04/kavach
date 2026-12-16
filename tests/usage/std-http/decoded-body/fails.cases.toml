@@ -1,0 +1,34 @@
+schema = 1
+item = "std.http.decoded_body"
+category = "fails"
+about = "http.decoded_body of {how} fails with {shown}."
+spec = "14.11.8, 14.21"
+since = "1.0.0"
+source = "ai"
+uses = "std.compress.encode, string.repeat, match"
+template = '''
+use std.compress
+use std.http
+
+fn main() {
+    const coding = Header(name: "content-encoding", value: "{coding}")
+    const r = Request(method: "POST", path: "/", headers: [coding], body: {body})
+    match http.decoded_body(r, most: 1_000) {
+        ok(data) => print(`{{data.len()}} bytes of {{compress.encode(data, Format.Gzip).len()}}`),
+        err(e) => match e {
+            HttpError.TooLarge(field, limit) => print(`past {{field}}, {{limit}}`),
+            HttpError.BadMessage(_) => print("BadMessage"),
+            _ => print("another error"),
+        },
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "coding", "body", "shown"]
+rows = [
+  ["a-plain-body-one-byte-too-large", "identity", '''"a".repeat(1_001).bytes()''', "past most, 1000"],
+  ["a-gzip-body-one-byte-too-large", "gzip", '''compress.encode("a".repeat(1_001).bytes(), Format.Gzip)''', "past most, 1000"],
+  ["a-zip-bomb", "br", '''compress.encode("0".repeat(5_000_000).bytes(), Format.Brotli)''', "past most, 1000"],
+  ["a-coding-it-does-not-know", "compress", '''"soda".bytes()''', "BadMessage"],
+  ["plain-text-said-to-be-gzip", "gzip", '''"soda".bytes()''', "BadMessage"],
+]

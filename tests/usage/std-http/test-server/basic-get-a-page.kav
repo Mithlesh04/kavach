@@ -1,0 +1,25 @@
+// Item: std.http.test_server
+// Category: basic
+// About: http.test_server serves a handler on a free port while its block runs, and a client in the block gets a page from it.
+// Spec: 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, std.http.text
+// Needs: net
+// expect output: hello from /home
+// expect output: done
+
+use std.http
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello from {r.path}`)
+}
+
+fn main() ! Error {
+    try http.test_server(hello, s => {
+        const page = try http.get(`{s.url}/home`)
+        print(page.body.text() ?? "")
+    })
+    print("done")
+}

@@ -1,0 +1,37 @@
+// Item: std.http.send_file
+// Category: recipes
+// About: A client keeps a price list and its etag: it gets 304 while the file stays the same and the whole new list once it changed, with a cache-control header the handler added.
+// Spec: 14.11.8, 14.11.1, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.remove, std.http.test_server, std.http.request, std.http.text, std.http.cache_control, list.push, catch
+// Needs: net, files
+// expect output: 200 soda 250, max-age=60
+// expect output: 304, 0 bytes
+// expect output: 200 soda 260, muffin 320
+
+use std.fs
+use std.http
+
+fn prices(r: Request) -> Response {
+    let sent = http.send_file(r, "usage-http-send-prices.txt") catch _ => return http.text(404, "none")
+    sent.headers.push(http.cache_control(CacheControl(max_age: 60)))
+    sent
+}
+
+fn main() ! Error {
+    const path = "usage-http-send-prices.txt"
+    try fs.write_text(path, "soda 250")
+    try http.test_server(prices, s => {
+        const first = try http.request("GET", s.url)
+        print(`{first.status} {first.body.text() ?? ""}, {first.header("cache-control") ?? "none"}`)
+        const held = [Header(name: "if-none-match", value: first.header("etag") ?? "")]
+        const same = try http.request("GET", s.url, headers: held)
+        print(`{same.status}, {same.body.len()} bytes`)
+        try fs.write_text(path, "soda 260, muffin 320")
+        const changed = try http.request("GET", s.url, headers: held)
+        print(`{changed.status} {changed.body.text() ?? ""}`)
+    })
+    try fs.remove(path)
+}

@@ -1,0 +1,26 @@
+// Item: std.http.post_multipart
+// Category: edges
+// About: A field whose text holds dashes and line ends like a form's own lines comes back whole, as the boundary between parts is random.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.form, std.http.test_server, std.http.text
+// Needs: net
+// expect output: true
+
+use std.http
+
+fn first_text(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    const part = (try form.next()) ?? return "no part"
+    try part.text()
+}
+
+fn main() ! Error {
+    const note = `one\u{D}\n--B\u{D}\ntwo\u{D}\n--B--\u{D}\n`
+    try http.test_server(r => http.text(200, first_text(r) catch _ => "not a form"), s => {
+        const answer = try http.post_multipart(s.url, [FormField(name: "note", value: note.bytes())])
+        print(answer.body.text() == note)
+    })
+}

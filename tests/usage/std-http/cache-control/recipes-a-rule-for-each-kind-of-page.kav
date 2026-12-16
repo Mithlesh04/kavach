@@ -1,0 +1,33 @@
+// Item: std.http.cache_control
+// Category: recipes
+// About: A site chooses its caching by path: files named by their hash never change, pages are asked about again, and an account page is kept nowhere.
+// Spec: 14.11.8, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, string.starts_with, std.http.text, list.push
+// expect output: /assets/app.3f9a.js: max-age=31536000, public, immutable
+// expect output: /menu: no-cache
+// expect output: /account/orders: no-store
+
+use std.http
+
+fn rule(path: String) -> CacheControl {
+    match path {
+        p if p.starts_with("/assets/") => CacheControl(max_age: 31_536_000, public: true, immutable: true),
+        p if p.starts_with("/account/") => CacheControl(no_store: true),
+        _ => CacheControl(),
+    }
+}
+
+fn site(r: Request) -> Response {
+    let answer = http.text(200, "page")
+    answer.headers.push(http.cache_control(rule(r.path)))
+    answer
+}
+
+fn main() {
+    for path in ["/assets/app.3f9a.js", "/menu", "/account/orders"] {
+        print(`{path}: {http.call(site, "GET", path).header("cache-control") ?? "none"}`)
+    }
+}

@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.decoded_body"
+category = "inputs"
+about = "http.decoded_body reads a body sent {how}."
+spec = "14.11.8, 14.21"
+since = "1.0.0"
+source = "ai"
+uses = "std.compress.encode"
+template = '''
+use std.compress
+use std.http
+
+fn main() ! HttpError {
+    const text = "soda ".repeat(40).bytes()
+    const packed = {packed}
+    const r = Request(method: "POST", path: "/", headers: [{headers}], body: packed)
+    print((try http.decoded_body(r)) == text)
+    print(compress.encode(text, Format.Gzip).len() < text.len())
+}
+'''
+expect_output = ["true", "true"]
+columns = ["how", "packed", "headers"]
+rows = [
+  ["with-no-coding", "text", ""],
+  ["as-identity", "text", '''Header(name: "content-encoding", value: "identity")'''],
+  ["in-gzip", "compress.encode(text, Format.Gzip)", '''Header(name: "content-encoding", value: "gzip")'''],
+  ["in-x-gzip", "compress.encode(text, Format.Gzip)", '''Header(name: "content-encoding", value: "x-gzip")'''],
+  ["in-deflate", "compress.encode(text, Format.Deflate)", '''Header(name: "content-encoding", value: "deflate")'''],
+  ["in-br", "compress.encode(text, Format.Brotli)", '''Header(name: "content-encoding", value: "br")'''],
+  ["in-zstd", "compress.encode(text, Format.Zstd)", '''Header(name: "content-encoding", value: "zstd")'''],
+  ["in-zstd-then-gzip", "compress.encode(compress.encode(text, Format.Zstd), Format.Gzip)", '''Header(name: "content-encoding", value: "zstd, gzip")'''],
+]

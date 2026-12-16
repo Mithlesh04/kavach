@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.parse_url"
+category = "inputs"
+about = "http.parse_url takes its text as {how}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    const host = "shop.example"
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "referer", value: `http://{{host}}/menu`)], body: Bytes([]))
+    print((try http.parse_url({arg})).path)
+    print(r.headers.len())
+}
+'''
+expect_output = ["/menu", "1"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", '''"http://shop.example/menu"'''],
+  ["joined-text", '''"http://" + host + "/menu"'''],
+  ["a-template", '''`http://{host}/menu`'''],
+  ["a-header-or-a-default", '''r.header("referer") ?? "http://shop.example/"'''],
+]

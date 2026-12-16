@@ -1,0 +1,35 @@
+// Item: std.http.from_dir
+// Category: recipes
+// About: A shop serves its script files from a folder under /static, its stock as JSON under /api, and 404 for the rest, all from one handler.
+// Spec: 14.11.8, 14.11, 14.11.9, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.json_response, std.http.text, std.json.of, match, string.starts_with, for
+// Needs: files
+// expect output: /static/app.js: 200 start()
+// expect output: /api/stock: 200 {"soda":12}
+// expect output: /about: 404 no such page
+
+use std.fs
+use std.http
+use std.json
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "/api/stock" => http.json_response(200, json.of({"soda": 12})),
+        path if path.starts_with("/static/") => http.from_dir(r, "usage-http-dir-shop", strip: "/static"),
+        _ => http.text(404, "no such page"),
+    }
+}
+
+fn main() ! Error {
+    const dir = "usage-http-dir-shop"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.js`, "start()")
+    for path in ["/static/app.js", "/api/stock", "/about"] {
+        const page = http.call(shop, "GET", path)
+        print(`{path}: {page.status} {page.body.text() ?? ""}`)
+    }
+    try fs.remove_all(dir)
+}

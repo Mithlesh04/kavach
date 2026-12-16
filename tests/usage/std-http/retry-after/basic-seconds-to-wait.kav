@@ -1,0 +1,14 @@
+// Item: std.http.retry_after
+// Category: basic
+// About: http.retry_after reads a number of seconds as a Duration.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.http
+
+fn main() {
+    print(http.retry_after("120", 0) == 120.seconds)
+}

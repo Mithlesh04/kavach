@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.parse_url"
+category = "edges"
+about = "http.parse_url of a URL with {how} gives {shown}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    const url = try http.parse_url("{url}")
+    print(`{{url.scheme}} {{url.host}} {{url.port}} {{url.path}}, {{url.query.len()}} params, [{{url.fragment}}]`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "url", "shown"]
+rows = [
+  ["http-and-no-path", "http://shop.example", "http shop.example 80 /, 0 params, []"],
+  ["the-port-of-ws", "ws://chat.example/live", "ws chat.example 80 /live, 0 params, []"],
+  ["the-port-of-wss", "wss://chat.example/live", "wss chat.example 443 /live, 0 params, []"],
+  ["the-lowest-port", "http://shop.example:1/", "http shop.example 1 /, 0 params, []"],
+  ["the-highest-port", "http://shop.example:65535/", "http shop.example 65535 /, 0 params, []"],
+  ["an-ipv6-host", "http://[::1]:8080/menu", "http [::1] 8080 /menu, 0 params, []"],
+  ["a-space-in-the-path", "http://shop.example/green tea", "http shop.example 80 /green%20tea, 0 params, []"],
+  ["an-encoded-slash", "http://shop.example/a%2Fb", "http shop.example 80 /a%2Fb, 0 params, []"],
+  ["a-query-and-no-path", "http://shop.example?page=2", "http shop.example 80 /, 1 params, []"],
+  ["an-empty-query", "http://shop.example/?", "http shop.example 80 /, 0 params, []"],
+  ["a-name-twice-and-a-fragment", "http://shop.example/?tag=a&tag=b#end", "http shop.example 80 /, 2 params, [end]"],
+]

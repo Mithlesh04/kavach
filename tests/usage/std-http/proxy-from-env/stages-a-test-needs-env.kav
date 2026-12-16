@@ -1,0 +1,21 @@
+// Item: std.http.proxy_from_env
+// Category: stages
+// About: main has every capability, but a test block has none it isn't given: http.proxy_from_env needs Env, so a test without it is refused by kavach check.
+// Spec: 11.8, 14.11.11, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// Fix:
+//     use std.http
+//
+//     test "no proxy" uses Env with Env = fake {
+//         const _proxy = http.proxy_from_env()
+//     }
+// expect compile error
+
+use std.http
+
+test "no proxy" {
+    const _proxy = http.proxy_from_env()    // error: capability
+}

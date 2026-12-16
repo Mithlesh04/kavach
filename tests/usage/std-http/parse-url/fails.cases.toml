@@ -1,0 +1,36 @@
+schema = 1
+item = "std.http.parse_url"
+category = "fails"
+about = "http.parse_url of {how} fails with BadUrl, as a request to it would."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+template = '''
+use std.http
+
+fn main() {
+    match http.parse_url({text}) {
+        ok(url) => print(url.text()),
+        err(e) => match e {
+            HttpError.BadUrl(_) => print("BadUrl"),
+            _ => print("another error"),
+        },
+    }
+}
+'''
+expect_output = ["BadUrl"]
+columns = ["how", "text"]
+rows = [
+  ["empty-text", '''""'''],
+  ["no-scheme", '''"shop.example/menu"'''],
+  ["a-path-alone", '''"/menu"'''],
+  ["a-mail-address", '''"mailto:anna@shop.example"'''],
+  ["no-host", '''"http:///menu"'''],
+  ["port-65536", '''"http://shop.example:65536/"'''],
+  ["an-empty-port", '''"http://shop.example:/"'''],
+  ["a-port-that-is-not-a-number", '''"http://shop.example:http/"'''],
+  ["a-host-past-ascii", '''"http://café.example/"'''],
+  ["a-line-end-in-the-path", '''`http://shop.example/a\nb`'''],
+  ["a-bad-escape-in-the-query", '''"http://shop.example/?off=50%"'''],
+]

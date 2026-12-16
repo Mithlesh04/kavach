@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.form_fields"
+category = "fails"
+about = "http.form_fields of {how} fails with BadMessage."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+template = '''
+use std.http
+
+fn main() {
+    const kind = Header(name: "content-type", value: "{kind}")
+    const r = Request(method: "POST", path: "/", headers: [kind], body: {body})
+    match http.form_fields(r) {
+        ok(fields) => print(`{{fields.len()}} fields`),
+        err(e) => match e {
+            HttpError.BadMessage(_) => print("BadMessage"),
+            _ => print("another error"),
+        },
+    }
+}
+'''
+expect_output = ["BadMessage"]
+columns = ["how", "kind", "body"]
+rows = [
+  ["a-json-body", "application/json", '''"[1, 2]".bytes()'''],
+  ["a-form-with-files", "multipart/form-data; boundary=B", '''"--B--".bytes()'''],
+  ["bytes-that-are-not-text", "application/x-www-form-urlencoded", "Bytes([97, 61, 255])"],
+  ["a-percent-without-digits", "application/x-www-form-urlencoded", '''"off=50%".bytes()'''],
+  ["a-percent-with-one-digit", "application/x-www-form-urlencoded", '''"off=5%2".bytes()'''],
+]

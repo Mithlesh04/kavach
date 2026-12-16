@@ -1,0 +1,24 @@
+// Item: std.http.preflight
+// Category: basic
+// About: http.preflight tells a browser that a page of another site may call the service.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if-let
+// expect output: 204
+// expect output: https://app.example.com
+
+use std.http
+
+fn main() {
+    const cors = Cors(origins: ["https://app.example.com"])
+    const asked = Request(method: "OPTIONS", path: "/orders", headers: [
+        Header(name: "origin", value: "https://app.example.com"),
+        Header(name: "access-control-request-method", value: "POST"),
+    ], body: Bytes([]))
+    if let answer = http.preflight(asked, cors) {
+        print(answer.status)
+        print(answer.header("access-control-allow-origin") ?? "none")
+    }
+}

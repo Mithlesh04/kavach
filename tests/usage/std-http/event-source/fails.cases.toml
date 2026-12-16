@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.event_source"
+category = "fails"
+about = "http.event_source fails with {shown} for an answer that is {how}."
+spec = "14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, match"
+template = '''
+use std.http
+
+fn answer(_r: Request) -> Response {
+    const kind = Header(name: "content-type", value: "{kind}")
+    Response(status: {status}, headers: [kind], body: `data: one\n\n`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(answer, s => {
+        match http.event_source(s.url) {
+            ok(source) => source.close(),
+            err(e) => match e {
+                HttpError.Status(code) => print(`Status {{code}}`),
+                HttpError.BadMessage(_) => print("BadMessage"),
+                _ => print("another error"),
+            },
+        }
+    })
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "status", "kind", "shown"]
+rows = [
+  ["not-found", "404", "text/plain", "Status 404"],
+  ["an-error-with-the-right-type", "500", "text/event-stream", "Status 500"],
+  ["a-plain-page", "200", "text/html", "BadMessage"],
+  ["json", "200", "application/json", "BadMessage"],
+]

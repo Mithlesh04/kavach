@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.parse_url"
+category = "edges"
+about = "A URL with {how}, taken apart and put together again with text(), is {text}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    print((try http.parse_url("{url}")).text())
+}
+'''
+expect_output = ["{text}"]
+columns = ["how", "url", "text"]
+rows = [
+  ["no-path", "https://shop.example", "https://shop.example/"],
+  ["the-schemes-own-port", "https://shop.example:443/menu", "https://shop.example/menu"],
+  ["another-port", "https://shop.example:8443/menu", "https://shop.example:8443/menu"],
+  ["port-443-without-tls", "http://shop.example:443/", "http://shop.example:443/"],
+  ["a-plus-in-the-query", "http://shop.example/?q=green+tea#top", "http://shop.example/?q=green%20tea#top"],
+  ["a-param-without-a-value", "ws://chat.example/live?quiet", "ws://chat.example/live?quiet="],
+]

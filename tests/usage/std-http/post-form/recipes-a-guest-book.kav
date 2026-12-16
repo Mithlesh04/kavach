@@ -1,0 +1,38 @@
+// Item: std.http.post_form
+// Category: recipes
+// About: Visitors sign a guest book with a plain form; the server reads the fields, keeps each entry in a Shared list and answers 400 to one without a name.
+// Spec: 14.11.3, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.form_fields, std.http.test_server, std.http.text, shared, list.find, list.join, catch, for
+// Needs: net
+// expect output: 201 thanks, Anna
+// expect output: 400 who are you?
+// expect output: 201 thanks, Omar
+// expect output: Anna: lovely & quiet; Omar: 日本語
+
+use std.http
+
+fn sign(r: Request, book: Shared<[String]>) -> Response {
+    const fields = http.form_fields(r) catch _ => return http.text(400, "not a form")
+    const name = fields.find(f => f.name == "name")?.value ?? ""
+    if name == "" {
+        return http.text(400, "who are you?")
+    }
+    const words = fields.find(f => f.name == "words")?.value ?? ""
+    const _entries = book.update(entries => entries + [`{name}: {words}`])
+    http.text(201, `thanks, {name}`)
+}
+
+fn main() ! Error {
+    const empty: [String] = []
+    const book = Shared(empty)
+    try http.test_server(r => sign(r, book), s => {
+        for (name, words) in [("Anna", "lovely & quiet"), ("", "hello"), ("Omar", "日本語")] {
+            const answer = try http.post_form(s.url, [Param(name: "name", value: name), Param(name: "words", value: words)])
+            print(`{answer.status} {answer.body.text() ?? ""}`)
+        }
+    })
+    print(book.get().join("; "))
+}

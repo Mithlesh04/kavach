@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.send_file"
+category = "fails"
+about = "http.send_file of {how} fails with {error}, naming the path."
+spec = "14.11.8, 14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.remove_all, match"
+template = '''
+use std.fs
+use std.http
+
+fn main() ! Error {
+    const dir = "usage-http-send-{how}"
+    try fs.create_dir(dir)
+    const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    match http.send_file(r, `{{dir}}{path}`) {
+        ok(answer) => print(answer.status),
+        err(e) => print(e),
+    }
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ['{error}(path: "usage-http-send-{how}{path}")']
+columns = ["how", "path", "error"]
+rows = [
+  ["a-missing-file", "/menu.txt", "NotFound"],
+  ["a-folder", "", "IsFolder"],
+]

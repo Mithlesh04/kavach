@@ -1,0 +1,45 @@
+// Item: std.http.post_multipart
+// Category: recipes
+// About: A program sends a day's sales as a CSV file built in memory beside a plain date field, and the server answers with the date and the number of rows.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.form, std.http.test_server, std.http.text, list.map, list.join, string.split, while
+// Needs: net
+// expect output: 2026-11-04: 2 rows
+
+use std.http
+
+type Sale {
+    item: String
+    cents: Int
+}
+
+fn csv(sales: [Sale]) -> String {
+    sales.map(sale => `{sale.item},{sale.cents}`).join(`\n`)
+}
+
+fn read_report(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    let day = "?"
+    let rows = 0
+    while true {
+        const part = (try form.next()) ?? break
+        if part.name == "day" {
+            day = try part.text()
+        } else {
+            rows = (try part.text()).split(`\n`).len()
+        }
+    }
+    `{day}: {rows} rows`
+}
+
+fn main() ! Error {
+    const sales = [Sale(item: "soda", cents: 250), Sale(item: "muffin", cents: 320)]
+    try http.test_server(r => http.text(200, read_report(r) catch _ => "not a form"), s => {
+        const day = FormField(name: "day", value: "2026-11-04".bytes())
+        const table = FormField(name: "table", filename: "sales.csv", content_type: "text/csv", value: csv(sales).bytes())
+        print((try http.post_multipart(s.url, [day, table])).body.text() ?? "")
+    })
+}

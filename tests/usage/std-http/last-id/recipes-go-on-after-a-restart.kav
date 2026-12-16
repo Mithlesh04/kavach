@@ -1,0 +1,52 @@
+// Item: std.http.EventSource.last_id
+// Category: recipes
+// About: A reader saves the last id before it stops, and a new one started with it gets only the events it missed.
+// Spec: 14.11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.event_source, std.http.test_server, for, while, list.enumerate, catch
+// Needs: net
+// expect output: first: open
+// expect output: first: sale
+// expect output: saved: 2
+// expect output: second: closed
+// expect output: no more
+
+use std.http
+
+const news = ["open", "sale", "closed"]
+
+/// The next two lines after the last id the client has, or 204 when it
+/// has all.
+fn feed(r: Request) -> Response {
+    const seen = Int(r.header("last-event-id") ?? "0") catch _ => 0
+    if seen >= news.len() {
+        return Response(status: 204, headers: [], body: Bytes([]))
+    }
+    let text = `retry: 10\n`
+    for (i, line) in news.enumerate() {
+        if i >= seen and i < seen + 2 {
+            text += `id: {i + 1}\ndata: {line}\n\n`
+        }
+    }
+    Response(status: 200, headers: [Header(name: "content-type", value: "text/event-stream")], body: text.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const first = try http.event_source(s.url)
+        for _ in 0..2 {
+            print(`first: {(try first.next())?.data ?? "none"}`)
+        }
+        const saved = first.last_id()
+        first.close()
+        print(`saved: {saved}`)
+        const second = try http.event_source(s.url, last_event_id: saved)
+        while true {
+            const e = (try second.next()) ?? break
+            print(`second: {e.data}`)
+        }
+        print("no more")
+    })
+}

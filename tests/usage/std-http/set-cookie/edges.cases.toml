@@ -1,0 +1,22 @@
+schema = 1
+item = "std.http.set_cookie"
+category = "edges"
+about = "http.set_cookie of a cookie with {how} gives {shown}."
+spec = "14.11.8, 14.11.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    print((try http.set_cookie(Cookie({fields}))).value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "fields", "shown"]
+rows = [
+  ["an-empty-value-and-no-age-left", '''name: "cart", value: "", max_age: 0''', "cart=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax"],
+  ["text-encoded-first", '''name: "drink", value: http.percent_encode("日本語; hot")''', "drink=%E6%97%A5%E6%9C%AC%E8%AA%9E%3B%20hot; Path=/; Secure; HttpOnly; SameSite=Lax"],
+  ["an-equals-sign-in-its-value", '''name: "token", value: "a=b/c+d=="''', "token=a=b/c+d==; Path=/; Secure; HttpOnly; SameSite=Lax"],
+  ["a-prefix-in-its-name", '''name: "__Host-id", value: "7"''', "__Host-id=7; Path=/; Secure; HttpOnly; SameSite=Lax"],
+]

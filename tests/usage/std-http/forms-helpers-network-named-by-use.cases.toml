@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} is named alone after use brings it in by name, with the types it takes."
+spec = "14.11.3, 14.11.9, 14.11.10, 10.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try test_server(shop, s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "handler", "body", "out"]
+rows = [
+  ["post_form", "use std.http.{post_form, test_server, text, Param, Request, Response}", '''text(200, r.body.text() ?? "")''', '''print((try post_form(s.url, [Param(name: "item", value: "soda")])).body.text() ?? "")''', "item=soda"],
+  ["post_multipart", "use std.http.{post_multipart, test_server, text, FormField, Request, Response}", '''text(200, r.method)''', '''print((try post_multipart(s.url, [FormField(name: "item", value: "soda".bytes())])).body.text() ?? "")''', "POST"],
+  ["test_server", "use std.http.{get, test_server, text, Request, Response}", '''text(200, r.path)''', '''print((try get(`{s.url}/menu`)).body.text() ?? "")''', "/menu"],
+  ["event_source", "use std.http.{event_source, test_server, Header, Request, Response}", '''const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `data: {r.path}\n\n`.bytes())''', '''const source = try event_source(`{s.url}/news`)
+        print((try source.next())?.data ?? "no event")''', "/news"],
+]

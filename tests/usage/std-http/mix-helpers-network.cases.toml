@@ -1,0 +1,90 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} {what}."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10, {spec}"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text, {uses}"
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "func", "what", "spec", "uses", "handler", "body", "out"]
+rows = [
+  ["a-form-for-each-item", "post_form", "is called in a for loop, and a match on the status picks what to print", "4.3, 4.4", "for, match", '''const item = (r.body.text() ?? "").split("=")[1]
+    if item == "soda" { http.text(201, "made") } else { http.text(404, "sold out") }''', '''for item in ["soda", "muffin"] {
+            const page = try http.post_form(s.url, [Param(name: "item", value: item)])
+            match page.status {
+                201 => print(`{item}: made`),
+                404 => print(`{item}: sold out`),
+                _ => print(`{item}: {page.status}`),
+            }
+        }''', "soda: made\nmuffin: sold out"],
+  ["fields-mapped-from-a-dict", "post_multipart", "sends a field for each entry of a dict, and the server counts them", "2.2, 4.5", "dict, for, list.push, while, std.http.form", '''const form = http.form(r) catch _ => return http.text(400, "not a form")
+    let count = 0
+    while true {
+        const _part = (form.next() catch _ => return http.text(400, "cut off")) ?? break
+        count += 1
+    }
+    http.text(200, `{count} fields`)''', '''const about = {"title": "Cat", "city": "Lisbon"}
+        let fields: [FormField] = []
+        for (name, value) in about {
+            fields.push(FormField(name: name, value: value.bytes()))
+        }
+        print((try http.post_multipart(s.url, fields)).body.text() ?? "")''', "2 fields"],
+  ["clients-in-tasks", "test_server", "answers three clients in tasks of their own, waited for in order", "9.1, 4.4", "spawn, task.wait, for, list.push, std.http.get", '''http.text(200, r.path)''', '''let tasks: [Task<Response>] = []
+        for path in ["/a", "/b", "/c"] {
+            tasks.push(spawn http.get(s.url + path))
+        }
+        for task in tasks {
+            print((try task.wait()).body.text() ?? "")
+        }''', "/a\n/b\n/c"],
+  ["events-matched-by-name", "event_source", "gives events in a while loop, and a match on their names picks what to do", "4.3, 4.5", "while, match, std.http.events", '''http.events(r, out => {
+        try out.send("250", event: "price")
+        try out.send("12", event: "stock")
+        try out.send("", event: "bye")
+    })''', '''const source = try http.event_source(s.url)
+        let open = true
+        while open {
+            const e = (try source.next()) ?? break
+            match e.event {
+                "price" => print(`{e.data} cents`),
+                "stock" => print(`{e.data} left`),
+                _ => {
+                    open = false
+                },
+            }
+        }
+        print("bye")''', "250 cents\n12 left\nbye"],
+  ["ids-kept-in-a-shared-value", "EventSource.last_id", "of two streams is kept in a Shared value, in a for loop over their paths", "6.2, 4.4", "shared, shared.update, shared.get, for, std.http.event_source, std.http.events", '''http.events(r, out => try out.send("open", id: r.path))''', '''const saved = Shared("")
+        for path in ["/news", "/stock"] {
+            const source = try http.event_source(s.url + path)
+            const _open = try source.next()
+            const id = source.last_id()
+            saved.update(old => `{old}{id};`)
+        }
+        print(saved.get())''', "/news;/stock;"],
+  ["times-in-a-list", "WebSocket.heard_ms", "is kept in a list after each message, and the list is in order", "2.2, 4.4", "for, list.push, list.sort, std.http.websocket, std.http.websocket_connect", '''http.websocket(r, ws => {
+        for n in 1..=3 {
+            try ws.send_text(`{n}`)
+        }
+    })''', '''const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        let times: [Int] = []
+        for _ in 0..3 {
+            const _message = try ws.receive()
+            times.push(ws.heard_ms())
+        }
+        print(times == times.sort())''', "true"],
+]

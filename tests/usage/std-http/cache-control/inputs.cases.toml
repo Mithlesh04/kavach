@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.cache_control"
+category = "inputs"
+about = "http.cache_control of a CacheControl with {field} set writes {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    print(http.cache_control(CacheControl({field}: {value})).value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["field", "value", "shown"]
+rows = [
+  ["max_age", "60", "max-age=60"],
+  ["public", "true", "public"],
+  ["private", "true", "private"],
+  ["no_cache", "true", "no-cache"],
+  ["no_store", "true", "no-store"],
+  ["must_revalidate", "true", "must-revalidate"],
+  ["immutable", "true", "immutable"],
+]

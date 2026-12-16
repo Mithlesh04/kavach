@@ -1,0 +1,26 @@
+// Item: std.http.WebSocket.heard_ms
+// Category: basic
+// About: After a message came, ws.heard_ms gives when, on the same clock as time.monotonic_ms.
+// Spec: 14.11.6, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.websocket, std.http.websocket_connect, std.http.test_server, std.time.monotonic_ms
+// Needs: net, clock
+// expect output: true
+
+use std.http
+use std.time
+
+fn greet(r: Request) -> Response {
+    http.websocket(r, ws => try ws.send_text("hello"))
+}
+
+fn main() ! Error {
+    try http.test_server(greet, s => {
+        const start = time.monotonic_ms()
+        const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const _hello = try ws.receive()
+        print(ws.heard_ms() >= start and ws.heard_ms() <= time.monotonic_ms())
+    })
+}

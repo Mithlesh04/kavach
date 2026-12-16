@@ -1,0 +1,28 @@
+schema = 1
+item = "std.http.{func}"
+category = "stages"
+about = "main has every capability, but a test block has none it isn't given: {func} needs {needs}, so calling it in a test without uses is refused by kavach check, and nothing is sent or read."
+spec = "11.8, 14.11.3, 14.11.8, 14.11.10, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+uses = "test"
+template = '''
+use std.http
+
+test "{func} in a test" {
+    const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    {call}    // error: capability
+    assert r.path == "/"
+}
+'''
+expect_compile_error = true
+columns = ["func", "needs", "call"]
+rows = [
+  ["post_form", "Net", '''const _page = try http.post_form("http://shop.example/", [])'''],
+  ["post_multipart", "Net", '''const _page = try http.post_multipart("http://shop.example/", [])'''],
+  ["event_source", "Net", '''const _source = try http.event_source("http://shop.example/news")'''],
+  ["decoded_body", "Net", '''const _data = try http.decoded_body(r)'''],
+  ["send_file", "Fs.read", '''const _page = try http.send_file(r, "./menu.txt")'''],
+  ["from_dir", "Fs.read", '''const _page = http.from_dir(r, "./public")'''],
+]

@@ -1,0 +1,15 @@
+// Item: std.http.cache_control
+// Category: basic
+// About: http.cache_control writes a header that lets any cache keep an answer for a day.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: cache-control: max-age=86400, public
+
+use std.http
+
+fn main() {
+    const header = http.cache_control(CacheControl(max_age: 86_400, public: true))
+    print(`{header.name}: {header.value}`)
+}

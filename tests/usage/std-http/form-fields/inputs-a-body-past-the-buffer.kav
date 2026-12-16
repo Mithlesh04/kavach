@@ -1,0 +1,26 @@
+// Item: std.http.form_fields
+// Category: inputs
+// About: A form larger than the server's buffered_body isn't in r.body, and http.form_fields reads it from the connection all the same.
+// Spec: 14.11.3, 14.11.2, 14.11.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post_form, std.http.text, std.net.listen, string.repeat, catch
+// Needs: net
+// expect output: held: 0 bytes, note: 500 characters
+
+use std.http
+use std.net
+
+fn note(r: Request) -> Response {
+    const held = r.body.len()
+    const fields = http.form_fields(r) catch _ => return http.text(400, "not a form")
+    http.text(200, `held: {held} bytes, {fields[0].name}: {fields[0].value.len()} characters`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, note, limits: ServeLimits(buffered_body: 100))
+    const page = try http.post_form(`http://{listener.address()}/`, [Param(name: "note", value: "a".repeat(500))])
+    print(page.body.text() ?? "")
+}

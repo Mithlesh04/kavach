@@ -1,0 +1,32 @@
+// Item: std.http.event_source
+// Category: basic
+// About: A client reads the events a handler sends with http.events, one at a time.
+// Spec: 14.11.10, 14.11.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.events, std.http.test_server, for
+// Needs: net
+// expect output: message: open
+// expect output: price: 250
+
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send("open")
+        try out.send("250", event: "price")
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(news, s => {
+        const source = try http.event_source(s.url)
+        for _ in 0..2 {
+            if let e = (try source.next()) {
+                print(`{e.event}: {e.data}`)
+            }
+        }
+        source.close()
+    })
+}

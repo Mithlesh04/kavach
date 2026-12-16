@@ -1,0 +1,23 @@
+// Item: std.http.post_form
+// Category: edges
+// About: A 422 from the server is a Response with its status and text, not an HttpError, as only the JSON calls fail on a status.
+// Spec: 14.11.3, 14.11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, std.http.text
+// Needs: net
+// expect output: 422 no such item
+
+use std.http
+
+fn refuse(_r: Request) -> Response {
+    http.text(422, "no such item")
+}
+
+fn main() ! Error {
+    try http.test_server(refuse, s => {
+        const page = try http.post_form(s.url, [Param(name: "item", value: "muffin")])
+        print(`{page.status} {page.body.text() ?? ""}`)
+    })
+}

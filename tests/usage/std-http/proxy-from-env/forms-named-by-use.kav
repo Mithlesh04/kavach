@@ -1,0 +1,15 @@
+// Item: std.http.proxy_from_env
+// Category: forms
+// About: proxy_from_env is named alone after use brings it in by name.
+// Spec: 14.11.11, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: http_proxy=http://proxy.example:3128
+// expect output: http://proxy.example:3128
+
+use std.http.{proxy_from_env}
+
+fn main() {
+    print(proxy_from_env().http)
+}

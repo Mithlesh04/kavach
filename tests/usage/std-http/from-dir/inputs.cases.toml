@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.from_dir"
+category = "inputs"
+about = "http.from_dir takes its root as {how}."
+spec = "14.11.8, 14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.remove_all, module-constant"
+template = '''
+use std.fs
+use std.http
+
+const site = "usage-http-dir-{how}"
+
+fn pages(r: Request) -> Response {
+    http.from_dir(r, {root})
+}
+
+fn main() ! Error {
+    try fs.create_dir(`{{site}}/fr`)
+    try fs.write_text(`{{site}}/menu.txt`, "soda")
+    try fs.write_text(`{{site}}/fr/menu.txt`, "bonjour")
+    print(http.call(pages, "GET", "/menu.txt").body.text() ?? "")
+    try fs.remove_all(site)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "root", "shown"]
+rows = [
+  ["a-literal", '''"usage-http-dir-a-literal"''', "soda"],
+  ["a-relative-literal", '''"./usage-http-dir-a-relative-literal"''', "soda"],
+  ["a-constant", "site", "soda"],
+  ["a-folder-further-in", '''`{site}/fr`''', "bonjour"],
+]

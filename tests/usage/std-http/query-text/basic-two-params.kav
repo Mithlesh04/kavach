@@ -1,0 +1,14 @@
+// Item: std.http.query_text
+// Category: basic
+// About: http.query_text writes names and values as the query of a URL.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: q=green%20tea&page=3
+
+use std.http
+
+fn main() {
+    print(http.query_text([Param(name: "q", value: "green tea"), Param(name: "page", value: "3")]))
+}

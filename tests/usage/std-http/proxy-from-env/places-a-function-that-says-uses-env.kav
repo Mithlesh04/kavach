@@ -1,0 +1,19 @@
+// Item: std.http.proxy_from_env
+// Category: places
+// About: A pub function that calls http.proxy_from_env says uses Env.
+// Spec: 14.11.11, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Env: https_proxy=http://proxy.example:3129
+// expect output: http://proxy.example:3129
+
+use std.http
+
+pub fn secure_proxy() -> String uses Env {
+    http.proxy_from_env().https
+}
+
+fn main() {
+    print(secure_proxy())
+}

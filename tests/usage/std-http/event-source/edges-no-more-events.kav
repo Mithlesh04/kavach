@@ -1,0 +1,31 @@
+// Item: std.http.event_source
+// Category: edges
+// About: Once the server answered 204, every later call of next gives none.
+// Spec: 14.11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, for
+// Needs: net
+// expect output: one
+// expect output: none
+// expect output: none
+
+use std.http
+
+fn feed(r: Request) -> Response {
+    if r.header("last-event-id") != none {
+        return Response(status: 204, headers: [], body: Bytes([]))
+    }
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `retry: 10\nid: 1\ndata: one\n\n`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source(s.url)
+        for _ in 0..3 {
+            print((try source.next())?.data ?? "none")
+        }
+    })
+}

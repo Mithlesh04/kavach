@@ -1,0 +1,29 @@
+schema = 1
+item = "std.http.send_file"
+category = "forms"
+about = "http.send_file written with {way} answers with the file."
+spec = "14.11.8, 3.2, 10.2"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.write_text, std.fs.remove, std.http.text"
+template = '''
+use std.fs
+{imports}
+
+fn menu(r: Request) -> Response {
+    {call} catch _ => http.text(404, "no menu")
+}
+
+fn main() ! Error {
+    try fs.write_text("usage-http-send-{way}.txt", "soda")
+    print(http.call(menu, "GET", "/").body.text() ?? "")
+    try fs.remove("usage-http-send-{way}.txt")
+}
+'''
+expect_output = ["soda"]
+columns = ["way", "imports", "call"]
+rows = [
+  ["the-arguments-by-name", "use std.http", '''http.send_file(r: r, path: "usage-http-send-the-arguments-by-name.txt")'''],
+  ["the-function-named-by-use", "use std.http\nuse std.http.{send_file}", '''send_file(r, "usage-http-send-the-function-named-by-use.txt")'''],
+]

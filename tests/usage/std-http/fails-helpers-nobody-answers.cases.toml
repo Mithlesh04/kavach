@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.{func}"
+category = "fails"
+about = "{func} to a server that has stopped fails with a Network error, as nothing answers at its address."
+spec = "14.11.9, 14.11, 14.11.3, 14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, std.http.text, match"
+template = '''
+use std.http
+
+fn main() ! Error {
+    try http.test_server(_r => http.text(200, "open"), s => {
+        s.stop()
+        match {call} {
+            ok(_) => print("answered"),
+            err(e) => match e {
+                HttpError.Network(_) => print("nobody answers"),
+                _ => print(e),
+            },
+        }
+    })
+}
+'''
+expect_output = ["nobody answers"]
+columns = ["func", "call"]
+rows = [
+  ["post_form", '''http.post_form(s.url, [Param(name: "item", value: "soda")])'''],
+  ["post_multipart", '''http.post_multipart(s.url, [FormField(name: "item", value: "soda".bytes())])'''],
+  ["event_source", "http.event_source(s.url)"],
+]

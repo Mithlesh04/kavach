@@ -1,0 +1,35 @@
+// Item: std.http.proxy_from_env
+// Category: recipes
+// About: A download tool asked to explain itself says where each kind of request goes and which hosts are reached straight, hiding the proxy's password.
+// Spec: 14.11.11, 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index_of, string.split, list.is_empty, list.join, if-let, return
+// Env: http_proxy=http://anna:pass@proxy.example:3128 https_proxy=http://proxy.example:3129 no_proxy=localhost,shop.example
+// expect output: http:// goes through proxy.example:3128
+// expect output: https:// goes through proxy.example:3129
+// expect output: straight: localhost, shop.example
+
+use std.http
+
+/// Where a proxy is, with no user or password.
+fn place(proxy: String) -> String {
+    if proxy == "" {
+        return "no proxy"
+    }
+    const address = proxy.split("://")[1]
+    if let at = address.index_of("@") {
+        return address[at + 1:]
+    }
+    address
+}
+
+fn main() {
+    const proxy = http.proxy_from_env()
+    print(`http:// goes through {place(proxy.http)}`)
+    print(`https:// goes through {place(proxy.https)}`)
+    if not proxy.skip.is_empty() {
+        print(`straight: {proxy.skip.join(", ")}`)
+    }
+}

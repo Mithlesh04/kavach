@@ -1,0 +1,42 @@
+// Item: std.http.preflight
+// Category: recipes
+// About: An order service is called by a shop's web page and its admin page; a delete is allowed to the admin page alone, as each path has its own Cors.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.with_cors, std.http.text, if, if-let, for, return
+// expect output: https://shop.example GET /orders: allowed
+// expect output: https://shop.example DELETE /admin/orders: refused
+// expect output: https://admin.shop.example DELETE /admin/orders: allowed
+
+use std.http
+
+fn rules(path: String) -> Cors {
+    if path.starts_with("/admin/") {
+        return Cors(origins: ["https://admin.shop.example"], methods: ["GET", "DELETE"])
+    }
+    Cors(origins: ["https://shop.example", "https://admin.shop.example"])
+}
+
+fn orders(r: Request) -> Response {
+    const cors = rules(r.path)
+    if let answer = http.preflight(r, cors) {
+        return answer
+    }
+    http.with_cors(r, cors, http.text(200, "2 orders"))
+}
+
+fn main() {
+    const asks = [
+        ("https://shop.example", "GET", "/orders"),
+        ("https://shop.example", "DELETE", "/admin/orders"),
+        ("https://admin.shop.example", "DELETE", "/admin/orders"),
+    ]
+    for (origin, method, path) in asks {
+        const headers = [Header(name: "origin", value: origin), Header(name: "access-control-request-method", value: method)]
+        const answer = http.call(orders, "OPTIONS", path, headers: headers)
+        const said = if answer.header("access-control-allow-origin") == origin { "allowed" } else { "refused" }
+        print(`{origin} {method} {path}: {said}`)
+    }
+}

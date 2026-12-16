@@ -1,0 +1,28 @@
+schema = 1
+item = "std.http.form_fields"
+category = "edges"
+about = "http.form_fields of a body with {how} gives {shown}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, list.join"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    const r = Request(method: "POST", path: "/", headers: [kind], body: "{body}".bytes())
+    const fields = try http.form_fields(r)
+    print(`{{fields.len()}}: {{fields.map(f => `{{f.name}}[{{f.value}}]`).join(" ")}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "body", "shown"]
+rows = [
+  ["a-name-without-a-value", "gift", "1: gift[]"],
+  ["a-plus-for-a-space", "q=green+tea", "1: q[green tea]"],
+  ["percent-escapes", "word=%E6%97%A5%E6%9C%AC%E8%AA%9E&sum=1%2B1", "2: word[日本語] sum[1+1]"],
+  ["an-empty-piece", "a=1&&b=2", "2: a[1] b[2]"],
+  ["an-equals-sign-in-a-value", "rule=a=b", "1: rule[a=b]"],
+  ["a-name-twice", "tag=new&tag=sale", "2: tag[new] tag[sale]"],
+]

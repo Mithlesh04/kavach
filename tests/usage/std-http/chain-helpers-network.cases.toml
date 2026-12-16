@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.{func}"
+category = "chain"
+about = "What {func} gives feeds the next call: {what}."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10, 14.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "handler", "body", "out"]
+rows = [
+  ["post_form", "the answer's text, in capitals", '''http.text(200, r.body.text() ?? "")''', '''print(((try http.post_form(s.url, [Param(name: "item", value: "soda")])).body.text() ?? "").upper())''', "ITEM=SODA"],
+  ["post_multipart", "the answer's text split into words", '''http.text(200, `{r.method} {r.path}`)''', '''print(((try http.post_multipart(`{s.url}/upload`, [FormField(name: "item", value: "soda".bytes())])).body.text() ?? "").split(" ")[1])''', "/upload"],
+  ["test_server", "its address split at the colons", '''http.text(200, r.path)''', '''print(s.url.split(":")[1])''', "//127.0.0.1"],
+  ["event_source", "its first event's data, in capitals", '''http.events(r, out => try out.send("open"))''', '''const source = try http.event_source(s.url)
+        print((try source.next())?.data.upper() ?? "no event")''', "OPEN"],
+  ["EventSource.last_id", "turned into a number", '''http.events(r, out => try out.send("open", id: "7"))''', '''const source = try http.event_source(s.url)
+        const _open = try source.next()
+        print((Int(source.last_id()) catch _ => 0) + 1)''', "8"],
+  ["WebSocket.heard_ms", "compared as the larger of two times", '''http.websocket(r, ws => try ws.send_text("open"))''', '''const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const before = ws.heard_ms()
+        const _open = try ws.receive()
+        print(ws.heard_ms().max(before) == ws.heard_ms())''', "true"],
+]

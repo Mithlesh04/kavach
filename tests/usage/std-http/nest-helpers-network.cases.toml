@@ -1,0 +1,41 @@
+schema = 1
+item = "std.http.{func}"
+category = "nest"
+about = "{func} is called {where}."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "where", "handler", "body", "out"]
+rows = [
+  ["post_form", "inside an if's condition", '''http.text(201, r.body.text() ?? "")''', '''if (try http.post_form(s.url, [Param(name: "item", value: "soda")])).status == 201 {
+            print("made")
+        }''', "made"],
+  ["post_multipart", "inside a template", '''http.text(201, r.method)''', '''print(`status {(try http.post_multipart(s.url, [FormField(name: "item", value: "soda".bytes())])).status}`)''', "status 201"],
+  ["test_server", "inside the block of another one", '''http.text(200, r.path)''', '''try http.test_server(shop, t => print(s.url != t.url))''', "true"],
+  ["event_source", "and its first event read in one expression", '''http.events(r, out => try out.send("open"))''', '''print((try (try http.event_source(s.url)).next())?.data ?? "no event")''', "open"],
+  ["EventSource.last_id", "inside a template", '''http.events(r, out => try out.send("open", id: "7"))''', '''const source = try http.event_source(s.url)
+        const _open = try source.next()
+        print(`seen up to {source.last_id()}`)''', "seen up to 7"],
+  ["WebSocket.heard_ms", "inside an if's condition", '''http.websocket(r, ws => try ws.send_text("open"))''', '''const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const before = ws.heard_ms()
+        const _open = try ws.receive()
+        if ws.heard_ms() >= before {
+            print("heard")
+        }''', "heard"],
+]

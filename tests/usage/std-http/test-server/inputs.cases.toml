@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.test_server"
+category = "inputs"
+about = "http.test_server takes {how}."
+spec = "14.11.9, 3.4"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.get, std.http.text"
+template = '''
+use std.http
+
+fn open(_r: Request) -> Response {
+    http.text(200, "open")
+}
+
+fn sign(word: String) -> fn(Request) -> Response {
+    _r => http.text(200, word)
+}
+
+fn look(s: TestServer) ! Error {
+    print((try http.get(s.url)).body.text() ?? "")
+}
+
+fn main() ! Error {
+    try http.test_server(open, look)
+    try http.test_server(sign("closed"), look)
+    try http.test_server({handler}, {run})
+}
+'''
+expect_output = ["open", "closed", "open"]
+columns = ["how", "handler", "run"]
+rows = [
+  ["a-function-and-a-function", "open", "look"],
+  ["a-lambda-for-its-handler", '''_r => http.text(200, "open")''', "look"],
+  ["a-call-result-for-its-handler", '''sign("open")''', "look"],
+  ["a-lambda-for-its-block", "open", "s => try look(s)"],
+]

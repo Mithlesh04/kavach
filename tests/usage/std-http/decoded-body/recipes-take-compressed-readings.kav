@@ -1,0 +1,35 @@
+// Item: std.http.decoded_body
+// Category: recipes
+// About: A sensor service takes readings a device sends compressed: 200 with the highest one, 413 for a body past its limit once decoded, and 400 for one it can't read.
+// Spec: 14.11.8, 14.11.9, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, std.http.text, list.map, list.max, string.split, string.repeat, match, catch, return
+// expect output: 200 highest: 31
+// expect output: 413 past 1000 bytes
+// expect output: 400 not readable
+
+use std.compress
+use std.http
+
+fn readings(r: Request) -> Response {
+    const data = http.decoded_body(r, most: 1_000) catch e => match e {
+        HttpError.TooLarge(_, limit) => return http.text(413, `past {limit} bytes`),
+        _ => return http.text(400, "not readable"),
+    }
+    const degrees = (data.text() ?? "").split(" ").map(word => Int(word) catch _ => 0)
+    http.text(200, `highest: {degrees.max() ?? 0}`)
+}
+
+fn send(body: Bytes) -> String {
+    const coding = Header(name: "content-encoding", value: "zstd")
+    const answer = http.call(readings, "POST", "/readings", headers: [coding], body: body)
+    `{answer.status} {answer.body.text() ?? ""}`
+}
+
+fn main() {
+    print(send(compress.encode("18 31 24".bytes(), Format.Zstd)))
+    print(send(compress.encode("18 ".repeat(5_000).bytes(), Format.Zstd)))
+    print(send("18 31 24".bytes()))
+}

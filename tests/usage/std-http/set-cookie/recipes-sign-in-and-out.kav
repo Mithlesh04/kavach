@@ -1,0 +1,38 @@
+// Item: std.http.set_cookie
+// Category: recipes
+// About: Signing in sets a session cookie for an hour, the next request sends it back, and signing out deletes it with an empty value and an age of 0.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, match, catch, list.push, string.split, dict.get
+// expect output: session=anna-7; Path=/; Max-Age=3600; Secure; HttpOnly; SameSite=Lax
+// expect output: hello, anna-7
+// expect output: session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax
+// expect output: hello, stranger
+
+use std.http
+
+fn with_session(value: String, seconds: Int) -> Response {
+    const cookie = http.set_cookie(Cookie(name: "session", value: value, max_age: seconds)) catch _ => return http.text(500, "no cookie")
+    let answer = http.text(200, "done")
+    answer.headers.push(cookie)
+    answer
+}
+
+fn account(r: Request) -> Response {
+    match r.path {
+        "/sign-in" => with_session("anna-7", 3600),
+        "/sign-out" => with_session("", 0),
+        _ => http.text(200, `hello, {http.cookies(r).get("session") ?? "stranger"}`),
+    }
+}
+
+fn main() {
+    const set = http.call(account, "POST", "/sign-in").header("set-cookie") ?? ""
+    print(set)
+    const sent = Header(name: "cookie", value: set.split(";")[0])
+    print(http.call(account, "GET", "/", headers: [sent]).body.text() ?? "")
+    print(http.call(account, "POST", "/sign-out").header("set-cookie") ?? "")
+    print(http.call(account, "GET", "/").body.text() ?? "")
+}

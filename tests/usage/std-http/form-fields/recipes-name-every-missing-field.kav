@@ -1,0 +1,30 @@
+// Item: std.http.form_fields
+// Category: recipes
+// About: A sign-up handler checks a plain form for the fields it needs and answers 400 naming every one that is missing or empty, so a person fixes them all at once.
+// Spec: 14.11.3, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, list.filter, list.any, list.join, catch, for
+// expect output: 201 welcome
+// expect output: 400 missing: city
+// expect output: 400 missing: name, email, city
+
+use std.http
+
+fn sign_up(r: Request) -> Response {
+    const fields = http.form_fields(r) catch _ => return http.text(400, "not a form")
+    const missing = ["name", "email", "city"].filter(want => not fields.any(f => f.name == want and f.value != ""))
+    if not missing.is_empty() {
+        return http.text(400, `missing: {missing.join(", ")}`)
+    }
+    http.text(201, "welcome")
+}
+
+fn main() {
+    const kind = Header(name: "content-type", value: "application/x-www-form-urlencoded")
+    for body in ["name=Anna&email=anna%40shop.example&city=Berlin", "name=Liam&email=liam%40shop.example&city=", "age=30"] {
+        const answer = http.call(sign_up, "POST", "/sign-up", headers: [kind], body: body.bytes())
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

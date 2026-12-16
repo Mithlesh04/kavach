@@ -1,0 +1,26 @@
+// Item: std.http.proxy_from_env
+// Category: mix
+// About: A program takes the environment's proxies and adds one more host to reach straight, using with and a match on what it got.
+// Spec: 14.11.11, 2.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// Env: http_proxy=http://proxy.example:3128 no_proxy=localhost
+// expect output: http: http://proxy.example:3128
+// expect output: localhost straight
+// expect output: shop.example straight
+
+use std.http
+
+fn main() {
+    const given = http.proxy_from_env()
+    const proxy = given with { skip: given.skip + ["shop.example"] }
+    match proxy.http {
+        "" => print("http: straight"),
+        address => print(`http: {address}`),
+    }
+    for host in proxy.skip {
+        print(`{host} straight`)
+    }
+}

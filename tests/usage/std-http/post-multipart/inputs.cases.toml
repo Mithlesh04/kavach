@@ -1,0 +1,40 @@
+schema = 1
+item = "std.http.post_multipart"
+category = "inputs"
+about = "http.post_multipart sends a FormField given {how}: the server reads {shown}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.form, std.http.test_server, std.http.text"
+template = '''
+use std.http
+
+fn first_part(r: Request) -> String ! HttpError uses Net {
+    const form = try http.form(r)
+    const part = (try form.next()) ?? return "no part"
+    const about = `{{part.name}}, {{part.filename ?? "no file name"}}, {{part.content_type}}`
+    `{{about}}: [{{try part.text()}}]`
+}
+
+fn upload(r: Request) -> Response {
+    http.text(200, first_part(r) catch _ => "not a form")
+}
+
+fn main() ! Error {
+    try http.test_server(upload, s => {
+        const field = {field}
+        print((try http.post_multipart(s.url, [field])).body.text() ?? "")
+    })
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "field", "shown"]
+rows = [
+  ["a-plain-value", '''FormField(name: "title", value: "Cat".bytes())''', "title, no file name, text/plain: [Cat]"],
+  ["a-file-without-a-type", '''FormField(name: "note", filename: "note.bin", value: "hi".bytes())''', "note, note.bin, application/octet-stream: [hi]"],
+  ["a-file-with-a-type", '''FormField(name: "photo", filename: "cat.svg", content_type: "image/svg+xml", value: "<svg/>".bytes())''', "photo, cat.svg, image/svg+xml: [<svg/>]"],
+  ["a-stream-of-pieces", '''FormField(name: "log", filename: "log.txt", content_type: "text/plain", stream: ["one ".bytes(), "two".bytes()])''', "log, log.txt, text/plain: [one two]"],
+  ["a-value-then-a-stream", '''FormField(name: "log", filename: "log.txt", content_type: "text/plain", value: "head ".bytes(), stream: ["tail".bytes()])''', "log, log.txt, text/plain: [head tail]"],
+  ["an-empty-file", '''FormField(name: "note", filename: "note.txt", content_type: "text/plain")''', "note, note.txt, text/plain: []"],
+]

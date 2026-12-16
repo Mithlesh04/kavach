@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.EventSource.last_id"
+category = "edges"
+about = "source.last_id() after two events, {how}, gives {shown}."
+spec = "14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.event_source, std.http.test_server"
+template = '''
+use std.http
+
+fn feed(_r: Request) -> Response {
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `id: 7\ndata: one\n\n{second}data: two\n\n`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source(s.url)
+        const _one = try source.next()
+        const two = try source.next()
+        print(`{{source.last_id()}} {{two?.id ?? "no event"}}`)
+        source.close()
+    })
+}
+'''
+expect_output = ["{shown} {shown}"]
+columns = ["how", "second", "shown"]
+rows = [
+  ["the-second-without-an-id", "", "7"],
+  ["the-second-with-its-own", '''id: 8\n''', "8"],
+  ["the-second-with-a-nul-in-its-id", '''id: 8\u{0}\n''', "7"],
+  ["the-second-with-three-byte-characters", '''id: 日本語\n''', "日本語"],
+]

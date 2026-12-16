@@ -1,0 +1,26 @@
+// Item: std.http.EventSource.last_id
+// Category: basic
+// About: After an event with an id, source.last_id gives that id.
+// Spec: 14.11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.event_source, std.http.events, std.http.test_server
+// Needs: net
+// expect output: open
+// expect output: order-12
+
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => try out.send("open", id: "order-12"))
+}
+
+fn main() ! Error {
+    try http.test_server(news, s => {
+        const source = try http.event_source(s.url)
+        print((try source.next())?.data ?? "no event")
+        print(source.last_id())
+        source.close()
+    })
+}

@@ -1,0 +1,15 @@
+// Item: std.http.set_cookie
+// Category: basic
+// About: A cookie with only a name and a value is sent over HTTPS only, hidden from scripts and kept from other sites' requests.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: set-cookie: cart=7; Path=/; Secure; HttpOnly; SameSite=Lax
+
+use std.http
+
+fn main() ! HttpError {
+    const header = try http.set_cookie(Cookie(name: "cart", value: "7"))
+    print(`{header.name}: {header.value}`)
+}

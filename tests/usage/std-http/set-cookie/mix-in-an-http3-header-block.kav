@@ -1,0 +1,23 @@
+// Item: std.http.set_cookie
+// Category: mix
+// About: Two set-cookie headers in an HTTP/3 header block stay two headers, in the order given, when the block is read back.
+// Spec: 14.11.8, 14.11.5, 14.11, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.encode, std.http.h3.decode, for
+// expect output: :status: 200
+// expect output: set-cookie: cart=7; Path=/; Secure; HttpOnly; SameSite=Lax
+// expect output: set-cookie: theme=dark; Path=/; Secure; SameSite=Lax
+
+use std.http
+use std.http.h3
+
+fn main() ! Error {
+    const cart = try http.set_cookie(Cookie(name: "cart", value: "7"))
+    const theme = try http.set_cookie(Cookie(name: "theme", value: "dark", http_only: false))
+    const block = h3.encode([Header(name: ":status", value: "200"), cart, theme])
+    for header in try h3.decode(block) {
+        print(`{header.name}: {header.value}`)
+    }
+}

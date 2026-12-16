@@ -1,0 +1,22 @@
+// Item: std.http.proxy_from_env
+// Category: misuse
+// About: http.proxy_from_env gives a Proxy, not the text of one variable; its http field is that text.
+// Spec: 14.11.11, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.http
+//
+//     fn main() {
+//         const address: String = http.proxy_from_env().http
+//         print(address)
+//     }
+// expect compile error
+
+use std.http
+
+fn main() {
+    const address: String = http.proxy_from_env()     // error: type-mismatch
+    print(address)
+}

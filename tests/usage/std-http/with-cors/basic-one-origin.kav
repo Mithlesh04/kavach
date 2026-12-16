@@ -1,0 +1,22 @@
+// Item: std.http.with_cors
+// Category: basic
+// About: http.with_cors names the page's origin on a response, so the browser lets the page read it.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text
+// expect output: 200 2 orders
+// expect output: https://app.example.com
+// expect output: origin
+
+use std.http
+
+fn main() {
+    const cors = Cors(origins: ["https://app.example.com"])
+    const r = Request(method: "GET", path: "/orders", headers: [Header(name: "origin", value: "https://app.example.com")], body: Bytes([]))
+    const answer = http.with_cors(r, cors, http.text(200, "2 orders"))
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+    print(answer.header("access-control-allow-origin") ?? "none")
+    print(answer.header("vary") ?? "none")
+}

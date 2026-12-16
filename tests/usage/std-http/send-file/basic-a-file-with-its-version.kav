@@ -1,0 +1,28 @@
+// Item: std.http.send_file
+// Category: basic
+// About: http.send_file sends a file whole, with an etag and a last-modified date for caches.
+// Spec: 14.11.8, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.remove, std.http.text
+// Needs: files
+// expect output: 200 soda and muffins
+// expect output: etag: true
+// expect output: last-modified: true
+
+use std.fs
+use std.http
+
+fn menu(r: Request) -> Response {
+    http.send_file(r, "usage-http-send-basic.txt") catch _ => http.text(404, "no menu")
+}
+
+fn main() ! Error {
+    try fs.write_text("usage-http-send-basic.txt", "soda and muffins")
+    const page = http.call(menu, "GET", "/menu")
+    print(`{page.status} {page.body.text() ?? ""}`)
+    print(`etag: {page.header("etag") != none}`)
+    print(`last-modified: {page.header("last-modified") != none}`)
+    try fs.remove("usage-http-send-basic.txt")
+}

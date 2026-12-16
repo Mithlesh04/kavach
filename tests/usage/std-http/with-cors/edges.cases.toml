@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.with_cors"
+category = "edges"
+about = "http.with_cors for {how} gives {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn main() {
+    const cors = Cors(origins: ["https://app.example.com"], credentials: true, expose: ["x-total"])
+    const r = Request(method: "GET", path: "/", headers: [{headers}], body: Bytes([]))
+    const answer = http.with_cors(r, cors, http.text({status}, "body"))
+    print(`{{answer.status}} {{answer.header("access-control-allow-origin") ?? "nobody"}} {{answer.header("vary") ?? "none"}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "headers", "status", "shown"]
+rows = [
+  ["a-request-without-an-origin", "", "200", "200 nobody origin"],
+  ["another-origin", '''Header(name: "origin", value: "https://app.example.com.evil.example")''', "200", "200 nobody origin"],
+  ["the-origin-over-plain-http", '''Header(name: "origin", value: "http://app.example.com")''', "200", "200 nobody origin"],
+  ["an-error-answer", '''Header(name: "origin", value: "https://app.example.com")''', "404", "404 https://app.example.com origin"],
+]

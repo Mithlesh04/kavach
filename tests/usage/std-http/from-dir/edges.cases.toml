@@ -1,0 +1,45 @@
+schema = 1
+item = "std.http.from_dir"
+category = "edges"
+about = "http.from_dir for {how} answers {shown}."
+spec = "14.11.8, 14.11.9"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+use std.http
+
+fn site(r: Request) -> Response {
+    http.from_dir(r, "usage-http-dir-{how}/public", strip: "/static")
+}
+
+fn main() ! Error {
+    const dir = "usage-http-dir-{how}"
+    try fs.create_dir(`{{dir}}/public/empty`)
+    try fs.write_text(`{{dir}}/secret.txt`, "secret")
+    try fs.write_text(`{{dir}}/public/.env`, "KEY=1")
+    try fs.write_text(`{{dir}}/public/green tea.txt`, "tea")
+    try fs.write_text(`{{dir}}/public/index.html`, "welcome")
+    const page = http.call(site, "{method}", "{path}")
+    print(`{{page.status}} {{page.header("{name}") ?? "none"}}`)
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "method", "path", "name", "shown"]
+rows = [
+  ["a-head-request", "HEAD", "/static/green%20tea.txt", "content-length", "200 3"],
+  ["a-space-in-the-name", "GET", "/static/green%20tea.txt", "content-length", "200 3"],
+  ["a-post-request", "POST", "/static/", "allow", "405 GET, HEAD"],
+  ["a-delete-request", "DELETE", "/static/", "allow", "405 GET, HEAD"],
+  ["the-folder-itself", "GET", "/static/", "content-length", "200 7"],
+  ["a-hidden-file", "GET", "/static/.env", "allow", "404 none"],
+  ["the-folder-above", "GET", "/static/../secret.txt", "allow", "404 none"],
+  ["the-folder-above-encoded", "GET", "/static/%2E%2E/secret.txt", "allow", "404 none"],
+  ["a-folder-with-no-index-page", "GET", "/static/empty/", "allow", "404 none"],
+  ["a-folder-without-its-slash", "GET", "/static/empty", "location", "301 /static/empty/"],
+  ["a-path-outside-strip", "GET", "/index.html", "allow", "404 none"],
+  ["a-path-that-does-not-decode", "GET", "/static/%zz", "allow", "404 none"],
+]

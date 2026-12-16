@@ -1,0 +1,40 @@
+// Item: std.http.retry_after
+// Category: recipes
+// About: A booking tool turns a busy service's retry-after into words, whichever of its two forms the service used, and says nothing when the header can't be read.
+// Spec: 14.11.11, 14.11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, std.http.get, if-let, for, operator.default
+// Needs: net
+// expect output: /seconds: busy, try again in 2 minutes
+// expect output: /date: busy, try again in 5 minutes
+// expect output: /word: busy
+
+use std.http
+
+const noon = 1_793_793_600_000
+
+fn busy(r: Request) -> Response {
+    const value = match r.path {
+        "/seconds" => "120",
+        "/date" => http.date(noon + 300_000),
+        _ => "later",
+    }
+    Response(status: 503, headers: [Header(name: "retry-after", value: value)], body: Bytes([]))
+}
+
+fn advice(answer: Response) -> String {
+    if let wait = http.retry_after(answer.header("retry-after") ?? "", noon) {
+        return `busy, try again in {wait.ms / 60_000} minutes`
+    }
+    "busy"
+}
+
+fn main() ! Error {
+    try http.test_server(busy, s => {
+        for path in ["/seconds", "/date", "/word"] {
+            print(`{path}: {advice(try http.get(s.url + path))}`)
+        }
+    })
+}

@@ -1,0 +1,44 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} is called for each name in a for loop, and {what}."
+spec = "14.11.8, 14.3, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "for, match, std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+use std.http
+
+fn look(dir: String, name: String) -> String {
+    const r = Request(method: "GET", path: `/{{name}}`, headers: [], body: Bytes([]))
+    {body}
+}
+
+fn main() ! Error {
+    const dir = "usage-http-mix-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/menu.txt`, "soda")
+    for name in ["menu.txt", "gone.txt"] {
+        print(look(dir, name))
+    }
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["menu.txt: found", "gone.txt: missing"]
+columns = ["func", "what", "body"]
+rows = [
+  ["send_file", "a match tells the file from its error, by variant", '''match http.send_file(r, `{dir}/{name}`) {
+        ok(_) => `{name}: found`,
+        err(e) => match e {
+            FsError.NotFound(_) => `{name}: missing`,
+            _ => `{name}: {e}`,
+        },
+    }'''],
+  ["from_dir", "a match on the status says what was found", '''match http.from_dir(r, dir).status {
+        200 => `{name}: found`,
+        404 => `{name}: missing`,
+        status => `{name}: {status}`,
+    }'''],
+]

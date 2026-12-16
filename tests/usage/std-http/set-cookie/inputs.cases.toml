@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.set_cookie"
+category = "inputs"
+about = "http.set_cookie of a cookie with {how} gives {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    print((try http.set_cookie(Cookie({fields}))).value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "fields", "shown"]
+rows = [
+  ["an-age-in-seconds", '''name: "cart", value: "7", max_age: 3600''', "cart=7; Path=/; Max-Age=3600; Secure; HttpOnly; SameSite=Lax"],
+  ["a-path", '''name: "cart", value: "7", path: "/shop"''', "cart=7; Path=/shop; Secure; HttpOnly; SameSite=Lax"],
+  ["a-domain", '''name: "cart", value: "7", domain: "shop.example"''', "cart=7; Path=/; Domain=shop.example; Secure; HttpOnly; SameSite=Lax"],
+  ["scripts-allowed", '''name: "theme", value: "dark", http_only: false''', "theme=dark; Path=/; Secure; SameSite=Lax"],
+  ["plain-http-allowed", '''name: "theme", value: "dark", secure: false''', "theme=dark; Path=/; HttpOnly; SameSite=Lax"],
+  ["same-site-strict", '''name: "admin", value: "1", same_site: "Strict"''', "admin=1; Path=/; Secure; HttpOnly; SameSite=Strict"],
+  ["same-site-none", '''name: "widget", value: "1", same_site: "None"''', "widget=1; Path=/; Secure; HttpOnly; SameSite=None"],
+  ["a-partition", '''name: "widget", value: "1", partitioned: true''', "widget=1; Path=/; Secure; HttpOnly; SameSite=Lax; Partitioned"],
+]

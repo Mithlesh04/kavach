@@ -1,0 +1,29 @@
+// Item: std.http.parse_url
+// Category: recipes
+// About: After signing in, a site sends the visitor back to the next address from the form, but only when its host is the site's own, so a link can't lead to another site.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, return
+// expect output: https://shop.example/cart -> https://shop.example/cart
+// expect output: https://shop.example.evil.example/cart -> https://shop.example/
+// expect output: http://shop.example/cart -> https://shop.example/
+// expect output: cart -> https://shop.example/
+
+use std.http
+
+fn safe_next(next: String) -> String {
+    const home = "https://shop.example/"
+    const url = http.parse_url(next) catch _ => return home
+    if url.scheme == "https" and url.host == "shop.example" and url.port == 443 {
+        return url.text()
+    }
+    home
+}
+
+fn main() {
+    for next in ["https://shop.example/cart", "https://shop.example.evil.example/cart", "http://shop.example/cart", "cart"] {
+        print(`{next} -> {safe_next(next)}`)
+    }
+}

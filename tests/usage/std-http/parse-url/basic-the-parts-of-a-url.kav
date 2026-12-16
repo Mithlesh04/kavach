@@ -1,0 +1,25 @@
+// Item: std.http.parse_url
+// Category: basic
+// About: http.parse_url splits a URL into its scheme, host, port, path, query and fragment.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: https
+// expect output: shop.example
+// expect output: 443
+// expect output: /search
+// expect output: green tea
+// expect output: top
+
+use std.http
+
+fn main() ! HttpError {
+    const url = try http.parse_url("https://shop.example/search?q=green+tea#top")
+    print(url.scheme)
+    print(url.host)
+    print(url.port)
+    print(url.path)
+    print(url.query[0].value)
+    print(url.fragment)
+}

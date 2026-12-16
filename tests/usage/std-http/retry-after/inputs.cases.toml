@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.retry_after"
+category = "inputs"
+about = "http.retry_after takes its value as {how}, and the moment as a variable."
+spec = "14.11.11, 14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const now = 784_111_717_000
+    const wait = 60
+    const busy = Response(status: 503, headers: [Header(name: "retry-after", value: `{{wait}}`)], body: Bytes([]))
+    print(http.retry_after({value}, now)?.ms ?? -1)
+    print(busy.status)
+}
+'''
+expect_output = ["60000", "503"]
+columns = ["how", "value"]
+rows = [
+  ["a-literal", '''"60"'''],
+  ["a-header-or-a-default", '''busy.header("retry-after") ?? "0"'''],
+  ["a-template", '''`{wait}`'''],
+  ["a-date-written-by-http-date", "http.date(now + 60_000)"],
+]

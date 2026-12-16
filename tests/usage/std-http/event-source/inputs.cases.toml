@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.event_source"
+category = "inputs"
+about = "http.event_source called with {how} sends {name}: {shown}."
+spec = "14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server"
+template = '''
+use std.http
+
+fn feed(r: Request) -> Response {
+    const kind = Header(name: "content-type", value: "text/event-stream")
+    Response(status: 200, headers: [kind], body: `data: {{r.header("{name}") ?? "none"}}\n\n`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        const source = try http.event_source({args})
+        print((try source.next())?.data ?? "no event")
+        source.close()
+    })
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "args", "name", "shown"]
+rows = [
+  ["only-a-url", "s.url", "accept", "text/event-stream"],
+  ["no-last-event-id", "s.url", "last-event-id", "none"],
+  ["a-last-event-id", '''s.url, last_event_id: "41"''', "last-event-id", "41"],
+  ["a-header-of-its-own", '''s.url, headers: [Header(name: "x-shop", value: "berlin")]''', "x-shop", "berlin"],
+]

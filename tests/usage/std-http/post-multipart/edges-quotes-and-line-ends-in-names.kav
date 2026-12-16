@@ -1,0 +1,27 @@
+// Item: std.http.post_multipart
+// Category: edges
+// About: A quote, a CR or an LF in a field's name or a file's name is sent as %22, %0D or %0A, as browsers send them, so a name can't add a line to the form.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, std.http.text, string.contains
+// Needs: net
+// expect output: name: true
+// expect output: file name: true
+
+use std.http
+
+fn look(r: Request) -> Response {
+    const body = r.body.text() ?? ""
+    const name = body.contains(`name="a%0D%0Ab"`)
+    const file = body.contains(`filename="my %22cat%22.txt"`)
+    http.text(200, `name: {name}\nfile name: {file}`)
+}
+
+fn main() ! Error {
+    try http.test_server(look, s => {
+        const field = FormField(name: `a\u{D}\nb`, filename: `my "cat".txt`, value: "meow".bytes())
+        print((try http.post_multipart(s.url, [field])).body.text() ?? "")
+    })
+}

@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.preflight"
+category = "inputs"
+about = "http.preflight with a Cors given {how} says {name}: {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const cors = Cors({fields})
+    const asked = Request(method: "OPTIONS", path: "/orders", headers: [
+        Header(name: "origin", value: "https://app.example.com"),
+        Header(name: "access-control-request-method", value: "GET"),
+        Header(name: "access-control-request-headers", value: "{wants}"),
+    ], body: Bytes([]))
+    print(http.preflight(asked, cors)?.header("{name}") ?? "none")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "fields", "wants", "name", "shown"]
+rows = [
+  ["only-its-origins", '''origins: ["https://app.example.com"]''', "", "access-control-allow-methods", "GET, HEAD, POST"],
+  ["its-methods", '''origins: ["https://app.example.com"], methods: ["GET", "DELETE"]''', "", "access-control-allow-methods", "GET, DELETE"],
+  ["its-headers", '''origins: ["https://app.example.com"], headers: ["x-id"]''', "x-id", "access-control-allow-headers", "x-id"],
+  ["no-age", '''origins: ["https://app.example.com"]''', "", "access-control-max-age", "600"],
+  ["an-age", '''origins: ["https://app.example.com"], max_age: 60''', "", "access-control-max-age", "60"],
+  ["no-credentials", '''origins: ["https://app.example.com"]''', "", "access-control-allow-credentials", "none"],
+  ["credentials", '''origins: ["https://app.example.com"], credentials: true''', "", "access-control-allow-credentials", "true"],
+]

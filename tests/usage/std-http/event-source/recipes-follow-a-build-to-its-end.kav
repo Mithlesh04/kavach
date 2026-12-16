@@ -1,0 +1,40 @@
+// Item: std.http.event_source
+// Category: recipes
+// About: A command line tool follows a build's events, shows each step, and closes the stream itself when the server says how the build ended.
+// Spec: 14.11.10, 14.11.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.events, std.http.test_server, while, match, break
+// Needs: net
+// expect output: step: compile
+// expect output: step: test
+// expect output: build passed
+
+use std.http
+
+fn build(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send("compile", event: "step")
+        try out.send("test", event: "step")
+        try out.send("passed", event: "end")
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(build, s => {
+        const source = try http.event_source(`{s.url}/builds/7`)
+        while true {
+            const e = (try source.next()) ?? break
+            match e.event {
+                "step" => print(`step: {e.data}`),
+                "end" => {
+                    print(`build {e.data}`)
+                    break
+                },
+                _ => print(`skipped: {e.event}`),
+            }
+        }
+        source.close()
+    })
+}

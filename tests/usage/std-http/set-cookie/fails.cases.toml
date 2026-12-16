@@ -1,0 +1,39 @@
+schema = 1
+item = "std.http.set_cookie"
+category = "fails"
+about = "http.set_cookie of a cookie with {how} fails with BadMessage."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+template = '''
+use std.http
+
+fn main() {
+    match http.set_cookie(Cookie({fields})) {
+        ok(header) => print(header.value),
+        err(e) => match e {
+            HttpError.BadMessage(_) => print("BadMessage"),
+            _ => print("another error"),
+        },
+    }
+}
+'''
+expect_output = ["BadMessage"]
+columns = ["how", "fields"]
+rows = [
+  ["an-empty-name", '''name: "", value: "7"'''],
+  ["an-equals-sign-in-its-name", '''name: "a=b", value: "7"'''],
+  ["a-name-past-ascii", '''name: "café", value: "7"'''],
+  ["a-space-in-its-value", '''name: "drink", value: "green tea"'''],
+  ["a-semicolon-in-its-value", '''name: "drink", value: "tea;Domain=evil.example"'''],
+  ["a-comma-in-its-value", '''name: "drinks", value: "tea,soda"'''],
+  ["a-quote-in-its-value", '''name: "drink", value: `"tea"`'''],
+  ["a-line-end-in-its-value", '''name: "drink", value: `tea\nset-cookie: admin=1`'''],
+  ["a-value-past-ascii", '''name: "drink", value: "日本語"'''],
+  ["a-semicolon-in-its-path", '''name: "cart", value: "7", path: "/;Secure"'''],
+  ["a-line-end-in-its-domain", '''name: "cart", value: "7", domain: `shop.example\n`'''],
+  ["another-same-site", '''name: "cart", value: "7", same_site: "Always"'''],
+  ["same-site-none-over-plain-http", '''name: "widget", value: "1", same_site: "None", secure: false'''],
+  ["a-partition-over-plain-http", '''name: "widget", value: "1", partitioned: true, secure: false'''],
+]

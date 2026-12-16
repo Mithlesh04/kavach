@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.with_cors"
+category = "inputs"
+about = "http.with_cors with a Cors given {how} allows {shown} to a page of app.example.com."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn main() {
+    const cors = Cors({fields})
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "origin", value: "https://app.example.com")], body: Bytes([]))
+    const answer = http.with_cors(r, cors, http.text(200, "ok"))
+    const origin = answer.header("access-control-allow-origin") ?? "nobody"
+    const credentials = answer.header("access-control-allow-credentials") ?? "none"
+    const expose = answer.header("access-control-expose-headers") ?? "none"
+    print(`{{origin}} {{credentials}} {{expose}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "fields", "shown"]
+rows = [
+  ["one-origin", '''origins: ["https://app.example.com"]''', "https://app.example.com none none"],
+  ["two-origins", '''origins: ["https://shop.example", "https://app.example.com"]''', "https://app.example.com none none"],
+  ["credentials", '''origins: ["https://app.example.com"], credentials: true''', "https://app.example.com true none"],
+  ["a-header-to-expose", '''origins: ["https://app.example.com"], expose: ["x-total"]''', "https://app.example.com none x-total"],
+  ["any-origin", '''origins: ["*"]''', "* none none"],
+  ["any-origin-and-credentials", '''origins: ["*"], credentials: true''', "* none none"],
+  ["no-origins", "origins: []", "nobody none none"],
+]

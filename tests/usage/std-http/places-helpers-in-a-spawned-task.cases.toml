@@ -1,0 +1,42 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} runs in a task of its own with spawn, and what it gives comes out of wait."
+spec = "14.11.3, 14.11.6, 14.11.9, 14.11.10, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "spawn, task.wait, std.http.text"
+template = '''
+use std.http
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    try http.test_server(shop, s => {
+        {body}
+    })
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "handler", "body", "out"]
+rows = [
+  ["post_form", '''http.text(200, r.body.text() ?? "")''', '''const sending = spawn http.post_form(s.url, [Param(name: "item", value: "soda")])
+        print((try sending.wait()).body.text() ?? "")''', "item=soda"],
+  ["post_multipart", '''http.text(200, r.method)''', '''const sending = spawn http.post_multipart(s.url, [FormField(name: "item", value: "soda".bytes())])
+        print((try sending.wait()).body.text() ?? "")''', "POST"],
+  ["test_server", '''http.text(200, r.path)''', '''const other = spawn http.test_server(shop, t => print((try http.get(`{t.url}/menu`)).body.text() ?? ""))
+        try other.wait()''', "/menu"],
+  ["event_source", '''http.events(r, out => try out.send("open"))''', '''const opening = spawn http.event_source(s.url)
+        print((try (try opening.wait()).next())?.data ?? "no event")''', "open"],
+  ["EventSource.last_id", '''http.events(r, out => try out.send("open", id: "7"))''', '''const source = try http.event_source(s.url)
+        const _open = try source.next()
+        const seen = spawn source.last_id()
+        print(try seen.wait())''', "7"],
+  ["WebSocket.heard_ms", '''http.websocket(r, ws => try ws.send_text("open"))''', '''const ws = try http.websocket_connect(`ws{s.url[4:]}`)
+        const _open = try ws.receive()
+        const heard = spawn ws.heard_ms()
+        print((try heard.wait()) == ws.heard_ms())''', "true"],
+]

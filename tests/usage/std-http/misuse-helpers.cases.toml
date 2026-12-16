@@ -1,0 +1,46 @@
+schema = 1
+item = "std.http.{func}"
+category = "misuse"
+about = "{why}: refused when compiling."
+spec = "14.11.3, 14.11.8, 14.11.11, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "POST", path: "/", headers: [], body: "soda".bytes())
+    {wrong}    // error: {code}
+    print(r.path)
+}
+'''
+fix = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "POST", path: "/", headers: [], body: "soda".bytes())
+    {right}
+    print(r.path)
+}
+'''
+columns = ["func", "why", "code", "wrong", "right"]
+rows = [
+  ["query_text", "a dict where http.query_text takes a list of Param", "type-mismatch", '''print(http.query_text({"q": "soda"}))''', '''print(http.query_text([Param(name: "q", value: "soda")]))'''],
+  ["form_fields", "the body given to http.form_fields in place of the request", "type-mismatch", '''print((try http.form_fields(r.body)).len())''', '''print((try http.form_fields(r)).len())'''],
+  ["parse_url", "a field Url doesn't have, as JavaScript's URL has it", "no-field", '''print((try http.parse_url("http://shop.example/menu")).pathname)''', '''print((try http.parse_url("http://shop.example/menu")).path)'''],
+  ["decoded_body", "a limit written as text", "type-mismatch", '''print((try http.decoded_body(r, most: "1 MB")).len())''', '''print((try http.decoded_body(r, most: 1_000_000)).len())'''],
+  ["set_cookie", "a Duration where a cookie's max_age takes seconds as an Int", "type-mismatch", '''print((try http.set_cookie(Cookie(name: "cart", value: "7", max_age: 60.seconds))).value)''', '''print((try http.set_cookie(Cookie(name: "cart", value: "7", max_age: 60))).value)'''],
+  ["cache_control", "a header's text where http.cache_control takes a CacheControl", "type-mismatch", '''print(http.cache_control("no-store").value)''', '''print(http.cache_control(CacheControl(no_store: true)).value)'''],
+  ["not_modified", "text where http.not_modified takes a Response", "type-mismatch", '''print(http.not_modified(r, "soda").status)''', '''print(http.not_modified(r, http.text(200, "soda")).status)'''],
+  ["preflight", "a list of origins where http.preflight takes a Cors", "type-mismatch", '''print(http.preflight(r, ["https://app.example.com"]) == none)''', '''print(http.preflight(r, Cors(origins: ["https://app.example.com"])) == none)'''],
+  ["with_cors", "one origin as text where a Cors takes a list", "type-mismatch", '''print(http.with_cors(r, Cors(origins: "https://app.example.com"), http.text(200, "ok")).status)''', '''print(http.with_cors(r, Cors(origins: ["https://app.example.com"]), http.text(200, "ok")).status)'''],
+  ["retry_after", "http.retry_after called without the moment it counts from", "arguments", '''print(http.retry_after("120") == none)''', '''print(http.retry_after("120", 0) == none)'''],
+  ["from_dir", "a path where http.from_dir takes the request", "type-mismatch", '''print(http.from_dir(r.path, "./public").status)''', '''print(http.from_dir(r, "./public").status)'''],
+  ["post_form", "a dict where http.post_form takes a list of Param", "type-mismatch", '''print((try http.post_form("http://127.0.0.1:1/", {"item": "soda"})).status)''', '''print((try http.post_form("http://127.0.0.1:1/", [Param(name: "item", value: "soda")])).status)'''],
+  ["post_multipart", "text where a FormField's value takes Bytes", "type-mismatch", '''print((try http.post_multipart("http://127.0.0.1:1/", [FormField(name: "item", value: "soda")])).status)''', '''print((try http.post_multipart("http://127.0.0.1:1/", [FormField(name: "item", value: "soda".bytes())])).status)'''],
+  ["event_source", "a number where http.event_source takes the last id as text", "type-mismatch", '''const _source = try http.event_source("http://127.0.0.1:1/", last_event_id: 41)''', '''const _source = try http.event_source("http://127.0.0.1:1/", last_event_id: "41")'''],
+  ["EventSource.last_id", "source.last_id written without its ()", "no-field", '''print((try http.event_source("http://127.0.0.1:1/")).last_id)''', '''print((try http.event_source("http://127.0.0.1:1/")).last_id())'''],
+  ["WebSocket.heard_ms", "ws.heard_ms, an Int, compared with a Duration", "type-mismatch", '''print((try http.websocket_connect("ws://127.0.0.1:1/")).heard_ms() > 5.seconds)''', '''print((try http.websocket_connect("ws://127.0.0.1:1/")).heard_ms() > 5_000)'''],
+  ["test_server", "a page's text where http.test_server takes a handler", "type-mismatch", '''try http.test_server("open", s => print(s.url))''', '''try http.test_server(_r => http.text(200, "open"), s => print(s.url))'''],
+]
