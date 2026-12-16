@@ -6,11 +6,12 @@
 //! through which a variant or constructor is reached, a field inside an
 //! `invariant`, and the tags of literals, which can't stand alone.
 
-use crate::checker::{Checker, Shape};
+use crate::checker::{Checker, FnSig, Shape};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
-use kavach_resolver::DefKind;
+use kavach_resolver::{DefId, DefKind};
+use std::collections::HashMap;
 
 impl Checker<'_> {
     pub(crate) fn name(&mut self, id: &Ident, expected: Option<&Ty>) -> Ty {
@@ -56,36 +57,7 @@ impl Checker<'_> {
                 self.fns.get(&def).map_or(Ty::Error, |sig| sig.ret.clone())
             }
             DefKind::Fn => match self.fns.get(&def).cloned() {
-                Some(sig) if sig.params.iter().any(|p| p.inout) => {
-                    self.error(
-                        id.span,
-                        Code::WrongPlace, format!("`{}` has `inout` parameters, so it can't be a function value (spec 3.9)", id.name),
-                    );
-                    Ty::Error
-                }
-                Some(sig) => {
-                    // A function used as a value may be called later.
-                    self.note_fn(def, id.span);
-                    let subst = sig
-                        .generics
-                        .iter()
-                        .map(|(g, _)| (*g, self.fresh()))
-                        .collect();
-                    let params = sig
-                        .params
-                        .iter()
-                        .map(|p| self.inf.subst(&p.ty, &subst))
-                        .collect();
-                    let ret = self.inf.subst(&sig.ret, &subst);
-                    // Its errors are part of its type (spec 3.4).
-                    let ret = match &sig.errors {
-                        Some(err) => {
-                            Ty::Result(Box::new(ret), Box::new(self.inf.subst(err, &subst)))
-                        }
-                        None => ret,
-                    };
-                    Ty::Fn(params, Box::new(ret), None)
-                }
+                Some(sig) => self.function_value(def, &sig, HashMap::new(), id),
                 None => Ty::Error,
             },
             DefKind::Variant { of } => {
@@ -174,6 +146,55 @@ impl Checker<'_> {
                 Ty::Error
             }
         }
+    }
+
+    /// Function `def`, with signature `sig`, used as a value where it is
+    /// named `id` (spec 3.4); `subst` holds its type's own parameters.
+    fn function_value(
+        &mut self,
+        def: DefId,
+        sig: &FnSig,
+        mut subst: HashMap<DefId, Ty>,
+        id: &Ident,
+    ) -> Ty {
+        if sig.params.iter().any(|p| p.inout) {
+            let message = format!(
+                "`{}` has `inout` parameters, so it can't be a function value (spec 3.9)",
+                id.name
+            );
+            self.error(id.span, Code::WrongPlace, message);
+            return Ty::Error;
+        }
+        // A function used as a value may be called later.
+        self.note_fn(def, id.span);
+        for (g, _) in &sig.generics {
+            let fresh = self.fresh();
+            subst.insert(*g, fresh);
+        }
+        let params = (sig.params.iter())
+            .map(|p| self.inf.subst(&p.ty, &subst))
+            .collect();
+        let ret = self.inf.subst(&sig.ret, &subst);
+        // Its errors are part of its type (spec 3.4).
+        let ret = match &sig.errors {
+            Some(err) => Ty::Result(Box::new(ret), Box::new(self.inf.subst(err, &subst))),
+            None => ret,
+        };
+        Ty::Fn(params, Box::new(ret), None)
+    }
+
+    /// `Money.double` used as a value: a function of type `def` that takes
+    /// no `self` (spec 2.5, 3.4). `None` for any other name.
+    pub(crate) fn type_function(&mut self, def: DefId, name: &Ident) -> Option<Ty> {
+        if self.res.defs[def].kind != DefKind::Type {
+            return None;
+        }
+        let sig = self.methods.get(&def)?.get(&name.name)?.clone();
+        let own = sig.def.filter(|_| !sig.has_self)?;
+        self.method_calls.insert(name.span.start, own);
+        self.check_method_access(def, &sig, name);
+        let (_, subst) = self.instance(def);
+        Some(self.function_value(own, &sig, subst, name))
     }
 
     fn record_field(&self, name: &str) -> Option<Ty> {

@@ -41,6 +41,9 @@ impl Checker<'_> {
                     return Ty::Error;
                 }
             }
+            if let Some(t) = self.type_function(def, name) {
+                return t;
+            }
             // `Int.max`: a number type has no constants (spec 2.1).
             if crate::ty::Prim::from_name(&id.name).is_some() {
                 let range = matches!(

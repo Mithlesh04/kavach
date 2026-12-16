@@ -217,7 +217,7 @@ impl<'a> Interp<'a> {
                 name,
                 optional,
             } => {
-                if let Some(v) = self.static_variant(base, name, e.span) {
+                if let Some(v) = self.through_type(base, name, e.span) {
                     return Ok(v);
                 }
                 if let Some(d) = self.duration(base, name, e.span) {
@@ -390,29 +390,6 @@ impl<'a> Interp<'a> {
 
     pub(crate) fn eval_all(&mut self, items: &'a [Expr]) -> Result<Vec<Value<'a>>, Flow<'a>> {
         items.iter().map(|x| self.eval(x)).collect()
-    }
-
-    /// `Door.Open`: a variant named through its union.
-    fn static_variant(&self, base: &Expr, name: &Ident, at: Span) -> Option<Value<'a>> {
-        let ExprKind::Name(id) = &base.kind else {
-            return None;
-        };
-        let def = *self.c.resolution.uses.get(&id.span.start)?;
-        let TypeBody::Union(vs) = &self.unions.get(&def)?.body else {
-            return None;
-        };
-        vs.iter().any(|v| v.name.name == name.name).then(|| {
-            let name = Rc::from(name.name.as_str());
-            let args = self.type_args_at(at);
-            let life = self.variant_life(def, &name, &[], &args);
-            Value::Variant {
-                union: def,
-                name,
-                fields: Vec::new(),
-                args,
-                life,
-            }
-        })
     }
 
     fn closure(

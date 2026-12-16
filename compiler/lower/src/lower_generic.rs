@@ -7,7 +7,7 @@
 //! functions, one for `Int` and one for `String`. Each copy is as fast as
 //! a function written for that type.
 
-use crate::lower::{Lowered, Lowerer};
+use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast::{self as ast, TypeKind};
 use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Type};
 use kavach_resolver::{DefId, DefKind};
@@ -147,7 +147,19 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
-        let f = self.generic_fns[&def];
+        self.generic_value(def, self.generic_fns[&def], None, ty, span)
+    }
+
+    /// Generic function `f`, `def`'s or a function of type `def` (its
+    /// `owner`), used as a value of function type `ty`.
+    pub(crate) fn generic_value(
+        &mut self,
+        def: DefId,
+        f: &'a ast::FnDecl,
+        owner: Option<Owner>,
+        ty: Type,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
         let Some(Shape::Func(params, ret, _)) = self.shapes.shape(ty).cloned() else {
             return Err(self.unsupported("generic functions as values", span));
         };
@@ -159,15 +171,19 @@ impl<'a> Lowerer<'a> {
         if let Some(r) = &f.ret {
             self.infer_args(r, ret, &mut subst);
         }
+        let mut params = match owner {
+            Some(_) => self.type_generics(def),
+            None => Vec::new(),
+        };
+        params.extend((f.generics.iter()).filter_map(|g| self.decl.get(&g.name.span.start)));
         let mut type_args = Vec::new();
-        for g in &f.generics {
-            let found = self.decl.get(&g.name.span.start).and_then(|p| subst.get(p));
-            match found {
+        for p in params {
+            match subst.get(&p) {
                 Some(t) => type_args.push(*t),
                 None => return Err(self.unsupported("generic functions as values", span)),
             }
         }
-        let fid = self.instance(def, f, type_args, subst, None);
+        let fid = self.instance(def, f, type_args, subst, owner);
         self.function_value(fid, ty, span)
     }
 
@@ -258,14 +274,7 @@ impl<'a> Lowerer<'a> {
         }
         let types = self.call_types(span);
         all.extend(self.site_arg(f, span, key, line)?);
-        let fid = self.typed_instance(
-            owner,
-            f,
-            type_args,
-            subst,
-            Some(crate::lower::Owner::Adt(owner)),
-            types,
-        );
+        let fid = self.typed_instance(owner, f, type_args, subst, Some(Owner::Adt(owner)), types);
         if !wholes.is_empty() {
             self.fn_wholes.insert(fid, wholes);
         }
@@ -301,7 +310,7 @@ impl<'a> Lowerer<'a> {
             return None;
         }
         let subst = params.iter().copied().zip(args.iter().copied()).collect();
-        let owner = Some(crate::lower::Owner::Adt(def));
+        let owner = Some(Owner::Adt(def));
         Some(self.instance(def, f, args, subst, owner))
     }
 
@@ -312,7 +321,7 @@ impl<'a> Lowerer<'a> {
         f: &'a ast::FnDecl,
         type_args: Vec<Type>,
         subst: HashMap<DefId, Type>,
-        owner: Option<crate::lower::Owner>,
+        owner: Option<Owner>,
     ) -> FuncId {
         self.typed_instance(def, f, type_args, subst, owner, None)
     }
@@ -326,7 +335,7 @@ impl<'a> Lowerer<'a> {
         f: &'a ast::FnDecl,
         type_args: Vec<Type>,
         subst: HashMap<DefId, Type>,
-        owner: Option<crate::lower::Owner>,
+        owner: Option<Owner>,
         types: Option<Vec<(DefId, kavach_checker::Ty)>>,
     ) -> FuncId {
         let text = types.as_ref().map(|t| format!("{t:?}")).unwrap_or_default();

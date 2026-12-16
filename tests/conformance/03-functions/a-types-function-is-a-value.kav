@@ -1,0 +1,59 @@
+// Rule: A function of a type that takes no `self` is a value, as `Money.double` is, with its errors in its type; a generic type's takes its types from where it is used.
+// Spec: 3.4, 2.5
+// expect output: 20
+// expect output: [2, 4]
+// expect output: 3
+// expect output: bad: too small
+// expect output: 0
+// expect output: Box(item: 5)
+// expect output: Low
+
+type Money {
+    cents: Int
+
+    fn double(n: Int) -> Int {
+        n * 2
+    }
+
+    fn checked(n: Int) -> Int ! String {
+        if n < 3 {
+            fail "too small"
+        }
+        n
+    }
+}
+
+type Box<T> {
+    item: T
+
+    fn of(item: T) -> Box<T> {
+        Box(item: item)
+    }
+}
+
+type Level = Low | High
+
+extend Level {
+    fn lowest(_n: Int) -> Level {
+        Level.Low
+    }
+}
+
+fn apply<R>(f: fn(Int) -> R, n: Int) -> R {
+    f(n)
+}
+
+fn main() {
+    print(apply(Money.double, 10))
+    print([1, 2].map(Money.double))
+    const check: fn(Int) -> Int ! String = Money.checked
+    print(check(3) catch 0)
+    const n = check(2) catch e => {
+        print(`bad: {e}`)
+        0
+    }
+    print(n)
+    const make: fn(Int) -> Box<Int> = Box.of
+    print(make(5))
+    print(apply(Level.lowest, 1))
+}

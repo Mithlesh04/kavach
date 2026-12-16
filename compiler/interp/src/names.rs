@@ -7,7 +7,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
-use kavach_ast::{Ident, Span};
+use kavach_ast::{Expr, ExprKind, Ident, Span, TypeBody};
 use kavach_checker::Prim;
 use kavach_resolver::DefKind;
 use std::rc::Rc;
@@ -102,5 +102,35 @@ impl<'a> Interp<'a> {
             }
             _ => Ok(Value::Unit),
         }
+    }
+    /// `Door.Open`, a variant with no fields (spec 2.6), or `Money.double`,
+    /// a function of a type used as a value (spec 3.4): what `name` gives
+    /// through the type `base` names.
+    pub(crate) fn through_type(&self, base: &Expr, name: &Ident, at: Span) -> Option<Value<'a>> {
+        let ExprKind::Name(id) = &base.kind else {
+            return None;
+        };
+        let def = *self.c.resolution.uses.get(&id.span.start)?;
+        if self.c.resolution.defs[def].kind != DefKind::Type {
+            return None;
+        }
+        if let Some(f) = self.c.method_calls.get(&name.span.start) {
+            return Some(Value::Func(*f));
+        }
+        let TypeBody::Union(vs) = &self.unions.get(&def)?.body else {
+            return None;
+        };
+        vs.iter().any(|v| v.name.name == name.name).then(|| {
+            let name = Rc::from(name.name.as_str());
+            let args = self.type_args_at(at);
+            let life = self.variant_life(def, &name, &[], &args);
+            Value::Variant {
+                union: def,
+                name,
+                fields: Vec::new(),
+                args,
+                life,
+            }
+        })
     }
 }

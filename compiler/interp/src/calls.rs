@@ -215,7 +215,7 @@ impl<'a> Interp<'a> {
                 }
             }
             Value::Func(def) => {
-                let f = self.fns[&def];
+                let f = self.fn_of(def);
                 self.call_fn(f, None, args.into_iter().map(|v| (None, v)).collect(), span)
             }
             other => Err(self.panic(format!("{} is not a function", other.display()), span)),

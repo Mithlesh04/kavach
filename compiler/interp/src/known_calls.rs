@@ -14,6 +14,7 @@ use crate::value::{Field, Flow, Value};
 use kavach_ast::{FnDecl, TypeBody};
 use kavach_checker::{KnownCheck, KnownMake};
 use kavach_driver::{Message, Severity};
+use kavach_resolver::DefId;
 
 /// About a second of work for one call's `require`s.
 const CHECK_STEPS: u64 = 1_000_000;
@@ -125,6 +126,20 @@ impl<'a> Interp<'a> {
             text,
             span: made.span,
         })
+    }
+
+    /// The function `def` names: a type's own, kept once it is asked for
+    /// (`Money.double`, spec 3.4).
+    pub(crate) fn fn_of(&mut self, def: DefId) -> &'a FnDecl {
+        if let Some(f) = self.fns.get(&def) {
+            return f;
+        }
+        let start = self.c.resolution.defs[def].span.map_or(0, |s| s.start);
+        let f = self
+            .declared_at(start)
+            .expect("a function value's function");
+        self.fns.insert(def, f);
+        f
     }
 
     /// The function or method whose name is declared at `start`.

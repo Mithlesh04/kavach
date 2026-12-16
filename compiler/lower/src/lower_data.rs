@@ -235,6 +235,9 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
+        if let Some(f) = self.type_function(base, name, ty)? {
+            return Ok(f);
+        }
         // `5.seconds` (spec 14.4): a `Duration` of `5 * 1000` ms.
         let unit = kavach_checker::DURATION_UNITS
             .iter()

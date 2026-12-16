@@ -7,7 +7,7 @@
 //! or a word of an agent's `limit` rule (`count`, `held`, `tokens`,
 //! `cost`). Split from `lower_expr.rs`.
 
-use crate::lower::{Lowered, Lowerer};
+use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast as ast;
 use kavach_kir::ir::{self, ExprKind as K, Type};
 use kavach_resolver::DefKind;
@@ -67,5 +67,32 @@ impl<'a> Lowerer<'a> {
             }
             _ => self.local_or_const(id, ty, line),
         }
+    }
+    /// `Money.double` used as a value: a function of a type that takes no
+    /// `self` (spec 3.4). `None` for any other field.
+    pub(crate) fn type_function(
+        &mut self,
+        base: &ast::Expr,
+        name: &ast::Ident,
+        ty: Type,
+    ) -> Lowered<Option<ir::Expr>> {
+        let ast::ExprKind::Name(id) = &base.kind else {
+            return Ok(None);
+        };
+        let Some(&def) = self.c.resolution.uses.get(&id.span.start) else {
+            return Ok(None);
+        };
+        if self.c.resolution.defs[def].kind != DefKind::Type {
+            return Ok(None);
+        }
+        let value = if let Some(&fid) = (self.method_ids).get(&(Owner::Adt(def), name.name.clone()))
+        {
+            self.function_value(fid, ty, name.span)?
+        } else if let Some(&f) = self.generic_methods.get(&(def, name.name.clone())) {
+            self.generic_value(def, f, Some(Owner::Adt(def)), ty, name.span)?
+        } else {
+            return Ok(None);
+        };
+        Ok(Some(value))
     }
 }
