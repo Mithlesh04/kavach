@@ -233,7 +233,7 @@ kavach check --format json
 | `#` before a comment | `# note` | `// note` (1.2) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |
 
-Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `padStart` and `padEnd` name `pad_left` and `pad_right`; `toString` names `String(x)`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
+Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `padStart` and `padEnd` name `pad_left` and `pad_right`; `toString` names `String(x)`; `isEmpty` names `is_empty()`; `equals` names `==`; `reduce` names `fold`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
 
 ```kavach
 let queue = ["Anna"]

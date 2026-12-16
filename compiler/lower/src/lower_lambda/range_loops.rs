@@ -26,6 +26,8 @@ impl<'a> Lowerer<'a> {
         ty: Type,
         span: ast::Span,
     ) -> Lowered<Option<ir::Expr>> {
+        // Kept from the loops in the range's ends.
+        let from = self.fold_from.take();
         let mut steps = Vec::new();
         let mut range = base;
         while let ast::ExprKind::Call { callee, args, .. } = &range.kind
@@ -69,6 +71,7 @@ impl<'a> Lowerer<'a> {
         // The method's loop over a list never made: `let src = []` goes,
         // and `for item in src` counts through the range instead.
         let none = self.at(K::List(Vec::new()), list_ty, line);
+        self.fold_from = from;
         let mut looped = self.list_loop(method, none, f, ty, span)?;
         let K::Block(b) = &mut looped.kind else {
             return Err(self.unsupported("this range", span));

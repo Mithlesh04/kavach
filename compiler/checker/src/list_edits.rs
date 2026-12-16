@@ -39,6 +39,7 @@ pub(crate) fn takes(
     Some(match method.name.as_str() {
         "sum" if list => "`sum` takes a function that gives each item's number: `prices.sum(p => p)`, or `orders.sum(o => o.total)`".to_string(),
         "count" if list => "`count` takes a test and counts the items it holds for: `xs.count(x => x > 0)`. The number of items is `xs.len()`".to_string(),
+        "fold" => "`fold` takes what it starts from and a function: `prices.fold(0, (sum, p) => sum + p)`".to_string(),
         _ => return None,
     })
 }

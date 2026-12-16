@@ -5,7 +5,8 @@
 // std.collections.grouping (spec 14.2, decision 0135): a list of records
 // worked on as a table: grouped, counted, made unique, joined and
 // pivoted, by keys that are lambdas, so the compiler checks every one;
-// and the dict methods that turn the groups into results. The compiler
+// the dict methods that turn the groups into results; and two dicts or
+// sets made into one (spec 14.2). The compiler
 // adds this module to a program that calls one of its methods.
 
 extend<T> [T] {
@@ -135,5 +136,51 @@ extend<K, V> {K: V} {
             out.push((k, v))
         }
         out
+    }
+
+    /// The keys of both, with `other`'s value where both have one: these
+    /// in their order, then those only `other` has, in its order.
+    pub fn merge(self, other: {K: V}) -> {K: V}
+        example {"a": 1, "b": 2}.merge({"c": 3, "a": 4}) == {"a": 4, "b": 2, "c": 3}
+    {
+        let out: {K: V} = {:}
+        for (k, v) in self {
+            out[k] = v
+        }
+        for (k, v) in other {
+            out[k] = v
+        }
+        out
+    }
+}
+
+extend<T> Set<T> {
+    /// The values in either: these in their order, then those only
+    /// `other` has, in its order.
+    pub fn union(self, other: Set<T>) -> Set<T>
+        example Set.of(2, 1).union(Set.of(3, 2)) == Set.of(2, 1, 3)
+    {
+        let out: Set<T> = Set.of()
+        for x in self {
+            out.add(x)
+        }
+        for x in other {
+            out.add(x)
+        }
+        out
+    }
+
+    /// The values in both, in this set's order.
+    pub fn intersection(self, other: Set<T>) -> Set<T>
+        example Set.of(1, 2, 3).intersection(Set.of(3, 1)) == Set.of(1, 3)
+    {
+        self.filter(x => other.contains(x))
+    }
+
+    /// The values of this set that aren't in `other`, in its order.
+    pub fn difference(self, other: Set<T>) -> Set<T>
+        example Set.of(1, 2, 3).difference(Set.of(3, 1)) == Set.of(2)
+    {
+        self.filter(x => not other.contains(x))
     }
 }

@@ -196,14 +196,19 @@ impl<'a> Interp<'a> {
             }
             // Its text holds every item anyway.
             "join" => {
-                let all = self.stream_end(None, Value::Unit, span, &s)?;
+                let all = self.stream_end(None, (Value::Unit, Value::Unit), span, &s)?;
                 return self.builtin_method(all, name, args, span);
             }
             _ => {
                 let end = STREAM_READS
                     .iter()
                     .find(|n| **n == name && **n != "to_list");
-                return self.stream_end(end.copied(), f, span, &s);
+                // `fold(start, f)`: the function comes second.
+                let (f, from) = match args.get(1) {
+                    Some(g) => (g.clone(), f),
+                    None => (f, Value::Unit),
+                };
+                return self.stream_end(end.copied(), (f, from), span, &s);
             }
         };
         Ok(Value::Stream(Rc::new(RefCell::new(node))))

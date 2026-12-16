@@ -38,6 +38,8 @@ pub(crate) struct Lowerer<'a> {
     /// A list method's loop that reads a stream: it stops at its answer
     /// (spec 2.22, `lower_streams.rs`).
     pub(crate) stream_stop: bool,
+    /// What the `fold` being lowered starts from (`list_loops.rs`).
+    pub(crate) fold_from: Option<&'a ast::Expr>,
     /// Each `spawn process` call's entry in a child (`lower_process.rs`).
     pub(crate) process_entries: Vec<FuncId>,
     pub(crate) method_ids: HashMap<(Owner, String), FuncId>,
@@ -225,6 +227,7 @@ fn lower_all(
         on_cores: std::collections::HashSet::new(),
         spread_sum: None,
         stream_stop: false,
+        fold_from: None,
         process_entries: Vec::new(),
         method_ids: HashMap::new(),
         iface_shims: HashMap::new(),

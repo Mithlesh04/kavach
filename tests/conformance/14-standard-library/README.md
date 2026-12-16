@@ -87,6 +87,10 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [sum-per-key-is-group-by-and-map-values.kav](sum-per-key-is-group-by-and-map-values.kav) | a sum per key is `group_by(key).map_values(g => g.sum(f))`. | runs |
 | 14.2 | [group-by-keys-compare-as-dict-keys.kav](group-by-keys-compare-as-dict-keys.kav) | grouping keys are compared as a dict compares its keys: `0.0` and `-0.0` are one key, and a tuple groups by several keys at once. | runs |
 | 14.2 | [grouping-keys-are-checked.kav](grouping-keys-are-checked.kav) | every key and column is a lambda, so a misspelled field is a compile error. | compile error |
+| 14.2 | [fold-goes-through-the-items-in-order.kav](fold-goes-through-the-items-in-order.kav) | `fold(start, f)` gives `f(so_far, item)` for each item in order, of a list, range, set or stream; an `f` that can fail ends it at its first error. | runs |
+| 14.2 | [fold-needs-a-start-of-its-results-type.kav](fold-needs-a-start-of-its-results-type.kav) | `fold` takes a start and a function of two that gives the start's type; `reduce` names `fold`. | compile error |
+| 14.2 | [set-union-intersection-and-difference.kav](set-union-intersection-and-difference.kav) | `union`, `intersection` and `difference` give a new set with no limit, in the first set's order. | runs |
+| 14.2 | [dict-merge-keeps-the-others-values.kav](dict-merge-keeps-the-others-values.kav) | `a.merge(b)` gives a new dict with `b`'s value where both have a key, `a`'s keys first. | runs |
 | 14.2 | [dict-map-values-keeps-the-keys.kav](dict-map-values-keeps-the-keys.kav) | `d.map_values(f)` gives the same keys, in their order, each value through `f`. | runs |
 | 14.2 | [dict-to-list-gives-the-pairs-in-order.kav](dict-to-list-gives-the-pairs-in-order.kav) | `d.to_list()` gives the keys and values as pairs, in insertion order, so the list's methods apply. | runs |
 | 14.2 | [unique-keeps-the-first-of-each.kav](unique-keeps-the-first-of-each.kav) | `unique()` gives each item once, and `unique_by(key)` the first item with each key, in the order first seen. | runs |

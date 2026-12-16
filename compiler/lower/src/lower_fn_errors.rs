@@ -133,7 +133,7 @@ impl<'a> Lowerer<'a> {
         Some(func)
     }
 
-    /// For a built-in loop over `item` with function `f` that can fail:
+    /// For a built-in loop that gives `f`, which can fail, `given`:
     /// the statements that set up the loop (`f` as a closure, and the
     /// loop's error, none yet), the statements at the top of each round
     /// (the call, and leaving the loop at its first error), and the call's
@@ -142,13 +142,13 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn failing_rounds(
         &mut self,
         f: &'a ast::Expr,
-        item: ir::Expr,
+        given: Vec<ir::Expr>,
+        line: u32,
     ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
         let fn_ty = self.ty_of(f)?;
         let Some(own) = self.fn_error(fn_ty) else {
             return Ok(None);
         };
-        let line = item.line;
         let (params, ret) = self.fn_parts(fn_ty, f.span)?;
         let err = self.held_error(own);
         let closure = self.expr(f)?;
@@ -159,12 +159,11 @@ impl<'a> Lowerer<'a> {
             line,
         };
         let setup = vec![Stmt::Let(held, closure), Stmt::Let(loop_error, none)];
-        let item = match params.first() {
-            Some(t) => self.coerce(item, *t)?,
-            None => item,
-        };
+        let given = (given.into_iter().zip(params))
+            .map(|(v, t)| self.coerce(v, t))
+            .collect::<Lowered<Vec<_>>>()?;
         let call = ir::Expr {
-            kind: K::CallValue(Box::new(self.local_expr(held, line)), vec![item]),
+            kind: K::CallValue(Box::new(self.local_expr(held, line)), given),
             ty: ret,
             line,
         };

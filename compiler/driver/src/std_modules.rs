@@ -175,6 +175,10 @@ const TABLE_METHODS: [(&str, &[&str]); 3] = [
             "pivot",
             "map_values",
             "to_list",
+            "merge",
+            "union",
+            "intersection",
+            "difference",
         ],
     ),
     (

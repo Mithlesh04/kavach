@@ -1,0 +1,24 @@
+// Rule: `a.union(b)`, `a.intersection(b)` and `a.difference(b)` give a new set in `a`'s order, a union's then `b`'s own values in its order; `a` and `b` stay as they were, and the result has no limit.
+// Spec: 14.2
+// expect output: Set.of(3, 1, 2, 5, 4)
+// expect output: Set.of(1, 2)
+// expect output: Set.of(3)
+// expect output: Set.of(3, 1, 2) Set.of(5, 2, 1, 4)
+// expect output: 5 false
+// expect output: 0 3 3
+
+fn main() {
+    const a = Set.of(3, 1, 2)
+    const b = Set.of(5, 2, 1, 4)
+    print(a.union(b))
+    print(a.intersection(b))
+    print(a.difference(b))
+    print(a, b)
+
+    const most: Set<Int> = Set.capacity(a.len(), [3, 1, 2])
+    const both = most.union(b)
+    print(both.len(), both.is_full())
+
+    const empty: Set<Int> = Set.of()
+    print(empty.union(empty).len(), empty.union(a).len(), a.difference(empty).len())
+}

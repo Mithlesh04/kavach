@@ -1,0 +1,10 @@
+// Rule: `fold` takes what it starts from and a function of two, which gives the same type as the start; `reduce` names `fold`.
+// Spec: 14.2
+// expect compile error
+
+fn main() {
+    const xs = [1, 2, 3]
+    print(xs.fold("", (text, x) => x))              // error: expected `String`
+    print(xs.fold((sum, x) => sum + x))             // error: `fold` takes what it starts from
+    print(xs.reduce((sum, x) => sum + x, 0))        // error: Kavach's is `fold(start, (so_far, x) => …)`
+}

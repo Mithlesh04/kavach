@@ -82,6 +82,7 @@ Lists, in addition to 2.2:
 | `items.find_index(f)`, `items.find_last_index(f)` | The position of the first item where `f` is true, or of the last, or `none` |
 | `items.for_each(f)` | Calls `f` on every item, in order, for what it does; gives nothing: `names.for_each(n => print(n))` |
 | `items.count(f)` | How many items `f` is true for |
+| `items.fold(start, f)` | One value made from all the items: `f(so_far, item)` for each item in order, where `so_far` is `start` at first and then what `f` gave last. `[2, 3, 4].fold(1, (product, x) => product * x)` is `24`; an empty list gives `start`. `start` and what `f` gives are of one type. For a plain total write `sum(f)`, which adds floats exactly. An `f` that can fail ends it at its first error (5.2) |
 | `items[start:end:step]` | A slice (2.19): items `start..end`, every `step`th, clamped to the list, as for text. `xs[:n]` is the first `n` items, `xs[n:]` all but them, and `xs[::-1]` a reversed copy. There are no `slice`, `take`, `skip` and `reverse` methods (2.19) |
 | `items.index_of(x)` | The position of the first `x`, or `none`. It compares with `==`, so `NaN` is never found (1.8): `[math.nan].index_of(math.nan)` is `none` |
 | `items.min()`, `items.max()` | The smallest or largest item, by the order of 1.8, or `none` for an empty list: `[[1, 2], [1]].min()` is `[1]` |
@@ -122,6 +123,12 @@ print(seen.len())                 // 2
 | `to_list()` | The values in insertion order |
 | `any(test)`, `all(test)`, `count(test)`, `sum(f)`, `find(test)`, `for_each(f)` | As for a list, over the values in insertion order: `find` gives the first that passes, or `none` |
 | `map(f)`, `filter(test)` | A new set: the results, or the values that pass, in insertion order; equal results are kept once |
+| `fold(start, f)` | As for a list, over the values in insertion order |
+| `a.union(b)` | A new set with the values in either: `a`'s in their order, then those only `b` has, in `b`'s |
+| `a.intersection(b)` | A new set with the values in both, in `a`'s order |
+| `a.difference(b)` | A new set with the values of `a` that aren't in `b`, in `a`'s order |
+
+`a` and `b` stay as they were, and a new set has no limit, even when `a` was made by `Set.capacity(n)`, as `filter` gives a list with none.
 
 A `for` loop over a set visits its values in insertion order.
 
@@ -131,9 +138,14 @@ print(sizes.all(w => w.len() >= 3))       // true
 print(sizes.sum(w => w.len()))            // 12
 print(sizes.map(w => w.len() % 2))        // Set.of(0, 1): equal results kept once
 print(sizes.filter(w => w.contains("p"))) // Set.of("pear", "apple")
+
+const red = Set.of("apple", "cherry")
+print(sizes.union(red))                   // Set.of("pear", "fig", "apple", "cherry")
+print(sizes.intersection(red))            // Set.of("apple")
+print(sizes.difference(red))              // Set.of("pear", "fig")
 ```
 
-Each job has one method. Names other languages use for the same job are compile errors that name Kavach's: `some` names `any(test)`, `every` names `all(test)`, `includes` names `contains(x)`, and `each` and `forEach` name `for_each(f)`. Method names are `snake_case`, as all names of values are (1.5): `findIndex` and `indexOf` name `find_index(test)` and `index_of(x)`. `find_index` finds the first match, as `index_of` finds the first `x`, so `find_first_index` names `find_index(test)` too.
+Each job has one method. Names other languages use for the same job are compile errors that name Kavach's: `some` names `any(test)`, `every` names `all(test)`, `includes` names `contains(x)`, `each` and `forEach` name `for_each(f)`, `reduce` names `fold(start, f)`, and a dict's `update` names `a = a.merge(b)`. Method names are `snake_case`, as all names of values are (1.5): `findIndex` and `indexOf` name `find_index(test)` and `index_of(x)`. `find_index` finds the first match, as `index_of` finds the first `x`, so `find_first_index` names `find_index(test)` too.
 
 A ring (`Ring<T>`, 2.2) has `push`, `len`, `is_empty`, `is_full`, `first`, `last`, `get`, `contains` and `to_list`, oldest item first; a push onto a full ring drops the oldest.
 
@@ -183,6 +195,7 @@ Dicts:
 | Method | Gives |
 |---|---|
 | `d.map_values(f) -> {K: U}` | The same keys, in their order, each value through `f`: `{"a": [1, 2]}.map_values(g => g.len())` is `{"a": 2}` |
+| `a.merge(b) -> {K: V}` | A new dict with the keys of both, and `b`'s value where both have one: `a`'s keys in their order, then those only `b` has, in `b`'s. `defaults.merge(given)`. `a` and `b` stay as they were, and the new dict has no limit |
 | `d.to_list() -> [(K, V)]` | The keys and values as pairs, in insertion order, so the list's methods apply: `counts.to_list().sort_by(p => -p.1)` |
 
 **Keys.** A key is any value, compared as a dict compares its keys (2.2): `0.0` and `-0.0` are one key, and NaN is one key. A tuple groups by several keys at once: `sales.group_by(s => (s.region, s.month))`.
@@ -237,7 +250,7 @@ print((by_month["north"] ?? {:})[2] ?? 0.0)     // 100.0
 print((by_month["south"] ?? {:})[2] ?? 0.0)     // 0.0: no sale there
 ```
 
-**One name for each job.** Picking columns out is `map` to an anonymous record (2.14), as the first example does; there is no `select`. A sum per key is `group_by(key).map_values(g => g.sum(f))`. Names other tools use are compile errors that name Kavach's: `sum_by` names that form and `sum(f)`, `value_counts` names `count_by`, `distinct` and `drop_duplicates` name `unique` and `unique_by`, `merge` and a `join` given lambdas name `inner_join`, `select` names `map`, and `average` and `avg` name `mean`. A range has them too, as it has every method that reads a list (2.2).
+**One name for each job.** Picking columns out is `map` to an anonymous record (2.14), as the first example does; there is no `select`. A sum per key is `group_by(key).map_values(g => g.sum(f))`. Names other tools use are compile errors that name Kavach's: `sum_by` names that form and `sum(f)`, `value_counts` names `count_by`, `distinct` and `drop_duplicates` name `unique` and `unique_by`, a list's `merge` and a `join` given lambdas name `inner_join`, `select` names `map`, and `average` and `avg` name `mean`. A range has them too, as it has every method that reads a list (2.2).
 
 **A sum per key is one pass.** On a list or a table (14.34), `items.group_by(key).map_values(g => g.sum(f))` makes no groups: it goes through the items once, in order, works out `key(item)` and `f(item)` for each, and keeps a running sum for each key, as pandas' `groupby().sum()` does. The result is the same dict: the keys in the order first seen, each sum as `sum` gives it. Floats are added exactly and rounded once; whole numbers are checked, so a running sum that leaves its type panics, as `sum` does. This holds when the lambda is `g => g.sum(f)` and `f` doesn't use `g`; any other lambda gets the groups.
 

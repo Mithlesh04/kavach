@@ -16,7 +16,7 @@ use kavach_ast::{Code, Expr, ExprKind, Span};
 pub const STREAM_STEPS: [&str; 4] = ["map", "filter", "flat_map", "enumerate"];
 
 /// A stream's methods that read it.
-pub const STREAM_READS: [&str; 13] = [
+pub const STREAM_READS: [&str; 14] = [
     "sum",
     "count",
     "any",
@@ -28,6 +28,7 @@ pub const STREAM_READS: [&str; 13] = [
     "min",
     "max",
     "for_each",
+    "fold",
     "join",
     "to_list",
 ];

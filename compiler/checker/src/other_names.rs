@@ -60,6 +60,11 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "some" if walks => "any(test)",
         "every" if walks => "all(test)",
         "includes" if text || walks || ring => "contains(x)",
+        "reduce" | "inject" | "foldl" | "foldLeft" | "fold_left" | "Aggregate" if walks => {
+            "fold(start, (so_far, x) => …)"
+        }
+        "intersect" if matches!(recv, Ty::Set(_)) => "intersection(other)",
+        "update" if matches!(recv, Ty::Map(..)) => "a = a.merge(b)",
         "each" | "forEach" | "foreach" if walks => "for_each(f)",
         "findIndex" | "findindex" | "find_first_index" if list || stream => "find_index(test)",
         "findLastIndex" if list => "find_last_index(test)",

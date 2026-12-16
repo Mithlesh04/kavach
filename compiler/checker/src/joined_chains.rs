@@ -34,7 +34,7 @@ pub struct Step {
 pub const STEPS: [&str; 4] = ["map", "filter", "flat_map", "enumerate"];
 
 /// The methods that read a chain's items and give one value.
-pub const READS: [&str; 8] = [
+pub const READS: [&str; 9] = [
     "sum",
     "count",
     "any",
@@ -43,6 +43,7 @@ pub const READS: [&str; 8] = [
     "find_index",
     "find_last_index",
     "for_each",
+    "fold",
 ];
 
 /// What a step's function is, noted while checking; settled into a
@@ -68,6 +69,7 @@ impl Checker<'_> {
         }
         let f = match (name, args) {
             ("enumerate", []) => StepFn::Nothing,
+            ("fold", [_, a]) => self.step_fn(&a.value),
             (n, [a]) if STEPS.contains(&n) || READS.contains(&n) => self.step_fn(&a.value),
             _ => return,
         };

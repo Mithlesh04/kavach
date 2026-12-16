@@ -22,7 +22,7 @@ mod scan;
 use scan::{assigned, mentions};
 
 /// List methods that take a lambda and become a loop.
-pub(crate) const LIST_LOOPS: [&str; 11] = [
+pub(crate) const LIST_LOOPS: [&str; 12] = [
     "filter",
     "map",
     "flat_map",
@@ -34,9 +34,24 @@ pub(crate) const LIST_LOOPS: [&str; 11] = [
     "for_each",
     "find_index",
     "find_last_index",
+    "fold",
 ];
 
 impl<'a> Lowerer<'a> {
+    /// The function `args` give loop method `name`, the only one or, for
+    /// `fold(start, f)`, the second: the loop then takes what it starts
+    /// from out of `fold_from`.
+    pub(crate) fn loop_fn(&mut self, name: &str, args: &'a [ast::Arg]) -> Option<&'a ast::Expr> {
+        match args {
+            [f] if name != "fold" => Some(&f.value),
+            [from, f] if name == "fold" => {
+                self.fold_from = Some(&from.value);
+                Some(&f.value)
+            }
+            _ => None,
+        }
+    }
+
     /// The lambda's body with `args` bound to its parameters.
     pub(crate) fn inline_lambda(
         &mut self,

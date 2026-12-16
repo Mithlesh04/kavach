@@ -14,16 +14,18 @@
 use crate::interp::Interp;
 use crate::items::Items;
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::{BinaryOp, Expr, ExprKind, Span};
+use kavach_ast::{BinaryOp, Expr, ExprKind, Span, StrPart};
 use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim, Ty};
 use kavach_runtime_core::math::exact::ExactSum;
 use std::rc::Rc;
 
-/// One step: its method, its function (`Unit` for `enumerate`), its
-/// call's span, and what the checker said of it.
+/// One step: its method, its function (`Unit` for `enumerate`), what a
+/// `fold` starts from (`Unit` for the others), its call's span, and what
+/// the checker said of it.
 struct Stage<'a> {
     name: &'a str,
     f: Value<'a>,
+    from: Value<'a>,
     span: Span,
     step: ChainStep,
 }
@@ -61,9 +63,27 @@ enum Sink<'a> {
     /// `any` or `all` (the second), so far.
     Bool(bool, bool),
     Found(Option<Value<'a>>),
+    /// `fold`, so far.
+    Fold(Value<'a>),
     /// The index found, the items seen, and whether the last is wanted.
     Index(Option<i128>, i128, bool),
     Unit,
+}
+
+/// Whether working `e` out does nothing but make its value: a literal, a
+/// name, or a list or tuple of them.
+fn still(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Char(_)
+        | ExprKind::Bool(_)
+        | ExprKind::None
+        | ExprKind::Name(_) => true,
+        ExprKind::Str(parts) => parts.iter().all(|p| matches!(p, StrPart::Text(_))),
+        ExprKind::List(xs) | ExprKind::Tuple(xs) => xs.iter().all(still),
+        _ => false,
+    }
 }
 
 /// A step that stopped the chain, and how.
@@ -88,12 +108,17 @@ impl<'a> Interp<'a> {
                     ExprKind::Lambda { .. } | ExprKind::DotLambda(_) | ExprKind::Name(_)
                 )
             };
-            if !args.iter().all(plain) {
+            // What a `fold` starts from, when working it out does nothing.
+            let (from, args) = match &args[..] {
+                [from, f] if still(&from.value) => (Some(&from.value), std::slice::from_ref(f)),
+                args => (None, args),
+            };
+            if args.len() > 1 || !args.iter().all(plain) {
                 break;
             }
             calls.push((
                 name.name.as_str(),
-                args.first().map(|a| &a.value),
+                (args.first().map(|a| &a.value), from),
                 at.span,
                 step,
             ));
@@ -113,15 +138,20 @@ impl<'a> Interp<'a> {
             Err(stop) => return Some(Err(stop)),
         };
         let mut stages = Vec::new();
-        for (name, f, span, step) in calls.into_iter().rev() {
-            let f = match f.map(|f| self.eval(f)) {
-                Some(Ok(v)) => v,
-                Some(Err(stop)) => return Some(Err(stop)),
-                None => Value::Unit,
-            };
+        for (name, (f, from), span, step) in calls.into_iter().rev() {
+            let mut given = [Value::Unit, Value::Unit];
+            for (value, e) in given.iter_mut().zip([from, f]) {
+                match e.map(|e| self.eval(e)) {
+                    Some(Ok(v)) => *value = v,
+                    Some(Err(stop)) => return Some(Err(stop)),
+                    None => {}
+                }
+            }
+            let [from, f] = given;
             stages.push(Stage {
                 name,
                 f,
+                from,
                 span,
                 step,
             });
@@ -179,19 +209,20 @@ impl<'a> Interp<'a> {
         Ok(self.finish(sink, span))
     }
 
-    /// Stream `s` read to its end `name` with function `f` (`None`: into
-    /// a list, as `to_list()` does), item by item, stopping at the end's
+    /// Stream `s` read to its end `name` with function `f` and what a
+    /// `fold` starts from (no name: into a list, as `to_list()` does), item by item, stopping at the end's
     /// answer (spec 2.22).
     pub(crate) fn stream_end(
         &mut self,
         name: Option<&'static str>,
-        f: Value<'a>,
+        (f, from): (Value<'a>, Value<'a>),
         span: Span,
         s: &crate::streams::Stream<'a>,
     ) -> Eval<'a> {
         let end = name.map(|name| Stage {
             name,
             f,
+            from,
             span,
             step: ChainStep::default(),
         });
@@ -219,10 +250,10 @@ impl<'a> Interp<'a> {
             Source::Range(a, b, k) => Value::Range(a, b, k),
         };
         for s in stages.into_iter().chain(end) {
-            let args = if s.name == "enumerate" {
-                Vec::new()
-            } else {
-                vec![s.f]
+            let args = match s.name {
+                "enumerate" => Vec::new(),
+                "fold" => vec![s.from, s.f],
+                _ => vec![s.f],
             };
             v = self.builtin_method(v, s.name, args, s.span)?;
         }
@@ -290,6 +321,7 @@ impl<'a> Interp<'a> {
             "any" => Sink::Bool(false, false),
             "all" => Sink::Bool(true, true),
             "find" => Sink::Found(None),
+            "fold" => Sink::Fold(end.from.clone()),
             "find_index" | "find_last_index" => Sink::Index(None, 0, end.name != "find_index"),
             _ => Sink::Unit,
         }
@@ -336,6 +368,10 @@ impl<'a> Interp<'a> {
                     return Ok(true);
                 }
             }
+            Sink::Fold(so_far) => {
+                let before = std::mem::replace(so_far, Value::Unit);
+                *so_far = self.call_value(f, vec![before, item], at)?;
+            }
             Sink::Index(found, seen, last) => {
                 *seen += 1;
                 if self.call_value(f, vec![item], at)? == yes && (found.is_none() || *last) {
@@ -359,6 +395,7 @@ impl<'a> Interp<'a> {
             Sink::Count(n) => Value::Int(n, Prim::Int),
             Sink::Bool(b, _) => Value::Bool(b),
             Sink::Found(found) => found.unwrap_or(Value::None),
+            Sink::Fold(so_far) => so_far,
             Sink::Index(found, ..) => found.map_or(Value::None, |i| Value::Int(i, Prim::Int)),
             Sink::Nothing | Sink::Unit => Value::Unit,
         }

@@ -25,6 +25,7 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let line = self.line(span);
+        let from = self.fold_from.take().filter(|_| method == "fold");
         let Some(Shape::List(item_ty)) = self.shapes.shape(list.ty).cloned() else {
             return Err(self.unsupported(format!("`{method}` here"), span));
         };
@@ -57,26 +58,37 @@ impl<'a> Lowerer<'a> {
             line: if spread { line } else { list.line },
             ..list
         };
-        let mut stmts = vec![Stmt::Let(src, list), Stmt::Let(acc, at(start, ty))];
+        let start = match from {
+            Some(from) => {
+                let from = self.expr(from)?;
+                self.coerce(from, ty)?
+            }
+            None => at(start, ty),
+        };
+        let mut stmts = vec![Stmt::Let(src, list), Stmt::Let(acc, start)];
         // A sum of floats is exact, rounded once (spec 14.2): the runtime
         // keeps it, and is given the values a few thousand at a time.
         let exact = (method == "sum" && ty.is_float()).then(|| self.exact_sum(&mut stmts, line));
-        let item_value = self.local_expr(item, line);
+        // `fold` gives its function the result so far, then the item.
+        let mut given = vec![self.local_expr(item, line)];
+        if method == "fold" {
+            given.insert(0, self.local_expr(acc, line));
+        }
         // A function that can fail ends the loop at its first error (spec
         // 5.2): a lambda written here is inlined, any other is called.
         let mut rounds = None;
         if !spread && self.passes.on("lambdas") {
-            rounds = self.inlined_failing(f, item_value.clone())?;
+            rounds = self.inlined_failing(f, given.clone(), line)?;
         }
         if rounds.is_none() {
-            rounds = self.failing_rounds(f, item_value.clone())?;
+            rounds = self.failing_rounds(f, given.clone(), line)?;
         }
         let (value, round) = match rounds {
             Some((setup, round, value)) => {
                 stmts.extend(setup);
                 (value, round)
             }
-            None => (self.inline_lambda(f, vec![item_value], line)?, Vec::new()),
+            None => (self.inline_lambda(f, given, line)?, Vec::new()),
         };
         let (value, round) = match value.kind {
             K::Block(Block {
@@ -138,6 +150,10 @@ impl<'a> Lowerer<'a> {
                 at(K::If(Box::new(cond), set, Block::default()), Type::Unit)
             }
             "for_each" => value,
+            "fold" => {
+                let next = self.coerce(value, ty)?;
+                at(K::Block(self.assign(acc, next)), Type::Unit)
+            }
             "find_index" | "find_last_index" => {
                 // The first match's index, or the last's; every item is
                 // still visited.
@@ -196,7 +212,7 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
-    /// For a loop over `item` with lambda `f` that can fail, as
+    /// For a loop that gives lambda `f`, which can fail, `given`, as
     /// `failing_rounds` gives, but with `f` inlined: each `try` and `fail`
     /// of its own keeps the error as the loop's and leaves the loop. The
     /// round's value is kept in a local, so leaving never cuts short the
@@ -207,7 +223,8 @@ impl<'a> Lowerer<'a> {
     fn inlined_failing(
         &mut self,
         f: &'a ast::Expr,
-        item: ir::Expr,
+        given: Vec<ir::Expr>,
+        line: u32,
     ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
         let written = match &f.kind {
             ast::ExprKind::Lambda { body, .. } => !super::called::must_call(body),
@@ -218,10 +235,9 @@ impl<'a> Lowerer<'a> {
         let (Some(own), true) = (self.fn_error(fn_ty), written) else {
             return Ok(None);
         };
-        let line = item.line;
         let err = self.held_error(own);
         let loop_error = self.new_local(err);
-        let mut value = self.inline_lambda(f, vec![item], line)?;
+        let mut value = self.inline_lambda(f, given, line)?;
         if !fails_leave(&mut value, loop_error) {
             return Ok(None);
         }

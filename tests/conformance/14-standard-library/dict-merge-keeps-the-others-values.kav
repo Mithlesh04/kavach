@@ -1,0 +1,15 @@
+// Rule: `a.merge(b)` gives a new dict with the keys of both, `b`'s value where both have one: `a`'s keys in their order, then those only `b` has; `a` and `b` stay as they were.
+// Spec: 14.2
+// expect output: {"host": "kavachlang.com", "port": "80", "path": "/"}
+// expect output: {"host": "localhost", "port": "80"} {"path": "/", "host": "kavachlang.com"}
+// expect output: 1 1
+
+fn main() {
+    const defaults = {"host": "localhost", "port": "80"}
+    const given = {"path": "/", "host": "kavachlang.com"}
+    print(defaults.merge(given))
+    print(defaults, given)
+
+    const empty: {Int: Int} = {:}
+    print(empty.merge({1: 2}).len(), {1: 2}.merge(empty).len())
+}

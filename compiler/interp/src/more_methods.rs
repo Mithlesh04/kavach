@@ -38,7 +38,8 @@ impl<'a> Interp<'a> {
             (Value::Set(set), _) => match name {
                 // A set walks as the list of its items, in insertion order;
                 // `map` and `filter` give a set (spec 2.2).
-                "any" | "all" | "sum" | "count" | "find" | "map" | "filter" | "for_each" => {
+                "any" | "all" | "sum" | "count" | "find" | "map" | "filter" | "for_each"
+                | "fold" => {
                     let items = set.entries.iter().map(|(k, _)| k.clone()).collect();
                     let walked = self.builtin_method(
                         Value::List(Rc::new(items)),
@@ -91,6 +92,15 @@ impl<'a> Interp<'a> {
                     self.call_value(arg.clone(), vec![item.clone()], span)?;
                 }
                 Value::Unit
+            }
+            // `f(so_far, item)` on every item, from `start` (spec 14.2).
+            "fold" => {
+                let f = args.get(1).cloned().unwrap_or(Value::Unit);
+                let mut so_far = arg;
+                for item in items.iter() {
+                    so_far = self.call_value(f.clone(), vec![so_far, item.clone()], span)?;
+                }
+                so_far
             }
             // The first item `f` passes, or the last; every item is visited.
             "find_index" | "find_last_index" => {

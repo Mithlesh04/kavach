@@ -1,0 +1,53 @@
+// Rule: `fold(start, f)` gives `f(so_far, item)` for each item in order, from `start`; an empty list gives `start`. Ranges, sets and streams have it too, and an `f` that can fail ends it at its first error.
+// Spec: 14.2
+// expect output: 10 abc [3, 2, 1] 1.5
+// expect output: start 120 2432902008176640000
+// expect output: ((3 + 1) + 2) 6
+// expect output: 285 {a: 2, b: 1}
+// expect output: 3
+// expect output: failed: `x` is not a valid Int
+// expect output: 9 [2, 4] 49999995000000
+
+type Total {
+    n: Int = 0
+    words: [String] = []
+}
+
+fn longest(words: Stream<String>) -> Int {
+    words.map(w => w.len()).fold(0, (most, n) => most.max(n))
+}
+
+fn add(so_far: Int, text: String) -> Int ! ParseError {
+    so_far + try Int(text)
+}
+
+fn main() {
+    const xs = [1, 2, 3]
+    const backwards: [Int] = []
+    print(xs.fold(4, (sum, x) => sum + x), ["a", "b", "c"].fold("", (all, s) => all + s), xs.fold(backwards, (out, x) => [x] + out), [1.0, 0.5].fold(0.0, (sum, x) => sum + x))
+
+    const empty: [Int] = []
+    const n = xs.len() + 2
+    print(empty.fold("start", (_, x) => String(x)), (1..=n).fold(1, (product, x) => product * x), (1..21).fold(1, (product, x) => product * x))
+
+    print(Set.of(3, 1, 2).fold("", (text, x) => if text == "" { String(x) } else { `({text} + {x})` }), Set.of(3, 1, 2).fold(0, (sum, x) => sum + x))
+
+    const counts: {String: Int} = {:}
+    const by = ["a", "b", "a"].fold(counts, (seen, w) => {
+        let next = seen
+        next[w] = (next[w] ?? 0) + 1
+        next
+    })
+    print((0..20).filter(x => x < 10).map(x => x * x).fold(0, (sum, x) => sum + x), `\{a: {by["a"] ?? 0}, b: {by["b"] ?? 0}}`)
+
+    print(longest(["ab", "abc", ""]))
+
+    const texts = ["1", "x", "y"]
+    const read = texts.fold(0, (sum, s) => sum + try Int(s)) catch e => {
+        print(`failed: {e}`)
+        -1
+    }
+    const sum = ["4", "5"].fold(0, add) catch _ => -1
+    const total = [2, 4].fold(Total(), (t, x) => t with { n: t.n + x, words: t.words + [String(x)] })
+    print(sum + read + 1, `[{total.words.join(", ")}]`, (0..10_000_000).fold(0, (sum, x) => sum + x))
+}

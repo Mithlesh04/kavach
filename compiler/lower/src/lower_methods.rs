@@ -159,10 +159,10 @@ impl<'a> Lowerer<'a> {
             return Ok(text);
         }
         // `(a..b).sum(f)`: a loop over the range, with no list (spec 6.1).
-        if let [f] = args
-            && LIST_LOOPS.contains(&name.name.as_str())
+        if LIST_LOOPS.contains(&name.name.as_str())
             && !self.c.gpu_maps.contains(&(span.start, span.end))
-            && let Some(looped) = self.range_loop(&name.name, base, &f.value, ty, span)?
+            && let Some(f) = self.loop_fn(&name.name, args)
+            && let Some(looped) = self.range_loop(&name.name, base, f, ty, span)?
         {
             return Ok(looped);
         }
@@ -317,13 +317,17 @@ impl<'a> Lowerer<'a> {
                 _ => {}
             }
         }
-        if let ([f], true) = (args, is_list && LIST_LOOPS.contains(&name.name.as_str())) {
-            return self.list_loop(&name.name, receiver, &f.value, ty, span);
-        }
-        if let ([f], Some(Shape::Set(item))) = (args, self.shapes.shape(receiver.ty).cloned())
-            && crate::lower_set_loops::SET_LOOPS.contains(&name.name.as_str())
+        if is_list
+            && LIST_LOOPS.contains(&name.name.as_str())
+            && let Some(f) = self.loop_fn(&name.name, args)
         {
-            return self.set_loop(&name.name, receiver, item, &f.value, ty, span);
+            return self.list_loop(&name.name, receiver, f, ty, span);
+        }
+        if let Some(Shape::Set(item)) = self.shapes.shape(receiver.ty).cloned()
+            && crate::lower_set_loops::SET_LOOPS.contains(&name.name.as_str())
+            && let Some(f) = self.loop_fn(&name.name, args)
+        {
+            return self.set_loop(&name.name, receiver, item, f, ty, span);
         }
         if let (true, "parallel_map") = (is_list, name.name.as_str()) {
             return self.parallel_map(receiver, args, ty, span);

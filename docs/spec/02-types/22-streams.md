@@ -29,7 +29,7 @@ A stream gives the same items, in the same order, with the same errors, in the i
 A stream has the list methods that read the items in order (2.2, 14.2), with the same names:
 
 - `map`, `filter`, `flat_map`, `enumerate` and slices `s[a:b:step]` give a new stream. Nothing is read yet.
-- `sum`, `count`, `any`, `all`, `find`, `find_index`, `contains`, `index_of`, `min`, `max`, `for_each`, `join` and `to_list()` read it, and so does a `for`.
+- `sum`, `count`, `any`, `all`, `find`, `find_index`, `contains`, `index_of`, `min`, `max`, `for_each`, `fold`, `join` and `to_list()` read it, and so does a `for`.
 
 **Each item goes through every step before the next item is read.** This is how a stream differs from a list: on a list, each step runs over the whole list before the next step starts (6.1).
 

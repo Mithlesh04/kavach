@@ -345,6 +345,7 @@ _,
     Set<T>.find(fn(T) -> Bool) -> T?
     Set<T>.filter(fn(T) -> Bool) -> Set<T>
     Set<T>.map(fn(T) -> U) -> Set<U>
+    Set<T>.fold(U, fn(U, T) -> U) -> U
     inout [T].pop() -> T?
     inout [T].remove(Int) -> T
     inout [T].remove_many([Int]) -> [T]
@@ -359,6 +360,7 @@ _,
     [T].sum(fn(T) -> U) -> U
     [T].find(fn(T) -> Bool) -> T?
     [T].count(fn(T) -> Bool) -> Int
+    [T].fold(U, fn(U, T) -> U) -> U
     [T].enumerate() -> [(Int, T)]
     [T].parallel_map(fn(T) -> U, max: Int = default) -> [U]
     T?.unwrap() -> T

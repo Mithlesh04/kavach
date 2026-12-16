@@ -134,11 +134,14 @@ impl<'a> Lowerer<'a> {
             ("contains" | "index_of", [v]) => {
                 return (self.stream_find(&steps, root, item, name, &v.value, ty, line)).map(Some);
             }
-            (m, [f]) if ends(m) => {
+            (m, [.., _]) if ends(m) => {
+                let Some(f) = self.loop_fn(m, args) else {
+                    return Err(self.unsupported(format!("`{name}` on a stream"), span));
+                };
                 let list = self.list_type(item);
                 let none = self.at(K::List(Vec::new()), list, line);
                 self.stream_stop = true;
-                let looped = self.list_loop(m, none, &f.value, ty, span);
+                let looped = self.list_loop(m, none, f, ty, span);
                 self.stream_stop = false;
                 looped?
             }

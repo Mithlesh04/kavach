@@ -12,8 +12,8 @@ use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 /// The set methods that walk it with a function.
-pub(crate) const SET_LOOPS: [&str; 8] = [
-    "any", "all", "sum", "count", "find", "map", "filter", "for_each",
+pub(crate) const SET_LOOPS: [&str; 9] = [
+    "any", "all", "sum", "count", "find", "map", "filter", "for_each", "fold",
 ];
 
 impl<'a> Lowerer<'a> {
