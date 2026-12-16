@@ -139,11 +139,15 @@ impl Checker<'_> {
     }
 
     /// The value of `e` when it is known while compiling: whole-number
-    /// literals and constants, joined by `+ - * / %` and a minus.
+    /// literals and constants, joined by `+ - * / % **` and a minus.
     pub(crate) fn const_num(&self, e: &Expr) -> Option<i64> {
         match &e.kind {
             ExprKind::Int(n) => i64::try_from(*n).ok(),
-            ExprKind::Unary(UnaryOp::Neg, x) => self.const_num(x)?.checked_neg(),
+            // The smallest `Int`'s digits alone are past the largest.
+            ExprKind::Unary(UnaryOp::Neg, x) => match &x.kind {
+                ExprKind::Int(n) => i64::try_from(-i128::from(*n)).ok(),
+                _ => self.const_num(x)?.checked_neg(),
+            },
             ExprKind::Name(id) => {
                 let def = self.res.uses.get(&id.span.start)?;
                 self.sizes.consts.get(def).copied()
@@ -156,6 +160,7 @@ impl Checker<'_> {
                     BinaryOp::Mul => a.checked_mul(b),
                     BinaryOp::Div => a.checked_div(b),
                     BinaryOp::Rem => a.checked_rem(b),
+                    BinaryOp::Pow => a.checked_pow(u32::try_from(b).ok()?),
                     _ => None,
                 }
             }

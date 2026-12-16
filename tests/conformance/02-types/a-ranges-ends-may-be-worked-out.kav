@@ -1,0 +1,14 @@
+// Rule: A range type's ends may be any `Int`, the smallest and largest too, or constants worked out while compiling.
+// Spec: 2.1
+// expect output: -8 -9223372036854775808 9223372036854775807
+
+const low = -2 * 4
+const high = 2 ** 3
+
+fn keep(n: Int<range: -9223372036854775808..=9223372036854775807>) -> Int { Int(n) }
+
+fn main() {
+    const n: Int<range: low..=high> = -8
+    const same: Int<range: -8..=8> = n
+    print(same, keep(-9223372036854775808), keep(9223372036854775807))
+}

@@ -5,7 +5,6 @@ about = "A {type} parameter takes its smallest value, {min}, and its largest, {m
 spec = "2.1, 1.8"
 since = "1.0.0"
 source = "ai"
-known_bug = { "all-of-Int" = "a range's end may be any Int, or a constant worked out while compiling (spec 2.1)" }
 template = '''
 fn keep(value: {type}) -> {type} {
     value

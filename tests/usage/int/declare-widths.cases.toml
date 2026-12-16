@@ -5,7 +5,6 @@ about = "{type}, with {what} written as a constant known while compiling, is the
 spec = "2.1, 2.9"
 since = "1.0.0"
 source = "ai"
-known_bug = { "range-ends-worked-out" = "a range's end may be any Int, or a constant worked out while compiling (spec 2.1)" }
 template = '''
 {top}
 
