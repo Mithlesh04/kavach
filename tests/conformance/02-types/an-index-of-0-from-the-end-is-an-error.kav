@@ -10,4 +10,5 @@ fn main() {
     const marks = [70, 80, 90]
     print(marks[#3], last(marks))
     print(marks[#4])          // error: index -1 is out of range
+    print(marks[#-1])         // error: `#-1` is past the end
 }

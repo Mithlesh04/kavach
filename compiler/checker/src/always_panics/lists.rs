@@ -80,6 +80,10 @@ impl Known<'_, '_> {
     /// `xs[#k]`, the place `len - k`: `#0` is one past the last item of
     /// any list, text or `Bytes` (spec 2.19).
     fn index_from_end(&mut self, e: &Expr, base: &Expr, k: &Expr) {
+        // `xs[#-1]` has a message of its own (`slicing.rs`).
+        if crate::slicing::written_negative(k).is_some() {
+            return;
+        }
         let Some(k) = self.value(k) else { return };
         let len = self.list_len(base).filter(|_| self.is_list(base));
         if let Some(len) = len {
