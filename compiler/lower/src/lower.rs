@@ -343,12 +343,16 @@ fn lower_all(
     // `fns`.
     let (mut functions, mut failed) = (Vec::new(), Vec::new());
     collect_functions(&mut l, &mut functions, &mut failed)?;
-    let main = l
-        .fns
-        .iter()
-        .position(|(f, owner)| owner.is_none() && f.is_some_and(|f| f.name.name == "main"));
+    // `fn main`, not a capability's method or a handler of that name.
+    let main = c.file.items.iter().find_map(|item| match &item.kind {
+        ItemKind::Fn(f) if f.name.name == "main" => {
+            let def = l.decl.get(&f.name.span.start)?;
+            l.fn_ids.get(def).copied()
+        }
+        _ => None,
+    });
     let entry = match main {
-        Some(i) => i as FuncId,
+        Some(id) => id,
         None => {
             // Its id comes first: lambdas and tasks in it take later ones.
             let id = l.fns.len() as FuncId;

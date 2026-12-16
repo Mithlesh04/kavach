@@ -1,0 +1,25 @@
+// Rule: A capability's method or an agent's handler named `main` is no program's start: a script's top-level statements run.
+// Spec: 8.2, 1.3
+// expect output: start
+// expect output: main of Press: 2
+// expect output: 3
+
+type PressError = Jammed | Denied(reason: String)
+
+capability Press {
+    fn main(n: Int) -> Int ! PressError uses Console {
+        print(`main of Press: {n}`)
+        n + 1
+    }
+}
+
+agent Printer {
+    can Press.main
+
+    on main(n: Int) -> Int ! Error {
+        try Press.main(n)
+    }
+}
+
+print("start")
+print(try Printer.start().main(2))
