@@ -410,16 +410,18 @@ impl Drop for Sid {
     }
 }
 
-/// A process's attribute list, freed when dropped.
-struct Attributes(Vec<u8>);
+/// A process's attribute list, freed when dropped: words, as the system
+/// keeps pointers in it.
+struct Attributes(Vec<u64>);
 
 impl Attributes {
     fn new(count: u32) -> Result<Attributes, String> {
         let mut size = 0usize;
         // SAFETY: asking for the size passes no list.
         unsafe { InitializeProcThreadAttributeList(std::ptr::null_mut(), count, 0, &mut size) };
-        let mut list = Attributes(vec![0u8; size]);
-        // SAFETY: the buffer is `size` bytes, as asked.
+        let mut list = Attributes(vec![0; size.div_ceil(8)]);
+        // SAFETY: the buffer is at least `size` bytes, as asked, aligned
+        // for pointers.
         if unsafe { InitializeProcThreadAttributeList(list.ptr(), count, 0, &mut size) } == 0 {
             return Err(format!(
                 "an attribute list: {}",

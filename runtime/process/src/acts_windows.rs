@@ -112,9 +112,10 @@ fn administrators() -> Option<String> {
     use windows_sys::Win32::Security::{
         CreateWellKnownSid, LookupAccountSidW, SID_NAME_USE, WinBuiltinAdministratorsSid,
     };
-    let mut sid = [0u8; 68];
-    let mut size = sid.len() as u32;
-    // SAFETY: `sid` has room for `size` bytes, the largest SID.
+    // The largest SID, 68 bytes, as `u32`s: a SID holds some.
+    let mut sid = [0u32; 17];
+    let mut size = std::mem::size_of_val(&sid) as u32;
+    // SAFETY: `sid` has room for `size` bytes, aligned as a SID needs.
     if unsafe {
         CreateWellKnownSid(
             WinBuiltinAdministratorsSid,
