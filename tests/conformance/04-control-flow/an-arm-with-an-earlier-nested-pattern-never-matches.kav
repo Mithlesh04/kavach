@@ -1,0 +1,36 @@
+// Rule: A `match` arm whose tuple, record or variant pattern is the same as an earlier arm's never matches: a warning.
+// Spec: 4.7
+// expect warning
+// expect output: on the axis at 4
+// expect output: at 2
+// expect output: left
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Move = To(p: Point) | Stay
+
+fn place(pair: (Int, Int)) -> String {
+    match pair {
+        (0, y) => `on the axis at {y}`,
+        (0, z) => `at the edge, {z}`,                // warning: an arm above it has the same pattern
+        (x, _) => `at {x}`,
+    }
+}
+
+fn step(m: Move) -> String {
+    match m {
+        Move.To(p: Point(x: 0, y: _)) => "left",
+        Move.To(p: Point(x: 0)) => "edge",          // warning: an arm above it has the same pattern
+        Move.To(_) => "away",
+        Move.Stay => "still",
+    }
+}
+
+fn main() {
+    print(place((0, 4)))
+    print(place((2, 4)))
+    print(step(Move.To(p: Point(x: 0, y: 1))))
+}

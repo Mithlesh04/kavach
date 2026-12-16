@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: an `else if` or an arm that can't be reached gives no warning (spec 4.7)
 // Uses: tuple, fn
 // Fix:
 //     fn place(pair: (Int, Int)) -> String {

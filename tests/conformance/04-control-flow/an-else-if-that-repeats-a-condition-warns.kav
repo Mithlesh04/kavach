@@ -1,0 +1,83 @@
+// Rule: An `else if` that repeats an earlier condition of its chain, of any type, or compares a variable with a number an earlier one covers, is never true: a warning. One that calls a function may give another answer.
+// Spec: 4.7
+// expect warning
+// expect output: shut
+// expect output: low
+// expect output: out
+// expect output: other
+// expect output: fits
+// expect output: ok
+
+fn door(open: Bool) -> String {
+    if open {
+        "open"
+    } else if open {                                // warning: the same condition
+        "again"
+    } else {
+        "shut"
+    }
+}
+
+fn level(n: Float) -> String {
+    if n > 1.5 {
+        "high"
+    } else if n > 2.5 {                             // warning: `n > 2.5` means `n > 1.5`
+        "higher"
+    } else {
+        "low"
+    }
+}
+
+fn inside(n: Int, data: Bytes) -> String {
+    if n > 0 and n < 9 {
+        "in"
+    } else if data == Bytes([1, 2]) {
+        "data"
+    } else if n > 0 and n < 9 {                     // warning: the same condition
+        "in again"
+    } else if data == Bytes([1, 2]) {               // warning: the same condition
+        "data again"
+    } else {
+        "out"
+    }
+}
+
+fn price(p: Decimal) -> String {
+    if p > 10 {
+        "dear"
+    } else if p >= 10 {
+        "ten"
+    } else if p == 2.50 {
+        "cheap"
+    } else {
+        "other"
+    }
+}
+
+fn exact(p: Decimal) -> String {
+    if p >= 11 {
+        "over"
+    } else if p > 10 {
+        "fits"
+    } else {
+        "under"
+    }
+}
+
+fn next(counter: Shared<Int>) -> Int {
+    counter.update(n => n + 1)
+}
+
+fn main() {
+    print(door(false))
+    print(level(0.5))
+    print(inside(20, Bytes([3])))
+    print(price(1.5))
+    print(exact(10.5))
+    const counter = Shared(0)
+    if next(counter) == 2 {
+        print("first")
+    } else if next(counter) == 2 {
+        print("ok")
+    }
+}

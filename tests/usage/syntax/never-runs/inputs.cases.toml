@@ -5,7 +5,6 @@ about = "An else if whose condition {input} is never true, so it warns."
 spec = "4.7, 4.1, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "a-bool-twice" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)", "a-condition-with-and-twice" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)", "a-float-bound" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)" }
 uses = "if"
 template = '''
 fn band({param}) -> String {

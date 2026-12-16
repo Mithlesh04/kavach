@@ -9,10 +9,11 @@
 //! code that can run.
 
 use crate::checker::Checker;
+use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file, walk_stmt};
 use kavach_ast::*;
-use kavach_resolver::{DefKind, Resolution};
+use kavach_resolver::{DefId, DefKind, Resolution};
 use std::collections::HashSet;
 
 impl Checker<'_> {
@@ -21,8 +22,16 @@ impl Checker<'_> {
         for item in &file.items {
             inout_fns(item, &mut inout);
         }
+        let whole = (self.locals.iter())
+            .filter(|(_, t)| match self.inf.resolve(t) {
+                Ty::Prim(p) => p.is_int(),
+                _ => false,
+            })
+            .map(|(def, _)| *def)
+            .collect();
         let mut found = NeverRuns {
             res: self.res,
+            whole,
             inout,
             found: Vec::new(),
             seen: HashSet::new(),
@@ -53,6 +62,8 @@ fn inout_fns(item: &Item, out: &mut HashSet<String>) {
 
 struct NeverRuns<'r> {
     res: &'r Resolution,
+    /// The variables that hold a whole number: `n > 10` is `n >= 11`.
+    whole: HashSet<DefId>,
     inout: HashSet<String>,
     /// Each warning: where, its code and what it says.
     found: Vec<(Span, Code, String)>,
@@ -87,13 +98,15 @@ impl VisitMut for NeverRuns<'_> {
 }
 
 /// What an unguarded arm's pattern matches, to compare arms: everything,
-/// every value of a variant, one value, or a range's, its last value in.
+/// every value of a variant, one value, a range's, its last value in, or
+/// what a pattern with others inside it does.
 #[derive(PartialEq)]
 enum Covers {
     All,
     Variant(String),
     Value(String),
     Range(i128, i128),
+    Shape(String),
 }
 
 /// The first and last whole numbers, or characters' code points, that
@@ -126,11 +139,12 @@ fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
             let whole = fields
                 .as_ref()
                 .is_none_or(|fs| fs.iter().all(|f| catch_all(&f.pattern)));
-            if !whole {
-                return None;
+            match whole {
+                true => Covers::Variant(name),
+                false => Covers::Shape(shape(res, p)?),
             }
-            Covers::Variant(name)
         }
+        PatternKind::Tuple(_) => Covers::Shape(shape(res, p)?),
         PatternKind::Literal(e) => Covers::Value(literal(e)?),
         PatternKind::None => Covers::Value("none".into()),
         PatternKind::Range { .. } => {
@@ -141,10 +155,42 @@ fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
     })
 }
 
+/// Pattern `p` as text that is the same for a pattern that matches the
+/// same values: `_` for a name, and a variant's fields that test nothing
+/// left out. A type check (`s: String`) has none.
+fn shape(res: &Resolution, p: &Pattern) -> Option<String> {
+    let catch_all = |p: &Pattern| matches!(p.kind, PatternKind::Wildcard | PatternKind::Binding(_));
+    Some(match &p.kind {
+        PatternKind::Wildcard | PatternKind::Binding(_) => "_".to_string(),
+        PatternKind::None => "none".to_string(),
+        PatternKind::Literal(e) => literal(e)?,
+        PatternKind::Range { .. } => {
+            let (lo, hi) = span_of(p)?;
+            format!("{lo}..={hi}")
+        }
+        PatternKind::Tuple(items) => {
+            let items: Option<Vec<String>> = items.iter().map(|i| shape(res, i)).collect();
+            format!("({})", items?.join(", "))
+        }
+        PatternKind::Variant { fields, .. } => {
+            let fields: Option<Vec<String>> = (fields.iter().flatten().enumerate())
+                .filter(|(_, f)| !catch_all(&f.pattern))
+                .map(|(k, f)| {
+                    let name = f.name.as_ref().map_or(k.to_string(), |n| n.name.clone());
+                    Some(format!("{name}: {}", shape(res, &f.pattern)?))
+                })
+                .collect();
+            format!("{}({})", variant(res, p)?, fields?.join(", "))
+        }
+        _ => return None,
+    })
+}
+
 /// A literal's value, as it is written.
 fn literal(e: &Expr) -> Option<String> {
     Some(match &e.kind {
         ExprKind::Int(v) => v.to_string(),
+        ExprKind::Float(digits) | ExprKind::BigInt(digits) => digits.clone(),
         // Text without `{…}` in it.
         ExprKind::Str(parts) => match &parts[..] {
             [] => "\"\"".to_string(),
