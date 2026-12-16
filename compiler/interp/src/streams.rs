@@ -36,6 +36,7 @@ pub(crate) enum Node<'a> {
     Enumerate(Stream<'a>, i128),
     /// A stream whose items a function gives, until it gives `none`
     /// (`r.body_chunks()`, spec 14.11).
+    #[cfg_attr(not(feature = "system"), allow(dead_code))]
     Pull(Value<'a>, Span),
     /// The items of a JSON array read from a stream of its bytes
     /// (`json.items`, spec 2.12; `json_items.rs`).

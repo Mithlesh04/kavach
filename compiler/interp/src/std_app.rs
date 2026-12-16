@@ -18,6 +18,7 @@ use kavach_runtime_core::app::{self, Kind};
 impl<'a> Interp<'a> {
     /// `app.dir_id`, `folder_id`, `crash_id`, `dialog_id`, `machine_text_id`,
     /// `keep_awake_id`, `open_id`, `notify_id` and the `secret_..._id` calls.
+    #[cfg_attr(not(feature = "system"), allow(unused_variables))]
     pub(crate) fn app_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
