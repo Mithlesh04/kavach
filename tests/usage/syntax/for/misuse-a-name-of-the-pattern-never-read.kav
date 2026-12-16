@@ -1,0 +1,22 @@
+// Item: for
+// Category: misuse
+// About: A name a list pattern takes and the loop never reads is a warning; `_` skips the item.
+// Spec: 4.4, 1.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: destructuring
+// Fix:
+//     fn main() {
+//         for [name = "", _, age = ""] in [["Anna", "Rome", "31"]] {
+//             print(name, age)
+//         }
+//     }
+// expect warning
+// expect output: Anna 31
+
+fn main() {
+    for [name = "", city = "", age = ""] in [["Anna", "Rome", "31"]] {    // warning: unused
+        print(name, age)
+    }
+}

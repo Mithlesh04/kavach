@@ -1,0 +1,13 @@
+// Item: list.fold
+// Category: basic
+// About: fold multiplies a list's numbers into one, starting from 1.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 24
+
+fn main() {
+    const sides = [2, 3, 4]
+    print(sides.fold(1, (product, side) => product * side))
+}

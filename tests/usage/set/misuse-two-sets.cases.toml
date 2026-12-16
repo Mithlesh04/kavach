@@ -1,0 +1,34 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Two sets: {say}, so the line is refused."
+spec = "14.2, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const a = Set.of(1, 2)
+    const b = Set.of(2, 3)
+    print({wrong}, a, b)      // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const a = Set.of(1, 2)
+    const b = Set.of(2, 3)
+    print({right}, a, b)
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "say", "wrong", "code", "right"]
+rows = [
+  ["union-of-a-list",            "set.union",        "union takes a set, not a list",                         "a.union([2, 3])",            "type-mismatch", "a.union(Set.of(2, 3))"],
+  ["union-of-another-type",      "set.union",        "union takes a set of the same values, and these are text", 'a.union(Set.of("2"))',    "type-mismatch", "a.union(Set.of(2))"],
+  ["union-with-a-pipe",          "set.union",        "sets have no `|`",                                      "a | b",                      "operators",     "a.union(b)"],
+  ["union-with-a-plus",          "set.union",        "sets have no `+`",                                      "a + b",                      "operators",     "a.union(b)"],
+  ["union-of-two-at-once",       "set.union",        "union takes one set",                                   "a.union(b, a)",              "arguments",     "a.union(b).union(a)"],
+  ["intersection-with-an-and",   "set.intersection", "sets have no `&`",                                      "a & b",                      "operators",     "a.intersection(b)"],
+  ["intersection-of-a-value",    "set.intersection", "intersection takes a set, not one value",               "a.intersection(2)",          "type-mismatch", "a.intersection(Set.of(2))"],
+  ["difference-with-a-minus",    "set.difference",   "sets have no `-`",                                      "a - b",                      "operators",     "a.difference(b)"],
+  ["difference-on-a-list",       "set.difference",   "a list has no difference: filter keeps the items that aren't in the set", "[1, 2].difference(b)", "no-method", "[1, 2].filter(n => not b.contains(n))"],
+]

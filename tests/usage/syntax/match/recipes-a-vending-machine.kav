@@ -1,0 +1,30 @@
+// Item: match
+// Category: recipes
+// About: Each event of a vending machine changes one part of its state, in an arm with one assignment.
+// Spec: 4.3, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, for
+// expect output: sold 2, refused 1, 50 cents left over
+
+type Event = Coin(cents: Int) | Press | Return
+
+fn main() {
+    const price = 75
+    let credit = 0
+    let sold = 0
+    let refused = 0
+    for event in [Event.Coin(cents: 100), Event.Press, Event.Coin(cents: 100), Event.Press, Event.Press] {
+        match event {
+            Event.Coin(cents) => credit += cents
+            Event.Press if credit >= price => {
+                credit -= price
+                sold += 1
+            }
+            Event.Press => refused += 1
+            Event.Return => credit = 0
+        }
+    }
+    print(`sold {sold}, refused {refused}, {credit} cents left over`)
+}

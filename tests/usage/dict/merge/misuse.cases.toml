@@ -1,0 +1,31 @@
+schema = 1
+item = "dict.merge"
+category = "misuse"
+about = "Two dicts: {say}, so the line is refused."
+spec = "14.2, 1.8, 2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const a = {"soda": 3}
+    const b = {"tea": 2}
+    print({wrong}, a, b)      // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const a = {"soda": 3}
+    const b = {"tea": 2}
+    print({right}, a, b)
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "wrong", "code", "right"]
+rows = [
+  ["values-of-another-type", "merge takes a dict with the same type of values, and these are text", 'a.merge({"tea": "2"})', "type-mismatch", 'a.merge({"tea": 2})'],
+  ["keys-of-another-type",   "merge takes a dict with the same type of keys, and these are numbers", "a.merge({7: 2})",       "type-mismatch", 'a.merge({"7": 2})'],
+  ["a-list-of-pairs",        "merge takes a dict, not a list of pairs",                              'a.merge([("tea", 2)])', "type-mismatch", 'a.merge({"tea": 2})'],
+  ["with-a-pipe",            "dicts have no `|`",                                                    "a | b",                 "operators",     "a.merge(b)"],
+  ["with-a-plus",            "dicts have no `+`",                                                    "a + b",                 "operators",     "a.merge(b)"],
+  ["two-at-once",            "merge takes one dict",                                                 "a.merge(b, a)",         "arguments",     "a.merge(b).merge(a)"],
+]

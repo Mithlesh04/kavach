@@ -1,0 +1,41 @@
+schema = 1
+item = "operator.optional-chain"
+category = "misuse"
+about = "`?.` on {what} is refused: the value is never missing there."
+spec = "2.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type User {
+    name: String
+}
+
+fn main() {
+    const word: String? = " soda "
+    const user: User? = User(name: "Anna")
+    const names = ["Liam", "Omar"]
+    print(word, user, names)
+    print({wrong})      // error: type-mismatch
+}
+'''
+fix = '''
+type User {
+    name: String
+}
+
+fn main() {
+    const word: String? = " soda "
+    const user: User? = User(name: "Anna")
+    const names = ["Liam", "Omar"]
+    print(word, user, names)
+    print({right})
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "wrong", "right"]
+rows = [
+  ["a-chains-second-link", "the result of a method in a chain that one `?.` already covers", "word?.trim()?.upper()", "word?.trim().upper()"],
+  ["a-field-after-one",    "a field read through a `?.`, which covers the rest too",         "user?.name?.len()",     "user?.name.len()"],
+  ["a-lists-item",         "an item read by its index, which panics rather than be none",    "names[0]?.len()",       "names[0].len()"],
+  ["a-plain-result",       "the value `??` gives",                                           '(word ?? "")?.len()',   '(word ?? "").len()'],
+]

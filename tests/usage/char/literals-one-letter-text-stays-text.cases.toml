@@ -1,0 +1,26 @@
+schema = 1
+item = "char"
+category = "literals"
+about = "With no Char expected, text of one letter stays a String: {what}."
+spec = "2.1, 1.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "body", "out"]
+rows = [
+  ["a-constant-with-no-type", "a constant with no type written", "1.4", "const, string.upper", '''const first = "h"
+    print([first], first.upper())''', '["h"] H'],
+  ["a-list-with-no-type", "the items of a list with no type written, beside one of Chars", "2.2", "list", '''const texts = ["a", "b"]
+    const chars = ['a', 'b']
+    print(texts, chars)''', '''["a", "b"] ['a', 'b']'''],
+  ["a-number-read-from-it", "Int reads the text \"7\" as the number 7, and gives a Char's code point", "2.1", "int", '''print(Int("7"), Int('7'))''', "7 55"],
+  ["two-texts-compared", "two texts beside each other are compared as text", "1.8", "operator.compare", '''print("a" < "b", "a" == "a")''', "true true"],
+  ["joined-to-text", "a letter joined to text", "1.8", "operator.arithmetic", '''print(["a" + "b", "-" + "ab"])''', '["ab", "-ab"]'],
+  ["a-separator", "split's separator and join's are text", "14.2", "string.split, list.join", '''print("a,b".split(",").join("-"))''', "a-b"],
+]

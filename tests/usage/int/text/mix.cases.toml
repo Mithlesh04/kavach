@@ -1,0 +1,55 @@
+schema = 1
+item = "int.text"
+category = "mix"
+about = "text works with {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["optional-chain", "an optional number, through ?. with ?? for none", "2.7", "operator.optional-chain, operator.default, dict", "", '''const stock = {"soda": 12000}
+    print(stock["soda"]?.text(thousands: ",") ?? "unknown", stock["muffin"]?.text(thousands: ",") ?? "unknown")''', "12,000 unknown"],
+  ["if-let", "a number taken out by if let", "4.2", "if let, list.max", "", '''if let most = [840, 15200, 3100].max() {
+        print(`most: {most.text(thousands: ",")}`)
+    }''', "most: 15,200"],
+  ["sums-per-key", "the sums of groups, in a for over a dict", "4.4, 2.4", "record, list.group_by, dict.map_values, for", '''type Sale {
+    shop: String
+    cents: Int
+}
+
+''', '''const sales = [Sale(shop: "Rome", cents: 90000), Sale(shop: "Oslo", cents: 45000), Sale(shop: "Rome", cents: 60000)]
+    for (shop, cents) in sales.group_by(.shop).map_values(g => g.sum(.cents)) {
+        print(`{shop}: {cents.text(thousands: ",")}`)
+    }''', "Rome: 150,000\nOslo: 45,000"],
+  ["a-unions-payload", "a number a union's variant holds", "2.6, 4.3", "union, match", '''type Size = Exact(bytes: Int) | Missing
+
+fn shown(size: Size) -> String {
+    match size {
+        Size.Exact(bytes) => bytes.text(thousands: ",") + " bytes"
+        Size.Missing => "no size"
+    }
+}
+
+''', '''print(shown(Size.Exact(bytes: 1048576)), shown(Size.Missing))''', "1,048,576 bytes no size"],
+  ["an-error-passed-on", "a number read from text under try, whose error main catches", "2.1, 5.2, 5.3", "try, catch, error-type", '''fn tidy(text: String) -> String ! ParseError {
+    const n = try Int(text)
+    n.text(thousands: ",")
+}
+
+''', '''print(tidy("73500") catch "not a number", tidy("many") catch "not a number")''', "73,500 not a number"],
+  ["a-frozen-record", "a field of a frozen record", "2.20", "freeze, record", '''type Race {
+    prize: Int
+}
+
+''', '''const race = Race(prize: 250000).freeze()
+    print(race.prize.text(thousands: "."))''', "250.000"],
+  ["a-converted-number", "a number converted to a Decimal first, to show whole euros and cents", "2.1", "decimal.text", "", '''const cents = 1234567
+    print((Decimal(cents) / 100).text(places: 2, thousands: ","))''', "12,345.67"],
+]

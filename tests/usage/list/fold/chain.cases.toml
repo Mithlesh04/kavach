@@ -1,0 +1,23 @@
+schema = 1
+item = "list.fold"
+category = "chain"
+about = "fold in a chain: {what}."
+spec = "14.2, 6.1"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const scores = [12, -5, 30, 8]
+    print(scores{chain})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "chain", "uses", "what", "out"]
+rows = [
+  ["after-map-and-filter", ".map(s => s * 2).filter(s => s > 0).fold(0, (sum, s) => sum + s)", "list.map, list.filter", "map and filter go first", "100"],
+  ["after-enumerate",      ".enumerate().fold(0, (sum, pair) => sum + pair.0 * pair.1)",       "list.enumerate",        "each item comes with its place", "79"],
+  ["after-sort",           '.sort().fold("", (text, s) => text + s.text() + ";")',            "list.sort, int.text",   "the sorted list is read in its order", "-5;8;12;30;"],
+  ["then-a-number-method", ".fold(0, (low, s) => low - s).abs()",                               "int.abs",               "the result is a number, with a number's methods", "45"],
+  ["then-text",            '.fold(1000000, (sum, s) => sum + s).text(thousands: ",")',         "int.text",              "the result is written with thousands marks", "1,000,045"],
+]

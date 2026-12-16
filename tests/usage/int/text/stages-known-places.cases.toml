@@ -1,0 +1,20 @@
+schema = 1
+item = "int.text"
+category = "stages"
+about = "text with places the compiler knows are out of range, {what}, is refused while compiling; worked out while running, they panic."
+spec = "14.2, 7.7, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const stock = 1500
+    const digits = {digits}
+    print(stock.text(places: digits))      // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "digits", "what"]
+rows = [
+  ["one-below-zero",     "-1",        "a constant of -1"],
+  ["one-past-the-most",  "1_000_001", "a constant of 1,000,001"],
+]

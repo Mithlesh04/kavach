@@ -1,0 +1,23 @@
+schema = 1
+item = "list.fold"
+category = "fails"
+about = "A fold whose function panics stops the program: {what}."
+spec = "14.2, 5.6, {spec}"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_panic = "{panic}"
+columns = ["case", "what", "spec", "body", "panic"]
+rows = [
+  ["past-an-int8", "a sum past what an Int8 holds", "2.1", '''const sizes: [Int8] = [100, 20, 30]
+    const none_yet: Int8 = 0
+    print(sizes.fold(none_yet, (sum, size) => sum + size))''', "integer overflow: 120 + 30 doesn't fit in Int8"],
+  ["divided-by-zero", "an item of zero to divide by", "1.8", '''const parts = [4, 0, 5]
+    print(parts.fold(100, (left, part) => left / part))''', "division by zero"],
+  ["an-index-out-of-range", "an item that is no place in another list", "2.2", '''const names = ["Anna", "Liam", "Maria"]
+    print([2, 3].fold("", (all, at) => all + names[at]))''', "index 3 is out of range: the list has 3 items"],
+]

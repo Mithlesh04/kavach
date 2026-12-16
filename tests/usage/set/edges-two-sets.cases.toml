@@ -1,0 +1,43 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "`a.{call}(b)` with {what} gives {out}."
+spec = "14.2, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const a: Set<{type}> = {a}
+    const b: Set<{type}> = {b}
+    print(a.{call}(b))
+    print(a.len(), b.len())
+}
+'''
+expect_output = ["{out}", "{left}"]
+columns = ["case", "func", "call", "type", "a", "b", "out", "left", "what"]
+rows = [
+  ["union-both-empty",          "set.union",        "union",        "Int",    "Set.of()",              "Set.of()",              "Set.of()",                 "0 0", "both sets empty"],
+  ["union-first-empty",         "set.union",        "union",        "Int",    "Set.of()",              "Set.of(2, 1)",          "Set.of(2, 1)",             "0 2", "a first set that is empty"],
+  ["union-second-empty",        "set.union",        "union",        "Int",    "Set.of(2, 1)",          "Set.of()",              "Set.of(2, 1)",             "2 0", "a second set that is empty"],
+  ["union-nothing-shared",      "set.union",        "union",        "Int",    "Set.of(5, 3)",          "Set.of(4, 1)",          "Set.of(5, 3, 4, 1)",       "2 2", "no value in both: the first set's values come first"],
+  ["union-same-values",         "set.union",        "union",        "Int",    "Set.of(1, 2, 3)",       "Set.of(3, 2, 1)",       "Set.of(1, 2, 3)",          "3 3", "the same values in another order: the first set's order stays"],
+  ["union-shared-in-between",   "set.union",        "union",        "Int",    "Set.of(1, 2)",          "Set.of(9, 2, 8, 1, 7)", "Set.of(1, 2, 9, 8, 7)",    "2 5", "shared values among the second set's: only its own are added"],
+  ["union-zeros",               "set.union",        "union",        "Float",  "Set.of(0.0, 1.5)",      "Set.of(-0.0, 2.5)",     "Set.of(0.0, 1.5, 2.5)",    "2 2", "0.0 in one and -0.0 in the other, which are one value"],
+  ["union-unicode",             "set.union",        "union",        "String", 'Set.of("日本語")',      'Set.of("soda", "日本語")', 'Set.of("日本語", "soda")', "1 2", "text past ASCII"],
+  ["intersection-both-empty",   "set.intersection", "intersection", "Int",    "Set.of()",              "Set.of()",              "Set.of()",                 "0 0", "both sets empty"],
+  ["intersection-first-empty",  "set.intersection", "intersection", "Int",    "Set.of()",              "Set.of(2, 1)",          "Set.of()",                 "0 2", "a first set that is empty"],
+  ["intersection-second-empty", "set.intersection", "intersection", "Int",    "Set.of(2, 1)",          "Set.of()",              "Set.of()",                 "2 0", "a second set that is empty"],
+  ["intersection-nothing-shared", "set.intersection", "intersection", "Int",  "Set.of(5, 3)",          "Set.of(4, 1)",          "Set.of()",                 "2 2", "no value in both"],
+  ["intersection-same-values",  "set.intersection", "intersection", "Int",    "Set.of(1, 2, 3)",       "Set.of(3, 2, 1)",       "Set.of(1, 2, 3)",          "3 3", "the same values in another order: the first set's order stays"],
+  ["intersection-larger-second", "set.intersection", "intersection", "Int",   "Set.of(1, 2)",          "Set.of(9, 2, 8, 1, 7)", "Set.of(1, 2)",             "2 5", "a larger second set: the order is still the first set's"],
+  ["intersection-larger-first", "set.intersection", "intersection", "Int",    "Set.of(9, 2, 8, 1, 7)", "Set.of(1, 2)",          "Set.of(2, 1)",             "5 2", "a larger first set"],
+  ["intersection-unicode",      "set.intersection", "intersection", "String", 'Set.of("é", "日本語")', 'Set.of("日本語", "e")', 'Set.of("日本語")',         "2 2", "text past ASCII"],
+  ["difference-both-empty",     "set.difference",   "difference",   "Int",    "Set.of()",              "Set.of()",              "Set.of()",                 "0 0", "both sets empty"],
+  ["difference-first-empty",    "set.difference",   "difference",   "Int",    "Set.of()",              "Set.of(2, 1)",          "Set.of()",                 "0 2", "a first set that is empty"],
+  ["difference-second-empty",   "set.difference",   "difference",   "Int",    "Set.of(2, 1)",          "Set.of()",              "Set.of(2, 1)",             "2 0", "a second set that is empty"],
+  ["difference-nothing-shared", "set.difference",   "difference",   "Int",    "Set.of(5, 3)",          "Set.of(4, 1)",          "Set.of(5, 3)",             "2 2", "no value in both"],
+  ["difference-same-values",    "set.difference",   "difference",   "Int",    "Set.of(1, 2, 3)",       "Set.of(3, 2, 1)",       "Set.of()",                 "3 3", "the same values in another order"],
+  ["difference-only-the-first", "set.difference",   "difference",   "Int",    "Set.of(9, 2, 8, 1, 7)", "Set.of(1, 2, 5)",       "Set.of(9, 8, 7)",          "5 3", "values of its own in the second set, which are left out"],
+  ["difference-zeros",          "set.difference",   "difference",   "Float",  "Set.of(0.0, 1.5)",      "Set.of(-0.0)",          "Set.of(1.5)",              "2 1", "0.0 in one and -0.0 in the other, which are one value"],
+  ["difference-tuples",         "set.difference",   "difference",   "(Int, String)", 'Set.of((1, "a"), (1, "b"))', 'Set.of((1, "a"))', 'Set.of((1, "b"))',    "2 1", "tuples, compared part by part"],
+]

@@ -1,0 +1,84 @@
+schema = 1
+item = "match"
+category = "inputs"
+about = "An arm's assignment sets {what}."
+spec = "4.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["what-the-pattern-binds", "a variable to what the arm's pattern took out", "2.6", "union, for", '''type Event = Rename(name: String) | Grow(by: Int) | Reset
+
+''', '''let name = "new"
+    let size = 1
+    for event in [Event.Grow(by: 4), Event.Rename(name: "menu"), Event.Reset, Event.Grow(by: 2)] {
+        match event {
+            Event.Rename(name: wanted) => name = wanted
+            Event.Grow(by) => size += by
+            Event.Reset => size = 0
+        }
+    }
+    print(name, size)''', "menu 2"],
+  ["a-dict-entry", "a dict's entry", "2.2", "dict, for", "", '''let seats = {"front": 2}
+    for place in ["front", "back", "aisle"] {
+        match place {
+            "front" => seats["front"] = 1
+            "back" => seats["back"] = 5
+            _ => seats[place] = 0
+        }
+    }
+    print(seats)''', '{"front": 1, "back": 5, "aisle": 0}'],
+  ["a-deep-place", "a field of an item of a list in a record", "6.1", "record, list", '''type Task {
+    name: String
+    done: Bool = false
+}
+
+type Board {
+    tasks: [Task]
+}
+
+''', '''let board = Board(tasks: [Task(name: "wash"), Task(name: "cook")])
+    const finished = 1
+    match board.tasks[finished].name {
+        "cook" => board.tasks[finished].done = true
+        _ => board.tasks[0].done = true
+    }
+    print(board.tasks.map(t => t.done))''', "[false, true]"],
+  ["an-inout-parameter", "an inout parameter, so the caller's variable changes", "3.9", "inout, union", '''type Turn = Left | Right
+
+fn steer(inout heading: Int, turn: Turn) {
+    match turn {
+        Turn.Left => heading -= 90
+        Turn.Right => heading += 90
+    }
+}
+
+''', '''let heading = 90
+    steer(heading, Turn.Right)
+    steer(heading, Turn.Right)
+    steer(heading, Turn.Left)
+    print(heading)''', "180"],
+  ["two-places-at-once", "two variables that change places", "1.14", "tuple-assignment", "", '''let low = 9
+    let high = 4
+    match low > high {
+        true => (low, high) = (high, low)
+        false => {}
+    }
+    print(low, high)''', "4 9"],
+  ["an-optional", "an optional variable to a value or to none", "2.7", "optional, for", "", '''let picked: Int? = none
+    for key in ["5", "clear", "8"] {
+        match key {
+            "clear" => picked = none
+            "8" => picked = 8
+            _ => picked = 1
+        }
+        print(picked)
+    }''', "1\nnone\n8"],
+]

@@ -10,6 +10,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | forms | | One way to write it: a method call |
 | n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
 | [inputs-from-a-loop](inputs-from-a-loop.kav) | inputs | positive | push_char takes each Char of a loop that keeps only the letters. |
+| [inputs-one-letter-text](inputs-one-letter-text.kav) | inputs | positive | Text of one letter written in the call is a Char, so push_char takes it as it takes 'i'. |
 | n/a | types | | It takes and gives fixed types (2.18), with no generics |
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |

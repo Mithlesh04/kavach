@@ -1,0 +1,27 @@
+// Item: int.text
+// Category: recipes
+// About: A report lists cities from the largest down, their numbers with thousands marks, lined up on the right.
+// Spec: 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, string.pad_left, string.pad_right, for
+// expect output: Berlin   3,677,472
+// expect output: Paris    2,102,650
+// expect output: Lisbon     545,796
+
+type City {
+    name: String
+    people: Int
+}
+
+fn main() {
+    const cities = [
+        City(name: "Lisbon", people: 545796),
+        City(name: "Berlin", people: 3677472),
+        City(name: "Paris", people: 2102650),
+    ]
+    for city in cities.sort_by(c => -c.people) {
+        print(city.name.pad_right(8) + city.people.text(thousands: ",").pad_left(10))
+    }
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "decimal.text"
+category = "mix"
+about = "text on a Decimal works with {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-frozen-list", "the items of a frozen list, mapped and joined", "2.20", "freeze, list.map, list.join", "", '''const prices: [Decimal] = [3, 12.5, 0.999]
+    print(prices.freeze().map(p => p.text(places: 2)).join(", "))''', "3.00, 12.50, 1.00"],
+  ["an-optional-field", "an optional field, through ?. with ?? for none", "2.7, 2.4", "record, operator.optional-chain, operator.default", '''type Item {
+    name: String
+    price: Decimal?
+}
+
+''', '''for item in [Item(name: "soda", price: 2.5), Item(name: "gift", price: none)] {
+        print(item.name, item.price?.text(places: 2) ?? "free")
+    }''', "soda 2.50\ngift free"],
+  ["a-closure-over-the-places", "a lambda that keeps the places it was made with", "3.3", "lambda", '''fn writer(places: Int) -> fn(Decimal) -> String {
+    amount => amount.text(places: places)
+}
+
+''', '''const euros = writer(2)
+    const yen = writer(0)
+    print(euros(1999.5), yen(1999.5))''', "1999.50 2000"],
+  ["an-if-for-the-sign", "an if that writes a plus, as text writes only the minus", "4.1", "if, template", '''fn change(amount: Decimal) -> String {
+    const shown = amount.text(places: 2)
+    if amount > 0 { `+{shown}` } else { shown }
+}
+
+''', '''print(change(4.5), change(-4.5), change(0))''', "+4.50 -4.50 0.00"],
+]

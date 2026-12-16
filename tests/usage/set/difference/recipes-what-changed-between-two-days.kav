@@ -1,0 +1,17 @@
+// Item: set.difference
+// Category: recipes
+// About: Two days' lists of files are compared: what is new, and what is gone.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.to_list, list.join
+// expect output: new: plan.txt
+// expect output: gone: draft.txt, old.txt
+
+fn main() {
+    const monday = Set.of("draft.txt", "menu.txt", "old.txt")
+    const tuesday = Set.of("menu.txt", "plan.txt")
+    print(`new: {tuesday.difference(monday).to_list().join(", ")}`)
+    print(`gone: {monday.difference(tuesday).to_list().join(", ")}`)
+}

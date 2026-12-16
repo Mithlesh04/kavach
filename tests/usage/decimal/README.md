@@ -34,6 +34,7 @@
 | [min/](min/README.md) | method | 11 cases | `d.min(e)` |
 | [max/](max/README.md) | method | 11 cases | `d.max(e)` |
 | [clamp/](clamp/README.md) | method | 13 cases | `d.clamp(lo, hi)` |
+| [text/](text/README.md) | method | 34 cases | a number as text for people, with places and thousands marks |
 | [conformance: decimal-has-no-size-limit](../../conformance/02-types/decimal-has-no-size-limit.kav) | limits | conformance | already a conformance test, linked, not copied |
 | [conformance: decimal-arithmetic-is-exact-while-running](../../conformance/02-types/decimal-arithmetic-is-exact-while-running.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: decimal-remainder-keeps-the-sign](../../conformance/02-types/decimal-remainder-keeps-the-sign.kav) | ops | conformance | already a conformance test, linked, not copied |

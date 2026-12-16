@@ -1,0 +1,14 @@
+// Item: int.text
+// Category: edges
+// About: The most places text takes is 1,000,000, so the text of 5 is then its digit, the point and a million zeros.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, string.ends_with
+// expect output: 1000002 true
+
+fn main() {
+    const shown = 5.text(places: 1000000)
+    print(shown.len(), shown.ends_with("000"))
+}

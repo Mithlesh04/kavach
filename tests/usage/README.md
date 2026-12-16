@@ -16,7 +16,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 
 | Group | Covers | Items | Cases |
 |---|---|---|---|
-| [bigint/](bigint/README.md) | `BigInt` holds a whole number of any size. | 4 | 189 + 1 matrix |
+| [bigint/](bigint/README.md) | `BigInt` holds a whole number of any size. | 5 | 197 + 1 matrix |
 | [bool/](bool/README.md) | `true` or `false`: the `Bool` type (2.1), its literals (1.7), and `and`, `or`, `not`, `==` and its order (1.8). | 0 | 40 + 1 matrix |
 | [bytes/](bytes/README.md) | Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods and `+` (2.13), and indexing and slicing (2.19). | 20 | 436 + 2 matrices |
 | [channel/](channel/README.md) | `Channel<T>(capacity: n)` gives two ends, a `Sender<T>` and a `Receiver<T>`, that pass values between tasks in order. | 5 | 131 + 5 matrices |
@@ -40,7 +40,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [ptr/](ptr/README.md) | `Ptr<T>`: the address of `T` values in memory Kavach doesn't manage, as C has it. | 15 | 227 |
 | [record/](record/README.md) | Records people declare with `type Name { field: Type … }` (spec 2.4), their methods (2.5), anonymous records (2.14) and the types made… | 9 | 370 + 11 matrices |
 | [ring/](ring/README.md) | Rings, `Ring<T, max: n>`: the last `n` items pushed, oldest first. | 10 | 246 + 12 matrices |
-| [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 17 | 404 + 22 matrices |
+| [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 21 | 548 + 23 matrices |
 | [shared/](shared/README.md) | `Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any… | 4 | 66 + 3 matrices |
 | [std-agents/](std-agents/README.md) | Usage tests for `std.agents` (spec 14.16): the key of a durable call, and approval requests answered in code. | 3 | 12 |
 | [std-ai/](std-ai/README.md) | Usage cases for `std.ai`: the models `ask` uses, the `Provider` interface and its `Anthropic` implementation, and what asks take (spec 8.4). | 12 | 142 |
@@ -60,7 +60,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-image/](std-image/README.md) | Usage tests for `std.image` (spec 14.29): pictures as values. | 8 | 135 |
 | [std-input/](std-input/README.md) | Usage tests for `std.input` (spec 14.26): gamepads. | 4 | 69 |
 | [std-io/](std-io/README.md) | Usage cases for `std.io`: reading lines, hidden input, writing without a line end, and asking whether output is a terminal (spec 14.6). | 5 | 74 |
-| [std-json/](std-json/README.md) | The `std.json` module's functions (spec 2.12): reading JSON text, decoding it into typed values, encoding values, and describing types… | 11 | 273 |
+| [std-json/](std-json/README.md) | The `std.json` module's functions (spec 2.12): reading JSON text, decoding it into typed values, encoding values, and describing types… | 11 | 301 |
 | [std-log/](std-log/README.md) | Usage cases for `std.log`: events at four levels, traces and spans, metrics and sampling. | 12 | 206 |
 | [std-math/](std-math/README.md) | Usage cases for `std.math`, the math functions and constants (14.5). | 59 | 1625 |
 | [std-memo/](std-memo/README.md) | Usage cases for `std.memo`: a function's last result, kept while it is asked about the same props. | 2 | 62 |
@@ -71,7 +71,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-reflect/](std-reflect/README.md) | Usage cases for `std.reflect`: what a type or a module offers, and the type of a value. | 3 | 61 |
 | [std-regex/](std-regex/README.md) | The `std.regex` module (14.8): `regex.new` and `regex.advanced`, and the methods of a `Regex`. | 10 | 210 |
 | [std-system/](std-system/README.md) | Usage cases for `std.system`: what machine the program runs on, every part of it, its programs, ports and users, and its events (spec… | 32 | 246 |
-| [std-table/](std-table/README.md) | Usage cases for `std.table`: tables of records kept as columns, with the methods of a list. | 21 | 246 |
+| [std-table/](std-table/README.md) | Usage cases for `std.table`: tables of records kept as columns, with the methods of a list. | 21 | 248 |
 | [std-tasks/](std-tasks/README.md) | Usage cases for `std.tasks`: a thread's priority, asked of the system for `main` or a `spawn thread` block. | 2 | 64 |
 | [std-tensor/](std-tensor/README.md) | Usage cases for `std.tensor`, Kavach's one array type. | 74 | 1109 |
 | [std-term/](std-term/README.md) | Usage cases for `std.term` (spec 14.13): colors and styles, progress bars and prompts. | 23 | 394 + 1 matrix |
@@ -89,7 +89,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 66 + 3 matrices |
 | [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 178 + 1 matrix |
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
-| [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
+| [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 165 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
 | **All** | | | **27345** (8219 hand-written, 19126 table rows) + 300 matrices |
 

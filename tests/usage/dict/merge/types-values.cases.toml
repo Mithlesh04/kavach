@@ -1,0 +1,21 @@
+schema = 1
+item = "dict.merge"
+category = "types"
+about = "merge of dicts of {type} takes the second dict's {type} where both have a key."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "dict.index, operator.default"
+template = '''
+fn main() {
+    const old: {type} = {other}
+    const new: {type} = {sample}
+    const a = {"one": old}
+    const b = {"one": new}
+    for (key, value) in a.merge(b) {
+        print(key, value)
+    }
+}
+'''
+expect_output = ["one {shown}"]
+rows_from = "values"

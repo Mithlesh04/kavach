@@ -1,0 +1,20 @@
+// Item: int.text
+// Category: recipes
+// About: One number is shown with the thousands mark each country uses, from a dict of marks.
+// Spec: 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, template
+// expect output: England: 1,234,500
+// expect output: Germany: 1.234.500
+// expect output: France: 1 234 500
+// expect output: Switzerland: 1'234'500
+
+fn main() {
+    const visitors = 1234500
+    const marks = {"England": ",", "Germany": ".", "France": " ", "Switzerland": "'"}
+    for (country, mark) in marks {
+        print(`{country}: {visitors.text(thousands: mark)}`)
+    }
+}

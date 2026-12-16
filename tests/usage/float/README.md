@@ -33,6 +33,7 @@ The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single preci
 | [fract/](fract/README.md) | method | 10 | `x.fract()` |
 | [bits/](bits/README.md) | method | 9 | `x.bits()` |
 | [from-bits/](from-bits/README.md) | method | 9 | `Float.from_bits(n)` |
+| [text/](text/README.md) | method | 41 | a number as text for people, with places and thousands marks |
 | [conformance: floats-print-with-a-point-or-an-exponent](../../conformance/02-types/floats-print-with-a-point-or-an-exponent.kav) | literals | conformance | already a conformance test, linked, not copied |
 | [conformance: float32-is-single-precision](../../conformance/02-types/float32-is-single-precision.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: negative-zero-and-infinities](../../conformance/02-types/negative-zero-and-infinities.kav) | limits | conformance | already a conformance test, linked, not copied |

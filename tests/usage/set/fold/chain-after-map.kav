@@ -1,0 +1,14 @@
+// Item: set.fold
+// Category: chain
+// About: map keeps equal results once, so the fold after it adds each length once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.map, string.len
+// expect output: 9
+
+fn main() {
+    const drinks = Set.of("soda", "milk", "water")
+    print(drinks.map(d => d.len()).fold(0, (sum, n) => sum + n))
+}

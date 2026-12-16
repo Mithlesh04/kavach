@@ -1,0 +1,41 @@
+// Item: operator.compare
+// Category: misuse
+// About: A type's own `<` may give a list of Bools, and such a pair can't be in a chain: each pair is compared on its own.
+// Spec: 1.8, 2.16, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, list.map
+// Fix:
+//     type Row: Compare<Row, [Bool]> {
+//         cells: [Int]
+//
+//         fn lt(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 < other.cells[c.0]) }
+//         fn le(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 <= other.cells[c.0]) }
+//         fn gt(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 > other.cells[c.0]) }
+//         fn ge(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 >= other.cells[c.0]) }
+//     }
+//
+//     fn main() {
+//         const low = Row(cells: [1, 2])
+//         const high = Row(cells: [5, 1])
+//         const mid = Row(cells: [3, 3])
+//         print(low < mid, mid < high)
+//     }
+// expect compile error
+
+type Row: Compare<Row, [Bool]> {
+    cells: [Int]
+
+    fn lt(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 < other.cells[c.0]) }
+    fn le(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 <= other.cells[c.0]) }
+    fn gt(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 > other.cells[c.0]) }
+    fn ge(self, other: Row) -> [Bool] { self.cells.enumerate().map(c => c.1 >= other.cells[c.0]) }
+}
+
+fn main() {
+    const low = Row(cells: [1, 2])
+    const high = Row(cells: [5, 1])
+    const mid = Row(cells: [3, 3])
+    print(low < mid < high)      // error: operators
+}

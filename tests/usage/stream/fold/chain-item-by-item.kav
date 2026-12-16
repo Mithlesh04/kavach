@@ -1,0 +1,29 @@
+// Item: stream.fold
+// Category: chain
+// About: On a stream, each item goes through map and into fold before the next one is read.
+// Spec: 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map
+// expect output: read 1
+// expect output: add 10
+// expect output: read 2
+// expect output: add 20
+// expect output: 30
+
+fn tens(n: Int) -> Int {
+    print(`read {n}`)
+    n * 10
+}
+
+fn total(numbers: Stream<Int>) -> Int {
+    numbers.map(tens).fold(0, (sum, n) => {
+        print(`add {n}`)
+        sum + n
+    })
+}
+
+fn main() {
+    print(total([1, 2]))
+}

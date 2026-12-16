@@ -1,0 +1,22 @@
+schema = 1
+item = "bigint.text"
+category = "edges"
+about = "The BigInt {value} with text({args}) is {out}: {why}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const count: BigInt = {value}
+    print(count.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "value", "args", "out", "why"]
+rows = [
+  ["zero",                  "0",                          'places: 2, thousands: ","',  "0.00",                          "zero has no thousands to part"],
+  ["no-arguments",          "-100000000000000000000",     "",                           "-100000000000000000000",        "its digits as they are"],
+  ["one-past-the-largest-int", "9223372036854775808",     'thousands: ","',             "9,223,372,036,854,775,808",     "a size an Int can't hold"],
+  ["one-below-the-smallest-int", "-9223372036854775809",  'thousands: ","',             "-9,223,372,036,854,775,809",    "the minus sign comes first"],
+  ["with-places",           "100000000000000000000",      'places: 3, thousands: " "',  "100 000 000 000 000 000 000.000", "zeros are added after the point"],
+]

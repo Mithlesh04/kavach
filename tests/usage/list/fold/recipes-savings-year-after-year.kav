@@ -1,0 +1,16 @@
+// Item: list.fold
+// Category: recipes
+// About: Each year's payment is added and the year's interest worked out, year after year, with fold over the payments.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round, decimal.text
+// expect output: 2,185.66
+
+fn main() {
+    const payments: [Decimal] = [1000, 500, 500]
+    const none_yet: Decimal = 0
+    const saved = payments.fold(none_yet, (sum, payment) => ((sum + payment) * 1.04).round(2))
+    print(saved.text(places: 2, thousands: ","))
+}

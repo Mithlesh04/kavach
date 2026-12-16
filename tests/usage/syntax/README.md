@@ -8,7 +8,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 |---|---|---|---|
 | `agent` | [agent/](agent/README.md) | 111 | `agent Name { model …  settings …  can …  limit …  approve …  on event(…) { … } }` declares a long-running unit that reacts to events… |
 | `approve` | [approve/](approve/README.md) | 38 | `approve Cap.method when <condition> by "<role>" [within <duration>]` in an agent makes a call wait for a person when its condition is true. |
-| `arena` | [arena/](arena/README.md) | 66 + 1 matrix | `arena { … }` is a block whose values can't outlive it. |
+| `arena` | [arena/](arena/README.md) | 67 + 1 matrix | `arena { … }` is a block whose values can't outlive it. |
 | `argument-order` | [argument-order/](argument-order/README.md) | 69 + 1 matrix | Everything is worked out once, left to right, as it is written: a call's arguments, named ones too, then the defaults left out, in the… |
 | `ask` | [ask/](ask/README.md) | 161 | `ask<T>(prompt, model: m)` sends a prompt to an AI model and gives a checked value of `T`, or fails with an `AiError`. |
 | `assert` | [assert/](assert/README.md) | 67 | `assert condition` panics when the condition is false. |
@@ -34,9 +34,9 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `example` | [example/](example/README.md) | 54 + 1 matrix | `example call == value`, or any Bool expression using the call, or `example call fails error`, shows one concrete call after a… |
 | `extend` | [extend/](extend/README.md) | 68 + 1 matrix | `extend Type { fn … }` adds methods to a type declared elsewhere: a union, a type from another module, or a built-in type such as… |
 | `extern c` | [extern-c/](extern-c/README.md) | 38 | `extern c "library" { fn name(…) -> T }` declares functions of a C library by their C names, with C's types written as Kavach types. |
-| `fail` | [fail/](fail/README.md) | 68 + 1 matrix | `fail value` leaves the function at once and gives `value` to the caller as its error. |
+| `fail` | [fail/](fail/README.md) | 72 + 1 matrix | `fail value` leaves the function at once and gives `value` to the caller as its error. |
 | `fn` | [fn/](fn/README.md) | 31 + 8 matrices | `fn name(parameters) -> Result { body }` declares a function. |
-| `for` | [for/](for/README.md) | 87 + 2 matrices | `for name in values { … }` runs once per item of a list, range, dict or other sequence. |
+| `for` | [for/](for/README.md) | 130 + 3 matrices | `for name in values { … }` runs once per item of a list, range, dict or other sequence. |
 | `function-values` | [function-values/](function-values/README.md) | 56 + 1 matrix | Functions are values: a named function or a lambda can be kept in a variable, a field, a list or a dict, passed and returned. |
 | `generics` | [generics/](generics/README.md) | 58 + 2 matrices | `fn first<T>(items: [T]) -> T?` is a generic function: `T` stands for any type, worked out from the arguments and from where the result… |
 | `hooks` | [hooks/](hooks/README.md) | 61 + 1 matrix | `hook fn use_label(name: String) -> String` marks a hook: a function that keeps something for the place it is called from. |

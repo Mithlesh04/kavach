@@ -1,0 +1,21 @@
+// Item: dict.merge
+// Category: recipes
+// About: A program's settings come from its defaults, then the settings file, then the command line: the last one that names a setting wins.
+// Spec: 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, dict.to_list, list.sort_by
+// expect output: color = auto
+// expect output: level = debug
+// expect output: port = 9000
+
+fn main() {
+    const defaults = {"port": "80", "level": "info", "color": "auto"}
+    const from_file = {"port": "8080", "level": "debug"}
+    const from_args = {"port": "9000"}
+    const settings = defaults.merge(from_file).merge(from_args)
+    for (name, value) in settings.to_list().sort_by(s => s.0) {
+        print(`{name} = {value}`)
+    }
+}

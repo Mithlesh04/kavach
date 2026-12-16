@@ -1,0 +1,25 @@
+schema = 1
+item = "set.union"
+category = "chain"
+about = "A union is {what}."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const a = Set.of(1, 2)
+    const b = Set.of(2, 3)
+    const c = Set.of(3, 4)
+    print({expr}, c.len())
+}
+'''
+expect_output = ["{out} 2"]
+columns = ["case", "expr", "uses", "what", "out"]
+rows = [
+  ["joined-to-a-third",          "a.union(b).union(c)",                            "set.len",                                   "joined to a third set",                                           "Set.of(1, 2, 3, 4)"],
+  ["then-sorted",                "c.union(a).union(b).to_list().sort()",               "set.to_list, list.sort",                    "made a list and sorted",                                          "[1, 2, 3, 4]"],
+  ["then-counted",               "a.union(b).count(n => n > 1)",                   "set.count",                                 "counted",                                                         "2"],
+  ["without-the-shared-values",  "a.union(b).difference(a.intersection(b))",       "set.difference, set.intersection",          "left with the values only one set has, when the shared ones are taken out", "Set.of(1, 3)"],
+  ["compared",                   "a.union(b) == b.union(a)",                       "operator.compare",                          "equal to the union the other way round, as sets compare in any order", "true"],
+]

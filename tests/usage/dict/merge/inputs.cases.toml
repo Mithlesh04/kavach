@@ -1,0 +1,29 @@
+schema = 1
+item = "dict.merge"
+category = "inputs"
+about = "merge takes {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    const prices = {"soda": 3, "tea": 2}
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-dict-written-out", "a dict written in the call", "2.2", "dict", "", '''print(prices.merge({"tea": 5}))''', '{"soda": 3, "tea": 5}'],
+  ["a-key-in-brackets", "a dict whose key is a variable's value", "2.2", "dict, const", "", '''const drink = "milk"
+    print(prices.merge({[drink]: 1}))''', '{"soda": 3, "tea": 2, "milk": 1}'],
+  ["a-calls-result", "the dict a function gives", "3.1", "fn, dict.map_values", '''fn doubled(prices: {String: Int}) -> {String: Int} {
+    prices.map_values(p => p * 2)
+}
+
+''', '''print(prices.merge(doubled({"tea": 2})))''', '{"soda": 3, "tea": 4}'],
+  ["itself", "the same dict, which changes nothing", "1.8", "operator.compare", "", '''print(prices.merge(prices) == prices)''', "true"],
+  ["an-optional-dict", "a dict that may be missing, with ?? for none", "2.7", "operator.default, dict.index", "", '''const changes = {"mon": {"soda": 4}}
+    print(prices.merge(changes["mon"] ?? {:}), prices.merge(changes["tue"] ?? {:}))''', '{"soda": 4, "tea": 2} {"soda": 3, "tea": 2}'],
+]

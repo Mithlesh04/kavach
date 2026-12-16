@@ -1,0 +1,18 @@
+schema = 1
+item = "set.intersection"
+category = "types"
+about = "The intersection of two sets of {type} with one value in both is that value, {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "set.len, set.to_list"
+template = '''
+fn main() {
+    const a: Set<{type}> = Set.of({other}, {sample})
+    const b: Set<{type}> = Set.of({sample})
+    const both = a.intersection(b)
+    print(both.len(), both.to_list()[0])
+}
+'''
+expect_output = ["1 {shown}"]
+rows_from = "values"

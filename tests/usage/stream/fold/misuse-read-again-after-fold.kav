@@ -1,0 +1,28 @@
+// Item: stream.fold
+// Category: misuse
+// About: fold reads the stream, and a stream is read once: to read it again, keep it as a list first.
+// Spec: 2.22, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.count, stream.to_list
+// Fix:
+//     fn mean(numbers: Stream<Int>) -> Int {
+//         const kept = numbers.to_list()
+//         const total = kept.fold(0, (sum, n) => sum + n)
+//         total / kept.len()
+//     }
+//
+//     fn main() {
+//         print(mean([4, 8]))
+//     }
+// expect compile error
+
+fn mean(numbers: Stream<Int>) -> Int {
+    const total = numbers.fold(0, (sum, n) => sum + n)
+    total / numbers.count(_ => true)     // error: read-once
+}
+
+fn main() {
+    print(mean([4, 8]))
+}

@@ -1,0 +1,13 @@
+// Item: decimal.text
+// Category: basic
+// About: text with 2 places writes a price with its cents, adding the zero that is missing.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 12.50
+
+fn main() {
+    const price: Decimal = 12.5
+    print(price.text(places: 2))
+}

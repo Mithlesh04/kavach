@@ -1,0 +1,56 @@
+schema = 1
+item = "for"
+category = "forms"
+about = "The loop's name may be {what}, which takes each item apart."
+spec = "4.4, 1.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-list-pattern", "a list pattern; a list that is shorter gives none", "2.2", "list", "", '''for [x, y] in [[1, 2], [3]] {
+        print(x, y)
+    }''', "1 2\n3 none"],
+  ["a-list-pattern-with-defaults", "a list pattern with a default for each name", "2.2", "list, operator.arithmetic", "", '''const rows: [[Int]] = [[4, 3], [5], []]
+    for [price = 0, count = 1] in rows {
+        print(price * count)
+    }''', "12\n5\n0"],
+  ["a-rest", "a list pattern that gathers the rest", "2.2", "list", "", '''for [first = "-", ...others] in [["Anna", "Liam", "Omar"], ["Maria"]] {
+        print(first, others)
+    }''', '''Anna ["Liam", "Omar"]
+Maria []'''],
+  ["skipped-items", "a list pattern that skips items with `_`", "2.2", "list", "", '''for [_, second = 0, _, fourth = 0] in [[1, 2, 3, 4], [5, 6]] {
+        print(second, fourth)
+    }''', "2 4\n6 0"],
+  ["a-records-fields", "a record's fields, one under a new name", "2.4", "record", '''type Book {
+    title: String
+    pages: Int
+}
+
+''', '''for {title, pages: length} in [Book(title: "Emma", pages: 474), Book(title: "Ilium", pages: 576)] {
+        print(title, length)
+    }''', "Emma 474\nIlium 576"],
+  ["a-field-with-a-default", "a record's fields, with a default for one that is none", "2.4, 2.7", "record, optional", '''type User {
+    name: String
+    nick?: String
+}
+
+''', '''for {name, nick = "-"} in [User(name: "Maria", nick: "Mia"), User(name: "Omar")] {
+        print(name, nick)
+    }''', "Maria Mia\nOmar -"],
+  ["an-anonymous-record", "the fields of an anonymous record", "2.14", "anonymous-record", "", '''for {city, degrees} in [(city: "Berlin", degrees: 4), (city: "Lisbon", degrees: 17)] {
+        print(`{city}: {degrees}`)
+    }''', "Berlin: 4\nLisbon: 17"],
+  ["a-dicts-keys", "a dict's keys, as bare names and as text", "2.2", "dict", "", '''for {soda = 0, "ice tea": tea = 0} in [{"soda": 2, "ice tea": 1}, {"soda": 3}] {
+        print(soda, tea)
+    }''', "2 1\n3 0"],
+  ["a-dicts-number-keys", "a dict's keys that are numbers", "2.2", "dict", "", '''for {1: first = "?", 2: second = "?"} in [{1: "gold", 2: "silver"}, {2: "tie"}] {
+        print(first, second)
+    }''', "gold silver\n? tie"],
+]

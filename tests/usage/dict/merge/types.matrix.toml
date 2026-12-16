@@ -1,0 +1,25 @@
+schema = 1
+item = "dict.merge"
+category = "types"
+about = "merge of dicts with {elem.type} keys: {fill.say}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.values"
+strength = "pairwise"
+template = '''
+fn main() {
+    const a: Dict<{elem.type}, Int> = {fill.a}
+    const b: Dict<{elem.type}, Int> = {fill.b}
+    print(a.merge(b).values())
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+fill = [
+  { name = "the-same-key",     say = "the second dict's value wins",         a = "{{[{elem.sample}]: 1}}", b = "{{[{elem.sample}]: 2}}", out = "[2]" },
+  { name = "a-key-of-its-own", say = "the second dict's key comes last",     a = "{{[{elem.sample}]: 1}}", b = "{{[{elem.other}]: 2}}",  out = "[1, 2]" },
+  { name = "two-shared-keys",  say = "the first dict's key keeps its place", a = "{{[{elem.sample}]: 1, [{elem.other}]: 5}}", b = "{{[{elem.other}]: 2, [{elem.sample}]: 3}}", out = "[3, 2]" },
+]

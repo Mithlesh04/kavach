@@ -1,0 +1,44 @@
+schema = 1
+item = "list.fold"
+category = "places"
+about = "fold runs {where}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-module-constant", "in a module constant", "1.13", "module-constant", '''const primes = [2, 3, 5, 7]
+const product = primes.fold(1, (all, p) => all * p)
+
+''', '''print(product)''', "210"],
+  ["a-record-method", "in a method, over a field", "2.5", "record.methods", '''type Account {
+    opening: Int
+    moves: [Int]
+
+    fn balance(self) -> Int {
+        self.moves.fold(self.opening, (sum, move) => sum + move)
+    }
+}
+
+''', '''print(Account(opening: 100, moves: [-30, 5]).balance())''', "75"],
+  ["a-for-loop", "in each round of a for", "4.4", "for", "", '''for word in ["abc", "de"] {
+        print(word.chars().fold("", (back, c) => String(c) + back))
+    }''', "cba\ned"],
+  ["a-match-subject", "as what a match looks at", "4.3", "match", "", '''print(match [1, -1, 2, -2].fold(0, (sum, n) => sum + n) {
+        0 => "balanced"
+        _ => "not balanced"
+    })''', "balanced"],
+  ["a-spawned-task", "in a spawned task", "9.1, 5.3", "spawn, task.wait, catch", '''fn digits(parts: [Int]) -> Int {
+    parts.fold(0, (number, d) => number * 10 + d)
+}
+
+''', '''const job = spawn digits([4, 0, 7])
+    print(job.wait() catch -1)''', "407"],
+]

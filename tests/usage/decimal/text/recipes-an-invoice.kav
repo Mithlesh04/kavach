@@ -1,0 +1,33 @@
+// Item: decimal.text
+// Category: recipes
+// About: An invoice shows each line's amount, the tax and the total with two places and thousands marks, lined up on the right.
+// Spec: 14.2, 2.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum, string.pad_left, string.pad_right, decimal.round
+// expect output: desk        1,249.50
+// expect output: lamp           64.80
+// expect output: tax           262.86
+// expect output: total       1,577.16
+
+type Line {
+    name: String
+    price: Decimal
+    count: Int
+}
+
+fn show(name: String, amount: Decimal) {
+    print(name.pad_right(10) + amount.text(places: 2, thousands: ",").pad_left(10))
+}
+
+fn main() {
+    const lines = [Line(name: "desk", price: 416.50, count: 3), Line(name: "lamp", price: 32.4, count: 2)]
+    for line in lines {
+        show(line.name, line.price * Decimal(line.count))
+    }
+    const net = lines.sum(l => l.price * Decimal(l.count))
+    const tax = (net * 0.2).round(2)
+    show("tax", tax)
+    show("total", net + tax)
+}

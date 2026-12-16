@@ -1,0 +1,36 @@
+schema = 1
+item = "list.fold"
+category = "inputs"
+about = "fold goes through {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    const steps = [3, -1, 4, -2]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-start-from-a-call", "a list from a start a function gives", "3.1", "fn", '''fn opening(day: Int) -> Int {
+    day * 10
+}
+
+''', '''print(steps.fold(opening(2), (level, step) => level + step))''', "24"],
+  ["a-start-from-a-field", "a list from a start a record's field holds", "2.4", "record", '''type Tank {
+    level: Int
+}
+
+''', '''const tank = Tank(level: 50)
+    print(steps.fold(tank.level, (level, step) => level + step), tank.level)''', "54 50"],
+  ["a-slice", "a slice of a list", "2.19", "list.slice", "", '''print(steps[1:3].fold(0, (level, step) => level + step))''', "3"],
+  ["a-range", "a range, as a list of its numbers", "2.2", "operator.range", "", '''print((1..=steps.len()).fold(0, (tens, n) => tens * 10 + n))''', "1234"],
+  ["a-calls-result", "the list a call gives", "2.2", "string.split", "", '''print("a-b-c".split("-").fold(steps.len(), (n, part) => n + part.len()))''', "7"],
+  ["an-outside-value", "a list with a lambda that keeps a value from outside", "3.3", "lambda, let", "", '''let top = 5
+    const capped = steps.fold(0, (level, step) => (level + step).min(top))
+    top = 0
+    print(capped, top)''', "3 0"],
+]

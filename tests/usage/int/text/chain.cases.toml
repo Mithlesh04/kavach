@@ -1,0 +1,23 @@
+schema = 1
+item = "int.text"
+category = "chain"
+about = "The text of 1250000 {what}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const views = 1250000
+    print(views.text(thousands: ","){next})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "next", "uses", "what", "out"]
+rows = [
+  ["pad-left",  ".pad_left(12, '.')",     "string.pad_left",      "is padded to a column's width",              "...1,250,000"],
+  ["replace",   '''.replace(",", "'")''', "string.replace",       "has its marks replaced",                     "1'250'000"],
+  ["split",     '.split(",")',            "string.split",         "is split at its marks",                      '["1", "250", "000"]'],
+  ["len",       ".len()",                 "string.len",           "is counted: 7 digits and 2 marks",           "9"],
+  ["plus",      ' + " views"',            "operator.arithmetic",  "is joined to more text, as it is a String",  "1,250,000 views"],
+]

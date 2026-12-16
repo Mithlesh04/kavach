@@ -1,0 +1,17 @@
+// Item: decimal.text
+// Category: fails
+// About: Places worked out while running that come out below 0 break text's contract, so the call panics.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn digits_for(unit: String) -> Int {
+    unit.len() - 5
+}
+
+fn main() {
+    const price: Decimal = 19.99
+    print(price.text(places: digits_for("euro")))
+}

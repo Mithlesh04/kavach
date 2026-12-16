@@ -1,0 +1,22 @@
+// Item: char
+// Category: convert
+// About: A String that holds one letter is compared with a Char through String(c), or made a Char with Char(text), which can fail.
+// Spec: 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.index, catch
+// expect output: true
+// expect output: true false
+
+fn starts_with_letter(word: String, letter: String) -> Bool {
+    const wanted = Char(letter) catch _ => return false
+    word[0] == wanted
+}
+
+fn main() {
+    const word = "hello"
+    const first = "h"
+    print(String(word[0]) == first)
+    print(starts_with_letter(word, first), starts_with_letter(word, "he"))
+}

@@ -1,0 +1,49 @@
+schema = 1
+item = "list.fold"
+category = "types"
+about = "fold gives {what}, a type of its own, whatever the items are."
+spec = "14.2, 1.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    const steps = [4, 1, 9, 1]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-tuple", "a tuple of the smallest and the largest item", "2.3", "tuple, int.min, int.max", "", '''print(steps.fold((4, 4), (ends, n) => (ends.0.min(n), ends.1.max(n))))''', "(1, 9)"],
+  ["a-list", "a list, of the sums so far", "2.2", "list.last", "", '''const none_yet: [Int] = []
+    print(steps.fold(none_yet, (sums, n) => sums + [(sums.last() ?? 0) + n]))''', "[4, 5, 14, 15]"],
+  ["a-dict", "a dict, of how often each item comes", "2.2", "dict, let", "", '''const none_yet: {Int: Int} = {:}
+    print(steps.fold(none_yet, (seen, n) => {
+        let next = seen
+        next[n] = (next[n] ?? 0) + 1
+        next
+    }))''', "{4: 1, 1: 2, 9: 1}"],
+  ["a-set", "a set, of the items' remainders", "2.2", "set, set.add", "", '''const none_yet: Set<Int> = Set.of()
+    print(steps.fold(none_yet, (rests, n) => {
+        let next = rests
+        next.add(n % 3)
+        next
+    }))''', "Set.of(1, 0)"],
+  ["a-record", "a record, changed with `with`", "2.4", "record, with", '''type Walk {
+    up: Int = 0
+    turns: Int = 0
+}
+
+''', '''print(steps.fold(Walk(), (walk, n) => walk with { up: walk.up + n, turns: walk.turns + 1 }))''', "Walk(up: 15, turns: 4)"],
+  ["a-union", "a union's variant, the state of a door", "2.6, 4.3", "union, match", '''type Door = Open | Shut
+
+''', '''const door = steps[1:].fold(Door.Shut, (now, _) => match now {
+        Door.Open => Door.Shut
+        Door.Shut => Door.Open
+    })
+    print(door)''', "Open"],
+  ["a-bool", "a Bool, whether the sum is even", "1.8", "operator.logic, int.is_even", "", '''print(steps.fold(true, (even, n) => if n.is_even() { even } else { not even }))''', "false"],
+  ["a-decimal", "a Decimal, from a typed start", "2.1", "const", "", '''const cost: Decimal = 0.50
+    print(steps.fold(cost, (sum, n) => sum + Decimal(n)))''', "15.50"],
+]

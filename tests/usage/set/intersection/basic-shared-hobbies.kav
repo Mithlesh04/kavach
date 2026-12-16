@@ -1,0 +1,14 @@
+// Item: set.intersection
+// Category: basic
+// About: intersection gives the hobbies two people share, in the first one's order.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("chess", "sailing")
+
+fn main() {
+    const anna = Set.of("chess", "running", "sailing")
+    const omar = Set.of("sailing", "cooking", "chess")
+    print(anna.intersection(omar))
+}

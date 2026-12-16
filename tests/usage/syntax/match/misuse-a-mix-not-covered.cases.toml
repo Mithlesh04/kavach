@@ -1,0 +1,48 @@
+schema = 1
+item = "match"
+category = "misuse"
+about = "A match that leaves out {what} is refused."
+spec = "4.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn label({value}) -> String {
+    match {name} {      // error: not-covered
+        {arms}
+    }
+}
+
+fn main() {
+    print(label({given}))
+}
+'''
+fix = '''
+{top}fn label({value}) -> String {
+    match {name} {
+        {arms}
+        {missing}
+    }
+}
+
+fn main() {
+    print(label({given}))
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "uses", "top", "value", "name", "arms", "missing", "given"]
+rows = [
+  ["of-a-record", "one mix of a record's two Bools", "record", '''type Task {
+    done: Bool
+    late: Bool
+}
+
+''', "task: Task", "task", '''Task(done: true, late: false) => "done"
+        Task(done: false, late: _) => "open"''', 'Task(done: true, late: true) => "done late"', "Task(done: false, late: true)"],
+  ["of-a-union-and-a-bool", "one mix of a union's variants and a Bool", "tuple, union", '''type Door = Open | Shut
+
+''', "state: (Door, Bool)", "state", '''(Door.Open, _) => "walk"
+        (_, true) => "key"''', '(Door.Shut, false) => "wait"', "(Door.Open, false)"],
+  ["of-two-optionals", "a pair of optionals that differ, as only a guard names two that are equal,", "tuple, optional", "", "ends: (Int?, Int?)", "ends", '''(none, _) => "up to"
+        (a, b) if a == b => "one"''', '(_, _) => "from"', "(none, 4)"],
+]

@@ -1,0 +1,37 @@
+schema = 1
+item = "destructuring"
+category = "nest"
+about = "A tuple pattern stands inside {what}."
+spec = "1.12, 2.3"
+since = "1.0.0"
+source = "ai"
+uses = "tuple, {uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "uses", "top", "body", "out"]
+rows = [
+  ["a-list-literal", "a list pattern, on a list written with an item for it", "list", "", '''const [(name, age), (friend, _)] = [("Anna", 31), ("Liam", 27)]
+    print(name, age + 1, friend)''', "Anna 32 Liam"],
+  ["a-list-that-may-be-short", "a list pattern: its names are none when the list is shorter", "list", "", '''const ends = "a b".split(" ").map(w => (w, w.len()))
+    const [(first, _), _, (third, size)] = ends
+    print(first, third, size)''', "a none none"],
+  ["a-dict-with-a-default", "a dict pattern, with a default for the whole tuple", "dict", "", '''const hours = {"mon": (9, 17)}
+    const {mon: (open, _) = (0, 0), sun: (_, close) = (0, 0)} = hours
+    print(open, close)''', "9 0"],
+  ["a-rest-beside-it", "a list pattern, with the rest as a list of tuples", "list", "", '''const [(top, score) = ("nobody", 0), ...others] = [("Maria", 9), ("Omar", 7)].map(p => p)
+    print(top, score, others)''', 'Maria 9 [("Omar", 7)]'],
+  ["a-record-in-a-let", "a record pattern of a let, whose names then change", "record, let", '''type Player {
+    name: String
+    at: (Int, Int)
+}
+
+''', '''let { name, at: (x, y) } = Player(name: "Kenji", at: (2, 5))
+    x += 10
+    y = 0
+    name += "!"
+    print(name, x, y)''', "Kenji! 12 0"],
+]

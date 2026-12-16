@@ -1,0 +1,28 @@
+schema = 1
+item = "char"
+category = "ops"
+about = "Text of one letter beside a Char is that Char: `{expr}` is {shown}."
+spec = "2.1, 1.8, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const word = "soda 日本"
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "expr", "uses", "shown"]
+rows = [
+  ["not-equal-on-the-left",  '"s" != word[0]',                   "string.index",              "false"],
+  ["after",                  'word[1] > "a"',                    "string.index",              "true"],
+  ["at-least-on-the-left",   '"o" >= word[1]',                   "string.index",              "true"],
+  ["a-chain-of-two-texts",   '"a" <= word[2] < "e"',             "string.index",              "true"],
+  ["a-space",                'word[4] == " "',                   "string.index",              "true"],
+  ["past-ascii",             'word[5] == "日"',                  "string.index",              "true"],
+  ["a-capital-is-another",   'word[0] == "S"',                   "string.index",              "false"],
+  ["an-optional-char",       'word.chars().first() == "s"',      "string.chars, list.first",  "true"],
+  ["in-any",                 'word.chars().any(c => c == "d")',  "string.chars, list.any",    "true"],
+  ["in-filter",              'word.chars().filter(c => c != "a").len()', "string.chars, list.filter", "6"],
+]

@@ -1,0 +1,45 @@
+schema = 1
+item = "for"
+category = "layout"
+about = "A for whose pattern is written {what} runs the same rounds."
+spec = "4.4, 1.12, 1.1, 1.2"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, record"
+template = '''
+type Book {
+    title: String
+    pages: Int
+}
+
+fn main() {
+    const books = [Book(title: "Emma", pages: 474)]
+    const rows = [["Emma", "474"]]
+    {code}
+        print(title, pages, books.len() + rows.len())
+    }
+}
+'''
+expect_output = ["Emma 474 2"]
+columns = ["case", "what", "code"]
+rows = [
+  ["list-over-lines", "as a list over lines, with a last comma", '''for [
+        title = "",
+        pages = "",
+    ] in rows {'''],
+  ["list-closed-on-the-last-line", "as a list over lines, closed on the last name's line", '''for [title = "",
+        pages = ""] in rows {'''],
+  ["braces-over-lines", "in braces over lines, with a last comma", '''for {
+        title,
+        pages,
+    } in books {'''],
+  ["braces-without-a-last-comma", "in braces over lines, without a last comma", '''for {
+        title,
+        pages
+    } in books {'''],
+  ["comments-inside", "over lines, with comments between the names", '''for {
+        title,    // as printed on the cover
+        /* with the index */ pages,
+    } in books {'''],
+  ["spaces-inside-braces", "in braces with spaces inside", "for { title, pages } in books {"],
+]

@@ -1,0 +1,13 @@
+// Item: float.text
+// Category: basic
+// About: text with one place writes a distance rounded to a tenth.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 42.2
+
+fn main() {
+    const distance = 42.195
+    print(distance.text(places: 1))
+}

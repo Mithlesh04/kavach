@@ -1,0 +1,29 @@
+schema = 1
+item = "dict.merge"
+category = "edges"
+about = "merge with {what} gives {out}."
+spec = "14.2, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const a: {type} = {a}
+    const b: {type} = {b}
+    print(a.merge(b))
+    print(a.len(), b.len())
+}
+'''
+expect_output = ["{out}", "{left}"]
+columns = ["case", "type", "a", "b", "out", "left", "what"]
+rows = [
+  ["both-empty",            "{String: Int}",          "{:}",                        "{:}",                            "{:}",                             "0 0", "two empty dicts"],
+  ["first-empty",           "{String: Int}",          "{:}",                        '{"b": 2, "a": 1}',               '{"b": 2, "a": 1}',                "0 2", "a first dict that is empty"],
+  ["second-empty",          "{String: Int}",          '{"b": 2, "a": 1}',           "{:}",                            '{"b": 2, "a": 1}',                "2 0", "a second dict that is empty"],
+  ["same-keys-other-order", "{String: Int}",          '{"a": 1, "b": 2, "c": 3}',   '{"c": 7, "b": 8, "a": 9}',       '{"a": 9, "b": 8, "c": 7}',        "3 3", "the same keys in another order"],
+  ["new-keys-last",         "{Int: Int}",             "{5: 0, 1: 0}",               "{9: 1, 1: 1, 3: 1}",             "{5: 0, 1: 1, 9: 1, 3: 1}",        "2 3", "keys of its own around a shared one"],
+  ["none-wins-too",         "{String: Int?}",         '{"a": 1, "b": 2}',           '{"a": none}',                    '{"a": none, "b": 2}',             "2 1", "none as the second dict's value, which counts as a value"],
+  ["an-empty-text-key",     "{String: Int}",          '{"": 1}',                    '{"": 2, " ": 3}',                '{"": 2, " ": 3}',                 "1 2", "an empty text as a key"],
+  ["inner-dicts-replaced",  "{String: {String: Int}}", '{"ports": {"http": 80}}',   '{"ports": {"https": 443}}',      '{"ports": {"https": 443}}',       "1 1", "dicts as values: the second one replaces the first whole, and isn't merged into it"],
+  ["tuple-keys",            "{(Int, Int): String}",   '{(0, 1): "a"}',              '{(1, 0): "b", (0, 1): "c"}',     '{(0, 1): "c", (1, 0): "b"}',      "1 2", "tuples as keys"],
+  ["unicode-keys",          "{String: Int}",          '{"日本語": 1}',               '{"é": 2, "日本語": 3}',            '{"日本語": 3, "é": 2}',            "1 2", "keys past ASCII"],
+]

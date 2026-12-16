@@ -55,3 +55,4 @@ Text: the `String` type ([2.1](../../../docs/spec/02-types/01-built-in-types.md)
 | [string.view](view/README.md) | 10 | 1 | 0 | 7 |
 | [string.words](words/README.md) | 10 | 1 | 0 | 7 |
 | [inputs-a-char-for-the-part.cases.toml](inputs-a-char-for-the-part.cases.toml) | inputs | positive, 9 rows | `index_of`, `last_index_of` and `count` given a `Char` |
+| [inputs-one-letter-text-for-a-char.cases.toml](inputs-one-letter-text-for-a-char.cases.toml) | inputs | positive, 3 rows | text of one letter as the fill of `pad_left` and `pad_right` |

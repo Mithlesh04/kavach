@@ -1,0 +1,19 @@
+// Item: dict.merge
+// Category: edges
+// About: The merged dict has no limit, though both dicts it is made from are full.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.is_full, dict.len
+// expect output: true true false
+// expect output: 4
+
+fn main() {
+    const a: {String: Int}<max: 2> = {"a": 1, "b": 2}
+    const b: {String: Int}<max: 1> = {"c": 3}
+    let all = a.merge(b)
+    print(a.is_full(), b.is_full(), all.is_full())
+    all["d"] = 4
+    print(all.len())
+}

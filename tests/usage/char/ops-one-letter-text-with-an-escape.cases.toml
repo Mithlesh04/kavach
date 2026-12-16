@@ -1,0 +1,24 @@
+schema = 1
+item = "char"
+category = "ops"
+about = "One character in backticks, {what}, is a Char beside a Char, as nothing is filled in."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "template, string.chars, list.count"
+template = '''
+fn main() {
+    const text = `a\tb\tc\nd \u{1F642} \{ \\`
+    print(text.chars().count(c => c == {letter}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "letter", "what", "shown"]
+rows = [
+  ["a-tab",             '`\t`',         "a tab",                         "2"],
+  ["a-line-break",      '`\n`',         "a line break",                  "1"],
+  ["a-brace",           '`\{`',         "an opening brace",              "1"],
+  ["a-backslash",       '`\\`',         "a backslash",                   "1"],
+  ["by-its-number",     '`\u{1F642}`',  "a smiling face by its number",  "1"],
+  ["the-emoji-itself",  '`🙂`',         "a smiling face as it is",       "1"],
+]

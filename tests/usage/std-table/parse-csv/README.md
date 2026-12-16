@@ -17,6 +17,7 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | the row `parse-csv`: on a table kept in a module constant |
 | [mix-filtered-in-a-loop.cases.toml](../mix-filtered-in-a-loop.cases.toml) | mix | positive, 1 row | the row `parse-csv`: on the rows a `filter` kept in a `for` loop, an `if` for none |
 | [edges.cases.toml](../edges.cases.toml) | edges | positive, 4 rows | the rows `parse-csv-header-only`, `parse-csv-crlf-endings`, `parse-csv-columns-in-another-order`, `parse-csv-quoted-separator`: at an edge: no rows, one row, the ends, ten and eleven rows printed |
+| [edges-json-names.cases.toml](edges-json-names.cases.toml) | edges | positive, 2 rows | fields with JSON names: a column left out takes the default, the field's own name is unknown |
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, 1 row | the row `parse-csv`: refused when compiling, with its fix |
 | [fails-csv-errors.cases.toml](../fails-csv-errors.cases.toml) | fails | positive, 6 rows | the rows `syntax-more-cells`, `missing-column`, `unknown-column`, `value-not-a-number`, `value-empty-cell`, `quote-left-open`: CSV text that doesn't fit gives each `CsvError` |
 | [recipes-monthly-totals-from-a-report](recipes-monthly-totals-from-a-report.kav) | recipes | positive | a CSV report read, summed by month, pivoted and printed |

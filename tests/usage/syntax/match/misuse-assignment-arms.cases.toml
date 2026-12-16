@@ -1,0 +1,79 @@
+schema = 1
+item = "match"
+category = "misuse"
+about = "An assignment in an arm is refused when {why}."
+spec = "4.3, 1.4, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "let, const"
+template = '''
+fn main() {
+    let total = 1
+    {wrong}
+    print(total)
+}
+'''
+fix = '''
+fn main() {
+    let total = 1
+    {right}
+    print(total)
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "wrong", "right"]
+rows = [
+  ["the-value-is-kept", "the match's value is kept in a constant: the arm gives none", '''const size = match total {
+        1 => 10
+        n => total = n      // error: no-value
+    }
+    print(size)''', '''const size = match total {
+        1 => 10
+        n => {
+            total = n
+            0
+        }
+    }
+    print(size)'''],
+  ["the-value-is-an-argument", "the match is an argument of a call", '''print(match total {
+        1 => "one"
+        _ => total = 0      // error: no-value
+    })''', '''print(match total {
+        1 => "one"
+        _ => "more"
+    })'''],
+  ["a-constant", "it changes a constant", '''const limit = 5
+    match total {
+        1 => limit = 10      // error: cannot-change
+        _ => {}
+    }
+    print(limit)''', '''let limit = 5
+    match total {
+        1 => limit = 10
+        _ => {}
+    }
+    print(limit)'''],
+  ["the-name-the-arm-binds", "it changes the name its own pattern binds, which is a const", '''match total {
+        1 => {}
+        n => n = 2      // error: cannot-change
+    }''', '''match total {
+        1 => {}
+        n => total = n + 2
+    }'''],
+  ["a-value-of-another-type", "the value is of another type than the variable", '''match total {
+        1 => total = "one"      // error: type-mismatch
+        _ => {}
+    }''', '''match total {
+        1 => total = 100
+        _ => {}
+    }'''],
+  ["a-name-not-declared", "the variable was never declared: an arm's assignment doesn't make one", '''match total {
+        1 => found = true      // error: unknown-name
+        _ => {}
+    }''', '''let found = false
+    match total {
+        1 => found = true
+        _ => {}
+    }
+    print(found)'''],
+]

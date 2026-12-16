@@ -30,6 +30,7 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-strict-not-equal](misuse-strict-not-equal.kav) | misuse | negative | `!==` is not Kavach: `!=` already compares values by their contents |
 | [misuse-generic-type-given-a-function](misuse-generic-type-given-a-function.kav) | misuse | negative | A generic type whose method compares its `K` can't be made with a `K` holding a function. |
 | [misuse-generic-type-written-in-a-parameter](misuse-generic-type-written-in-a-parameter.kav) | misuse | negative | The same type written with a `T` holding a function, in a parameter, is refused too. |
+| [misuse-a-chain-of-masks](misuse-a-chain-of-masks.kav) | misuse | negative | A type's own `<` may give a list of Bools, and such a pair can't be in a chain: each pair is compared on its own. |
 | [recipes-valid-port](recipes-valid-port.kav) | recipes | positive | A chained comparison checks that a port number is between 1 and 65535. |
 | [recipes-sort-by-age-then-name](recipes-sort-by-age-then-name.kav) | recipes | positive | people sorted by age, then name |
 | [recipes-is-a-version-newer](recipes-is-a-version-newer.kav) | recipes | positive | versions compared as lists |

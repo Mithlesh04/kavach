@@ -1,0 +1,34 @@
+schema = 1
+item = "char"
+category = "literals"
+about = "Where a Char is expected, {say} is refused."
+spec = "2.1, 1.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn shown(c: Char) -> String {
+    String(c)
+}
+
+fn main() {
+    const name = "h"
+    print(name)
+    print(shown({text}))      // error: type-mismatch
+}
+'''
+expect_compile_error = true
+columns = ["case", "text", "say"]
+rows = [
+  ["two-letters",              '"ho"',             "text of two letters"],
+  ["empty-text",               '""',               "empty text"],
+  ["an-accent-of-its-own",     '"é"',     "an e followed by a combining accent, which looks like one letter and is two characters"],
+  ["two-characters-by-number", '`e\u{301}`',       "the same two characters written by one's number"],
+  ["a-family",                 '"👨‍👩‍👧"', "an emoji of a family, which is five characters"],
+  ["a-flag",                   '"🇫🇷"', "a flag, which is two characters"],
+  ["a-heart-with-a-style",     '"❤️"',  "a heart followed by the character that asks for its colored form"],
+  ["a-name-that-holds-one",    "name",             "a String constant that holds one letter"],
+  ["a-methods-result",         '"H".lower()',      "the result of a String's method, though it has one letter"],
+  ["two-texts-joined",         '"h" + ""',         "two texts joined, though the result has one letter"],
+  ["a-filled-template",        "`{name}`",         "a template with a value filled in, though it has one letter"],
+  ["a-converted-number",       "String(7)",        "a number made text, though it has one digit"],
+]

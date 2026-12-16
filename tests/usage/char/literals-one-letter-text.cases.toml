@@ -1,0 +1,86 @@
+schema = 1
+item = "char"
+category = "literals"
+about = "Text of one letter is a Char {where}."
+spec = "2.1, 1.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-typed-constant", "where a constant's type is written", "1.4", "const", "", '''const grade: Char = "A"
+    print([grade])''', "['A']"],
+  ["a-variable-given-another", "where a Char variable gets a new value", "1.4", "let", "", '''let grade = 'B'
+    print([grade])
+    grade = "A"
+    print([grade])''', "['B']\n['A']"],
+  ["a-named-argument", "as an argument given by name", "3.2", "named-arguments", '''fn line(width: Int, mark: Char = "-") -> String {
+    "".pad_left(width, mark)
+}
+
+''', '''print(line(3), line(3, mark: "="), line(2, "#"))''', "--- === ##"],
+  ["an-optional-parameter", "where a Char? goes", "2.7", "optional, if let", '''fn shown(sep: Char?) -> String {
+    if let s = sep { `[{s}]` } else { "none" }
+}
+
+''', '''print(shown(";"), shown(none))''', "[;] none"],
+  ["a-return", "where a function that gives a Char returns", "3.1", "return", '''fn sign(n: Int) -> Char {
+    if n < 0 {
+        return "-"
+    }
+    "+"
+}
+
+''', '''print([sign(-4), sign(4)])''', "['-', '+']"],
+  ["a-match-arms-value", "as the value of a match's arm", "4.3", "match", '''fn arrow(turn: String) -> Char {
+    match turn {
+        "left" => "←"
+        "right" => "→"
+        _ => "↑"
+    }
+}
+
+''', '''print([arrow("left"), arrow("on")])''', "['←', '↑']"],
+  ["a-default-after-none", "on the right of ?? after a Char?", "2.7", "operator.default, list.get", "", '''const letters = "ab".chars()
+    print([letters.get(1) ?? "?", letters.get(9) ?? "?"])''', "['b', '?']"],
+  ["a-tuples-part", "as a part of a typed tuple", "2.3", "tuple", "", '''const cell: (Char, Int) = ("c", 4)
+    print(cell)''', "('c', 4)"],
+  ["a-set", "as a value of a Set<Char>", "2.2", "set, set.add, set.contains", "", '''let seen: Set<Char> = Set.of("a", "b", "a")
+    seen.add("c")
+    print(seen, seen.contains("b"))''', "Set.of('a', 'b', 'c') true"],
+  ["a-dicts-key", "as a key of a {Char: Int}, written, set and read", "2.2", "dict, dict.index, dict.contains_key", "", '''let points: {Char: Int} = {"q": 10}
+    points["z"] = 8
+    print(points, points["q"] ?? 0, points.contains_key("x"))''', "{'q': 10, 'z': 8} 10 false"],
+  ["a-dicts-value", "as a value of a {String: Char}", "2.2", "dict", "", '''const marks: {String: Char} = {"Anna": "A", "Liam": "B"}
+    print(marks)''', '''{"Anna": 'A', "Liam": 'B'}'''],
+  ["a-list-in-a-list", "inside a list of lists of Chars, however deep", "2.2", "list", "", '''const board: [[Char]] = [["x", "o"], ["o", "x"]]
+    print(board)''', "[['x', 'o'], ['o', 'x']]"],
+  ["pushed-and-set", "where push, insert and an item take a Char", "2.2", "list.push, list.insert", "", '''let row = ['a', 'b']
+    row.push("c")
+    row.insert(0, "_")
+    row[1] = "A"
+    print(row)''', "['_', 'A', 'b', 'c']"],
+  ["a-unions-payload", "as what a union's variant holds", "2.6", "union", '''type Key = Letter(c: Char) | Enter
+
+''', '''print([Key.Letter(c: "q"), Key.Letter(c: `w`), Key.Enter])''', "[Letter(c: 'q'), Letter(c: 'w'), Enter]"],
+  ["a-record-with-with", "as a record's field, made and changed with `with`", "2.4", "record, with", '''type Player {
+    name: String
+    mark: Char
+}
+
+''', '''const anna = Player(name: "A", mark: "x")
+    print(anna with { mark: "o" })''', '''Player(name: "A", mark: 'o')'''],
+  ["a-lambdas-result", "as what a lambda with a Char result gives", "3.4", "function-values", "", '''const mask: fn(Char) -> Char = _ => "*"
+    print("pin7".chars().map(mask))''', "['*', '*', '*', '*']"],
+  ["a-generic-bound-to-char", "where a generic's other argument is a Char", "2.9", "generics", '''fn count_of<T>(items: [T], wanted: T) -> Int {
+    items.count(i => i == wanted)
+}
+
+''', '''print(count_of("banana".chars(), "a"))''', "3"],
+]

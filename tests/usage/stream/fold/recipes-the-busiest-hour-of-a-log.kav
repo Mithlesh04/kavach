@@ -1,0 +1,31 @@
+// Item: stream.fold
+// Category: recipes
+// About: A log is read line by line, and fold keeps the requests of each hour, so no more than the counts is held in memory.
+// Spec: 2.22, 14.2, 14.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.lines, std.fs.write_text, dict, list.max_by
+// Needs: files
+// expect output: hour 09: 2 requests
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    try fs.write_text("web.log", `
+        08:59 /menu
+        09:10 /menu
+        09:40 /order
+        10:05 /menu
+        `)
+    const none_yet: {String: Int} = {:}
+    const hours = try fs.lines("web.log").fold(none_yet, (seen, line) => {
+        let next = seen
+        const hour = line[:2]
+        next[hour] = (next[hour] ?? 0) + 1
+        next
+    })
+    if let (hour, count) = hours.to_list().max_by(h => h.1) {
+        print(`hour {hour}: {count} requests`)
+    }
+}

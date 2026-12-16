@@ -1,0 +1,14 @@
+// Item: set.union
+// Category: basic
+// About: union gives the tags that are on either of two posts, each once.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("travel", "food", "music")
+
+fn main() {
+    const first = Set.of("travel", "food")
+    const second = Set.of("food", "music")
+    print(first.union(second))
+}

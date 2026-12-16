@@ -1,0 +1,24 @@
+schema = 1
+item = "list.fold"
+category = "nest"
+about = "fold stands {where}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const rows: [[Int]] = [[1, 2], [3], []]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "body", "out"]
+rows = [
+  ["in-a-folds-function", "inside another fold's function", "3.3", "lambda", '''print(rows.fold(1, (all, row) => all * row.fold(1, (product, n) => product * n)))''', "6"],
+  ["as-a-folds-start", "as another fold's start", "3.10", "lambda", '''print(rows[0].fold(rows[1].fold(0, (sum, n) => sum + n), (sum, n) => sum * 10 + n))''', "312"],
+  ["in-a-condition", "in an if's condition", "4.1", "if", '''if rows.fold(0, (n, row) => n + row.len()) == 3 {
+        print("three numbers")
+    }''', "three numbers"],
+  ["in-a-template", "in a template", "1.7", "template", '''print(`{rows[0].fold("", (text, n) => text + String(n))}!`)''', "12!"],
+]

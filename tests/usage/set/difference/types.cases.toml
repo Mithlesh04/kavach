@@ -1,0 +1,18 @@
+schema = 1
+item = "set.difference"
+category = "types"
+about = "Of two values of {type}, the difference with a set that holds one leaves the other, {shown}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "set.len, set.to_list"
+template = '''
+fn main() {
+    const a: Set<{type}> = Set.of({other}, {sample})
+    const b: Set<{type}> = Set.of({other})
+    const rest = a.difference(b)
+    print(rest.len(), rest.to_list()[0])
+}
+'''
+expect_output = ["1 {shown}"]
+rows_from = "values"

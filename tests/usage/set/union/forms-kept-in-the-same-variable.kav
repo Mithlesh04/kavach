@@ -1,0 +1,19 @@
+// Item: set.union
+// Category: forms
+// About: union changes neither set: to add a whole set to a variable, give the variable the result.
+// Spec: 14.2, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// expect output: Set.of("anna")
+// expect output: Set.of("anna", "liam", "omar")
+
+fn main() {
+    let invited = Set.of("anna")
+    const late = Set.of("liam", "omar")
+    const all = invited.union(late)
+    print(invited)
+    invited = all
+    print(invited)
+}

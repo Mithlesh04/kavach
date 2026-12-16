@@ -1,0 +1,58 @@
+schema = 1
+item = "for"
+category = "places"
+about = "A for with a list or record pattern runs {where}."
+spec = "4.4, 1.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["in-a-list-literal", "inside a list literal", "2.2", "record, list", '''type Item {
+    name: String
+    price: Int
+}
+
+''', '''const items = [Item(name: "soda", price: 3), Item(name: "cake", price: 6)]
+    print([for {name, price} in items { if price > 4 { name } }])''', '["cake"]'],
+  ["with-a-label", "under a label, whose outer loop the inner one goes on with", "4.6", "list, continue", "", '''rows: for [name = "", ...marks] in [["Anna", "9", "x"], ["Omar", "8"]] {
+        for mark in marks {
+            if mark == "x" {
+                continue rows
+            }
+        }
+        print(name)
+    }''', "Omar"],
+  ["in-a-function-that-returns", "in a function that returns from it", "3.1", "dict, return, string.split", '''fn find(lines: [String], wanted: String) -> String? {
+    for [key = "", value = ""] in lines.map(l => l.split("=")) {
+        if key == wanted {
+            return value
+        }
+    }
+    none
+}
+
+''', '''const lines = ["host=web1", "port=80"]
+    print(find(lines, "port"), find(lines, "user"))''', "80 none"],
+  ["in-a-lambda", "in a lambda's block", "3.3", "list.map", "", '''const tables = [[[1, 2], [3, 4]], [[5, 6]]]
+    print(tables.map(rows => {
+        let sum = 0
+        for [a = 0, b = 0] in rows {
+            sum += a * b
+        }
+        sum
+    }))''', "[14, 30]"],
+  ["over-a-streams-items", "over the items of a stream, read one at a time", "2.22", "stream.map, string.split", '''fn show(lines: Stream<String>) {
+    for [name = "?", age = "?"] in lines.map(l => l.split(" ")) {
+        print(`{name} is {age}`)
+    }
+}
+
+''', '''show(["Anna 31", "Liam"])''', "Anna is 31\nLiam is ?"],
+]

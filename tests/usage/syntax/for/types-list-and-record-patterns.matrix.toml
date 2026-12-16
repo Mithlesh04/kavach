@@ -1,0 +1,62 @@
+schema = 1
+item = "for"
+category = "types"
+about = "A for takes a {elem.type} out of {form.what}."
+spec = "4.4, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, list, record, dict, tuple"
+strength = "pairwise"
+template = '''
+{form.top}fn main() {
+    {bind} rows: [{form.row}] = [{form.item}]
+    for {form.pattern} in rows {
+        print(value)
+    }
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+bind = ["const", "let"]
+
+[[axes.form]]
+name = "a-list"
+what = "a list, by its place"
+top = ""
+row = "[{elem.type}]"
+item = "[{elem.other}, {elem.sample}]"
+pattern = "[_, value = {elem.other}]"
+
+[[axes.form]]
+name = "a-default"
+what = "a default, as the list is empty"
+top = ""
+row = "[{elem.type}]"
+item = "[]"
+pattern = "[value = {elem.sample}]"
+
+[[axes.form]]
+name = "a-record"
+what = "a record, by its field"
+top = "type Held {\n    value: {elem.type}\n}\n\n"
+row = "Held"
+item = "Held(value: {elem.sample})"
+pattern = "{{value}}"
+
+[[axes.form]]
+name = "a-dict"
+what = "a dict, by its key"
+top = ""
+row = "Dict<String, {elem.type}>"
+item = "{{\"value\": {elem.sample}}}"
+pattern = "{{value = {elem.other}}}"
+
+[[axes.form]]
+name = "a-list-in-a-tuple"
+what = "a list in a tuple"
+top = ""
+row = "(Int, [{elem.type}])"
+item = "(1, [{elem.sample}])"
+pattern = "(_, [value = {elem.other}])"

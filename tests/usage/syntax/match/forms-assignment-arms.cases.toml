@@ -1,0 +1,42 @@
+schema = 1
+item = "match"
+category = "forms"
+about = "An arm may run an assignment with no braces: `0 => {line}` on {start} leaves {out}."
+spec = "4.3, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "operator.compound-assignment, let"
+template = '''
+fn apply(step: Int) -> {type} {
+    let value: {type} = {start}
+    match step {
+        0 => {line}
+        _ => {}
+    }
+    value
+}
+
+fn main() {
+    print(apply(0))
+    print(apply(1))
+}
+'''
+expect_output = ["{out}", "{shown}"]
+columns = ["case", "type", "start", "shown", "line", "out"]
+rows = [
+  ["set",           "Int",     "20",      "20",     "value = 7",           "7"],
+  ["add",           "Int",     "20",      "20",     "value += 3",          "23"],
+  ["take-away",     "Int",     "20",      "20",     "value -= 3",          "17"],
+  ["times",         "Int",     "20",      "20",     "value *= 3",          "60"],
+  ["divide",        "Int",     "20",      "20",     "value /= 3",          "6"],
+  ["remainder",     "Int",     "20",      "20",     "value %= 3",          "2"],
+  ["power",         "Int",     "20",      "20",     "value **= 2",         "400"],
+  ["bits-and",      "Int",     "20",      "20",     "value &= 6",          "4"],
+  ["bits-or",       "Int",     "20",      "20",     "value |= 3",          "23"],
+  ["bits-xor",      "Int",     "20",      "20",     "value ^= 6",          "18"],
+  ["shift-left",    "Int",     "20",      "20",     "value <<= 2",         "80"],
+  ["shift-right",   "Int",     "20",      "20",     "value >>= 2",         "5"],
+  ["join-text",     "String",  '"tea"',   "tea",    'value += " cup"',     "tea cup"],
+  ["join-lists",    "[Int]",   "[1]",     "[1]",    "value += [2, 3]",     "[1, 2, 3]"],
+  ["a-longer-value", "Int",    "20",      "20",     "value = (value + 1) * 2 - step", "42"],
+]

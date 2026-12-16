@@ -1,0 +1,31 @@
+schema = 1
+item = "decimal.text"
+category = "edges"
+about = "The Decimal {value} with text({args}) is {out}: {why}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: Decimal = {value}
+    print(amount.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "value", "args", "out", "why"]
+rows = [
+  ["half-up",                  "2.345",      "places: 2",                  "2.35",          "a half goes away from zero"],
+  ["negative-half",            "-2.345",     "places: 2",                  "-2.35",         "a negative half goes away from zero too"],
+  ["just-below-a-half",        "2.3449999",  "places: 2",                  "2.34",          "less than a half is dropped"],
+  ["a-half-a-float-cant-hold", "1.005",      "places: 2",                  "1.01",          "a Decimal holds 1.005 exactly, so it is a half"],
+  ["rounds-up-to-a-new-mark",  "999999.995", 'places: 2, thousands: ","',  "1,000,000.00",  "the marks are placed after rounding"],
+  ["negative-to-a-new-mark",   "-999.5",     'places: 0, thousands: ","',  "-1,000",        "rounding brings a fourth digit"],
+  ["half-to-whole",            "0.5",        "places: 0",                  "1",             "with no places there is no point"],
+  ["below-half-to-zero",       "0.49",       "places: 0",                  "0",             "less than a half goes to zero"],
+  ["negative-to-zero",         "-0.004",     "places: 2",                  "0.00",          "a number that comes out as zero has no minus sign"],
+  ["negative-not-to-zero",     "-0.005",     "places: 2",                  "-0.01",         "a half is rounded away from zero, so the sign stays"],
+  ["zero-with-places",         "0",          "places: 3",                  "0.000",         "zeros are added after the point"],
+  ["keeps-its-scale",          "499.00",     "",                           "499.00",        "without places the digits of String(x) stay"],
+  ["no-marks-after-the-point", "1234.567891", 'thousands: ","',            "1,234.567891",  "the mark goes only before the point"],
+  ["past-38-digits",           "12345678901234567890123456789012345678901.25", 'places: 1, thousands: ","', "12,345,678,901,234,567,890,123,456,789,012,345,678,901.3", "every digit is kept"],
+]

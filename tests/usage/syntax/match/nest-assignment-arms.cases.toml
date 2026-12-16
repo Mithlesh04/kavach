@@ -1,0 +1,55 @@
+schema = 1
+item = "match"
+category = "nest"
+about = "A match whose arms run assignments stands {where}."
+spec = "4.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    let count = 0
+    let words = 0
+    {body}
+    print(count, words)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "body", "out"]
+rows = [
+  ["in-an-arms-block", "in the block of another match's arm", "2.3", "tuple, for", '''for pair in [(1, "a"), (2, "b"), (1, "b")] {
+        match pair.0 {
+            1 => {
+                match pair.1 {
+                    "a" => count += 10
+                    _ => words += 1
+                }
+            }
+            _ => count += 1
+        }
+    }''', "11 1"],
+  ["in-an-if", "in an if's branches", "4.1", "if, for", '''for n in 1..=4 {
+        if n > 2 {
+            match n { 3 => count = 30, _ => words = n }
+        } else {
+            count += n
+        }
+    }''', "30 4"],
+  ["in-a-lambdas-block", "in a lambda's block, changing the lambda's own variable", "3.3", "lambda, list.map", '''const sizes = ["s", "m", "xl"].map(size => {
+        let cm = 0
+        match size {
+            "s" => cm = 90
+            "m" => cm = 100
+            _ => cm = 120
+        }
+        cm
+    })
+    count = sizes.sum(s => s)
+    words = sizes.len()''', "310 3"],
+  ["a-match-as-the-value", "with another match as an assignment's value", "4.3", "for", '''for n in [1, 2, 3] {
+        match n {
+            1 => count += 1
+            _ => count += match n { 2 => 20, _ => 300 }
+        }
+    }''', "321 0"],
+]

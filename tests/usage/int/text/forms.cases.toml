@@ -1,0 +1,25 @@
+schema = 1
+item = "int.text"
+category = "forms"
+about = "text on a whole number, {how}, gives {out}."
+spec = "14.2, 3.2, 3.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const users = 2500000
+    print(users.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "args", "how", "out"]
+rows = [
+  ["neither",          "",                              "with neither argument",                    "2500000"],
+  ["places",           "places: 2",                     "with only its places",                     "2500000.00"],
+  ["thousands",        'thousands: ","',                "with only its thousands mark",             "2,500,000"],
+  ["both",             'places: 1, thousands: ","',     "with both arguments by name",              "2,500,000.0"],
+  ["both-other-order", 'thousands: ",", places: 1',     "with the two names in the other order",    "2,500,000.0"],
+  ["by-place",         "1",                             "with its places given by place",           "2500000.0"],
+  ["both-by-place",    '1, ","',                        "with both arguments by place",             "2,500,000.0"],
+  ["place-then-name",  '1, thousands: ","',             "with one by place and one by name",        "2,500,000.0"],
+]

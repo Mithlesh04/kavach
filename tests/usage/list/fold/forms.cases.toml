@@ -1,0 +1,32 @@
+schema = 1
+item = "list.fold"
+category = "forms"
+about = "fold is given {what}."
+spec = "14.2, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    const words = ["red", "green", "blue"]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "uses", "top", "body", "out"]
+rows = [
+  ["a-lambda-with-a-block", "a lambda with a block, whose last line is the next value", "lambda, if", "", '''const line = words.fold("", (so_far, word) => {
+        const sep = if so_far == "" { "" } else { "+" }
+        so_far + sep + word
+    })
+    print(line)''', "red+green+blue"],
+  ["a-lambda-with-written-types", "a lambda whose parameters' types are written", "lambda", "", '''print(words.fold(0, (total: Int, word: String) => total + word.len()))''', "12"],
+  ["a-named-function", "a function by its name", "function-values", '''fn longer(best: String, word: String) -> String {
+    if word.len() > best.len() { word } else { best }
+}
+
+''', '''print(words.fold("", longer))''', "green"],
+  ["a-lambda-held-in-a-constant", "a lambda a constant holds", "lambda, const", "", '''const count = (n: Int, _word: String) => n + 1
+    print(words.fold(0, count))''', "3"],
+  ["an-item-it-doesnt-read", "a lambda that skips the item with `_`", "lambda", "", '''print(words.fold("", (bars, _) => bars + "|"))''', "|||"],
+]

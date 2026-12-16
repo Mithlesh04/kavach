@@ -1,0 +1,18 @@
+schema = 1
+item = "set.union"
+category = "types"
+about = "The union of two sets of {type} with one value in both holds two values, the first set's first."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "set.len, set.to_list"
+template = '''
+fn main() {
+    const a: Set<{type}> = Set.of({sample})
+    const b: Set<{type}> = Set.of({other}, {sample})
+    const both = a.union(b)
+    print(both.len(), both.to_list()[0])
+}
+'''
+expect_output = ["2 {shown}"]
+rows_from = "values"

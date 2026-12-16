@@ -1,0 +1,21 @@
+// Item: bigint.text
+// Category: misuse
+// About: The thousands mark is text, so a Char held in a constant doesn't fit it: String(mark) makes it text.
+// Spec: 14.2, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: char
+// Fix:
+//     fn main() {
+//         const mark = ','
+//         const count: BigInt = 100000000000000000000
+//         print(count.text(thousands: String(mark)))
+//     }
+// expect compile error
+
+fn main() {
+    const mark = ','
+    const count: BigInt = 100000000000000000000
+    print(count.text(thousands: mark))      // error: type-mismatch
+}

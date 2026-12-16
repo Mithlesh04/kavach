@@ -1,0 +1,51 @@
+schema = 1
+item = "int.text"
+category = "places"
+about = "text runs {where}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-module-constant", "in a module constant", "1.13", "module-constant", '''const budget = 1500000
+const shown = budget.text(thousands: ",")
+
+''', '''print(shown)''', "1,500,000"],
+  ["a-for-loop", "in each round of a loop", "4.4", "for", "", '''for n in [999, 1000] {
+        print(n.text(thousands: ","))
+    }''', "999\n1,000"],
+  ["a-records-method", "in a method, on a field", "2.5", "record.methods", '''type Lake {
+    name: String
+    depth: Int
+
+    fn line(self) -> String {
+        `{self.name}: {self.depth.text(thousands: " ")} m`
+    }
+}
+
+''', '''print(Lake(name: "Baikal", depth: 1642).line())''', "Baikal: 1 642 m"],
+  ["a-spawned-task", "in a spawned task", "9.1, 5.3", "spawn, task.wait, catch", '''fn label(seats: Int) -> String {
+    seats.text(thousands: ",") + " seats"
+}
+
+''', '''const job = spawn label(81365)
+    print(job.wait() catch "failed")''', "81,365 seats"],
+  ["a-match-arm", "in the arms of a match", "4.3", "match", "", '''const left = 12000
+    print(match left {
+        0 => "sold out"
+        n if n < 1000 => n.text()
+        n => n.text(thousands: ",")
+    })''', "12,000"],
+  ["a-default-argument", "in a parameter's default, on the parameter before it", "3.2", "named-arguments", '''fn row(count: Int, shown: String = count.text(thousands: ",")) -> String {
+    `[{shown}]`
+}
+
+''', '''print(row(4500), row(4500, shown: "many"))''', "[4,500] [many]"],
+]

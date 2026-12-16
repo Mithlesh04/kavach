@@ -1,0 +1,21 @@
+schema = 1
+item = "{func}"
+category = "inputs"
+about = "{what}: text of one letter written there is a Char."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "char"
+template = '''
+fn main() {
+    const code = "7"
+    print(code.{call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "what", "out"]
+rows = [
+  ["pad-left-by-name",    "string.pad_left",  'pad_left(4, fill: "·")',     "pad_left's fill given by name", "···7"],
+  ["pad-right",           "string.pad_right", 'pad_right(3, "!")',          "pad_right's fill",              "7!!"],
+  ["pad-right-by-name",   "string.pad_right", 'pad_right(2, fill: "日")',   "pad_right's fill past ASCII",   "7日"],
+]

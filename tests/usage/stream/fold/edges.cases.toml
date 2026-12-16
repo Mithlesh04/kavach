@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.fold"
+category = "edges"
+about = "fold over a stream of {what} gives {out}."
+spec = "2.22, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn digits(numbers: Stream<Int>) -> Int {
+    numbers.fold(7, (so_far, n) => so_far * 10 + n)
+}
+
+fn main() {
+    print(digits({source}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "source", "uses", "what", "out"]
+rows = [
+  ["no-items",        "[]",                                        "list",        "no items, its start,",              "7"],
+  ["one-item",        "[3]",                                       "list",        "one item",                          "73"],
+  ["a-range",         "1..=4",                                     "operator.range", "a range's numbers, in order,",   "71234"],
+  ["a-kept-none",     "[1, 2].filter(n => n > 2)",                 "list.filter", "a filtered list with no items left", "7"],
+]

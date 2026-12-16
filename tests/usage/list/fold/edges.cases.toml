@@ -1,0 +1,31 @@
+schema = 1
+item = "list.fold"
+category = "edges"
+about = "fold over {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "body", "out"]
+rows = [
+  ["its-order", "a list goes from the first item to the last, so taking away gives 10 - 1 - 2 - 3", "1.8", "print([1, 2, 3].fold(10, (left, n) => left - n))", "4"],
+  ["one-item", "a list of one calls the function once", "1.8", "print([7].fold(1, (so_far, n) => so_far * 10 + n))", "17"],
+  ["empty-never-calls-it", "an empty list gives its start and never calls the function", "4.1", '''const none_yet: [Int] = []
+    print(none_yet.fold(5, (so_far, n) => {
+        print("called")
+        so_far + n
+    }))''', "5"],
+  ["floats-in-order", "floats adds them in order, each step rounded, where sum adds exactly", "2.1", '''const readings = [1e20, 1.0, -1e20]
+    print(readings.fold(0.0, (total, r) => total + r), readings.sum(r => r))''', "0.0 1.0"],
+  ["up-to-the-largest-int", "numbers that add up to exactly the largest Int", "2.1", "print([9223372036854775800, 7].fold(0, (sum, n) => sum + n))", "9223372036854775807"],
+  ["a-hundred-thousand-items", "a hundred thousand items, with a list as what came so far", "6.1", '''const none_yet: [Int] = []
+    const kept = (0..100_000).to_list().fold(none_yet, (so_far, n) => if n % 25_000 == 0 { so_far + [n] } else { so_far })
+    print(kept)''', "[0, 25000, 50000, 75000]"],
+  ["the-list-stays", "a list leaves the list as it was", "6.1", '''const words = ["b", "a"]
+    print(words.fold("", (all, w) => w + all), words)''', 'ab ["b", "a"]'],
+]

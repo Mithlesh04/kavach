@@ -1,0 +1,18 @@
+// Item: float.text
+// Category: edges
+// About: With places, the largest Float is written with all its 309 digits and no exponent, and the smallest one above zero is 0.000.
+// Spec: 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, string.starts_with
+// expect output: 309 true
+// expect output: 0.000
+
+fn main() {
+    const most = 1.7976931348623157e308
+    const shown = most.text(places: 0)
+    print(shown.len(), shown.starts_with("17976931348623157"))
+    const least = 5e-324
+    print(least.text(places: 3))
+}

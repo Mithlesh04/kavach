@@ -1,0 +1,16 @@
+// Item: float.text
+// Category: fails
+// About: Places worked out while running past 1,000,000 break text's contract, so the call panics.
+// Spec: 14.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn places_for(digits: Int) -> Int {
+    digits * 1000 + 1
+}
+
+fn main() {
+    print(0.5.text(places: places_for(1000)))
+}

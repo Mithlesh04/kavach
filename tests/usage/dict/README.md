@@ -37,6 +37,7 @@ The dimension files are at the top; each method has a folder.
 | [keys/](keys/README.md) | method | 18 cases | `dict.keys` |
 | [len/](len/README.md) | method | 20 cases | `dict.len` |
 | [map-values/](map-values/README.md) | method | 19 cases | `dict.map_values` |
+| [merge/](merge/README.md) | method | 71 cases | the keys of both dicts, the second one's values winning |
 | [remove/](remove/README.md) | method | 17 cases | `dict.remove` |
 | [to-list/](to-list/README.md) | method | 14 cases | `dict.to_list` |
 | [values/](values/README.md) | method | 16 cases | `dict.values` |

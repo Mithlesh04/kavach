@@ -1,0 +1,17 @@
+// Item: set.difference
+// Category: chain
+// About: The two differences of two sets hold other values, and joined they are the values only one set has.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.union
+// expect output: Set.of(1) Set.of(4)
+// expect output: Set.of(1, 4)
+
+fn main() {
+    const a = Set.of(1, 2, 3)
+    const b = Set.of(2, 3, 4)
+    print(a.difference(b), b.difference(a))
+    print(a.difference(b).union(b.difference(a)))
+}

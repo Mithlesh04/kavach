@@ -1,0 +1,15 @@
+// Item: decimal.text
+// Category: chain
+// About: The sum of a bill's prices is written with two places and padded, in one chain.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, string.pad_left
+// expect output: [   1,250.50]
+
+fn main() {
+    const prices: [Decimal] = [1200, 49.5, 1]
+    const total = prices.sum(p => p).text(places: 2, thousands: ",").pad_left(11)
+    print(`[{total}]`)
+}

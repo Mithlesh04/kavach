@@ -54,6 +54,7 @@ The dimension files are at the top; each method has a folder.
 | [find-last-index/](find-last-index/README.md) | method | 16 cases | `list.find_last_index` |
 | [first/](first/README.md) | method | 16 cases | `list.first` |
 | [flat-map/](flat-map/README.md) | method | 13 cases | `list.flat_map` |
+| [fold/](fold/README.md) | method | 61 cases | one value made from all the items |
 | [for-each/](for-each/README.md) | method | 14 cases | `list.for_each` |
 | [get/](get/README.md) | method | 19 cases | `list.get` |
 | [group-by/](group-by/README.md) | method | 16 cases | `list.group_by` |

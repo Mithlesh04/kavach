@@ -1,0 +1,30 @@
+schema = 1
+item = "std.table.parse_csv"
+category = "edges"
+about = "When a type's fields have names in JSON, {what}."
+spec = "14.34, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "record, match"
+template = '''
+use std.table
+
+type Order {
+    order_id: Int as "Order ID"
+    total: Float as "Total" = 0.5
+}
+
+fn main() {
+    match table.parse_csv<Order>({text}) {
+        ok(orders) => print(orders[0])
+        err(CsvError.Unknown(column)) => print(`unknown {{column}}`)
+        err(_) => print("another error")
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "text", "out"]
+rows = [
+  ["a-column-left-out", "a column left out still takes its field's default", "`Order ID\\n7\\n`", "Order(order_id: 7, total: 0.5)"],
+  ["the-fields-own-name", "the field's own name is a column the type doesn't have", "`Order ID,total\\n7,2.5\\n`", "unknown total"],
+]

@@ -1,0 +1,74 @@
+schema = 1
+item = "match"
+category = "mix"
+about = "Arms that run assignments work with {what}."
+spec = "4.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["guards-and-ranges", "guards and range patterns", "4.4", "for", "", '''let small = 0
+    let even = 0
+    let rest = 0
+    for n in [3, 12, 40, 41, -2] {
+        match n {
+            0..=9 => small += 1
+            k if k % 2 == 0 => even += k
+            _ => rest = n
+        }
+    }
+    print(small, even, rest)''', "1 50 41"],
+  ["ok-and-err", "the two results of a call that can fail", "5.5, 5.1", "error-type, for", '''fn read(text: String) -> Int ! ParseError {
+    try Int(text)
+}
+
+''', '''let total = 0
+    let bad: [String] = []
+    for text in ["4", "four", "6"] {
+        match read(text) {
+            ok(n) => total += n
+            err(_) => bad += [text]
+        }
+    }
+    print(total, bad)''', '10 ["four"]'],
+  ["arms-that-leave", "arms that leave the loop or skip to its next round", "4.6", "for, break, continue", "", '''let sum = 0
+    for n in [5, -1, 6, 0, 7] {
+        match n {
+            0 => break
+            k if k < 0 => continue
+            _ => sum += n
+        }
+        print(n)
+    }
+    print(sum)''', "5\n6\n11"],
+  ["a-try-in-the-value", "a value that is worked out with try", "5.2, 5.3", "try, catch, error-type", '''fn read_all(parts: [String]) -> Int ! ParseError {
+    let total = 0
+    for part in parts {
+        match part {
+            "" => total += 0
+            "ten" => total += 10
+            _ => total += try Int(part)
+        }
+    }
+    total
+}
+
+''', '''print(read_all(["ten", "", "4"]) catch -1, read_all(["ten", "?"]) catch -1)''', "14 -1"],
+  ["an-optional", "a match on an optional, whose name arm takes the value inside", "2.7", "optional, for, dict.index", "", '''const prices = {"soda": 3}
+    let total = 0
+    let missing = 0
+    for item in ["soda", "kite", "soda"] {
+        match prices[item] {
+            none => missing += 1
+            price => total += price
+        }
+    }
+    print(total, missing)''', "6 1"],
+]

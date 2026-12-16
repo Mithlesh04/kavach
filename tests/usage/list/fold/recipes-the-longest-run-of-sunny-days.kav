@@ -1,0 +1,23 @@
+// Item: list.fold
+// Category: recipes
+// About: fold keeps the run of sunny days it is in and the longest one so far, in a record.
+// Spec: 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with, int.max
+// expect output: longest run: 3 days
+
+type Runs {
+    now: Int = 0
+    best: Int = 0
+}
+
+fn main() {
+    const sunny = [true, true, false, true, true, true, false, true]
+    const runs = sunny.fold(Runs(), (so_far, day) => {
+        const now = if day { so_far.now + 1 } else { 0 }
+        Runs(now: now, best: so_far.best.max(now))
+    })
+    print(`longest run: {runs.best} days`)
+}

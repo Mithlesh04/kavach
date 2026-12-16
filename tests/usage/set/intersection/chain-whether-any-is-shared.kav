@@ -1,0 +1,16 @@
+// Item: set.intersection
+// Category: chain
+// About: is_empty after intersection says whether two sets share nothing.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.is_empty
+// expect output: true false
+
+fn main() {
+    const nuts = Set.of("almond", "hazelnut")
+    const muffin = Set.of("flour", "egg")
+    const cake = Set.of("flour", "almond")
+    print(muffin.intersection(nuts).is_empty(), cake.intersection(nuts).is_empty())
+}

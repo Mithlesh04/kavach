@@ -1,0 +1,25 @@
+schema = 1
+item = "float.text"
+category = "types"
+about = "The Float32 {value} with text({args}) is {out}: {why}."
+spec = "14.2, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading: Float32 = {value}
+    print(reading.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "value", "args", "out", "why"]
+rows = [
+  ["its-shortest-digits",   "0.1",          "",                           "0.1",          "without places the digits of String(x) stay"],
+  ["its-exact-digits",      "0.1",          "places: 10",                 "0.1000000015", "a Float32 holds a little more than 0.1"],
+  ["a-half-it-holds",       "2.5",          "places: 0",                  "3",            "a half goes away from zero"],
+  ["held-below-a-half",     "1.005",        "places: 2",                  "1.00",         "a Float32 holds a little less than 1.005"],
+  ["a-large-whole-number",  "16777216.0",   'thousands: ","',             "16,777,216.0", "the mark goes only before the point"],
+  ["its-largest",           "3.4028235e38", "places: 0",                  "340282346638528859811704183484516925440", "with places there is never an exponent"],
+  ["its-largest-no-places", "3.4028235e38", 'thousands: ","',             "3.4028235e38", "String(x) writes it with an exponent"],
+  ["infinite",              "infinity",     'places: 2, thousands: ","',  "inf",          "an infinity has no digits"],
+]

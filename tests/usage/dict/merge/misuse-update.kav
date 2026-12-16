@@ -1,0 +1,21 @@
+// Item: dict.merge
+// Category: misuse
+// About: update is another language's way to change a dict in place: the error names `a = a.merge(b)`.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// Fix:
+//     fn main() {
+//         let stock = {"soda": 3}
+//         stock = stock.merge({"tea": 2})
+//         print(stock)
+//     }
+// expect compile error
+
+fn main() {
+    let stock = {"soda": 3}
+    stock.update({"tea": 2})      // error: not-kavach
+    print(stock)
+}

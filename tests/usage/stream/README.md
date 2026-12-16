@@ -19,6 +19,7 @@
 | [map/](map/README.md) | `stream.map` | 11 | A new stream of `f(item)` |
 | [filter/](filter/README.md) | `stream.filter` | 10 | A new stream of the items that pass |
 | [flat-map/](flat-map/README.md) | `stream.flat_map` | 9 | A new stream of the items of each list `f(item)` gives |
+| [fold/](fold/README.md) | `stream.fold` | 9 | one value made from all the items |
 | [enumerate/](enumerate/README.md) | `stream.enumerate` | 9 | A new stream of `(index, item)` pairs |
 | [slice/](slice/README.md) | `stream.slice` | 13 | `s[a:b:step]`: some items, counted from the start |
 | [sum/](sum/README.md) | `stream.sum` | 12 | Adds up `f(item)` over every item |

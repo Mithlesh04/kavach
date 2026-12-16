@@ -69,6 +69,7 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [mix-while-break.cases.toml](mix-while-break.cases.toml) | mix | positive, 20 rows | a `while` raises a reading and breaks once the method's result passes a limit |
 | [mix-contract-ensure.cases.toml](mix-contract-ensure.cases.toml) | mix | positive, 23 rows | a `require` bounds the reading and an `ensure` holds for the method's result |
 | [mix-contract-checked.cases.toml](mix-contract-checked.cases.toml) | mix | positive, 5 rows | an `ensure` with `or`: each `checked_` method gives `none` or the value it stands for |
+| [misuse-bit-methods-on-a-range.cases.toml](misuse-bit-methods-on-a-range.cases.toml) | misuse | negative, 3 rows | `bit_and`, `bit_or` and `bit_not` on a range, which has no bits |
 | [mix-generic-bound.cases.toml](mix-generic-bound.cases.toml) | mix | positive, 30 rows | each operator method in a function on any `T` with its interface as the bound, on sized types |
 | [mix-checked-match.cases.toml](mix-checked-match.cases.toml) | mix | positive, 16 rows | a `match` on each `checked_` method's optional: `none`, a guard, any other value, in a `for` |
 | [mix-panic-in-loop.cases.toml](mix-panic-in-loop.cases.toml) | mix | failure, 10 rows | a `for` prints two results, then a third reading, passed in while running, makes `abs`, `neg`, `add`, `sub`, `mul` or `pow` panic |
@@ -100,6 +101,7 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [bit-and/](bit-and/README.md) | method | 11 cases | `BitAnd`'s method, `&` |
 | [bit-or/](bit-or/README.md) | method | 11 cases | `BitOr`'s method, `\|` |
 | [bit-not/](bit-not/README.md) | method | 11 cases | `BitNot`'s method, `~` |
+| [text/](text/README.md) | method | 82 cases | a number as text for people, with places and thousands marks |
 | [conformance: sized-integers-hold-their-full-range](../../conformance/02-types/sized-integers-hold-their-full-range.kav) | limits | conformance | already a conformance test, linked, not copied |
 | [conformance: integer-literals](../../conformance/01-basics/integer-literals.kav) | literals | conformance | already a conformance test, linked, not copied |
 | [conformance: negative-literals-reach-the-minimum](../../conformance/01-basics/negative-literals-reach-the-minimum.kav) | literals | conformance | already a conformance test, linked, not copied |

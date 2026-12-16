@@ -1,0 +1,24 @@
+schema = 1
+item = "int.text"
+category = "nest"
+about = "text {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const downloads = [1200, 98, 1540300]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "body", "out"]
+rows = [
+  ["in-a-template", "is written as a call inside a template, as a template has no form of its own for it", "1.7", "template", 'print(`{downloads[2].text(thousands: ",")} downloads, {downloads[1].text(places: 1)} a day`)', "1,540,300 downloads, 98.0 a day"],
+  ["in-a-map", "is the body of a lambda given to map, whose list is joined", "3.3", "list.map, list.join", 'print(downloads.map(n => n.text(thousands: ",")).join(" | "))', "1,200 | 98 | 1,540,300"],
+  ["in-a-list", "gives the items of a list, which prints them quoted", "1.11", "list", 'print([downloads[0].text(thousands: ","), downloads[1].text(places: 2)])', '["1,200", "98.00"]'],
+  ["as-an-argument", "is an argument of another method", "1.4", "string.contains", 'print("1,200 of 5,000".contains(downloads[0].text(thousands: ",")))', "true"],
+  ["in-its-own-argument", "gives the mark of another text call", "3.10", "const", '''const zero = 0
+    print(downloads[0].text(thousands: zero.text()))''', "10200"],
+]

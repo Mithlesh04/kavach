@@ -1,0 +1,18 @@
+// Item: dict.merge
+// Category: edges
+// About: 0.0 and -0.0 are one key and NaN is one key, so merge takes the second dict's values for them.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.index, dict.len, std.math.nan
+// expect output: 2 new new
+
+use std.math
+
+fn main() {
+    const a: {Float: String} = {0.0: "old", [math.nan]: "old"}
+    const b: {Float: String} = {[-0.0]: "new", [math.nan]: "new"}
+    const all = a.merge(b)
+    print(all.len(), all[0.0] ?? "-", all[math.nan] ?? "-")
+}

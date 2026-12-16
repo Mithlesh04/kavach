@@ -1,0 +1,20 @@
+// Item: set.union
+// Category: recipes
+// About: Everyone who follows a page or wrote a comment is told once, the writer left out.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.difference, for
+// expect output: tell Liam
+// expect output: tell Maria
+// expect output: tell Kenji
+
+fn main() {
+    const followers = Set.of("Liam", "Anna", "Maria")
+    const commented = Set.of("Kenji", "Liam")
+    const writer = "Anna"
+    for name in followers.union(commented).difference(Set.of(writer)) {
+        print(`tell {name}`)
+    }
+}

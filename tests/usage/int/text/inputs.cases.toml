@@ -1,0 +1,48 @@
+schema = 1
+item = "int.text"
+category = "inputs"
+about = "text takes {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["constants", "its places and its mark from constants", "1.4", "const", "", '''const digits = 1
+    const mark = "."
+    const stock = 48000
+    print(stock.text(places: digits, thousands: mark))''', "48.000.0"],
+  ["a-changed-let", "its places from a variable changed before the call", "1.4", "let", "", '''let digits = 0
+    digits += 2
+    const stock = 48000
+    print(stock.text(places: digits))''', "48000.00"],
+  ["a-calls-result", "its places from a function", "3.1", "fn, match", '''fn digits_of(currency: String) -> Int {
+    match currency {
+        "yen" => 0
+        "dinar" => 3
+        _ => 2
+    }
+}
+
+''', '''const amount = 1250
+    print(amount.text(places: digits_of("yen")), amount.text(places: digits_of("dinar")), amount.text(places: digits_of("euro")))''', "1250 1250.000 1250.00"],
+  ["a-dict-entry-with-a-default", "its mark from a dict, with ?? for a missing key", "2.7", "dict, operator.default", "", '''const marks = {"de": ".", "en": ","}
+    const stock = 48000
+    print(stock.text(thousands: marks["de"] ?? ""), stock.text(thousands: marks["fr"] ?? ""))''', "48.000 48000"],
+  ["a-mark-of-several-characters", "a mark of more than one character, as it is any text", "1.4", "const", "", '''const stock = 1048000
+    print(stock.text(thousands: ", "))''', "1, 048, 000"],
+  ["a-mark-past-ascii", "a narrow space (U+202F) as its mark", "1.7", "template", "", '''const stock = 1048000
+    const shown = stock.text(thousands: `\u{202f}`)
+    print(shown.len(), shown.bytes().len(), shown.replace(`\u{202f}`, "_"))''', "9 13 1_048_000"],
+  ["an-empty-mark", "an empty mark, which puts nothing, as its default does", "1.4", "const", "", '''const stock = 1048000
+    print(stock.text(thousands: ""), stock.text(thousands: "") == stock.text())''', "1048000 true"],
+  ["an-expression", "the result of an expression as the number", "1.8", "operator.arithmetic", "", '''const boxes = 250
+    const each = 48
+    print((boxes * each).text(thousands: ","))''', "12,000"],
+]

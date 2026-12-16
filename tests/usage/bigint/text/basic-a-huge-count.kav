@@ -1,0 +1,13 @@
+// Item: bigint.text
+// Category: basic
+// About: text parts the digits of a BigInt, however many it has.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 1,267,650,600,228,229,401,496,703,205,376
+
+fn main() {
+    const grains = BigInt(2) ** 100
+    print(grains.text(thousands: ","))
+}

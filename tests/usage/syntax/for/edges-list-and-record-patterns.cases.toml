@@ -1,0 +1,43 @@
+schema = 1
+item = "for"
+category = "edges"
+about = "A list or record pattern in a for, over {what}."
+spec = "4.4, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+fn main() {
+    {body}
+    print("end")
+}
+'''
+expect_output = ["{out}", "end"]
+columns = ["case", "what", "uses", "body", "out"]
+rows = [
+  ["an-empty-list-inside", "an item that is an empty list", "list", '''const rows: [[Int]] = [[]]
+    for [a, b = 7] in rows {
+        print(a, b)
+    }''', "none 7"],
+  ["more-items-than-names", "items longer than the pattern, whose other items are ignored", "list", '''for [a = 0] in [[1, 2, 3], [4, 5]] {
+        print(a)
+    }''', "1\n4"],
+  ["an-item-that-is-none", "an item that is there but none, which gets the default too", "list, optional", '''const rows: [[Int?]] = [[none, 2], [3, none]]
+    for [a = 10, b = 20] in rows {
+        print(a, b)
+    }''', "10 2\n3 20"],
+  ["a-rest-of-nothing", "items that leave nothing for the rest", "list", '''for [_, ...rest] in [["a"], ["a", "b"]] {
+        print(rest)
+    }''', '''[]
+["b"]'''],
+  ["a-key-past-ascii", "a dict's key past ASCII", "dict", '''for {"日本語": word = "-"} in [{"日本語": "にほんご"}, {"en": "English"}] {
+        print(word)
+    }''', "にほんご\n-"],
+  ["a-frozen-list", "a frozen list of lists, whose items are only read", "list, freeze", '''const rows = [[1, 2], [3]].freeze()
+    for [a = 0, b = 0] in rows {
+        print(a + b)
+    }''', "3\n3"],
+  ["a-set-of-lists", "a set's values, in the order they were added", "set", '''for [a = 0, b = 0] in Set.of([2, 1], [1, 2], [2, 1]) {
+        print(a, b)
+    }''', "2 1\n1 2"],
+]

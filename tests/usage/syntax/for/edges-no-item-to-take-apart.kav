@@ -1,0 +1,18 @@
+// Item: for
+// Category: edges
+// About: Over an empty list, a pattern with defaults runs no round: the defaults are for an item's parts, not for a missing item.
+// Spec: 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: destructuring
+// expect output: 0 rounds
+
+fn main() {
+    const rows: [[Int]] = []
+    let rounds = 0
+    for [value = 1] in rows {
+        rounds += value
+    }
+    print(`{rounds} rounds`)
+}

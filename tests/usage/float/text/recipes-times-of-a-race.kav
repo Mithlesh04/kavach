@@ -1,0 +1,29 @@
+// Item: float.text
+// Category: recipes
+// About: Race times are listed from the fastest, with two places and the gap to the winner.
+// Spec: 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, list.enumerate, template
+// expect output: 1. Maria 58.25 +0.00
+// expect output: 2. Kenji 59.50 +1.25
+// expect output: 3. Omar 61.00 +2.75
+
+type Finish {
+    name: String
+    seconds: Float
+}
+
+fn main() {
+    const finishes = [
+        Finish(name: "Kenji", seconds: 59.5),
+        Finish(name: "Maria", seconds: 58.25),
+        Finish(name: "Omar", seconds: 61.0),
+    ]
+    const ranked = finishes.sort_by(f => f.seconds)
+    const best = ranked[0].seconds
+    for (i, f) in ranked.enumerate() {
+        print(`{i + 1}. {f.name} {f.seconds.text(places: 2)} +{(f.seconds - best).text(places: 2)}`)
+    }
+}

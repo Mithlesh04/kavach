@@ -1,0 +1,29 @@
+// Item: decimal.text
+// Category: recipes
+// About: Each currency is written with its own number of places and its own thousands mark.
+// Spec: 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, template
+// expect output: CHF 12'500.00
+// expect output: JPY 12,500
+// expect output: KWD 12,500.000
+
+type Money {
+    code: String
+    places: Int
+    mark: String
+}
+
+fn main() {
+    const amount: Decimal = 12500
+    const kinds = [
+        Money(code: "CHF", places: 2, mark: "'"),
+        Money(code: "JPY", places: 0, mark: ","),
+        Money(code: "KWD", places: 3, mark: ","),
+    ]
+    for kind in kinds {
+        print(`{kind.code} {amount.text(places: kind.places, thousands: kind.mark)}`)
+    }
+}

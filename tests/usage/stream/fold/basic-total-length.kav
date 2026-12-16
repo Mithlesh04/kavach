@@ -1,0 +1,17 @@
+// Item: stream.fold
+// Category: basic
+// About: fold reads a stream to its end and gives one value, the letters of all its names.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len
+// expect output: 9
+
+fn letters(names: Stream<String>) -> Int {
+    names.fold(0, (sum, name) => sum + name.len())
+}
+
+fn main() {
+    print(letters(["Anna", "Maria"]))
+}

@@ -1,0 +1,65 @@
+schema = 1
+item = "for"
+category = "nest"
+about = "A pattern in a for holds {what}."
+spec = "4.4, 1.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-list-in-a-pair", "a list pattern in a dict's pair", "2.2", "dict, list", "", '''const marks: {String: [Int]} = {"Anna": [9, 7, 4], "Liam": []}
+    for (name, [best = 0, ...others]) in marks {
+        print(name, best, others.len())
+    }''', "Anna 9 2\nLiam 0 0"],
+  ["three-records-deep", "a record in a record in a record", "2.4", "record", '''type City {
+    name: String
+}
+
+type Home {
+    street: String
+    city: City
+}
+
+type User {
+    name: String
+    home: Home
+}
+
+''', '''const users = [User(name: "Anna", home: Home(street: "Elm 4", city: City(name: "Oslo")))]
+    for {name, home: {street, city: {name: town}}} in users {
+        print(`{name}, {street}, {town}`)
+    }''', "Anna, Elm 4, Oslo"],
+  ["records-in-a-list-in-a-record", "a record in a list in a record: the list may be empty, so what it holds may be missing", "2.4, 2.7", "record, list, operator.default", '''type Line {
+    item: String
+    count: Int
+}
+
+type Order {
+    id: Int
+    lines: [Line]
+}
+
+''', '''const orders = [Order(id: 1, lines: [Line(item: "soda", count: 2)]), Order(id: 2, lines: [])]
+    for {id, lines: [{item, count = 0}]} in orders {
+        print(id, item ?? "nothing", count)
+    }''', "1 soda 2\n2 nothing 0"],
+  ["a-tuple-in-a-list", "a tuple in a list, with a default for the whole tuple", "2.3", "tuple, list", "", '''const routes: [[(String, Int)]] = [[("Rome", 2)], []]
+    for [(city, hours) = ("nowhere", 0)] in routes {
+        print(city, hours)
+    }''', "Rome 2\nnowhere 0"],
+  ["lists-in-lists", "lists in a list", "2.2", "list, operator.arithmetic", "", '''const tables: [[[Int]]] = [[[1, 2], [3]], [[4]], []]
+    for [[a = 0, b = 0], [c = 0]] in tables {
+        print(a + b + c)
+    }''', "6\n4\n0"],
+  ["a-dict-in-a-list", "a dict in a list", "2.2", "dict, list", "", '''const shelves = [[{"soda": 4, "tea": 1}], [{"tea": 2}]]
+    for [{soda = 0, tea = 0}] in shelves {
+        print(soda, tea)
+    }''', "4 1\n0 2"],
+]

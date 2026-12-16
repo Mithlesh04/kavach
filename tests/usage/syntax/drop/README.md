@@ -9,6 +9,7 @@ A type that implements `Drop` has `fn drop(self)`, its cleanup. A value of such 
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | inside a record field, a tuple, an optional that holds one, an optional that is `none`, a list |
 | [places.cases.toml](places.cases.toml) | places | positive, 4 rows | an `if` block, a `match` arm's block, a function called twice, each round of a `while` |
 | [mix-a-lock-released-on-fail](mix-a-lock-released-on-fail.kav) | mix | positive | a lock released on return and on `fail`, before `catch` |
+| [mix-parameters-dropped-on-return-and-on-fail](mix-parameters-dropped-on-return-and-on-fail.kav) | mix | positive | However a function ends, its block's values drop first and then its parameters, the last one first. |
 | [edges-a-thousand-in-a-loop](edges-a-thousand-in-a-loop.kav) | edges | positive | 1 000 values, each dropped at the end of its round |
 | [misuse-no-drop-method](misuse-no-drop-method.kav) | misuse | negative | `: Drop` without `fn drop(self)` |
 | [fails-a-panic-in-main-runs-no-drop](fails-a-panic-in-main-runs-no-drop.kav) | fails | failure | a panic in `main` ends the program before any `drop` |

@@ -1,0 +1,34 @@
+// Item: list.fold
+// Category: recipes
+// About: fold walks over a formula's characters and keeps how many brackets are open, to say whether each one is closed.
+// Spec: 14.2, 2.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, tuple, match
+// expect output: (2 + 3) * 4: ok
+// expect output: (2 + 3: not closed
+// expect output: 2) + (3: closed too early
+
+fn check(formula: String) -> String {
+    // How many are open now, and the fewest there ever were.
+    const ends = formula.chars().fold((0, 0), (state, c) => {
+        const open = match c {
+            '(' => state.0 + 1
+            ')' => state.0 - 1
+            _ => state.0
+        }
+        (open, state.1.min(open))
+    })
+    match ends {
+        (_, low) if low < 0 => "closed too early"
+        (0, _) => "ok"
+        _ => "not closed"
+    }
+}
+
+fn main() {
+    for formula in ["(2 + 3) * 4", "(2 + 3", "2) + (3"] {
+        print(`{formula}: {check(formula)}`)
+    }
+}

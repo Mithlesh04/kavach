@@ -1,0 +1,23 @@
+schema = 1
+item = "float.text"
+category = "edges"
+about = "{what} is written {out}, whatever the arguments of text."
+spec = "14.2, 14.5"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.math
+
+fn main() {
+    const reading: Float = {value}
+    print(reading.text(), reading.text(places: 0), reading.text(places: 3, thousands: ","))
+}
+'''
+expect_output = ["{out} {out} {out}"]
+columns = ["case", "value", "uses", "out", "what"]
+rows = [
+  ["nan",                    "math.nan",   "std.math.nan", "NaN",  "NaN"],
+  ["infinity",               "math.inf",   "std.math.inf", "inf",  "An infinity"],
+  ["minus-infinity",         "-math.inf",  "std.math.inf", "-inf", "Minus infinity"],
+]

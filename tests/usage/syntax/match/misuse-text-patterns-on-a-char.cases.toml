@@ -1,0 +1,39 @@
+schema = 1
+item = "match"
+category = "misuse"
+about = "In a match on a Char, {say} is refused: a Char is one character."
+spec = "4.3, 2.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "char"
+template = '''
+fn vowel(c: Char) -> Bool {
+    match c {
+        {wrong} => true      // error: type-mismatch
+        _ => false
+    }
+}
+
+fn main() {
+    print(vowel('a'))
+}
+'''
+fix = '''
+fn vowel(c: Char) -> Bool {
+    match c {
+        {right} => true
+        _ => false
+    }
+}
+
+fn main() {
+    print(vowel('a'))
+}
+'''
+expect_compile_error = true
+columns = ["case", "wrong", "right", "say"]
+rows = [
+  ["two-letters",   '"ae"',       '"a"',        "a pattern of two letters"],
+  ["empty-text",    '""',         '" "',        "a pattern of empty text"],
+  ["a-long-end",    '"a"..="zz"', '"a"..="z"',  "a range whose end has two letters"],
+]

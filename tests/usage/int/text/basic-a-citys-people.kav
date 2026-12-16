@@ -1,0 +1,13 @@
+// Item: int.text
+// Category: basic
+// About: text with a thousands mark writes a whole number the way a report shows it.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5,640,000
+
+fn main() {
+    const people = 5640000
+    print(people.text(thousands: ","))
+}

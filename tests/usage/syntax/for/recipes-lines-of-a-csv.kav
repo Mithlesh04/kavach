@@ -1,0 +1,24 @@
+// Item: for
+// Category: recipes
+// About: Each line of a small table is split, and a list pattern names its cells, with defaults for the ones left out.
+// Spec: 4.4, 1.12, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: destructuring, string.split, string.lines, catch
+// expect output: soda: 2 in crates
+// expect output: muffin: 1 in boxes
+// expect output: 3 packs
+
+fn main() {
+    const order = `
+        soda,2,crates
+        muffin
+        `
+    let packs = 0
+    for [item = "", count = "1", unit = "boxes"] in order.lines().map(l => l.split(",")) {
+        print(`{item}: {count} in {unit}`)
+        packs += Int(count) catch 0
+    }
+    print(`{packs} packs`)
+}

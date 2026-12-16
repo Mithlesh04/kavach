@@ -1,0 +1,13 @@
+// Item: set.fold
+// Category: basic
+// About: fold joins a set's names into one text, in the order they were added.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Maria;Anna;Liam;
+
+fn main() {
+    const guests = Set.of("Maria", "Anna", "Maria", "Liam")
+    print(guests.fold("", (line, guest) => line + guest + ";"))
+}

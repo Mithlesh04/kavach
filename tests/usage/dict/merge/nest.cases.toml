@@ -1,0 +1,25 @@
+schema = 1
+item = "dict.merge"
+category = "nest"
+about = "merge stands {where}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const a = {"x": 1}
+    const b = {"x": 2, "y": 2}
+    const c = {"y": 3}
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "body", "out"]
+rows = [
+  ["in-its-own-argument", "in another merge's argument, with the result of a chain of two", "1.8", "operator.compare", "print(a.merge(b.merge(c)), a.merge(b.merge(c)) == a.merge(b).merge(c))", '{"x": 2, "y": 3} true'],
+  ["in-a-loops-header", "in a for's header", "4.4", "for", '''for (key, value) in c.merge(a) {
+        print(key, value, b.len())
+    }''', "y 3 2\nx 1 2"],
+  ["in-a-dict", "as a value in another dict", "2.2", "dict", 'print({"all": a.merge(c)}, b.len())', '{"all": {"x": 1, "y": 3}} 2'],
+]

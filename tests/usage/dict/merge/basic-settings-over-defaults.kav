@@ -1,0 +1,14 @@
+// Item: dict.merge
+// Category: basic
+// About: merge gives the defaults with the settings a user gave in their place.
+// Spec: 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"size": 14, "wrap": 80, "tabs": 4}
+
+fn main() {
+    const defaults = {"size": 12, "wrap": 80}
+    const given = {"tabs": 4, "size": 14}
+    print(defaults.merge(given))
+}

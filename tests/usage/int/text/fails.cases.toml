@@ -1,0 +1,24 @@
+schema = 1
+item = "int.text"
+category = "fails"
+about = "text panics when its places, worked out while running, are {what}."
+spec = "14.2, 5.6, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn show(stock: Int, places: Int) -> String {
+    stock.text(places: places)
+}
+
+fn main() {
+    print(show(1500, {places}))
+}
+'''
+expect_panic = ""
+columns = ["case", "places", "what"]
+rows = [
+  ["one-below-zero",       "-1",                    "one below 0"],
+  ["one-past-the-most",    "1000001",               "one past 1,000,000"],
+  ["the-smallest-int",     "-9223372036854775808",  "the smallest Int"],
+  ["the-largest-int",      "9223372036854775807",   "the largest Int"],
+]

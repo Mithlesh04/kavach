@@ -38,6 +38,7 @@
 | [min/](min/README.md) | method | 10 cases | `b.min(c)` |
 | [max/](max/README.md) | method | 10 cases | `b.max(c)` |
 | [clamp/](clamp/README.md) | method | 12 cases | `b.clamp(lo, hi)` |
+| [text/](text/README.md) | method | 8 cases | a number as text for people, with places and thousands marks |
 | [conformance: bigint-arithmetic](../../conformance/02-types/bigint-arithmetic.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: bigint-holds-huge-values](../../conformance/02-types/bigint-holds-huge-values.kav) | limits | conformance | already a conformance test, linked, not copied |
 | [conformance: bigint-holds-very-large-values](../../conformance/02-types/bigint-holds-very-large-values.kav) | limits | conformance | already a conformance test, linked, not copied |

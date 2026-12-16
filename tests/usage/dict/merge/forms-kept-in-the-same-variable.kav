@@ -1,0 +1,19 @@
+// Item: dict.merge
+// Category: forms
+// About: merge changes neither dict: `a = a.merge(b)` keeps the result in the same variable.
+// Spec: 14.2, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// expect output: {"soda": 4}
+// expect output: true {"soda": 9, "tea": 2}
+
+fn main() {
+    let stock = {"soda": 4}
+    const counted = {"soda": 9, "tea": 2}
+    const merged = stock.merge(counted)
+    print(stock)
+    stock = stock.merge(counted)
+    print(merged == stock, merged)
+}

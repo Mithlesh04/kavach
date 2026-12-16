@@ -1,0 +1,49 @@
+schema = 1
+item = "list.fold"
+category = "mix"
+about = "fold works with {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-generic-function", "a generic function bounded by Add, for whole numbers and for floats", "2.9, 2.16", "generics", '''fn total<T: Add>(items: [T], zero: T) -> T {
+    items.fold(zero, (sum, item) => sum + item)
+}
+
+''', '''print(total([1, 2, 3], 0), total([0.5, 0.25], 1.0))''', "6 1.75"],
+  ["an-error-that-ends-it", "a function that can fail: the first error ends it, and later items aren't read", "5.2, 5.3", "try, catch, error-type, function-values", '''fn add(sum: Int, text: String) -> Int ! ParseError {
+    print(`reading {text}`)
+    sum + try Int(text)
+}
+
+fn total(texts: [String]) -> Int ! ParseError {
+    try texts.fold(0, add)
+}
+
+''', '''print(total(["4", "5"]) catch -1)
+    print(total(["4", "many", "5"]) catch -1)''', "reading 4\nreading 5\n9\nreading 4\nreading many\n-1"],
+  ["a-frozen-list", "a frozen list, which it only reads", "2.20", "freeze", "", '''const steps = [5, -2].freeze()
+    print(steps.fold(10, (level, step) => level + step), steps)''', "13 [5, -2]"],
+  ["variants-of-a-union", "a match on each item, a union's variant", "2.6, 4.3", "union, match", '''type Move = Up(by: Int) | Down(by: Int) | Home
+
+''', '''const moves = [Move.Up(by: 5), Move.Home, Move.Up(by: 3), Move.Down(by: 1)]
+    print(moves.fold(0, (floor, move) => match move {
+        Move.Up(by) => floor + by
+        Move.Down(by) => floor - by
+        Move.Home => 0
+    }))''', "2"],
+  ["optional-items", "?? on items that may be missing", "2.7", "operator.default, optional", "", '''const readings: [Int?] = [3, none, 4]
+    print(readings.fold(0, (sum, reading) => sum + (reading ?? 10)))''', "17"],
+  ["a-list-of-functions", "functions as its items, each called on what came so far", "3.4", "function-values", "", '''const steps: [fn(Int) -> Int] = [n => n + 1, n => n * 10]
+    print(steps.fold(4, (n, step) => step(n)))''', "50"],
+  ["sets-joined-into-one", "union, to join any number of sets", "14.2", "set.union", "", '''const tags = [Set.of("new", "sale"), Set.of("sale", "red"), Set.of("big")]
+    print(tags[1:].fold(tags[0], (all, some) => all.union(some)))''', 'Set.of("new", "sale", "red", "big")'],
+]

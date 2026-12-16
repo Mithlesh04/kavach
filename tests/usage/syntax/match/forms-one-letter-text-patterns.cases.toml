@@ -1,0 +1,30 @@
+schema = 1
+item = "match"
+category = "forms"
+about = "In a match on a Char, {what}."
+spec = "4.3, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "char, list.map"
+template = '''
+fn kind(c: Char) -> Bool {
+    match c {
+        {pattern} => true
+        _ => false
+    }
+}
+
+fn main() {
+    print([{chars}].map(c => kind(c)))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "pattern", "chars", "what", "out"]
+rows = [
+  ["one-letter",              '"a"',                  "'a', 'b', 'A'",  "a pattern may be text of one letter",                       "[true, false, false]"],
+  ["a-range-of-texts",        '"b"..="d"',            "'a', 'b', 'd', 'e'", "a range may be written with two texts of one letter",   "[false, true, true, false]"],
+  ["a-char-then-a-text",      "'b'..=\"d\"",          "'a', 'b', 'd', 'e'", "a range may mix a Char and a text of one letter",       "[false, true, true, false]"],
+  ["the-end-left-out",        '"b".."d"',             "'b', 'c', 'd'",  "a range of texts may leave its end out",                    "[true, true, false]"],
+  ["with-a-guard",            '"x" if c.is_lower()',  "'x', 'X'",       "a text of one letter may have a guard",                     "[true, false]"],
+  ["past-ascii",              '"日"',                 "'日', '本'",     "a pattern may be a letter past ASCII",                      "[true, false]"],
+]

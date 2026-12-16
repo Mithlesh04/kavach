@@ -1,0 +1,21 @@
+// Item: decimal.text
+// Category: misuse
+// About: text gives a String, so its result can't be kept as a Decimal; round gives a rounded Decimal.
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round
+// Fix:
+//     fn main() {
+//         const price: Decimal = 19.987
+//         const shown: Decimal = price.round(2)
+//         print(shown)
+//     }
+// expect compile error
+
+fn main() {
+    const price: Decimal = 19.987
+    const shown: Decimal = price.text(places: 2)    // error: type-mismatch
+    print(shown)
+}

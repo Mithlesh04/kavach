@@ -1,0 +1,43 @@
+// Item: drop
+// Category: mix
+// About: However a function ends, its block's values drop first and then its parameters, the last one first.
+// Spec: 6.1, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, error-type
+// expect output: copied 4 from disk to tape
+// expect output: drop buffer
+// expect output: drop tape
+// expect output: drop disk
+// expect output: 4
+// expect output: drop buffer
+// expect output: drop tape
+// expect output: drop disk
+// expect output: 0
+
+type Device: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+type CopyError = TooLarge(size: Int)
+
+fn copy(source: Device, target: Device, size: Int) -> Int ! CopyError {
+    const _buffer = Device(name: "buffer")
+    if size > 10 {
+        fail CopyError.TooLarge(size: size)
+    }
+    print(`copied {size} from {source.name} to {target.name}`)
+    size
+}
+
+fn main() {
+    const small = copy(Device(name: "disk"), Device(name: "tape"), 4) catch 0
+    print(small)
+    const large = copy(Device(name: "disk"), Device(name: "tape"), 40) catch 0
+    print(large)
+}

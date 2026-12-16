@@ -1,0 +1,19 @@
+// Item: set.fold
+// Category: misuse
+// About: reduce is another language's name for fold, and its start would come last: the error names fold(start, f).
+// Spec: 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda
+// Fix:
+//     fn main() {
+//         const sizes = Set.of(4, 8)
+//         print(sizes.fold(0, (sum, size) => sum + size))
+//     }
+// expect compile error
+
+fn main() {
+    const sizes = Set.of(4, 8)
+    print(sizes.reduce((sum, size) => sum + size, 0))     // error: not-kavach
+}

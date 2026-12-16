@@ -1,0 +1,17 @@
+// Item: set.union
+// Category: edges
+// About: NaN is one value in a set, so a union holds it once, an intersection keeps it and a difference takes it out.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.intersection, set.difference, std.math.nan
+// expect output: Set.of(NaN, 1.0) Set.of(NaN) Set.of()
+
+use std.math
+
+fn main() {
+    const a = Set.of(math.nan)
+    const b = Set.of(1.0, math.nan)
+    print(a.union(b), a.intersection(b), a.difference(b))
+}

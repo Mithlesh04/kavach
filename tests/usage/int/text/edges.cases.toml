@@ -1,0 +1,28 @@
+schema = 1
+item = "int.text"
+category = "edges"
+about = "{value}.text({args}) is {out}: {why}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const count = {value}
+    print(count.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "value", "args", "out", "why"]
+rows = [
+  ["zero",                 "0",        'thousands: ","',              "0",           "zero has no thousands to part"],
+  ["zero-with-places",     "0",        "places: 2",                   "0.00",        "zeros are added after the point"],
+  ["no-places",            "1500",     'places: 0, thousands: ","',   "1,500",       "with no places there is no point"],
+  ["three-digits",         "999",      'thousands: ","',              "999",         "three digits have no mark before them"],
+  ["four-digits",          "1000",     'thousands: ","',              "1,000",       "the fourth digit brings the first mark"],
+  ["six-digits",           "999999",   'thousands: ","',              "999,999",     "six digits have one mark"],
+  ["seven-digits",         "1000000",  'thousands: ","',              "1,000,000",   "the seventh digit brings the second mark"],
+  ["minus-three-digits",   "-999",     'thousands: ","',              "-999",        "no mark goes between the minus and the digits"],
+  ["minus-six-digits",     "-100000",  'thousands: ","',              "-100,000",    "the minus sign is not counted as a digit"],
+  ["no-marks-after-point", "1234",     'places: 6, thousands: ","',   "1,234.000000", "the mark goes only before the point"],
+  ["a-point-as-the-mark",  "1234",     'places: 2, thousands: "."',   "1.234.00",    "the point stays a point whatever the mark is"],
+]

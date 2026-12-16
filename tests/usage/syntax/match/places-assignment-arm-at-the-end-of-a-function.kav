@@ -1,0 +1,32 @@
+// Item: match
+// Category: places
+// About: A function that gives nothing may end with a match whose arms run assignments, as its value isn't used.
+// Spec: 4.3, 3.1, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, union
+// expect output: Light(on: true, level: 60)
+
+type Light {
+    on: Bool = false
+    level: Int = 50
+}
+
+type Press = Power | Brighter | Darker
+
+fn press(inout light: Light, key: Press) {
+    match key {
+        Press.Power => light.on = not light.on
+        Press.Brighter => light.level += 10
+        Press.Darker => light.level -= 10
+    }
+}
+
+fn main() {
+    let lamp = Light()
+    for key in [Press.Brighter, Press.Power, Press.Brighter, Press.Darker] {
+        press(lamp, key)
+    }
+    print(lamp)
+}

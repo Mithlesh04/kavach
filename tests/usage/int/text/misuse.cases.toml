@@ -1,0 +1,30 @@
+schema = 1
+item = "int.text"
+category = "misuse"
+about = "text is refused when {why}."
+spec = "14.2, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const stock = 48000
+    print({wrong}, stock)      // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const stock = 48000
+    print({right}, stock)
+}
+'''
+expect_compile_error = true
+columns = ["case", "wrong", "code", "right", "why"]
+rows = [
+  ["places-as-text",       'stock.text(places: "2")',          "type-mismatch", "stock.text(places: 2)",            "its places are text, not an Int"],
+  ["places-as-a-float",    "stock.text(places: 2.0)",          "type-mismatch", "stock.text(places: 2)",            "its places are a Float"],
+  ["mark-in-first-place",  'stock.text(",")',                  "type-mismatch", 'stock.text(thousands: ",")',       "the mark stands where places go: a mark alone is given by name"],
+  ["a-name-it-lacks",      "stock.text(decimals: 2)",          "arguments",     "stock.text(places: 2)",            "an argument has a name text doesn't take"],
+  ["a-third-argument",     'stock.text(2, ",", ".")',          "arguments",     'stock.text(2, ",")',               "it is given a third argument: the point is always `.`"],
+  ["its-result-as-number", "stock.text(places: 2) + 1",        "type-mismatch", "(stock + 1).text(places: 2)",      "its result, a String, is added to a number"],
+  ["on-text",              '"48000".text(thousands: ",")',     "no-method",     '48000.text(thousands: ",")',       "it is called on a String, which has no such method"],
+]

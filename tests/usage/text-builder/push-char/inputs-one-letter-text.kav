@@ -1,0 +1,16 @@
+// Item: text-builder.push_char
+// Category: inputs
+// About: Text of one letter written in the call is a Char, so push_char takes it as it takes 'i'.
+// Spec: 2.18, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: char
+// expect output: chair
+
+fn main() {
+    let word = TextBuilder("cha")
+    word.push_char("i")
+    word.push_char('r')
+    print(word.to_string())
+}

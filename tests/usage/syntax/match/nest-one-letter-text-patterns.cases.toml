@@ -1,0 +1,48 @@
+schema = 1
+item = "match"
+category = "nest"
+about = "Text of one letter is a Char in a pattern inside {what}."
+spec = "4.3, 2.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "char, {uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-tuple", "a tuple", "2.3", "tuple, for", "", '''for move in [('n', 3), ('s', 2), ('e', 1)] {
+        print(match move {
+            ("n", steps) => `up {steps}`
+            ("s", steps) => `down {steps}`
+            (_, steps) => `aside {steps}`
+        })
+    }''', "up 3\ndown 2\naside 1"],
+  ["a-variant", "a union's variant", "2.6", "union", '''type Key = Letter(c: Char) | Enter
+
+''', '''print(match Key.Letter(c: 'y') {
+        Key.Letter("y") => "yes"
+        Key.Letter(c: "a"..="z") => "a letter"
+        Key.Letter(_) => "a sign"
+        Key.Enter => "enter"
+    })''', "yes"],
+  ["a-record", "a record", "2.4", "record", '''type Cell {
+    mark: Char
+    row: Int
+}
+
+''', '''print(match Cell(mark: 'x', row: 2) {
+        Cell(mark: "x", row) => `x in row {row}`
+        Cell(row) => `no x in row {row}`
+    })''', "x in row 2"],
+  ["an-optional", "a match on a Char?, where it matches a present one", "2.7", "optional, string.chars, list.first", "", '''for word in ["yes", "no", ""] {
+        print(match word.chars().first() {
+            "y" => "agreed"
+            none => "nothing said"
+            _ => "refused"
+        })
+    }''', "agreed\nrefused\nnothing said"],
+]

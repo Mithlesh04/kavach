@@ -1,0 +1,25 @@
+schema = 1
+item = "decimal.text"
+category = "types"
+about = "A {type} of {value} with text({args}) is {out}: {why}."
+spec = "14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const amount: {type} = {value}
+    print(amount.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "type", "value", "args", "out", "why"]
+rows = [
+  ["largest",               "Decimal<digits: 5, places: 2>", "999.99",   'thousands: ","',            "999.99",    "its largest value"],
+  ["smallest",              "Decimal<digits: 5, places: 2>", "-999.99",  'thousands: ","',            "-999.99",   "its smallest value"],
+  ["rounded-past-digits",   "Decimal<digits: 5, places: 2>", "999.99",   'places: 1, thousands: ","', "1,000.0",   "the text may have more digits than the type holds"],
+  ["negative-past-digits",  "Decimal<digits: 5, places: 2>", "-999.99",  "places: 0",                 "-1000",     "the same below zero"],
+  ["more-places-than-type", "Decimal<digits: 5, places: 2>", "19.99",    "places: 5",                 "19.99000",  "it may be given more places than the type has"],
+  ["only-places",           "Decimal<digits: 3, places: 3>", "0.999",    "places: 2",                 "1.00",      "a whole digit the type has no room for"],
+  ["no-places",             "Decimal<digits: 6, places: 0>", "999999",   'places: 2, thousands: ","', "999,999.00", "a type of whole numbers gets places too"],
+  ["its-places-not-padded", "Decimal<digits: 5, places: 2>", "1.5",      "",                          "1.5",       "without places a value keeps the places it has"],
+]

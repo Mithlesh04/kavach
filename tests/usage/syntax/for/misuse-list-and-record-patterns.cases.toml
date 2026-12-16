@@ -1,0 +1,79 @@
+schema = 1
+item = "for"
+category = "misuse"
+about = "A for is refused when {why}."
+spec = "4.4, 1.12, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+{top}fn main() {
+    {wrong}
+}
+'''
+fix = '''
+{top}fn main() {
+    {right}
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "uses", "top", "wrong", "right"]
+rows = [
+  ["a-range-in-a-list", "its list pattern holds a range, which an item may be outside of", "list, if", "", '''for [1..=9, count = 0] in [[7, 2]] {      // error: wrong-place
+        print(count)
+    }''', '''for [_, count = 0] in [[7, 2]] {
+        print(count)
+    }'''],
+  ["a-bool-in-a-record", "its record pattern holds a literal, which a field may not be", "record, if", '''type Task {
+    name: String
+    done: Bool
+}
+
+''', '''for {name, done: false} in [Task(name: "cook", done: true)] {      // error: wrong-place
+        print(name)
+    }''', '''for {name, done} in [Task(name: "cook", done: true)] {
+        if not done {
+            print(name)
+        }
+    }'''],
+  ["a-record-type-in-a-list", "a record pattern with its type's name stands in a list pattern, whose item may be missing", "record, list", '''type Point {
+    x: Int
+    y: Int
+}
+
+''', '''for [Point(x, y)] in [[Point(x: 1, y: 2)]] {      // error: wrong-place
+        print(x, y)
+    }''', '''for [{x, y}] in [[Point(x: 1, y: 2)]] {
+        print(x, y)
+    }'''],
+  ["the-rest-not-last", "`...rest` stands before another name", "list", "", '''for [...rest, last] in [[1, 2, 3]] {      // error: syntax
+        print(rest, last)
+    }''', '''for row in [[1, 2, 3]] {
+        print(row[:#1], row.last())
+    }'''],
+  ["a-field-the-record-lacks", "its pattern names a field the record doesn't have, deep inside", "record", '''type Home {
+    city: String
+}
+
+type User {
+    name: String
+    home: Home
+}
+
+''', '''for {name, home: {zip}} in [User(name: "Anna", home: Home(city: "Rome"))] {      // error: no-field
+        print(name, zip)
+    }''', '''for {name, home: {city}} in [User(name: "Anna", home: Home(city: "Rome"))] {
+        print(name, city)
+    }'''],
+  ["an-item-used-as-if-always-there", "a name with no default is used as a plain value, though the list may be shorter", "list, optional", "", '''for [price, count = 1] in [[4, 2], [5]] {
+        print(count, price * 2)      // error: type-mismatch
+    }''', '''for [price = 0, count = 1] in [[4, 2], [5]] {
+        print(count, price * 2)
+    }'''],
+  ["a-name-given-a-new-value", "its body gives a name of the pattern a new value: each is a const for its round", "list", "", '''for [price = 0] in [[4], [5]] {
+        price += 1      // error: cannot-change
+        print(price)
+    }''', '''for [price = 0] in [[4], [5]] {
+        print(price + 1)
+    }'''],
+]

@@ -1,0 +1,15 @@
+// Item: float.text
+// Category: nest
+// About: A share is worked out and written as a percentage inside a template.
+// Spec: 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: template
+// expect output: 37.5% of 80 seats
+
+fn main() {
+    const taken = 30
+    const seats = 80
+    print(`{(Float(taken) / Float(seats) * 100.0).text(places: 1)}% of {seats} seats`)
+}

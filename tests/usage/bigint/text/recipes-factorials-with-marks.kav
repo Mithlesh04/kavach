@@ -1,0 +1,20 @@
+// Item: bigint.text
+// Category: recipes
+// About: Factorials past what an Int holds are worked out in a loop and shown with thousands marks.
+// Spec: 14.2, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, template
+// expect output: 20! = 2,432,902,008,176,640,000
+// expect output: 25! = 15,511,210,043,330,985,984,000,000
+
+fn main() {
+    let product = BigInt(1)
+    for n in 1..=25 {
+        product *= BigInt(n)
+        if n == 20 or n == 25 {
+            print(`{n}! = {product.text(thousands: ",")}`)
+        }
+    }
+}

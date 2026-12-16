@@ -1,0 +1,27 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "A range has no bits, so `{wrong}` on one is refused as `{op}` is; `Int(page)` converts first."
+spec = "2.1, 2.16, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "operator.bits"
+template = '''
+fn main() {
+    const page: Int<range: 1..=500> = 12
+    print(page.{wrong})      // error: operators
+}
+'''
+fix = '''
+fn main() {
+    const page: Int<range: 1..=500> = 12
+    print(Int(page).{right})
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "op", "wrong", "right"]
+rows = [
+  ["bit-and", "int.bit_and", "&", "bit_and(page)", "bit_and(Int(page))"],
+  ["bit-or",  "int.bit_or",  "|", "bit_or(page)",  "bit_or(Int(page))"],
+  ["bit-not", "int.bit_not", "~", "bit_not()",     "bit_not()"],
+]

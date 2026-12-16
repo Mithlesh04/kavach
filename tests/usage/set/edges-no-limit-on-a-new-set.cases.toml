@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "What `{call}` gives has no limit, though the set it is called on holds at most {max} values."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "set.add, set.is_full"
+template = '''
+fn main() {
+    const few: Set<Int, max: {max}> = Set.of({values})
+    let more = few.{call}(Set.of({other}))
+    print(few.is_full(), more.is_full())
+    more.add(70)
+    more.add(80)
+    print(more)
+}
+'''
+expect_output = ["true false", "{out}"]
+columns = ["case", "func", "call", "max", "values", "other", "out"]
+rows = [
+  ["union",               "set.union",        "union",        "2", "1, 2",    "2, 3", "Set.of(1, 2, 3, 70, 80)"],
+  ["union-same-values",   "set.union",        "union",        "2", "1, 2",    "2, 1", "Set.of(1, 2, 70, 80)"],
+  ["intersection",        "set.intersection", "intersection", "2", "1, 2",    "2, 1", "Set.of(1, 2, 70, 80)"],
+  ["difference",          "set.difference",   "difference",   "3", "1, 2, 3", "9, 8", "Set.of(1, 2, 3, 70, 80)"],
+]

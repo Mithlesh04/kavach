@@ -1,0 +1,28 @@
+// Item: stream.fold
+// Category: fails
+// About: A function that can fail ends the fold at its first error: the items after it are never read.
+// Spec: 2.22, 14.2, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch, error-type
+// expect output: read 4
+// expect output: read ?
+// expect output: stopped
+
+fn add(sum: Int, text: String) -> Int ! ParseError {
+    print(`read {text}`)
+    sum + try Int(text)
+}
+
+fn total(texts: Stream<String>) -> Int ! ParseError {
+    try texts.fold(0, add)
+}
+
+fn main() {
+    const shown = match total(["4", "?", "5"]) {
+        ok(sum) => `{sum}`
+        err(_) => "stopped"
+    }
+    print(shown)
+}

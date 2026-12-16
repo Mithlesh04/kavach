@@ -1,0 +1,25 @@
+schema = 1
+item = "set.fold"
+category = "types"
+about = "A fold over a set of {elem.type}, {fill.name}, that keeps the last value gives {fill.say}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = '''
+fn main() {
+    const start: {elem.type} = {fill.start}
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.fold(start, (_, value) => value))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+fill = [
+  { name = "empty", say = "its start",               start = "{elem.sample}", code = "Set.of()" },
+  { name = "one",   say = "its one value",           start = "{elem.other}",  code = "Set.of({elem.sample})" },
+  { name = "many",  say = "the value added last",    start = "{elem.other}",  code = "Set.of({elem.other}, {elem.sample}, {elem.other})" },
+]

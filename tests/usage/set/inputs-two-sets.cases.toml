@@ -1,0 +1,45 @@
+schema = 1
+item = "{func}"
+category = "inputs"
+about = "`{call}` is called {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["union-with-a-set-written-out", "set.union", "union", "with a set written in the call", "2.2", "set.of", "", '''const colors = Set.of("red")
+    print(colors.union(Set.of("blue", "red")))''', 'Set.of("red", "blue")'],
+  ["union-with-itself", "set.union", "union", "with the same variable on both sides", "2.2", "set.of", "", '''const colors = Set.of("red", "blue")
+    print(colors.union(colors) == colors)''', "true"],
+  ["intersection-with-a-calls-result", "set.intersection", "intersection", "with the set a function gives", "3.1", "fn", '''fn evens(end: Int) -> Set<Int> {
+    let found: Set<Int> = Set.of()
+    for n in 0..end {
+        if n % 2 == 0 {
+            found.add(n)
+        }
+    }
+    found
+}
+
+''', '''print(Set.of(7, 6, 4, 3).intersection(evens(6)))''', "Set.of(4)"],
+  ["difference-with-a-field", "set.difference", "difference", "with a record's field", "2.4", "record", '''type Order {
+    items: Set<String>
+    packed: Set<String>
+}
+
+''', '''const order = Order(items: Set.of("cup", "tray", "lid"), packed: Set.of("tray"))
+    print(order.items.difference(order.packed))''', 'Set.of("cup", "lid")'],
+  ["difference-with-a-dict-entry", "set.difference", "difference", "with a dict's entry, and ?? for a missing one", "2.7", "dict, operator.default", "", '''const taken = {"mon": Set.of(9, 10)}
+    const hours = Set.of(9, 10, 11)
+    const none_yet: Set<Int> = Set.of()
+    print(hours.difference(taken["mon"] ?? none_yet), hours.difference(taken["tue"] ?? none_yet))''', "Set.of(11) Set.of(9, 10, 11)"],
+  ["union-on-a-frozen-set", "set.union", "union", "on a frozen set, which it only reads", "2.20", "freeze", "", '''const base = Set.of("read").freeze()
+    print(base.union(Set.of("write")), base)''', 'Set.of("read", "write") Set.of("read")'],
+]

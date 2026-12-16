@@ -1,0 +1,76 @@
+schema = 1
+item = "match"
+category = "edges"
+about = "Arms cover {what} between them, with no `_` arm."
+spec = "4.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    const given: [{type}] = {values}
+    print(given.map(v => label(v)).join(" "))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "type", "top", "values", "out"]
+rows = [
+  ["a-record-of-two-bools", "every mix of a record's two Bools", "2.4", "record, list.map", "Task", '''type Task {
+    done: Bool
+    late: Bool
+}
+
+fn label(task: Task) -> String {
+    match task {
+        Task(done: true, late: _) => "done"
+        Task(done: false, late: true) => "late"
+        Task(done: false, late: false) => "open"
+    }
+}
+
+''', "[Task(done: true, late: true), Task(done: false, late: true), Task(done: false, late: false)]", "done late open"],
+  ["a-tuple-of-a-union-and-a-bool", "a tuple of a union and a Bool", "2.3, 2.6", "tuple, union, list.map", "(Door, Bool)", '''type Door = Open | Shut | Locked
+
+fn label(state: (Door, Bool)) -> String {
+    match state {
+        (Door.Open, _) => "walk"
+        (Door.Shut, _) => "push"
+        (Door.Locked, true) => "key"
+        (Door.Locked, false) => "wait"
+    }
+}
+
+''', "[(Door.Open, false), (Door.Shut, true), (Door.Locked, true), (Door.Locked, false)]", "walk push key wait"],
+  ["three-bools", "every mix of three Bools, some arms covering several", "2.3", "tuple, list.map", "(Bool, Bool, Bool)", '''fn label(flags: (Bool, Bool, Bool)) -> String {
+    match flags {
+        (true, _, true) => "a"
+        (_, true, false) => "b"
+        (false, _, true) => "c"
+        (_, false, false) => "d"
+    }
+}
+
+''', "[(true, false, true), (true, true, false), (false, true, true), (true, false, false)]", "a b c d"],
+  ["a-tuple-of-optionals", "a tuple of two optionals", "2.3, 2.7", "tuple, optional, list.map", "(Int?, Int?)", '''fn label(ends: (Int?, Int?)) -> String {
+    match ends {
+        (none, none) => "any"
+        (none, _) => "up to"
+        (_, none) => "from"
+        (_, _) => "between"
+    }
+}
+
+''', "[(none, 4), (1, none), (1, 4)]", "up to from between"],
+  ["a-variant-that-holds-a-tuple", "a variant that holds a tuple of Bools", "2.6, 2.3", "union, tuple, list.map", "Switch", '''type Switch = Pair(on: (Bool, Bool)) | Off
+
+fn label(s: Switch) -> String {
+    match s {
+        Switch.Pair((true, true)) => "both"
+        Switch.Pair((false, false)) => "neither"
+        Switch.Pair((_, _)) => "one"
+        Switch.Off => "off"
+    }
+}
+
+''', "[Switch.Pair(on: (true, false)), Switch.Pair(on: (true, true)), Switch.Off]", "one both off"],
+]

@@ -1,0 +1,36 @@
+schema = 1
+item = "float.text"
+category = "edges"
+about = "The Float {value} with text({args}) is {out}: {why}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const reading = {value}
+    print(reading.text({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "value", "args", "out", "why"]
+rows = [
+  ["held-a-little-below-a-half", "1.005",   "places: 2",                  "1.00",          "the float holds a little less than 1.005"],
+  ["another-below-a-half", "1.015",   "places: 2",                  "1.01",          "the float holds a little less than 1.015"],
+  ["a-half-it-holds-exactly",    "0.375",   "places: 2",                  "0.38",          "a half goes away from zero"],
+  ["a-negative-half",            "-0.375",  "places: 2",                  "-0.38",         "a negative half goes away from zero too"],
+  ["half-to-whole",              "0.5",     "places: 0",                  "1",             "with no places there is no point"],
+  ["negative-half-to-whole",     "-1.5",    "places: 0",                  "-2",            "away from zero, so down"],
+  ["below-half-to-zero",         "-0.4",    "places: 0",                  "0",             "a number that comes out as zero has no minus sign"],
+  ["negative-zero",              "-0.0",    "places: 3",                  "0.000",         "negative zero is written as zero"],
+  ["its-exact-digits",           "0.1",     "places: 20",                 "0.10000000000000000555", "the digits past the shortest form are those the float holds"],
+  ["zeros-to-the-end",           "0.5",     "places: 20",                 "0.50000000000000000000", "0.5 is held exactly"],
+  ["no-places",                  "1234567.0", 'thousands: ","',           "1,234,567.0",   "without places the digits of String(x) stay"],
+  ["no-marks-after-the-point",   "9876.54321", 'thousands: ","',          "9,876.54321",   "the mark goes only before the point"],
+  ["rounds-up-to-a-new-mark",    "999999.5", 'places: 0, thousands: ","', "1,000,000",     "the marks are placed after rounding"],
+  ["the-largest-without-exponent", "1e15",  'thousands: ","',             "1,000,000,000,000,000.0", "String(x) writes it with a point"],
+  ["large-with-an-exponent",     "1e16",    'thousands: ","',             "1e16",          "String(x) writes it with an exponent, so there is nothing to part"],
+  ["large-with-places",          "1e16",    'places: 1, thousands: ","',  "10,000,000,000,000,000.0", "with places there is never an exponent"],
+  ["tiny-with-an-exponent",      "1.5e-6",  "",                           "1.5e-6",        "without places the digits of String(x) stay"],
+  ["tiny-with-places",           "1.5e-6",  "places: 7",                  "0.0000015",     "with places there is never an exponent"],
+  ["tiny-to-zero",               "-1.5e-6", "places: 2",                  "0.00",          "a number that comes out as zero has no minus sign"],
+]

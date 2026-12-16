@@ -1,0 +1,39 @@
+schema = 1
+item = "dict.merge"
+category = "places"
+about = "merge runs {where}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "where", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["module-constants", "in a module constant", "1.13", "module-constant", '''const base = {"host": "localhost", "mode": "test"}
+const live = base.merge({"mode": "live"})
+
+''', '''print(base["mode"] ?? "", live)''', 'test {"host": "localhost", "mode": "live"}'],
+  ["a-folds-function", "in the function of a fold, over any number of dicts", "14.2", "list.fold", "", '''const layers = [{"a": 1}, {"b": 2}, {"a": 3}]
+    const none_yet: {String: Int} = {:}
+    print(layers.fold(none_yet, (all, layer) => all.merge(layer)))''', '{"a": 3, "b": 2}'],
+  ["a-records-method", "in a method that gives a changed copy of its record", "2.5, 2.4", "record.methods, with", '''type Page {
+    styles: {String: String}
+
+    fn styled(self, more: {String: String}) -> Page {
+        self with { styles: self.styles.merge(more) }
+    }
+}
+
+''', '''print(Page(styles: {"color": "red"}).styled({"size": "12"}).styles)''', '{"color": "red", "size": "12"}'],
+  ["a-spawned-task", "in a spawned task", "9.1, 5.3", "spawn, task.wait, catch", '''fn newest(old: {String: Int}, changes: {String: Int}) -> {String: Int} {
+    old.merge(changes)
+}
+
+''', '''const job = spawn newest({"a": 1}, {"a": 2})
+    print(job.wait() catch {:})''', '{"a": 2}'],
+]

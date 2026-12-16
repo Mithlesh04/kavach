@@ -1,0 +1,28 @@
+schema = 1
+item = "float.text"
+category = "misuse"
+about = "`{wrong}` on a {type} is another language's method: the error names `text`."
+spec = "14.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const price: {type} = 1999.5
+    print(price.{wrong})      // error: not-kavach
+}
+'''
+fix = '''
+fn main() {
+    const price: {type} = 1999.5
+    print(price.{right})
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "wrong", "right"]
+rows = [
+  ["to-fixed-on-a-float",             "Float",   "toFixed(2)",        "text(places: 2)"],
+  ["to-fixed-on-a-float32",           "Float32", "toFixed(2)",        "text(places: 2)"],
+  ["to-fixed-on-a-decimal",           "Decimal", "toFixed(2)",        "text(places: 2)"],
+  ["to-locale-string-on-a-float",     "Float",   "toLocaleString()",  'text(thousands: ",")'],
+  ["to-locale-string-on-a-decimal",   "Decimal", "toLocaleString()",  'text(thousands: ",")'],
+]

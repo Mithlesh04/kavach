@@ -1,0 +1,30 @@
+schema = 1
+item = "list.fold"
+category = "misuse"
+about = "fold is refused when {why}."
+spec = "14.2, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const {name} = {value}
+    print({wrong})      // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const {name} = {value}
+    print({right})
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "spec", "uses", "name", "value", "wrong", "code", "right"]
+rows = [
+  ["a-function-of-three", "its function takes three parameters: the place of an item comes from enumerate", "3.3", "list.enumerate", "sizes", "[4, 8]", "sizes.fold(0, (sum, size, i) => sum + size * i)", "type-mismatch", "sizes.enumerate().fold(0, (sum, pair) => sum + pair.0 * pair.1)"],
+  ["a-whole-start-for-floats", "its start is a whole number and the items are floats", "2.1", "lambda", "prices", "[1.5, 2.0]", "prices.fold(0, (sum, p) => sum + p)", "type-mismatch", "prices.fold(0.0, (sum, p) => sum + p)"],
+  ["an-error-not-handled", "its function can fail and nothing handles the error", "5.2, 5.3", "catch, try", "texts", '["4", "x"]', "texts.fold(0, (sum, t) => sum + try Int(t))", "can-fail", "texts.fold(0, (sum, t) => sum + try Int(t)) catch -1"],
+  ["on-a-dict", "it is called on a dict, which has no fold: its values or pairs are a list", "2.2", "dict.values", "stock", '{"soda": 4, "muffin": 2}', "stock.fold(0, (sum, n) => sum + n)", "no-method", "stock.values().fold(0, (sum, n) => sum + n)"],
+  ["on-a-ring", "it is called on a ring, which has no fold: to_list gives a list", "2.2", "ring.to_list", "recent", "Ring<Int, max: 2>([4, 8])", "recent.fold(0, (sum, n) => sum + n)", "no-method", "recent.to_list().fold(0, (sum, n) => sum + n)"],
+  ["reduce-without-a-start", "it is written `reduce`, another language's name", "14.2", "lambda", "sizes", "[4, 8]", "sizes.reduce((sum, size) => sum + size)", "not-kavach", "sizes.fold(0, (sum, size) => sum + size)"],
+]

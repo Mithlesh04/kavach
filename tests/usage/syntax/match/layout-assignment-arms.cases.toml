@@ -1,0 +1,48 @@
+schema = 1
+item = "match"
+category = "layout"
+about = "Arms that run assignments, {what}."
+spec = "4.3, 1.1, 1.2"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    let total = 0
+    for n in [1, 2, 3] {
+        {code}
+    }
+    print(total)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "uses", "code", "out"]
+rows = [
+  ["on-one-line", "on one line, with commas between them", "for", "match n { 1 => total = 10, 2 => total += 5, _ => total *= 2 }", "30"],
+  ["a-last-comma", "on one line, with a comma after the last", "for", "match n { 1 => total = 10, _ => total += n, }", "15"],
+  ["commas-and-line-ends", "on their own lines, some with a comma at the end", "for", '''match n {
+            1 => total = 10,
+            2 => total += 5
+            _ => total *= 2,
+        }''', "30"],
+  ["beside-other-arms", "beside an arm with a block and one that calls a function", "for, print", '''match n {
+            1 => total = 10
+            2 => {
+                total += 1
+                total *= 2
+            }
+            _ => print("three")
+        }''', "three\n22"],
+  ["a-value-over-lines", "whose value goes over lines in parentheses", "for", '''match n {
+            3 => total = (
+                total
+                + 7
+            )
+            _ => total += 1
+        }''', "9"],
+  ["comments-between", "with a comment after one and before another", "for, comments", '''match n {
+            1 => total = 10    // the first sets it
+            // the others add
+            _ => total += n
+        }''', "15"],
+]

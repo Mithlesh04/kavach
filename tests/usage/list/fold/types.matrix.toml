@@ -1,0 +1,26 @@
+schema = 1
+item = "list.fold"
+category = "types"
+about = "A fold over a list of {elem.type}, {fill.name}, that keeps the last item gives {fill.say}."
+spec = "14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, {bind}"
+strength = "pairwise"
+template = '''
+fn main() {
+    const start: {elem.type} = {fill.start}
+    {bind} items: [{elem.type}] = {fill.code}
+    print(items.fold(start, (_, item) => item))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+fill = [
+  { name = "empty", say = "its start",     start = "{elem.sample}", code = "[]" },
+  { name = "one",   say = "its one item",  start = "{elem.other}",  code = "[{elem.sample}]" },
+  { name = "many",  say = "its last item", start = "{elem.other}",  code = "[{elem.other}, {elem.sample}]" },
+]
+bind = ["let", "const"]

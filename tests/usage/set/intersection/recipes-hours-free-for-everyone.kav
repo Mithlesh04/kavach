@@ -1,0 +1,21 @@
+// Item: set.intersection
+// Category: recipes
+// About: The hours at which everyone is free are found by intersecting each person's free hours, one after the other.
+// Spec: 14.2, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.values, list.fold, list.first, set.to_list, operator.default
+// expect output: everyone is free at [11, 15]
+
+fn main() {
+    const free = {
+        "Anna": Set.of(9, 11, 14, 15),
+        "Kenji": Set.of(15, 10, 11),
+        "Maria": Set.of(11, 12, 15),
+    }
+    const people = free.values()
+    const none_yet: Set<Int> = Set.of()
+    const shared = people.fold(people.first() ?? none_yet, (hours, person) => hours.intersection(person))
+    print(`everyone is free at {shared.to_list()}`)
+}

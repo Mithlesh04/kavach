@@ -1,0 +1,39 @@
+schema = 1
+item = "dict.merge"
+category = "mix"
+about = "merge works with {what}."
+spec = "14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-generic-function", "a generic function over any keys and values", "2.9", "generics", '''fn newest<K, V>(old: {K: V}, changes: {K: V}) -> {K: V} {
+    old.merge(changes)
+}
+
+''', '''print(newest({1: "a"}, {1: "b"}), newest({"x": 0.5}, {"y": 1.5}))''', '{1: "b"} {"x": 0.5, "y": 1.5}'],
+  ["a-frozen-dict", "a frozen dict, which it only reads", "2.20", "freeze", "", '''const defaults = {"size": 12}.freeze()
+    print(defaults.merge({"size": 14}), defaults)''', '{"size": 14} {"size": 12}'],
+  ["a-dict-pattern", "a dict pattern that takes the result apart", "1.12", "destructuring", "", '''const {host, port = 80} = {"port": 8080}.merge({"host": 1})
+    print(host ?? 0, port)''', "1 8080"],
+  ["records-as-values", "records as values, replaced whole", "2.4", "record", '''type Item {
+    price: Int
+    left: Int = 0
+}
+
+''', '''const shop = {"soda": Item(price: 3, left: 8)}
+    print(shop.merge({"soda": Item(price: 4)}))''', '{"soda": Item(price: 4, left: 0)}'],
+  ["a-match-on-a-key", "a match on an entry of the result", "4.3", "match", "", '''const rights = {"anna": "read"}.merge({"anna": "write"})
+    print(match rights["anna"] {
+        "read" => "may look"
+        "write" => "may change"
+        _ => "no one"
+    })''', "may change"],
+]

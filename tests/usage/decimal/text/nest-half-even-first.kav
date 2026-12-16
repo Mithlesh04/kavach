@@ -1,0 +1,14 @@
+// Item: decimal.text
+// Category: nest
+// About: text rounds a half away from zero; for the accountants' rule, round_even goes first and text finds nothing left to round.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.round_even, template
+// expect output: 2.35 or 2.34
+
+fn main() {
+    const tax: Decimal = 2.345
+    print(`{tax.text(places: 2)} or {tax.round_even(2).text(places: 2)}`)
+}

@@ -1,0 +1,19 @@
+// Item: dict.merge
+// Category: recipes
+// About: A price list is updated with the few prices that changed, and the menu keeps its order.
+// Spec: 14.2, 2.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: decimal.text, string.pad_right, for
+// expect output: coffee 2.80
+// expect output: tea    2.20
+// expect output: soda   3.00
+
+fn main() {
+    const menu: {String: Decimal} = {"coffee": 2.6, "tea": 2.2}
+    const changes: {String: Decimal} = {"soda": 3, "coffee": 2.8}
+    for (drink, price) in menu.merge(changes) {
+        print(drink.pad_right(6), price.text(places: 2))
+    }
+}

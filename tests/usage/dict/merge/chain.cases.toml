@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.merge"
+category = "chain"
+about = "A merged dict {what}."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const monday = {"anna": 3, "liam": 5}
+    const tuesday = {"omar": 1, "liam": 2}
+    print(monday.merge(tuesday){chain})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "chain", "uses", "what", "out"]
+rows = [
+  ["merged-again", '.merge({"anna": 0})',          "dict",              "is merged again: the last dict given wins", '{"anna": 0, "liam": 2, "omar": 1}'],
+  ["its-keys",     ".keys()",                      "dict.keys",         "gives its keys, the first dict's first",    '["anna", "liam", "omar"]'],
+  ["its-values",   ".values().sum(n => n)",        "dict.values, list.sum", "has its values added",                  "6"],
+  ["map-values",   ".map_values(n => n > 1)",      "dict.map_values",   "has each value mapped",                     '{"anna": true, "liam": true, "omar": false}'],
+  ["read-at-once", '["omar"] ?? 0',                "dict.index, operator.default", "is read by a key at once",       "1"],
+]

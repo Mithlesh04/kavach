@@ -1,0 +1,15 @@
+// Item: set.fold
+// Category: recipes
+// About: A set of permissions becomes one number, a bit for each, which can be stored in a file.
+// Spec: 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.bits, operator.default
+// expect output: 5
+
+fn main() {
+    const bits = {"read": 1, "write": 2, "share": 4}
+    const granted = Set.of("share", "read")
+    print(granted.fold(0, (mask, name) => mask | (bits[name] ?? 0)))
+}

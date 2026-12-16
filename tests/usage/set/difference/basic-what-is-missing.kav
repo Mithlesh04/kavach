@@ -1,0 +1,14 @@
+// Item: set.difference
+// Category: basic
+// About: difference gives what a recipe needs and the kitchen doesn't have.
+// Spec: 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Set.of("butter", "sugar")
+
+fn main() {
+    const needed = Set.of("flour", "butter", "sugar")
+    const have = Set.of("salt", "flour")
+    print(needed.difference(have))
+}
