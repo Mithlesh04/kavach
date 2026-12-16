@@ -1,0 +1,17 @@
+// Rule: `http.file` sends a `.log` file as text, so `http.compressed` compresses it, and a `.csv` file as `text/csv`.
+// Spec: 14.11, 14.11.8
+// expect output: text/plain; charset=utf-8 gzip
+// expect output: text/csv; charset=utf-8 gzip
+
+use std.fs
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "gzip")], body: Bytes([]))
+    for name in ["kavach-test-server.log", "kavach-test-orders.csv"] {
+        try fs.write_text(name, "one line of it\n".repeat(200))
+        const sent = http.compressed(r, try http.file(name))
+        print(sent.header("content-type") ?? "none", sent.header("content-encoding") ?? "as it is")
+        try fs.remove(name)
+    }
+}

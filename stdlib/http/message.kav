@@ -371,7 +371,12 @@ pub fn reason(status: Int) -> String {
 }
 
 /// The `content-type` of a file named `path`, from its extension.
-pub fn content_type(path: String) -> String {
+pub fn content_type(path: String) -> String
+    example content_type("logs/server.LOG") == "text/plain; charset=utf-8"
+    example content_type("orders.csv") == "text/csv; charset=utf-8"
+    example content_type("photo.avif") == "image/avif"
+    example content_type("server") == "application/octet-stream"
+{
     const types = {
         "html": "text/html; charset=utf-8",
         "htm": "text/html; charset=utf-8",
@@ -380,6 +385,9 @@ pub fn content_type(path: String) -> String {
         "mjs": "text/javascript; charset=utf-8",
         "json": "application/json",
         "txt": "text/plain; charset=utf-8",
+        "log": "text/plain; charset=utf-8",
+        "csv": "text/csv; charset=utf-8",
+        "xml": "application/xml",
         "md": "text/markdown; charset=utf-8",
         "svg": "image/svg+xml",
         "png": "image/png",
@@ -387,10 +395,14 @@ pub fn content_type(path: String) -> String {
         "jpeg": "image/jpeg",
         "gif": "image/gif",
         "webp": "image/webp",
+        "avif": "image/avif",
         "ico": "image/x-icon",
         "pdf": "application/pdf",
         "wasm": "application/wasm",
         "mp4": "video/mp4",
+        "webm": "video/webm",
+        "mp3": "audio/mpeg",
+        "woff": "font/woff",
         "woff2": "font/woff2",
     }
     const parts = path.split(".")
