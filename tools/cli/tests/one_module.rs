@@ -152,6 +152,65 @@ fn a_module_is_not_run_as_the_program() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// A file or a folder no file can `use` has a warning, with the name to
+/// give it (spec 10.1); one that needs no name has none.
+#[test]
+fn a_name_no_module_can_have_is_a_warning() {
+    let dir = folder("names of files");
+    let file = |path: &str, text: &str| write(&Path::new(&dir).join(path), text);
+    let toml = "[package]\nname = \"shop\"\n\n[layout]\nmain = \"start-here.kav\"\nlib = \"the-lib.kav\"\n";
+    file("kavach.toml", toml);
+    file(
+        "src/start-here.kav",
+        "use ok\n\nfn main() {\n    print(ok.two())\n}\n",
+    );
+    file("src/the-lib.kav", "pub(out) fn one() -> Int {\n    1\n}\n");
+    file("src/ok.kav", "pub fn two() -> Int {\n    2\n}\n");
+    file(
+        "src/ok.test.kav",
+        "test \"two\" {\n    assert two() == 2\n}\n",
+    );
+    file(
+        "tests/any-name.kav",
+        "test \"a story\" {\n    assert true\n}\n",
+    );
+    let (code, _, err) = kavach(&dir, &["test"]);
+    assert_eq!((code, err.as_str()), (0, ""));
+    for name in [
+        "my-orders",
+        "2nd",
+        "agent",
+        "late fees/one",
+        "late fees/two",
+    ] {
+        file(&format!("src/{name}.kav"), "");
+    }
+    file("src/my-orders.test.kav", "");
+    let (code, out, err) = kavach(&dir, &["run"]);
+    assert_eq!((code, out.as_str()), (0, "2\n"), "{err}");
+    let want = [
+        "`2nd.kav`: its name starts with a digit, so it can't name a module. Rename it, as `n2nd.kav` (spec 10.1)\n --> src/2nd.kav:1:1",
+        "`agent.kav`: `agent` is a keyword, so it can't name a module. Rename it, as `my_agent.kav` (spec 10.1)\n --> src/agent.kav:1:1",
+        "the modules in the folder `late fees`: its name has a space, so it can't be part of a module's name. Rename it, as `late_fees` (spec 10.1)\n --> src/late fees/one.kav:1:1",
+        "`my-orders.kav`: its name has a `-`, so it can't name a module. Rename it, as `my_orders.kav` (spec 10.1)\n --> src/my-orders.kav:1:1",
+    ];
+    for warning in want {
+        assert!(
+            err.contains(&format!("warning: no file can `use` {warning}")),
+            "{err}"
+        );
+    }
+    assert_eq!(err.matches("warning: ").count(), want.len(), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    // A file in no project is no module of any.
+    let dir = folder("lone name");
+    write(&dir.join("my-script.kav"), "print(1)\n");
+    let (code, _, err) = kavach(&dir, &["run", "my-script.kav"]);
+    assert_eq!((code, err.as_str()), (0, ""));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// Without a main file, as in a library, the file given is the start; and
 /// a library is built without its package's main file.
 #[test]

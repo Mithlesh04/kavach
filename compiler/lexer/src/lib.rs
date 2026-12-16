@@ -20,7 +20,7 @@ mod token;
 
 pub use code::Code;
 pub use comments::block_comment_len;
-pub use names::is_name;
+pub use names::{is_name, letter_first};
 pub use token::{Keyword, Span, Token, TokenKind};
 
 /// A problem in the source text, such as an unknown character or an

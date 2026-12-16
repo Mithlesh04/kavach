@@ -19,6 +19,7 @@ pub mod deps;
 mod draw_forms;
 mod embeds;
 mod fetch_checks;
+mod file_names;
 mod frozen;
 mod git_fetch;
 mod grants;
@@ -391,6 +392,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         text: w.message.clone(),
         span: w.span,
     }));
+    messages.extend(file_names::check(&files, &sources));
     hidden_names::explain(&mut messages[syntax_errors..], &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {

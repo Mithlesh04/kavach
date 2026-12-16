@@ -69,12 +69,7 @@ impl Lexer<'_> {
         if self.peek().is_some_and(is_ident_continue) {
             self.eat_while(is_ident_continue);
             // `2nd_place`: meant as a name (spec 1.5).
-            let word = &self.src[start..self.pos];
-            let parts: Vec<&str> = word.split('_').filter(|p| !p.is_empty()).collect();
-            let better = match parts.as_slice() {
-                [first, rest @ ..] if !rest.is_empty() => format!("{}_{first}", rest.join("_")),
-                _ => format!("n{word}"),
-            };
+            let better = crate::letter_first(&self.src[start..self.pos]);
             // Reported once; then read as the name it was meant to be, so the
             // rest of the program is checked as usual.
             self.error(

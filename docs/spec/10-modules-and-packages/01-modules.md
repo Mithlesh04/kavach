@@ -2,6 +2,12 @@
 
 - **One file is one module.** `orders.kav` is the module `orders`.
 - **A folder groups modules.** `src/billing/invoice.kav` is the module `billing.invoice`.
+- **A file whose name can't be a module's** gets a warning at its first line, as no file can `use` it: one with a character a name can't have (`my-orders.kav`), one that starts with a digit (`2nd.kav`), and a keyword (`agent.kav`) (1.5, 1.6). The warning says the name to give it; for a folder, it is given once. The file a program starts at and a library's root need no such name, as nothing uses them by it, and neither does a file in `tests/` (11.8).
+
+  ```
+  warning: no file can `use` `my-orders.kav`: its name has a `-`, so it can't name a module. Rename it, as `my_orders.kav` (spec 10.1)
+   --> src/my-orders.kav:1:1
+  ```
 - A file in no project (10.3) can `use` only the standard library, not the files beside it. The error for a module that isn't there says so, and names `kavach new`; for a standard module written without its `std.`, as `use json`, it names `use std.json`.
 - Everything is **private to its module** unless marked. `pub` lets the package's other modules use a name; `pub(out)` lets other packages use it too: the names a library offers ([decision 0127](../../decisions/0127-pub-out-for-what-a-package-offers.md)).
 - **`pub(out)`** goes before `fn`, `type`, `const`, `interface`, `capability`, `agent`, `literal` and `use`. Only a library (`src/lib.kav`, 10.3) and its modules may write it: in an application it is a compile error, as no other package uses an application. A package may use only the `pub(out)` names of another; naming a plain `pub` one is a compile error that says so. A module of another package that offers no `pub(out)` name is private to that package: naming it, as `netcode.wire.head()`, is a `private` compile error (13.6) that names the module. The standard library offers all its `pub` names.

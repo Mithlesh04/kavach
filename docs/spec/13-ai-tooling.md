@@ -114,7 +114,7 @@ kavach check --format json
 | `always-fails` | A call or index that would always fail, found at compile time (7.7) |
 | `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice or a built-in name declared again (1.15), a value from a function that gives none, something used where it doesn't go |
 | `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a collection's limit (2.2) |
-| `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
+| `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file named as no module can be (a warning, 10.1), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
 | `embedded-file` | A file or folder named by `embed`, `embed_text` or `embed_dir`, or its path, that is wrong: missing or unreadable, a file where a folder goes or the other way round, outside the package, not written as text with `/` from the package's root, or not UTF-8 (10.16) |
 | `settings` | A mistake in `kavach.toml`: a section or setting that is unknown, of the wrong type or out of range, or a dependency that can't be used (10.4, 10.11, 10.12) |
 | `read-once` | A stream read again after it was read (2.22) |

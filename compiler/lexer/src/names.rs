@@ -14,3 +14,15 @@ pub fn is_name(text: &str) -> bool {
         && text.chars().all(is_ident_continue)
         && Keyword::lookup(text).is_none()
 }
+
+/// `word`, which starts with a digit, as a name that doesn't: `place_2nd`
+/// for `2nd_place`, and `n2nd` for `2nd`.
+pub fn letter_first(word: &str) -> String {
+    let parts: Vec<&str> = word.split('_').filter(|p| !p.is_empty()).collect();
+    match parts.as_slice() {
+        [first, rest @ ..] if rest.iter().any(|r| !r.starts_with(char::is_numeric)) => {
+            format!("{}_{first}", rest.join("_"))
+        }
+        _ => format!("n{word}"),
+    }
+}
