@@ -10,7 +10,7 @@ Read them in order. Each one introduces a few ideas.
 | 04 | [contracts](04-contracts/bank.kav) | `require`, `ensure`, `invariant`, `example`; tested with no test file |
 | 05 | [refund-bot](05-refund-bot/) | A full project: capabilities, an agent with limits and approvals, `ask<T>`, secrets |
 
-Examples 01–04 run today with the development interpreter; 05 needs agents (Phase 2). If anything here is confusing, that is a bug in the design.
+All of them run with `kavach run` and `kavach build`. Example 05 asks an AI model: try it first without a key, with `kavach run --dry-run`. If anything here is confusing, that is a bug in the design.
 
 From the repository root (or use `kavach` directly after `cargo install --path tools/cli`):
 
