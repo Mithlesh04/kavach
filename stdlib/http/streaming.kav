@@ -1,0 +1,56 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.streaming (spec 14.11.2, decision 0300): bodies that come and go
+// in pieces. A response's pieces made over time (`http.pieces`), and a
+// large request body read ahead of its handler by a task of the server's
+// (`BodyStream`), one piece waiting while the handler works on the last.
+// `std.http` shows `pieces` and `BodyStream` as its own.
+
+use std.http
+use std.net
+
+/// A response's pieces, made over time by `next` until it gives `none`
+/// (spec 14.11.2): each one is asked for once the last was sent. When
+/// `next` fails, the response is cut off, and the client sees it.
+pub fn pieces(next: fn() -> Bytes? ! Error) -> Stream<Bytes> uses Net {
+    net.pieces_id(() => next() catch e => panic(`a response's pieces failed: {e}`))
+}
+
+/// A large request body the server reads ahead of its handler (spec
+/// 14.11.2), made by the server and read by `r.read_body()`.
+pub type BodyStream {
+    /// Its pieces, as the server's task reads them.
+    pub ahead: Receiver<BodyPiece>
+    /// How many bytes the handler hasn't taken yet, kept across tasks, so
+    /// the server sees how much it read.
+    pub left: Shared<Int>
+
+    /// The next piece, or `none` once the body has all come.
+    pub fn next(self) -> Bytes? ! NetError {
+        if self.left.get() <= 0 {
+            return none
+        }
+        match self.ahead.take() {
+            Taken.Item(piece) => match piece {
+                BodyPiece.Came(data) => {
+                    self.left.update(n => n - data.len())
+                    data
+                }
+                BodyPiece.Cut(error) => fail error,
+            },
+            Taken.Closed => fail NetError.Failed(address: "", reason: "the request was answered already"),
+        }
+    }
+}
+
+/// What the server's task read of a body: a piece, or why no more comes.
+pub type BodyPiece = Came(data: Bytes) | Cut(error: NetError)
+
+/// Says why no more of a body comes, to every read after this one too.
+pub fn cut_off(put: Sender<BodyPiece>, why: NetError) {
+    while true {
+        put.put(BodyPiece.Cut(error: why))
+    }
+}

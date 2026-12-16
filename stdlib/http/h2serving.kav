@@ -245,7 +245,16 @@ fn answer(out: Out, conn: Connection, m: H2Message, handler: fn(Request) -> Resp
     if response.take_over != none {
         response = http.text(501, "WebSockets and events need HTTP/1.1")
     }
-    respond(out, m.stream, response, request.method == "HEAD") catch _ => {}
+    const head_only = request.method == "HEAD"
+    if response.stream == none or head_only {
+        respond(out, m.stream, response, head_only) catch _ => {}
+    } else {
+        // Pieces that fail cut the body off: the stream is reset.
+        const sending = spawn respond(out, m.stream, response, false)
+        sending.wait() catch _ => {
+            write(out, wire.frame(3, 0, m.stream, wire.four(2))) catch _ => {}
+        }
+    }
     answering.update(n => n - 1)
     slot_back.put(true)
 }

@@ -18,6 +18,8 @@ use std.http
 use std.http.h2.serving
 use std.http.h3.serving as h3serving
 use std.http.message
+use std.http.streaming
+use std.http.streaming.{BodyPiece}
 use std.log
 use std.net
 use std.time
@@ -115,14 +117,18 @@ fn answer(conn: Connection, handler: fn(Request) -> Response, limits: ServeLimit
             }
             // A body too large to read whole: the handler reads it.
             Got.Streamed(message: m, length, first) => {
-                const body = BodyStream(conn: conn, first: Shared(first), left: Shared(length), after: Shared(Bytes([])), wait: limits.header_timeout)
+                const (put, ahead) = Channel<BodyPiece>(capacity: 1)
+                const after = Shared(Bytes([]))
+                const reading = spawn read_ahead(put, conn, first, length, limits.header_timeout, after)
+                const body = BodyStream(ahead: ahead, left: Shared(length))
                 const answered = respond(conn, m, handler, limits, load, body) catch e => none
+                reading.cancel()
                 const kept = answered ?? return finish(conn, load)
                 // A body not read to its end leaves the connection mid-way.
                 if not kept.keep or body.left.get() > 0 {
                     return finish(conn, load)
                 }
-                data = body.after.get()
+                data = after.get()
             }
             Got.Refused(status) => {
                 refuse(conn, status, limits) catch e => {}
@@ -237,6 +243,28 @@ fn read_request(conn: Connection, data: Bytes, limits: ServeLimits, stop: StopHo
     Got.Closed
 }
 
+/// Reads a body of `length` bytes on `conn`, `first` what came with the
+/// request's head, and puts its pieces in `put`, which holds one: so a
+/// piece waits while the handler works on the last. Each may take `wait`
+/// to come. `after` gets what came after the body: the next request's.
+fn read_ahead(put: Sender<BodyPiece>, conn: Connection, first: Bytes, length: Int, wait: Duration, after: Shared<Bytes>) uses Net {
+    let piece = first
+    let left = length
+    while true {
+        if not piece.is_empty() {
+            const taken = piece.len().min(left)
+            left -= taken
+            after.update(_ => piece[taken:])
+            put.put(BodyPiece.Came(data: piece[:taken]))
+        }
+        if left == 0 {
+            return
+        }
+        const got = conn.read().timeout(wait) catch e => return streaming.cut_off(put, e)
+        piece = got ?? return streaming.cut_off(put, NetError.Failed(address: "", reason: "the client closed the connection"))
+    }
+}
+
 /// Answers request `m` with `handler`, or with 503 when too many are
 /// being answered: whether the connection stays open (not when the
 /// client asked to close or spoke HTTP/1.0 without `keep-alive`), and
@@ -272,7 +300,15 @@ fn respond(conn: Connection, m: Message, handler: fn(Request) -> Response, limit
         take.run(conn, extra, limits.max_body_bytes) catch e => {}
         return none
     }
-    try send(conn, answer, keep, head_only: (parts.get(0) ?? "") == "HEAD")
+    const head_only = (parts.get(0) ?? "") == "HEAD"
+    if answer.stream == none or head_only {
+        try send(conn, answer, keep, head_only: head_only)
+    } else {
+        // Pieces that fail stop the sending, not the server: the body is
+        // cut off, as the connection closes before its end.
+        const sending = spawn send(conn, answer, keep)
+        sending.wait() catch e => return none
+    }
     (keep: keep, extra: extra)
 }
 

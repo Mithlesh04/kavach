@@ -1,0 +1,43 @@
+// Rule: when the function given to `http.pieces` fails, the response is cut off so the client sees it: the connection closes before the last chunk, an HTTP/2 stream is reset, and the server goes on.
+// Spec: 14.11.2
+// expect output: BadMessage(reason: "a chunked body is cut off")
+// expect output: Reset(stream: 1, code: 2)
+// expect output: next: fine
+
+use std.http
+use std.http.h2
+use std.net
+
+fn handle(r: Request) -> Response uses Net {
+    if r.path == "/fine" {
+        return http.text(200, "fine")
+    }
+    const made = Shared(0)
+    const pieces = http.pieces(() => {
+        if made.update(n => n + 1) == 2 {
+            fail NetError.Failed(address: "", reason: "the source broke")
+        }
+        "a piece".bytes()
+    })
+    Response(status: 200, headers: [], body: Bytes([]), stream: pieces)
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        match http.get(`{s.url}/broken`) {
+            ok(r) => print(r),
+            err(e) => print(e),
+        }
+        const asked = [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/broken"),
+        ]
+        match h2.request(try net.connect(s.url.remove_prefix("http://")), asked, Bytes([])) {
+            ok(r) => print(r),
+            err(e) => print(e),
+        }
+        print(`next: {(try http.get(`{s.url}/fine`)).body.text() ?? ""}`)
+    })
+}

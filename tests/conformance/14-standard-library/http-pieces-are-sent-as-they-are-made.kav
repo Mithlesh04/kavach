@@ -1,0 +1,65 @@
+// Rule: `http.pieces(next)` is a response's `stream` of pieces made over time: each is sent as soon as `next` gives it, the next one is asked for after that, and `none` ends the body; a `HEAD` asks for none.
+// Spec: 14.11.2
+// expect output: the client has tick 1
+// expect output: the client has tick 2
+// expect output: whole: tick 1, tick 2,
+// expect output: over HTTP/2: 200 tick 1, tick 2,
+// expect output: HEAD made 0
+
+use std.http
+use std.http.h2
+use std.net
+
+type Ticker {
+    /// Each tick is made only once the client says it has the last one.
+    go: Receiver<Bool>
+    made: Shared<Int>
+
+    fn tick(self) -> Bytes? {
+        if self.made.get() == 2 {
+            return none
+        }
+        const _ = self.go.take()
+        `tick {self.made.update(n => n + 1)}, `.bytes()
+    }
+}
+
+fn ticks(ticker: Ticker) -> Response uses Net {
+    const _ = ticker.made.update(_ => 0)
+    Response(status: 200, headers: [], body: Bytes([]), stream: http.pieces(() => ticker.tick()))
+}
+
+fn main() ! Error {
+    const (said, go) = Channel<Bool>(capacity: 4)
+    const ticker = Ticker(go: go, made: Shared(0))
+    try http.test_server(r => ticks(ticker), s => {
+        const address = s.url.remove_prefix("http://")
+        const conn = try net.connect(address)
+        try conn.write(`GET / HTTP/1.1\r\nhost: x\r\n\r\n`.bytes())
+        let got = ""
+        for n in 1..3 {
+            said.put(true)
+            while not got.contains(`tick {n}`) {
+                const piece = (try conn.read()) ?? break
+                got += piece.text() ?? ""
+            }
+            print(`the client has tick {n}`)
+        }
+        conn.close()
+        said.put(true)
+        said.put(true)
+        print(`whole: {(try http.get(s.url)).body.text() ?? "?"}`.trim())
+        said.put(true)
+        said.put(true)
+        const asked = [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/"),
+        ]
+        const reply = try h2.request(try net.connect(address), asked, Bytes([]))
+        print(`over HTTP/2: {reply.headers.get(":status") ?? "?"} {reply.body.text() ?? "?"}`.trim())
+        const _head = try http.request("HEAD", s.url)
+        print(`HEAD made {ticker.made.get()}`)
+    })
+}

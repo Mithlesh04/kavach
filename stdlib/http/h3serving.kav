@@ -16,6 +16,8 @@ use std.http
 use std.http.h3
 use std.http.message
 use std.http.server
+use std.http.streaming
+use std.http.streaming.{BodyPiece}
 use std.log
 use std.net
 use std.time
@@ -136,8 +138,10 @@ fn answer_stream(conn: Connection, stream: Int, handler: fn(Request) -> Response
         Got.Ready(m) => respond(conn, stream, m, none, handler, limits, load, gone),
         // A body too large to read whole: the handler reads it.
         Got.Streamed(message: m, length, first) => {
-            const body = BodyStream(conn: conn, first: Shared(first), left: Shared(length), after: Shared(Bytes([])), wait: limits.header_timeout, quic_stream: stream)
-            respond(conn, stream, m, body, handler, limits, load, gone)
+            const (put, ahead) = Channel<BodyPiece>(capacity: 1)
+            const reading = spawn read_ahead(put, conn, stream, first, length, limits.header_timeout)
+            respond(conn, stream, m, BodyStream(ahead: ahead, left: Shared(length)), handler, limits, load, gone)
+            reading.cancel()
             drop_rest(conn, stream, limits)
         }
         Got.Refused(status) => {
@@ -218,34 +222,35 @@ fn streamed(got: Bytes, f: FrameHead, limits: ServeLimits) -> Got?
     Got.Streamed(message: m, length: length, first: got[f.start + f.size:])
 }
 
-/// The next piece of a large request body over HTTP/3 (`r.read_body()`,
-/// spec 14.11): the bytes of its DATA frames as they come, other frames
-/// left out; `none` once its `content-length` has come. `s.first` holds
-/// what came and wasn't handed out yet, from a frame's head: what is left
-/// of a frame handed out in part gets a head of its own.
-pub fn read_piece(s: BodyStream) -> Bytes? ! NetError uses Net {
-    while s.left.get() > 0 {
-        const buf = s.first.get()
+/// Reads a large request body of `length` bytes over HTTP/3 (spec
+/// 14.11.2), and puts the bytes of its DATA frames in `put` as they come,
+/// other frames left out: one waits while the handler works on the last.
+/// `first` is what came after the headers, from a frame's head; each wait
+/// for more may take `wait`.
+fn read_ahead(put: Sender<BodyPiece>, conn: Connection, stream: Int, first: Bytes, length: Int, wait: Duration) uses Net {
+    let buf = first
+    let left = length
+    while left > 0 {
         if let f = h3.frame_head(buf, 0) {
             const has = (buf.len() - f.start).min(f.size)
             if f.size == 0 or has > 0 {
+                const data = buf[f.start:f.start + has]
+                // What is left of a frame put in part gets a head of its own.
                 const rest = if has < f.size { h3.frame_prefix(f.kind, f.size - has) } else { Bytes([]) }
-                s.first.update(_ => rest + buf[f.start + has:])
+                buf = rest + buf[f.start + has:]
                 if f.kind == 0 and has > 0 {
-                    if has > s.left.get() {
-                        fail NetError.Failed(address: "", reason: "the client sent more than its content-length")
+                    if has > left {
+                        return streaming.cut_off(put, NetError.Failed(address: "", reason: "the client sent more than its content-length"))
                     }
-                    s.left.update(n => n - has)
-                    return buf[f.start:f.start + has]
+                    left -= has
+                    put.put(BodyPiece.Came(data: data))
                 }
                 continue
             }
         }
-        const got = try s.conn.read_stream(s.quic_stream).timeout(s.wait)
-        const more = got ?? fail NetError.Failed(address: "", reason: "the client ended its body before its content-length")
-        s.first.update(b => b + more)
+        const got = conn.read_stream(stream).timeout(wait) catch e => return streaming.cut_off(put, e)
+        buf += got ?? return streaming.cut_off(put, NetError.Failed(address: "", reason: "the client ended its body before its content-length"))
     }
-    none
 }
 
 /// Reads what is left of a large body's stream after its answer, and
@@ -290,7 +295,16 @@ fn respond(conn: Connection, stream: Int, m: H3Message, body: BodyStream?, handl
     if response.take_over != none {
         response = http.text(501, "WebSockets and events need HTTP/1.1")
     }
-    send(conn, stream, response, request.method == "HEAD") catch e => {}
+    const head_only = request.method == "HEAD"
+    if response.stream == none or head_only {
+        send(conn, stream, response, head_only) catch e => {}
+        return
+    }
+    const sending = spawn send(conn, stream, response, false)
+    sending.wait() catch e => {
+        // QUIC can't end one stream as broken here: the connection goes.
+        conn.close()
+    }
 }
 
 /// Sends `response` on `stream` and ends it: its HEADERS, then its body

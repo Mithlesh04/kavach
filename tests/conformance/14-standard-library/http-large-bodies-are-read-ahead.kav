@@ -1,0 +1,50 @@
+// Rule: the server reads a large body one piece ahead of its handler; a body cut off part way fails the read that reaches the cut, and every read after it, and one not read to its end closes the connection.
+// Spec: 14.11.2
+// expect output: pieces of 40000: 40000
+// expect output: cut off after 3000: failed, failed again
+// expect output: left unread: 200, then closed
+
+use std.http
+use std.net
+use std.time
+
+fn upload(r: Request, said: Sender<String>) -> Response uses Net, Clock {
+    if r.path == "/skip" {
+        return http.text(200, "not read")
+    }
+    let total = 0
+    while true {
+        // The handler works on a piece while the next one comes.
+        time.sleep(1.ms)
+        const piece = r.read_body() catch _ => {
+            const again = r.read_body() catch _ => {
+                said.put(`cut off after {total}: failed, failed again`)
+                return http.text(400, "cut off")
+            }
+            said.put(`cut off after {total}: failed, then {again}`)
+            return http.text(400, "cut off")
+        }
+        total += (piece ?? break).len()
+    }
+    http.text(200, `{total}`)
+}
+
+fn main() ! Error {
+    const (said, hear) = Channel<String>(capacity: 4)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => upload(r, said), limits: ServeLimits(buffered_body: 1_000))
+    const at = listener.address()
+    const r = try http.post(`http://{at}/all`, "0123456789".repeat(4_000).bytes())
+    print(`pieces of 40000: {r.body.text() ?? ""}`)
+    const conn = try net.connect(at)
+    try conn.write(`POST /cut HTTP/1.1\r\nhost: x\r\ncontent-length: 5000\r\n\r\n{"x".repeat(3_000)}`.bytes())
+    conn.close()
+    match hear.take() {
+        Taken.Item(text) => print(text),
+        Taken.Closed => {}
+    }
+    const session = try http.open(`http://{at}`)
+    const skipped = try session.post("/skip", "0123456789".repeat(400).bytes())
+    const next = session.get("/skip") catch _ => Response(status: 0, headers: [], body: Bytes([]))
+    print(`left unread: {skipped.status}, then {if next.status == 0 { "closed" } else { "open" }}`)
+}

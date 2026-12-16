@@ -22,7 +22,6 @@ use std.fs
 use std.http.client
 use std.http.h2
 use std.http.h3
-use std.http.h3.serving as h3serving
 pub use std.http.hpack.{Header}
 use std.json
 use std.log
@@ -35,7 +34,7 @@ pub use std.http.cookies.{Cookie, cookies, set_cookie}
 pub use std.http.cors.{Cors, preflight, with_cors}
 pub use std.http.files.{from_dir, send_file}
 pub use std.http.remembering.{Client, new_client}
-pub use std.http.testing.{TestServer, call, test_server}
+pub use std.http.streaming.{BodyStream, pieces}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
 pub use std.http.policy.{basic, bearer, retrying, retry_after}
 pub use std.http.proxying.{Proxy, proxy_from_env}
@@ -84,27 +83,7 @@ pub type Request {
     /// all come; `none` for a body read whole.
     pub fn read_body(self) -> Bytes? ! NetError uses Net {
         const s = self.stream ?? return none
-        if s.quic_stream >= 0 {
-            return try h3serving.read_piece(s)
-        }
-        if s.left.get() <= 0 {
-            return none
-        }
-        let piece = s.first.get()
-        if piece.is_empty() {
-            const got = try s.conn.read().timeout(s.wait)
-            const closed = NetError.Failed(address: "", reason: "the client closed the connection")
-            piece = got ?? fail closed
-        } else {
-            s.first.update(_ => Bytes([]))
-        }
-        // What comes after the body is the next request's.
-        const take = piece.len().min(s.left.get())
-        s.left.update(n => n - take)
-        if take < piece.len() {
-            s.after.update(_ => piece[take:])
-        }
-        piece[:take]
+        try s.next()
     }
 
     /// The pieces of the body not read yet, as a stream (spec 14.11,
@@ -119,23 +98,6 @@ pub type Request {
     }
 }
 
-/// The part of a large request body not read yet, made by the server:
-/// kept across tasks, so the server sees how much the handler read.
-pub type BodyStream {
-    pub conn: Connection
-    /// What came with the request's head, not handed out yet.
-    pub first: Shared<Bytes>
-    /// How many bytes of the body are left.
-    pub left: Shared<Int>
-    /// What came after the body: the start of the next request.
-    pub after: Shared<Bytes>
-    /// How long one piece may take to come.
-    pub wait: Duration
-    /// The request's stream over HTTP/3, where `first` holds frames; -1
-    /// over TCP.
-    pub quic_stream: Int = -1
-}
-
 /// An HTTP response.
 pub type Response {
     pub status: Int
@@ -144,7 +106,8 @@ pub type Response {
     pub headers: [Header]
     pub body: Bytes
     /// Sent after `body` as it is read (spec 14.11): a reader of
-    /// `fs.chunks`, a list of pieces, or a request's `body_chunks()`.
+    /// `fs.chunks`, a list of pieces, pieces made over time
+    /// (`http.pieces`), or a request's `body_chunks()`.
     pub stream: Stream<Bytes>? = none
     /// The file `stream` reads, set by `http.file`: on a plain connection
     /// on Linux the system sends it straight to the socket (`sendfile`).

@@ -36,3 +36,4 @@ Two rules of the language shape the answers. A task can't outlive the function t
 - **A pong timeout setting on the WebSocket**: a second way to say what `heard_ms()` and a loop say.
 
 - 2026-12-10, at landing: `r.body_chunks()` and a response's `Stream<Bytes>` were also built by [decision 0232](0232-streams-the-runtime-makes.md), as a stream the runtime makes from `read_body()`, whose failed reads go to the statement's `try` (2.22). That one was kept, so point 3 is not built: the server doesn't read a body ahead of its handler. Reading ahead is noted for later in the to-do.
+- 2026-12-16: point 3's reading ahead is built, under `r.read_body()` and so under `r.body_chunks()` too ([decision 0300](0300-http-bodies-in-pieces.md)).

@@ -254,6 +254,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0295](0295-text-of-one-character-as-a-char.md) | Text of one character is a `Char` where one is expected | Accepted |
 | [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted |
 | [0297](0297-today-is-the-local-date.md) | `time.today()` is the local date; `time.now()` stays in UTC, and a test gives its clock a zone | Accepted |
+| [0300](0300-http-bodies-in-pieces.md) | HTTP bodies in pieces: a response's made over time by a function (`http.pieces`), a large request's read one piece ahead of its handler by a task | Proposed |
 
 ## Open decisions
 

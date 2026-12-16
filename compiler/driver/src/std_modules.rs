@@ -367,6 +367,7 @@ mod tests {
                     "std.http.cookies",
                     "std.http.cors",
                     "std.http.files",
+                    "std.http.streaming",
                     "std.http.testing",
                     "std.http.eventsource",
                     "std.http.policy",
