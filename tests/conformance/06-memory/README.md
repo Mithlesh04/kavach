@@ -59,6 +59,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.1, 3.9 | [drop-waits-for-the-caller-after-inout.kav](drop-waits-for-the-caller-after-inout.kav) | An `inout` parameter given a new value: the old value drops when the call returns. | runs |
 | 6.1 | [drop-needs-are-needed-where-made.kav](drop-needs-are-needed-where-made.kav) | The capabilities a type's `drop` uses are needed wherever a value of the type is made. | compile error |
 | 5.6, 6.1, 9.1 | [drop-runs-as-a-panic-unwinds.kav](drop-runs-as-a-panic-unwinds.kav) | A panic in a spawned task runs the `drop`s of what its calls held, innermost call first and the last made first, before `.wait()` gives the error. | runs |
+| 5.6, 6.1 | [a-panic-lets-go-of-values-on-their-way.kav](a-panic-lets-go-of-values-on-their-way.kav) | A panic in a spawned task lets go of an argument made for a call while the next one panics, a value made only to be read, and a variable given away, each once. | runs |
 | 5.6, 6.1 | [a-drop-that-panics-while-unwinding-ends-the-program.kav](a-drop-that-panics-while-unwinding-ends-the-program.kav) | A `drop` that panics while its task unwinds from a panic ends the program with code 101. | runs |
 | 6.2 | [a-shared-keeps-its-type.kav](a-shared-keeps-its-type.kav) | A `Shared<T>` can't be used as a `Shared<T?>`: its type can't change. | compile error |
 | 6.4 | [pointers-need-unsafe.kav](pointers-need-unsafe.kav) | `alloc`, `free` and reading or writing through a `Ptr` are allowed only inside `unsafe`. | compile error |

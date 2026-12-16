@@ -1,0 +1,58 @@
+// Rule: a panic in a spawned task lets go of the values on their way too: an argument made for a call while the next one panics, a value made only to be read, and a variable given away; each is dropped once.
+// Spec: 5.6, 6.1
+// expect output: released argument
+// expect output: released read
+// expect output: released moved
+// expect output: released kept
+// expect output: main goes on
+
+type Guard: Drop {
+    name: String
+    parts: [Int]
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard {
+    Guard(name: name, parts: [1, 2])
+}
+
+fn both(g: Guard, n: Int) -> Int {
+    g.parts.len() + n
+}
+
+fn item(xs: [Int], at: Int) -> Int {
+    xs[at]
+}
+
+fn argument(at: Int) -> Int {
+    both(make("argument"), item([1], at))
+}
+
+fn read(at: Int) -> Int {
+    make("read").parts[at]
+}
+
+fn moved(at: Int) -> Int {
+    const g = make("moved")
+    both(g, item([1], at))
+}
+
+fn ends(g: Guard, at: Int) -> Int {
+    const xs = [g.name]
+    xs[at].len()
+}
+
+fn main() {
+    const a = spawn argument(5)
+    const _a = a.wait() catch _ => 0
+    const b = spawn read(5)
+    const _b = b.wait() catch _ => 0
+    const c = spawn moved(5)
+    const _c = c.wait() catch _ => 0
+    const d = spawn ends(make("kept"), 5)
+    const _d = d.wait() catch _ => 0
+    print("main goes on")
+}

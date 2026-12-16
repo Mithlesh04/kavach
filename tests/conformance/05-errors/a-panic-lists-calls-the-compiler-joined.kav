@@ -1,0 +1,44 @@
+// Rule: the calls that led to a panic are the calls written: small functions the compiler puts into their callers are listed, a function used as a value is listed once, and a function that fails or spawns is listed once.
+// Spec: 5.6
+// expect panic: division by zero
+// expect stderr: panic: division by zero
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:14
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:18
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:22
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:26
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:30
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:38
+// expect stderr:   at a-panic-lists-calls-the-compiler-joined.kav:43
+
+fn part(a: Int, b: Int) -> Int {
+    a / b
+}
+
+fn half_of(a: Int, n: Int) -> Int {
+    part(a, n - 2) + 1
+}
+
+fn twice(n: Int) -> Int {
+    half_of(n, n) * 2
+}
+
+fn through(f: fn(Int) -> Int, n: Int) -> Int {
+    f(n)
+}
+
+fn checked(n: Int) -> Int ! Error {
+    const got = through(twice, n)
+    if got < 0 { fail Error("less than nothing") } else { got }
+}
+
+fn spawning(n: Int) -> Int ! Error {
+    const t = spawn twice(n + 1)
+    const first = try t.wait()
+    const second =
+        try checked(n)
+    first + second
+}
+
+fn main() ! Error {
+    print(try spawning([1, 2].len()))
+}
