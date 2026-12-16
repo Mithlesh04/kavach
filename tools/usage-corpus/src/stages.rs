@@ -397,13 +397,19 @@ impl Runner<'_> {
     }
 
     fn fmt(&self) -> Stage {
-        let ran = self.kavach(&["fmt", "--check", self.case.main_path()], 1);
-        match ran.exit() {
+        let main = self.case.main_path();
+        let ran = self.kavach(&["fmt", "--check", main], 1);
+        let code = ran.exit();
+        let said = ran.stdout + &ran.stderr;
+        // `fmt` reads the file first: a marked error the parser finds,
+        // whatever its code, stops it as a syntax error does.
+        let unread = said.starts_with("error: ")
+            && (self.case.marks().iter())
+                .any(|m| m.file == main && said.contains(&format!(": line {}: ", m.line)));
+        match code {
             0 => Stage::Pass,
-            _ => Stage::Fail(format!(
-                "not formatted: {}",
-                first(&(ran.stdout + &ran.stderr))
-            )),
+            _ if unread => Stage::Skip("an error the parser finds".into()),
+            _ => Stage::Fail(format!("not formatted: {}", first(&said))),
         }
     }
 
