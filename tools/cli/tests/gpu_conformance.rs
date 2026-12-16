@@ -117,6 +117,30 @@ fn check(path: &Path, root: &Path) -> Vec<String> {
     wrong
 }
 
+/// Programs that list the GPUs at the same moment wait for each other in
+/// the driver, so `each` holds them back.
+#[test]
+fn at_most_four_programs_use_a_gpu_at_once() {
+    let mut files = Vec::new();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    kav_files(&root.join("tests/conformance/15-gpu"), &mut files);
+    files.truncate(24);
+    // How many are checked now, and the most there were.
+    let now = std::sync::Mutex::new((0, 0));
+    programs::each(&files, |_, _| {
+        let change = |by: i32| {
+            let mut n = now.lock().unwrap();
+            n.0 += by;
+            n.1 = n.1.max(n.0);
+        };
+        change(1);
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        change(-1);
+    });
+    let most = now.lock().unwrap().1;
+    assert!((1..=4).contains(&most), "{most} at once");
+}
+
 #[test]
 fn the_gpu_chapter_gives_the_cpus_results_on_the_gpu() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

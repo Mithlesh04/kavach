@@ -12,6 +12,7 @@
 use kavach_driver::Options;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Condvar, Mutex};
 
 /// Every program under `dir`. A project folder (with `kavach.toml` and
 /// `src/`) is one program: its `src/main.kav`, compiled with the other
@@ -123,10 +124,50 @@ pub fn workers() -> usize {
         .unwrap_or(cores.min(8))
 }
 
+/// How many programs that use a GPU are checked at once. Programs listing
+/// the GPUs at the same moment wait for each other in the driver: on a
+/// Windows laptop 4 take 1.6 s and 14 take 7, close to the 10 s after
+/// which a program goes on without a GPU (spec 15.6).
+const ON_GPU: usize = 4;
+
+/// The GPU programs being checked now, and who waits to be one.
+static GPU_TURNS: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
+
+/// One of the `ON_GPU` places, given back when dropped, also by a check
+/// that panics.
+struct GpuTurn;
+
+impl GpuTurn {
+    /// A place for the program at `path`, waited for, if it may use a GPU:
+    /// it names one, or is of the GPU chapter (a table's sums name none).
+    fn of(path: &Path) -> Option<GpuTurn> {
+        let chapter = path.components().any(|c| c.as_os_str() == "15-gpu");
+        let uses = chapter || fs::read_to_string(path).is_ok_and(|src| src.contains("gpu"));
+        uses.then(|| {
+            let (now, freed) = &GPU_TURNS;
+            let now = now.lock().unwrap_or_else(|e| e.into_inner());
+            let full = |n: &mut usize| *n >= ON_GPU;
+            let mut now = freed
+                .wait_while(now, full)
+                .unwrap_or_else(|e| e.into_inner());
+            *now += 1;
+            GpuTurn
+        })
+    }
+}
+
+impl Drop for GpuTurn {
+    fn drop(&mut self) {
+        *GPU_TURNS.0.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+        GPU_TURNS.1.notify_one();
+    }
+}
+
 /// `check(n, path)` for each of `files`, several at once (most of the
 /// time goes to waiting for `kavach` and the linker), in the order of
 /// `files`. Each worker has a large stack, as the interpreter runs deep
-/// recursion in it; a program still running after a minute is named.
+/// recursion in it; a program still running after a minute is named. At
+/// most `ON_GPU` of them use a GPU.
 pub fn each<T: Send>(files: &[PathBuf], check: impl Fn(usize, &Path) -> T + Sync) -> Vec<T> {
     let workers = workers();
     let next = std::sync::atomic::AtomicUsize::new(0);
@@ -147,6 +188,7 @@ pub fn each<T: Send>(files: &[PathBuf], check: impl Fn(usize, &Path) -> T + Sync
                             let Some(path) = files.get(n) else {
                                 break;
                             };
+                            let _turn = GpuTurn::of(path);
                             running.set(w, Some(path.display().to_string()));
                             let checked = check(n, path);
                             running.set(w, None);
