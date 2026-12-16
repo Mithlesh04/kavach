@@ -261,7 +261,7 @@ fn expect_lines(table: &Table, vars: &BTreeMap<String, String>, out: &mut Vec<St
         out.push(format!("// expect stderr: {line}"));
     }
     if let Some(test) = table.get("expect_test").and_then(Value::as_str) {
-        out.push(format!("// expect test {test}"));
+        out.push(format!("// expect test {}", case::fill(test, vars)));
     }
 }
 
@@ -291,10 +291,11 @@ fn main() {
 '''
 expect_output = ["{shown}", "done\nend"]
 expect_panic = ""
-columns = ["case", "value", "shown", "cores"]
+expect_test = "{test}"
+columns = ["case", "value", "shown", "cores", "test"]
 rows = [
-  ["Int-zero", "0", "0", "2"],
-  ["Int-minus", "-5", "5", "1"],
+  ["Int-zero", "0", "0", "2", "fail"],
+  ["Int-minus", "-5", "5", "1", "pass"],
 ]
 "##;
 
@@ -319,6 +320,7 @@ rows = [
 // expect output: done
 // expect output: end
 // expect panic
+// expect test fail
 
 fn main() {
     print(`{ 0.abs() }`)
