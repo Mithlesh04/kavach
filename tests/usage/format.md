@@ -80,6 +80,7 @@ A program meets Kavach at several stages. Every case goes through every one of t
 - Every case runs on Windows, Linux and macOS, unless `Only:` names some. The release run covers all three.
 - One case may hold `expect` lines for different stages: `expect output` for `run` and `build`, and `expect test fail` for `test`, when generated values break what one plain run doesn't.
 - `Stages:` names the stages a case runs in, when the spec says something holds only at some: `Stages: build, release` for what only native programs do. Without it, a case runs in all.
+- A case with only `test` blocks has no program to run, so `run`, `build` and `release` are skipped for it.
 - A `stages` case shows the place where the stage changes the result. Typical pairs:
   - A value known while compiling (a literal, a constant: decision 0043) versus the same value worked out while running. A literal that doesn't fit is a compile error (2.1); a value worked out that doesn't fit is a panic (5.6).
   - A call the compiler can see will always fail (7.7) is a compile error, and the same call with a value from outside is a panic or an error.
@@ -133,15 +134,15 @@ The `expect` lines are the conformance tests' ([tests/conformance/README.md](../
 | `Since:` | yes | The version the case was added in. Cases written before 1.0 say `1.0.0`. |
 | `Source:` | yes | Who wrote it: `human`, `ai` or `ai-reviewed` (an AI wrote it and a person checked it against the spec) |
 | `Schema:` | yes | The format version: `1` |
-| `Uses:` | no | Other items the case uses, by ID, separated by commas |
+| `Uses:` | no | Other items the case uses, by ID, separated by commas. For syntax, the ID is its folder's name in `syntax/` |
 | `Changed:` | no | `<version> - why`, one line for each version that changed the code or the expected result |
 | `Fix:` | `misuse` cases | The corrected code, on the comment lines after it, indented by four spaces |
-| `Known-bug:` | no | The case is right but the compiler is wrong: a link to the issue or the to-do item, or `not built (spec N.N)` for a feature the spec marks as not built yet. The case must fail; when it passes, the run says to remove this line. When only one engine is wrong, name it first: `Known-bug: native: <reason>` (or `interp`); the case must then fail on that engine and pass on the others. |
-| `Needs:` | no | What the case touches besides the screen: `net`, `files`, `clock`, `gpu`, `audio`, `process`, `machine` (reads facts about the machine it runs on). It runs only against fakes or in a throwaway container, never on the host. |
+| `Known-bug:` | no | The case is right but the compiler is wrong: a link to the issue or the to-do item, `not built (spec N.N)` for a feature the spec marks as not built yet, or `short of spec N.N: <what>` for one the spec calls built and the code lacks. The case must fail; when it passes, the run says to remove this line. When only one engine is wrong, name it first: `Known-bug: native: <reason>` (or `interp`); the case must then fail on that engine and pass on the others. |
+| `Needs:` | no | What the case touches besides the screen: `net`, `files`, `clock`, `gpu`, `audio`, `process`, `machine` (reads facts about the machine it runs on). It runs only against fakes or in a throwaway container, never on the host. A case whose result rests on a real time limit (`within`, `.timeout`, `after`) says `clock`; one that takes a free port and then listens on it says `net`. |
 | `Only:` | no | The systems or engines where the result holds: `linux`, `windows`, `macos`, `interp`, `native`. Without it, the result holds everywhere. |
 | `File: <path>` | no | Another file of the case's project, on the comment lines after it, indented by four spaces: `File: kavach.toml`, `File: src/prices.kav`. The runner makes a project folder with these files, and the case itself as `src/main.kav`. Repeat it for each file. |
 | `Stdin:` | no | The text the program reads from standard input, on the comment lines after it, indented by four spaces. With `Command:`, the command reads it instead (`kavach edit replace … < new_fn.kav`). Table key: `stdin`. |
-| `Command:` | no | A `kavach` command the case runs instead of the stages, with its arguments: `Command: kavach fmt --check src/main.kav`. The `expect` lines check its output and exit code. Several `Command:` lines run in order, in the project folder; the `expect` lines check the last. For cases about the command line itself (`kavach-cli/`). Table key: `command`. |
+| `Command:` | no | A `kavach` command the case runs instead of the stages, with its arguments: `Command: kavach fmt --check src/main.kav`. It is split and quoted as a POSIX shell does it, with nothing expanded (no `$`, `*` or `~`). The `expect` lines check its output and exit code; `expect test pass` means exit code 0. Several `Command:` lines run in order, in the project folder; the `expect` lines check the last. For cases about the command line itself (`kavach-cli/`). Table key: `command`. |
 | `Expect-file: <path>` | no | The text a file must hold after the case's commands, on the comment lines after it, indented by four spaces: what `kavach fmt`, `kavach fix` or `kavach new` wrote. Repeat it for each file. |
 | `Stages:` | no | The stages the case runs in, separated by commas: `check`, `run`, `build`, `release`, `fmt`, `fix`, `test`. Default: all. Table key: `stages`. |
 | `Env:` | no | Environment variables for the run, `NAME=value` separated by spaces: `Env: KAVACH_CORES=2` |
