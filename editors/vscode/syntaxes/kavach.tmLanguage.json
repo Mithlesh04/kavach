@@ -221,12 +221,13 @@
       ]
     },
     "clause-lines": {
-      "comment": "Lines whose words are keywords only there (spec 1.6): `result` and `fails` in `ensure` and `example` clauses, `fix` in a `deprecated` line, `when` and `by` in an `approve` rule. Elsewhere each is an ordinary name",
-      "begin": "^\\s*(?:(ensure|example)|(deprecated)|(approve)(?=\\s+[\\p{L}_]))\\b",
+      "comment": "Lines whose words are keywords only there (spec 1.6): `result` and `fails` in `ensure` and `example` clauses, `fix` in a `deprecated` line, `when` and `by` in an `approve` rule, which may also follow the `{` of a `can` (spec 8.3). Elsewhere each is an ordinary name",
+      "begin": "^\\s*(?:(ensure|example)|(deprecated)|(approve)(?=\\s+[\\p{L}_]))\\b|(?<=\\{)\\s*(approve)(?=\\s+when\\b)",
       "beginCaptures": {
         "1": { "name": "keyword.control.contract.kavach" },
         "2": { "name": "storage.modifier.kavach" },
-        "3": { "name": "keyword.other.agent.kavach" }
+        "3": { "name": "keyword.other.agent.kavach" },
+        "4": { "name": "keyword.other.agent.kavach" }
       },
       "end": "(?=$)",
       "patterns": [

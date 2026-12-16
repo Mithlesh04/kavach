@@ -177,6 +177,35 @@ When the condition is true, the handler **pauses** and an approval request is ma
 - **No one to ask.** A program not at a terminal, with no agent folder to keep the request in (8.5), has no one who could answer. When the condition holds, the call is refused at once with `Denied`, `not approved by finance (amount > 5_000)`. A `test` block may answer instead, with `approvals: [yes, no]` (11.8).
 - **Answering.** A person answers at the terminal while the program runs in one; on the command line, `kavach approvals` lists the requests waiting, and `kavach approve RefundBot-17-2 --as anna` or `kavach deny RefundBot-17-2 --as anna --reason "duplicate"` answers one (10.5); in code, `agents.waiting()` and `agents.answer(id, approved, by)` (14.16) let a program take answers from a web page, chat or email. Answering in code needs the capability `Approvals`, which an agent's `can` may never list, so an agent can't approve its own requests. Each answer is written to the audit log with who gave it. Who may answer as `finance` is the operating system's (who can write the agent's folder) or the program's (its own sign-in) to decide.
 
+### A permission's rules, written in its `can`
+
+The rules of one permission may follow it in a block, so its name is written once:
+
+```kavach
+agent RefundBot {
+    can Ai { count <= 1_000 per day }
+    can Email.send
+    can Payments.refund {
+        amount <= 10_000
+        sum(amount) <= 50_000 per day
+        approve when amount > 5_000 by "finance"
+        approve when amount > 8_000 by "director" within 2.days
+    }
+
+    on request(order: Order) ! Error {
+        const receipt = try Payments.refund(order.id, order.amount)
+        try Email.send(order.customer_email, `Refund {receipt.id} is on its way.`)
+    }
+}
+```
+
+This means exactly what the longer form means: `can Payments.refund`, then `limit Payments.refund { … }` with the block's limit rules, then one `approve Payments.refund when … by …` for each `approve` line ([decision 0309](../../decisions/0309-rules-in-a-can.md)). An agent may use either form, or both.
+
+- **One rule on a line**, as in a `limit` block. A block with one rule may be on one line.
+- **`approve` takes no name here**: the block is for the permission before it.
+- **One permission to a block.** `can Ai, Email.send { … }` is a compile error: give each its own `can` line. An agent may have any number of them.
+- **Rules add up.** When a permission has a block and also a `limit` or an `approve` of its own, every rule holds, as with two `limit`s for one method.
+
 ### The order of the checks
 
 Every capability call an agent's handler makes goes through the same steps, in this order:

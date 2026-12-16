@@ -222,6 +222,27 @@ fn capabilities_and_agents() {
     ]);
 }
 
+/// `can` with a block of rules (spec 8.3) is the `can`, `limit` and
+/// `approve` it stands for.
+#[test]
+fn a_permissions_rules_go_in_its_can() {
+    check_all(&[
+        (
+            "agent Bot {\n  can Payments.refund {\n    amount <= 10\n    approve when amount > 5 by \"finance\"\n    sum(amount) <= 50 per day\n    approve when amount > 8 by \"director\" within 2.days\n  }\n}",
+            "(agent Bot (can Payments.refund) (limit Payments.refund (<= amount 10) ((<= (call sum amount) 50) per day)) (approve Payments.refund (> amount 5) (str \"finance\")) (approve Payments.refund (> amount 8) (str \"director\") (within (. 2 days))))",
+        ),
+        (
+            "agent Bot {\n  can Ai { count <= 10 per day }\n  can Email.send, Fs.read\n  can Web.get {\n  }\n}",
+            "(agent Bot (can Ai) (limit Ai ((<= count 10) per day)) (can Email.send Fs.read) (can Web.get))",
+        ),
+        // `approve` is a parameter's name too.
+        (
+            "agent Bot {\n  can Desk.close {\n    approve or count <= 5\n  }\n}",
+            "(agent Bot (can Desk.close) (limit Desk.close (or approve (<= count 5))))",
+        ),
+    ]);
+}
+
 /// `pub(out)` (spec 10.1): offered to other packages, and `pub` too.
 #[test]
 fn pub_out_marks_what_a_library_offers() {

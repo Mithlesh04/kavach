@@ -142,11 +142,16 @@ impl Resolver {
     }
 
     pub(crate) fn error(&mut self, span: Span, code: Code, message: impl Into<String>) {
-        self.res.errors.push(Diagnostic {
+        let error = Diagnostic {
             code,
             message: message.into(),
             span,
-        });
+        };
+        // A permission with a block of rules is in the tree once for `can`,
+        // `limit` and each `approve` (spec 8.3): one mistake, one message.
+        if !self.res.errors.contains(&error) {
+            self.res.errors.push(error);
+        }
     }
 
     /// What `name` names in the innermost scope.

@@ -43,6 +43,12 @@ const CASES: &[(&str, &str)] = &[
         "fn a() {\nprovide Theme = dark {\nrender()\n}\n}\n",
         "fn a() {\n    provide Theme = dark {\n        render()\n    }\n}\n",
     ),
+    // A permission's rules in its `can` (spec 8.3), in a block or on one
+    // line.
+    (
+        "agent Bot {\ncan Ai { count <= 10 per day }\ncan Payments.refund {\n\namount <= 10 // each call\n      approve when amount > 5 by \"finance\"\n}\n}\n",
+        "agent Bot {\n    can Ai { count <= 10 per day }\n    can Payments.refund {\n        amount <= 10 // each call\n        approve when amount > 5 by \"finance\"\n    }\n}\n",
+    ),
     // A line starting with closers lines up with the line that opened
     // them, also when it opens again (`} else {` in a lambda in a call),
     // and `], arg)` with its call.

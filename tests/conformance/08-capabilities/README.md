@@ -41,6 +41,13 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.3 | [approvals-need-a-person.kav](approvals-need-a-person.kav) | When an `approve` condition holds, a person must approve; with no one to ask the call is refused. | runs |
 | 8.3 | [a-method-may-have-two-approvals.kav](a-method-may-have-two-approvals.kav) | A method may have more than one `approve` line; each whose condition holds needs its role, so with no one to ask, the first that holds refuses the call. | runs |
 | 8.3 | [limit-rules-are-typed-like-code.kav](limit-rules-are-typed-like-code.kav) | `limit` rules and `approve` conditions are checked like code, with the limited method's parameter types. | runs |
+| 8.3 | [a-permissions-rules-go-in-its-can.kav](a-permissions-rules-go-in-its-can.kav) | The rules of a permission may be written in a block after its `can`: its limits and approvals hold as `limit` and `approve` do. | runs |
+| 8.3 | [a-permissions-block-and-limit-both-hold.kav](a-permissions-block-and-limit-both-hold.kav) | When a permission has a block of rules and also a `limit` and an `approve` of its own, every rule holds; an agent may have several `can` lines. | runs |
+| 8.3, 11.8 | [approvals-in-a-can-are-answered.kav](approvals-in-a-can-are-answered.kav) | An `approve` in a permission's block pauses the call until a person answers, as `approve` with the permission's name does. | test pass |
+| 8.3 | [a-block-of-rules-is-for-one-permission.kav](a-block-of-rules-is-for-one-permission.kav) | A block of rules goes after a `can` that names one permission, not a list. | compile error |
+| 8.3 | [approve-in-a-can-takes-no-name.kav](approve-in-a-can-takes-no-name.kav) | An `approve` in a permission's block is for that permission, so it names none. | compile error |
+| 8.3 | [rules-in-a-can-name-the-methods-parameters.kav](rules-in-a-can-name-the-methods-parameters.kav) | The rules in a permission's block are checked like a `limit`'s: they name the method's parameters. | compile error |
+| 8.3 | [a-block-of-rules-names-a-known-permission.kav](a-block-of-rules-names-a-known-permission.kav) | A permission with a block of rules must exist; a wrong name is one mistake, however many rules follow it. | compile error |
 | 8.7 | [secrets-stay-out-of-text.kav](secrets-stay-out-of-text.kav) | A secret can't be interpolated into text anywhere. | compile error |
 | 8.7 | [secrets-go-only-to-secret-parameters.kav](secrets-go-only-to-secret-parameters.kav) | A secret can only be passed to a parameter or field marked `secret`. | compile error |
 | 8.7 | [secret-parameters-and-copies-are-secret.kav](secret-parameters-and-copies-are-secret.kav) | A `secret` parameter is a secret, and so is a variable set from one. | compile error |

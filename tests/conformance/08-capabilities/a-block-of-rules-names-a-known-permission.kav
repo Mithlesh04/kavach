@@ -1,0 +1,23 @@
+// Rule: A permission with a block of rules must exist; a wrong name is one mistake, however many rules follow it.
+// Spec: 8.3
+// expect compile error
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent Bot {
+    can Paymnts.refund {    // error: `Paymnts` is not a known type
+        count <= 5 per day
+        approve when 1 > 2 by "finance"
+    }
+
+    on ping() -> Int { 1 }
+}
+
+fn main() {
+    print("never")
+}

@@ -8,6 +8,7 @@
 //! a list of errors (lexer errors included), so many problems are reported
 //! in one run.
 
+mod agents;
 mod args;
 mod exprs;
 mod fns;

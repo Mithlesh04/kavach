@@ -110,6 +110,8 @@ const PIECES: &[&str] = &[
     "?",
     "with ",
     "agent A ",
+    "can A.b {",
+    "approve when ",
     "limit ",
     "per ",
     "require ",

@@ -1,0 +1,24 @@
+// Rule: An `approve` in a permission's block is for that permission, so it names none.
+// Spec: 8.3
+// expect compile error
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent Bot {
+    can Payments.refund {
+        approve Payments.refund when amount > 50 by "finance"    // error: write `approve when … by …`, with no name after `approve`
+    }
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    print("never")
+}

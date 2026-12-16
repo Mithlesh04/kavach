@@ -1,0 +1,55 @@
+// Rule: The rules of a permission may be written in a block after its `can`: its limits and approvals hold as `limit` and `approve` do.
+// Spec: 8.3
+// expect output: 1: refunded r1
+// expect output: 2: denied, limit broken: amount <= 100
+// expect output: 3: denied, not approved by finance (amount > 50)
+// expect output: 4: refunded r4
+// expect output: 5: denied, limit broken: sum(amount) <= 90 per day
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund {
+        amount <= 100
+        approve when amount > 50 by "finance"
+        sum(amount) <= 90 per day
+    }
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn show(bot: Bot, order_id: Int, amount: Int) {
+    const r = bot.refund(order_id, amount) catch e => match e {
+        PaymentError.Denied(reason) => {
+            print(`{order_id}: denied, {reason}`)
+            return
+        }
+        _ => {
+            print(`{order_id}: {e}`)
+            return
+        }
+    }
+    print(`{order_id}: refunded {r.id}`)
+}
+
+fn main() {
+    const bot = Bot.start(Payments: FakePayments())
+    show(bot, 1, 30)
+    show(bot, 2, 150)
+    show(bot, 3, 51)
+    show(bot, 4, 45)
+    show(bot, 5, 20)
+}

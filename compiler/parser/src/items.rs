@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Declarations: the file, types, interfaces, `extend`, capabilities,
-//! agents, `use` and `test`. Functions are in `fns.rs`.
+//! `use` and `test`. Functions are in `fns.rs`, agents in `agents.rs`.
 
 use crate::parser::Parser;
 use kavach_ast::Code;
@@ -299,79 +299,6 @@ impl Parser<'_> {
             }
         }
         self.expect(&TokenKind::RBrace, "`}`");
-    }
-
-    fn agent(&mut self) -> AgentDecl {
-        self.bump();
-        let name = self.ident("an agent name");
-        let mut members = Vec::new();
-        self.members(|p| {
-            p.docs();
-            let word = if p.at(&TokenKind::Ident) {
-                p.text()
-            } else {
-                ""
-            };
-            match word {
-                "can" => {
-                    p.bump();
-                    members.push(AgentMember::Can(p.paths("a capability")));
-                }
-                "limit" => {
-                    p.bump();
-                    let target = p.path("a capability or method");
-                    let mut rules = Vec::new();
-                    p.members(|p| {
-                        let expr = p.expr();
-                        let per = p.at_word("per").then(|| {
-                            p.bump();
-                            p.ident("a time window such as `day`")
-                        });
-                        rules.push(LimitRule { expr, per });
-                    });
-                    members.push(AgentMember::Limit { target, rules });
-                }
-                "approve" => {
-                    p.bump();
-                    let target = p.path("a capability method");
-                    p.expect_word("when");
-                    let when = p.expr();
-                    p.expect_word("by");
-                    let by = p.expr();
-                    let within = (p.at_word("within")).then(|| {
-                        p.bump();
-                        p.expr()
-                    });
-                    members.push(AgentMember::Approve {
-                        target,
-                        when,
-                        by,
-                        within,
-                    });
-                }
-                "on" => {
-                    p.bump();
-                    let name = p.ident("an event name");
-                    members.push(AgentMember::On(p.fn_rest(name, true)));
-                }
-                "model" => {
-                    p.bump();
-                    members.push(AgentMember::Model(p.expr()));
-                }
-                "settings" => {
-                    p.bump();
-                    members.push(AgentMember::Settings(p.expr()));
-                }
-                _ => {
-                    p.error_here(
-                        Code::Syntax,
-                        "expected `model`, `settings`, `can`, `limit`, `approve` or `on`",
-                    );
-                    p.recover_line();
-                }
-            }
-        });
-        AgentDecl { name, members }
     }
 
     fn use_decl(&mut self) -> UseDecl {

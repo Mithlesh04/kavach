@@ -13,7 +13,8 @@ assert!(parsed.errors.is_empty());
 |---|---|
 | `src/lib.rs` | Public API: `parse`, `Parsed`, `SyntaxError` |
 | `src/parser.rs` | Token cursor, error reporting, recovery |
-| `src/items.rs` | Declarations: types, interfaces, `extend`, capabilities, agents (8.3), `use` |
+| `src/items.rs` | Declarations: types, interfaces, `extend`, capabilities, `use` |
+| `src/agents.rs` | Agents (spec 8.3): `model`, `settings`, `can` with its block of rules, `limit`, `approve`, handlers |
 | `src/fns.rs` | Functions: signature clauses in their fixed order (spec 3.5), `deprecated` (12.6) |
 | `src/type_decls.rs` | `type` declarations: unions and records with fields, invariants, methods |
 | `src/json_names.rs` | A field's names in JSON: `kind: String as "type"`, `as "userId" \| "user_id"`, and `json camel` on a record (spec 2.12) |

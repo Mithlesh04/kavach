@@ -100,6 +100,21 @@ agent RefundBot {
     approve Email.send when count > 9 by "support" within 2.days
 //                                                 ^^^^^^ keyword.other.agent.kavach
 
+    can Payments.refund {
+//  ^^^ keyword.other.agent.kavach
+//      ^^^^^^^^ entity.name.type.kavach
+        sum(amount) <= 50_000 per day
+        approve when amount > 5_000 by "finance" within 2.days
+//      ^^^^^^^ keyword.other.agent.kavach
+//              ^^^^ keyword.control.kavach
+//                                  ^^ keyword.other.agent.kavach
+//                                               ^^^^^^ keyword.other.agent.kavach
+    }
+    can Email.send { approve when count > 9 by "support" }
+//                   ^^^^^^^ keyword.other.agent.kavach
+//                           ^^^^ keyword.control.kavach
+//                                          ^^ keyword.other.agent.kavach
+
     on request(order: Order) ! Error {
 //  ^^ keyword.other.agent.kavach
 //     ^^^^^^^ entity.name.function.kavach

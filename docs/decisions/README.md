@@ -261,6 +261,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0302](0302-compressing-piece-by-piece.md) | A streamed response is compressed in gzip, each piece on its own, from two small functions of `std.compress`: `deflate_piece` and `crc32` | Proposed |
 | [0303](0303-websocket-compression-message-by-message.md) | WebSocket messages compressed one by one, only when asked, each held to the message limit once decompressed; deadlines on `receive` and the sends | Proposed |
 | [0306](0306-unknown-fields-are-the-developers-choice.md) | What decoding does with unknown fields is the developer's choice; the default, `JsonUnknown.CheckNames`, catches a field's own name; `as "userId" \| "user_id"` gives a field several JSON names | Accepted (a maintainer, 2026-12-16) |
+| [0309](0309-rules-in-a-can.md) | A permission's rules may be written in a block after its `can`: `can Payments.refund { amount <= 10_000 }`, meaning the same as `limit` and `approve` | Proposed |
 
 ## Open decisions
 

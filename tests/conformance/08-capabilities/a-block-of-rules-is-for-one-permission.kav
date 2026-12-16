@@ -1,0 +1,24 @@
+// Rule: A block of rules goes after a `can` that names one permission, not a list.
+// Spec: 8.3
+// expect compile error
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent Bot {
+    can Ai, Payments.refund {    // error: a block of rules is for one permission: write `can Payments.refund { … }`
+        amount <= 100
+    }
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    print("never")
+}

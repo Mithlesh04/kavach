@@ -190,6 +190,19 @@ fn messages_point_at_the_problem() {
             "fn test() -> Int {\n    1\n}\nfn main() {\n    const test = test()\n    print(test)\n}\ntest \"one\" {\n    assert test() == 1\n}",
             &[],
         ),
+        // A block of rules in `can` (spec 8.3).
+        (
+            "agent Bot {\n    can Ai, Payments.refund {\n        amount <= 5\n    }\n    can Email.send\n}",
+            &[
+                "2: a block of rules is for one permission: write `can Payments.refund { … }` on a line of its own (spec 8.3)",
+            ],
+        ),
+        (
+            "agent Bot {\n    can Payments.refund {\n        approve Email.send when count > 5 by \"finance\"\n        amount <= 5\n    }\n}",
+            &[
+                "3: the rules in this block are for `Payments.refund`: write `approve when … by …`, with no name after `approve` (spec 8.3)",
+            ],
+        ),
     ];
     let failures: Vec<String> = cases
         .iter()
