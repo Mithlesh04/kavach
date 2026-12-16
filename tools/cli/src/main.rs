@@ -76,7 +76,8 @@ fn cli() -> ExitCode {
     if let Some(log) = std::env::var_os(watch::READS) {
         kavach_runtime_core::reads::start(Some(std::path::Path::new(&log)));
     }
-    let (args, env_flags) = match env::take_flags(std::env::args().skip(1).collect()) {
+    let given: Vec<String> = std::env::args().skip(1).collect();
+    let (args, env_flags) = match env::take_flags(given.clone()) {
         Ok(taken) => taken,
         Err(e) => return fail(&e),
     };
@@ -90,7 +91,7 @@ fn cli() -> ExitCode {
         Err(e) => return fail(&e),
     };
     // At a workspace's root, each member in turn (spec 10.14).
-    if let Some(code) = project::workspace(&args) {
+    if let Some(code) = project::workspace(&args, &given) {
         return code;
     }
     // Run again on each change (spec 10.5).
@@ -104,7 +105,10 @@ fn cli() -> ExitCode {
     if project::unknown_flag(&args) {
         return help::wrong(&args);
     }
-    let args = project::expand(args);
+    let args = match project::expand(args) {
+        Ok(args) => args,
+        Err(code) => return code,
+    };
     let (args, compress) = pack::take_flag(args);
     // `--bundle`: an app for this system (spec 10.17).
     let (args, bundle) = bundle::take_flag(args);

@@ -92,19 +92,20 @@ pub(crate) fn unknown_flag(args: &[String]) -> bool {
 /// Fills in the project's entry file when a command has no `.kav` file:
 /// `kavach run -- a b` becomes `kavach run <root>/src/main.kav a b`, and
 /// `kavach build --lib` builds `src/lib.kav` into `.kavach/lib/`.
-pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
+/// An error, said already, for a project without that file.
+pub(crate) fn expand(args: Vec<String>) -> Result<Vec<String>, ExitCode> {
     let Some(command) = args.first().map(String::as_str) else {
-        return args;
+        return Ok(args);
     };
     if !matches!(
         command,
         "run" | "build" | "test" | "check" | "audit" | "proto"
     ) {
-        return args;
+        return Ok(args);
     }
     // `kavach audit verify <log>` reads a log, not the program (spec 8.6).
     if command == "audit" && args.get(1).is_some_and(|a| a == "verify") {
-        return args;
+        return Ok(args);
     }
     let mut rest: Vec<String> = args[1..].to_vec();
     // Kavach's own flags come before the file, and stay there: one moved
@@ -118,19 +119,22 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
     let lib = flags.iter().any(|f| f == "--lib");
     let bundle = flags.iter().any(|f| f == "--bundle");
     if rest.first().is_some_and(|a| a.ends_with(".kav")) {
-        return args;
+        return Ok(args);
     }
     let Some(root) = root() else {
-        return args;
+        return Ok(args);
     };
-    // A library has `src/lib.kav` instead (spec 10.3); `check` and `test`
-    // take it when there is no `main.kav`.
+    // A library has `src/lib.kav` instead (spec 10.3), which every command
+    // but `run` and `build` takes when there is no `main.kav`.
     let layout = layout(&root);
     let entry = match command {
         _ if lib => &layout.lib,
-        "check" | "test" => layout.entry(),
-        _ => &layout.main,
+        "run" | "build" => &layout.main,
+        _ => layout.entry(),
     };
+    if let Some(why) = no_entry(&root, entry) {
+        return Err(crate::problem(&why));
+    }
     let main = entry.to_string_lossy().to_string();
     // Everything after `--` belongs to the program.
     if let Some(i) = rest.iter().position(|a| a == "--") {
@@ -155,14 +159,50 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
         out.extend(["-o".to_string(), target.to_string_lossy().to_string()]);
     }
     out.extend(rest);
-    out
+    Ok(out)
+}
+
+/// Why a command given no file can't work on the project at `root`, whose
+/// `entry`, the file it would take, isn't there; `None` when it is, or when
+/// a wrong `kavach.toml` is the reason, which the command then gives.
+pub(crate) fn no_entry(root: &Path, entry: &Path) -> Option<String> {
+    let layout = Layout::of(root).ok()?;
+    if entry.is_file() || kavach_driver::Config::for_file(&layout.main).is_err() {
+        return None;
+    }
+    let (main, lib) = (layout.shown(&layout.main), layout.shown(&layout.lib));
+    let members = kavach_driver::workspace::members(root).unwrap_or_default();
+    Some(if !members.is_empty() && !layout.entry().is_file() {
+        let names: Vec<String> = members
+            .iter()
+            .map(|m| format!("`{}`", layout.shown(m)))
+            .collect();
+        format!(
+            "the workspace's root has no program of its own ({main}): run this in a member's folder, {}; `check`, `test` and `build` at the root run on all of them (spec 10.14)",
+            names.join(" or ")
+        )
+    } else if *entry == layout.lib {
+        format!(
+            "the project has no {lib}, so it is no library: leave out `--lib` to build its program (spec 10.10)"
+        )
+    } else if layout.lib.is_file() {
+        format!(
+            "the project is a library ({lib}), with no {main} to run: `kavach test` runs its tests, and `kavach build --lib` builds it for other languages (spec 10.3)"
+        )
+    } else {
+        format!(
+            "the project has no {main}, where a program starts, and no {lib}, a library's root (spec 10.3)"
+        )
+    })
 }
 
 /// `kavach check`, `test` or `build` with no file at a workspace's root
 /// (spec 10.14): the command in each member's folder, in the order
 /// `members` lists them, each member's lines headed by its folder. `None`
 /// when this isn't such a command.
-pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
+///
+/// `given` is the whole command line: `args` is without `--env`.
+pub(crate) fn workspace(args: &[String], given: &[String]) -> Option<ExitCode> {
     let command = args.first()?.as_str();
     if !matches!(command, "check" | "test" | "build") || args.iter().any(|a| a.ends_with(".kav")) {
         return None;
@@ -180,6 +220,8 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
         }
     };
     let me = std::env::current_exe().ok()?;
+    let given = crate::env::for_member(given, &here);
+    let wants_library = args.iter().any(|a| a == "--lib");
     let mut failed = false;
     for member in members {
         let shown = member
@@ -195,13 +237,17 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
         };
         say(&format!("== {shown}"));
         // A wrong `[layout]` is for the command in the member to say.
-        let library = Layout::of(&member).is_ok_and(|l| !l.main.is_file());
-        if command == "build" && library {
+        let has = |file: fn(&Layout) -> bool| Layout::of(&member).map_or(true, |l| file(&l));
+        if command == "build" && wants_library && !has(|l| l.lib.is_file()) {
+            say("a program: it has no library to build");
+            continue;
+        }
+        if command == "build" && !wants_library && !has(|l| l.main.is_file()) {
             say("a library: the packages that use it build it");
             continue;
         }
         let ran = std::process::Command::new(&me)
-            .args(args)
+            .args(&given)
             .current_dir(&member)
             .status();
         failed |= !ran.is_ok_and(|s| s.success());

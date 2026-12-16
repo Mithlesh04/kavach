@@ -20,8 +20,8 @@ pub fn messages_json(c: &Compiled) -> String {
         };
         out.push_str(&format!(
             "{{\"file\":{},\"line\":{},\"col\":{col},\"severity\":\"{severity}\",\"code\":\"{}\",\"message\":{}}}\n",
-            quote(c.location(m.span.start).0),
-            c.location(m.span.start).1,
+            quote(&c.shown_location(m.span.start).0),
+            c.shown_location(m.span.start).1,
             m.code,
             quote(&m.text)
         ));

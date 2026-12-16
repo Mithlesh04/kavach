@@ -87,5 +87,5 @@ pub fn run_fn_live(
 
 /// A `test` block's name as `--test` gives it: its text without quotes.
 pub(crate) fn block_name(written: &str) -> &str {
-    written.trim_matches('"')
+    written.trim_matches(['"', '`'])
 }

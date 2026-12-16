@@ -117,11 +117,20 @@ fn answer(result: Result<String, String>) -> ExitCode {
 fn index(path: Option<&str>) -> Result<Index, ExitCode> {
     let entry = match path {
         Some(p) => p.to_string(),
-        None => project_entry().ok_or_else(|| {
-            eprintln!("error: no file given, and no kavach.toml in this folder or above it");
-            ExitCode::from(2)
-        })?,
+        None => match project_entry() {
+            Some(entry) => entry,
+            None => {
+                eprintln!("error: no file given, and no kavach.toml in this folder or above it");
+                return Err(ExitCode::from(2));
+            }
+        },
     };
+    if path.is_none()
+        && let Some(root) = crate::project::root()
+        && let Some(why) = crate::project::no_entry(&root, crate::project::layout(&root).entry())
+    {
+        return Err(crate::problem(&why));
+    }
     kavach_ai::index_for(&entry).map_err(|e| match e {
         NoIndex::Errors(messages) => {
             eprint!("{messages}");

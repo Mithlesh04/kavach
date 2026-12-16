@@ -57,6 +57,12 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
                 opts.block = Some(name.to_string());
                 flags.next();
             }
+            // A folder, or another name: not an option misspelled.
+            _ if !flag.starts_with('-') => {
+                return crate::fail(&format!(
+                    "`kavach test` takes a `.kav` file, or nothing for the whole project, not `{flag}` (spec 11.9)"
+                ));
+            }
             _ => {
                 eprintln!(
                     "error: unknown option `{flag}` for `kavach test`

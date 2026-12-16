@@ -30,7 +30,7 @@ pub(crate) fn run_lenses(c: &Compiled, path: &str, from: u32, end: u32) -> Vec<V
             }
             ItemKind::Test(t) => {
                 let (start, end) = (t.name.span.start as usize, t.name.span.end as usize);
-                let name = c.src[start..end].trim_matches('"');
+                let name = c.src[start..end].trim_matches(['"', '`']);
                 lens(
                     t.name.span.start,
                     t.name.span.end,

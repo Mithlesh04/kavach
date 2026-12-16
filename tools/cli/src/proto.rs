@@ -29,7 +29,8 @@ pub(crate) fn proto(path: &str) -> ExitCode {
         Err(code) => return code,
     };
     let mut out = String::new();
-    let _ = writeln!(out, "// Written by `kavach proto` from {path}.");
+    let shown = kavach_driver::display_path(path);
+    let _ = writeln!(out, "// Written by `kavach proto` from {shown}.");
     let _ = writeln!(out, "syntax = \"proto3\";\n");
     for item in c.own_items() {
         let ItemKind::Type(t) = &item.kind else {

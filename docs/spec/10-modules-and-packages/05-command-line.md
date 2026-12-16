@@ -47,7 +47,7 @@ Not built yet: `api check`, `repl`, `edit` and `rename` (Phase 3 tools, [roadmap
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 
-Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. Arguments after `--` go to the program: `kavach run -- --verbose`.
+Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. So do `audit` and `proto`. A library has no main file: `check`, `test`, `audit` and `proto` take its `src/lib.kav`, and `run` and `build` say that it is a library. Arguments after `--` go to the program: `kavach run -- --verbose`.
 
 **A module's file** may be given to any of them, and the command works on it as part of its project: the program is the project's, with its main file as the start. So `kavach check src/orders.kav` gives the errors `kavach check` gives, `kavach outline src/orders.kav` prints that file, and `kavach test src/orders.kav` runs that module's tests (11.9). A project with no main file, such as a library, has no other start, so there `kavach run src/demo.kav` runs the file given.
 

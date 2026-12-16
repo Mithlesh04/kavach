@@ -62,6 +62,18 @@ pub(crate) fn take_flags(mut args: Vec<String>) -> Result<(Vec<String>, Flags), 
     Ok((args, flags))
 }
 
+/// `args` for a workspace's member, whose command runs in its own folder:
+/// the file `--env-file` names is from `here`.
+pub(crate) fn for_member(args: &[String], here: &Path) -> Vec<String> {
+    let mut out: Vec<String> = args.to_vec();
+    if let Some(i) = args.iter().position(|a| a == "--env-file")
+        && let Some(file) = out.get_mut(i + 1)
+    {
+        *file = here.join(&*file).to_string_lossy().to_string();
+    }
+    out
+}
+
 /// The `.env` file for the program at `path` and its text, when there is
 /// one; and `[env.vars]`, which override it.
 type Sources = (Option<(PathBuf, String)>, Vec<(String, String)>);
