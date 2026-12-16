@@ -46,8 +46,9 @@ pub use std.http.proxying.{Proxy, proxy_from_env}
 use std.http.sending
 use std.http.server
 use std.http.upgrade
-pub use std.http.upgrade.{EventStream, WebSocket, WsMessage}
+pub use std.http.upgrade.{EventStream}
 pub use std.http.url.{Param, Url, parse_query, parse_url, query_text}
+pub use std.http.websocket.{WebSocket, WsMessage}
 use std.net
 use std.time
 
@@ -258,9 +259,10 @@ pub type TakeOver {
 /// Accepts the WebSocket request `r` and runs `session` on it (spec
 /// 14.11); 400 when `r` isn't one. It speaks the first of `protocols` the
 /// client offered, refuses an `origin` other than its own host or one of
-/// `origins` (403), and adds `headers` to its answer.
-pub fn websocket(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], headers: [Header] = []) -> Response {
-    upgrade.accept(r, session, protocols: protocols, origins: origins, extra: headers)
+/// `origins` (403), and adds `headers` to its answer. With `compress`,
+/// messages are compressed when the client offers it.
+pub fn websocket(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], headers: [Header] = [], compress: Bool = false) -> Response {
+    upgrade.accept(r, session, protocols: protocols, origins: origins, extra: headers, compress: compress)
 }
 
 /// Server-sent events, sent by `feed` (spec 14.11).
@@ -270,9 +272,10 @@ pub fn events(r: Request, feed: fn(EventStream) ! NetError) -> Response {
 
 /// A WebSocket to `url`, `ws://` or `wss://` (spec 14.11), a `wss://`
 /// server's certificate checked with `roots` (spec 14.10), offering
-/// `protocols` and sending `headers` with the handshake.
-pub fn websocket_connect(url: String, roots: String = "", protocols: [String] = [], headers: [Header] = []) -> WebSocket ! HttpError uses Net {
-    try upgrade.connect(url, roots, protocols: protocols, given: headers)
+/// `protocols` and, with `compress`, compression, and sending `headers`
+/// with the handshake.
+pub fn websocket_connect(url: String, roots: String = "", protocols: [String] = [], headers: [Header] = [], compress: Bool = false) -> WebSocket ! HttpError uses Net {
+    try upgrade.connect(url, roots, protocols: protocols, given: headers, compress: compress)
 }
 
 /// The `multipart/form-data` form in `r`, read part by part (spec 14.11).

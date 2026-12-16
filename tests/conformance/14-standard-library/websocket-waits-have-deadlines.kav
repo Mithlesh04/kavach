@@ -1,0 +1,72 @@
+// Rule: `ws.receive(wait:)` fails with `TimedOut` when nothing comes for that long, keeps what came of a message, and the next call goes on; a send that isn't out within its `wait` fails with `TimedOut` and closes the connection.
+// Spec: 14.11.6
+// expect output: nothing yet: timed out
+// expect output: half a frame: timed out
+// expect output: then whole: hello
+// expect output: half a message: timed out
+// expect output: then whole: good morning
+// expect output: a send nobody reads: timed out, then failed
+// expect output: the client: closed
+
+use std.http
+use std.net
+
+fn got(ws: WebSocket, wait: Duration) -> String uses Net {
+    const message = ws.receive(wait: wait) catch e => return why(e)
+    match message ?? return "closed" {
+        WsMessage.Text(text) => text,
+        WsMessage.Binary(data) => `{data.len()} bytes`,
+    }
+}
+
+fn why(e: NetError) -> String {
+    match e {
+        NetError.TimedOut(_) => "timed out",
+        _ => "failed",
+    }
+}
+
+fn sent(ws: WebSocket, data: Bytes, wait: Duration) -> String uses Net {
+    ws.send_bytes(data, wait: wait) catch e => return why(e)
+    "sent"
+}
+
+/// Text in one client's frame, masked with zeros: `first` is its first byte.
+fn frame(first: Int, text: String) -> Bytes {
+    Bytes([UInt8(first), UInt8(128 + text.len()), 0, 0, 0, 0]) + text.bytes()
+}
+
+fn main() ! Error {
+    const (put, said) = Channel<String>(capacity: 10)
+    const serve = (r: Request) => http.websocket(r, ws => {
+        put.put(`nothing yet: {got(ws, 50.ms)}`)
+        put.put(`half a frame: {got(ws, 500.ms)}`)
+        put.put(`then whole: {got(ws, 10.seconds)}`)
+        put.put(`half a message: {got(ws, 500.ms)}`)
+        put.put(`then whole: {got(ws, 10.seconds)}`)
+        const big = "x".repeat(50_000_000).bytes()
+        put.put(`a send nobody reads: {sent(ws, big, 300.ms)}, then {sent(ws, "more".bytes(), 10.seconds)}`)
+    })
+    try http.test_server(serve, s => {
+        const conn = try net.connect(s.url.remove_prefix("http://"))
+        try conn.write(`GET / HTTP/1.1\r\nhost: x\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-version: 13\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`.bytes())
+        const hello = frame(129, "hello")
+        const pieces = [hello[:8], hello[8:], frame(1, "good "), frame(128, "morning")]
+        let next = 0
+        for line in said {
+            print(line)
+            // The next piece goes once the server said what it made of the last.
+            if next < 4 {
+                try conn.write(pieces[next])
+                next += 1
+            } else if line.starts_with("a send") {
+                break
+            }
+        }
+        let dropped = 0
+        while true {
+            dropped += ((conn.read() catch _ => none) ?? break).len()
+        }
+        print(`the client: {if dropped < 50_000_000 { "closed" } else { "got it all" }}`)
+    })
+}

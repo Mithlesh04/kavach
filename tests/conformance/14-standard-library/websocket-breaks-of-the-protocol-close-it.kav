@@ -1,0 +1,69 @@
+// Rule: a frame that breaks RFC 6455 closes a WebSocket with 1002, text that isn't UTF-8 with 1007, and a message past the limit with 1009, one that only grows past it when decompressed (a bomb) too; the handler's `receive` fails with the reason.
+// Spec: 14.11.6
+// expect output: not masked: 1002, a client's frame that isn't masked
+// expect output: unknown kind: 1002, a frame of an unknown kind
+// expect output: a ping in parts: 1002, a ping, pong or close in several frames or over 125 bytes
+// expect output: going on from nothing: 1002, a message's frames out of order
+// expect output: a message in a message: 1002, a message's frames out of order
+// expect output: not UTF-8: 1007, a text message that isn't UTF-8
+// expect output: too long: 1009, a frame larger than 1000 bytes
+// expect output: far too long: 1009, a frame larger than 1000 bytes
+// expect output: too long in parts: 1009, a message larger than 1000 bytes
+// expect output: a bomb: 1009, a message larger than 1000 bytes
+// expect output: not deflate: 1007, a message that can't be decompressed
+
+use std.compress
+use std.http
+use std.net
+
+/// A client's short frame, masked with zeros.
+fn frame(first: Int, data: Bytes) -> Bytes {
+    const n = data.len()
+    const length = if n < 126 { Bytes([UInt8(128 + n)]) } else { Bytes([254, UInt8(n / 256), UInt8(n % 256)]) }
+    Bytes([UInt8(first)]) + length + Bytes([0, 0, 0, 0]) + data
+}
+
+fn main() ! Error {
+    const (put, why) = Channel<String>(capacity: 1)
+    const serve = (r: Request) => http.websocket(r, ws => {
+        const _ = ws.receive() catch e => {
+            put.put(match e {
+                NetError.Failed(_, reason) => reason.remove_prefix("websocket: "),
+                _ => `{e}`,
+            })
+            return
+        }
+        put.put("received")
+    }, compress: true)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, serve, limits: ServeLimits(max_body_bytes: 1_000))
+    const bomb = compress.deflate_piece("0".repeat(1_000_000).bytes(), 9)
+    const part = "x".repeat(600).bytes()
+    const cases = [
+        ("not masked", Bytes([129, 1, 65])),
+        ("unknown kind", frame(131, Bytes([]))),
+        ("a ping in parts", frame(9, Bytes([]))),
+        ("going on from nothing", frame(128, "a".bytes())),
+        ("a message in a message", frame(1, "a".bytes()) + frame(129, "b".bytes())),
+        ("not UTF-8", frame(129, Bytes([255]))),
+        ("too long", frame(130, "x".repeat(1_001).bytes())),
+        ("far too long", Bytes([130, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0])),
+        ("too long in parts", frame(2, part) + frame(128, part)),
+        ("a bomb", frame(194, bomb[:bomb.len() - 4])),
+        ("not deflate", frame(194, Bytes([255, 255, 255]))),
+    ]
+    for (name, sent) in cases {
+        const conn = try net.connect(listener.address())
+        try conn.write(`GET / HTTP/1.1\r\nhost: x\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-version: 13\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\nsec-websocket-extensions: permessage-deflate\r\n\r\n`.bytes())
+        const _head = try conn.read()
+        try conn.write(sent)
+        const goodbye = (try conn.read()) ?? Bytes([])
+        const code = if goodbye.len() >= 4 and goodbye[0] == 136 { Int(goodbye[2]) * 256 + Int(goodbye[3]) } else { 0 }
+        const reason = match why.take() {
+            Taken.Item(text) => text,
+            Taken.Closed => "",
+        }
+        print(`{name}: {code}, {reason}`)
+        conn.close()
+    }
+}

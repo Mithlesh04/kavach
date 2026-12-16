@@ -1,0 +1,104 @@
+// Rule: with `compress: true` a server takes a client's `permessage-deflate` offer and a client makes one, each message compressed on its own; an end that didn't ask, or an offer with a window this server doesn't keep, leaves messages as they are, and a client refuses an extension it didn't offer.
+// Spec: 14.11.6
+// expect output: both: 20000 bytes back, 40 times smaller true
+// expect output: the server alone: 20000 bytes back, 40 times smaller false
+// expect output: the client alone: 20000 bytes back, 40 times smaller false
+// expect output: permessage-deflate; client_max_window_bits: permessage-deflate; server_no_context_takeover; client_no_context_takeover
+// expect output: permessage-deflate; server_max_window_bits=9: none
+// expect output: permessage-deflate; server_max_window_bits=9, permessage-deflate: permessage-deflate; server_no_context_takeover; client_no_context_takeover
+// expect output: RFC 7692's compressed Hello: Hello
+// expect output: not offered: BadMessage(reason: "the server chose an extension not offered: permessage-deflate")
+
+use std.http
+use std.net
+
+fn echo(r: Request, compress: Bool) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            match (try ws.receive()) ?? break {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    }, compress: compress)
+}
+
+/// A server that takes over the raw connection and counts what a client
+/// sends for one message.
+fn bytes_sent(server: Bool, client: Bool) -> String ! Error uses Net {
+    const said = Shared("")
+    try http.test_server(r => echo(r, server), s => {
+        const listener = try net.listen("127.0.0.1:0")
+        const count = Shared(0)
+        const between = spawn relay(listener, s.url.remove_prefix("http://"), count)
+        const ws = try http.websocket_connect(`ws://{listener.address()}/`, compress: client)
+        const before = count.get()
+        const text = "the same words, ".repeat(1_250)
+        try ws.send_text(text)
+        const back = match (try ws.receive()) ?? WsMessage.Text(text: "") {
+            WsMessage.Text(t) => t,
+            WsMessage.Binary(_) => "",
+        }
+        const _ = said.update(_ => `{if back == text { back.len() } else { 0 }} bytes back, 40 times smaller {count.get() - before < 2 * text.len() / 40}`)
+        ws.close()
+        between.cancel()
+    })
+    said.get()
+}
+
+/// Passes bytes on between a client and the server at `to`, counting them.
+fn relay(listener: Listener, to: String, count: Shared<Int>) ! NetError uses Net {
+    const a = try listener.accept()
+    const b = try net.connect(to)
+    const up = spawn pass(a, b, count)
+    const down = spawn pass(b, a, count)
+    up.wait() catch _ => {}
+    down.wait() catch _ => {}
+}
+
+fn pass(from: Connection, to: Connection, count: Shared<Int>) ! NetError uses Net {
+    while true {
+        const piece = (try from.read()) ?? break
+        const _ = count.update(n => n + piece.len())
+        try to.write(piece)
+    }
+    to.close()
+}
+
+/// The head of the answer to a handshake offering `offer`, and the socket.
+fn raw(url: String, offer: String) -> (head: String, conn: Connection) ! NetError uses Net {
+    const conn = try net.connect(url.remove_prefix("http://"))
+    try conn.write(`GET / HTTP/1.1\r\nhost: x\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-version: 13\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\nsec-websocket-extensions: {offer}\r\n\r\n`.bytes())
+    const head = (try conn.read()) ?? Bytes([])
+    (head: head.text() ?? "", conn: conn)
+}
+
+fn main() ! Error {
+    print(`both: {try bytes_sent(true, true)}`)
+    print(`the server alone: {try bytes_sent(true, false)}`)
+    print(`the client alone: {try bytes_sent(false, true)}`)
+    try http.test_server(r => echo(r, true), s => {
+        const small = "permessage-deflate; server_max_window_bits=9"
+        for offer in ["permessage-deflate; client_max_window_bits", small, small + ", permessage-deflate"] {
+            const got = try raw(s.url, offer)
+            const line = got.head.lines().find(l => l.starts_with("sec-websocket-extensions: "))
+            print(`{offer}: {(line ?? "none").remove_prefix("sec-websocket-extensions: ")}`)
+            got.conn.close()
+        }
+        // Masked with zeros: RFC 7692 7.2.3.1's bytes.
+        const got = try raw(s.url, "permessage-deflate")
+        try got.conn.write(Bytes([193, 135, 0, 0, 0, 0, 242, 72, 205, 201, 201, 7, 0]))
+        const back = (try got.conn.read()) ?? Bytes([])
+        print(`RFC 7692's compressed Hello: {back[2:].text() ?? "?"}`)
+        got.conn.close()
+    })
+    const extra = Header(name: "sec-websocket-extensions", value: "permessage-deflate")
+    const pushy = (r: Request) => http.websocket(r, ws => ws.close(), headers: [extra])
+    try http.test_server(pushy, s => {
+        const refused = match http.websocket_connect(`ws{s.url[4:]}/`) {
+            ok(_) => "connected",
+            err(e) => `{e}`,
+        }
+        print(`not offered: {refused}`)
+    })
+}

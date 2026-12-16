@@ -257,6 +257,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0300](0300-http-bodies-in-pieces.md) | HTTP bodies in pieces: a response's made over time by a function (`http.pieces`), a large request's read one piece ahead of its handler by a task | Proposed |
 | [0301](0301-a-cookie-jar-without-a-suffix-list.md) | A cookie jar for clients and sessions, by RFC 6265bis: a cookie is shared with a domain's other hosts only when the program lists the domain | Proposed |
 | [0302](0302-compressing-piece-by-piece.md) | A streamed response is compressed in gzip, each piece on its own, from two small functions of `std.compress`: `deflate_piece` and `crc32` | Proposed |
+| [0303](0303-websocket-compression-message-by-message.md) | WebSocket messages compressed one by one, only when asked, each held to the message limit once decompressed; deadlines on `receive` and the sends | Proposed |
 
 ## Open decisions
 

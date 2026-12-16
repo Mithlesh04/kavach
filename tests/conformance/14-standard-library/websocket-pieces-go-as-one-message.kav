@@ -1,0 +1,95 @@
+// Rule: `ws.send_pieces` sends a stream's pieces as one message, each in a frame as it comes: the other end receives it whole, text or bytes, a ping goes out between two pieces, and another message waits until the last one is out.
+// Spec: 14.11.6
+// expect output: one, two, three (text)
+// expect output: 200000 bytes
+// expect output: nothing: 0 bytes
+// expect output: frames: 1 ping at 2, pieces 3, then the next message
+// expect output: compressed: one, two, three (text)
+
+use std.http
+use std.net
+
+fn listed(parts: [String]) -> [Bytes] {
+    parts.map(p => p.bytes())
+}
+
+fn send_all(ws: WebSocket) ! NetError uses Net {
+    const three = listed(["one, ", "", "two, ", "three"])
+    try ws.send_pieces(three, text: true)
+    const big: [Bytes] = ["x".repeat(100_000).bytes(), "x".repeat(100_000).bytes()]
+    try ws.send_pieces(big)
+    const empty: [Bytes] = []
+    try ws.send_pieces(empty)
+}
+
+/// Sends "a" and, once the client heard a ping sent between them, "b"; a
+/// message sent meanwhile waits.
+fn interleaved(ws: WebSocket, go: Receiver<Bool>) ! NetError uses Net {
+    const (put, pieces) = Channel<Bytes>(capacity: 2)
+    put.put("a".bytes())
+    const long = spawn ws.send_pieces(pieces)
+    const _ = go.take()
+    const next = spawn ws.send_text("next")
+    try ws.ping()
+    const _ = go.take()
+    put.put("b".bytes())
+    put.close()
+    long.wait() catch _ => {}
+    next.wait() catch _ => {}
+}
+
+fn said(m: WsMessage?) -> String {
+    match m ?? return "closed" {
+        WsMessage.Text(text) => `{text} (text)`,
+        WsMessage.Binary(data) => `{data.len()} bytes`,
+    }
+}
+
+fn main() ! Error {
+    const (said_so, go) = Channel<Bool>(capacity: 2)
+    const serve = (r: Request) => {
+        if r.path == "/raw" {
+            return http.websocket(r, ws => try interleaved(ws, go))
+        }
+        http.websocket(r, ws => try send_all(ws), compress: true)
+    }
+    try http.test_server(serve, s => {
+        const at = s.url.remove_prefix("http://")
+        const ws = try http.websocket_connect(`ws://{at}/`)
+        print(said(try ws.receive()))
+        print(said(try ws.receive()))
+        print(`nothing: {said(try ws.receive())}`)
+        ws.close()
+        // The frames as they come: first byte, length, data (all short).
+        const conn = try net.connect(at)
+        try conn.write(`GET /raw HTTP/1.1\r\nhost: x\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-version: 13\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`.bytes())
+        let got = Bytes([])
+        let kinds: [Int] = []
+        let data: [String] = []
+        while data.last() != "next" {
+            const head = got.index_of(`\r\n\r\n`.bytes())
+            let rest = if let h = head { got[h + 4:] } else { Bytes([]) }
+            kinds = []
+            data = []
+            while rest.len() >= 2 and rest.len() >= 2 + Int(rest[1]) {
+                const end = 2 + Int(rest[1])
+                kinds.push(Int(rest[0]))
+                data.push(rest[2:end].text() ?? "?")
+                rest = rest[end:]
+            }
+            if kinds == [2] or kinds == [2, 137] {
+                const _ = said_so.try_put(true)
+            }
+            if data.last() != "next" {
+                got += (try conn.read()) ?? break
+            }
+        }
+        // Bytes to come, a ping, bytes, the empty end, then a whole text.
+        assert kinds == [2, 137, 0, 128, 129] and data == ["a", "", "b", "", "next"]
+        print("frames: 1 ping at 2, pieces 3, then the next message")
+        conn.close()
+        const packed = try http.websocket_connect(`ws://{at}/`, compress: true)
+        print(`compressed: {said(try packed.receive())}`)
+        packed.close()
+    })
+}

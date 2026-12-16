@@ -1,0 +1,440 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// One end of a WebSocket (RFC 6455) for std.http (spec 14.11.6, decisions
+// 0092, 0248 and 0303): its frames read and written, messages in several
+// frames, messages compressed (`permessage-deflate`, RFC 7692), each
+// wait's deadline, pings and closing. `upgrade.kav` opens both ends.
+// `std.http` shows `WebSocket` and `WsMessage` as its own.
+
+use std.compress
+use std.http
+use std.net
+use std.time
+
+/// A message: text, or bytes.
+pub type WsMessage = Text(text: String) | Binary(data: Bytes)
+
+/// One end of a WebSocket.
+pub type WebSocket {
+    conn: Connection
+    /// What has come and isn't read yet.
+    held: Shared<Bytes>
+    /// The frames that have come of a message not whole yet.
+    part: Shared<WsPart>
+    /// Whether this end is the client, which masks what it sends.
+    client: Bool
+    /// The largest message taken, in bytes.
+    most: Int
+    /// Whether both ends agreed to compress messages.
+    deflate: Bool
+    /// The turn to send a message: one slot, held until its last frame is
+    /// out, so the frames of two messages never mix.
+    talk: Receiver<Bool>
+    talk_back: Sender<Bool>
+    /// The turn to send a frame: one slot, held while it is written. Pings,
+    /// pongs and the goodbye need only this one, so they go out between
+    /// the frames of a long message.
+    turn: Receiver<Bool>
+    turn_back: Sender<Bool>
+    /// The subprotocol both ends chose; `""` for none.
+    chosen: String
+    /// The code and reason the other end closed with; code -1 before.
+    close_code: Shared<Int>
+    close_reason: Shared<String>
+    /// When anything last came from the other end (`time.monotonic_ms`).
+    heard: Shared<Int>
+
+    /// The next message, or `none` once the other end closed. Pings are
+    /// answered here, and what breaks the protocol or is larger than
+    /// allowed closes the socket. When nothing comes for `wait` it fails
+    /// with `TimedOut`; what came is kept, and the next call goes on.
+    pub fn receive(self, wait: Duration = 30.seconds) -> WsMessage? ! NetError uses Net {
+        const from = self.part.get()
+        self.part.update(_ => WsPart())
+        let message = from.data
+        let kind = from.kind
+        let packed = from.packed
+        while true {
+            const got = self.frame(wait) catch e => {
+                self.part.update(_ => WsPart(data: message, kind: kind, packed: packed))
+                fail e
+            }
+            const frame = got ?? return none
+            self.heard.update(_ => time.monotonic_ms())
+            if frame.opcode == 8 {
+                // Its code, if it gave one, is sent back (RFC 6455 5.5.1).
+                const d = frame.data
+                const code = if d.len() >= 2 { Int(d[0]) * 256 + Int(d[1]) } else { 1005 }
+                self.close_reason.update(_ => if d.len() > 2 { d[2:].text() ?? "" } else { "" })
+                self.close_code.update(_ => code)
+                self.send_frame(136, if code == 1005 { Bytes([]) } else { d[:2] }, 5.seconds) catch e => {}
+                self.conn.close()
+                return none
+            }
+            if frame.opcode == 9 {
+                try self.send_frame(138, frame.data, wait)
+                continue
+            }
+            if frame.opcode == 10 {
+                continue
+            }
+            if (frame.opcode == 0) == (kind == 0) {
+                fail self.refuse(1002, "a message's frames out of order")
+            }
+            if frame.opcode != 0 {
+                kind = frame.opcode
+                packed = frame.packed
+                message = frame.data
+            } else {
+                message += frame.data
+            }
+            if message.len() > self.most {
+                fail self.refuse(1009, `a message larger than {self.most} bytes`)
+            }
+            if not frame.fin {
+                continue
+            }
+            const whole = if packed { try self.unpacked(message) } else { message }
+            if kind == 2 {
+                return WsMessage.Binary(data: whole)
+            }
+            const text = whole.text() ?? fail self.refuse(1007, "a text message that isn't UTF-8")
+            return WsMessage.Text(text: text)
+        }
+        none
+    }
+
+    /// Sends `text` as one message, within `wait`.
+    pub fn send_text(self, text: String, wait: Duration = 30.seconds) ! NetError uses Net {
+        try self.send_whole(1, text.bytes(), wait)
+    }
+
+    /// Sends `data` as one message, within `wait`.
+    pub fn send_bytes(self, data: Bytes, wait: Duration = 30.seconds) ! NetError uses Net {
+        try self.send_whole(2, data, wait)
+    }
+
+    /// Sends one message made over time (spec 14.11.6): each of `pieces`
+    /// goes out as it comes, in a frame of its own, within `wait`. The
+    /// message is bytes, or with `text`, text, which the pieces joined
+    /// must be.
+    pub fn send_pieces(self, pieces: Stream<Bytes>, text: Bool = false, wait: Duration = 30.seconds) ! NetError uses Net {
+        const _ = self.talk.take()
+        const held = Turn(back: self.talk_back, conn: self.conn, done: Shared(false))
+        // The first frame says what the message is; the others go on.
+        const packed = if self.deflate { 64 } else { 0 }
+        let first = packed + if text { 1 } else { 2 }
+        for piece in pieces {
+            if piece.is_empty() {
+                continue
+            }
+            try self.send_frame(first, if self.deflate { compress.deflate_piece(piece, 6) } else { piece }, wait)
+            first = 0
+        }
+        // An empty last frame: one piece can't tell it is the last. A
+        // compressed message's holds an empty block (RFC 7692 7.2.3.6).
+        try self.send_frame(128 + first, if self.deflate { Bytes([0]) } else { Bytes([]) }, wait)
+        held.done.update(_ => true)
+    }
+
+    /// Says goodbye with `code` and `reason`, then closes the connection
+    /// (spec 14.11, continued).
+    pub fn close(self, code: Int = 1000, reason: String = "") uses Net
+        require code >= 1000 and code <= 4999 and not (code >= 1004 and code <= 1006) and code != 1015
+        require reason.bytes().len() <= 123
+    {
+        self.send_frame(136, close_code(code) + reason.bytes(), 5.seconds) catch e => {}
+        self.conn.close()
+    }
+
+    /// The subprotocol both ends chose; `""` for none.
+    pub fn protocol(self) -> String {
+        self.chosen
+    }
+
+    /// Once `receive` gave `none`: the code and reason the other end
+    /// closed with (1005 when it gave none); `none` before.
+    pub fn closed(self) -> (code: Int, reason: String)? {
+        const code = self.close_code.get()
+        if code < 0 {
+            return none
+        }
+        (code: code, reason: self.close_reason.get())
+    }
+
+    /// Sends a ping; the other end answers with a pong.
+    pub fn ping(self, data: Bytes = Bytes([])) ! NetError uses Net
+        require data.len() <= 125
+    {
+        try self.send_frame(137, data, 30.seconds)
+    }
+
+    /// When anything last came from the other end: a message, a ping or a
+    /// pong (`time.monotonic_ms()`).
+    pub fn heard_ms(self) -> Int {
+        self.heard.get()
+    }
+
+    /// `data` as a message of kind `opcode` in one frame, compressed when
+    /// both ends agreed to and it comes out smaller.
+    fn send_whole(self, opcode: Int, data: Bytes, wait: Duration) ! NetError uses Net {
+        let first = 128 + opcode
+        let payload = data
+        if self.deflate and data.len() >= 128 {
+            const packed = compress.deflate_piece(data, 6)
+            if packed.len() - 4 < data.len() {
+                // Its last four bytes are known, and left out (RFC 7692 7.2.1).
+                payload = packed[:packed.len() - 4]
+                first += 64
+            }
+        }
+        const _ = self.talk.take()
+        const held = Turn(back: self.talk_back, conn: self.conn, done: Shared(false))
+        try self.send_frame(first, payload, wait)
+        held.done.update(_ => true)
+    }
+
+    /// The message whose compressed bytes are `data`, at most `most` bytes
+    /// of it, so a small one that grows without end is stopped.
+    fn unpacked(self, data: Bytes) -> Bytes ! NetError uses Net {
+        // The four bytes left out, and an end to the stream.
+        compress.decode(data + Bytes([0, 0, 255, 255, 3, 0]), Format.Deflate, most: self.most) catch e => match e {
+            CompressError.TooLarge(_) => fail self.refuse(1009, `a message larger than {self.most} bytes`),
+            CompressError.Corrupt(_) => fail self.refuse(1007, "a message that can't be decompressed"),
+        }
+    }
+
+    /// Says why this end closes, with `code`, closes the connection, and
+    /// gives the error to fail with. What the other end still sends is
+    /// read for a moment, so it gets the goodbye and not a reset.
+    fn refuse(self, code: Int, why: String) -> NetError uses Net
+        require code >= 0 and code < 65_536
+    {
+        self.send_frame(136, close_code(code), 5.seconds) catch e => {}
+        let dropped = 0
+        while dropped < 65_536 {
+            const got = self.conn.read().timeout(50.ms) catch e => break
+            dropped += (got ?? break).len()
+        }
+        self.conn.close()
+        broken(why)
+    }
+
+    /// One frame in its turn: its `first` byte (the last-frame bit, the
+    /// compressed bit and what it is), then `data`, masked when this is a
+    /// client. It has `wait` to go out; past it, or when its task is
+    /// cancelled, half a frame may be out, so the connection closes.
+    fn send_frame(self, first: Int, data: Bytes, wait: Duration) ! NetError uses Net
+        require first >= 0 and first <= 255
+    {
+        const _ = self.turn.take()
+        const held = Turn(back: self.turn_back, conn: self.conn, done: Shared(false))
+        const key = if self.client { net.websocket_mask() } else { Bytes([]) }
+        const body = if self.client { masked(data, key) } else { data }
+        try self.conn.write(head_of(first, data.len(), self.client) + key + body).timeout(wait)
+        held.done.update(_ => true)
+    }
+
+    /// The next frame, or `none` once the connection closed. Each wait for
+    /// more of it may take `wait`.
+    fn frame(self, wait: Duration) -> Frame? ! NetError uses Net {
+        if not (try self.fill(2, wait)) {
+            return none
+        }
+        let h = self.held.get()
+        const b0 = Int(h[0])
+        const b1 = Int(h[1])
+        const opcode = b0 % 16
+        const masked_frame = b1 >= 128
+        const short = b1 % 128
+        if let why = wrong(b0, b1, self.client, self.deflate) {
+            fail self.refuse(1002, why)
+        }
+        let at = 2
+        let length = short
+        if short == 126 {
+            if not (try self.fill(4, wait)) {
+                return none
+            }
+            h = self.held.get()
+            length = Int(h[2]) * 256 + Int(h[3])
+            at = 4
+        } else if short == 127 {
+            if not (try self.fill(10, wait)) {
+                return none
+            }
+            h = self.held.get()
+            length = 0
+            for i in 2..10 {
+                // Past the limit already: refused below, before the
+                // length overflows an `Int` (a hostile 2^64 - 1).
+                if length <= self.most {
+                    length = length * 256 + Int(h[i])
+                }
+            }
+            at = 10
+        }
+        if length > self.most {
+            fail self.refuse(1009, `a frame larger than {self.most} bytes`)
+        }
+        const key_at = at
+        if masked_frame {
+            at += 4
+        }
+        if not (try self.fill(at + length, wait)) {
+            return none
+        }
+        h = self.held.get()
+        let data = h[at:at + length]
+        if masked_frame {
+            data = masked(data, h[key_at:key_at + 4])
+        }
+        self.held.update(_ => h[at + length:])
+        Frame(fin: b0 >= 128, opcode: opcode, packed: b0 / 64 % 2 == 1, data: data)
+    }
+
+    /// Reads until `held` has `n` bytes: `false` when the connection
+    /// closed first. The pieces grow one buffer in place, put back in
+    /// `held` once, so a large frame takes time in proportion to its size.
+    fn fill(self, n: Int, wait: Duration) -> Bool ! NetError uses Net {
+        let have = self.held.get()
+        while have.len() < n {
+            const got = self.conn.read().timeout(wait) catch e => {
+                self.held.update(_ => have)
+                fail e
+            }
+            if let piece = got {
+                have += piece
+            } else {
+                self.held.update(_ => have)
+                return false
+            }
+        }
+        self.held.update(_ => have)
+        true
+    }
+}
+
+/// One frame of a WebSocket.
+type Frame {
+    fin: Bool
+    opcode: Int
+    /// The first frame of a compressed message (RFC 7692 6).
+    packed: Bool
+    data: Bytes
+}
+
+/// What has come of a message: its data, its kind (0: none yet), and
+/// whether it is compressed.
+type WsPart {
+    data: Bytes = Bytes([])
+    kind: Int = 0
+    packed: Bool = false
+}
+
+/// A turn to send, given back however its task ends. One that isn't done
+/// (cancelled, too slow, failed) leaves a message cut off on the wire, so
+/// the connection closes.
+type Turn: Drop {
+    back: Sender<Bool>
+    conn: Connection
+    done: Shared<Bool>
+
+    fn drop(self) {
+        if not self.done.get() {
+            self.conn.close()
+        }
+        self.back.put(true)
+    }
+}
+
+/// A WebSocket on `conn`, `first` what came after the handshake, speaking
+/// subprotocol `chosen`, its messages compressed with `deflate`; the
+/// client's end, or the server's.
+pub fn socket(conn: Connection, first: Bytes, client: Bool, most: Int, chosen: String, deflate: Bool) -> WebSocket {
+    const (talk_back, talk) = Channel<Bool>(capacity: 1)
+    talk_back.put(true)
+    const (turn_back, turn) = Channel<Bool>(capacity: 1)
+    turn_back.put(true)
+    WebSocket(conn: conn, held: Shared(first), part: Shared(WsPart()), client: client, most: most, deflate: deflate, talk: talk, talk_back: talk_back, turn: turn, turn_back: turn_back, chosen: chosen, close_code: Shared(-1), close_reason: Shared(""), heard: Shared(time.monotonic_ms()))
+}
+
+/// Why a frame whose first two bytes are `b0` and `b1` breaks the protocol
+/// (RFC 6455 5), read by the client or the server, on a socket that
+/// compresses or not; `none` when it doesn't.
+fn wrong(b0: Int, b1: Int, client: Bool, deflate: Bool) -> String?
+    example wrong(129, 133, false, false) == none
+    example wrong(129, 5, true, false) == none
+    example wrong(129, 5, false, false) == "a client's frame that isn't masked"
+    example wrong(193, 5, true, false) == "a frame with bits nobody agreed on"
+    example wrong(193, 5, true, true) == none
+    example wrong(192, 5, true, true) == "a frame with bits nobody agreed on"
+    example wrong(9, 5, true, false) == "a ping, pong or close in several frames or over 125 bytes"
+    example wrong(131, 5, true, false) == "a frame of an unknown kind"
+{
+    const opcode = b0 % 16
+    const bits = b0 / 16 % 8
+    const data = opcode == 1 or opcode == 2
+    if bits != 0 and not (bits == 4 and deflate and data) {
+        return "a frame with bits nobody agreed on"
+    }
+    if not data and not [0, 8, 9, 10].contains(opcode) {
+        return "a frame of an unknown kind"
+    }
+    if opcode >= 8 and (b0 < 128 or b1 % 128 > 125) {
+        return "a ping, pong or close in several frames or over 125 bytes"
+    }
+    if (b1 >= 128) == client {
+        return if client { "a server's frame that is masked" } else { "a client's frame that isn't masked" }
+    }
+    none
+}
+
+/// The head of a frame of `n` bytes: `first`, then whether it is masked
+/// and its length.
+fn head_of(first: Int, n: Int, client: Bool) -> Bytes
+    require first >= 0 and first <= 255
+    require n >= 0
+    example head_of(129, 5, false) == Bytes([129, 5])
+    example head_of(130, 300, true) == Bytes([130, 254, 1, 44])
+{
+    const mask_bit = if client { 128 } else { 0 }
+    let head: [UInt8] = [UInt8(first)]
+    if n < 126 {
+        head.push(UInt8(n + mask_bit))
+    } else if n < 65_536 {
+        head.push(UInt8(126 + mask_bit))
+        head.push(UInt8(n / 256))
+        head.push(UInt8(n % 256))
+    } else {
+        head.push(UInt8(127 + mask_bit))
+        for shift in [56, 48, 40, 32, 24, 16, 8, 0] {
+            head.push(UInt8((n >> shift) % 256))
+        }
+    }
+    Bytes(head)
+}
+
+/// `data` masked (or unmasked) with the four bytes of `key`.
+fn masked(data: Bytes, key: Bytes) -> Bytes
+    require key.len() == 4
+{
+    let out: [UInt8] = []
+    for i in 0..data.len() {
+        out.push(data[i] ^ key[i % 4])
+    }
+    Bytes(out)
+}
+
+/// A close frame's body: the status code, two bytes.
+fn close_code(code: Int) -> Bytes
+    require code >= 0 and code < 65_536
+{
+    Bytes([UInt8(code / 256), UInt8(code % 256)])
+}
+
+fn broken(why: String) -> NetError {
+    NetError.Failed(address: "", reason: `websocket: {why}`)
+}

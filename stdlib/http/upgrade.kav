@@ -5,298 +5,17 @@
 // WebSockets (RFC 6455) and server-sent events for std.http (spec 14.11,
 // decision 0092). A handler returns `http.websocket(r, session)` or
 // `http.events(r, feed)`: the server sends the response's head, then the
-// session or feed has the connection. Framing is written here in Kavach;
-// the handshake's SHA-1 and the random keys and masks come from the
-// runtime (`net.websocket_accept`, `net.websocket_key`,
+// session or feed has the connection. A socket's frames are in
+// `websocket.kav`; the handshake's SHA-1 and the random keys and masks
+// come from the runtime (`net.websocket_accept`, `net.websocket_key`,
 // `net.websocket_mask`), which only the standard library calls.
 
 use std.http
 use std.http.client
 use std.http.hpack
 use std.http.message
+use std.http.websocket
 use std.net
-use std.time
-
-/// A message: text, or bytes.
-pub type WsMessage = Text(text: String) | Binary(data: Bytes)
-
-/// One end of a WebSocket.
-pub type WebSocket {
-    conn: Connection
-    /// What has come and isn't read yet.
-    held: Shared<Bytes>
-    /// Whether this end is the client, which masks what it sends.
-    client: Bool
-    /// The largest message taken, in bytes.
-    most: Int
-    /// The turn to send: one slot, taken by each send while it writes
-    /// its whole frame, so frames from several tasks never mix.
-    turn: Receiver<Bool>
-    turn_back: Sender<Bool>
-    /// The subprotocol both ends chose; `""` for none.
-    chosen: String
-    /// The code and reason the other end closed with; code -1 before.
-    close_code: Shared<Int>
-    close_reason: Shared<String>
-    /// When anything last came from the other end (`time.monotonic_ms`).
-    heard: Shared<Int>
-
-    /// The next message, or `none` once the other end closed. Pings are
-    /// answered here, and a message larger than allowed closes the
-    /// socket with 1009.
-    pub fn receive(self) -> WsMessage? ! NetError uses Net {
-        let message = Bytes([])
-        let kind = 0
-        while true {
-            const frame = (try self.frame()) ?? return none
-            self.heard.update(_ => time.monotonic_ms())
-            if frame.opcode == 8 {
-                // Its code, if it gave one, is sent back (RFC 6455 5.5.1).
-                const d = frame.data
-                const code = if d.len() >= 2 { Int(d[0]) * 256 + Int(d[1]) } else { 1005 }
-                self.close_reason.update(_ => if d.len() > 2 { d[2:].text() ?? "" } else { "" })
-                self.close_code.update(_ => code)
-                self.send(8, if code == 1005 { Bytes([]) } else { d[:2] }) catch e => {}
-                self.conn.close()
-                return none
-            }
-            if frame.opcode == 9 {
-                try self.send(10, frame.data)
-                continue
-            }
-            if frame.opcode == 10 {
-                continue
-            }
-            if frame.opcode == 1 or frame.opcode == 2 {
-                kind = frame.opcode
-                message = frame.data
-            } else if frame.opcode == 0 {
-                message += frame.data
-            } else {
-                fail broken("a frame of an unknown kind")
-            }
-            if message.len() > self.most {
-                self.send(8, close_code(1009)) catch e => {}
-                self.conn.close()
-                fail broken(`a message larger than {self.most} bytes`)
-            }
-            if frame.fin and kind != 0 {
-                if kind == 2 {
-                    return WsMessage.Binary(data: message)
-                }
-                const text = message.text() ?? fail broken("a text message that isn't UTF-8")
-                return WsMessage.Text(text: text)
-            }
-        }
-        none
-    }
-
-    /// Sends `text` as one message.
-    pub fn send_text(self, text: String) ! NetError uses Net {
-        try self.send(1, text.bytes())
-    }
-
-    /// Sends `data` as one message.
-    pub fn send_bytes(self, data: Bytes) ! NetError uses Net {
-        try self.send(2, data)
-    }
-
-    /// Says goodbye with `code` and `reason`, then closes the connection
-    /// (spec 14.11, continued).
-    pub fn close(self, code: Int = 1000, reason: String = "") uses Net
-        require code >= 1000 and code <= 4999 and not (code >= 1004 and code <= 1006) and code != 1015
-        require reason.bytes().len() <= 123
-    {
-        self.send(8, close_code(code) + reason.bytes()) catch e => {}
-        self.conn.close()
-    }
-
-    /// The subprotocol both ends chose; `""` for none.
-    pub fn protocol(self) -> String {
-        self.chosen
-    }
-
-    /// Once `receive` gave `none`: the code and reason the other end
-    /// closed with (1005 when it gave none); `none` before.
-    pub fn closed(self) -> (code: Int, reason: String)? {
-        const code = self.close_code.get()
-        if code < 0 {
-            return none
-        }
-        (code: code, reason: self.close_reason.get())
-    }
-
-    /// Sends a ping; the other end answers with a pong.
-    pub fn ping(self, data: Bytes = Bytes([])) ! NetError uses Net
-        require data.len() <= 125
-    {
-        try self.send(9, data)
-    }
-
-    /// When anything last came from the other end: a message, a ping or a
-    /// pong (`time.monotonic_ms()`).
-    pub fn heard_ms(self) -> Int {
-        self.heard.get()
-    }
-
-    /// One frame with `opcode` and `data`, sent in its turn (spec 14.11).
-    fn send(self, opcode: Int, data: Bytes) ! NetError uses Net {
-        const _ = self.turn.take()
-        self.write_frame(opcode, data) catch e => {
-            self.turn_back.put(true)
-            fail e
-        }
-        self.turn_back.put(true)
-    }
-
-    /// One frame with `opcode` and `data`, masked when this is a client.
-    fn write_frame(self, opcode: Int, data: Bytes) ! NetError uses Net {
-        const n = data.len()
-        const mask_bit = if self.client { 128 } else { 0 }
-        let head: [UInt8] = [UInt8(128 + opcode)]
-        if n < 126 {
-            head.push(UInt8(n + mask_bit))
-        } else if n < 65_536 {
-            head.push(UInt8(126 + mask_bit))
-            head.push(UInt8(n / 256))
-            head.push(UInt8(n % 256))
-        } else {
-            head.push(UInt8(127 + mask_bit))
-            for shift in [56, 48, 40, 32, 24, 16, 8, 0] {
-                head.push(UInt8((n >> shift) % 256))
-            }
-        }
-        if not self.client {
-            try self.conn.write(Bytes(head) + data)
-            return
-        }
-        const key = net.websocket_mask()
-        try self.conn.write(Bytes(head) + key + masked(data, key))
-    }
-
-    /// The next frame, or `none` once the connection closed.
-    fn frame(self) -> Frame? ! NetError uses Net {
-        if not (try self.fill(2)) {
-            return none
-        }
-        let h = self.held.get()
-        const b0 = Int(h[0])
-        const b1 = Int(h[1])
-        const masked_frame = b1 >= 128
-        const short = b1 % 128
-        let at = 2
-        let length = short
-        if short == 126 {
-            if not (try self.fill(4)) {
-                return none
-            }
-            h = self.held.get()
-            length = Int(h[2]) * 256 + Int(h[3])
-            at = 4
-        } else if short == 127 {
-            if not (try self.fill(10)) {
-                return none
-            }
-            h = self.held.get()
-            length = 0
-            for i in 2..10 {
-                // Past the limit already: refused below, before the
-                // length overflows an `Int` (a hostile 2^64 - 1).
-                if length > (self.most - Int(h[i])) / 256 {
-                    fail broken(`a frame larger than {self.most} bytes`)
-                }
-                length = length * 256 + Int(h[i])
-            }
-            at = 10
-        }
-        if length > self.most {
-            fail broken(`a frame larger than {self.most} bytes`)
-        }
-        const key_at = at
-        if masked_frame {
-            at += 4
-        }
-        if not (try self.fill(at + length)) {
-            return none
-        }
-        h = self.held.get()
-        let data = h[at:at + length]
-        if masked_frame {
-            data = masked(data, h[key_at:key_at + 4])
-        }
-        self.held.update(_ => h[at + length:])
-        Frame(fin: b0 >= 128, opcode: b0 % 16, data: data)
-    }
-
-    /// Reads until `held` has `n` bytes: `false` when the connection
-    /// closed first. The pieces grow one buffer in place, put back in
-    /// `held` once, so a large frame takes time in proportion to its size.
-    fn fill(self, n: Int) -> Bool ! NetError uses Net {
-        let have = self.held.get()
-        while have.len() < n {
-            const got = self.conn.read() catch e => {
-                self.held.update(_ => have)
-                fail e
-            }
-            if let piece = got {
-                have += piece
-            } else {
-                self.held.update(_ => have)
-                return false
-            }
-        }
-        self.held.update(_ => have)
-        true
-    }
-}
-
-/// One frame of a WebSocket.
-type Frame {
-    fin: Bool
-    opcode: Int
-    data: Bytes
-}
-
-/// The server's end of a WebSocket on `conn`, `first` what came after
-/// the request, speaking subprotocol `chosen`.
-pub fn server_end(conn: Connection, first: Bytes, most: Int, chosen: String = "") -> WebSocket {
-    socket(conn, first, false, most, chosen)
-}
-
-/// The client's end of a WebSocket on `conn`, `first` what came after
-/// the response, speaking subprotocol `chosen`.
-pub fn client_end(conn: Connection, first: Bytes, most: Int, chosen: String = "") -> WebSocket {
-    socket(conn, first, true, most, chosen)
-}
-
-/// A WebSocket on `conn`, its turn to send free.
-fn socket(conn: Connection, first: Bytes, client: Bool, most: Int, chosen: String) -> WebSocket {
-    const (turn_back, turn) = Channel<Bool>(capacity: 1)
-    turn_back.put(true)
-    WebSocket(conn: conn, held: Shared(first), client: client, most: most, turn: turn, turn_back: turn_back, chosen: chosen, close_code: Shared(-1), close_reason: Shared(""), heard: Shared(time.monotonic_ms()))
-}
-
-/// `data` masked (or unmasked) with the four bytes of `key`.
-fn masked(data: Bytes, key: Bytes) -> Bytes
-    require key.len() == 4
-{
-    let out: [UInt8] = []
-    for i in 0..data.len() {
-        out.push(data[i] ^ key[i % 4])
-    }
-    Bytes(out)
-}
-
-/// A close frame's body: the status code, two bytes.
-fn close_code(code: Int) -> Bytes
-    require code >= 0 and code < 65_536
-{
-    Bytes([UInt8(code / 256), UInt8(code % 256)])
-}
-
-fn broken(why: String) -> NetError {
-    NetError.Failed(address: "", reason: `websocket: {why}`)
-}
 
 /// The server-sent events of a response (`text/event-stream`).
 pub type EventStream {
@@ -339,9 +58,10 @@ pub fn event_stream(conn: Connection) -> EventStream {
 
 /// A response accepting the WebSocket request `r`, then running
 /// `session`; 400 when `r` isn't one, 403 for an origin not allowed. It
-/// speaks the first of `protocols` the client offered, and adds `headers`
-/// to its answer (spec 14.11, continued).
-pub fn accept(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], extra: [Header] = []) -> Response {
+/// speaks the first of `protocols` the client offered, compresses when
+/// `compress` says so and the client offered it, and adds `headers` to its
+/// answer (spec 14.11, continued).
+pub fn accept(r: Request, session: fn(WebSocket) ! NetError, protocols: [String] = [], origins: [String] = [], extra: [Header] = [], compress: Bool = false) -> Response {
     const not_one = http.text(400, "not a WebSocket request")
     const key = r.header("sec-websocket-key") ?? return not_one
     if (r.header("upgrade") ?? "").lower() != "websocket" {
@@ -362,8 +82,56 @@ pub fn accept(r: Request, session: fn(WebSocket) ! NetError, protocols: [String]
     if not chosen.is_empty() {
         headers.push(Header(name: "sec-websocket-protocol", value: chosen))
     }
-    const run = (conn: Connection, first: Bytes, most: Int) => try session(server_end(conn, first, most, chosen: chosen))
+    const deflate = compress and offers_deflate(r.headers_named("sec-websocket-extensions").join(","))
+    if deflate {
+        headers.push(Header(name: "sec-websocket-extensions", value: alone()))
+    }
+    const run = (conn: Connection, first: Bytes, most: Int) => try session(websocket.socket(conn, first, false, most, chosen, deflate))
     Response(status: 101, headers: headers + extra, body: Bytes([]), take_over: TakeOver(run: run))
+}
+
+/// The compression this end speaks: each message on its own, in both
+/// directions, so neither end keeps 32 KB for each socket between two
+/// messages (decision 0303).
+fn alone() -> String {
+    "permessage-deflate; server_no_context_takeover; client_no_context_takeover"
+}
+
+/// Whether `said`, a client's `sec-websocket-extensions`, offers a
+/// compression this server can take (RFC 7692 7.1): one that asks for a
+/// smaller window, or for something unknown, isn't.
+fn offers_deflate(said: String) -> Bool
+    example offers_deflate("permessage-deflate; client_max_window_bits")
+    example offers_deflate("x-webkit-deflate-frame, permessage-deflate")
+    example not offers_deflate("permessage-deflate; server_max_window_bits=10")
+    example not offers_deflate("")
+{
+    const known = ["server_no_context_takeover", "client_no_context_takeover", "client_max_window_bits"]
+    said.split(",").any(offer => {
+        const parts = offer.split(";").map(p => p.split("=")[0].trim())
+        parts[0] == "permessage-deflate" and parts[1:].all(p => known.contains(p))
+    })
+}
+
+/// Whether a server's `sec-websocket-extensions` agrees to what this
+/// client offered (RFC 7692 7.1): `none` for an answer that agrees to
+/// something else, or keeps its window from one message to the next.
+fn agreed(said: String, offered: Bool) -> Bool?
+    example agreed("", true) == false
+    example agreed("permessage-deflate; server_no_context_takeover", true) == true
+    example agreed("permessage-deflate", true) == none
+    example agreed("permessage-deflate; server_no_context_takeover", false) == none
+    example agreed("x-other", true) == none
+{
+    if said.trim().is_empty() {
+        return false
+    }
+    const parts = said.split(";").map(p => p.split("=")[0].trim())
+    const known = ["server_no_context_takeover", "client_no_context_takeover", "server_max_window_bits"]
+    if offered and parts[0] == "permessage-deflate" and parts.contains("server_no_context_takeover") and parts[1:].all(p => known.contains(p)) {
+        return true
+    }
+    none
 }
 
 /// The host, with its port, of an `origin` header's value, in lower case:
@@ -389,8 +157,9 @@ pub fn events(feed: fn(EventStream) ! NetError) -> Response {
 
 /// A client's WebSocket to `url` (`ws://` or `wss://`), a `wss://`
 /// server's certificate checked with `roots`, offering `protocols` and
-/// sending `given` with the handshake.
-pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Header] = []) -> WebSocket ! HttpError uses Net {
+/// sending `given` with the handshake, and compression when `compress`
+/// says so.
+pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Header] = [], compress: Bool = false) -> WebSocket ! HttpError uses Net {
     try client.check_request("GET", given)
     if not protocols.all(p => message.token(p)) {
         fail HttpError.BadMessage(reason: "a subprotocol is not an HTTP token")
@@ -414,6 +183,9 @@ pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Hea
     let head = `GET {path} HTTP/1.1{crlf}host: {name}{crlf}upgrade: websocket{crlf}connection: Upgrade{crlf}sec-websocket-key: {key}{crlf}sec-websocket-version: 13{crlf}`
     if not protocols.is_empty() {
         head += `sec-websocket-protocol: {protocols.join(", ")}{crlf}`
+    }
+    if compress {
+        head += `sec-websocket-extensions: {alone()}{crlf}`
     }
     for h in given {
         if not client.own_header(h.name) {
@@ -443,7 +215,12 @@ pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Hea
         conn.close()
         fail HttpError.BadMessage(reason: `the server chose a subprotocol not offered: {chosen}`)
     }
-    client_end(conn, reply.body, FetchLimits().max_body_bytes, chosen: chosen)
+    const said = message.all_headers(reply.headers, "sec-websocket-extensions").join(",")
+    const deflate = agreed(said, compress) ?? {
+        conn.close()
+        fail HttpError.BadMessage(reason: `the server chose an extension not offered: {said}`)
+    }
+    websocket.socket(conn, reply.body, true, FetchLimits().max_body_bytes, chosen, deflate)
 }
 
 /// The head of the answer to a WebSocket request once it has come in

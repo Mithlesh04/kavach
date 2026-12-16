@@ -130,6 +130,11 @@ pub(crate) const HTTP: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/http/progress.kav"),
     ),
     (
+        "std/http/websocket.kav",
+        "std.http.websocket",
+        include_str!("../../../stdlib/http/websocket.kav"),
+    ),
+    (
         "std/http/testing.kav",
         "std.http.testing",
         include_str!("../../../stdlib/http/testing.kav"),
