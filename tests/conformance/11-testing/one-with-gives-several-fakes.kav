@@ -12,7 +12,7 @@ capability Payments {
 
 type FakePayments: Payments {
     fn charge(self, amount: Int) -> Int ! PaymentError {
-        amount * 2
+        amount
     }
 }
 
@@ -21,5 +21,5 @@ test "a shop with everything faked" uses Fs, Env, Ai, Payments with Fs = fake, E
     try fs.write_text("shop.txt", shop)
     assert (try fs.read_text("shop.txt")) == "Corner"
     assert (try ask<Int>("How many stars?")) == 5
-    assert (try Payments.charge(4)) == 8
+    assert (try Payments.charge(4)) == 4
 }
