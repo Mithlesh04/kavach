@@ -47,7 +47,7 @@ test \"the empty environment\" uses Env {
     print(`given {reveal(env(\"KAVACH_GIVEN\") catch \"nothing\")}`)
 }
 
-test \"the test's own variables\" uses Env with Env = fake(vars: {\"KAVACH_OWN\": `two\\nlines \"q\"`, \"KAVACH_GIVEN\": \"by the test\"}) {
+test \"the test's own variables\" uses Env with Clock = fake, Env = fake(vars: {\"KAVACH_OWN\": `two\\nlines \"q\"`, \"KAVACH_GIVEN\": \"by the test\"}) {
     assert magnitude(-1) == 1
     print(`own {reveal(try env(\"KAVACH_OWN\"))}, {reveal(try env(\"KAVACH_GIVEN\"))}, {reveal(try env(\"KAVACH_OTHER\"))}`)
     print(shown(\"KAVACH_FAKE_PROBE\").len())

@@ -69,6 +69,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8 | [ai-fake-answers-run-out.kav](ai-fake-answers-run-out.kav) | An `ask` after the last scripted answer is a panic. | tests fail |
 | 11.8 | [approvals-are-answered-in-order.kav](approvals-are-answered-in-order.kav) | `approvals: [yes, no]` answers approval requests in order; `no` refuses the call with `Denied`. | tests pass |
 | 11.8, 9.6 | [a-tests-scripts-reach-its-tasks.kav](a-tests-scripts-reach-its-tasks.kav) | A `test` block's scripted answers and approvals are its tasks' too, also under `.timeout` and `within`. | tests pass |
+| 11.8 | [one-with-gives-several-fakes.kav](one-with-gives-several-fakes.kav) | One `with` gives several capabilities, separated by commas: fakes, scripted ones and the test's own implementations. | tests pass |
 | 8.4, 2.9, 11.8 | [an-ask-in-a-generic-function-answers-its-type.kav](an-ask-in-a-generic-function-answers-its-type.kav) | `ask<T>` in a generic function answers with the type the call gives `T`, with its limits. | tests pass |
 | 11.8 | [approvals-that-run-out-fail-the-test.kav](approvals-that-run-out-fail-the-test.kav) | A request after the last scripted approval is a panic, and the test fails even when the call's error is caught. | tests fail |
 | 11.8 | [approvals-left-unused-fail-the-test.kav](approvals-left-unused-fail-the-test.kav) | A test that ends with scripted approvals left fails. | tests fail |

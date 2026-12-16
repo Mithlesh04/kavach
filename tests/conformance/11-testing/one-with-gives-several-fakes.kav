@@ -1,0 +1,23 @@
+// Rule: One `with` gives several capabilities, separated by commas: fakes, scripted ones, the real one and the test's own implementations, each worked out in the order written.
+// Spec: 11.8
+// expect test pass
+
+use std.fs
+
+capability Payments {
+    fn charge(amount: Int) -> Int ! Error
+}
+
+type FakePayments: Payments {
+    fn charge(self, amount: Int) -> Int ! Error {
+        amount * 2
+    }
+}
+
+test "a shop with everything faked" uses Fs, Env, Ai, Payments with Fs = fake, Env = fake(vars: {"SHOP": "Corner"}), Ai = fake(answers: [5]), Payments = FakePayments() {
+    const shop = reveal(try env("SHOP"))
+    try fs.write_text("shop.txt", shop)
+    assert (try fs.read_text("shop.txt")) == "Corner"
+    assert (try ask<Int>("How many stars?")) == 5
+    assert (try Payments.charge(4)) == 8
+}
