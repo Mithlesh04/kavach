@@ -16,6 +16,7 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | `explore.rs` | Agents explored (11.6): scenarios of generated events, the clock moved and approvals answered, and the checks each scenario must pass |
 | `explore_report.rs` | An agent's exploration report: a line for each limit rule and `approve`, and the findings |
 | `native.rs` | Examples and `test` blocks that reach C (11.2): set aside, run by the native runner `kavach` gives, and their results put back in their places in the report |
+| `printed.rs` | What a test and the tasks it starts print, kept apart from the report |
 | `tests.rs` | The report on whole programs: the smallest failing input, its message and its fixes (11.7, 11.10) |
 
 Only the program's own functions are tested, not the standard library modules every program has. Generic functions and methods of generic types are called once for each filling of their type parameters with built-in types. Functions that can't be called with generated values are listed as not generated, with the reason (spec 11.2): generic ones whose bounds no built-in type meets, those taking values with no generator, those using a capability with no fake, and C functions and what reaches them.

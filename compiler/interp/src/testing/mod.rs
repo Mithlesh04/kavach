@@ -14,6 +14,7 @@ mod fixes;
 mod found;
 mod keep;
 pub(crate) mod native;
+mod printed;
 mod rng;
 
 pub use keep::Kept;
@@ -132,7 +133,7 @@ impl<'a> Interp<'a> {
         args: &[Value<'a>],
         budget: u64,
     ) -> Result<Value<'a>, Flow<'a>> {
-        let (out_len, frames) = (self.out.len(), self.frames.len());
+        let frames = self.frames.len();
         let name = format!("{} `{}`", crate::run::GENERATED, t.name);
         self.case = crate::run::running(name);
         self.testing = true;
@@ -157,12 +158,13 @@ impl<'a> Interp<'a> {
         let world = crate::fakes::World::new(self.dry_calls);
         self.random = Some(Rng::new(self.dry_calls));
         self.fake = Some(std::rc::Rc::new(std::cell::RefCell::new(world)));
-        let result = self.call_fn(t.f, self_value, call_args, t.f.name.span);
+        let run = |i: &mut Self| i.call_fn(t.f, self_value, call_args, t.f.name.span);
+        let (result, _, err) = self.apart(run);
+        self.err.push_str(&err);
         self.fake = None;
         self.random = None;
         self.step_limit = None;
         self.testing = false;
-        self.out.truncate(out_len);
         self.frames.truncate(frames);
         crate::run::finished(std::mem::take(&mut self.case));
         result

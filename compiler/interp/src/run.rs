@@ -281,14 +281,13 @@ impl<'a> Interp<'a> {
                 let id = running(label.clone());
                 self.reached_c = false;
                 self.native_script = Default::default();
-                let printed = self.out.len();
-                let outcome = run(self);
+                let (outcome, out, err) = self.apart(|i| run(i));
+                self.err.push_str(&err);
                 self.fake_ai = false;
                 finished(id);
                 // A test that reaches C or raw memory runs in native code,
-                // from its start: what it printed here is dropped (11.2).
+                // from its start: what it printed here, `out`, is dropped (11.2).
                 if self.reached_native(&outcome) {
-                    self.out.truncate(printed);
                     let seed = salt;
                     let script = std::mem::take(&mut self.native_script);
                     let test = NativeTest {
@@ -298,9 +297,10 @@ impl<'a> Interp<'a> {
                         script: script.window,
                         vars: script.vars,
                     };
-                    native.push((printed, test));
+                    native.push((self.out.len(), test));
                     continue;
                 }
+                self.out.push_str(&out);
                 match outcome {
                     // `return` ends a test early, passed (spec 11.8).
                     Ok(true) | Err(Flow::Return(_)) => {

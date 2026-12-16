@@ -167,7 +167,7 @@ impl<'a> Interp<'a> {
         budget: u64,
         tally: &mut Tally,
     ) -> Ended {
-        let (out_len, err_len, frames) = (self.out.len(), self.err.len(), self.frames.len());
+        let frames = self.frames.len();
         self.case = crate::run::running(format!("exploring `{}`", a.name.name));
         self.testing = true;
         self.step_limit = Some(budget);
@@ -176,15 +176,13 @@ impl<'a> Interp<'a> {
         let world = crate::fakes::World::new(seed);
         self.fake = Some(Rc::new(std::cell::RefCell::new(world)));
         self.scene = Some(Scene::new(seed));
-        let ended = self.events(a, targets, seed, out_len, tally);
+        let (ended, ..) = self.apart(|i| i.events(a, targets, seed, tally));
         self.scene = None;
         self.fake = None;
         self.random = None;
         self.step_limit = None;
         self.testing = false;
         self.running.clear();
-        self.out.truncate(out_len);
-        self.err.truncate(err_len);
         self.frames.truncate(frames);
         crate::run::finished(std::mem::take(&mut self.case));
         ended
@@ -196,7 +194,6 @@ impl<'a> Interp<'a> {
         a: &'a AgentDecl,
         targets: &[Target<'a>],
         seed: u64,
-        out_len: usize,
         tally: &mut Tally,
     ) -> Ended {
         let agent = match self.start_agent(a, Vec::new(), a.name.span) {
@@ -277,7 +274,7 @@ impl<'a> Interp<'a> {
         let places = [
             ("the audit log", kept.join("\n")),
             ("a prompt", prompts.unwrap_or_default()),
-            ("the output", self.out[out_len..].to_string()),
+            ("the output", self.printed_so_far()),
         ];
         for s in &secrets {
             if let Some((place, _)) = places.iter().find(|(_, text)| text.contains(s.as_str())) {

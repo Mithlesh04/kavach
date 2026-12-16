@@ -269,3 +269,106 @@ fn whole_numbers_of_every_size_are_tried() {
         assert!(out.contains("✗ middle: panicked"), "seed {seed}: {out}");
     }
 }
+
+/// The report of `kavach test` on `src`, with `unsafe` code allowed.
+fn tested(src: &str) -> String {
+    let options = kavach_driver::Options {
+        allow_unsafe: true,
+        ..Default::default()
+    };
+    let compiled = kavach_driver::compile(src, "tasks.kav", options);
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    crate::test(&compiled, &Default::default()).stdout
+}
+
+/// An agent whose handler starts two tasks, each printing `TEXT` first.
+const SPAWNS: &str = "type EmailError = NotSent | Denied(reason: String)
+type Note {
+    to: String
+    secret code: String
+}
+
+capability Email {
+    fn send(to: String) ! EmailError
+}
+
+fn send(note: Note) uses Email, Console {
+    print(`TEXT`)
+    Email.send(note.to) catch _ => {}
+}
+
+agent Bot {
+    can Email, Console
+
+    on greet(note: Note) ! Error {
+        print(\"handler\")
+        const one = spawn send(note)
+        const two = spawn send(note)
+        try one.wait()
+        try two.wait()
+    }
+}
+";
+
+/// A handler that starts tasks is explored as any other (spec 11.6): what
+/// it and its tasks print stays out of the report.
+#[test]
+fn an_agent_that_starts_tasks_is_explored() {
+    let out = tested(SPAWNS);
+    assert!(out.contains("Bot   200 scenarios   ✓"), "{out}");
+    assert!(!out.contains("handler") && !out.contains("TEXT"), "{out}");
+}
+
+/// A secret that a task prints is found in the scenario's output.
+#[test]
+fn a_secret_a_task_prints_is_found() {
+    let out = tested(&SPAWNS.replace("TEXT", "{reveal(note.code)}"));
+    assert!(out.contains("a secret reached the output"), "{out}");
+}
+
+/// What a generated case prints is hidden, also when it starts tasks; a
+/// `test` block's output comes right before its line, and a test for
+/// native code is listed in its place, before one that starts a task.
+#[test]
+fn each_tests_output_stays_in_its_place() {
+    let src = "extern c \"c\" {
+    fn llabs(n: Int) -> Int
+}
+
+fn say(n: Int) -> Int {
+    print(`says {n}`)
+    n
+}
+
+fn twice(n: Int) -> Int {
+    const j = spawn say(n)
+    print(\"twice\")
+    j.wait() catch _ => 0
+}
+
+test \"first\" {
+    print(\"one\")
+}
+
+test \"native\" {
+    print(\"dropped\")
+    const _j = spawn say(7)
+    assert unsafe { llabs(-3) } == 3
+}
+
+test \"tasks\" {
+    print(\"three\")
+    assert twice(8) == 8
+}
+";
+    let out = tested(src);
+    let end = out.find("1 not run").unwrap_or(out.len());
+    let lines: Vec<&str> = out[..end].lines().collect();
+    assert_eq!((lines[0], lines[1]), ("one", "✓ test \"first\""), "{out}");
+    assert!(lines[2].starts_with("  not run: test \"native\""), "{out}");
+    assert_eq!(lines[3], "three", "{out}");
+    assert_eq!(lines[6], "✓ test \"tasks\"", "{out}");
+    assert!(!out.contains("dropped") && !out.contains("says 7"), "{out}");
+    let twice = out.lines().filter(|l| *l == "twice");
+    assert_eq!(twice.count(), 1, "{out}");
+}
