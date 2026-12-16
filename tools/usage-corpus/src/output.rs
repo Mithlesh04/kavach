@@ -54,20 +54,27 @@ impl Output {
                 "{shown} has files this tool didn't make (no {MARKER} in it): name a new or empty folder"
             ));
         }
-        if used && super::read(&marker).trim() != corpus.name {
+        let fail = |e: std::io::Error| format!("{shown}: {e}");
+        std::fs::create_dir_all(&dir).map_err(fail)?;
+        let mut lock = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&marker)
+            .map_err(fail)?;
+        (lock.try_lock()).map_err(|_| format!("{shown}: another run is using it"))?;
+        // Read through the lock's own handle: on Windows no other can.
+        let mut name = String::new();
+        lock.read_to_string(&mut name).map_err(fail)?;
+        if name.is_empty() {
+            (lock.write_all(format!("{}\n", corpus.name).as_bytes())).map_err(fail)?;
+        } else if name.trim() != corpus.name {
             return Err(format!(
                 "{shown} holds the output of another corpus, {}",
-                super::read(&marker).trim()
+                name.trim()
             ));
         }
-        std::fs::create_dir_all(&dir).map_err(|e| format!("{shown}: {e}"))?;
-        if !used {
-            let text = format!("{}\n", corpus.name);
-            std::fs::write(&marker, text).map_err(|e| format!("{shown}: {e}"))?;
-        }
-        let lock = OpenOptions::new().read(true).write(true).open(&marker);
-        let lock = lock.map_err(|e| format!("{shown}: {e}"))?;
-        (lock.try_lock()).map_err(|_| format!("{shown}: another run is using it"))?;
         Ok(Output { dir, _lock: lock })
     }
 
