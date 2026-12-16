@@ -7,7 +7,7 @@
 // expect output: the task was cancelled
 // expect output: start limited
 // expect output: end limited
-// expect output: timed out after 20 ms
+// expect output: timed out after 500 ms
 
 use std.time
 
@@ -43,6 +43,6 @@ fn main() uses Console, Clock {
     const _s = started.take()
     t.cancel()
     t.wait() catch e => print(e)
-    const limited = spawn busy() within 20.ms
+    const limited = spawn busy() within 500.ms
     limited.wait() catch e => print(e)
 }

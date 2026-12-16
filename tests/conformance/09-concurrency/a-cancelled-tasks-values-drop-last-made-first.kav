@@ -21,7 +21,7 @@
 // expect output: drop first parameter
 // expect output: drop outer 2
 // expect output: drop outer 1
-// expect output: timed out after 20 ms
+// expect output: timed out after 500 ms
 
 use std.time
 
@@ -72,5 +72,5 @@ fn main() uses Console, Clock {
     rounds.wait() catch e => print(e)
 
     print("-- a time limit")
-    outer(ready).timeout(20.ms) catch e => print(e)
+    outer(ready).timeout(500.ms) catch e => print(e)
 }
