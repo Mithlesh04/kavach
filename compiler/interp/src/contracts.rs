@@ -51,9 +51,19 @@ impl<'a> Interp<'a> {
         {
             params.extend(self.type_params(*d, args));
         }
+        let outer = self.be_self(Some(value.clone()));
         let result = self.knowing(params, |i| i.broken_by(r, *def, span));
+        self.be_self(outer);
         self.invariant_fields.pop();
         result
+    }
+
+    /// Makes `value` the `self` of the code running, and gives the one it
+    /// was: in an invariant, `self` is the record checked (spec 7.3), also
+    /// where a method of another value made it.
+    fn be_self(&mut self, value: Option<Value<'a>>) -> Option<Value<'a>> {
+        let frame = self.frames.last_mut()?;
+        std::mem::replace(&mut frame.self_value, value)
     }
 
     /// The first invariant of `r`, the record `def`, that the fields being
@@ -94,19 +104,20 @@ impl<'a> Interp<'a> {
         };
         let mut broken = Vec::new();
         self.invariant_fields.push(fields.clone());
+        let outer = self.be_self(Some(value.clone()));
         let params = self.params_of(value);
-        for inv in &r.invariants {
-            match self.knowing(params.clone(), |i| i.eval(inv)) {
-                Ok(Value::Bool(true)) => {}
-                Ok(_) => broken.push(self.text(inv.span).to_string()),
-                Err(flow) => {
-                    self.invariant_fields.pop();
-                    return Err(flow);
-                }
+        let result = (r.invariants.iter()).try_for_each(|inv| {
+            if !matches!(
+                self.knowing(params.clone(), |i| i.eval(inv))?,
+                Value::Bool(true)
+            ) {
+                broken.push(self.text(inv.span).to_string());
             }
-        }
+            Ok(())
+        });
+        self.be_self(outer);
         self.invariant_fields.pop();
-        Ok(broken)
+        result.map(|()| broken)
     }
 }
 

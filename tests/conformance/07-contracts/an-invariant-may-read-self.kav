@@ -1,0 +1,61 @@
+// Rule: in an invariant, `self` is the record being checked: when it is made, changed or read from JSON, and also where a method of another value makes it.
+// Spec: 7.3
+// expect output: Account(cents: 500)
+// expect output: 450
+// expect output: 20
+// expect output: invariant of `Account` failed: self.cents >= 0
+// expect output: true
+// expect output: Basket(items: ["soda"], most: 2)
+// expect output: Small(n: 3)
+// expect panic: contract failed: invariant self.cents >= 0
+
+use std.json
+
+const start = Account(cents: 500)
+
+type Account {
+    cents: Int
+
+    invariant self.cents >= 0
+    invariant self.whole()
+
+    fn whole(self) -> Bool { self.cents % 10 == 0 }
+
+    fn less(self, cents: Int) -> Account {
+        Account(cents: self.cents - cents)
+    }
+}
+
+type Basket {
+    items: [String]
+    most: Int
+
+    invariant fits(self)
+    invariant items.all(i => i.len() <= self.most * 10)
+}
+
+fn fits(b: Basket) -> Bool { b.items.len() <= b.most }
+
+type Small<T: Number> {
+    n: T
+
+    invariant self.n >= 0
+}
+
+fn main() ! Error {
+    print(start)
+    let account = start.less(50)
+    print(account.cents)
+    account.cents = 20
+    print(account.cents)
+    const bad = -5 * account.cents
+    const made = Account(cents: bad) catch e => {
+        print(e)
+        start
+    }
+    const read = json.decode<Account>(`\{"cents": -10}`) catch _ => start
+    print(made == read)
+    print(Basket(items: ["soda"], most: 2))
+    print(Small(n: 3))
+    print(account.less(30))     // its own `cents` is 20, the new one's -10
+}

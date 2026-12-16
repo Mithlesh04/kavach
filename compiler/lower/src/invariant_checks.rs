@@ -38,6 +38,7 @@ pub(crate) fn may_read(inv: &ast::Expr, field: &str) -> bool {
 /// What `enter_invariant` replaced, for `leave_invariant` to put back.
 pub(crate) struct OuterInvariant {
     of: Option<(Local, Type)>,
+    self_local: Option<Local>,
     within: Within,
 }
 
@@ -50,12 +51,13 @@ pub(crate) struct Within {
 
 impl<'a> Lowerer<'a> {
     /// Starts lowering an invariant of record type `ty` on the record held
-    /// in `local`: its fields read that record, and the type's generic
+    /// in `local`: its fields and `self` read that record, and the type's generic
     /// parameters stand for its type arguments, so an invariant of
     /// `Range<T>` is lowered for each type it is made with (`Range<Int>`).
     pub(crate) fn enter_invariant(&mut self, local: Local, ty: Type) -> OuterInvariant {
         OuterInvariant {
             of: self.invariant_of.replace((local, ty)),
+            self_local: self.self_local.replace(local),
             within: self.enter_type(ty),
         }
     }
@@ -88,6 +90,7 @@ impl<'a> Lowerer<'a> {
     /// Ends what `enter_invariant` started.
     pub(crate) fn leave_invariant(&mut self, outer: OuterInvariant) {
         self.invariant_of = outer.of;
+        self.self_local = outer.self_local;
         self.leave_type(outer.within);
     }
 
