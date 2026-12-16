@@ -1,0 +1,48 @@
+// Rule: a cancelled task's `drop`s run whole: no cancel or time limit ends a wait in one, at any depth of calls.
+// Spec: 9.6
+// expect output: start inner
+// expect output: end inner
+// expect output: start outer
+// expect output: end outer
+// expect output: the task was cancelled
+// expect output: start limited
+// expect output: end limited
+// expect output: timed out after 20 ms
+
+use std.time
+
+type Slow: Drop {
+    name: String
+
+    fn drop(self) uses Console, Clock {
+        print(`start {self.name}`)
+        time.sleep(5.ms)
+        print(`end {self.name}`)
+    }
+}
+
+fn inner(ready: Sender<Bool>) uses Clock {
+    const _a = Slow(name: "inner")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn outer(ready: Sender<Bool>) uses Clock {
+    const _a = Slow(name: "outer")
+    inner(ready)
+}
+
+fn busy() {
+    const _a = Slow(name: "limited")
+    while true {}
+}
+
+fn main() uses Console, Clock {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const t = spawn outer(ready)
+    const _s = started.take()
+    t.cancel()
+    t.wait() catch e => print(e)
+    const limited = spawn busy() within 20.ms
+    limited.wait() catch e => print(e)
+}

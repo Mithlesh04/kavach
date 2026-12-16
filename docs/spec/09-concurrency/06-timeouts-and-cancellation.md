@@ -1,6 +1,6 @@
 # 9.6 Timeouts and cancellation
 
-A task is **cancelled** when the function that spawned it returns while the task still runs (9.2), or by `task.cancel()`. Every kind of task can be cancelled (9.8). A task cancelled because its function returned stops at its next wait (9.7); a task that only computes runs its work to the end, as the function waits for it (9.2). Either way it was cancelled: its value is not given out (below). A task cancelled with `task.cancel()` stops at the first of these points: a wait, the end of a loop's round, or the start of a function call, so it stops even while it computes. Either way it ends there, as if every function it is in returned at once. What they hold is released, and their `Drop` cleanup runs; nothing after that point runs. The tasks a cancelled task spawned are cancelled in turn. Cancelling a task that has ended does nothing ([decision 0075](../../decisions/0075-cancelling-tasks.md)).
+A task is **cancelled** when the function that spawned it returns while the task still runs (9.2), or by `task.cancel()`. Every kind of task can be cancelled (9.8). A task cancelled because its function returned stops at its next wait (9.7); a task that only computes runs its work to the end, as the function waits for it (9.2). Either way it was cancelled: its value is not given out (below). A task cancelled with `task.cancel()` stops at the first of these points: a wait, the end of a loop's round, or the start of a function call, so it stops even while it computes. Either way it ends there, as if every function it is in returned at once. What they hold is released, and their `Drop` cleanup runs: the innermost call's values first, and in each call the last made first, as when functions return (6.1). Nothing after that point runs. The tasks a cancelled task spawned are cancelled in turn, those of an arena (6.3) too, which are not waited out. Cancelling a task that has ended does nothing ([decision 0075](../../decisions/0075-cancelling-tasks.md)).
 
 ```kavach
 fn main() {
@@ -22,7 +22,7 @@ A cancel always wins: no code can put it off. Nothing is left half-done all the 
 - An agent's event that is cut short stays unfinished in its journal and runs again after a restart (8.5).
 - A durable write (`fs.write_durable`, 14.3) is all there or not at all, as after a crash.
 
-**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic runs them too, as it stops the task (5.6). The one exception is a cancelled `spawn process` task (9.8): its process ends at once, so no `drop` in it runs. A pool gives each borrower a guard, and the guard gives the slot back:
+**Cleanup that must run however a task ends** (cancelled, failed or done) is a value whose type implements `Drop` (6.1). There is no `defer` or `on_cancel` block: one way covers every exit. A panic runs them too, as it stops the task (5.6). Each `drop` runs to its end: no cancel or time limit stops a wait in it, so a `drop` that waits long keeps the task that long (for a maintainer's review). The one exception is a cancelled `spawn process` task (9.8): its process ends at once, so no `drop` in it runs. A pool gives each borrower a guard, and the guard gives the slot back:
 
 ```kavach
 type Slot: Drop {

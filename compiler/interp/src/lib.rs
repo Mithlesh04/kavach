@@ -130,6 +130,7 @@ mod stmts;
 mod streams;
 mod tagged_templates;
 mod task_errors;
+mod task_runs;
 mod task_waits;
 mod tasks;
 mod testing;

@@ -277,14 +277,18 @@ fn a_task_has_its_spawners_time_limit() {
     let s = Scheduler::new();
     let (parent, child) = (s.add(), s.add());
     s.share_limit(parent, child);
-    assert!(s.deadline(child).is_none());
+    assert!(s.stoppable(child).1.is_none());
     s.set_within(parent, 1_000);
     s.share_limit(parent, child);
-    assert_eq!(s.deadline(child), s.deadline(parent));
+    assert_eq!(s.stoppable(child).1, s.stoppable(parent).1);
     s.set_within(child, 60_000);
-    assert_eq!(s.deadline(child), s.deadline(parent), "sooner than its own");
+    assert_eq!(
+        s.stoppable(child).1,
+        s.stoppable(parent).1,
+        "sooner than its own"
+    );
     s.set_within(child, 10);
-    assert!(s.deadline(child) < s.deadline(parent));
+    assert!(s.stoppable(child).1 < s.stoppable(parent).1);
 }
 
 /// Spec 9.7: a sleep counts from when its task became ready, so a task
@@ -386,4 +390,37 @@ fn ready_tasks_go_before_a_quick_call_returns() {
     s.end(0);
     hb.join().unwrap();
     assert_eq!(*log.lock().unwrap(), ["b", "main got 1"]);
+}
+
+/// A stopped task's `drop`s run whole (spec 9.6): while it cleans up its
+/// waits last, and afterwards it is stopped as before, so the tasks it
+/// spawned are stopped at once too.
+#[test]
+fn a_stopped_task_waits_while_it_cleans_up_and_is_stopped_after() {
+    let s = Scheduler::new();
+    let (child, c) = start(&s, |s, me| {
+        let long = Instant::now() + Duration::from_secs(60);
+        assert!(matches!(s.sleep_until(me, long), Err(Stop::Cancelled)));
+    });
+    let (t, h) = start(&s, move |s, me| {
+        let long = Instant::now() + Duration::from_secs(60);
+        assert!(matches!(s.sleep_until(me, long), Err(Stop::Cancelled)));
+        s.cleaning_up(me, true);
+        assert!(!s.must_stop(me) && !s.is_cancelled(me));
+        let soon = Instant::now() + Duration::from_millis(5);
+        assert!(s.sleep_until(me, soon).is_ok());
+        assert!(Instant::now() >= soon);
+        s.cleaning_up(me, false);
+        assert!(s.must_stop(me));
+        s.cancel_with(me, child);
+        assert!(s.must_stop(child));
+    });
+    s.sleep_until(0, Instant::now() + Duration::from_millis(5))
+        .unwrap();
+    s.cancel_now(t);
+    s.wait_for(0, t).unwrap();
+    s.wait_for(0, child).unwrap();
+    s.end(0);
+    h.join().unwrap();
+    c.join().unwrap();
 }

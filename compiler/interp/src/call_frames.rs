@@ -114,16 +114,10 @@ impl<'a> Interp<'a> {
         // Out of the call, a failure is the call's own error.
         self.leaving = false;
         self.fs_scopes.truncate(scopes);
-        self.frames.pop();
+        // Its parameters end with the call (spec 6.1).
+        self.end_frame();
         let result = self.left_call(f, result, span);
-        match result {
-            Err(e @ (Flow::Panic(..) | Flow::Exit(_))) => Err(e),
-            // Its parameters end with the call (spec 6.1).
-            result => {
-                self.run_drops(span)?;
-                result
-            }
-        }
+        self.drops_at_end(result, span)
     }
 
     // Without `?`: in a debug build, each `?` adds temporaries to the

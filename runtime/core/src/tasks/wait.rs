@@ -77,7 +77,9 @@ impl Scheduler {
         }
         let mine = me & SLOT_MASK;
         // A task given a time limit (`within`) waits until it at most.
-        let limit = self.deadline(me).filter(|_| cancellable);
+        let (stoppable, limit) = self.stoppable(me);
+        let cancellable = cancellable && stoppable;
+        let limit = limit.filter(|_| cancellable);
         let until = match (until, limit) {
             (Some(u), Some(l)) => Some(u.min(l)),
             (u, l) => u.or(l),

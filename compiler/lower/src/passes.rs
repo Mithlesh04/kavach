@@ -52,7 +52,7 @@ pub(crate) fn finish(
     let text_ty = l.str_type();
     crate::lower_tasks::scope_files(&mut functions, &scoped, error_ty, text_ty);
     crate::lower_tasks::scope_blocks(&mut functions, error_ty);
-    crate::lower_tasks::join_tasks(&mut functions, error_ty);
+    let bodies = crate::lower_tasks::join_tasks(&mut functions, error_ty);
     // A panic in the standard library points at the program's call (5.6).
     let std_from =
         (c.files.iter().find(|f| c.in_std(f.start))).map_or(u32::MAX, |f| f.first_line as u32);
@@ -75,7 +75,16 @@ pub(crate) fn finish(
         let gpu: Vec<bool> = (l.fns.iter())
             .map(|(decl, _)| matches!(decl, Some(d) if d.is_gpu))
             .collect();
-        kavach_passes::inline::inline_calls(&mut functions, &l.shapes.list, &gpu);
+        // A function that spawns lets go of what its body held before its
+        // tasks end (spec 6.1, 9.2), even when it is cancelled and returns
+        // in the middle of the body: with `drop`s to see it, the body stays
+        // a call (`cancel.rs`).
+        let apart: &[FuncId] = if l.drop_records.is_empty() {
+            &[]
+        } else {
+            &bodies
+        };
+        kavach_passes::inline::inline_calls(&mut functions, &l.shapes.list, &gpu, apart);
     }
     // Functions with `inout` parameters that can't fail, and how many.
     let inout = (l.fns.iter().enumerate())

@@ -166,8 +166,8 @@ pub(crate) struct Interp<'a> {
     /// stops them.
     pub(crate) cleaning: bool,
     /// Values whose last holder has ended, waiting for their `drop`
-    /// (`drops.rs`); tasks share it.
-    pub(crate) drops: Rc<std::cell::RefCell<Vec<Value<'a>>>>,
+    /// (`drops.rs`), each task's own; tasks share the table.
+    pub(crate) drops: Rc<crate::drops::Waiting<'a>>,
     /// The record types that implement `Drop`.
     pub(crate) drop_types: std::collections::HashSet<DefId>,
     /// The variables each running block made, innermost last.
@@ -272,7 +272,7 @@ impl<'a> Interp<'a> {
             frozen: None,
             reached_c: false,
             cleaning: false,
-            drops: Rc::new(std::cell::RefCell::new(Vec::new())),
+            drops: Rc::default(),
             drop_types: std::collections::HashSet::new(),
             block_lets: Vec::new(),
             drop_floor: 0,

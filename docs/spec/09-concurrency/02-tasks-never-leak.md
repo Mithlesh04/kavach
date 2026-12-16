@@ -1,6 +1,6 @@
 # 9.2 Structured: tasks never leak
 
-A task cannot outlive the function that spawned it. When that function returns, any task still running is cancelled (9.6) and waited for. A lambda is a function too (3.3): a task it spawns is cancelled when the lambda returns, so `xs.map(n => spawn f(n))` gives tasks that were all cancelled (9.6). No task keeps running in the background unless you deliberately hand it to a long-lived owner such as an agent.
+A task cannot outlive the function that spawned it. When that function returns, any task still running is cancelled (9.6) and waited for; the values of the function's block drop before that (6.1), its parameters after. A lambda is a function too (3.3): a task it spawns is cancelled when the lambda returns, so `xs.map(n => spawn f(n))` gives tasks that were all cancelled (9.6). No task keeps running in the background unless you deliberately hand it to a long-lived owner such as an agent.
 
 If one task fails and the error is passed on with `try`, its sibling tasks are cancelled.
 

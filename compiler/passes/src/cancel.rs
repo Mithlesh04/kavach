@@ -12,6 +12,11 @@
 //! never sees cancelling (it isn't an error), and code that never waits
 //! has no checks.
 //!
+//! The check runs the `drop`s of what the call held, so they run before
+//! the function's own values go, the last made first (spec 6.1). A
+//! function that spawns waits for its tasks before it returns (9.2): its
+//! check comes after that wait.
+//!
 //! A function can wait when it waits itself, calls a function that can
 //! wait, or calls a function value while some function used as a value
 //! can wait.
@@ -149,15 +154,35 @@ fn add_checks(f: &mut Function, can_wait: &[bool], values_wait: bool) {
     blocks_mut(&mut f.body, &mut |b| {
         let mut i = 0;
         while i < b.stmts.len() {
-            if let Stmt::LetResult { call, .. } = &mut b.stmts[i]
-                && let Some(after) = unwrap_check(call)
-            {
-                b.stmts.insert(i + 1, after);
-                i += 1;
+            // A call before its tasks' join gives up its check too, which
+            // goes after the join. The join runs the `drop`s waiting, as
+            // only it knows whether the task is cancelled.
+            let join = (i + 1..b.stmts.len()).find(|k| !is_op(&b.stmts[*k], RtOp::DropRun));
+            let join = join.filter(|k| is_op(&b.stmts[*k], RtOp::TaskJoin));
+            let call = match &mut b.stmts[i] {
+                Stmt::LetResult { call, .. } => Some(call),
+                Stmt::Let(_, call) | Stmt::Expr(call) if join.is_some() => Some(call),
+                _ => None,
+            };
+            if let Some(after) = call.and_then(unwrap_check) {
+                let at = match join {
+                    Some(k) => {
+                        b.stmts.drain(i + 1..k);
+                        i + 2
+                    }
+                    None => i + 1,
+                };
+                b.stmts.insert(at, after);
+                i = at;
             }
             i += 1;
         }
     });
+}
+
+/// Whether `s` is operation `op` on its own.
+fn is_op(s: &Stmt, op: RtOp) -> bool {
+    matches!(s, Stmt::Expr(Expr { kind: ExprKind::Rt(o, _), .. }) if *o == op)
 }
 
 /// `if cancelling { return }`, with a placeholder value for a function
@@ -260,5 +285,35 @@ mod tests {
         cancel_checks(&mut functions);
         let counts: Vec<usize> = functions.iter().map(checks).collect();
         assert_eq!(counts, [1, 1, 0]);
+    }
+
+    /// `mark; body(); drops; join`: the check comes after the join, which
+    /// runs the `drop`s itself, so a cancelled function still waits for its
+    /// tasks (spec 9.2).
+    #[test]
+    fn a_function_that_spawns_joins_its_tasks_before_its_check() {
+        let op = |o: RtOp| Stmt::Expr(e(ExprKind::Rt(o, Vec::new()), Type::Unit));
+        let body = function(vec![op(RtOp::TimeSleepMs)]);
+        let call = Stmt::Expr(e(ExprKind::Call(0, Vec::new()), Type::Unit));
+        let spawner = function(vec![call, op(RtOp::DropRun), op(RtOp::TaskJoin)]);
+        let mut functions = vec![body, spawner];
+        cancel_checks(&mut functions);
+        let after = &functions[1].body.stmts;
+        assert_eq!(after.len(), 3, "{after:?}");
+        assert!(matches!(
+            &after[0],
+            Stmt::Expr(Expr {
+                kind: ExprKind::Call(0, _),
+                ..
+            })
+        ));
+        assert!(is_op(&after[1], RtOp::TaskJoin));
+        assert!(matches!(
+            &after[2],
+            Stmt::Expr(Expr {
+                kind: ExprKind::If(..),
+                ..
+            })
+        ));
     }
 }

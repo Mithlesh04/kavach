@@ -302,13 +302,16 @@ impl<'a> Lowerer<'a> {
 /// Wraps each function that spawns tasks so that it waits for them when
 /// it returns (spec 9.2): `mark; result = body(params); join(mark)`. A
 /// durable agent's `start` (its `JournalOpen`) may leave replayed events
-/// going on as tasks of its caller (decision 0072).
-pub(crate) fn join_tasks(functions: &mut Vec<Function>, error_ty: Type) {
+/// going on as tasks of its caller (decision 0072). Gives the functions
+/// holding the bodies.
+pub(crate) fn join_tasks(functions: &mut Vec<Function>, error_ty: Type) -> Vec<FuncId> {
+    let mut bodies = Vec::new();
     for id in 0..functions.len() {
         let spawns = any_in_block(&functions[id].body, &mut |e| {
             matches!(e.kind, K::Rt(RtOp::TaskSpawn | RtOp::JournalOpen, _))
         });
         if spawns {
+            bodies.push(functions.len() as FuncId);
             around(
                 functions,
                 id,
@@ -319,6 +322,7 @@ pub(crate) fn join_tasks(functions: &mut Vec<Function>, error_ty: Type) {
             );
         }
     }
+    bodies
 }
 
 /// Wraps each function with `uses Fs("folder")` (spec 8.1) or `uses

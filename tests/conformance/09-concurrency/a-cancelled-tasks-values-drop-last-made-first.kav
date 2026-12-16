@@ -1,0 +1,76 @@
+// Rule: a cancelled task's values drop as if every function it is in returned: the innermost call's first, and in each call the last made first, its parameters after the values of its block.
+// Spec: 9.6, 6.1
+// expect output: -- calls
+// expect output: drop inner block
+// expect output: drop inner
+// expect output: drop second parameter
+// expect output: drop first parameter
+// expect output: drop outer 2
+// expect output: drop outer 1
+// expect output: the task was cancelled
+// expect output: -- a round
+// expect output: drop second of 0
+// expect output: drop first of 0
+// expect output: drop second of 1
+// expect output: drop first of 1
+// expect output: the task was cancelled
+// expect output: -- a time limit
+// expect output: drop inner block
+// expect output: drop inner
+// expect output: drop second parameter
+// expect output: drop first parameter
+// expect output: drop outer 2
+// expect output: drop outer 1
+// expect output: timed out after 20 ms
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn inner(_a: Noted, _b: Noted, ready: Sender<Bool>) uses Clock {
+    const _c = Noted(name: "inner")
+    if true {
+        const _d = Noted(name: "inner block")
+        ready.put(true)
+        time.sleep(1.hours)
+    }
+}
+
+fn outer(ready: Sender<Bool>) uses Clock {
+    const _a = Noted(name: "outer 1")
+    const _b = Noted(name: "outer 2")
+    inner(Noted(name: "first parameter"), Noted(name: "second parameter"), ready)
+}
+
+fn main() uses Console, Clock {
+    const (ready, started) = Channel<Bool>(capacity: 2)
+    print("-- calls")
+    const calls = spawn outer(ready)
+    const _a = started.take()
+    calls.cancel()
+    calls.wait() catch e => print(e)
+
+    print("-- a round")
+    const rounds = spawn {
+        for i in 0..3 {
+            const _a = Noted(name: `first of {i}`)
+            const _b = Noted(name: `second of {i}`)
+            if i == 1 {
+                ready.put(true)
+                time.sleep(1.hours)
+            }
+        }
+    }
+    const _b = started.take()
+    rounds.cancel()
+    rounds.wait() catch e => print(e)
+
+    print("-- a time limit")
+    outer(ready).timeout(20.ms) catch e => print(e)
+}

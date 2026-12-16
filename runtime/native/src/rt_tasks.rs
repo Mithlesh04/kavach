@@ -95,6 +95,9 @@ thread_local! {
     /// because of it, and generated code returns from each function
     /// until the task's thunk (`compiler/passes/src/cancel.rs`).
     pub(crate) static CANCELLING: Cell<bool> = const { Cell::new(false) };
+    /// The panic of a `drop` the cancelled task ran on its way out
+    /// (`clean_up`): the task then ends as one that panicked.
+    pub(crate) static DROP_PANIC: Cell<DropPanic> = const { Cell::new(None) };
     /// Whether this thread holds its task's turn: false while a task runs
     /// ahead, before its first visible effect.
     pub(crate) static HAS_TURN: Cell<bool> = const { Cell::new(true) };
@@ -108,6 +111,9 @@ thread_local! {
     /// innermost last: `SPAWNED` from the last one on is that function's.
     pub(crate) static MARKS: RefCell<Vec<crate::rt_task_joins::Mark>> = const { RefCell::new(Vec::new()) };
 }
+
+/// A caught panic, as `std::thread::Result` has it.
+pub(crate) type DropPanic = Option<Box<dyn std::any::Any + Send>>;
 
 /// This thread's task is `me` (a worker's placeholder, `rt_workers.rs`).
 pub(crate) fn set_me(me: TaskId) {
@@ -170,7 +176,15 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             }
             0
         }
-        RtOp::TaskCancelling => i64::from(CANCELLING.get()),
+        // After each call that can wait: what the call held drops before
+        // what this function holds (spec 6.1).
+        RtOp::TaskCancelling => {
+            let cancelling = CANCELLING.get();
+            if cancelling {
+                clean_up();
+            }
+            i64::from(cancelling)
+        }
         RtOp::TaskCancel => crate::rt_task_errors::cancel(a),
         // `spawn … within b` (9.6): task `a`, given back, stops once `b`
         // milliseconds have passed.
@@ -200,8 +214,16 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         // Waiting is in `turn` order, and copies share the task's cell.
         RtOp::TaskJoin => {
+            // What the function held drops before its tasks end; a
+            // cancelled one's `drop`s still wait (`passes/src/cancel.rs`).
+            let cancelling = CANCELLING.get();
+            if cancelling {
+                clean_up();
+            } else {
+                crate::rc::run_waiting_drops();
+            }
             let owner = MARKS.with(|m| m.borrow_mut().pop()).and_then(|(_, o)| o);
-            join(a.max(0) as usize, b == 0, line);
+            join(a.max(0) as usize, b == 0 || cancelling, line);
             // The function returned: a task it handed out was cancelled
             // (spec 9.2, 9.6). An arena's end (`b` 1) is no return.
             if let Some(owner) = owner.filter(|_| b == 0) {
@@ -374,21 +396,21 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         // unwinds to here, and `.wait()` gets it as an error.
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure)));
         release(closure);
-        match ran {
-            // What it held is let go of, and the `drop`s run now, even when
-            // it was cancelled: no cancel check stops them (spec 9.6).
-            Ok(()) => {
-                let was = CANCELLING.replace(false);
-                if was {
-                    s.cleaning_up(id);
-                }
-                crate::rc::run_waiting_drops();
-                CANCELLING.set(was);
+        // What it held is let go of, and the `drop`s run now. One that
+        // panics, in a task that didn't, is the task's panic.
+        let ran = ran.and_then(|()| {
+            if CANCELLING.get() {
+                clean_up();
+                return DROP_PANIC.take().map_or(Ok(()), Err);
             }
-            Err(payload) => {
-                crate::rt_task_errors::panicked(task, payload);
-                crate::rt_task_errors::drops_after_panic();
-            }
+            let drops = std::panic::AssertUnwindSafe(crate::rc::run_waiting_drops);
+            std::panic::catch_unwind(drops)
+        });
+        if let Err(payload) = ran {
+            crate::rt_task_errors::panicked(task, payload);
+            s.cleaning_up(id, true);
+            crate::rt_task_errors::drops_after_panic();
+            s.cleaning_up(id, false);
         }
         // The thunk's body joined its own tasks; nothing is left.
         turn();
@@ -409,6 +431,23 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
     }
     crate::heap::flush_live();
     s.end(id);
+}
+
+/// The running task is cancelled and on its way out: the `drop`s waiting
+/// now run, whole, as no cancel or time limit stops them (spec 9.6). One
+/// that panics leaves the others to run, and its panic for the task's end
+/// (`DROP_PANIC`): the first one's, as a panic stops a task only once.
+fn clean_up() {
+    let s = sched();
+    let me = ME.get();
+    CANCELLING.set(false);
+    s.cleaning_up(me, true);
+    while let Err(payload) = std::panic::catch_unwind(crate::rc::run_waiting_drops) {
+        let first = DROP_PANIC.take().unwrap_or(payload);
+        DROP_PANIC.set(Some(first));
+    }
+    s.cleaning_up(me, false);
+    CANCELLING.set(true);
 }
 
 /// Waits (letting other tasks run) until task `id` has ended; `false`

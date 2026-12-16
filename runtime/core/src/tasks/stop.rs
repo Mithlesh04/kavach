@@ -44,6 +44,11 @@ impl Scheduler {
         true
     }
 
+    /// Whether `task` was cancelled, and doesn't run its `drop`s now.
+    pub fn is_cancelled(&self, task: TaskId) -> bool {
+        (self.lock_of(task).task(task)).is_some_and(|t| t.cancelled && !t.cleaning)
+    }
+
     /// Whether task `me` must stop now: it was cancelled with `cancel()`,
     /// and it holds no `Shared` value's lock (an `update` runs to its end
     /// first, spec 9.6).
@@ -52,7 +57,9 @@ impl Scheduler {
     }
 
     fn stops_now(&self, me: TaskId) -> bool {
-        self.lock_of(me).task(me).is_some_and(|t| t.stop_now)
+        self.lock_of(me)
+            .task(me)
+            .is_some_and(|t| t.stop_now && !t.cleaning)
     }
 
     /// `spawn … within ms`: task `task` stops once `ms` milliseconds have
@@ -70,7 +77,9 @@ impl Scheduler {
         if !any_stop_now() {
             return;
         }
-        let limit = self.lock_of(me).task(me).and_then(|t| t.deadline);
+        let limit = (self.lock_of(me).task(me))
+            .filter(|t| !t.cleaning)
+            .and_then(|t| t.deadline);
         if let Some(limit) = limit {
             self.limit(task, limit);
         }
@@ -87,9 +96,15 @@ impl Scheduler {
         STOP_NOW.fetch_add(1, Ordering::Relaxed);
     }
 
-    /// When task `me`'s time is up, if it has a limit.
-    pub(super) fn deadline(&self, me: TaskId) -> Option<Instant> {
-        self.lock_of(me).task(me)?.deadline.map(|(at, _)| at)
+    /// What ends a wait of task `me` before its time: whether a cancel
+    /// does, and when its time is up, if it has a limit. Nothing does
+    /// while it cleans up.
+    pub(super) fn stoppable(&self, me: TaskId) -> (bool, Option<Instant>) {
+        let st = self.lock_of(me);
+        match st.task(me) {
+            Some(t) if t.cleaning => (false, None),
+            t => (true, t.and_then(|t| t.deadline).map(|(at, _)| at)),
+        }
     }
 
     /// Whether task `me`'s time is up: then it is cancelled, and stopped
@@ -98,6 +113,7 @@ impl Scheduler {
         let mut st = self.lock_of(me);
         let up = st
             .task(me)
+            .filter(|t| !t.cleaning)
             .and_then(|t| t.deadline)
             .is_some_and(|(at, _)| Instant::now() >= at);
         if up {
@@ -115,18 +131,14 @@ impl Scheduler {
         (t.timed_out && t.generation == super::generation(task)).then_some(t.deadline?.1)
     }
 
-    /// Task `me` has stopped and runs its `drop`s (spec 9.6): no cancel
-    /// or time limit stops them. Whether its time ran out is kept, for
-    /// `.wait()`'s error.
-    pub fn cleaning_up(&self, me: TaskId) {
+    /// Task `me` was stopped and runs some of its `drop`s now (`true`), or
+    /// has run them and goes on ending (`false`) (spec 9.6): no cancel or
+    /// time limit stops them, and afterwards it counts as stopped again,
+    /// so the tasks it spawned are stopped as it was (`cancel_with`).
+    pub fn cleaning_up(&self, me: TaskId, now: bool) {
         let mut st = self.lock_of(me);
         if st.task(me).is_some() {
-            let t = &mut st.tasks[me & SLOT_MASK];
-            (t.cancelled, t.stop_now) = (false, false);
-            // The limit's milliseconds stay for the error; its end moves
-            // out of the way.
-            let later = Instant::now() + Duration::from_secs(10 * 365 * 86_400);
-            t.deadline = t.deadline.map(|(_, ms)| (later, ms));
+            st.tasks[me & SLOT_MASK].cleaning = now;
         }
     }
 

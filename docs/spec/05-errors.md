@@ -199,7 +199,7 @@ fn show(panel: Panel) -> View {
 }
 ```
 
-**What a panic frees.** A panic that stops a spawned task (9.1) or an agent's handler unwinds the calls it stops, as Rust's does: each call lets go of what its variables held. Their `drop`s (6.1) run after the panic is printed and before the task ends, so `.wait()` gives the error after them: the innermost call's values first, and in each call the last made first. A `drop` that panics then ends the program with code 101. A panic in the main task ends the program at once, freeing and dropping nothing (5.8) ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)).
+**What a panic frees.** A panic that stops a spawned task (9.1) or an agent's handler unwinds the calls it stops, as Rust's does: each call lets go of what its variables held. Their `drop`s (6.1) run after the panic is printed and before the task ends, so `.wait()` gives the error after them: the innermost call's values first, and in each call the last made first. A `drop` that panics then ends the program with code 101. In a task that had not panicked, a `drop` that panics stops that task as any panic does, and the values still waiting drop all the same. A panic in the main task ends the program at once, freeing and dropping nothing (5.8) ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)).
 
 ```kavach
 type Guard: Drop {

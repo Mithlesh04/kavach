@@ -76,7 +76,9 @@ struct Inlinable {
 /// GPU's own operations (`Texture.sample`, `std.vec`), so they stay calls:
 /// a function of `std.vec` or `std.gpu`, or `math.fwidth`, is never
 /// inlined into one, and one of `std.random`'s keys never at all.
-pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) {
+///
+/// A function in `apart` stays a function of its own.
+pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool], apart: &[FuncId]) {
     for f in functions.iter_mut() {
         let ret = f.ret;
         lift_returns(&mut f.body, ret);
@@ -129,6 +131,9 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool]) 
                 return;
             };
             let c = *callee as usize;
+            if apart.contains(callee) {
+                return;
+            }
             // Never a recursion turned loop into its own code as written:
             // each level would run the loop again.
             if looped && c == id {

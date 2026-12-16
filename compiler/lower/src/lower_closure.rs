@@ -82,26 +82,18 @@ impl<'a> Lowerer<'a> {
         skip: &[(u32, u32)],
     ) -> (Vec<DefId>, Vec<Local>, Vec<Type>) {
         let skipped = |at: u32| skip.iter().any(|&(s, e)| at >= s && at < e);
-        let mut used: Vec<(u32, DefId)> = self
-            .c
-            .resolution
-            .uses
-            .iter()
+        let mut captured: Vec<DefId> = (self.c.resolution.uses.iter())
             .filter(|(at, d)| {
                 **at >= f.span.start
                     && **at < f.span.end
                     && !skipped(**at)
                     && self.local_of(**d).is_some()
             })
-            .map(|(at, d)| (*at, *d))
+            .map(|(_, d)| *d)
             .collect();
-        used.sort_unstable();
-        let mut captured: Vec<DefId> = Vec::new();
-        for (_, d) in used {
-            if !captured.contains(&d) {
-                captured.push(d);
-            }
-        }
+        // In the order they were made: they go the last made first.
+        captured.sort_unstable();
+        captured.dedup();
         captured.extend(self.errors_as_they_came(&captured));
         let mut outer: Vec<Local> = (captured.iter())
             .filter_map(|d| self.local_of(*d))

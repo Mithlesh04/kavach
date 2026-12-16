@@ -133,7 +133,7 @@ pub struct Life<'a> {
     /// The type arguments it was made with (`type_args.rs`).
     pub args: crate::type_args::TypeArgs,
     pub fields: RefCell<Vec<Field<'a>>>,
-    pub queue: Rc<RefCell<Vec<Value<'a>>>>,
+    pub queue: Rc<crate::drops::Waiting<'a>>,
 }
 
 impl Drop for Life<'_> {
@@ -155,7 +155,7 @@ impl Drop for Life<'_> {
                 life: None,
             },
         };
-        self.queue.borrow_mut().push(value);
+        self.queue.push(value);
     }
 }
 

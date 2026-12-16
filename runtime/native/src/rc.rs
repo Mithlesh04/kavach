@@ -71,18 +71,34 @@ pub(crate) fn set_drop_hook(hook: fn(i64) -> bool) {
     let _ = DROP_HOOK.set(hook);
 }
 
-/// Runs the `drop`s waiting on this thread (`rt_drops.rs`): set, as the
-/// hook is, only in programs with `Drop`.
-static DROP_RUNNER: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+/// Runs the `drop`s waiting in this task, and takes those it has and puts
+/// others in their place (`rt_drops.rs`): set, as the hook is, only in
+/// programs with `Drop`.
+static DROP_RUNNER: std::sync::OnceLock<(fn(), SwapDrops)> = std::sync::OnceLock::new();
 
-pub(crate) fn set_drop_runner(run: fn()) {
-    let _ = DROP_RUNNER.set(run);
+/// A task's objects waiting for their `drop`, and how many of them wait
+/// for the `drop` it is inside of.
+pub(crate) type WaitingDrops = (Vec<i64>, usize);
+
+type SwapDrops = fn(WaitingDrops) -> WaitingDrops;
+
+pub(crate) fn set_drop_runner(run: fn(), swap: SwapDrops) {
+    let _ = DROP_RUNNER.set((run, swap));
+}
+
+/// The running task's waiting `drop`s, with `new` in their place: tasks
+/// switch on this thread (`rt_coroutines.rs`).
+pub(crate) fn swap_drops(new: WaitingDrops) -> WaitingDrops {
+    match DROP_RUNNER.get() {
+        Some((_, swap)) => swap(new),
+        None => new,
+    }
 }
 
 /// A task that ended runs the `drop`s of what it held: one cancelled
 /// returned at once, past every statement boundary (spec 9.6).
 pub(crate) fn run_waiting_drops() {
-    if let Some(run) = DROP_RUNNER.get() {
+    if let Some((run, _)) = DROP_RUNNER.get() {
         run();
     }
 }
@@ -146,6 +162,13 @@ pub extern "C-unwind" fn kv_free(p: i64) {
         {
             for &slot in slots(p) {
                 release_slot(slot as i64, *t);
+            }
+        }
+        // What a lambda or a task was given goes the last made first, as
+        // variables do (spec 6.1).
+        _ if matches!(shape(o.ty()), Shape::Closure(_)) => {
+            for (i, slot) in slots(p).iter().enumerate().rev() {
+                release_slot(*slot as i64, slot_type(p, i));
             }
         }
         _ => {

@@ -35,6 +35,7 @@ pub(crate) struct TaskState {
     task: i64,
     limit: usize,
     cancelling: bool,
+    drop_panic: rt_tasks::DropPanic,
     has_turn: bool,
     spawned: Vec<i64>,
     marks: Vec<crate::rt_task_joins::Mark>,
@@ -48,6 +49,7 @@ impl Default for TaskState {
             task: 0,
             limit: 0,
             cancelling: false,
+            drop_panic: None,
             has_turn: true,
             spawned: Vec::new(),
             marks: Vec::new(),
@@ -64,6 +66,7 @@ impl TaskState {
             task: rt_tasks::TASK.replace(0),
             limit: rt_tasks::LIMIT.replace(0),
             cancelling: rt_tasks::CANCELLING.replace(false),
+            drop_panic: rt_tasks::DROP_PANIC.take(),
             has_turn: rt_tasks::HAS_TURN.replace(true),
             spawned: rt_tasks::SPAWNED.take(),
             marks: rt_tasks::MARKS.take(),
@@ -81,6 +84,7 @@ impl TaskState {
             crate::rt::restore_stack_limit(self.limit, shared);
         }
         rt_tasks::CANCELLING.set(self.cancelling);
+        rt_tasks::DROP_PANIC.set(self.drop_panic);
         rt_tasks::HAS_TURN.set(self.has_turn);
         rt_tasks::SPAWNED.set(self.spawned);
         rt_tasks::MARKS.set(self.marks);
@@ -97,6 +101,8 @@ struct Context {
     line: String,
     agents: Vec<crate::rt_agents::Inside>,
     scopes: Vec<kavach_runtime_core::fs_scope::Scope>,
+    /// Its values waiting for their `drop`, which no other task runs.
+    drops: crate::rc::WaitingDrops,
     /// The coroutine's yielder, its way back to the host; 0 on the host.
     yielder: usize,
 }
@@ -111,6 +117,7 @@ impl Context {
             line: crate::rt::swap_line(String::new()),
             agents: crate::rt_agents::swap_agents(Vec::new()),
             scopes: crate::rt_scopes::swap_scopes(Vec::new()),
+            drops: crate::rc::swap_drops(Default::default()),
             yielder: YIELDER.replace(0),
         }
     }
@@ -122,6 +129,7 @@ impl Context {
         crate::rt::swap_line(self.line);
         crate::rt_agents::swap_agents(self.agents);
         crate::rt_scopes::swap_scopes(self.scopes);
+        crate::rc::swap_drops(self.drops);
         YIELDER.set(self.yielder);
     }
 }

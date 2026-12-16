@@ -208,7 +208,7 @@ impl<'a> Interp<'a> {
                 let result = self.join_spawned(result, span);
                 // A lambda's `try` and `fail` are its own (spec 3.3).
                 self.leaving = false;
-                self.frames.pop();
+                self.end_frame();
                 match result {
                     Err(Flow::Return(v)) => Ok(v),
                     Err(Flow::Panic(..)) => {

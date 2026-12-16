@@ -21,7 +21,7 @@ The passes over [KIR](../kir/README.md) after lowering. Each takes KIR and gives
 | `src/inout_stash.rs` | A function with `inout` parameters and a result besides, called directly, gives its value alone and leaves the `inout` values in thread slots for its caller, so no tuple is made (S11) |
 | `src/loop_fields.rs` | A record's plain fields that a loop only reads and sets, kept in locals while it runs and set back after it |
 | `src/whole_lines.rs` | A printed line comes out whole (spec 9.8): a `print` whose values call anything works them out before it writes |
-| `src/cancel.rs` | Cancellation (spec 9.6): after each wait, and each call that can wait, a check that returns when the task is cancelled |
+| `src/cancel.rs` | Cancellation (spec 9.6): after each wait, and each call that can wait, a check that returns when the task is cancelled; in a function that spawns, after the wait for its tasks |
 | `src/caller_lines.rs` | A panic in the standard library's code points at the program's call (spec 5.6): each call of a library function that can panic sets its thread's call line, and sets it back after (tests in `src/caller_lines/tests.rs`) |
 | `src/inline/guard.rs` | Copying a function's quick exit in front of its calls |
 | `src/jam.rs` | Unroll and jam of loops that sum an inner loop (building in `src/jam/build.rs`, tests in `src/jam/tests.rs`) |

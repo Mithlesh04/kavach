@@ -178,6 +178,9 @@ struct Task {
     /// then it stops as if cancelled, and has `timed_out`.
     deadline: Option<(Instant, i64)>,
     timed_out: bool,
+    /// It was stopped and runs its `drop`s: no cancel or time limit stops
+    /// them (`cleaning_up`).
+    cleaning: bool,
     /// Counts the task's waits: a wake-up meant for an earlier wait (a
     /// timer that is no longer needed) is ignored.
     wait: u64,
@@ -383,10 +386,6 @@ impl Scheduler {
             drop(st);
             self.woke(w);
         }
-    }
-
-    pub fn is_cancelled(&self, task: TaskId) -> bool {
-        self.lock_of(task).task(task).is_some_and(|t| t.cancelled)
     }
 
     /// The parked task `task` becomes ready (if it still waits).

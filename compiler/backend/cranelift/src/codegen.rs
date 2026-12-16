@@ -150,7 +150,8 @@ impl FnGen<'_, '_> {
     }
 
     /// Releases every heap local, then returns `value`, and `error` (0 when
-    /// `None`) if the function can fail.
+    /// `None`) if the function can fail. The last made goes first, as a
+    /// cancelled function returns from the middle of its blocks (6.1).
     pub(crate) fn leave_and_return(&mut self, value: Option<Value>, error: Option<Value>) {
         // `main` frees its locals only when leaks are checked: the program
         // ends right after it, and the system takes back all memory.
@@ -164,7 +165,7 @@ impl FnGen<'_, '_> {
             self.b.switch_to_block(release);
             done
         });
-        for i in 0..self.vars.len() {
+        for i in (0..self.vars.len()).rev() {
             if self.types[i].is_ref() && !self.borrowed[i] {
                 let v = self.b.use_var(self.vars[i]);
                 self.release(v);

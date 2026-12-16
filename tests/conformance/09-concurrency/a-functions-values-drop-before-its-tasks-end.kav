@@ -1,0 +1,61 @@
+// Rule: a function that returns, fails or is cancelled lets go of its block's values before the tasks it spawned are cancelled and waited for, so its own `drop`s run before theirs.
+// Spec: 9.2, 6.1
+// expect output: drop 2 of it returns
+// expect output: drop 1 of it returns
+// expect output: drop task's
+// expect output: drop 1 of it fails
+// expect output: drop task's
+// expect output: gave up
+// expect output: drop 2 of it is cancelled
+// expect output: drop 1 of it is cancelled
+// expect output: drop task's
+// expect output: the task was cancelled
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn nap(ready: Sender<Bool>) uses Clock {
+    const _own = Noted(name: "task's")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn returns() uses Clock {
+    const _a = Noted(name: "1 of it returns")
+    const _b = Noted(name: "2 of it returns")
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _t = spawn nap(ready)
+    const _s = started.take()
+}
+
+fn fails() ! Error uses Clock {
+    const _a = Noted(name: "1 of it fails")
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const _t = spawn nap(ready)
+    const _s = started.take()
+    fail Error("gave up")
+}
+
+fn waits(ready: Sender<Bool>) uses Clock {
+    const _a = Noted(name: "1 of it is cancelled")
+    const _b = Noted(name: "2 of it is cancelled")
+    const _t = spawn nap(ready)
+    time.sleep(1.hours)
+}
+
+fn main() uses Console, Clock {
+    returns()
+    fails() catch e => print(e)
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const t = spawn waits(ready)
+    const _s = started.take()
+    t.cancel()
+    t.wait() catch e => print(e)
+}

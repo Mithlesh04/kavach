@@ -18,8 +18,63 @@ use crate::type_args::TypeArgs;
 use crate::value::{Eval, Field, Flow, Life, Value};
 use kavach_ast::Span;
 use kavach_resolver::DefId;
-use std::cell::RefCell;
+use kavach_runtime_core::tasks::TaskId;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
+
+thread_local! {
+    /// The task this thread runs, whose queue a value's last holder that
+    /// ends here puts it in.
+    static HERE: Cell<TaskId> = const { Cell::new(0) };
+}
+
+/// This thread runs task `id` from now on.
+pub(crate) fn set_here(id: TaskId) {
+    HERE.set(id);
+}
+
+/// The values waiting for their `drop`, by the task whose statement let go
+/// of them: only that task runs them, as another may have its turn before
+/// the statement ends, or while a `drop` waits.
+#[derive(Debug, Default)]
+pub struct Waiting<'a> {
+    /// How many wait in all: usually none, and then nothing is looked up.
+    count: Cell<usize>,
+    by_task: RefCell<HashMap<TaskId, Vec<Value<'a>>>>,
+}
+
+impl<'a> Waiting<'a> {
+    pub(crate) fn push(&self, v: Value<'a>) {
+        self.count.set(self.count.get() + 1);
+        let mut by_task = self.by_task.borrow_mut();
+        by_task.entry(HERE.get()).or_default().push(v);
+    }
+
+    /// How many wait for this thread's task.
+    fn len(&self) -> usize {
+        let by_task = self.by_task.borrow();
+        by_task.get(&HERE.get()).map_or(0, Vec::len)
+    }
+
+    /// Takes the oldest of this thread's task, past the first `floor`.
+    fn take(&self, floor: usize) -> Option<Value<'a>> {
+        if self.count.get() == 0 {
+            return None;
+        }
+        let mut by_task = self.by_task.borrow_mut();
+        let mine = by_task.get_mut(&HERE.get())?;
+        if mine.len() <= floor {
+            return None;
+        }
+        let v = mine.remove(floor);
+        if mine.is_empty() {
+            by_task.remove(&HERE.get());
+        }
+        self.count.set(self.count.get() - 1);
+        Some(v)
+    }
+}
 
 impl<'a> Interp<'a> {
     /// The identity of a new value of record type `def`, made with type
@@ -64,18 +119,51 @@ impl<'a> Interp<'a> {
         })
     }
 
+    /// Runs the waiting `drop`s as a block or a call that gave `result`
+    /// ends. A cancelled task's run too, whole: no stop point, cancel or
+    /// time limit stops them (spec 9.6). After a panic they wait for the
+    /// task's end (5.6).
+    pub(crate) fn drops_at_end(&mut self, result: Eval<'a>, span: Span) -> Eval<'a> {
+        match result {
+            Err(Flow::Panic(..) | Flow::Exit(_)) => {}
+            Err(Flow::Cancelled) if !self.cleaning => {
+                self.clean_up(true);
+                let ran = self.run_drops(span);
+                self.clean_up(false);
+                ran?;
+            }
+            _ => self.run_drops(span)?,
+        }
+        result
+    }
+
+    /// This stopped task runs its `drop`s now, or goes on ending.
+    pub(crate) fn clean_up(&mut self, now: bool) {
+        self.cleaning = now;
+        if let Some(t) = &self.tasks {
+            t.sched.cleaning_up(self.task, now);
+        }
+    }
+
+    /// Ends the running call's frame and lets go of what it holds, the last
+    /// made first: its parameters, or what a lambda or a task was given.
+    pub(crate) fn end_frame(&mut self) {
+        let Some(mut frame) = self.frames.pop() else {
+            return;
+        };
+        if !self.drop_types.is_empty() {
+            last_made_first(&mut frame.vars);
+        }
+    }
+
     /// Runs `drop` for the values whose last holder has ended, oldest
     /// first: dropping one may end others. Inside a `drop`, only the
     /// values that ended in it run here; the others wait for it to finish,
     /// as in native code, where each runs when its count reaches 0.
     pub(crate) fn run_drops(&mut self, span: Span) -> Result<(), Flow<'a>> {
         loop {
-            let next = {
-                let mut queue = self.drops.borrow_mut();
-                if queue.len() <= self.drop_floor {
-                    return Ok(());
-                }
-                queue.remove(self.drop_floor)
+            let Some(next) = self.drops.take(self.drop_floor) else {
+                return Ok(());
             };
             let def = match &next {
                 Value::Record { def, .. } => def,
@@ -84,7 +172,7 @@ impl<'a> Interp<'a> {
             };
             let drop = self.methods.get(def).and_then(|m| m.get("drop")).copied();
             if let Some(f) = drop {
-                let floor = std::mem::replace(&mut self.drop_floor, self.drops.borrow().len());
+                let floor = std::mem::replace(&mut self.drop_floor, self.drops.len());
                 let ran: Eval<'a> = self.call_fn(f, Some(next), Vec::new(), span);
                 self.drop_floor = floor;
                 if let Err(e @ (Flow::Panic(..) | Flow::Exit(_))) = ran {
@@ -92,6 +180,25 @@ impl<'a> Interp<'a> {
                 }
             }
         }
+    }
+}
+
+/// Lets go of variables, the last made first (spec 6.1).
+fn last_made_first(vars: &mut HashMap<DefId, Value<'_>>) {
+    if vars.len() > 1 {
+        let mut vars: Vec<_> = vars.drain().collect();
+        vars.sort_unstable_by_key(|(def, _)| std::cmp::Reverse(*def));
+        // Dropped from the front, one by one.
+        vars.into_iter().for_each(drop);
+    } else {
+        vars.clear();
+    }
+}
+
+/// A lambda let go of: what it kept goes the last made first too.
+impl Drop for crate::value::Closure<'_> {
+    fn drop(&mut self) {
+        last_made_first(&mut self.captured);
     }
 }
 

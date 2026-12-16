@@ -401,7 +401,7 @@ impl<'a> Interp<'a> {
         // Only the variables the body uses (spec 3.3): the whole frame
         // would keep a `Shared` made beside the lambda, and storing the
         // lambda in it would make a cycle.
-        let used = self.lambda_uses(body);
+        let used = self.uses_in(body, &[]);
         let frame = self.frames.last().expect("a frame");
         let captured: std::collections::HashMap<_, _> = (used.iter())
             .filter_map(|d| Some((*d, frame.vars.get(d)?.clone())))
@@ -420,15 +420,21 @@ impl<'a> Interp<'a> {
         }))
     }
 
-    /// The definitions the names in `body` stand for, each once: worked
-    /// out once for each lambda, from where each name starts.
-    fn lambda_uses(&mut self, body: &Expr) -> Rc<[kavach_resolver::DefId]> {
+    /// The definitions the names in `body`, a lambda's or what a `spawn`
+    /// runs, stand for, each once, but for the names in the parts `skip`:
+    /// worked out once for each body, from where each name starts.
+    pub(crate) fn uses_in(
+        &mut self,
+        body: &Expr,
+        skip: &[(u32, u32)],
+    ) -> Rc<[kavach_resolver::DefId]> {
         let key = (self.generation(), body.span.start, body.span.end);
         if let Some(found) = self.lambda_uses.get(&key) {
             return Rc::clone(found);
         }
         let uses = &self.c.resolution.uses;
         let mut found: Vec<_> = (body.span.start..body.span.end)
+            .filter(|at| !skip.iter().any(|(s, e)| s <= at && at < e))
             .filter_map(|at| uses.get(&at).copied())
             .collect();
         found.sort_unstable();
@@ -468,7 +474,7 @@ impl<'a> Interp<'a> {
 }
 
 /// Whether lambda text uses `self`, as a word (as `compiler/lower` asks).
-fn mentions_self(text: &str) -> bool {
+pub(crate) fn mentions_self(text: &str) -> bool {
     text.match_indices("self").any(|(i, _)| {
         let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
         !word(text[..i].chars().next_back()) && !word(text[i + 4..].chars().next())

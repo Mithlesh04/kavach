@@ -56,7 +56,8 @@ thread_local! {
     /// on every free kept 8 cores waiting on each other, S3) and no hashing
     /// (a set's hash took 5% of a server's time).
     static KNOWN: RefCell<(u64, Vec<i64>)> = const { RefCell::new((u64::MAX, Vec::new())) };
-    /// Objects whose last reference went, waiting for their `drop`.
+    /// The running task's objects whose last reference went, waiting for
+    /// their `drop`: another task never runs them (`swap`).
     static PENDING: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
     /// Objects whose `drop` has started: the next release frees them.
     static DROPPING: RefCell<HashSet<i64>> = RefCell::new(HashSet::new());
@@ -71,12 +72,21 @@ fn register(ty: i64, drop: i64) -> i64 {
     }
     GENERATION.fetch_add(1, Ordering::Release);
     crate::rc::set_drop_hook(defer);
-    crate::rc::set_drop_runner(|| {
-        let _ = run();
-    });
+    crate::rc::set_drop_runner(
+        || {
+            let _ = run();
+        },
+        swap,
+    );
     static AT_EXIT: std::sync::Once = std::sync::Once::new();
     AT_EXIT.call_once(|| crate::rt_end::free_at_end(forget_all));
     0
+}
+
+/// This thread's task changes: its waiting `drop`s, with `new` in their
+/// place. Usually neither task has any.
+fn swap((waiting, floor): crate::rc::WaitingDrops) -> crate::rc::WaitingDrops {
+    (PENDING.replace(waiting), FLOOR.replace(floor))
 }
 
 /// Lets go of the closures when `main` returns, for the leak check: a

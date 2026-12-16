@@ -11,11 +11,13 @@
 //! moves what it printed into the program's output whenever it hands the
 //! turn on, so the output is in the order things happened.
 
-use crate::baton::{Baton, end_turn};
+use crate::baton::Baton;
 use crate::interp::{Frame, Interp};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Span};
+use kavach_resolver::DefId;
 use kavach_runtime_core::tasks::{Scheduler, TaskId};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Instant;
 
@@ -158,6 +160,9 @@ impl Drop for TaskRef<'_> {
     }
 }
 
+/// A frame's variables and its `self`.
+type Given<'a> = (HashMap<DefId, Value<'a>>, Option<Value<'a>>);
+
 /// A copy of a task's result, to give to whoever waits for it.
 pub(crate) fn copy<'a>(r: &Eval<'a>) -> Eval<'a> {
     match r {
@@ -268,7 +273,7 @@ impl<'a> Interp<'a> {
                 ..Default::default()
             }),
         });
-        let child = self.child(tasks.clone(), id);
+        let child = self.child(tasks.clone(), id, &work);
         let job = Baton((child, Arc::clone(&handle), work));
         let start: Job<'a> = Box::new(move || {
             let (child, handle, work) = job.into_inner();
@@ -289,13 +294,38 @@ impl<'a> Interp<'a> {
         Ok(Value::Task(Arc::new(TaskRef(handle))))
     }
 
-    /// The interpreter task `id` runs in: the program's tables, and a
-    /// copy of the frame that spawned it.
-    fn child(&mut self, tasks: Tasks<'a>, id: TaskId) -> Interp<'a> {
+    /// The variables and `self` a task doing `work` is given of the frame
+    /// that spawns it: those a spawned call or block uses, past the parts
+    /// worked out before, as native code gives it (spec 9.5). With more, a
+    /// `Drop` value of the spawner's would live until its task ended. A
+    /// round of a loop is given all, as its loop waits for it.
+    fn given(&mut self, work: &Work<'a>) -> Given<'a> {
+        let (x, held) = match work {
+            Work::Expr(x, held) => (*x, held),
+            Work::Round(..) => {
+                let top = self.frames.last().expect("a frame");
+                return (top.vars.clone(), top.self_value.clone());
+            }
+            _ => return Given::default(),
+        };
+        let before: Vec<(u32, u32)> = held.iter().map(|(at, _)| *at).collect();
+        let used = self.uses_in(x, &before);
+        let uses_self = crate::eval::mentions_self(self.text(x.span));
+        let top = self.frames.last().expect("a frame");
+        let vars = (used.iter())
+            .filter_map(|d| Some((*d, top.vars.get(d)?.clone())))
+            .collect();
+        (vars, top.self_value.clone().filter(|_| uses_self))
+    }
+
+    /// The interpreter task `id` runs `work` in: the program's tables, and
+    /// a frame with what it is given of the one that spawned it.
+    fn child(&mut self, tasks: Tasks<'a>, id: TaskId, work: &Work<'a>) -> Interp<'a> {
+        let (vars, self_value) = self.given(work);
         let top = self.frames.last().expect("a frame");
         let frame = Frame {
-            vars: top.vars.clone(),
-            self_value: top.self_value.clone(),
+            vars,
+            self_value,
             its: top.its.clone(),
             spawned: Vec::new(),
             returned: None,
@@ -379,106 +409,6 @@ impl<'a> Interp<'a> {
             watch_nan: self.watch_nan,
             held: Vec::new(),
         }
-    }
-
-    /// Runs task `x` on this (new) thread, when its turn comes.
-    fn run_work(&mut self, work: Work<'a>) -> Eval<'a> {
-        match work {
-            Work::Expr(x, held) => {
-                let outer = std::mem::replace(&mut self.held, held);
-                let result = self.eval(x);
-                self.held = outer;
-                match result {
-                    Err(Flow::Return(v)) => Ok(v),
-                    other => other,
-                }
-            }
-            Work::Call(f, item, span) => self.call_value(f, vec![item], span),
-            // A wait like `sleep`'s: under `kavach test` the fake clock
-            // moves on at once (spec 11.5).
-            Work::Replay(r) => self.replay(r),
-            Work::Process(p) => self.run_process(p),
-            Work::Round(body, rounds, lent) => self.run_round(body, rounds, lent),
-            Work::After(ms, f, span) => {
-                let wait = std::time::Duration::from_millis(ms);
-                self.journaled_sleep(Instant::now() + wait, span)?;
-                self.call_value(f, Vec::new(), span)
-            }
-        }
-    }
-
-    /// Runs `work` as task `self.task`, then gives its turn up for good.
-    /// Everything that holds values (`self`, `work`, `handle`) goes
-    /// before that: the parent may let its own handle go as soon as the
-    /// turn passes, and then this thread's would be the last (`Baton`).
-    fn run_task(mut self, work: Work<'a>, span: Span, handle: Arc<TaskHandle<'a>>) {
-        let json = self.c.resolution.builtin_type("std.json", "Json");
-        crate::json::set_json_type(json);
-        let tasks = self.tasks.clone().expect("a task has tasks");
-        let id = self.task;
-        if tasks.sched.begin(id).is_ok() {
-            let result = self.run_work(work);
-            let result = match self.join_spawned(result, span) {
-                // Whoever waits for a cancelled task gets an error; it
-                // is no error nobody read.
-                Err(Flow::Cancelled) => {
-                    // What it held is released, and its `drop`s run (9.6).
-                    self.cleaning = true;
-                    let _ = self.run_drops(span);
-                    self.cleaning = false;
-                    let cancelled = &handle.unread.cancelled;
-                    cancelled.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let why = match tasks.sched.timed_out(id) {
-                        Some(ms) => kavach_runtime_core::tasks::timed_out(ms),
-                        None => "the task was cancelled".into(),
-                    };
-                    Err(Flow::Fail(Value::BuiltinError(why.into())))
-                }
-                // A panic stops only this task (spec 9.1): printed now, and
-                // `.wait()` gets it as an error, printed nowhere else.
-                Err(Flow::Panic(message, at)) => {
-                    let (path, line) = self.c.shown_location(at.start);
-                    let shown = self.panic_lines(&message, at);
-                    self.err.push_str(&shown);
-                    let quiet = &handle.unread.cancelled;
-                    quiet.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let why = format!("panicked: {message} at {path}:{line}");
-                    kavach_runtime_core::tasks::panic_shown(&why);
-                    // The `drop`s of what its frames held run now (5.6); one
-                    // that panics ends the program (decision 0160).
-                    match self.run_drops(span) {
-                        Err(f @ (Flow::Panic(..) | Flow::Exit(_))) => Err(f),
-                        _ => Err(Flow::Fail(Value::BuiltinError(why.into()))),
-                    }
-                }
-                other => other,
-            };
-            if let Err(f @ (Flow::Panic(..) | Flow::Exit(_))) = &result {
-                let mut ended = tasks.ended.lock().unwrap_or_else(|e| e.into_inner());
-                if ended.is_none() {
-                    *ended = Some(Baton(copy_flow(f)));
-                }
-                tasks.sched.stop();
-            }
-            self.flush();
-            // Its error's text is kept now, for a stop's hooks.
-            let quiet = &handle.unread.cancelled;
-            if let Err(Flow::Fail(e)) = &result
-                && !quiet.load(std::sync::atomic::Ordering::Relaxed)
-            {
-                crate::task_errors::note_failed(&handle.unread, e);
-            }
-            *handle.result.lock().unwrap_or_else(|e| e.into_inner()) = Some(Baton(result));
-        } else {
-            // The program is ending: the task never ran.
-            drop(work);
-        }
-        // Everything this task holds goes before the turn passes on.
-        drop(handle);
-        drop(self);
-        let sched = Arc::clone(&tasks.sched);
-        drop(tasks);
-        end_turn(&sched, id);
     }
 
     /// Moves what this task printed into the program's output: onto the

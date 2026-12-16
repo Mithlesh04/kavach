@@ -1,0 +1,36 @@
+// Rule: while a `drop` waits, other tasks run, but the values that wait for their `drop` after it stay its own task's: each task's values drop one after another, in their order.
+// Spec: 9.7, 6.1
+// expect output: first: start b, end b, start a, end a
+// expect output: second: start b, end b, start a, end a
+
+use std.time
+
+type Slow: Drop {
+    name: String
+    log: Shared<[String]>
+
+    fn drop(self) uses Clock {
+        const _s = self.log.update(all => all + [`start {self.name}`])
+        time.sleep(20.ms)
+        const _e = self.log.update(all => all + [`end {self.name}`])
+    }
+}
+
+fn work(log: Shared<[String]>) uses Clock {
+    const _a = Slow(name: "a", log: log)
+    const _b = Slow(name: "b", log: log)
+    time.sleep(5.ms)
+}
+
+fn main() uses Console, Clock {
+    const none_yet: [String] = []
+    const first = Shared(none_yet)
+    const second = Shared(none_yet)
+    const x = spawn work(first)
+    time.sleep(10.ms)
+    const y = spawn work(second)
+    x.wait() catch e => print(e)
+    y.wait() catch e => print(e)
+    print(`first: {first.get().join(", ")}`)
+    print(`second: {second.get().join(", ")}`)
+}

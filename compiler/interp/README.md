@@ -56,6 +56,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/baton.rs` | How values cross between task threads (spec 9, decision 0146): only the task holding the turn touches a value |
 | `src/arena.rs` | `arena { … }` (spec 6.3): it waits for the tasks spawned in it before it ends, as native code does |
 | `src/task_errors.rs` | An error nobody reads (spec 9.1): printed when the last holder of its task lets it go |
+| `src/task_runs.rs` | What a task's thread does: runs its work when its turn comes, lets go of what it held, and hands over its result |
 | `src/task_waits.rs` | Waits in a task: for another task, until a time, for the tasks a call spawned; where a cancelled task stops (spec 9.1, 9.2, 9.6) |
 | `src/parallel_map.rs` | `items.parallel_map(f, max: m)` (spec 9.3): a task for each item, the first error in order ends the call |
 | `src/on_threads.rs` | `on threads(n) for …` (spec 4.9): each round a task, at most `n` at once, its slot writes and sums applied in round order |

@@ -1,0 +1,47 @@
+// Rule: a function's parameters drop when its call ends, after its block's values, the last parameter first; what only a lambda or a task still holds drops the last made first too.
+// Spec: 6.1
+// expect output: drop local
+// expect output: drop third
+// expect output: drop second
+// expect output: drop first
+// expect output: -- a spawned call
+// expect output: drop local
+// expect output: drop third
+// expect output: drop second
+// expect output: drop first
+// expect output: -- a lambda
+// expect output: called with y then x
+// expect output: drop y
+// expect output: drop x
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn three(_a: Noted, _b: Noted, _c: Noted) {
+    const _l = Noted(name: "local")
+}
+
+fn named(name: String) -> Noted {
+    Noted(name: name)
+}
+
+fn lambda() -> fn() {
+    const x = Noted(name: "x")
+    const y = Noted(name: "y")
+    () => print(`called with {y.name} then {x.name}`)
+}
+
+fn main() uses Console {
+    three(named("first"), named("second"), named("third"))
+    print("-- a spawned call")
+    const t = spawn three(named("first"), named("second"), named("third"))
+    t.wait() catch e => print(e)
+    print("-- a lambda")
+    const f = lambda()
+    f()
+}

@@ -1,0 +1,49 @@
+// Rule: a `drop` that panics stops its task, as any panic does, and the values still waiting drop all the same, whether the task ended, or was cancelled.
+// Spec: 5.6, 9.6
+// expect output: drop last
+// expect output: drop bad
+// expect output: drop first
+// expect output: panicked: no at a-drop-that-panics-leaves-the-others-to-run.kav:22
+// expect output: drop last
+// expect output: drop bad
+// expect output: drop first
+// expect output: the task was cancelled
+// expect stderr: panic: no
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:22
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+        if self.name == "bad" {
+            panic("no")
+        }
+    }
+}
+
+fn ends() {
+    const _a = Noted(name: "first")
+    const _b = Noted(name: "bad")
+    const _c = Noted(name: "last")
+}
+
+fn waits(ready: Sender<Bool>) uses Clock {
+    const _a = Noted(name: "first")
+    const _b = Noted(name: "bad")
+    const _c = Noted(name: "last")
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn main() uses Console, Clock {
+    const t = spawn ends()
+    t.wait() catch e => print(e)
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const u = spawn waits(ready)
+    const _s = started.take()
+    u.cancel()
+    u.wait() catch e => print(e)
+}
