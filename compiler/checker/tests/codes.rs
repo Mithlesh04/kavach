@@ -28,11 +28,11 @@ fn each_mistake_gets_its_code() {
     let cases: &[(&str, &[&str])] = &[
         (
             "const big: Decimal<digits: 80_000, places: 2> = 1.5\nfn main() {\n  print(big)\n}",
-            &["1: literal"],
+            &["1: check"],
         ),
         (
             "const odd: Decimal<digits: 2, places: 3> = 0.5\nfn main() {\n  print(odd)\n}",
-            &["1: literal"],
+            &["1: check"],
         ),
         (
             "fn show(n: Int) {\n  const price: Decimal<digits: n, places: 2> = 4.50\n  print(price)\n}\nfn main() {\n  show(5)\n}",

@@ -189,7 +189,7 @@ A wrong number gets one of three codes. The first that fits decides:
 | A type's width out of 1 to 65,535, or a range that holds no value | `literal` | `Int<bits: 70_000>`, `Int<range: 5..5>` (2.1) |
 | A type's number without its name, or missing | `arguments` | `Grid<Float, 2, 3>`, `Grid<Float>`: write `Grid<Float, rows: 2, cols: 3>` (2.9) |
 | A type's number known only while running | `literal` | `Bytes<len: n>` with `n` a `let` or a parameter (2.9) |
-| A `Decimal`'s `digits` or `places` out of its range | `literal` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
+| A `Decimal`'s `digits` or `places` out of its range (a maintainer's choice, 2026-12-10) | `check` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
 | A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
 | A fraction before a `Duration`'s unit | `literal` | `1.5.seconds`: write `1500.ms` (14.4) |

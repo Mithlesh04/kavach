@@ -242,7 +242,7 @@ fn each_message_has_the_code_its_kind_is_given_in_the_spec() {
         (
             "fn f(n: Int) {\n    print(Decimal<digits: n, places: 0>(1))\n}\n\nfn main() {}\n",
             "known while compiling",
-            "check",
+            "literal",
         ),
         (
             "use std.json\n\nfn main() ! Error {\n    print(try json.decode<fn(Int) -> Int>(\"1\"))\n}\n",
