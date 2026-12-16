@@ -41,6 +41,8 @@ impl<'a> Lowerer<'a> {
             }
             Owner::Builtin(name) if name == "String" => Ok(self.str_type()),
             Owner::Builtin(name) if name == "Bytes" => Ok(self.shapes.intern(Shape::Bytes)),
+            Owner::Builtin(name) if name == "Decimal" => Ok(self.decimal_type()),
+            Owner::Builtin(name) if name == "BigInt" => Ok(self.shapes.intern(Shape::BigInt)),
             Owner::Builtin(name) => kavach_checker::Prim::from_name(name)
                 .and_then(prim_type)
                 .ok_or_else(|| self.unsupported(format!("methods on `{name}`"), span)),

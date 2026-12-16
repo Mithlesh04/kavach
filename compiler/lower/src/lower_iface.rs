@@ -62,6 +62,9 @@ impl Lowerer<'_> {
         let owner = match (def, self.shapes.shape(concrete)) {
             (Some(def), _) => Owner::Adt(def),
             (None, Some(Shape::Str)) => Owner::Builtin("String".into()),
+            (None, Some(Shape::Bytes)) => Owner::Builtin("Bytes".into()),
+            (None, Some(Shape::Decimal)) => Owner::Builtin("Decimal".into()),
+            (None, Some(Shape::BigInt)) => Owner::Builtin("BigInt".into()),
             (None, None) => Owner::Builtin(crate::lower_calls::scalar_name(concrete).into()),
             _ => return Err(cant("an interface value of this type")),
         };

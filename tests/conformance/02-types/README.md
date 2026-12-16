@@ -89,6 +89,7 @@ The tests are listed in nine files, by section:
 | 2.4 | [optional-field-has-no-other-default.kav](optional-field-has-no-other-default.kav) | A field that may be left out is `none` when left out, so it takes no other default: `count?: Int = 3` is an error. | compile error |
 | 2.4, 2.9 | [generic-fields-take-defaults.kav](generic-fields-take-defaults.kav) | A field whose type uses the record's type parameter can have a default. | runs |
 | 2.5 | [extend-adds-methods.kav](extend-adds-methods.kav) | `extend` adds methods to an existing type. | runs |
+| 2.5, 2.1 | [extend-adds-methods-to-exact-numbers.kav](extend-adds-methods-to-exact-numbers.kav) | `extend` adds methods to `Decimal` and `BigInt` as to any built-in type, whatever the value's size, also through an interface. | runs |
 | 2.5 | [generic-types-are-extended-elsewhere/](generic-types-are-extended-elsewhere/src/main.kav) | `extend<S> Box<S>` adds methods to a generic type from another module, `S` standing for the type's own parameter. | runs |
 | 2.5 | [collections-take-added-methods.kav](collections-take-added-methods.kav) | `extend<T> [T]`, `[K: V]`, `Set<T>` and `Ring<T>` add methods for every item type; a range has a list's. | runs |
 | 2.5 | [a-lists-added-method-named-clear-changes-nothing.kav](a-lists-added-method-named-clear-changes-nothing.kav) | A method added to lists is a method like any other, whatever its name: `clear` or `append` on a `const` list gives a value and leaves the list as it was. | runs |

@@ -1,0 +1,44 @@
+// Rule: `extend` adds methods to `Decimal` and `BigInt` as to any built-in type, whatever the value's size, also through an interface.
+// Spec: 2.5, 2.1
+// expect output: 19.99 24.1879
+// expect output: 123456789012345678901234567890.5
+// expect output: 246913578024691357802469135780
+// expect output: 14
+// expect output: 10.5 euros
+// expect output: 7 euros
+
+interface Priced {
+    fn label(self) -> String
+}
+
+extend Decimal {
+    fn kept(self) -> Decimal { self }
+
+    fn with_tax(self, percent: Decimal) -> Decimal {
+        self + self * percent / 100
+    }
+}
+
+extend BigInt {
+    fn twice(self) -> BigInt { self * 2 }
+}
+
+extend Decimal: Priced {
+    fn label(self) -> String { `{self} euros` }
+}
+
+extend BigInt: Priced {
+    fn label(self) -> String { `{self} euros` }
+}
+
+fn main() {
+    const price: Decimal = 19.99
+    print(price.kept(), price.with_tax(21))
+    const long: Decimal = 123456789012345678901234567890.5
+    print(long.kept())
+    const big: BigInt = 123456789012345678901234567890
+    print(big.twice())
+    print(BigInt(7).twice())
+    const prices: [Priced] = [Decimal(10.5), BigInt(7)]
+    for p in prices { print(p.label()) }
+}
