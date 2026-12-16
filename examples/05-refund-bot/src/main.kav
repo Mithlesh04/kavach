@@ -44,19 +44,17 @@ agent RefundBot {
     // approvals would have done; suggest: a person approves every call;
     // enforce: limits and approvals act on their own.
     settings AgentSettings(mode: AgentMode.Observe, audit: Audit(file: "audit/refund-bot.log"))
-    can Ai, Payments.refund, Email.send
 
-    limit Payments.refund {
-        amount <= 10_000
-        sum(amount) <= 50_000 per day
+    // What the agent may touch, each with its own rules. A handler that
+    // uses anything else doesn't compile.
+    can Ai { count <= 1_000 per day }
+    can Email.send
+    can Payments.refund {
+        amount <= 10_000                // checked on every call
+        sum(amount) <= 50_000 per day   // across the last 24 hours
         count <= 100 per day
+        approve when amount > 5_000 by "finance"    // a person decides
     }
-
-    limit Ai {
-        count <= 1_000 per day
-    }
-
-    approve Payments.refund when amount > 5_000 by "finance"
 
     on request(order: Order) ! Error {
         // Writing {order.card_last4} in this prompt would be a compile error:

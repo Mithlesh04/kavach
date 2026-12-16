@@ -15,15 +15,14 @@ The rules are in [spec chapter 8](../../docs/spec/08-capabilities-and-agents/REA
 
 ```kavach
 agent RefundBot {
-    can Ai, Payments.refund, Email.send          // what it may touch
-
-    limit Payments.refund {                       // hard boundaries
-        amount <= 10_000
+    can Ai { count <= 1_000 per day }             // what it may touch, and how much
+    can Email.send
+    can Payments.refund {
+        amount <= 10_000                          // hard boundaries
         sum(amount) <= 50_000 per day
         count <= 100 per day
+        approve when amount > 5_000 by "finance"  // a person decides
     }
-
-    approve Payments.refund when amount > 5_000 by "finance"   // a person decides
 
     on request(order: Order) ! Error { … }        // an event it handles
 }
@@ -33,8 +32,8 @@ agent RefundBot {
 |---|---|---|
 | `capability Payments { … }` | An outside system the code depends on, described as functions. Code calls `Payments.refund(…)` without knowing who implements it. | – |
 | `can` | The capabilities (whole, `Email`, or one method, `Payments.refund`) the agent's handlers may use, directly or through any function they call. | **Compile time**: anything else is an error. |
-| `limit` | Rules on one capability method. Inside the block, the method's arguments (`amount`, `order_id`) are names. | **Each call**, at run time |
-| `approve … when … by …` | When the condition is true for a call, a person in the named role must approve it first. | **Each call**, at run time |
+| `{ amount <= 10_000 … }` after a `can` | Limits on that one permission. Inside the block, the method's arguments (`amount`, `order_id`) are names. A `limit Payments.refund { … }` of its own means the same. | **Each call**, at run time |
+| `approve when … by …` in that block | When the condition is true for a call, a person in the named role must approve it first. `approve Payments.refund when … by …` outside a block means the same. | **Each call**, at run time |
 | `on name(params)` | An event the agent handles. It becomes a method on the running agent: `bot.request(order)`. | – |
 | `model decisions()` | The AI model, and its settings, every `ask` in the handlers uses: a `Model` value, here from a function so several agents could share it (spec 8.4). | **Compile time**: the model is worked out when the program is built |
 | `ask<T>(prompt)` | Asks the AI model and gets back a checked value of type `T`, not text. Needs `Ai` in `can`. | The answer is validated against `T` |
@@ -76,7 +75,7 @@ In this order ([spec 8.3](../../docs/spec/08-capabilities-and-agents/03-agents.m
 |---|---|---|
 | 1. `can` | May this agent make this call at all? | The program doesn't compile |
 | 2. `--dry-run` | Is this a dry run? | (If yes: the call is checked and logged, but not executed; it gets a simulated result) |
-| 3. Limits | Does the call keep every `limit` rule, counting this call in its window's totals? | Refused: `Denied("amount <= 10_000")` |
+| 3. Limits | Does the call keep every limit rule, counting this call in its window's totals? | Refused: `Denied("amount <= 10_000")` |
 | 4. Approval | Does an `approve` condition hold? Then: does the person approve? | Refused if rejected or timed out: `Denied(…)` |
 | 5. The call | Runs on the implementation given to `start` | (Its own errors, such as `Declined`) |
 
