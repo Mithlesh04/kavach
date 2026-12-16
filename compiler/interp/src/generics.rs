@@ -62,7 +62,10 @@ impl<'a> Interp<'a> {
         let types = &self.c.expr_types;
         if let ExprKind::Call { generics, .. } = &e.kind {
             for (g, written) in f.generics.iter().zip(generics) {
-                let found = self.ty_of(written).map(|t| self.concrete(&t));
+                let at = (written.span.start, written.span.end);
+                let found = (self.c.made.args.get(&at).cloned())
+                    .or_else(|| self.ty_of(written))
+                    .map(|t| self.concrete(&t));
                 if let (Some(&def), Some(t)) = (self.decl.get(&g.name.span.start), found) {
                     out.insert(def, t);
                 }

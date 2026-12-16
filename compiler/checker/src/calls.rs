@@ -220,7 +220,7 @@ impl Checker<'_> {
         } else {
             for (i, (g, _)) in sig.generics.iter().enumerate() {
                 let t = match explicit.get(i) {
-                    Some(t) => self.lower(t, None),
+                    Some(t) => self.type_argument(t),
                     None => self.fresh(),
                 };
                 subst.insert(*g, t);

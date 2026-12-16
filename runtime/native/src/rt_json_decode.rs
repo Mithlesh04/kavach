@@ -220,14 +220,11 @@ pub fn decode_at(
         // (`json.decode_value`).
         (t, tree @ (Tree::Int(_) | Tree::Number(_))) if t.is_int() => {
             let v = match tree {
-                Tree::Int(v) => Some(*v),
-                Tree::Number(text) => text.parse::<i64>().ok(),
+                Tree::Int(v) => int_fits(*v, t, node).then_some(*v as u64),
+                Tree::Number(text) => crate::rt_json_wholes::whole_of(text, t, node),
                 _ => None,
             };
-            return match v {
-                Some(v) if int_fits(v, t, node) => Ok(v as u64),
-                _ => wrong(&expected::integer(&int_name(t, node))),
-            };
+            return v.map_or_else(|| wrong(&expected::integer(&int_name(t, node))), Ok);
         }
         (t, _) if t.is_int() => {
             return wrong(&expected::integer(&int_name(t, node)));

@@ -33,6 +33,9 @@ pub(crate) struct MadeTypes {
 pub struct MadeFacts {
     /// The type of each `without` or `only` type written, by its span.
     pub types: HashMap<(u32, u32), Ty>,
+    /// The type of each type argument written at a call, by its span:
+    /// `read<UInt<bits: 12>>(text)`, whose limits the running code needs.
+    pub args: HashMap<(u32, u32), Ty>,
     /// Each `u.without(…)` and `u.only(…)` of the built-in methods, by
     /// the call's span.
     pub calls: HashSet<(u32, u32)>,

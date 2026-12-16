@@ -31,7 +31,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// What call `call` of generic `f` gives its type parameters, from
-    /// each argument's type, the result's and, for a method, the
+    /// the type arguments written there, each argument's type, the result's and, for a method, the
     /// receiver's type arguments (`owner`'s parameters).
     pub(crate) fn call_wholes(
         &self,
@@ -41,6 +41,16 @@ impl<'a> Lowerer<'a> {
         owner: Option<DefId>,
     ) -> Wholes {
         let mut out = Wholes::new();
+        if let ast::ExprKind::Call { generics, .. } = &call.kind {
+            for (g, w) in f.generics.iter().zip(generics) {
+                let t = self.c.made.args.get(&(w.span.start, w.span.end));
+                if let Some(p) = t.and_then(|t| self.narrow(t))
+                    && let Some(&d) = self.decl.get(&g.name.span.start)
+                {
+                    out.insert(d, p);
+                }
+            }
+        }
         let typed = f.params.iter().filter(|p| p.ty.is_some());
         for (i, p) in typed.enumerate() {
             let given = (args.iter())

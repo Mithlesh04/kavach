@@ -467,7 +467,7 @@ impl Checker<'_> {
                 }
                 _ => {
                     if let Some(&g) = types.get(next) {
-                        let t = self.lower(w, None);
+                        let t = self.type_argument(w);
                         out.insert(g, t);
                     }
                     next += 1;
@@ -475,5 +475,13 @@ impl Checker<'_> {
             }
         }
         out
+    }
+
+    /// The type argument `w`, written at a call, noted for running code.
+    pub(crate) fn type_argument(&mut self, w: &TypeExpr) -> Ty {
+        let t = self.lower(w, None);
+        let at = (w.span.start, w.span.end);
+        self.made.facts.args.insert(at, t.clone());
+        t
     }
 }

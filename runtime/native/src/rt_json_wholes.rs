@@ -203,6 +203,17 @@ pub(crate) fn inside(n: usize, value: i64) -> Option<bool> {
     .flatten()
 }
 
+/// The whole number written as `text` as a slot of type `t`, within plan
+/// node `n`'s limits: a `UInt64` past `Int`'s largest is the slot's bits.
+#[inline]
+pub(crate) fn whole_of(text: &str, t: kavach_kir::Type, n: usize) -> Option<u64> {
+    match text.parse::<i64>() {
+        Ok(v) => crate::rt_json_decode::int_fits(v, t, n).then_some(v as u64),
+        Err(_) if t == kavach_kir::Type::U64 => text.parse().ok(),
+        Err(_) => None,
+    }
+}
+
 /// Node `n`'s digits and places when it is a `Decimal<digits: d,
 /// places: p>`.
 pub(crate) fn places(n: usize) -> Option<(u32, u32)> {

@@ -11,7 +11,7 @@
 
 use crate::heap::{alloc_slots, release, release_slot, retain, slots};
 use crate::rt::type_code;
-use crate::rt_json_decode::{decimal, fixed, int_fits, template};
+use crate::rt_json_decode::{decimal, fixed, template};
 use crate::rt_json_wholes::part;
 use crate::shapes::{new_text, shape};
 use kavach_kir::{FieldShape, Shape, Type};
@@ -67,10 +67,7 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
         }
         t if t.is_int() => {
             return match number(r)? {
-                (text, true) => match text.parse::<i64>() {
-                    Ok(n) if int_fits(n, t, node) => Ok(n as u64),
-                    _ => Err(Wrong),
-                },
+                (text, true) => crate::rt_json_wholes::whole_of(text, t, node).ok_or(Wrong),
                 _ => Err(Wrong),
             };
         }

@@ -1,0 +1,63 @@
+// Rule: Every reader of JSON takes a whole number past the largest `Int` where its type holds it: a `UInt64` up to 2^64 - 1, a wider `UInt<bits: n>`, a `BigInt` and a `Decimal`, as a value, an item, a dict's key, a field and a text. One past the type's limits is a problem that names the type.
+// Spec: 2.12, 2.1
+// expect output: 18446744073709551615
+// expect output: [9223372036854775807, 9223372036854775808]
+// expect output: {9223372036854775808: 18446744073709551615}
+// expect output: Row(id: 9223372036854775808, more: 18446744073709551615)
+// expect output: Row(id: 18446744073709551615, more: none)
+// expect output: Row(id: 18446744073709551614, more: 9223372036854775808)
+// expect output: Row(id: 9223372036854775809, more: none)
+// expect output: [Row(id: 9223372036854775810, more: none)]
+// expect output: Wide(a: 36893488147419103231, b: 18446744073709551616, c: 9223372036854775808.5, d: 9223372036854775807)
+// expect output: {"a":36893488147419103231,"b":18446744073709551616,"c":9223372036854775808.5,"d":9223372036854775807}
+// expect output: a whole number that fits `UInt64`
+// expect output: a whole number that fits `UInt64`
+// expect output: a whole number that fits `Int`
+// expect output: a whole number that fits `UInt<bits: 63>`
+// expect output: a whole number that fits `UInt<bits: 65>`
+
+use std.json
+
+type Row {
+    id: UInt64
+    more?: UInt64
+}
+
+type Wide {
+    a: UInt<bits: 65>
+    b: BigInt
+    c: Decimal
+    d: UInt<bits: 63>
+}
+
+fn refused<T>(text: String) {
+    const _v = json.decode<T>(text) catch e => match e {
+        JsonError.Invalid(problems) => {
+            print(problems[0].expected)
+            return
+        }
+        _ => return
+    }
+    print(`{text} was read`)
+}
+
+fn main() ! JsonError {
+    print(try json.decode<UInt64>("18446744073709551615"))
+    print(try json.decode<[UInt64]>("[9223372036854775807, 9223372036854775808]"))
+    print(try json.decode<{UInt64: UInt64}>(`\{"9223372036854775808": 18446744073709551615}`))
+    const text = `\{"id": 9223372036854775808, "more": 18446744073709551615}`
+    print(try json.decode<Row>(text))
+    print(try json.decode_value<Row>(try json.parse(`\{"id": 18446744073709551615}`)))
+    print(try json.decode_fields<Row>(["id", "more"], [try json.parse("18446744073709551614"), try json.parse("9223372036854775808")]))
+    print(try json.decode_texts<Row>(["id"], ["9223372036854775809"]))
+    print(try json.items<Row>([`[\{"id": 9223372036854775810}]`.bytes()]).to_list())
+    const wide = `\{"a": 36893488147419103231, "b": 18446744073709551616, "c": 9223372036854775808.5, "d": 9223372036854775807}`
+    const w = try json.decode<Wide>(wide)
+    print(w)
+    print(json.stringify(w))
+    refused<UInt64>("18446744073709551616")
+    refused<UInt64>("-1")
+    refused<Int>("9223372036854775808")
+    refused<UInt<bits: 63>>("9223372036854775808")
+    refused<UInt<bits: 65>>("36893488147419103232")
+}
