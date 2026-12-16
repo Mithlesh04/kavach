@@ -52,7 +52,8 @@ impl Checker<'_> {
             return;
         }
         let sealed = matches!(
-            self.type_at(base.span).map(|t| self.inf.shallow_keep(&t)),
+            self.type_at(base.type_span())
+                .map(|t| self.inf.shallow_keep(&t)),
             Some(Ty::Frozen(_, _, Some(_)))
         );
         let (whose, copy) = match shown(base).as_str() {
@@ -75,7 +76,7 @@ impl Checker<'_> {
                     params.get(next - 1)
                 }
             };
-            let (Some((_, want, _)), Some(got)) = (want, self.type_at(a.value.span)) else {
+            let (Some((_, want, _)), Some(got)) = (want, self.type_at(a.value.type_span())) else {
                 continue;
             };
             let (Ty::Fn(wants, ..), Ty::Fn(gots, ..)) =

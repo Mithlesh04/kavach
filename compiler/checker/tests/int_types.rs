@@ -91,7 +91,7 @@ fn widths_and_ranges_are_checked_where_they_are_written() {
         (
             "fn f(a: Int<bits: 12>, b: Int) -> Int<bits: 12> {\n  a + b\n}",
             &[
-                "2: there are no implicit number conversions: expected `Int<bits: 12>`, found `Int`; convert with `Int<bits: 12>(…)`",
+                "2: there are no implicit number conversions: expected `Int<bits: 12>`, found `Int`; convert with `Int<bits: 12>(b)`",
             ],
         ),
     ];

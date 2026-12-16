@@ -232,7 +232,7 @@ impl<'t> Walk<'t> {
         if self.slicing(e) {
             return;
         }
-        if let Some(t) = self.types.get(&(e.span.start, e.span.end))
+        if let Some(t) = self.types.get(&e.type_key())
             && !gpu_item(c, t)
             && !matches!(t, Ty::Unit | Ty::Never | Ty::Error | Ty::Range(_))
         {
@@ -301,7 +301,7 @@ impl<'t> Walk<'t> {
                 }
                 let float32 = Ty::Prim(crate::ty::Prim::Float32);
                 if *op == BinaryOp::Pow
-                    && let Some(t) = self.types.get(&(e.span.start, e.span.end))
+                    && let Some(t) = self.types.get(&e.type_key())
                     && *t != float32
                     && *t != Ty::Error
                 {
@@ -373,8 +373,7 @@ impl<'t> Walk<'t> {
             && name.name == "fold"
             && self.random_key(c, base)
             && let Some(a) = args.first()
-            && self.types.get(&(a.value.span.start, a.value.span.end))
-                != Some(&Ty::Prim(crate::ty::Prim::UInt32))
+            && self.types.get(&a.value.type_key()) != Some(&Ty::Prim(crate::ty::Prim::UInt32))
         {
             return self.no(
                 e.span,

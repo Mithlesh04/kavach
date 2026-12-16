@@ -9,7 +9,7 @@
 
 use crate::checker::{Checker, impl_key_adt};
 use crate::ty::Ty;
-use kavach_ast::Expr;
+use kavach_ast::{Expr, ExprKind, StmtKind};
 use std::collections::HashMap;
 
 /// Which way values go between two types' parts, for the `uses` limits
@@ -60,6 +60,44 @@ pub(crate) enum Flow<'e> {
 }
 
 impl Checker<'_> {
+    /// Checks `e` against `expected`, reporting a clear mismatch.
+    pub(crate) fn check_expect(&mut self, e: &Expr, expected: &Ty) -> Ty {
+        if let Some(float) = self.whole_given(e, expected) {
+            return float;
+        }
+        self.check_kept(e, expected, true, false)
+    }
+
+    /// `check_expect` for lambda body `e`, whose result may decide a type
+    /// the call works out, with its size: `sized` (`keeps_number`).
+    pub(crate) fn check_result(&mut self, e: &Expr, expected: &Ty, sized: bool) {
+        if self.whole_given(e, expected).is_none() {
+            self.check_kept(e, expected, true, sized);
+        }
+    }
+
+    /// `check_expect`, where no number is taken as another type: a
+    /// pattern, and one side of an operator (spec 2.1, 4.3).
+    pub(crate) fn check_exactly(&mut self, e: &Expr, expected: &Ty) -> Ty {
+        self.check_kept(e, expected, false, false)
+    }
+
+    /// The check of all three; `given`, where a range's value is an `Int`.
+    fn check_kept(&mut self, e: &Expr, expected: &Ty, given: bool, sized: bool) -> Ty {
+        let hint = self.worked_out(expected);
+        let actual = self.value(e, Some(&hint));
+        let fits = sized && self.keeps_number(&actual, expected)
+            || self.fits(&actual, expected, crate::fits::Flow::Value(e))
+            || given && self.range_given(e, &actual, expected);
+        // A block's last value was checked on its own: one message (13.6).
+        let told = matches!(&e.kind, ExprKind::Block(b)
+            if matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(_))));
+        if !fits && !told {
+            self.mismatch(e, expected, &actual);
+        }
+        actual
+    }
+
     /// Whether a value of type `actual` fits where `expected` is needed,
     /// coming there as `flow` says.
     pub(crate) fn fits(&mut self, actual: &Ty, expected: &Ty, flow: Flow) -> bool {
@@ -134,22 +172,17 @@ impl Checker<'_> {
         // A value of a type that implements the interface fits where the
         // interface is expected (spec 2.15).
         if self.implements_interface(&a, &e) {
+            self.note_iface_value(&a, &e);
             return self.iface_args_fit(&a, &e);
         }
         // A number literal fits an interface its own type implements:
         // `4` is an `Int`, `2.5` a `Float`.
-        if let Ty::Var(v) = &a {
-            let own = match self.inf.kind(*v) {
-                crate::infer::VarKind::IntLiteral => Some(crate::Prim::Int),
-                crate::infer::VarKind::FloatLiteral => Some(crate::Prim::Float),
-                crate::infer::VarKind::Any => None,
-            };
-            if let Some(p) = own.map(Ty::Prim)
-                && self.implements_interface(&p, &e)
-            {
-                self.inf.unify(&a, &p);
-                return self.iface_args_fit(&p, &e);
-            }
+        if let Ty::Var(v) = &a
+            && let Some(p) = self.inf.kind(*v).own().map(Ty::Prim)
+            && self.implements_interface(&p, &e)
+        {
+            self.inf.unify(&a, &p);
+            return self.iface_args_fit(&p, &e);
         }
         if let (Ty::Optional(x), Ty::Optional(y)) = (&a, &e)
             && self.implements_interface(x, y)
@@ -161,6 +194,7 @@ impl Checker<'_> {
             && self.implements_interface(&a, &self.inf.shallow(y))
         {
             let y = self.inf.shallow(y);
+            self.note_iface_value(&a, &y);
             return self.iface_args_fit(&a, &y);
         }
         if let (Ty::Fn(..), Ty::Fn(..)) = (&a, &e) {
@@ -185,7 +219,9 @@ impl Checker<'_> {
     /// as `Infer::unify` does, where a function inside may differ only in
     /// its `uses` limit as `way` allows (spec 3.4).
     pub(crate) fn same(&mut self, actual: &Ty, expected: &Ty, way: Way) -> bool {
-        self.inf.unify(actual, expected) && self.limits_fit(actual, expected, way)
+        self.inf.unify(actual, expected)
+            && self.limits_fit(actual, expected, way)
+            && self.shared_fits(actual, expected)
     }
 
     /// Whether each function inside `actual` keeps to the `uses` limit of
@@ -273,6 +309,17 @@ impl Checker<'_> {
                 .get(p.name())
                 .is_some_and(|s| s.contains(iface)),
             _ => false,
+        }
+    }
+
+    /// Notes the value `fits` is asked about, of generic type `ty`, put
+    /// in a value of `iface`.
+    fn note_iface_value(&mut self, ty: &Ty, iface: &Ty) {
+        if let (Some(at), Ty::Adt(_, args)) = (self.unions.fit_at, ty)
+            && !args.is_empty()
+        {
+            let noted = (ty.clone(), iface.clone());
+            self.unions.facts.iface_values.insert(at, noted);
         }
     }
 

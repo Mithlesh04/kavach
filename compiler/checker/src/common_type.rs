@@ -56,7 +56,12 @@ impl Checker<'_> {
         // of the others, but for a function's parameters.
         let hint = common.told.is_none()
             || matches!(x.kind, ExprKind::Lambda { .. } | ExprKind::DotLambda(_));
-        let actual = self.value(x, hint.then_some(&common.want));
+        // A `1` is a float only where the type is written (spec 2.1).
+        if self.whole_given(x, &common.want).is_some() {
+            return Ok(());
+        }
+        let want = self.worked_out(&common.want);
+        let actual = self.value(x, hint.then_some(&want));
         let actual = self.some_value(x, actual, "use");
         if common.open {
             common.found.push(actual.clone());
@@ -66,7 +71,9 @@ impl Checker<'_> {
             true => self.inf.without_numbers(&actual),
             false => actual.clone(),
         };
-        if !self.fits(&given, &common.want, crate::fits::Flow::Value(x)) {
+        if !self.fits(&given, &common.want, crate::fits::Flow::Value(x))
+            && !self.range_given(x, &actual, &common.want)
+        {
             return Err(actual);
         }
         common.numbers = Some(match common.numbers.take() {

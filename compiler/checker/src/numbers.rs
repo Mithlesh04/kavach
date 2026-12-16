@@ -158,7 +158,7 @@ impl Checker<'_> {
 impl Checker<'_> {
     /// Checks that `t`, given for type parameter `g`, meets `g`'s number
     /// bound; a float literal given for a `Floating` one is a `Float`
-    /// (`half(3.0)`), and a whole one is an error (spec 2.1).
+    /// (`half(3.0)`), and a whole one an `Int`, so an error (spec 2.1).
     pub(crate) fn check_number_bound(&mut self, g: DefId, t: &Ty, span: Span) {
         if self.inf.numbers.contains_key(&g) || self.param_ops.contains_key(&g) {
             // A type parameter has the bounds it has here, as in a method
@@ -212,14 +212,14 @@ impl Checker<'_> {
     pub(crate) fn number_bound_now(&mut self, g: DefId, t: &Ty, span: Span) {
         let mut ty = self.inf.resolve(t);
         let floating = self.inf.numbers.get(&g) == Some(&true);
-        // A whole literal is not a float (spec 2.1).
+        // A whole number given for a `T` is an `Int` (spec 2.1).
         if let Ty::Var(v) = ty
             && floating
-            && self.inf.kind(v) == crate::infer::VarKind::IntLiteral
+            && self.inf.kind(v).is_whole()
         {
             let name = &self.res.defs[g].name;
             let message = format!(
-                "`{name}` must be `Float` or `Float32` (`{name}: Floating`), and a whole-number literal is not a float: write it with a point, as `2.0` (spec 2.1)"
+                "`{name}` must be `Float` or `Float32` (`{name}: Floating`), and a whole number given for it is an `Int`: write it with a point, as `2.0` (spec 2.1)"
             );
             return self.error(span, Code::TypeMismatch, message);
         }
@@ -240,8 +240,8 @@ impl Checker<'_> {
 impl Checker<'_> {
     /// A float literal must fit its type (2.1): `1e309`, or `1e300` as a
     /// `Float32`, would be `inf`. A literal that became a
-    /// `Decimal<digits: …, places: …>` must fit it as written. A whole
-    /// literal is never a float: `2` where a `Float` goes is `2.0` (2.1).
+    /// `Decimal<digits: …, places: …>` must fit it as written. A whole one
+    /// that became a float other than by `whole_as_float` is an error.
     pub(crate) fn check_float32_literals(&mut self) {
         for (span, text) in std::mem::take(&mut self.float_texts) {
             let ty = self.literals.iter().find(|(s, _)| *s == span.start);
@@ -261,7 +261,7 @@ impl Checker<'_> {
                     span,
                     Code::TypeMismatch,
                     format!(
-                        "`{text}` is a whole number, not a `{name}`: write `{text}.0` (spec 2.1)"
+                        "`{text}` is a whole number, not a `{name}`, where the call works the type out: write `{text}.0` (spec 2.1)"
                     ),
                 );
                 continue;
@@ -277,53 +277,5 @@ impl Checker<'_> {
                 Code::TypeMismatch, format!("`{text}` doesn't fit `{name}`, whose largest is about {largest}: it would be `inf` (spec 2.1)"),
             );
         }
-    }
-}
-
-impl Checker<'_> {
-    /// A whole-number literal where a float goes, or the other way round
-    /// (spec 2.1): the message for `e`, of type `actual` where `expected`
-    /// goes, when it is one.
-    pub(crate) fn whole_literal_mismatch(
-        &self,
-        e: &Expr,
-        expected: &Ty,
-        actual: &Ty,
-    ) -> Option<String> {
-        use crate::infer::VarKind::{FloatLiteral, IntLiteral};
-        let kind = |t: &Ty| match t {
-            Ty::Var(v) => Some(self.inf.kind(*v)),
-            _ => None,
-        };
-        let float = |t: &Ty| {
-            matches!(t, Ty::Prim(Prim::Float | Prim::Float32)) || kind(t) == Some(FloatLiteral)
-        };
-        let name = match expected {
-            Ty::Prim(p) => p.name(),
-            _ => "Float",
-        };
-        if float(expected) && kind(actual) == Some(IntLiteral) {
-            return Some(match whole_text(e) {
-                Some(n) => {
-                    format!("`{n}` is a whole number, not a `{name}`: write `{n}.0` (spec 2.1)")
-                }
-                None => format!(
-                    "expected `{name}`, found `Int`: there are no implicit number conversions; convert with `{name}(…)`, and write a float literal with a point, as `2.0` (spec 2.1)"
-                ),
-            });
-        }
-        if kind(expected) == Some(IntLiteral) && float(actual) {
-            return Some("expected a whole number, found a float: a whole-number literal is not a float, so write the whole numbers here with a point, as `2.0` (spec 2.1)".to_string());
-        }
-        None
-    }
-}
-
-/// The text of a whole-number literal, with its minus: `-12`.
-fn whole_text(e: &Expr) -> Option<String> {
-    match &e.kind {
-        ExprKind::Int(n) => Some(n.to_string()),
-        ExprKind::Unary(UnaryOp::Neg, x) => whole_text(x).map(|n| format!("-{n}")),
-        _ => None,
     }
 }

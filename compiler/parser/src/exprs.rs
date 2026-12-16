@@ -191,7 +191,10 @@ impl Parser<'_> {
         };
         // `-7.abs()` is 7 (spec 1.8): the minus belongs to the literal.
         if op == UnaryOp::Neg
-            && matches!(self.nth(1), TokenKind::Int(_) | TokenKind::Float)
+            && matches!(
+                self.nth(1),
+                TokenKind::Int(_) | TokenKind::BigInt | TokenKind::Float
+            )
             && *self.nth(2) == TokenKind::Dot
         {
             self.bump();

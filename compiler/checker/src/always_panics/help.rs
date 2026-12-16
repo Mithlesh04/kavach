@@ -91,8 +91,9 @@ fn sign(op: BinaryOp) -> Option<&'static str> {
     })
 }
 
-/// `e` as a method's receiver: in brackets unless it is one piece.
-fn receiver(e: &Expr) -> Option<String> {
+/// `e` as a method's receiver, or the left side of a product: in brackets
+/// unless it is one piece.
+pub(crate) fn receiver(e: &Expr) -> Option<String> {
     match e.kind {
         ExprKind::Unary(..) | ExprKind::Binary(..) => Some(format!("({})", code(e)?)),
         _ => code(e),

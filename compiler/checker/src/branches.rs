@@ -102,7 +102,7 @@ impl Checker<'_> {
                 then,
                 otherwise,
             } => {
-                let t = self.value(value, None);
+                let t = self.named_value(value);
                 let chain = crate::extra_dots::is_chain(name, otherwise.as_deref());
                 let mut plain = None;
                 let inner = match self.inf.shallow(&t) {
@@ -137,6 +137,7 @@ impl Checker<'_> {
             }
             ExprKind::Match { scrutinee, arms } => {
                 let t = self.infer(scrutinee, None);
+                let t = self.own_number(&t);
                 let read = self.frozen_scrutinee(&t, arms, scrutinee.span);
                 for (i, arm) in arms.iter().enumerate() {
                     let named = matches!(arm.pattern.kind, PatternKind::Binding(_));

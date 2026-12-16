@@ -148,7 +148,7 @@ impl Checker<'_> {
 impl<'f> Find<'_, '_, 'f> {
     /// The type `e` was checked to have.
     fn typed(&self, e: &Expr) -> Option<Ty> {
-        let t = self.checker.type_at(e.span)?;
+        let t = self.checker.type_at(e.type_span())?;
         Some(self.checker.inf.resolve(&t))
     }
 

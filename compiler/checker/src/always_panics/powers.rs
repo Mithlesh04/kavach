@@ -19,10 +19,15 @@ impl Known<'_, '_> {
     /// `-(-128)` in `Int8`. A minus before literals alone is checked as
     /// a constant (`constants.rs`).
     pub(super) fn negate(&mut self, e: &Expr, x: &Expr) {
-        let Some(p) = self.whole(e) else { return };
-        if const_int(x).is_some() {
-            return;
+        if const_int(x).is_none() {
+            self.negated(e, x);
         }
+    }
+
+    /// `x.neg()`, or `x.abs()` of a negative `x`, a literal's too: -x,
+    /// where `x` is known and is its type's smallest value.
+    fn negated(&mut self, e: &Expr, x: &Expr) {
+        let Some(p) = self.whole(e) else { return };
         let Some(a) = self.value(x) else { return };
         if fits(&a, p) && !fits(&-&a, p) {
             let message = format!(
@@ -48,10 +53,10 @@ impl Known<'_, '_> {
             "sub" => BinaryOp::Sub,
             "mul" => BinaryOp::Mul,
             "pow" => BinaryOp::Pow,
-            "neg" if args.is_empty() => return self.negate(e, base),
+            "neg" if args.is_empty() => return self.negated(e, base),
             "abs" if args.is_empty() => {
                 if self.value(base).is_some_and(|a| a.sign() == Sign::Minus) {
-                    self.negate(e, base);
+                    self.negated(e, base);
                 }
                 return;
             }

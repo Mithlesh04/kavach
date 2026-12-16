@@ -188,7 +188,7 @@ impl Checker<'_> {
         let set_of = self.impls(def, "index_set");
         let key_ty = match note {
             "index[]" | "slice[]" => self.list_key(),
-            "index" => self.type_at(index.span)?,
+            "index" => self.type_at(index.type_span())?,
             _ => return None,
         };
         let i = self.choose_set(def, &set_of, subst, &key_ty, value)?;

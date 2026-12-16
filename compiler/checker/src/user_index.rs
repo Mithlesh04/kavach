@@ -381,7 +381,7 @@ impl Checker<'_> {
                 self.error(target.span, Code::TypeMismatch, "`x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)");
                 return true;
             }
-            let Some(key_ty) = self.type_at(index.span) else {
+            let Some(key_ty) = self.type_at(index.type_span()) else {
                 return true;
             };
             let set_of = self.impls(def, "index_set");
@@ -415,7 +415,7 @@ impl Checker<'_> {
         let from_end = matches!(index.kind, ExprKind::FromEnd(_));
         if from_end {
             self.key_fits(index, &INT, &set_key);
-        } else if let Some(got) = self.type_at(index.span) {
+        } else if let Some(got) = self.type_at(index.type_span()) {
             self.key_fits(index, &got, &set_key);
         }
         if op != AssignOp::Set {

@@ -103,6 +103,7 @@ impl Checker<'_> {
         };
         // A `try` or `fail` inside is the lambda's own (spec 3.3): its
         // error is the one wanted, or the first it meets.
+        // Any other is wanted as it is written, its `max` too (2.1).
         let (want_ret, want_err) = match want_ret.as_ref().map(|r| self.inf.shallow(r)) {
             Some(Ty::Result(ok, err)) => (Some(*ok), Some(*err)),
             _ => (want_ret, None),
@@ -130,7 +131,7 @@ impl Checker<'_> {
         for (i, p) in params.iter().enumerate() {
             let t = match (&p.ty, &want_params) {
                 (Some(ty), _) => self.lower(ty, None),
-                (None, Some(ps)) => ps[i].clone(),
+                (None, Some(ps)) => self.own_number(&ps[i]),
                 (None, None) => self.fresh(),
             };
             if let Some(&def) = self.decl.get(&p.name.span.start) {
@@ -157,11 +158,7 @@ impl Checker<'_> {
                 r
             }
             Some(r) => {
-                let t = self.value(body, Some(&r));
-                let kept = !written_bytes(body) && self.keeps_number(&t, &r);
-                if !kept && !self.fits(&t, &r, crate::fits::Flow::Value(body)) {
-                    self.mismatch(body, &r, &t);
-                }
+                self.check_result(body, &r, !written_bytes(body));
                 r
             }
             // The last value fits what a `return` gave, as a value fits

@@ -7,6 +7,7 @@
 //! written, and one that doesn't fit the written type is an error.
 
 use crate::checker::Checker;
+use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -71,9 +72,15 @@ pub(crate) fn fits(v: &BigInt, p: Prim) -> bool {
     *v >= lo && *v <= hi
 }
 
+/// The smallest and largest value of `p`, as `-128 to 127`.
+pub(crate) fn holds_text(p: Prim) -> String {
+    let (lo, hi) = range(p);
+    format!("{lo} to {hi}")
+}
+
 /// What to write instead when `v` doesn't fit `p`: the smallest bigger
 /// type of the same kind (signed or not) that holds it, else `BigInt`.
-fn suggestion(v: &BigInt, p: Prim) -> String {
+pub(crate) fn suggestion(v: &BigInt, p: Prim) -> String {
     let signed = [Prim::Int8, Prim::Int16, Prim::Int32, Prim::Int];
     let unsigned = [Prim::UInt8, Prim::UInt16, Prim::UInt32, Prim::UInt64];
     let order = if (unsigned.contains(&p) || matches!(p, Prim::Bits(_, false)))
@@ -146,6 +153,7 @@ impl Checker<'_> {
         if !candidate {
             return None;
         }
+        self.note_decimal_place(e, expected);
         let v = const_int(e)?;
         match expected.map(|t| self.inf.resolve(t)) {
             Some(Ty::Prim(Prim::BigInt)) => {}
@@ -192,9 +200,25 @@ impl Checker<'_> {
             }
             Some(Ty::Prim(_)) => return None,
             // `-9223372036854775808`: the smallest `Int`, whose digits alone
-            // don't fit.
-            _ if fits(&v, Prim::Int) => return self.negative_literal(e, Prim::Int),
-            _ => {}
+            // don't fit. One literal, which its place may still type.
+            _ if fits(&v, Prim::Int) => {
+                let ExprKind::Unary(UnaryOp::Neg, x) = &e.kind else {
+                    return None;
+                };
+                let ExprKind::Int(n) = x.kind else {
+                    return None;
+                };
+                if i64::try_from(n).is_ok() {
+                    return None;
+                }
+                let t = self.inf.fresh(VarKind::IntLiteral);
+                self.literals.push((x.span.start, t.clone()));
+                self.float_texts.push((x.span, n.to_string()));
+                self.expr_types.push((x.span, t.clone()));
+                return Some(t);
+            }
+            // Its place may give it a type later (`written_numbers.rs`).
+            _ => return None,
         }
         self.big_constants
             .insert((e.span.start, e.span.end), v.to_string());
@@ -205,12 +229,12 @@ impl Checker<'_> {
 /// A number as an exact fraction `num / den`, `den` above 0.
 #[derive(Clone)]
 pub(crate) struct Exact {
-    num: BigInt,
-    den: BigInt,
+    pub(crate) num: BigInt,
+    pub(crate) den: BigInt,
 }
 
 impl Exact {
-    fn whole(n: BigInt) -> Exact {
+    pub(crate) fn whole(n: BigInt) -> Exact {
         Exact {
             num: n,
             den: BigInt::from(1),
@@ -218,7 +242,7 @@ impl Exact {
     }
 
     /// A float literal's text (`2.5`, `1_000.0`, `2.5e-3`), exactly.
-    fn of_text(text: &str) -> Option<Exact> {
+    pub(crate) fn of_text(text: &str) -> Option<Exact> {
         let text = text.replace('_', "");
         let (number, exponent) = match text.split_once(['e', 'E']) {
             Some((n, e)) => (n.to_string(), e.parse::<i32>().ok()?),
@@ -238,7 +262,7 @@ impl Exact {
         })
     }
 
-    fn combine(a: Exact, op: BinaryOp, b: Exact) -> Option<Exact> {
+    pub(crate) fn combine(a: Exact, op: BinaryOp, b: Exact) -> Option<Exact> {
         let (num, den) = match op {
             BinaryOp::Add => (&a.num * &b.den + &b.num * &a.den, &a.den * &b.den),
             BinaryOp::Sub => (&a.num * &b.den - &b.num * &a.den, &a.den * &b.den),

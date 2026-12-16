@@ -113,7 +113,7 @@ impl Checker<'_> {
     /// Whether `e`'s value is copied, holding no memory: a number (not a
     /// `Decimal` or `BigInt`), a `Bool` or a `Char`.
     fn copied(&self, e: &Expr) -> bool {
-        let recorded = (self.expr_types.iter().rev()).find(|(sp, _)| *sp == e.span);
+        let recorded = (self.expr_types.iter().rev()).find(|(sp, _)| *sp == e.type_span());
         match recorded.map(|(_, t)| self.inf.resolve(t)) {
             Some(Ty::Prim(p)) => {
                 p.is_numeric() && !p.is_decimal() && p != Prim::BigInt

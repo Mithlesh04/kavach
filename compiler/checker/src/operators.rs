@@ -7,7 +7,9 @@
 
 use crate::checker::{Checker, Shape};
 use crate::infer::VarKind;
+use crate::number_mismatch::Beside;
 use crate::ty::{Prim, Ty};
+use crate::written_numbers::Op;
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -28,7 +30,12 @@ impl Checker<'_> {
                 return self.value(r, None);
             }
         };
-        let rt = self.value(r, Some(&inner));
+        let given = self.inf.resolve(&inner);
+        if let Some(float) = self.whole_given(r, &given) {
+            return float;
+        }
+        let hint = self.beside(&inner);
+        let rt = self.value(r, Some(&hint));
         let want = match self.inf.shallow(&rt) {
             Ty::Optional(_) => Ty::Optional(Box::new(inner)),
             _ => inner,
@@ -43,13 +50,10 @@ impl Checker<'_> {
     /// `a ** b` works on whole numbers and floats, not on `Decimal`.
     pub(crate) fn check_power(&mut self, e: &Expr, t: &Ty) -> bool {
         if !matches!(self.inf.resolve(t), Ty::Prim(p) if p.is_decimal()) {
+            self.note_op(e.span, Op::Power, t);
             return true;
         }
-        self.error(
-            e.span,
-            Code::Operators,
-            "`**` works on whole numbers and floats, not on `Decimal`: multiply instead",
-        );
+        self.error(e.span, Code::Operators, NO_POWER);
         false
     }
 
@@ -59,15 +63,12 @@ impl Checker<'_> {
     /// fn` has no `Int` (15.1), so there the amount has the left's type.
     /// The result's type: `lt`, or none after a mistake that leaves the
     /// result unknown, so no other message follows from it (13.6).
-    pub(crate) fn right_operand(&mut self, op: BinaryOp, r: &Expr, lt: Ty) -> Ty {
+    pub(crate) fn right_operand(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: Ty) -> Ty {
         if matches!(op, BinaryOp::Shl | BinaryOp::Shr) && !self.in_gpu_fn() {
-            self.check_expect(r, &Ty::Prim(Prim::Int));
+            self.check_exactly(r, &Ty::Prim(Prim::Int));
             return lt;
         }
-        match self.number_then_own(op, r, &lt) {
-            true => lt,
-            false => Ty::Error,
-        }
+        self.number_then_own(op, l, r, lt)
     }
 
     /// `-x`'s type, `t` being `x`'s: a minus on an unsigned number is a
@@ -114,8 +115,12 @@ impl Checker<'_> {
         if int_only && self.no_bits_on_range(target, &t, op.as_str()) {
             return;
         }
-        if self.require_number(target, &t, int_only) && op == BinaryOp::Pow {
-            self.check_power(target, &t);
+        if self.require_number(target, &t, int_only) {
+            if op == BinaryOp::Pow {
+                self.check_power(target, &t);
+            } else if int_only {
+                self.note_op(target.span, Op::Bits(op.as_str()), &t);
+            }
         }
     }
 }
@@ -143,6 +148,16 @@ fn halved(e: &Expr) -> Option<&Expr> {
 }
 
 impl Checker<'_> {
+    /// `x`, compared with the value `beside` names, of type `t`: the type
+    /// they are compared as, the comparison checked.
+    pub(crate) fn compare_read(&mut self, beside: Beside, x: &Expr, t: &Ty) -> Ty {
+        let t = self.expect_read(beside, x, t);
+        if let Beside::Operator(l, op) | Beside::Link(l, op) = beside {
+            self.check_compare(op, l, x, &t);
+        }
+        t
+    }
+
     /// Comparisons that work but rarely mean what they say (spec 1.8):
     /// `==` on computed floats, and `x % 2 == 1` on signed numbers.
     pub(crate) fn check_compare(&mut self, op: BinaryOp, l: &Expr, r: &Expr, t: &Ty) {
@@ -161,8 +176,8 @@ impl Checker<'_> {
             Ty::Var(v) if self.inf.kind(v) == crate::infer::VarKind::FloatLiteral => {
                 Ty::Prim(Prim::Float)
             }
-            Ty::Var(v) if self.inf.kind(v) == crate::infer::VarKind::IntLiteral => {
-                Ty::Prim(Prim::Int)
+            Ty::Var(v) if self.inf.kind(v).is_whole() => {
+                self.inf.kind(v).own().map_or(t.clone(), Ty::Prim)
             }
             t => t,
         };
@@ -329,6 +344,10 @@ impl Checker<'_> {
         }
     }
 }
+
+/// Why a `Decimal` has no `**` (spec 1.8).
+pub(crate) const NO_POWER: &str =
+    "`**` works on whole numbers and floats, not on `Decimal`: multiply instead";
 
 const HELP: &str = "help: compare a key or a name that stands for each function instead";
 

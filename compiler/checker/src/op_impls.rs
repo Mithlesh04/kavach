@@ -11,8 +11,8 @@
 //! implementation by the type of the right operand or the key.
 
 use crate::checker::Checker;
-use crate::ty::Ty;
-use kavach_ast::{Arg, Code, Span};
+use crate::ty::{Prim, Ty};
+use kavach_ast::{Arg, Code, Expr, Span};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
@@ -140,6 +140,25 @@ impl Checker<'_> {
             self.inf = before;
         }
         None
+    }
+
+    /// Which of `impls` takes `r`, a whole number written alone, as a
+    /// float, when none takes a whole number: `v * 3` (spec 2.1, 2.16).
+    /// `None` when several do.
+    pub(crate) fn float_impl(
+        &mut self,
+        impls: &[Impl],
+        subst: &HashMap<DefId, Ty>,
+        r: &Expr,
+    ) -> Option<usize> {
+        let wants: Vec<(usize, Ty)> = (impls.iter().enumerate())
+            .map(|(i, (other, ..))| (i, self.inf.resolve(&self.inf.subst(other, subst))))
+            .filter(|(_, want)| matches!(want, Ty::Prim(Prim::Float | Prim::Float32)))
+            .collect();
+        let [(i, want)] = &wants[..] else {
+            return None;
+        };
+        self.whole_checked(r, want).map(|_| *i)
     }
 
     /// The types `impls` take, for a message: "a `Vec2` or a `Float`".

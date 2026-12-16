@@ -117,30 +117,6 @@ impl Checker<'_> {
         }
     }
 
-    /// `json.decode_texts` into a record with a `Decimal<digits: …,
-    /// places: …>` field: not built yet (spec 2.1).
-    pub(crate) fn no_places_from_text(&mut self, t: &Ty, span: Span) {
-        let Ty::Adt(def, _) = t else {
-            return;
-        };
-        let Some(crate::checker::Shape::Record(fields)) = self.types.get(def).map(|i| &i.shape)
-        else {
-            return;
-        };
-        let places = fields.iter().find(|f| match &f.ty {
-            Ty::Optional(t) => matches!(**t, Ty::Prim(Prim::Places(..))),
-            t => matches!(t, Ty::Prim(Prim::Places(..))),
-        });
-        if let Some(f) = places {
-            let message = format!(
-                "field `{}` is a `{}`, and reading one from text is not built yet: make it a `Decimal` (spec 2.1)",
-                f.name,
-                self.show(&f.ty)
-            );
-            self.error(span, Code::Check, message);
-        }
-    }
-
     /// A literal given as a `Decimal<digits: d, places: p>` must fit it as
     /// written: it is never rounded without a word (spec 2.1).
     pub(crate) fn check_places_literal(&mut self, span: Span, text: &str, d: u16, p: u16) {
@@ -152,7 +128,10 @@ impl Checker<'_> {
             self.error(
                 span,
                 Code::TypeMismatch,
-                format!("`{text}` has {after} places, and `{name}` has {p}: write it with {p} or fewer (spec 2.1)"),
+                format!(
+                    "`{text}` has {after} places, and `{name}` has {p}: {} (spec 2.1)",
+                    self.more_places(span, after, Prim::Places(d, p))
+                ),
             );
         } else if before > u64::from(d - p) {
             let most = d - p;
@@ -168,7 +147,7 @@ impl Checker<'_> {
 /// How many digits number literal `text` has before the point, leading
 /// zeros left out, and how many after it, as written: `2.50` has 1 and
 /// 2, `2.5e3` 4 and 0. `None` when it isn't a number.
-fn written_digits(text: &str) -> Option<(u64, u64)> {
+pub(crate) fn written_digits(text: &str) -> Option<(u64, u64)> {
     let text = text.replace('_', "");
     let (number, exponent) = match text.split_once(['e', 'E']) {
         Some((n, e)) => (n.to_string(), e.parse::<i64>().ok()?),

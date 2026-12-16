@@ -138,7 +138,7 @@ impl Checker<'_> {
     /// `t`, the type of method `method`'s call on `base`, with the error of
     /// the call that opened the stream `base` is, when it is one.
     pub(crate) fn opened_error(&mut self, base: &Expr, method: &str, t: Ty, span: Span) -> Ty {
-        let Some(Ty::Result(ok, err)) = self.type_at(base.span) else {
+        let Some(Ty::Result(ok, err)) = self.type_at(base.type_span()) else {
             return t;
         };
         if self

@@ -6,6 +6,7 @@
 //! each pair of neighbours, so every operand has the type of the first.
 
 use crate::checker::Checker;
+use crate::number_mismatch::Beside;
 use crate::ty::{Prim, Ty};
 use kavach_ast::*;
 
@@ -14,7 +15,7 @@ impl Checker<'_> {
         let bool = Ty::Prim(Prim::Bool);
         let mut t = self.plain_value(first);
         let mut left = first;
-        for (op, x) in links {
+        for (i, (op, x)) in links.iter().enumerate() {
             let orders = !matches!(op, BinaryOp::Eq | BinaryOp::NotEq);
             let own = match orders {
                 true => self.user_binary(*op, left, x, &t),
@@ -36,7 +37,11 @@ impl Checker<'_> {
                     }
                 }
                 None => {
-                    t = self.read_beside(left, x, &t);
+                    let beside = match i {
+                        0 => Beside::Operator(left, *op),
+                        _ => Beside::Link(left, *op),
+                    };
+                    t = self.read_beside(beside, left, x, &t);
                     self.check_compare(*op, left, x, &t);
                     if orders {
                         self.require_order(&t, left.span, &format!("`{}`", op.as_str()));

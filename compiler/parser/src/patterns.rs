@@ -48,6 +48,7 @@ impl Parser<'_> {
             TokenKind::LBracket => self.list_pattern(),
             TokenKind::LBrace => self.record_pattern(),
             TokenKind::Int(_)
+            | TokenKind::BigInt
             | TokenKind::Float
             | TokenKind::Char(_)
             | TokenKind::StrStart
@@ -152,7 +153,11 @@ impl Parser<'_> {
         }
         let literal = matches!(
             self.kind(),
-            TokenKind::Int(_) | TokenKind::StrStart | TokenKind::Char(_) | TokenKind::Minus
+            TokenKind::Int(_)
+                | TokenKind::BigInt
+                | TokenKind::StrStart
+                | TokenKind::Char(_)
+                | TokenKind::Minus
         );
         if !literal {
             return None;

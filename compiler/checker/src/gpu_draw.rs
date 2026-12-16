@@ -280,7 +280,7 @@ impl Checker<'_> {
                 ExprKind::Field { base, .. } => matches!(base.kind, ExprKind::Name(_)),
                 _ => false,
             };
-            let typed = c.type_at(a.value.span).map(|t| c.inf.resolve(&t));
+            let typed = c.type_at(a.value.type_span()).map(|t| c.inf.resolve(&t));
             variant
                 && matches!((typed, c.res.std_type(ty)), (Some(Ty::Adt(d, _)), Some(s)) if d == s)
         };
@@ -313,7 +313,9 @@ impl Checker<'_> {
         let Some(first) = args.first() else {
             return;
         };
-        let typed = self.type_at(first.value.span).map(|t| self.inf.resolve(&t));
+        let typed = self
+            .type_at(first.value.type_span())
+            .map(|t| self.inf.resolve(&t));
         let Some(Ty::Builtin("Pipeline", inputs)) = typed else {
             return;
         };

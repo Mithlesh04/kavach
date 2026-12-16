@@ -7,6 +7,7 @@
 use crate::checker::Checker;
 use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
+use crate::written_numbers::Op;
 use kavach_ast::Code;
 use kavach_ast::*;
 
@@ -28,9 +29,11 @@ impl Checker<'_> {
         if expected.is_some_and(|t| self.char_text(e, t)) {
             return Ty::Prim(Prim::Char);
         }
+        let before = self.noted_constants();
         let t = self.infer_kind(e, expected);
+        self.note_constant(before, e, &t);
         let t = self.size_literal(e, expected, t);
-        self.expr_types.push((e.span, t.clone()));
+        self.expr_types.push((e.type_span(), t.clone()));
         t
     }
 
@@ -48,23 +51,7 @@ impl Checker<'_> {
         self.note_exact_constant(e);
         match &e.kind {
             ExprKind::Tagged { tag, args } => self.tagged(tag, args),
-            ExprKind::BigInt(_) => Ty::Prim(Prim::BigInt),
-            ExprKind::Int(_) | ExprKind::Float(_) => {
-                let kind = if matches!(e.kind, ExprKind::Int(_)) {
-                    VarKind::IntLiteral
-                } else {
-                    VarKind::FloatLiteral
-                };
-                let t = self.inf.fresh(kind);
-                self.literals.push((e.span.start, t.clone()));
-                let text = match &e.kind {
-                    ExprKind::Float(text) => text.clone(),
-                    ExprKind::Int(n) => n.to_string(),
-                    _ => unreachable!("matched above"),
-                };
-                self.float_texts.push((e.span, text));
-                t
-            }
+            ExprKind::Int(_) | ExprKind::BigInt(_) | ExprKind::Float(_) => self.number_literal(e),
             ExprKind::Char(_) => Ty::Prim(Prim::Char),
             ExprKind::Bool(_) => BOOL,
             ExprKind::Infinity => self.infinity(e, expected),
@@ -172,19 +159,23 @@ impl Checker<'_> {
             ExprKind::Lambda { params, body } => self.lambda(params, body, expected),
             ExprKind::DotLambda(body) => {
                 let (param, ret) = match expected.map(|t| self.inf.shallow(t)) {
-                    Some(Ty::Fn(ps, r, _)) if ps.len() == 1 => (ps[0].clone(), Some(*r)),
+                    Some(Ty::Fn(ps, r, _)) if ps.len() == 1 => (self.own_number(&ps[0]), Some(*r)),
                     _ => (self.fresh(), None),
                 };
                 // `.amount` can't fail, whatever the wanted type allows.
                 let ret = ret.map(|r| match self.inf.shallow(&r) {
                     Ty::Result(ok, _) => *ok,
-                    r => r,
+                    _ => r,
                 });
                 self.its.push(param.clone());
                 self.lambdas.push(body.span);
                 self.dot_lambda_secrets(e.span, true);
-                let t = match &ret {
-                    Some(r) => self.check_expect(body, r),
+                // As any lambda's (`lambdas.rs`): the type wanted.
+                let t = match ret {
+                    Some(r) => {
+                        self.check_expect(body, &r);
+                        r
+                    }
                     None => self.value(body, None),
                 };
                 // A lambda can't return a secret but its value's (8.7).
@@ -257,20 +248,6 @@ impl Checker<'_> {
         }
     }
 
-    /// A variant written without its union's name: always an error, which
-    /// says what to write (decision 0070).
-    pub(crate) fn bare_variant(&mut self, id: &Ident, of: kavach_resolver::DefId) {
-        let union = self.def_name(of).to_string();
-        self.error(
-            id.span,
-            Code::Variant,
-            format!(
-                "`{}` is a variant of `{union}`: write `{union}.{}` (decision 0070)",
-                id.name, id.name
-            ),
-        );
-    }
-
     fn unary(&mut self, op: UnaryOp, x: &Expr, expected: Option<&Ty>) -> Ty {
         match op {
             UnaryOp::Not => self.check_expect(x, &BOOL),
@@ -288,6 +265,7 @@ impl Checker<'_> {
                 {
                     Ty::Error
                 } else if self.require_number(x, &t, op == UnaryOp::BitNot) {
+                    self.note_unary(op, x, &t);
                     self.signed_for_minus(op, x, &t)
                 } else {
                     Ty::Error
@@ -361,7 +339,7 @@ impl Checker<'_> {
             }
             // A collection's number doesn't matter to an operator (2.9).
             Eq | NotEq | Lt | Le | Gt | Ge => {
-                let lt = self.plain_value(l);
+                let mut lt = self.plain_value(l);
                 if !matches!(op, Eq | NotEq) && self.refuse_unknown_operand(op, l, r, &lt) {
                     return BOOL;
                 }
@@ -378,8 +356,7 @@ impl Checker<'_> {
                 }
                 // A view and a `String` compare by their text (spec 2.18).
                 if !self.compare_text(l, &lt, r) {
-                    self.expect_read(r, &lt);
-                    self.check_compare(op, l, r, &lt);
+                    lt = self.compare_read(crate::number_mismatch::Beside::Operator(l, op), r, &lt);
                 }
                 if !matches!(op, Eq | NotEq) {
                     let what = format!("`{}`", op.as_str());
@@ -406,7 +383,8 @@ impl Checker<'_> {
                     self.value(r, None);
                     return Ty::Error;
                 }
-                self.check_expect(r, &lt);
+                self.note_op(l.span, Op::Range, &lt);
+                self.range_end(r, &lt);
                 Ty::Range(Box::new(lt))
             }
             _ => {
@@ -436,7 +414,8 @@ impl Checker<'_> {
                 }
                 // `xs + ys`: a new list (spec 2.2).
                 if op == Add && matches!(self.inf.resolve(&lt), Ty::List(_)) {
-                    self.check_expect(r, &lt);
+                    let hint = self.beside(&lt);
+                    self.check_expect(r, &hint);
                     return lt;
                 }
                 if op == Add && matches!(self.inf.resolve(&lt), Ty::Prim(Prim::String)) {
@@ -454,10 +433,14 @@ impl Checker<'_> {
                     self.value(r, None);
                     return Ty::Error;
                 }
+                if int_only {
+                    self.note_op(l.span, Op::Bits(op.as_str()), &lt);
+                }
+                self.note_product(op, l, r);
                 if self.fraction_for_number(&lt, r) {
                     return lt;
                 }
-                self.right_operand(op, r, lt)
+                self.right_operand(op, l, r, lt)
             }
         }
     }

@@ -139,12 +139,17 @@ impl Checker<'_> {
                 self.error(span, Code::TypeMismatch, format!("a tensor's items have no range, so `Tensor<{shown}>` is not a type: arithmetic on items would leave it. Use `Tensor<Int>` (spec 14.33)"));
                 continue;
             }
+            if matches!(item, Ty::Prim(Prim::Places(..))) {
+                self.error(span, Code::TypeMismatch, format!("a tensor of fixed places, `Tensor<{shown}>`, is not built yet: its items would not be rounded. Use `Tensor<Decimal>`, and convert each number with `Decimal(x)` (spec 14.33)"));
+                continue;
+            }
             self.error(span, Code::TypeMismatch, format!("a tensor holds numbers or `Bool`s, so `Tensor<{shown}>` is not a type: its item type is a number type (`T: Number`) or `Bool` (spec 14.33)"));
         }
     }
 
     /// The item types of the tensors in `t` that are neither numbers nor
-    /// `Bool`, or numbers with a range: arithmetic would leave it.
+    /// `Bool`, numbers with a range, which arithmetic would leave, or
+    /// ones with fixed places, which it would not round.
     fn tensors_in(&self, t: &Ty, def: DefId, out: &mut Vec<(Span, Ty)>) {
         match t {
             Ty::Adt(d, args) => {
@@ -153,7 +158,7 @@ impl Checker<'_> {
                 {
                     let item = self.inf.resolve(item);
                     let fine = match &item {
-                        Ty::Prim(Prim::Ranged(..)) => false,
+                        Ty::Prim(Prim::Ranged(..) | Prim::Places(..)) => false,
                         Ty::Prim(p) => p.is_numeric() || *p == Prim::Bool,
                         Ty::Param(_) | Ty::Var(_) | Ty::Error | Ty::Never => true,
                         _ => false,

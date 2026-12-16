@@ -84,7 +84,7 @@ fn type_mismatches() {
         (
             "fn main() {\n  const a: Int = 1\n  const b: Float = a\n}",
             &[
-                "3: there are no implicit number conversions: expected `Float`, found `Int`; convert with `Float(…)`",
+                "3: expected a `Float`, and `a` is an `Int`: a value keeps its number type, or an exact total could turn into an inexact float unseen. Convert it where that is meant: `Float(a)` (spec 2.1)",
             ],
         ),
         (

@@ -474,16 +474,6 @@ impl<'a> Checker<'a> {
         &self.res.defs[def].name
     }
 
-    /// Checks `e` against `expected`, reporting a clear mismatch.
-    pub(crate) fn check_expect(&mut self, e: &Expr, expected: &Ty) -> Ty {
-        let actual = self.value(e, Some(expected));
-        let fits = self.fits(&actual, expected, crate::fits::Flow::Value(e));
-        if !fits {
-            self.mismatch(e, expected, &actual);
-        }
-        actual
-    }
-
     /// Maps a type's generic parameters to the arguments of `ty`.
     pub(crate) fn subst_of(&self, def: DefId, args: &[Ty]) -> HashMap<DefId, Ty> {
         let generics = match self.types.get(&def) {

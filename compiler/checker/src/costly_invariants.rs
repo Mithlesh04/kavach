@@ -53,7 +53,8 @@ impl Checker<'_> {
                 | ExprKind::TupleField { base, .. } => base,
                 _ => return,
             };
-            if let Some(Ty::Adt(def, _)) = self.type_at(base.span).map(|t| self.inf.resolve(&t))
+            if let Some(Ty::Adt(def, _)) =
+                self.type_at(base.type_span()).map(|t| self.inf.resolve(&t))
                 && self.costly_invariants.contains(&def)
             {
                 let name = self.def_name(def).to_string();

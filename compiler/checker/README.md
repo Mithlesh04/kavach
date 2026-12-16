@@ -4,7 +4,7 @@ Checks types and the rules that need them (spec chapters 2–7), on one parsed a
 
 | Rule | Example message |
 |---|---|
-| Types match; no implicit number conversions (2.1) | there are no implicit number conversions: expected `Float`, found `Int`; convert with `Float(…)` |
+| Types match; no implicit number conversions (2.1) | expected a `Float`, and `n` is an `Int`: a value keeps its number type … Convert it where that is meant: `Float(n)` |
 | No null (2.7) | `Int` can't hold `none`: write `Int?` for a value that may be missing |
 | Records use named arguments and every field (2.4) | missing field `email` for `User` |
 | Interfaces are explicit (2.8) | `User` does not implement `Describe`: write `type User: Describe` or `extend User: Describe` |
@@ -24,7 +24,7 @@ Capabilities, agents and `ask` (spec chapter 8) and GPU code (chapter 15) are ch
 
 ## How it works
 
-Hindley–Milner-style inference with unification. A number literal starts as an unknown type that may only become a number (`0.1` only a `Float` or `Decimal`), so context decides its type (spec 1.7). A call to a function with `! E` has type `Result(T, E)`, which only `try`, `catch`, `match` and `example` accept. Anywhere else, it is reported as an unhandled error.
+Hindley–Milner-style inference with unification. A number literal starts as an unknown type that may only become a number (`0.1` only a `Float` or `Decimal`), so context decides its type (spec 1.7), up to the end of the statement it is in (`src/own_numbers.rs`). A whole number is taken as a float only by its place (`src/written_whole.rs`), never through an unknown type. A call to a function with `! E` has type `Result(T, E)`, which only `try`, `catch`, `match` and `example` accept. Anywhere else, it is reported as an unhandled error.
 
 ## Files
 
@@ -40,6 +40,9 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/common_type.rs` | The one type a list literal's items or a dict literal's values have together when none is written (spec 2.7, 2.9, decision 0278) |
 | `src/mixed_literals.rs` | The help line that writes the type of a list or dict literal with values of different types (spec 2.6) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |
+| `src/number_advice.rs` | The line such a message says to write: conversions go on the numbers that are divided, never around the division (decision 0268) |
+| `src/number_later.rs` | What such a message can say only once the file is checked: a `Decimal` in the same expression, or a division inside the function called (decision 0268) |
+| `src/number_mismatch.rs` | Two number types that don't mix: which is which, why, and the line to write; a `let` or `const` whose number type is missing (spec 1.7, 2.1, decision 0268) |
 | `src/text_views.rs` | `StrView` methods, a `StrView` given to a `TextBuilder` (whose methods are in the catalog), `s.view()`, and text compared with views (spec 2.18) |
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
@@ -56,7 +59,13 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/size_checks.rs` | What is checked about numbers in types: literals that don't fit, values given for other numbers, indexes past a `len`, changing a fixed-length list |
 | `src/size_calls.rs` | `try List<Int, max: 2>(xs)` and the other conversions, `Ring<T, max: n>(…)`, and the numbers code generation needs (`Settled`) |
 | `src/int_numbers.rs` | Whole numbers with numbers in their types (spec 2.1, 2.9, decision 0137): `Int<bits: 24>`, `UInt<bits: 12>`, `Int<range: 1..=65535>` |
+| `src/own_numbers.rs` | A written number takes a type from its own statement: what is open at its end is an `Int` or a `Float` (spec 1.7, decision 0268) |
+| `src/range_values.rs` | A range's value given where an `Int` is expected (spec 2.1, decision 0269) |
 | `src/decimal_places.rs` | `Decimal<digits: 10, places: 2>` (spec 2.1, decision 0137): the type, the conversion `Decimal<…>(x)`, and literals that must fit it as written |
+| `src/written_numbers.rs` | Written numbers whose type is worked out from what is around them (spec 1.7, 2.1): noted while checking, and checked against their type once every type is known, with the operators that type must have |
+| `src/written_division.rs` | `18 / 100` beside a `Decimal` and in generic code: an error, as it could mean 0 or 0.18 (spec 1.8, decision 0268) |
+| `src/written_places.rs` | A constant worked out from literals in a `Decimal<digits: …, places: …>` (spec 2.1): an error when it needs more places than the type has |
+| `src/written_generic.rs` | Written numbers and `**` in generic code (spec 2.9), checked for each type the code is called with |
 | `src/constants.rs` | Whole-number constants worked out exactly (spec 2.1, decision 0041): one that doesn't fit `Int` is a `BigInt` when no type is written |
 | `src/where_bounds.rs` | `where T: Floating` on a method (spec 2.9): a bound the method adds to its type's parameter |
 | `src/drops.rs` | `Drop` (spec 6.1): which types implement it, which values hold one, and that making one needs what its `drop` uses |
@@ -77,6 +86,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/fn_values.rs` | Function values that can fail (spec 3.4, 5.2, decision 0085): a function's errors are part of its type |
 | `src/infinity.rs` | `infinity` (spec 1.7): a `Float`, a `Float32` where one is expected, and never a whole number |
 | `src/inout.rs` | `inout` arguments (spec 3.9, decision 0038): a place the caller could assign to, named nowhere else in the call |
+| `src/inout_types.rs` | What comes back from an `inout` parameter must fit the variable given (spec 3.9) |
 | `src/spawn_parts.rs` | The parts of a spawned call worked out before its task starts (spec 9.1), which the interpreter and lowering both read |
 | `src/growing_calls.rs` | Generic calls whose types grow (spec 2.9): a call that gives `[T]` for `T` and comes back to its caller is refused, as its copies would never end |
 | `src/iface_bounds.rs` | Interface bounds (spec 2.9) at a call, where a generic type is made, and where it is written with its arguments: met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
@@ -84,6 +94,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/construct.rs` | Making records and variants: named arguments, type arguments, number bounds (spec 2.4) |
 | `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2), so never a part of `self` (2.5) or a value nothing keeps |
 | `src/numbers.rs` | Number bounds: `T: Number` and `T: Floating`, `T(x)`, literals of type `T`, and the check that each call and value gives a number type (spec 2.9) |
+| `src/written_whole.rs` | A whole number written alone taken as a float where one goes, and the check that the float holds it exactly (spec 2.1, decision 0268) |
 | `src/methods.rs` | Method calls: a type's own, built-ins, `.timeout(d)`, and fields holding functions (spec 3.4) |
 | `src/lost_changes.rs`, `lost_changes/` | A copy taken out of a list, dict or field, changed and never read again (spec 6.1): a warning; `written.rs` writes code for messages |
 | `src/what_to_write.rs` | What to write instead, at the end of a message, with the program's own names (spec 13.6): `String(c)` for a `Char` given as text, `sort_by` for a comparing function |
@@ -159,6 +170,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/always_panics/lets.rs` | A `let` whose value is known where it is read (spec 1.8) |
 | `src/always_panics/walk.rs` | The walk that finds them: what is known at each place, and nothing of what a test asks about in the code it decides about (spec 7.7) |
 | `src/always_panics/lists.rs` | Lists whose length is known: an index or a position outside one, an item added to a full one (spec 1.8, 2.2) |
+| `src/always_panics/lost_fractions.rs` | Warnings about a fraction a division loses before it is used: `Float(a / b)`, and `net * (vat / 100)` in a `Decimal` with places (spec 1.8) |
 | `src/always_panics/texts.rs` | Known text: too long for its `String<max: n>`, or indexed past its end (spec 2.1, 2.19) |
 | `src/always_panics/makes.rs` | Records made or changed with known fields that break an `invariant`, which the interpreter works out (spec 7.3, 7.7) |
 | `src/always_panics/powers.rs` | A unary `-`, `**` or a shift of known values that always panics, as `-low` with `low: Int8 = -128` or `1 << 64` (spec 1.8) |

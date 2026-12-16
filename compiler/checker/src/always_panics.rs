@@ -150,6 +150,7 @@ mod contracts;
 pub(crate) mod help;
 mod lets;
 mod lists;
+mod lost_fractions;
 mod makes;
 mod numbers;
 mod powers;
@@ -159,17 +160,18 @@ mod texts;
 mod walk;
 
 use help::Written;
-pub use help::widened;
 pub use makes::{KnownCheck, KnownMake};
+pub(crate) use numbers::{compare as compare_exact, parse as exact};
 pub use std_contracts::KnownCall;
+pub use {contracts::results, help::widened};
 
 impl Known<'_, '_> {
     /// The value of `e` when the compiler knows it: whole-number literals
-    /// and known `const`s, joined by `+ - *` and a minus, and converted to
+    /// and known `const`s, joined by `+ - * / %` and a minus, and converted to
     /// a whole-number type they fit (`Int8(i)`).
     fn value(&self, e: &Expr) -> Option<BigInt> {
         match &e.kind {
-            ExprKind::Int(n) => Some(BigInt::from(*n)),
+            ExprKind::Int(n) => (!self.is_float(e)).then(|| BigInt::from(*n)),
             ExprKind::Name(id) => {
                 let d = self.checker.res.uses.get(&id.span.start)?;
                 let known = self.consts.get(d).or_else(|| self.lets.get(d))?;
@@ -183,6 +185,14 @@ impl Known<'_, '_> {
                     BinaryOp::Add => a + b,
                     BinaryOp::Sub => a - b,
                     BinaryOp::Mul => a * b,
+                    // Only as whole numbers: `18 / 100` may be a fraction.
+                    BinaryOp::Div | BinaryOp::Rem
+                        if b.sign() == Sign::NoSign || self.whole(e).is_none() =>
+                    {
+                        return None;
+                    }
+                    BinaryOp::Div => a / b,
+                    BinaryOp::Rem => a % b,
                     _ => return None,
                 })
             }

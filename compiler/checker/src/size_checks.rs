@@ -233,6 +233,7 @@ impl Checker<'_> {
     /// `Bytes([2]) < Bytes([1, 9])` compares two `Bytes`, and `xs + ys`
     /// is a new list with no limit (spec 2.2).
     pub(crate) fn plain_value(&mut self, e: &Expr) -> Ty {
+        self.note_beside(e);
         let t = self.value(e, None);
         self.inf.shallow(&t)
     }
@@ -297,18 +298,21 @@ impl Checker<'_> {
 
     /// The type of a variable with no written type, from its value's: a
     /// `let`, which may change, takes it without the collection's own
-    /// number (`let out = Bytes([])` may grow); a `const` keeps it, and a
-    /// number literal in it keeps its own type, which no later use
-    /// decides: `const rate = 1.5` is a `Float` (spec 1.7).
-    pub(crate) fn let_type(&mut self, actual: Ty, mutable: bool) -> Ty {
+    /// number (`let out = Bytes([])` may grow); a `const` keeps it. A
+    /// number literal in either keeps its own type, which no later use
+    /// decides: `let rate = 1.5` is a `Float` (spec 1.7, decision 0268).
+    pub(crate) fn let_type(
+        &mut self,
+        (pattern, value): (&Pattern, &Expr),
+        actual: Ty,
+        mutable: bool,
+    ) -> Ty {
+        self.note_untyped(pattern, value, mutable);
+        self.own_number(&actual);
         match (mutable, self.inf.shallow_keep(&actual)) {
             (true, Ty::Sized(..)) => self.inf.shallow(&actual),
-            (true, _) => actual,
-            (false, _) => {
-                let gpu = self.current_fn.is_some_and(|d| self.gpu_fns.contains(&d));
-                self.settle_literals(&actual, gpu);
-                actual
-            }
+            // Known from here on: what it holds isn't worked out later.
+            _ => self.inf.resolve_keep(&actual),
         }
     }
 }

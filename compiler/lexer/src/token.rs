@@ -39,8 +39,8 @@ pub enum TokenKind {
     Keyword(Keyword),
     /// An integer literal, with `_` separators removed.
     Int(u64),
-    /// A whole-number literal too big for 64 bits: a `BigInt` (spec 2.1).
-    /// Its digits are read from the source.
+    /// A whole-number literal too big for 64 bits, in any base: its place
+    /// says its type (spec 2.1). Its digits are read from the source.
     BigInt,
     /// A literal with a `.` or an exponent. Its text is kept as written,
     /// because context decides whether it is a `Float` or a `Decimal` (spec 1.7).

@@ -36,6 +36,7 @@ assert!(parsed.errors.is_empty());
 | `tests/expressions.rs`, `tests/declarations.rs` | Source → expected tree, printed as S-expressions |
 | `tests/syntax_errors.rs` | Error messages, lines, and recovery |
 | `tests/spec_sync.rs` | Every conformance test and example parses as expected; 3,000 random inputs never crash it |
+| `tests/spans.rs` | No two expressions of a program share the place their checked types are kept by |
 | `tests/common/mod.rs` | Trees printed as short S-expressions, `(+ 1 (* 2 3))`, so a test compares a whole tree in one line |
 
 ## Design notes

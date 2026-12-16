@@ -110,12 +110,10 @@ impl Checker<'_> {
             return ParamConv::Same;
         }
         // A number literal is an `Int` or a `Float` (spec 1.7).
-        if let Ty::Var(v) = self.inf.shallow(&t) {
-            match self.inf.kind(v) {
-                crate::infer::VarKind::IntLiteral => self.inf.unify(&t, &Ty::Prim(Prim::Int)),
-                crate::infer::VarKind::FloatLiteral => self.inf.unify(&t, &Ty::Prim(Prim::Float)),
-                crate::infer::VarKind::Any => false,
-            };
+        if let Ty::Var(v) = self.inf.shallow(&t)
+            && let Some(p) = self.inf.kind(v).own()
+        {
+            self.inf.unify(&t, &Ty::Prim(p));
         }
         let t = self.inf.resolve(&t);
         let p = self.inf.resolve(p);

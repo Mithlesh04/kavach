@@ -87,7 +87,7 @@ impl Checker<'_> {
     /// `Decimal` for `Decimal`. `std.collections.stats` writes the result
     /// as a type parameter, which this settles from what `f` gives.
     pub(crate) fn settle_stats(&mut self, name: &str, sig: &FnSig, args: &[Arg], ret: &Ty) {
-        if !matches!(name, "mean" | "median") {
+        if !matches!(name, "mean" | "median" | "sum") {
             return;
         }
         let Some(span) = sig.def.and_then(|d| self.res.defs[d].span) else {
@@ -105,10 +105,17 @@ impl Checker<'_> {
         let Some(arg) = args.first() else {
             return;
         };
-        let Some(Ty::Fn(_, gives, _)) = self.type_at(arg.value.span).map(|t| self.inf.resolve(&t))
+        let Some(Ty::Fn(_, gives, _)) = self
+            .type_at(arg.value.type_span())
+            .map(|t| self.inf.resolve(&t))
         else {
             return;
         };
+        if name == "sum" {
+            let total = self.total_type(*gives);
+            self.inf.unify(ret, &total);
+            return;
+        }
         let result = match self.inf.resolve(&gives) {
             Ty::Prim(p @ (Prim::Float32 | Prim::Decimal)) => Ty::Prim(p),
             // A generic number: the call's own type arguments say.
@@ -116,6 +123,17 @@ impl Checker<'_> {
             _ => Ty::Prim(Prim::Float),
         };
         self.inf.unify(ret, &Ty::Optional(Box::new(result)));
+    }
+
+    /// The type of a sum of numbers of type `t` (spec 14.2): an `Int` for
+    /// whole numbers with limits that an `Int` holds, as a total may pass
+    /// the limits of each; any other number's own.
+    pub(crate) fn total_type(&self, t: Ty) -> Ty {
+        match self.inf.resolve(&t) {
+            Ty::Result(ok, err) => Ty::Result(Box::new(self.total_type(*ok)), err),
+            Ty::Prim(p) if p.is_int() && within_int(p) => Ty::Prim(Prim::Int),
+            _ => t,
+        }
     }
 
     /// `xs.sum(f)` adds each item's number (spec 14.2): what `f` gives
@@ -194,4 +212,10 @@ impl Checker<'_> {
         }
         !new_is_std
     }
+}
+
+/// Whether every value of whole-number type `p` is an `Int`.
+fn within_int(p: Prim) -> bool {
+    let fits = |n: i128| i64::try_from(n).is_ok();
+    (p.int_range()).is_some_and(|(lo, hi)| fits(lo) && fits(hi))
 }

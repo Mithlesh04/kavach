@@ -298,11 +298,7 @@ impl VisitMut for Calls<'_> {
         // `x[k] = v` is `x = x.index_set(k, v)`, and `x[#k] = v` is
         // `x = x.index_set(x.len() - k, v)`.
         let span = Span::new(target.span.start as usize, value.span.end as usize);
-        if let Some(t) = self
-            .checked
-            .expr_types
-            .get(&(base.span.start, base.span.end))
-        {
+        if let Some(t) = self.checked.expr_types.get(&base.type_key()) {
             self.made.insert(key(span), t.clone());
         }
         let old = std::mem::replace(
@@ -350,7 +346,7 @@ impl Calls<'_> {
     /// program's own type becomes `base.index_set(key, ·)`. `value` is
     /// the place's value when written out, `ty` its type otherwise.
     fn tuple_places(&mut self, target: &mut Expr, value: Option<&Expr>, ty: Option<Ty>) {
-        let ty = (value.and_then(|v| self.checked.expr_types.get(&key(v.span)).cloned())).or(ty);
+        let ty = (value.and_then(|v| self.checked.expr_types.get(&v.type_key()).cloned())).or(ty);
         match &mut target.kind {
             ExprKind::Tuple(places) => {
                 let n = places.len();

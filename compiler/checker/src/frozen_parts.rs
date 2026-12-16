@@ -30,7 +30,7 @@ impl Checker<'_> {
         if !self.frozen.used {
             return part;
         }
-        match self.type_at(base.span) {
+        match self.type_at(base.type_span()) {
             Some(t) if self.deep_frozen(&t) => self.frozen_part(part),
             _ => part,
         }
@@ -44,7 +44,7 @@ impl Checker<'_> {
         if !self.frozen.used || matches!(name, "freeze" | "unfreeze") {
             return t;
         }
-        let recv = match self.type_at(base.span) {
+        let recv = match self.type_at(base.type_span()) {
             Some(r) if self.deep_frozen(&r) => self.inf.resolve(&r),
             _ => return t,
         };
@@ -116,7 +116,7 @@ impl Checker<'_> {
     /// Whether `base`, a method's receiver already checked, is frozen
     /// all the way down.
     pub(crate) fn frozen_receiver(&self, base: &Expr) -> bool {
-        self.frozen.used && (self.type_at(base.span)).is_some_and(|t| self.deep_frozen(&t))
+        self.frozen.used && (self.type_at(base.type_span())).is_some_and(|t| self.deep_frozen(&t))
     }
 
     /// The parameters `params` of built-in method `name` of `base`: a

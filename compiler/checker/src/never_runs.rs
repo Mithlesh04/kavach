@@ -9,6 +9,7 @@
 //! code that can run.
 
 use crate::checker::Checker;
+use crate::number_mismatch::Kind;
 use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file, walk_stmt};
@@ -22,24 +23,34 @@ impl Checker<'_> {
         for item in &file.items {
             inout_fns(item, &mut inout);
         }
-        let whole = (self.locals.iter())
-            .filter(|(_, t)| match self.inf.resolve(t) {
-                Ty::Prim(p) => p.is_int(),
-                _ => false,
-            })
-            .map(|(def, _)| *def)
-            .collect();
         let mut found = NeverRuns {
             res: self.res,
-            whole,
             inout,
             found: Vec::new(),
             seen: HashSet::new(),
+            wholes: (self.locals.iter())
+                .filter(|(_, t)| whole(&self.defaulted(t)))
+                .map(|(d, _)| *d)
+                .collect(),
+            whole_values: (self.expr_types.iter())
+                .filter(|(_, t)| whole(&self.defaulted(t)))
+                .map(|(s, _)| (s.start, s.end))
+                .collect(),
         };
         walk_file(&mut found, &mut file.clone());
         for (span, code, message) in found.found {
             self.warn(span, code, &message);
         }
+    }
+}
+
+/// Whether nothing lies between two neighbours of type `t`, as of whole
+/// numbers and characters: a `T` in generic code may be a `Decimal`.
+fn whole(t: &Ty) -> bool {
+    match t {
+        Ty::Prim(p) => crate::number_mismatch::kind(*p) == Kind::Whole,
+        Ty::Optional(t) => whole(t),
+        _ => false,
     }
 }
 
@@ -62,20 +73,26 @@ fn inout_fns(item: &Item, out: &mut HashSet<String>) {
 
 struct NeverRuns<'r> {
     res: &'r Resolution,
-    /// The variables that hold a whole number: `n > 10` is `n >= 11`.
-    whole: HashSet<DefId>,
     inout: HashSet<String>,
     /// Each warning: where, its code and what it says.
     found: Vec<(Span, Code, String)>,
     /// Conditions already reported, as a chain's later `if`s are visited
     /// again on their own.
     seen: HashSet<u32>,
+    /// The variables that hold whole numbers: `x < 6` means `x <= 5` only
+    /// for one of these.
+    wholes: HashSet<DefId>,
+    /// The expressions that give whole numbers or characters, by span.
+    whole_values: HashSet<(u32, u32)>,
 }
 
 impl VisitMut for NeverRuns<'_> {
     fn expr(&mut self, e: &mut Expr) {
         match &e.kind {
-            ExprKind::Match { arms, .. } => self.arms(arms),
+            ExprKind::Match { scrutinee, arms } => {
+                let at = (scrutinee.span.start, scrutinee.span.end);
+                self.arms(arms, self.whole_values.contains(&at));
+            }
             ExprKind::If { .. } => self.chain(e),
             _ => {}
         }
@@ -98,20 +115,21 @@ impl VisitMut for NeverRuns<'_> {
 }
 
 /// What an unguarded arm's pattern matches, to compare arms: everything,
-/// every value of a variant, one value, a range's, its last value in, or
-/// what a pattern with others inside it does.
+/// every value of a variant, one value, a range's, with whether its last
+/// value is in, or what a pattern with others inside it does.
 #[derive(PartialEq)]
 enum Covers {
     All,
     Variant(String),
     Value(String),
-    Range(i128, i128),
+    Range(i128, i128, bool),
     Shape(String),
 }
 
-/// The first and last whole numbers, or characters' code points, that
-/// `p`, a literal or a range, matches.
-fn span_of(p: &Pattern) -> Option<(i128, i128)> {
+/// The first and last whole numbers, or characters' code points, of `p`, a
+/// literal or a range, and whether it matches the last. In `whole`
+/// numbers `9..10` is the 9 alone; in others it is all from 9 up to 10.
+fn span_of(p: &Pattern, whole: bool) -> Option<(i128, i128, bool)> {
     fn at(e: &Expr) -> Option<i128> {
         Some(match &e.kind {
             ExprKind::Int(v) => i128::from(*v),
@@ -121,16 +139,19 @@ fn span_of(p: &Pattern) -> Option<(i128, i128)> {
         })
     }
     match &p.kind {
-        PatternKind::Literal(e) => at(e).map(|n| (n, n)),
+        PatternKind::Literal(e) => at(e).map(|n| (n, n, true)),
         PatternKind::Range { lo, hi, inclusive } => {
             let (lo, hi) = (at(lo)?, at(hi)?);
-            Some((lo, if *inclusive { hi } else { hi - 1 }))
+            Some(match whole && !inclusive {
+                true => (lo, hi - 1, true),
+                false => (lo, hi, *inclusive),
+            })
         }
         _ => None,
     }
 }
 
-fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
+fn covers(res: &Resolution, p: &Pattern, whole: bool) -> Option<Covers> {
     let catch_all = |p: &Pattern| matches!(p.kind, PatternKind::Wildcard | PatternKind::Binding(_));
     Some(match &p.kind {
         PatternKind::Wildcard | PatternKind::Binding(_) => Covers::All,
@@ -148,8 +169,8 @@ fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
         PatternKind::Literal(e) => Covers::Value(literal(e)?),
         PatternKind::None => Covers::Value("none".into()),
         PatternKind::Range { .. } => {
-            let (lo, hi) = span_of(p)?;
-            Covers::Range(lo, hi)
+            let (lo, hi, last) = span_of(p, whole)?;
+            Covers::Range(lo, hi, last)
         }
         _ => return None,
     })
@@ -165,8 +186,9 @@ fn shape(res: &Resolution, p: &Pattern) -> Option<String> {
         PatternKind::None => "none".to_string(),
         PatternKind::Literal(e) => literal(e)?,
         PatternKind::Range { .. } => {
-            let (lo, hi) = span_of(p)?;
-            format!("{lo}..={hi}")
+            // What lies between two neighbours isn't known here.
+            let (lo, hi, last) = span_of(p, false)?;
+            format!("{lo}..{}{hi}", if last { "=" } else { "" })
         }
         PatternKind::Tuple(items) => {
             let items: Option<Vec<String>> = items.iter().map(|i| shape(res, i)).collect();
@@ -235,7 +257,8 @@ fn record(res: &Resolution, p: &Pattern) -> bool {
 }
 
 impl NeverRuns<'_> {
-    fn arms(&mut self, arms: &[MatchArm]) {
+    /// The arms of a `match` on a value that is `whole`.
+    fn arms(&mut self, arms: &[MatchArm], whole: bool) {
         let mut before: Vec<Covers> = Vec::new();
         for arm in arms {
             let hidden = before.iter().find_map(|b| match b {
@@ -250,11 +273,13 @@ impl NeverRuns<'_> {
                         "an arm above it matches every value of that {what} first"
                     ))
                 }
-                b if covers(self.res, &arm.pattern).as_ref() == Some(b) => {
+                b if covers(self.res, &arm.pattern, whole).as_ref() == Some(b) => {
                     Some("an arm above it has the same pattern".to_string())
                 }
-                Covers::Range(lo, hi)
-                    if span_of(&arm.pattern).is_some_and(|(a, b)| *lo <= a && b <= *hi) =>
+                Covers::Range(lo, hi, last)
+                    if span_of(&arm.pattern, whole).is_some_and(|(a, b, end)| {
+                        *lo <= a && (b < *hi || b == *hi && (*last || !end))
+                    }) =>
                 {
                     Some("a range in an arm above it holds every value it matches".to_string())
                 }
@@ -268,7 +293,7 @@ impl NeverRuns<'_> {
                 ));
             }
             if arm.guard.is_none() {
-                before.extend(covers(self.res, &arm.pattern));
+                before.extend(covers(self.res, &arm.pattern, whole));
             }
         }
     }

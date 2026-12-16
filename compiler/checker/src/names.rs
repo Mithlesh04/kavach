@@ -175,10 +175,16 @@ impl Checker<'_> {
         }
         // A function used as a value may be called later.
         self.note_fn(def, id.span);
-        for (g, _) in &sig.generics {
-            let fresh = self.fresh();
-            subst.insert(*g, fresh);
+        // Its bounds, as at a call of it: `prices.map(with_tax)`.
+        for (g, bounds) in &sig.generics {
+            let t = self.fresh();
+            self.check_number_bound(*g, &t, id.span);
+            self.iface_bounds(bounds, &t, id.span);
+            subst.insert(*g, t);
         }
+        let mut args: Vec<_> = subst.iter().map(|(g, t)| (*g, t.clone())).collect();
+        args.sort_by_key(|(g, _)| *g);
+        (self.sizes.written.calls).push((self.current_fn, def, args, id.span));
         let params = (sig.params.iter())
             .map(|p| self.inf.subst(&p.ty, &subst))
             .collect();
@@ -202,6 +208,9 @@ impl Checker<'_> {
         self.method_calls.insert(name.span.start, own);
         self.check_method_access(def, &sig, name);
         let (_, subst) = self.instance(def);
+        for (g, t) in &subst {
+            self.check_type_bounds(*g, t, name.span);
+        }
         Some(self.function_value(own, &sig, subst, name))
     }
 
@@ -210,5 +219,21 @@ impl Checker<'_> {
             Shape::Record(fields) => fields.iter().find(|f| f.name == name).map(|f| f.ty.clone()),
             _ => None,
         }
+    }
+}
+
+impl Checker<'_> {
+    /// A variant written without its union's name: always an error, which
+    /// says what to write (decision 0070).
+    pub(crate) fn bare_variant(&mut self, id: &Ident, of: kavach_resolver::DefId) {
+        let union = self.def_name(of).to_string();
+        self.error(
+            id.span,
+            Code::Variant,
+            format!(
+                "`{}` is a variant of `{union}`: write `{union}.{}` (decision 0070)",
+                id.name, id.name
+            ),
+        );
     }
 }

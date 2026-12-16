@@ -28,11 +28,11 @@ impl Checker<'_> {
             PatternKind::Literal(_) | PatternKind::Range { .. } | PatternKind::None
                 if self.unsure(p) => {}
             PatternKind::Literal(e) => {
-                self.check_expect(e, ty);
+                self.check_exactly(e, ty);
             }
             PatternKind::Range { lo, hi, .. } => {
-                self.check_expect(lo, ty);
-                self.check_expect(hi, ty);
+                self.check_exactly(lo, ty);
+                self.check_exactly(hi, ty);
             }
             PatternKind::Tuple(items) => {
                 // On an optional, it matches a present tuple (spec 4.3).

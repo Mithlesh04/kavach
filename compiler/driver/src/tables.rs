@@ -42,8 +42,6 @@ impl VisitMut for Calls<'_> {
         let (it, read) = (Span::new(end + 1, s), Span::new(end, s));
         self.made.insert(key(it), row.clone());
         self.made.insert(key(read), field.clone());
-        self.made
-            .insert(key(index.span), Ty::Fn(vec![row], Box::new(field), None));
         let value = Expr {
             kind: ExprKind::Field {
                 base: Box::new(Expr {
@@ -59,6 +57,8 @@ impl VisitMut for Calls<'_> {
             kind: ExprKind::DotLambda(Box::new(value)),
             span: index.span,
         };
+        let makes = Ty::Fn(vec![row], Box::new(field), None);
+        self.made.insert(lambda.type_key(), makes);
         let at = base.span.end as usize;
         let callee = Expr {
             kind: ExprKind::Field {

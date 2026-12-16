@@ -105,6 +105,8 @@ pub struct Compiled {
     pub big_constants: HashMap<(u32, u32), String>,
     /// Float constants rounded once from their exact value (decision 0043).
     pub float_constants: HashMap<(u32, u32), f64>,
+    /// Constants that fit their type though a step of them doesn't.
+    pub fitted_constants: HashMap<(u32, u32), (Prim, String)>,
     /// The `map` calls that may run on the GPU (spec 15.2), by span.
     pub gpu_maps: std::collections::HashSet<(u32, u32)>,
     /// Each `gpu.pipeline(v, f)` call's vertex and fragment fns, by span
@@ -433,6 +435,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         param_literals: checked.param_literals,
         big_constants: checked.big_constants,
         float_constants: checked.float_constants,
+        fitted_constants: checked.fitted_constants,
         gpu_maps: checked.gpu_maps,
         gpu_pipelines: checked.gpu_pipelines,
         spawn_parts: checked.spawn_parts,

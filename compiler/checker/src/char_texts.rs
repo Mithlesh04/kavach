@@ -8,6 +8,7 @@
 //! place (`as_chars`), so no later stage sees the text.
 
 use crate::checker::Checker;
+use crate::number_mismatch::Beside;
 use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::*;
@@ -49,10 +50,9 @@ impl Checker<'_> {
     /// `left op right` with text `left`: `right`, read with `left`'s type
     /// `t`, and the type the two compare as. `"a" <= c` compares `Char`s
     /// when `c` is one.
-    pub(crate) fn read_beside(&mut self, left: &Expr, right: &Expr, t: &Ty) -> Ty {
+    pub(crate) fn read_beside(&mut self, l: Beside, left: &Expr, right: &Expr, t: &Ty) -> Ty {
         if one_char(left).is_none() || self.inf.shallow(t) != Ty::Prim(Prim::String) {
-            self.expect_read(right, t);
-            return t.clone();
+            return self.expect_read(l, right, t);
         }
         let found = self.value(right, Some(t));
         if self.inf.shallow(&found) == CHAR {

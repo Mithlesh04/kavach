@@ -122,6 +122,7 @@ impl Checker<'_> {
         subst: &HashMap<DefId, Ty>,
         span: Span,
     ) {
+        self.note_operator_use(owner, name, subst, span);
         let Some(bounds) = self.wheres.get(&(owner, name.to_string())).cloned() else {
             return;
         };
@@ -148,16 +149,20 @@ impl Checker<'_> {
     /// Whether a `where` bound noted at a call is met: an error if not.
     fn where_check(&mut self, check: (DefId, Bound, Ty, Span, String)) {
         let (param, bound, t, span, method) = check;
+        let rounds = match bound {
+            Bound::Op(m) => crate::op_bounds::rounds(m),
+            _ => true,
+        };
+        if rounds && matches!(self.inf.resolve(&t), Ty::Prim(Prim::Places(..))) {
+            let why = self.not_a_number(param, &t);
+            return self.error(span, Code::TypeMismatch, why);
+        }
         if let Bound::Op(m) = bound {
             // A literal with no type of its own is an `Int` or a `Float`.
-            if let Ty::Var(v) = self.inf.resolve(&t) {
-                match self.inf.kind(v) {
-                    crate::infer::VarKind::IntLiteral => self.inf.unify(&t, &Ty::Prim(Prim::Int)),
-                    crate::infer::VarKind::FloatLiteral => {
-                        self.inf.unify(&t, &Ty::Prim(Prim::Float))
-                    }
-                    _ => true,
-                };
+            if let Ty::Var(v) = self.inf.resolve(&t)
+                && let Some(p) = self.inf.kind(v).own()
+            {
+                self.inf.unify(&t, &Ty::Prim(p));
             }
             if self.has_operator(&t, m) == Some(false) {
                 let (name, shown) = (self.res.defs[param].name.clone(), self.show(&t));
@@ -171,14 +176,14 @@ impl Checker<'_> {
         }
         let floating = bound == Bound::Floating;
         let mut t = self.inf.resolve(&t);
-        // A whole literal is not a float (spec 2.1).
+        // A whole number given for a `T` is an `Int` (spec 2.1).
         if let Ty::Var(v) = t
             && floating
-            && self.inf.kind(v) == crate::infer::VarKind::IntLiteral
+            && self.inf.kind(v).is_whole()
         {
             let name = &self.res.defs[param].name;
             let message = format!(
-                "`{method}` needs `{name}: Floating`, and a whole-number literal is not a float: write it with a point, as `1.0` (spec 2.1)"
+                "`{method}` needs `{name}: Floating`, and a whole number given for it is an `Int`: write it with a point, as `1.0` (spec 2.1)"
             );
             return self.error(span, Code::TypeMismatch, message);
         }

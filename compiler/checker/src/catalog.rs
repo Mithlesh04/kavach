@@ -145,7 +145,10 @@ impl Checker<'_> {
         let params = (b.named.iter())
             .map(|(n, t, default)| (n.to_string(), ty(t), *default))
             .collect();
-        Some((params, ty(&b.ret)))
+        let ret = ty(&b.ret);
+        // `math.sqrt(4)`: its `F` can only be a float (spec 2.1, 14.5).
+        self.sizes.takes_floats = b.fresh.contains('F');
+        Some((params, ret))
     }
 
     /// The functions of standard library module `module` (`math`) in the

@@ -64,6 +64,10 @@ impl Checker<'_> {
         let mut misnamed = false;
         self.secret_flow.checked.insert((span.start, span.end));
         let callee = std::mem::take(&mut self.frozen.callee);
+        let two_way = std::mem::take(&mut self.sizes.two_way);
+        let takes_floats = std::mem::take(&mut self.sizes.takes_floats);
+        let base = self.sizes.literal_base.take();
+        let held = self.sizes.made.base.take();
         let mut filled = vec![false; params.len()];
         let mut next = 0;
         // A built-in method passes on the errors of the functions it is
@@ -119,24 +123,43 @@ impl Checker<'_> {
             }
             filled[index] = true;
             let want = &params[index].1;
-            let actual = self.value(&a.value, Some(want));
-            // A `T` given nothing has no type either.
-            let open = self.inf.is_open(want);
-            let actual = match open {
-                true => self.some_value(&a.value, actual, "use"),
-                false => actual,
+            let whole = match takes_floats {
+                true => self.whole_as_float(&a.value, want),
+                false => self.whole_given(&a.value, want),
+            };
+            let actual = match whole {
+                Some(float) => float,
+                None => {
+                    let hint = self.worked_out(want);
+                    let actual = self.value(&a.value, Some(&hint));
+                    // A `T` given nothing has no type either.
+                    match self.inf.is_open(want) {
+                        true => self.some_value(&a.value, actual, "use"),
+                        false => actual,
+                    }
+                }
             };
             self.rethrow = passing.take();
             self.frozen.at = Some((callee, index, a.value.span));
             self.frozen.at_name = crate::frozen::shown(&a.value);
             let fits = self.fits(&actual, want, crate::fits::Flow::Value(&a.value))
+                // An `inout` one comes back, with any `Int` in it.
+                || !two_way.get(index).is_some_and(|w| *w)
+                    && self.range_given(&a.value, &actual, want)
                 || self.number_as_tensor(&a.value, &actual, want)
                 || self.c_utf16(callee, &actual, want)
                 || what == POSITION && self.range_as_places(&a.value, &actual, want);
             self.frozen.at = None;
             if !fits && !(what == POSITION && self.not_a_position(&a.value, &actual, want)) {
                 let before = self.errors.len();
-                self.mismatch(&a.value, want, &actual);
+                let back = two_way.get(index) == Some(&true);
+                let told = (self.pointed_base(&base, &a.value, want, &actual))
+                    .or_else(|| self.untyped_holder(held.as_ref()?, &a.value, want, &actual))
+                    .or_else(|| self.range_back(&a.value, want, &actual).filter(|_| back));
+                match told {
+                    Some(message) => self.error(a.value.span, Code::TypeMismatch, message),
+                    None => self.mismatch(&a.value, want, &actual),
+                }
                 unfit.push(before..self.errors.len());
             }
             passing = self.rethrow.take();

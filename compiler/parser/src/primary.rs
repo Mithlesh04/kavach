@@ -10,6 +10,39 @@ use crate::parser::Parser;
 use kavach_ast::{BinaryOp, Code, Expr, ExprKind, LambdaParam, MatchArm, Span, StrPart};
 use kavach_lexer::{Keyword, TokenKind};
 
+/// The decimal digits of whole-number literal `text`, which may be hex,
+/// octal or binary.
+fn big_digits(text: &str) -> String {
+    let radix = match text.get(..2) {
+        Some("0x") => 16,
+        Some("0o") => 8,
+        Some("0b") => 2,
+        _ => return text.to_string(),
+    };
+    // Groups of 18 decimal digits, the lowest first.
+    const GROUP: u64 = 1_000_000_000_000_000_000;
+    let mut groups = vec![0u64];
+    for d in text[2..].chars().filter_map(|c| c.to_digit(radix)) {
+        let mut carry = u128::from(d);
+        for g in &mut groups {
+            carry += u128::from(*g) * u128::from(radix);
+            *g = (carry % u128::from(GROUP)) as u64;
+            carry /= u128::from(GROUP);
+        }
+        if carry > 0 {
+            groups.push(carry as u64);
+        }
+    }
+    let mut out = String::new();
+    for g in groups.iter().rev() {
+        match out.is_empty() {
+            true => out = g.to_string(),
+            false => out.push_str(&format!("{g:018}")),
+        }
+    }
+    out
+}
+
 impl Parser<'_> {
     pub(crate) fn primary(&mut self) -> Expr {
         let start = self.span();
@@ -24,9 +57,9 @@ impl Parser<'_> {
                 ExprKind::Float(text)
             }
             TokenKind::BigInt => {
-                let text = self.text().replace('_', "");
+                let digits = big_digits(&self.text().replace('_', ""));
                 self.bump();
-                ExprKind::BigInt(text)
+                ExprKind::BigInt(digits)
             }
             TokenKind::Char(c) => {
                 self.bump();

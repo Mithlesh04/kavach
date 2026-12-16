@@ -34,7 +34,7 @@ impl VisitMut for States<'_> {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return;
         };
-        let frame = match self.c.expr_types.get(&(base.span.start, base.span.end)) {
+        let frame = match self.c.expr_types.get(&base.type_key()) {
             Some(Ty::Adt(d, _)) => self.c.resolution.defs[*d].name == "Frame",
             _ => false,
         };

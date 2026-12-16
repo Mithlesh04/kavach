@@ -17,10 +17,10 @@ use kavach_resolver::DefKind;
 use num_bigint::{BigInt, Sign};
 
 /// A known decimal: `mantissa × 10^-scale`, as a `Decimal` holds it.
-pub(super) type Exact = (BigInt, u32);
+pub(crate) type Exact = (BigInt, u32);
 
 /// Number literal `text` as an exact decimal: `99.99` is (9999, 2).
-fn parse(text: &str) -> Option<Exact> {
+pub(crate) fn parse(text: &str) -> Option<Exact> {
     let text = text.replace('_', "");
     let (number, exponent) = match text.split_once(['e', 'E']) {
         Some((n, e)) => (n.to_string(), e.parse::<i64>().ok()?),
@@ -39,8 +39,13 @@ fn ten(n: u32) -> BigInt {
     BigInt::from(10).pow(n)
 }
 
+/// Which of `a` and `b` is larger, exactly.
+pub(crate) fn compare(a: &Exact, b: &Exact) -> std::cmp::Ordering {
+    (&a.0 * ten(b.1)).cmp(&(&b.0 * ten(a.1)))
+}
+
 /// `d` as a `Decimal` prints it: `1.50`, `-3`.
-fn show((m, s): &Exact) -> String {
+pub(super) fn show((m, s): &Exact) -> String {
     let digits = m.magnitude().to_string();
     let sign = if m.sign() == Sign::Minus { "-" } else { "" };
     if *s == 0 {
@@ -124,6 +129,13 @@ impl Known<'_, '_> {
         }
     }
 
+    /// Whether `e` is a float: the 2 of `x * 2` may be one (spec 2.1),
+    /// and then no whole-number rule is about it.
+    pub(super) fn is_float(&self, e: &Expr) -> bool {
+        let ty = self.types.get(&(e.span.start, e.span.end));
+        matches!(ty, Some(Ty::Prim(Prim::Float | Prim::Float32)))
+    }
+
     /// A known float literal kept as written, for `holds`.
     pub(super) fn decimal_literal(&self, e: &Expr) -> Option<Holds> {
         match &e.kind {
@@ -144,12 +156,18 @@ impl Known<'_, '_> {
         if matches!(op, BinaryOp::Div | BinaryOp::Rem) {
             if self.exact(r).is_some_and(|(m, _)| m.sign() == Sign::NoSign) {
                 self.errors.push((e.span, DIVIDE_BY_ZERO.to_string()));
+            } else if op == BinaryOp::Div && p == Prim::BigInt {
+                self.uneven(e, l, r);
             }
             return true;
         }
         let Prim::Places(digits, places) = p else {
             return true;
         };
+        // A step of a constant worked out exactly never runs (2.1).
+        if self.checker.in_fitted(e.span) {
+            return true;
+        }
         let (Some(a), Some(b)) = (self.exact(l), self.exact(r)) else {
             return true;
         };

@@ -56,7 +56,7 @@ impl Checker<'_> {
         for a in args {
             // `(0..n).to_list()` may fail with a `MemoryError`, which
             // nothing has to handle (spec 5.10): its value is what goes.
-            let given = self.type_at(a.value.span).map(|t| match t {
+            let given = self.type_at(a.value.type_span()).map(|t| match t {
                 Ty::Result(ok, _) => *ok,
                 t => t,
             });

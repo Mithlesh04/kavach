@@ -253,7 +253,9 @@ impl Checker<'_> {
         let Some(arg) = args.first() else {
             return;
         };
-        if let Some(Ty::Fn(_, key, _)) = self.type_at(arg.value.span).map(|t| self.inf.resolve(&t))
+        if let Some(Ty::Fn(_, key, _)) = self
+            .type_at(arg.value.type_span())
+            .map(|t| self.inf.resolve(&t))
         {
             let what = format!("`{}`'s key", name.name);
             self.require_order(&key, arg.value.span, &what);

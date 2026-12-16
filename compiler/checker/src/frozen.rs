@@ -9,6 +9,7 @@
 //! functions only read a parameter.
 
 use crate::checker::Checker;
+use crate::number_mismatch::Beside;
 use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -346,7 +347,7 @@ impl Checker<'_> {
         }
         // The outermost first, so the message names the value frozen.
         for (i, part) in chain.iter().enumerate().rev() {
-            let Some(t) = self.type_at(part.span) else {
+            let Some(t) = self.type_at(part.type_span()) else {
                 continue;
             };
             let Ty::Frozen(_, deep, key) = self.inf.shallow_keep(&t) else {
@@ -391,18 +392,34 @@ impl Checker<'_> {
 
     /// `x`, compared with a value of type `t`: reading, so a frozen `x`
     /// fits a plain `t` (spec 2.20).
-    pub(crate) fn expect_read(&mut self, x: &Expr, t: &Ty) {
+    pub(crate) fn expect_read(&mut self, l: Beside, x: &Expr, t: &Ty) -> Ty {
+        // `x > 0`, with `x` a float (spec 2.1).
+        if self.whole_as_float(x, t).is_some() {
+            return t.clone();
+        }
         // `p > 0` on a range: any `Int` literal compares (spec 2.1).
         self.range_operand = matches!(self.inf.resolve(t), Ty::Prim(crate::ty::Prim::Ranged(..)))
             && crate::constants::const_int(x).is_some();
-        let actual = self.value(x, Some(t));
+        self.note_beside(x);
+        let hint = match l {
+            Beside::Operator(l, _) => self.beside_left(l, t),
+            _ => Some(self.beside(t)),
+        };
+        let actual = self.value(x, hint.as_ref());
         self.range_operand = false;
+        // `0 < x`: only right beside it, the first of a chain (1.8).
+        let float = match l {
+            Beside::Operator(l, _) => self.whole_checked(l, &actual),
+            _ => None,
+        };
+        let t = float.unwrap_or_else(|| t.clone());
         self.frozen.at = Some((Callee::Reads, 0, x.span));
-        let fits = self.fits(&actual, t, crate::fits::Flow::Value(x));
+        let fits = self.fits(&actual, &t, crate::fits::Flow::Value(x));
         self.frozen.at = None;
         if !fits {
-            self.mismatch(x, t, &actual);
+            self.mismatch_beside(l, x, &t, &actual);
         }
+        t
     }
 
     /// The type a `match` on a value of type `t` gives its patterns: a

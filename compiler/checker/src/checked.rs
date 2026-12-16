@@ -41,6 +41,10 @@ pub struct Checked {
     /// Each constant with an operator whose type is a float, as the float
     /// nearest its exact value (decision 0043), by span.
     pub float_constants: HashMap<(u32, u32), f64>,
+    /// The type and the exact value of each constant that fits its type
+    /// though a step of it doesn't, as `1000 / 10` in an `Int8` or `1 / 8
+    /// * 8` with 2 places (spec 2.1), by span.
+    pub fitted_constants: HashMap<(u32, u32), (Prim, String)>,
     /// The `map` calls that may run on the GPU (spec 15.2), by span.
     pub gpu_maps: HashSet<(u32, u32)>,
     /// Each `gpu.pipeline(v, f)` call's vertex and fragment fns, by span

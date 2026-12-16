@@ -24,6 +24,22 @@ pub(crate) fn head(iter: &Expr) -> Option<u32> {
 }
 
 impl Checker<'_> {
+    /// The end of `a..b`: a whole number of type `t`, as its start is.
+    pub(crate) fn range_end(&mut self, b: &Expr, t: &Ty) {
+        let end = self.value(b, Some(t));
+        if self.is_float(&end) {
+            let from = self.number_type(&end).unwrap_or(Prim::Float);
+            let round = crate::number_advice::rounded(b, from, Prim::Int);
+            let message = format!(
+                "a range counts whole numbers, and its end here is a `{}`: {round} (spec 1.8)",
+                self.show(&end)
+            );
+            self.error(b.span, Code::TypeMismatch, message);
+        } else if !self.fits(&end, t, crate::fits::Flow::Value(b)) {
+            self.mismatch(b, t, &end);
+        }
+    }
+
     /// `a..infinity` or `a..=infinity`: a range of `Int`s, allowed only as
     /// the head of a `for` that runs on one core.
     pub(crate) fn endless_range(&mut self, op: BinaryOp, l: &Expr, r: &Expr) -> Ty {

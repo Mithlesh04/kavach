@@ -8,54 +8,74 @@
 //! compares `result` with a number is false for it.
 
 use super::Known;
+use super::numbers::{Exact, compare, parse, show as show_exact};
+use crate::number_mismatch::{Kind, kind};
+use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::*;
 use num_bigint::BigInt;
 use std::collections::HashMap;
 
-/// A number the compiler knows: whole numbers exactly, floats as written.
-#[derive(Clone, PartialEq, PartialOrd)]
-enum Number {
-    Whole(BigInt),
-    Float(f64),
+/// A number the compiler knows, exactly as written. A `float` one is held
+/// as the nearest float, and what it is compared with is one too. A
+/// `fraction` one is of a type that may have one, so the `18 / 100` beside
+/// it isn't 0.
+#[derive(Clone)]
+struct Number {
+    exact: Exact,
+    float: bool,
+    fraction: bool,
 }
 
 impl Number {
-    fn float(&self) -> f64 {
-        match self {
-            Number::Whole(n) => n.to_string().parse().unwrap_or(f64::NAN),
-            Number::Float(f) => *f,
+    fn whole(n: BigInt) -> Number {
+        Number {
+            exact: (n, 0),
+            float: false,
+            fraction: false,
         }
     }
 
-    /// `a op b`, exact for two whole numbers.
+    fn near(&self) -> f64 {
+        show_exact(&self.exact).parse().unwrap_or(f64::NAN)
+    }
+
+    /// `a op b`, exact unless one is a float.
     fn compare(&self, other: &Number) -> std::cmp::Ordering {
-        match (self, other) {
-            (Number::Whole(a), Number::Whole(b)) => a.cmp(b),
-            _ => self
-                .float()
-                .partial_cmp(&other.float())
-                .unwrap_or(std::cmp::Ordering::Equal),
+        if self.float || other.float {
+            let order = self.near().partial_cmp(&other.near());
+            return order.unwrap_or(std::cmp::Ordering::Equal);
         }
+        compare(&self.exact, &other.exact)
     }
 }
 
 impl std::fmt::Display for Number {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Number::Whole(n) => write!(f, "{n}"),
-            Number::Float(x) => write!(f, "{x:?}"),
+        match self.float {
+            true => write!(f, "{:?}", self.near()),
+            false => f.write_str(&show_exact(&self.exact)),
         }
     }
 }
 
-/// A float literal, or a minus and one.
-fn float_literal(e: &Expr) -> Option<f64> {
-    match &e.kind {
-        ExprKind::Float(text) => text.replace('_', "").parse().ok(),
-        ExprKind::Unary(UnaryOp::Neg, x) => float_literal(x).map(|f| -f),
-        _ => None,
-    }
+/// A number literal, or a minus and one: also a whole number given where
+/// a float goes (spec 2.1), as `Known::value` doesn't know that one.
+fn literal(e: &Expr) -> Option<Number> {
+    let exact = match &e.kind {
+        ExprKind::Int(n) => parse(&n.to_string())?,
+        ExprKind::BigInt(text) | ExprKind::Float(text) => parse(text)?,
+        ExprKind::Unary(UnaryOp::Neg, x) => {
+            let (n, scale) = literal(x)?.exact;
+            (-n, scale)
+        }
+        _ => return None,
+    };
+    Some(Number {
+        exact,
+        float: false,
+        fraction: false,
+    })
 }
 
 /// What a function's calls are checked against: its name, the module it
@@ -140,11 +160,21 @@ pub(super) fn inout_fns(
     (changes.filter_map(|f| k.checker.decl.get(&f.name.span.start).copied())).collect()
 }
 
-/// A known number: a whole number's value, or a float literal.
+/// A known number: a whole number's value, or a literal, of the type the
+/// checker gave it.
 fn number(k: &Known<'_, '_>, e: &Expr) -> Option<Number> {
-    k.value(e)
-        .map(Number::Whole)
-        .or_else(|| float_literal(e).map(Number::Float))
+    let known = (k.value(e).map(Number::whole)).or_else(|| literal(e))?;
+    let t = k
+        .checker
+        .type_at(e.type_span())
+        .map(|t| k.checker.defaulted(&t));
+    let float = matches!(t, Some(Ty::Prim(Prim::Float | Prim::Float32)));
+    let fraction = !matches!(t, Some(Ty::Prim(p)) if kind(p) == Kind::Whole);
+    Some(Number {
+        float,
+        fraction,
+        ..known
+    })
 }
 
 /// The values of `return`s in what it visits, not of lambdas.
@@ -193,6 +223,18 @@ fn last_of_block(b: &Block, out: &mut Vec<Expr>) {
     }
 }
 
+/// Every value a function with `body` gives: each `return`'s, and each
+/// branch's last one.
+pub fn results(body: &Block) -> Vec<Expr> {
+    let mut returns = Returns(Vec::new());
+    for s in &mut body.clone().stmts {
+        returns.stmt(s);
+    }
+    let mut results = returns.0;
+    last_of_block(body, &mut results);
+    results
+}
+
 impl Known<'_, '_> {
     /// Each known value a function returns, against its `ensure`s. The
     /// `const`s it reads are known by now; a `let` isn't.
@@ -208,13 +250,7 @@ impl Known<'_, '_> {
             for e in &f.ensures {
                 conjuncts(e, &mut parts);
             }
-            let mut returns = Returns(Vec::new());
-            for s in &mut body.clone().stmts {
-                returns.stmt(s);
-            }
-            let mut results = returns.0;
-            last_of_block(body, &mut results);
-            for r in &results {
+            for r in &results(body) {
                 let Some(v) = number(self, r) else { continue };
                 let known = HashMap::from([("result", v.clone())]);
                 if let Some(part) = parts
@@ -317,18 +353,7 @@ fn show(e: &Expr) -> String {
         }
         ExprKind::Binary(BinaryOp::Default, l, r) => format!("({} ?? {})", show(l), show(r)),
         ExprKind::Binary(op, l, r) => {
-            let op = match op {
-                BinaryOp::Lt => "<",
-                BinaryOp::Le => "<=",
-                BinaryOp::Gt => ">",
-                BinaryOp::Ge => ">=",
-                BinaryOp::Eq => "==",
-                BinaryOp::NotEq => "!=",
-                BinaryOp::Add => "+",
-                BinaryOp::Sub => "-",
-                BinaryOp::Mul => "*",
-                _ => "?",
-            };
+            let op = op.as_str();
             format!("{} {op} {}", show(l), show(r))
         }
         _ => "…".to_string(),
@@ -382,12 +407,16 @@ fn holds(e: &Expr, known: &HashMap<&str, Number>) -> Option<(bool, Vec<String>)>
                 Some(v)
             }
             _ => crate::constants::const_int(converted(x).unwrap_or(x))
-                .map(Number::Whole)
-                .or_else(|| float_literal(x).map(Number::Float)),
+                .map(Number::whole)
+                .or_else(|| literal(x)),
         }
     };
     let (a, b) = (side(l)?, side(r)?);
     if names.is_empty() {
+        return None;
+    }
+    let divides = |x: &Expr| crate::number_advice::division(x).is_some();
+    if (a.fraction || b.fraction) && (divides(l) || divides(r)) {
         return None;
     }
     use std::cmp::Ordering::*;

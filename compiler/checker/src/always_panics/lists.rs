@@ -38,7 +38,7 @@ impl Known<'_, '_> {
         match self
             .checker
             .inf
-            .shallow_keep(&self.checker.type_at(e.span)?)
+            .shallow_keep(&self.checker.type_at(e.type_span())?)
         {
             Ty::Sized(_, kind, n) => match self.checker.inf.shallow_keep(&n) {
                 Ty::Num(n) => Some((kind, usize::try_from(n).ok())),

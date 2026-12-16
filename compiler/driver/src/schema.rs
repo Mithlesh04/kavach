@@ -32,7 +32,7 @@ pub fn describe_fn(c: &Compiled, arg: &kavach_ast::Expr) -> Option<Tree> {
         return None;
     };
     let def = *c.resolution.uses.get(&id.span.start)?;
-    let ty = c.expr_types.get(&(arg.span.start, arg.span.end))?;
+    let ty = c.expr_types.get(&arg.type_key())?;
     describe(c, def, ty, false)
 }
 

@@ -34,6 +34,25 @@ pub(crate) struct Sizes {
     pub(crate) consts: HashMap<DefId, i64>,
     /// `const`s set to number literals: `==` between two warns not (1.8).
     pub(crate) exact: HashSet<DefId>,
+    /// Where the numbers variables hold came from (`number_made.rs`).
+    pub(crate) made: crate::number_made::Made,
+    /// Operators and values given where a `Decimal` goes, by span, and the
+    /// messages that advise a float but for a `Decimal` around them.
+    pub(crate) decimal_places: HashSet<(u32, u32)>,
+    pub(crate) float_advice: Vec<(Span, String, String)>,
+    /// Messages that advise to convert what a function gives, and the
+    /// function, as a division inside it would have lost the fraction.
+    pub(crate) call_advice: Vec<crate::number_mismatch::CallAdvice>,
+    /// Values of a range type given as an `Int` (`range_values.rs`).
+    pub(crate) widened: HashSet<(u32, u32)>,
+    /// Which parameters of the call whose arguments are checked next are
+    /// `inout`: what they are given comes back changed.
+    pub(crate) two_way: Vec<bool>,
+    /// The next call takes floats where its types are open (`math.sqrt`).
+    pub(crate) takes_floats: bool,
+    /// The written number a method is called on, and the method:
+    /// `2.max(x)` (`number_mismatch.rs`).
+    pub(crate) literal_base: Option<(String, String)>,
     /// Constants set to a list literal, with how many items it has:
     /// `const sizes = [2, 3]` (spec 1.12).
     pub(crate) lists: HashMap<DefId, usize>,
@@ -53,6 +72,8 @@ pub(crate) struct Sizes {
     pub(crate) wholes: HashMap<(u32, u32), crate::ty::Prim>,
     /// Text given to a `String<max: n>` (`text_limits.rs`).
     pub(crate) texts: crate::text_limits::Texts,
+    /// Number literals, to check against the type each ends up with.
+    pub(crate) written: crate::written_numbers::Written,
 }
 
 impl Checker<'_> {
@@ -467,7 +488,7 @@ impl Checker<'_> {
                 }
                 _ => {
                     if let Some(&g) = types.get(next) {
-                        let t = self.type_argument(w);
+                        let t = self.lower(w, None);
                         out.insert(g, t);
                     }
                     next += 1;
@@ -475,13 +496,5 @@ impl Checker<'_> {
             }
         }
         out
-    }
-
-    /// The type argument `w`, written at a call, noted for running code.
-    pub(crate) fn type_argument(&mut self, w: &TypeExpr) -> Ty {
-        let t = self.lower(w, None);
-        let at = (w.span.start, w.span.end);
-        self.made.facts.args.insert(at, t.clone());
-        t
     }
 }

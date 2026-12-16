@@ -22,6 +22,8 @@ impl Checker<'_> {
         args: &[Arg],
     ) -> Ty {
         let t = self.method_call_typed(e, base, name, generics, args);
+        self.sizes.literal_base = None;
+        self.sizes.made.base = None;
         // `try fs.lines(p).count(f)`: the opening's error (spec 2.22).
         let t = self.opened_error(base, &name.name, t, e.span);
         // After the call, so the arguments' types are known (spec 6.3).
@@ -55,16 +57,18 @@ impl Checker<'_> {
         }
         let mut recv = self.stream_base(base, &name.name);
         // A literal receiver such as `5.wrapping_add(1)` is an `Int` by default.
-        if let Ty::Var(v) = self.inf.shallow(&recv) {
-            let default = match self.inf.kind(v) {
-                crate::infer::VarKind::IntLiteral => Some(Prim::Int),
-                crate::infer::VarKind::FloatLiteral => Some(Prim::Float),
-                crate::infer::VarKind::Any => None,
-            };
-            if let Some(p) = default {
-                self.inf.unify(&recv, &Ty::Prim(p));
-                recv = Ty::Prim(p);
+        if let Ty::Var(v) = self.inf.shallow(&recv)
+            && let Some(p) = self.inf.kind(v).own()
+        {
+            self.inf.unify(&recv, &Ty::Prim(p));
+            recv = Ty::Prim(p);
+            if p == Prim::Int {
+                let base = crate::number_advice::text(base);
+                self.sizes.literal_base = Some((base, name.name.clone()));
             }
+        }
+        if matches!(base.kind, ExprKind::Name(_)) {
+            self.sizes.made.base = Some(base.clone());
         }
         self.check_fixed_change(&recv, &name.name, name.span);
         if let Some(t) = self.text_is_full(&recv, name, args, e.span) {
@@ -100,7 +104,7 @@ impl Checker<'_> {
             (Ty::Optional(inner), ExprKind::Index { base: dict, .. })
                 if changes_in_place(&self.inf.resolve(inner), &name.name)
                     && matches!(
-                        self.type_at(dict.span).map(|t| self.inf.resolve(&t)),
+                        self.type_at(dict.type_span()).map(|t| self.inf.resolve(&t)),
                         Some(Ty::Map(..))
                     ) =>
             {
@@ -151,7 +155,9 @@ impl Checker<'_> {
             }
             let kind = match name.name.as_str() {
                 "map" => Some(crate::gpu::GpuCall::Map),
-                "sum" => Some(crate::gpu::GpuCall::Sum),
+                "sum" => args
+                    .first()
+                    .map(|f| crate::gpu::GpuCall::Sum(f.value.type_key())),
                 "filter" => Some(crate::gpu::GpuCall::Filter),
                 "min" | "max" => Some(crate::gpu::GpuCall::MinMax),
                 _ => None,
@@ -361,6 +367,10 @@ impl Checker<'_> {
             if name.name == "sum" && matches!(recv, Ty::List(_) | Ty::Set(_)) {
                 self.sum_gives_a_number(&ret, e.span);
             }
+            let ret = match name.name.as_str() {
+                "sum" => self.total_type(ret),
+                _ => ret,
+            };
             // `people.sort_by(p => (p.age, p.name))`: the key must have an
             // order (spec 14.2).
             if let (Some(key), Some(arg)) = (key, args.first()) {

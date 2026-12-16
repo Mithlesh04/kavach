@@ -58,6 +58,12 @@ fn is_bit(m: &str) -> bool {
     matches!(m, "bit_and" | "bit_or" | "bit_not")
 }
 
+/// Whether the result of operator method `m` is rounded in a `Decimal`
+/// with places, which generic code doesn't do yet (spec 2.1).
+pub(crate) fn rounds(m: &str) -> bool {
+    matches!(m, "add" | "sub" | "mul" | "div" | "rem" | "pow")
+}
+
 impl Checker<'_> {
     /// Notes `def`'s operator bounds from `g`, with no type arguments.
     pub(crate) fn note_op_bounds(&mut self, g: &GenericParam, def: DefId) {
@@ -179,7 +185,16 @@ impl Checker<'_> {
         };
         // A literal nothing decided is an `Int` or a `Float`.
         let t = &self.defaulted(t);
+        let fixed = matches!(self.inf.resolve(t), Ty::Prim(Prim::Places(..)));
+        if fixed && methods.iter().any(|m| rounds(m)) {
+            let why = self.not_a_number(g, t);
+            return self.error(span, Code::TypeMismatch, why);
+        }
         for m in methods {
+            if let Ty::Adt(owner, args) = self.inf.resolve(t) {
+                let subst = self.subst_of(owner, &args);
+                self.note_operator_use(owner, m, &subst, span);
+            }
             if self.has_operator(t, m) == Some(false) {
                 let (shown, name) = (self.show(t), &self.res.defs[g].name);
                 let iface = bound_interface(m);

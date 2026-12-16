@@ -90,6 +90,7 @@ impl Checker<'_> {
                 (VarKind::FloatLiteral, false) => Prim::Float,
                 (VarKind::IntLiteral, true) => Prim::Int32,
                 (VarKind::FloatLiteral, true) => Prim::Float32,
+                (VarKind::WideLiteral, _) => Prim::BigInt,
                 (VarKind::Any, _) => continue,
             };
             self.inf.unify(&Ty::Var(v), &Ty::Prim(own));

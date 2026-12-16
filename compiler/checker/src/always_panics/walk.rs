@@ -93,7 +93,12 @@ impl VisitMut for Known<'_, '_> {
                     self.consts.insert(d, v);
                 }
             }
-            StmtKind::Assign { target, op, value } => self.assign(s, target, *op, value),
+            StmtKind::Assign { target, op, value } => {
+                if op.binary() == Some(BinaryOp::Mul) {
+                    self.rounded_rate_assigned(target, value);
+                }
+                self.assign(s, target, *op, value);
+            }
             _ => {}
         }
     }
@@ -153,6 +158,9 @@ impl VisitMut for Known<'_, '_> {
         match &e.kind {
             ExprKind::Binary(op, l, r) => {
                 self.each_round(|k| k.binary(e, *op, l, r));
+                if *op == BinaryOp::Mul {
+                    self.rounded_rate(l, r);
+                }
                 self.std_operator(e, *op, l, r);
             }
             ExprKind::Call { callee, args, .. } => {
@@ -163,6 +171,7 @@ impl VisitMut for Known<'_, '_> {
                 self.each_round(|k| k.int_method(e, callee, args));
                 self.each_round(|k| k.list_method(e, callee, args));
                 self.clamp(e, callee, args);
+                self.converted_division(e, callee, args);
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);
                 }

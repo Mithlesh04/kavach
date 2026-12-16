@@ -117,6 +117,25 @@ pub struct Expr {
 }
 
 impl Expr {
+    /// Where the checker notes this expression's type: its span, but for
+    /// `.price * 2`, which has the span of its body. That is the body's,
+    /// and the lambda's has a start past any file's end.
+    pub fn type_span(&self) -> Span {
+        match self.kind {
+            ExprKind::DotLambda(_) => Span {
+                start: !self.span.start,
+                end: self.span.end,
+            },
+            _ => self.span,
+        }
+    }
+
+    /// `type_span` as the key of the checked types.
+    pub fn type_key(&self) -> (u32, u32) {
+        let at = self.type_span();
+        (at.start, at.end)
+    }
+
     /// The places an assignment to this sets: itself, or each place of a
     /// tuple of places, as in `(a, (b, c)) = …` (spec 1.14).
     pub fn places(&self) -> Vec<&Expr> {

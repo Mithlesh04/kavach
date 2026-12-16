@@ -84,7 +84,7 @@ impl Checker<'_> {
         let ExprKind::Field { base, name, .. } = &callee.kind else {
             return false;
         };
-        (self.type_at(base.span))
+        (self.type_at(base.type_span()))
             .is_some_and(|t| crate::catalog::takes_out(&self.inf.resolve(&t), &name.name))
     }
 

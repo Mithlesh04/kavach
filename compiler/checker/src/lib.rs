@@ -89,6 +89,7 @@ mod infer;
 mod infinity;
 mod inline_unions;
 mod inout;
+mod inout_types;
 mod instances;
 mod int_numbers;
 mod is_checks;
@@ -119,16 +120,23 @@ mod more_methods;
 mod names;
 mod never_runs;
 mod no_method;
+mod number_advice;
+mod number_later;
+mod number_made;
+mod number_mismatch;
 mod numbers;
 mod op_bounds;
 mod op_impls;
 mod operators;
 mod order;
 mod other_names;
+mod own_numbers;
 mod patterns;
+mod places_advice;
 mod pointers;
 mod processes;
 mod provided;
+mod range_values;
 mod read_only;
 mod record_patterns;
 mod reflect;
@@ -179,11 +187,16 @@ mod what_to_write;
 mod where_bounds;
 mod with_records;
 mod written;
+mod written_division;
+mod written_generic;
 mod written_keys;
+mod written_numbers;
+mod written_places;
+mod written_whole;
 
 pub use agent_settings::{AgentSetup, AuditSetup};
 pub use ai_models::{AiModel, AiModels};
-pub use always_panics::{KnownCall, KnownCheck, KnownMake, widened};
+pub use always_panics::{KnownCall, KnownCheck, KnownMake, results, widened};
 pub use catalog::{changes_in_place, is_function, net_params, takes_out, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};
@@ -265,12 +278,16 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_numbers_later();
     checker.iface_bounds_later();
     checker.open_type_args();
+    checker.gpu_literal_defaults(file);
+    checker.note_given_types();
+    checker.check_written_numbers();
     checker.check_growing_calls();
     checker.find_generic_unknowns();
     checker.check_tensor_items();
     checker.check_pointees();
     checker.check_float32_literals();
     checker.check_gpu_fns(file);
+    checker.advise_later(file);
     checker.check_generic_json();
     checker.check_table_rows();
     checker.check_capabilities(file);
@@ -303,7 +320,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         .map(|(start, ty)| {
             let prim = match checker.inf.resolve(ty) {
                 Ty::Prim(p) => p,
-                Ty::Var(v) if checker.inf.kind(v) == infer::VarKind::FloatLiteral => Prim::Float,
+                Ty::Var(v) => checker.inf.kind(v).own().unwrap_or(Prim::Int),
                 _ => Prim::Int,
             };
             (*start, prim)
@@ -366,6 +383,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         })
         .collect();
     let numbers = checker.settle_numbers();
+    checker.settle_iface_values();
     let drop_types = checker.drop_types.clone();
     let display_types = checker.display_types.clone();
     let drop_locals = (checker.locals.iter())
@@ -392,6 +410,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         param_literals,
         big_constants: checker.big_constants,
         float_constants,
+        fitted_constants: std::mem::take(&mut checker.sizes.written.fitted),
         gpu_maps,
         gpu_pipelines: std::mem::take(&mut checker.pipelines),
         spawn_parts: std::mem::take(&mut checker.spawns.parts),

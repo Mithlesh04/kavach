@@ -55,7 +55,7 @@ impl Checker<'_> {
         let [arg] = args else {
             return;
         };
-        let at = (arg.value.span.start, arg.value.span.end);
+        let at = arg.value.type_key();
         let Some(ty) = (self.expr_types.iter().rev())
             .find(|(s, _)| (s.start, s.end) == at)
             .map(|(_, t)| self.defaulted(t))

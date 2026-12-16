@@ -7,7 +7,7 @@
 use kavach_resolver::DefId;
 
 /// Built-in scalar types (spec 2.1).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Prim {
     Int,
     Int8,

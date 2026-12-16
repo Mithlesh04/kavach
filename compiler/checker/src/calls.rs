@@ -210,7 +210,10 @@ impl Checker<'_> {
             // Types in order, numbers by name (spec 2.9).
             let given = self.explicit_generics(&gdefs, explicit, name);
             for g in &gdefs {
-                let t = given.get(g).cloned().unwrap_or_else(|| self.fresh());
+                let t = match given.get(g) {
+                    Some(t) => self.beside(t),
+                    None => self.fresh(),
+                };
                 subst.insert(*g, t);
             }
             let nums = (gdefs.iter().filter(|g| self.is_num_param(**g)))
@@ -220,7 +223,10 @@ impl Checker<'_> {
         } else {
             for (i, (g, _)) in sig.generics.iter().enumerate() {
                 let t = match explicit.get(i) {
-                    Some(t) => self.type_argument(t),
+                    Some(t) => {
+                        let t = self.lower(t, None);
+                        self.beside(&t)
+                    }
                     None => self.fresh(),
                 };
                 subst.insert(*g, t);
@@ -250,6 +256,7 @@ impl Checker<'_> {
             self.frozen.callee = crate::frozen::Callee::Fn(def);
         }
         let before = self.errors.len();
+        self.sizes.two_way = sig.params.iter().map(|p| p.inout).collect();
         let open: Vec<DefId> = (subst.iter())
             .filter(|(_, t)| self.inf.is_open(t))
             .map(|(g, _)| *g)
@@ -265,6 +272,9 @@ impl Checker<'_> {
             self.name_written_type_args(sig, &subst, explicit.len(), args, before);
         }
         self.check_inout_args(sig, args);
+        if self.errors.len() == before {
+            self.check_comes_back(sig, args, &subst);
+        }
         // A type worked out from an argument that doesn't fit, or stands in
         // another's place, says nothing of the bounds (spec 13.6).
         for (g, bounds) in sig.generics.iter().filter(|_| fit) {

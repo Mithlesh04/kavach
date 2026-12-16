@@ -195,7 +195,7 @@ impl Walk<'_, '_> {
             }
             _ => None,
         };
-        let t = t.or_else(|| self.types.get(&(e.span.start, e.span.end)).copied())?;
+        let t = t.or_else(|| self.types.get(&e.type_key()).copied())?;
         Some(self.c.inf.resolve(t))
     }
 

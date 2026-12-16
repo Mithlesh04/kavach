@@ -20,13 +20,17 @@ const UNKNOWN_JSON: &str = "an `Unknown` can't be read from JSON, as reading has
 pub fn json_literal_kind(e: &Expr) -> bool {
     match &e.kind {
         ExprKind::Int(_)
+        | ExprKind::BigInt(_)
         | ExprKind::Float(_)
         | ExprKind::Str(_)
         | ExprKind::Bool(_)
         | ExprKind::None
         | ExprKind::List(_)
         | ExprKind::Map(_) => true,
-        ExprKind::Unary(UnaryOp::Neg, x) => matches!(x.kind, ExprKind::Int(_) | ExprKind::Float(_)),
+        ExprKind::Unary(UnaryOp::Neg, x) => matches!(
+            x.kind,
+            ExprKind::Int(_) | ExprKind::BigInt(_) | ExprKind::Float(_)
+        ),
         _ => false,
     }
 }

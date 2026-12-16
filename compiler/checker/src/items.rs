@@ -279,7 +279,7 @@ impl Checker<'_> {
         }
     }
 
-    pub(crate) fn stmt(&mut self, s: &Stmt) {
+    pub(crate) fn statement(&mut self, s: &Stmt) {
         match &s.kind {
             StmtKind::Let {
                 pattern,
@@ -304,8 +304,10 @@ impl Checker<'_> {
                     Some(t) => self.check_expect(value, t),
                     None => self.value(value, None),
                 };
+                self.note_number(pattern, value, &actual, *mutable);
                 let actual = self.some_value(value, actual, "keep");
-                let ty = declared.unwrap_or_else(|| self.let_type(actual, *mutable));
+                let ty =
+                    declared.unwrap_or_else(|| self.let_type((pattern, value), actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);
                 self.with_frozen_parts(self.deep_frozen(&ty), |c| {
                     c.destructure(pattern, &ty, value);
@@ -342,7 +344,7 @@ impl Checker<'_> {
                     // of `m[k]` gives (spec 2.2).
                     let slot = self.map_slot(target).unwrap_or(t);
                     let slot = self.assigned_slot(*op, slot);
-                    self.check_assigned(value, &slot, *op);
+                    self.check_assigned(target, value, &slot, *op);
                 }
                 self.check_arena_store(target, value);
                 self.flow_assign(target, value);
@@ -356,7 +358,7 @@ impl Checker<'_> {
             } => {
                 // `for i in 0..infinity` (spec 4.4): where it may count.
                 self.endless_head = crate::endless::head(iter).filter(|_| place.is_none());
-                let t = self.value(iter, None);
+                let t = self.named_value(iter);
                 let item = self.item_type(&t, iter);
                 let deep = self.deep_frozen(&t);
                 self.with_frozen_parts(deep, |c| c.bind_sure(pattern, &item));

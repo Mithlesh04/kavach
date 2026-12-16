@@ -247,7 +247,7 @@ impl Checker<'_> {
         for it in items {
             match &it.key {
                 Some(MapKey::Literal(e)) => {
-                    self.check_expect(e, k);
+                    self.check_exactly(e, k);
                 }
                 // `host:` or a bare `port`: a text key.
                 Some(MapKey::Name(id)) => self.text_key(k, id.span),

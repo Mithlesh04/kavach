@@ -107,7 +107,7 @@ impl NeverRuns<'_> {
             name: x.name.clone(),
             op,
             value,
-            whole: self.whole.contains(&var),
+            whole: self.wholes.contains(&var),
         })
     }
 

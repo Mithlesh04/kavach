@@ -174,6 +174,7 @@ impl Checker<'_> {
             Ty::Result(o, _) => self.show_in(&o),
             Ty::Var(v) => match self.inf.kind(v) {
                 VarKind::IntLiteral => "Int".to_string(),
+                VarKind::WideLiteral => "BigInt".to_string(),
                 VarKind::FloatLiteral => "Float".to_string(),
                 VarKind::Any => "_".to_string(),
             },
@@ -191,11 +192,7 @@ impl Checker<'_> {
         let d = |t: &Ty| Box::new(self.default_vars(t));
         let all = |ts: &[Ty]| ts.iter().map(|t| self.default_vars(t)).collect();
         match ty {
-            Ty::Var(v) => match self.inf.kind(*v) {
-                VarKind::IntLiteral => Ty::Prim(crate::ty::Prim::Int),
-                VarKind::FloatLiteral => Ty::Prim(crate::ty::Prim::Float),
-                VarKind::Any => Ty::Error,
-            },
+            Ty::Var(v) => self.inf.kind(*v).own().map_or(Ty::Error, Ty::Prim),
             Ty::List(t) => Ty::List(d(t)),
             Ty::Set(t) => Ty::Set(d(t)),
             Ty::Optional(t) => Ty::Optional(d(t)),

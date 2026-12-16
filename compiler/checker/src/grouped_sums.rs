@@ -161,7 +161,10 @@ impl Checker<'_> {
         let Some(parts) = per_key_parts(e, self.res) else {
             return;
         };
-        let item = match self.type_at(parts.items.span).map(|t| self.inf.resolve(&t)) {
+        let item = match self
+            .type_at(parts.items.type_span())
+            .map(|t| self.inf.resolve(&t))
+        {
             Some(Ty::List(item)) => *item,
             Some(t) => match self.table_row(&t) {
                 Some(row) => row,

@@ -6,6 +6,7 @@
 //! small helpers they share (split from `checker.rs`).
 
 use crate::checker::Checker;
+use crate::number_mismatch::Beside;
 use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
 use kavach_resolver::DefId;
@@ -101,6 +102,23 @@ impl Checker<'_> {
         ret
     }
 
+    /// `mismatch` for `r`, which meets the value `beside` names, of type
+    /// `lt`, in an operator, a comparison or an assignment.
+    pub(crate) fn mismatch_beside(&mut self, beside: Beside, r: &Expr, lt: &Ty, rt: &Ty) {
+        let Some(message) = self.numbers_apart(Some(beside), r, lt, rt, false) else {
+            return self.mismatch(r, lt, rt);
+        };
+        // Whether a `Decimal` is in the expression isn't known yet.
+        if let Some(exact) = self.numbers_apart(Some(beside), r, lt, rt, true)
+            && exact != message
+        {
+            let advice = (r.span, message.clone(), exact);
+            self.sizes.float_advice.push(advice);
+        }
+        self.note_call(r.span, r, Some(beside));
+        self.error(r.span, Code::TypeMismatch, message)
+    }
+
     pub(crate) fn mismatch(&mut self, e: &Expr, expected: &Ty, actual: &Ty) {
         if let Some(message) = self.sized_mismatch(expected, actual) {
             return self.error(e.span, Code::CanFail, message);
@@ -113,7 +131,8 @@ impl Checker<'_> {
         }
         let (want, got) = (self.show(expected), self.show(actual));
         let (we, ga) = (self.inf.resolve(expected), self.inf.resolve(actual));
-        if let Some(message) = self.whole_literal_mismatch(e, &we, &ga) {
+        if let Some(message) = self.numbers_apart(None, e, &we, &ga, false) {
+            self.note_call(e.span, e, None);
             return self.error(e.span, Code::TypeMismatch, message);
         }
         if let Some(message) = self.secret_mismatch(&we, &ga, &want, &got) {
@@ -129,7 +148,8 @@ impl Checker<'_> {
             (Ty::Prim(p), Ty::Prim(q), _) if p.is_numeric() && q.is_numeric() => (
                 Code::TypeMismatch,
                 format!(
-                    "there are no implicit number conversions: expected `{want}`, found `{got}`; convert with `{want}(…)`"
+                    "there are no implicit number conversions: expected `{want}`, found `{got}`; convert with `{want}({})`",
+                    crate::number_advice::text(e)
                 ),
             ),
             (Ty::Map(..), Ty::Unit, ExprKind::Block(b)) if b.stmts.is_empty() => (

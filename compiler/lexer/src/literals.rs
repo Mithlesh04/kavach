@@ -42,7 +42,7 @@ impl Lexer<'_> {
             }
             return match u64::from_str_radix(&digits, radix) {
                 Ok(value) => self.push(TokenKind::Int(value), start),
-                Err(_) => self.bad_number(start, "this number is too large".into()),
+                Err(_) => self.push(TokenKind::BigInt, start),
             };
         }
 

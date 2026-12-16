@@ -32,7 +32,7 @@ pub(crate) type GpuCandidate = ((u32, u32), Ty, Vec<DefId>, Vec<(u32, u32)>, Gpu
 pub(crate) enum GpuCall {
     Map,
     /// `sum(f)` of whole numbers, which the GPU adds exactly.
-    Sum,
+    Sum((u32, u32)),
     /// `min()` or `max()` of whole numbers.
     MinMax,
     /// `filter(f)` of a list of one of the four types, or of records and
@@ -60,11 +60,18 @@ pub(crate) fn chosen_maps(
 ) -> HashSet<(u32, u32)> {
     c.gpu_candidates
         .iter()
-        .filter(|(span, item, captures, fields, kind)| {
+        .filter(|(_, item, captures, fields, kind)| {
             let item = c.defaulted(item);
             let fits = match kind {
                 GpuCall::Map => gpu_item(c, &item),
-                GpuCall::Sum => gpu_item(c, &item) && expr_types.get(span).is_some_and(whole32),
+                // What is added: the total is an `Int` (spec 14.2).
+                GpuCall::Sum(f) => {
+                    let gives = match expr_types.get(f) {
+                        Some(Ty::Fn(_, gives, _)) => whole32(gives),
+                        _ => false,
+                    };
+                    gpu_item(c, &item) && gives
+                }
                 GpuCall::MinMax => whole32(&item),
                 GpuCall::Filter | GpuCall::GroupSum | GpuCall::Keyed => gpu_item(c, &item),
             };
@@ -136,7 +143,6 @@ impl Checker<'_> {
 
     /// After inference: each `gpu fn`'s signature, body and calls.
     pub(crate) fn check_gpu_fns(&mut self, file: &File) {
-        self.gpu_literal_defaults(file);
         let types: HashMap<(u32, u32), Ty> = self
             .expr_types
             .iter()
@@ -193,7 +199,7 @@ impl Checker<'_> {
 
     /// Inside a `gpu fn`, a number with no other type is an `Int32` or a
     /// `Float32`, not an `Int` or a `Float` (spec 15.1).
-    fn gpu_literal_defaults(&mut self, file: &File) {
+    pub(crate) fn gpu_literal_defaults(&mut self, file: &File) {
         let bodies: Vec<Span> = file
             .items
             .iter()
@@ -218,6 +224,7 @@ impl Checker<'_> {
                 let prim = match self.inf.kind(v) {
                     crate::infer::VarKind::IntLiteral => Prim::Int32,
                     crate::infer::VarKind::FloatLiteral => Prim::Float32,
+                    crate::infer::VarKind::WideLiteral => Prim::BigInt,
                     crate::infer::VarKind::Any => continue,
                 };
                 self.inf.unify(&t, &Ty::Prim(prim));

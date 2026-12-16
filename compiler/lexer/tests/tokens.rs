@@ -45,9 +45,9 @@ fn bad_numbers() {
         // Reported, then read as `0`, so they cause no second error.
         ("0x", "int:0"),
         ("0b102", "int:0"),
-        ("0x10000000000000000", "int:0"),
-        // Too big for 64 bits: a `BigInt` (spec 2.1).
+        // Too big for 64 bits, in any base: its place says its type (2.1).
         ("18446744073709551616", "bigint:18446744073709551616"),
+        ("0x1_0000000000000000", "bigint:0x1_0000000000000000"),
     ]);
     assert_eq!(errors("0b102"), ["1: invalid digit in binary number"]);
     assert_eq!(

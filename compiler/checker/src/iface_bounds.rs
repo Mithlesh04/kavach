@@ -8,8 +8,7 @@
 //! is checked once it is known, after the bodies (split from `calls.rs`).
 
 use crate::checker::Checker;
-use crate::infer::VarKind;
-use crate::ty::{Prim, Ty};
+use crate::ty::Ty;
 use kavach_ast::{Code, Span};
 use kavach_resolver::DefId;
 use std::collections::HashSet;
@@ -62,11 +61,10 @@ impl Checker<'_> {
         for (bounds, t, span) in std::mem::take(&mut self.iface_checks) {
             // A literal with no type of its own is an `Int` or a `Float`.
             let t = match self.inf.resolve(&t) {
-                Ty::Var(v) => match self.inf.kind(v) {
-                    VarKind::IntLiteral => Ty::Prim(Prim::Int),
-                    VarKind::FloatLiteral => Ty::Prim(Prim::Float),
+                Ty::Var(v) => match self.inf.kind(v).own() {
+                    Some(p) => Ty::Prim(p),
                     // Still unknown: a message elsewhere says so.
-                    VarKind::Any => continue,
+                    None => continue,
                 },
                 t => t,
             };

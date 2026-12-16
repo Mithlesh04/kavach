@@ -10,6 +10,8 @@
 //! interface implemented more than once is `op_impls.rs`'s.
 
 use crate::checker::Checker;
+use crate::number_advice::written_number;
+use crate::number_mismatch::Beside;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -252,11 +254,15 @@ impl Checker<'_> {
         let key = (l.span.start, r.span.end);
         let out = if impls.len() == 1 {
             let other = self.inf.subst(&other, &subst);
-            self.check_expect(r, &other);
+            if self.whole_given(r, &other).is_none() {
+                self.check_exactly(r, &other);
+            }
             self.inf.subst(&out, &subst)
         } else {
             let got = self.value(r, None);
-            let Some(i) = self.choose_impl(&impls, &subst, &got) else {
+            let chosen = (self.choose_impl(&impls, &subst, &got))
+                .or_else(|| self.float_impl(&impls, &subst, r));
+            let Some(i) = chosen else {
                 let (ty, shown) = (self.show(lt), self.show(&got));
                 let takes = self.shown_impls(&impls, &subst);
                 self.error(
@@ -335,18 +341,43 @@ impl Checker<'_> {
         true
     }
 
-    /// The right of `n op r` with `n` a number: as `check_expect`, but
-    /// `2.0 * v` with `v` of a program's own type says to swap them; then
-    /// `false`, as what `2.0 * v` gives is unknown.
-    pub(crate) fn number_then_own(&mut self, op: BinaryOp, r: &Expr, lt: &Ty) -> bool {
+    /// The right of `n op r` with `n` a number of type `lt`, and what
+    /// `n op r` gives: as `check_expect`, but `2.0 * v` with `v` of a
+    /// program's own type says to swap them; then an error's type, as
+    /// what `2.0 * v` gives is unknown. A whole number written on either
+    /// side of a float is one (spec 2.1).
+    pub(crate) fn number_then_own(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: Ty) -> Ty {
+        use BinaryOp::*;
+        let mixes = matches!(op, Add | Sub | Mul | Div | Rem | Pow);
+        if mixes && self.whole_as_float(r, &lt).is_some() {
+            self.note_power(op, l, &lt);
+            return lt;
+        }
         // `p + 1` on a range: the result is checked, not the 1 (spec 2.1).
-        self.range_operand = matches!(self.inf.resolve(lt), Ty::Prim(Prim::Ranged(..)))
+        self.range_operand = matches!(self.inf.resolve(&lt), Ty::Prim(Prim::Ranged(..)))
             && crate::constants::const_int(r).is_some();
-        let rt = self.value(r, Some(lt));
+        self.note_beside(r);
+        let hint = self.beside_left(l, &lt);
+        let rt = self.value(r, hint.as_ref());
         self.range_operand = false;
-        let fits = self.fits(&rt, lt, crate::fits::Flow::Value(r));
-        if fits {
-            return true;
+        let lt = match mixes.then(|| self.whole_checked(l, &rt)).flatten() {
+            Some(float) => {
+                self.note_power(op, l, &float);
+                float
+            }
+            None => lt,
+        };
+        // `1 + (r / 100.0)` with an error inside: what it gives isn't known.
+        if written_number(l).is_some() && self.inf.resolve(&rt) == Ty::Error {
+            return Ty::Error;
+        }
+        // `2 ** d`: a `Decimal` has no `**` on either side (1.8).
+        let decimal = matches!(self.inf.resolve(&rt), Ty::Prim(p) if p.is_decimal());
+        if op == Pow && decimal && !self.check_power(r, &rt) {
+            return Ty::Error;
+        }
+        if self.fits(&rt, &lt, crate::fits::Flow::Value(r)) {
+            return lt;
         }
         let own = match (self.inf.resolve(&rt), method_of(op)) {
             (Ty::Adt(def, _), Some(m)) => {
@@ -358,10 +389,15 @@ impl Checker<'_> {
         if own {
             let (ty, op) = (self.show(&rt), op.as_str());
             self.error(r.span, Code::Operators, format!("`{ty}` goes on the left of `{op}`: write `x {op} n`, not `n {op} x` (spec 2.16)"));
-            return false;
+            return Ty::Error;
         }
-        self.mismatch(r, lt, &rt);
-        true
+        self.mismatch_beside(Beside::Operator(l, op), r, &lt, &rt);
+        // Two number types: which one the result would be isn't known, so
+        // no other message follows from it (13.6).
+        match self.number_type(&lt).is_some() && self.number_type(&rt).is_some() {
+            true => Ty::Error,
+            false => lt,
+        }
     }
 
     /// `a & b`, `a | b` or `~a` on a `Bool`: an error naming `and`, `or`

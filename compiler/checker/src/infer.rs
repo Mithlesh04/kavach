@@ -10,12 +10,33 @@ use std::collections::HashMap;
 
 /// What an unknown type may still become. Number literals take their type
 /// from context (spec 1.7): `1` can be any number type but a float, `0.1`
-/// a `Float` or a `Decimal` (spec 2.1: write `2.0`, not `2`, for a float).
+/// a `Float` or a `Decimal`. A `1` written where a float goes is one by
+/// its place alone, never through a variable (spec 2.1, `written_whole.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum VarKind {
     Any,
     IntLiteral,
+    /// A whole number too big for an `Int`: the type its place asks for,
+    /// and a `BigInt` where none does (spec 2.1).
+    WideLiteral,
     FloatLiteral,
+}
+
+impl VarKind {
+    /// The type of a number literal nothing gives a type (spec 1.7, 2.1).
+    pub(crate) fn own(self) -> Option<Prim> {
+        match self {
+            VarKind::Any => None,
+            VarKind::IntLiteral => Some(Prim::Int),
+            VarKind::WideLiteral => Some(Prim::BigInt),
+            VarKind::FloatLiteral => Some(Prim::Float),
+        }
+    }
+
+    /// Whether it is a whole-number literal's, of any size.
+    pub(crate) fn is_whole(self) -> bool {
+        matches!(self, VarKind::IntLiteral | VarKind::WideLiteral)
+    }
 }
 
 #[derive(Default, Clone)]
@@ -24,16 +45,40 @@ pub(crate) struct Infer {
     /// The type parameters with a number bound (spec 2.9): `true` for
     /// `Floating`, `false` for `Number`. A literal may be of their type.
     pub(crate) numbers: HashMap<DefId, bool>,
+    /// A variable for each of `HIDDEN`, made on first use.
+    hidden: Option<[u32; 3]>,
+    /// Every variable that became a number literal's, in order, for
+    /// `literals_since` (`own_numbers.rs`).
+    literals: Vec<u32>,
 }
+
+/// The number types another may be taken as where one is expected
+/// (`hide_numbers`).
+const HIDDEN: [Prim; 3] = [Prim::Float, Prim::Float32, Prim::Int];
 
 impl Infer {
     pub(crate) fn fresh(&mut self, kind: VarKind) -> Ty {
         self.vars.push((None, kind));
-        Ty::Var(self.vars.len() as u32 - 1)
+        let var = self.vars.len() as u32 - 1;
+        if kind != VarKind::Any {
+            self.literals.push(var);
+        }
+        Ty::Var(var)
     }
 
     pub(crate) fn kind(&self, var: u32) -> VarKind {
         self.vars[var as usize].1
+    }
+
+    /// How many variables have become a number literal's so far.
+    pub(crate) fn literal_count(&self) -> usize {
+        self.literals.len()
+    }
+
+    /// Those that did since `count`.
+    pub(crate) fn literals_since(&self, count: usize) -> Vec<Ty> {
+        let since = self.literals.get(count..).unwrap_or_default();
+        since.iter().map(|v| Ty::Var(*v)).collect()
     }
 
     /// Whether `ty` is not known yet: a variable nothing has decided, not
@@ -186,6 +231,51 @@ impl Infer {
         }
     }
 
+    /// Whether `ty`, as it is, has a variable in it, known by now or not.
+    pub(crate) fn has_var(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &|t| matches!(t, Ty::Var(_)))
+    }
+
+    /// Whether `ty` or a part of it, at any depth, is as `f` says.
+    fn any_part(&self, ty: &Ty, f: &dyn Fn(&Ty) -> bool) -> bool {
+        let found = std::cell::Cell::new(f(ty));
+        self.map(ty, &|t| {
+            found.set(found.get() || self.any_part(t, f));
+            None
+        });
+        found.get()
+    }
+
+    /// `ty` with each `Float`, `Float32` and `Int` in it behind a
+    /// variable: the same type to every check but those that take one
+    /// number type as another (`written_whole.rs`, `range_values.rs`). A
+    /// function's parameters stay as they are: no value goes there.
+    pub(crate) fn hide_numbers(&mut self, ty: &Ty) -> Ty {
+        let ty = self.resolve_keep(ty);
+        if !self.any_part(&ty, &|t| matches!(t, Ty::Prim(p) if HIDDEN.contains(p))) {
+            return ty;
+        }
+        let vars = self.hidden.unwrap_or_else(|| {
+            HIDDEN.map(|p| {
+                self.vars.push((Some(Ty::Prim(p)), VarKind::Any));
+                self.vars.len() as u32 - 1
+            })
+        });
+        self.hidden = Some(vars);
+        self.behind(&ty, vars)
+    }
+
+    fn behind(&self, ty: &Ty, vars: [u32; 3]) -> Ty {
+        match ty {
+            Ty::Prim(p) => match HIDDEN.iter().position(|h| h == p) {
+                Some(i) => Ty::Var(vars[i]),
+                None => ty.clone(),
+            },
+            Ty::Fn(ps, r, u) => Ty::Fn(ps.clone(), Box::new(self.behind(r, vars)), u.clone()),
+            t => self.map(t, &|t| Some(self.behind(t, vars))),
+        }
+    }
+
     /// Makes `a` and `b` the same type if possible. Returns false if they
     /// can't be.
     pub(crate) fn unify(&mut self, a: &Ty, b: &Ty) -> bool {
@@ -195,6 +285,9 @@ impl Infer {
             (Ty::Var(x), Ty::Var(y)) if x == y => true,
             (Ty::Var(x), Ty::Var(y)) => match merge(self.kind(*x), self.kind(*y)) {
                 Some(kind) => {
+                    if kind != self.kind(*y) {
+                        self.literals.push(*y);
+                    }
                     self.vars[*y as usize].1 = kind;
                     self.vars[*x as usize].0 = Some(b.clone());
                     true
@@ -302,9 +395,10 @@ fn merge(a: VarKind, b: VarKind) -> Option<VarKind> {
     Some(match (a, b) {
         (Any, k) | (k, Any) => k,
         (IntLiteral, IntLiteral) => IntLiteral,
+        (IntLiteral | WideLiteral, IntLiteral | WideLiteral) => WideLiteral,
         (FloatLiteral, FloatLiteral) => FloatLiteral,
-        // A whole literal is not a float (spec 2.1).
-        (IntLiteral, FloatLiteral) | (FloatLiteral, IntLiteral) => return None,
+        // `[1, 2.5]`: two types (spec 2.1).
+        (FloatLiteral, _) | (_, FloatLiteral) => return None,
     })
 }
 
@@ -313,7 +407,9 @@ impl Infer {
     /// type, or a type parameter with a number bound (spec 2.9).
     fn fits(&self, kind: VarKind, ty: &Ty) -> bool {
         match (kind, ty) {
-            (VarKind::IntLiteral, Ty::Param(p)) => self.numbers.contains_key(p),
+            (VarKind::IntLiteral | VarKind::WideLiteral, Ty::Param(p)) => {
+                self.numbers.contains_key(p)
+            }
             (VarKind::FloatLiteral, Ty::Param(p)) => self.numbers.get(p) == Some(&true),
             _ => fits(kind, ty),
         }
@@ -323,8 +419,8 @@ impl Infer {
 fn fits(kind: VarKind, ty: &Ty) -> bool {
     match (kind, ty) {
         (VarKind::Any, _) => true,
-        // A whole literal is not a float (spec 2.1): `2.0`, not `2`.
-        (VarKind::IntLiteral, Ty::Prim(p)) => {
+        // Only where a float is expected (spec 2.1, `written_whole.rs`).
+        (VarKind::IntLiteral | VarKind::WideLiteral, Ty::Prim(p)) => {
             p.is_numeric() && !matches!(p, Prim::Float | Prim::Float32)
         }
         (VarKind::FloatLiteral, Ty::Prim(p)) => {

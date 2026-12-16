@@ -74,6 +74,11 @@ pub struct UnionFacts {
     /// type has a type parameter. By the span of the expression: its
     /// type there, and the tags of the types it may have.
     pub unknown_finds: HashMap<(u32, u32), (Ty, Vec<u32>)>,
+    /// The values of a generic type put in an interface's value where they
+    /// fit (spec 2.15): their type and the interface's, by the span of
+    /// the expression. Native code's box is made from the value alone,
+    /// which doesn't say the limits of the numbers in it (spec 2.1).
+    pub iface_values: HashMap<(u32, u32), (Ty, Ty)>,
     /// The calls of generic functions whose type parameters decide what
     /// goes into an `Unknown`, through their callees too: each type
     /// parameter's whole type there, by the span of the call. Native
@@ -121,6 +126,9 @@ pub(crate) struct Unions {
     pub(crate) generic_unknowns: Vec<(Option<DefId>, Ty, (u32, u32))>,
     /// Each call with type arguments, a method's type's own included.
     pub(crate) unknown_calls: Vec<crate::generic_json::GenericCall>,
+    /// What each use of a generic function gives its type parameters
+    /// (`Settled::given`), before every type is known.
+    pub(crate) given: Vec<(Span, Vec<(DefId, Ty)>)>,
     /// One order for each set of members: the first written.
     orders: Vec<Vec<Ty>>,
     /// The expression `fits` is asked about, while it is.
@@ -305,6 +313,7 @@ impl Checker<'_> {
         if let Ty::Var(v) = a {
             let own = match self.inf.kind(*v) {
                 VarKind::IntLiteral => Ty::Prim(Prim::Int),
+                VarKind::WideLiteral => Ty::Prim(Prim::BigInt),
                 _ => Ty::Prim(Prim::Float),
             };
             if members.contains(&own) {

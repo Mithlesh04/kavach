@@ -319,12 +319,32 @@ impl Checker<'_> {
 
     /// The value of `x = v` or `x op= v`: in `p += 1` on a range, the 1
     /// need only be an `Int`, as the result is checked (spec 2.1).
-    pub(crate) fn check_assigned(&mut self, value: &Expr, slot: &Ty, op: AssignOp) {
+    pub(crate) fn check_assigned(&mut self, target: &Expr, value: &Expr, slot: &Ty, op: AssignOp) {
+        self.note_assigned(target, op, value, slot);
         self.range_operand = op != AssignOp::Set
             && matches!(self.inf.resolve(slot), Ty::Prim(Prim::Ranged(..)))
             && crate::constants::const_int(value).is_some();
-        self.check_expect(value, slot);
+        // `x = 2`, `x += 2` with `x` a float (spec 2.1).
+        let held = self.inf.resolve(slot);
+        if self.whole_given(value, &held).is_some() {
+            self.range_operand = false;
+            return;
+        }
+        let hint = match op {
+            AssignOp::Set => slot.clone(),
+            _ => self.beside(slot),
+        };
+        if op != AssignOp::Set {
+            self.note_beside(value);
+        }
+        let actual = self.value(value, Some(&hint));
         self.range_operand = false;
+        let fits = self.fits(&actual, slot, crate::fits::Flow::Value(value))
+            || op == AssignOp::Set && self.range_given(value, &actual, &held);
+        if !fits {
+            let beside = crate::number_mismatch::Beside::Assigned(target, op.binary());
+            self.mismatch_beside(beside, value, slot, &actual);
+        }
     }
 
     /// `UInt` alone: it is always written with its bits.

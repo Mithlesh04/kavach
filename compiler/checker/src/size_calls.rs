@@ -244,6 +244,18 @@ impl Checker<'_> {
         let defaults = (self.sizes.params.iter())
             .filter_map(|(g, d)| Some((*g, self.const_num(d.as_ref()?)?)))
             .collect();
+        let mut given: HashMap<_, Vec<_>> = HashMap::new();
+        for (at, args) in std::mem::take(&mut self.unions.given) {
+            let known = given.entry((at.start, at.end)).or_default();
+            for (g, t) in args {
+                let t = self.defaulted(&t);
+                if !matches!(t, Ty::Error | Ty::Never) {
+                    // Code may be checked twice: the last time counts.
+                    known.retain(|(h, _)| *h != g);
+                    known.push((g, t));
+                }
+            }
+        }
         Settled {
             calls,
             limits,
@@ -254,6 +266,26 @@ impl Checker<'_> {
             defaults,
             wholes: self.sizes.wholes.clone(),
             texts: self.settled_texts(),
+            widened: std::mem::take(&mut self.sizes.widened),
+            given,
+        }
+    }
+
+    /// The values put in an interface's value, with their settled types.
+    pub(crate) fn settle_iface_values(&mut self) {
+        let mut noted = std::mem::take(&mut self.unions.facts.iface_values);
+        for (ty, iface) in noted.values_mut() {
+            (*ty, *iface) = (self.defaulted(ty), self.defaulted(iface));
+        }
+        self.unions.facts.iface_values = noted;
+    }
+
+    /// Keeps what the calls and the function values of generic functions
+    /// give their type parameters, before the checks that use them up.
+    pub(crate) fn note_given_types(&mut self) {
+        let calls = self.unions.unknown_calls.iter();
+        for (_, _, args, at) in calls.chain(&self.sizes.written.calls) {
+            self.unions.given.push((*at, args.clone()));
         }
     }
 }
@@ -283,4 +315,12 @@ pub struct Settled {
     /// Each place a `String<max: n>` is given text or asked `is_full()`,
     /// by span, with its `n` (spec 2.1).
     pub texts: HashMap<(u32, u32), (crate::TextUse, Ty)>,
+    /// Each value of a range type given where an `Int` goes, by span.
+    pub widened: std::collections::HashSet<(u32, u32)>,
+    /// What each call of a generic function, and each one used as a value,
+    /// gives its type parameters, a generic type's own included, by span;
+    /// in generic code, the `Param`s it is in. The interpreter runs one
+    /// body for all of them, and native code keeps a number in its base
+    /// type, which doesn't say its limits (spec 2.1, 2.9).
+    pub given: HashMap<(u32, u32), Vec<(DefId, Ty)>>,
 }

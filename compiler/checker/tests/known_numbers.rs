@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Number rules of spec 2.1 the checker enforces: a whole literal is not a
-//! float, and known values that always panic (a conversion that doesn't
+//! Number rules of spec 2.1 the checker enforces: a whole number written
+//! alone is a float only where one goes, and known values that always panic (a conversion that doesn't
 //! fit, a `Decimal` divided by a known zero, fixed places that overflow,
 //! `clamp` with its bounds the wrong way round) are compile errors.
 
@@ -30,22 +30,24 @@ fn in_main(body: &str) -> String {
 }
 
 #[test]
-fn a_whole_literal_is_not_a_float() {
-    let whole = "`2` is a whole number, not a `Float`: write `2.0` (spec 2.1)";
+fn a_whole_number_is_a_float_only_where_one_goes() {
+    let point = "a whole number is taken as a float only where a `Float` or a `Float32` itself is expected, or beside one: write it with a point";
     let cases: &[(&str, &[String])] = &[
-        ("fn f(x: Float) -> Float {\n  x * 2\n}", &[format!("2: {whole}")]),
-        ("fn f(x: Float) -> Float {\n  x * 2.0\n}", &[]),
+        ("fn f(x: Float) -> Float {\n  x * 2\n}", &[]),
+        ("fn f(x: Float) -> Float {\n  2 * x\n}", &[]),
+        ("fn f(x: Float) -> Bool {\n  0 < x < 1\n}", &[]),
         ("fn f() -> Float {\n  Float(2)\n}", &[]),
-        (
-            "fn f() -> Float32 {\n  -12\n}",
-            &["2: `-12` is a whole number, not a `Float32`: write `-12.0` (spec 2.1)".into()],
-        ),
+        ("fn f() -> Float32 {\n  -12\n}", &[]),
         ("fn f() -> Decimal {\n  2\n}", &[]),
         ("fn f<T: Number>(x: T) -> T {\n  x * 2\n}", &[]),
-        ("fn f() -> Float {\n  let a = 2.5\n  a * 2\n}", &[format!("3: {whole}")]),
+        ("fn f() -> Float {\n  let a = 2.5\n  a * 2\n}", &[]),
         (
             "fn half<T: Floating>(x: T) -> T {\n  x * 0.5\n}\nfn f() -> Float {\n  half(3)\n}",
-            &["5: expected `Float`, found `Int`: there are no implicit number conversions; convert with `Float(…)`, and write a float literal with a point, as `2.0` (spec 2.1)".into()],
+            &["5: expected a `Float`, and `half(3)` is an `Int`: a whole number written before it settled this type: write that one with a point, as `1.0` (spec 2.1)".into()],
+        ),
+        (
+            "fn f(x: Float) -> Float {\n  x * (if x > 1 { 1 } else { 2.5 })\n}",
+            &[format!("2: expected a `Float`, and `1` is an `Int`: {point}, `1.0` (spec 2.1)")],
         ),
     ];
     for (src, want) in cases {

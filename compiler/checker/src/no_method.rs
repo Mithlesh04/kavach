@@ -100,7 +100,7 @@ impl Checker<'_> {
             return None;
         };
         let is_dict = matches!(
-            self.type_at(dict.span).map(|t| self.inf.resolve(&t)),
+            self.type_at(dict.type_span()).map(|t| self.inf.resolve(&t)),
             Some(Ty::Map(..))
         );
         if !is_dict || self.builtin_method(inner, method).is_none() {
