@@ -69,7 +69,9 @@ impl Checker<'_> {
         }
         // A TLS private key goes with its certificate; `sign_cookie`'s key
         // is any text.
-        let tls = params.iter().any(|p| p.0 == "cert" || p.0.starts_with("argument "));
+        let tls = params
+            .iter()
+            .any(|p| p.0 == "cert" || p.0.starts_with("argument "));
         for (i, a) in args.iter().enumerate() {
             let i = match &a.name {
                 Some(n) => params.iter().position(|p| p.0 == n.name),
