@@ -1,0 +1,11 @@
+// Rule: `d[k].push(x)` changes a list with a limit held in a dict, as any list, and panics when it is full.
+// Spec: 2.2
+// expect output: {"small": [1, 2]}
+// expect panic: the list is full (max 2)
+
+fn main() {
+    let trays: {String: [Int]<max: 2>} = {"small": [1]}
+    trays["small"].push(2)
+    print(trays)
+    trays["small"].push(3)
+}

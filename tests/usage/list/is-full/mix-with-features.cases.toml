@@ -5,7 +5,6 @@ about = "is_full {what}."
 spec = "2.2, {spec}"
 since = "1.0.0"
 source = "ai"
-known_bug = { "dict-of-limited-lists" = "a limited list in a dict can't be changed in place (spec 2.2)" }
 uses = "{uses}"
 template = '''
 {top}

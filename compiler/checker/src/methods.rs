@@ -98,15 +98,16 @@ impl Checker<'_> {
         // key panics. Its receiver is the value, not the optional read.
         let recv = match (&recv, &base.kind) {
             (Ty::Optional(inner), ExprKind::Index { base: dict, .. })
-                if changes_in_place(inner, &name.name)
+                if changes_in_place(&self.inf.resolve(inner), &name.name)
                     && matches!(
                         self.type_at(dict.span).map(|t| self.inf.resolve(&t)),
                         Some(Ty::Map(..))
                     ) =>
             {
                 let inner = (**inner).clone();
+                self.check_fixed_change(&inner, &name.name, name.span);
                 self.expr_types.push((base.span, inner.clone()));
-                inner
+                self.inf.resolve(&inner)
             }
             _ => recv,
         };
