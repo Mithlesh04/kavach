@@ -111,7 +111,7 @@ impl<'a> Lowerer<'a> {
                 params.iter().map(|p| self.local_expr(*p, line)).collect(),
             ),
             ty: ret,
-            line,
+            line: 0,
         };
         let body = match ret {
             Type::Unit => Block {

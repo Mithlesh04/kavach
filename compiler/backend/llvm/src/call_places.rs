@@ -14,7 +14,7 @@ use kavach_kir::inlined::FIRST;
 use kavach_runtime_native::crash_stack::MAGIC;
 use lines::Lines;
 use object::read::{File as Object, Object as _, ObjectSection as _, ObjectSymbol as _};
-use object::{RelocationTarget, SectionIndex, SectionKind, SymbolKind, write};
+use object::{Architecture, RelocationTarget, SectionIndex, SectionKind, SymbolKind, write};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod lines;
@@ -36,8 +36,34 @@ fn base(section: SectionIndex) -> u64 {
     (section.0 as u64 + 1) << 32
 }
 
+/// Each function's calls, by its number, and the inlined lines: what the
+/// table is made of (`kavach_runtime_native::call_places::table`).
+type Found = (Vec<Vec<(u32, u32)>>, Vec<(u32, u32)>);
+
 /// The object file with the table, for `program`, whose code is `object`.
+/// An `object` that can't be read never stops a build: the table then has
+/// no calls, and a panic shows its own place only.
 pub(crate) fn table_object(object: &[u8], program: &Program) -> Result<Vec<u8>, String> {
+    let found = std::panic::catch_unwind(|| found(object, program));
+    let (calls, lines) = match found {
+        Ok(Ok(found)) => found,
+        Ok(Err(why)) => without_calls(program, &why),
+        Err(_) => without_calls(program, "reading it panicked"),
+    };
+    write_table(&kavach_runtime_native::call_places::table(&calls, &lines))
+}
+
+/// A table with no calls: only the inlined lines, which a panic's own
+/// place needs. `KAVACH_LLVM_IR=1` says why.
+fn without_calls(program: &Program, why: &str) -> Found {
+    if std::env::var_os("KAVACH_LLVM_IR").is_some() {
+        eprintln!("LLVM backend: no table of calls: {why}");
+    }
+    let calls = vec![Vec::new(); program.functions.len()];
+    (calls, Interned::of(program).lines)
+}
+
+fn found(object: &[u8], program: &Program) -> Result<Found, String> {
     let file = Object::parse(object).map_err(|e| format!("LLVM's object file: {e}"))?;
     let functions = functions(&file);
     let starts: HashSet<(usize, u64)> = functions.iter().map(|f| (f.section.0, f.start)).collect();
@@ -64,11 +90,20 @@ pub(crate) fn table_object(object: &[u8], program: &Program) -> Result<Vec<u8>, 
         // where they disagree, neither.
         c.sort_unstable();
         c.dedup();
-        let all = c.clone();
-        c.retain(|(at, _)| all.iter().filter(|(x, _)| x == at).count() == 1);
+        let all = std::mem::take(c);
+        let twice = |i: usize, at: u32| all.get(i).is_some_and(|(x, _)| *x == at);
+        *c = (all.iter().enumerate())
+            .filter(|(i, (at, _))| !twice(i.wrapping_sub(1), *at) && !twice(i + 1, *at))
+            .map(|(_, call)| *call)
+            .collect();
     }
-    let words = kavach_runtime_native::call_places::table(&calls, &interned.lines);
-    let mut out = write::Object::new(file.format(), file.architecture(), file.endianness());
+    Ok((calls, interned.lines))
+}
+
+/// The table `words` as an object file for the system this builds on.
+fn write_table(words: &[u32]) -> Result<Vec<u8>, String> {
+    let format = object::BinaryFormat::native_object();
+    let mut out = write::Object::new(format, Architecture::X86_64, object::Endianness::Little);
     let segment = out.segment_name(write::StandardSegment::Data).to_vec();
     let name = if cfg!(windows) { ".rdata" } else { ".rodata" };
     let section = out.add_section(segment, name.into(), SectionKind::ReadOnlyData);
@@ -111,9 +146,13 @@ fn functions<'a>(file: &Object<'a>) -> Vec<Code<'a>> {
         let next = (all.get(i + 1))
             .filter(|((s, _), _)| s == section)
             .map_or(data.len() as u64, |((_, at), _)| *at);
-        let end = if *size > 0 { start + size } else { next };
+        let end = if *size > 0 {
+            start.saturating_add(*size)
+        } else {
+            next
+        };
         let word = |at: u64| {
-            let bytes = data.get(at as usize..at as usize + 4)?;
+            let bytes = data.get(at as usize..(at as usize).checked_add(4)?)?;
             Some(u32::from_le_bytes(bytes.try_into().ok()?))
         };
         let Some(before) = start.checked_sub(8) else {

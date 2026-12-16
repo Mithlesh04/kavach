@@ -88,7 +88,7 @@ impl Lines {
         let mut line_of = |file: u64, line: u64| {
             let first = known.entry(file).or_insert_with(|| first(file));
             match (line, first) {
-                (1.., Some(first)) => *first + line as u32 - 1,
+                (1.., Some(first)) => first.saturating_add(line as u32 - 1),
                 _ => 0,
             }
         };
@@ -163,7 +163,7 @@ fn placed(file: &Object<'_>, s: &object::read::Section<'_, '_>) -> Option<Vec<u8
     for (at, r) in s.relocations() {
         let at = at as usize;
         let width = usize::from(r.size() / 8);
-        let here = data.get_mut(at..at + width)?;
+        let here = data.get_mut(at..at.checked_add(width)?)?;
         let mut bytes = [0u8; 8];
         let (section, address) = match r.target() {
             RelocationTarget::Symbol(i) => {
@@ -185,7 +185,10 @@ fn placed(file: &Object<'_>, s: &object::read::Section<'_, '_>) -> Option<Vec<u8
             }
             false => 0,
         };
-        let value = (code + address + kept).wrapping_add(r.addend() as u64);
+        let value = code
+            .wrapping_add(address)
+            .wrapping_add(kept)
+            .wrapping_add(r.addend() as u64);
         here.copy_from_slice(&value.to_le_bytes()[..width]);
     }
     Some(data)

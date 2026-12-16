@@ -81,7 +81,7 @@ impl<'a> Lowerer<'a> {
             Type::I64,
             line,
         );
-        let call = expr(K::Call(event, args), ret, line);
+        let call = expr(K::Call(event, args), ret, 0);
         let value = self.new_local(ret);
         let mut stmts = Vec::new();
         match err {

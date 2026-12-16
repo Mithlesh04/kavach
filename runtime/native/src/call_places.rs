@@ -172,13 +172,13 @@ fn lines(visit: &mut dyn FnMut(u32)) -> bool {
             let (own, call) = inlined(line).unwrap_or((line, 0));
             if !crate::rt::in_std(own as i32) {
                 visit(own);
+                left = left.saturating_sub(1);
                 if past {
                     return false;
                 }
             }
             line = call;
         }
-        left -= 1;
         left > 0
     });
     left > 0

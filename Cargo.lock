@@ -1969,12 +1969,14 @@ dependencies = [
 name = "kavach-backend-llvm"
 version = "1.0.2"
 dependencies = [
+ "gimli",
  "kavach-driver",
  "kavach-kir",
  "kavach-link",
  "kavach-lower",
  "kavach-runtime-native",
  "kavach-times",
+ "object",
 ]
 
 [[package]]

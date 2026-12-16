@@ -145,3 +145,18 @@ fn main() {
     }
     assert_eq!(found[0], found[1]);
 }
+
+/// An object file that can't be read, or is cut short anywhere, still
+/// gives a table: a build never stops for it.
+#[test]
+fn a_broken_object_file_gives_an_empty_table() {
+    let src = "fn main() {\n    print(1)\n}\n";
+    let c = kavach_driver::compile(src, "main.kav", Default::default());
+    let program = kavach_lower::lower(&c).expect("lowers");
+    let table = write_table(&[0, 0, 0]).unwrap();
+    let cuts = (0..table.len()).step_by(7).map(|n| &table[..n]);
+    for object in cuts.chain([&b"not an object file"[..]]) {
+        let made = table_object(object, &program).expect("a table");
+        assert!(chains(&made).is_empty());
+    }
+}

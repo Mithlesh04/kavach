@@ -96,7 +96,7 @@ impl<'a> Lowerer<'a> {
             let call = expr(
                 K::Call(guarded, vec![running, self.local_expr(prompt, line)]),
                 ret,
-                line,
+                0,
             );
             let mut then = self.pass_on(call, ret, err_ty, line);
             let back = (ret != Type::Unit).then(|| self.local_expr(then.1, line));

@@ -364,7 +364,8 @@ impl<'a> Lowerer<'a> {
             let begin = self.journal_begin(a, &f.name.name, values.clone(), line);
             body.stmts.push(begin);
         }
-        let call = expr(K::Call(handler, values), ret, line);
+        // No line: a panic lists the calls written (5.6).
+        let call = expr(K::Call(handler, values), ret, 0);
         // The event ends while its agent still runs: the end finds the
         // event's number there.
         let mut pop = Vec::new();

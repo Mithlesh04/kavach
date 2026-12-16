@@ -133,7 +133,8 @@ impl<'a> Lowerer<'a> {
             );
             let mut values = vec![running];
             values.extend(params.iter().map(|p| self.local_expr(*p, line)));
-            let call = expr(K::Call(guarded, values), ret, line);
+            // No line, here and below: a panic lists the calls written (5.6).
+            let call = expr(K::Call(guarded, values), ret, 0);
             let (mut then, value) = self.pass_on(call, ret, err, line);
             let back = (ret != Type::Unit).then(|| self.local_expr(value, line));
             then.push(Stmt::Return(back));
@@ -148,7 +149,7 @@ impl<'a> Lowerer<'a> {
         if self.given_in_a_test(cap) {
             let given = self.given_id(cap, method);
             let values = params.iter().map(|p| self.local_expr(*p, line)).collect();
-            let call = expr(K::Call(given, values), ret, line);
+            let call = expr(K::Call(given, values), ret, 0);
             let (last, value) = self.pass_on(call, ret, err, line);
             body.stmts.extend(last);
             body.value = (ret != Type::Unit).then(|| Box::new(self.local_expr(value, line)));
@@ -225,7 +226,7 @@ impl<'a> Lowerer<'a> {
             true => ret,
             false => self.inout_tuple(ret, &types, fails),
         };
-        let call = expr(K::Call(fid, values), tuple, line);
+        let call = expr(K::Call(fid, values), tuple, 0);
         let unit = ret == Type::Unit;
         let give = |stmts, value| gives(unit, stmts, value);
         if !fails && inout.is_empty() {
