@@ -1,0 +1,58 @@
+schema = 1
+item = "catch"
+category = "misuse"
+about = "In a chain of `catch`es, {what} is refused: each handler gives the type the first call gives, and one that can fail needs a `catch` of its own."
+spec = "5.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail"
+expect_compile_error = true
+template = '''
+fn price(shop: Int) -> Int ! String {
+    if shop < 3 {
+        fail `shop {{shop}} is closed`
+    }
+    250
+}
+
+fn name_of(shop: Int) -> String ! String {
+    if shop < 3 {
+        fail "no name"
+    }
+    "corner shop"
+}
+
+fn main() {
+    print(name_of(3) catch "?")
+    const cents{type} = {wrong}          // error: {code}
+    print(cents)
+}
+'''
+fix = '''
+fn price(shop: Int) -> Int ! String {
+    if shop < 3 {
+        fail `shop {{shop}} is closed`
+    }
+    250
+}
+
+fn name_of(shop: Int) -> String ! String {
+    if shop < 3 {
+        fail "no name"
+    }
+    "corner shop"
+}
+
+fn main() {
+    print(name_of(3) catch "?")
+    const cents{type_fixed} = {right}
+    print(cents)
+}
+'''
+columns = ["name", "what", "type", "wrong", "code", "type_fixed", "right"]
+rows = [
+  ["the-last-call-can-fail", "a last call that can fail", "", "price(1) catch price(2) catch price(3)", "can-fail", "", "price(1) catch price(2) catch price(3) catch 0"],
+  ["the-value-at-the-end-is-text", "text at the end for a number", "", 'price(1) catch price(2) catch "none"', "type-mismatch", "", "price(1) catch price(2) catch 0"],
+  ["the-call-in-the-middle-gives-text", "a call in the middle that gives text for a number", "", "price(1) catch name_of(3) catch 0", "type-mismatch", "", "price(1) catch price(3) catch 0"],
+  ["none-for-a-number", "`none` at the end where an `Int` is needed", ": Int", "price(1) catch price(2) catch none", "type-mismatch", ": Int?", "price(1) catch price(2) catch none"],
+]

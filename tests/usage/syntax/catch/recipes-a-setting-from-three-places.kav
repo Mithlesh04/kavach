@@ -1,0 +1,27 @@
+// Item: catch
+// Category: recipes
+// About: A setting is looked up in the person's own settings, then in the team's, and has a default when both lack it or hold no number.
+// Spec: 5.3, 2.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, int, fail, error-type, for
+// expect output: font_size 14
+// expect output: tab_width 4
+// expect output: line_length 100
+
+type SettingError = Missing | NotANumber(text: String)
+
+fn read(settings: {String: String}, name: String) -> Int ! SettingError {
+    const text = settings.get(name) ?? fail SettingError.Missing
+    Int(text) catch _ => fail SettingError.NotANumber(text: text)
+}
+
+fn main() {
+    const own = {"font_size": "14", "line_length": "wide"}
+    const team = {"font_size": "12", "tab_width": "4"}
+    for (name, usual) in [("font_size", 11), ("tab_width", 2), ("line_length", 100)] {
+        const size = read(own, name) catch read(team, name) catch usual
+        print(name, size)
+    }
+}

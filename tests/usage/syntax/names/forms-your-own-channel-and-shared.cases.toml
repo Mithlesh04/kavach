@@ -1,0 +1,119 @@
+schema = 1
+item = "names"
+category = "forms"
+about = "A program may name a type of its own {what}."
+spec = "1.15, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "program", "out"]
+rows = [
+  ["a-record-named-channel", "`Channel`, as a TV guide does, and keep it in a list and a dict", "2.4, 2.2", "record, list.map, dict.get, optional", '''type Channel {
+    number: Int
+    name: String
+}
+
+fn main() {
+    const all = [Channel(number: 1, name: "News"), Channel(number: 2, name: "Sport")]
+    const by_hour: {Int: Channel} = {20: all[1]}
+    print(all.map(c => c.name))
+    print(by_hour.get(20)?.number ?? 0)
+}''', "[\"News\", \"Sport\"]\n2"],
+  ["a-union-named-channel", "`Channel`, for the ways a message is sent", "2.6, 4.3", "union, match, for", '''type Channel = Email(to: String) | Phone | Post
+
+fn main() {
+    for way in [Channel.Email(to: "anna@example.com"), Channel.Phone, Channel.Post] {
+        print(match way {
+            Channel.Email(to) => `write to {to}`,
+            Channel.Phone => "call",
+            Channel.Post => "send a letter",
+        })
+    }
+}''', "write to anna@example.com\ncall\nsend a letter"],
+  ["a-channel-with-methods", "`Channel`, with methods, as a mixer desk does", "2.5", "record.methods, record.with", '''type Channel {
+    label: String
+    level: Int = 0
+
+    fn raised(self, by: Int) -> Channel {
+        self with { level: self.level + by }
+    }
+
+    fn is_muted(self) -> Bool {
+        self.level == 0
+    }
+}
+
+fn main() {
+    const voice = Channel(label: "voice")
+    const louder = voice.raised(by: 6)
+    print(voice.is_muted())
+    print(louder.label, louder.level, louder.is_muted())
+}''', "true\nvoice 6 false"],
+  ["a-record-named-shared", "`Shared`, for a file that a person shares", "2.4", "record, template", '''type Shared {
+    path: String
+    by: String
+    can_edit: Bool = false
+}
+
+fn main() {
+    const plan = Shared(path: "plan.txt", by: "Maria")
+    print(`{plan.path} from {plan.by}, edit: {plan.can_edit}`)
+}''', "plan.txt from Maria, edit: false"],
+  ["a-generic-shared", "`Shared`, with a type parameter of its own", "2.9", "generics, list.len", '''type Shared<T> {
+    item: T
+    with_whom: [String]
+}
+
+fn count<T>(s: Shared<T>) -> Int {
+    s.with_whom.len()
+}
+
+fn main() {
+    const note = Shared(item: "soda, muffin", with_whom: ["Kenji", "Omar"])
+    const score: Shared<Int> = Shared(item: 7, with_whom: [])
+    print(note.item, count(note))
+    print(score.item, count(score))
+}''', "soda, muffin 2\n7 0"],
+  ["an-interface-named-shared", "`Shared`, for an interface", "2.8", "interface", '''interface Shared {
+    fn owner(self) -> String
+}
+
+type Photo: Shared {
+    taken_by: String
+
+    fn owner(self) -> String {
+        self.taken_by
+    }
+}
+
+fn label(x: Shared) -> String {
+    `from {x.owner()}`
+}
+
+fn main() {
+    print(label(Photo(taken_by: "Liam")))
+}''', "from Liam"],
+  ["both-beside-a-task", "`Channel` and another `Shared`, and still spawn a task", "9.1", "record, spawn, task.wait, catch", '''type Channel {
+    name: String
+}
+
+type Shared {
+    channel: Channel
+    viewers: Int
+}
+
+fn watch(s: Shared) -> Shared {
+    s with { viewers: s.viewers + 1 }
+}
+
+fn main() {
+    const films = Shared(channel: Channel(name: "Films"), viewers: 2)
+    const running = spawn watch(films)
+    const after = running.wait() catch films
+    print(after)
+}''', "Shared(channel: Channel(name: \"Films\"), viewers: 3)"],
+]

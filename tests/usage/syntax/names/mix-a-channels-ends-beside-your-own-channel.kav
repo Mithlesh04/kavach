@@ -1,0 +1,44 @@
+// Item: names
+// Category: mix
+// About: A file with its own Channel takes the two ends of a built-in channel as Sender and Receiver; the file that makes the built-in one writes chat.Channel for the program's.
+// Spec: 1.15, 9.4, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: channel, channel.put, channel.close, use, pub, spawn, task.wait, catch, for, list.len
+// File: kavach.toml
+//     [package]
+//     name = "chat"
+//     version = "0.1.0"
+// File: src/chat.kav
+//     pub type Channel {
+//         pub topic: String
+//         pub members: [String]
+//     }
+//
+//     pub fn post_all(to: Channel, texts: Receiver<String>, out: Sender<String>) {
+//         for text in texts {
+//             out.put(`#{to.topic} ({to.members.len()}): {text}`)
+//         }
+//         out.close()
+//     }
+// expect output: #food (2): soda or muffin?
+// expect output: #food (2): both
+// expect output: food
+
+use chat
+
+fn main() {
+    const food = chat.Channel(topic: "food", members: ["Anna", "Kenji"])
+    const (put, texts) = Channel<String>(capacity: 2)
+    const (out, posted) = Channel<String>(capacity: 2)
+    const work = spawn chat.post_all(food, texts, out)
+    put.put("soda or muffin?")
+    put.put("both")
+    put.close()
+    for line in posted {
+        print(line)
+    }
+    work.wait() catch e => print(e)
+    print(food.topic)
+}

@@ -1,0 +1,27 @@
+// Item: catch
+// Category: layout
+// About: A chain of catches runs over several lines inside parentheses, one thing to try on each line, with a comment beside it.
+// Spec: 5.3, 1.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// expect output: 180
+
+fn price(shop: String) -> Int ! String {
+    if shop != "airport" {
+        fail `the {shop} shop is closed`
+    }
+    180
+}
+
+fn main() {
+    const cents = (
+        price("corner")      // the nearest one
+        catch price("station")
+        // open all night
+        catch price("airport")
+        catch 0
+    )
+    print(cents)
+}

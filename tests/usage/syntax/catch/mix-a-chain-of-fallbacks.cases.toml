@@ -1,0 +1,87 @@
+schema = 1
+item = "catch"
+category = "mix"
+about = "In `a catch b catch c` the last `catch` handles the error of `b`: {what}."
+spec = "5.3, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "fail, error-type, {uses}"
+template = '''
+type ShopError = Closed(shop: Int) | SoldOut
+
+fn price(shop: Int) -> Int ! ShopError {
+    if shop == 1 {
+        fail ShopError.Closed(shop: shop)
+    }
+    if shop == 2 {
+        fail ShopError.SoldOut
+    }
+    250
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-name-for-each-error", "each handler names the error it was given, and the last one sees both", "5.2", "template", "", '''const cents = price(1) catch first => price(2) catch second => {
+        print(`{first}, then {second}`)
+        0
+    }
+    print(cents)''', "Closed(shop: 1), then SoldOut\n0"],
+  ["it-ends-with-return", "it may leave the function", "3.1", "return, template", '''fn label() -> String {
+    const cents = price(1) catch price(2) catch return "no price"
+    `{cents} cents`
+}
+
+''', "print(label())", "no price"],
+  ["it-ends-with-continue", "it may go on to the next round", "4.6", "for, continue", "", '''for shop in [1, 2] {
+        const cents = price(shop) catch price(shop + 1) catch continue
+        print(shop, cents)
+    }''', "2 250"],
+  ["it-ends-with-break", "it may leave the loop", "4.6", "for, break", "", '''for shop in [2, 1, 3] {
+        const cents = price(shop) catch price(shop + 1) catch break
+        print(shop, cents)
+    }
+    print("done")''', "2 250\ndone"],
+  ["it-ends-with-none", "`none` at the end makes the whole an optional", "2.7, 4.1", "optional, if-let", "", '''if let cents = price(1) catch price(2) catch none {
+        print(cents)
+    } else {
+        print("no price")
+    }''', "no price"],
+  ["beside-a-default", "in parentheses, an optional chain takes a `??` after it", "2.7", "optional, operator.default", "", "print((price(1) catch price(2) catch none) ?? 5)", "5"],
+  ["in-a-lambda", "a lambda's value is a whole chain", "3.3, 14.2", "lambda, list.map", "", "print([1, 2, 3].map(shop => price(shop) catch price(shop + 1) catch 0))", "[0, 250, 250]"],
+  ["in-a-template", "a template holds a whole chain", "1.7", "template", "", "print(`cents: {price(1) catch price(2) catch price(3) catch 0}`)", "cents: 250"],
+  ["with-a-task", "the second thing to try may be a task's result", "9.1", "spawn, task.wait", "", '''const other = spawn price(3)
+    print(price(1) catch other.wait() catch 0)''', "250"],
+  ["a-match-on-the-last-error", "the last handler matches the error of the call before it", "5.4", "match", "", '''const left = price(1) catch price(2) catch e => match e {
+        ShopError.Closed(shop) => shop,
+        ShopError.SoldOut => -1,
+    }
+    print(left)''', "-1"],
+  ["around-sums", "each `catch` covers the whole sum before it", "1.8", "operator.plus", "", "print(price(1) + 10 catch price(3) + 20 catch 0)", "270"],
+  ["it-fails-with-an-error-of-its-own", "it may fail with another error", "5.1", "union", '''type OrderError = NoPrice(last: ShopError)
+
+fn order() -> Int ! OrderError {
+    price(1) catch price(2) catch e => fail OrderError.NoPrice(last: e)
+}
+
+''', '''const cents = order() catch e => {
+        print(e)
+        0
+    }
+    print(cents)''', "NoPrice(last: SoldOut)\n0"],
+  ["it-passes-the-last-error-on", "`try` passes the last call's error on", "5.2", "try", '''fn order(last: Int) -> Int ! ShopError {
+    price(1) catch price(2) catch try price(last)
+}
+
+''', "print(order(3) catch 0, order(1) catch 0)", "250 0"],
+  ["errors-of-two-types", "the two calls may have errors of different types", "5.1", "string.len, string", '''fn ask_for_stock() -> Int ! String {
+    fail "none left"
+}
+
+''', "print(price(1) catch ask_for_stock() catch e => e.len())", "9"],
+  ["for-a-module-constant", "a module constant may take its value from a chain", "1.4", "module-constant", "const start_cents = price(1) catch price(3) catch 0\n\n", "print(start_cents)", "250"],
+]

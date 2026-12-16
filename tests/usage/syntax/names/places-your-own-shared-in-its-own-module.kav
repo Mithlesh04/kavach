@@ -1,0 +1,35 @@
+// Item: names
+// Category: places
+// About: A type named Shared lives in a module of its own, so the file that counts with Kavach's Shared writes files.Shared for it.
+// Spec: 1.15, 6.4, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, shared.update, shared.get, use, pub, spawn, task.wait, catch
+// File: kavach.toml
+//     [package]
+//     name = "files"
+//     version = "0.1.0"
+// File: src/files.kav
+//     pub type Shared {
+//         pub path: String
+//         pub by: String
+//     }
+// expect output: plan.txt plan.txt
+// expect output: opened 2 times, shared by Elena
+
+use files
+
+fn open(file: files.Shared, views: Shared<Int>) -> String {
+    views.update(n => n + 1)
+    file.path
+}
+
+fn main() {
+    const plan = files.Shared(path: "plan.txt", by: "Elena")
+    const views = Shared(0)
+    const first = spawn open(plan, views)
+    const second = spawn open(plan, views)
+    print(first.wait() catch "", second.wait() catch "")
+    print(`opened {views.get()} times, shared by {plan.by}`)
+}

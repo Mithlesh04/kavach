@@ -1,0 +1,32 @@
+// Item: catch
+// Category: misuse
+// About: catch groups to the left, so a second catch after a fallback that can fail doesn't handle the fallback's error: the fallback needs its own catch, in parentheses.
+// Spec: 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// Fix:
+//     const limit = from_server(false) catch (from_cache(false) catch 10)
+// expect compile error
+
+type LoadError = Down | Missing
+
+fn from_server(up: Bool) -> Int ! LoadError {
+    if not up {
+        fail LoadError.Down
+    }
+    50
+}
+
+fn from_cache(filled: Bool) -> Int ! LoadError {
+    if not filled {
+        fail LoadError.Missing
+    }
+    20
+}
+
+fn main() {
+    const limit = from_server(false) catch from_cache(false) catch 10     // error: can-fail
+    print(limit)
+}

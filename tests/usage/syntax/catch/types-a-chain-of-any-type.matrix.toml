@@ -1,0 +1,42 @@
+schema = 1
+item = "catch"
+category = "types"
+about = "A {elem.type} is asked for in two places, with a value to fall back on, {form.about}: {up.about}."
+spec = "5.3, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "fail, error-type"
+strength = "pairwise"
+template = '''
+type Problem {
+    place: Int
+}
+
+fn ask_at(place: Int, works: Int) -> {elem.type} ! Problem {
+    if place != works {
+        print(`place {{place}} failed`)
+        fail Problem(place: place)
+    }
+    {elem.sample}
+}
+
+fn main() {
+    const value: {elem.type} = ask_at(1, {up.works}) {form.code}
+    print(value)
+}
+'''
+expect_output = ["{up.out}"]
+
+[axes]
+elem = { from = "values" }
+up = [
+  { name = "the-first", about = "the first place has it, and nothing else is tried", works = "1", out = "{elem.shown}" },
+  { name = "the-second", about = "the first place fails and the second has it", works = "2", out = "place 1 failed\n{elem.shown}" },
+  { name = "none-of-them", about = "both places fail, so it is the value at the end", works = "3", out = "place 1 failed\nplace 2 failed\n{elem.shown}" },
+]
+form = [
+  { name = "plain", about = "with two `catch`es in a row", code = "catch ask_at(2, {up.works}) catch {elem.sample}" },
+  { name = "ignoring-each-error", about = "with two handlers that ignore the error", code = "catch _ => ask_at(2, {up.works}) catch _ => {elem.sample}" },
+  { name = "in-parentheses", about = "with the parentheses that the chain has anyway", code = "catch (ask_at(2, {up.works}) catch {elem.sample})" },
+  { name = "in-a-block", about = "with the second `catch` inside the first one's block", code = "catch _ => {\n        ask_at(2, {up.works}) catch {elem.sample}\n    }" },
+]

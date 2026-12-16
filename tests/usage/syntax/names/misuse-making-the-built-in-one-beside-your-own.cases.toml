@@ -1,0 +1,42 @@
+schema = 1
+item = "names"
+category = "misuse"
+about = "{what} is refused: in a file with its own {own}, the name means the file's type, so the built-in one is made where no such type is declared."
+spec = "1.15, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type {own}{params} {
+    by: {holds}
+}
+
+fn main() {
+    print({own}(by: {value}).by)
+    {wrong}
+}
+'''
+fix = '''
+type {renamed}{params} {
+    by: {holds}
+}
+
+fn main() {
+    print({renamed}(by: {value}).by)
+    {right}
+}
+'''
+columns = ["case", "what", "own", "renamed", "params", "holds", "value", "wrong", "right"]
+rows = [
+  ["a-channel", "Making a built-in channel", "Channel", "Station", "", "String", '"Omar"', 'const (put, take) = Channel<String>(capacity: 1)          // error: arguments', '''const (put, take) = Channel<String>(capacity: 1)
+    put.put("on air")
+    print(take.try_take())'''],
+  ["a-channel-beside-a-generic-one", "Making a built-in channel beside a generic `Channel`", "Channel", "Station", "<T>", "T", "7", 'const (put, take) = Channel<Int>(capacity: 1)          // error: arguments', '''const (put, take) = Channel<Int>(capacity: 1)
+    put.put(3)
+    print(take.try_take())'''],
+  ["a-shared", "Making a built-in `Shared`", "Shared", "SharedFile", "", "String", '"Omar"', 'const count = Shared(0)          // error: arguments', '''const count = Shared(0)
+    print(count.get())'''],
+  ["the-type-shared-of-int", "The type `Shared<Int>`", "Shared", "SharedFile", "", "String", '"Omar"', '''const counts: [Shared<Int>] = []          // error: arguments
+    print(counts.len())''', '''const counts: [Shared<Int>] = []
+    print(counts.len())'''],
+]

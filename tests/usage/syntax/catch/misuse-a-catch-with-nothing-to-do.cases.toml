@@ -1,0 +1,50 @@
+schema = 1
+item = "catch"
+category = "misuse"
+about = "A `catch` after {what} does nothing, which is a warning: what stands right before it can't fail."
+spec = "5.2, 5.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail"
+expect_warning = true
+template = '''
+fn price(shop: Int) -> Int ! String {
+    if shop < 3 {
+        fail `shop {{shop}} is closed`
+    }
+    250
+}
+
+fn usual_price() -> Int {
+    200
+}
+
+fn main() ! String {
+    print(usual_price())
+    print({wrong})          // warning: can-fail
+}
+'''
+fix = '''
+fn price(shop: Int) -> Int ! String {
+    if shop < 3 {
+        fail `shop {{shop}} is closed`
+    }
+    250
+}
+
+fn usual_price() -> Int {
+    200
+}
+
+fn main() ! String {
+    print(usual_price())
+    print({right})
+}
+'''
+expect_output = ["200", "{out}"]
+columns = ["name", "what", "wrong", "right", "out"]
+rows = [
+  ["after-a-value", "a fallback that is a value", "price(1) catch 0 catch 1", "price(1) catch 0", "0"],
+  ["after-a-call-that-cannot-fail", "a fallback that can't fail", "price(1) catch usual_price() catch 1", "price(1) catch usual_price()", "200"],
+  ["after-try", "a `try`, which has passed the error on already", "try price(3) catch 0", "try price(3)", "250"],
+]

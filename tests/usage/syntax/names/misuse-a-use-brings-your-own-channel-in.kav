@@ -1,0 +1,32 @@
+// Item: names
+// Category: misuse
+// About: `use tv.{Channel}` makes the bare name the program's type in that file, so a built-in channel can't be made there; `use tv` leaves both names free.
+// Spec: 1.15, 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, channel
+// File: kavach.toml
+//     [package]
+//     name = "guide"
+//     version = "0.1.0"
+// File: src/tv.kav
+//     pub type Channel {
+//         pub name: String
+//     }
+// Fix:
+//     use tv
+//
+//     fn main() {
+//         const (put, take) = Channel<String>(capacity: 1)
+//         put.put(tv.Channel(name: "News").name)
+//         print(take.try_take())
+//     }
+// expect compile error
+
+use tv.{Channel}
+
+fn main() {
+    const (put, take) = Channel<String>(capacity: 1)     // error: arguments
+    print(Channel(name: "News").name)
+}

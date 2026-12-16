@@ -1,0 +1,44 @@
+// Item: catch
+// Category: recipes
+// About: A download is tried on two mirrors; when both fail, one error tells what each of them said.
+// Spec: 5.3, 5.1, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, error-type, match, return
+// expect output: 48 bytes
+// expect output: main: Timeout, backup: NotFound(path: "maps.zip")
+
+type MirrorError = Timeout | NotFound(path: String)
+
+type DownloadError {
+    main: MirrorError
+    backup: MirrorError
+}
+
+fn fetch(mirror: String, path: String) -> Int ! MirrorError {
+    if mirror == "main" {
+        fail MirrorError.Timeout
+    }
+    if path == "maps.zip" {
+        fail MirrorError.NotFound(path: path)
+    }
+    path.len() * 6
+}
+
+fn download(path: String) -> Int ! DownloadError {
+    fetch("main", path) catch a => fetch("backup", path) catch b => fail DownloadError(main: a, backup: b)
+}
+
+fn report(path: String) {
+    const size = download(path) catch e => {
+        print(`main: {e.main}, backup: {e.backup}`)
+        return
+    }
+    print(`{size} bytes`)
+}
+
+fn main() {
+    report("logo.png")
+    report("maps.zip")
+}
