@@ -88,7 +88,7 @@ impl<'a> Lowerer<'a> {
                 stmts.extend(setup);
                 (value, round)
             }
-            None => (self.inline_lambda(f, given, line)?, Vec::new()),
+            None => (self.each_round(f, given, line, &mut stmts)?, Vec::new()),
         };
         let (value, round) = match value.kind {
             K::Block(Block {

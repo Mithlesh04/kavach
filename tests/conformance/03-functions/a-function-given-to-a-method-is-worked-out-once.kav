@@ -1,0 +1,152 @@
+// Rule: A function given to a method as an expression (`xs.map(adder(n))`) is worked out once, after the receiver and before the first item, also when there are no items.
+// Spec: 3.10, 3.3
+// expect output: made 1
+// expect output: map [4, 2, 3] 1
+// expect output: made 2
+// expect output: map [] 2
+// expect output: made 1
+// expect output: filter [3, 2] 1
+// expect output: made 2
+// expect output: flat_map [3, 2, 1, 2, 2, 2] 2
+// expect output: made 1
+// expect output: any true 1
+// expect output: made 2
+// expect output: all false 2
+// expect output: made 1
+// expect output: count 2 1
+// expect output: made 2
+// expect output: find 3 2
+// expect output: made 1
+// expect output: find_index 0 1
+// expect output: made 2
+// expect output: sum 12 2
+// expect output: made 4
+// expect output: fold 246 4
+// expect output: made 1
+// expect output: item 4
+// expect output: item 2
+// expect output: item 3
+// expect output: made 2
+// expect output: sort_by [1, 2, 3] 2
+// expect output: made 3
+// expect output: min_by 1 3
+// expect output: made 4
+// expect output: max_by 3 4
+// expect output: made 5
+// expect output: unique_by [3, 1, 2] 5
+// expect output: made 6
+// expect output: count_by {9: 1, 7: 1, 8: 1} 6
+// expect output: made 7
+// expect output: group_by {10: [3], 8: [1], 9: [2]} 7
+// expect output: made 1
+// expect output: made 2
+// expect output: made 3
+// expect output: chain 13 3
+// expect output: made 1
+// expect output: range [1, 2, 3, 4] 1
+// expect output: made 2
+// expect output: made 3
+// expect output: range 6 3
+// expect output: made 1
+// expect output: made 2
+// expect output: set Set.of(4, 2, 3) true 2
+// expect output: made 3
+// expect output: update 8 3
+// expect output: made 4
+// expect output: update_with 12 32 4
+// expect output: made 1
+// expect output: made 2
+// expect output: stream 4 2
+// expect output: stream 3 2
+// expect output: made 1
+// expect output: made 2
+// expect output: made 3
+// expect output: stream 33 3
+// expect output: made 4
+// expect output: stream [] 4
+
+fn adder(k: Int) -> fn(Int) -> Int {
+    print("made", k)
+    q => q + k
+}
+
+fn over(k: Int) -> fn(Int) -> Bool {
+    print("made", k)
+    q => q > k
+}
+
+fn pair(k: Int) -> fn(Int) -> [Int] {
+    print("made", k)
+    q => [q, k]
+}
+
+fn plus(k: Int) -> fn(Int, Int) -> Int {
+    print("made", k)
+    (a, q) => a * k + q
+}
+
+fn shown(k: Int) -> fn(Int) {
+    print("made", k)
+    q => print("item", q + k)
+}
+
+fn split(k: Int) -> fn(Int) -> (Int, Int) {
+    print("made", k)
+    q => (q * k, q + k)
+}
+
+fn next(inout n: Int) -> Int {
+    n += 1
+    n
+}
+
+fn main() {
+    const xs = [3, 1, 2]
+    const empty: [Int] = []
+    let n = 0
+    print("map", xs.map(adder(next(n))), n)
+    print("map", empty.map(adder(next(n))), n)
+    n = 0
+    print("filter", xs.filter(over(next(n))), n)
+    print("flat_map", xs.flat_map(pair(next(n))), n)
+    n = 0
+    print("any", xs.any(over(next(n))), n)
+    print("all", xs.all(over(next(n))), n)
+    n = 0
+    print("count", xs.count(over(next(n))), n)
+    print("find", xs.find(over(next(n))), n)
+    n = 0
+    print("find_index", xs.find_index(over(next(n))), n)
+    print("sum", xs.sum(adder(next(n))), n)
+    print("fold", xs.fold(next(n), plus(next(n))), n)
+    n = 0
+    xs.for_each(shown(next(n)))
+    print("sort_by", xs.sort_by(adder(next(n))), n)
+    print("min_by", xs.min_by(adder(next(n))), n)
+    print("max_by", xs.max_by(adder(next(n))), n)
+    print("unique_by", xs.unique_by(adder(next(n))), n)
+    print("count_by", xs.count_by(adder(next(n))), n)
+    print("group_by", xs.group_by(adder(next(n))), n)
+    n = 0
+    print("chain", xs.map(adder(next(n))).filter(over(next(n))).sum(adder(next(n))), n)
+    n = 0
+    print("range", (0..4).map(adder(next(n))), n)
+    print("range", (0..4).filter(over(next(n))).sum(adder(next(n))), n)
+    n = 0
+    const s = Set.of(3, 1, 2)
+    print("set", s.map(adder(next(n))), s.any(over(next(n))), n)
+    const held = Shared(5)
+    held.update(adder(next(n)))
+    print("update", held.get(), n)
+    print("update_with", held.update_with(split(next(n))), held.get(), n)
+    n = 0
+    const a: Stream<Int> = [3, 1, 2]
+    for x in a.map(adder(next(n))).filter(over(next(n))) {
+        print("stream", x, n)
+    }
+    n = 0
+    const b: Stream<Int> = [3, 1, 2]
+    print("stream", b.map(adder(next(n))).flat_map(pair(next(n))).sum(adder(next(n))), n)
+    const c: Stream<Int> = []
+    print("stream", c.filter(over(next(n))).to_list(), n)
+}

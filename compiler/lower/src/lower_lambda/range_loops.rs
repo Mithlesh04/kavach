@@ -83,7 +83,7 @@ impl<'a> Lowerer<'a> {
         let Stmt::ForEach { var, body, .. } = b.stmts.remove(i) else {
             unreachable!("found above")
         };
-        let (var, body) = self.through_steps(&steps, var, body, item, line)?;
+        let (var, body) = self.through_steps(&steps, var, body, item, line, &mut head)?;
         let inclusive = *op == ast::BinaryOp::RangeInclusive;
         b.stmts.insert(
             i,
@@ -105,7 +105,7 @@ impl<'a> Lowerer<'a> {
     /// `steps` (written last first) before `body`, which reads `var`: each
     /// `map` gives the next value, each `filter` keeps the rest to its
     /// items; a stream's steps too (`lower_streams.rs`). Gives the loop's
-    /// variable and body.
+    /// variable and body; what goes before the loop goes in `before`.
     pub(crate) fn through_steps(
         &mut self,
         steps: &[(&'a ast::Expr, &str, &'a ast::Expr)],
@@ -113,6 +113,7 @@ impl<'a> Lowerer<'a> {
         body: Block,
         item: Type,
         line: u32,
+        before: &mut Vec<Stmt>,
     ) -> Lowered<(Local, Block)> {
         if steps.is_empty() {
             return Ok((var, body));
@@ -121,7 +122,7 @@ impl<'a> Lowerer<'a> {
         let mut cur = n;
         let mut layers = Vec::new();
         for (call, name, g) in steps.iter().rev() {
-            let v = self.inline_lambda(g, vec![self.local_expr(cur, line)], line)?;
+            let v = self.each_round(g, vec![self.local_expr(cur, line)], line, before)?;
             if *name == "filter" {
                 layers.push(Err(v));
                 continue;

@@ -198,12 +198,12 @@ impl<'a> Lowerer<'a> {
             };
             match (*name, g) {
                 ("filter", Some(g)) => {
-                    let keep = self.inline_lambda(g, vec![x], line)?;
+                    let keep = self.each_round(g, vec![x], line, &mut setup)?;
                     layers.push(Layer::Keep(copies.read_in(keep, &mut self.locals)));
                     continue;
                 }
                 ("map", Some(g)) => {
-                    let v = self.inline_lambda(g, vec![x], line)?;
+                    let v = self.each_round(g, vec![x], line, &mut setup)?;
                     let v = copies.read_in(v, &mut self.locals);
                     let l = self.new_local(out);
                     layers.push(Layer::Set(vec![Stmt::Let(l, self.coerce(v, out)?)]));
@@ -223,7 +223,7 @@ impl<'a> Lowerer<'a> {
                 }
                 ("flat_map", Some(g)) => {
                     let list_ty = self.list_type(out);
-                    let v = self.inline_lambda(g, vec![x], line)?;
+                    let v = self.each_round(g, vec![x], line, &mut setup)?;
                     let v = copies.read_in(v, &mut self.locals);
                     let list = self.new_local(list_ty);
                     layers.push(Layer::Set(vec![Stmt::Let(list, self.coerce(v, list_ty)?)]));

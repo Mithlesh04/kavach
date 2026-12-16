@@ -9,7 +9,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
-use kavach_kir::ir::{self, ExprKind as K};
+use kavach_kir::ir::{self, ExprKind as K, Stmt};
 use kavach_resolver::DefKind;
 
 /// Whether a lambda with `body` must be called, not inlined: it has a
@@ -55,6 +55,31 @@ impl<'a> Lowerer<'a> {
         plain.then_some(fid)
     }
 
+    /// `f` given `args` in each round of a loop, as `inline_lambda`. A
+    /// function that has to be worked out (`adder(n)`) is worked out once,
+    /// as any argument is: in a local, set in `before`, which goes before
+    /// the loop.
+    pub(crate) fn each_round(
+        &mut self,
+        f: &'a ast::Expr,
+        args: Vec<ir::Expr>,
+        line: u32,
+        before: &mut Vec<Stmt>,
+    ) -> Lowered<ir::Expr> {
+        let written = matches!(f.kind, ExprKind::Lambda { .. } | ExprKind::DotLambda(_))
+            || self.plain_fn(f, args.len()).is_some();
+        if written {
+            return self.inline_lambda(f, args, line);
+        }
+        let value = self.expr(f)?;
+        if reads_only(&value) {
+            return self.call_value(value, args, f.span);
+        }
+        let held = self.new_local(value.ty);
+        before.push(Stmt::Let(held, value));
+        self.call_value(self.local_expr(held, line), args, f.span)
+    }
+
     /// The lambda `f` made into a closure and called with `args`.
     pub(super) fn called_lambda(
         &mut self,
@@ -72,5 +97,14 @@ impl<'a> Lowerer<'a> {
             ty: ret,
             line,
         })
+    }
+}
+
+/// Whether `e` is a variable, or a field of one.
+fn reads_only(e: &ir::Expr) -> bool {
+    match &e.kind {
+        K::Local(_) => true,
+        K::GetField(base, _) => reads_only(base),
+        _ => false,
     }
 }

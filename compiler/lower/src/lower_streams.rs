@@ -183,8 +183,11 @@ impl<'a> Lowerer<'a> {
         let failed = self.read_error(root, given, line)?;
         let into = failed.as_ref().map(|f| f.0);
         read.extend(self.stream_loop(&steps, root, var, body, line, into)?);
-        b.stmts.splice(i..i, read);
-        b.stmts.remove(0);
+        // The stream and its steps are worked out before the method's own
+        // arguments.
+        let each = read.pop();
+        b.stmts.splice(i..i, each);
+        b.stmts.splice(0..1, read);
         if let Some(start) = failed.as_ref().and_then(|f| f.1.clone()) {
             b.stmts.insert(0, start);
         }
