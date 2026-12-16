@@ -7,6 +7,7 @@
 //! its time runs out; a program stopped while it waits finds the answer
 //! when it starts again.
 
+mod alike;
 mod in_code;
 mod leaving;
 mod restarts;

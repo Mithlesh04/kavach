@@ -440,6 +440,9 @@ pub(super) fn ask_person(by: &str, shown: &str) -> bool {
     if !std::io::stdin().is_terminal() {
         return false;
     }
+    // One question at a time, so an answer is for the call just shown.
+    static ASKING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _asking = ASKING.lock().unwrap_or_else(|e| e.into_inner());
     eprint!("approval needed by {by}: {shown}\napprove? [y/N] ");
     let mut line = String::new();
     let _ = std::io::stdin().read_line(&mut line);

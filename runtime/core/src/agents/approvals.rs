@@ -127,16 +127,21 @@ impl Guard {
             return Step::Done(self.answered(c, ask_person(&label, &c.shown), &label, None, None));
         }
         let folder = folder.expect("an agent folder");
-        // The second role's request is `RefundBot-17-2.2`.
-        let given = c.given;
-        let id = c
-            .request
-            .get_or_insert_with(|| match key {
-                Some(k) if given > 0 => format!("{k}.{}", given + 1),
-                Some(k) => k.to_string(),
-                None => self.run_key(),
-            })
-            .clone();
+        if c.request.is_none() {
+            // The second role's request is `RefundBot-17-2.2`.
+            c.request = match key {
+                Some(k) if c.given > 0 => own_id(&folder, &format!("{k}.{}", c.given + 1), c),
+                Some(k) => own_id(&folder, k, c),
+                None => Some(self.run_key()),
+            };
+        }
+        let Some(id) = c.request.clone() else {
+            c.needed = None;
+            let why = format!("not approved by {label}: too many calls like it wait");
+            c.notes.push(why.clone());
+            c.refused = Some(why);
+            return Step::Done(true);
+        };
         let deadline = self.request(&folder, &id, c, &label);
         if let Some(a) = read_answer(&folder, &id) {
             forget(&folder, &id, key.is_none());
@@ -239,6 +244,47 @@ impl Guard {
     }
 }
 
+/// How many calls may have requests with one key, before they are refused.
+const MOST_ALIKE: usize = 1000;
+
+/// A request's number for call `c` alone, so that an answer lets only the
+/// call through that the person saw (spec 8.3): `key`, or `key-2` and on
+/// when that stands for another call. Calls made at the same time in tasks
+/// have one key, and so has a call made inside another one. A number is
+/// another call's when a call of this run has it, or when its request or
+/// its answer, left by an earlier run, names another call or role. `None`
+/// when no number is free.
+fn own_id(folder: &Path, key: &str, c: &Check) -> Option<String> {
+    use std::collections::HashSet;
+    use std::sync::{Mutex, PoisonError};
+    static USED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
+    let mut used = USED.lock().unwrap_or_else(PoisonError::into_inner);
+    let used = used.get_or_insert_with(HashSet::new);
+    (1..=MOST_ALIKE).find_map(|n| {
+        let id = match n {
+            1 => key.to_string(),
+            n => format!("{key}-{n}"),
+        };
+        let (request, answer) = (request_path(folder, &id), answer_path(folder, &id));
+        let free = match (request.exists(), answer.exists()) {
+            (true, _) => names(&request, "by", c),
+            (false, true) => names(&answer, "role", c),
+            (false, false) => true,
+        };
+        (free && used.insert(request)).then_some(id)
+    })
+}
+
+/// Whether the request or answer in file `path`, with its role under
+/// `role`, is for call `c`.
+fn names(path: &Path, role: &str, c: &Check) -> bool {
+    let fields = read_tree(path).unwrap_or_default();
+    let is = |name: &str, want: &str| {
+        (fields.iter()).any(|(k, v)| k == name && matches!(v, Tree::Text(t) if t == want))
+    };
+    is("call", &c.shown) && is(role, &c.role)
+}
+
 fn request_path(folder: &Path, id: &str) -> PathBuf {
     folder.join("approvals").join(format!("{id}.json"))
 }
@@ -316,6 +362,11 @@ fn write_answer(folder: &Path, id: &str, a: &Answer) -> Result<(), String> {
     if let Some(r) = &a.reason {
         fields.push(("reason".into(), Tree::Text(r.clone())));
     }
+    // What was answered: the answer outlives its request (`own_id`).
+    let request = read_tree(&request_path(folder, id)).unwrap_or_default();
+    let asked = |name: &str| request.iter().find(|(k, _)| k == name).cloned();
+    fields.extend(asked("call"));
+    fields.extend(asked("by").map(|(_, role)| ("role".to_string(), role)));
     let path = answer_path(folder, id);
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
