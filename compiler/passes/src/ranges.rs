@@ -275,12 +275,15 @@ impl Pass {
                 if !x.ty.is_int() {
                     Some(limits(ty))
                 } else {
-                    // A value proven to fit needs no run-time check.
+                    // A value proven to fit needs no run-time check. Only
+                    // the last round's ranges prove it: while they grow, a
+                    // total starts as the 0 it is set to.
                     let fits = |r: &Range| {
                         let l = limits(ty);
                         l.lo <= r.lo && r.hi <= l.hi
                     };
-                    if ty.is_int() && r.as_ref().is_some_and(fits) {
+                    let last = self.phase == Phase::Rewrite;
+                    if last && ty.is_int() && r.as_ref().is_some_and(fits) {
                         *checked = false;
                     }
                     r

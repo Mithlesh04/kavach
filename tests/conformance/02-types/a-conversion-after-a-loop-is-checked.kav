@@ -1,0 +1,21 @@
+// Rule: A total worked out in a loop and converted to a smaller type is checked: one that doesn't fit panics, also in optimized code.
+// Spec: 2.1, 5.6
+// expect output: 90 110
+// expect panic: 200 doesn't fit in Int8
+
+fn total(xs: [Int8]) -> Int8 {
+    let sum = 0
+    for x in xs { sum += Int(x) }
+    Int8(sum)
+}
+
+fn counted(n: Int, step: Int8) -> UInt8 {
+    let sum = 0
+    for _ in 0..n { sum += Int(step) }
+    UInt8(sum)
+}
+
+fn main() {
+    print(total([50, 40]), counted(11, 10))
+    print(total([100, 100]))
+}

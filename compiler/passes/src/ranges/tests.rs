@@ -329,3 +329,50 @@ fn a_remainder_of_a_sum_is_taken_off_the_running_total() {
     // A total that may start negative keeps its `%` and its checks.
     assert_eq!(ops_for(local(2))[0], "%");
 }
+
+/// `Int8(total)` after a loop that adds `Int8`s to `total`: its check
+/// stays, as `total` is 0 only before the loop's rounds are looked at.
+#[test]
+fn a_conversion_of_a_growing_total_keeps_its_check() {
+    let convert = |x: Expr, ty: Type| Expr {
+        kind: ExprKind::Convert(Box::new(x), true),
+        ty,
+        line: 1,
+    };
+    // var total = 0
+    // for x in xs { total = total + Int(x) }
+    // let small = Int8(total)
+    let (total, x, index, xs, small) = (0, 1, 2, 3, 4);
+    let item = Expr {
+        ty: Type::I8,
+        ..local(x)
+    };
+    let mut f = function(
+        vec![],
+        5,
+        vec![
+            Stmt::Let(total, int(0)),
+            Stmt::ForEach {
+                var: x,
+                index,
+                list: xs,
+                body: Block {
+                    stmts: vec![assign(
+                        total,
+                        bin(BinOp::Add, local(total), convert(item, Type::I64)),
+                    )],
+                    value: None,
+                },
+            },
+            Stmt::Let(small, convert(local(total), Type::I8)),
+        ],
+    );
+    f.locals[x as usize] = Type::I8;
+    f.locals[small as usize] = Type::I8;
+    prove_ranges(&mut f);
+    let checked = |s: &Stmt| match s {
+        Stmt::Let(_, v) => matches!(v.kind, ExprKind::Convert(_, true)),
+        _ => false,
+    };
+    assert!(checked(&f.body.stmts[2]));
+}

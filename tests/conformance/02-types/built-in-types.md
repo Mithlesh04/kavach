@@ -21,6 +21,7 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1 | [floats-give-the-same-bits-everywhere.kav](floats-give-the-same-bits-everywhere.kav) | A multiply and an add are never fused, and `std.math`'s functions are Kavach's own code, so floats give the same bits on every machine |
 | 2.1 | [a-surrogate-is-not-a-char.kav](a-surrogate-is-not-a-char.kav) | a whole number that isn't a character's code point (here a surrogate) panics when converted to `Char`. | panic |
 | 2.1 | [a-negative-number-is-not-a-char.kav](a-negative-number-is-not-a-char.kav) | A negative number isn't a character, so converting it to `Char` panics. | panic |
+| 2.1, 5.6 | [a-conversion-after-a-loop-is-checked.kav](a-conversion-after-a-loop-is-checked.kav) | A total worked out in a loop and converted to a smaller type is checked: one that doesn't fit panics, also in optimized code. | panic |
 | 2.1 | [a-code-point-past-10ffff-is-not-a-char.kav](a-code-point-past-10ffff-is-not-a-char.kav) | A whole number above `0x10FFFF` isn't a character, so converting it to `Char` panics. | panic |
 | 2.1, 1.8, 5.6 | [nan-comparisons-are-false.kav](nan-comparisons-are-false.kav) | an order comparison with `NaN` is false, not a panic: `<`, `<=`, `>` and `>=` on floats never stop the program. | runs |
 | 2.1 | [a-float32-literal-must-fit.kav](a-float32-literal-must-fit.kav) | A number literal must fit its type: `1e300` doesn't fit `Float32`. | compile error |
