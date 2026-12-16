@@ -100,7 +100,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/pointers.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, only inside `unsafe`; and the check that raw memory is used only there |
 | `src/patterns.rs` | Patterns, `if`/`match` branches |
 | `src/branch_values.rs` | What the branches of an `if`, `if let` or `match` whose value is used give together: an `if` needs its `else`, and each branch ends with its value or leaves (spec 4.1), `none` in one branch makes the value optional (2.7) |
-| `src/coverage.rs` | Whether a `match`'s arms cover each case: variants and records, nested ones and an optional's too (spec 4.3) |
+| `src/coverage.rs` | Whether a `match`'s arms cover every case between them: each mix of the parts of a tuple, a record or a variant, and an optional's `none` (spec 4.3) |
+| `src/missed.rs` | A case a `match` misses, named as its arm would be written (spec 4.3) |
 | `src/record_patterns.rs` | Record patterns, `Customer(name, age)`: their fields' types and who may name them, and fields taken by name or by place, not both (spec 4.3) |
 | `src/read_only.rs` | `pub(read)` fields (spec 10.1): changing one outside its type's module is refused |
 | `src/frozen.rs` | Frozen values (spec 2.20): `x.freeze()`, `f.unfreeze()`, the changes refused, and where a `Frozen<T>` fits a `T` |
@@ -176,6 +177,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `tests/int_types.rs` | `Int<bits: n>`, `UInt<bits: n>` and `Int<range: a..=b>` (spec 2.1): right code passes, and each mistake gets its message |
 | `tests/std_messages.rs` | Messages in programs that use the standard library, compiled with it as the driver adds it |
 | `tests/chain_steps.rs` | Each step of a chain marked loud or quiet, and safe or able to fail or panic (spec 6.1) |
+| `tests/coverage_random.rs` | Thousands of random matches against a model that lists every value: refused only when they miss one (spec 4.3) |
 | `tests/clock_reads.rs` | Which functions read the clock, through what they call; a function's examples don't count (spec 7.6, 11.5) |
 | `tests/method_calls.rs` | Which declared method each method call reaches (a type's own, an `extend`'s, an interface's, a static one), for an editor; built-in methods aren't recorded |
 | `tests/warnings.rs` | Warnings on the right line, and none where the code is fine (spec 1.8, 3.3, 5.2) |
