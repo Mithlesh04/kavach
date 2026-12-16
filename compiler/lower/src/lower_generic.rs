@@ -377,10 +377,27 @@ impl<'a> Lowerer<'a> {
                         out.entry(d).or_insert(ty);
                         return;
                     }
-                    (DefKind::Builtin, Some(Shape::List(t) | Shape::Shared(t))) => vec![t],
+                    // A frozen value is its value, whatever that is; a
+                    // sealed one a record of value and key (spec 2.20).
+                    (DefKind::Builtin, _) if first.name == "Frozen" && args.len() == 1 => vec![ty],
+                    (DefKind::Builtin, Some(Shape::Record { fields, .. })) => {
+                        fields.iter().map(|f| f.ty).collect()
+                    }
+                    (
+                        DefKind::Builtin,
+                        Some(
+                            Shape::List(t)
+                            | Shape::Shared(t)
+                            | Shape::Task(t)
+                            | Shape::Channel(t)
+                            | Shape::Reader(t),
+                        ),
+                    ) => vec![t],
                     (DefKind::Builtin, Some(Shape::Map(k, v))) => vec![k, v],
                     (DefKind::Builtin, Some(Shape::Set(t))) => vec![t],
-                    (DefKind::Type, _) => self.shapes.args_of(ty).unwrap_or_default().to_vec(),
+                    (DefKind::Type, _) | (DefKind::Interface, Some(Shape::Iface { .. })) => {
+                        self.shapes.args_of(ty).unwrap_or_default().to_vec()
+                    }
                     _ => return,
                 };
                 for (a, t) in args.iter().zip(inner) {
@@ -417,6 +434,13 @@ impl<'a> Lowerer<'a> {
             (TypeKind::Tuple(items), Some(Shape::Tuple(ts))) => {
                 for (a, t) in items.iter().zip(ts) {
                     self.infer_args(a, t, out);
+                }
+            }
+            (TypeKind::AnonRecord(written), Some(Shape::Record { fields, .. })) => {
+                for (name, a, _) in written {
+                    if let Some(f) = fields.iter().find(|f| f.name == name.name) {
+                        self.infer_args(a, f.ty, out);
+                    }
                 }
             }
             _ => {}

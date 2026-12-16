@@ -1,0 +1,116 @@
+// Rule: a generic function's type arguments are worked out from its arguments through every built-in generic type: a `Task`, a channel's ends, a stream, a `Weak`, a ring, a frozen value, an anonymous record, and an interface's arguments.
+// Spec: 2.9
+// expect output: 3
+// expect output: Pair(a: 3, b: "soda")
+// expect output: [1, 2]
+// expect output: 2
+// expect output: 3
+// expect output: b
+// expect output: [1, 2]
+// expect output: 4
+// expect output: false
+// expect output: 2
+
+type Pair<A, B> {
+    a: A
+    b: B
+}
+
+interface Source<T> {
+    fn next_one(self) -> T
+}
+
+type Fours: Source<Int> {
+    n: Int
+
+    fn next_one(self) -> Int {
+        self.n
+    }
+}
+
+fn result<T>(t: Task<T>) -> T ! Error {
+    try t.wait()
+}
+
+fn both<A, B>(tasks: (Task<A>, Task<B>)) -> Pair<A, B> ! Error {
+    Pair(a: try tasks.0.wait(), b: try tasks.1.wait())
+}
+
+fn all<T>(tasks: [Task<T>]) -> [T] ! Error {
+    let out: [T] = []
+    for t in tasks {
+        out.push(try t.wait())
+    }
+    out
+}
+
+fn send<T>(to: Sender<T>, value: T) {
+    to.put(value)
+}
+
+fn close<T>(to: Sender<T>) {
+    to.close()
+}
+
+fn received<T>(from: Receiver<T>) -> Int {
+    let n = 0
+    for _ in from {
+        n += 1
+    }
+    n
+}
+
+fn streamed<T>(items: Stream<T>) -> Int {
+    let n = 0
+    for _ in items {
+        n += 1
+    }
+    n
+}
+
+fn high<T>(ends: (low: T, high: T)) -> T {
+    ends.high
+}
+
+fn thawed<T>(value: Frozen<T>) -> T {
+    value.unfreeze()
+}
+
+fn taken<T>(from: Source<T>) -> T {
+    from.next_one()
+}
+
+fn gone<T>(link: Weak<T>) -> Bool {
+    link.shared() == none
+}
+
+fn kept<T>(ring: Ring<T>) -> Int {
+    ring.len()
+}
+
+fn main() ! Error {
+    const t = spawn (1 + 2)
+    print(try result(t))
+    const u = spawn "soda"
+    print(try both((t, u)))
+    print(try all([spawn 1, spawn 2]))
+    const (s, r) = Channel<String>(capacity: 3)
+    send(s, "x")
+    send(s, "y")
+    close(s)
+    print(received(r))
+    const (more, rest) = Channel<Int>(capacity: 3)
+    for n in 1..=3 {
+        send(more, n)
+    }
+    close(more)
+    print(streamed(rest))
+    print(high((high: "b", low: "a")))
+    print(thawed([1, 2].freeze()))
+    const four: Source<Int> = Fours(n: 4)
+    print(taken(four))
+    const held = Shared([1])
+    print(gone(held.weak()))
+    const ring: Ring<Int, max: 2> = Ring([1, 2, 3])
+    print(kept(ring))
+}
