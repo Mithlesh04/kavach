@@ -22,7 +22,7 @@ use kavach_runtime_core::json::Tree;
 pub(super) const WIRE: &str = "$wire";
 
 /// The message for a `T` with no schema.
-pub const NO_SCHEMA: &str = "`ask` can't answer with this type yet: sets and functions have no schema, and models write `Bytes`' base64 badly";
+pub const NO_SCHEMA: &str = "`ask` can't answer with this type yet: sets, functions and `BigInt` have no schema, and models write `Bytes`' base64 badly";
 
 /// The schema for answers of type `t`, whether the answer is wrapped in
 /// `{"value": …}`, and its wire shape (`wire_shape`); `None` for a type a

@@ -18,4 +18,4 @@ fn main() {
 '''
 expect_output = ["{shown}"]
 rows_from = "values"
-where = { family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "sized"] }
+where = { family = ["int", "float", "decimal", "bool", "char", "text", "sized"] }

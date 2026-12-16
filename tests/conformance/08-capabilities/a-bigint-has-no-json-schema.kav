@@ -1,0 +1,16 @@
+// Rule: A `BigInt` has no JSON Schema, as it has no limits, so `json.schema` and `ask` of a type that is or holds one are compile errors.
+// Spec: 8.4, 2.12
+// expect compile error
+
+use std.json
+
+type Bill {
+    cents: BigInt
+}
+
+fn main() ! Error {
+    print(json.schema<BigInt>())                    // error: `BigInt` has no JSON Schema
+    print(try ask<BigInt>("What is 2 to the 99?"))  // error: `BigInt` has no JSON Schema
+    print(try ask<[Bill]>("Which bills are due?"))  // error: `BigInt` has no JSON Schema
+    print(try ask<Int<bits: 256>>("How many?"))
+}

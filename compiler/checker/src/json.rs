@@ -179,6 +179,9 @@ impl Checker<'_> {
             Ty::Prim(Prim::Bytes) if ask => Some(
                 "`ask` can't answer with `Bytes`, as models write their base64 badly: ask for text (spec 8.4)".into(),
             ),
+            Ty::Prim(Prim::BigInt) => Some(
+                "`BigInt` has no JSON Schema, as it has no limits: write a type with limits, such as `Int<bits: 256>`, or `String` (spec 2.12)".into(),
+            ),
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
             t if t.is_unknown() => (!ask).then(|| UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Optional(x) => self.schema_in(x, ask, open, done),

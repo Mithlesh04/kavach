@@ -7,7 +7,7 @@
 | [basic-key-not-set](basic-key-not-set.kav) | basic | positive | with no key set, the ask fails with `NoKey` and `catch` gives a default |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | the model from a function, written in the call, a module constant, a list, the agent's `model`; `ai.ask_full` |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 7 rows | the prompt as a literal, a template, a `const`, a `let`, a call, joined text, text over lines |
-| [types.cases.toml](types.cases.toml) | types | positive, values.toml rows | `ask<T>` for each built-in type with a schema (not `Bytes`, which has none: 8.4) |
+| [types.cases.toml](types.cases.toml) | types | positive, values.toml rows | `ask<T>` for each built-in type with a schema (not `Bytes` or `BigInt`, which have none: 8.4) |
 | [types-shapes.cases.toml](types-shapes.cases.toml) | types | positive, 7 rows | a record, a union, a list, a dict, a tuple, an optional, a list of records |
 | [types-scripted-answers.cases.toml](types-scripted-answers.cases.toml) | types | positive, values.toml rows | under `kavach test`, a scripted answer of each built-in type with a schema comes back as given (11.8) |
 | [types-scripted-shapes.cases.toml](types-scripted-shapes.cases.toml) | types | positive, 16 rows | scripted answers of floats, records (with a default, nested, a sized field, generic), a union with a payload, optionals, lists, dicts, a tuple |

@@ -21,4 +21,4 @@ test "a scripted answer comes back as it was given" uses Ai with Ai = fake(answe
 '''
 expect_test = "pass"
 rows_from = "values"
-where = { family = ["int", "decimal", "bigint", "bool", "char", "text", "sized"] }
+where = { family = ["int", "decimal", "bool", "char", "text", "sized"] }
