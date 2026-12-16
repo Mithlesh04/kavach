@@ -62,7 +62,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
     let (kinds, models) = (list("kinds"), list("models"));
     // The running agent's model, else the one for no agent (the last).
     let top = RUNNING.with(|r| r.borrow().last().copied());
-    let mine = top.and_then(|(_, kind, _)| kinds.iter().position(|k| *k == Tree::Int(kind)));
+    let mine = top.and_then(|(_, kind, ..)| kinds.iter().position(|k| *k == Tree::Int(kind)));
     let i = mine.unwrap_or(models.len().saturating_sub(1));
     let model = models.get(i).cloned().unwrap_or(Tree::Null);
     let name = match field(&model, "model") {

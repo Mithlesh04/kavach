@@ -100,6 +100,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/c_tests_net.rs` | `kavach test` on code that calls C and uses the network: a native test given `with Net = fake` gets the interpreter's answers and errors, and reaches nothing real (spec 11.2) |
 | `tests/c_sources.rs` | A package's C files (`[c]`, spec 10.7): a dependency's C file, compiled with its define, linked by `kavach build` with each backend and by `kavach test`, its object kept for the next build; `run --native` loading it from a shared library kept for the next run; a two-file C++ library with an include folder, compiled again when a header there changes; a package with C files needs `unsafe = true` |
 | `tests/c_threads.rs` | Callbacks on C's own threads (spec 10.7): C calling a callback on the calling thread or a task's runs it; from a thread C started (a pthread, `CreateThread`) the program panics naming the callback, built by each backend and in `run --native` |
+| `tests/capability_bodies.rs` | Capabilities with bodies (spec 8.2): both engines run them behind the guard, once over a restart, and a dry run, a test and a native test never do |
 | `tests/c_prebuilt.rs` | A package's static library per system (`[c] libraries`, spec 10.7): a C++ library behind a C function, compiled first, linked by `kavach build`, `build --lib`, `kavach test` and `run --native` with the C++ runtime; no library for this system is an error naming it |
 | `tests/c_libraries.rs` | A library built with `kavach build --lib` loaded by another program while running (`extern c library`), in memory and built with each backend; on Linux, records by value to a C library compiled with `cc` (spec 10.7) |
 | `tests/registers.rs` | Volatile reads and writes through `Ptr` give the right values in native code and stay in LLVM's optimized code; a module from `kavach svd` sets and reads fields on memory of its own (spec 6.5) |
@@ -152,6 +153,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/durable_overlap.rs` | Events of one durable agent under way at once, each journaled under its own event (spec 8.5) |
 | `tests/durable_restarts.rs` | Durable agents across bad restarts: an event that keeps stopping the program is set aside (decision 0073) |
 | `tests/durable_names.rs` | Durable agents and JSON names: giving a type JSON names doesn't break a run that waits to go on (spec 2.12) |
+| `tests/durable_nested.rs` | Durable agents whose capabilities use other capabilities: only the handler's own calls are journaled (spec 8.5) |
 | `tests/json_unknown.rs` | What each reader of JSON does with a field's own name, an unknown field and a second name, for each `JsonUnknown` and kind of field (spec 2.12) |
 | `tests/durable_time.rs` | Durable agents and time: a run after a crash sees the time the first run saw (decision 0062) |
 | `tests/limits_parallel.rs` | A limit's total holds when 30 handlers pay at once: exactly 10 refunds of 100 under `sum(amount) <= 1000 per day` |

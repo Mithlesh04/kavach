@@ -127,6 +127,11 @@ impl<'a> Interp<'a> {
         err: Option<Ty>,
         span: Span,
     ) -> Option<Eval<'a>> {
+        // Inside another call's implementation, that call's outcome is what
+        // the journal has (spec 8.5).
+        if self.in_call > 0 {
+            return None;
+        }
         let agent = self.running.last().cloned()?;
         let event = *self.events.last()?;
         let found = agent.journal.as_ref()?.borrow_mut().recorded(event, call);
@@ -168,10 +173,8 @@ impl<'a> Interp<'a> {
         result: &Eval<'a>,
         span: Span,
     ) -> Result<(), Flow<'a>> {
-        let Some(agent) = self.running.last() else {
-            return Ok(());
-        };
-        let Some(journal) = &agent.journal else {
+        let agent = self.running.last().filter(|_| self.in_call == 0);
+        let Some(journal) = agent.and_then(|a| a.journal.as_ref()) else {
             return Ok(());
         };
         let outcome = match result {
@@ -211,7 +214,11 @@ impl<'a> Interp<'a> {
         };
         let event = begun.map_err(|why| self.panic(why, span))?;
         self.events.push(event);
+        // An agent that a capability's implementation started journals its
+        // own calls.
+        let outer = std::mem::take(&mut self.in_call);
         let result = self.call_fn(f, None, args, span);
+        self.in_call = outer;
         self.events.pop();
         // Only a handler that returned ends its event (spec 8.5). A panic,
         // `cli.exit` or the program ending while it waits (its task is

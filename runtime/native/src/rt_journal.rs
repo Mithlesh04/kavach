@@ -36,6 +36,12 @@ fn event() -> i64 {
     crate::rt_agents::event().unwrap_or(0)
 }
 
+/// How many capability calls are under way where this runs, in the agent
+/// whose handler it is (`Inside`).
+fn calls_under_way() -> usize {
+    crate::rt_agents::RUNNING.with(|r| r.borrow().last().map_or(0, |top| top.3))
+}
+
 static DURABLE: Mutex<Vec<Durable>> = Mutex::new(Vec::new());
 
 fn with<R>(handle: i64, f: impl FnOnce(&mut Durable) -> R) -> R {
@@ -176,6 +182,11 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         // 0 when it must run.
         RtOp::JournalRecorded => {
             let call = text(b);
+            // Inside another call's implementation: that call's outcome is
+            // what the journal has (spec 8.5).
+            if calls_under_way() > 0 {
+                return 0;
+            }
             let found = with(a, |d| d.journal.recorded(event(), &call));
             match found {
                 Ok(Some(o)) => {
@@ -204,6 +215,10 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         // The call ran: its value (`b` is 1) or error (2), in tuple `c`.
         RtOp::JournalRecord => {
             let t = items(c).pop().unwrap_or(Tree::Null);
+            // This call is still counted, so one means no other around it.
+            if calls_under_way() > 1 {
+                return 0;
+            }
             let outcome = if b == 1 {
                 Outcome::Ok(t)
             } else {

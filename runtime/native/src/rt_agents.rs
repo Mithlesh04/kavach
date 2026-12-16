@@ -56,15 +56,14 @@ pub static AUDIT_FINISH: OnceLock<fn()> = OnceLock::new();
 static PENDING: Mutex<Vec<Option<Pending>>> = Mutex::new(Vec::new());
 
 /// A running agent: its record, its kind, and the journaled event its
-/// handler is in (spec 8.5), 0 for none.
-pub(crate) type Inside = (i64, i64, i64);
+/// handler is in (spec 8.5), 0 for none; then how many capability calls
+/// are under way in it. What their implementations do isn't journaled,
+/// clock reads, waits and calls alike: the outermost call's outcome is.
+pub(crate) type Inside = (i64, i64, i64, usize);
 
 thread_local! {
     /// The running agents, innermost last.
     pub static RUNNING: RefCell<Vec<Inside>> = const { RefCell::new(Vec::new()) };
-    /// How many capability calls are running: their implementations'
-    /// clock reads and waits aren't journaled, the call's outcome is.
-    static IN_CALL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// The model of this thread's last `ask` and the tokens it took, for
     /// its line in the agent's audit log (spec 8.6): `rt_ai` leaves it.
     pub static LAST_ASK: RefCell<Option<(kavach_runtime_core::agents::Asked, i64)>> = const { RefCell::new(None) };
@@ -73,10 +72,10 @@ thread_local! {
 /// The journal handle and name of the agent whose capability call runs
 /// now, while its implementation runs.
 pub(crate) fn call_running() -> Option<(i64, String)> {
-    if IN_CALL.with(|n| n.get()) == 0 {
-        return None;
-    }
-    let handle = RUNNING.with(|r| r.borrow().last().map(|(p, ..)| slots(*p)[0] as i64))?;
+    let handle = RUNNING.with(|r| match r.borrow().last() {
+        Some((p, _, _, 1..)) => Some(slots(*p)[0] as i64),
+        _ => None,
+    })?;
     let name = with_agent(handle as usize, |s| s.guard.settings.name.clone());
     Some((handle, name))
 }
@@ -84,17 +83,26 @@ pub(crate) fn call_running() -> Option<(i64, String)> {
 /// The journal handle of the agent whose handler runs now, when no
 /// capability's implementation is running inside it.
 pub(crate) fn handler_running() -> Option<i64> {
-    if IN_CALL.with(|n| n.get()) > 0 {
-        return None;
-    }
-    RUNNING.with(|r| r.borrow().last().map(|(p, ..)| slots(*p)[0] as i64))
+    RUNNING.with(|r| match r.borrow().last() {
+        Some((p, _, _, 0)) => Some(slots(*p)[0] as i64),
+        _ => None,
+    })
+}
+
+/// A capability call of the running agent starts, or has ended.
+fn in_call(change: impl FnOnce(usize) -> usize) {
+    RUNNING.with(|r| {
+        if let Some(top) = r.borrow_mut().last_mut() {
+            top.3 = change(top.3);
+        }
+    });
 }
 
 /// The journaled event the running handler is in, if any: its calls go
 /// to the journal under it, whichever task makes them.
 pub(crate) fn event() -> Option<i64> {
     RUNNING
-        .with(|r| r.borrow().last().map(|(.., e)| *e))
+        .with(|r| r.borrow().last().map(|(_, _, e, _)| *e))
         .filter(|e| *e != 0)
 }
 
@@ -128,7 +136,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         RtOp::AgentPush => {
             let handle = slots(a)[0] as usize;
             with_agent(handle, |s| s.guard.next_request());
-            RUNNING.with(|r| r.borrow_mut().push((a, b, 0)));
+            RUNNING.with(|r| r.borrow_mut().push((a, b, 0, 0)));
             0
         }
         RtOp::AgentPop => {
@@ -138,14 +146,14 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             0
         }
         RtOp::AgentCurrent => match RUNNING.with(|r| r.borrow().last().copied()) {
-            Some((p, kind, _)) if kind == a => {
+            Some((p, kind, ..)) if kind == a => {
                 retain(p);
                 p
             }
             _ => 0,
         },
         RtOp::AgentBegin => {
-            IN_CALL.with(|n| n.set(n.get() + 1));
+            in_call(|n| n + 1);
             let handle = a as usize;
             let (call, shown) = with_agent(handle, |s| {
                 let called = &s.calls[b as usize];
@@ -278,7 +286,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             new_text(&why, type_of(code))
         }
         RtOp::AgentDone => {
-            IN_CALL.with(|n| n.set(n.get().saturating_sub(1)));
+            in_call(|n| n.saturating_sub(1));
             let pending = PENDING.lock().unwrap_or_else(|e| e.into_inner())[a as usize].take();
             let Some(p) = pending else {
                 return 0;
