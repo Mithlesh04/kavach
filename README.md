@@ -54,6 +54,7 @@ Ready-built releases are on the [releases page](https://github.com/Mithlesh04/ka
 
 - **Windows:** download and run [`scripts/install-kavach.ps1`](scripts/install-kavach.ps1). It installs the newest release.
 - **Linux:** download and run [`scripts/install-kavach.sh`](scripts/install-kavach.sh). It installs the newest release into `~/.kavach`, links `kavach` into `~/.local/bin`, and checks for a C compiler, which linking needs. `kavach` starts without ALSA's sound library; only a program that plays or records sound needs it, which desktop Linux has (on a server, install `libasound2t64` (Ubuntu 24.04, Debian 13), `libasound2` (older Ubuntu and Debian) or `alsa-lib` (Fedora)).
+- **VS Code:** the extension shows errors as you type, hover, go to definition and completion. Two commands [install it from the release](editors/vscode/README.md#install); it isn't on the Marketplace yet.
 - **Try it without installing:** the [playground](https://kavachlang.com/playground/) checks Kavach code in the browser.
 
 ### macOS

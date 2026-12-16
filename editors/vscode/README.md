@@ -59,7 +59,27 @@ To build the extension from this repository instead, follow the steps in [Instal
 
 ## Install
 
-Build the extension from this repository to try changes, or before it is on the Marketplace. Run the commands from the repository's root folder.
+The extension isn't on the Marketplace yet. Each Kavach release has it as a file, `kavach-vscode.vsix`. Two commands download and install it.
+
+Windows, in PowerShell:
+
+```powershell
+irm https://github.com/Mithlesh04/kavach/releases/latest/download/kavach-vscode.vsix -OutFile $env:TEMP\kavach-vscode.vsix
+code --install-extension $env:TEMP\kavach-vscode.vsix
+```
+
+Linux:
+
+```sh
+curl -fsSL -o /tmp/kavach-vscode.vsix https://github.com/Mithlesh04/kavach/releases/latest/download/kavach-vscode.vsix
+code --install-extension /tmp/kavach-vscode.vsix
+```
+
+Then reload VS Code: `Ctrl+Shift+P`, **Developer: Reload Window**. The extension runs the `kavach` program for errors, hover, go to definition and completion, so [install Kavach](https://github.com/Mithlesh04/kavach#install) too. It finds `kavach` on your `PATH`; if yours is elsewhere, see step 4 below. For a newer version, run the same commands again with `--force` at the end of the second.
+
+## Build it from the repository
+
+To try changes, build the extension yourself. Run the commands from the repository's root folder.
 
 **1. Build Kavach.** The extension runs the `kavach` program for errors, hover, go to definition and completion. You need [Rust](https://rustup.rs):
 
