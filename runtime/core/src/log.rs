@@ -92,7 +92,7 @@ impl Settings {
             Err(why) if !WROTE.load(Ordering::Relaxed) => {
                 return Err(format!(
                     "the log file {} can't be written: {why} (spec 14.12)",
-                    path.display()
+                    crate::files::shown_path(path)
                 ));
             }
             Err(_) => {}

@@ -75,7 +75,8 @@ fn log_settings_choose_level_file_and_rotation() {
 }
 
 /// A log file that can't be written is a panic at the first event, in the
-/// interpreter and native code, instead of every event lost.
+/// interpreter and native code, instead of every event lost. It names the
+/// file from the folder the program runs in.
 #[test]
 fn a_log_file_that_cannot_be_written_panics() {
     let dir = project("unwritable");
@@ -87,11 +88,12 @@ fn a_log_file_that_cannot_be_written_panics() {
         if native {
             cmd.arg("--native");
         }
-        let out = cmd.arg(dir.join("src/main.kav")).output().unwrap();
+        cmd.arg("src/main.kav").current_dir(&dir);
+        let out = cmd.output().unwrap();
         let err = String::from_utf8_lossy(&out.stderr);
         assert_eq!(out.status.code(), Some(101), "native: {native}: {err}");
-        assert!(err.starts_with("panic: the log file "), "{err}");
-        assert!(err.contains("app.log can't be written: "), "{err}");
+        let start = "panic: the log file logs/app.log can't be written: ";
+        assert!(err.starts_with(start), "{err}");
         assert!(out.stdout.is_empty(), "native: {native}");
     }
     std::fs::remove_dir_all(&dir).unwrap();
