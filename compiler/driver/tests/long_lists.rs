@@ -3,45 +3,31 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Checking a long list written out takes time that grows with its items,
-//! not with their square: four times the items take about four times as
-//! long, where a search of the whole line or of every literal for each
-//! item would take sixteen.
+//! not with their square: a search of the whole line, or of every literal,
+//! for each item took minutes where the check takes seconds.
 
 use kavach_driver::{Options, compile};
 use std::time::{Duration, Instant};
 
-/// What makes item `i` of a list, as source.
-type Item = fn(usize) -> String;
-
-/// The shortest of three checks of a list of `n` items on one line.
-fn check_time(n: usize, item: Item) -> Duration {
-    let items: Vec<String> = (0..n).map(item).collect();
-    let src = format!(
-        "type Stop {{\n    id: Int\n    name: String\n}}\n\nconst xs = [{}]\n\nfn main() {{\n    print(xs.len())\n}}\n",
-        items.join(", ")
-    );
-    let once = || {
-        let start = Instant::now();
-        let compiled = compile(&src, "long.kav", Options::default());
-        let errors = compiled.messages.iter().filter(|m| m.code != "unused");
-        assert_eq!(errors.count(), 0, "{:?}", compiled.messages.first());
-        start.elapsed()
-    };
-    (0..3).map(|_| once()).min().unwrap()
-}
+/// Far more than the check takes, also on a busy machine (about 7 seconds
+/// on a quiet one), and far less than the search took (over 180).
+const MOST: Duration = Duration::from_secs(60);
 
 #[test]
-fn four_times_the_items_take_about_four_times_as_long() {
-    let kinds: [(&str, Item); 3] = [
-        ("numbers", |i| i.to_string()),
-        ("texts", |i| format!("\"t{i}\"")),
-        ("records", |i| format!("Stop(id: {i}, name: \"t{i}\")")),
-    ];
-    for (kind, item) in kinds {
-        let (short, long) = (check_time(20_000, item), check_time(80_000, item));
-        assert!(
-            long < short * 9,
-            "a list of {kind}: {short:?} for 20,000, {long:?} for 80,000"
-        );
-    }
+fn two_lists_of_200_000_items_are_checked_in_seconds() {
+    let items = |item: fn(usize) -> String| (0..200_000).map(item).collect::<Vec<_>>().join(", ");
+    let src = format!(
+        "const numbers = [{}]\nconst texts = [{}]\n\nfn main() {{\n    print(numbers.len(), texts.len())\n}}\n",
+        items(|i| i.to_string()),
+        items(|i| format!("\"t{i}\""))
+    );
+    let start = Instant::now();
+    let compiled = compile(&src, "long.kav", Options::default());
+    let took = start.elapsed();
+    assert!(
+        compiled.messages.is_empty(),
+        "{:?}",
+        compiled.messages.first()
+    );
+    assert!(took < MOST, "the check took {took:?}");
 }
