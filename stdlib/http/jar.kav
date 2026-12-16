@@ -76,7 +76,7 @@ pub type CookieJar {
         const safe = secure(to)
         self.kept.get()
             .filter(c => live(c.ends, now) and (safe or not c.secure) and
-                (if c.shared { within(host, c.domain) } else { host == c.domain }) and under(path, c.path))
+            (if c.shared { within(host, c.domain) } else { host == c.domain }) and under(path, c.path))
             .sort_by(c => -c.path.len())
     }
 }

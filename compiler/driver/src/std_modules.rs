@@ -341,12 +341,12 @@ mod tests {
                     "std.net",
                     "std.http",
                     "std.cli",
+                    // Signed cookies, and a boundary no file holds.
+                    "std.crypto",
                     // The client's basic auth and decoded bodies (14.11.11).
                     "std.base64",
                     // Compression both ways (spec 14.11.8).
                     "std.compress",
-                    // Signed cookies, and a boundary no file holds.
-                    "std.crypto",
                     "std.tasks",
                     "std.http.upgrade",
                     "std.http.multipart",
