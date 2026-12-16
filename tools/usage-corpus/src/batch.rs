@@ -11,7 +11,7 @@
 //! `kavach` changed.
 
 use super::corpus::Corpus;
-use super::count::{Estimate, estimate, time};
+use super::count::{Estimate, estimate, measured, time};
 use super::map::quote;
 use super::output::{Output, Shards, shard, size, sum, whole_lines};
 use super::run::{Done, Options, STATUSES, Status, one, row};
@@ -83,9 +83,9 @@ pub(super) fn run(corpus: &Corpus, o: &Options, mut ctx: Ctx) -> ExitCode {
         Err(why) => return fail(why),
     };
     let picked = select(corpus, o);
-    let mut all = Estimate::default();
+    let (mut all, before) = (Estimate::default(), measured(corpus));
     for p in &picked {
-        all += estimate(corpus, p);
+        all += estimate(corpus, p, &before);
     }
     eprintln!(
         "{} cases picked: about {} with --jobs {}, {} on the disk",

@@ -18,6 +18,7 @@ use super::output::{Output, Shards, size};
 use super::run::Options;
 use super::runcase::RunCase;
 use super::select::select;
+use std::collections::BTreeMap;
 use std::process::ExitCode;
 
 pub(super) fn export(corpus: &Corpus, o: &Options) -> ExitCode {
@@ -38,7 +39,7 @@ fn written(corpus: &Corpus, o: &Options) -> Result<String, String> {
     let picked = select(corpus, o);
     let mut all = Estimate::default();
     for p in &picked {
-        all += estimate(corpus, p);
+        all += estimate(corpus, p, &BTreeMap::new());
     }
     output.room(all.dataset, corpus.min_free)?;
     let dir = output.cleared("dataset")?;

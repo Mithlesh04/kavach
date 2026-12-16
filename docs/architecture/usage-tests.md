@@ -149,7 +149,7 @@ In these corpora two kinds of printed lines are not part of `expect output`, unl
 
 ### `count`
 
-`kavach-usage-corpus [--root <folder>] count [<id or folder>…]` gives each file's, each group's and all cases' number, the time they take on one core, and the disk space a run fills, before anything runs; then the time with `--jobs N` and the size `export` would write. The time is each stage's usual cost and, for each run of the program, its `budget_ms`, or its `ticks`. It is an estimate: good to a factor of two or three.
+`kavach-usage-corpus [--root <folder>] count [<id or folder>…]` gives each file's, each group's and all cases' number, the time they take on one core, and the disk space a run fills, before anything runs; then the time with `--jobs N` and the size `export` would write. The time of a group that ran before, with `--root`, is the average its cases took, so a run with `--sample 200` first gives a good number. Without one it is a guess, from each stage's cost for a small case and, for each run of the program, its `budget_ms` or its `ticks`: a case that uses a big package takes many times that.
 
 ## Reports
 

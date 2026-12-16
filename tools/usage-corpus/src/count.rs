@@ -8,12 +8,13 @@
 //! only in a range's number are worked out once.
 
 use super::corpus::Corpus;
-use super::output::size;
+use super::output::{shard_files, size};
 use super::run::Options;
 use super::runcase::RunCase;
 use super::select::{Picked, select};
 use super::stages::ALL;
 use std::collections::BTreeMap;
+use std::io::{BufRead as _, BufReader};
 use std::ops::AddAssign;
 use std::process::ExitCode;
 
@@ -49,6 +50,9 @@ const STAGE_MS: [(&str, u64); 7] = [
     ("fix", 100),
     ("test", 200),
 ];
+
+/// How many lines of each shard `measured` reads.
+const MEASURED_LINES: usize = 20;
 
 /// What one tick of a case that gives only `Ticks:` costs, in
 /// microseconds.
@@ -101,12 +105,57 @@ fn one(case: &RunCase) -> Estimate {
     }
 }
 
-/// The estimate of the cases taken from one file.
-pub(super) fn estimate(corpus: &Corpus, picked: &Picked) -> Estimate {
+/// A case's group: the first folder of its ID.
+fn group(id: &str) -> &str {
+    id.split('/').next().unwrap_or("")
+}
+
+/// The time each group's cases took in runs before, on average: from the
+/// first lines of each shard, so from at most a few thousand cases, in no
+/// group's favour.
+pub(super) fn measured(corpus: &Corpus) -> BTreeMap<String, u64> {
+    let mut sums: BTreeMap<String, (u64, u64)> = BTreeMap::new();
+    let results = corpus.output.as_ref().map(|dir| dir.join("results"));
+    for byte in 0..=255 {
+        let files = results.iter().flat_map(|dir| shard_files(dir, byte));
+        for path in files.take(1) {
+            let Ok(file) = std::fs::File::open(path) else {
+                continue;
+            };
+            let lines = BufReader::new(file).lines().map_while(Result::ok);
+            for line in lines.take(MEASURED_LINES) {
+                let ms = line.rsplit_once("\"ms\": ").and_then(|(_, n)| {
+                    let digits = n.trim_end_matches('}');
+                    digits.parse::<u64>().ok()
+                });
+                if let (Some(id), Some(ms)) = (line.split('"').nth(3), ms)
+                    && !line.contains("\"status\": \"SKIPPED\"")
+                {
+                    let sum = sums.entry(group(id).to_string()).or_default();
+                    *sum = (sum.0 + ms, sum.1 + 1);
+                }
+            }
+        }
+    }
+    let mean = |(group, (ms, n)): (String, (u64, u64))| (group, ms / n.max(1));
+    sums.into_iter().map(mean).collect()
+}
+
+/// The estimate of the cases taken from one file: their time is their
+/// group's `measured` one when there is one.
+pub(super) fn estimate(
+    corpus: &Corpus,
+    picked: &Picked,
+    measured: &BTreeMap<String, u64>,
+) -> Estimate {
     let mut all = Estimate::default();
     let step = picked.alike();
     for k in (0..picked.len()).step_by(step) {
-        let each = one(&picked.file.get(corpus, picked.at(k)));
+        let mut each = one(&picked.file.get(corpus, picked.at(k)));
+        each.ms = measured
+            .get(group(&picked.file.id))
+            .copied()
+            .unwrap_or(each.ms);
         let n = step as u64;
         all += Estimate {
             cases: n,
@@ -140,10 +189,11 @@ pub(super) fn count(corpus: &Corpus, o: &Options) -> ExitCode {
         );
     };
     println!("{:>10}  {:>8}  {:>9}", "cases", "one core", "run's disk");
+    let measured = measured(corpus);
     for picked in select(corpus, o) {
-        let found = estimate(corpus, &picked);
+        let found = estimate(corpus, &picked, &measured);
         line(&picked.file.name, &found);
-        let group = picked.file.id.split('/').next().unwrap_or("").to_string();
+        let group = group(&picked.file.id).to_string();
         *groups.entry(group).or_default() += found;
         all += found;
     }
@@ -157,6 +207,10 @@ pub(super) fn count(corpus: &Corpus, o: &Options) -> ExitCode {
         time(all.ms / jobs as u64),
         size(all.dataset)
     );
+    if !measured.is_empty() {
+        let groups: Vec<&str> = measured.keys().map(String::as_str).collect();
+        println!("times as measured in runs before: {}", groups.join(", "));
+    }
     ExitCode::SUCCESS
 }
 
@@ -164,6 +218,7 @@ pub(super) fn count(corpus: &Corpus, o: &Options) -> ExitCode {
 mod tests {
     use super::*;
     use crate::corpus::tests::Temp;
+    use crate::output::Shards;
     use crate::run::options;
 
     #[test]
@@ -179,12 +234,37 @@ mod tests {
         );
         let corpus = Corpus::open(&t.0.join("tests"), &Default::default()).unwrap();
         let picked = select(&corpus, &options(&["a"]).unwrap());
-        let all = estimate(&corpus, &picked[0]);
+        let all = estimate(&corpus, &picked[0], &BTreeMap::new());
         assert_eq!(all.cases, 2_000_000);
         assert_eq!(all.ms, 1_000_000 * (1_200 + 9_200));
         // Every tenth of 60 ticks, one line each, and the result itself.
         let case = picked[0].file.get(&corpus, 0);
         assert_eq!(one(&case).run, 2 * case.id.len() as u64 + 250 + 7 * 70);
+    }
+
+    #[test]
+    fn a_group_that_ran_before_gives_its_own_time() {
+        let t = Temp::new("measured");
+        let corpus = Corpus {
+            output: Some(t.0.clone()),
+            ..Corpus::default()
+        };
+        let mut lines = Shards::new(t.0.join("results"), 100);
+        for (id, status, ms) in [
+            ("a/b/c", "PASS", 1_000),
+            ("a/b/d#seed=1", "FAIL", 3_000),
+            ("a/b/e", "SKIPPED", 1),
+            ("z/b/c", "PASS", 5),
+        ] {
+            let line = format!("{{\"id\": \"{id}\", \"status\": \"{status}\", \"ms\": {ms}}}");
+            lines.add(id, &line).unwrap();
+        }
+        let found = measured(&corpus);
+        assert_eq!(
+            found,
+            BTreeMap::from([("a".into(), 2_000), ("z".into(), 5)])
+        );
+        assert!(measured(&Corpus::default()).is_empty());
     }
 
     #[test]
