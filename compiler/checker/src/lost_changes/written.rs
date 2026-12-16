@@ -26,7 +26,7 @@ pub(crate) fn shown(e: &Expr) -> String {
     (written(e).or(short)).unwrap_or_else(|| "…".to_string())
 }
 
-fn whole(e: &Expr) -> Option<String> {
+pub(crate) fn whole(e: &Expr) -> Option<String> {
     Some(match &e.kind {
         ExprKind::Bool(b) => b.to_string(),
         ExprKind::None => "none".to_string(),
@@ -57,7 +57,7 @@ fn whole(e: &Expr) -> Option<String> {
 }
 
 /// `e` beside an operator: in brackets unless it is one piece.
-fn piece(e: &Expr) -> Option<String> {
+pub(crate) fn piece(e: &Expr) -> Option<String> {
     match e.kind {
         ExprKind::Binary(..) | ExprKind::Lambda { .. } | ExprKind::Unary(UnaryOp::Not, _) => {
             Some(format!("({})", whole(e)?))

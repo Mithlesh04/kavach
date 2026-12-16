@@ -165,6 +165,22 @@ fn a_tag_checkers_fix_is_applied() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// Each `?.` on a value that is never missing becomes a `.` (spec 2.7);
+/// one on an optional field stays.
+#[test]
+fn an_extra_question_dot_becomes_a_dot() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-fix-dots-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let code = "type Team {\n    name: String\n    lead: String?\n}\n\nfn main() {\n    const team: Team? = Team(name: \" ab \", lead: \"anna\")\n    print(team?.name?.trim()?.upper(), team?.name, team?.lead?.upper())\n}\n";
+    write(&dir.join("a.kav"), code);
+    let out = kavach(&dir, &["fix", "a.kav"]);
+    let fixed = fs::read_to_string(dir.join("a.kav")).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let want = code.replace("name?.trim()?.upper", "name.trim().upper");
+    assert_eq!(fixed, want, "{}", text(&out));
+}
+
 /// A `const` changed by an assignment becomes a `let` (spec 12.7), as
 /// one changed by a method does.
 #[test]

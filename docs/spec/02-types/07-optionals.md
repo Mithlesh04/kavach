@@ -36,6 +36,8 @@ print(word?.upper() ?? "nothing")       // nothing
 print(word?.upper().len() ?? 0)         // 0: one `?.`, for the whole chain
 ```
 
+So a `?.` on a value that is never missing is a compile error (`type-mismatch`, 13.6) that shows the chain to write: in `word?.trim()?.upper()` the second one reads a `String`, so it is `word?.trim().upper()`.
+
 - On its own line, `x?.m(a)` calls `m` when `x` holds a value and does nothing when it is `none`, as `logger?.say("hi")`. A method that changes its receiver (`push`, `insert`, `pop`, `remove`, `remove_many`, `swap`, `add`) can't be called through `?.`: it would change the copy `v`, not the value inside, so it is a compile error (`wrong-place`, 13.6), also further along the chain (`order?.lines.push(x)`), that says to test first and change the value itself, as `if d.contains_key(k) { d[k].push(x) }` (2.2).
 - An `if` or `match` whose one branch is `none` and other a `T` gives a `T?`: `if found { 5 } else { none }` is an `Int?`.
 - A list literal's items and a dict literal's values follow the same rule where no type is written ([decision 0278](../../decisions/0278-values-that-meet-in-one-place.md)): a `none` beside `T`s makes each a `T?`. Only `none` joins: values of two different types are an error, as before. It must be the item, the value or the branch itself: a `none` inside one, as in `[[1], [none]]`, needs the type written:

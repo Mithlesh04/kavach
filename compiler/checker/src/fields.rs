@@ -109,7 +109,12 @@ impl Checker<'_> {
                 );
                 return Ty::Error;
             }
-            other => (other, false),
+            other => {
+                if optional && !matches!(other, Ty::Error | Ty::Var(_)) {
+                    self.extra_field_dot(e, base, name, &t);
+                }
+                (other, false)
+            }
         };
         let found = match &inner {
             Ty::Adt(def, args) => match self.types.get(def).map(|t| t.shape.clone()) {

@@ -402,9 +402,13 @@ impl Checker<'_> {
                 otherwise,
             } => {
                 let t = self.value(value, None);
+                let chain = crate::extra_dots::is_chain(name, otherwise.as_deref());
+                let mut plain = None;
                 let inner = match self.inf.shallow(&t) {
                     Ty::Optional(inner) => *inner,
                     Ty::Error | Ty::Var(_) => Ty::Error,
+                    // `a?.trim()?.upper()`: the second `?.` is extra (2.7).
+                    _ if chain => plain.insert(t).clone(),
                     other => {
                         let shown = self.show(&other);
                         self.error(
@@ -418,7 +422,13 @@ impl Checker<'_> {
                 if let Some(&def) = self.decl.get(&name.span.start) {
                     self.locals.insert(def, inner);
                 }
+                if chain {
+                    self.chain_opens(name.span, value, plain.is_some());
+                }
                 types.push(self.block_branch(then, expected, want_value));
+                if chain {
+                    self.chain_closes(e, name.span, plain.as_ref());
+                }
                 match otherwise {
                     Some(o) => types.push(self.branch(o, expected, want_value)),
                     None => types.push(Ty::Unit),

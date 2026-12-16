@@ -20,7 +20,7 @@ type Team {
 }
 
 fn team_name(link: Weak<Team>) -> String {
-    link.shared()?.get()?.name ?? "no team"
+    link.shared()?.get().name ?? "no team"
 }
 
 fn disbanded_team() -> Weak<Team> {

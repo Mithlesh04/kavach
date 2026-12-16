@@ -48,6 +48,11 @@ pub(crate) fn suggest(
             return Some(edit(&title, at, at + op.len(), fix, true));
         }
     }
+    // `a?.trim()?.upper()`: the second value is never missing (spec 2.7).
+    if message.starts_with("`?.` reads a value that may be missing, and this") {
+        let from = at + text[at..].find("?.")?;
+        return Some(edit("Write `.` instead of `?.`", from, from + 2, ".", true));
+    }
     if message.starts_with("`=` sets a variable: to compare, write `==`") {
         return Some(edit("Write `==`", at, at + 1, "==", true));
     }

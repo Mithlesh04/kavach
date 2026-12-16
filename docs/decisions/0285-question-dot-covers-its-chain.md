@@ -18,7 +18,7 @@
 ## Consequences
 
 - A second `?.` in a chain now means a second value that may be missing.
-- No program changes its meaning: what this accepts was an error before.
+- No program changes its meaning: what this accepts was an error before. *(2026-12-16: but a chain that repeated `?.`, as `user?.name?.upper()` with a plain `name`, compiled before and is now an error, as its second `?.` reads a value that is never missing; the message shows the chain to write, and `kavach fix` writes it.)*
 
 ## Alternatives considered
 

@@ -18,7 +18,7 @@ use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
 use written::place;
-pub(crate) use written::{shown, written};
+pub(crate) use written::{piece, shown, whole, written};
 
 mod written;
 

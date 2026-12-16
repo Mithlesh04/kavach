@@ -86,6 +86,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/methods.rs` | Method calls: a type's own, built-ins, `.timeout(d)`, and fields holding functions (spec 3.4) |
 | `src/lost_changes.rs`, `lost_changes/` | A copy taken out of a list, dict or field, changed and never read again (spec 6.1): a warning; `written.rs` writes code for messages |
 | `src/what_to_write.rs` | What to write instead, at the end of a message, with the program's own names (spec 13.6): `'h'` for `"h"`, `sort_by` for a comparing function |
+| `src/extra_dots.rs` | A `?.` on a value that is never missing (spec 2.7): one error for a chain, with the chain to write |
 | `src/no_method.rs` | The error for a method a type doesn't have: its code and what to write instead (spec 13.6) |
 | `src/collection_ext.rs` | Methods added to lists, dicts, sets and rings with `extend<T> [T]` (spec 2.5) |
 | `src/extend_names.rs` | What an `extend` may add (spec 2.5): no name the type has already, and a method only where its module is used |
@@ -156,8 +157,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/always_panics/powers.rs` | A unary `-`, `**` or a shift of known values that always panics, as `-low` with `low: Int8 = -128` or `1 << 64` (spec 1.8) |
 | `src/always_panics/rounds.rs` | A `for` over a range the compiler knows: its body sees each round's value, so a round that always panics is found (spec 1.8) |
 | `src/always_panics/contracts.rs` | A call that always breaks a `require`, or a value that always breaks an `ensure` (spec 7.7) |
-| `src/unwraps.rs` | A warning for `.unwrap()` outside tests (spec 2.7) |
 | `src/always_panics/builtin_requires.rs` | A call that always breaks the `require` of a built-in the runtime keeps, as `gpu.run`'s count, from a table (spec 7.7) |
+| `src/unwraps.rs` | A warning for `.unwrap()` outside tests (spec 2.7) |
 | `src/costly_invariants.rs` | A warning for a change in a loop to a record whose `invariant` walks a collection (spec 7.3) |
 | `src/deprecated.rs` | Calls to a deprecated function warn with its message (spec 12.6) |
 | `src/never_runs.rs` | Code that never runs (spec 4.7): `match` arms that can't match; `never_runs/chains.rs`, an `else if` an earlier condition covers; `never_runs/loops.rs`, a `while` that never ends, and a `for` over `0..=xs.len()` reading `xs[i]` (4.4) |

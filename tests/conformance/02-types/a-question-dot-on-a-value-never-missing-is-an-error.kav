@@ -1,0 +1,24 @@
+// Rule: `?.` covers the rest of its chain, so a second one on a value that is never missing is a compile error that shows the chain to write; one on an optional field is right.
+// Spec: 2.7
+// expect compile error
+
+type Address {
+    city: String
+    flat: Int?
+}
+
+type User {
+    address: Address
+}
+
+fn main() {
+    const word: String? = " tea "
+    const user: User? = User(address: Address(city: "Rome", flat: 4))
+    const city = "Berlin"
+    print(word?.trim()?.upper())              // error: write `word?.trim().upper()`
+    print(word?.trim()?.upper()?.len())       // error: write `word?.trim().upper().len()`
+    print(user?.address?.city)                // error: write `user?.address.city`
+    print(user?.address?.city.len())          // error: write `user?.address.city.len()`
+    print(city?.len())                        // error: write `city.len()`
+    print(user?.address.flat?.abs())
+}
