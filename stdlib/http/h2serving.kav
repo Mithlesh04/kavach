@@ -293,6 +293,9 @@ fn respond(out: Out, stream: Int, response: Response, head_only: Bool) ! H2Error
         for piece in reader {
             try send_data(out, stream, piece, false)
         }
+        if let last = response.ending {
+            try send_data(out, stream, last(), false)
+        }
         try send_data(out, stream, Bytes([]), true)
     }
 }

@@ -37,7 +37,7 @@ fn main() ! Error {
 
 The response is sent as it is when compressing can't help or isn't allowed:
 
-- its body is shorter than 1,024 bytes, or it has a `stream`, a `file` or a `take_over` (14.11);
+- its body is shorter than 1,024 bytes, a streamed one by its `content-length` if it has one, or it has a `take_over` (14.11);
 - its type isn't text: only `text/…`, types ending in `json`, `xml` or `javascript` (`application/ld+json`, `image/svg+xml`), and `application/wasm` are compressed, never pictures, video or archives, which are compressed already;
 - its status is 1xx, 204, 206 or 304, it already has a `content-encoding`, or its `cache-control` says `no-transform`;
 - `r` accepts none of the three, or the compressed body isn't smaller.
@@ -48,6 +48,14 @@ A response whose type and size allow compressing says `vary: accept-encoding` wh
 fn page(r: Request) -> Response {
     const html = Response(status: 200, headers: [Header(name: "content-type", value: "text/html")], body: big_page())
     http.compressed(r, html)    // `accept-encoding: gzip, br` gets `content-encoding: br`
+}
+```
+
+**A streamed body** (a `stream`, or a `file`; [14.11.2](02-server.md)) is compressed as it is sent, in `gzip`, when the request accepts it: each piece goes out as soon as it is made, as it would uncompressed, and the client can read all of it at once ([decision 0302](../../../decisions/0302-compressing-piece-by-piece.md)). Its length isn't known ahead, so it comes in chunks. The memory it takes is one piece's.
+
+```kavach
+fn logs(r: Request) -> Response uses Fs.read {
+    http.compressed(r, http.file("./server.log") catch _ => return http.text(404, "no log"))
 }
 ```
 

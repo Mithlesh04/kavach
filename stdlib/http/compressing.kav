@@ -89,20 +89,23 @@ pub fn chosen(accepted: String) -> Format?
     taken(accepted).first()
 }
 
-/// Whether `response` may be compressed at all, whoever asks: a plain
-/// body of text, large enough, not marked `no-transform`.
+/// Whether `response` may be compressed at all, whoever asks: text, large
+/// enough as far as it says, not marked `no-transform`.
 fn worth_it(response: Response) -> Bool {
     const s = response.status
     if s < 200 or s == 204 or s == 206 or s == 304 {
         return false
     }
-    if response.stream != none or response.file != none or response.take_over != none {
+    if response.take_over != none or response.header("content-encoding") != none {
         return false
     }
-    if response.body.len() < smallest() or response.header("content-encoding") != none {
-        return false
+    // A streamed body's length may not be known yet.
+    const size = if response.stream == none {
+        response.body.len()
+    } else {
+        Int(response.header("content-length") ?? "") catch _ => smallest()
     }
-    if (response.header("cache-control") ?? "").lower().contains("no-transform") {
+    if size < smallest() or (response.header("cache-control") ?? "").lower().contains("no-transform") {
         return false
     }
     compressible(response.header("content-type") ?? "")
@@ -110,32 +113,95 @@ fn worth_it(response: Response) -> Bool {
 
 /// `response` with its body compressed in the format `r` accepts best
 /// (spec 14.11.8), its `etag` made weak and its `content-length` left to
-/// the server; as it is when that can't help. A response that could be
-/// compressed says `vary: accept-encoding` either way.
+/// the server; as it is when that can't help. A streamed body is
+/// compressed in gzip, each piece as it is sent (decision 0302). A
+/// response that could be compressed says `vary: accept-encoding` either
+/// way.
 pub fn compressed(r: Request, response: Response) -> Response {
     if not worth_it(response) {
         return response
     }
     let out = response
     out.headers = caching.vary(response.headers, "accept-encoding")
-    const format = chosen(r.header("accept-encoding") ?? "") ?? return out
+    const formats = taken(r.header("accept-encoding") ?? "")
+    if response.stream != none {
+        return if formats.contains(Format.Gzip) { streamed(out) } else { out }
+    }
+    const format = formats.first() ?? return out
     const packed = compress.encode(response.body, format)
     if packed.len() >= response.body.len() {
         return out
     }
-    let headers: [Header] = []
-    for h in out.headers {
-        const name = h.name.lower()
-        if name == "etag" {
-            headers.push(Header(name: h.name, value: caching.weakened(h.value)))
-        } else if name != "content-length" {
-            headers.push(h)
-        }
-    }
-    headers.push(Header(name: "content-encoding", value: format.name()))
-    out.headers = headers
+    out.headers = packed_headers(out.headers, format)
     out.body = packed
     out
+}
+
+/// `headers` for a body compressed in `format`.
+fn packed_headers(headers: [Header], format: Format) -> [Header] {
+    let out: [Header] = []
+    for h in headers {
+        const name = h.name.lower()
+        if name == "etag" {
+            out.push(Header(name: h.name, value: caching.weakened(h.value)))
+        } else if name != "content-length" {
+            out.push(h)
+        }
+    }
+    out.push(Header(name: "content-encoding", value: format.name()))
+    out
+}
+
+/// `response`, its `body` and then each piece of its stream compressed as
+/// it is sent, as one gzip stream.
+fn streamed(response: Response) -> Response {
+    const gzip = GzipPieces(crc: Shared(0), size: Shared(0), begun: Shared(false))
+    const status = response.status
+    const headers = packed_headers(response.headers, Format.Gzip)
+    const first = gzip.piece(response.body)
+    const pieces = response.stream ?? []
+    Response(status: status, headers: headers, body: first, stream: pieces.map(p => gzip.piece(p)), ending: () => gzip.end())
+}
+
+/// A gzip stream (RFC 1952) made piece by piece: the CRC-32 and the size
+/// of what it holds so far, and whether its head was given.
+type GzipPieces {
+    crc: Shared<Int>
+    size: Shared<Int>
+    begun: Shared<Bool>
+
+    /// `data` compressed, after the stream's head for the first; nothing
+    /// for no data.
+    fn piece(self, data: Bytes) -> Bytes {
+        if data.is_empty() {
+            return data
+        }
+        self.crc.update(c => compress.crc32(data, c))
+        self.size.update(n => n + data.len())
+        self.head() + compress.deflate_piece(data, 6)
+    }
+
+    /// The stream's end: an empty last block, the CRC-32 and the size.
+    fn end(self) -> Bytes {
+        self.head() + Bytes([3, 0]) + little(self.crc.get()) + little(self.size.get() % 4_294_967_296)
+    }
+
+    /// The stream's head, once.
+    fn head(self) -> Bytes {
+        if self.begun.get() {
+            return Bytes([])
+        }
+        self.begun.update(_ => true)
+        Bytes([31, 139, 8, 0, 0, 0, 0, 0, 0, 255])
+    }
+}
+
+/// `n` as four bytes, the lowest first.
+fn little(n: Int) -> Bytes
+    require n >= 0 and n <= 4_294_967_295
+    example little(258) == Bytes([2, 1, 0, 0])
+{
+    Bytes([UInt8(n % 256), UInt8(n / 256 % 256), UInt8(n / 65_536 % 256), UInt8(n / 16_777_216)])
 }
 
 /// `r`'s body decoded by its `content-encoding` (spec 14.11.8), at most

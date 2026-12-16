@@ -447,6 +447,9 @@ fn send(conn: Connection, response: Response, keep: Bool, head_only: Bool = fals
     for piece in reader {
         try write_piece(conn, piece, sized)
     }
+    if let last = response.ending {
+        try write_piece(conn, last(), sized)
+    }
     if not sized {
         try conn.write(`0{crlf}{crlf}`.bytes())
     }

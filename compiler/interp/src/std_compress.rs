@@ -11,8 +11,10 @@ use kavach_checker::Prim;
 use kavach_runtime_core::compress::{self, Fail};
 
 impl<'a> Interp<'a> {
-    /// `compress.encode_bytes(data, format, level)` or
-    /// `compress.decode_bytes(data, format, most)`.
+    /// `compress.encode_bytes(data, format, level)`,
+    /// `compress.decode_bytes(data, format, most)`,
+    /// `compress.deflate_piece(data, level)` or
+    /// `compress.crc32(data, before)`.
     pub(crate) fn compress_call(
         &mut self,
         name: &str,
@@ -26,6 +28,20 @@ impl<'a> Interp<'a> {
         let Some(Value::Bytes(data)) = args.first() else {
             return Ok(Value::Unit);
         };
+        if name == "deflate_piece" {
+            if !(0..=9).contains(&int(1)) {
+                return Err(self.panic(compress::LEVEL_REQUIRE, span));
+            }
+            let out = compress::deflate_piece(data, int(1));
+            return Ok(Value::Bytes(out.into()));
+        }
+        if name == "crc32" {
+            let Ok(before) = u32::try_from(int(1)) else {
+                return Err(self.panic(compress::CRC_REQUIRE, span));
+            };
+            let crc = compress::crc32(data, before);
+            return Ok(Value::Int(crc.into(), Prim::Int));
+        }
         if !(0..=4).contains(&int(1)) {
             return Err(self.panic(compress::FORMAT_REQUIRE, span));
         }

@@ -154,6 +154,11 @@ CompressEncode,
     compress.encode_bytes(data: Bytes, format: Int, level: Int) -> Bytes
 CompressDecode,
     compress.decode_bytes(data: Bytes, format: Int, most: Int) -> Bytes ! CompressError
+/// The parts of a deflate or gzip stream made piece by piece (14.21).
+CompressPiece,
+    compress.deflate_piece(data: Bytes, level: Int) -> Bytes
+CompressCrc32,
+    compress.crc32(data: Bytes, before: Int) -> Int
 /// Text methods (spec 14.2, `runtime/native/src/rt_text_methods.rs`),
 /// on the text in `a` (owned): `b` a `String` (owned) or an `Int`, and
 /// for padding `c` the fill `Char`.

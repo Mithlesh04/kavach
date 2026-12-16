@@ -6,7 +6,7 @@ What a handler calls to answer as browsers and caches expect (compression, cooki
 
 ```kavach
 pub type Request { method: String, path: String, query: String = "", headers: [Header], body: Bytes, stream: BodyStream? = none, peer: String = "", client_cert: ClientCert? = none }
-pub type Response { status: Int, headers: [Header], body: Bytes, stream: Stream<Bytes>? = none, file: String? = none, take_over: TakeOver? = none }
+pub type Response { status: Int, headers: [Header], body: Bytes, stream: Stream<Bytes>? = none, ending: (fn() -> Bytes)? = none, file: String? = none, take_over: TakeOver? = none }
 pub type HttpError = Network(error: NetError) | BadUrl(url: String) | BadMessage(reason: String) |
     Status(code: Int) | BadJson(error: JsonError) | TooLarge(field: String, limit: Int)
 ```
@@ -15,7 +15,7 @@ A served request's `path` is the path alone, without the `?query`: `GET /search?
 
 A served request's `peer` is the address of whoever opened the connection (`conn.peer()`, 14.10), for limits per client; behind a proxy it is the proxy's, so trust a forwarded address only from a proxy you list. A request made by hand has `""`. With mutual TLS, `r.client_cert` holds the names on the client's certificate (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise.
 
-The server sets the other fields; a program rarely writes them itself. A request's `stream` holds a body too large to read whole, which `r.read_body()` reads (*Large bodies*, [14.11.2](02-server.md)). A response's `stream` is sent after `body` (*Large bodies*), `file` is the file `http.file` sends, and `take_over` is what runs on the connection after the head, set by `http.websocket` and `http.events`.
+The server sets the other fields; a program rarely writes them itself. A request's `stream` holds a body too large to read whole, which `r.read_body()` reads (*Large bodies*, [14.11.2](02-server.md)). A response's `stream` is sent after `body` (*Large bodies*), `ending` gives what comes after its last piece, set by `http.compressed` for a compressed stream, `file` is the file `http.file` sends, and `take_over` is what runs on the connection after the head, set by `http.websocket` and `http.events`.
 
 Headers are a list of `Header(name:, value:)` in the order they are sent, names in lower case, and a name may come more than once: two `set-cookie` lines stay two headers, never one value. `r.header(name)` gives the first value of a name (`String?`, the name in any case), and `r.headers_named(name)` all of them, in order and in any case too; a `Request` and a `Response` have both ([decision 0087](../../../decisions/0087-http-headers-and-server-limits.md)).
 
@@ -87,5 +87,5 @@ fn main() ! Error {
 
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
 - A `Client`'s rest: keeping its HTTP/2 and QUIC connections open for its next requests (HTTP/1.1 ones are kept, 14.11.11; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
-- Answering well (14.11.8), left: encrypted cookie values (with `std.crypto`), which a framework can add; compressing a streamed response (a `stream` or a `file`) as it is sent.
+- Answering well (14.11.8), left: encrypted cookie values (with `std.crypto`), which a framework can add; streamed responses in `br` or `zstd`, not only `gzip`.
 - Server-sent events and WebSockets over HTTP/2 and HTTP/3 (14.11.6, 14.11.10).

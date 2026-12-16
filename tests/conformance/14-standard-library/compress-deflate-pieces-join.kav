@@ -1,0 +1,19 @@
+// Rule: `compress.deflate_piece` gives pieces that join into one deflate stream, ended by `03 00`, each of which can be read as soon as it has come; `compress.crc32` goes on from the CRC-32 of what came before.
+// Spec: 14.21
+// expect output: true
+// expect output: the first piece alone: true
+// expect output: 3421780262 3421780262
+
+use std.compress
+
+fn main() ! CompressError {
+    const first = "one line of text, ".repeat(50).bytes()
+    const second = "another line of text, ".repeat(50).bytes()
+    const end = Bytes([3, 0])
+    const packed = compress.deflate_piece(first, 6)
+    const joined = packed + compress.deflate_piece(Bytes([]), 6) + compress.deflate_piece(second, 9) + end
+    print((try compress.decode(joined, Format.Deflate)) == first + second)
+    print(`the first piece alone: {(try compress.decode(packed + end, Format.Deflate)) == first}`)
+    const before = compress.crc32("1234".bytes(), 0)
+    print(`{compress.crc32("123456789".bytes(), 0)} {compress.crc32("56789".bytes(), before)}`)
+}

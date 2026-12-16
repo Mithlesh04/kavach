@@ -114,6 +114,9 @@ pub type Response {
     /// `fs.chunks`, a list of pieces, pieces made over time
     /// (`http.pieces`), or a request's `body_chunks()`.
     pub stream: Stream<Bytes>? = none
+    /// What is sent once `stream` has ended, set by `http.compressed`: the
+    /// end of a gzip stream.
+    pub ending: (fn() -> Bytes)? = none
     /// The file `stream` reads, set by `http.file`: on a plain connection
     /// on Linux the system sends it straight to the socket (`sendfile`).
     pub file: String? = none

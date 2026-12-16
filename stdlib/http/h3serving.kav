@@ -344,6 +344,9 @@ fn send(conn: Connection, stream: Int, response: Response, head_only: Bool) ! Ne
             try conn.write_stream(stream, h3.frame(0, piece), false)
         }
     }
+    if let last = response.ending {
+        try conn.write_stream(stream, h3.frame(0, last()), false)
+    }
     try conn.write_stream(stream, Bytes([]), true)
 }
 

@@ -37,10 +37,14 @@ pub fn call(handler: fn(Request) -> Response, method: String, target: String, he
     const status = answer.status
     const kept = answer.headers
     const take_over = answer.take_over
+    const ending = answer.ending
     let whole = answer.body
     if let pieces = answer.stream {
         for piece in pieces {
             whole += piece
+        }
+        if let last = ending {
+            whole += last()
         }
     }
     Response(status: status, headers: kept, body: whole, take_over: take_over)

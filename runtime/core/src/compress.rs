@@ -21,6 +21,12 @@ pub const LZ4: i64 = 4;
 /// outside 0 to 4: their contract (spec 14.21).
 pub const FORMAT_REQUIRE: &str = "contract failed: require format >= 0 and format <= 4";
 
+/// The panic of `deflate_piece` given a level deflate doesn't have.
+pub const LEVEL_REQUIRE: &str = "contract failed: require level >= 0 and level <= 9";
+
+/// The panic of `crc32` given a number that isn't a CRC-32.
+pub const CRC_REQUIRE: &str = "contract failed: require before >= 0 and before <= 4294967295";
+
 /// Why data couldn't be decoded.
 #[derive(Debug, PartialEq)]
 pub enum Fail {
@@ -66,6 +72,47 @@ pub fn encode(data: &[u8], format: i64, level: i64) -> Vec<u8> {
     };
     // Writing into memory can't fail; the encoders' own errors are bugs.
     written.unwrap_or_else(|e| panic!("compressing failed: {e}"))
+}
+
+/// `data` as a piece of a longer deflate stream (spec 14.21): blocks that
+/// need nothing before them, ended on a byte by an empty stored block
+/// (`00 00 ff ff`, zlib's sync flush), so a reader has all of `data` as
+/// soon as the piece has come, and pieces join into one stream, which an
+/// empty last block (`03 00`) ends.
+pub fn deflate_piece(data: &[u8], level: i64) -> Vec<u8> {
+    let level = flate2::Compression::new(level.clamp(0, 9) as u32);
+    let mut w = flate2::write::DeflateEncoder::new(Vec::new(), level);
+    w.write_all(data)
+        .and_then(|()| w.flush())
+        .unwrap_or_else(|e| panic!("compressing failed: {e}"));
+    w.get_ref().clone()
+}
+
+/// The CRC-32 gzip, zip and PNG use (RFC 1952 8) of the data whose
+/// CRC-32 is `before` with `data` after it; 0 for no data yet.
+pub fn crc32(data: &[u8], before: u32) -> u32 {
+    const TABLE: [u32; 256] = {
+        let mut table = [0; 256];
+        let mut n = 0;
+        while n < 256 {
+            let mut c = n as u32;
+            let mut bit = 0;
+            while bit < 8 {
+                c = if c & 1 == 1 {
+                    0xedb8_8320 ^ (c >> 1)
+                } else {
+                    c >> 1
+                };
+                bit += 1;
+            }
+            table[n] = c;
+            n += 1;
+        }
+        table
+    };
+    !data.iter().fold(!before, |c, b| {
+        TABLE[((c ^ u32::from(*b)) & 255) as usize] ^ (c >> 8)
+    })
 }
 
 /// The bytes `data` holds in `format`: at most `most`.
@@ -116,6 +163,26 @@ mod tests {
                 Err(Fail::Corrupt(_))
             ));
         }
+    }
+
+    #[test]
+    fn deflate_pieces_join_into_one_stream() {
+        let (one, two) = ("first ".repeat(300), "second ".repeat(300));
+        let mut all = deflate_piece(one.as_bytes(), 6);
+        assert!(all.ends_with(&[0, 0, 255, 255]) && all.len() < 100);
+        all.extend(deflate_piece(b"", 6));
+        all.extend(deflate_piece(two.as_bytes(), 9));
+        all.extend([3, 0]);
+        let whole = one + &two;
+        assert_eq!(decode(&all, DEFLATE, 10_000).unwrap(), whole.as_bytes());
+        // With gzip's head and its trailer, the same is a gzip stream.
+        let crc = crc32(&whole.as_bytes()[7..], crc32(&whole.as_bytes()[..7], 0));
+        let mut gz = vec![31, 139, 8, 0, 0, 0, 0, 0, 0, 255];
+        gz.extend(all);
+        gz.extend(crc.to_le_bytes());
+        gz.extend((whole.len() as u32).to_le_bytes());
+        assert_eq!(decode(&gz, GZIP, 10_000).unwrap(), whole.as_bytes());
+        assert_eq!(crc32(b"123456789", 0), 0xcbf4_3926);
     }
 
     #[test]

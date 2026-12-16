@@ -49,3 +49,21 @@ const sent = compress.decode(r.body, Format.Gzip, most: 1_000_000) catch e => ma
 
 - gzip data made of several members one after another decodes as one, as `gunzip` does. lz4 is its frame format (`.lz4` files), not raw blocks.
 - `compress.encode_bytes(data, format, level)` and `compress.decode_bytes(data, format, most)` are what `encode` and `decode` are built on, with the format as its number (`Gzip` 0 to `Lz4` 4) and every argument given. `encode_bytes` and `decode_bytes` with a format number outside 0 to 4 break their contract, `require format >= 0 and format <= 4`, so they panic.
+
+**Pieces of a stream.** Data made or read over time can be sent compressed as it comes, in the deflate format, which gzip, zip and PNG stand on ([decision 0302](../../decisions/0302-compressing-piece-by-piece.md)). `std.http` compresses its streamed responses (14.11.8) and WebSocket messages (14.11.6) with these two:
+
+| Function | Gives |
+|---|---|
+| `compress.deflate_piece(data, level) -> Bytes` | `data` as a piece of a longer deflate stream, at `level` (0 to 9; a `require`): it needs nothing that came before, and a reader has all of `data` as soon as the piece has come. Pieces one after another, then the two bytes `03 00`, are one deflate stream |
+| `compress.crc32(data, before) -> Int` | The CRC-32 that gzip, zip and PNG end with, of the data whose CRC-32 is `before` with `data` after it; `before` is 0 at the start |
+
+```kavach
+let packed = Bytes([])
+for line in try fs.lines("access.log") {
+    packed += compress.deflate_piece(`{line}\n`.bytes(), 6)
+}
+packed += Bytes([3, 0])
+const text = try compress.decode(packed, Format.Deflate)    // the whole log again
+```
+
+Each piece ends with the four bytes `00 00 ff ff`, and refers to nothing in the pieces before it, so many small pieces compress less well than one large one.

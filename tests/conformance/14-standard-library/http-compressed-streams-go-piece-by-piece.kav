@@ -1,0 +1,87 @@
+// Rule: `http.compressed` compresses a streamed body and a file in gzip as they are sent, each piece readable as soon as it has come, the whole one gzip stream; one the client doesn't take in gzip, of another type, or whose `content-length` says it is short, goes as it is.
+// Spec: 14.11.8
+// expect output: a file: gzip true, vary accept-encoding, weak true, length none, smaller true
+// expect output: the first piece is here: line 1
+// expect output: all: line 1, line 2
+// expect output: over HTTP/2: gzip line 1, line 2
+// expect output: an empty stream: 0 bytes
+// expect output: br alone: none true
+// expect output: a picture: none
+// expect output: short: none
+
+use std.compress
+use std.fs
+use std.http
+use std.http.h2
+use std.net
+
+fn text_type() -> Header {
+    Header(name: "content-type", value: "text/plain")
+}
+
+fn answer(r: Request, go: Receiver<Bool>) -> Response uses Fs.read, Net {
+    if r.path == "/file" {
+        return http.compressed(r, http.send_file(r, "kavach-stream-log.txt") catch _ => http.text(404, "none"))
+    }
+    const made = Shared(0)
+    const lines = http.pieces(() => {
+        const n = made.update(n => n + 1)
+        if r.path == "/none" or n == 3 {
+            return none
+        }
+        if n == 2 {
+            const _ = go.take()
+        }
+        `line {n}{if n == 1 { ", " } else { "" }}`.bytes()
+    })
+    const kind = if r.path == "/picture" { Header(name: "content-type", value: "image/png") } else { text_type() }
+    const length = if r.path == "/short" { [Header(name: "content-length", value: "14")] } else { [] }
+    http.compressed(r, Response(status: 200, headers: [kind] + length, body: Bytes([]), stream: lines))
+}
+
+fn coding(r: Response) -> String {
+    r.header("content-encoding") ?? "none"
+}
+
+fn main() ! Error {
+    const log = "2026-12-16 a line of the log\n".repeat(10_000)
+    try fs.write_text("kavach-stream-log.txt", log)
+    const (more, go) = Channel<Bool>(capacity: 8)
+    const gzip = [Header(name: "accept-encoding", value: "gzip")]
+    try http.test_server(r => answer(r, go), s => {
+        const file = try http.request("GET", `{s.url}/file`, headers: gzip)
+        const whole = try compress.decode(file.body, Format.Gzip)
+        const weak = (file.header("etag") ?? "").starts_with("W/")
+        print(`a file: {coding(file)} {whole == log.bytes()}, vary {file.header("vary") ?? ""}, weak {weak}, length {file.header("content-length")}, smaller {file.body.len() < 20_000}`)
+        const conn = try net.connect(s.url.remove_prefix("http://"))
+        try conn.write(`GET /lines HTTP/1.1\r\nhost: x\r\naccept-encoding: gzip\r\n\r\n`.bytes())
+        let got = Bytes([])
+        while got.index_of(Bytes([0, 0, 255, 255])) == none {
+            got += (try conn.read()) ?? break
+        }
+        // The head's 10 bytes off, and an end put on: what a reader has so far.
+        const from = (got.index_of(Bytes([31, 139])) ?? 0) + 10
+        const to = (got.index_of(Bytes([0, 0, 255, 255])) ?? 0) + 4
+        const now = try compress.decode(got[from:to] + Bytes([3, 0]), Format.Deflate)
+        print(`the first piece is here: {(now.text() ?? "?").remove_suffix(", ")}`)
+        for _ in 0..5 {
+            more.put(true)
+        }
+        print(`all: {(try http.get(`{s.url}/lines`)).body.text() ?? "?"}`)
+        const reply = try h2.request(try net.connect(s.url.remove_prefix("http://")), [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/lines"),
+            Header(name: "accept-encoding", value: "gzip"),
+        ], Bytes([]))
+        print(`over HTTP/2: {reply.headers.get("content-encoding") ?? "none"} {(try compress.decode(reply.body, Format.Gzip)).text() ?? "?"}`)
+        print(`an empty stream: {(try http.get(`{s.url}/none`)).body.len()} bytes`)
+        const br = try http.request("GET", `{s.url}/file`, headers: [Header(name: "accept-encoding", value: "br")])
+        print(`br alone: {coding(br)} {br.body.len() == log.len()}`)
+        print(`a picture: {coding(try http.request("GET", `{s.url}/picture`, headers: gzip))}`)
+        print(`short: {coding(try http.request("GET", `{s.url}/short`, headers: gzip))}`)
+        conn.close()
+    })
+    try fs.remove("kavach-stream-log.txt")
+}
