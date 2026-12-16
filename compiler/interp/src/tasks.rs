@@ -369,7 +369,7 @@ impl<'a> Interp<'a> {
             entry: None,
             // A `test` block's scripts are its tasks' too (spec 11.8).
             ai_script: self.ai_script.clone(),
-            native_script: String::new(),
+            native_script: Default::default(),
             approval_script: self.approval_script.clone(),
             scene: None,
             testing: self.testing,

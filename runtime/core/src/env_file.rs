@@ -66,11 +66,12 @@ pub fn not_set(name: &str) -> String {
 }
 
 /// Beside `Env` in a `test` block's fakes: the environment it sees is
-/// empty but for `--env` values, as it says nothing of `Env` (spec 11.8).
+/// empty but for the variables it sets, `fake(vars: {...})`, and `--env`
+/// values (spec 11.8).
 pub const EMPTY_ENV: &str = "EmptyEnv";
 
-/// The variable that hands a native test the `--env` values, written as
-/// a `.env` file.
+/// The variable that hands a native test the variables it sets, then the
+/// `--env` values, written as a `.env` file.
 pub const TEST_ENV: &str = "KAVACH_TEST_ENV";
 
 /// The `--env` values: all that a test's empty environment holds.
@@ -91,7 +92,7 @@ pub fn test_value(name: &str) -> Option<String> {
 /// The error of `env(name)` in such a test.
 pub fn not_set_in_test(name: &str) -> String {
     format!(
-        "environment variable `{name}` is not set: a test's environment is empty. Fill it with `kavach test --env {name}=…`, or write `with Env = real` after the test's `uses` to read the real one (spec 11.8)"
+        "environment variable `{name}` is not set: a test's environment is empty. Set it for this test with `with Env = fake(vars: {{\"{name}\": \"…\"}})` after the test's `uses`, fill it with `kavach test --env {name}=…`, or write `with Env = real` to read the real one (spec 11.8)"
     )
 }
 

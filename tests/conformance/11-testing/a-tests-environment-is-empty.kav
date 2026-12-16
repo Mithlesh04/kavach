@@ -9,6 +9,7 @@ test "the machine's variables aren't there" uses Env {
 test "the error says how to set one" uses Env {
     const why = reveal(env("SHOP_PORT") catch e => `{e}`)
     assert why.contains("a test's environment is empty")
+    assert why.contains(`with Env = fake(vars: \{"SHOP_PORT": `)
     assert why.contains("kavach test --env SHOP_PORT=")
     assert why.contains("with Env = real")
 }

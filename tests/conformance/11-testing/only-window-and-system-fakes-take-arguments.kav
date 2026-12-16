@@ -1,11 +1,11 @@
-// Rule: Only `Window`'s, `System`'s and `Ai`'s fakes take arguments; `Window`'s take only `events:`, a list of `Event`s, or `frames:`, and `tray:`, a list of `TrayEvent`s; `System`'s only `events:`, a list of `SystemEvent`s.
+// Rule: Only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments; `Window`'s take only `events:`, a list of `Event`s, or `frames:`, and `tray:`, a list of `TrayEvent`s; `System`'s only `events:`, a list of `SystemEvent`s.
 // Spec: 11.8
 // expect compile error
 
 use std.window
 use std.system
 
-test "files" uses Fs with Fs = fake(events: []) { // error: only `Window`'s, `System`'s and `Ai`'s fakes take arguments
+test "files" uses Fs with Fs = fake(events: []) { // error: only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments
 }
 
 test "sizes" uses Window with Window = fake(size: 3) { // error: a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, or `frames:`

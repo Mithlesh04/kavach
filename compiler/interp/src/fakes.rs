@@ -54,6 +54,8 @@ pub(crate) struct World {
     /// 14.30, 11.8), by their numbers, and how many trays it showed.
     pub(crate) tray_clicks: std::collections::VecDeque<i64>,
     pub(crate) trays: i64,
+    /// The variables a `test` block sets (spec 11.8), by name.
+    pub(crate) vars: Vec<(String, String)>,
 }
 
 impl World {
@@ -67,7 +69,9 @@ impl World {
     pub(crate) fn env(&self, name: &str) -> Option<String> {
         use kavach_runtime_core::env_file;
         match self.empty_env() {
-            true => env_file::test_value(name),
+            true => (self.vars.iter().find(|(n, _)| n == name))
+                .map(|(_, v)| v.clone())
+                .or_else(|| env_file::test_value(name)),
             false => env_file::fake(self.seed, name).map(str::to_string),
         }
     }
@@ -100,6 +104,7 @@ impl World {
             system_events: std::collections::VecDeque::new(),
             tray_clicks: std::collections::VecDeque::new(),
             trays: 0,
+            vars: Vec::new(),
         }
     }
 

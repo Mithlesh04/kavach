@@ -37,6 +37,8 @@ pub(crate) fn test_fakes(
                         Some("tray") => events.push(("Tray".to_string(), &a.value)),
                         // `answers:`, `Ai`'s scripted answers (11.8).
                         Some("answers") => events.push(("Ai".to_string(), &a.value)),
+                        // `vars:`, `Env`'s variables (11.8).
+                        Some("vars") => events.push(("Env".to_string(), &a.value)),
                         _ => {}
                     }
                 }
@@ -44,14 +46,29 @@ pub(crate) fn test_fakes(
             _ => {}
         }
     }
-    if !with.iter().any(|(c, _)| c.name == "Env") {
+    if empties_env(with) {
         fakes.extend(empty_env());
     }
     (fakes, events)
 }
 
-/// The fakes of a `test` block that says nothing of `Env`: its
-/// environment is empty (spec 11.8).
+/// What a `test` block scripted that native code is handed (spec 11.2).
+#[derive(Default)]
+pub(crate) struct NativeScript {
+    /// Its fake window's events and its tray's clicks, as text.
+    pub(crate) window: String,
+    /// The variables of `with Env = fake(vars: {...})`.
+    pub(crate) vars: Vec<(String, String)>,
+}
+
+/// Whether a `test` block's environment is the empty one (spec 11.8): it
+/// says nothing of `Env`, or fills it itself with `fake(vars: {...})`.
+fn empties_env(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> bool {
+    (with.iter().filter(|(c, _)| c.name == "Env"))
+        .all(|(_, v)| matches!(v.kind, kavach_ast::ExprKind::Call { .. }))
+}
+
+/// The fakes of a `test` block whose environment is the empty one.
 fn empty_env() -> [String; 2] {
     ["Env", kavach_runtime_core::env_file::EMPTY_ENV].map(str::to_string)
 }
@@ -67,7 +84,7 @@ pub(crate) fn native_fakes(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> Ve
             false => c.name.clone(),
         })
         .collect();
-    if !with.iter().any(|(c, _)| c.name == "Env") {
+    if empties_env(with) {
         names.extend(empty_env());
     }
     names
@@ -122,6 +139,33 @@ impl<'a> Interp<'a> {
         match &e.kind {
             kavach_ast::ExprKind::List(items) => items.iter().map(|x| self.eval(x)).collect(),
             _ => Ok(Vec::new()),
+        }
+    }
+
+    /// The variables of `with Env = fake(vars: {...})` (spec 11.8). A
+    /// name no variable can have would never be found, so it is a panic.
+    pub(crate) fn vars_of(
+        &mut self,
+        vars: &Value<'a>,
+        span: kavach_ast::Span,
+    ) -> Result<Vec<(String, String)>, crate::value::Flow<'a>> {
+        let Value::Map(map) = vars else {
+            return Ok(Vec::new());
+        };
+        let text = |v: &Value<'a>| match v {
+            Value::Str(s) => s.to_string(),
+            v => v.display(),
+        };
+        let vars: Vec<_> = (map.entries.iter())
+            .map(|(k, v)| (text(k), text(v)))
+            .collect();
+        let wrong = |(n, _): &&(String, String)| !kavach_runtime_core::env_file::is_name(n);
+        match vars.iter().find(wrong) {
+            Some((name, _)) => Err(self.panic(
+                format!("`{name}` is not a variable name: letters, digits and `_` (spec 10.13)"),
+                span,
+            )),
+            None => Ok(vars),
         }
     }
 

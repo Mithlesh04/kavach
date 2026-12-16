@@ -1,0 +1,12 @@
+// Rule: `Env`'s fake takes only `vars:`, a dict of text by name.
+// Spec: 11.8
+// expect compile error
+
+test "nothing given" uses Env with Env = fake() { // error: `Env`'s fake takes `vars:`
+}
+
+test "another name" uses Env with Env = fake(values: {"PORT": "3000"}) { // error: `Env`'s fake takes `vars:`
+}
+
+test "a number" uses Env with Env = fake(vars: {"PORT": 3000}) { // error: expected `String`
+}

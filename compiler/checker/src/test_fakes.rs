@@ -7,7 +7,8 @@
 //! [...])`, whose events are checked as a list of `std.window`'s `Event`s
 //! and of `std.system`'s `SystemEvent`s, and a fake `Window`'s `tray:`
 //! clicks, a list of `std.app`'s `TrayEvent`s, or its `frames:`, a list
-//! of lists of `Event`s; `with Ai = real`; and an implementation of the
+//! of lists of `Event`s; `with Ai = real`; `with Env = fake(vars:
+//! {...})`, a dict of text by name; and an implementation of the
 //! program's own capability, `with Payments = FakePayments()`.
 
 use crate::checker::Checker;
@@ -48,6 +49,10 @@ impl Checker<'_> {
                 self.check_answers(args);
                 continue;
             }
+            if capability.name == "Env" {
+                self.check_vars(args, value.span);
+                continue;
+            }
             // Each fake that takes events, and the type of its events.
             let (module, ty, shown) = match capability.name.as_str() {
                 "Window" => ("std.window", "Event", "std.window"),
@@ -56,7 +61,7 @@ impl Checker<'_> {
                     self.error(
                         value.span,
                         Code::Arguments,
-                        format!("only `Window`'s, `System`'s and `Ai`'s fakes take arguments: write `with {other} = fake` (spec 11.8)"),
+                        format!("only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments: write `with {other} = fake` (spec 11.8)"),
                     );
                     continue;
                 }
@@ -137,6 +142,21 @@ impl Checker<'_> {
                     format!("a test gives an implementation only for a capability the program declares: for `{name}`, write `with {name} = fake` (spec 11.8)"),
                 );
             }
+        }
+    }
+
+    /// `fake(vars: {...})` of `Env` (spec 11.8): its variables by name.
+    fn check_vars(&mut self, args: &[kavach_ast::Arg], span: kavach_ast::Span) {
+        let text = || Box::new(Ty::Prim(crate::ty::Prim::String));
+        match args {
+            [a] if a.name.as_ref().is_some_and(|n| n.name == "vars") => {
+                self.check_expect(&a.value, &Ty::Map(text(), text()));
+            }
+            _ => self.error(
+                span,
+                Code::Arguments,
+                "`Env`'s fake takes `vars:`, the test's variables by name: `fake(vars: {\"PORT\": \"3000\"})` (spec 11.8)",
+            ),
         }
     }
 

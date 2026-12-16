@@ -24,6 +24,8 @@ pub struct NativeTest {
     /// What a `test` block scripts for its fake window and tray (11.8),
     /// as `kavach_runtime_core::fake_window::Script` writes it.
     pub script: String,
+    /// The variables it sets, `with Env = fake(vars: {...})` (11.8).
+    pub vars: Vec<(String, String)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

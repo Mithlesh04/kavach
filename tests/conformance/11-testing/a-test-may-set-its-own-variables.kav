@@ -1,0 +1,32 @@
+// Rule: `with Env = fake(vars: {...})` sets variables for one `test` block; any other variable isn't set there, and the next test doesn't see them.
+// Spec: 11.8, 10.13
+// expect test pass
+
+const region = "berlin"
+
+fn port() -> Int uses Env {
+    Int(reveal(env("SHOP_PORT") catch _ => return 80)) catch _ => 0
+}
+
+test "the port is the test's" uses Env with Env = fake(vars: {"SHOP_PORT": "3000"}) {
+    assert port() == 3000
+    assert reveal(env("SHOP_REGION") catch _ => "none") == "none"
+    assert reveal(env("PATH") catch _ => "none") == "none"
+    const why = reveal(env("SHOP_REGION") catch e => `{e}`)
+    assert why.contains("a test's environment is empty")
+}
+
+test "a value is worked out, and may hold any text" uses Env with Env = fake(vars: {"SHOP_REGION": `{region}-1`, "SHOP_NOTE": `two "lines"\nof 日本語 = #1`, "SHOP_EMPTY": ""}) {
+    assert reveal(try env("SHOP_REGION")) == "berlin-1"
+    assert reveal(try env("SHOP_NOTE")) == `two "lines"\nof 日本語 = #1`
+    assert reveal(try env("SHOP_EMPTY")) == ""
+}
+
+test "a task it spawns sees them" uses Env with Env = fake(vars: {"SHOP_PORT": "3001"}) {
+    const task = spawn port()
+    assert (try task.wait()) == 3001
+}
+
+test "the next test starts empty" uses Env {
+    assert port() == 80
+}

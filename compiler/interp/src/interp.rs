@@ -107,9 +107,9 @@ pub(crate) struct Interp<'a> {
     /// (spec 11.8): those left, and how many were given. The tasks the
     /// test spawns take theirs from the same ones.
     pub(crate) ai_script: Option<Rc<RefCell<crate::fake_script::Answers<'a>>>>,
-    /// What the running `test` block scripted for its fake window, as
-    /// text, for native code if it reaches C (spec 11.2).
-    pub(crate) native_script: String,
+    /// What the running `test` block scripted, for native code if it
+    /// reaches C (spec 11.2).
+    pub(crate) native_script: crate::fake_script::NativeScript,
     /// A `test` block's answers to approval requests, `approvals: [yes,
     /// no]` (spec 11.8), its tasks' too.
     pub(crate) approval_script: Option<Rc<RefCell<kavach_runtime_core::agents::ScriptedApprovals>>>,
@@ -253,7 +253,7 @@ impl<'a> Interp<'a> {
             args: Vec::new(),
             entry: None,
             ai_script: None,
-            native_script: String::new(),
+            native_script: Default::default(),
             approval_script: None,
             scene: None,
             testing: false,

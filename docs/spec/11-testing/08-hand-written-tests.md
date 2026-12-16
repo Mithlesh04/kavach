@@ -32,11 +32,16 @@ src/
 - Tests run with no capabilities unless given some: `test "fetch" uses Net { … }`. Reaching a capability without it, directly or through a function, is a compile error. The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock (14.4) and seeds the numbers.
 - A test can provide its own capability implementations: `test "refund flow" with Payments = FakePayments() { … }`. The value implements the capability (8.2), and answers its calls in the test and in the tasks it spawns, outside an agent: an agent has the implementations it was started with. It is for a capability the program declares; a built-in one takes `fake`, next. Several are worked out in the order written, before the test's body. A test that runs in native code (11.2) gives them too.
 - A test given `Fs`, `Net` or `Clock` reaches the real one. To get the automatic fake of 11.5 instead, write `with Fs = fake`: an empty file system in memory, never full, so nothing the test writes reaches the disk; `with Net = fake` and `with Clock = fake` likewise.
-- A test's environment is empty, so a key on a person's machine never reaches a test by chance, and the test gives the same result everywhere (a maintainer chose this, 2026-12-16: until then a test read the real one). `env(name)` (10.13) finds only the variables given on the command line, `kavach test --env PORT=8080`; `.env` files and `[env.vars]` aren't read. Any other fails, and the error says why: ``environment variable `PORT` is not set: a test's environment is empty. Fill it with `kavach test --env PORT=…`, or write `with Env = real` after the test's `uses` to read the real one (spec 11.8)``. With `with Env = real` the test reads the real environment, as a running program does, with no flag needed. `with Env = fake` gives the generated variables of 11.5.
+- A test's environment is empty, so a key on a person's machine never reaches a test by chance, and the test gives the same result everywhere (a maintainer chose this, 2026-12-16: until then a test read the real one). `env(name)` (10.13) finds only the variables given on the command line, `kavach test --env PORT=8080`; `.env` files and `[env.vars]` aren't read. Any other fails, and the error says why: ``environment variable `PORT` is not set: a test's environment is empty. Set it for this test with `with Env = fake(vars: {"PORT": "…"})` after the test's `uses`, fill it with `kavach test --env PORT=…`, or write `with Env = real` to read the real one (spec 11.8)``. With `with Env = real` the test reads the real environment, as a running program does, with no flag needed. `with Env = fake` gives the generated variables of 11.5.
+- A test sets its own variables with `with Env = fake(vars: {"PORT": "3000"})`, a `{String: String}`, worked out before the test's body (a maintainer decided this, 2026-12-16). They are added to the test's empty environment, for this test only. **A variable the test sets wins over `kavach test --env`**, as the test checks what it wrote; `--env` still gives the variables it doesn't name. A name no variable can have (10.13) is a panic. The values are secrets when `env` reads them, as real ones are, so use made-up ones.
 
 ```kavach
 test "with no port given, the shop uses 80" uses Env {
     assert port() == 80                       // nothing is set, on every machine
+}
+
+test "the port comes from the environment" uses Env with Env = fake(vars: {"PORT": "3000"}) {
+    assert port() == 3000                     // also under `kavach test --env PORT=8080`
 }
 
 test "this machine names its region" uses Env with Env = real {
@@ -63,7 +68,7 @@ test "two mouse moves in one frame, then a pad's jump" uses Window, Input with W
 }
 ```
 
-- `with System = fake(events: [...])`, a list of `SystemEvent`s, gives them to `system.events` in order, then closes its channel ([14.25](../14-standard-library/25-system.md#events)). `with Window = fake(tray: [...])`, a list of `TrayEvent`s, gives them to the `events` of the first tray icon the test shows, in order, then closes its channel (14.30); `events:` or `frames:`, and `tray:`, may be given together. Only `Window`'s, `System`'s and `Ai`'s fakes take arguments.
+- `with System = fake(events: [...])`, a list of `SystemEvent`s, gives them to `system.events` in order, then closes its channel ([14.25](../14-standard-library/25-system.md#events)). `with Window = fake(tray: [...])`, a list of `TrayEvent`s, gives them to the `events` of the first tray icon the test shows, in order, then closes its channel (14.30); `events:` or `frames:`, and `tray:`, may be given together. Only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments.
 
 ```kavach
 test "reports go to an in-memory disk" uses Fs with Fs = fake {

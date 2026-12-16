@@ -9,6 +9,8 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.5 | [capability-fakes-run-the-success-path.kav](capability-fakes-run-the-success-path.kav) | A function that handles every error of a faked capability passes. | tests pass |
 | 11.5, 10.13 | [env-fake-stays-the-same-in-a-case.kav](env-fake-stays-the-same-in-a-case.kav) | In a generated test, `Env` is faked: each variable is not set or set to generated text, the same for the rest of the case. | tests pass |
 | 11.8, 10.13 | [a-tests-environment-is-empty.kav](a-tests-environment-is-empty.kav) | A `test` block that says nothing of `Env` sees an empty environment, and the error of `env` says how to set a variable. | tests pass |
+| 11.8, 10.13 | [a-test-may-set-its-own-variables.kav](a-test-may-set-its-own-variables.kav) | `with Env = fake(vars: {...})` sets variables for one `test` block; any other isn't set. | tests pass |
+| 11.8 | [env-fake-takes-only-vars.kav](env-fake-takes-only-vars.kav) | `Env`'s fake takes only `vars:`, text by name. | compile error |
 | 11.8, 10.13 | [a-test-may-ask-for-the-real-environment.kav](a-test-may-ask-for-the-real-environment.kav) | `with Env = real` gives a `test` block the real environment. | tests pass |
 | 11.5 | [fs-fake-is-in-memory.kav](fs-fake-is-in-memory.kav) | In a generated test, `Fs` is a file system in memory: what a case writes, it reads back, and nothing reaches the disk. | tests pass |
 | 11.5 | [fs-fake-disk-can-be-full.kav](fs-fake-disk-can-be-full.kav) | In a generated test, the fake disk is full for some paths, so code that can't handle a failed save is found. | tests fail |
@@ -51,7 +53,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.5, 14.22.5 | [window-fake-pixels-and-a-screen-dont-mix.kav](window-fake-pixels-and-a-screen-dont-mix.kav) | A window is drawn either by a GPU screen or by `present`, never both: `present` on a fake window with a screen is a panic, so the test fails. | tests fail |
 | 11.8, 14.22 | [a-test-may-script-window-events.kav](a-test-may-script-window-events.kav) | `with Window = fake(events: [...])` gives the first window those events, one at each `events()`; then `[]`. | tests pass |
 | 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
-| 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s, `System`'s and `Ai`'s fakes take arguments; `Window`'s take `events:` or `frames:`, and `tray:`, `System`'s only `events:`. | compile error |
+| 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s, `System`'s, `Ai`'s and `Env`'s fakes take arguments; `Window`'s take `events:` or `frames:`, and `tray:`, `System`'s only `events:`. | compile error |
 | 11.8 | [a-test-may-script-frames.kav](a-test-may-script-frames.kav) | `fake(frames: [...])` gives each frame's events together, one frame a call; an empty frame gives `[]`. | tests pass |
 | 11.8, 14.26 | [scripted-pad-events-move-the-pads.kav](scripted-pad-events-move-the-pads.kav) | `input.pads()` follows the scripted pad events, lost ones too. | tests pass |
 | 11.8 | [frames-and-events-dont-mix.kav](frames-and-events-dont-mix.kav) | A fake `Window` takes `events:` or `frames:`, not both; `frames:` is a list of lists of `Event`s. | compile error |

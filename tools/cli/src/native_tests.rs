@@ -313,14 +313,17 @@ fn run_one(exe: &Path, i: usize, t: &NativeTest, script: &Path, limit: Duration)
         command.env("KAVACH_TEST_REAL_AI", "1");
     }
     // The real environment, with the `--env` values and the `.env` file
-    // this run read (10.13), or an empty one, with only the first (11.8).
+    // this run read (10.13), or an empty one, with only
+    // the variables the test sets and the first (11.8).
     let mut faked = fakes(t);
     if has_env(t, REAL_ENV) {
         faked.retain(|c| *c != "Env");
         command.envs(env_file::for_child());
     } else if has_env(t, EMPTY_ENV) {
         faked.push(EMPTY_ENV);
-        command.env(env_file::TEST_ENV, env_file::write(&env_file::given()));
+        // The first of a name is found: the test's own.
+        let vars = [t.vars.clone(), env_file::given()].concat();
+        command.env(env_file::TEST_ENV, env_file::write(&vars));
     }
     let child = command
         .arg(i.to_string())
