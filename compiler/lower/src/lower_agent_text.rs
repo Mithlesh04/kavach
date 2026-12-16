@@ -19,7 +19,8 @@ impl Lowerer<'_> {
     pub(crate) fn description(&self, def: DefId) -> String {
         let decl = self.agent_decl(def);
         // Its settings in code, with the defaults worked out (0060).
-        let settings = self.c.agent_config(&decl.name.name, self.in_native_test());
+        let tested = self.in_native_test();
+        let settings = self.c.agent_config(&decl.name.name, tested);
         let text = |s: &str| Tree::Text(s.to_string());
         let file = |p: Option<String>| p.map_or(Tree::Null, |p| text(&p));
         let mode = match settings.mode {
@@ -76,15 +77,15 @@ impl Lowerer<'_> {
         let tree = Tree::Object(vec![
             ("name".into(), text(&decl.name.name)),
             ("mode".into(), text(mode)),
-            ("audit".into(), file(settings.audit_log)),
+            // `kavach test` writes and sends no audit log (spec 8.6).
+            ("audit".into(), file(settings.audit_log.filter(|_| !tested))),
             (
                 "audit_json".into(),
                 Tree::Bool(settings.audit_format.as_deref() == Some("json")),
             ),
             (
                 "otlp".into(),
-                match settings
-                    .audit_otlp
+                match (settings.audit_otlp && !tested)
                     .then(|| self.c.config.otlp_collector())
                     .flatten()
                 {

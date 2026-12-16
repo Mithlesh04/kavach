@@ -129,6 +129,11 @@ impl Guard {
         } else {
             format!("{} {} {text}\n", utc_now(), self.settings.name)
         };
+        // In a dry run, shown and not written (spec 8.5).
+        if let Some(shown) = &self.unwritten {
+            (shown.lock().unwrap_or_else(|e| e.into_inner())).push_str(&entry);
+            return Ok(());
+        }
         self.append(path, &entry)
     }
 

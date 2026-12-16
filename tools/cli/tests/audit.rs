@@ -352,3 +352,73 @@ fn signed_audit_records_check_with_the_public_key() {
         let _ = fs::remove_dir_all(&dir);
     }
 }
+
+/// `kavach test`, in both engines, and a dry run write nothing into the
+/// project's audit log, a handler's panic neither (spec 8.5, 8.6).
+#[test]
+fn a_test_and_a_dry_run_write_no_audit_log() {
+    const PROGRAM: &str = "extern c \"c\" {
+    fn llabs(n: Int) -> Int
+}
+
+type PayError = Declined | Denied(reason: String)
+
+capability Pay {
+    fn refund(n: Int) -> Int ! PayError
+}
+
+type Till: Pay {
+    fn refund(self, n: Int) -> Int ! PayError { n }
+}
+
+agent Desk {
+    settings AgentSettings(audit: Audit(file: \"audit.log\"))
+    can Pay
+
+    on go(n: Int) -> Int ! Error {
+        const _r = try Pay.refund(n)
+        [1][n]
+    }
+}
+
+fn tried(n: Int) -> Int {
+    Desk.start(Pay: Till()).go(n) catch _ => -1
+}
+
+fn main() {
+    print(tried(0))
+    print(tried(5))
+}
+
+test \"interpreted\" uses Pay {
+    assert tried(0) == 1 and tried(5) == -1
+}
+
+test \"native\" uses Pay with Pay = Till() {
+    assert unsafe { llabs(-3) } == 3
+    assert tried(0) == 1 and tried(5) == -1
+}
+";
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-untouched-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    let toml = "[package]\nname = \"desk\"\nunsafe = true\n";
+    fs::write(dir.join("kavach.toml"), toml).unwrap();
+    fs::write(dir.join("src/main.kav"), PROGRAM).unwrap();
+    let run = |args: &[&str]| {
+        let out = kavach_in(&dir, args, "");
+        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr)
+    };
+    let log = || fs::read_to_string(dir.join("audit.log")).unwrap_or_default();
+    assert!(run(&["test", "src/main.kav"]).contains("2 passed, 0 failed"));
+    assert_eq!(log(), "");
+    run(&["run", "src/main.kav"]);
+    let before = log();
+    assert!(before.contains("go panicked: "), "{before}");
+    assert!(run(&["test", "src/main.kav"]).contains("2 passed, 0 failed"));
+    let dry = run(&["run", "--dry-run", "src/main.kav"]);
+    assert!(dry.contains("go panicked: "), "{dry}");
+    assert_eq!(log(), before);
+    let _ = fs::remove_dir_all(&dir);
+}

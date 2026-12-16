@@ -67,7 +67,8 @@ impl<'a> Interp<'a> {
         let journal = (settings.journal.as_ref())
             .map(|p| kavach_runtime_core::journal::Journal::open(&decl.name.name, p.into()));
         let signing_key = self.audit_seal(settings.audit_key_env.as_deref(), span)?;
-        // Explored (spec 11.6): the audit log in memory, nothing sent.
+        // Under `kavach test` no audit log is written or sent (spec 8.6);
+        // explored (11.6), it is kept in memory.
         let exploring = self.scene.is_some();
         let settings = Settings {
             name: decl.name.name.clone(),
@@ -76,9 +77,12 @@ impl<'a> Interp<'a> {
                 AgentMode::Suggest => Mode::Suggest,
                 AgentMode::Enforce => Mode::Enforce,
             },
-            audit: settings.audit_log.filter(|_| !exploring).map(Into::into),
+            audit: settings
+                .audit_log
+                .filter(|_| !self.no_changes)
+                .map(Into::into),
             audit_json: settings.audit_format.as_deref() == Some("json"),
-            otlp: self.audit_otlp(settings.audit_otlp && !exploring && !self.dry_run),
+            otlp: self.audit_otlp(settings.audit_otlp && !self.no_changes && !self.dry_run),
             signing_key,
             state: settings.state.map(Into::into),
             under_way: kavach_runtime_core::agents::UnderWay::named(&settings.under_way),
@@ -152,6 +156,7 @@ impl<'a> Interp<'a> {
                 let why = format!("panicked: {message} at {path}:{line}");
                 kavach_runtime_core::tasks::panic_shown(&why);
                 let _ = agent.guard.borrow().note(&format!("{name} {why}"));
+                self.show_audit(&agent);
                 Err(Flow::Fail(Value::BuiltinError(why.into())))
             }
             other => other,
