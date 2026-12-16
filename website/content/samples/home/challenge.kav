@@ -1,0 +1,29 @@
+capability Payments {
+    fn refund(order: Int, cents: Int) uses Console {
+        const euros = Decimal(cents) / 100
+        print(`PAID {euros.text(places: 2)} euros`)
+    }
+}
+
+agent SupportDesk {
+    can Payments.refund {
+        cents > 0 and cents <= 200_00
+        sum(cents) <= 500_00 per day
+    }
+
+    on decided(order: Int, cents: Int) ! Error {
+        try Payments.refund(order, cents)
+    }
+}
+
+fn main() {
+    const desk = SupportDesk.start()
+
+    // You play the AI: these are its answers, in cents.
+    const answers = [900_00]
+
+    // Each answer goes to the agent. A refusal says why.
+    for cents in answers {
+        desk.decided(7, cents) catch why => print(`NO: {why}`)
+    }
+}

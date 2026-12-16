@@ -34,7 +34,7 @@ export function HomeAgent() {
   return (
     <section className="border-b border-line" aria-labelledby="home-agent">
       <div className="mx-auto w-full max-w-[1200px] min-[1600px]:max-w-[1480px] px-8 py-14 max-md:px-4 max-md:py-10">
-        <h2 id="home-agent" className="m-0 mb-3 text-[28px] font-extrabold tracking-tight">An AI agent with limits it can&apos;t cross</h2>
+        <h2 id="home-agent" className="m-0 mb-3 text-[28px] font-extrabold tracking-tight">Your AI can be talked into a mistake. Your limits can&apos;t.</h2>
         <p className="m-0 mb-7 max-w-[64ch] text-base leading-relaxed text-muted">
           A shop lets an AI answer its customers and refund their orders. What it may touch, how much it may spend and when a
           person must say yes are part of the code, and Kavach enforces them.
