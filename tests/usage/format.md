@@ -121,6 +121,7 @@ fn main() {
 The `expect` lines are the conformance tests' ([tests/conformance/README.md](../conformance/README.md#test-format)), with one change: an `// error:` or `// warning:` marker at the end of a line holds the **code** from spec [13.6](../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) (`cannot-change`, `type-mismatch`, `arguments`…), never the wording. Wording may change; codes are stable.
 
 - Every `expect` line of the conformance format works here, `// args:` included.
+- Spaces at the end of an output line are part of the output and are compared; a table's cell keeps them too.
 - A warning no line marks fails a case that compiles: cases are clean code. A case that must not compile is checked only for its errors. `expect warning` and `expect panic` may stand in the same case.
 - A `misuse` case may expect a warning instead of a refusal, where the spec makes that mistake a warning.
 - A mistake in a `File:` is marked on its line in that file's own comment form: `# error: <code>` in TOML, `// error: <code>` in Kavach. A mistake 13.6 gives no code to takes `check` until it has one.
