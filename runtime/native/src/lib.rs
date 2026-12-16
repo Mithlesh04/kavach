@@ -208,17 +208,19 @@ pub fn start(path: &str, shapes: impl Into<Vec<kavach_kir::Shape>>) {
 /// 0, or 1 when `main` returns an error (spec 5.5). A panic exits the
 /// process directly with 101 (spec 5.8).
 ///
-/// `fails` says whether the entry function returns an error pointer.
+/// `main_error` is `kv_main_error` when the entry function returns an
+/// error pointer, and none when it can't fail: then its program links
+/// none of the code that prints values (decision 0024).
 /// Only the backends call it (decision 0178).
 ///
 /// # Safety
 /// `entry` points to a program's entry function, compiled by Kavach's
-/// code generator as `fn()`, or as `fn() -> i64` when `fails`, whose code
+/// code generator as `fn()`, or as `fn() -> i64` with a `main_error`, whose code
 /// lives as long as the program; `start` was called first with that
 /// program's path and shapes; and this thread's stack is `STACK_SIZE`
 /// bytes. The pointer is called as it is: any other is undefined
 /// behaviour.
-pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
+pub unsafe fn run_entry(entry: *const u8, main_error: Option<MainError>) -> i32 {
     // A wrong `KAVACH_CORES` stops the program before it starts (4.9).
     if let Err(why) = kavach_runtime_core::cores_asked() {
         eprintln!("error: {why}");
@@ -228,25 +230,16 @@ pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     rt_coroutines::make_host();
     let check_leaks = std::env::var_os("KAVACH_CHECK_LEAKS").is_some();
     rt::kv_free_at_exit.store(check_leaks as usize, std::sync::atomic::Ordering::Relaxed);
-    let error = call_entry(entry, fails);
+    let error = call_entry(entry, main_error.is_some());
     rt::flush();
     // `main`'s error first: an end hook that panics ends the program,
     // and the error would be lost.
-    let exit_code = if error != 0 {
-        // A task's panic printed already isn't printed again (9.1).
-        let text = display::show_error(error);
-        let line = kavach_runtime_core::tasks::main_error_line(&text);
-        // Its trace, which only `kavach run --native`'s code records
-        // (spec 5.8); a panic printed above shows its own place.
-        let trace = match line.ends_with("the panic above ended the program") {
-            true => String::new(),
-            false => rt_errors::trace_lines(error),
-        };
-        eprint!("{line}\n{trace}");
-        heap::release(error);
-        1
-    } else {
-        0
+    let exit_code = match main_error {
+        Some(print) if error != 0 => {
+            print(error);
+            1
+        }
+        _ => 0,
     };
     // `main` returned while a stop signal let it finish (decision 0088).
     let exit_code = match kavach_runtime_core::stop_holds::asked_code() {
@@ -286,6 +279,26 @@ pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     }
     end_past_the_driver(exit_code);
     exit_code
+}
+
+/// What prints `main`'s error: `kv_main_error`.
+pub type MainError = extern "C-unwind" fn(i64);
+
+/// Prints the error `main` returned (owned), with its trace. Generated
+/// code gives its address to `kv_main` only when `main` can fail.
+#[unsafe(no_mangle)]
+pub extern "C-unwind" fn kv_main_error(error: i64) {
+    // A task's panic printed already isn't printed again (9.1).
+    let text = display::show_error(error);
+    let line = kavach_runtime_core::tasks::main_error_line(&text);
+    // Its trace, which only `kavach run --native`'s code records (spec
+    // 5.8); a panic printed above shows its own place.
+    let trace = match line.ends_with("the panic above ended the program") {
+        true => String::new(),
+        false => rt_errors::trace_lines(error),
+    };
+    eprint!("{line}\n{trace}");
+    heap::release(error);
 }
 
 /// Ends the process now with `code` when a thread of ours may still be
@@ -370,14 +383,14 @@ pub fn room_for_files() {}
 /// its shape table (as written by `kavach_kir::encode_shapes`).
 ///
 /// # Safety
-/// `entry` is a function compiled as `fn()`, or as `fn() -> i64` when
-/// `fails`; `path` and `shapes` point to `path_len` and `shapes_len`
+/// `entry` is a function compiled as `fn()`, or as `fn() -> i64` with a
+/// `main_error`; `path` and `shapes` point to `path_len` and `shapes_len`
 /// bytes of UTF-8 that live as long as the program; `limit_slot`, when
 /// given, gives the address of the calling thread's stack limit.
 #[unsafe(no_mangle)]
 pub unsafe extern "C-unwind" fn kv_main(
     entry: *const u8,
-    fails: i8,
+    main_error: Option<MainError>,
     path: *const u8,
     path_len: usize,
     shapes: *const u8,
@@ -409,7 +422,7 @@ pub unsafe extern "C-unwind" fn kv_main(
         // SAFETY: `entry` is the program's entry function, as this
         // function's caller promised, compiled into the executable;
         // `start` ran above, and this thread has `STACK_SIZE` bytes.
-        .spawn(move || unsafe { run_entry(entry as *const u8, fails != 0) });
+        .spawn(move || unsafe { run_entry(entry as *const u8, main_error) });
     match run.map(|t| t.join()) {
         Ok(Ok(code)) => code,
         _ => {

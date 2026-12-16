@@ -85,7 +85,7 @@ fn c_main(
     let mut start_sig = module.make_signature();
     for t in [
         types::I64,
-        types::I8,
+        types::I64,
         types::I64,
         types::I64,
         types::I64,
@@ -122,7 +122,18 @@ fn c_main(
     b.switch_to_block(block);
     let entry_ref = module.declare_func_in_func(entry, b.func);
     let entry_addr = b.ins().func_addr(types::I64, entry_ref);
-    let fails = b.ins().iconst(types::I8, fails as i64);
+    // What prints `main`'s error, when it can fail (`kv_main_error`).
+    let main_error = if fails {
+        let mut sig = module.make_signature();
+        sig.params.push(AbiParam::new(types::I64));
+        let print = module
+            .declare_function("kv_main_error", Linkage::Import, &sig)
+            .map_err(|e| e.to_string())?;
+        let print = module.declare_func_in_func(print, b.func);
+        b.ins().func_addr(types::I64, print)
+    } else {
+        b.ins().iconst(types::I64, 0)
+    };
     let set = module.declare_func_in_func(set_functions, b.func);
     // `--tracy`: Tracy's client starts first (decision 0123).
     if program.tracy {
@@ -173,7 +184,7 @@ fn c_main(
     let call = b.ins().call(
         start,
         &[
-            entry_addr, fails, path_ptr, path_len, shapes_ptr, shapes_len, slot,
+            entry_addr, main_error, path_ptr, path_len, shapes_ptr, shapes_len, slot,
         ],
     );
     let code = b.inst_results(call)[0];

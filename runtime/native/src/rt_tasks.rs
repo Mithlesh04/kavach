@@ -44,6 +44,9 @@ pub(crate) use crate::rt_waits::{
 /// value and its error (one of them 0).
 pub struct TaskObj {
     pub(crate) id: TaskId,
+    /// What shows its error, if it fails: held here, so that freeing
+    /// objects links no printing into a program that makes no task.
+    pub(crate) show: fn(i64) -> String,
     pub(crate) result: Cell<Option<(u64, i64)>>,
     /// A `.wait()` read the result (atomic: waiters on several cores may
     /// set it at once); the task was cancelled (so its error is none);
@@ -299,6 +302,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             line,
             event: std::cell::RefCell::new(None),
             text: OnceLock::new(),
+            show: crate::display::show_error,
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: returned.clone(),
             refused: OnceLock::new(),

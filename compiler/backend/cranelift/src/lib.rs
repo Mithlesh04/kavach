@@ -226,12 +226,16 @@ impl Entry {
 // The one `unsafe` in this crate (decision 0178).
 #[allow(unsafe_code)]
 pub(crate) fn enter(entry: Entry) -> i32 {
+    let main_error = entry
+        .fails
+        .then_some(runtime::kv_main_error as runtime::MainError);
     // SAFETY: `entry.code` is a program's entry function, compiled and
     // finalized by a JIT module (`Entry::of`), which never frees it and
     // which its caller keeps while it runs; its signature is `fn() -> i64`
-    // exactly when `entry.fails` (`codegen`). Its callers called `start`
-    // first and run it on a thread of `STACK_SIZE` bytes.
-    unsafe { runtime::run_entry(entry.code as *const u8, entry.fails) }
+    // exactly when `entry.fails` (`codegen`), which gives a `main_error`.
+    // Its callers called `start` first and run it on a thread of
+    // `STACK_SIZE` bytes.
+    unsafe { runtime::run_entry(entry.code as *const u8, main_error) }
 }
 
 /// The kind of machine this compiler runs on, as a code generation

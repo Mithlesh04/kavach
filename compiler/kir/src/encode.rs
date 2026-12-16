@@ -225,98 +225,107 @@ pub fn encode_shapes(shapes: &[Shape]) -> String {
     shapes.iter().map(line).collect::<Vec<_>>().join("\n")
 }
 
+/// `read` on each of `words`, or none when one can't be read. A plain
+/// loop, as every program links this table's reader (decision 0024):
+/// made of iterators, it was twice the code.
+fn each<T>(words: &[&str], read: fn(&str) -> Option<T>) -> Option<Vec<T>> {
+    let mut out = Vec::with_capacity(words.len());
+    for w in words {
+        out.push(read(w)?);
+    }
+    Some(out)
+}
+
+fn parse_method(text: &str) -> Option<(String, Type)> {
+    let (n, t) = text.split_once(':')?;
+    Some((n.to_string(), parse_ty(t)?))
+}
+
+fn parse_variant(text: &str) -> Option<VariantShape> {
+    let (name, fields) = text.split_once('=')?;
+    let (name, value) = match name.split_once('~') {
+        Some((name, v)) => (name, Some(parse_value(v)?)),
+        None => (name, None),
+    };
+    let mut out = VariantShape {
+        name: parse_name(name)?,
+        value,
+        fields: Vec::new(),
+    };
+    for f in fields.split(',') {
+        if !f.is_empty() {
+            out.fields.push(parse_field(f)?);
+        }
+    }
+    Some(out)
+}
+
 pub fn decode_shapes(text: &str) -> Option<Vec<Shape>> {
-    text.lines()
-        .filter(|l| !l.is_empty())
-        .map(|l| {
-            let mut words = l.split(' ');
-            let kind = words.next()?;
-            let rest: Vec<&str> = words.collect();
-            Some(match kind {
-                "str" => Shape::Str,
-                "bytes" => Shape::Bytes,
-                "socket" => Shape::Socket,
-                "reader" => Shape::Reader(parse_ty(rest.first()?)?),
-                "dec" => Shape::Decimal,
-                "bigint" => Shape::BigInt,
-                "err" => Shape::Error,
-                "regex" => Shape::Regex,
-                "num" => Shape::Num(rest.first()?.parse().ok()?),
-                "whole" => Shape::Whole {
-                    lo: rest.first()?.parse().ok()?,
-                    hi: rest.get(1)?.parse().ok()?,
-                    bits: rest.get(2)?.parse().ok()?,
-                },
-                "list" => Shape::List(parse_ty(rest.first()?)?),
-                "map" => Shape::Map(parse_ty(rest.first()?)?, parse_ty(rest.get(1)?)?),
-                "set" => Shape::Set(parse_ty(rest.first()?)?),
-                "shared" => Shape::Shared(parse_ty(rest.first()?)?),
-                "task" => Shape::Task(parse_ty(rest.first()?)?),
-                "chan" => Shape::Channel(parse_ty(rest.first()?)?),
-                "fn" => Shape::Func(
-                    rest[1..]
-                        .iter()
-                        .map(|t| parse_ty(t))
-                        .collect::<Option<_>>()?,
-                    parse_ty(rest.first()?)?,
-                    None,
-                ),
-                "fnf" => Shape::Func(
-                    rest[2..]
-                        .iter()
-                        .map(|t| parse_ty(t))
-                        .collect::<Option<_>>()?,
-                    parse_ty(rest.get(1)?)?,
-                    Some(parse_ty(rest.first()?)?),
-                ),
-                "clo" => Shape::Closure(rest.iter().map(|t| parse_ty(t)).collect::<Option<_>>()?),
-                "opt" => Shape::Optional(parse_ty(rest.first()?)?),
-                "tup" => Shape::Tuple(rest.iter().map(|t| parse_ty(t)).collect::<Option<_>>()?),
-                "rec" | "drec" | "crec" => Shape::Record {
-                    name: rest.first()?.to_string(),
-                    fields: rest[1..]
-                        .iter()
-                        .map(|f| parse_field(f))
-                        .collect::<Option<_>>()?,
-                    drop: kind == "drec",
-                    columns: kind == "crec",
-                },
-                "iface" => Shape::Iface {
-                    name: rest.first()?.to_string(),
-                    methods: rest[1..]
-                        .iter()
-                        .map(|m| {
-                            let (n, t) = m.split_once(':')?;
-                            Some((n.to_string(), parse_ty(t)?))
-                        })
-                        .collect::<Option<_>>()?,
-                },
-                "union" => Shape::Union {
-                    name: parse_name(rest.first()?)?,
-                    variants: rest[1..]
-                        .iter()
-                        .map(|v| {
-                            let (name, fields) = v.split_once('=')?;
-                            let (name, value) = match name.split_once('~') {
-                                Some((name, v)) => (name, Some(parse_value(v)?)),
-                                None => (name, None),
-                            };
-                            Some(VariantShape {
-                                name: parse_name(name)?,
-                                value,
-                                fields: fields
-                                    .split(',')
-                                    .filter(|f| !f.is_empty())
-                                    .map(parse_field)
-                                    .collect::<Option<_>>()?,
-                            })
-                        })
-                        .collect::<Option<_>>()?,
-                },
-                _ => return None,
-            })
-        })
-        .collect()
+    let mut shapes = Vec::new();
+    let mut words: Vec<&str> = Vec::new();
+    for line in text.split('\n') {
+        if line.is_empty() {
+            continue;
+        }
+        words.clear();
+        for w in line.split(' ') {
+            words.push(w);
+        }
+        shapes.push(decode_shape(words[0], &words[1..])?);
+    }
+    Some(shapes)
+}
+
+/// The shape of kind `kind`, with the words after it.
+fn decode_shape(kind: &str, rest: &[&str]) -> Option<Shape> {
+    let first = || parse_ty(rest.first()?);
+    let name = || rest.first().map(|n| n.to_string());
+    Some(match kind {
+        "str" => Shape::Str,
+        "bytes" => Shape::Bytes,
+        "socket" => Shape::Socket,
+        "reader" => Shape::Reader(first()?),
+        "dec" => Shape::Decimal,
+        "bigint" => Shape::BigInt,
+        "err" => Shape::Error,
+        "regex" => Shape::Regex,
+        "num" => Shape::Num(rest.first()?.parse().ok()?),
+        "whole" => Shape::Whole {
+            lo: rest.first()?.parse().ok()?,
+            hi: rest.get(1)?.parse().ok()?,
+            bits: rest.get(2)?.parse().ok()?,
+        },
+        "list" => Shape::List(first()?),
+        "map" => Shape::Map(first()?, parse_ty(rest.get(1)?)?),
+        "set" => Shape::Set(first()?),
+        "shared" => Shape::Shared(first()?),
+        "task" => Shape::Task(first()?),
+        "chan" => Shape::Channel(first()?),
+        "fn" => Shape::Func(each(rest.get(1..)?, parse_ty)?, first()?, None),
+        "fnf" => Shape::Func(
+            each(rest.get(2..)?, parse_ty)?,
+            parse_ty(rest.get(1)?)?,
+            Some(first()?),
+        ),
+        "clo" => Shape::Closure(each(rest, parse_ty)?),
+        "opt" => Shape::Optional(first()?),
+        "tup" => Shape::Tuple(each(rest, parse_ty)?),
+        "rec" | "drec" | "crec" => Shape::Record {
+            name: name()?,
+            fields: each(rest.get(1..)?, parse_field)?,
+            drop: kind == "drec",
+            columns: kind == "crec",
+        },
+        "iface" => Shape::Iface {
+            name: name()?,
+            methods: each(rest.get(1..)?, parse_method)?,
+        },
+        "union" => Shape::Union {
+            name: parse_name(rest.first()?)?,
+            variants: each(rest.get(1..)?, parse_variant)?,
+        },
+        _ => return None,
+    })
 }
 
 #[cfg(test)]

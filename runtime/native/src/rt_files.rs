@@ -25,8 +25,22 @@ pub struct Reader {
     file: BufReader<Source>,
     path: String,
     chunk: Option<usize>,
-    /// The pieces the helper thread reads, once it runs.
-    ahead: Option<Receiver<std::io::Result<Words>>>,
+    /// The pieces the helper thread reads, once it runs. Behind a trait,
+    /// as every program can free a reader: only one that reads files
+    /// links the channel (decision 0024).
+    ahead: Option<Box<dyn Pieces>>,
+}
+
+/// The pieces read ahead, in order.
+trait Pieces: Send {
+    /// The next piece, or none when the helper thread has ended.
+    fn next(&self) -> Option<std::io::Result<Words>>;
+}
+
+impl Pieces for Receiver<std::io::Result<Words>> {
+    fn next(&self) -> Option<std::io::Result<Words>> {
+        self.recv().ok()
+    }
 }
 
 /// What a reader reads: a file, or one of the fake disk's in memory
@@ -165,7 +179,7 @@ impl Reader {
                 }
             }
         });
-        self.ahead = Some(take);
+        self.ahead = Some(Box::new(take));
         Ok(())
     }
 
@@ -174,10 +188,10 @@ impl Reader {
         if self.ahead.is_none() {
             self.start_ahead(size)?;
         }
-        match self.ahead.as_ref().map(Receiver::recv) {
-            Some(Ok(piece)) => piece,
+        match self.ahead.as_ref().and_then(|a| a.next()) {
+            Some(piece) => piece,
             // The helper has ended, at the file's end or after an error.
-            _ => Ok(Words(Vec::new(), 0)),
+            None => Ok(Words(Vec::new(), 0)),
         }
     }
 }

@@ -352,6 +352,11 @@ fn lower_all(
             for s in top_level {
                 l.stmt(s, &mut body.stmts)?;
             }
+            // Top-level code may use `try` (spec 1.3). When it doesn't,
+            // the program links nothing that prints an error (0024).
+            let fails = kavach_kir::walk::any_in_block(&body, &mut |e| {
+                matches!(e.kind, ir::ExprKind::Fail(_))
+            });
             l.ready.insert(
                 id,
                 ir::Function {
@@ -361,8 +366,7 @@ fn lower_all(
                     locals: l.locals.clone(),
                     body,
                     line: 1,
-                    // Top-level code may use `try` (spec 1.3).
-                    fails: true,
+                    fails,
                     external: None,
                     variadic: false,
                 },

@@ -43,7 +43,7 @@ fn keep_text(t: &TaskObj) {
     if let Some((_, error)) = t.result.get()
         && error != 0
     {
-        let text = crate::rt_display::without_own_forms(|| crate::display::show_error(error));
+        let text = crate::rt_display::without_own_forms(|| (t.show)(error));
         let _ = t.text.set(text);
     }
 }
@@ -87,7 +87,7 @@ pub(crate) fn unread(t: &TaskObj) {
     };
     let was_read = t.read.swap(true, Ordering::Relaxed);
     if error != 0 && !was_read && !t.quiet.get() {
-        say(t, &crate::display::show_error(error));
+        say(t, &(t.show)(error));
     }
 }
 
@@ -318,6 +318,7 @@ mod tests {
             called_off: AtomicBool::new(false),
             line: 0,
             event: RefCell::new(None),
+            show: crate::display::show_error,
             text: std::sync::OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: None,

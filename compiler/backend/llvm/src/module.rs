@@ -153,7 +153,13 @@ impl Module {
         let (path, path_len) = self.text(&program.path);
         let shapes_text = encode_shapes(&program.shapes);
         let (shapes, shapes_len) = self.text(&shapes_text);
-        let fails = program.functions[program.entry as usize].fails as u8;
+        // What prints `main`'s error, when it can fail.
+        let main_error = if program.functions[program.entry as usize].fails {
+            self.declare("kv_main_error", "void", &["i64"], false);
+            "@kv_main_error"
+        } else {
+            "null"
+        };
         // Each function's name and line, for crash reports (spec 14.30).
         let names_text = kavach_runtime_native::crash_stack::names_text(&program.functions);
         let (names, names_len) = self.text(&names_text);
@@ -166,7 +172,7 @@ impl Module {
         self.declare(
             "kv_main",
             "i32",
-            &["i64", "i8", "i64", "i64", "i64", "i64", "ptr"],
+            &["i64", "ptr", "i64", "i64", "i64", "i64", "ptr"],
             false,
         );
         // `--tracy`: Tracy's client starts first (decision 0123).
@@ -186,7 +192,7 @@ impl Module {
         // This code frees what a panicking task held (decision 0160): the
         // leak check counts it.
         let main = format!(
-            "@kv_frees_on_panic = external global i8\n\ndefine i32 @main(i32 %argc, ptr %argv) {{\n{tracy}{approvals}  store i8 1, ptr @kv_frees_on_panic\n  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), i8 {fails}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
+            "@kv_frees_on_panic = external global i8\n\ndefine i32 @main(i32 %argc, ptr %argv) {{\n{tracy}{approvals}  store i8 1, ptr @kv_frees_on_panic\n  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), ptr {main_error}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
         );
         self.surround(&format!("{body}{main}"), "thread_local(localexec)")
     }

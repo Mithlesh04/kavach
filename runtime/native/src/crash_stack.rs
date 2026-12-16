@@ -21,7 +21,7 @@ pub const MAGIC: u32 = 0x4356_414B;
 /// they are known, function starts and their numbers.
 struct Table {
     names: Cow<'static, str>,
-    starts: Vec<(usize, usize)>,
+    starts: Vec<usize>,
 }
 
 impl Table {
@@ -39,12 +39,11 @@ static TABLE: OnceLock<Table> = OnceLock::new();
 
 /// Sets the functions: `names` has a line `name<TAB>line` for each, by
 /// number; `starts` the address of each, or none (LLVM's `prefix` data).
-/// The names are kept as they are and read only when a crash report names
-/// a frame, so a program's start does no work per function.
+/// Both are kept as they are, and put in order only when a crash report
+/// names a frame: a program's start does little work for a function.
 pub fn set_functions(names: impl Into<Cow<'static, str>>, starts: &[usize]) {
     let names = names.into();
-    let mut starts: Vec<(usize, usize)> = starts.iter().copied().zip(0..).collect();
-    starts.sort_unstable();
+    let starts = starts.to_vec();
     let _ = TABLE.set(Table { names, starts });
 }
 
@@ -82,6 +81,8 @@ pub fn running() -> Vec<String> {
     let Some(table) = TABLE.get() else {
         return Vec::new();
     };
+    let mut starts: Vec<(usize, usize)> = table.starts.iter().copied().zip(0..).collect();
+    starts.sort_unstable();
     let mine = image_base(kv_set_functions as *const () as usize);
     let mut out = Vec::new();
     for ip in return_addresses() {
@@ -90,10 +91,10 @@ pub fn running() -> Vec<String> {
         let Some((start, base)) = function_start(ip.saturating_sub(1)) else {
             continue;
         };
-        let number = match table.starts.binary_search_by_key(&start, |s| s.0) {
-            Ok(i) => Some(table.starts[i].1),
+        let number = match starts.binary_search_by_key(&start, |s| s.0) {
+            Ok(i) => Some(starts[i].1),
             // Only this executable's functions have prefix data to read.
-            Err(_) if table.starts.is_empty() && Some(base) == mine => prefix_number(start),
+            Err(_) if starts.is_empty() && Some(base) == mine => prefix_number(start),
             Err(_) => None,
         };
         if let Some((name, line)) = number.and_then(|n| table.name(n)) {
