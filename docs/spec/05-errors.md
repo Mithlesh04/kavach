@@ -86,12 +86,18 @@ More about handlers:
 
 - After a call that gives nothing, the handler gives nothing: `save(user) catch e => print(e)`. A value there is a `type-mismatch`.
 - A handler that gives `none` makes the whole optional, as a branch does (2.7): `parse_age(input) catch none` is an `Int?` (for a maintainer's review).
-- **A handler that can fail needs a handler of its own,** in parentheses. `catch` groups to the left, so without them the second `catch` belongs to the whole `a() catch b()`, not to `b()`:
+- **A handler that can fail needs a handler of its own,** right after it. `a() catch b() catch c` is `a() catch (b() catch c)` ([decision 0307](../decisions/0307-catch-groups-to-the-right.md)): if `a` fails, `b` is tried, and if `b` fails, `c` is the value. The last `catch` handles `b`'s error, not `a`'s:
 
   ```kavach
-  const n = primary() catch backup() catch 0      // error: `backup` can fail: handle the error
-  const m = primary() catch (backup() catch 0)    // 0 when both fail
+  const n = primary() catch backup() catch 0            // 0 when both fail
+  const m = primary() catch backup()                    // error: `backup` can fail: handle the error
+  const k = primary() catch e => backup(e) catch e2 => {   // a name for each error
+      print(`{e}, then {e2}`)
+      0
+  }
   ```
+
+  Each of them gives a value of the type the first call gives, or leaves. They may be as many as you like. `try a() catch b()` is `(try a()) catch b()`, where the `catch` does nothing, as `try` has passed the error on.
 - A `match` on the error names only variants it can hold: one its type doesn't have is `unknown-name`, one of another type a `type-mismatch` (2.6).
 
 A call's `catch` handles that call's own error, never one raised while its arguments are worked out: a `fail` or `try` in an argument leaves the function, as it would with no `catch` around the call.

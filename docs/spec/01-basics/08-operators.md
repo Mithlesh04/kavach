@@ -25,7 +25,7 @@ Precedence, from highest to lowest:
 10. `and`
 11. `or`
 12. `??`, right to left: `a ?? b ?? c` is `a ?? (b ?? c)`, so `b` may be an optional too, and the first value present wins
-13. `catch` (5.3), loosest of all: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`
+13. `catch` (5.3), loosest of all, right to left: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`, and `a() catch b() catch c` is `a() catch (b() catch c)`
 
 A minus written right before a number literal, whole or with a point, belongs to the literal (1.7), so a method called on it gets the negative number: `-7.abs()` is `7`, and `-2.5.abs()` is `2.5`. Before anything else, it is unary `-`, below `.`: `-x.abs()` is `-(x.abs())`. `**` is the one exception: `-2 ** 2` is `-4`, as above.
 

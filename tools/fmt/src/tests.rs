@@ -21,6 +21,11 @@ const CASES: &[(&str, &str)] = &[
         "const total = 1 +\n2 +\n3\nconst n = items\n.filter(.paid)\n.len()\nconst xs = [\n1,\n2,\n]\n",
         "const total = 1 +\n    2 +\n    3\nconst n = items\n    .filter(.paid)\n    .len()\nconst xs = [\n    1,\n    2,\n]\n",
     ),
+    // A chain of `catch`es over lines (spec 5.3): as any line in brackets.
+    (
+        "const n = (\na()\ncatch b()\n  catch 0\n)\nconst m = a() catch b() catch _ => {\n0\n}\n",
+        "const n = (\n    a()\n    catch b()\n    catch 0\n)\nconst m = a() catch b() catch _ => {\n    0\n}\n",
+    ),
     // Comments stay where they are, indented like code.
     (
         "fn a() {\n// note\n  x() // why\n}\n",

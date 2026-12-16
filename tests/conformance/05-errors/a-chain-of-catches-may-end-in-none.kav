@@ -1,0 +1,19 @@
+// Rule: A chain of `catch`es that ends in `none` is an optional.
+// Spec: 5.3, 2.7
+// expect output: none
+// expect output: 2
+// expect output: 1
+
+fn ask_for(n: Int) -> Int ! Error {
+    if n < 0 {
+        fail Error("no")
+    }
+    n
+}
+
+fn main() {
+    const nothing: Int? = ask_for(-1) catch ask_for(-2) catch none
+    print(nothing)
+    print(ask_for(-1) catch ask_for(2) catch none)
+    print(ask_for(1) catch e => ask_for(2) catch none)
+}

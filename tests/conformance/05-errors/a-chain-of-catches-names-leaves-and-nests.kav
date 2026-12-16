@@ -1,0 +1,82 @@
+// Rule: In a chain of `catch`es each handler may name its error, leave, or fail on, and the chain works with every operator, in arguments and in text.
+// Spec: 5.3, 1.8
+// expect output: -1 then -2
+// expect output: 12
+// expect output: 5
+// expect output: 7
+// expect output: 31
+// expect output: text 9
+// expect output: 8
+// expect output: 100
+// expect output: Down(by: -3)
+// expect output: 6
+// expect output: 0
+// expect output: 11
+// expect output: done
+
+type Down {
+    by: Int
+}
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn ask_for(n: Int) -> Int ! Down {
+    if n < 0 {
+        fail Down(by: n)
+    }
+    n
+}
+
+fn found(n: Int) -> Int? ! Down {
+    if try ask_for(n) == 0 { none } else { n }
+}
+
+fn leaves(n: Int) -> Int {
+    const got = ask_for(n) catch ask_for(n - 1) catch return 100
+    got + 1
+}
+
+fn fails_on(n: Int) -> Int ! Down {
+    ask_for(n) catch ask_for(n - 1) catch e => fail e
+}
+
+fn passes_on(n: Int) -> Int ! Down {
+    ask_for(n) catch try ask_for(n + 1)
+}
+
+fn point(n: Int) -> Point ! Down {
+    Point(x: try ask_for(n), y: 0)
+}
+
+fn main() {
+    const both = ask_for(-1) catch a => ask_for(-2) catch b => {
+        print(`{a.by} then {b.by}`)
+        12
+    }
+    print(both)
+    print(ask_for(-1) + 1 catch ask_for(4) + 1 catch 0)                 // each `catch` takes the whole sum
+    print(found(0) ?? 7 catch ask_for(-2) catch 0)                      // `??` is tighter than `catch`
+    print(ask_for(-1) catch ask_for(-2) + 30 catch 30 + 1)
+    print(`text {ask_for(-1) catch ask_for(-2) catch 9}`)
+    print([-1, -2].sum(n => ask_for(n) catch ask_for(n - 1) catch 4))
+    print(leaves(-1))
+    print(fails_on(-2) catch e => {
+        print(e)
+        6
+    })
+    print(passes_on(-1) catch 1)
+    const p = point(-1) catch point(-2) catch Point(x: 1, y: 1) with { x: 11 }
+    print(p.x)
+    for n in [-5, 3] {
+        const got = (
+            ask_for(n - 4)
+            catch ask_for(n - 5)
+            catch break
+        )
+        print("never", got)
+    }
+    print("done")
+}

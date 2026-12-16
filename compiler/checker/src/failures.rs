@@ -331,6 +331,8 @@ impl Catching {
 fn gives_none(handler: &Expr) -> bool {
     match &handler.kind {
         ExprKind::None => true,
+        // `a catch b catch none`: `b`'s handler gives it.
+        ExprKind::Catch { handler, .. } => gives_none(handler),
         ExprKind::Block(b) => {
             matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(e)) if gives_none(e))
         }

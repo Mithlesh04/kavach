@@ -73,7 +73,10 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.8 | [an-error-trace-names-each-try.kav](an-error-trace-names-each-try.kav) | `kavach run` and `kavach run --native` print an error `main` returns with an `  at <file>:<line>` line for each `try` it passed, innermost first. | runs |
 | 5.8 | [an-error-trace-keeps-its-context.kav](an-error-trace-keeps-its-context.kav) | A `try` with `context` keeps the error's trace. | runs |
 | 5.8 | [a-catch-ends-an-error-trace.kav](a-catch-ends-an-error-trace.kav) | A `catch` that handles an error ends its trace. | runs |
-| 5.3 | [a-handler-that-can-fail-needs-its-own.kav](a-handler-that-can-fail-needs-its-own.kav) | `catch` groups to the left, so in `a() catch b() catch c` nothing handles `b()`'s error: a handler that can fail has its own `catch`, in parentheses. | compile error |
+| 5.3 | [a-handler-that-can-fail-needs-its-own.kav](a-handler-that-can-fail-needs-its-own.kav) | A `catch` handler that can fail needs a handler of its own: the `catch` it stands in handles only the first call's error. | compile error |
+| 5.3, 1.8 | [catch-groups-to-the-right.kav](catch-groups-to-the-right.kav) | `a catch b catch c` is `a catch (b catch c)`: if `a` fails, `b` is tried, and if `b` fails, `c` is the value. | runs |
+| 5.3, 1.8 | [a-chain-of-catches-names-leaves-and-nests.kav](a-chain-of-catches-names-leaves-and-nests.kav) | In a chain of `catch`es each handler may name its error, leave, or fail on, and the chain works with every operator, in arguments and in text. | runs |
+| 5.3, 2.7 | [a-chain-of-catches-may-end-in-none.kav](a-chain-of-catches-may-end-in-none.kav) | A chain of `catch`es that ends in `none` is an optional. | runs |
 | 5.3 | [a-catch-that-gives-none-is-an-optional.kav](a-catch-that-gives-none-is-an-optional.kav) | A `catch` whose handler gives `none` makes the whole optional. | runs |
 | 5.3, 2.15 | [a-handler-that-leaves-beside-an-interface-value.kav](a-handler-that-leaves-beside-an-interface-value.kav) | A `catch` whose handler leaves with `return` gives the call's interface value when it doesn't fail. | runs |
 | 5.7 | [an-empty-context-adds-nothing.kav](an-empty-context-adds-nothing.kav) | `context` with empty text leaves the error's message as it was. | runs |

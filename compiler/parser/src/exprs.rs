@@ -46,26 +46,26 @@ fn binary_op(kind: &TokenKind) -> Option<(BinaryOp, u8)> {
 impl Parser<'_> {
     pub(crate) fn expr(&mut self) -> Expr {
         let start = self.span();
-        let mut expr = self.binary(0);
-        while self.eat_kw(Keyword::Catch) {
-            let (binding, handler) =
-                if self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::FatArrow {
-                    let name = self.ident("a name for the error");
-                    self.bump();
-                    (Some(name), self.expr())
-                } else {
-                    (None, self.binary(0))
-                };
-            expr = Expr {
-                kind: ExprKind::Catch {
-                    expr: Box::new(expr),
-                    binding,
-                    handler: Box::new(handler),
-                },
-                span: self.span_from(start),
-            };
+        let expr = self.binary(0);
+        if !self.eat_kw(Keyword::Catch) {
+            return expr;
         }
-        expr
+        let named = self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::FatArrow;
+        let binding = named.then(|| {
+            let name = self.ident("a name for the error");
+            self.bump();
+            name
+        });
+        // `a catch b catch c` is `a catch (b catch c)` (spec 5.3).
+        let handler = self.expr();
+        Expr {
+            kind: ExprKind::Catch {
+                expr: Box::new(expr),
+                binding,
+                handler: Box::new(handler),
+            },
+            span: self.span_from(start),
+        }
     }
 
     fn binary(&mut self, min: u8) -> Expr {

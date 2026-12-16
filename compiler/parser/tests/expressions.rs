@@ -197,6 +197,27 @@ fn errors_and_effects() {
             "Int(t) catch _ => fail Bad(text: t)",
             "(catch (call Int t) _ => (fail (call Bad text:t)))",
         ),
+        // The last `catch` handles `b`'s error (spec 5.3, decision 0307).
+        (
+            "a() catch b() catch 0",
+            "(catch (call a) (catch (call b) 0))",
+        ),
+        (
+            "a() catch e => b() catch f => c() catch 0",
+            "(catch (call a) e => (catch (call b) f => (catch (call c) 0)))",
+        ),
+        (
+            "a() ?? 1 catch b() + 1 catch 0",
+            "(catch (?? (call a) 1) (catch (+ (call b) 1) 0))",
+        ),
+        (
+            "try a() catch b() catch fail c",
+            "(catch (try (call a)) (catch (call b) (fail c)))",
+        ),
+        (
+            "(a() catch b()) catch 0",
+            "(catch (catch (call a) (call b)) 0)",
+        ),
         ("spawn fetch(id)", "(spawn (call fetch id))"),
         // How the task runs (spec 9.8): a word only before a name or a
         // block, so `spawn thread()` still calls `thread`.

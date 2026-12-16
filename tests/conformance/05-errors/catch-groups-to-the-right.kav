@@ -1,0 +1,34 @@
+// Rule: `a catch b catch c` is `a catch (b catch c)`: if `a` fails, `b` is tried, and if `b` fails, `c` is the value.
+// Spec: 5.3, 1.8
+// expect output: ask 1
+// expect output: 1
+// expect output: ask -1
+// expect output: ask 2
+// expect output: 2
+// expect output: ask -1
+// expect output: ask -2
+// expect output: 0
+// expect output: ask -1
+// expect output: ask -2
+// expect output: ask -3
+// expect output: ask 4
+// expect output: 4
+
+type Down {
+    by: Int
+}
+
+fn ask_for(n: Int) -> Int ! Down {
+    print("ask", n)
+    if n < 0 {
+        fail Down(by: n)
+    }
+    n
+}
+
+fn main() {
+    print(ask_for(1) catch ask_for(2) catch 0)
+    print(ask_for(-1) catch ask_for(2) catch 0)
+    print(ask_for(-1) catch ask_for(-2) catch 0)
+    print(ask_for(-1) catch ask_for(-2) catch ask_for(-3) catch ask_for(4) catch 0)
+}

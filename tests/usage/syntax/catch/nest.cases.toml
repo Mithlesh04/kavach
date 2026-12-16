@@ -29,6 +29,7 @@ rows = [
   ["in-an-if-condition", "if (lookup(5) catch 0) == 0 {\n        print(\"missing\")\n    }", "missing"],
   ["in-a-match-subject", "const word = match (lookup(5) catch 0) {\n        0 => \"none\",\n        _ => \"some\",\n    }\n    print(word)", "none"],
   ["in-another-catchs-value", "print(lookup(5) catch (lookup(4) catch 3))", "3"],
+  ["after-another-catch", "print(lookup(5) catch lookup(4) catch 3)", "3"],
   ["in-another-catchs-handler", "print(lookup(5) catch _ => {\n        lookup(2) catch 0\n    })", "20"],
   ["in-a-function-argument", "print([1, 2].contains(lookup(5) catch 1))", "true"],
   ["in-a-loop", "let total = 0\n    for id in [1, 2, 3] {\n        total += lookup(id) catch 100\n    }\n    print(total)", "130"],
