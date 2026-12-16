@@ -40,3 +40,16 @@ fn syntax_errors_come_alone() {
         "{shown:?}"
     );
 }
+
+/// A block never closed ends at its file's end: the standard library's
+/// files after it aren't read as its statements, which hid the error
+/// behind one about `Taken`.
+#[test]
+fn a_block_never_closed_is_the_error_shown() {
+    let src = "fn main() {\n    const (_s, r) = Channel<Int>(capacity: 4)\n    select {\n        Taken.Item(n) = r.take() => print(n),\n        after 1.seconds => print(\"late\"),\n}\n";
+    let c = compile(src, "main.kav", Options::default());
+    let shown: Vec<(&str, usize)> = (c.messages.iter())
+        .map(|m| (m.text.as_str(), c.location(m.span.start).1))
+        .collect();
+    assert_eq!(shown, [("expected `}` to close the block", 6)]);
+}

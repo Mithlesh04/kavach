@@ -290,7 +290,11 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     let own_end = (modules.iter())
         .find(|m| m.name.starts_with("std."))
         .map_or(src.len(), |m| m.start as usize);
-    let mut parsed = kavach_parser::parse_program(src, own_end);
+    let ends: Vec<usize> = (files.iter().skip(1).map(|f| f.start as usize))
+        .filter(|end| *end < own_end)
+        .chain([own_end])
+        .collect();
+    let mut parsed = kavach_parser::parse_program(src, own_end, &ends);
     json_names::settle(&mut parsed.file);
     clock.lap("parse");
     let in_std = |at: u32| {
@@ -393,7 +397,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         span: w.span,
     }));
     messages.extend(file_names::check(&files, &sources));
-    hidden_names::explain(&mut messages[syntax_errors..], &resolution, &files, src);
+    hidden_names::explain(&mut messages, syntax_errors, &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {
         // A dependency's files are its own package's to count (12.1).

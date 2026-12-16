@@ -61,6 +61,10 @@ fn confused(text: &str, code: &str, name: &str, at_name: bool, res: &Resolution)
     if text.contains(&format!("built-in {name}")) {
         return true;
     }
+    // Kavach's `Error` takes any error, where the program's takes only its own.
+    if name == "Error" && (text.contains("expected `Error`") || text.contains("`! Error`")) {
+        return true;
+    }
     if !text.contains(&format!("`{name}")) && !at_name {
         return false;
     }
@@ -78,9 +82,18 @@ fn confused(text: &str, code: &str, name: &str, at_name: bool, res: &Resolution)
     at_name && text.contains("a bound names")
 }
 
-/// Adds a help line to each error about a name that hides another.
-pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[SourceFile], src: &str) {
-    for m in messages.iter_mut() {
+/// Adds a help line to each error about a name that hides another, and
+/// takes away the warning that the hidden one is never used: the code at
+/// the error meant to use it. The first `syntax` messages, about code
+/// that couldn't be read, stay as they are.
+pub(crate) fn explain(
+    messages: &mut Vec<Message>,
+    syntax: usize,
+    res: &Resolution,
+    files: &[SourceFile],
+    src: &str,
+) {
+    for m in messages.iter_mut().skip(syntax) {
         let name = src.get(m.span.start as usize..m.span.end as usize);
         if m.code == Code::UnknownName.as_str()
             && m.text.ends_with("is not defined")
@@ -104,7 +117,8 @@ pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[Sourc
     }
     uses.sort_unstable();
     let place = Place { res, files, src };
-    for m in messages {
+    let mut meant: Vec<Span> = Vec::new();
+    for m in messages.iter_mut().skip(syntax) {
         if m.severity != Severity::Error || !ABOUT_NAMES.iter().any(|c| c.as_str() == m.code) {
             continue;
         }
@@ -129,6 +143,7 @@ pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[Sourc
             }
             let name = &res.defs[def].name;
             let (here, hidden) = (place.what(def, at), place.what(res.hides[&def], at));
+            meant.extend(res.defs[res.hides[&def]].span);
             m.text
                 .push_str(&format!("\nhelp: `{name}` here is {here}, not {hidden}"));
         }
@@ -157,6 +172,8 @@ pub(crate) fn explain(messages: &mut [Message], res: &Resolution, files: &[Sourc
             ));
         }
     }
+    let unused = Code::Unused.as_str();
+    messages.retain(|m| m.code != unused || !meant.contains(&m.span));
 }
 
 /// What to write for `BadUrl`, a variant of a type of HTTP's or gRPC's,

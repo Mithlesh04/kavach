@@ -53,16 +53,50 @@ pub struct Parsed {
     pub errors: Vec<SyntaxError>,
 }
 
+/// The first of `ends` where a `{` from that file is still open.
+fn first_unclosed(tokens: &[kavach_lexer::Token], ends: &[usize]) -> Option<usize> {
+    let mut tokens = tokens.iter().peekable();
+    ends.iter().copied().find(|&end| {
+        let mut open = 0i32;
+        while let Some(t) = tokens.next_if(|t| (t.span.start as usize) < end) {
+            open += match t.kind {
+                kavach_lexer::TokenKind::LBrace => 1,
+                kavach_lexer::TokenKind::RBrace => -1,
+                _ => 0,
+            };
+        }
+        open > 0
+    })
+}
+
 /// Lexes and parses one `.kav` file.
 pub fn parse(src: &str) -> Parsed {
-    parse_program(src, src.len())
+    parse_program(src, src.len(), &[])
 }
 
 /// Lexes and parses a program's files, one after another, with the standard
 /// library's from `own_end` on: what those declare is no name of the
 /// program's, which a message about a habit leaves alone (spec 1.15).
-pub fn parse_program(src: &str, own_end: usize) -> Parsed {
+/// `ends` is where each of the program's files ends: one whose block is
+/// never closed ends the program there, so the files after it aren't read
+/// as that block's statements.
+pub fn parse_program(src: &str, own_end: usize, ends: &[usize]) -> Parsed {
     let lexed = kavach_lexer::lex(src);
+    if let Some(end) = first_unclosed(&lexed.tokens, ends)
+        && end < src.len()
+    {
+        let mut parsed = parse(&src[..end]);
+        // The missing `}` is a mistake in this file, not at the next one's
+        // start.
+        let last = end.saturating_sub(1) as u32;
+        for e in &mut parsed.errors {
+            e.span = Span {
+                start: e.span.start.min(last),
+                end: e.span.end.min(last),
+            };
+        }
+        return parsed;
+    }
     let mut errors: Vec<SyntaxError> = lexed
         .errors
         .into_iter()
