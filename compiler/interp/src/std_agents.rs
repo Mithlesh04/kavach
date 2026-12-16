@@ -15,7 +15,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn approvals_call(&mut self, name: &str, args: &[Value<'a>]) -> Eval<'a> {
         // Under `kavach test` and in a dry run agents keep nothing.
         let folder = (self.c)
-            .agents_folder(self.testing || self.dry_run)
+            .agents_folder(self.no_changes || self.dry_run)
             .map(PathBuf::from);
         if name == "request_fields" {
             let texts = folder.as_deref().map(request_fields).unwrap_or_default();

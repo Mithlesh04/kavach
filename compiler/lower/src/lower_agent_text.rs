@@ -19,7 +19,7 @@ impl Lowerer<'_> {
     pub(crate) fn description(&self, def: DefId) -> String {
         let decl = self.agent_decl(def);
         // Its settings in code, with the defaults worked out (0060).
-        let settings = self.c.agent_config(&decl.name.name, false);
+        let settings = self.c.agent_config(&decl.name.name, self.in_native_test());
         let text = |s: &str| Tree::Text(s.to_string());
         let file = |p: Option<String>| p.map_or(Tree::Null, |p| text(&p));
         let mode = match settings.mode {

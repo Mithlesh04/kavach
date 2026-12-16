@@ -40,7 +40,7 @@ impl<'a> Lowerer<'a> {
     /// program is compiled, decision 0060), if it is durable.
     pub(crate) fn journal_of(&self, def: DefId) -> Option<String> {
         let name = &self.agent_decl(def).name.name;
-        self.c.agent_config(name, false).journal
+        self.c.agent_config(name, self.in_native_test()).journal
     }
 
     /// `start` of a durable agent: the agent `started`, its journal

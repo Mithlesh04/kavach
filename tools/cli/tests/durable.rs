@@ -421,3 +421,44 @@ fn a_journaled_value_past_its_types_limits_is_refused() {
         }
     }
 }
+
+/// `kavach test` keeps no state and no journal (spec 8.5), in a `test`
+/// block that runs in the interpreter and in one that reaches C alike: an
+/// event the program left half way stays for its next real run, and no
+/// implementation the test gives finishes it.
+#[test]
+fn a_test_leaves_the_unfinished_event() {
+    let tests = "
+extern c \"c\" {
+    fn llabs(n: Int) -> Int
+}
+
+test \"starts\" {
+    const _bot = Bot.start(Payments: Shop(), Email: Mail(crash: false))
+}
+
+test \"starts in native code\" {
+    const _bot = Bot.start(Payments: Shop(), Email: Mail(crash: false))
+    assert unsafe { llabs(-3) } == 3
+}
+";
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-durable-tested-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let toml = "[package]\nname = \"shop\"\nunsafe = true\n";
+    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    let file = dir.join("src/main.kav");
+    std::fs::write(&file, PROGRAM.to_string() + tests).unwrap();
+    let run = |command: &str, args: &[&str]| {
+        let out = kavach().arg(command).arg(&file).args(args).output();
+        let out = out.unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr)
+    };
+    assert_eq!(run("run", &["crash"]), "[pay] refund 7\n");
+    let tested = run("test", &[]);
+    assert!(tested.contains("2 passed, 0 failed"), "{tested}");
+    assert!(!tested.contains("[email]"), "{tested}");
+    assert_eq!(run("run", &[]), "[email] order 7: r7\nstarted\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}

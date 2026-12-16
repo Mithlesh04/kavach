@@ -41,6 +41,15 @@ fn gives(f: &ast::FnDecl) -> Option<String> {
 }
 
 impl<'a> Lowerer<'a> {
+    /// Whether the program is the one `kavach test` builds for tests that
+    /// reach C (11.2): its agents keep no state and no journal (8.5).
+    pub(crate) fn in_native_test(&self) -> bool {
+        self.c.file.items.iter().any(|item| match &item.kind {
+            ItemKind::Fn(f) => f.name.name.starts_with(GIVEN.0),
+            _ => false,
+        })
+    }
+
     /// The union that holds any implementation of `cap`, named `name`.
     pub(crate) fn impl_union(&mut self, name: &str, cap: DefId, span: ast::Span) -> Lowered<Type> {
         let mut variants = Vec::new();

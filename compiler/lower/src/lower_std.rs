@@ -194,7 +194,7 @@ impl<'a> Lowerer<'a> {
         // Approvals in code (spec 14.16): the project's agents folder, or
         // empty text outside a project.
         if matches!(op, RtOp::AgentApprovals | RtOp::AgentAnswer) {
-            let folder = self.c.agents_folder(false).unwrap_or_default();
+            let folder = self.c.agents_folder(self.in_native_test()).unwrap_or_default();
             let text = self.str_type();
             values.push(self.at(K::Str(folder), text, line));
         }

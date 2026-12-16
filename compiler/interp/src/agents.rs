@@ -57,7 +57,7 @@ impl<'a> Interp<'a> {
         // 0060): under `kavach test` or a dry run, no state or journal.
         let settings = self
             .c
-            .agent_config(&decl.name.name, self.testing || self.dry_run);
+            .agent_config(&decl.name.name, self.no_changes || self.dry_run);
         let (rules, code, approvals) = self.guards(&decl.members);
         // One program per agent (decision 0073): its folder is locked.
         for file in [&settings.state, &settings.journal].into_iter().flatten() {
