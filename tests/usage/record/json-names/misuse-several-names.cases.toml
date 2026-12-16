@@ -1,0 +1,38 @@
+schema = 1
+item = "record.json_names"
+category = "misuse"
+about = "{what} is refused."
+spec = "2.12, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify"
+expect_compile_error = true
+template = '''
+use std.json
+
+type Guest {
+    first_name: String as {wrong}          // error: {code}
+}
+
+fn main() {
+    print(json.stringify(Guest(first_name: "Anna")))
+}
+'''
+fix = '''
+use std.json
+
+type Guest {
+    first_name: String as {right}
+}
+
+fn main() {
+    print(json.stringify(Guest(first_name: "Anna")))
+}
+'''
+columns = ["name", "what", "wrong", "code", "right"]
+rows = [
+  ["one-name-twice", "One JSON name written twice for a field", '"firstName" | "name" | "firstName"', "duplicate", '"firstName" | "name"'],
+  ["an-empty-second-name", "A second JSON name that is empty", '"firstName" | ""', "syntax", '"firstName" | "name"'],
+  ["a-second-name-without-quotes", "A second JSON name without quotes", '"firstName" | first_name', "syntax", '"firstName" | "first_name"'],
+  ["a-second-name-filled-in", "A second JSON name with a value filled in", '"firstName" | `name{1}`', "syntax", '"firstName" | "name1"'],
+]

@@ -1,0 +1,40 @@
+schema = 1
+item = "record.json_names"
+category = "types"
+about = "A field that is {shape.what} of {elem.type} has three names in JSON: it is read by {read.which}, and written back under the first."
+spec = "2.12, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.stringify, std.json.decode, string.replace, try"
+strength = "pairwise"
+template = '''
+use std.json
+
+type Row{head} {
+    item_value: {shape.type} as "itemValue" | "item_value" | "item-value"
+}
+
+fn main() ! JsonError {
+    const row = Row(item_value: {shape.code})
+    const written = json.stringify(row)
+    const sent = written.replace(`"itemValue":`, `"{read.json}":`)
+    const back = try json.decode<Row>(sent)
+    print(`{{back}}` == `{{row}}`)
+    print(json.stringify(back) == written)
+}
+'''
+expect_output = ["true", "true"]
+
+[axes]
+head = ["", " json camel"]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+read = [
+  { name = "first",  which = "the first", json = "itemValue" },
+  { name = "second", which = "the second, its own name", json = "item_value" },
+  { name = "third",  which = "the third", json = "item-value" },
+]
+shape = [
+  { name = "plain", what = "a value", type = "{elem.type}",           code = "{elem.sample}" },
+  { name = "list",  what = "a list",  type = "[{elem.type}]",         code = "[{elem.sample}, {elem.other}]" },
+  { name = "dict",  what = "a dict",  type = "{String: {elem.type}}", code = "{\"total\": {elem.sample}}" },
+]

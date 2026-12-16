@@ -15,7 +15,8 @@
 | [places-module-constant](places-module-constant.kav) | places | positive | a module constant |
 | [conformance: json-of-encodes-typed-values](../../../conformance/02-types/json-of-encodes-typed-values.kav) | mix | conformance | records, unions, optionals and dicts together |
 | [mix-records-mapped-then-matched.cases.toml](mix-records-mapped-then-matched.cases.toml) | mix | positive, 3 rows | in a lambda over records with a union and an optional, then matched |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty text, Unicode, a quote, a line break, the largest and smallest `Int`, zero |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty text, Unicode, a quote, the largest and smallest `Int`, zero |
+| [edges-a-line-break](edges-a-line-break.kav) | edges | positive | a line break in text is written as the two characters `\n` |
 | [conformance: json-of-an-empty-list](../../../conformance/02-types/json-of-an-empty-list.kav) | edges | conformance | an empty list |
 | [conformance: json-infinities-are-written-as-null](../../../conformance/02-types/json-infinities-are-written-as-null.kav) | edges | conformance | `NaN` and infinities are `null` |
 | [conformance: json-keys-are-written-as-text](../../../conformance/02-types/json-keys-are-written-as-text.kav) | edges | conformance | dict keys of other types |

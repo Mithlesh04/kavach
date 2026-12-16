@@ -1,0 +1,14 @@
+// Item: std.json.of
+// Category: edges
+// About: json.of of text with a line break prints it as the two characters \n, on one line.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: "a\nb"
+
+use std.json
+
+fn main() {
+    print(json.of(`a\nb`))
+}

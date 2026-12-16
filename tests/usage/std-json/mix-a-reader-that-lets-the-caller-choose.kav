@@ -1,0 +1,35 @@
+// Item: std.json.decode
+// Category: mix
+// About: A program's own reader takes `unknown:` with the same default as json.decode, so its callers choose what happens to unknown fields.
+// Spec: 2.12, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, catch, match, default-arguments
+// expect output: Guest(name: "Anna")
+// expect output: Guest(name: "Anna")
+// expect output: refused 1
+
+use std.json
+
+type Guest {
+    name: String
+}
+
+fn read_guest(text: String, unknown: JsonUnknown = JsonUnknown.CheckNames) -> Guest ! JsonError {
+    try json.decode<Guest>(text, unknown: unknown)
+}
+
+fn main() ! JsonError {
+    const text = `\{"name": "Anna", "table": 4}`
+    print(try read_guest(text))
+    print(try read_guest(text, unknown: JsonUnknown.Ignore))
+    const strict = read_guest(text, unknown: JsonUnknown.Refuse) catch e => {
+        match e {
+            JsonError.Invalid(problems) => print(`refused {problems.len()}`)
+            _ => print(e)
+        }
+        return
+    }
+    print(strict)
+}

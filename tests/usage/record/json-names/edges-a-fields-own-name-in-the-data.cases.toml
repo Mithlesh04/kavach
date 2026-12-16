@@ -1,0 +1,80 @@
+schema = 1
+item = "record.json_names"
+category = "edges"
+about = "A field has another name in JSON, and the data has {what}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.decode, catch, match, for, return"
+template = '''
+use std.json
+
+{decl}
+
+fn main() {
+    const guest = json.decode<{type}>({text}{choice}) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(`a problem at "{{p.path}}"`)
+                }
+            }
+            _ => print(e)
+        }
+        return
+    }
+    print(guest)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "decl", "type", "text", "choice", "out"]
+rows = [
+  ["for-a-required-field", "a required field's own name: one problem, at the record", '''type Guest json camel {
+    first_name: String
+}''', "Guest", '`\{"first_name": "Anna"}`', "", 'a problem at ""'],
+  ["for-a-field-with-a-default", "the own name of a field with a default, which would be lost without a word", '''type Guest json camel {
+    first_name: String = "nobody"
+}''', "Guest", '`\{"first_name": "Anna"}`', "", 'a problem at ""'],
+  ["for-an-optional-field", "an optional field's own name, which would be lost without a word", '''type Guest json camel {
+    first_name?: String
+}''', "Guest", '`\{"first_name": "Anna"}`', "", 'a problem at ""'],
+  ["with-null", "an optional field's own name with `null`", '''type Guest json camel {
+    first_name?: String
+}''', "Guest", '`\{"first_name": null}`', "", 'a problem at ""'],
+  ["with-a-value-of-another-type", "a field's own name with a value that doesn't fit it", '''type Guest json camel {
+    first_name?: String
+}''', "Guest", '`\{"first_name": 7}`', "", 'a problem at ""'],
+  ["in-an-item-of-a-list", "the own name in a list's second item", '''type Guest json camel {
+    first_name?: String
+}''', "[Guest]", '`[\{"firstName": "Anna"}, \{"first_name": "Liam"}]`', "", 'a problem at "[1]"'],
+  ["in-a-record-inside", "the own name in a record inside another", '''type Guest json camel {
+    first_name?: String
+}
+
+type Table {
+    number: Int
+    guest: Guest
+}''', "Table", '`\{"number": 4, "guest": \{"first_name": "Anna"}}`', "", 'a problem at "guest"'],
+  ["beside-the-json-name", "both names: the JSON name is read, and the own name is a field like any other unknown one", '''type Guest json camel {
+    first_name: String
+}''', "Guest", '`\{"first_name": "Anna", "firstName": "Liam"}`', "", 'Guest(first_name: "Liam")'],
+  ["that-is-another-fields-json-name", "a name that is one field's own and the other's JSON name: it is read as the JSON name", '''type Trip {
+    start: String as "end"
+    end: String as "start"
+}''', "Trip", '`\{"start": "Paris", "end": "Berlin"}`', "", 'Trip(start: "Berlin", end: "Paris")'],
+  ["nearly-the-own-name", "a name that is only nearly an optional field's own, which is skipped", '''type Guest json camel {
+    first_name?: String
+}''', "Guest", '`\{"First_Name": "Anna"}`', "", "Guest(first_name: none)"],
+  ["ignored-for-a-default", "a field's own name, and `Ignore` is written: it is skipped, and the default stands", '''type Guest json camel {
+    first_name: String = "nobody"
+}''', "Guest", '`\{"first_name": "Anna"}`', ", unknown: JsonUnknown.Ignore", 'Guest(first_name: "nobody")'],
+  ["ignored-for-a-required-field", "a required field's own name, and `Ignore` is written: the field is still missing", '''type Guest json camel {
+    first_name: String
+}''', "Guest", '`\{"first_name": "Anna"}`', ", unknown: JsonUnknown.Ignore", 'a problem at ""'],
+  ["refused-for-an-optional-field", "an optional field's own name, and `Refuse` is written: an unknown field, at its path", '''type Guest json camel {
+    first_name?: String
+}''', "Guest", '`\{"first_name": "Anna"}`', ", unknown: JsonUnknown.Refuse", 'a problem at "first_name"'],
+  ["given-as-a-second-name", "a field's own name, which is its second JSON name: it is read", '''type Guest {
+    first_name?: String as "firstName" | "first_name"
+}''', "Guest", '`\{"first_name": "Anna"}`', "", 'Guest(first_name: "Anna")'],
+]

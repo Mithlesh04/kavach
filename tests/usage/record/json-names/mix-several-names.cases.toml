@@ -1,0 +1,40 @@
+schema = 1
+item = "record.json_names"
+category = "mix"
+about = "With several JSON names on a field, {what}."
+spec = "2.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.json{use}
+
+type Guest {
+    guest_id: Int as "guestId" | "guest_id" | "id"
+    first_name: String as "firstName" | "name"
+}
+
+{top}fn main() ! {error} {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "spec", "uses", "use", "top", "error", "body", "out"]
+rows = [
+  ["a-list-of-mixed-data", "each item of a list may use another of them", "2.2", "std.json.decode, list.map", "", "", "JsonError", '''const guests = try json.decode<[Guest]>(`[\{"guestId": 1, "name": "Anna"}, \{"id": 2, "firstName": "Liam"}]`)
+    print(guests.map(g => g.guest_id), guests.map(g => g.first_name))''', '[1, 2] ["Anna", "Liam"]'],
+  ["a-copy-with-a-change", "a changed copy is written under the first", "2.4", "std.json.decode, std.json.stringify, record.with", "", "", "JsonError", '''const guest = try json.decode<Guest>(`\{"id": 2, "name": "Liam"}`)
+    print(json.stringify(guest with { first_name: "Omar" }))''', '{"guestId":2,"firstName":"Omar"}'],
+  ["part-of-a-record", "a type made from the record keeps them all", "2.24", "std.json.decode", "", "", "JsonError", 'print(try json.decode<Guest only first_name>(`\{"name": "Anna"}`))', '(first_name: "Anna")'],
+  ["printed", "print still shows the field's own name", "1.11", "std.json.decode", "", "", "JsonError", 'print(try json.decode<Guest>(`\{"id": 2, "name": "Liam"}`))', 'Guest(guest_id: 2, first_name: "Liam")'],
+  ["in-the-schema", "the schema asks for the first", "2.12", "std.json.schema", "", "", "JsonError", '''const schema = json.schema<Guest>()
+    print(schema["required"])''', '["guestId","firstName"]'],
+  ["a-csv-file", "a CSV's header may use any, and is written with the first", "14.34", "std.table.parse_csv, string.lines", "\nuse std.table", "", "CsvError", '''const guests = try table.parse_csv<Guest>(`id,name\n1,Anna\n2,Liam\n`)
+    print(guests["first_name"])
+    print(guests.to_csv().lines()[0])''', "[\"Anna\", \"Liam\"]\nguestId,firstName"],
+  ["a-variants-field", "a union variant's field may have several too", "2.6", "union, std.json.decode, std.json.stringify", "", '''type Visit = Booked(guest_id: Int as "guestId" | "id") | Cancelled
+
+''', "JsonError", '''const visit = try json.decode<Visit>(`\{"Booked": \{"id": 3}}`)
+    print(visit, json.stringify(visit))
+    print(json.stringify(Guest(guest_id: 3, first_name: "Elena")))''', "Booked(guest_id: 3) {\"Booked\":{\"guestId\":3}}\n{\"guestId\":3,\"firstName\":\"Elena\"}"],
+]

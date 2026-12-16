@@ -1,0 +1,59 @@
+schema = 1
+item = "std.json.{func}"
+category = "forms"
+about = "json.{func} reads a guest from data with one field more, {how}: {what}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, record{uses}"
+template = '''
+use std.json
+
+type Guest {
+    name: String
+}
+
+fn read() -> String ! JsonError {
+    {body}
+}
+
+fn main() {
+    print(read() catch _ => "refused")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "how", "what", "uses", "body", "out"]
+rows = [
+  ["decode-default", "decode", "with no `unknown:`", "it is skipped", "", '''(try json.decode<Guest>(`\{"name": "Anna", "table": 4}`)).name''', "Anna"],
+  ["decode-check-names", "decode", "with `JsonUnknown.CheckNames`, the default written out", "it is skipped", "", '''(try json.decode<Guest>(`\{"name": "Anna", "table": 4}`, unknown: JsonUnknown.CheckNames)).name''', "Anna"],
+  ["decode-ignore", "decode", "with `JsonUnknown.Ignore`", "it is skipped", "", '''(try json.decode<Guest>(`\{"name": "Anna", "table": 4}`, unknown: JsonUnknown.Ignore)).name''', "Anna"],
+  ["decode-refuse", "decode", "with `JsonUnknown.Refuse`", "it is a problem", "", '''(try json.decode<Guest>(`\{"name": "Anna", "table": 4}`, unknown: JsonUnknown.Refuse)).name''', "refused"],
+  ["decode-value-default", "decode_value", "with no `unknown:`", "it is skipped", "", '''(try json.decode_value<Guest>({"name": "Liam", "table": 4})).name''', "Liam"],
+  ["decode-value-check-names", "decode_value", "with `JsonUnknown.CheckNames`", "it is skipped", "", '''(try json.decode_value<Guest>({"name": "Liam", "table": 4}, unknown: JsonUnknown.CheckNames)).name''', "Liam"],
+  ["decode-value-ignore", "decode_value", "with `JsonUnknown.Ignore`", "it is skipped", "", '''(try json.decode_value<Guest>({"name": "Liam", "table": 4}, unknown: JsonUnknown.Ignore)).name''', "Liam"],
+  ["decode-value-refuse", "decode_value", "with `JsonUnknown.Refuse`", "it is a problem", "", '''(try json.decode_value<Guest>({"name": "Liam", "table": 4}, unknown: JsonUnknown.Refuse)).name''', "refused"],
+  ["decode-fields-default", "decode_fields", "with no `unknown:`", "it is skipped", ", std.json.of", '''(try json.decode_fields<Guest>(["name", "table"], [json.of("Maria"), json.of(4)])).name''', "Maria"],
+  ["decode-fields-check-names", "decode_fields", "with `JsonUnknown.CheckNames`", "it is skipped", ", std.json.of", '''(try json.decode_fields<Guest>(["name", "table"], [json.of("Maria"), json.of(4)], unknown: JsonUnknown.CheckNames)).name''', "Maria"],
+  ["decode-fields-ignore", "decode_fields", "with `JsonUnknown.Ignore`", "it is skipped", ", std.json.of", '''(try json.decode_fields<Guest>(["name", "table"], [json.of("Maria"), json.of(4)], unknown: JsonUnknown.Ignore)).name''', "Maria"],
+  ["decode-fields-refuse", "decode_fields", "with `JsonUnknown.Refuse`", "it is a problem", ", std.json.of", '''(try json.decode_fields<Guest>(["name", "table"], [json.of("Maria"), json.of(4)], unknown: JsonUnknown.Refuse)).name''', "refused"],
+  ["items-default", "items", "with no `unknown:`", "it is skipped", ", for, string.bytes", '''let last = ""
+    for guest in try json.items<Guest>([`[\{"name": "Kenji", "table": 4}]`.bytes()]) {
+        last = guest.name
+    }
+    last''', "Kenji"],
+  ["items-check-names", "items", "with `JsonUnknown.CheckNames`", "it is skipped", ", for, string.bytes", '''let last = ""
+    for guest in try json.items<Guest>([`[\{"name": "Kenji", "table": 4}]`.bytes()], unknown: JsonUnknown.CheckNames) {
+        last = guest.name
+    }
+    last''', "Kenji"],
+  ["items-ignore", "items", "with `JsonUnknown.Ignore`", "it is skipped", ", for, string.bytes", '''let last = ""
+    for guest in try json.items<Guest>([`[\{"name": "Kenji", "table": 4}]`.bytes()], unknown: JsonUnknown.Ignore) {
+        last = guest.name
+    }
+    last''', "Kenji"],
+  ["items-refuse", "items", "with `JsonUnknown.Refuse`", "it is a problem", ", for, string.bytes", '''let last = ""
+    for guest in try json.items<Guest>([`[\{"name": "Kenji", "table": 4}]`.bytes()], unknown: JsonUnknown.Refuse) {
+        last = guest.name
+    }
+    last''', "refused"],
+]

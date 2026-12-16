@@ -1,0 +1,33 @@
+// Item: record.json_names
+// Category: recipes
+// About: A program once saved "total" and now saves "totalCents": it reads old and new lines alike, and writes every one with the new name.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.json.stringify, string.lines, for, try
+// expect output: {"item":"soda","totalCents":250}
+// expect output: {"item":"muffin","totalCents":300}
+// expect output: 550
+
+use std.json
+
+type Sale json camel {
+    item: String
+    total_cents: Int as "totalCents" | "total"
+}
+
+const saved = `
+    \{"item": "soda", "total": 250}
+    \{"item": "muffin", "totalCents": 300}
+`
+
+fn main() ! JsonError {
+    let sum = 0
+    for line in saved.lines() {
+        const sale = try json.decode<Sale>(line)
+        sum += sale.total_cents
+        print(json.stringify(sale))
+    }
+    print(sum)
+}

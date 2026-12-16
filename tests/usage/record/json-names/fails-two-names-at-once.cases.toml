@@ -1,0 +1,41 @@
+schema = 1
+item = "record.json_names"
+category = "fails"
+about = "The data has two names of one field at once, which is a problem at the second: {what}."
+spec = "2.12"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}, catch, match, for, return"
+template = '''
+use std.json
+
+type Guest {
+    first_name: String as "firstName" | "first_name" | "name"
+}
+
+fn main() {
+    const guest = {read} catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(p.path)
+                }
+            }
+            _ => print(e)
+        }
+        return
+    }
+    print(guest)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "uses", "read", "out"]
+rows = [
+  ["with-equal-values", "even when the values are equal", "std.json.decode", 'json.decode<Guest>(`\{"firstName": "Anna", "first_name": "Anna"}`)', "first_name"],
+  ["with-the-first-name-last", "the first name may be the second in the data", "std.json.decode", 'json.decode<Guest>(`\{"name": "Anna", "firstName": "Liam"}`)', "firstName"],
+  ["with-none-of-them-first", "neither of them has to be the first name", "std.json.decode", 'json.decode<Guest>(`\{"first_name": "Anna", "name": "Liam"}`)', "name"],
+  ["with-ignore", "`JsonUnknown.Ignore` doesn't allow it", "std.json.decode", 'json.decode<Guest>(`\{"firstName": "Anna", "name": "Liam"}`, unknown: JsonUnknown.Ignore)', "name"],
+  ["in-a-json-value", "from a `Json` value", "std.json.decode_value", 'json.decode_value<Guest>({"firstName": "Anna", "name": "Liam"})', "name"],
+  ["in-a-row-of-fields", "from a row's columns", "std.json.decode_fields, std.json.of", 'json.decode_fields<Guest>(["firstName", "name"], [json.of("Anna"), json.of("Liam")])', "name"],
+  ["in-a-row-of-texts", "from a row's texts", "std.json.decode_texts", 'json.decode_texts<Guest>(["firstName", "name"], ["Anna", "Liam"])', "name"],
+]
