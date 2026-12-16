@@ -264,6 +264,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0309](0309-rules-in-a-can.md) | A permission's rules may be written in a block after its `can`: `can Payments.refund { amount <= 10_000 }`, meaning the same as `limit` and `approve` | Accepted |
 | [0310](0310-denied-without-writing-it.md) | A capability method's error union has `Denied(reason: String)` without writing it; a method with no error fails with the built-in `CapabilityError` when its call is refused | Accepted |
 | [0311](0311-a-capability-may-hold-its-code.md) | A capability's methods may have bodies: then it is its own implementation, `start` may leave it out, and no test ever runs the bodies | Accepted |
+| [0312](0312-an-events-calls-have-numbers.md) | The calls of an agent's event have numbers: their content, once tasks run, so an outcome, a key and an approval belong to one call, and the event goes on after a crash | Proposed |
 
 ## Open decisions
 

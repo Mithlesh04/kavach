@@ -204,14 +204,7 @@ impl<'a> Interp<'a> {
         // The running call's idempotency key (spec 14.16): only inside a
         // capability's implementation, in a durable agent's event.
         if (module, name) == ("agents", "call_key") {
-            let key = match (self.in_call, self.running.last()) {
-                (0, _) | (_, None) => None,
-                (_, Some(agent)) => agent
-                    .journal
-                    .as_ref()
-                    .zip(self.events.last())
-                    .and_then(|(j, e)| j.borrow().call_key(*e, &agent.decl.name.name)),
-            };
+            let key = self.call_key();
             return Ok(key.map_or(Value::None, |k| self.str_value(&k)));
         }
         if module == "net" {

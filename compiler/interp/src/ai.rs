@@ -45,9 +45,26 @@ impl<'a> Interp<'a> {
             .resolution
             .std_type("AiError")
             .map(|d| Ty::Adt(d, Vec::new()));
-        if let Some(recorded) = self.journal_recorded("Ai.ask", Some(t.clone()), ai_error, span) {
+        let request = kavach_driver::ask_request(self.c, &self.answer_type(&t, span).1, &prompt);
+        let types = (Some(t.clone()), ai_error);
+        if let Some(recorded) = self.journal_call("Ai.ask", request, types, span)? {
             return recorded;
         }
+        let result = self.ask_guarded(agent, t, prompt, e);
+        self.journal_record(&result, span)?;
+        result
+    }
+
+    /// The `ask` itself, for an answer of type `t`, through the guard of
+    /// the running agent, if any.
+    fn ask_guarded(
+        &mut self,
+        agent: Option<std::rc::Rc<crate::agents::Running<'a>>>,
+        t: Ty,
+        prompt: String,
+        e: &'a Expr,
+    ) -> Eval<'a> {
+        let span = e.span;
         let shown = format!("ask(\"{}\")", prompt.chars().take(60).collect::<String>());
         // An explored agent's prompts are checked for secrets (11.6).
         if let Some(scene) = &self.scene {
@@ -81,11 +98,9 @@ impl<'a> Interp<'a> {
                 }
                 self.show_audit(agent);
                 let v = vec![("reason", self.str_value(&why))];
-                // Journaled as native code does, so a run after a crash
-                // gives the same refusal instead of asking the limit again.
-                let refused = Err(Flow::Fail(self.builtin_variant("AiError", "Denied", v)));
-                self.journal_record("Ai.ask", &refused, span)?;
-                return refused;
+                // Journaled too, so a run after a crash gives the same
+                // refusal instead of asking the limit again.
+                return Err(Flow::Fail(self.builtin_variant("AiError", "Denied", v)));
             }
             let mut c = c;
             // It counts from now (decision 0062); its tokens are added
@@ -166,7 +181,6 @@ impl<'a> Interp<'a> {
             drop(guard);
             self.show_audit(agent);
         }
-        self.journal_record("Ai.ask", &result, span)?;
         result
     }
 
@@ -234,10 +248,7 @@ impl<'a> Interp<'a> {
     /// model answers: `T`, where `t` is `Asked<T>`; else `t`.
     fn answer_type(&self, t: &Ty, span: kavach_ast::Span) -> (bool, Ty) {
         let full = self.c.full_asks.contains(&(span.start, span.end));
-        let answer = match (full, t) {
-            (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
-            _ => t.clone(),
-        };
+        let answer = self.c.answer_type(t, span.start, span.end);
         (full, answer)
     }
 

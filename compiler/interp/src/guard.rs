@@ -324,10 +324,7 @@ impl<'a> Interp<'a> {
         }
         // A request a person answers later (decision 0072): looked at each
         // second, while other tasks run.
-        let name = &agent.decl.name.name;
-        let key = (agent.journal.as_ref())
-            .zip(self.events.last())
-            .and_then(|(j, e)| j.borrow().call_key(*e, name));
+        let key = self.call_key();
         let mut asked = false;
         while agent.guard.borrow().step(&mut c, key.as_deref()) == Step::Wait {
             // A replayed event that gets here lets `start` return (0072).

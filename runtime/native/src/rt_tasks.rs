@@ -36,6 +36,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 pub use crate::rt_waits::{cancelling, me, note_cancel, refuse_if_held, sleep_until, wait_outside};
+use crate::rt_waits::{limited, wait};
 pub(crate) use crate::rt_waits::{park, resumed, unpark};
 
 /// What a `Task` object holds: the task, and once it has ended, its
@@ -194,12 +195,11 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::TaskWait | RtOp::TaskWaitFor => {
             let (id, value_ty) = task_of(a);
-            let limit = if op == RtOp::TaskWaitFor {
-                limit(b, line)
-            } else {
-                None
+            let waited = match op {
+                RtOp::TaskWaitFor => limited(b, line, |l| wait(id, l, line)),
+                _ => Some(wait(id, None, line)),
             };
-            if !wait(id, limit, line) {
+            if waited != Some(true) {
                 release(a);
                 return 0;
             }
@@ -304,7 +304,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
     // and the provided values (3.12), copied for another thread.
     let scopes = crate::rt_scopes::inherited(ahead || away.is_some());
     // And runs inside the agent running where it was spawned (spec 8.3).
-    let agent = crate::rt_agents::inherited();
+    let agent = crate::rt_inside::inherited();
     let ty = type_of(code);
     let returned = owner_flag();
     // The program's task object; the runtime's own, which the join of
@@ -341,7 +341,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
         let object = theirs as usize;
         move || {
             crate::rt_scopes::set_scopes(scopes);
-            crate::rt_agents::inherit(agent);
+            crate::rt_inside::inherit(agent);
             run(id, closure as i64, object as i64, ahead)
         }
     };
@@ -394,7 +394,18 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         let thunk: extern "C-unwind" fn(i64) = unsafe { crate::shapes::closure_fn(closure) };
         // A panic stops only this task (spec 9.1, decision 0065): it
         // unwinds to here, and `.wait()` gets it as an error.
-        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure)));
+        // One that stopped at its time limit before a crash stays so
+        // (spec 8.5).
+        let journaled = crate::rt_std::JOURNALED.get();
+        let before = journaled.and_then(|j| (j.stopped_at)());
+        let ran = match before {
+            None => std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure))),
+            Some(ms) => {
+                s.out_of_time_at(id, ms);
+                CANCELLING.set(true);
+                Ok(())
+            }
+        };
         release(closure);
         // What it held is let go of, and the `drop`s run now. One that
         // panics, in a task that didn't, is the task's panic.
@@ -415,7 +426,13 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         // The thunk's body joined its own tasks; nothing is left.
         turn();
         join(0, true, 0);
-        crate::rt_agents::leave();
+        if CANCELLING.get()
+            && before.is_none()
+            && let (Some(j), Some(ms)) = (journaled, s.timed_out(id))
+        {
+            (j.stops_at)(ms, 0);
+        }
+        crate::rt_inside::leave();
         // Its provided values are let go of while the runtime still runs.
         crate::rt_scopes::set_scopes(Vec::new());
         if CANCELLING.replace(false) {
@@ -448,17 +465,6 @@ fn clean_up() {
     }
     s.cleaning_up(me, false);
     CANCELLING.set(true);
-}
-
-/// Waits (letting other tasks run) until task `id` has ended; `false`
-/// when this task is cancelled instead.
-fn wait(id: TaskId, limit: Limit, line: i32) -> bool {
-    let me = ME.get();
-    let waited = match limit {
-        Some((at, _)) => sched().wait_for_until(me, id, at),
-        None => sched().wait_for(me, id),
-    };
-    resumed(waited, limit, line)
 }
 
 pub(crate) fn with_task<R>(task: i64, f: impl FnOnce(&TaskObj) -> R) -> R {

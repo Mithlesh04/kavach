@@ -145,6 +145,26 @@ impl<'a> Interp<'a> {
         self.after_body(f, value)
     }
 
+    /// The arguments `args` of a call of `f`, all of them and in the order
+    /// of its parameters: those left out are their defaults.
+    pub(crate) fn all_args(
+        &mut self,
+        f: &'a FnDecl,
+        args: crate::calls::Args<'a>,
+        span: Span,
+    ) -> Result<crate::calls::Args<'a>, Flow<'a>> {
+        let scopes = self.enter_call(f, None, None);
+        let bound = self.bind_params(f, args, span);
+        let mut values = Vec::new();
+        for p in &f.params {
+            let def = self.decl.get(&p.name.span.start).copied();
+            let value = def.and_then(|d| self.frame().vars.remove(&d));
+            values.extend(value.map(|v| (None, v)));
+        }
+        let ended = self.leave_call(f, bound.map(|()| Value::Unit), scopes, span);
+        ended.map(|_| values)
+    }
+
     /// Gives `f`'s parameters their values, and checks its `require`s.
     #[inline(never)]
     pub(crate) fn bind_params(

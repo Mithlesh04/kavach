@@ -48,12 +48,12 @@ pub(crate) struct Interp<'a> {
     /// The agents whose handlers are running, innermost last: capability
     /// calls go to the last one's implementations.
     pub(crate) running: Vec<Rc<crate::agents::Running<'a>>>,
-    /// How deep in capability implementations the running agent is: their
-    /// clock reads and waits aren't journaled, the call's outcome is.
-    pub(crate) in_call: usize,
-    /// In a task that the running agent's handler spawned: its calls are
-    /// marked in the journal (spec 8.5).
-    pub(crate) in_task: bool,
+    /// The running event's capability calls under way here, innermost last
+    /// (spec 8.5): what their implementations do isn't journaled, clock
+    /// reads and waits too, the outermost call's outcome is.
+    pub(crate) calls: Vec<kavach_runtime_core::journal::Call>,
+    /// Where in the event this task is (decision 0312).
+    pub(crate) place: kavach_runtime_core::journal::Place,
     /// While a `limit` rule is checked: the totals `sum` and `count` see.
     pub(crate) totals: Option<crate::guard::Totals<'a>>,
     /// `kavach run --dry-run` (spec 8.5): the built-in capabilities are
@@ -223,8 +223,8 @@ impl<'a> Interp<'a> {
             agents: HashMap::new(),
             capabilities: HashMap::new(),
             running: Vec::new(),
-            in_call: 0,
-            in_task: false,
+            calls: Vec::new(),
+            place: Default::default(),
             totals: None,
             dry_run: false,
             no_changes: false,

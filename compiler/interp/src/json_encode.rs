@@ -23,6 +23,19 @@ pub(crate) struct Encode<'u> {
     pub(crate) big_as_text: bool,
     /// Fields by their names in JSON (`json/names.rs`), not their own.
     pub(crate) json_names: bool,
+    /// `null` for what has no JSON meaning, as native code writes it.
+    pub(crate) meaning_only: bool,
+}
+
+/// `v` as an argument of a call, for the journal to tell calls apart by
+/// (decision 0312): the same in native code.
+pub(crate) fn request_tree(v: &Value<'_>, unions: &Unions<'_>) -> Tree {
+    let o = Encode {
+        unions: Some(unions),
+        meaning_only: true,
+        ..Encode::default()
+    };
+    encode(v, o)
 }
 
 /// `v` written whole: secrets kept, big numbers as numbers.
@@ -140,11 +153,13 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
         Value::None | Value::Unit => Tree::Null,
         // An inline union's value as it is (spec 2.6).
         Value::Member(_, x) => encode(x, o),
+        Value::Shared(_) | Value::Weak(_) if o.meaning_only => Tree::Null,
         Value::Shared(inner) => encode(&inner.borrow(), o),
         Value::Weak(w) => w
             .upgrade()
             .map_or(Tree::Null, |inner| encode(&inner.borrow(), o)),
         // No JSON meaning: the printed form, one way only (decision 0132).
+        Value::Closure(_) | Value::Task(_) | Value::Channel(..) if o.meaning_only => Tree::Null,
         other => Tree::Text(other.display()),
     }
 }

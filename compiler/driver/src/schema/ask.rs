@@ -15,7 +15,7 @@
 use super::{Schemas, TypeBody, closed, text};
 use crate::Compiled;
 use kavach_checker::Ty;
-use kavach_runtime_core::json::Tree;
+use kavach_runtime_core::json::{self, Tree};
 
 /// The key that marks a dict's or a tuple's schema while it is built;
 /// never sent.
@@ -23,6 +23,28 @@ pub(super) const WIRE: &str = "$wire";
 
 /// The message for a `T` with no schema.
 pub const NO_SCHEMA: &str = "`ask` can't answer with this type yet: sets, functions and `BigInt` have no schema, and models write `Bytes`' base64 badly";
+
+impl Compiled {
+    /// What the model answers to the `ask` from `start` to `end`, which
+    /// gives a `t`: for `ai.ask_full<T>`, an `Asked<T>`, a `T`.
+    pub fn answer_type(&self, t: &Ty, start: u32, end: u32) -> Ty {
+        match (self.full_asks.contains(&(start, end)), t) {
+            (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
+            _ => t.clone(),
+        }
+    }
+}
+
+/// What an answer of type `t` is, as text: its schema.
+pub fn answer_text(c: &Compiled, t: &Ty) -> String {
+    ask_schema(c, t).map_or(String::new(), |(s, ..)| json::write(&s, 0))
+}
+
+/// An `ask` for a `t` as the journal tells it from others (decision 0312).
+pub fn ask_request(c: &Compiled, t: &Ty, prompt: &str) -> Tree {
+    let texts = [prompt.to_string(), answer_text(c, t)];
+    Tree::Array(texts.into_iter().map(Tree::Text).collect())
+}
 
 /// The schema for answers of type `t`, whether the answer is wrapped in
 /// `{"value": …}`, and its wire shape (`wire_shape`); `None` for a type a

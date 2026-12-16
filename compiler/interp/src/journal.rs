@@ -13,7 +13,7 @@ use crate::value::{Eval, Flow, Value};
 use kavach_ast::{AgentMember, FnDecl, Span, TypeExpr, TypeKind};
 use kavach_checker::{Prim, Ty};
 use kavach_resolver::DefKind;
-use kavach_runtime_core::journal::{Outcome, Unfinished};
+use kavach_runtime_core::journal::{Journal, Outcome, Place, Unfinished};
 use kavach_runtime_core::json::Tree;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -118,28 +118,65 @@ impl<'a> Interp<'a> {
         }
     }
 
-    /// Before a call of the running agent (`Cap.method`, or `Ai.ask`): its
-    /// recorded outcome, if the event is being run again and got that far.
-    pub(crate) fn journal_recorded(
+    /// The journal that what runs here goes to, and its event: that of the
+    /// running agent, when it is durable and inside an event.
+    fn event_here(&self) -> Option<(Rc<Running<'a>>, i64)> {
+        let agent = self.running.last().filter(|a| a.journal.is_some())?;
+        Some((Rc::clone(agent), *self.events.last()?))
+    }
+
+    /// The key of the call running now (spec 14.16), which its approval's
+    /// request has too (8.3): `None` outside a durable agent's event.
+    pub(crate) fn call_key(&self) -> Option<String> {
+        let (agent, _) = self.event_here()?;
+        Some(Journal::key(self.calls.last()?, &agent.decl.name.name))
+    }
+
+    /// A call of the running agent (`Cap.method`, or `Ai.ask`) starts, with
+    /// `request` as its arguments: its recorded outcome, if the event is
+    /// being run again and its journal has it. Otherwise it runs, and
+    /// `journal_record` follows.
+    pub(crate) fn journal_call(
         &mut self,
-        call: &str,
-        ok: Option<Ty>,
-        err: Option<Ty>,
+        name: &str,
+        request: Tree,
+        (ok, err): (Option<Ty>, Option<Ty>),
         span: Span,
-    ) -> Option<Eval<'a>> {
-        // Inside another call's implementation, that call's outcome is what
-        // the journal has (spec 8.5).
-        if self.in_call > 0 {
-            return None;
+    ) -> Result<Option<Eval<'a>>, Flow<'a>> {
+        let Some((agent, event)) = self.event_here() else {
+            return Ok(None);
+        };
+        let journal = agent.journal.as_ref().expect("a journal");
+        let outer = self.calls.last();
+        let started = journal
+            .borrow_mut()
+            .call(event, &mut self.place, outer, name, &request);
+        match started {
+            Ok((_, Some(outcome))) => Ok(Some(self.outcome_value(outcome, ok, err, span))),
+            Ok((call, None)) => {
+                self.calls.push(call);
+                Ok(None)
+            }
+            Err(why) => Err(self.panic(why, span)),
         }
-        let agent = self.running.last().cloned()?;
-        let event = *self.events.last()?;
-        let found = agent.journal.as_ref()?.borrow_mut().recorded(event, call);
-        match found {
-            Ok(Some(o)) => Some(self.outcome_value(o, ok, err, span)),
-            Ok(None) => None,
-            Err(why) => Some(Err(self.panic(why, span))),
-        }
+    }
+
+    /// The call that `journal_call` started ended: its outcome. A journal
+    /// that can't be written stops the program (spec 8.5).
+    pub(crate) fn journal_record(&mut self, result: &Eval<'a>, span: Span) -> Result<(), Flow<'a>> {
+        let Some((agent, _)) = self.event_here() else {
+            return Ok(());
+        };
+        let Some(call) = self.calls.pop() else {
+            return Ok(());
+        };
+        let mut journal = agent.journal.as_ref().expect("a journal").borrow_mut();
+        let written = match result {
+            Ok(v) => journal.record(&call, Outcome::Ok(json_encode(v, &self.unions))),
+            Err(Flow::Fail(e)) => journal.record(&call, Outcome::Err(json_encode(e, &self.unions))),
+            Err(_) => Ok(()),
+        };
+        written.map_err(|why| self.panic(why, span))
     }
 
     /// A durable handler's clock read or a wait's end, `call` (spec 8.5,
@@ -152,51 +189,92 @@ impl<'a> Interp<'a> {
         now: i128,
         span: Span,
     ) -> Result<i128, Flow<'a>> {
-        if self.in_call > 0 {
+        let Some((agent, event)) = self.event_here().filter(|_| self.calls.is_empty()) else {
             return Ok(now);
-        }
-        if let Some(recorded) = self.journal_recorded(call, Some(Ty::Prim(Prim::Int)), None, span) {
-            return match recorded? {
-                Value::Int(ms, _) => Ok(ms),
-                _ => Ok(now),
-            };
-        }
-        // Only a task's capability calls are marked.
-        let in_task = std::mem::take(&mut self.in_task);
-        let written = self.journal_record(call, &Ok(Value::Int(now, Prim::Int)), span);
-        self.in_task = in_task;
-        written.map(|()| now)
+        };
+        let journal = agent.journal.as_ref().expect("a journal");
+        let now = i64::try_from(now).unwrap_or(i64::MAX);
+        let read = journal.borrow_mut().time(event, &mut self.place, call, now);
+        read.map(i128::from).map_err(|why| self.panic(why, span))
     }
 
-    /// After a call of the running agent ran: its outcome. A journal that
-    /// can't be written stops the program (spec 8.5).
-    pub(crate) fn journal_record(
-        &self,
-        call: &str,
-        result: &Eval<'a>,
+    /// `wait` for at most `ms` milliseconds (spec 9.6). In a durable
+    /// handler that has started a task, whether the limit passed goes to
+    /// the journal: a run after a crash must not find it otherwise.
+    pub(crate) fn at_most(
+        &mut self,
+        ms: i64,
         span: Span,
-    ) -> Result<(), Flow<'a>> {
-        let agent = self.running.last().filter(|_| self.in_call == 0);
-        let Some(journal) = agent.and_then(|a| a.journal.as_ref()) else {
+        wait: impl FnOnce(&mut Self, Option<crate::tasks::Limit>) -> Eval<'a>,
+    ) -> Eval<'a> {
+        let here = self.event_here().filter(|_| self.calls.is_empty());
+        let was = here.as_ref().and_then(|(agent, event)| {
+            let mut journal = agent.journal.as_ref()?.borrow_mut();
+            journal.waits(*event, &mut self.place)
+        });
+        let limit = self.limit_of(ms, span)?;
+        let timed_out = |ms| kavach_runtime_core::tasks::timed_out(ms);
+        let (Some((agent, event)), Some((at, was))) = (here, was) else {
+            return wait(self, Some(limit));
+        };
+        match was {
+            Some(Some(ms)) => return Err(Flow::Fail(Value::BuiltinError(timed_out(ms).into()))),
+            Some(None) => return wait(self, None),
+            None => {}
+        }
+        let result = wait(self, Some(limit));
+        let passed = match &result {
+            Ok(_) => None,
+            Err(Flow::Fail(Value::BuiltinError(why))) if **why == *timed_out(ms) => Some(ms),
+            Err(Flow::Fail(_)) => None,
+            Err(_) => return result,
+        };
+        let journal = agent.journal.as_ref().expect("a journal");
+        let written = journal.borrow_mut().waited(event, &at, passed);
+        written.map_err(|why| self.panic(why, span))?;
+        result
+    }
+
+    /// The time limit at which this task stopped before a crash: it isn't
+    /// run again (spec 8.5).
+    pub(crate) fn stopped_before(&self) -> Option<i64> {
+        let (agent, event) = self.event_here().filter(|_| self.calls.is_empty())?;
+        let mut journal = agent.journal.as_ref()?.borrow_mut();
+        journal.stopped_at(event, &self.place)
+    }
+
+    /// This task stops at its time limit of `ms`.
+    pub(crate) fn stops_now(&mut self, ms: i64, span: Span) -> Result<(), Flow<'a>> {
+        let Some((agent, event)) = self.event_here().filter(|_| self.calls.is_empty()) else {
             return Ok(());
         };
-        let outcome = match result {
-            Ok(v) => Outcome::Ok(json_encode(v, &self.unions)),
-            Err(Flow::Fail(e)) => Outcome::Err(json_encode(e, &self.unions)),
-            Err(_) => return Ok(()),
-        };
-        let Some(&event) = self.events.last() else {
-            return Ok(());
-        };
-        let written = journal
-            .borrow_mut()
-            .record(event, call, outcome, self.in_task);
+        let journal = agent.journal.as_ref().expect("a journal");
+        let written = journal.borrow_mut().stops_at(event, &self.place, ms);
         written.map_err(|why| self.panic(why, span))
     }
 
     /// Runs handler `f` of `agent` as an event: a new one (written to the
     /// journal), or one being run again (`unfinished`).
     pub(crate) fn journaled_event(
+        &mut self,
+        agent: &Rc<Running<'a>>,
+        f: &'a FnDecl,
+        args: crate::calls::Args<'a>,
+        unfinished: Option<Unfinished>,
+        span: Span,
+    ) -> Eval<'a> {
+        // An agent that a capability's implementation started journals its
+        // own calls, if it is durable.
+        let outer = (
+            std::mem::take(&mut self.calls),
+            std::mem::replace(&mut self.place, Place::handler()),
+        );
+        let result = self.event_run(agent, f, args, unfinished, span);
+        (self.calls, self.place) = outer;
+        result
+    }
+
+    fn event_run(
         &mut self,
         agent: &Rc<Running<'a>>,
         f: &'a FnDecl,
@@ -219,14 +297,7 @@ impl<'a> Interp<'a> {
         };
         let event = begun.map_err(|why| self.panic(why, span))?;
         self.events.push(event);
-        // An agent that a capability's implementation started journals its
-        // own calls.
-        let outer = (
-            std::mem::take(&mut self.in_call),
-            std::mem::take(&mut self.in_task),
-        );
         let result = self.call_fn(f, None, args, span);
-        (self.in_call, self.in_task) = outer;
         self.events.pop();
         // Only a handler that returned ends its event (spec 8.5). A panic,
         // `cli.exit` or the program ending while it waits (its task is
@@ -234,7 +305,9 @@ impl<'a> Interp<'a> {
         // next time.
         if matches!(result, Ok(_) | Err(Flow::Fail(_))) {
             let ended = journal.borrow_mut().end(event);
-            ended.map_err(|why| self.panic(why, span))?;
+            if let Some(text) = ended.map_err(|why| self.panic(why, span))? {
+                let _ = agent.guard.borrow().note(&text);
+            }
         }
         result
     }

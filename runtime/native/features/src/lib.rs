@@ -23,9 +23,9 @@
 // The core's modules, named as if they were this crate's own.
 use kavach_runtime_native_core::{
     capacity, crash_stack, display, flat, heap, lists, mapped_lists, opaque, rc, reads, rt,
-    rt_agents, rt_bytes, rt_data, rt_end, rt_errors, rt_fake_clock, rt_fake_fs, rt_files, rt_json,
-    rt_json_decode, rt_json_wholes, rt_maps, rt_scopes, rt_slices, rt_std, rt_task_errors,
-    rt_tasks, rt_text, rt_waits, shapes, text_items,
+    rt_agents, rt_bytes, rt_data, rt_end, rt_errors, rt_fake_clock, rt_fake_fs, rt_files,
+    rt_inside, rt_json, rt_json_decode, rt_json_wholes, rt_maps, rt_scopes, rt_slices, rt_std,
+    rt_task_errors, rt_tasks, rt_text, rt_waits, shapes, text_items,
 };
 
 mod rt_agent_start;

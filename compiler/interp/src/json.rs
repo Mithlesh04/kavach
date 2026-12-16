@@ -72,6 +72,7 @@ fn written<'u>(big_as_text: &Option<Value<'_>>, unions: &'u Unions<'u>) -> Encod
         hide_secrets: true,
         big_as_text: matches!(big_as_text, Some(Value::Bool(true))),
         json_names: true,
+        ..Encode::default()
     }
 }
 

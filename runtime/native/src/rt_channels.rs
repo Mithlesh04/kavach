@@ -10,6 +10,7 @@
 
 use crate::heap::{Data, alloc, alloc_slots, release, release_slot};
 use crate::rt::{panic_with, type_of};
+use crate::rt_waits::limited;
 use crate::shapes::shape;
 use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_core::tasks::{TaskId, many_workers};
@@ -20,7 +21,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 mod one_sender;
 mod select;
-mod try_take;
+mod try_ops;
 
 /// A channel: its state behind a lock, since with tasks on all cores
 /// (decision 0049) tasks on several workers use it at once.
@@ -247,12 +248,14 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         }
         // `.timeout(d)`: the milliseconds come last.
         RtOp::ChanPutFor => {
-            put(a, b, crate::rt_tasks::limit(c, line), line);
+            if limited(c, line, |l| put(a, b, l, line)).is_none() {
+                release_slot(b, item_type(a));
+            }
             0
         }
-        RtOp::ChanTryPut => i64::from(try_put(a, b)),
-        RtOp::ChanTryTake => try_take::try_take(a, code),
-        RtOp::ChanTakeFor => take(a, code, crate::rt_tasks::limit(b, line), line),
+        RtOp::ChanTryPut => i64::from(try_ops::try_put(a, b)),
+        RtOp::ChanTryTake => try_ops::try_take(a, code),
+        RtOp::ChanTakeFor => limited(b, line, |l| take(a, code, l, line)).unwrap_or(0),
         RtOp::ChanTakeValue => {
             let v = next(a, None, line);
             ENDED.set(v.is_none());
@@ -334,33 +337,6 @@ fn new(capacity: i64, one_sender: bool, code: i64, line: i32) -> i64 {
 }
 
 /// `put` (the value owned): waits while the channel is full.
-/// `send.try_put(v)` (spec 9.4): `value` goes in only when the channel is
-/// open and has room; never waits. Whether it went in.
-fn try_put(chan: i64, value: i64) -> bool {
-    let item = item_type(chan);
-    let many = many_workers();
-    let value = sent(value, item, many);
-    let (done, taker, putter) = with(chan, |c| {
-        let mut st = c.lock();
-        let gone = c.receivers.load(Ordering::Acquire) == 0;
-        if st.closed || gone || st.values.len() >= c.capacity {
-            return (false, None, None);
-        }
-        st.values.push_back(value);
-        let next = if many {
-            st.putter_to_wake(c.capacity, many)
-        } else {
-            None
-        };
-        (true, st.takers.pop_front(), next)
-    });
-    taker.into_iter().chain(putter).for_each(|w| wake(many, w));
-    if !done {
-        release_slot(value as i64, item);
-    }
-    done
-}
-
 fn put(chan: i64, value: i64, limit: crate::rt_tasks::Limit, line: i32) {
     let item = item_type(chan);
     let many = many_workers();

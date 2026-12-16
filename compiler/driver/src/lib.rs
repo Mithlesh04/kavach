@@ -64,7 +64,9 @@ pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};
 pub use render::{display_path, render};
 pub use run_config::set_watch_nan;
-pub use schema::{NO_SCHEMA, ask_schema, describe_def, describe_fn, json_schema};
+pub use schema::{
+    NO_SCHEMA, answer_text, ask_request, ask_schema, describe_def, describe_fn, json_schema,
+};
 use std::collections::HashMap;
 pub use std_modules::std_module_names;
 use std_modules::{BUILTIN, is_builtin};

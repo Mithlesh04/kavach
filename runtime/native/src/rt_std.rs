@@ -132,15 +132,30 @@ fn wall_ms() -> i64 {
         .map_or(0, |d| d.as_millis() as i64)
 }
 
+/// What a durable handler's clock reads, waits and time limits are (spec
+/// 8.5), from its journal.
+pub(crate) struct Journaled {
+    /// The moment it has for a clock read or a wait, or the one given.
+    pub(crate) time: fn(&str, i64, i32) -> i64,
+    /// Where a wait with a limit is, and how it ended in an earlier run.
+    #[allow(clippy::type_complexity)]
+    pub(crate) waits: fn() -> Option<(String, Option<Option<i64>>)>,
+    /// How that wait ended now.
+    pub(crate) waited: fn(&str, Option<i64>, i32),
+    /// The limit at which this task stopped in an earlier run.
+    pub(crate) stopped_at: fn() -> Option<i64>,
+    /// This task stops at its limit.
+    pub(crate) stops_at: fn(i64, i32),
+}
+
 /// Set by the journal when the first durable agent starts
 /// (`rt_journal.rs`), so programs without one don't link it (decision
-/// 0024): what a durable handler's clock read or wait is.
-pub(crate) static JOURNALED_TIME: std::sync::OnceLock<fn(&str, i64, i32) -> i64> =
-    std::sync::OnceLock::new();
+/// 0024).
+pub(crate) static JOURNALED: std::sync::OnceLock<Journaled> = std::sync::OnceLock::new();
 
 /// `now`, or in a durable handler the moment its journal has for `call`.
 fn journaled(call: &str, now: i64, line: i32) -> i64 {
-    JOURNALED_TIME.get().map_or(now, |f| f(call, now, line))
+    JOURNALED.get().map_or(now, |j| (j.time)(call, now, line))
 }
 
 pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {

@@ -10,6 +10,7 @@ use crate::setup::{Way, answer, output, project_of, start, wait_for_requests};
 use std::path::Path;
 
 const PROGRAM: &str = "use std.cli
+use std.time
 
 type PayError = Declined | Denied(reason: String)
 
@@ -49,6 +50,9 @@ agent Bot {
 fn main() {
     const bot = Bot.start()
     const how = cli.args()
+    if how.contains(\"wait\") {
+        time.sleep(12.seconds)
+    }
     if how.contains(\"different\") {
         print(bot.both(60, 5000) catch e => `{e}`)
     }
@@ -151,6 +155,51 @@ fn a_call_inside_another_has_its_own_request() {
         let (out, _) = output(child);
         assert!(out.starts_with("[order] 70\n"), "{way:?}: {out}");
         assert!(!out.contains("[pay]"), "{way:?}: {out}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// One of two calls in tasks was approved and made when the program is
+/// killed: after the restart the other still waits under the number the
+/// person was given, and the first isn't made or asked for again.
+#[test]
+fn a_call_in_a_task_waits_across_a_restart() {
+    for (n, (first, then)) in [
+        (Way::Interpreted, Way::Interpreted),
+        (Way::Native, Way::Native),
+        (Way::Interpreted, Way::Native),
+        (Way::Native, Way::Interpreted),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let dir = project_of(&format!("killed-{n}"), &PROGRAM.replace("SPAWN", "spawn"));
+        let mut child = start(&dir, first, &["different"]);
+        let small = id_of(&dir, "Payments.pay(amount: 60)", "");
+        let large = id_of(&dir, "Payments.pay(amount: 5000)", "");
+        answer(&dir, &["approve", &small, "--as", "anna"]);
+        let journal = dir.join("agents/Bot/journal");
+        for _ in 0..600 {
+            let text = std::fs::read_to_string(&journal).unwrap_or_default();
+            if text.contains("\"ok\":60") {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        child.kill().unwrap();
+        child.wait().unwrap();
+        let child = start(&dir, then, &["wait"]);
+        std::thread::sleep(std::time::Duration::from_millis(2500));
+        let waiting = requests(&dir);
+        assert_eq!(
+            waiting,
+            [(large.clone(), "Payments.pay(amount: 5000)".into())]
+        );
+        answer(&dir, &["approve", &large, "--as", "anna"]);
+        let second = id_of(&dir, "Payments.pay(amount: 5000)", &large);
+        answer(&dir, &["approve", &second, "--as", "liam"]);
+        let (out, _) = output(child);
+        assert_eq!(out, "[pay] 5000\n", "{first:?} then {then:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

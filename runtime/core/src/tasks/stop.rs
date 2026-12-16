@@ -130,6 +130,14 @@ impl Scheduler {
         up
     }
 
+    /// Task `me`, which starts now, had its time `ms` run out before: it is
+    /// stopped for it again.
+    pub fn out_of_time_at(&self, me: TaskId, ms: i64) {
+        let t = &mut self.lock_of(me).tasks[me & SLOT_MASK];
+        t.deadline = Some((Instant::now(), ms));
+        (t.cancelled, t.stop_now, t.timed_out) = (true, true, true);
+    }
+
     /// The time limit task `task` stopped at, in milliseconds, if its time
     /// ran out: `.wait()` on it fails with `timed out after … ms`.
     pub fn timed_out(&self, task: TaskId) -> Option<i64> {

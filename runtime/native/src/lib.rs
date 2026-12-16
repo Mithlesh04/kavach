@@ -66,6 +66,7 @@ mod rt_families;
 mod rt_file_info;
 pub mod rt_files;
 mod rt_fine_clock;
+pub mod rt_inside;
 mod rt_journal;
 pub mod rt_json;
 pub mod rt_json_build;

@@ -342,8 +342,12 @@ impl<'a> Interp<'a> {
             capabilities: self.capabilities.clone(),
             // A task keeps the agent of the handler that spawned it.
             running: self.running.clone(),
-            in_call: self.in_call,
-            in_task: true,
+            calls: self.calls.clone(),
+            // What a call's implementation spawns isn't the event's.
+            place: match self.calls.is_empty() {
+                true => self.place.spawn(),
+                false => self.place.clone(),
+            },
             totals: None,
             dry_run: self.dry_run,
             // A task a test spawns can't change the machine either.

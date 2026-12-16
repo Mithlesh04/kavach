@@ -208,13 +208,25 @@ impl<'a> Lowerer<'a> {
         a: ir::Local,
         call: &str,
         (ret, err): (Type, Type),
-        called: &Called,
+        (called, args): (&Called, &[ir::Local]),
         line: u32,
         span: ast::Span,
     ) -> Lowered<Vec<Stmt>> {
         let text = self.str_type();
         let found = self.new_local(Type::I64);
-        let ask = vec![handle(self, a, line), expr(K::Str(call.into()), text, line)];
+        // What tells this call from others (decision 0312).
+        let mut request: Vec<ir::Expr> = args.iter().map(|l| self.local_expr(*l, line)).collect();
+        if let Called::Ask { ok, span: at, .. } = called {
+            let answer = self.c.answer_type(ok, at.start, at.end);
+            let answer = kavach_driver::answer_text(self.c, &answer);
+            request.push(expr(K::Str(answer), text, line));
+        }
+        let request_ty = self.tuple_type(request.iter().map(|e| e.ty).collect());
+        let ask = vec![
+            handle(self, a, line),
+            expr(K::Str(call.into()), text, line),
+            expr(K::Tuple(request), request_ty, line),
+        ];
         let (ret_ty, err_ty) = self.journal_types(called, span)?;
         let value = |l: &mut Self, ty: Type, checked: Option<&Ty>| -> Lowered<ir::Expr> {
             let templates = l.templates(ty, line, span)?;

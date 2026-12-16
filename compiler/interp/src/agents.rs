@@ -11,10 +11,12 @@
 use crate::calls::Args;
 use crate::guard::{Approval, RuleCode};
 use crate::interp::Interp;
+use crate::json_encode::request_tree;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::{AgentDecl, AgentMember, CapabilityDecl, FnDecl, ItemKind, Span, TypeKind};
 use kavach_driver::AgentMode;
 use kavach_runtime_core::agents::{Guard, Mode, Settings};
+use kavach_runtime_core::json::Tree;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -215,6 +217,8 @@ impl<'a> Interp<'a> {
                 Some(implementation),
             ),
         };
+        // Its arguments with the defaults left out, as native code has them.
+        let args = self.all_args(decl, args, span)?;
         let named = named_args(decl, &args);
         let call = format!("{cap_name}.{method}");
         // An event run again after a crash: a call the journal has gives
@@ -228,11 +232,13 @@ impl<'a> Interp<'a> {
                 decl.errors.as_ref().and_then(|t| self.ty_of(t)),
             ),
         };
-        if let Some(recorded) = self.journal_recorded(&call, ok_ty, err_ty, span) {
+        let request = (named.iter()).map(|(_, v)| request_tree(v, &self.unions));
+        let request = Tree::Array(request.collect());
+        if let Some(recorded) = self.journal_call(&call, request, (ok_ty, err_ty), span)? {
             return recorded;
         }
         let result = self.guarded_call(&agent, decl, f, implementation, args, named, &call, span);
-        self.journal_record(&call, &result, span)?;
+        self.journal_record(&result, span)?;
         result
     }
 
@@ -301,12 +307,10 @@ impl<'a> Interp<'a> {
         // It counts from now, so a crash while it runs can't leave it
         // uncounted (decision 0062).
         agent.guard.borrow_mut().start(&mut check);
-        self.in_call += 1;
         let result = match &implementation {
             None if self.no_changes => self.own_body_in_test(decl, call),
             _ => self.call_fn(f, implementation, args, span),
         };
-        self.in_call -= 1;
         match &result {
             Ok(v) => {
                 let shown_result = if *v == Value::Unit {

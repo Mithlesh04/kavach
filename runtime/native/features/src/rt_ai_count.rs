@@ -11,7 +11,7 @@
 use crate::display::display;
 use crate::heap::{release, slots};
 use crate::rt::type_of;
-use crate::rt_agents::{RUNNING, with_agent};
+use crate::rt_agents::with_agent;
 use crate::rt_ai::Asking;
 use crate::rt_errors::set_error;
 use crate::shapes::{find_union, with_str};
@@ -61,8 +61,8 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
     };
     let (kinds, models) = (list("kinds"), list("models"));
     // The running agent's model, else the one for no agent (the last).
-    let top = RUNNING.with(|r| r.borrow().last().copied());
-    let mine = top.and_then(|(_, kind, ..)| kinds.iter().position(|k| *k == Tree::Int(kind)));
+    let running = crate::rt_inside::running();
+    let mine = running.and_then(|(kind, _)| kinds.iter().position(|k| *k == Tree::Int(kind)));
     let i = mine.unwrap_or(models.len().saturating_sub(1));
     let model = models.get(i).cloned().unwrap_or(Tree::Null);
     let name = match field(&model, "model") {
@@ -73,7 +73,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
         "ai.count(\"{}\")",
         prompt.chars().take(60).collect::<String>()
     );
-    let handle = top.map(|(p, ..)| slots(p)[0] as usize);
+    let handle = running.map(|(_, handle)| handle as usize);
     let check = handle.map(|h| with_agent(h, |s| s.guard.begin("Ai.count", &shown)));
     // Refused only while the audit log can't be written (spec 8.6).
     if let (Some(h), Some(c)) = (handle, &check)

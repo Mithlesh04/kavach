@@ -70,8 +70,7 @@ impl<'a> Interp<'a> {
                 }
                 return me.fake_conn_method(c, &name.name, &values);
             }
-            let limit = Some(me.limit_of(ms, span)?);
-            match (target, wait.timed) {
+            me.at_most(ms, span, |me, limit| match (target, wait.timed) {
                 (Value::Task(t), Some(RtOp::TaskWaitFor)) => me.wait_task(&t, limit, span),
                 (Value::Channel(c, Some(_)), Some(RtOp::ChanTakeFor)) => {
                     me.channel_take(&c, limit, span)
@@ -84,7 +83,7 @@ impl<'a> Interp<'a> {
                     me.channel_put(&c, v, limit, span)
                 }
                 _ => Err(me.panic("`timeout` here", span)),
-            }
+            })
         };
         Some(run(self))
     }

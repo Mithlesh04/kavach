@@ -95,7 +95,7 @@ pub(super) fn op(op: RtOp, chan: i64, b: i64, c: i64, code: i64, line: i32) -> O
             0
         }
         RtOp::ChanTryPut => i64::from(ch.try_put(b, item_type(chan), line)),
-        RtOp::ChanTryTake => super::try_take::optional(chan, ch.pop(), code),
+        RtOp::ChanTryTake => super::try_ops::optional(chan, ch.pop(), code),
         RtOp::ChanTakeFor => taken(ch.next(crate::rt_tasks::limit(b, line), line), code),
         RtOp::ChanTakeValue => {
             let v = ch.next(None, line);

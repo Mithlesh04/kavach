@@ -10,8 +10,13 @@
 //! code both keep it here, so either can finish what the other began.
 
 use crate::json::{self, Tree};
+use calls::{Numbered, Salt, is_time};
+use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::path::PathBuf;
+
+mod calls;
+pub use calls::{Call, Place};
 
 /// The journal of a whole run (spec 10.18).
 pub mod run;
@@ -26,12 +31,24 @@ pub enum Outcome {
 }
 
 /// An event being handled: its number, and when it is run again, the
-/// outcomes recorded for it and how many of its calls were made so far.
+/// outcomes recorded for it (`calls.rs`).
 #[derive(Debug)]
 struct Current {
     event: i64,
+    salt: Salt,
+    /// Those of its handler alone, in order, and how many were made so far.
     recorded: Vec<(String, Outcome)>,
     made: usize,
+    /// Those made once the order wasn't certain, by number, and the clock
+    /// reads and waits, by name and place.
+    numbered: Vec<Numbered>,
+    times: Vec<(String, String, Tree)>,
+    /// How many equal calls were made so far.
+    equal: HashMap<u64, u32>,
+    /// The numbers of calls of tasks that aren't run again.
+    passed_over: HashSet<String>,
+    /// Why it can't go on: each call it still makes is refused.
+    stopped: Option<String>,
 }
 
 /// An event that never ended: its number, handler, arguments and calls.
@@ -41,13 +58,17 @@ pub struct Unfinished {
     pub handler: String,
     pub args: Vec<Tree>,
     calls: Vec<(String, Outcome)>,
+    numbered: Vec<Numbered>,
+    times: Vec<(String, String, Tree)>,
+    salt: Option<Salt>,
     /// Its lines in the journal, to keep when the file is written again.
     lines: Vec<String>,
     /// How many times it started again after its first start.
     again: u32,
-    /// A task its handler spawned made a call: the order of such calls can
-    /// be another one in a second run, so it can't be run again.
-    in_tasks: bool,
+    /// A task its handler spawned made a call under Kavach 1.0.0, which
+    /// didn't number such calls: it can't be run again, as one call could
+    /// get another's outcome.
+    unnumbered: bool,
 }
 
 /// An event set aside when the journal was opened, for the audit log.
@@ -64,18 +85,31 @@ impl Unfinished {
         self.event
     }
 
-    /// Why it is set aside; a person is told at once when its tasks made
-    /// calls, as it doesn't go on although it was stopped only once.
+    /// Why it can't be run again, if nothing says which call an outcome in
+    /// its journal is for.
+    fn unsure(&self) -> Option<&'static str> {
+        let salted = self.salt.is_some() || self.numbered.is_empty();
+        match (self.unnumbered, salted) {
+            (true, _) => Some("made calls in tasks with Kavach 1.0.0, which didn't number them"),
+            (false, false) => {
+                Some("made calls in tasks, and its line in the journal has lost their `salt`")
+            }
+            (false, true) => None,
+        }
+    }
+
+    /// Why it is set aside; a person is told at once about one that can't
+    /// go on although it was stopped only once.
     fn set_aside(&self, agent: &str) -> SetAside {
         let (event, handler) = (self.event, self.handler.clone());
-        let why = match self.in_tasks {
-            true => {
+        let why = match self.unsure() {
+            Some(why) => {
                 eprintln!(
-                    "event #{event} of {agent} made calls in parallel tasks, and the program stopped before it ended: it can't go on by itself, so check what was done (spec 8.5)"
+                    "event #{event} of {agent} can't go on after the stop, so check what was done: it {why} (spec 8.5)"
                 );
-                "made calls in parallel tasks, and the program stopped before it ended: check what was done".to_string()
+                format!("{why}: check what was done")
             }
-            false => format!("started {STARTS} times without finishing"),
+            None => format!("started {STARTS} times without finishing"),
         };
         SetAside {
             event,
@@ -103,6 +137,71 @@ fn field<'t>(t: &'t Tree, name: &str) -> Option<&'t Tree> {
     match t {
         Tree::Object(fs) => fs.iter().find(|(k, _)| k == name).map(|(_, v)| v),
         _ => None,
+    }
+}
+
+/// The salt in an event's line, when it is there and whole.
+fn salt_of(t: &Tree) -> Option<Salt> {
+    match field(t, "salt") {
+        Some(Tree::Text(salt)) => Salt::read(salt),
+        _ => None,
+    }
+}
+
+impl Current {
+    fn new(event: i64, salt: Salt) -> Current {
+        Current {
+            event,
+            salt,
+            recorded: Vec::new(),
+            made: 0,
+            numbered: Vec::new(),
+            times: Vec::new(),
+            equal: HashMap::new(),
+            passed_over: HashSet::new(),
+            stopped: None,
+        }
+    }
+}
+
+impl Unfinished {
+    /// Reads line `t`, the outcome of `call`.
+    fn outcome(&mut self, call: &str, t: &Tree) {
+        let text = |name: &str| match field(t, name) {
+            Some(Tree::Text(s)) => Some(s.clone()),
+            _ => None,
+        };
+        let outcome = match (field(t, "ok"), field(t, "error"), field(t, "began")) {
+            (_, Some(e), _) => Some(Outcome::Err(e.clone())),
+            (Some(v), None, _) => Some(Outcome::Ok(v.clone())),
+            (None, None, Some(_)) => None,
+            (None, None, None) => Some(Outcome::Ok(Tree::Null)),
+        };
+        match (text("at"), text("number"), outcome) {
+            (Some(at), Some(number), outcome) => {
+                let began = self.numbered.iter().position(|n| n.number == number);
+                let call = Numbered {
+                    number,
+                    name: call.to_string(),
+                    at,
+                    outcome,
+                    used: false,
+                };
+                match began {
+                    // It ended, or began again after a stop.
+                    Some(i) if call.outcome.is_some() => self.numbered[i] = call,
+                    Some(_) => {}
+                    None => self.numbered.push(call),
+                }
+            }
+            (Some(at), None, Some(Outcome::Ok(value))) if is_time(call) => {
+                self.times.push((call.to_string(), at, value));
+            }
+            (None, None, Some(outcome)) if field(t, "task").is_none() => {
+                self.calls.push((call.to_string(), outcome));
+            }
+            _ => self.unnumbered = true,
+        }
     }
 }
 
@@ -136,26 +235,24 @@ impl Journal {
                     handler: h.clone(),
                     args,
                     calls: Vec::new(),
+                    numbered: Vec::new(),
+                    times: Vec::new(),
+                    salt: salt_of(&t),
                     lines: vec![line.to_string()],
                     again: 0,
-                    in_tasks: false,
+                    unnumbered: false,
                 });
             } else if let (Some(Tree::Int(n)), Some(Tree::Text(call))) =
                 (field(&t, "of"), field(&t, "call"))
             {
-                let outcome = match (field(&t, "ok"), field(&t, "error")) {
-                    (_, Some(e)) => Outcome::Err(e.clone()),
-                    (Some(v), None) => Outcome::Ok(v.clone()),
-                    (None, None) => Outcome::Ok(Tree::Null),
-                };
                 if let Some(e) = events.iter_mut().find(|e| e.event == *n) {
-                    e.calls.push((call.clone(), outcome));
-                    e.in_tasks |= matches!(field(&t, "task"), Some(Tree::Bool(true)));
+                    e.outcome(call, &t);
                     e.lines.push(line.to_string());
                 }
             } else if let Some(Tree::Int(n)) = field(&t, "again") {
                 if let Some(e) = events.iter_mut().find(|e| e.event == *n) {
                     e.again += 1;
+                    e.salt = e.salt.or(salt_of(&t));
                     e.lines.push(line.to_string());
                 }
             } else if let Some(Tree::Int(n)) = field(&t, "done") {
@@ -167,11 +264,10 @@ impl Journal {
         }
         // An event that started `STARTS` times without finishing would
         // only stop the agent again: its lines move to `set-aside`. So do
-        // those of one whose tasks made calls: run again, it could give one
-        // call another's outcome, or make a call twice (spec 8.5).
+        // those of one that could give a call another's outcome.
         let (stuck, rest): (Vec<Unfinished>, Vec<Unfinished>) = events
             .into_iter()
-            .partition(|e| e.in_tasks || e.again + 1 >= STARTS);
+            .partition(|e| e.unsure().is_some() || e.again + 1 >= STARTS);
         let (mut events, mut held) = (rest, Vec::new());
         let mut set_aside: Vec<SetAside> = Vec::new();
         if !stuck.is_empty() {
@@ -190,7 +286,7 @@ impl Journal {
                 // lost, and one that can't run again still doesn't.
                 _ => {
                     for e in stuck {
-                        match e.in_tasks {
+                        match e.unsure().is_some() {
                             true => {
                                 set_aside.push(e.set_aside(agent));
                                 held.push(e);
@@ -228,11 +324,16 @@ impl Journal {
     /// on. A journal that can't be written can't keep its promise, so the
     /// caller stops the program, as a database does when its log fails.
     fn append(&self, t: Tree) -> Result<(), String> {
+        self.write(&t, true)
+    }
+
+    /// Writes line `t`, forced to the disk when `forced`.
+    fn write(&self, t: &Tree, forced: bool) -> Result<(), String> {
         let new = !self.path.exists();
         if let Some(dir) = self.path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        let mut line = json::write(&t, 0);
+        let mut line = json::write(t, 0);
         line.push('\n');
         let written = std::fs::OpenOptions::new()
             .create(true)
@@ -240,7 +341,7 @@ impl Journal {
             .open(&self.path)
             .and_then(|mut f| {
                 f.write_all(line.as_bytes())?;
-                f.sync_data()
+                if forced { f.sync_data() } else { Ok(()) }
             });
         // A new file's name must survive a power cut too: force its folder.
         #[cfg(unix)]
@@ -260,15 +361,13 @@ impl Journal {
         let event = self.next;
         self.next += 1;
         under_way::started(&self.agent, &self.path, event);
-        self.current.push(Current {
-            event,
-            recorded: Vec::new(),
-            made: 0,
-        });
+        let salt = Salt::new();
+        self.current.push(Current::new(event, salt));
         self.append(Tree::Object(vec![
             ("event".into(), Tree::Int(event)),
             ("handler".into(), Tree::Text(handler.into())),
             ("args".into(), Tree::Array(args)),
+            ("salt".into(), Tree::Text(salt.text())),
         ]))?;
         Ok(event)
     }
@@ -278,84 +377,50 @@ impl Journal {
     /// `STARTS` starts (decision 0073).
     pub fn again(&mut self, u: Unfinished) -> Result<i64, String> {
         under_way::started(&self.agent, &self.path, u.event);
-        self.current.push(Current {
-            event: u.event,
-            recorded: u.calls,
-            made: 0,
+        let mut line = vec![("again".into(), Tree::Int(u.event))];
+        // One of Kavach 1.0.0 gets its salt now.
+        let salt = u.salt.unwrap_or_else(|| {
+            let salt = Salt::new();
+            line.push(("salt".into(), Tree::Text(salt.text())));
+            salt
         });
-        self.append(Tree::Object(vec![("again".into(), Tree::Int(u.event))]))?;
+        self.current.push(Current {
+            recorded: u.calls,
+            numbered: u.numbered,
+            times: u.times,
+            ..Current::new(u.event, salt)
+        });
+        self.append(Tree::Object(line))?;
         Ok(u.event)
     }
 
-    /// The handler of `event` returned.
-    pub fn end(&mut self, event: i64) -> Result<(), String> {
+    /// The handler of `event` returned: the event has ended. `Err` when it
+    /// can't: a call was refused as the code did something else than before
+    /// the stop, though a task's error was caught, or the journal can't be
+    /// written. Gives a text for the audit log when the journal had
+    /// outcomes that no call asked for.
+    pub fn end(&mut self, event: i64) -> Result<Option<String>, String> {
         let Some(i) = self.current.iter().position(|c| c.event == event) else {
-            return Ok(());
+            return Ok(None);
         };
-        self.current.remove(i);
+        let c = self.current.remove(i);
+        if let Some(why) = c.stopped {
+            return Err(why);
+        }
         under_way::ended(&self.path, event);
-        self.append(Tree::Object(vec![("done".into(), Tree::Int(event))]))
+        self.append(Tree::Object(vec![("done".into(), Tree::Int(event))]))?;
+        let Some(calls) = c.unasked() else {
+            return Ok(None);
+        };
+        let text = format!(
+            "event #{event} ended without asking for the outcome of: {calls}. These calls were made before the stop, and the event did something else after it: check what was done"
+        );
+        eprintln!("{}: {text} (spec 8.5)", self.agent);
+        Ok(Some(text))
     }
 
     fn of(&mut self, event: i64) -> Option<&mut Current> {
         self.current.iter_mut().find(|c| c.event == event)
-    }
-
-    /// The outcome recorded for the next call, which is `call`: `Ok(None)`
-    /// when the journal has no more for this event; `Err` when it recorded
-    /// another call there.
-    pub fn recorded(&mut self, event: i64, call: &str) -> Result<Option<Outcome>, String> {
-        let Some(c) = self.of(event) else {
-            return Ok(None);
-        };
-        let Some((was, outcome)) = c.recorded.get(c.made).cloned() else {
-            return Ok(None);
-        };
-        if was != call {
-            return Err(format!(
-                "the journal of event #{} recorded `{was}` here, but the handler now calls `{call}`",
-                c.event
-            ));
-        }
-        c.made += 1;
-        Ok(Some(outcome))
-    }
-
-    /// The key of the call running now in agent `agent`'s `event`: the
-    /// same in the run after a crash, since the calls before it are made
-    /// again in order (spec 14.16). `None` for an event not under way.
-    pub fn call_key(&self, event: i64, agent: &str) -> Option<String> {
-        let c = self.current.iter().find(|c| c.event == event)?;
-        Some(format!("{agent}-{}-{}", c.event, c.made + 1))
-    }
-
-    /// The outcome of a call that ran, `in_task` when a task the event's
-    /// handler spawned made it.
-    pub fn record(
-        &mut self,
-        event: i64,
-        call: &str,
-        outcome: Outcome,
-        in_task: bool,
-    ) -> Result<(), String> {
-        let Some(c) = self.of(event) else {
-            return Ok(());
-        };
-        c.made += 1;
-        let event = c.event;
-        let (key, value) = match outcome {
-            Outcome::Ok(v) => ("ok", v),
-            Outcome::Err(e) => ("error", e),
-        };
-        let mut line = vec![
-            ("of".into(), Tree::Int(event)),
-            ("call".into(), Tree::Text(call.into())),
-            (key.into(), value),
-        ];
-        if in_task {
-            line.push(("task".into(), Tree::Bool(true)));
-        }
-        self.append(Tree::Object(line))
     }
 }
 

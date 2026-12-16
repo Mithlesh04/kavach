@@ -2,7 +2,7 @@
 
 | Function | Gives |
 |---|---|
-| `agents.call_key() -> String?` | Inside a capability's implementation, called from a durable agent's handler (8.5): the key of the running call, the same in the run after a crash, such as `RefundBot-7-2` (the agent, the event's number, the call's place in it). `none` anywhere else |
+| `agents.call_key() -> String?` | Inside a capability's implementation, called from a durable agent's handler (8.5): the key of the running call, the same in the run after a crash and no other call's, such as `RefundBot-7-2` (the agent, the event's number, the call's number in it). Once the handler has started a task (8.5), and for a call made inside another one's implementation, the call's number is 13 letters and digits: `RefundBot-7-k3m9q2wa7t5cb`. `none` anywhere else |
 | `agents.waiting() -> [ApprovalRequest]` | The approval requests (8.3) that wait for an answer in the project's agents folder (8.5), oldest first. Needs `Approvals` |
 | `agents.answer(id, approved: Bool, by: String, reason: String? = none) ! ApprovalError` | Answers request `id`, as `kavach approve` and `kavach deny` do (10.5). `by` names the person who answers; it goes to the audit log. Needs `Approvals` |
 

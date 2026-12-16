@@ -52,7 +52,12 @@ impl<'a> Interp<'a> {
         let id = self.task;
         crate::drops::set_here(id);
         if tasks.sched.begin(id).is_ok() {
-            let result = self.run_work(work);
+            // One that stopped at its time limit before a crash stays so.
+            let before = self.stopped_before();
+            let result = match before {
+                None => self.run_work(work),
+                Some(_) => Err(Flow::Cancelled),
+            };
             let result = self.join_spawned(result, span);
             // What the task was given goes, and its `drop`s run (6.1).
             self.end_frame();
@@ -63,11 +68,16 @@ impl<'a> Interp<'a> {
                 Err(Flow::Cancelled) => {
                     let cancelled = &handle.unread.cancelled;
                     cancelled.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let why = match tasks.sched.timed_out(id) {
+                    let passed = before.or_else(|| tasks.sched.timed_out(id));
+                    let why = match passed {
                         Some(ms) => kavach_runtime_core::tasks::timed_out(ms),
                         None => "the task was cancelled".into(),
                     };
-                    Err(Flow::Fail(Value::BuiltinError(why.into())))
+                    let written = match passed.filter(|_| before.is_none()) {
+                        Some(ms) => self.stops_now(ms, span),
+                        None => Ok(()),
+                    };
+                    written.and(Err(Flow::Fail(Value::BuiltinError(why.into()))))
                 }
                 // A panic stops only this task (spec 9.1): printed now, and
                 // `.wait()` gets it as an error, printed nowhere else.

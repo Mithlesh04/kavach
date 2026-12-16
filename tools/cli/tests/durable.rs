@@ -161,10 +161,8 @@ started
     std::fs::remove_dir_all(&dir).unwrap();
     let lines: Vec<&str> = journal.lines().collect();
     assert_eq!(lines.len(), 5, "{name}: {journal}");
-    assert_eq!(
-        lines[0],
-        "{\"event\":1,\"handler\":\"request\",\"args\":[7]}"
-    );
+    let event = "{\"event\":1,\"handler\":\"request\",\"args\":[7],\"salt\":\"";
+    assert!(lines[0].starts_with(event), "{}", lines[0]);
     assert_eq!(
         lines[1],
         "{\"of\":1,\"call\":\"Payments.refund\",\"ok\":{\"id\":\"r7\"}}"

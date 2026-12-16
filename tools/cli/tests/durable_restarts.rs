@@ -214,7 +214,7 @@ fn set_aside(way: Way) {
     let folder = dir.join("agents/Bot");
     let aside = std::fs::read_to_string(folder.join("set-aside")).unwrap();
     assert!(
-        aside.starts_with("{\"event\":1,\"handler\":\"request\",\"args\":[7]}"),
+        aside.starts_with("{\"event\":1,\"handler\":\"request\",\"args\":[7],"),
         "{aside}"
     );
     assert_eq!(aside.matches("{\"again\":1}").count(), 2, "{aside}");

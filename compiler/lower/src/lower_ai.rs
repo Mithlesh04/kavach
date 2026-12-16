@@ -159,12 +159,8 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
         model: &kavach_driver::AiModel,
     ) -> Lowered<ir::Expr> {
-        // `ai.ask_full<T>`: `ok` is `Asked<T>`, and the model answers a `T`.
         let full = self.c.full_asks.contains(&(span.start, span.end));
-        let answer = match (full, ok) {
-            (true, Ty::Adt(_, args)) => args.first().cloned().unwrap_or(Ty::Error),
-            _ => ok.clone(),
-        };
+        let answer = self.c.answer_type(ok, span.start, span.end);
         let Some((schema, wrapped, shape)) = kavach_driver::ask_schema(self.c, &answer) else {
             return Err(self.unsupported(kavach_driver::NO_SCHEMA, span));
         };

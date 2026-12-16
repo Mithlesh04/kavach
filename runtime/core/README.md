@@ -46,6 +46,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/fake_net.rs` | The `Net` fake of `kavach test` (spec 11.5), for the interpreter and native code: a connect fails or reaches a fake server, decided from the case's seed and the address; the server answers once, with HTTP to an HTTP request |
 | `src/fine_clock.rs` | A nanosecond clock that never jumps, and the spin at the end of a precise wait (spec 14.4) |
 | `src/journal.rs` | The journal of a durable agent (spec 8.5, decision 0025): events, call outcomes and ends as JSON lines, and the events a crash left unfinished; and the journal of a whole run in `src/journal/run.rs` (spec 10.18, decision 0173): each answer from outside written down under `kavach run --record`, given back in order under `--replay` |
+| `src/journal/calls.rs` | Which outcome in the journal is which call's (decision 0312): a call's number, the place of a clock reading or a time limit |
 | `src/log.rs` | Where `std.log` writes (spec 14.12): the console, and a file set aside when it grows past a size (tests in the file); whether standard output shows colors (`io.colors()`, spec 14.6) |
 | `src/math.rs` | `std.math`'s inexact functions (`pow`, `sin` to `atan2`, `exp`, `ln`) from the pure-Rust `libm` crate, the same bits on every system (spec 14.5, decision 0122) |
 | `src/profiler.rs` | The hooks a live profiler sets (spec 14.12, decision 0123): a span begins and ends, and the GPU's timed work; `runtime/tracy` sets them |

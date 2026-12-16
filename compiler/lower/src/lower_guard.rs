@@ -40,7 +40,9 @@ impl<'a> Lowerer<'a> {
         // call's outcome already (spec 8.5).
         let durable = self.journal_of(agent).is_some();
         if durable {
-            stmts.extend(self.journal_replay(a, &call, (ret, err), &called, line, span)?);
+            let args: Vec<ir::Local> = named.iter().map(|(_, l)| *l).collect();
+            let called = (&called, args.as_slice());
+            stmts.extend(self.journal_replay(a, &call, (ret, err), called, line, span)?);
         }
 
         // The check of this call, with its arguments for the audit log.

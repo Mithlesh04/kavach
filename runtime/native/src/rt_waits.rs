@@ -105,9 +105,59 @@ pub(crate) fn park(limit: Limit, line: i32) -> bool {
     resumed(waited, limit, line)
 }
 
+/// Waits (letting other tasks run) until task `id` has ended; `false`
+/// when this task is cancelled instead.
+pub(crate) fn wait(id: TaskId, limit: Limit, line: i32) -> bool {
+    let me = ME.get();
+    let waited = match limit {
+        Some((at, _)) => sched().wait_for_until(me, id, at),
+        None => sched().wait_for(me, id),
+    };
+    resumed(waited, limit, line)
+}
+
 /// The parked task `task` becomes ready.
 pub(crate) fn unpark(task: TaskId) {
     sched().unpark(task);
+}
+
+thread_local! {
+    /// Whether this task's last wait ended at its time limit.
+    static TIMED_OUT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// `wait` for at most `ms` milliseconds (spec 9.6); `None`, with the error
+/// set, when the limit passed before a crash (`Journaled`). In a durable
+/// handler that has started a task, whether it passed goes to the journal:
+/// a run after a crash must not find it otherwise.
+pub(crate) fn limited<R>(ms: i64, line: i32, wait: impl FnOnce(Limit) -> R) -> Option<R> {
+    let journaled = crate::rt_std::JOURNALED.get();
+    let here = journaled.and_then(|j| Some((j, (j.waits)()?)));
+    let limit = crate::rt_tasks::limit(ms, line);
+    let Some((j, (at, was))) = here else {
+        return Some(wait(limit));
+    };
+    match was {
+        Some(Some(ms)) => {
+            set_timed_out(ms);
+            return None;
+        }
+        Some(None) => return Some(wait(None)),
+        None => {}
+    }
+    TIMED_OUT.set(false);
+    let result = wait(limit);
+    let passed = TIMED_OUT.replace(false);
+    if !CANCELLING.get() {
+        (j.waited)(&at, passed.then_some(ms.max(0)), line);
+    }
+    Some(result)
+}
+
+fn set_timed_out(ms: i64) {
+    let text = crate::heap::first_of(&Shape::Str);
+    let message = kavach_runtime_core::tasks::timed_out(ms);
+    crate::rt_errors::set_error(crate::shapes::new_text(&message, text));
 }
 
 /// Back from waiting: this thread's turn has come. `false` when the
@@ -116,6 +166,7 @@ pub(crate) fn unpark(task: TaskId) {
 /// error is set).
 pub(crate) fn resumed(waited: Result<(), Stop>, limit: Limit, line: i32) -> bool {
     crate::rt::kv_stack_limit.store(LIMIT.get(), std::sync::atomic::Ordering::Relaxed);
+    TIMED_OUT.set(matches!((&waited, limit), (Err(Stop::TimedOut), Some(_))));
     match (waited, limit) {
         (Ok(()), _) => true,
         (Err(Stop::Cancelled), _) => {
@@ -124,9 +175,7 @@ pub(crate) fn resumed(waited: Result<(), Stop>, limit: Limit, line: i32) -> bool
         }
         (Err(Stop::Held), _) => panic_with(kavach_runtime_core::tasks::HELD, line),
         (Err(Stop::TimedOut), Some((_, ms))) => {
-            let text = crate::heap::first_of(&Shape::Str);
-            let message = kavach_runtime_core::tasks::timed_out(ms);
-            crate::rt_errors::set_error(crate::shapes::new_text(&message, text));
+            set_timed_out(ms);
             false
         }
         (Err(_), _) => panic_with("every task is waiting for another one (a deadlock)", line),

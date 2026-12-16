@@ -14,7 +14,7 @@ use kavach_runtime_core::json::Tree;
 use kavach_runtime_core::json::dates::Kind;
 
 mod ask;
-pub use ask::{NO_SCHEMA, ask_schema};
+pub use ask::{NO_SCHEMA, answer_text, ask_request, ask_schema};
 #[cfg(test)]
 mod tests;
 

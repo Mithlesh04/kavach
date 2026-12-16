@@ -53,12 +53,13 @@ Features built on other libraries (the network, the GPU, windows, sound, …) ar
 | `src/rt_coroutines.rs` | Tasks as coroutines on the main thread, with `corosensei` (decision 0048): the context each switch saves and restores |
 | `src/rt_drops.rs` | `Drop` (spec 6.1): a value's last release waits for its `drop`, which runs at the next statement boundary |
 | `src/rt_end.rs` | What runs when a program ends: finishing hooks (logs, traces, GPU errors) however it ends, and freeing hooks (for the leak check) only when `main` returns; `end_now`, the end of a panic, `cli.exit` or a stop: output flushed, then no destructors or exit handlers |
-| `src/rt_agents.rs` | Agents (spec 8.3): started agents' guards (bookkeeping from `runtime/core`), the stack of running agents, each call's checks |
+| `src/rt_agents.rs` | Agents (spec 8.3): started agents' guards (bookkeeping from `runtime/core`), each call's checks |
+| `src/rt_inside.rs` | What runs inside an agent: the stack of running agents of each task, the calls under way and where in its event a task is |
 | `src/rt_approvals.rs` | Approval requests answered in code (spec 14.16): `agents.waiting` and `answer`, in the project's agents folder, through `runtime/core` |
 | `src/rt_replays.rs` | Events run again after a restart (decision 0072): each a task `start` waits for until it ends or asks a person; one left waiting is joined by a send of the same event, and its outcome goes to the audit log |
 | `src/opaque.rs` | A feature's own values (sockets, regexes) in heap objects, freed through the feature's functions so other programs don't link its code (decision 0024) |
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
-| `src/rt_channels/try_take.rs` | `receive.try_take()` (spec 9.4): the next value if one is there, or `none`, never waiting |
+| `src/rt_channels/try_ops.rs` | `send.try_put(v)` and `receive.try_take()` (spec 9.4), which never wait |
 | `src/rt_bytes.rs` | `Bytes` (spec 2.13): raw data in one buffer |
 | `src/rt_fake_clock.rs` | The `Clock` fake of a native test (spec 11.2), given or from `time.freeze` on (14.4): the interpreter's clock, from `runtime/core` |
 | `src/rt_writers.rs` | `FileWriter` (spec 14.3): its own entry, by the writer's number, which carries `FileReader` too |

@@ -67,15 +67,15 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
 
 /// How many agents are running now (pushed by the events under way).
 pub(crate) fn running_depth() -> usize {
-    crate::rt_agents::RUNNING.with(|r| r.borrow().len())
+    crate::rt_inside::RUNNING.with(|r| r.borrow().len())
 }
 
 /// Pops the agents past the first `depth`: a panic skipped their pops.
 pub(crate) fn pop_to(depth: usize) {
-    while let Some((p, ..)) = crate::rt_agents::RUNNING.with(|r| {
+    while let Some(left) = crate::rt_inside::RUNNING.with(|r| {
         let mut r = r.borrow_mut();
         (r.len() > depth).then(|| r.pop()).flatten()
     }) {
-        crate::heap::release(p);
+        crate::heap::release(left.agent);
     }
 }

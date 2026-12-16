@@ -7,6 +7,15 @@
 
 use super::*;
 
+mod stops;
+
+/// A call of `name` that a handler makes while it runs alone, ended.
+fn pays(j: &mut Journal, event: i64, place: &mut Place, name: &str, value: Tree) {
+    let (call, found) = j.call(event, place, None, name, &Tree::Null).unwrap();
+    assert!(found.is_none(), "{found:?}");
+    j.record(&call, Outcome::Ok(value)).unwrap();
+}
+
 /// An event that keeps stopping the program is set aside after its
 /// third start (decision 0073): its lines move to `set-aside`, and the
 /// agent starts with the other events.
@@ -60,9 +69,8 @@ fn a_line_cut_off_by_a_crash_does_not_swallow_the_next() {
     assert_eq!(unfinished.len(), 1);
     for u in unfinished {
         let event = journal.again(u).unwrap();
-        journal
-            .record(event, "pay", Outcome::Ok(Tree::Bool(true)), false)
-            .unwrap();
+        let mut place = Place::handler();
+        pays(&mut journal, event, &mut place, "pay", Tree::Bool(true));
     }
     let (_, unfinished) = Journal::open("Bot", path);
     assert_eq!(unfinished.len(), 1);
@@ -81,8 +89,7 @@ fn a_journal_keeps_only_its_unfinished_events() {
     let done = j.begin("done_one", Vec::new()).unwrap();
     j.end(done).unwrap();
     let cut = j.begin("cut_off", Vec::new()).unwrap();
-    j.record(cut, "pay", Outcome::Ok(Tree::Int(1)), false)
-        .unwrap();
+    pays(&mut j, cut, &mut Place::handler(), "pay", Tree::Int(1));
     let (mut j, unfinished) = Journal::open("Bot", path.clone());
     assert_eq!(unfinished.len(), 1);
     let text = std::fs::read_to_string(&path).unwrap();
@@ -95,7 +102,9 @@ fn a_journal_keeps_only_its_unfinished_events() {
     let (mut j, unfinished) = Journal::open("Bot", path.clone());
     assert!(unfinished.is_empty());
     let later = j.begin("later", Vec::new()).unwrap();
-    assert_eq!(j.call_key(later, "Bot").as_deref(), Some("Bot-3-1"));
+    let mut place = Place::handler();
+    let (call, _) = j.call(later, &mut place, None, "pay", &Tree::Null).unwrap();
+    assert_eq!(Journal::key(&call, "Bot"), "Bot-3-1");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -111,17 +120,18 @@ fn events_under_way_at_once_keep_their_own_calls() {
     let (mut j, _) = Journal::open("Bot", path.clone());
     let first = j.begin("request", vec![Tree::Int(1)]).unwrap();
     let second = j.begin("request", vec![Tree::Int(2)]).unwrap();
-    j.record(first, "pay", Outcome::Ok(Tree::Int(10)), false)
-        .unwrap();
-    j.record(second, "pay", Outcome::Ok(Tree::Int(20)), false)
-        .unwrap();
-    assert_eq!(j.call_key(first, "Bot").as_deref(), Some("Bot-1-2"));
+    let mut place = Place::handler();
+    pays(&mut j, first, &mut place, "pay", Tree::Int(10));
+    pays(&mut j, second, &mut Place::handler(), "pay", Tree::Int(20));
+    let (next, _) = j.call(first, &mut place, None, "pay", &Tree::Null).unwrap();
+    assert_eq!(Journal::key(&next, "Bot"), "Bot-1-2");
     j.end(first).unwrap();
     let (mut j, unfinished) = Journal::open("Bot", path.clone());
     assert_eq!(unfinished.len(), 1);
     let event = j.again(unfinished.into_iter().next().unwrap()).unwrap();
     assert_eq!(event, second);
-    let found = j.recorded(event, "pay").unwrap();
+    let mut place = Place::handler();
+    let (_, found) = j.call(event, &mut place, None, "pay", &Tree::Null).unwrap();
     assert!(
         matches!(found, Some(Outcome::Ok(Tree::Int(20)))),
         "{found:?}"
@@ -190,36 +200,59 @@ fn a_corrupted_journal_opens_without_panicking() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// An event whose tasks made calls isn't run again (spec 8.5): its lines
-/// move to `set-aside` at the first start, and the others go on. When the
-/// file can't be written, they stay, and the event still doesn't run.
+/// An event of Kavach 1.0.0 whose tasks made calls isn't run again, as
+/// nothing says which call an outcome is for; nor is one whose salt is lost
+/// or changed. Its lines move to `set-aside` at the first start, and the
+/// others go on. When that file can't be written, they stay, and the event
+/// still doesn't run.
 #[test]
-fn an_event_with_calls_in_tasks_is_set_aside_at_once() {
+fn an_event_with_uncertain_outcomes_is_set_aside_at_once() {
     let dir = std::env::temp_dir().join(format!("kavach-journal-tasks-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("journal");
     let (mut j, _) = Journal::open("Bot", path.clone());
     let both = j.begin("both", Vec::new()).unwrap();
-    let alone = j.begin("alone", Vec::new()).unwrap();
-    j.record(both, "pay", Outcome::Ok(Tree::Int(1)), true)
-        .unwrap();
-    j.record(alone, "pay", Outcome::Ok(Tree::Int(2)), false)
-        .unwrap();
-    // A folder stands where the file goes.
-    std::fs::create_dir_all(dir.join("set-aside").join("x")).unwrap();
-    for _ in 0..2 {
+    let mut task = Place::handler().spawn();
+    pays(&mut j, both, &mut task, "pay", Tree::Int(1));
+    let new = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(Journal::open("Bot", path.clone()).1.len(), 1, "{new}");
+    let salt = new.split("\"salt\":\"").nth(1).unwrap();
+    let digit = if salt.starts_with('0') { "1" } else { "0" };
+    let changed = new.replacen(&salt[..40], &format!("{digit}{}", &salt[1..40]), 1);
+    let lost = new.replacen("\"salt\"", "\"sald\"", 1);
+    let old = "{\"event\":1,\"handler\":\"both\",\"args\":[]}\n{\"of\":1,\"call\":\"pay\",\"ok\":1,\"task\":true}\n";
+    let alone =
+        "{\"event\":2,\"handler\":\"alone\",\"args\":[]}\n{\"of\":2,\"call\":\"pay\",\"ok\":1}\n";
+    for (text, why) in [(changed, "salt"), (lost, "salt"), (old.into(), "1.0.0")] {
+        std::fs::write(&path, text + alone).unwrap();
+        // A folder stands where the file goes.
+        std::fs::create_dir_all(dir.join("set-aside").join("x")).unwrap();
+        for _ in 0..2 {
+            let (j, unfinished) = Journal::open("Bot", path.clone());
+            assert_eq!(unfinished.len(), 1);
+            assert_eq!(unfinished[0].handler, "alone");
+            assert_eq!(j.set_aside[0].handler, "both");
+            assert!(j.set_aside[0].why.contains(why), "{:?}", j.set_aside);
+        }
+        std::fs::remove_dir_all(dir.join("set-aside")).unwrap();
         let (j, unfinished) = Journal::open("Bot", path.clone());
-        assert_eq!(unfinished.len(), 1);
-        assert_eq!(unfinished[0].handler, "alone");
-        assert_eq!(j.set_aside[0].handler, "both");
+        assert_eq!((unfinished.len(), j.set_aside.len()), (1, 1));
+        let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
+        assert!(aside.contains("\"task\":true"), "{aside}");
+        let (j, unfinished) = Journal::open("Bot", path.clone());
+        assert_eq!((unfinished.len(), j.set_aside.len()), (1, 0));
+        std::fs::remove_file(dir.join("set-aside")).unwrap();
     }
-    std::fs::remove_dir_all(dir.join("set-aside")).unwrap();
-    let (j, unfinished) = Journal::open("Bot", path.clone());
-    assert_eq!((unfinished.len(), j.set_aside.len()), (1, 1));
-    let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
-    assert!(aside.contains("\"task\":true"), "{aside}");
-    let (j, unfinished) = Journal::open("Bot", path);
-    assert_eq!((unfinished.len(), j.set_aside.len()), (1, 0));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The numbers of an event outlive a build of Kavach: SipHash-2-4 with the
+/// key and text of its authors' test vector.
+#[test]
+fn a_number_is_the_same_in_every_build() {
+    let salt = calls::Salt::read_words(0x0706_0504_0302_0100, 0x0f0e_0d0c_0b0a_0908);
+    let text: Vec<u8> = (0..15).collect();
+    assert_eq!(salt.hash(&text), 0xa129_ca61_49be_45e5);
+    assert_eq!(calls::Salt::read(&salt.text()), Some(salt));
 }

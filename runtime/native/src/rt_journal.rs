@@ -11,40 +11,21 @@
 
 use crate::heap::{obj, release, slots};
 use crate::rt::{panic_with, type_of};
+use crate::rt_inside::top;
 use crate::shapes::{shape, with_str};
 use kavach_kir::{RtOp, Shape, Type};
-use kavach_runtime_core::journal::{Journal, Outcome, Unfinished};
+use kavach_runtime_core::journal::{Journal, Outcome, Place, Unfinished};
 use kavach_runtime_core::json::Tree;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-/// A started agent's journal; the events left to run again; the one
-/// starting again now; the calls being made, each with its event (calls
-/// of several events can be under way at once); and the outcome found
-/// for the last call.
+/// A started agent's journal; the events left to run again; and the one
+/// starting again now.
 struct Durable {
     handle: i64,
     journal: Journal,
     unfinished: VecDeque<Unfinished>,
     again: Option<Unfinished>,
-    calls: Vec<(i64, String)>,
-    found: Option<Outcome>,
-}
-
-/// The running handler's event (`rt_agents::event`), or 0 outside one.
-fn event() -> i64 {
-    crate::rt_agents::event().unwrap_or(0)
-}
-
-/// Whether a task that the running handler spawned runs here.
-fn in_task() -> bool {
-    crate::rt_agents::RUNNING.with(|r| r.borrow().last().is_some_and(|top| top.4))
-}
-
-/// How many capability calls are under way where this runs, in the agent
-/// whose handler it is (`Inside`).
-fn calls_under_way() -> usize {
-    crate::rt_agents::RUNNING.with(|r| r.borrow().last().map_or(0, |top| top.3))
 }
 
 static DURABLE: Mutex<Vec<Durable>> = Mutex::new(Vec::new());
@@ -112,7 +93,13 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
     match op {
         // The agent with guard `a` keeps its journal in file `b`.
         RtOp::JournalOpen => {
-            let _ = crate::rt_std::JOURNALED_TIME.set(journaled_time);
+            let _ = crate::rt_std::JOURNALED.set(crate::rt_std::Journaled {
+                time: journaled_time,
+                waits,
+                waited,
+                stopped_at,
+                stops_at,
+            });
             let path = text(b);
             if let Err(why) = kavach_runtime_core::agents::lock_folder(path.as_ref()) {
                 panic_with(&why, line);
@@ -129,8 +116,6 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 journal,
                 unfinished: unfinished.into(),
                 again: None,
-                calls: Vec::new(),
-                found: None,
             });
             0
         }
@@ -171,7 +156,9 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 None => d.journal.begin(&handler, args),
             });
             match begun {
-                Ok(event) => crate::rt_agents::set_event(event),
+                Ok(event) => {
+                    top(|t| t.event = event);
+                }
                 Err(why) => panic_with(&why, line),
             }
             0
@@ -180,37 +167,47 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         // it waits) didn't return: its event stays unfinished (spec 8.5).
         RtOp::JournalEnd if crate::rt_tasks::CANCELLING.get() => 0,
         RtOp::JournalEnd => {
-            let ended = with(a, |d| d.journal.end(event()));
-            stopped(ended, line)
-        }
-        // Before call `b`: 1 when the journal has its value, 2 its error,
-        // 0 when it must run.
-        RtOp::JournalRecorded => {
-            let call = text(b);
-            // Inside another call's implementation: that call's outcome is
-            // what the journal has (spec 8.5).
-            if calls_under_way() > 0 {
-                return 0;
+            let event = top(|t| t.event).unwrap_or(0);
+            match with(a, |d| d.journal.end(event)) {
+                Ok(Some(text)) => crate::rt_agents::note(a, &text),
+                Ok(None) => {}
+                Err(why) => panic_with(&why, line),
             }
-            let found = with(a, |d| d.journal.recorded(event(), &call));
-            match found {
-                Ok(Some(o)) => {
-                    let n = if matches!(o, Outcome::Ok(_)) { 1 } else { 2 };
-                    with(a, |d| d.found = Some(o));
+            0
+        }
+        // Before call `b` with the arguments in tuple `c`: 1 when the
+        // journal has its value, 2 its error, 0 when it must run.
+        RtOp::JournalRecorded => {
+            let (call, request) = (text(b), Tree::Array(items(c)));
+            let started = top(|t| {
+                let outer = t.journaled.last();
+                with(a, |d| {
+                    (d.journal).call(t.event, &mut t.place, outer, &call, &request)
+                })
+            });
+            match started {
+                Some(Ok((_, Some(outcome)))) => {
+                    let n = if matches!(outcome, Outcome::Ok(_)) {
+                        1
+                    } else {
+                        2
+                    };
+                    top(|t| t.found = Some(outcome));
                     n
                 }
-                Ok(None) => {
-                    with(a, |d| d.calls.push((event(), call)));
+                Some(Ok((call, None))) => {
+                    top(|t| t.journaled.push(call));
                     0
                 }
-                Err(why) => panic_with(&why, line),
+                Some(Err(why)) => panic_with(&why, line),
+                None => 0,
             }
         }
         // The value or error found, with the decoding templates `b` and
         // the plan `c`.
         RtOp::JournalValue => {
             let plan = words(c);
-            let found = with(a, |d| d.found.take());
+            let found = top(|t| t.found.take()).flatten();
             let tree = match found {
                 Some(Outcome::Ok(t) | Outcome::Err(t)) => t,
                 None => Tree::Null,
@@ -220,32 +217,20 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
         // The call ran: its value (`b` is 1) or error (2), in tuple `c`.
         RtOp::JournalRecord => {
             let t = items(c).pop().unwrap_or(Tree::Null);
-            // This call is still counted, so one means no other around it.
-            if calls_under_way() > 1 {
-                return 0;
-            }
-            let outcome = if b == 1 {
-                Outcome::Ok(t)
-            } else {
-                Outcome::Err(t)
+            let outcome = match b {
+                1 => Outcome::Ok(t),
+                _ => Outcome::Err(t),
             };
-            let event = event();
-            let written = with(a, |d| {
-                let at = d.calls.iter().rposition(|(e, _)| *e == event);
-                let call = at.map(|i| d.calls.remove(i).1).unwrap_or_default();
-                d.journal.record(event, &call, outcome, in_task())
-            });
-            stopped(written, line)
+            let Some(call) = top(|t| t.journaled.pop()).flatten() else {
+                return 0;
+            };
+            stopped(with(a, |d| d.journal.record(&call, outcome)), line)
         }
         // `agents.call_key()` (spec 14.16): the running call's key, or
         // `none` outside a durable agent's capability call.
         RtOp::JournalCallKey => {
-            let key = crate::rt_agents::call_running().and_then(|(handle, name)| {
-                let all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
-                all.iter()
-                    .find(|d| d.handle == handle)
-                    .and_then(|d| d.journal.call_key(event(), &name))
-            });
+            let name = top(|t| slots(t.agent)[0] as i64).map(crate::rt_agents::name_of);
+            let key = name.and_then(|n| crate::rt_inside::call_key(&n));
             let text_ty = match shape(type_of(code)) {
                 Shape::Optional(t) => *t,
                 _ => type_of(code),
@@ -265,32 +250,53 @@ fn stopped(written: Result<(), String>, line: i32) -> i64 {
     }
 }
 
+/// `f` on the journal of the running handler, its event and where in it
+/// this is: `None` outside a durable agent's event, and inside a call's
+/// implementation, whose outcome is what the journal has (spec 8.5).
+fn here<R>(f: impl FnOnce(&mut Journal, i64, &mut Place) -> R) -> Option<R> {
+    let handle = crate::rt_inside::handler_running()?;
+    top(|t| {
+        let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
+        let d = all.iter_mut().find(|d| d.handle == handle)?;
+        (t.event != 0).then(|| f(&mut d.journal, t.event, &mut t.place))
+    })
+    .flatten()
+}
+
 /// A durable handler's clock read or a wait's end, `call` (spec 8.5,
 /// decision 0062): the moment its journal has, or `now`, journaled.
 fn journaled_time(call: &str, now: i64, line: i32) -> i64 {
-    let Some(handle) = crate::rt_agents::handler_running() else {
-        return now;
-    };
-    let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
-    let Some(d) = all.iter_mut().find(|d| d.handle == handle) else {
-        return now;
-    };
-    let event = event();
-    match d.journal.recorded(event, call) {
-        Ok(Some(Outcome::Ok(Tree::Int(ms)))) => ms,
-        Ok(Some(_)) => now,
-        Ok(None) => {
-            let written = d
-                .journal
-                .record(event, call, Outcome::Ok(Tree::Int(now)), false);
-            drop(all);
-            stopped(written, line);
-            now
-        }
-        Err(why) => {
-            drop(all);
-            panic_with(&why, line)
-        }
+    match here(|j, event, place| j.time(event, place, call, now)) {
+        Some(Ok(ms)) => ms,
+        Some(Err(why)) => panic_with(&why, line),
+        None => now,
+    }
+}
+
+/// Where a wait with a time limit is, and how it ended before a crash.
+fn waits() -> Option<(String, Option<Option<i64>>)> {
+    here(|j, event, place| j.waits(event, place)).flatten()
+}
+
+/// How the wait at `at` ended: at its limit of `passed` ms, or in time.
+fn waited(at: &str, passed: Option<i64>, line: i32) {
+    if let Some(written) = here(|j, event, _| j.waited(event, at, passed)) {
+        stopped(written, line);
+    }
+}
+
+/// The time limit at which this task stopped before a crash.
+fn stopped_at() -> Option<i64> {
+    here(|j, event, place| j.stopped_at(event, place)).flatten()
+}
+
+/// This task's time `ms` ran out: it doesn't run again after a crash.
+fn stops_at(ms: i64, line: i32) {
+    // A call it was in ended with no outcome: it is still under way here,
+    // unless the task was spawned inside it.
+    top(|t| t.leave_calls());
+    if let Some(written) = here(|j, event, place| j.stops_at(event, place, ms)) {
+        stopped(written, line);
     }
 }
 
@@ -305,14 +311,4 @@ pub(crate) fn replaying(handle: i64) -> Option<(i64, String, Vec<Tree>)> {
     let all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
     let u = all.iter().find(|d| d.handle == handle)?.again.as_ref()?;
     Some((u.number(), u.handler.clone(), u.args.clone()))
-}
-
-/// The key of the call agent `handle` (named `name`) checks now, in a
-/// durable handler: an approval's request number, the same after a
-/// restart (decision 0072). `None` outside a durable agent's event.
-pub(crate) fn call_key_of(handle: i64, name: &str) -> Option<String> {
-    let all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
-    all.iter()
-        .find(|d| d.handle == handle)
-        .and_then(|d| d.journal.call_key(event(), name))
 }

@@ -99,7 +99,7 @@ struct Context {
     error: i64,
     trace: crate::rt_errors::Trace,
     line: String,
-    agents: Vec<crate::rt_agents::Inside>,
+    agents: Vec<crate::rt_inside::Inside>,
     scopes: Vec<kavach_runtime_core::fs_scope::Scope>,
     /// Its values waiting for their `drop`, which no other task runs.
     drops: crate::rc::WaitingDrops,
@@ -115,7 +115,7 @@ impl Context {
             error: crate::rt_errors::swap_error(0),
             trace: crate::rt_errors::swap_trace((0, Vec::new())),
             line: crate::rt::swap_line(String::new()),
-            agents: crate::rt_agents::swap_agents(Vec::new()),
+            agents: crate::rt_inside::swap(Vec::new()),
             scopes: crate::rt_scopes::swap_scopes(Vec::new()),
             drops: crate::rc::swap_drops(Default::default()),
             yielder: YIELDER.replace(0),
@@ -127,7 +127,7 @@ impl Context {
         crate::rt_errors::swap_error(self.error);
         crate::rt_errors::swap_trace(self.trace);
         crate::rt::swap_line(self.line);
-        crate::rt_agents::swap_agents(self.agents);
+        crate::rt_inside::swap(self.agents);
         crate::rt_scopes::swap_scopes(self.scopes);
         crate::rc::swap_drops(self.drops);
         YIELDER.set(self.yielder);

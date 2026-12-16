@@ -12,6 +12,7 @@ use crate::display::display;
 use crate::heap::{release, retain, slots};
 use crate::rt::type_of;
 use crate::rt_agent_values::{first, num_of, shown, slot_of};
+use crate::rt_inside::{RUNNING, in_call, top};
 use crate::shapes::{new_text, with_str};
 use kavach_kir::RtOp;
 use kavach_runtime_core::agents::{Check, Guard, Mode, Num, Rule, Settings, Step, UnderWay};
@@ -55,65 +56,10 @@ static STARTED: Mutex<Vec<Started>> = Mutex::new(Vec::new());
 pub static AUDIT_FINISH: OnceLock<fn()> = OnceLock::new();
 static PENDING: Mutex<Vec<Option<Pending>>> = Mutex::new(Vec::new());
 
-/// A running agent: its record, its kind, and the journaled event its
-/// handler is in (spec 8.5), 0 for none; then how many capability calls
-/// are under way in it. What their implementations do isn't journaled,
-/// clock reads, waits and calls alike: the outermost call's outcome is.
-/// Last, whether this is a task that the handler spawned.
-pub(crate) type Inside = (i64, i64, i64, usize, bool);
-
 thread_local! {
-    /// The running agents, innermost last.
-    pub static RUNNING: RefCell<Vec<Inside>> = const { RefCell::new(Vec::new()) };
     /// The model of this thread's last `ask` and the tokens it took, for
     /// its line in the agent's audit log (spec 8.6): `rt_ai` leaves it.
     pub static LAST_ASK: RefCell<Option<(kavach_runtime_core::agents::Asked, i64)>> = const { RefCell::new(None) };
-}
-
-/// The journal handle and name of the agent whose capability call runs
-/// now, while its implementation runs.
-pub(crate) fn call_running() -> Option<(i64, String)> {
-    let handle = RUNNING.with(|r| match r.borrow().last() {
-        Some((p, _, _, 1.., _)) => Some(slots(*p)[0] as i64),
-        _ => None,
-    })?;
-    let name = with_agent(handle as usize, |s| s.guard.settings.name.clone());
-    Some((handle, name))
-}
-
-/// The journal handle of the agent whose handler runs now, when no
-/// capability's implementation is running inside it.
-pub(crate) fn handler_running() -> Option<i64> {
-    RUNNING.with(|r| match r.borrow().last() {
-        Some((p, _, _, 0, _)) => Some(slots(*p)[0] as i64),
-        _ => None,
-    })
-}
-
-/// A capability call of the running agent starts, or has ended.
-fn in_call(change: impl FnOnce(usize) -> usize) {
-    RUNNING.with(|r| {
-        if let Some(top) = r.borrow_mut().last_mut() {
-            top.3 = change(top.3);
-        }
-    });
-}
-
-/// The journaled event the running handler is in, if any: its calls go
-/// to the journal under it, whichever task makes them.
-pub(crate) fn event() -> Option<i64> {
-    RUNNING
-        .with(|r| r.borrow().last().map(|(_, _, e, ..)| *e))
-        .filter(|e| *e != 0)
-}
-
-/// The running handler's event has begun: number `event`.
-pub(crate) fn set_event(event: i64) {
-    RUNNING.with(|r| {
-        if let Some(top) = r.borrow_mut().last_mut() {
-            top.2 = event;
-        }
-    });
 }
 
 /// The agent ops (operands owned). `code` is the result type.
@@ -137,17 +83,17 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         RtOp::AgentPush => {
             let handle = slots(a)[0] as usize;
             with_agent(handle, |s| s.guard.next_request());
-            RUNNING.with(|r| r.borrow_mut().push((a, b, 0, 0, false)));
+            crate::rt_inside::enter(a, b);
             0
         }
         RtOp::AgentPop => {
-            if let Some((p, ..)) = RUNNING.with(|r| r.borrow_mut().pop()) {
-                release(p);
+            if let Some(left) = RUNNING.with(|r| r.borrow_mut().pop()) {
+                release(left.agent);
             }
             0
         }
-        RtOp::AgentCurrent => match RUNNING.with(|r| r.borrow().last().copied()) {
-            Some((p, kind, ..)) if kind == a => {
+        RtOp::AgentCurrent => match top(|t| (t.agent, t.kind)) {
+            Some((p, kind)) if kind == a => {
                 retain(p);
                 p
             }
@@ -257,8 +203,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 return refused;
             }
             let handle = with_pending(a, |p, _| p.agent) as i64;
-            let name = with_agent(handle as usize, |s| s.guard.settings.name.clone());
-            let key = crate::rt_journal::call_key_of(handle, &name);
+            let key = crate::rt_inside::call_key(&name_of(handle));
             let step = with_pending(a, |p, s| s.guard.step(&mut p.check, key.as_deref()));
             match step {
                 Step::Done(refused) => {
@@ -436,34 +381,6 @@ fn start(description: &str, line: i32) -> Started {
         guard: Guard::new(settings, rules),
         calls,
         approvals,
-    }
-}
-
-/// A new task runs inside the agent that spawned it (spec 8.3): the
-/// running agent, with a reference for the task.
-/// Puts `agents` in place of this thread's running agents, giving those:
-/// tasks switching on one thread keep their own (`rt_coroutines.rs`).
-pub(crate) fn swap_agents(agents: Vec<Inside>) -> Vec<Inside> {
-    RUNNING.with(|r| std::mem::replace(&mut *r.borrow_mut(), agents))
-}
-
-pub(crate) fn inherited() -> Option<Inside> {
-    let (p, kind, event, calls, _) = RUNNING.with(|r| r.borrow().last().copied())?;
-    retain(p);
-    Some((p, kind, event, calls, true))
-}
-
-/// The task's thread starts inside `agent`.
-pub(crate) fn inherit(agent: Option<Inside>) {
-    if let Some(a) = agent {
-        RUNNING.with(|r| r.borrow_mut().push(a));
-    }
-}
-
-/// The task has ended: its agents are let go of.
-pub(crate) fn leave() {
-    while let Some((p, ..)) = RUNNING.with(|r| r.borrow_mut().pop()) {
-        release(p);
     }
 }
 
