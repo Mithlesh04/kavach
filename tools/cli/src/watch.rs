@@ -7,6 +7,7 @@
 //! stops it and runs it again, saying why. The files are looked at a few
 //! times a second, so no outside library is needed to watch them.
 
+use crate::arguments;
 use crate::watched::{Changes, Looker, home};
 use kavach_driver::Compiled;
 use std::path::{Path, PathBuf};
@@ -109,14 +110,21 @@ fn watched(args: &[String]) -> Vec<PathBuf> {
 /// changed functions; a change of more than function bodies runs it again
 /// from its start.
 pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
-    let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
-    let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
     kavach_runtime_core::reads::start(None);
     let sources = folders(&[path.to_string()]);
     let home = home(Some(path));
+    // Asked once: a program running hot may stop reading them.
+    let mut given: Option<Vec<String>> = None;
     loop {
         let program: &Compiled = match crate::project::startable(path) {
             Ok(c) => Box::leak(Box::new(c)),
+            Err(code) => return code,
+        };
+        let args = match given
+            .take()
+            .map_or_else(|| arguments::of(program, path, rest), Ok)
+        {
+            Ok(args) => given.insert(args),
             Err(code) => return code,
         };
         kavach_pipeline::give_shaders(program, false);
@@ -145,7 +153,7 @@ pub(crate) fn hot(path: &str, rest: &[&str]) -> ExitCode {
             load,
             restart: restart.clone(),
         };
-        let output = kavach_interp::run_hot(program, &args, reloader);
+        let output = kavach_interp::run_hot(program, args, reloader);
         done.store(true, Ordering::Release);
         let why = restart.lock().unwrap_or_else(|e| e.into_inner()).take();
         match why {

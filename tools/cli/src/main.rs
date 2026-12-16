@@ -5,6 +5,7 @@
 //! The `kavach` command (spec 10.5, 10.9).
 
 mod approvals;
+mod arguments;
 mod audit;
 mod audit_verify;
 mod board;
@@ -166,19 +167,15 @@ fn cli() -> ExitCode {
             ExitCode::from(2)
         }
         // As without `--native`: a `--` before the program's arguments is Kavach's.
-        ["run", "--native", path, rest @ ..] => {
-            native::native(path, rest.strip_prefix(&["--"]).unwrap_or(rest))
-        }
+        ["run", "--native", path, rest @ ..] => native::native(path, rest),
         ["run", "--hot", path, rest @ ..] => watch::hot(path, rest),
         ["run", "--dry-run", path, rest @ ..] => {
-            let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
-            let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
             // Nothing outside the program changes (spec 8.5): the last
             // guard, behind the interpreter's own.
             kavach_interp::forbid_changes();
-            run_program(path, |c| {
+            run_program(path, rest, |c, args| {
                 kavach_pipeline::give_shaders(c, false);
-                kavach_interp::run_dry_with_args(c, &args)
+                kavach_interp::run_dry_with_args(c, args)
             })
         }
         ["build", "--lib", path] => library::build_lib(path, None, &bind),
@@ -194,12 +191,9 @@ fn cli() -> ExitCode {
             if let Some(code) = board::run(path) {
                 return code;
             }
-            // `kavach run app.kav -- a b` and `kavach run app.kav a b` are the same.
-            let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
-            let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
-            run_program(path, |c| {
+            run_program(path, rest, |c, args| {
                 kavach_pipeline::give_shaders(c, false);
-                kavach_interp::run_live_with_args(c, &args)
+                kavach_interp::run_live_with_args(c, args)
             })
         }
         ["test", path, rest @ ..] => test_command::test(path, rest),
@@ -396,8 +390,16 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
 }
 
 /// Runs the program `path`, which needs a place to start (spec 10.5).
-fn run_program(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {
-    command(project::startable(path), run)
+fn run_program(
+    path: &str,
+    rest: &[&str],
+    run: impl FnOnce(&Compiled, &[String]) -> kavach_interp::Output,
+) -> ExitCode {
+    let ready = project::startable(path).and_then(|c| Ok((arguments::of(&c, path, rest)?, c)));
+    match ready {
+        Ok((args, compiled)) => finish(run(&compiled, &args)),
+        Err(code) => code,
+    }
 }
 
 /// Runs `program`, once it is checked.

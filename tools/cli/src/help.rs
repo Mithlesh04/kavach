@@ -17,7 +17,8 @@ usage:
   kavach run <file.kav> --fn <name>   run that function, which takes no arguments,
                             instead of main, and print what it gives (spec 10.9)
   kavach run --native <f>   compile it to machine code first (a growing subset)
-  kavach run --dry-run <f>  run it without executing capability calls (spec 8.5)
+  kavach run --dry-run <f>  run it and change nothing outside it: files are read for real,
+                            writes go to memory, other capability calls are simulated (spec 8.5)
   kavach run --record <journal> <f>   write down what it gets from outside: the clock,
                             random numbers, environment variables, files read (spec 10.18)
   kavach run --replay <journal> <f>   run it again with the answers the journal holds
@@ -103,7 +104,7 @@ pub(crate) fn wrong(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     };
     if NOT_BUILT.contains(&command) {
-        eprintln!("error: `kavach {command}` is not built yet (spec 10.5)");
+        not_built(command);
     } else if !commands().any(|c| c == command) {
         let closest = commands()
             .map(|c| (distance(command, c), c))
@@ -121,8 +122,13 @@ pub(crate) fn wrong(args: &[String]) -> ExitCode {
     ExitCode::from(2)
 }
 
+/// Says that `command`, which spec 10.5 lists, is not built yet.
+pub(crate) fn not_built(command: &str) {
+    eprintln!("error: `kavach {command}` is not built yet (spec 10.5)");
+}
+
 /// How many letters to add, remove or change to make `a` into `b`.
-fn distance(a: &str, b: &str) -> usize {
+pub(crate) fn distance(a: &str, b: &str) -> usize {
     let b: Vec<char> = b.chars().collect();
     let mut row: Vec<usize> = (0..=b.len()).collect();
     for (i, ca) in a.chars().enumerate() {

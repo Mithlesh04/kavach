@@ -4,7 +4,7 @@
 |---|---|
 | `kavach new my-app` | Create a project |
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
-| `kavach run --dry-run` | Run without executing capability calls: nothing outside the program changes (8.5) |
+| `kavach run --dry-run` | Run and change nothing outside the program: files are read for real, writes go to memory, and other capability calls are simulated (8.5) |
 | `kavach run --native` | Compile to machine code first, as `build` does, then run |
 | `kavach check [file]` | Only check the program for errors and warnings, without running it (13.6): the same errors `kavach run` stops on; `--format json` gives one JSON line per message |
 | `kavach run --record <journal>` / `kavach run --replay <journal>` | Run, writing down what the program gets from outside (the clock, random numbers, environment variables, files read); or run again with the answers the journal holds (10.18) |
@@ -43,7 +43,7 @@
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check`, `repl`, `edit` and `rename` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then they say they are not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `api check`, `repl`, `edit` and `rename` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `audit --panics`. Until then they say they are not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 
@@ -55,6 +55,17 @@ Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `
 $ kavach check src/orders.kav
 src/orders.kav: no errors
 ```
+
+**On `run`, Kavach's options come before the file, the program's arguments after it.** Only `--fn name` follows the file (10.9). `kavach run --native report.kav --limit 5` compiles `report.kav` to native code and gives it `--limit 5`. Python's command line works the same way. The program reads its arguments with `std.cli` (14.6).
+
+A program that doesn't use `std.cli`, in its own code or in a package's, reads no arguments. An argument after its file is then a mistake, such as an option of Kavach in the wrong place. It is an error with exit code 2, and nothing runs:
+
+```
+$ kavach run hello.kav --natvie
+error: nothing in hello.kav reads the argument `--natvie`: Kavach's own options come before the file: `kavach run --native …` (spec 10.5)
+```
+
+Arguments after `--` are always given to the program, and are never an error.
 
 `run` and `build` need a place to start: a `fn main`, or top-level statements (1.3). A file that only declares, such as one with only `test` blocks, is an error: `error: orders.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests`. So is a module of an application. (`kavach run file --fn name` needs none, 10.9.)
 

@@ -136,8 +136,10 @@ pub(crate) fn expand(args: Vec<String>) -> Result<Vec<String>, ExitCode> {
         return Err(crate::problem(&why));
     }
     let main = entry.to_string_lossy().to_string();
-    // Everything after `--` belongs to the program.
-    if let Some(i) = rest.iter().position(|a| a == "--") {
+    // Everything after `--` belongs to the program (`arguments::of`).
+    if command != "run"
+        && let Some(i) = rest.iter().position(|a| a == "--")
+    {
         rest.remove(i);
     }
     let mut out = vec![command.to_string()];
@@ -215,7 +217,10 @@ pub(crate) fn workspace(args: &[String], given: &[String]) -> Option<ExitCode> {
         Ok(m) if !m.is_empty() => m,
         Ok(_) => return None,
         Err(e) => {
-            eprintln!("error: {e}");
+            match args.iter().any(|a| a == "json") {
+                true => print!("{}", kavach_ai::unchecked_json(&e)),
+                false => eprintln!("error: {e}"),
+            }
             return Some(ExitCode::from(1));
         }
     };

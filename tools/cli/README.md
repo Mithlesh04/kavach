@@ -39,6 +39,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/library.rs` | `kavach build --lib`: a shared library and its C header (spec 10.10) |
 | `src/env.rs` | `.env` files and `--env-file`, `--env NAME=value`, `--no-env-file` for `run`, `test` and `build` (spec 10.13) |
 | `src/context.rs` | `kavach query` and `kavach context`, from the program's index |
+| `src/arguments.rs` | What follows the file on `kavach run`: the program's arguments, refused when nothing in it reads them (spec 10.5) |
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |
 | `src/deps.rs` | `kavach add` and `kavach update` (spec 10.12); dependencies are fetched before a compile by `kavach_pipeline::check_file` |
 | `src/fix.rs` | `kavach fix`: the fixes with one right answer, applied to the files and folders given, or to every file of the project and its workspace members, with how many each file got |
@@ -72,7 +73,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms, and a `main` of very many waits for tasks builds with Cranelift |
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
-| `tests/project.rs` | `kavach new` and commands without a file inside a project |
+| `tests/project.rs` | `kavach new`, commands without a file inside a project, and arguments no program reads |
 | `tests/first_project.rs` | What a newcomer meets: commands in a library, at a workspace's root and below it, and what each message names |
 | `tests/one_module.rs` | A module's file given to a command: the command works on it as part of its project (spec 10.5) |
 | `tests/which_tests.rs` | Which tests `kavach test` runs: a project's, its stories in `tests/` too, a module's, a story's, a workspace's (spec 11.8, 11.9) |

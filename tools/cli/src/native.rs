@@ -295,11 +295,14 @@ pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
             Ok((p, c)) => (c, p),
             Err(code) => return code,
         };
+    let args = match crate::arguments::of(&compiled, path, args) {
+        Ok(args) => args,
+        Err(code) => return code,
+    };
     if let Err(e) = load_c_files(&program) {
         eprintln!("error: {e}");
         return ExitCode::from(3);
     }
-    let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
     // A child of `kavach run --hot --native` (spec 10.5).
     if let Some(file) = crate::hot_native::child() {
         return crate::hot_native::run(path, compiled, program, &args, c_needs, file);

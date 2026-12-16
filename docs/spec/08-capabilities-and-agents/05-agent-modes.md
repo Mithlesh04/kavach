@@ -109,7 +109,7 @@ An agent without a `mode` runs in `Enforce` mode: its limits and approvals alway
 
 The settings are worked out when the program is compiled, with paths relative to the folder of `kavach.toml`. So an executable made by `kavach build` keeps the mode, audit log and state file it was built with.
 
-Separately, `kavach run --dry-run` runs any program **without executing capability calls**. Each call is checked against limits, logged, and answered with a simulated result. Use it to test agents safely.
+Separately, `kavach run --dry-run` runs any program **and changes nothing outside it**. Each call of a capability is checked against limits, logged, and answered with a simulated result; only files, and the program's variables and arguments, are read for real (below). Use it to test agents safely.
 
 A simulated result is a value of the method's return type, generated like a test input (11.3) from a fixed seed, so every dry run of a program gives the same results. `ask<T>` is answered the same way, with a value of `T`, so no model is called and nothing costs. Each simulated call is printed to the error output:
 

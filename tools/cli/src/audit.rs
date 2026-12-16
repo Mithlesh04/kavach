@@ -74,6 +74,10 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
             eprintln!("error: give a file (`kavach audit app.kav`) or run it inside a project");
             return ExitCode::from(2);
         }
+        ["--panics", ..] => {
+            crate::help::not_built("audit --panics");
+            return ExitCode::from(2);
+        }
         _ => {
             eprintln!("error: usage: kavach audit [--fail-on-unsafe] [--format json] [file.kav]");
             return ExitCode::from(2);

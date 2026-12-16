@@ -446,3 +446,46 @@ fn a_bare_file_name_finds_the_projects_settings() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// What follows the file is the program's (spec 10.5). When the program
+/// reads no arguments, one there is refused and nothing runs: a misspelt
+/// `--native` isn't ignored without a word.
+#[test]
+fn an_argument_nobody_reads_is_refused() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-arguments-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("hi.kav"), "fn main() {\n    print(\"ran\")\n}\n").unwrap();
+    let reads = "use std.cli\n\nfn main() {\n    print(cli.args())\n}\n";
+    std::fs::write(dir.join("reads.kav"), reads).unwrap();
+    let run = |args: &[&str]| {
+        let out = kavach(&dir, args);
+        let said = |b: &[u8]| String::from_utf8_lossy(b).to_string();
+        (out.status.code(), said(&out.stdout), said(&out.stderr))
+    };
+    for args in [
+        ["run", "hi.kav", "--natvie"].as_slice(),
+        &["run", "hi.kav", "--native"],
+        &["run", "--dry-run", "hi.kav", "--native"],
+        &["run", "--hot", "hi.kav", "--native"],
+    ] {
+        let (code, out, err) = run(args);
+        assert_eq!((code, out.as_str()), (Some(2), ""), "{args:?}: {err}");
+        assert!(err.contains("`kavach run --native …`"), "{args:?}: {err}");
+    }
+    let (code, _, err) = run(&["run", "hi.kav", "notes.txt"]);
+    assert_eq!(code, Some(2), "{err}");
+    assert!(err.contains("the argument `notes.txt`"), "{err}");
+    // After `--` they are the program's, whatever it does with them.
+    assert_eq!(run(&["run", "hi.kav", "--", "--natvie"]).1, "ran\n");
+    assert_eq!(run(&["run", "reads.kav", "--natvie"]).1, "[\"--natvie\"]\n");
+    assert_eq!(run(&["run", "reads.kav", "--", "a"]).1, "[\"a\"]\n");
+    // Commands spec 10.5 lists and that aren't built say so.
+    let (code, _, err) = run(&["audit", "--panics"]);
+    assert_eq!(code, Some(2), "{err}");
+    assert!(
+        err.contains("`kavach audit --panics` is not built yet"),
+        "{err}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
