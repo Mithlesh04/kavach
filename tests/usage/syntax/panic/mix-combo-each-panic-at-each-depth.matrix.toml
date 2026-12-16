@@ -86,7 +86,7 @@ fn risky(n: Int) -> Int {
 name = "a shift past the width"
 type = "Int"
 arg = "64"
-msg = "a shift must be less than Int's 64 bits"
+msg = "integer overflow: 1 << 64 doesn't fit in Int"
 helper = '''
 fn risky(n: Int) -> Int {
     1 << n
