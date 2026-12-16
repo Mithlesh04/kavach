@@ -8,6 +8,6 @@
 | n/a | forms, layout, inputs, types, nest, chain, places, stages | | one form, a codec alone; a picture's fields are read in `basic`; no value written in the code breaks its contracts |
 | [mix-pictures-in-a-match](mix-pictures-in-a-match.kav) | mix | positive, known bug | each packet's result matched, a bad one counted |
 | [edges-a-packet-before-any-key](edges-a-packet-before-any-key.kav) | edges | positive, known bug | a packet that isn't a key, first, gives no pictures |
-| [misuse-decode-needs-window](misuse-decode-needs-window.kav) | misuse | negative, known bug | a `pub` function without `uses Window` |
+| [misuse-decode-needs-window](misuse-decode-needs-window.kav) | misuse | negative | a `pub` function without `uses Window` |
 | [fails-bytes-that-are-not-a-packet](fails-bytes-that-are-not-a-packet.kav) | fails | failure, known bug | bytes that aren't H.264 are `BadVideo` |
 | [recipes-seek-back-to-the-start](recipes-seek-back-to-the-start.kav) | recipes | positive, known bug | `finish` dropped, then decoded again from the key packet |

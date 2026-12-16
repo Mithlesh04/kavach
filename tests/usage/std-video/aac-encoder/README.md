@@ -10,8 +10,8 @@
 | n/a | types, nest, chain, places | | its packets are the encoder's `Packet` (see `encoder`), its one chain, `encode` then `finish`, is `basic`, and the spec's `clip_sound` is `recipes` |
 | [mix-packet-times-in-a-loop](mix-packet-times-in-a-loop.kav) | mix | positive, known bug | each packet's time in milliseconds, in a `for` loop |
 | [edges-exactly-one-packet](edges-exactly-one-packet.kav) | edges | positive, known bug | 1,024 frames: one packet, nothing left for `finish` |
-| [misuse-rate-is-whole](misuse-rate-is-whole.kav) | misuse | negative, known bug | a `Float` rate |
-| [fails-rate-worked-out](fails-rate-worked-out.kav) | fails | failure, known bug | 22,050 a second breaks the `require` |
+| [misuse-rate-is-whole](misuse-rate-is-whole.kav) | misuse | negative | a `Float` rate |
+| [fails-rate-worked-out](fails-rate-worked-out.kav) | fails | failure | 22,050 a second breaks the `require` |
 | [fails-sound-of-another-rate](fails-sound-of-another-rate.kav) | fails | failure, known bug | a sound at 44,100 to an encoder at 48,000 |
-| [stages-a-known-rate](stages-a-known-rate.kav) | stages | negative, known bug | 32,000 written in the code is a compile error |
+| [stages-a-known-rate](stages-a-known-rate.kav) | stages | negative | 32,000 written in the code is a compile error |
 | [recipes-clip-sound](recipes-clip-sound.kav) | recipes | positive, known bug | the spec's `clip_sound` on two seconds of stereo |

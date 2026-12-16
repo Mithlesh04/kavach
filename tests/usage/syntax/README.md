@@ -75,7 +75,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `spawn` | [spawn/](spawn/README.md) | 54 + 5 matrices | `spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. |
 | `spawn process` | [spawn-process/](spawn-process/README.md) | 53 | `spawn process f(args)` runs a call of a function in an operating-system process of its own. |
 | `template` | [template/](template/README.md) | 52 | Text in backticks is a **template**: any expression inside `{…}` is filled in, shown as `print` shows it, and the escapes `\n`, `\r`,… |
-| `test` | [test/](test/README.md) | 26 + 1 matrix | `test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. |
+| `test` | [test/](test/README.md) | 62 + 1 matrix | `test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. |
 | `timeout` | [timeout/](timeout/README.md) | 76 + 4 matrices | `.timeout(d)` gives any call, and the waits `task.wait()`, `receive.take()` and `send.put(v)`, a time limit `d`, a `Duration`. |
 | `try` | [try/](try/README.md) | 66 + 1 matrix | `try call` gives the call's value, or passes its error on to the caller. |
 | `tuple-assignment` | [tuple-assignment/](tuple-assignment/README.md) | 31 + 1 matrix | One `=` sets several places, written as a tuple on each side: `(a, b) = (b, a)`. |

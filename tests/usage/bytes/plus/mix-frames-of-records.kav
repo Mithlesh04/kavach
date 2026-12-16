@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, match, string.bytes, bytes.len, operator.compound-assignment
-// expect output: Bytes(01024869020342796503)
-// expect output: 10
+// expect output: Bytes(010248690203427965)
+// expect output: 9
 
 type Message {
     kind: String

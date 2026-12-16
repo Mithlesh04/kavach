@@ -1,6 +1,6 @@
 # std.fs.lines
 
-`fs.lines(path) -> Stream<String> ! FsError` gives a file's lines as a `for` loop goes, without their line ending (`\n` or `\r\n`). The stream has a list's reading methods ([2.22](../../../../docs/spec/02-types/22-streams.md)). It needs `Fs.read` ([spec 14.3](../../../../docs/spec/14-standard-library/03-fs.md)). Streams are not built yet (2.22): the cases that use a stream's methods or the `Stream` type say `Known-bug: not built (spec 2.22)`.
+`fs.lines(path) -> Stream<String> ! FsError` gives a file's lines as a `for` loop goes, without their line ending (`\n` or `\r\n`). The stream has a list's reading methods ([2.22](../../../../docs/spec/02-types/22-streams.md)). It needs `Fs.read` ([spec 14.3](../../../../docs/spec/14-standard-library/03-fs.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

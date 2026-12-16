@@ -35,7 +35,7 @@
 | [fails-audit-records-a-panic](fails-audit-records-a-panic.kav) | fails | failure | a handler's panic gets its line in the audit log |
 | [stages-suggest-mode-asks-for-every-call](stages-suggest-mode-asks-for-every-call.kav) | stages | positive | under `kavach test`, `Suggest` mode takes a scripted approval for every call |
 | [stages-dry-run-checks-limits](stages-dry-run-checks-limits.kav) | stages | positive | `kavach run --dry-run` runs no call, but still refuses one past its limit |
-| [stages-test-tries-a-refused-approval](stages-test-tries-a-refused-approval.kav) | stages | failure, known bug | `kavach test` tries each approval as refused, so a handler that panics then fails the test (11.6) |
+| [stages-test-tries-a-refused-approval](stages-test-tries-a-refused-approval.kav) | stages | failure | `kavach test` tries each approval as refused, so a handler that panics then fails the test (11.6) |
 | [misuse-start-with-a-wrong-implementation](misuse-start-with-a-wrong-implementation.kav) | misuse | negative | `start` given a value that doesn't implement the capability |
 | [misuse-approvals-in-can](misuse-approvals-in-can.kav) | misuse | negative | `Approvals` in an agent's `can` |
 

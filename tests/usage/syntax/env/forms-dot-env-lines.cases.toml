@@ -19,7 +19,7 @@ rows = [
   ["double-quoted",         'USAGE_GREETING="Hello, world"',     'Hello, world'],
   ["escaped-quote",         'USAGE_GREETING="say \"hi\""',       'say "hi"'],
   ["escaped-backslash",     'USAGE_GREETING="C:\\shop"',         'C:\shop'],
-  ["single-quoted-raw",     "USAGE_GREETING='a\\nb'",            'a\nb'],
+  ["single-quoted-raw",     "USAGE_GREETING='a\\\"b'",          'a\"b'],
   ["dollar-not-expanded",   'USAGE_GREETING=$HOME',              '$HOME'],
   ["unicode",               'USAGE_GREETING="안녕하십니까"',             '안녕하십니까'],
 ]

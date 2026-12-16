@@ -1,6 +1,6 @@
 # std.fs.chunks
 
-`fs.chunks(path, size) -> Stream<Bytes> ! FsError` gives a file's bytes in pieces of `size`, the last maybe shorter, as a `for` loop goes. The stream has a list's reading methods ([2.22](../../../../docs/spec/02-types/22-streams.md)). It needs `Fs.read` ([spec 14.3](../../../../docs/spec/14-standard-library/03-fs.md)). Streams are not built yet (2.22): the cases that use a stream's methods or the `Stream` type say `Known-bug: not built (spec 2.22)`.
+`fs.chunks(path, size) -> Stream<Bytes> ! FsError` gives a file's bytes in pieces of `size`, the last maybe shorter, as a `for` loop goes. The stream has a list's reading methods ([2.22](../../../../docs/spec/02-types/22-streams.md)). It needs `Fs.read` ([spec 14.3](../../../../docs/spec/14-standard-library/03-fs.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

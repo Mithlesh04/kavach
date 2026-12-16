@@ -82,7 +82,7 @@ fn cell(text: String, width: Int = 6, fill: Char = ' ') -> String {
 }
 
 ''', '''
-    print(cell("id") + "|" + cell("total", fill: '.') + "|" + cell("x", width: 3))''', "id    |total.|x  |"],
+    print(cell("id") + "|" + cell("total", fill: '.') + "|" + cell("x", width: 3) + "|")''', "id    |total.|x  |"],
   ["fail-and-catch", "runs after checks that fail with an error, which catch turns into text", '''
 type NameError = Empty | TooWide(width: Int)
 

@@ -37,11 +37,11 @@ mice: one'''],
     print(["anna", "liam"].map(n => n[0]))''', "['a', 'l']"],
   ["dict-keyed-by-first-letter", "Names are grouped in a dict keyed by the text of their first character.", "", '''
     let groups: {String: [String]} = {:}
-    for name in ["anna", "liam", "omar"] {
+    for name in ["anna", "liam", "alex"] {
         const key = `{name[0]}`
         groups[key] = (groups[key] ?? []) + [name]
     }
-    print(groups)''', '{"a": ["anna", "omar"], "l": ["liam"]}'],
+    print(groups)''', '{"a": ["anna", "alex"], "l": ["liam"]}'],
   ["while-loop-scan", "A while loop reads characters by index until it reaches a digit.", "", '''
     const code = "ab12"
     let i = 0

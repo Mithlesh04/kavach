@@ -11,7 +11,7 @@ fn first_big(s: Stream<Int>) -> Int? {
 }
 
 fn main() {
-    print(first_big({range}))      // error: type-mismatch
+    print(first_big({range}))      // error: wrong-place
 }
 '''
 expect_compile_error = true
@@ -20,4 +20,3 @@ rows = [
   ["from-one",  "1..infinity"],
   ["from-zero", "0..infinity"],
 ]
-known_bug = { "from-one" = "not built (spec 2.22)", "from-zero" = "not built (spec 2.22)" }

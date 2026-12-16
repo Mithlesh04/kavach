@@ -1,13 +1,13 @@
 // Item: task.wait
 // Category: mix
-// About: A Task returned from the function that spawned it is cancelled when that function returns, so a wait on it in the caller fails with "the task was cancelled".
+// About: A Task returned from the function that spawned it is cancelled when that function returns, so a wait on it in the caller fails with "the task was cancelled" and why.
 // Spec: 9.2, 9.6, 3.1
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: spawn, catch, fn, std.time.sleep_ms
 // Needs: clock
-// expect output: the task was cancelled
+// expect output: the task was cancelled: the function or lambda that spawned it returned first
 // expect output: 0
 
 use std.time

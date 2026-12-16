@@ -15,8 +15,3 @@ fn main() {
 '''
 expect_output = ["{shown}"]
 rows_from = "values"
-
-[known_bug]
-"Int<bits: 128>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"UInt64" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"UInt<bits: 256>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
