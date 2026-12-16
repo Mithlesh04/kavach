@@ -1,0 +1,56 @@
+// Rule: A `Drop` value worked out before another field or argument, as it is written first, lives as long as the record or the call that takes it.
+// Spec: 6.1, 3.10
+// expect output: name
+// expect output: guard 1
+// expect output: size
+// expect output: kept: guard 1
+// expect output: drop 1
+// expect output: guard 2
+// expect output: name
+// expect output: drop 2
+// expect output: called: a, guard 2
+// expect output: end
+
+type Guard: Drop {
+    n: Int
+
+    fn drop(self) {
+        print(`drop {self.n}`)
+    }
+}
+
+type Part {
+    name: String
+    guard: Guard
+    size: Int
+}
+
+fn guard(n: Int) -> Guard {
+    print(`guard {n}`)
+    Guard(n: n)
+}
+
+fn name() -> String {
+    print("name")
+    "a"
+}
+
+fn size() -> Int {
+    print("size")
+    3
+}
+
+fn called(name: String, guard: Guard) -> String {
+    `called: {name}, guard {guard.n}`
+}
+
+fn keep() {
+    const p = Part(name: name(), guard: guard(1), size: size())
+    print(`kept: guard {p.guard.n}`)
+}
+
+fn main() {
+    keep()
+    print(called(guard: guard(2), name: name()))
+    print("end")
+}

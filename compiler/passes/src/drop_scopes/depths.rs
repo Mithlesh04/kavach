@@ -2,37 +2,43 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Where the value a call that can fail gave (a `LetResult`'s) ends. The
-//! compiler may wrap the call in blocks of its own and read the value
-//! after them, so the value ends with the innermost block that holds
-//! every mention of it, past those wrappers.
+//! Where a variable's value ends. The compiler may wrap a call that can
+//! fail, or arguments worked out in order, in blocks of its own and read
+//! the value after them (`Part(name: f(), from: open())` reads `from` after
+//! the block that is `name`'s value), so the value ends with the innermost
+//! block that holds every mention of it, past those wrappers.
 
 use kavach_kir::ir::*;
 use kavach_kir::walk::{Part, parts, stmt_parts};
 use std::collections::HashMap;
 
-/// For each value a call that can fail in `body` gave, how deep the
+/// For each variable of `body` that `holds` a value to end, how deep the
 /// innermost block that holds every mention of it is: the function's
 /// body is 1, and so on, as `Pass` numbers its `scopes`.
-pub(super) fn of(body: &mut Block) -> HashMap<Local, usize> {
-    let mut found = Depths::default();
+pub(super) fn of(body: &mut Block, holds: &dyn Fn(Local) -> bool) -> HashMap<Local, usize> {
+    let mut found = Depths {
+        path: Vec::new(),
+        next: 0,
+        common: HashMap::new(),
+        holds,
+    };
     found.block(body);
     (found.common.into_iter())
         .map(|(l, blocks)| (l, blocks.len()))
         .collect()
 }
 
-/// Where each value a call that can fail gave is mentioned: for each,
-/// the blocks around every mention of it, outermost first (each block
-/// numbered as met), cut to the ones all mentions share.
-#[derive(Default)]
-struct Depths {
+/// Where each variable is mentioned: for each, the blocks around every
+/// mention of it, outermost first (each block numbered as met), cut to
+/// the ones all mentions share.
+struct Depths<'h> {
     path: Vec<u32>,
     next: u32,
     common: HashMap<Local, Vec<u32>>,
+    holds: &'h dyn Fn(Local) -> bool,
 }
 
-impl Depths {
+impl Depths<'_> {
     fn mention(&mut self, l: Local) {
         let Some(shared) = self.common.get_mut(&l) else {
             return;
@@ -47,10 +53,13 @@ impl Depths {
         self.path.push(self.next);
         for s in &mut b.stmts {
             match s {
-                Stmt::LetResult { value, .. } if !self.common.contains_key(value) => {
-                    self.common.insert(*value, self.path.clone());
+                Stmt::LetResult { value, .. } | Stmt::Let(value, _) if (self.holds)(*value) => {
+                    if self.common.contains_key(value) {
+                        self.mention(*value);
+                    } else {
+                        self.common.insert(*value, self.path.clone());
+                    }
                 }
-                Stmt::LetResult { value, .. } => self.mention(*value),
                 Stmt::ForEach { list, .. } => self.mention(*list),
                 _ => {}
             }

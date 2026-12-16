@@ -94,7 +94,7 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
     });
     let mut pass = Pass {
         holders,
-        depths: depths::of(&mut f.body),
+        depths: depths::of(&mut f.body, &|l| holders.contains(&f.locals[l as usize])),
         named,
         locals: std::mem::take(&mut f.locals),
         scopes: vec![params],
@@ -110,7 +110,7 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
 
 struct Pass<'h> {
     holders: &'h HashSet<Type>,
-    /// For each value a call that can fail gave, the `scopes` index of
+    /// For each variable that holds a `Drop` value, the `scopes` index of
     /// the innermost block that holds every mention of it.
     depths: HashMap<Local, usize>,
     /// The locals an expression mentions. A `for` loop's list that none
@@ -152,6 +152,22 @@ fn run() -> Stmt {
 impl Pass<'_> {
     fn holds(&self, l: Local) -> bool {
         self.holders.contains(&self.locals[l as usize])
+    }
+
+    /// Variable `l` was given its value here. The compiler may wrap what
+    /// gives it in blocks of its own (a `.timeout`, an `inout` call's
+    /// check, arguments worked out in order) and read it after them. So
+    /// its value ends with the innermost block that holds every mention of
+    /// it, at most the source block that holds it; inside a loop, by the
+    /// end of the round at the latest, not when the next round overwrites
+    /// it.
+    fn held(&mut self, l: Local) {
+        if self.holds(l) {
+            let round = self.loops.last().copied().unwrap_or(1);
+            let held = self.depths.get(&l).copied().unwrap_or(1);
+            let at = round.max(held).min(self.scopes.len() - 1);
+            self.scopes[at].push(l);
+        }
     }
 
     /// Whether `s` can leave a `drop` waiting: it handles a value that is
@@ -260,9 +276,7 @@ impl Pass<'_> {
             Stmt::Let(l, mut e) => {
                 self.expr(&mut e);
                 out.push(Stmt::Let(l, e));
-                if self.holds(l) {
-                    self.scopes.last_mut().expect("a block").push(l);
-                }
+                self.held(l);
             }
             Stmt::Return(e) => {
                 let e = e.map(|mut e| {
@@ -308,12 +322,6 @@ impl Pass<'_> {
                     line,
                 }));
             }
-            // A call that can fail: the compiler may wrap it in blocks of
-            // its own (a `.timeout`, an `inout` call's check) and read its
-            // value after them. So its value ends with the innermost block
-            // that holds every mention of it, at most the source block that
-            // holds it; inside a loop, by the end of the round at the
-            // latest, not when the next round overwrites it.
             Stmt::LetResult {
                 value,
                 error,
@@ -321,12 +329,7 @@ impl Pass<'_> {
             } => {
                 self.expr(&mut call);
                 out.push(Stmt::LetResult { value, error, call });
-                if self.holds(value) {
-                    let round = self.loops.last().copied().unwrap_or(1);
-                    let held = self.depths.get(&value).copied().unwrap_or(1);
-                    let at = round.max(held).min(self.scopes.len() - 1);
-                    self.scopes[at].push(value);
-                }
+                self.held(value);
             }
             Stmt::Break | Stmt::Continue => {
                 if let Some(&depth) = self.loops.last() {

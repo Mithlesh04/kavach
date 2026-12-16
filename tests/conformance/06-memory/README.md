@@ -158,3 +158,4 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 | 6.3 | [arena-built-record-cannot-escape.kav](arena-built-record-cannot-escape.kav) | A record built inside an arena can't be stored outside it, even from literals. | compile error |
 | 6.3 | [arena-call-result-cannot-escape.kav](arena-call-result-cannot-escape.kav) | What a call gives inside an arena can't be stored outside it, even when the call uses nothing of the arena. | compile error |
 | 6.2 | [update-with-inside-its-own-update-panics.kav](update-with-inside-its-own-update-panics.kav) | An `update_with` of a `Shared` inside its own `update_with` panics, as `update` does. | panic |
+| 6.1, 3.10 | [a-drop-value-given-out-of-order-lives-in-its-record.kav](a-drop-value-given-out-of-order-lives-in-its-record.kav) | A `Drop` value worked out before another field or argument, as it is written first, lives as long as the record or the call that takes it. | runs |
