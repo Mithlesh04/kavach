@@ -42,6 +42,7 @@ rows = [
   ["a-field-in-a-list",          "a fraction in the second item of a list",         '`\{"orderId": 1, "allLines": [\{"unitPrice": 5}, \{"unitPrice": 2.5}]}`',   'at "allLines[1].unitPrice"'],
   ["a-missing-nested-field",     "a nested object without its field",               '`\{"orderId": 1, "firstLine": \{}}`',                                       'at "firstLine"'],
   ["the-fields-own-name",        "data with the field's own name, which is another name", '`\{"order_id": 1}`',                                                   'at ""'],
+  ["an-optional-fields-own-name", "data with an optional field's own name, which is a mistake even there", '`\{"orderId": 1, "first_line": \{"unitPrice": 5}}`',                       'at ""'],
   ["two-problems",               "two wrong fields, each at its name",              '`\{"orderId": "a", "allLines": 3}`',                                        "at \"orderId\"\nat \"allLines\""],
   ["a-name-given-twice",         "one JSON name twice in the data",                 '`\{"orderId": 1, "orderId": 2}`',                                           "twice: orderId"],
 ]

@@ -35,5 +35,6 @@ columns = ["name", "what", "json", "head", "first", "second", "fixed", "values"]
 rows = [
   ["as-a-camel-name", "A field json camel names and one named with `as`", "userId", " json camel", "user_id: Int", 'owner: Int as "userId"', 'owner: Int as "ownerId"', "user_id: 1, owner: 2"],
   ["two-camel-names", "Two fields that differ only in how many `_` they have", "userId", " json camel", "user_id: Int", "user__id: Int", 'user__id: Int as "secondUserId"', "user_id: 1, user__id: 2"],
+  ["a-second-name", "A field's second name and another field's own", "order_id", "", 'user_id: Int as "userId" | "order_id"', 'order_id: Int', 'order_id: Int as "orderId"', "user_id: 1, order_id: 2"],
   ["as-with-a-default", "Two fields named with `as`, one with a default", "id", "", 'user_id: Int as "id"', 'order_id: Int as "id" = 0', 'order_id: Int as "orderId" = 0', "user_id: 1"],
 ]

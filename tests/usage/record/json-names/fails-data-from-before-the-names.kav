@@ -1,13 +1,14 @@
 // Item: record.json_names
 // Category: fails
-// About: Data written before a type got its JSON names has the fields' own names, which are skipped without a word; with JsonUnknown.Refuse each is a problem.
+// About: Data written before a type got its JSON names has a field's own name, which is a problem; JsonUnknown.Ignore skips it, and a second name reads it.
 // Spec: 2.12
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.json.decode, catch, match, for, return
+// Uses: std.json.decode, try, match
+// expect output: problems: 1
 // expect output: User(user_id: 7, home_city: none)
-// expect output: refused: home_city
+// expect output: Member(user_id: 7, home_city: "Paris")
 
 use std.json
 
@@ -16,19 +17,18 @@ type User json camel {
     home_city?: String
 }
 
+type Member json camel {
+    user_id: Int
+    home_city?: String as "homeCity" | "home_city"
+}
+
 fn main() ! JsonError {
     const old = `\{"userId": 7, "home_city": "Paris"}`
-    print(try json.decode<User>(old))
-    const user = json.decode<User>(old, unknown: JsonUnknown.Refuse) catch e => {
-        match e {
-            JsonError.Invalid(problems) => {
-                for p in problems {
-                    print(`refused: {p.path}`)
-                }
-            }
-            _ => print(e)
-        }
-        return
+    match json.decode<User>(old) {
+        ok(user) => print(user)
+        err(JsonError.Invalid(problems)) => print(`problems: {problems.len()}`)
+        err(e) => print(e)
     }
-    print(user)
+    print(try json.decode<User>(old, unknown: JsonUnknown.Ignore))
+    print(try json.decode<Member>(old))
 }

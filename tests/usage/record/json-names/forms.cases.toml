@@ -37,6 +37,10 @@ rows = [
     user_id: Int
     nick: String? as "nickName"
 }''', "User", 'User(user_id: 7, nick: "leo")', '{"user_id":7,"nickName":"leo"}'],
+  ["as-with-two-names", "with `as` and two names, the first for writing", '''type User {
+    user_id: Int as "userId" | "user_id"
+    city: String
+}''', "User", 'User(user_id: 7, city: "Lisbon")', '{"userId":7,"city":"Lisbon"}'],
   ["json-camel", "with `json camel` for every field", '''type User json camel {
     user_id: Int
     home_city: String
