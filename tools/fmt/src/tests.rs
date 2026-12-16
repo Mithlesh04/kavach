@@ -33,6 +33,11 @@ const CASES: &[(&str, &str)] = &[
         "fn a() {\n\tif b {\n\t\tx()\n\t}\n}\n",
         "fn a() {\n    if b {\n        x()\n    }\n}\n",
     ),
+    // A field's JSON names (spec 2.12) over lines: one more level.
+    (
+        "type User {\nid: Int as \"userId\" |\n\"user_id\" = 0\nage: Int\n}\n",
+        "type User {\n    id: Int as \"userId\" |\n        \"user_id\" = 0\n    age: Int\n}\n",
+    ),
     // A `provide` block (spec 3.12) indents as any block.
     (
         "fn a() {\nprovide Theme = dark {\nrender()\n}\n}\n",

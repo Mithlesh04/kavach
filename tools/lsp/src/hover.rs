@@ -240,4 +240,18 @@ mod tests {
             "{value}"
         );
     }
+
+    /// A hover shows a field's JSON names (spec 2.12): a declared type as
+    /// it is written, and a type made from it.
+    #[test]
+    fn a_hover_shows_every_json_name() {
+        let text = "type User {\n    user_id: Int as \"userId\" | \"user_id\"\n    age: Int\n}\n\nfn main() {\n    const u = User(user_id: 1, age: 2).only(user_id)\n    print(u)\n}\n";
+        let c = kavach_driver::compile(text, "hover.kav", Default::default());
+        for at in [(6, 15), (7, 10)] {
+            let at = json!({"line": at.0, "character": at.1});
+            let hover = super::hover(&c, "hover.kav", text, &at);
+            let value = hover["contents"]["value"].as_str().unwrap();
+            assert!(value.contains("as \"userId\" | \"user_id\""), "{value}");
+        }
+    }
 }

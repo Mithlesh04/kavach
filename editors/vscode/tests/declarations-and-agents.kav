@@ -28,6 +28,11 @@ type Event json camel {
     kind: String as "type" = "paid"
 //               ^^ keyword.other.kavach
 //                  ^^^^^^ string.quoted.double.kavach
+    user_id: Int as "userId" | "user_id"
+//               ^^ keyword.other.kavach
+//                  ^^^^^^^^ string.quoted.double.kavach
+//                           ^ keyword.operator.kavach
+//                             ^^^^^^^^^ string.quoted.double.kavach
 }
 
 const camel = json.parse(text)
