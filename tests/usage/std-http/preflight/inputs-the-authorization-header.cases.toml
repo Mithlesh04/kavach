@@ -1,0 +1,28 @@
+schema = 1
+item = "std.http.preflight"
+category = "inputs"
+about = "A page that wants to send an authorization header: with {say}, the preflight allows `{out}`."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const cors = Cors({cors})
+    const asked = Request(method: "OPTIONS", path: "/orders", headers: [
+        Header(name: "origin", value: "https://app.example.com"),
+        Header(name: "access-control-request-method", value: "GET"),
+        Header(name: "access-control-request-headers", value: "authorization"),
+    ], body: Bytes([]))
+    const answer = http.preflight(asked, cors) ?? http.text(500, "no preflight")
+    print(answer.header("access-control-allow-origin") ?? "none", answer.header("access-control-allow-credentials") ?? "none", answer.header("access-control-allow-headers") ?? "none")
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "cors", "out"]
+rows = [
+  ["listed-for-one-site",  "the header listed for one site",                'origins: ["https://app.example.com"], headers: ["authorization"]', "https://app.example.com none authorization"],
+  ["listed-for-any-site",  "the header listed for any origin",              'origins: ["*"], headers: ["authorization"]', "* none authorization"],
+  ["with-credentials-too", "the header listed and credentials for cookies", 'origins: ["https://app.example.com"], headers: ["authorization"], credentials: true', "https://app.example.com true authorization"],
+]

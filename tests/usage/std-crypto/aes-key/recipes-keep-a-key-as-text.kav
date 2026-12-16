@@ -1,0 +1,34 @@
+// Item: std.crypto.aes_key
+// Category: recipes
+// About: A new key is written as base64 text for a settings file, on purpose and with reveal, and read back later to open what it sealed.
+// Spec: 14.19, 14.20, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, std.base64.decode, std.crypto.encrypt, std.crypto.decrypt, secret, reveal, try
+// expect output: a setting of 44 letters
+// expect output: table 4, soda
+
+use std.base64
+use std.crypto
+
+fn new_setting() -> secret String {
+    base64.encode(reveal(crypto.aes_key()))
+}
+
+fn seal(secret setting: String, text: String) -> Bytes ! Error {
+    const key = try base64.decode(reveal(setting))
+    try crypto.encrypt(key, text.bytes())
+}
+
+fn open(secret setting: String, sealed: Bytes) -> String ! Error {
+    const key = try base64.decode(reveal(setting))
+    (try crypto.decrypt(key, sealed)).text() ?? ""
+}
+
+fn main() ! Error {
+    const setting = new_setting()
+    const sealed = try seal(setting, "table 4, soda")
+    print(`a setting of {reveal(setting.len())} letters`)
+    print(try open(setting, sealed))
+}

@@ -1,0 +1,43 @@
+schema = 1
+item = "std.http.events"
+category = "misuse"
+about = "An event's {what} holds {how}, which would add a line to the stream, so out.send is refused."
+spec = "14.11.6, 7.7, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.EventStream.send"
+template = '''
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send("ready", {wrong})      // error: always-fails
+    })
+}
+
+fn main() {
+    print(news(Request(method: "GET", path: "/", headers: [], body: Bytes([]))).status)
+}
+'''
+fix = '''
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send({right})
+    })
+}
+
+fn main() {
+    print(news(Request(method: "GET", path: "/", headers: [], body: Bytes([]))).status)
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "how", "wrong", "right"]
+rows = [
+  ["a-second-field-in-the-name", "name", "a line break and an id",  'event: `news\nid: 7`',       '"ready", event: "news", id: "7"'],
+  ["a-carriage-return-in-the-name", "name", "a carriage return",    'event: `news\u{D}`',         '"ready", event: "news"'],
+  ["both-in-the-name",           "name", "a CR and an LF",          'event: `news\u{D}\nid: 7`',  '"ready", event: "news", id: "7"'],
+  ["a-line-break-in-the-id",     "id",   "a line break",            'id: `7\n`',                  '"ready", id: "7"'],
+  ["a-carriage-return-in-the-id", "id",  "a carriage return and an event", 'id: `7\u{D}event: news`', '"ready", id: "7", event: "news"'],
+]

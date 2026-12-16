@@ -1,0 +1,33 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "edges"
+about = "{what} gives no warning about a key written in the program."
+spec = "8.7, 14.19"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes{uses}"
+template = '''
+use std.crypto
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "what", "uses", "top", "body", "out"]
+rows = [
+  ["a-key-made-while-running", "hmac_sha256", "A key made while the program runs", ", std.crypto.aes_key", "", 'print(crypto.hmac_sha256(crypto.aes_key(), "order 7".bytes()).len())', "32"],
+  ["a-key-from-the-environment", "hmac_sha256", "A key from the environment, with empty text when it isn't set,", ", env, catch", "", 'print(crypto.hmac_sha256((env("SHOP_FAKE_KEY") catch "").bytes(), "order 7".bytes()).len())', "32"],
+  ["a-key-with-a-part-from-outside", "hmac_sha256", "A key with a part that a caller gives", ", template, fn", '''fn sign(shop: String) -> Bytes {
+    crypto.hmac_sha256(`made-up-{shop}`.bytes(), "order 7".bytes())
+}
+
+''', 'print(sign("corner").len())', "32"],
+  ["an-empty-key", "hmac_sha256", "An empty key, which is no key,", "", "", 'print(crypto.hmac_sha256("".bytes(), "order 7".bytes()).len())', "32"],
+  ["a-secret-parameter", "hmac_sha256", "A `secret` parameter of the program's own function, given text,", ", secret, fn", '''fn sign(secret key: Bytes) -> Bytes {
+    crypto.hmac_sha256(key, "order 7".bytes())
+}
+
+''', 'print(sign("made-up".bytes()).len())', "32"],
+  ["data-to-hash", "sha256", "Data written in the program, which is no key,", "", "", 'print(crypto.sha256("order 7".bytes()).len())', "32"],
+]

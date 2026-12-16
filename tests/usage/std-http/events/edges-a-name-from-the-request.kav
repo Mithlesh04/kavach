@@ -1,0 +1,40 @@
+// Item: std.http.events
+// Category: edges
+// About: A feed names an event after text from the request: a line break in it breaks the contract of out.send, so that event is never sent and the client gets only the one before.
+// Spec: 14.11.6, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.EventStream.send, std.http.percent_decode, std.http.serve, std.net.listen, std.net.connect
+// Needs: net
+// expect output: event: status
+// expect output: data: ready
+
+use std.http
+use std.net
+
+fn feed(r: Request) -> Response {
+    const name = http.percent_decode(r.query) catch _ => "news"
+    http.events(r, out => {
+        try out.send("ready", event: "status")
+        try out.send("250", event: name)
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, feed)
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /feed?price%0Adata:%20forged HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((conn.read() catch _ => none) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{crlf}{crlf}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }
+}

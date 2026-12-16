@@ -1,0 +1,41 @@
+schema = 1
+item = "std.http.with_cors"
+category = "misuse"
+about = "A Cors {why} is refused when compiling."
+spec = "14.11.8, 7.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/orders", headers: [Header(name: "origin", value: "https://app.example.com")], body: Bytes([]))
+    const cors = Cors({wrong})      // error: always-fails
+    print(http.with_cors(r, cors, http.text(200, "2 orders")).status)
+}
+'''
+fix = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/orders", headers: [Header(name: "origin", value: "https://app.example.com")], body: Bytes([]))
+    const cors = Cors({right})
+    print(http.with_cors(r, cors, http.text(200, "2 orders")).status)
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "wrong", "right"]
+rows = [
+  ["any-site-with-credentials",  "for any origin and with credentials, which browsers refuse",       'origins: ["*"], credentials: true',    'origins: ["https://app.example.com"], credentials: true'],
+  ["a-site-and-any",             "with credentials that lists a site and `*`",                       'origins: ["https://app.example.com", "*"], credentials: true', 'origins: ["https://app.example.com"], credentials: true'],
+  ["null-with-credentials",      "for the origin `null` and with credentials, as any website can send `null`", 'origins: ["null"], credentials: true', 'origins: ["null"], headers: ["authorization"]'],
+  ["a-site-and-null",            "with credentials that lists a site and `null`",                    'origins: ["https://app.example.com", "null"], credentials: true', 'origins: ["https://app.example.com", "http://localhost:3000"], credentials: true'],
+  ["a-slash-at-the-end",         "whose origin ends in a slash, which no browser sends",             'origins: ["https://app.example.com/"]',     'origins: ["https://app.example.com"]'],
+  ["a-path",                     "whose origin has a path",                                          'origins: ["https://app.example.com/shop"]', 'origins: ["https://app.example.com"]'],
+  ["a-capital-letter",           "whose origin has a capital letter in its host",                    'origins: ["https://App.example.com"]',      'origins: ["https://app.example.com"]'],
+  ["a-scheme-in-capitals",       "whose origin has its scheme in capitals",                          'origins: ["HTTPS://app.example.com"]',      'origins: ["https://app.example.com"]'],
+  ["the-schemes-own-port",       "whose origin names the port https has anyway",                     'origins: ["https://app.example.com:443"]',  'origins: ["https://app.example.com"]'],
+  ["plain-https-own-port",       "whose origin names the port http has anyway",                      'origins: ["http://app.example.com:80"]',    'origins: ["http://app.example.com"]'],
+  ["a-star-in-the-host",         "whose origin has a `*` in its host: there are no patterns",        'origins: ["https://*.example.com"]',        'origins: ["https://app.example.com", "https://admin.example.com"]'],
+  ["no-scheme",                  "whose origin has no scheme",                                       'origins: ["app.example.com"]',              'origins: ["https://app.example.com"]'],
+]

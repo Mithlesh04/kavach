@@ -1,0 +1,37 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "misuse"
+about = "A function that gives back what crypto.{func} gives says so: `-> secret Bytes`."
+spec = "14.19, 8.7, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "secret, reveal"
+template = '''
+use std.crypto
+
+fn new_key() -> Bytes {
+    crypto.{func}()      // error: secret
+}
+
+fn main() {
+    print(new_key().len() > 0)
+}
+'''
+fix = '''
+use std.crypto
+
+fn new_key() -> secret Bytes {
+    crypto.{func}()
+}
+
+fn main() {
+    print(reveal(new_key().len()) > 0)
+}
+'''
+expect_compile_error = true
+columns = ["case", "func"]
+rows = [
+  ["aes-key",        "aes_key"],
+  ["ed25519-secret", "ed25519_secret"],
+  ["p256-secret",    "p256_secret"],
+]

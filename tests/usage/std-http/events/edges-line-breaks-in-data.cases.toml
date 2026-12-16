@@ -1,0 +1,41 @@
+schema = 1
+item = "std.http.events"
+category = "edges"
+about = "Data with {what} goes out as one event, a `data:` line for each of its lines, and the client reads `{shown}`, with `|` for each line break."
+spec = "14.11.6, 14.11.10"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.EventStream.send, std.http.event_source, std.http.test_server, string.replace"
+template = '''
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send(`{data}`, event: "news")
+        try out.send("done")
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(news, s => {
+        const source = try http.event_source(s.url)
+        for _ in 0..2 {
+            if let e = (try source.next()) {
+                print(`{{e.event}}: {{e.data.replace(`\n`, "|")}}`)
+            }
+        }
+        source.close()
+    })
+}
+'''
+expect_output = ["news: {shown}", "message: done"]
+columns = ["case", "what", "data", "shown"]
+rows = [
+  ["a-carriage-return-alone", "a CR alone",                        'soda\u{D}muffin',             "soda|muffin"],
+  ["a-cr-lf",                 "a CR LF, which is one line break",  'soda\u{D}\nmuffin',           "soda|muffin"],
+  ["all-three-kinds",         "a CR LF, an LF and a CR",           'one\u{D}\ntwo\nthree\u{D}four', "one|two|three|four"],
+  ["a-cr-then-a-cr-lf",       "a CR and then a CR LF, two line breaks", 'one\u{D}\u{D}\ntwo',     "one||two"],
+  ["an-empty-line-inside",    "an empty line inside",              'one\n\ntwo',                  "one||two"],
+  ["a-line-like-an-event",    "a CR before text like a field",     'one\u{D}event: forged',       "one|event: forged"],
+]

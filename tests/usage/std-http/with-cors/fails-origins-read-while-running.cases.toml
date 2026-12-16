@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.with_cors"
+category = "fails"
+about = "A Cors made from settings worked out while running panics where it is made, before any request, when {why}."
+spec = "14.11.8, 7.4"
+since = "1.0.0"
+source = "ai"
+uses = "string.split, invariant"
+template = '''
+use std.http
+
+fn main() {
+    const settings = "{settings}".split(" ")
+    const cors = Cors(origins: settings[1:], credentials: settings[0] == "yes")
+    print(`made for {{cors.origins.len()}}`)
+}
+'''
+expect_panic = "{says}"
+columns = ["case", "why", "settings", "says"]
+rows = [
+  ["any-site-with-credentials", "credentials go with `*`",               "yes *",                                 "browsers refuse credentials with *"],
+  ["null-with-credentials",     "credentials go with `null`",            "yes null",                              "any website can send the origin null"],
+  ["a-site-and-null",           "credentials go with a list that holds `null`", "yes https://app.example.com null", "any website can send the origin null"],
+  ["a-slash-at-the-end",        "an origin ends in a slash",             "no https://app.example.com/",           "contract failed"],
+  ["no-scheme",                 "an origin has no scheme",               "no app.example.com",                    "contract failed"],
+]

@@ -1,0 +1,19 @@
+// Item: std.http.bearer
+// Category: inputs
+// About: A token read from the environment is a secret, and http.bearer takes it with no reveal; the header hides it wherever it is shown.
+// Spec: 14.11.11, 8.7, 10.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, try, template
+// Env: SHOP_FAKE_TOKEN=fake-token-123
+// expect output: Header(name: "authorization", value: <secret>)
+// expect output: sending [Header(name: "accept", value: "*/*"), Header(name: "authorization", value: <secret>)]
+
+use std.http
+
+fn main() ! Error {
+    const header = http.bearer(try env("SHOP_FAKE_TOKEN"))
+    print(header)
+    print(`sending {[Header(name: "accept", value: "*/*"), header]}`)
+}

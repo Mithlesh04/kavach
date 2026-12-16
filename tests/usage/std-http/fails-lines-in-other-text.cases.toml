@@ -1,0 +1,45 @@
+schema = 1
+item = "std.http.{func}"
+category = "fails"
+about = "http.{func} given {what} fails with BadMessage before anything is sent: the text could add to the request."
+spec = "14.11.7, 5.3"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.test_server, std.http.text, shared.update, match"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const seen = Shared(0)
+    const count = (r: Request) => {
+        seen.update(n => n + 1)
+        http.text(200, r.path)
+    }
+    try http.test_server(count, s => {
+        const given = `{text}`
+        match {call} {
+            ok(_) => print("sent"),
+            err(e) => print(`{{e}}`.split("(")[0]),
+        }
+    })
+    print(`requests the server saw: {{seen.get()}}`)
+}
+'''
+expect_output = ["BadMessage", "requests the server saw: 0"]
+columns = ["case", "func", "what", "text", "call"]
+rows = [
+  ["content-type-with-a-cr-lf",  "post_multipart", "a field's content_type with a CR LF and a header", 'image/png\u{D}\nx-role: admin', 'http.post_multipart(s.url, [FormField(name: "photo", value: "cat".bytes(), filename: "cat.png", content_type: given)])'],
+  ["content-type-with-an-lf",    "post_multipart", "a field's content_type with an LF",                'image/png\n',                  'http.post_multipart(s.url, [FormField(name: "photo", value: "cat".bytes(), filename: "cat.png", content_type: given)])'],
+  ["content-type-with-a-nul",    "post_multipart", "a field's content_type with a NUL",                'image/png\u{0}',               'http.post_multipart(s.url, [FormField(name: "photo", value: "cat".bytes(), filename: "cat.png", content_type: given)])'],
+  ["the-second-fields-type",     "post_multipart", "a wrong content_type in the second of two fields", 'text/plain\u{D}',              'http.post_multipart(s.url, [FormField(name: "title", value: "Cat".bytes()), FormField(name: "note", value: "a cat".bytes(), filename: "note.txt", content_type: given)])'],
+  ["last-event-id-with-a-cr-lf", "event_source",   "a last_event_id with a CR LF and a header",        '7\u{D}\nx-role: admin',        'http.event_source(s.url, last_event_id: given)'],
+  ["last-event-id-with-a-cr",    "event_source",   "a last_event_id with a CR alone",                  '7\u{D}',                       'http.event_source(s.url, last_event_id: given)'],
+  ["last-event-id-with-a-nul",   "event_source",   "a last_event_id with a NUL",                       '7\u{0}',                       'http.event_source(s.url, last_event_id: given)'],
+  ["protocol-with-a-cr-lf",      "websocket_connect", "a subprotocol with a CR LF and a header",       'chat\u{D}\nx-role: admin',     'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: [given])'],
+  ["protocol-of-two-words",      "websocket_connect", "a subprotocol with a space",                    'chat room',                    'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: [given])'],
+  ["two-protocols-in-one-text",  "websocket_connect", "two subprotocols in one text, with a comma",    'chat.v2,chat.v1',              'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: [given])'],
+  ["an-empty-protocol",          "websocket_connect", "an empty subprotocol",                          '',                             'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: [given])'],
+  ["a-protocol-past-ascii",      "websocket_connect", "a subprotocol with a letter past ASCII",        'café',                         'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: [given])'],
+  ["the-second-protocol",        "websocket_connect", "a wrong subprotocol after a right one",         'chat/1',                       'http.websocket_connect(s.url.replace("http://", "ws://"), protocols: ["chat.v1", given])'],
+]

@@ -1,0 +1,33 @@
+// Item: std.http.events
+// Category: recipes
+// About: A page asks for a feed by name in the URL; the handler matches the name against the feeds it has, so no text from outside becomes an event's name.
+// Spec: 14.11.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.EventStream.send, std.http.event_source, std.http.test_server, match, for
+// Needs: net
+// expect output: prices: soda 250
+// expect output: news: open until 18
+
+use std.http
+
+fn feed(r: Request) -> Response {
+    const (name, text) = match r.query {
+        "prices" => ("prices", "soda 250"),
+        _ => ("news", "open until 18"),
+    }
+    http.events(r, out => try out.send(text, event: name))
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        for asked in ["prices", "x%0Adata:%20forged"] {
+            const source = try http.event_source(`{s.url}/feed?{asked}`)
+            if let e = (try source.next()) {
+                print(`{e.event}: {e.data}`)
+            }
+            source.close()
+        }
+    })
+}

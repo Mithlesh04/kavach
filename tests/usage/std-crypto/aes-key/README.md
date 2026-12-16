@@ -19,6 +19,7 @@
 | [recipes-a-key-for-each-customer](recipes-a-key-for-each-customer.kav) | recipes | positive | one key for each customer |
 | [recipes-envelope-encryption](recipes-envelope-encryption.kav) | recipes | positive | a data key for each file, sealed with the master key |
 | [recipes-rotate-to-a-new-key](recipes-rotate-to-a-new-key.kav) | recipes | positive | notes sealed again with a new key; the old one opens none |
+| [recipes-keep-a-key-as-text](recipes-keep-a-key-as-text.kav) | recipes | positive | a key kept as base64 text, revealed on purpose and read back |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 A new key each time and its size: conformance [crypto-sealing-uses-a-new-nonce-each-time](../../../conformance/14-standard-library/crypto-sealing-uses-a-new-nonce-each-time.kav).

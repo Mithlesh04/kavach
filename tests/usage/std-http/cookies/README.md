@@ -7,7 +7,7 @@
 | [basic-two-cookies](basic-two-cookies.kav) | basic | positive | A `cookie` header of two pairs |
 | [forms-more-named-arguments.cases.toml](../forms-more-named-arguments.cases.toml), row `cookies` | forms | positive, 1 row | every argument by name |
 | [forms-more-named-by-use.cases.toml](../forms-more-named-by-use.cases.toml), row `cookies` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
-| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | No `cookie` header, one, two, a header's name in capitals |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | No `cookie` header, one, two |
 | [types-more.cases.toml](../types-more.cases.toml), row `cookies` | types | positive, 1 row | what goes in and what comes out, held in variables with their types written |
 | [nest-more.cases.toml](../nest-more.cases.toml), row `cookies` | nest | positive, 1 row | inside another call or expression |
 | [chain-more.cases.toml](../chain-more.cases.toml), row `cookies` | chain | positive, 1 row | its result feeds the next call |

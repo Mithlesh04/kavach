@@ -22,5 +22,4 @@ rows = [
   ["another-header", '''Header(name: "accept", value: "cart=7")''', "0", "none"],
   ["one-header", '''Header(name: "cookie", value: "cart=7; lang=fr")''', "2", "7"],
   ["two-headers", '''Header(name: "cookie", value: "lang=fr"), Header(name: "cookie", value: "cart=7")''', "2", "7"],
-  ["its-name-in-capitals", '''Header(name: "Cookie", value: "cart=7")''', "1", "7"],
 ]

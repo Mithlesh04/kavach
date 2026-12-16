@@ -1,0 +1,38 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "misuse"
+about = "The key crypto.{func} gives is a secret, so it is refused {way}."
+spec = "14.19, 8.7, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "secret, reveal"
+template = '''
+use std.crypto
+{top}
+fn main() {
+    const key = crypto.{func}()
+    {leak}      // error: secret
+}
+'''
+fix = '''
+use std.crypto
+
+fn main() {
+    const key = crypto.{func}()
+    print(reveal(key.len()) > 0)
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "way", "top", "leak"]
+rows = [
+  ["aes-key-printed",          "aes_key",        "in print",                        "", "print(key)"],
+  ["aes-key-in-a-template",    "aes_key",        "in a template",                   "", "print(`key {key.len()}`)"],
+  ["aes-key-in-a-plain-field", "aes_key",        "in a field that isn't marked `secret`", "\ntype Box {\n    key: Bytes\n}\n", "print(Box(key: key).key.len())"],
+  ["aes-key-to-a-plain-parameter", "aes_key",    "for a parameter that isn't marked `secret`", "\nfn size(key: Bytes) -> Int {\n    key.len()\n}\n", "print(size(key))"],
+  ["ed25519-secret-printed",   "ed25519_secret", "in print",                        "", "print(key)"],
+  ["ed25519-secret-debugged",  "ed25519_secret", "in debug",                        "", "debug(key)"],
+  ["ed25519-secret-in-a-plain-field", "ed25519_secret", "in a field that isn't marked `secret`", "\ntype Signer {\n    key: Bytes\n}\n", "print(Signer(key: key).key.len())"],
+  ["p256-secret-printed",      "p256_secret",    "in print",                        "", "print(key)"],
+  ["p256-secret-in-a-list",    "p256_secret",    "in a list that is printed",       "", "print([key])"],
+  ["p256-secret-to-a-plain-parameter", "p256_secret", "for a parameter that isn't marked `secret`", "\nfn size(key: Bytes) -> Int {\n    key.len()\n}\n", "print(size(key))"],
+]

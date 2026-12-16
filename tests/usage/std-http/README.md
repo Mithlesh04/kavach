@@ -43,7 +43,7 @@ Every case that uses the network has `Needs: net` and talks only to a server the
 | `std.http.hpack.huffman` | [hpack-huffman/](hpack-huffman/README.md) | 3 (2 positive, 1 negative) | recipes; fails only in conformance |
 | `stages`: 8 items | [stages-test-needs-uses.cases.toml](stages-test-needs-uses.cases.toml) | 8 (8 negative) | - |
 | `stages`: `get`, `post`, `request` | [stages-fake-network.cases.toml](stages-fake-network.cases.toml) | 3 (3 positive) | - |
-| `std.http.Request.body_chunks` | [body-chunks/](body-chunks/README.md) | 7 (6 positive, 1 negative), all `Known-bug: not built` | edges: an empty body (open question) |
+| `std.http.Request.body_chunks` | [body-chunks/](body-chunks/README.md) | 7 (6 positive, 1 negative) | edges: an empty body (open question) |
 | `forms`: 11 items | [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | 11 (11 positive) | - |
 | `forms`: 11 items | [forms-named-by-use.cases.toml](forms-named-by-use.cases.toml) | 11 (11 positive) | - |
 | `forms`: 11 items | [forms-network-named-arguments.cases.toml](forms-network-named-arguments.cases.toml) | 11 (11 positive) | - |
@@ -104,9 +104,10 @@ Every case that uses the network has `Needs: net` and talks only to a server the
 | `misuse`: 17 items | [misuse-helpers.cases.toml](misuse-helpers.cases.toml) | 17 (17 negative) | - |
 | `fails`: 4 items | [fails-helpers-bad-urls.cases.toml](fails-helpers-bad-urls.cases.toml) | 4 (4 failure) | - |
 | `fails`: 3 items | [fails-helpers-nobody-answers.cases.toml](fails-helpers-nobody-answers.cases.toml) | 3 (3 failure) | - |
+| `fails`: `post_multipart`, `event_source`, `websocket_connect` | [fails-lines-in-other-text.cases.toml](fails-lines-in-other-text.cases.toml) | 13 (13 failure) | - |
 | `stages`: 6 items | [stages-helpers-test-needs-uses.cases.toml](stages-helpers-test-needs-uses.cases.toml) | 6 (6 negative) | - |
 | `std.http.compressed` | [compressed/](compressed/README.md) | 23 (23 positive) | - |
-| `std.http.cookies` | [cookies/](cookies/README.md) | 17 (17 positive) | - |
+| `std.http.cookies` | [cookies/](cookies/README.md) | 16 (16 positive) | - |
 | `std.http.date` | [date/](date/README.md) | 13 (13 positive) | - |
 | `std.http.call` | [call/](call/README.md) | 16 (16 positive) | - |
 | `std.http.basic` | [basic/](basic/README.md) | 12 (10 positive, 1 negative, 1 failure) | - |
@@ -123,6 +124,8 @@ Every case that uses the network has `Needs: net` and talks only to a server the
 | `places`: 4 items | [places-more-in-a-module-constant.cases.toml](places-more-in-a-module-constant.cases.toml) | 4 (4 positive) | - |
 | `mix`: 8 items | [mix-more.cases.toml](mix-more.cases.toml) | 8 (8 positive) | - |
 | `misuse`: 8 items | [misuse-more.cases.toml](misuse-more.cases.toml) | 8 (8 negative) | - |
+| `misuse`: 2 items | [misuse-a-credential-written-in-the-program.cases.toml](misuse-a-credential-written-in-the-program.cases.toml) | 4 (4 warning) | - |
+| `mix`: `Header` | [mix-headers-that-hide-their-value.matrix.toml](mix-headers-that-hide-their-value.matrix.toml) | a matrix, every combination | - |
 
 ## Open questions
 

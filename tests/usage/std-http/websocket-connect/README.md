@@ -8,6 +8,7 @@
 | [edges-text-past-ascii](edges-text-past-ascii.kav) | edges | positive | Text past ASCII and empty text |
 | [misuse-without-net](misuse-without-net.kav) | misuse | negative | A `pub fn` without `uses Net` |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before connecting |
+| [fails-lines-in-other-text.cases.toml](../fails-lines-in-other-text.cases.toml), rows `…protocol…` | fails | failure, 6 rows | a subprotocol that isn't a token: `BadMessage`, with nothing sent |
 | [recipes-ask-prices-over-one-socket](recipes-ask-prices-over-one-socket.kav) | recipes | positive | Several questions and answers over one socket |
 | [recipes-place-an-order-and-read-the-receipt](recipes-place-an-order-and-read-the-receipt.kav) | recipes | positive | Orders sent as JSON, receipts decoded |
 | [recipes-send-a-compressed-batch](recipes-send-a-compressed-batch.kav) | recipes | positive | A gzip batch sent as one binary message |

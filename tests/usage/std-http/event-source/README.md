@@ -20,6 +20,7 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | A status but 200: `Status`; another content type: `BadMessage` |
 | [fails-helpers-bad-urls.cases.toml](../fails-helpers-bad-urls.cases.toml), row `event_source` | fails | failure, 1 row | a user and password, port 0, another scheme: `BadUrl` |
 | [fails-helpers-nobody-answers.cases.toml](../fails-helpers-nobody-answers.cases.toml), row `event_source` | fails | failure, 1 row | a server that has stopped: `Network` |
+| [fails-lines-in-other-text.cases.toml](../fails-lines-in-other-text.cases.toml), rows `last-event-id-…` | fails | failure, 3 rows | a CR, LF or NUL in `last_event_id`: `BadMessage`, with nothing sent |
 | [recipes-follow-a-build-to-its-end](recipes-follow-a-build-to-its-end.kav) | recipes | positive | Steps shown until an event named `end` |
 | [stages-helpers-test-needs-uses.cases.toml](../stages-helpers-test-needs-uses.cases.toml), row `event_source` | stages | negative, 1 row | `main` has every capability; a `test` block without `uses` is refused at check |
 | [conformance: http-event-source-reconnects-with-the-last-id](../../../conformance/14-standard-library/http-event-source-reconnects-with-the-last-id.kav) | edges | conformance | connecting again with `last-event-id` |

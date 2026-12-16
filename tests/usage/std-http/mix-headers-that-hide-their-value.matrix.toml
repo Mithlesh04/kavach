@@ -1,0 +1,41 @@
+schema = 1
+item = "std.http.Header"
+category = "mix"
+about = "A header named {header.name} shown {form.about} {header.about}."
+spec = "14.11.11, 8.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "template, list, record"
+strength = "full"
+template = '''
+use std.http
+
+type Note {
+    about: String
+    header: Header
+}
+
+fn main() {
+    const header = Header(name: "{header.name}", value: "made-up 1")
+    const note = Note(about: "first", header: header)
+    print(note.about, note.header.value.len())
+    print({form.code})
+}
+'''
+expect_output = ["first 9", "{form.out}"]
+
+[axes]
+header = [
+  { name = "authorization",       about = "hides its value", shown = "<secret>" },
+  { name = "Proxy-Authorization", about = "hides its value", shown = "<secret>" },
+  { name = "COOKIE",              about = "hides its value", shown = "<secret>" },
+  { name = "set-cookie",          about = "hides its value", shown = "<secret>" },
+  { name = "accept",              about = "shows its value", shown = "\"made-up 1\"" },
+  { name = "x-authorization",     about = "shows its value", shown = "\"made-up 1\"" },
+]
+form = [
+  { name = "alone",         about = "with print",         code = "header",       out = "Header(name: \"{header.name}\", value: {header.shown})" },
+  { name = "in-a-template", about = "in a template",      code = "`{{header}}`", out = "Header(name: \"{header.name}\", value: {header.shown})" },
+  { name = "in-a-list",     about = "in a list",          code = "[header]",     out = "[Header(name: \"{header.name}\", value: {header.shown})]" },
+  { name = "in-a-record",   about = "inside a record",    code = "note",         out = "Note(about: \"first\", header: Header(name: \"{header.name}\", value: {header.shown}))" },
+]

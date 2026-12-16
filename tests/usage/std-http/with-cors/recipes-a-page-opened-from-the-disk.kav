@@ -1,0 +1,42 @@
+// Item: std.http.with_cors
+// Category: recipes
+// About: A report opened from the disk has the origin null: it may read the orders with a token in its authorization header, which needs `headers`, never `credentials`.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.preflight, module-constant, if-let, for
+// expect output: 204 authorization
+// expect output: 200 2 orders null
+// expect output: 401 send a token null
+
+use std.http
+
+const cors = Cors(origins: ["null"], headers: ["authorization"])
+
+fn answer(r: Request) -> Response {
+    if let first = http.preflight(r, cors) {
+        return first
+    }
+    const found = if r.header("authorization") == "Bearer demo-token" {
+        http.text(200, "2 orders")
+    } else {
+        http.text(401, "send a token")
+    }
+    http.with_cors(r, cors, found)
+}
+
+fn main() {
+    const page = Header(name: "origin", value: "null")
+    const asks = answer(Request(method: "OPTIONS", path: "/orders", headers: [
+        page,
+        Header(name: "access-control-request-method", value: "GET"),
+        Header(name: "access-control-request-headers", value: "authorization"),
+    ], body: Bytes([])))
+    print(asks.status, asks.header("access-control-allow-headers") ?? "none")
+    const token = Header(name: "authorization", value: "Bearer demo-token")
+    for headers in [[page, token], [page]] {
+        const a = answer(Request(method: "GET", path: "/orders", headers: headers, body: Bytes([])))
+        print(a.status, a.body.text() ?? "", a.header("access-control-allow-origin") ?? "none")
+    }
+}

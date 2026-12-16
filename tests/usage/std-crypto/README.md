@@ -36,6 +36,7 @@ Each row covers one item, named in its first column (in the edges table, its sec
 |---|---|---|
 | [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | forms | positive, 5 rows |
 | [inputs-a-record-field.cases.toml](inputs-a-record-field.cases.toml) | inputs | positive, 5 rows |
+| [inputs-a-secret-as-the-data.cases.toml](inputs-a-secret-as-the-data.cases.toml) | inputs | positive, 4 rows |
 | [nest-in-a-template.cases.toml](nest-in-a-template.cases.toml) | nest | positive, 3 rows |
 | [nest-in-a-template-keyed.cases.toml](nest-in-a-template-keyed.cases.toml) | nest | positive, 5 rows |
 | [chain-to-list.cases.toml](chain-to-list.cases.toml) | chain | positive, 3 rows |
@@ -45,3 +46,9 @@ Each row covers one item, named in its first column (in the edges table, its sec
 | [mix-a-dict-of-keys.cases.toml](mix-a-dict-of-keys.cases.toml) | mix | positive, 3 rows |
 | [mix-in-a-for-loop.cases.toml](mix-in-a-for-loop.cases.toml) | mix | positive, 5 rows |
 | [edges-keys-of-another-kind.cases.toml](edges-keys-of-another-kind.cases.toml) | edges | positive, 5 rows |
+| [edges-keys-that-get-no-warning.cases.toml](edges-keys-that-get-no-warning.cases.toml) | edges | positive, 6 rows |
+| [places-a-made-up-key-in-a-test](places-a-made-up-key-in-a-test.kav) | places | positive |
+| [misuse-a-key-written-in-the-program.cases.toml](misuse-a-key-written-in-the-program.cases.toml) | misuse | warning, 8 rows |
+| [misuse-a-new-key-leaves.cases.toml](misuse-a-new-key-leaves.cases.toml) | misuse | negative, 10 rows |
+| [misuse-a-new-key-given-back.cases.toml](misuse-a-new-key-given-back.cases.toml) | misuse | negative, 3 rows |
+| [misuse-a-secret-for-a-public-argument.cases.toml](misuse-a-secret-for-a-public-argument.cases.toml) | misuse | negative, 5 rows |

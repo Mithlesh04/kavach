@@ -8,6 +8,7 @@
 | [forms-named-arguments](forms-named-arguments.kav) | forms | positive | `password:` and `hash:` by name |
 | n/a | layout | | made by the tool from other cases |
 | [inputs-attempts-from-a-list](inputs-attempts-from-a-list.kav) | inputs | positive | a loop variable |
+| [inputs-a-secret-hash](inputs-a-secret-hash.kav) | inputs | positive | the hash from a secret field, with no reveal |
 | n/a | types | | takes two `String`s and gives a `Bool` |
 | [nest-in-a-condition](nest-in-a-condition.kav) | nest | positive | in an `if` |
 | [chain-map-and-count](chain-map-and-count.kav) | chain | positive | `map`, then `count` |

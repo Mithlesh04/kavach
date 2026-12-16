@@ -13,6 +13,7 @@
 | [chain-the-signature-checks-only-its-data](chain-the-signature-checks-only-its-data.kav) | chain | positive | other data, another key |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | with `try` in a `test` block |
 | [mix-catch-with-a-default](mix-catch-with-a-default.kav) | mix | positive | `catch` with a default |
+| [mix-a-signer-with-a-secret-field](mix-a-signer-with-a-secret-field.kav) | mix | positive | a record with its key in a `secret` field gives out signatures and its public key |
 | [edges-empty-and-large-data](edges-empty-and-large-data.kav) | edges | positive | empty, a megabyte |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails-an-empty-key](fails-an-empty-key.kav) | fails | failure | `BadKey` |

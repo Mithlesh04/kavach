@@ -1,0 +1,25 @@
+// Item: std.crypto.hmac_sha256
+// Category: places
+// About: A test and an example clause use made-up keys, so a key written there gets no warning.
+// Spec: 8.7, 14.19, 11.8, 7.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, example, secret, std.crypto.hash_password, std.crypto.check_password
+// expect test pass
+
+use std.crypto
+
+fn sign(secret key: Bytes, text: String) -> Bytes
+    example sign("made-up".bytes(), "a") == crypto.hmac_sha256("made-up".bytes(), "a".bytes())
+{
+    crypto.hmac_sha256(key, text.bytes())
+}
+
+test "another key gives another signature" {
+    assert sign("made-up".bytes(), "order 7") != crypto.hmac_sha256("other".bytes(), "order 7".bytes())
+}
+
+test "a made-up password matches its own hash" {
+    assert crypto.check_password("made-up", crypto.hash_password("made-up"))
+}

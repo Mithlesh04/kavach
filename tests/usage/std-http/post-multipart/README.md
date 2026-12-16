@@ -19,6 +19,7 @@
 | [misuse-helpers.cases.toml](../misuse-helpers.cases.toml), row `post_multipart` | misuse | negative, 1 row | refused when compiling |
 | [fails-helpers-bad-urls.cases.toml](../fails-helpers-bad-urls.cases.toml), row `post_multipart` | fails | failure, 1 row | a user and password, port 0, another scheme: `BadUrl` |
 | [fails-helpers-nobody-answers.cases.toml](../fails-helpers-nobody-answers.cases.toml), row `post_multipart` | fails | failure, 1 row | a server that has stopped: `Network` |
+| [fails-lines-in-other-text.cases.toml](../fails-lines-in-other-text.cases.toml), rows `content-type-…` and `the-second-fields-type` | fails | failure, 4 rows | a CR, LF or NUL in a field's `content_type`: `BadMessage`, with nothing sent |
 | [recipes-upload-a-file-from-disk](recipes-upload-a-file-from-disk.kav) | recipes | positive | `fs.chunks` as the stream, the bytes counted a piece at a time |
 | [recipes-a-report-with-its-table](recipes-a-report-with-its-table.kav) | recipes | positive | A CSV built in memory, sent as a file beside a plain field |
 | [stages-helpers-test-needs-uses.cases.toml](../stages-helpers-test-needs-uses.cases.toml), row `post_multipart` | stages | negative, 1 row | `main` has every capability; a `test` block without `uses` is refused at check |

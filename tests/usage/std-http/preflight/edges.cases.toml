@@ -10,7 +10,7 @@ template = '''
 use std.http
 
 fn main() {
-    const cors = Cors(origins: ["{origin}"], credentials: true)
+    const cors = Cors(origins: ["{origin}"], credentials: {credentials})
     const asked = Request(method: "{method}", path: "/orders", headers: [{headers}], body: Bytes([]))
     match http.preflight(asked, cors) {
         none => print("not a preflight"),
@@ -22,13 +22,13 @@ fn main() {
 }
 '''
 expect_output = ["{shown}"]
-columns = ["how", "origin", "method", "headers", "shown"]
+columns = ["how", "origin", "credentials", "method", "headers", "shown"]
 rows = [
-  ["a-get-request", "https://app.example.com", "GET", '''Header(name: "origin", value: "https://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "not a preflight"],
-  ["an-options-request-without-an-origin", "https://app.example.com", "OPTIONS", '''Header(name: "access-control-request-method", value: "GET")''', "not a preflight"],
-  ["an-options-request-without-a-method-asked", "https://app.example.com", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com")''', "not a preflight"],
-  ["a-listed-origin", "https://app.example.com", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "204 https://app.example.com true"],
-  ["the-origin-over-plain-http", "https://app.example.com", "OPTIONS", '''Header(name: "origin", value: "http://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "204 nobody none"],
-  ["the-origin-on-another-port", "https://app.example.com", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com:8443"), Header(name: "access-control-request-method", value: "GET")''', "204 nobody none"],
-  ["any-origin-with-a-star", "*", "OPTIONS", '''Header(name: "origin", value: "https://news.example"), Header(name: "access-control-request-method", value: "GET")''', "204 * none"],
+  ["a-get-request", "https://app.example.com", "true", "GET", '''Header(name: "origin", value: "https://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "not a preflight"],
+  ["an-options-request-without-an-origin", "https://app.example.com", "true", "OPTIONS", '''Header(name: "access-control-request-method", value: "GET")''', "not a preflight"],
+  ["an-options-request-without-a-method-asked", "https://app.example.com", "true", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com")''', "not a preflight"],
+  ["a-listed-origin", "https://app.example.com", "true", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "204 https://app.example.com true"],
+  ["the-origin-over-plain-http", "https://app.example.com", "true", "OPTIONS", '''Header(name: "origin", value: "http://app.example.com"), Header(name: "access-control-request-method", value: "GET")''', "204 nobody none"],
+  ["the-origin-on-another-port", "https://app.example.com", "true", "OPTIONS", '''Header(name: "origin", value: "https://app.example.com:8443"), Header(name: "access-control-request-method", value: "GET")''', "204 nobody none"],
+  ["any-origin-with-a-star", "*", "false", "OPTIONS", '''Header(name: "origin", value: "https://news.example"), Header(name: "access-control-request-method", value: "GET")''', "204 * none"],
 ]

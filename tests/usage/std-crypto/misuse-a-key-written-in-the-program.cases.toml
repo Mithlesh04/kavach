@@ -1,0 +1,42 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "misuse"
+about = "{what} given to crypto.{func} is a warning: it is made of nothing but what the program says, so anyone who can read the program has it."
+spec = "8.7, 14.19, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "env, string.bytes{uses}"
+env = { SHOP_FAKE_KEY = "fake-key-123" }
+expect_warning = true
+template = '''
+{use}use std.crypto
+
+{top}fn main() ! Error {
+    const made = {before}{wrong}{after}          // warning: secret
+    {show}
+}
+'''
+fix = '''
+use std.crypto
+
+fn main() ! Error {
+    const made = {before}{right}{after}
+    {show}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "what", "uses", "use", "top", "before", "wrong", "after", "show", "right", "out"]
+rows = [
+  ["text", "hmac_sha256", "A key written as text", "", "", "", "crypto.hmac_sha256(", '"made-up".bytes()', ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["a-module-constant", "hmac_sha256", "A key kept in a module constant", ", module-constant", "", '''const signing_key = "made-up"
+
+''', "crypto.hmac_sha256(", "signing_key.bytes()", ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["a-template-of-constants", "hmac_sha256", "A key put together from constants", ", module-constant, template", "", '''const shop = "corner"
+
+''', "crypto.hmac_sha256(", "`{shop}-made-up`.bytes()", ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["text-repeated", "hmac_sha256", "Text repeated until it is long enough", ", string.repeat", "", "", "crypto.hmac_sha256(", '"key".repeat(11).bytes()', ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["a-list-of-bytes", "hmac_sha256", "A key written as a list of numbers", "", "", "", "crypto.hmac_sha256(", "Bytes([1, 2, 3, 4])", ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["a-digest-of-text", "hmac_sha256", "A digest of text written in the program", ", std.crypto.sha256", "", "", "crypto.hmac_sha256(", 'crypto.sha256("made-up".bytes())', ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["text-decoded-from-base64", "hmac_sha256", "A key written in base64", ", std.base64.decode, try", "use std.base64\n", "", "crypto.hmac_sha256(", 'try base64.decode("bWFkZS11cA==")', ', "order 7".bytes())', "print(made.len())", '(try env("SHOP_FAKE_KEY")).bytes()', "32"],
+  ["a-password", "hash_password", "A password written as text", ", string.starts_with", "", "", "crypto.hash_password(", '"made-up"', ")", 'print(made.starts_with("$argon2id$"))', 'try env("SHOP_FAKE_KEY")', "true"],
+]

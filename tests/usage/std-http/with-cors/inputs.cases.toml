@@ -27,6 +27,5 @@ rows = [
   ["credentials", '''origins: ["https://app.example.com"], credentials: true''', "https://app.example.com true none"],
   ["a-header-to-expose", '''origins: ["https://app.example.com"], expose: ["x-total"]''', "https://app.example.com none x-total"],
   ["any-origin", '''origins: ["*"]''', "* none none"],
-  ["any-origin-and-credentials", '''origins: ["*"], credentials: true''', "* none none"],
   ["no-origins", "origins: []", "nobody none none"],
 ]

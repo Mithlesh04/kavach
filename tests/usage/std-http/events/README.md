@@ -9,6 +9,10 @@
 | [recipes-report-progress](recipes-report-progress.kav) | recipes | positive | A job's progress sent as one event per step |
 | [recipes-a-build-log-line-by-line](recipes-a-build-log-line-by-line.kav) | recipes | positive | A two-line log sent as two `data:` lines, with ids |
 | [recipes-low-stock-alerts-as-json](recipes-low-stock-alerts-as-json.kav) | recipes | positive | JSON alerts as events, decoded by the client |
+| [recipes-only-the-feeds-it-knows](recipes-only-the-feeds-it-knows.kav) | recipes | positive | A feed's name from the URL, matched against the feeds there are |
+| [edges-line-breaks-in-data.cases.toml](edges-line-breaks-in-data.cases.toml) | edges | positive, 6 rows | A CR, a CR LF and an LF in `data` each end a line |
+| [edges-a-name-from-the-request](edges-a-name-from-the-request.kav) | edges | positive | A line break in a name from outside: the event is never sent |
+| [misuse-a-line-break-in-the-name-or-id.cases.toml](misuse-a-line-break-in-the-name-or-id.cases.toml) | misuse | negative, 5 rows | An LF or a CR in a known `event` or `id` |
 | [conformance: http-websockets-and-events](../../../conformance/14-standard-library/http-websockets-and-events.kav) | edges | positive | Covered by conformance: data of two lines |
 | [conformance: http2-websockets-and-events-get-501](../../../conformance/14-standard-library/http2-websockets-and-events-get-501.kav) | fails | failure | Covered by conformance: 501 over HTTP/2 |
 | n/a | nest, chain | | The `Response` it gives is only returned from a handler |
