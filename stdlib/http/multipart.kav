@@ -251,6 +251,8 @@ pub fn post_form(target: String, fields: [Param]) -> Response ! HttpError uses N
 /// field's stream sent a piece at a time as it is read (spec 14.11).
 pub fn post_multipart(target: String, fields: [FormField]) -> Response ! HttpError uses Net {
     const t = try client.split_url(target)
+    // A field's `content_type` is a line of its part's head.
+    try client.check_request("POST", fields.map(f => Header(name: "content-type", value: f.content_type)))
     const conn = if t.secure {
         net.connect_tls(t.host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
     } else {

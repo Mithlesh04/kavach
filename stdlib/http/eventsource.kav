@@ -177,6 +177,7 @@ pub type EventSource {
 /// `headers`, and `last_event_id` when given; `roots` checks an
 /// `https://` server's certificate (spec 14.10).
 pub fn event_source(url: String, headers: [Header] = [], last_event_id: String = "", roots: String = "") -> EventSource ! HttpError uses Net {
+    try client.check_request("GET", [Header(name: "last-event-id", value: last_event_id)])
     const source = EventSource(url: url, headers: headers, roots: roots, feed: Shared(Feed(last_id: last_event_id)))
     const f = try source.connect(source.feed.get())
     source.feed.update(_ => f)

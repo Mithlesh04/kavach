@@ -1,0 +1,36 @@
+// Rule: a form field's `content_type`, an event source's `last_event_id` and a WebSocket's `protocols` can't add a line to a request: `BadMessage`, before anything is sent.
+// Spec: 14.11
+// expect output: BadMessage(reason: "the value of header content-type holds a CR, LF or NUL")
+// expect output: BadMessage(reason: "the value of header last-event-id holds a CR, LF or NUL")
+// expect output: BadMessage(reason: "a subprotocol is not an HTTP token")
+// expect output: BadMessage(reason: "a subprotocol is not an HTTP token")
+// expect output: requests the server saw: 0
+
+use std.http
+
+fn main() ! Error {
+    const seen = Shared(0)
+    const count = (r: Request) => {
+        seen.update(n => n + 1)
+        http.text(200, "ok")
+    }
+    const evil = `a\u{D}\nx-evil: 1`
+    try http.test_server(count, s => {
+        const field = FormField(name: "photo", value: "cat".bytes(), filename: "cat.jpg", content_type: evil)
+        match http.post_multipart(s.url, [field]) {
+            ok(r) => print(r.status),
+            err(e) => print(e),
+        }
+        match http.event_source(s.url, last_event_id: evil) {
+            ok(_) => print("connected"),
+            err(e) => print(e),
+        }
+        for p in [evil, "two words"] {
+            match http.websocket_connect(s.url.replace("http://", "ws://"), protocols: ["chat", p]) {
+                ok(_) => print("connected"),
+                err(e) => print(e),
+            }
+        }
+    })
+    print(`requests the server saw: {seen.get()}`)
+}

@@ -392,6 +392,9 @@ pub fn events(feed: fn(EventStream) ! NetError) -> Response {
 /// sending `given` with the handshake.
 pub fn connect(url: String, roots: String, protocols: [String] = [], given: [Header] = []) -> WebSocket ! HttpError uses Net {
     try client.check_request("GET", given)
+    if not protocols.all(p => message.token(p)) {
+        fail HttpError.BadMessage(reason: "a subprotocol is not an HTTP token")
+    }
     const secure = url.starts_with("wss://")
     if not secure and not url.starts_with("ws://") {
         fail HttpError.BadUrl(url: url)
