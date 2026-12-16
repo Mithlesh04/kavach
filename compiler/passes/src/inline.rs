@@ -29,7 +29,7 @@
 //! them (`guard.rs`), so a recursion's leaves need no call.
 
 use kavach_kir::ir::*;
-use kavach_kir::walk::{any_in_block, exprs_mut, locals_mut};
+use kavach_kir::walk::{any_expr, any_in_block, exprs_mut, locals_mut};
 
 /// Functions bigger than this many expressions are not inlined.
 const MAX_SIZE: usize = 40;
@@ -297,9 +297,10 @@ fn copy_in(
     let mut copy = body.clone();
     locals_mut(&mut copy, &mut |l| *l += base);
     let mut stmts = Vec::new();
-    for (p, a) in params.iter().zip(args) {
+    let late = set_later(&args);
+    for ((p, a), late) in params.iter().zip(args).zip(late) {
         let p = p + base;
-        if a.ty == into[p as usize] && constant(&a, &mut copy, p) {
+        if !late && a.ty == into[p as usize] && constant(&a, &mut copy, p) {
             exprs_mut(&mut copy, &mut |e| {
                 if matches!(e.kind, ExprKind::Local(l) | ExprKind::Move(l) if l == p) {
                     e.kind = a.kind.clone();
@@ -314,6 +315,29 @@ fn copy_in(
         stmts,
         value: copy.value,
     }
+}
+
+/// Whether each of `args` is a local that a later one sets, as
+/// `p.moved(next(p))` does with an `inout` parameter: it is read first.
+fn set_later(args: &[Expr]) -> Vec<bool> {
+    if !(args.iter()).any(|a| matches!(a.kind, ExprKind::Local(_))) {
+        return vec![false; args.len()];
+    }
+    let mut set = Vec::new();
+    let mut late: Vec<bool> = (args.iter().rev())
+        .map(|a| {
+            let late = matches!(a.kind, ExprKind::Local(l) if set.contains(&l));
+            any_expr(a, &mut |e| {
+                if let ExprKind::Assign(l, _) = e.kind {
+                    set.push(l);
+                }
+                false
+            });
+            late
+        })
+        .collect();
+    late.reverse();
+    late
 }
 
 /// Whether the argument `a` of parameter `p` can be written in place of

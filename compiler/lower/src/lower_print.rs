@@ -10,6 +10,7 @@
 //! which shows it at once even without a line end.
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_order::{reads, sets};
 use kavach_ast::{self as ast, ExprKind};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, ExprKind as K, PrintPart, Stmt, Type};
@@ -98,10 +99,22 @@ impl<'a> Lowerer<'a> {
                     | K::Str(_)
             )
         };
+        // `print(n, bump(n))` with an `inout` parameter: a name changed by
+        // a later part is read before it, too.
+        let mut set = Vec::new();
+        let mut later: Vec<bool> = (parts.iter().rev())
+            .map(|p| {
+                let PrintPart::Value(v) = p else { return false };
+                let changes = reads(v, &set);
+                set.extend(sets(v));
+                changes
+            })
+            .collect();
         let mut done = Vec::with_capacity(parts.len());
         for p in parts {
+            let changes = later.pop().unwrap_or(false);
             done.push(match p {
-                PrintPart::Value(v) if !plain(&v.kind) => {
+                PrintPart::Value(v) if changes || !plain(&v.kind) => {
                     let local = self.new_local(v.ty);
                     out.push(Stmt::Let(local, v));
                     PrintPart::Value(self.local_expr(local, line))

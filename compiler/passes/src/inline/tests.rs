@@ -374,3 +374,47 @@ fn std_vec_stays_a_call_in_a_gpu_fn() {
     inline_calls(&mut on_cpu, &[], &[], &[]);
     assert_eq!(calls_left(&on_cpu[1]), 0);
 }
+
+/// `add(n, { n = 5; 1 })`, where `add` gives its first parameter: the
+/// first argument is kept before the second sets `n`; with a second that
+/// sets nothing, the name is read in place, with no copy.
+#[test]
+fn an_argument_a_later_one_sets_is_read_first() {
+    for sets in [true, false] {
+        let mut add = fib();
+        add.name = "add".into();
+        add.params = vec![0, 1];
+        add.locals = vec![Type::I64, Type::I64];
+        add.body = Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(e(
+                ExprKind::Binary(BinOp::Add, Box::new(local(0)), Box::new(local(1))),
+                Type::I64,
+            ))),
+        };
+        let set = Stmt::Expr(e(ExprKind::Assign(0, Box::new(int(5))), Type::Unit));
+        let second = Block {
+            stmts: if sets { vec![set] } else { Vec::new() },
+            value: Some(Box::new(int(1))),
+        };
+        let second = e(ExprKind::Block(second), Type::I64);
+        let mut main = fib();
+        main.name = "main".into();
+        main.params = Vec::new();
+        main.body = Block {
+            stmts: vec![Stmt::Let(0, int(3))],
+            value: Some(Box::new(e(
+                ExprKind::Call(0, vec![local(0), second]),
+                Type::I64,
+            ))),
+        };
+        let mut functions = vec![add, main];
+        inline_calls(&mut functions, &[], &[false, false], &[]);
+        let value = functions[1].body.value.as_ref().expect("a value");
+        let ExprKind::Block(b) = &value.kind else {
+            panic!("inlined: {value:?}");
+        };
+        let kept = |s: &Stmt| matches!(s, Stmt::Let(_, x) if matches!(x.kind, ExprKind::Local(0)));
+        assert_eq!(b.stmts.iter().any(kept), sets, "{b:?}");
+    }
+}

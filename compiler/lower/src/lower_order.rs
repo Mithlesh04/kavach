@@ -9,7 +9,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
-use kavach_kir::ir::{self, Block, ExprKind as K, Stmt};
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Stmt};
 use kavach_kir::walk::any_expr;
 
 /// The keys of a place worked out into locals: each key's span, and
@@ -34,6 +34,34 @@ pub(crate) fn may_act(e: &ir::Expr) -> bool {
                 | K::Fallback(..)
         )
     })
+}
+
+/// The `k` of `#k`, or the key itself.
+fn from_end(key: &ast::Expr) -> &ast::Expr {
+    match &key.kind {
+        ExprKind::FromEnd(k) => k,
+        _ => key,
+    }
+}
+
+/// The variables working out `e` sets: a call given one as `inout` does.
+pub(crate) fn sets(e: &ir::Expr) -> Vec<Local> {
+    let mut set = Vec::new();
+    any_expr(e, &mut |x| {
+        if let K::Assign(l, _) = &x.kind {
+            set.push(*l);
+        }
+        false
+    });
+    set
+}
+
+/// Whether working out `e` reads one of the locals `set`.
+pub(crate) fn reads(e: &ir::Expr, set: &[Local]) -> bool {
+    any_expr(
+        e,
+        &mut |x| matches!(&x.kind, K::Local(l) | K::Move(l) if set.contains(l)),
+    )
 }
 
 impl<'a> Lowerer<'a> {
@@ -98,13 +126,31 @@ impl<'a> Lowerer<'a> {
         target: &'a ast::Expr,
         out: &mut Vec<Stmt>,
     ) -> Lowered<Vec<(u32, u32)>> {
+        self.hold_some_keys(target, out, |key, _| !key.is_plain())
+    }
+
+    /// The keys of place `target` that `hold` says must be worked out
+    /// here, given each and its value; the others are read with the place.
+    fn hold_some_keys(
+        &mut self,
+        target: &'a ast::Expr,
+        out: &mut Vec<Stmt>,
+        hold: impl Fn(&ast::Expr, &ir::Expr) -> bool,
+    ) -> Lowered<Vec<(u32, u32)>> {
         let mut keys = Vec::new();
         let mut root = target;
         loop {
             match &root.kind {
                 ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => root = base,
                 ExprKind::Index { base, index } => {
-                    keys.push(&**index);
+                    match &index.kind {
+                        // `xs[#k]` and `xs[a:b:step]` (spec 2.19).
+                        ExprKind::Part { start, end, step } => {
+                            let ends = [step, end, start].into_iter().flatten();
+                            keys.extend(ends.map(|x| from_end(x)));
+                        }
+                        _ => keys.push(from_end(index)),
+                    }
                     root = base;
                 }
                 _ => break,
@@ -112,17 +158,57 @@ impl<'a> Lowerer<'a> {
         }
         let mut held = Vec::new();
         for key in keys.into_iter().rev() {
-            if matches!(key.kind, ExprKind::FromEnd(_) | ExprKind::Part { .. }) || key.is_plain() {
+            let span = (key.span.start, key.span.end);
+            if self.held_parts.contains_key(&span) {
                 continue;
             }
             let value = self.expr(key)?;
+            if !hold(key, &value) {
+                continue;
+            }
             let local = self.new_local(value.ty);
             out.push(Stmt::Let(local, value));
-            let span = (key.span.start, key.span.end);
             self.held_parts.insert(span, (local, false));
             held.push(span);
         }
         Ok(held)
+    }
+
+    /// `hold_keys` of a place given to a call with `args`, or changed by
+    /// it: a name among the keys is held too when another argument may
+    /// change it, as in `rows[i].push(next(i))`.
+    pub(crate) fn hold_keys_before(
+        &mut self,
+        place: &'a ast::Expr,
+        args: &'a [ast::Arg],
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<Vec<(u32, u32)>> {
+        let others = (args.iter()).any(|a| !std::ptr::eq(&a.value, place) && !a.value.is_plain());
+        self.hold_some_keys(place, out, |key, worked_out| {
+            !key.is_plain()
+                || others && any_expr(worked_out, &mut |x| matches!(x.kind, K::Local(_)))
+        })
+    }
+
+    /// `xs.push(next(xs))`: the op `changed` on a place, with its other
+    /// operands worked out first when they change the place.
+    pub(crate) fn operands_first(
+        &mut self,
+        mut changed: ir::Expr,
+        out: &mut Vec<Stmt>,
+    ) -> ir::Expr {
+        if let K::Rt(_, operands) = &mut changed.kind
+            && let Some((place, rest)) = operands.split_first_mut()
+            && let set = rest.iter().flat_map(sets).collect::<Vec<_>>()
+            && reads(place, &set)
+        {
+            for x in rest {
+                let local = self.new_local(x.ty);
+                let read = self.local_expr(local, x.line);
+                out.push(Stmt::Let(local, std::mem::replace(x, read)));
+            }
+        }
+        changed
     }
 
     /// `target = value` and `target op= value`, with `target`'s keys held.
@@ -135,11 +221,35 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
-        let mut value = self.expr(value)?;
+        let value = self.expr(value)?;
+        // `xs[i] = f(xs, i)` with `inout` parameters: the keys are what
+        // they were before the call, and the place is changed after it.
+        let set = sets(&value);
+        let held = match set.is_empty() {
+            true => Vec::new(),
+            false => self.hold_some_keys(target, out, |_, key| reads(key, &set))?,
+        };
+        let done = self.assign_value(target, op, (value, &set), line, span, out);
+        self.release(held);
+        done
+    }
+
+    /// `target op= value`, with every key that `value` may change held;
+    /// `set` is the variables working `value` out sets.
+    fn assign_value(
+        &mut self,
+        target: &'a ast::Expr,
+        op: ast::AssignOp,
+        (mut value, set): (ir::Expr, &[Local]),
+        line: u32,
+        span: ast::Span,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        let changed = !set.is_empty() && self.expr(target).is_ok_and(|place| reads(&place, set));
         // `log += ["step"]`: pushes onto the variable, or onto a field's or
         // an item's list (spec 2.2); with `KAVACH_PASSES=-extend`, onto a
-        // copy put back (spec 10.11).
-        if op == ast::AssignOp::Add && self.passes.on("extend") {
+        // copy put back (spec 10.11), as when `value` changes the list.
+        if op == ast::AssignOp::Add && !changed && self.passes.on("extend") {
             if let ExprKind::Name(id) = &target.kind
                 && let Ok(local) = self.local(id)
                 && self.is_list_type(self.locals[local as usize])
@@ -155,6 +265,12 @@ impl<'a> Lowerer<'a> {
         if let Some(bin) = op.binary() {
             value = self.compound(bin, target, value, line, span)?;
             value = self.appended_text(value, target.span)?;
+        }
+        // The place is read once the value is worked out.
+        if changed && !matches!(target.kind, ExprKind::Name(_)) {
+            let local = self.new_local(value.ty);
+            let read = self.local_expr(local, line);
+            out.push(Stmt::Let(local, std::mem::replace(&mut value, read)));
         }
         out.push(self.assign_path(target, value)?);
         Ok(())
@@ -185,7 +301,7 @@ impl<'a> Lowerer<'a> {
             }
         });
         match inout.is_some_and(|p| p.is_inout) {
-            true => self.inout_arg(&a.value),
+            true => self.inout_arg(&a.value, args),
             false => self.expr(&a.value),
         }
     }
@@ -194,12 +310,17 @@ impl<'a> Lowerer<'a> {
     /// out (a call) are worked out once, here, with the call's other
     /// arguments, as written, and kept for the place its value goes back
     /// to (`assign_inout`): `bump(xs[pick()])` calls `pick` once (3.10).
-    pub(crate) fn inout_arg(&mut self, value: &'a ast::Expr) -> Lowered<ir::Expr> {
-        if value.has_plain_keys() {
+    /// A name among them is too, when another of `args` may change it.
+    pub(crate) fn inout_arg(
+        &mut self,
+        value: &'a ast::Expr,
+        args: &'a [ast::Arg],
+    ) -> Lowered<ir::Expr> {
+        let mut stmts = Vec::new();
+        let held = self.hold_keys_before(value, args, &mut stmts)?;
+        if held.is_empty() {
             return self.expr(value);
         }
-        let mut stmts = Vec::new();
-        let held = self.hold_keys(value, &mut stmts)?;
         let keys = (held.iter())
             .filter_map(|s| self.held_parts.get(s).map(|(l, _)| (*s, *l)))
             .collect();

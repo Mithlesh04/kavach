@@ -34,6 +34,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.8, 5.6 | [stack-overflow-through-failing-calls-panics.kav](stack-overflow-through-failing-calls-panics.kav) | Running out of stack through calls to a function that can fail is the same panic, at the line of the call that went too deep. | panic |
 | 3.8 | [deep-recursion-runs.kav](deep-recursion-runs.kav) | Recursion runs as deep as the stack allows: 4,000 calls deep, in every build. | runs |
 | 3.9 | [inout-changes-the-callers-variable.kav](inout-changes-the-callers-variable.kav) | An `inout` parameter's last value goes back to the caller's variable, field or item. | runs |
+| 3.9, 3.10 | [an-inout-call-changes-only-what-is-read-after-it.kav](an-inout-call-changes-only-what-is-read-after-it.kav) | What is written before a call with an `inout` argument is read before it: an earlier value of a `print`, a place's keys and its old value. The place itself is changed after the call, so nothing the call changed is lost. | runs |
 | 3.9 | [inout-needs-a-let.kav](inout-needs-a-let.kav) | An `inout` argument must be able to change: not a `const`. | compile error |
 | 3.9 | [inout-takes-no-plain-value.kav](inout-takes-no-plain-value.kav) | A value or a call can't be an `inout` argument. | compile error |
 | 3.9 | [inout-variables-are-not-given-twice.kav](inout-variables-are-not-given-twice.kav) | An `inout` variable can't be another argument of the same call. | compile error |

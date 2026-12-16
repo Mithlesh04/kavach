@@ -1,0 +1,113 @@
+// Rule: What is written before a call with an `inout` argument is read before it: an earlier value of a `print`, a place's keys and its old value. The place itself is changed after the call, so nothing the call changed is lost.
+// Spec: 3.9, 3.10
+// expect output: [4] true [10]
+// expect output: 3 5 7
+// expect output: P(x: 4, y: 1, xs: [3])
+// expect output: P(x: 4, y: 1, xs: [3, 3])
+// expect output: [1, 5, 2]
+// expect output: [5, 7, 2]
+// expect output: [1, 9, 2] 2
+// expect output: [1, 2, 9, 1]
+// expect output: {"a": 1, "b": 2}
+// expect output: [5, 8] 1
+// expect output: P(x: 12, y: 1, xs: []) P(x: 5, y: 1, xs: [3])
+// expect output: [8, 9, 1] P(x: 4, y: 0, xs: [3, 1]) [[1, 9], [2]]
+// expect output: [1, 2, 4, 4] [2, 8, 3] 3
+
+type P {
+    x: Int
+    y: Int
+    xs: [Int]
+
+    fn right(self, by: Int) -> P { P(x: self.x + by, y: self.y, xs: self.xs) }
+}
+
+fn add(inout u: [Int]) -> Int {
+    u[0] += 6
+    1
+}
+
+fn bump(inout n: Int) -> Int {
+    n += 2
+    n
+}
+
+fn moved(inout p: P) -> Int {
+    p.x += 3
+    p.xs.push(3)
+    1
+}
+
+fn swapped(inout xs: [Int], by: Int) -> Int {
+    xs.swap(0, 1)
+    xs[2] + by
+}
+
+fn step(inout i: Int, to: Int) -> Int {
+    i = to
+    9
+}
+
+fn grown(inout xs: [Int]) -> [Int] {
+    xs.push(2)
+    [9, 1]
+}
+
+fn named(inout m: {String: Int}) -> Int {
+    m["a"] = 1
+    2
+}
+
+fn both(inout item: Int, by: Int) { item += by }
+
+fn main() {
+    let xs = [4]
+    print(xs, add(xs) <= 1, xs)
+    let n = 3
+    print(n, bump(n), bump(n))
+    let p = P(x: 1, y: 2, xs: [])
+    p.y = moved(p)
+    print(p)
+    p.x -= moved(p) + 2              // the old `x`, 4, less 3: then `x` is set
+    p.x += 3
+    print(p)
+    let ys = [5, 1, 2]
+    ys[1] = swapped(ys, 3)
+    print(ys)
+    ys[1] += swapped(ys, 0)
+    print(ys)
+    let i = 1
+    let zs = [1, 0, 2]
+    zs[i] = step(i, 2)
+    print(zs, i)
+    let gs = [1]
+    gs += grown(gs)
+    gs.insert(1, 2)
+    print(gs)
+    let m = {"a": 0}
+    m["b"] = named(m)
+    print(m)
+    let k = 0
+    let hs = [5, 6]
+    both(hs[1], bump(k))
+    let j = 0
+    print(hs, bump(j) - 1)
+    let q = P(x: 2, y: 1, xs: [])
+    const r = q.right(moved(q) + 9)  // a small method of the old `q`
+    print(r, q)
+    let ts = [2, 9]
+    ts.push(add(ts))                 // pushed after `add` changed `ts`
+    let v = P(x: 1, y: 0, xs: [])
+    v.xs.push(moved(v))
+    let rows = [[1], [2]]
+    let at = 0
+    rows[at].push(step(at, 1))       // the row `at` named before `step`
+    print(ts, v, rows)
+    let es = [1, 2, 3, 4]
+    let last = 1
+    es[#last + 1] = bump(last) + 1   // the second from the end
+    let part = [1, 2, 3]
+    let from = 0
+    part[from:from + 2] = [bump(from), 8]
+    print(es, part, last)
+}

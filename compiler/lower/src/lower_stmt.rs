@@ -472,14 +472,14 @@ impl<'a> Lowerer<'a> {
             ExprKind::Call { callee, args, .. } if self.is_builtin(callee, "print") => {
                 self.print_stmt(args, e.span, out)?;
             }
-            ExprKind::Call { callee, .. } if self.is_mutating_call(callee) => {
+            ExprKind::Call { callee, args, .. } if self.is_mutating_call(callee) => {
                 // `list.push(x)` changes the list stored in a variable or field.
                 let ExprKind::Field { base, .. } = &callee.kind else {
                     return Err(self.unsupported("this call", e.span));
                 };
                 // The place's keys once, before the arguments (spec 3.10).
-                let held = self.hold_keys(base, out)?;
-                let changed = self.expr(e);
+                let held = self.hold_keys_before(base, args, out)?;
+                let changed = self.expr(e).map(|c| self.operands_first(c, out));
                 let done = changed.and_then(|c| self.change_in_place(base, c, out));
                 self.release(held);
                 done?;
