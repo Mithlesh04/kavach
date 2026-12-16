@@ -334,6 +334,7 @@ on threads(8) for i in 0..paths.len() {         // waiting work: up to 8 rounds 
 rows: on cores for row in 0..h { … }            // a label comes first
 ```
 
+- **Which loops are spread today.** `on cores` allows it; it isn't a promise of speed. A built program spreads a loop when the range ends at a number or a variable (`0..n`, not `0..n * 2` or `0..xs.len()`: put that in a `const` first), has many rounds, and its body is a sum of simple steps. Other loops may run on one core for now, many that fill a list among them, with the same result. `KAVACH_PAR_LOG=1` (10.11) names some of those.
 - **`on cores` gives the one-core result.** Each round may write only its own slot of a list (`out[i]`, where `i` is the loop's name, or the index in `for (i, x) in xs.enumerate()`), its own row of a grid kept in one list (`grid[i * w + j]`, the parts in any order, inside `for j in 0..w`, where `w` is a whole number written in the code, a `const` or a parameter, so it can't change), and add whole numbers into a `let`: `total += n`, `total = total + n`, or a sum kept modulo a number written in the code, `total = (total + n) % 1_000_000_007` (native code spreads that one only where it proves no part is negative, so the order can't change it). Anything else in its body is a compile error that says why: `print` (its order would change), I/O, other changes outside the round, a float `+=` (the adding order changes the bits). What it reads is unrestricted.
 
 ```kavach
