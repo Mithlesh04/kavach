@@ -373,7 +373,7 @@ fn member(index: usize, value: ir::Expr, want: Type, line: u32) -> ir::Expr {
 }
 
 /// A block whose value is `e`.
-fn plain(e: ir::Expr) -> Block {
+pub(crate) fn plain(e: ir::Expr) -> Block {
     Block {
         stmts: Vec::new(),
         value: Some(Box::new(e)),

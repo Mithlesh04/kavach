@@ -1,0 +1,14 @@
+// Rule: A value given where a `T?` is expected fills the `T`, so a fixed size or a limit in `T` holds for it.
+// Spec: 2.7, 2.9
+// expect output: Kenji [1, 2] Set.of(3, 4) Bytes(0102)
+
+fn digest(ok: Bool) -> Bytes<len: 2>? {
+    if ok { Bytes([1, 2]) } else { none }
+}
+
+fn main() {
+    const name: String<max: 6>? = "Kenji"
+    const pair: [Int]<max: 2>? = [1, 2]
+    const seen: Set<Int, max: 2>? = Set.of(3, 3, 4)
+    print(name ?? "-", pair ?? [], seen ?? Set.of(), digest(true) ?? Bytes([0, 0]))
+}

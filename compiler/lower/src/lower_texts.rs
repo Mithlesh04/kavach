@@ -8,10 +8,11 @@
 //! (`kavach_kir::by_value`); `is_full()` is `RtOp::StrIsFull`.
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_members::plain;
 use kavach_ast as ast;
 use kavach_checker::TextUse;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{self, ExprKind as K, Type};
+use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The `n` of the `String<max: n>` the checker noted at `span` for
@@ -34,9 +35,33 @@ impl<'a> Lowerer<'a> {
     /// is given to, if any.
     pub(crate) fn fit_text(&mut self, value: ir::Expr, span: ast::Span) -> Lowered<ir::Expr> {
         match self.text_limit_at(span, TextUse::Fit)? {
-            Some(n) => Ok(self.str_fit(value, n)),
+            Some(n) => Ok(self.optional_fit(value, n)),
             None => Ok(value),
         }
+    }
+
+    /// `str_fit`, for the text an optional holds too: `{ let t = value;
+    /// if t is some { Some(fit(t)) } else { none } }`.
+    fn optional_fit(&mut self, value: ir::Expr, n: i64) -> ir::Expr {
+        let (ty, line) = (value.ty, value.line);
+        let Some(Shape::Optional(text)) = self.shapes.shape(ty).cloned() else {
+            return self.str_fit(value, n);
+        };
+        if matches!(value.kind, K::None) {
+            return value;
+        }
+        let tmp = self.new_local(ty);
+        let held = |me: &Self| Box::new(me.local_expr(tmp, line));
+        let inner = self.at(K::Unwrap(held(self)), text, line);
+        let some = self.at(K::Some(Box::new(self.str_fit(inner, n))), ty, line);
+        let has = self.at(K::IsSome(held(self)), Type::Bool, line);
+        let none = self.at(K::None, ty, line);
+        let pick = K::If(Box::new(has), plain(some), plain(none));
+        let block = Block {
+            stmts: vec![Stmt::Let(tmp, value)],
+            value: Some(Box::new(self.at(pick, ty, line))),
+        };
+        self.at(K::Block(block), ty, line)
     }
 
     /// The new value of `target += part`, checked when `target` is a

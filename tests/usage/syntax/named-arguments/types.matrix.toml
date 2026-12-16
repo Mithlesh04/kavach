@@ -37,6 +37,3 @@ call = [
 "elem=UInt64,call=both-reversed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
 "elem=UInt64,call=chosen-only" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
 "elem=UInt64,call=positional-then-named" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=Bytes-len--2-,call=both-reversed" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"
-"elem=Bytes-len--2-,call=chosen-only" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"
-"elem=Bytes-len--2-,call=positional-then-named" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"

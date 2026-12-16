@@ -5,7 +5,6 @@ about = "A String<max: n> is written as {what}."
 spec = "2.1, 1.11, {spec}"
 since = "1.0.0"
 source = "ai"
-known_bug = { "optional" = "a fixed size or limit isn't given to an optional's value (spec 2.7)" }
 uses = "{uses}"
 template = '''
 {program}

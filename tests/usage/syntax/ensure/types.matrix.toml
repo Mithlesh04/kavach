@@ -5,7 +5,6 @@ about = "An ensure on a {shape.what} of {elem.type} holds, and the function give
 spec = "7.2, 7.5, 1.8, 2.7, 2.9"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=Bytes-len--2-,shape=optional" = "a fixed size or limit isn't given to an optional's value (spec 2.7)" }
 uses = "generics"
 strength = "pairwise"
 template = '''

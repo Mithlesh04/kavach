@@ -5,7 +5,7 @@ about = "`??` on a {ty.type}? that {state.name} gives {ty.shown} {place.about}."
 spec = "2.7, 1.8, 1.11, 2.1, 2.9, 3.1, 3.2, 3.3, 4.1, 4.3, 4.5"
 since = "1.0.0"
 source = "ai"
-known_bug = { "ty=Int-bits--128-,state=holds-a-value,place=while-condition" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "ty=UInt-bits--256-,state=holds-a-value,place=while-condition" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "ty=UInt64,state=holds-a-value,place=lambda" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "ty=Bytes-len--2-,state=holds-a-value,place=while-condition" = "a fixed size or limit isn't given to an optional's value (spec 2.7)" }
+known_bug = { "ty=Int-bits--128-,state=holds-a-value,place=while-condition" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "ty=UInt-bits--256-,state=holds-a-value,place=while-condition" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "ty=UInt64,state=holds-a-value,place=lambda" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "if, while, match, lambda, fn, generics, return, named-arguments, operator.compare, operator.logic, operator.compound-assignment"
 strength = "pairwise"
 template = '''

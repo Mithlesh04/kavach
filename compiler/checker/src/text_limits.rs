@@ -46,7 +46,17 @@ impl Checker<'_> {
     /// Text `e`, of type `actual`, given where `expected` is a
     /// `String<max: n>`: a literal must fit now, other text is checked
     /// while running. `None` when `expected` isn't one or `e` isn't text.
+    /// Where a `String<max: n>?` is expected, the text an optional holds
+    /// is checked too (spec 2.7).
     pub(crate) fn text_fits(&mut self, e: &Expr, actual: &Ty, expected: &Ty) -> Option<bool> {
+        let (mut actual, mut expected) = (actual.clone(), expected.clone());
+        if let Ty::Optional(t) = self.inf.shallow_keep(&expected) {
+            expected = *t;
+            if let Ty::Optional(t) = self.inf.shallow_keep(&actual) {
+                actual = *t;
+            }
+        }
+        let (actual, expected) = (&actual, &expected);
         let n = self.text_limit(expected)?;
         if !matches!(self.inf.shallow(actual), Ty::Prim(Prim::String)) {
             return None;

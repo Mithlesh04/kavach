@@ -1,0 +1,13 @@
+// Rule: Text given to a `String<max: n>?` is checked where it is given, text in an optional too.
+// Spec: 2.1, 2.7
+// expect output: Anna
+// expect panic: text of 5 bytes doesn't fit String<max: 4>
+
+fn find(names: [String]) -> String? { names.get(0) }
+
+fn main() {
+    const short: String<max: 4>? = find(["Anna"])
+    print(short ?? "-")
+    const long: String<max: 4>? = find(["Kenji"])
+    print(long ?? "-")
+}

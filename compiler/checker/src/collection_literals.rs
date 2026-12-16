@@ -11,8 +11,26 @@ use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
+use kavach_resolver::DefKind;
 
 impl Checker<'_> {
+    /// The `T` a collection literal `e` fills where a `T?` is expected
+    /// (spec 2.7): its items and its limit are checked against it.
+    pub(crate) fn literal_in_optional(&self, e: &Expr, expected: &Ty) -> Option<Ty> {
+        let literal = match &e.kind {
+            ExprKind::List(_) | ExprKind::Map(_) => true,
+            ExprKind::Call { callee, .. } => {
+                self.is_set_of(callee)
+                    || matches!(&callee.kind, ExprKind::Name(n) if n.name == "Ring")
+            }
+            _ => false,
+        };
+        match self.inf.shallow_keep(expected) {
+            Ty::Optional(t) if literal => Some(*t),
+            _ => None,
+        }
+    }
+
     pub(crate) fn list_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
         let item = match expected.map(|t| self.inf.shallow(t)) {
             Some(Ty::List(t)) => Some(*t),

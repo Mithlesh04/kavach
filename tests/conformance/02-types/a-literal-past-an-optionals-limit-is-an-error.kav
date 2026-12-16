@@ -1,0 +1,9 @@
+// Rule: A literal that doesn't fit the limit in `T` is a compile error where a `T?` is expected too.
+// Spec: 2.7, 2.2
+// expect compile error
+
+fn main() {
+    const pair: [Int]<max: 2>? = [1, 2, 3]       // error: a list of 3 items doesn't fit
+    const name: String<max: 2>? = "Anna"         // error: text of 4 bytes doesn't fit
+    print(pair ?? [], name ?? "-")
+}

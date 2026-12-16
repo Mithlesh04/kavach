@@ -5,7 +5,7 @@ about = "A {type}? doesn't fit where a plain {type} is expected."
 spec = "2.7, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "Int<bits: 128>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "UInt64" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "UInt<bits: 256>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "Bytes<len: 2>" = "a fixed size or limit isn't given to an optional's value (spec 2.7)" }
+known_bug = { "Int<bits: 128>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "UInt64" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "UInt<bits: 256>" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 template = '''
 fn keep(held: {type}?) -> {type} {
     held             // error: type-mismatch

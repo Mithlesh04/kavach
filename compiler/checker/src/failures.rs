@@ -14,6 +14,47 @@ use std::collections::HashSet;
 const STRING: Ty = Ty::Prim(Prim::String);
 
 impl Checker<'_> {
+    /// Type `t` of `e`, which must not be an unhandled failure (spec 5).
+    pub(crate) fn handled(&mut self, e: &Expr, t: Ty) -> Ty {
+        match t {
+            Ty::Result(ok, _) if self.in_example => *ok,
+            // `Int(text) + 1 catch 0`: the `catch` handles it (spec 1.8).
+            Ty::Result(ok, err) if self.catching.takes(e.span, &err) => *ok,
+            // The one error a call may leave unhandled: a failure there
+            // is a panic with its message (spec 5.10).
+            Ty::Result(ok, err) if matches!(*err, Ty::Builtin("MemoryError", _)) => {
+                self.unhandled_memory.insert((e.span.start, e.span.end));
+                *ok
+            }
+            Ty::Result(ok, _) => {
+                let what = self.describe(e);
+                // `xs.filter(x => valid(x))`: a lambda fails only through
+                // its own `try` (spec 3.3).
+                let in_lambda = self.ctx.as_ref().is_some_and(|c| c.name == "this lambda");
+                let checked = self.sizes.checks.get(&(e.span.start, e.span.end));
+                let message = if let Some((_, n, shown)) = checked {
+                    let n = match self.inf.resolve_keep(n) {
+                        Ty::Num(v) => v.to_string(),
+                        other => self.show(&other),
+                    };
+                    let shown = shown.replace("{n}", &n);
+                    format!(
+                        "a value may not fit `{shown}`, so making one can fail: write `try {shown}(…)`, or handle the `SizeError` with `catch` (spec 2.9)"
+                    )
+                } else if in_lambda {
+                    format!(
+                        "{what} can fail: write `try` before it to pass the error on from this lambda, which the call that takes the lambda then passes on (spec 3.3), or handle it here with `catch` or `match`"
+                    )
+                } else {
+                    format!("{what} can fail: handle the error with `try`, `catch` or `match`")
+                };
+                self.error(e.span, Code::CanFail, message);
+                *ok
+            }
+            t => t,
+        }
+    }
+
     pub(crate) fn fail(&mut self, e: &Expr, x: &Expr) -> Ty {
         match self
             .ctx
