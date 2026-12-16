@@ -12,6 +12,14 @@ $ErrorActionPreference = "Stop"
 $repo = "Mithlesh04/kavach"
 $home_dir = if ($env:KAVACH_HOME) { $env:KAVACH_HOME } else { Join-Path $env:LOCALAPPDATA "Kavach" }
 
+# Windows doesn't delete a program that runs, so an update would stop half
+# way: an editor's language server is such a program.
+$running = Get-Process kavach, kv, kavach-plugin-host -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith("$home_dir\", "OrdinalIgnoreCase") }
+if ($running) {
+    Write-Error "kavach is running (process $($running.Id -join ', ')): close the editors and programs that use it, then run this again. Nothing was changed."
+}
+
 $archive = $From
 $temp = ""
 if (-not $archive) {
