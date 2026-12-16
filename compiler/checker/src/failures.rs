@@ -56,12 +56,12 @@ impl Checker<'_> {
     }
 
     pub(crate) fn fail(&mut self, e: &Expr, x: &Expr) -> Ty {
-        let t = self.fails_with(e, x);
+        let t = self.failing(e, x);
         self.check_secret_fail(x);
         t
     }
 
-    fn fails_with(&mut self, e: &Expr, x: &Expr) -> Ty {
+    fn failing(&mut self, e: &Expr, x: &Expr) -> Ty {
         match self
             .ctx
             .as_ref()
