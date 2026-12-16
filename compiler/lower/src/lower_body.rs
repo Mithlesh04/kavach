@@ -13,14 +13,20 @@ use kavach_kir::ir::{self, FuncId, Local, Shape, Stmt, Type};
 use kavach_resolver::DefKind;
 
 impl<'a> Lowerer<'a> {
+    /// The line `span` starts on, marked where a panic is about a secret
+    /// (spec 8.7).
     pub(crate) fn line(&self, span: ast::Span) -> u32 {
-        self.c.line_of(span.start) as u32
+        let line = self.c.line_of(span.start) as u32;
+        match (self.c.made.secret_panics).contains(&(span.start, span.end)) {
+            true => line | kavach_kir::SECRET_LINE,
+            false => line,
+        }
     }
 
     pub(crate) fn unsupported(&self, feature: impl Into<String>, span: ast::Span) -> Unsupported {
         Unsupported {
             feature: feature.into(),
-            line: self.line(span),
+            line: self.c.line_of(span.start) as u32,
         }
     }
 

@@ -56,6 +56,9 @@ pub struct MadeFacts {
     /// The sides of an `assert`'s comparison that are made from a secret,
     /// by their spans: a failure shows them as `<secret>` (spec 8.7).
     pub secret_sides: HashSet<(u32, u32)>,
+    /// Where a panic is about a secret, by span: it shows its values as
+    /// `<secret>` (spec 8.7).
+    pub secret_panics: HashSet<(u32, u32)>,
 }
 
 impl MadeFacts {

@@ -15,6 +15,9 @@
 #![cfg_attr(target_os = "none", no_std)]
 #![allow(unsafe_code)]
 
+/// A panic's message without its values: the file every other system uses.
+#[path = "../../core/src/secret_text.rs"]
+pub mod secret_text;
 pub mod show;
 #[cfg(target_os = "none")]
 mod text;

@@ -152,6 +152,9 @@ impl Checker<'_> {
                 if info.inout {
                     self.secret_flow.inout.insert(def);
                 }
+                if let Some(of) = self.current_fn {
+                    self.secret_flow.params.push((of, def));
+                }
             }
         }
         let name = f.name.name.clone();

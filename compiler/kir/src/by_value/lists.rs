@@ -84,7 +84,26 @@ pub(super) fn if_then(cond: Expr, then: Vec<Stmt>) -> Stmt {
 }
 
 /// `panic` with a message of these parts, written one by one.
-pub(super) fn panic(parts: Vec<Expr>, line: u32) -> Stmt {
+pub(super) fn panic(mut parts: Vec<Expr>, line: u32) -> Stmt {
+    // About a secret: its values aren't shown (spec 8.7), nor whether
+    // there is one item or byte.
+    if line & crate::SECRET_LINE != 0 {
+        for p in &mut parts {
+            match &p.kind {
+                K::Str(s) => {
+                    let many = s
+                        .strip_prefix(" byte ")
+                        .map(|rest| format!(" bytes {rest}"));
+                    match many {
+                        Some(many) => *p = text(&many, line),
+                        None if s == " item" => *p = text(" items", line),
+                        None => {}
+                    }
+                }
+                _ => *p = text("<secret>", line),
+            }
+        }
+    }
     let message = Expr {
         kind: K::Format(parts),
         ty: Type::Unit,

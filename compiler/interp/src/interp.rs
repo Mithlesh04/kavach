@@ -321,7 +321,18 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn panic(&self, message: impl Into<String>, span: Span) -> Flow<'a> {
-        Flow::Panic(message.into(), span)
+        Flow::Panic(self.hide_secrets(message.into(), span), span)
+    }
+
+    /// `message` of a panic at `span`, with no values when it is about a
+    /// secret (spec 8.7).
+    pub(crate) fn hide_secrets(&self, message: String, span: Span) -> String {
+        if !(self.c.made.secret_panics).contains(&(span.start, span.end)) {
+            return message;
+        }
+        let mut hidden = String::new();
+        let _ = kavach_runtime_core::hide_values(&message, &mut hidden);
+        hidden
     }
 
     pub(crate) fn text(&self, span: Span) -> &'a str {

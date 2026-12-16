@@ -30,6 +30,8 @@ pub(crate) struct Flow {
     pub(crate) sides: Vec<((u32, u32), bool, Vec<DefId>)>,
     /// The parameters of the lambdas being checked, innermost last.
     pub(crate) own: Vec<Vec<DefId>>,
+    /// Each function's parameters, but `self`.
+    pub(crate) params: Vec<(DefId, DefId)>,
     /// `inout` parameters: what they are given goes back to the caller.
     pub(crate) inout: HashSet<DefId>,
     /// The secrets the value of each dot lambda being checked holds,
@@ -234,7 +236,7 @@ impl Checker<'_> {
 
     /// Settles which variables hold a secret, then reports where those
     /// went that a secret may not.
-    pub(crate) fn check_secrets_later(&mut self) {
+    pub(crate) fn check_secrets_later(&mut self, file: &mut File) {
         let gets = std::mem::take(&mut self.secret_flow.gets);
         loop {
             let before = self.secret_defs.len();
@@ -248,7 +250,9 @@ impl Checker<'_> {
             }
         }
         let reaches = std::mem::take(&mut self.secret_flow.reaches);
-        let (told, held) = self.method_secrets(&gets, &reaches);
+        let calls = std::mem::take(&mut self.secret_flow.self_calls);
+        let (told, on) = self.method_secrets(&gets, &reaches, &calls);
+        let held = self.note_secret_panics(file, on, &gets, &calls);
         for (at, now, from) in std::mem::take(&mut self.secret_flow.sides) {
             let secret = |d| self.secret_defs.contains(d) || held.contains(d);
             if now || from.iter().any(secret) {

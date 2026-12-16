@@ -97,6 +97,18 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
         101,
     ),
     (
+        "secret-overflow",
+        "fn bump(secret pin: Int32) -> secret Int32 {\n    pin * pin\n}\n\nfn main() {\n    const _ = bump(773177)\n}\n",
+        "panic: integer overflow: <secret> * <secret> doesn't fit in Int32\n  at main.kav:2\n",
+        101,
+    ),
+    (
+        "secret-index",
+        "fn pick(secret pin: Int) {\n    let xs: [Int]<max: 3> = []\n    xs.push(4)\n    xs[pin] = 5\n}\n\nfn main() {\n    pick(7731)\n}\n",
+        "panic: index <secret> is out of range: the list has <secret> items\n  at main.kav:4\n",
+        101,
+    ),
+    (
         "contract",
         "fn root(x: Int) -> Int\n    require x >= 0\n{\n    x / 2\n}\n\nfn both(start: Int) {\n    print(root(start))\n    print(root(start - 9))\n}\n\nfn main() {\n    both(8)\n}\n",
         "4\npanic:",

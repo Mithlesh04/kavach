@@ -85,6 +85,17 @@ fn main() ! Error uses Env {
 
 A lambda can't return a secret: a function type has no way to say so, so a named function with `-> secret T` does it.
 
-## Open questions
+**Panics about a secret.** A panic shows the values it is about, so one made from a secret would get out. Where an expression is made from a secret, a panic there shows `<secret>` for each of its values: the other values too, as the sum or the limit beside a number may give it away. The message keeps its kind and its place, in the interpreter, in native code and on a board (decided by a maintainer, 2026-12-16).
 
-- **Numbers in a panic.** A panic shows the number it is about, so one made from a secret gets out: `Int8(pin)` says `77317731 doesn't fit in Int8`, and `xs[pin]` and `pin * pin` show it too. Should such a panic leave its values out where they are made from a secret? Until then, convert with `catch`, whose error is a secret.
+```kavach
+fn check(secret pin: Int, xs: [Int]) {
+    const small = Int8(pin)     // panic: <secret> doesn't fit in Int8
+    const big = pin * pin       // panic: integer overflow: <secret> * <secret> doesn't fit in Int
+    const x = xs[pin]           // panic: index <secret> is out of range: the list has <secret> items
+}
+```
+
+- In a method called on a secret, `self` is the secret, so a panic about `self` hides its values there, in every call of the method. So do the methods behind the operators (2.16) used on a secret, for both operands.
+- What a panic says with no value in it stays: `division by zero`, or a contract's own text, `contract failed: require pin > 999`.
+- So do the messages made from it: the error `.wait()` gives for a task that panicked, the audit log's line and a crash report.
+- With `catch`, `Int8(pin) catch e => …`, there is no panic, and `e` is a secret.

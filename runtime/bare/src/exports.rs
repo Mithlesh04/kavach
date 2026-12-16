@@ -83,7 +83,13 @@ pub extern "C" fn kv_panic_finish(line: i32) -> ! {
 /// Panics with `message` at `line` (spec 5.6).
 pub(crate) fn panic_with(message: &str, line: i32) -> ! {
     kv_panic_start();
-    write(message.as_bytes());
+    if line & show::SECRET_LINE != 0 {
+        let mut hidden = Line::default();
+        let _ = crate::secret_text::hide_values(message, &mut hidden);
+        write(hidden.as_bytes());
+    } else {
+        write(message.as_bytes());
+    }
     kv_panic_finish(line)
 }
 

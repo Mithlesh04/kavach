@@ -136,6 +136,7 @@ mod scoped;
 mod secret_errors;
 mod secret_flow;
 mod secret_methods;
+mod secret_panics;
 mod secret_types;
 mod secrets;
 mod select;
@@ -282,7 +283,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_deprecated(file);
     checker.check_callable_names();
     checker.check_unwraps(file);
-    checker.check_secrets_later();
+    checker.check_secrets_later(file);
     let (hook_sites, found_hooks) = checker.check_hooks(file);
     hook_callers::mark(file, &found_hooks);
     dict_patterns::by_key(file, &checker.dict_records);

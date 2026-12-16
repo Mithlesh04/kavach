@@ -27,7 +27,7 @@ pub(crate) struct SelfCall {
     name: String,
 }
 
-type Gets = [(DefId, bool, Vec<DefId>)];
+pub(crate) type Gets = [(DefId, bool, Vec<DefId>)];
 
 impl Checker<'_> {
     /// Notes a call of method `sig` on `base`. The standard library's
@@ -78,21 +78,21 @@ impl Checker<'_> {
     }
 
     /// The errors of the methods called on a secret that let it go where
-    /// no secret may, and what holds the secret in the methods called on
-    /// one.
+    /// no secret may, and the methods called on one.
     pub(crate) fn method_secrets(
         &mut self,
         gets: &Gets,
         reaches: &[Reach],
+        calls: &[SelfCall],
     ) -> (Vec<(Span, String)>, HashSet<DefId>) {
-        let calls = std::mem::take(&mut self.secret_flow.self_calls);
-        let (mut told, mut all) = (Vec::new(), HashSet::new());
-        for c in &calls {
+        let (mut told, mut on) = (Vec::new(), HashSet::new());
+        for c in calls {
             if !c.now && !c.from.iter().any(|d| self.secret_defs.contains(d)) {
                 continue;
             }
+            on.insert(c.method);
             let mut held = HashSet::new();
-            if let Some(why) = self.lets_go(c.method, gets, reaches, &calls, &mut held) {
+            if let Some(why) = self.lets_go(c.method, gets, reaches, calls, &mut held) {
                 told.push((
                     c.span,
                     format!(
@@ -101,14 +101,41 @@ impl Checker<'_> {
                     ),
                 ));
             }
-            all.extend(held);
         }
-        (told, all)
+        (told, on)
+    }
+
+    /// What holds a secret when the methods and parameters in `held` do:
+    /// the variables made from them, and the methods called on those.
+    pub(crate) fn secrets_held(
+        &self,
+        mut held: HashSet<DefId>,
+        gets: &Gets,
+        calls: &[SelfCall],
+    ) -> HashSet<DefId> {
+        loop {
+            let before = held.len();
+            for (def, _, from) in gets {
+                if from.iter().any(|d| held.contains(d)) {
+                    held.insert(*def);
+                }
+            }
+            for c in calls {
+                if c.from.iter().any(|d| held.contains(d)) {
+                    held.insert(c.method);
+                }
+            }
+            let methods: Vec<DefId> = held.iter().copied().collect();
+            held.extend(methods.into_iter().flat_map(|m| self.written_for(m)));
+            if held.len() == before {
+                return held;
+            }
+        }
     }
 
     /// Why `method` can't have a secret as its `self`: the message of the
     /// first place it lets it go, in it or in a method it calls on it.
-    /// What holds `self`, or a part of it, in each of them joins `held`.
+    /// `held`: what holds `self`, or a part of it, in those seen so far.
     fn lets_go(
         &self,
         method: DefId,

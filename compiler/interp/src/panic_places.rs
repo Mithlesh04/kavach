@@ -46,6 +46,10 @@ impl<'a> Interp<'a> {
         let (path, line) = self.c.shown_location(f.name.span.start);
         (self.panic_trail.calls).push(format!("{} ({path}:{line})", f.name.name));
         let ours = self.c.in_std(at.start) && !self.c.in_std(call.start);
+        let message = match ours {
+            true => self.hide_secrets(message, call),
+            false => message,
+        };
         if ours {
             self.panic_trail.inside = Some((call, at));
         } else if call != f.name.span {

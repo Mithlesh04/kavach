@@ -47,6 +47,7 @@ pub mod profiler;
 pub mod reads;
 pub mod refusals;
 pub mod regex;
+mod secret_text;
 pub mod seeded;
 pub mod serial;
 pub mod slices;
@@ -74,4 +75,5 @@ pub use place::{
     place_count_panic, program_cores, set_file_cores, set_place_hook,
 };
 pub use print::{format_float, format_float32, push_float, quoted};
+pub use secret_text::hide_values;
 pub use text_methods::{MAX_REPEAT, repeat};

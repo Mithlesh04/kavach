@@ -142,6 +142,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/secret_errors.rs` | Errors made from a secret (spec 8.7): what `catch` names one, and `try`, `spawn` and `fail` refused |
 | `src/secret_flow.rs` | Which variables hold a secret (spec 8.7), settled once the whole file is checked |
 | `src/secret_methods.rs` | Methods called on a secret (spec 8.7): `self` is the secret inside them, refused at the call when they let it go |
+| `src/secret_panics.rs` | Where a panic is about a secret (spec 8.7), so the running program writes `<secret>` for its values |
 | `src/secret_types.rs` | A `secret` field as a part of an anonymous record's type (decision 0292): the message when a value and a type differ in one |
 | `src/gpu.rs` | `gpu fn` (spec 15.1): its signature, its number literals, no recursion, and which `map`s may run on the GPU |
 | `src/gpu_draw.rs` | `gpu vertex fn` and `gpu fragment fn`, `gpu.pipeline` typed `Pipeline<V, I, S, T>` with `depth:`, textures in fragment fns, and `frame.draw`'s arguments (spec 15.3) |

@@ -105,6 +105,8 @@ fn lines_are_found_in_their_files() {
     assert_eq!(location(table, 3), ("main.kav", 3));
     assert_eq!(location(table, 42), ("std/text.kav", 3));
     assert_eq!(location("a.kav", 7), ("a.kav", 7));
+    assert_eq!(SECRET_LINE as u32, kavach_kir::SECRET_LINE);
+    assert_eq!(location(table, 42 | SECRET_LINE), ("std/text.kav", 3));
 }
 
 #[test]

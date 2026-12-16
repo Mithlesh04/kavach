@@ -166,10 +166,15 @@ pub fn bad_index(i: i64, n: i64) -> Line {
     out
 }
 
+/// Set in the line of a panic about a secret (spec 8.7): the compiler's
+/// `kavach_kir::SECRET_LINE`.
+pub const SECRET_LINE: i32 = 1 << 30;
+
 /// The file and its line of the program's line `line`, from the file
 /// table KIR's `Program::path` holds: `first line<TAB>path` per file,
 /// or a plain path for a single file.
 pub fn location(table: &str, line: i32) -> (&str, i32) {
+    let line = line & !SECRET_LINE;
     let mut found = ("?", line);
     for l in table.lines() {
         let mut parts = l.split('\t');

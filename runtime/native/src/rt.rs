@@ -141,8 +141,12 @@ pub fn main_file() -> &'static str {
         .map_or("", |f| f.1.as_str())
 }
 
+/// Set in the line of a panic about a secret (spec 8.7).
+const SECRET_LINE: i32 = kavach_kir::SECRET_LINE as i32;
+
 /// The file and the line in it of line `line` of the program.
 pub(crate) fn location(line: i32) -> (&'static str, i32) {
+    let line = line & !SECRET_LINE;
     let files = FILES.get().map_or(&[][..], Vec::as_slice);
     match files.iter().rev().find(|f| f.0 <= line) {
         Some((first, path, _)) => (path, line - first + 1),
@@ -152,18 +156,21 @@ pub(crate) fn location(line: i32) -> (&'static str, i32) {
 
 /// Where a panic at line `line` shows: a line in the standard library's
 /// code shows as the program's call into it, when one runs, with the
-/// library's own line under it (spec 5.6): `  inside std/…:line`.
-fn panic_location(line: i32) -> (&'static str, i32, String) {
+/// library's own line under it (spec 5.6): `  inside std/…:line`. Also
+/// whether the panic is about a secret, at either.
+fn panic_location(line: i32) -> (&'static str, i32, String, bool) {
     let files = FILES.get().map_or(&[][..], Vec::as_slice);
-    let in_std = (files.iter().rev().find(|f| f.0 <= line)).is_some_and(|f| f.2);
+    let plain = line & !SECRET_LINE;
+    let in_std = (files.iter().rev().find(|f| f.0 <= plain)).is_some_and(|f| f.2);
     match CALL_LINE.with(std::cell::Cell::get) {
         call if in_std && call > 0 => {
             let ((path, at), (lib, lib_line)) = (location(call), location(line));
-            (path, at, format!("\n  inside {lib}:{lib_line}"))
+            let secret = (line | call) & SECRET_LINE != 0;
+            (path, at, format!("\n  inside {lib}:{lib_line}"), secret)
         }
         _ => {
             let (path, at) = location(line);
-            (path, at, String::new())
+            (path, at, String::new(), line & SECRET_LINE != 0)
         }
     }
 }
@@ -227,7 +234,12 @@ pub(crate) struct TaskPanic(pub(crate) String);
 pub fn panic_with(message: &str, line: i32) -> ! {
     crate::rt_tasks::turn();
     let _ = std::io::stdout().flush();
-    let (path, line, inside) = panic_location(line);
+    let (path, line, inside, secret) = panic_location(line);
+    let mut hidden = String::new();
+    let message = match secret && kavach_runtime_core::hide_values(message, &mut hidden).is_ok() {
+        true => hidden.as_str(),
+        false => message,
+    };
     // In a library function that gives errors to C, too (spec 10.10).
     if crate::rt_task_errors::in_spawned_task() || crate::lib_calls::guarded() {
         eprintln!("panic: {message}\n  at {path}:{line}{inside}");

@@ -118,6 +118,7 @@ impl Meta {
 
     /// The file and the line in it of combined line `line`.
     fn place(&self, line: u32) -> (usize, u32) {
+        let line = line & !kavach_kir::SECRET_LINE;
         let i = (self.files)
             .partition_point(|f| f.first <= line)
             .saturating_sub(1);
