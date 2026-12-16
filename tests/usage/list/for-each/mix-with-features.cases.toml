@@ -5,7 +5,6 @@ about = "for_each {what}."
 spec = "14.2, 3.3, {spec}"
 since = "1.0.0"
 source = "ai"
-known_bug = { "updates-a-shared-value" = "`for_each` asks its lambda for a value (spec 14.2)" }
 uses = "{uses}"
 template = '''
 {top}

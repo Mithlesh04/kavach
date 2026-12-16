@@ -299,6 +299,7 @@ impl Checker<'_> {
                 }
                 return m.ret;
             }
+            self.runs_for_effect(&m.params, &m.ret, args);
             let named = m.named.into_iter().map(|(n, t)| (n.to_string(), t, true));
             let names = crate::more_methods::param_names(&recv, &name.name);
             let param = |i: usize| match names.get(i) {

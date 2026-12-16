@@ -1,0 +1,20 @@
+// Rule: `for_each` runs its function for what it does, so a lambda given to it may end in an `if` with no `else`.
+// Spec: 14.2, 4.1
+// expect output: 2
+// expect output: Anna
+
+fn main() {
+    const counter = Shared(0)
+    ["tea", "soda", "coffee"].for_each(w => {
+        if w.len() > 3 {
+            counter.update(n => n + 1)
+        }
+    })
+    print(counter.get())
+    const names: [String?] = ["Anna", none]
+    names.for_each(n => {
+        if let name = n {
+            print(name)
+        }
+    })
+}

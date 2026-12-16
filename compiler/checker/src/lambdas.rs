@@ -64,6 +64,21 @@ impl Checker<'_> {
         }
     }
 
+    /// A method that gives nothing runs its function for what it does,
+    /// as `for_each` (spec 14.2): a lambda there that ends in an `if` with
+    /// no `else` gives nothing either.
+    pub(crate) fn runs_for_effect(&mut self, params: &[Ty], ret: &Ty, args: &[Arg]) {
+        for (p, a) in params.iter().zip(args) {
+            if let (Ty::Fn(_, given, _), ExprKind::Lambda { body, .. }) = (p, &a.value.kind)
+                && *ret == Ty::Unit
+                && self.inf.is_open(given)
+                && ends_in_if(body)
+            {
+                self.inf.unify(given, &Ty::Unit);
+            }
+        }
+    }
+
     pub(crate) fn lambda(
         &mut self,
         params: &[LambdaParam],
@@ -122,6 +137,13 @@ impl Checker<'_> {
         // A body checked against the wanted result gives that type: a
         // `Node` body is a `Node?` lambda where one is wanted (spec 2.7).
         let ret = match want_ret {
+            // Run for what it does: an `if` with no `else` ends it, as it
+            // may end any block whose value isn't used (spec 4.1).
+            Some(r) if matches!(self.inf.shallow(&r), Ty::Unit) && ends_in_if(body) => {
+                self.branch(body, None, false);
+                self.expr_types.push((body.span, Ty::Unit));
+                r
+            }
             Some(r) => {
                 self.check_expect(body, &r);
                 r
@@ -160,5 +182,19 @@ impl Checker<'_> {
             false => ret,
         };
         Ty::Fn(types, Box::new(ret), None)
+    }
+}
+
+/// Whether `e` ends in an `if` or `if let` with no `else` on some way
+/// through it.
+fn ends_in_if(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Block(b) => {
+            matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(e)) if ends_in_if(e))
+        }
+        ExprKind::If { otherwise, .. } | ExprKind::IfLet { otherwise, .. } => {
+            otherwise.as_deref().is_none_or(ends_in_if)
+        }
+        _ => false,
     }
 }
