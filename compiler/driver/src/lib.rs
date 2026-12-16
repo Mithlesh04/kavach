@@ -26,6 +26,7 @@ mod hidden_names;
 pub mod hot_changes;
 mod indexing;
 mod json_names;
+mod limit_files;
 mod limits;
 mod literal_values;
 mod lock_file;
@@ -52,14 +53,13 @@ pub use agent_config::{AiPriceKey, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, model_sett
 pub use build_config::{
     Contracts, ReleaseConfig, Warnings, is_release, set_error_trace, set_release,
 };
-pub use config::{
-    AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
-};
+pub use config::{AgentConfig, AgentMode, AiConfig, Config, TestConfig, relative_path};
 pub use draw_forms::{draw_forms, pipeline_list};
 pub use embeds::{Embedded, LARGE, root_of};
 use kavach_ast::{Code, File, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 use kavach_resolver::Resolution;
+pub use limit_files::{Level, Limits};
 pub use literal_values::{Constant, LiteralFix};
 pub use options::Options;
 pub use project::{Source, SourceFile, project_sources};

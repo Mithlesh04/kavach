@@ -5,7 +5,7 @@
 //! File and function length limits (spec 12.1). Every line counts:
 //! code, comments and blank lines. A long file gets a suggested split.
 
-use crate::config::{Level, Limits};
+use crate::limit_files::{Level, Limits};
 use crate::{Message, Severity};
 use kavach_ast::{Code, Item, ItemKind, Span};
 

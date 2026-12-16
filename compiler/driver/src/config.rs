@@ -9,42 +9,6 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-/// How strictly a limit is enforced (spec 12.1).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Level {
-    #[default]
-    Error,
-    Warn,
-    Off,
-}
-
-/// `[limits]` (spec 12.1).
-#[derive(Clone, Debug, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct Limits {
-    pub file_lines: usize,
-    pub fn_lines: usize,
-    pub level: Level,
-    /// Exceptions: a file (relative to `kavach.toml`) and its own limit.
-    pub files: HashMap<String, usize>,
-    pub include: Vec<String>,
-    pub exclude: Vec<String>,
-}
-
-impl Default for Limits {
-    fn default() -> Self {
-        Limits {
-            file_lines: 500,
-            fn_lines: 80,
-            level: Level::Error,
-            files: HashMap::new(),
-            include: vec!["**/*.kav".into()],
-            exclude: Vec::new(),
-        }
-    }
-}
-
 /// `[test]` (spec 11.9).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -311,7 +275,7 @@ impl EnvConfig {
 pub struct Config {
     pub package: Package,
     pub capabilities: crate::default_caps::CapabilitiesConfig,
-    pub limits: Limits,
+    pub limits: crate::Limits,
     pub test: TestConfig,
     pub ai: AiConfig,
     pub agents: AgentsSection,
@@ -466,6 +430,7 @@ impl Config {
                     return Err(format!("{wrong}\n  --> {}", relative_path(&path)));
                 }
                 config.root = Some(dir.to_path_buf());
+                config.limits.root.clone_from(&config.root);
                 return Ok(config);
             }
         }

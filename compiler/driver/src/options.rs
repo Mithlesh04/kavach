@@ -10,7 +10,9 @@ use std::path::Path;
 
 /// What the compiler is told about a file, usually from `kavach.toml`
 /// (see [`Config::options_for`]).
-#[derive(Clone, Debug, Default)]
+///
+/// The default is what a file in no project gets.
+#[derive(Clone, Debug)]
 pub struct Options {
     /// `unsafe = true` in `[package]` (spec 6.4).
     pub allow_unsafe: bool,
@@ -30,6 +32,20 @@ pub struct Options {
     pub library: bool,
 }
 
+impl Default for Options {
+    fn default() -> Self {
+        Options {
+            allow_unsafe: false,
+            unsafe_packages: Vec::new(),
+            granted: Vec::new(),
+            defaults: Vec::new(),
+            limits: crate::Limits::of_no_project(),
+            log_otlp: false,
+            library: false,
+        }
+    }
+}
+
 impl Options {
     /// What the checker is told.
     pub(crate) fn checker(&self) -> kavach_checker::Options {
@@ -47,7 +63,10 @@ impl Config {
     /// `[limits.files]` gives it one.
     pub fn options_for(&self, file: &Path) -> Options {
         let log_otlp = self.log.otlp.is_some();
-        let mut limits = self.limits.clone();
+        let mut limits = match &self.root {
+            Some(_) => self.limits.clone(),
+            None => crate::Limits::of_no_project(),
+        };
         if let Some(root) = &self.root {
             let full = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
             if let Ok(rel) = full.strip_prefix(root) {
