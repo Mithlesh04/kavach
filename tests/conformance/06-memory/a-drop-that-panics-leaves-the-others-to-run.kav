@@ -3,13 +3,19 @@
 // expect output: drop last
 // expect output: drop bad
 // expect output: drop first
-// expect output: panicked: no at a-drop-that-panics-leaves-the-others-to-run.kav:22
+// expect output: panicked: no at a-drop-that-panics-leaves-the-others-to-run.kav:28
 // expect output: drop last
 // expect output: drop bad
 // expect output: drop first
 // expect output: the task was cancelled
 // expect stderr: panic: no
-// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:22
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:28
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:33
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:48
+// expect stderr: panic: no
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:28
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:39
+// expect stderr:   at a-drop-that-panics-leaves-the-others-to-run.kav:51
 
 use std.time
 
