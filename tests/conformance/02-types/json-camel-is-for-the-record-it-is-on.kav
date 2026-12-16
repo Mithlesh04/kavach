@@ -11,7 +11,7 @@ type Page<T>: Display json camel {
     next_page: Int
     all_items: [T]
 
-    fn show(self) -> String {
+    fn display(self) -> String {
         `Page(next_page: {self.next_page}, all_items: {self.all_items})`
     }
 }
