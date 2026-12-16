@@ -10,22 +10,44 @@
 
 use kavach_kir::ir::*;
 use kavach_kir::walk::{Part, parts, stmt_parts};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-/// For each variable of `body` that `holds` a value to end, how deep the
-/// innermost block that holds every mention of it is: the function's
-/// body is 1, and so on, as `Pass` numbers its `scopes`.
-pub(super) fn of(body: &mut Block, holds: &dyn Fn(Local) -> bool) -> HashMap<Local, usize> {
+/// Where the variables of a body that hold a value to end are mentioned.
+pub(super) struct Found {
+    /// For each, how deep the innermost block that holds every mention of
+    /// it is: the function's body is 1, and so on, as `Pass` numbers its
+    /// `scopes`.
+    pub(super) depths: HashMap<Local, usize>,
+    /// Those read once, outside the block that gave them their value. No
+    /// variable of the program is: the compiler keeps an argument so until
+    /// its call, which then takes the value over and lets go of it when it
+    /// returns, as it does one worked out in its place.
+    pub(super) handed_over: HashSet<Local>,
+}
+
+/// Looks through `body` for the variables that `holds` says to end.
+pub(super) fn of(body: &mut Block, holds: &dyn Fn(Local) -> bool) -> Found {
     let mut found = Depths {
         path: Vec::new(),
         next: 0,
         common: HashMap::new(),
+        lets: HashMap::new(),
+        reads: HashMap::new(),
         holds,
     };
     found.block(body);
-    (found.common.into_iter())
-        .map(|(l, blocks)| (l, blocks.len()))
-        .collect()
+    let once = |l: &Local| found.reads.get(l) == Some(&1);
+    let outside = |l: &Local| found.common[l].len() < found.lets[l];
+    let handed_over = (found.lets.keys().copied())
+        .filter(|l| once(l) && outside(l))
+        .collect();
+    let depths = (found.common.iter())
+        .map(|(l, blocks)| (*l, blocks.len()))
+        .collect();
+    Found {
+        depths,
+        handed_over,
+    }
 }
 
 /// Where each variable is mentioned: for each, the blocks around every
@@ -35,6 +57,9 @@ struct Depths<'h> {
     path: Vec<u32>,
     next: u32,
     common: HashMap<Local, Vec<u32>>,
+    /// How deep the block of each `Let` is, and how often each is read.
+    lets: HashMap<Local, usize>,
+    reads: HashMap<Local, u32>,
     holds: &'h dyn Fn(Local) -> bool,
 }
 
@@ -52,12 +77,16 @@ impl Depths<'_> {
         self.next += 1;
         self.path.push(self.next);
         for s in &mut b.stmts {
+            let plain = matches!(s, Stmt::Let(..));
             match s {
                 Stmt::LetResult { value, .. } | Stmt::Let(value, _) if (self.holds)(*value) => {
                     if self.common.contains_key(value) {
                         self.mention(*value);
                     } else {
                         self.common.insert(*value, self.path.clone());
+                        if plain {
+                            self.lets.insert(*value, self.path.len());
+                        }
                     }
                 }
                 Stmt::ForEach { list, .. } => self.mention(*list),
@@ -81,6 +110,7 @@ impl Depths<'_> {
     fn expr(&mut self, e: &mut Expr) {
         if let ExprKind::Local(l) | ExprKind::Move(l) | ExprKind::Assign(l, _) = e.kind {
             self.mention(l);
+            *self.reads.entry(l).or_default() += 1;
         }
         parts(e, &mut |p| self.part(p));
     }

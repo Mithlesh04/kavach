@@ -15,7 +15,7 @@
 use kavach_kir::RtOp;
 use kavach_kir::ir::*;
 use kavach_kir::walk::{Part, parts};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 mod depths;
 
@@ -94,7 +94,7 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
     });
     let mut pass = Pass {
         holders,
-        depths: depths::of(&mut f.body, &|l| holders.contains(&f.locals[l as usize])),
+        found: depths::of(&mut f.body, &|l| holders.contains(&f.locals[l as usize])),
         named,
         locals: std::mem::take(&mut f.locals),
         scopes: vec![params],
@@ -111,8 +111,9 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
 struct Pass<'h> {
     holders: &'h HashSet<Type>,
     /// For each variable that holds a `Drop` value, the `scopes` index of
-    /// the innermost block that holds every mention of it.
-    depths: HashMap<Local, usize>,
+    /// the innermost block that holds every mention of it, and the
+    /// temporaries their one reader takes over.
+    found: depths::Found,
     /// The locals an expression mentions. A `for` loop's list that none
     /// does is the temporary its head made.
     named: HashSet<Local>,
@@ -164,7 +165,7 @@ impl Pass<'_> {
     fn held(&mut self, l: Local) {
         if self.holds(l) {
             let round = self.loops.last().copied().unwrap_or(1);
-            let held = self.depths.get(&l).copied().unwrap_or(1);
+            let held = self.found.depths.get(&l).copied().unwrap_or(1);
             let at = round.max(held).min(self.scopes.len() - 1);
             self.scopes[at].push(l);
         }
@@ -415,6 +416,12 @@ impl Pass<'_> {
     }
 
     fn expr(&mut self, e: &mut Expr) {
+        // What is left to end at its scope is then nothing.
+        if let ExprKind::Local(l) = e.kind
+            && self.found.handed_over.contains(&l)
+        {
+            e.kind = ExprKind::Move(l);
+        }
         parts(e, &mut |p| match p {
             Part::Expr(x) => self.expr(x),
             Part::Block(b) => *b = self.block(std::mem::take(b), Vec::new(), false),
