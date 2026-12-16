@@ -1,0 +1,56 @@
+// Rule: A listener or a connection stays open until the block that holds it ends, even after its last use, and closes then.
+// Spec: 14.10, 6.1
+// expect output: the listener takes connections after its last use
+// expect output: closed once its function ended
+// expect output: the connection is open after its last use
+// expect output: then it ends
+
+use std.net
+use std.time
+
+/// Whether something listens at `address`.
+fn answers(address: String) -> Bool uses Net {
+    const conn = net.connect(address) catch _ => {
+        return false
+    }
+    conn.close()
+    true
+}
+
+fn listen_a_while() -> String ! NetError uses Net {
+    const listener = try net.listen("127.0.0.1:0")
+    const address = listener.address()
+    if answers(address) {
+        print("the listener takes connections after its last use")
+    }
+    address
+}
+
+fn say(address: String, heard: Receiver<Bool>) ! NetError uses Net {
+    const conn = try net.connect(address)
+    try conn.write("hi".bytes())
+    const _ = heard.take()
+}
+
+fn main() ! Error {
+    const address = try listen_a_while()
+    if not answers(address) {
+        print("closed once its function ended")
+    }
+
+    const listener = try net.listen("127.0.0.1:0")
+    const (send, heard) = Channel<Bool>(capacity: 1)
+    const saying = spawn say(listener.address(), heard)
+    const conn = try listener.accept()
+    const _ = try conn.read()
+    const more = conn.read().timeout(200.ms) catch _ => {
+        print("the connection is open after its last use")
+        none
+    }
+    send.put(true)
+    const end = try conn.read().timeout(5.seconds)
+    if more == none and end == none {
+        print("then it ends")
+    }
+    try saying.wait()
+}

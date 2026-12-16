@@ -119,6 +119,10 @@ pub(crate) fn finish(
         let ends = |i: &u32| matches!(l.shapes.list[*i as usize], Shape::Channel(_));
         kept.extend((0..l.shapes.list.len() as u32).filter(ends));
     }
+    // A socket closes, and so does a file read as a stream, when its last
+    // holder ends: the other side, or the system, can tell (spec 14.10).
+    let closes = |i: &u32| matches!(l.shapes.list[*i as usize], Shape::Socket | Shape::Reader(_));
+    kept.extend((0..l.shapes.list.len() as u32).filter(closes));
     let holders = kavach_passes::drop_scopes::holders(&l.shapes.list, &kept);
     if !holders.is_empty() {
         let runs = !l.drop_records.is_empty();

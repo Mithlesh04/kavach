@@ -194,7 +194,7 @@ fn main() uses Fs, Env {
 }
 ```
 
-Other values are still freed the moment their last use ends: nothing can tell. (A `Shared` lives to the end of its block too, since a `Weak` can tell, 6.2; and so do a channel's ends, since a sender can tell when every receiver is gone, 9.4.)
+Other values are still freed the moment their last use ends: nothing can tell. (A `Shared` lives to the end of its block too, since a `Weak` can tell, 6.2; so do a channel's ends, since a sender can tell when every receiver is gone, 9.4; and so does a connection, a listener or a file read as a stream, which closes when its last holder ends, 14.10.)
 
 Files, sockets and locks close at a known point. There is no "eventually, when the collector runs".
 
