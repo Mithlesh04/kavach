@@ -421,6 +421,29 @@ pub(super) fn shown_ms(ms: i64) -> String {
     shown.join(" ")
 }
 
+/// How many letters a secret's text has at least, so that no other text
+/// of a scenario holds it by chance.
+const SECRET_LETTERS: usize = 8;
+
+impl<'a> Interp<'a> {
+    /// The value of a `secret` field in a scenario: a text long enough to
+    /// be looked for becomes one of capital letters, which no generated
+    /// text has, so a plain field is never taken for the secret.
+    pub(super) fn own_secret(&self, v: Value<'a>, rng: &mut Rng) -> Value<'a> {
+        let letters = match &v {
+            Value::Str(s) => s.chars().count(),
+            _ => 0,
+        };
+        if letters < 4 {
+            return v;
+        }
+        let text: String = (0..letters.max(SECRET_LETTERS))
+            .map(|_| (b'A' + rng.below(26) as u8) as char)
+            .collect();
+        self.str_value(&text)
+    }
+}
+
 /// The text of each `secret` field in `v`, 4 characters or longer.
 fn secrets_in(v: &Value<'_>, out: &mut Vec<String>) {
     match v {

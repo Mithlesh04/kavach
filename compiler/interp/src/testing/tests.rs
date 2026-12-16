@@ -372,3 +372,47 @@ test \"tasks\" {
     let twice = out.lines().filter(|l| *l == "twice");
     assert_eq!(twice.count(), 1, "{out}");
 }
+
+/// A plain field with the text the generator also gives a secret is no
+/// secret that got out (spec 11.6); a secret that does is still found.
+#[test]
+fn a_plain_text_is_not_taken_for_a_secret() {
+    let src = "type PayError = Declined | Denied(reason: String)
+type Order {
+    note: String
+    secret card: String
+}
+
+capability Payments {
+    fn refund(note: String) ! PayError
+}
+
+agent Desk {
+    can Payments
+
+    on refund(order: Order, name: String) ! Error {
+        try Payments.refund(order.note)
+        try Payments.refund(name)
+    }
+}
+";
+    for seed in 1..=10 {
+        let run = |src: &str| {
+            let compiled = kavach_driver::compile(src, "desk.kav", Default::default());
+            assert!(!compiled.has_errors(), "{}", compiled.render());
+            let opts = crate::TestOptions {
+                seed,
+                ..Default::default()
+            };
+            crate::test(&compiled, &opts).stdout
+        };
+        let out = run(src);
+        assert!(
+            out.contains("Desk   200 scenarios   ✓"),
+            "seed {seed}: {out}"
+        );
+        let out = run(&src.replace("(name)", "(reveal(order.card))"));
+        let found = "a secret reached the audit log";
+        assert!(out.contains(found), "seed {seed}: {out}");
+    }
+}

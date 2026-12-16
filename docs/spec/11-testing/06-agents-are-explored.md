@@ -16,7 +16,7 @@ Each **scenario** is one such run:
 **What fails the run.** These are checked in every scenario, and each one broken is a failure (`✗`), shown with the scenario's events:
 
 - A handler panics, or breaks a contract: its `ensure`, or a `require` or `invariant` of code it calls. A panic at the handler's own `require` means the generated event wasn't valid, and is skipped, as in 11.2.
-- A secret reaches the audit log, a prompt or the output: the text of each `secret` field of the scenario's event arguments, 4 characters or longer, is looked for in each.
+- A secret reaches the audit log, a prompt or the output: the text of each `secret` field of the scenario's event arguments, 4 characters or longer, is looked for in each. Such a text is made of capital letters, which no other generated text is, so a plain field is never taken for a secret.
 - A capability call has no entry in the audit log.
 
 Limits are kept by the agent's guard (8.3), which refuses each call that would break one, so the report counts what each rule allowed and refused.

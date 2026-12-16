@@ -468,7 +468,11 @@ impl<'a> Interp<'a> {
                 Pick::Edge(i) => Pick::Edge(i + n),
                 Pick::Random => Pick::Random,
             };
-            let value = self.generate(&g, p, near, rng, depth + 1)?;
+            let mut value = self.generate(&g, p, near, rng, depth + 1)?;
+            // A scenario looks for its secrets' texts (spec 11.6).
+            if f.is_secret && self.scene.is_some() {
+                value = self.own_secret(value, rng);
+            }
             out.push(Field::declared(f, value));
         }
         Some(out)
