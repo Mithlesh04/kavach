@@ -45,12 +45,43 @@ pub struct Unfinished {
     lines: Vec<String>,
     /// How many times it started again after its first start.
     again: u32,
+    /// A task its handler spawned made a call: the order of such calls can
+    /// be another one in a second run, so it can't be run again.
+    in_tasks: bool,
+}
+
+/// An event set aside when the journal was opened, for the audit log.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetAside {
+    pub event: i64,
+    pub handler: String,
+    pub why: String,
 }
 
 impl Unfinished {
     /// The event's number, `17` in `RefundBot-17-2`.
     pub fn number(&self) -> i64 {
         self.event
+    }
+
+    /// Why it is set aside; a person is told at once when its tasks made
+    /// calls, as it doesn't go on although it was stopped only once.
+    fn set_aside(&self, agent: &str) -> SetAside {
+        let (event, handler) = (self.event, self.handler.clone());
+        let why = match self.in_tasks {
+            true => {
+                eprintln!(
+                    "event #{event} of {agent} made calls in parallel tasks, and the program stopped before it ended: it can't go on by itself, so check what was done (spec 8.5)"
+                );
+                "made calls in parallel tasks, and the program stopped before it ended: check what was done".to_string()
+            }
+            false => format!("started {STARTS} times without finishing"),
+        };
+        SetAside {
+            event,
+            handler,
+            why,
+        }
     }
 }
 
@@ -64,9 +95,8 @@ pub struct Journal {
     path: PathBuf,
     next: i64,
     current: Vec<Current>,
-    /// The events set aside when it was opened: their numbers and
-    /// handlers, for the audit log (decision 0073).
-    pub set_aside: Vec<(i64, String)>,
+    /// The events set aside when it was opened (decision 0073).
+    pub set_aside: Vec<SetAside>,
 }
 
 fn field<'t>(t: &'t Tree, name: &str) -> Option<&'t Tree> {
@@ -108,6 +138,7 @@ impl Journal {
                     calls: Vec::new(),
                     lines: vec![line.to_string()],
                     again: 0,
+                    in_tasks: false,
                 });
             } else if let (Some(Tree::Int(n)), Some(Tree::Text(call))) =
                 (field(&t, "of"), field(&t, "call"))
@@ -119,6 +150,7 @@ impl Journal {
                 };
                 if let Some(e) = events.iter_mut().find(|e| e.event == *n) {
                     e.calls.push((call.clone(), outcome));
+                    e.in_tasks |= matches!(field(&t, "task"), Some(Tree::Bool(true)));
                     e.lines.push(line.to_string());
                 }
             } else if let Some(Tree::Int(n)) = field(&t, "again") {
@@ -134,11 +166,14 @@ impl Journal {
             }
         }
         // An event that started `STARTS` times without finishing would
-        // only stop the agent again: its lines move to `set-aside`.
-        let (stuck, rest): (Vec<Unfinished>, Vec<Unfinished>) =
-            events.into_iter().partition(|e| e.again + 1 >= STARTS);
-        let mut events = rest;
-        let mut set_aside: Vec<(i64, String)> = Vec::new();
+        // only stop the agent again: its lines move to `set-aside`. So do
+        // those of one whose tasks made calls: run again, it could give one
+        // call another's outcome, or make a call twice (spec 8.5).
+        let (stuck, rest): (Vec<Unfinished>, Vec<Unfinished>) = events
+            .into_iter()
+            .partition(|e| e.in_tasks || e.again + 1 >= STARTS);
+        let (mut events, mut held) = (rest, Vec::new());
+        let mut set_aside: Vec<SetAside> = Vec::new();
         if !stuck.is_empty() {
             let aside = path.with_file_name("set-aside");
             let mut text = std::fs::read_to_string(&aside).unwrap_or_default();
@@ -148,17 +183,28 @@ impl Journal {
             }
             match aside.to_str() {
                 Some(p) if crate::files::write_durably(p, text.as_bytes()).is_ok() => {
-                    set_aside = stuck.iter().map(|e| (e.event, e.handler.clone())).collect();
+                    set_aside = stuck.iter().map(|e| e.set_aside(agent)).collect();
                     dropped = true;
                 }
-                // Not written: the events stay, so none is lost.
-                _ => events.extend(stuck),
+                // Not written: the events stay in the journal, so none is
+                // lost, and one that can't run again still doesn't.
+                _ => {
+                    for e in stuck {
+                        match e.in_tasks {
+                            true => {
+                                set_aside.push(e.set_aside(agent));
+                                held.push(e);
+                            }
+                            false => events.push(e),
+                        }
+                    }
+                }
             }
             events.sort_by_key(|e| e.event);
         }
         if dropped {
             let mut kept = format!("{{\"next\":{next}}}\n");
-            for e in &events {
+            for e in events.iter().chain(&held) {
                 for line in &e.lines {
                     kept.push_str(line);
                     kept.push('\n');
@@ -283,8 +329,15 @@ impl Journal {
         Some(format!("{agent}-{}-{}", c.event, c.made + 1))
     }
 
-    /// The outcome of a call that ran.
-    pub fn record(&mut self, event: i64, call: &str, outcome: Outcome) -> Result<(), String> {
+    /// The outcome of a call that ran, `in_task` when a task the event's
+    /// handler spawned made it.
+    pub fn record(
+        &mut self,
+        event: i64,
+        call: &str,
+        outcome: Outcome,
+        in_task: bool,
+    ) -> Result<(), String> {
         let Some(c) = self.of(event) else {
             return Ok(());
         };
@@ -294,195 +347,17 @@ impl Journal {
             Outcome::Ok(v) => ("ok", v),
             Outcome::Err(e) => ("error", e),
         };
-        self.append(Tree::Object(vec![
+        let mut line = vec![
             ("of".into(), Tree::Int(event)),
             ("call".into(), Tree::Text(call.into())),
             (key.into(), value),
-        ]))
+        ];
+        if in_task {
+            line.push(("task".into(), Tree::Bool(true)));
+        }
+        self.append(Tree::Object(line))
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// An event that keeps stopping the program is set aside after its
-    /// third start (decision 0073): its lines move to `set-aside`, and the
-    /// agent starts with the other events.
-    #[test]
-    fn an_event_that_never_finishes_is_set_aside() {
-        let dir = std::env::temp_dir().join(format!("kavach-journal-aside-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("journal");
-        let (mut j, _) = Journal::open("Bot", path.clone());
-        j.begin("stuck", vec![Tree::Int(1)]).unwrap();
-        j.begin("fine", vec![Tree::Int(2)]).unwrap();
-        // Two more starts of each: the program stopped in both every time.
-        for _ in 0..2 {
-            let (mut j, unfinished) = Journal::open("Bot", path.clone());
-            assert_eq!(unfinished.len(), 2);
-            assert!(j.set_aside.is_empty());
-            for u in unfinished {
-                j.again(u).unwrap();
-            }
-        }
-        // The fourth start: both started 3 times, so both are set aside.
-        let (j, unfinished) = Journal::open("Bot", path.clone());
-        assert!(unfinished.is_empty());
-        assert_eq!(
-            j.set_aside,
-            vec![(1, "stuck".to_string()), (2, "fine".to_string())]
-        );
-        let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
-        assert_eq!(aside.lines().count(), 6, "{aside}");
-        // They are gone from the journal, and the numbers go on.
-        let (mut j, unfinished) = Journal::open("Bot", path.clone());
-        assert!(unfinished.is_empty() && j.set_aside.is_empty());
-        j.begin("next", Vec::new()).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.contains("\"event\":3"), "{text}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// A crash cut the last line off: what is written next still reads
-    /// back, so after a second crash the call's outcome is still there
-    /// and the call doesn't run a second time.
-    #[test]
-    fn a_line_cut_off_by_a_crash_does_not_swallow_the_next() {
-        let dir = std::env::temp_dir().join(format!("kavach-journal-cut-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("journal");
-        let text = "{\"event\":1,\"handler\":\"on_order\",\"args\":[7]}\n{\"of\":1,\"call\":\"pa";
-        std::fs::write(&path, text).unwrap();
-        let (mut journal, unfinished) = Journal::open("Bot", path.clone());
-        assert_eq!(unfinished.len(), 1);
-        for u in unfinished {
-            let event = journal.again(u).unwrap();
-            journal
-                .record(event, "pay", Outcome::Ok(Tree::Bool(true)))
-                .unwrap();
-        }
-        let (_, unfinished) = Journal::open("Bot", path);
-        assert_eq!(unfinished.len(), 1);
-        assert_eq!(unfinished[0].calls.len(), 1, "the call's outcome was lost");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// Events that ended are dropped when the journal opens, so it never
-    /// grows without end; the next event still gets a new number.
-    #[test]
-    fn a_journal_keeps_only_its_unfinished_events() {
-        let dir = std::env::temp_dir().join(format!("kavach-journal-keep-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("journal");
-        let (mut j, _) = Journal::open("Bot", path.clone());
-        let done = j.begin("done_one", Vec::new()).unwrap();
-        j.end(done).unwrap();
-        let cut = j.begin("cut_off", Vec::new()).unwrap();
-        j.record(cut, "pay", Outcome::Ok(Tree::Int(1))).unwrap();
-        let (mut j, unfinished) = Journal::open("Bot", path.clone());
-        assert_eq!(unfinished.len(), 1);
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(!text.contains("done_one"), "{text}");
-        assert!(text.starts_with("{\"next\":3}"), "{text}");
-        for u in unfinished {
-            let event = j.again(u).unwrap();
-            j.end(event).unwrap();
-        }
-        let (mut j, unfinished) = Journal::open("Bot", path.clone());
-        assert!(unfinished.is_empty());
-        let later = j.begin("later", Vec::new()).unwrap();
-        assert_eq!(j.call_key(later, "Bot").as_deref(), Some("Bot-3-1"));
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// Two events under way at once, as two tasks make them: each call
-    /// and each end goes to its own event, and a restart gives each its
-    /// own outcomes.
-    #[test]
-    fn events_under_way_at_once_keep_their_own_calls() {
-        let dir = std::env::temp_dir().join(format!("kavach-journal-both-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("journal");
-        let (mut j, _) = Journal::open("Bot", path.clone());
-        let first = j.begin("request", vec![Tree::Int(1)]).unwrap();
-        let second = j.begin("request", vec![Tree::Int(2)]).unwrap();
-        j.record(first, "pay", Outcome::Ok(Tree::Int(10))).unwrap();
-        j.record(second, "pay", Outcome::Ok(Tree::Int(20))).unwrap();
-        assert_eq!(j.call_key(first, "Bot").as_deref(), Some("Bot-1-2"));
-        j.end(first).unwrap();
-        let (mut j, unfinished) = Journal::open("Bot", path.clone());
-        assert_eq!(unfinished.len(), 1);
-        let event = j.again(unfinished.into_iter().next().unwrap()).unwrap();
-        assert_eq!(event, second);
-        let found = j.recorded(event, "pay").unwrap();
-        assert!(
-            matches!(found, Some(Outcome::Ok(Tree::Int(20)))),
-            "{found:?}"
-        );
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// A journal that can't be written says so: the caller stops.
-    #[test]
-    fn a_journal_that_cant_be_written_says_so() {
-        let dir = std::env::temp_dir().join(format!("kavach-journal-ro-{}", std::process::id()));
-        // A folder where the journal file should be.
-        std::fs::create_dir_all(dir.join("journal")).unwrap();
-        let (mut j, _) = Journal::open("Bot", dir.join("journal"));
-        let why = j.begin("x", Vec::new()).unwrap_err();
-        assert!(why.contains("can't be written"), "{why}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    /// A corrupted journal never panics: broken lines are skipped, cut
-    /// lines ignored (to-do item 4). Deterministic xorshift.
-    #[test]
-    fn a_corrupted_journal_opens_without_panicking() {
-        let valid = concat!(
-            "{\"event\":1,\"handler\":\"on_order\",\"args\":[{\"id\":7}]}\n",
-            "{\"of\":1,\"call\":\"pay\",\"ok\":true}\n",
-            "{\"of\":1,\"call\":\"send\",\"error\":\"down\"}\n",
-            "{\"ended\":1}\n",
-        );
-        let mut seed = 0x0005_EED5_u64;
-        let mut next = move || {
-            seed ^= seed >> 12;
-            seed ^= seed << 25;
-            seed ^= seed >> 27;
-            seed.wrapping_mul(0x2545_F491_4F6C_DD1D)
-        };
-        let dir = std::env::temp_dir().join(format!("kavach-journal-fuzz-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        for case in 0..200 {
-            let text: String = match next() % 3 {
-                // Truncated mid-line.
-                0 => {
-                    let cut = (next() as usize % (valid.len() + 1)..=valid.len())
-                        .find(|i| valid.is_char_boundary(*i))
-                        .unwrap();
-                    valid[..cut].to_string()
-                }
-                // A byte changed.
-                1 => {
-                    let mut bytes = valid.as_bytes().to_vec();
-                    let at = next() as usize % bytes.len();
-                    bytes[at] = (next() % 256) as u8;
-                    String::from_utf8_lossy(&bytes).into_owned()
-                }
-                // Byte soup.
-                _ => (0..next() % 120)
-                    .map(|_| (next() % 256) as u8 as char)
-                    .collect(),
-            };
-            let path = dir.join(format!("j{case}.jsonl"));
-            std::fs::write(&path, &text).unwrap();
-            let (_, unfinished) = Journal::open("Bot", path);
-            // Opening also decided which events to replay; both survived.
-            let _ = unfinished.len();
-        }
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-}
+mod tests;

@@ -179,12 +179,9 @@ impl Guard {
 
     /// The events the journal set aside when it was opened, in the audit
     /// log (decision 0073).
-    pub fn set_aside(&self, events: &[(i64, String)]) {
-        for (n, handler) in events {
-            let text = format!(
-                "set aside: event #{n} of {handler} (started {} times without finishing)",
-                crate::journal::STARTS
-            );
+    pub fn set_aside(&self, events: &[crate::journal::SetAside]) {
+        for e in events {
+            let text = format!("set aside: event #{} of {} ({})", e.event, e.handler, e.why);
             if let Err(why) = self.note(&text)
                 && let Some(path) = &self.settings.audit
             {

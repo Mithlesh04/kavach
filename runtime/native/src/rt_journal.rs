@@ -36,6 +36,11 @@ fn event() -> i64 {
     crate::rt_agents::event().unwrap_or(0)
 }
 
+/// Whether a task that the running handler spawned runs here.
+fn in_task() -> bool {
+    crate::rt_agents::RUNNING.with(|r| r.borrow().last().is_some_and(|top| top.4))
+}
+
 /// How many capability calls are under way where this runs, in the agent
 /// whose handler it is (`Inside`).
 fn calls_under_way() -> usize {
@@ -228,7 +233,7 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             let written = with(a, |d| {
                 let at = d.calls.iter().rposition(|(e, _)| *e == event);
                 let call = at.map(|i| d.calls.remove(i).1).unwrap_or_default();
-                d.journal.record(event, &call, outcome)
+                d.journal.record(event, &call, outcome, in_task())
             });
             stopped(written, line)
         }
@@ -275,7 +280,9 @@ fn journaled_time(call: &str, now: i64, line: i32) -> i64 {
         Ok(Some(Outcome::Ok(Tree::Int(ms)))) => ms,
         Ok(Some(_)) => now,
         Ok(None) => {
-            let written = d.journal.record(event, call, Outcome::Ok(Tree::Int(now)));
+            let written = d
+                .journal
+                .record(event, call, Outcome::Ok(Tree::Int(now)), false);
             drop(all);
             stopped(written, line);
             now

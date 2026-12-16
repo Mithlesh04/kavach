@@ -59,7 +59,8 @@ static PENDING: Mutex<Vec<Option<Pending>>> = Mutex::new(Vec::new());
 /// handler is in (spec 8.5), 0 for none; then how many capability calls
 /// are under way in it. What their implementations do isn't journaled,
 /// clock reads, waits and calls alike: the outermost call's outcome is.
-pub(crate) type Inside = (i64, i64, i64, usize);
+/// Last, whether this is a task that the handler spawned.
+pub(crate) type Inside = (i64, i64, i64, usize, bool);
 
 thread_local! {
     /// The running agents, innermost last.
@@ -73,7 +74,7 @@ thread_local! {
 /// now, while its implementation runs.
 pub(crate) fn call_running() -> Option<(i64, String)> {
     let handle = RUNNING.with(|r| match r.borrow().last() {
-        Some((p, _, _, 1..)) => Some(slots(*p)[0] as i64),
+        Some((p, _, _, 1.., _)) => Some(slots(*p)[0] as i64),
         _ => None,
     })?;
     let name = with_agent(handle as usize, |s| s.guard.settings.name.clone());
@@ -84,7 +85,7 @@ pub(crate) fn call_running() -> Option<(i64, String)> {
 /// capability's implementation is running inside it.
 pub(crate) fn handler_running() -> Option<i64> {
     RUNNING.with(|r| match r.borrow().last() {
-        Some((p, _, _, 0)) => Some(slots(*p)[0] as i64),
+        Some((p, _, _, 0, _)) => Some(slots(*p)[0] as i64),
         _ => None,
     })
 }
@@ -102,7 +103,7 @@ fn in_call(change: impl FnOnce(usize) -> usize) {
 /// to the journal under it, whichever task makes them.
 pub(crate) fn event() -> Option<i64> {
     RUNNING
-        .with(|r| r.borrow().last().map(|(_, _, e, _)| *e))
+        .with(|r| r.borrow().last().map(|(_, _, e, ..)| *e))
         .filter(|e| *e != 0)
 }
 
@@ -136,7 +137,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         RtOp::AgentPush => {
             let handle = slots(a)[0] as usize;
             with_agent(handle, |s| s.guard.next_request());
-            RUNNING.with(|r| r.borrow_mut().push((a, b, 0, 0)));
+            RUNNING.with(|r| r.borrow_mut().push((a, b, 0, 0, false)));
             0
         }
         RtOp::AgentPop => {
@@ -447,11 +448,9 @@ pub(crate) fn swap_agents(agents: Vec<Inside>) -> Vec<Inside> {
 }
 
 pub(crate) fn inherited() -> Option<Inside> {
-    let top = RUNNING.with(|r| r.borrow().last().copied());
-    if let Some((p, ..)) = top {
-        retain(p);
-    }
-    top
+    let (p, kind, event, calls, _) = RUNNING.with(|r| r.borrow().last().copied())?;
+    retain(p);
+    Some((p, kind, event, calls, true))
 }
 
 /// The task's thread starts inside `agent`.
@@ -490,7 +489,7 @@ pub(crate) fn name_of(handle: i64) -> String {
     with_agent(handle as usize, |s| s.guard.settings.name.clone())
 }
 
-pub(crate) fn note_set_aside(handle: i64, events: &[(i64, String)]) {
+pub(crate) fn note_set_aside(handle: i64, events: &[kavach_runtime_core::journal::SetAside]) {
     if !events.is_empty() {
         with_agent(handle as usize, |s| s.guard.set_aside(events));
     }

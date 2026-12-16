@@ -161,8 +161,11 @@ impl<'a> Interp<'a> {
                 _ => Ok(now),
             };
         }
-        self.journal_record(call, &Ok(Value::Int(now, Prim::Int)), span)?;
-        Ok(now)
+        // Only a task's capability calls are marked.
+        let in_task = std::mem::take(&mut self.in_task);
+        let written = self.journal_record(call, &Ok(Value::Int(now, Prim::Int)), span);
+        self.in_task = in_task;
+        written.map(|()| now)
     }
 
     /// After a call of the running agent ran: its outcome. A journal that
@@ -185,7 +188,9 @@ impl<'a> Interp<'a> {
         let Some(&event) = self.events.last() else {
             return Ok(());
         };
-        let written = journal.borrow_mut().record(event, call, outcome);
+        let written = journal
+            .borrow_mut()
+            .record(event, call, outcome, self.in_task);
         written.map_err(|why| self.panic(why, span))
     }
 
@@ -216,9 +221,12 @@ impl<'a> Interp<'a> {
         self.events.push(event);
         // An agent that a capability's implementation started journals its
         // own calls.
-        let outer = std::mem::take(&mut self.in_call);
+        let outer = (
+            std::mem::take(&mut self.in_call),
+            std::mem::take(&mut self.in_task),
+        );
         let result = self.call_fn(f, None, args, span);
-        self.in_call = outer;
+        (self.in_call, self.in_task) = outer;
         self.events.pop();
         // Only a handler that returned ends its event (spec 8.5). A panic,
         // `cli.exit` or the program ending while it waits (its task is
