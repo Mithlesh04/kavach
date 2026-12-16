@@ -345,6 +345,8 @@ mod tests {
                     "std.base64",
                     // Compression both ways (spec 14.11.8).
                     "std.compress",
+                    // Signed cookies, and a boundary no file holds.
+                    "std.crypto",
                     "std.tasks",
                     "std.http.upgrade",
                     "std.http.multipart",

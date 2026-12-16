@@ -1,4 +1,4 @@
-// Rule: `http.send_file(r, path)` sends a file with `etag`, `last-modified` and `accept-ranges: bytes`; a `GET` with one byte range gets `206` with those bytes and `content-range`, one that starts past the end gets `416` with `content-range: bytes */size`, and a range that isn't one span in bytes, or an `if-range` that doesn't name the file's version, gets the whole file.
+// Rule: `http.send_file(r, path)` sends a file with `etag`, `last-modified` and `accept-ranges: bytes`; a `GET` with one byte range gets `206` with those bytes and `content-range`, one that starts past the end gets `416` with `content-range: bytes */size`, and a range that isn't spans in bytes or asks for more than the file has, or an `if-range` that doesn't name the file's version, gets the whole file.
 // Spec: 14.11
 // expect output: whole: 200 26 bytes, accept-ranges bytes, etag true, last-modified true
 // expect output: bytes=0-4: 206 bytes 0-4/26 abcde
@@ -6,7 +6,7 @@
 // expect output: bytes=-3: 206 bytes 23-25/26 xyz
 // expect output: bytes=24-99: 206 bytes 24-25/26 yz
 // expect output: bytes=26-: 416 bytes */26
-// expect output: bytes=0-1, 4-5: 200 26 bytes
+// expect output: bytes=0-, 0-: 200 26 bytes
 // expect output: bytes=5-2: 200 26 bytes
 // expect output: same etag: 206
 // expect output: other etag: 200
@@ -34,7 +34,7 @@ fn main() ! Error {
     const etag = whole.header("etag") ?? ""
     const modified = whole.header("last-modified") ?? ""
     print(`whole: {whole.status} {whole.body.len()} bytes, accept-ranges {whole.header("accept-ranges") ?? "none"}, etag {etag != ""}, last-modified {modified != ""}`)
-    for range in ["bytes=0-4", "bytes=20-", "bytes=-3", "bytes=24-99", "bytes=26-", "bytes=0-1, 4-5", "bytes=5-2"] {
+    for range in ["bytes=0-4", "bytes=20-", "bytes=-3", "bytes=24-99", "bytes=26-", "bytes=0-, 0-", "bytes=5-2"] {
         const r = try get(url, [Header(name: "range", value: range)])
         if r.status == 206 {
             print(`{range}: 206 {r.header("content-range") ?? "none"} {r.body.text() ?? ""}`)

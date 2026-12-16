@@ -1,0 +1,45 @@
+// Rule: a `GET` that asks `http.send_file` for several ranges gets one `206` with a `multipart/byteranges` body: a part for each, in the order asked, with the file's type and its own `content-range`; ranges past the end are left out, and more than 16 get the whole file.
+// Spec: 14.11.8
+// expect output: 206 multipart/byteranges length true
+// expect output: content-type: text/plain; charset=utf-8, content-range: bytes 20-21/26, uv
+// expect output: content-type: text/plain; charset=utf-8, content-range: bytes 0-2/26, abc
+// expect output: ended: true
+// expect output: one left: 206 text/plain; charset=utf-8 bytes 25-25/26 z
+// expect output: none left: 416
+// expect output: 17 ranges: 200 26 bytes
+// expect output: over HTTP/1.1: 206 true
+
+use std.fs
+use std.http
+
+fn files(r: Request) -> Response uses Fs.read {
+    http.send_file(r, "kavach-ranges-many.txt") catch _ => http.text(404, "none")
+}
+
+fn asking(range: String) -> Response {
+    http.call(files, "GET", "/", headers: [Header(name: "range", value: range)])
+}
+
+fn main() ! Error {
+    try fs.write_text("kavach-ranges-many.txt", "abcdefghijklmnopqrstuvwxyz")
+    const r = asking("bytes=20-21, 0-2, 90-")
+    const kind = (r.header("content-type") ?? "").split("; boundary=")
+    print(`{r.status} {kind[0]} length {r.header("content-length") == `{r.body.len()}`}`)
+    const parts = (r.body.text() ?? "").split(`--{kind[1]}`)
+    for part in parts[1:parts.len() - 1] {
+        const lines = part.lines()
+        print(`{lines[1]}, {lines[2]}, {lines[4]}`)
+    }
+    print(`ended: {parts.last() == `--\r\n`}`)
+    const one = asking("bytes=90-, -1")
+    print(`one left: {one.status} {one.header("content-type") ?? ""} {one.header("content-range") ?? ""} {one.body.text() ?? ""}`)
+    print(`none left: {asking("bytes=90-, 91-").status}`)
+    const many = asking("bytes=0-0" + ",1-1".repeat(16))
+    print(`17 ranges: {many.status} {many.body.len()} bytes`)
+    try http.test_server(files, s => {
+        const sent = try http.request("GET", s.url, headers: [Header(name: "range", value: "bytes=0-4,-5")])
+        const text = sent.body.text() ?? ""
+        print(`over HTTP/1.1: {sent.status} {text.contains("abcde") and text.contains("vwxyz")}`)
+    })
+    try fs.remove("kavach-ranges-many.txt")
+}
