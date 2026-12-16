@@ -463,38 +463,29 @@ impl Rewriter<'_, '_> {
 /// Every `let` and assignment in `b`, at any depth: the local and its
 /// value.
 pub(super) fn collect(b: &Block, out: &mut Vec<(Local, Expr)>) {
-    for s in &b.stmts {
-        if let Stmt::Let(l, e) = s {
-            out.push((*l, e.clone()));
-        }
-        let mut exprs: Vec<&Expr> = Vec::new();
-        match s {
-            Stmt::Let(_, e) | Stmt::Expr(e) | Stmt::Return(Some(e)) => exprs.push(e),
-            Stmt::While { cond, body } => {
-                exprs.push(cond);
-                collect(body, out);
+    fn lets(b: &Block, out: &mut Vec<(Local, Expr)>) {
+        for s in &b.stmts {
+            match s {
+                Stmt::Let(l, e) => out.push((*l, e.clone())),
+                Stmt::While { body, .. }
+                | Stmt::ForRange { body, .. }
+                | Stmt::ForEach { body, .. } => lets(body, out),
+                _ => {}
             }
-            Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => collect(body, out),
-            Stmt::LetResult { call, .. } => exprs.push(call),
+        }
+    }
+    lets(b, out);
+    // Every expression: a loop's test and bounds, what is printed.
+    crate::walk::any_in_block(b, &mut |e| {
+        match &e.kind {
+            K::Assign(l, v) => out.push((*l, (**v).clone())),
+            K::Block(b) => lets(b, out),
+            K::If(_, a, b) | K::Fallback(a, b) => {
+                lets(a, out);
+                lets(b, out);
+            }
             _ => {}
         }
-        for e in exprs {
-            expr(e, out);
-        }
-    }
-    if let Some(v) = &b.value {
-        expr(v, out);
-    }
-    fn expr(e: &Expr, out: &mut Vec<(Local, Expr)>) {
-        if let K::Assign(l, v) = &e.kind {
-            out.push((*l, (**v).clone()));
-        }
-        let (exprs, blocks) = crate::walk::kids(e);
-        for x in exprs {
-            expr(x, out);
-        }
-        for b in blocks {
-            collect(b, out);
-        }
-    }
+        false
+    });
 }

@@ -4,9 +4,9 @@
 
 //! More programs `boards.rs` runs on the test board (spec 10.19), each
 //! with what it prints and its exit code: text inside values, text given
-//! back, text's methods, `try_put` and `try_take`, and lists of
-//! records. What each prints
-//! is what the interpreter and native code print for it.
+//! back, text's methods, `try_put` and `try_take`, lists of records, and
+//! what a `for`'s range sets or returns. What each prints is what the
+//! interpreter and native code print for it.
 
 /// Each case: its name, the program, what it prints, and its exit code.
 pub const MORE: &[(&str, &str, &str, i32)] = &[
@@ -14,6 +14,7 @@ pub const MORE: &[(&str, &str, &str, i32)] = &[
     ("text-methods", TEXT_METHODS, TEXT_METHODS_PRINT, 0),
     ("try-channel", TRY_CHANNEL, TRY_CHANNEL_PRINT, 0),
     ("list-records", LIST_RECORDS, LIST_RECORDS_PRINT, 101),
+    ("range-gives", RANGE_GIVES, RANGE_GIVES_PRINT, 0),
     // Spec 10.19's own program.
     (
         "spec-text-held",
@@ -181,3 +182,43 @@ fn main() {
 "#;
 
 const LIST_RECORDS_PRINT: &str = "[Reading(pin: 2, level: 1.5), Reading(pin: 3, level: 2.0)]\n3 2\nReading(pin: 7, level: 0.5)\n2.5\ntrue\nfalse 2\n9\n[Off, Level(n: 4)]\noff\n4\n(2, false)\npanic: index 5 is out of range: the list has 3 items\n  at main.kav:42\n";
+
+/// A `for`'s range that sets a longer list, and one that returns text
+/// made in its function.
+const RANGE_GIVES: &str = r#"fn early(n: Int32) -> String<max: 24> {
+    for i in (if n > 3 { return `early on {n}` } else { 0 })..2 {
+        if i > Int(n) {
+            return "in"
+        }
+    }
+    "end"
+}
+
+fn deep(n: Int32) -> Int32 {
+    if n == 0 {
+        return 1
+    }
+    deep(n - 1) * 3 % 1000 + n
+}
+
+fn main() {
+    let xs: [Int32] = [1]
+    let next: [Int32] = [77, 78]
+    const few = xs.len()
+    print(xs, next)
+    for i in (if few == 1 {
+        xs = [5, 6, 7, 8, 9, 10]
+        0
+    } else { 1 })..2 {
+        print(i, xs.len())
+    }
+    print(xs, next)
+    const a = early(9)
+    const b = early(7)
+    print(deep(20))
+    print(a, b, early(1), early(0))
+}
+"#;
+
+const RANGE_GIVES_PRINT: &str =
+    "[1] [77, 78]\n0 6\n1 6\n[5, 6, 7, 8, 9, 10] [77, 78]\n691\nearly on 9 early on 7 end in\n";

@@ -173,10 +173,19 @@ fn ends_of<'a>(body: &'a Block, given: &mut Vec<(Local, Expr)>, ends: &mut Vec<&
                     exprs.push(cond);
                     block(body, given, ends);
                 }
-                Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => {
-                    block(body, given, ends)
+                Stmt::ForRange {
+                    start, end, body, ..
+                } => {
+                    exprs.extend([start, end]);
+                    block(body, given, ends);
                 }
-                _ => {}
+                Stmt::ForEach { body, .. } => block(body, given, ends),
+                Stmt::Check { cond, .. } => exprs.push(cond),
+                Stmt::Print(parts) => exprs.extend(parts.iter().filter_map(|p| match p {
+                    crate::PrintPart::Value(e) => Some(e),
+                    crate::PrintPart::Text(_) => None,
+                })),
+                Stmt::Return(None) | Stmt::Break | Stmt::Continue => {}
             }
             for e in exprs {
                 expr(e, given, ends);
