@@ -15,11 +15,12 @@ const SECRET: &str = "<secret>";
 
 /// Messages whose changing part is the program's own text, or a place in
 /// a run's journal, which holds no secrets (spec 10.18).
-const OWN_TEXT: [&str; 4] = [
+const OWN_TEXT: [&str; 5] = [
     "contract failed: ",
     "assertion failed: ",
     "invariant of ",
     "the replay can't go on ",
+    "the replay differs from the journal ",
 ];
 
 const OPERATORS: [&str; 8] = [" + ", " - ", " * ", " / ", " % ", " ** ", " << ", " >> "];
@@ -204,6 +205,8 @@ mod tests {
             "assertion failed: pin == 5 (left: <secret>, right: 5)",
             "invariant of `Percent` failed: value <= 100",
             "the replay can't go on at answer 5 of the journal run.journal",
+            "the replay differs from the journal run.journal at answer 1: \
+             the journal has `time.now_ms()` there, but the program asks `env(\"HOME\")`",
             "stack overflow: calls are nested too deeply (spec 3.8)",
         ] {
             assert_eq!(hidden(message), message);
