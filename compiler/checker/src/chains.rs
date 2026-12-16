@@ -11,13 +11,40 @@ use kavach_ast::*;
 
 impl Checker<'_> {
     pub(crate) fn chain(&mut self, first: &Expr, links: &[(BinaryOp, Expr)]) -> Ty {
-        let t = self.plain_value(first);
+        let bool = Ty::Prim(Prim::Bool);
+        let mut t = self.plain_value(first);
         let mut left = first;
         for (op, x) in links {
-            self.expect_read(x, &t);
-            self.check_compare(*op, left, x, &t);
+            let orders = !matches!(op, BinaryOp::Eq | BinaryOp::NotEq);
+            let own = match orders {
+                true => self.user_binary(*op, left, x, &t),
+                false => None,
+            };
+            match own {
+                Some(Ty::Error) => return bool,
+                // `a < b` calls `a`'s method, as it does alone (2.16).
+                Some(given) => {
+                    if self.inf.resolve(&given) != bool {
+                        let (o, given) = (op.as_str(), self.show(&given));
+                        self.error(left.span, Code::Operators, format!("`{o}` gives a `{given}` here, not a `Bool`, so it can't be in a chain: compare each pair on its own (spec 1.8)"));
+                        return bool;
+                    }
+                    // With `Compare<Other, Bool>`, `x` has a type of its own.
+                    let at = |(s, _): &&(Span, Ty)| *s == x.span;
+                    if let Some((_, own)) = self.expr_types.iter().rev().find(at) {
+                        t = own.clone();
+                    }
+                }
+                None => {
+                    self.expect_read(x, &t);
+                    self.check_compare(*op, left, x, &t);
+                    if orders {
+                        self.require_order(&t, left.span, &format!("`{}`", op.as_str()));
+                    }
+                }
+            }
             left = x;
         }
-        Ty::Prim(Prim::Bool)
+        bool
     }
 }

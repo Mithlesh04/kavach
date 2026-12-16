@@ -81,20 +81,25 @@ impl<'a> Lowerer<'a> {
     /// runtime's sort, which would order its values by their fields:
     /// when its `compare` can't be made, that is an error.
     pub(crate) fn own_compare(&mut self, t: Type, line: u32) -> Lowered<Option<FuncId>> {
+        self.own_method(t, "compare", line)
+    }
+
+    /// As `own_compare`, for operator method `name`.
+    pub(crate) fn own_method(&mut self, t: Type, name: &str, line: u32) -> Lowered<Option<FuncId>> {
         let Some(def) = self.shapes.def_of(t) else {
             return Ok(None);
         };
-        let name = "compare".to_string();
-        if let Some(&f) = self.method_ids.get(&(Owner::Adt(def), name.clone())) {
+        let key = (def, name.to_string());
+        if let Some(&f) = (self.method_ids).get(&(Owner::Adt(def), key.1.clone())) {
             return Ok(Some(f));
         }
-        if !self.generic_methods.contains_key(&(def, name)) {
+        if !self.generic_methods.contains_key(&key) {
             return Ok(None);
         }
-        match self.generic_method_for(def, t, "compare") {
+        match self.generic_method_for(def, t, name) {
             Some(f) => Ok(Some(f)),
             None => Err(crate::Unsupported {
-                feature: "ordering this generic type by its `compare`".into(),
+                feature: format!("ordering this generic type by its `{name}`"),
                 line,
             }),
         }

@@ -88,7 +88,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// `a.compare(b)`: -1 when `a` comes first, 1 when `b` does, else 0.
-    fn compare(&mut self, mut values: Vec<ir::Expr>, line: u32) -> Option<ir::Expr> {
+    pub(crate) fn compare(&mut self, mut values: Vec<ir::Expr>, line: u32) -> Option<ir::Expr> {
         let b = values.pop()?;
         let a = values.pop()?;
         let (la, lb) = (self.new_local(a.ty), self.new_local(b.ty));

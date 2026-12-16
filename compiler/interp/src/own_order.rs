@@ -9,18 +9,51 @@
 
 use crate::interp::Interp;
 use crate::value::{Flow, Value};
-use kavach_ast::{FnDecl, Span};
+use kavach_ast::{BinaryOp, FnDecl, Span};
 use std::cmp::Ordering;
 
 impl<'a> Interp<'a> {
     /// The `compare` method of `v`'s type, when it has one.
     fn compare_of(&self, v: &Value<'a>) -> Option<&'a FnDecl> {
+        self.operator_of(v, "compare")
+    }
+
+    /// Method `name` of the program's own type `v` is of.
+    fn operator_of(&self, v: &Value<'a>, name: &str) -> Option<&'a FnDecl> {
         let def = match v.unsealed() {
             Value::Record { def, .. } => def,
             Value::Variant { union, .. } => union,
             _ => return None,
         };
-        self.methods.get(def)?.get("compare").copied()
+        self.methods.get(def)?.get(name).copied()
+    }
+
+    /// Whether `a op b` holds in a chain, `op` calling `method` on a
+    /// program's own type (spec 1.8, 2.16). A `T: Comparable` may be a
+    /// number here, whose `compare` is its order, 0 for a `NaN`.
+    pub(crate) fn own_compared(
+        &mut self,
+        op: BinaryOp,
+        method: &str,
+        a: &Value<'a>,
+        b: &Value<'a>,
+        span: Span,
+    ) -> Result<bool, Flow<'a>> {
+        let (a, b) = (a.unsealed(), b.unsealed());
+        let n = match self.operator_of(a, method) {
+            Some(f) => match self.call_fn(f, Some(a.clone()), vec![(None, b.clone())], span)? {
+                Value::Bool(holds) => return Ok(holds),
+                Value::Int(n, _) => n.cmp(&0),
+                _ => Ordering::Equal,
+            },
+            None => crate::ops::compare(a, b).unwrap_or(Ordering::Equal),
+        };
+        Ok(match op {
+            BinaryOp::Lt => n.is_lt(),
+            BinaryOp::Le => n.is_le(),
+            BinaryOp::Gt => n.is_gt(),
+            _ => n.is_ge(),
+        })
     }
 
     /// Whether `keys` are values of a type with `Comparable`.

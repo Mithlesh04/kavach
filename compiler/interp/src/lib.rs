@@ -55,6 +55,7 @@ mod json_encode;
 mod json_items;
 mod json_texts;
 mod known_calls;
+mod leaks;
 mod left_out;
 mod list_items;
 mod literal_checks;
@@ -459,7 +460,7 @@ fn on_big_stack(
     // Every thread has ended, so every value but those in a cycle is
     // gone. A program that panicked or exited stopped where it was.
     if matches!(output.exit_code, 0 | 1) {
-        let report = leak_report(program, &tasks::leaked_shared(&made));
+        let report = leaks::leak_report(program, &tasks::leaked_shared(&made));
         if live {
             eprint!("{report}");
         } else {
@@ -470,31 +471,6 @@ fn on_big_stack(
     // (decision 0073), for the next program this process runs.
     kavach_runtime_core::agents::unlock_all();
     output
-}
-
-/// The `Shared` values made at `offsets` that were never freed, one line
-/// per place (spec 6.2).
-fn leak_report(program: &Compiled, offsets: &[u32]) -> String {
-    let mut places: Vec<(String, usize)> = offsets
-        .iter()
-        .map(|&at| program.shown_location(at))
-        .collect();
-    places.sort();
-    let mut report = String::new();
-    for (i, place) in places.iter().enumerate() {
-        if i > 0 && places[i - 1] == *place {
-            continue;
-        }
-        let n = places.iter().filter(|p| *p == place).count();
-        let shown = format!("{}:{}", place.0, place.1);
-        report.push_str(&kavach_runtime_core::leak_message(n, &shown));
-        report.push('\n');
-    }
-    if !report.is_empty() {
-        report.push_str(kavach_runtime_core::LEAK_HINT);
-        report.push('\n');
-    }
-    report
 }
 
 #[cfg(test)]

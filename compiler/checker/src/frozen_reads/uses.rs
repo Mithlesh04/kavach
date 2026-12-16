@@ -343,9 +343,16 @@ impl VisitMut for Uses<'_, '_> {
                 }
             }
             ExprKind::Compare(first, links) => {
+                let mut left = &**first;
                 self.read(first);
                 for (_, x) in links {
+                    let own = self.c.user_ops.get(&(left.span.start, x.span.end)).copied();
+                    if let Some((def, _)) = own.and_then(|m| self.method(left, m)) {
+                        self.pass(left, def, None);
+                        self.pass(x, def, Some(0));
+                    }
                     self.read(x);
+                    left = x;
                 }
             }
             ExprKind::Str(parts) => {

@@ -17,7 +17,14 @@ struct Calls<'c> {
     checked: &'c Checked,
     /// Types for the nodes made here, by span.
     made: HashMap<(u32, u32), Ty>,
+    chains: ChainOps,
 }
+
+/// The method each pair of a chain, `a < b` in `a < b <= c`, calls on a
+/// program's own type (spec 1.8, 2.16): by where its left side starts and
+/// its right side ends. A chain works each side out once, so it stays a
+/// chain, and the interpreter and native code make the calls.
+pub type ChainOps = HashMap<(u32, u32), String>;
 
 /// `base.method(args)`, at `span`.
 fn method_call(base: Expr, method: &str, args: Vec<Expr>, span: Span) -> Expr {
@@ -94,6 +101,18 @@ impl VisitMut for Calls<'_> {
                 let method = if op == UnaryOp::Neg { "neg" } else { "bit_not" };
                 method_call(*x, method, Vec::new(), span).kind
             }
+            ExprKind::Compare(first, links) => {
+                let mut start = first.span.start;
+                for (_, x) in &links {
+                    let at = (start, x.span.end);
+                    if let Some(method) = self.checked.user_ops.get(&at) {
+                        let name = self.checked.chosen.get(&at).map_or(*method, |n| n.as_str());
+                        self.chains.insert(at, name.to_string());
+                    }
+                    start = x.span.start;
+                }
+                ExprKind::Compare(first, links)
+            }
             other => other,
         };
     }
@@ -126,20 +145,22 @@ impl VisitMut for Calls<'_> {
 }
 
 /// Turns the operators the checker noted into method calls, and gives the
-/// nodes it makes their types.
-pub(crate) fn to_method_calls(file: &mut File, checked: &mut Checked) {
+/// nodes it makes their types. Gives the calls that chains make.
+pub(crate) fn to_method_calls(file: &mut File, checked: &mut Checked) -> ChainOps {
     if checked.user_ops.is_empty()
         && checked.user_negs.is_empty()
         && checked.user_assigns.is_empty()
         && checked.chosen.is_empty()
     {
-        return;
+        return ChainOps::new();
     }
     let mut calls = Calls {
         checked,
         made: HashMap::new(),
+        chains: ChainOps::new(),
     };
     kavach_ast::visit::walk_file(&mut calls, file);
-    let made = calls.made;
+    let (made, chains) = (calls.made, calls.chains);
     checked.expr_types.extend(made);
+    chains
 }

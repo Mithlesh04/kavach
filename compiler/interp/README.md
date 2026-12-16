@@ -25,6 +25,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/text_views.rs` | Text views and builders (spec 2.18): a view is its text, a builder text changed in place |
 | `src/stmts.rs` | Statements, loops, assignment into fields and lists |
 | `src/patterns.rs` | Pattern matching and `match`: the names a pattern binds, ended with their block (spec 6.1) |
+| `src/leaks.rs` | The report of `Shared` values still alive when a program ends (spec 6.2) |
 | `src/drops.rs` | `Drop` (spec 6.1): the identity copies share, and running `drop` at statement boundaries |
 | `src/calls.rs` | Calls: functions, closures, records, variants, methods |
 | `src/frozen.rs` | `x.freeze(key: k)` and `f.unfreeze(key: k)` (spec 2.20): the sealed value made as the hidden record `Sealed<T, K>`, which prints, compares, hashes and encodes as its value; its key checked, its value given back |

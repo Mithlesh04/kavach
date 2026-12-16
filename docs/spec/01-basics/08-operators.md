@@ -101,7 +101,7 @@ const by_age = people.sort_by(p => (p.age, p.name))
 const cheapest = prices.min()          // a list of `Money`, which is `Comparable` (2.16)
 ```
 
-**Comparisons chain**, as in mathematics and Python: `a op1 b op2 c` means `a op1 b and b op2 c`, for any mix of `== != < <= > >=` and any length ([decision 0040](../../decisions/0040-chained-comparisons.md)). Each operand is worked out once, left to right (3.10), and the chain stops at the first link that is false. Only neighbours are compared: `a != b != c` says nothing about `a` and `c`. Parentheses group as usual, and ranges don't chain.
+**Comparisons chain**, as in mathematics and Python: `a op1 b op2 c` means `a op1 b and b op2 c`, for any mix of `== != < <= > >=` and any length ([decision 0040](../../decisions/0040-chained-comparisons.md)). Each operand is worked out once, left to right (3.10), and the chain stops at the first link that is false. Only neighbours are compared: `a != b != c` says nothing about `a` and `c`. On a program's own type, each pair calls the type's method as it does alone (2.16); a pair that gives something other than a `Bool` is a compile error in a chain. Parentheses group as usual, and ranges don't chain.
 
 ```kavach
 if 0 <= i < items.len() { print(items[i]) }

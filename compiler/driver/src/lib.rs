@@ -114,6 +114,8 @@ pub struct Compiled {
     pub spawn_parts: std::collections::HashSet<(u32, u32)>,
     /// The type of every checked expression, by span `(start, end)`.
     pub expr_types: HashMap<(u32, u32), Ty>,
+    /// The methods chains call on a program's own types (`operators.rs`).
+    pub chain_ops: operators::ChainOps,
     /// The declared method each method call reached, by where the call's
     /// method name starts (`kavach_checker::Checked::method_calls`).
     pub method_calls: HashMap<u32, kavach_resolver::DefId>,
@@ -295,7 +297,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     resolution
         .module_consts
         .retain(|d| !checked.script_consts.contains(d));
-    operators::to_method_calls(&mut parsed.file, &mut checked);
+    let chain_ops = operators::to_method_calls(&mut parsed.file, &mut checked);
     indexing::to_method_calls(&mut parsed.file, &mut checked, &mut resolution);
     tensors::to_calls(&mut parsed.file, &mut checked, &mut resolution);
     tables::to_calls(&mut parsed.file, &mut checked);
@@ -432,6 +434,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         gpu_pipelines: checked.gpu_pipelines,
         spawn_parts: checked.spawn_parts,
         expr_types: checked.expr_types,
+        chain_ops,
         method_calls: checked.method_calls,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,

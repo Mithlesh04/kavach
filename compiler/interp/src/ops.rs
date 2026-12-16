@@ -224,12 +224,17 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         let mut left = self.eval(first)?;
+        let mut start = first.span.start;
         for (op, x) in links {
             let right = self.eval(x)?;
-            if !self.compared(*op, &left, &right, span)? {
+            let holds = match self.c.chain_ops.get(&(start, x.span.end)) {
+                Some(method) => self.own_compared(*op, method, &left, &right, span)?,
+                None => self.compared(*op, &left, &right, span)?,
+            };
+            if !holds {
                 return Ok(Value::Bool(false));
             }
-            left = right;
+            (left, start) = (right, x.span.start);
         }
         Ok(Value::Bool(true))
     }

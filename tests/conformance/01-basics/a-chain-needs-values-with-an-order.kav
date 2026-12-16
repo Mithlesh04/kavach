@@ -1,0 +1,34 @@
+// Rule: Each pair of a chain is checked as it is alone: a type with no order, or whose `<` gives no `Bool`, can't be in one.
+// Spec: 1.8, 2.16
+// expect compile error
+
+type Point {
+    x: Int
+}
+
+type Grid: Compare<Grid, [Bool]> {
+    items: [Int]
+
+    fn lt(self, other: Grid) -> [Bool] {
+        self.items.map(n => n < other.items.len())
+    }
+
+    fn le(self, other: Grid) -> [Bool] {
+        self.lt(other)
+    }
+
+    fn gt(self, other: Grid) -> [Bool] {
+        self.lt(other)
+    }
+
+    fn ge(self, other: Grid) -> [Bool] {
+        self.lt(other)
+    }
+}
+
+fn main() {
+    const a = Point(x: 1)
+    print(a < a < a)    // error: `Point` has no `<`
+    const g = Grid(items: [1])
+    print(g < g < g)    // error: `<` gives a `[Bool]` here, not a `Bool`
+}
