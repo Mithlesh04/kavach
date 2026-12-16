@@ -49,7 +49,7 @@ rows = [
     }''', "fine\nmissing"],
   ["in-a-template", "the text, with a fallback, is filled into a string template", "", '''unsafe {
         const name: Ptr<UInt8> = alloc(5)
-        const letters: [UInt8] = [65, 115, 104, 97]
+        const letters: [UInt8] = [65, 110, 110, 97]
         for i in 0..letters.len() {
             name[i] = letters[i]
         }

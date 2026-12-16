@@ -18,7 +18,7 @@ fn main() {
 fix = '''
 use std.window
 
-pub fn act(win: AppWindow){ret} uses {needs} {
+pub fn act(win: AppWindow){ret} uses {fixed} {
     {call}
 }
 
@@ -26,36 +26,36 @@ fn main() {
 }
 '''
 expect_compile_error = true
-columns = ["case", "func", "has", "needs", "ret", "call"]
+columns = ["case", "func", "has", "needs", "fixed", "ret", "call"]
 rows = [
-  ["close", "std.window.close", "Console", "Window", "", "win.close()"],
-  ["maximize", "std.window.maximize", "Console", "Window", "", "win.maximize()"],
-  ["minimize", "std.window.minimize", "Console", "Window", "", "win.minimize()"],
-  ["restore", "std.window.restore", "Console", "Window", "", "win.restore()"],
-  ["request-attention", "std.window.request_attention", "Console", "Window", "", "win.request_attention()"],
-  ["start-drag", "std.window.start_drag", "Console", "Window", "", "win.start_drag()"],
-  ["start-resize", "std.window.start_resize", "Console", "Window", "", "win.start_resize(Edge.South)"],
-  ["set-fullscreen", "std.window.set_fullscreen", "Console", "Window", "", "win.set_fullscreen(true)"],
-  ["set-always-on-top", "std.window.set_always_on_top", "Console", "Window", "", "win.set_always_on_top(true)"],
-  ["set-resizable", "std.window.set_resizable", "Console", "Window", "", "win.set_resizable(false)"],
-  ["set-decorated", "std.window.set_decorated", "Console", "Window", "", "win.set_decorated(false)"],
-  ["set-position", "std.window.set_position", "Console", "Window", "", "win.set_position(10, 20)"],
-  ["set-min-size", "std.window.set_min_size", "Console", "Window", "", "win.set_min_size(320, 200)"],
-  ["set-max-size", "std.window.set_max_size", "Console", "Window", "", "win.set_max_size(1920, 1080)"],
-  ["set-cursor", "std.window.set_cursor", "Console", "Window", "", "win.set_cursor(Cursor.Pointer)"],
-  ["start-drag-out", "std.window.start_drag_out", "Console", "Window", "", "const _outcome = win.start_drag_out(text: \"milk\")"],
-  ["set-accessibility", "std.window.set_accessibility", "Console", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Notes\")])"],
-  ["update-accessibility", "std.window.update_accessibility", "Console", "Window", "", "win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Notes\")])"],
-  ["accessibility", "std.window.accessibility", "Console", "Window", "", "const _tree = win.accessibility()"],
-  ["size", "std.window.size", "Console", "Window", "", "const _size = win.size()"],
-  ["position", "std.window.position", "Console", "Window", "", "const _place = win.position()"],
-  ["scale", "std.window.scale", "Console", "Window", "", "const _scale = win.scale()"],
-  ["state", "std.window.state", "Console", "Window", "", "const _state = win.state()"],
-  ["events", "std.window.events", "Console", "Window", "", "const _got = win.events()"],
-  ["run", "std.window.run", "Console", "Window", "", "win.run(e => e != Event.Closed)"],
-  ["set-menu", "std.window.set_menu", "Console", "Window", " ! WindowError", "try win.set_menu([MenuItem.Item(id: \"open\", label: \"&Open\")])"],
-  ["show-menu", "std.window.show_menu", "Console", "Window", " ! WindowError", "try win.show_menu([MenuItem.Item(id: \"copy\", label: \"&Copy\")], 10.0, 20.0)"],
-  ["set-text-input", "std.window.set_text_input", "Window", "Window, Input", "", "win.set_text_input(true)"],
-  ["lock-cursor", "std.window.lock_cursor", "Window", "Window, Input", "", "win.lock_cursor(true)"],
-  ["set-caret", "std.window.set_caret", "Window", "Window, Input", "", "win.set_caret(10.0, 20.0, 2.0, 18.0)"],
+  ["close", "std.window.close", "Console", "Window", "Console, Window", "", "win.close()"],
+  ["maximize", "std.window.maximize", "Console", "Window", "Console, Window", "", "win.maximize()"],
+  ["minimize", "std.window.minimize", "Console", "Window", "Console, Window", "", "win.minimize()"],
+  ["restore", "std.window.restore", "Console", "Window", "Console, Window", "", "win.restore()"],
+  ["request-attention", "std.window.request_attention", "Console", "Window", "Console, Window", "", "win.request_attention()"],
+  ["start-drag", "std.window.start_drag", "Console", "Window", "Console, Window", "", "win.start_drag()"],
+  ["start-resize", "std.window.start_resize", "Console", "Window", "Console, Window", "", "win.start_resize(Edge.South)"],
+  ["set-fullscreen", "std.window.set_fullscreen", "Console", "Window", "Console, Window", "", "win.set_fullscreen(true)"],
+  ["set-always-on-top", "std.window.set_always_on_top", "Console", "Window", "Console, Window", "", "win.set_always_on_top(true)"],
+  ["set-resizable", "std.window.set_resizable", "Console", "Window", "Console, Window", "", "win.set_resizable(false)"],
+  ["set-decorated", "std.window.set_decorated", "Console", "Window", "Console, Window", "", "win.set_decorated(false)"],
+  ["set-position", "std.window.set_position", "Console", "Window", "Console, Window", "", "win.set_position(10, 20)"],
+  ["set-min-size", "std.window.set_min_size", "Console", "Window", "Console, Window", "", "win.set_min_size(320, 200)"],
+  ["set-max-size", "std.window.set_max_size", "Console", "Window", "Console, Window", "", "win.set_max_size(1920, 1080)"],
+  ["set-cursor", "std.window.set_cursor", "Console", "Window", "Console, Window", "", "win.set_cursor(Cursor.Pointer)"],
+  ["start-drag-out", "std.window.start_drag_out", "Console", "Window", "Console, Window", "", "const _outcome = win.start_drag_out(text: \"milk\")"],
+  ["set-accessibility", "std.window.set_accessibility", "Console", "Window", "Console, Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Notes\")])"],
+  ["update-accessibility", "std.window.update_accessibility", "Console", "Window", "Console, Window", "", "win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Notes\")])"],
+  ["accessibility", "std.window.accessibility", "Console", "Window", "Console, Window", "", "const _tree = win.accessibility()"],
+  ["size", "std.window.size", "Console", "Window", "Console, Window", "", "const _size = win.size()"],
+  ["position", "std.window.position", "Console", "Window", "Console, Window", "", "const _place = win.position()"],
+  ["scale", "std.window.scale", "Console", "Window", "Console, Window", "", "const _scale = win.scale()"],
+  ["state", "std.window.state", "Console", "Window", "Console, Window", "", "const _state = win.state()"],
+  ["events", "std.window.events", "Console", "Window", "Console, Window", "", "const _got = win.events()"],
+  ["run", "std.window.run", "Console", "Window", "Console, Window", "", "win.run(e => e != Event.Closed)"],
+  ["set-menu", "std.window.set_menu", "Console", "Window", "Console, Window", " ! WindowError", "try win.set_menu([MenuItem.Item(id: \"open\", label: \"&Open\")])"],
+  ["show-menu", "std.window.show_menu", "Console", "Window", "Console, Window", " ! WindowError", "try win.show_menu([MenuItem.Item(id: \"copy\", label: \"&Copy\")], 10.0, 20.0)"],
+  ["set-text-input", "std.window.set_text_input", "Window", "Window, Input", "Window, Input", "", "win.set_text_input(true)"],
+  ["lock-cursor", "std.window.lock_cursor", "Window", "Window, Input", "Window, Input", "", "win.lock_cursor(true)"],
+  ["set-caret", "std.window.set_caret", "Window", "Window, Input", "Window, Input", "", "win.set_caret(10.0, 20.0, 2.0, 18.0)"],
 ]

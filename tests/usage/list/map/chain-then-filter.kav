@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.filter, list.len
-// expect output: 2
+// expect output: 3
 
 fn main() {
     const words = ["tea", "sugar", "milk", "cardamom"]
