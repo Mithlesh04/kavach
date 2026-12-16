@@ -27,7 +27,20 @@ A panic printed one place: `at shop.kav:3`. When `price` is called from ten plac
 - **Deep recursion.** A native stack can be millions of calls deep, and looking at each takes about a microsecond: past 100,000, the list ends with `… over <n> more calls`, without the outermost 10.
 - **The panic's own place only**, as before: a library (`kavach build --lib`), a program for a board, and code swapped in by `kavach run --hot --native`.
 
-@@SIZES@@
+Measured on Linux with release builds, before and after (2026-12-16; bytes):
+
+| Program | LLVM before | LLVM after | Cranelift before | Cranelift after |
+|---|---|---|---|---|
+| hello world | 657,608 | 657,608 | 657,688 | 657,688 |
+| `benchmarks/json` | 1,695,176 | 1,711,552 (+1.0%) | 1,707,544 | 1,719,832 (+0.7%) |
+| `examples/05-refund-bot` | 5,304,672 | 5,312,864 (+0.2%) | 5,419,432 | 5,448,104 (+0.5%) |
+| `benchmarks/http/kavach/bare.kav` | 6,705,144 | 6,713,328 (+0.1%) | 7,905,320 | 8,097,832 (+2.4%) |
+
+Hello world's code grew by 368 bytes, which the file's page padding holds. The tables are 40, 488, 2,240 and 1,876 bytes with LLVM; the rest is the walk in the runtime, shared by every program. With Cranelift most of the growth is what frees a panicking task's values ([0160](0160-a-panic-frees-what-its-task-held.md), its note).
+
+Speed, as instructions run (counted by Valgrind, as the machine was busy): `fib` 767.0 million before and after with LLVM and 1,667.9 million with Cranelift, `lists` 400.4 and 700.4 million, `stacks` 1,000.3 and 1,200.3 million. Each grew by about 5,000 instructions, at its start.
+
+The `kavach` program grew from 70.6 to 71.0 MB (+0.6%), the two crates' readers included. @@BUILD@@
 
 ## Consequences
 

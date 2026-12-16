@@ -475,8 +475,8 @@ mod tests {
         assert_eq!(bytes[0], 1 | 2 << 3);
         assert_eq!(bytes[1..8], codes[1..]);
         assert_eq!(at, Some(8));
-        let words: Vec<i32> = (bytes[8..].chunks_exact(4))
-            .map(|b| i32::from_le_bytes(b.try_into().unwrap()))
+        let words: Vec<i32> = (bytes[8..].as_chunks::<4>().0.iter())
+            .map(|b| i32::from_le_bytes(*b))
             .collect();
         assert_eq!(words, [0, 2, -8, -16]);
     }

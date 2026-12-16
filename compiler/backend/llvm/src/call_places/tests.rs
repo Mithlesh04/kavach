@@ -58,12 +58,12 @@ fn chains(object: &[u8]) -> Vec<Vec<u32>> {
     let section = (file.sections())
         .find(|s| s.name().is_ok_and(|n| n.ends_with("data")))
         .unwrap();
-    let words: Vec<u32> = (section.data().unwrap().chunks_exact(4))
-        .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+    let words: Vec<u32> = (section.data().unwrap().as_chunks::<4>().0.iter())
+        .map(|b| u32::from_le_bytes(*b))
         .collect();
     let (functions, lines) = (words[0] as usize, words[1] as usize);
     let calls = 3 + functions + 2 * lines;
-    let mut out: Vec<Vec<u32>> = (words[calls..].chunks_exact(2))
+    let mut out: Vec<Vec<u32>> = (words[calls..].as_chunks::<2>().0.iter())
         .map(|c| {
             let (mut line, mut chain) = (c[1], Vec::new());
             while let Some(i) = line.checked_sub(FIRST) {

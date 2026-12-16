@@ -62,13 +62,14 @@ impl<'p> Body<'p> {
             return Some(format!("{name}({})", vals.join(", ")));
         }
         let v = self.expr(w, x)?;
+        let line = self.program.written(x.line);
         Some(match (x.ty, to) {
             (from, to) if from == to => v,
             (Type::I32 | Type::U32, Type::F32) => format!("f32({v})"),
-            (Type::F32, Type::I32) => format!("f_to_i({v}, {}u)", x.line),
-            (Type::F32, Type::U32) => format!("f_to_u({v}, {}u)", x.line),
-            (Type::I32, Type::U32) => format!("i_to_u({v}, {}u)", x.line),
-            (Type::U32, Type::I32) => format!("u_to_i({v}, {}u)", x.line),
+            (Type::F32, Type::I32) => format!("f_to_i({v}, {}u)", line),
+            (Type::F32, Type::U32) => format!("f_to_u({v}, {}u)", line),
+            (Type::I32, Type::U32) => format!("i_to_u({v}, {}u)", line),
+            (Type::U32, Type::I32) => format!("u_to_i({v}, {}u)", line),
             // Into a kernel's 64-bit values, which always fit (spec 15.8).
             (Type::I32 | Type::U32, Type::I64) => format!("i64({v})"),
             (Type::U32, Type::U64) => format!("u64({v})"),
