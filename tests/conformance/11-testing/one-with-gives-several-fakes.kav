@@ -4,12 +4,14 @@
 
 use std.fs
 
+type PaymentError = Declined | Denied(reason: String)
+
 capability Payments {
-    fn charge(amount: Int) -> Int ! Error
+    fn charge(amount: Int) -> Int ! PaymentError
 }
 
 type FakePayments: Payments {
-    fn charge(self, amount: Int) -> Int ! Error {
+    fn charge(self, amount: Int) -> Int ! PaymentError {
         amount * 2
     }
 }
