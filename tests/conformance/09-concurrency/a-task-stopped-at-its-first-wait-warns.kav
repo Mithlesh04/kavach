@@ -39,9 +39,11 @@ fn lost() {
 
 fn main() {
     lost()
+    const (send, receive) = Channel<Int>(capacity: 1)
     const _ticker = spawn {
         time.sleep(1.ms)
         print("ticked")
+        send.put(1)
     }
-    time.sleep(50.ms)
+    const _ = receive.take()
 }
