@@ -144,9 +144,7 @@ impl<'a> Lowerer<'a> {
                 Some(Shape::Optional(inner)) => *inner,
                 _ => s.ty,
             };
-            let required = f.default.is_none()
-                && !matches!(f.ty.kind, TypeKind::Optional(_))
-                && !is_flag(&f.ty);
+            let required = f.default.is_none() && !matches!(f.ty.kind, TypeKind::Optional(_));
             let kind = match is_flag(&f.ty) {
                 true => "flag".to_string(),
                 false => self.cli_limits(&f.ty).unwrap_or_else(|| "value".into()),

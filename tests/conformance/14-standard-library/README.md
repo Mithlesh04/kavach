@@ -416,3 +416,4 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.11 | [http-read-json-takes-request-by-name.kav](http-read-json-takes-request-by-name.kav) | `http.read_json<T>`'s parameter is named `request`, as 14.11's table names it. | runs |
 | 14.2, 4.1 | [a-for-each-lambda-may-end-in-an-if.kav](a-for-each-lambda-may-end-in-an-if.kav) | `for_each` runs its function for what it does, so a lambda given to it may end in an `if` with no `else`. | runs |
 | 14.2, 2.7 | [a-list-of-optionals-finds-a-plain-value.kav](a-list-of-optionals-finds-a-plain-value.kav) | `contains` and `index_of` on a list of `T?` take a plain `T` as well as `none`. | runs |
+| 14.6 | [cli-parse-a-flag-without-a-default-is-required.kav](cli-parse-a-flag-without-a-default-is-required.kav) | A `Bool` field with no default is required, as any field is: without its flag, `cli.parse` fails and the program's `catch` gets the error. | runs |

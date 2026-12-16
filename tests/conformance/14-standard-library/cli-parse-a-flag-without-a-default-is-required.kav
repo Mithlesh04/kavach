@@ -1,0 +1,18 @@
+// Rule: A `Bool` field with no default is required, as any field is: without its flag, `cli.parse` fails and the program's `catch` gets the error.
+// Spec: 14.6
+// expect output: missing --quiet
+
+use std.cli
+
+type Args {
+    verbose: Bool = false
+    quiet: Bool
+}
+
+fn main() {
+    const args = cli.parse<Args>() catch e => {
+        print(`{e}`.lines().first() ?? "")
+        return
+    }
+    print(args)
+}
