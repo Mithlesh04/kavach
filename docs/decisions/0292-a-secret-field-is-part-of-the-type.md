@@ -1,6 +1,6 @@
 # 0292. A secret field is part of the type
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** spec [2.11](../spec/02-types/11-secret-fields.md), [2.14](../spec/02-types/14-anonymous-records.md), [2.24](../spec/02-types/24-types-made-from-types.md), [8.6](../spec/08-capabilities-and-agents/06-audit-log.md), [8.7](../spec/08-capabilities-and-agents/07-secrets.md), [11.8](../spec/11-testing/08-hand-written-tests.md), [14.6](../spec/14-standard-library/06-io-and-cli.md), [14.34](../spec/14-standard-library/34-table.md)
 
