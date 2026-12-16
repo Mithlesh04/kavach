@@ -12,7 +12,9 @@
 
 use std.net
 
-fn startup(port: Int) -> String uses Net {
+fn startup(port: Int) -> String uses Net
+    require port >= 0 and port <= 65_535
+{
     if net.is_free(port) { "starting" } else { "port taken: another copy runs" }
 }
 

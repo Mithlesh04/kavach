@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn freeze(path: String) ! FsError uses Fs.write {
+//     pub fn freeze(path: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.set_read_only(path, true)
 //     }
 // expect compile error

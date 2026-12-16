@@ -20,7 +20,7 @@
 | [edges-same-value-gives-an-equal-record](edges-same-value-gives-an-equal-record.kav) | edges | positive | A field set to the value it has |
 | [misuse-value-of-the-wrong-type](misuse-value-of-the-wrong-type.kav) | misuse | negative | A value of another type for a field |
 | [misuse-on-an-optional-record](misuse-on-an-optional-record.kav) | misuse | negative | `with` on the optional `find` gives, before `if let` takes the record out |
-| [fails-breaks-an-invariant](fails-breaks-an-invariant.kav) | fails | failure | A copy that breaks the type's invariant panics |
+| [fails-breaks-an-invariant](fails-breaks-an-invariant.kav) | fails | failure; failure under test | A copy that breaks the type's invariant panics |
 | [recipes-apply-a-discount](recipes-apply-a-discount.kav) | recipes | positive | Discounted copies of a list of products |
 | [recipes-promote-senior-staff](recipes-promote-senior-staff.kav) | recipes | positive | staff with 5 or more years copied with a raise |
 | [recipes-move-a-game-piece](recipes-move-a-game-piece.kav) | recipes | positive | a position copied with one coordinate changed per move |

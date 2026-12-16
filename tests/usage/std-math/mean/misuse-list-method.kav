@@ -7,14 +7,14 @@
 // Schema: 1
 // Uses: list.mean
 // Fix:
-//     fn average(scores: [Float]) -> Float {
-//         scores.mean(x => x) ?? 0.0
+//     fn average(scores: [Float]) -> Float? {
+//         scores.mean(x => x)
 //     }
 // expect compile error
 
 use std.math
 
-fn average(scores: [Float]) -> Float {
+fn average(scores: [Float]) -> Float? {
     math.mean(scores)       // error: not-kavach
 }
 

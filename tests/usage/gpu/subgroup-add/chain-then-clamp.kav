@@ -12,7 +12,7 @@
 use std.gpu
 
 gpu kernel fn mark(i: Int32, inout marks: [Int32]) {
-    marks[i] = gpu.subgroup_add(1).clamp(0, 1)
+    marks[i] = gpu.subgroup_add(Int32(1)).clamp(0, 1)
 }
 
 fn main() {

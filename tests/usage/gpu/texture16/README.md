@@ -17,7 +17,8 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [mix-snow-line-on-the-gpu](mix-snow-line-on-the-gpu.kav) | mix | positive | read by a fragment fn |
 | [edges-finer-than-a-byte](edges-finer-than-a-byte.kav) | edges | positive | 0, 65 535 and two heights one step apart |
 | [edges-the-widest](edges-the-widest.kav) | edges | positive | 8192 pixels wide |
-| [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 4 rows | `UInt8` pixels, `mipmaps:`, no `Window`, no `try` |
+| [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 3 rows | `UInt8` pixels, `mipmaps:`, no `try` |
+| [misuse-needs-window](misuse-needs-window.kav) | misuse | negative | a `pub` function without `uses Window` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | too few parts, two channels, no width, past the widest |
 | [fails-a-kernel-stores-into-it](fails-a-kernel-stores-into-it.kav) | fails | failure | `store` into a 16-bit texture |
 | [conformance: gpu-update-of-a-16-bit-texture-panics](../../../conformance/14-standard-library/gpu-update-of-a-16-bit-texture-panics.kav) | fails | conformance | `gpu.update` on one |

@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.range"
+category = "types"
+about = "The range {t.range}, of type Range<{t.type}>, kept {form.name}, counts {t.len} numbers."
+spec = "2.2, 1.8, 2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+known_bug = "short of spec 2.2: a range wider than 64 bits held in a value"
+known_bug_on = "native"
+template = '''
+{form.decl}fn main() {
+    {form.body}
+}
+'''
+expect_output = ["{t.len}"]
+
+[axes]
+t = [
+  { name = "int-bits-128",   type = "Int<bits: 128>",  range = "-2..=2",                   len = "5" },
+]
+form = [
+  { name = "as a parameter",      body = "print(count({t.range}))",                                          decl = "fn count(r: Range<{t.type}>) -> Int {{\n    r.len()\n}}\n\n" },
+  { name = "as a result",         body = "print(span().len())",                                             decl = "fn span() -> Range<{t.type}> {{\n    {t.range}\n}}\n\n" },
+  { name = "in a record field",   body = "print(Section(span: {t.range}).span.len())",                       decl = "type Section {{\n    span: Range<{t.type}>\n}}\n\n" },
+  { name = "in a list",           body = "const spans: [Range<{t.type}>] = [{t.range}]\n    print(spans[0].len())", decl = "" },
+  { name = "as a dict value",     body = "const spans: {{String: Range<{t.type}>}} = {{\"a\": {t.range}}}\n    print(spans[\"a\"]?.len())", decl = "" },
+]

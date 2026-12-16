@@ -12,7 +12,8 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [inputs.matrix.toml](inputs.matrix.toml) | inputs | positive; matrix, pairwise | `..`, `..=` × the start from a literal, const, let, call, field, item, arithmetic, `??`, method × the end from a literal, const, let, call, item, arithmetic, `if`, method |
 | [types-as-values](types-as-values.kav) | types | positive | A range is a value: a list holds ranges, and each prints as its start and the end it leaves out. |
 | [types.cases.toml](types.cases.toml) | types | positive, 4 rows | ranges of each whole-number type |
-| [types-written.matrix.toml](types-written.matrix.toml) | types | positive, full | `Range<T>` written for whole-number types from 1 bit to 128, as a parameter, a result, a field, a list item and a dict value |
+| [types-written.matrix.toml](types-written.matrix.toml) | types | positive, full | `Range<T>` written for whole-number types from 1 bit to 64, as a parameter, a result, a field, a list item and a dict value |
+| [types-written-wide.matrix.toml](types-written-wide.matrix.toml) | types | positive, full | the same for an `Int<bits: 128>`; native code has no such range yet |
 | [types-in-a-record-and-json](types-in-a-record-and-json.kav) | types | positive | A record's field of type Range<Int> holds a range that a function sums, and JSON writes it as its printed form |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | precedence and the list methods of a range |
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 7 rows | the range feeds `map`, `filter`, `sum`, `len`, `map` then `join`, `to_list`, a slice then `sum` |

@@ -25,16 +25,17 @@ columns = ["case", "what", "decl", "call", "test"]
 # `start` is set in a loop, so it isn't a known value (1.8) and the call
 # compiles; it is -4 when the call runs. The functions between `main` and
 # `half` have no require of their own, so `kavach test` gives them 0 and
-# they break `half`'s: the test stage fails for those rows (11.2).
+# they break `half`'s: the test stage fails for those rows (11.2). `half` is
+# `pub`, so a release build checks its require too (7.4).
 rows = [
   ["one-call-deep", "in the function main calls", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2
 }''', "half(start)", "pass"],
   ["two-calls-deep", "two calls deep", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2
@@ -44,7 +45,7 @@ fn outer(n: Int) -> Int {
     half(n)
 }''', "outer(start)", "fail"],
   ["three-calls-deep", "three calls deep", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2
@@ -58,7 +59,7 @@ fn outer(n: Int) -> Int {
     middle(n)
 }''', "outer(start)", "fail"],
   ["five-calls-deep", "five calls deep", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2
@@ -80,13 +81,13 @@ fn first(n: Int) -> Int {
     second(n)
 }''', "first(start)", "fail"],
   ["in-a-lambda", "in a lambda given to map, on the second item", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2
 }''', "[8, start].map(n => half(n))", "pass"],
   ["in-a-method", "in a method that passes its field on", '''
-fn half(n: Int) -> Int
+pub fn half(n: Int) -> Int
     require n > 0
 {
     n / 2

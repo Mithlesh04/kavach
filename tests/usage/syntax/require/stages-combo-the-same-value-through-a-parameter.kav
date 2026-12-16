@@ -11,7 +11,7 @@
 // expect exit: 101
 // expect test fail
 
-fn seats(count: Int) -> Int
+pub fn seats(count: Int) -> Int
     require count > 0 and count <= 8
 {
     count * 2

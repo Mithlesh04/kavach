@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn point_latest(target: String) ! FsError uses Fs.write {
+//     pub fn point_latest(target: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.symlink(target, "latest")
 //     }
 // expect compile error

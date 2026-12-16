@@ -11,7 +11,7 @@
 // expect panic: contract failed: ensure tank >= 0
 // expect test fail
 
-fn drain(inout tank: Int, amount: Int)
+pub fn drain(inout tank: Int, amount: Int)
     ensure tank >= 0
 {
     tank -= amount

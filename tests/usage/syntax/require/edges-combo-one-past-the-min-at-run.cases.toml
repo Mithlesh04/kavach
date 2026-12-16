@@ -6,7 +6,7 @@ spec = "7.1, 7.4, 7.7, 1.8, 2.1, 5.6, 5.8, 11.2"
 since = "1.0.0"
 source = "ai"
 template = '''
-fn above_min(value: {type}) -> {type}
+pub fn above_min(value: {type}) -> {type}
     require value > {min}
 {
     value
@@ -30,4 +30,5 @@ where = { family = ["int", "sized"] }
 
 # Inside `forward`, `value` is a parameter, not a known value (1.8), so the
 # call compiles and panics when it runs (7.7). `kavach test` gives `forward`
-# the smallest value too, which breaks the require (11.2, 11.3).
+# the smallest value too, which breaks the require (11.2, 11.3). `above_min`
+# is `pub`, so a release build checks its require too (7.4).

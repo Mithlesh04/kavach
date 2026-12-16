@@ -9,7 +9,7 @@
 // expect output: panicked: contract failed: require people > 0 at mix-combo-broken-in-a-nested-task.kav:13
 // expect output: -1
 
-fn share(total: Int, people: Int) -> Int
+pub fn share(total: Int, people: Int) -> Int
     require people > 0
 {
     total / people

@@ -12,7 +12,7 @@
 type Counter {
     count: Int
 
-    fn bump(self, by: Int) -> Counter
+    pub fn bump(self, by: Int) -> Counter
         ensure result.count > self.count
     {
         self with { count: self.count + by }

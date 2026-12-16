@@ -66,7 +66,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `pub(read)` | [pub-read/](pub-read/README.md) | 21 + 1 matrix | `pub(read)` before a record's field: other modules read it, but only the module that declares the type changes it, so that module keeps… |
 | `pub use` | [pub-use/](pub-use/README.md) | 16 + 1 matrix | A re-export. |
 | `recursion` | [recursion/](recursion/README.md) | 32 + 1 matrix | Functions and methods may call themselves, directly or through each other. |
-| `require` | [require/](require/README.md) | 111 + 1 matrix | `require condition`, after a function's signature, says what the caller must make true. |
+| `require` | [require/](require/README.md) | 112 + 1 matrix | `require condition`, after a function's signature, says what the caller must make true. |
 | `return` | [return/](return/README.md) | 34 + 2 matrices | `return value` leaves the function at once with `value`; in a function with no `->`, a bare `return` leaves it with nothing. |
 | `reveal` | [reveal/](reveal/README.md) | 42 | `reveal(value)` makes a secret value public, on purpose and visibly: it is the one way out of the compiler's tracking of secrets, and… |
 | `secret` | [secret/](secret/README.md) | 42 + 1 matrix | `secret` marks a field, a variant's field, a parameter or a result (`-> secret T`) that holds a secret. |

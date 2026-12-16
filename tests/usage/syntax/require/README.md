@@ -37,12 +37,13 @@
 | [mix-combo-broken-at-depth.cases.toml](mix-combo-broken-at-depth.cases.toml) | mix | failure, 6 rows | a value worked out while running breaks it 1, 2, 3 and 5 calls deep, in a lambda and in a method; `kavach test` fails where a caller passes values on unchecked |
 | [mix-combo-broken-in-a-task](mix-combo-broken-in-a-task.kav) | mix | positive, panic in a task | broken in a spawned task, `wait` gives `panicked: …`; a task under `within` |
 | [mix-combo-broken-in-a-nested-task](mix-combo-broken-in-a-nested-task.kav) | mix | positive, panic in a task | broken in a task spawned by a task; `try` passes the error on |
-| [mix-combo-broken-in-recursion](mix-combo-broken-in-recursion.kav) | mix | failure | a recursion's last step breaks it; the panic points at the require's line |
+| [mix-combo-broken-in-recursion](mix-combo-broken-in-recursion.kav) | mix | failure | a recursion's last step breaks it; the panic points at the require's line, and `kavach run` lists the calls |
 | [mix-combo-with-a-capability](mix-combo-with-a-capability.kav) | mix | positive | on a function that uses `Random`, with an ensure |
 | [edges-combo-type-limits.cases.toml](edges-combo-type-limits.cases.toml) | edges | positive, rows from values.toml | from the smallest to the largest value of each sized number type, at both ends |
 | [edges-combo-one-past-a-known-max.cases.toml](edges-combo-one-past-a-known-max.cases.toml) | edges | negative, rows from values.toml | below the largest value, given the largest as a literal |
 | [edges-combo-one-past-the-min-at-run.cases.toml](edges-combo-one-past-the-min-at-run.cases.toml) | edges | failure, rows from values.toml | above the smallest value, given the smallest through a parameter |
 | [stages-combo-a-known-argument-breaks-the-second-part](stages-combo-a-known-argument-breaks-the-second-part.kav) | stages | negative | a known argument breaks the second part of an `and` |
 | [stages-combo-the-same-value-through-a-parameter](stages-combo-the-same-value-through-a-parameter.kav) | stages | failure; failure under test | the same value through a parameter panics with the whole contract |
+| [stages-release-leaves-out-a-private-one](stages-release-leaves-out-a-private-one.kav) | stages | positive | `kavach build --release` checks a `pub` function's require and leaves out a private one's |
 | [misuse-combo-a-number-not-a-condition](misuse-combo-a-number-not-a-condition.kav) | misuse | negative | an `Int` parameter alone as a require |
 | [misuse-on-a-method-with-no-body](misuse-on-a-method-with-no-body.kav) | misuse | negative | on an interface's method with no body |

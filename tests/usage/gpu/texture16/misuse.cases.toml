@@ -9,7 +9,7 @@ expect_compile_error = true
 template = '''
 use std.gpu
 
-fn main() ! GpuError uses {uses_list} {
+fn main() ! GpuError uses Window, Console {
     const heights: [{type}] = [0, 255]
     const map = {wrong}          // error: {code}
     print(map.width)
@@ -24,10 +24,9 @@ fn main() ! GpuError uses Window, Console {
     print(map.width)
 }
 '''
-columns = ["case", "what", "spec", "uses_list", "type", "wrong", "code", "right"]
+columns = ["case", "what", "spec", "type", "wrong", "code", "right"]
 rows = [
-  ["bytes-for-pixels",  "Its pixels are a [UInt16]; a [UInt8] goes to gpu.texture",                  "2.1", "Window, Console", "UInt8",  "try gpu.texture16(2, 1, heights, channels: 1)",                "type-mismatch", "try gpu.texture16(2, 1, heights, channels: 1)"],
-  ["mipmaps",           "It takes no mipmaps: only channels and nearest, as gpu.texture takes them", "3.2", "Window, Console", "UInt16", "try gpu.texture16(2, 1, heights, channels: 1, mipmaps: true)", "arguments",     "try gpu.texture16(2, 1, heights, channels: 1)"],
-  ["without-window",    "It draws, so it needs the capability Window",                               "8.1", "Console",         "UInt16", "try gpu.texture16(2, 1, heights, channels: 1)",                "capability",    "try gpu.texture16(2, 1, heights, channels: 1)"],
-  ["without-try",       "It can fail, so its error is handled",                                      "5.2", "Window, Console", "UInt16", "gpu.texture16(2, 1, heights, channels: 1)",                    "can-fail",      "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["bytes-for-pixels",  "Its pixels are a [UInt16]; a [UInt8] goes to gpu.texture",                  "2.1", "UInt8",  "try gpu.texture16(2, 1, heights, channels: 1)",                "type-mismatch", "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["mipmaps",           "It takes no mipmaps: only channels and nearest, as gpu.texture takes them", "3.2", "UInt16", "try gpu.texture16(2, 1, heights, channels: 1, mipmaps: true)", "arguments",     "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["without-try",       "It can fail, so its error is handled",                                      "5.2", "UInt16", "gpu.texture16(2, 1, heights, channels: 1)",                    "can-fail",      "try gpu.texture16(2, 1, heights, channels: 1)"],
 ]

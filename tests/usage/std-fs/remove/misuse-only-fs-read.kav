@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn tidy(path: String) ! FsError uses Fs.write {
+//     pub fn tidy(path: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.remove(path)
 //     }
 // expect compile error

@@ -9,7 +9,7 @@
 //     use std.tasks
 //
 //     fn main() {
-//         const level: tasks.Priority = tasks.Priority.High
+//         const level: tasks.Priority = Priority.High
 //         print(level)
 //     }
 // expect compile error

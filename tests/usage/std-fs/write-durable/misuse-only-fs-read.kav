@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn commit(path: String, data: Bytes) ! FsError uses Fs.write {
+//     pub fn commit(path: String, data: Bytes) ! FsError uses Fs.read, Fs.write {
 //         try fs.write_durable(path, data)
 //     }
 // expect compile error

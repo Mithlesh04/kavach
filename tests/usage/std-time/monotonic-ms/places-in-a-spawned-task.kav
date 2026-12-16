@@ -1,7 +1,7 @@
 // Item: std.time.monotonic_ms
 // Category: places
-// About: A spawned task times its own sleep with monotonic_ms and gives whether it slept at least as long as asked.
-// Spec: 14.4, 9.1
+// About: A spawned task reads monotonic_ms before and after a sleep of its own, and the clock never went back.
+// Spec: 14.4, 9.1, 9.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
@@ -11,13 +11,15 @@
 
 use std.time
 
-fn slept_enough(ms: Int) -> Bool {
+// A sleep takes off the time its task waited for its turn (9.7), so the
+// clock may show a little less than 15 ms here.
+fn goes_on(ms: Int) -> Bool {
     const start = time.monotonic_ms()
     time.sleep_ms(ms)
-    time.monotonic_ms() - start >= ms
+    time.monotonic_ms() >= start
 }
 
 fn main() ! Error {
-    const task = spawn slept_enough(15)
+    const task = spawn goes_on(15)
     print(try task.wait())
 }

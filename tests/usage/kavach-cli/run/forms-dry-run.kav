@@ -11,6 +11,7 @@
 //     [package]
 //     name = "report"
 //     version = "0.1.0"
+// File: out/
 // expect exit: 0
 
 use std.fs

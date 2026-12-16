@@ -24,17 +24,18 @@ columns = ["case", "what", "decl", "call"]
 
 # `price` is set in a loop, so it isn't known (1.8) and the call compiles.
 # It is 100 when the call runs: 100 - 10 + 100 / 5 is 110, above 100.
-# `kavach test` finds the same bug in `discount` itself (11.2).
+# `kavach test` finds the same bug in `discount` itself (11.2), which is
+# `pub`, so a release build checks its ensure too (7.4).
 rows = [
   ["one-call-deep", "from main", '''
-fn discount(price: Int) -> Int
+pub fn discount(price: Int) -> Int
     require price >= 0 and price <= 1000
     ensure result <= price
 {
     price - 10 + price / 5
 }''', "discount(price)"],
   ["three-calls-deep", "three calls deep", '''
-fn discount(price: Int) -> Int
+pub fn discount(price: Int) -> Int
     require price >= 0 and price <= 1000
     ensure result <= price
 {
@@ -49,14 +50,14 @@ fn checkout(price: Int) -> Int {
     line_total(price)
 }''', "checkout(price)"],
   ["in-a-lambda", "in a lambda given to map, after a first price that keeps it", '''
-fn discount(price: Int) -> Int
+pub fn discount(price: Int) -> Int
     require price >= 0 and price <= 1000
     ensure result <= price
 {
     price - 10 + price / 5
 }''', "[0, price].map(p => discount(p))"],
   ["in-recursion", "at the bottom of a recursion", '''
-fn discount(price: Int) -> Int
+pub fn discount(price: Int) -> Int
     require price >= 0 and price <= 1000
     ensure result <= price
 {

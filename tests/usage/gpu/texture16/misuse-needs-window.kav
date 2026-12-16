@@ -1,0 +1,19 @@
+// Item: std.gpu.texture16
+// Category: misuse
+// About: A texture is for drawing, so it needs `Window`, and a `pub` function that makes one must say so.
+// Spec: 14.24, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn ground(heights: [UInt16]) -> Texture ! GpuError uses Window {
+// expect compile error
+
+use std.gpu
+
+pub fn ground(heights: [UInt16]) -> Texture ! GpuError {     // error: capability
+    try gpu.texture16(heights.len(), 1, heights, channels: 1)
+}
+
+fn main() {
+}

@@ -1,0 +1,39 @@
+// Item: require
+// Category: stages
+// About: A release build checks the require of a pub function, and leaves out a private one's, so the same wrong argument gets through there.
+// Spec: 7.4, 7.1, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for
+// Stages: check, release, fmt
+// expect output: panicked: contract failed: require seats > 0 at stages-release-leaves-out-a-private-one.kav:16
+// expect output: 0
+// expect output: 0
+
+/// Checked by every build.
+pub fn rows(seats: Int) -> Int
+    require seats > 0
+{
+    seats / 10
+}
+
+/// Not checked by a release build.
+fn rows_here(seats: Int) -> Int
+    require seats > 0
+{
+    seats / 10
+}
+
+fn main() {
+    let seats = 2
+    for _ in 0..2 {
+        seats -= 1
+    }
+    const checked = spawn rows(seats)
+    print(checked.wait() catch e => {
+        print(e)
+        0
+    })
+    print(rows_here(seats))
+}

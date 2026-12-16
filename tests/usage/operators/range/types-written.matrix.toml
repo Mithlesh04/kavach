@@ -21,7 +21,6 @@ t = [
   { name = "UInt64",         type = "UInt64",          range = "0..2",                     len = "2" },
   { name = "uint-bits-1",    type = "UInt<bits: 1>",   range = "0..=1",                    len = "2" },
   { name = "int-bits-24",    type = "Int<bits: 24>",   range = "-8388608..-8388604",       len = "4" },
-  { name = "int-bits-128",   type = "Int<bits: 128>",  range = "-2..=2",                   len = "5" },
 ]
 form = [
   { name = "as a parameter",      body = "print(count({t.range}))",                                          decl = "fn count(r: Range<{t.type}>) -> Int {{\n    r.len()\n}}\n\n" },

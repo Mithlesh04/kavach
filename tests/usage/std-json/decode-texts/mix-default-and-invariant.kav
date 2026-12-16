@@ -18,7 +18,9 @@ type Booking {
     invariant nights > 0
 }
 
-fn read(names: [String], texts: [String?]) -> String {
+fn read(names: [String], texts: [String?]) -> String
+    require names.len() == texts.len()
+{
     const b = json.decode_texts<Booking>(names, texts) catch _ => {
         return "refused"
     }

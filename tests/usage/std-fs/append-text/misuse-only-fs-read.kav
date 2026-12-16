@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn note(line: String) ! FsError uses Fs.write {
+//     pub fn note(line: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.append_text("journal.txt", line)
 //     }
 // expect compile error

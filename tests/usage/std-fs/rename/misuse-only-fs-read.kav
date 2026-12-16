@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn publish(draft: String, published: String) ! FsError uses Fs.write {
+//     pub fn publish(draft: String, published: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.rename(draft, published)
 //     }
 // expect compile error

@@ -30,7 +30,7 @@ rows = [
   ["a-method-of-a-field", "", "account.owner.len() > 0"],
   ["a-module-constant", "\nconst largest_charge = 500\n", "amount <= largest_charge"],
   ["a-pure-function", "\nfn is_small(n: Int) -> Bool {\n    n < 1000\n}\n", "is_small(amount)"],
-  ["arithmetic-of-parameters", "", "account.balance - amount >= 0"],
+  ["arithmetic-of-parameters", "", "account.balance / 2 >= amount / 2"],
   ["a-chained-comparison", "", "0 < amount <= account.balance"],
   ["a-text-compared", "", "account.owner != \"\""],
 ]

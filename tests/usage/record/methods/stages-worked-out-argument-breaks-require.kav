@@ -1,17 +1,18 @@
 // Item: record.methods
 // Category: stages
-// About: The same call, with an argument known only while running, panics when it breaks the require.
-// Spec: 2.5, 7.1, 7.4
+// About: The same call, with an argument known only while running, panics when it breaks the require; kavach test finds one.
+// Spec: 2.5, 7.1, 7.4, 11.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // expect output: 6
 // expect panic: contract failed: require ways > 0
+// expect test fail
 
 type Cart {
     items: Int
 
-    fn share(self, ways: Int) -> Int
+    pub fn share(self, ways: Int) -> Int
         require ways > 0
     {
         self.items / ways

@@ -10,7 +10,7 @@
 // expect output: 100
 // expect panic: contract failed: require whole > 0
 
-fn percent(part: Int, whole: Int) -> Int
+pub fn percent(part: Int, whole: Int) -> Int
     require whole > 0
     require part >= 0 and part <= 100
 {

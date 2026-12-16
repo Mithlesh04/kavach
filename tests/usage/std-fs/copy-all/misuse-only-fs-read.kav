@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn snapshot(source: String, target: String) ! FsError uses Fs.write {
+//     pub fn snapshot(source: String, target: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.copy_all(source, target)
 //     }
 // expect compile error

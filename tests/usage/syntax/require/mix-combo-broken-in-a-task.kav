@@ -10,7 +10,7 @@
 // expect output: 0
 // expect output: 30
 
-fn share(total: Int, people: Int) -> Int
+pub fn share(total: Int, people: Int) -> Int
     require people > 0
 {
     total / people

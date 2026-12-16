@@ -10,7 +10,7 @@
 | n/a | types | | it takes nothing and gives an `Int`; it has no type parameter |
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | inside a subtraction in a template |
 | [chain-elapsed-as-a-duration](chain-elapsed-as-a-duration.kav) | chain | positive | the gap made a `Duration` with `.ms` |
-| [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | a spawned task times its own sleep |
+| [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | a spawned task reads the clock around its own sleep |
 | [mix-rounds-of-a-frozen-loop.cases.toml](mix-rounds-of-a-frozen-loop.cases.toml) | mix | positive, 2 rows | readings kept in a `for` loop, gaps from a lambda over a range |
 | [edges-frozen-starts-at-zero](edges-frozen-starts-at-zero.kav) | edges | positive | starts at 0 and doesn't jump when frozen again |
 | [misuse-not-a-duration](misuse-not-a-duration.kav) | misuse | negative | kept as a `Duration` |

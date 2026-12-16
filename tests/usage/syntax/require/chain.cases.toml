@@ -23,6 +23,6 @@ rows = [
   ["trim-then-len", "name.trim().len() > 0"],
   ["trim-then-upper", "name.trim().upper() == \"ANNA\""],
   ["filter-then-len", "scores.filter(s => s > 0).len() == scores.len()"],
-  ["map-then-sum", "scores.map(s => s * 2).sum(s => s) == 14"],
+  ["map-then-sum", "scores.map(s => s % 10).sum(s => s) == 7"],
   ["two-chains-joined", "name.trim().len() == 4 and scores.filter(s => s > 3).len() == 1"],
 ]

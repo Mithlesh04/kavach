@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     pub fn prepare(folder: String) ! FsError uses Fs.write {
+//     pub fn prepare(folder: String) ! FsError uses Fs.read, Fs.write {
 //         try fs.create_dir(folder)
 //     }
 // expect compile error

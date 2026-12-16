@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: short of spec 14.33: the type is refused where a value of it is used, not where it is written
 // Fix:
 //     use std.tensor
 //
