@@ -39,6 +39,7 @@ A Kavach you build from source also needs LLVM's tools: `rustup component add ll
 - **No package registry.** A package depends on others by folder or by git address ([spec 10.12](../spec/10-modules-and-packages/12-dependencies.md)).
 - **No production users that we know of.**
 - **The speed targets aren't reached yet.** [Decision 0017](../decisions/0017-native-platform-and-speed-targets.md) sets them, and the [benchmarks](../../benchmarks/README.md) show what is measured. Some of their numbers are old or still to be measured. Measure your own program before you choose Kavach for its speed.
+- **Loops that read `Bytes` one at a time and also call other functions** are slower in built programs than they could be. A fault that gave wrong results was fixed the safe way just before 1.0. Making these loops fast again is planned for 1.0.1.
 - **Commands the spec describes but that aren't built:** `kavach api check`, `repl`, `edit`, `rename` and `audit --panics`. The `[architecture]` rules of `kavach.toml` are read but not checked, and unchanged code is built and tested again each time. The spec marks such parts *not built yet*.
 
 What comes next is in the [roadmap](roadmap.md).
