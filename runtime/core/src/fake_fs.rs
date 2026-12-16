@@ -14,6 +14,7 @@
 //! one with its changes over it (`layer.rs`).
 
 use crate::copy_all::{over_a_file, same};
+use crate::fs_error::in_the_way;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
 
@@ -337,9 +338,15 @@ impl Disk {
     /// `rename`, `copy`, `copy_all` or `remove_all` (`how`) of `path` and
     /// everything under it, to `to`.
     pub fn move_tree(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
-        if let Some(l) = &mut self.layer {
-            return l.move_tree(how, path, to);
-        }
+        let moved = match &mut self.layer {
+            Some(l) => l.move_tree(how, path, to),
+            None => self.move_here(how, path, to),
+        };
+        moved.map_err(|e| in_the_way(to, e))
+    }
+
+    fn move_here(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
+        let shown = to;
         let (mut path, mut to) = (clean(path), clean(to));
         // A copy copies what a link points to, as a real one does.
         if how == "copy" {
@@ -408,7 +415,12 @@ impl Disk {
             for (k, e) in &under[1..] {
                 match (e, self.paths.get(&format!("{to}{}", &k[path.len()..]))) {
                     (Entry::Folder, Some(Entry::File(_))) => meets = true,
-                    (Entry::File(_), Some(Entry::Folder)) => return Err(is_dir()),
+                    (Entry::File(_), Some(Entry::Folder)) => {
+                        return Err(in_the_way(
+                            &format!("{shown}{}", &k[path.len()..]),
+                            is_dir(),
+                        ));
+                    }
                     _ => {}
                 }
             }

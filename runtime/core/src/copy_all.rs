@@ -9,6 +9,7 @@
 
 use crate::file_info::symlink;
 use crate::files::replace_with;
+use crate::fs_error::in_the_way;
 use crate::fs_scope::resolve;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -20,6 +21,10 @@ use std::path::{Path, PathBuf};
 /// a link is copied as a link. A `to` inside `from` is refused, as the
 /// copy would never end, and so is one that would write into `from`.
 pub fn copy_all(from: &str, to: &str) -> io::Result<()> {
+    copy_all_to(from, to).map_err(|e| in_the_way(to, e))
+}
+
+fn copy_all_to(from: &str, to: &str) -> io::Result<()> {
     let (source, target) = (Path::new(from), Path::new(to));
     let m = std::fs::symlink_metadata(source)?;
     if m.is_symlink() {
@@ -42,7 +47,7 @@ pub fn copy_all(from: &str, to: &str) -> io::Result<()> {
             "the copy would write into the folder it copies",
         ));
     }
-    copy_folder(&folder, target)
+    copy_folder(&folder, target, to)
 }
 
 /// Copies the file `from` to `to`, with its permissions. A link at `to` is
@@ -55,19 +60,21 @@ pub(crate) fn copy_file(from: &Path, to: &Path) -> io::Result<()> {
     replace_file(from, end.as_deref().unwrap_or(to))
 }
 
-fn copy_folder(from: &Path, to: &Path) -> io::Result<()> {
+/// `shown` is `to` as the program wrote it, for an error's path.
+fn copy_folder(from: &Path, to: &Path, shown: &str) -> io::Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let (from, to) = (entry.path(), to.join(entry.file_name()));
+        let shown = format!("{shown}/{}", entry.file_name().to_string_lossy());
         let m = std::fs::symlink_metadata(&from)?;
         if m.is_dir() {
             unlink(&to)?;
-            copy_folder(&from, &to)?;
+            copy_folder(&from, &to, &shown)?;
         } else if m.is_symlink() {
-            copy_link(&from, &to)?;
+            copy_link(&from, &to).map_err(|e| in_the_way(&shown, e))?;
         } else {
-            replace_file(&from, &to)?;
+            replace_file(&from, &to).map_err(|e| in_the_way(&shown, e))?;
         }
     }
     Ok(())

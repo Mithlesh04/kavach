@@ -1,0 +1,27 @@
+// Rule: a folder in the way of `fs.rename`, `fs.copy` or `fs.copy_all` is the one the error names: `IsFolder` for a file onto it, `NotEmpty` for a folder renamed onto a full one, also further in, on every system.
+// Spec: 14.3
+// expect output: IsFolder(path: "kavach-t-fs-in-the-way/full")
+// expect output: IsFolder(path: "kavach-t-fs-in-the-way/full")
+// expect output: IsFolder(path: "kavach-t-fs-in-the-way/full")
+// expect output: NotEmpty(path: "kavach-t-fs-in-the-way/full")
+// expect output: IsFolder(path: "kavach-t-fs-in-the-way/full/in")
+// expect output: source
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-in-the-way"
+    try fs.create_dir(`{dir}/full/in`)
+    try fs.create_dir(`{dir}/from`)
+    try fs.write_text(`{dir}/a.txt`, "source")
+    // `in` is a file here and a folder in `full`.
+    try fs.write_text(`{dir}/from/in`, "a file")
+    const full = `{dir}/full`
+    fs.rename(`{dir}/a.txt`, full) catch e => print(e)
+    fs.copy(`{dir}/a.txt`, full) catch e => print(e)
+    fs.copy_all(`{dir}/a.txt`, full) catch e => print(e)
+    fs.rename(`{dir}/from`, full) catch e => print(e)
+    fs.copy_all(`{dir}/from`, full) catch e => print(e)
+    print(try fs.read_text(`{dir}/a.txt`))
+    try fs.remove_all(dir)
+}

@@ -9,6 +9,7 @@
 
 use super::{DryDisk, What, denied, is_folder, not_found};
 use crate::copy_all::{over_a_file, same};
+use crate::fs_error::in_the_way;
 use std::io::{Error, ErrorKind, Result};
 use std::path::{Path, PathBuf};
 
@@ -140,20 +141,23 @@ impl DryDisk {
                         "the copy would write into the folder it copies",
                     ));
                 }
-                self.copy_folder(&from, to)
+                self.copy_folder(&from, to, &to.to_string_lossy())
             }
             What::Link(target) => self.copy_link(&from, target, to),
             _ => self.copy(&from, to),
         }
     }
 
-    fn copy_folder(&mut self, from: &Path, to: &Path) -> Result<()> {
+    /// `shown` is `to` as the program wrote it, for an error's path.
+    fn copy_folder(&mut self, from: &Path, to: &Path, shown: &str) -> Result<()> {
         let to = self.make_folder(to)?;
         for name in self.names(from)? {
             let (from, new) = (from.join(&name), to.join(&name));
+            let shown = format!("{shown}/{name}");
             let what = self.what(&from)?.ok_or_else(not_found)?;
             if let What::Link(target) = what {
-                self.copy_link(&from, target, &new)?;
+                self.copy_link(&from, target, &new)
+                    .map_err(|e| in_the_way(&shown, e))?;
                 continue;
             }
             // A link where the copy writes is replaced.
@@ -161,8 +165,8 @@ impl DryDisk {
                 self.put(new.clone(), What::Gone);
             }
             match what {
-                What::Folder(_) => self.copy_folder(&from, &new)?,
-                _ => self.copy(&from, &new)?,
+                What::Folder(_) => self.copy_folder(&from, &new, &shown)?,
+                _ => (self.copy(&from, &new)).map_err(|e| in_the_way(&shown, e))?,
             }
         }
         Ok(())

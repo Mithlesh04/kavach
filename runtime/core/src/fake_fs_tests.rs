@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use super::{Disk, Layer};
+use super::Disk;
 use crate::dry_disk::DryDisk;
 use crate::file_info::tests::scratch;
 use crate::files::error_variant;
+use crate::fs_error::error_path;
 
 /// A `test` block's disk starts empty, keeps what is written, and
 /// a writer's file holds its bytes only once finished.
@@ -134,10 +135,11 @@ const FILES: [&str; 7] = [
 
 /// Files and folders moved and copied onto a file, an empty folder, a full
 /// one and one whose names meet theirs: the real disk, a dry run's and the
-/// fake one give the same `FsError`, if any, and hold the same files after.
+/// fake one give the same `FsError`, if any, naming the same path, and hold
+/// the same files after. A folder in the way is the one named.
 #[test]
 fn every_disk_refuses_the_same_moves() {
-    let mut refused = 0;
+    let (mut refused, mut in_the_way) = (0, 0);
     for how in ["rename", "copy", "copy_all"] {
         for from in ["file", "dir", "deep"] {
             for to in ["other", "empty", "full", "clash", "new"] {
@@ -154,9 +156,15 @@ fn every_disk_refuses_the_same_moves() {
                 }
                 fake.create_dir("empty").unwrap();
                 std::fs::create_dir(at("empty")).unwrap();
-                let said = |r: std::io::Result<()>| r.map_err(|e| error_variant(&at(from), &e));
+                // The `FsError` and the path it names, in the folder.
+                let said = |r: std::io::Result<()>| {
+                    r.map_err(|e| {
+                        let path = error_path(from, &e).replace(&at(""), "");
+                        (error_variant(&at(from), &e), path)
+                    })
+                };
                 // The dry run first: it changes nothing on the real disk.
-                let mut dry = DryDisk::default();
+                let mut dry = Disk::over(Box::new(DryDisk::default()));
                 let of_dry = said(dry.move_tree(how, &at(from), &at(to)));
                 let of_fake = said(fake.move_tree(how, from, to));
                 let mut held = Vec::new();
@@ -173,7 +181,12 @@ fn every_disk_refuses_the_same_moves() {
                     _ => crate::copy_all::copy_all(&at(from), &at(to)),
                 });
                 refused += usize::from(real.is_err());
-                assert_eq!((of_dry, of_fake), (real, real), "{how} {from} {to}");
+                assert_eq!(of_dry, real, "dry: {how} {from} {to}");
+                assert_eq!(of_fake, real, "fake: {how} {from} {to}");
+                if let Err(("IsFolder" | "NotEmpty", path)) = &real {
+                    assert!(std::path::Path::new(&at(path)).is_dir(), "{path}");
+                    in_the_way += 1;
+                }
                 for (name, in_dry, in_fake) in held {
                     let there = std::fs::read(at(&name)).ok();
                     assert_eq!(in_dry, there, "dry: {how} {from} {to}: {name}");
@@ -183,5 +196,5 @@ fn every_disk_refuses_the_same_moves() {
             }
         }
     }
-    assert!(refused >= 20, "{refused}");
+    assert!(refused >= 20 && in_the_way >= 10, "{refused} {in_the_way}");
 }

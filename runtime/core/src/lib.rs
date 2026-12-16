@@ -26,6 +26,7 @@ pub mod fake_window;
 pub mod file_info;
 pub mod files;
 pub mod fine_clock;
+pub mod fs_error;
 pub mod fs_scope;
 pub mod gpu_setting;
 pub mod inbox;

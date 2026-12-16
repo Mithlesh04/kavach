@@ -52,7 +52,9 @@ pub(crate) fn fail(_what: &str, path: &str, e: std::io::Error) -> i64 {
         return 0;
     };
     let text = |s: &str| crate::shapes::new_text(s, str_type()) as u64;
-    let error = match kavach_runtime_core::files::error_variant(path, &e) {
+    let variant = kavach_runtime_core::files::error_variant(path, &e);
+    let path = kavach_runtime_core::fs_error::error_path(path, &e);
+    let error = match variant {
         "Failed" => crate::rt_json::new_variant(ty, "Failed", &[text(path), text(&e.to_string())]),
         variant => crate::rt_json::new_variant(ty, variant, &[text(path)]),
     };
