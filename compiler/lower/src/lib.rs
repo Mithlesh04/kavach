@@ -17,6 +17,7 @@ mod library;
 mod library_json;
 mod library_struct;
 mod lower;
+mod lower_agent_text;
 mod lower_agents;
 mod lower_ai;
 mod lower_arena;

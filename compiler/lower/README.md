@@ -104,6 +104,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_log.rs` | Logging (spec 14.12): each event's lowest level worked out when compiling, the `[log]` settings handed over at the start of `main`, OpenTelemetry export |
 | `src/lower_cli.rs` | `cli.parse<T>()`: defaults and the record, around the runtime's parsing |
 | `src/lower_agents.rs` | Agents (spec 8.3, 8.8): the record a started agent is, `start`, and each handler run with its agent on the runtime's stack |
+| `src/lower_agent_text.rs` | What the runtime is told of an agent at its `start`, as JSON: its settings, rules, approvals and the calls its guard checks (spec 8.3) |
 | `src/lower_dispatch.rs` | Capability calls (spec 8.2): through the running agent, or `Denied` |
 | `src/lower_guard.rs` | An agent's guarded call: its limits (`sum`, `count`), approvals and implementation (spec 8.3) |
 | `src/lower_events.rs` | A send to an agent (spec 8.8, decision 0076): the event's function run through `AgentRun`, so a panic stops only the handler |
