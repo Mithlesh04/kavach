@@ -62,13 +62,19 @@ crate::rt_data::entry!(kv_rt_process, |op, a, b, _c, code, line| {
             0
         }
         RtOp::ProcessFailed => {
-            let ty = obj(a).ty();
+            // The error itself, as its own type, then its context.
+            let (p, context) = crate::rt_errors::taken_apart(a);
+            let ty = obj(p).ty();
             let error = Tree::Object(vec![
                 ("type".into(), Tree::Int(type_code(ty))),
-                ("value".into(), crate::rt_json::encode(a, ty)),
+                ("value".into(), crate::rt_json::encode(p, ty)),
             ]);
             release(a);
-            give_back("error", error);
+            let context = context.into_iter().map(Tree::Text).collect();
+            give_back_all(vec![
+                ("error".into(), error),
+                ("context".into(), Tree::Array(context)),
+            ]);
             0
         }
         _ => 0,
@@ -77,7 +83,11 @@ crate::rt_data::entry!(kv_rt_process, |op, a, b, _c, code, line| {
 
 /// Prints the child's outcome, its last line.
 fn give_back(key: &str, value: Tree) {
-    let outcome = Tree::Object(vec![(key.into(), value)]);
+    give_back_all(vec![(key.into(), value)]);
+}
+
+fn give_back_all(fields: Vec<(String, Tree)>) {
+    let outcome = Tree::Object(fields);
     let line = procs::outcome_line(&json::write(&outcome, 0));
     crate::rt::print_piece(line.trim_end_matches('\n'));
     crate::rt::kv_print_end();
@@ -157,8 +167,20 @@ fn outcome_of(outcome: Option<String>, exit: Option<i32>, code: i64) -> i64 {
     let (Some((_, Tree::Int(ty))), Some((_, v))) = (e.first().cloned(), e.pop()) else {
         return 0;
     };
-    if let Ok(error) = crate::rt_json_decode::decode(&v, type_of(ty), "", 0) {
-        crate::rt_errors::set_error(error as i64);
+    let mut error = match crate::rt_json_decode::decode(&v, type_of(ty), "", 0) {
+        Ok(error) => error as i64,
+        Err(_) => {
+            let text = crate::heap::first_of(&kavach_kir::Shape::Str);
+            crate::shapes::new_text("the process failed", text)
+        }
+    };
+    if let Some((_, Tree::Array(context))) = fields.pop() {
+        for text in context.iter().rev() {
+            if let Tree::Text(text) = text {
+                error = crate::rt_errors::in_context(text.clone(), error);
+            }
+        }
     }
+    crate::rt_errors::set_error(error);
     0
 }

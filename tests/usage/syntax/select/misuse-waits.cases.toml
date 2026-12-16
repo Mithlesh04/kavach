@@ -5,7 +5,6 @@ about = "A select refuses {say} as an arm's wait: a wait is written as the call 
 spec = "9.10, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "a-receiver-alone" = "the message has another code than the table's (spec 13.6)" }
 uses = "sender.put, receiver.take, receiver.try_take, operator.default, sender.try_put, sender.close, timeout, catch, std.time.Duration"
 template = '''
 fn main() {

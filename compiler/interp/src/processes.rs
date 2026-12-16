@@ -161,7 +161,16 @@ impl<'a> Interp<'a> {
                 Value::BuiltinError("the process failed".into())
             }
         };
-        Err(Flow::Fail(error))
+        // Its context, the outermost first.
+        let context = match fields.pop() {
+            Some((_, Tree::Array(texts))) => texts,
+            _ => Vec::new(),
+        };
+        let wrapped = context.iter().rev().fold(error, |e, text| match text {
+            Tree::Text(t) => Value::Context(t.as_str().into(), Box::new(e)),
+            _ => e,
+        });
+        Err(Flow::Fail(wrapped))
     }
 
     /// In a child: runs the `spawn process` call written at byte `site`
@@ -201,7 +210,12 @@ impl<'a> Interp<'a> {
         let outcome = match self.call_fn(f, None, values, call.span) {
             Ok(v) => Tree::Object(vec![("ok".into(), json_encode(&v, &self.unions))]),
             Err(Flow::Fail(e)) => {
-                Tree::Object(vec![("error".into(), error_tree(&e, &self.unions))])
+                let (e, context) = crate::error_values::taken_apart(&e);
+                let context = context.into_iter().map(|t| Tree::Text(t.to_string()));
+                Tree::Object(vec![
+                    ("error".into(), error_tree(e, &self.unions)),
+                    ("context".into(), Tree::Array(context.collect())),
+                ])
             }
             Err(Flow::Panic(message, at)) => {
                 let (path, line) = self.c.shown_location(at.start);

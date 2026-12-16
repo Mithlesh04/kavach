@@ -1,0 +1,40 @@
+// Rule: The error of a function run with `spawn process` is the one it failed with: a union's member matches as that member, and a `context` stays.
+// Spec: 9.8, 5.5, 5.7
+// expect output: in the process: Missing(path: "a.txt")
+// expect output: no a.txt
+// expect output: in the process: TooBig(size: 2, parts: ["x", "y"])
+// expect output: 2 parts
+
+type FileError = Missing(path: String) | Locked
+type SizeError = TooBig(size: Int, parts: [String])
+type LoadError = FileError | SizeError
+
+fn read(n: Int) -> Int ! LoadError {
+    if n == 1 {
+        fail FileError.Missing(path: "a.txt")
+    }
+    fail SizeError.TooBig(size: n, parts: ["x", "y"])
+}
+
+fn load(n: Int) -> Int ! LoadError {
+    try read(n) context "in the process"
+}
+
+fn say(n: Int) {
+    const job = spawn process load(n)
+    const loaded = job.wait() catch e => {
+        print(e)
+        print(match e {
+            FileError.Missing(path) => `no {path}`,
+            SizeError.TooBig(_, parts) => `{parts.len()} parts`,
+            _ => "another",
+        })
+        return
+    }
+    print(loaded)
+}
+
+fn main() {
+    say(1)
+    say(2)
+}

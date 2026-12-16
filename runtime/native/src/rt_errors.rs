@@ -152,6 +152,38 @@ pub fn with_context_of(from: i64, error: i64) -> i64 {
     made
 }
 
+/// The error `error` (borrowed) holds, past any `context` and the inline
+/// union it is a member of, and the text of each `context`, the outermost
+/// first: how a child process gives its error back (spec 9.8).
+pub fn taken_apart(error: i64) -> (i64, Vec<String>) {
+    let mut texts = Vec::new();
+    let mut p = error;
+    loop {
+        let inner = match &*crate::heap::data(p).borrow() {
+            Data::Context(c) => {
+                texts.push(c.0.clone());
+                Some(c.1 as i64)
+            }
+            _ => None,
+        };
+        let member = || {
+            member(p)
+                .filter(|(_, ty)| ty.is_ref())
+                .map(|(slot, _)| slot)
+        };
+        match inner.or_else(member) {
+            Some(next) => p = next,
+            None => return (p, texts),
+        }
+    }
+}
+
+/// `error` (owned) with `text` in front, as `kv_context` makes it.
+pub fn in_context(text: String, error: i64) -> i64 {
+    let ty = crate::heap::first_of(&Shape::Error);
+    alloc(ty, Data::Context(Box::new((text, error as u64))))
+}
+
 /// `error` (owned) in the `context` wrappers `from` (borrowed) has.
 fn wrapped_as(from: i64, error: i64) -> i64 {
     let (text, inner) = match &*crate::heap::data(from).borrow() {

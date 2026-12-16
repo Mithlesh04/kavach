@@ -1,0 +1,13 @@
+// Rule: A `select` arm waits with a call, `receive.take()` or `send.put(v)`: a receiver alone is a compile error that says so, not a lambda.
+// Spec: 9.10, 13.6
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        receive => print("went on"),    // error: select
+        after 0.ms => print("waited"),
+    }
+    print(receive.try_take() ?? 0)
+}

@@ -67,6 +67,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.8 | [spawn-process-runs-a-call-in-its-own-process.kav](spawn-process-runs-a-call-in-its-own-process.kav) | `spawn process f(args)` runs the call in a process of its own: arguments in as copies, its value back, its prints in turn. | runs |
 | 9.8 | [spawn-process-passes-bytes.kav](spawn-process-passes-bytes.kav) | `Bytes` go into and out of a `spawn process` call, as base64 text in the JSON between the processes. | runs |
 | 9.8 | [a-process-error-comes-out-of-wait.kav](a-process-error-comes-out-of-wait.kav) | The error of a `spawn process` call comes out of `.wait()`. | runs |
+| 9.8, 5.5, 5.7 | [a-process-error-keeps-its-type-and-context.kav](a-process-error-keeps-its-type-and-context.kav) | The error of a function run with `spawn process` is the one it failed with: a union's member matches as that member, and a `context` stays. | runs |
 | 9.8, 9.1 | [a-process-panic-fails-its-task.kav](a-process-panic-fails-its-task.kav) | A panic in a `spawn process` call stops only its task: `.wait()` fails with `panicked: … at …`. | runs |
 | 9.8 | [cancel-ends-a-process.kav](cancel-ends-a-process.kav) | `cancel()` ends a `spawn process` task's process at once, even one stuck in a loop. | runs |
 | 9.8 | [spawn-process-takes-a-call.kav](spawn-process-takes-a-call.kav) | `spawn process` takes a call of a function by its name, not a block. | compile error |
@@ -129,5 +130,6 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.10 | [a-select-with-only-an-after-left-panics.kav](a-select-with-only-an-after-left-panics.kav) | When every `Taken.Item(…)` arm is left out and there is no `else`, a `select` panics at once, with an `after` too: there is nothing left to wait for. | panic |
 | 9.10 | [select-arms-end-at-a-comma-or-a-line-end.kav](select-arms-end-at-a-comma-or-a-line-end.kav) | A `select`'s arms end at a comma or at a line end, as a `match`'s do. | runs |
 | 9.10 | [an-assignment-is-a-select-arm.kav](an-assignment-is-a-select-arm.kav) | An arm of a `select` may run one assignment, `else => more = false`. | runs |
+| 9.10, 13.6 | [a-select-arm-waits-with-a-call.kav](a-select-arm-waits-with-a-call.kav) | A `select` arm waits with a call, `receive.take()` or `send.put(v)`: a receiver alone is a compile error that says so, not a lambda. | compile error |
 | 9.6, 9.10 | [within-takes-a-duration.kav](within-takes-a-duration.kav) | A time limit is a `Duration`, after `within`, after a `select`'s `after` and in `.timeout(d)`: a bare number, or text, is a compile error. | compile error |
 | 9.10, 1.12 | [a-select-arm-takes-a-record-apart.kav](a-select-arm-takes-a-record-apart.kav) | A `take` arm's `Taken.Item(p)` may take a tuple or a record apart, as every value matches such a pattern; one a value may not match is a compile error. | compile error |

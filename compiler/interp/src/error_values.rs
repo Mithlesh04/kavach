@@ -33,6 +33,23 @@ fn with_context_of<'a>(from: &Value<'a>, error: &Value<'a>) -> Value<'a> {
     }
 }
 
+/// The error `v` holds, past any `context` and the inline union it is a
+/// member of, and the text of each `context`, the outermost first: how a
+/// child process gives its error back (spec 9.8).
+pub(crate) fn taken_apart<'v, 'a>(mut v: &'v Value<'a>) -> (&'v Value<'a>, Vec<&'v str>) {
+    let mut texts = Vec::new();
+    loop {
+        v = match v {
+            Value::Context(text, inner) => {
+                texts.push(&**text);
+                inner
+            }
+            Value::Member(_, inner) => inner,
+            _ => return (v, texts),
+        };
+    }
+}
+
 impl<'a> Interp<'a> {
     /// What the name at `at` gives for its variable's value `v`.
     pub(crate) fn named_value(&self, v: Value<'a>, at: Span) -> Value<'a> {

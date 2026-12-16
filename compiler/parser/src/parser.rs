@@ -48,7 +48,7 @@ impl<'a> Parser<'a> {
     }
 
     /// An expression an arm's `=>` ends: a match guard (spec 4.3) or the
-    /// duration of a select's `after` (spec 9.10).
+    /// wait of a select's arm (spec 9.10).
     pub(crate) fn guard(&mut self) -> Expr {
         let outer = self.guard_from.replace(self.pos);
         let guard = self.expr();

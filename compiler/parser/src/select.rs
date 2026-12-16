@@ -102,7 +102,8 @@ impl Parser<'_> {
         });
         SelectWait::Call {
             pattern,
-            call: Box::new(self.expr()),
+            // `receive =>`: the arm's arrow, not a lambda.
+            call: Box::new(self.guard()),
         }
     }
 
