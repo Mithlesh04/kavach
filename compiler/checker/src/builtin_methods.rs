@@ -79,16 +79,36 @@ impl Checker<'_> {
 
     /// Checks `.timeout`'s one argument, a `Duration`.
     pub(crate) fn timeout_arg(&mut self, args: &[Arg], span: Span) {
-        let duration = self.builtin_ty("Duration");
         match args {
             [a] if a.name.is_none() => {
-                self.check_expect(&a.value, &duration);
+                self.check_duration(&a.value);
             }
             _ => self.error(
                 span,
                 Code::Arguments,
                 "`timeout` takes how long to wait: `.timeout(5.seconds)`",
             ),
+        }
+    }
+
+    /// Checks `e` where a `Duration` goes: after `within` and `after`, and
+    /// in `.timeout(…)` (spec 9.6, 9.10).
+    pub(crate) fn check_duration(&mut self, e: &Expr) {
+        let duration = self.builtin_ty("Duration");
+        if duration != Ty::Error {
+            self.check_expect(e, &duration);
+            return;
+        }
+        // A program with no duration in it doesn't load `std.time`, so
+        // whatever `e` is, it isn't one.
+        let found = self.value(e, None);
+        if self.inf.shallow(&found) != Ty::Error {
+            let shown = self.show(&found);
+            self.error(
+                e.span,
+                Code::TypeMismatch,
+                format!("expected `Duration`, found `{shown}`: write a number's unit, as in `5.seconds` (spec 14.4)"),
+            );
         }
     }
 

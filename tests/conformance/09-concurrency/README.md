@@ -128,3 +128,4 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.10 | [a-select-with-only-an-after-left-panics.kav](a-select-with-only-an-after-left-panics.kav) | When every `Taken.Item(…)` arm is left out and there is no `else`, a `select` panics at once, with an `after` too: there is nothing left to wait for. | panic |
 | 9.10 | [select-arms-end-at-a-comma-or-a-line-end.kav](select-arms-end-at-a-comma-or-a-line-end.kav) | A `select`'s arms end at a comma or at a line end, as a `match`'s do. | runs |
 | 9.10 | [an-assignment-is-a-select-arm.kav](an-assignment-is-a-select-arm.kav) | An arm of a `select` may run one assignment, `else => more = false`. | runs |
+| 9.6, 9.10 | [within-takes-a-duration.kav](within-takes-a-duration.kav) | A time limit is a `Duration`, after `within`, after a `select`'s `after` and in `.timeout(d)`: a bare number, or text, is a compile error. | compile error |

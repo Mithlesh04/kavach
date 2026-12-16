@@ -249,8 +249,7 @@ impl Checker<'_> {
             // (spec 9.1).
             ExprKind::Spawn(kind, x, within) => {
                 if let Some(d) = within {
-                    let duration = self.builtin_ty("Duration");
-                    self.check_expect(d, &duration);
+                    self.check_duration(d);
                 }
                 self.note_loud();
                 self.copies.push((x.span.start, "task"));

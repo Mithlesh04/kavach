@@ -36,8 +36,7 @@ impl Checker<'_> {
                 }
                 SelectWait::After(d) => {
                     self.second_arm(&mut after, arm.body.span, "after");
-                    let duration = self.builtin_ty("Duration");
-                    self.check_expect(d, &duration);
+                    self.check_duration(d);
                     None
                 }
                 SelectWait::Else => {

@@ -166,12 +166,11 @@ impl Checker<'_> {
                     within,
                 } => {
                     self.bind_rule_params(target, when);
-                    let duration = self.builtin_ty("Duration");
                     self.with_ctx("approve", Ty::Unit, None, None, |c| {
                         c.check_expect(when, &bool_ty);
                         c.check_expect(by, &Ty::Prim(Prim::String));
                         if let Some(w) = within {
-                            c.check_expect(w, &duration);
+                            c.check_duration(w);
                         }
                     });
                 }

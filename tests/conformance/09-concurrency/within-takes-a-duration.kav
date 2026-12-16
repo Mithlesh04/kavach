@@ -1,0 +1,19 @@
+// Rule: A time limit is a `Duration`, after `within`, after a `select`'s `after` and in `.timeout(d)`: a bare number, or text, is a compile error.
+// Spec: 9.6, 9.10
+// expect compile error
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const job = spawn add(2, 3) within 50                   // error: expected `Duration`, found `Int`
+    print(job.wait() catch 0)
+    print(add(2, 3).timeout("20 ms") catch 0)               // error: expected `Duration`, found `String`
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        receive.take() => print("one"),
+        after 0.5 => print("late"),                         // error: expected `Duration`, found `Float`
+    }
+}
