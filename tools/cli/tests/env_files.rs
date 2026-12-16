@@ -105,6 +105,50 @@ fn programs_read_the_dot_env_file() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// A `.env` a person wrote is never replaced by a build's (spec 10.13): one
+/// beside the executable that is the program's own is read there, and any
+/// other stops the build.
+#[test]
+fn a_build_keeps_a_dot_env_it_did_not_write() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-env-kept-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::create_dir_all(dir.join("out")).unwrap();
+    fs::write(dir.join("kavach.toml"), "[package]\nname = \"envkept\"\n").unwrap();
+    let main = "fn main() {\n    print(reveal(env(\"PORT\") catch _ => \"unset\"))\n}\n";
+    fs::write(dir.join("src/main.kav"), main).unwrap();
+    let own = "# Mine.\nPORT=8080\n";
+    fs::write(dir.join(".env"), own).unwrap();
+    // `main` beside the project's own `.env`.
+    let build = |args: &[&str]| {
+        let out = run(&dir, env!("CARGO_BIN_EXE_kavach"), args, &[]);
+        let kept = fs::read_to_string(dir.join(".env")).unwrap();
+        assert_eq!(kept, own, "{args:?}");
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
+    };
+    let (built, said) = build(&["build", "src/main.kav"]);
+    assert!(built, "{said}");
+    let exe = dir.join(format!("main{}", std::env::consts::EXE_SUFFIX));
+    let out = run(&dir, &exe.to_string_lossy(), &[], &[]);
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "8080\n");
+    let (built, said) = build(&["build", "--env", "PORT=1", "src/main.kav"]);
+    assert!(!built, "{said}");
+    assert!(
+        said.contains(".env isn't one `kavach build` wrote"),
+        "{said}"
+    );
+    fs::write(dir.join("out/.env"), "OTHER=1\n").unwrap();
+    let (built, said) = build(&["build", "src/main.kav", "-o", "out/app"]);
+    assert!(!built, "{said}");
+    let other = fs::read_to_string(dir.join("out/.env")).unwrap();
+    assert_eq!(other, "OTHER=1\n");
+    let _ = fs::remove_dir_all(&dir);
+}
+
 /// A lone file reads no `.env`: the error of a variable the one beside it
 /// sets says how to read it, and that command does (spec 10.13).
 #[test]

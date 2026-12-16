@@ -18,8 +18,8 @@ pub(crate) struct Flags {
 }
 
 /// What `kavach build` writes beside the executable, worked out first:
-/// the `.env` file's text as it is, and the values written after it.
-type ForBuild = (String, Vec<(String, String)>);
+/// the `.env` file and its text as it is, and the values written after it.
+type ForBuild = (Option<(PathBuf, String)>, Vec<(String, String)>);
 static FOR_BUILD: Mutex<Option<ForBuild>> = Mutex::new(None);
 
 /// Takes `--env-file <path>`, `--env NAME=value` and `--no-env-file`
@@ -62,9 +62,9 @@ pub(crate) fn take_flags(mut args: Vec<String>) -> Result<(Vec<String>, Flags), 
     Ok((args, flags))
 }
 
-/// The `.env` file for the program at `path`, as it is shown and its
-/// text, when there is one; and `[env.vars]`, which override it.
-type Sources = (Option<(String, String)>, Vec<(String, String)>);
+/// The `.env` file for the program at `path` and its text, when there is
+/// one; and `[env.vars]`, which override it.
+type Sources = (Option<(PathBuf, String)>, Vec<(String, String)>);
 
 fn sources(flags: &Flags, path: &str) -> Result<Sources, String> {
     let full = std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
@@ -92,7 +92,7 @@ fn sources(flags: &Flags, path: &str) -> Result<Sources, String> {
             let shown = kavach_driver::relative_path(&f);
             let text =
                 std::fs::read_to_string(&f).map_err(|e| format!("can't read {shown}: {e}"))?;
-            Some((shown, text))
+            Some((f, text))
         }
         None => None,
     };
@@ -113,10 +113,9 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
     let (file, vars) = sources(&flags, path)?;
     if command == "build" {
         // `--no-env-file` builds without one at all.
-        let text = file.map(|(_, text)| text).unwrap_or_default();
         let after: Vec<_> = vars.into_iter().chain(flags.vars).collect();
         if let Ok(mut b) = FOR_BUILD.lock() {
-            *b = (!flags.none).then_some((text, after));
+            *b = (!flags.none).then_some((file, after));
         }
         return Ok(());
     }
@@ -124,11 +123,12 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
     let beside = kavach_driver::root_of(Path::new(path)).join(".env");
     let unread = (file.is_none() && !flags.none && command == "run" && beside.is_file())
         .then(|| (kavach_driver::relative_path(&beside), path.to_string()));
-    let (mut defaults, wrong) = match file.map(|(shown, text)| env_file::parse(&text, &shown)) {
-        Some(Err(why)) => (Vec::new(), Some(why)),
-        Some(Ok(read)) => (read, None),
-        None => (Vec::new(), None),
-    };
+    let (mut defaults, wrong) =
+        match file.map(|(f, text)| env_file::parse(&text, &kavach_driver::relative_path(&f))) {
+            Some(Err(why)) => (Vec::new(), Some(why)),
+            Some(Ok(read)) => (read, None),
+            None => (Vec::new(), None),
+        };
     env_file::set_wrong(wrong);
     env_file::set_unread(unread);
     defaults.extend(vars);
@@ -139,23 +139,38 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
 /// After `kavach build` wrote `out`: its `.env` beside it, or none. A
 /// `.env` there that `kavach build` wrote before is removed when there is
 /// nothing to write; any other is left alone. A copy that can't be
-/// removed fails the build: the program would read its old values.
+/// removed fails the build: the program would read its old values. So does
+/// a `.env` there that a person wrote, unless it is the one to copy.
 pub(crate) fn write_beside(out: &Path) -> Result<(), String> {
     let wanted = FOR_BUILD.lock().ok().and_then(|v| v.clone());
     let beside = out.with_file_name(".env");
-    let Some((file, vars)) = wanted.filter(|(f, v)| !f.trim().is_empty() || !v.is_empty()) else {
-        let ours = std::fs::read_to_string(&beside)
-            .is_ok_and(|t| t.starts_with("# Written by `kavach build`"));
+    let there = std::fs::read_to_string(&beside);
+    let ours = (there.as_ref()).is_ok_and(|t| t.starts_with("# Written by `kavach build`"));
+    let has_text =
+        |f: &Option<(PathBuf, String)>| f.as_ref().is_some_and(|f| !f.1.trim().is_empty());
+    let Some((file, vars)) = wanted.filter(|(f, v)| has_text(f) || !v.is_empty()) else {
         if ours {
             std::fs::remove_file(&beside)
                 .map_err(|e| format!("can't remove {}: {e}", beside.display()))?;
         }
         return Ok(());
     };
+    if there.is_ok() && !ours {
+        let real = |f: &Path| std::fs::canonicalize(f).ok();
+        let same = (file.as_ref()).is_some_and(|(f, _)| real(f) == real(&beside));
+        if same && vars.is_empty() {
+            return Ok(()); // the program reads that one
+        }
+        return Err(format!(
+            "{} isn't one `kavach build` wrote, so the program's values don't replace it: build into another folder with `-o`, or leave them out with `--no-env-file` (spec 10.13)",
+            kavach_driver::relative_path(&beside)
+        ));
+    }
     // The file as it is, then the values that beat it: a name given
     // twice keeps its last value.
     let written = env_file::write(&vars);
     let (header, lines) = written.split_once('\n').unwrap_or((&written, ""));
+    let file = file.map(|(_, text)| text).unwrap_or_default();
     let file = file.strip_prefix('\u{feff}').unwrap_or(&file);
     let mut text = format!("{header}\n{file}");
     if !text.ends_with('\n') {
