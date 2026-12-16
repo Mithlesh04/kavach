@@ -1,6 +1,6 @@
 # Kavach
 
-> A compiled language that is easy to write, fast to run and safe for AI agents. Files end in `.kav`. This guide is the whole language in brief; the full spec is docs/spec/. Kept under 4,000 tokens and checked by tests (tools/ai/tests/llms.rs).
+> A compiled language that is easy to write, fast to run and safe for AI agents. Files end in `.kav`. Version 1.0; agents, `ask`, the GPU and other parts listed in spec 12.8 may still change. This guide is the whole language in brief; the full spec is docs/spec/. Kept under 4,000 tokens and checked by tests (tools/ai/tests/llms.rs).
 
 ## Rules that matter most
 - No semicolons: a line ends a statement. A line ending in an operator, `,` `(` `[` `{` continues; so does a next line starting with `.`.
@@ -97,7 +97,7 @@ while attempts < 3 {
     attempts += 1
 }
 ```
-`match` must cover every case. Conditions must be `Bool`. A loop may have a label (`outer: for row in grid`) for `break outer` and `continue outer`.
+`match` must cover every case; an arm may be an assignment (`Event.Stop => done = true`). A `for` takes items apart as `const` does (`for {name, age} in users`). Conditions must be `Bool`. A loop may have a label (`outer: for row in grid`) for `break outer` and `continue outer`.
 
 ## Errors
 ```kavach
@@ -117,33 +117,78 @@ match parse_age(input) {
 
 ## Capabilities and agents
 ```kavach
+type PaymentError = Declined | Unavailable    // Kavach adds `Denied(reason: String)`: any call can be refused
+
 capability Payments {
-    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError
+    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
 }
 
 agent RefundBot {
-    can Ai, Payments.refund
-    limit Payments.refund {
+    can Ai
+    can Payments.refund {
         amount <= 10_000
         sum(amount) <= 50_000 per day
+        approve when amount > 5_000 by "finance"
     }
-    approve Payments.refund when amount > 5_000 by "finance"
 
     on request(order: Order) ! Error {
         const decision = try ask<RefundDecision>(`Refund order {order.id}?`)
         if decision.approve {
-            const receipt = try Payments.refund(order.id, order.amount)
+            const _ = try Payments.refund(order.id, order.amount)
         }
     }
 }
+
+fn serve(order: Order) ! Error uses Ai, Payments {
+    try RefundBot.start().request(order)
+}
 ```
-A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
+A method that declares no error fails with `CapabilityError.Denied(reason)` when refused. Bodies are optional and never run in a test: a `type Stripe: Payments` with `fn refund(self, …)` is given as `RefundBot.start(Payments: Stripe(…))`, and a test gives a fake so. `can Ai, Email.send` lists several. Rules may also stand apart: `limit Payments.refund { … }`, `approve Payments.refund when … by …`. A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
 
 ## Memory
 Automatic, no garbage collector. `Shared(0)` for shared state, `arena { … }` for bulk allocation (values can't escape), `unsafe { … }` only when `kavach.toml` sets `unsafe = true`.
 
 ## Standard library (spec 14)
-`use std.fs` then `fs.read_text(path)`, `fs.write_text(path, text)` (atomic); also `std.time` (`for tick in time.every_ms(500)`), `std.math` (`math.sqrt(x)`, `pow`, `floor`, `ceil`, `round`, `round(x, places)`, `trunc`, `sign`, `copysign`, `fma` (rounded once), `sin` to `atan2`, `sinh` to `atanh`, `exp`, `exp2`, `expm1`, `ln`, `log(x, base)`, `log2`, `log10`, `log1p`, `cbrt`, `hypot`, `remainder`, `erf`, `erfc`, `gamma`, `lgamma`, `to_radians`, `to_degrees` of a `Float` or `Float32`, the same bits on every system; `abs`, `min`, `max`, `clamp`; `gcd`, `lcm`, `isqrt`, `comb`, `perm`, `factorial`, `is_prime` of `Int`s; `pi`, `e`, `tau`, `inf`, `nan`), `std.io`, `std.cli` (`cli.parse<Args>()` reads options into a record), `std.regex` (`regex.new(r"\d+")`, linear time; `regex.advanced` for lookaround). Calling them needs the capability (`uses Fs`). Lists: `xs.len()`, `push`, `pop` (`T?`), `remove(at)` (gives the item), `remove_many([1, 3])` or `(0..2)` (gives them), `insert(at, x)`, `swap(i, j)` (in place), `sort`, `sort_by`, `join`, `find`, `count(test)`, `contains`; like a table (keys and columns are lambdas): `group_by(.region)`, `count_by(key)`, `unique()`, `min_by(f)`, `max_by(f)`, `mean(.amount)`, `median`, `var`, `std`, `describe`, `inner_join(other, key, other_key, (a, b) => row)`, `left_join`, `pivot`; dicts: `map_values(f)`, `to_list()`; a sum per key is `group_by(k).map_values(g => g.sum(f))`; `xs + ys` is a new list, `xs += ys` appends; text: `len`, `chars`, `split`, `replace`, `lines`; `Set.of(1, 2)`. Slices (lists, text, `Bytes`): `xs[1:3]`, `xs[:n]`, `xs[n:]`, `xs[::-1]`; `#k` counts from the end: `xs[#1]` is the last item, `xs[#2:]` the last two; a negative index is out of range, and `xs[-1]` is a compile error; `s[i]` is a `Char`; no `slice`, `take`, `skip`, `reverse` or `truncate` methods.
+`use std.fs` then `fs.read_text(path)`, `fs.write_text(path, text)` (atomic); also `std.time` (`for tick in time.every_ms(500)`), `std.math` (`math.sqrt(x)`, `pow`, `floor`, `ceil`, `round`, `round(x, places)`, `trunc`, `sign`, `copysign`, `fma` (rounded once), `sin` to `atan2`, `sinh` to `atanh`, `exp`, `exp2`, `expm1`, `ln`, `log(x, base)`, `log2`, `log10`, `log1p`, `cbrt`, `hypot`, `remainder`, `erf`, `erfc`, `gamma`, `lgamma`, `to_radians`, `to_degrees` of a `Float` or `Float32`, the same bits on every system; `abs`, `min`, `max`, `clamp`; `gcd`, `lcm`, `isqrt`, `comb`, `perm`, `factorial`, `is_prime` of `Int`s; `pi`, `e`, `tau`, `inf`, `nan`), `std.io`, `std.cli` (`cli.parse<Args>()` reads options into a record), `std.regex` (`regex.new("\d+")`, linear time; `regex.advanced` for lookaround). Calling them needs the capability (`uses Fs`). `json.decode<T>(text)` skips fields `T` doesn't have. Numbers as text: `price.text(places: 2, thousands: ",")`. Lists: `xs.len()`, `push`, `pop` (`T?`), `remove(at)` (gives the item), `remove_many([1, 3])` or `(0..2)` (gives them), `insert(at, x)`, `swap(i, j)` (in place), `sort`, `sort_by`, `join`, `find`, `count(test)`, `fold(0, (sum, x) => sum + x)`, `contains`; like a table (keys and columns are lambdas): `group_by(.region)`, `count_by(key)`, `unique()`, `min_by(f)`, `max_by(f)`, `mean(.amount)`, `median`, `var`, `std`, `describe`, `inner_join(other, key, other_key, (a, b) => row)`, `left_join`, `pivot`; dicts: `map_values(f)`, `to_list()`, `merge(b)`; sets: `union(b)`, `intersection(b)`, `difference(b)`; a sum per key is `group_by(k).map_values(g => g.sum(f))`; `xs + ys` is a new list, `xs += ys` appends; text: `len`, `chars`, `split`, `replace`, `lines`; `Set.of(1, 2)`. Slices (lists, text, `Bytes`): `xs[1:3]`, `xs[:n]`, `xs[n:]`, `xs[::-1]`; `#k` counts from the end: `xs[#1]` is the last item, `xs[#2:]` the last two; a negative index is out of range, and `xs[-1]` is a compile error; `s[i]` is a `Char`, and text of one character is one where a `Char` is expected (`s[0] == "h"`); no `slice`, `take`, `skip`, `reverse` or `truncate` methods.
+
+## A project: command line, HTTP and a key
+`kavach new shop` makes the folder `shop/` with `kavach.toml` (`[package]`, `name = "shop"`) and `src/main.kav`; `kavach run serve --port 8099` runs it. `src/orders.kav` is module `orders` (`use orders.{Order}`); what it shares, fields too, is `pub`.
+```kavach
+use std.cli
+use std.http
+use std.json
+use std.net
+
+type Order {
+    id: Int
+    item: String
+}
+type Command = Serve(port: Int = 8080) | Send(item: String)   // `serve --port 80`, `send --item pen`
+
+fn answer(r: Request) -> Response {
+    if r.method != "POST" or r.path != "/orders" { return http.text(404, "no such page") }
+    const order = http.read_json<Order>(r) catch e => return http.text(400, `{e}`)
+    http.json_response(201, json.of(order))
+}
+
+fn send(item: String) -> Order ! Error uses Net, Env {
+    const headers = [http.bearer(try env("SHOP_KEY"))]        // from the environment or `.env`: a secret
+    const body = json.stringify(Order(id: 1, item: item)).bytes()
+    const r = try http.request("POST", "http://127.0.0.1:8080/orders", headers: headers, body: body).timeout(5.seconds)
+    if r.status != 201 { fail `the shop said {r.status}` }    // any status is a response, not an error
+    try json.decode<Order>(r.body.text() ?? "")
+}
+
+fn main() ! Error {
+    match try cli.parse<Command>() {
+        Command.Serve(port) => try http.serve(try net.listen(`127.0.0.1:{port}`), answer)
+        Command.Send(item) => print(try send(item))
+    }
+}
+```
+`Bytes` become text with `b.text()` (`String?`); `String(b)` shows them as `print` does.
 
 ## Testing: write contracts, not test files
 `kavach test` generates inputs from types and `require`, checks `ensure` and invariants, fakes capabilities, and runs every `example`. Write a `test "name" { … }` block only for multi-step stories.
@@ -163,7 +208,7 @@ kavach context NAME file.kav --budget 2000
 Kavach is compiled, statically typed and general-purpose: as quick to
 try as a script (`kavach run`), compiled to one native executable
 (`kavach build`), with no garbage collector. Every integer and index is
-checked, and it is faster than C++ in 18 of 23 published,
+checked, and it is faster than C++ in 16 of 21 published,
 reproducible benchmarks that are like for like (each side on the same
 number of cores).
 
@@ -236,8 +281,9 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Data Types: Decimal](https://kavachlang.com/docs/basics/data-types/decimal/): Decimal holds decimal numbers exactly, with as many digits as they need: it is Kavach's big decimal. Use it for money.
 - [Data Types: BigInt](https://kavachlang.com/docs/basics/data-types/bigint/): BigInt is a whole number of any size, worked out exactly.
 - [Data Types: Bool](https://kavachlang.com/docs/basics/data-types/bool/): Bool has two values, true and false. Comparisons give a Bool.
-- [Data Types: Char](https://kavachlang.com/docs/basics/data-types/char/): Char is one character, written in single quotes: 'k', '日'.
+- [Data Types: Char](https://kavachlang.com/docs/basics/data-types/char/): Char is one character, written in single quotes: 'k', '日'. Where a Char is expected, "k" is one too.
 - [Data Types: Converting types](https://kavachlang.com/docs/basics/data-types/converting-types/): Convert a value with the name of the type you want: Float(n), Int(text), String(x).
+- [Data Types: Mixing numbers](https://kavachlang.com/docs/basics/data-types/mixing-numbers/): A whole number you write fits where a float goes, so 1 + 1.50 works. A variable never changes its type by itself: you convert it, or give it the right type from the start.
 - [Operators](https://kavachlang.com/docs/basics/operators/): Operators compute with values: + adds, == compares, and combines two conditions, ?? picks a default.
 - [Operators: Arithmetic](https://kavachlang.com/docs/basics/operators/arithmetic/): + - * / work as in school; % is the remainder and ** the power.
 - [Operators: Assignment](https://kavachlang.com/docs/basics/operators/assignment/): = gives a variable a new value; += and the others change it in place.
@@ -253,6 +299,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Strings: Splitting](https://kavachlang.com/docs/basics/strings/splitting/): split(sep) cuts a string into a list of strings; lines() cuts it at line breaks.
 - [Strings: Tidying and padding](https://kavachlang.com/docs/basics/strings/tidying-and-padding/): capitalize, title, trim_start, trim_end and is_blank tidy text, and a slice cuts it short; pad_left and pad_right line it up in columns.
 - [Strings: Strings to numbers](https://kavachlang.com/docs/basics/strings/strings-to-numbers/): Int(text) reads a whole string as a number, and can fail; std.text finds numbers inside other text.
+- [Strings: Numbers as text](https://kavachlang.com/docs/basics/strings/numbers-as-text/): x.text(places: 2, thousands: ",") writes a number for people to read: 1,234,567.90.
 - [Strings: Text views and builders](https://kavachlang.com/docs/basics/strings/text-views-and-builders/): A StrView is part of a string with nothing copied, for reading text fast. A TextBuilder is text being made, changed in place.
 - [Strings: Text with a limit](https://kavachlang.com/docs/basics/strings/text-with-a-limit/): String<max: 12> is text of at most 12 bytes. Wherever text is read, it is an ordinary String.
 - [Math](https://kavachlang.com/docs/basics/math/): std.math has square roots, powers, logarithms, rounding, pi and more.
@@ -276,6 +323,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [For Loop: Over a list](https://kavachlang.com/docs/basics/for-loop/over-a-list/): Loop over a list: the block runs once per item, in order, and the name you choose holds the item.
 - [For Loop: Over a range](https://kavachlang.com/docs/basics/for-loop/over-a-range/): Loop over a range of numbers: .. leaves the end out, ..= puts it in.
 - [For Loop: Over a map](https://kavachlang.com/docs/basics/for-loop/over-a-map/): Loop over a dict: each round gives a key and its value together.
+- [For Loop: Taking items apart](https://kavachlang.com/docs/basics/for-loop/taking-items-apart/): The name of a for can take each item apart: for {title, price} in books gives two names each round.
 - [For Loop: With an index](https://kavachlang.com/docs/basics/for-loop/with-an-index/): When you need each item's position too, loop over list.enumerate().
 - [For Loop: Repeat n times](https://kavachlang.com/docs/basics/for-loop/repeat-n-times/): To repeat a block a number of times without using the number, name it _.
 - [While Loop](https://kavachlang.com/docs/basics/while-loop/): A while loop repeats a block as long as its condition is true.
@@ -316,7 +364,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Lists: Swapping items](https://kavachlang.com/docs/collections/lists/swapping-items/): xs.swap(i, j) swaps two items of a list, in place.
 - [Lists: Adding and removing](https://kavachlang.com/docs/collections/lists/adding-and-removing/): push and pop work at the end of a list; insert and remove work at any position; + joins two lists; filter keeps only the items you want.
 - [Lists: Sorting](https://kavachlang.com/docs/collections/lists/sorting/): sort() gives a sorted copy; sort_by sorts by a key; the slice [::-1] turns a list around.
-- [Lists: map, filter, sum](https://kavachlang.com/docs/collections/lists/map-filter-sum/): map changes every item, filter keeps some, sum adds them up, and count, any, all and find ask questions.
+- [Lists: map, filter, sum](https://kavachlang.com/docs/collections/lists/map-filter-sum/): map changes every item, filter keeps some, sum adds them up, fold makes one value your own way, and count, any, all and find ask questions.
 - [Indexing and Slicing](https://kavachlang.com/docs/collections/indexing-and-slicing/): xs[i] reads one item. xs[start:end:step] is a slice: a new list with the items from start up to, not including, end. #k counts from the end.
 - [Grouping and Statistics](https://kavachlang.com/docs/collections/grouping-and-statistics/): A list of records works like a table: group_by, count_by and unique split it by a key, mean, median, std and describe sum it up, and inner_join and left_join join two lists on a key.
 - [Dicts](https://kavachlang.com/docs/collections/dicts/): A dict stores values under keys: {"anna": 31} keeps 31 under the key "anna".
@@ -327,6 +375,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Sets](https://kavachlang.com/docs/collections/sets/): A set holds each value once. Adding a value it already has changes nothing.
 - [Sets: Making a set](https://kavachlang.com/docs/collections/sets/making-a-set/): Set.of(…) makes a set; add and remove change it, so it must be a let.
 - [Sets: Adding and checking](https://kavachlang.com/docs/collections/sets/adding-and-checking/): contains asks whether a value is in the set; a loop visits the values in insertion order.
+- [Sets: Combining sets](https://kavachlang.com/docs/collections/sets/combining-sets/): union gives the values in either of two sets, intersection those in both, and difference those in the first only.
 - [Collections with a Limit](https://kavachlang.com/docs/collections/collections-with-a-limit/): A list, dict or set may say in its type how many entries it holds at most: [Int]<max: 3>. Room for all of them is made at once, and adding to a full one is a panic.
 - [Rings](https://kavachlang.com/docs/collections/rings/): A Ring<T, max: n> keeps the last n items pushed. When it is full, push drops the oldest item to make room.
 - [Tuples](https://kavachlang.com/docs/collections/tuples/): A tuple groups a few values, of any types, in brackets: (200, "OK").
@@ -495,6 +544,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [JSON: Nested data](https://kavachlang.com/docs/standard-library/json/nested-data/): Objects inside objects and lists inside them: chain reads to go down, or decode the whole shape into records inside records.
 - [JSON: Building](https://kavachlang.com/docs/standard-library/json/building/): Where a Json is expected, ordinary literals become JSON; json.stringify writes any value as JSON text.
 - [JSON: Decoding into a type](https://kavachlang.com/docs/standard-library/json/decoding-into-a-type/): json.decode<T> reads JSON text straight into your type T, and says exactly where it doesn't fit.
+- [JSON: JSON names](https://kavachlang.com/docs/standard-library/json/json-names/): kind: String as "type" gives a field another name in JSON, and json camel before a record's { writes user_id as userId. In code the field keeps its own name.
 - [Bytes](https://kavachlang.com/docs/standard-library/bytes/): Bytes holds raw data: a file's contents, an image, a network message. It is stored compactly, one byte per byte.
 
 ## Part 8: Networks
@@ -502,6 +552,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [HTTP](https://kavachlang.com/docs/networks/http/): std.http calls web APIs and serves them: HTTP/1.1, HTTP/2 and HTTP/3, written in Kavach itself.
 - [HTTP: Calling an API](https://kavachlang.com/docs/networks/http/calling-an-api/): http.get and http.post call a URL and give its Response: the status, the headers and the body.
 - [HTTP: Redirects and retries](https://kavachlang.com/docs/networks/http/redirects-and-retries/): http.get and the other calls follow redirects, give up after a time limit and unpack compressed answers on their own. http.retrying tries a failed request again.
+- [HTTP: Kept cookies](https://kavachlang.com/docs/networks/http/kept-cookies/): Give a client a CookieJar, and it keeps the cookies servers set and sends them back, so a program that logs in stays logged in.
 - [HTTP: Proxies](https://kavachlang.com/docs/networks/http/proxies/): A Proxy sends requests through another server: give it to http.request or http.new_client, or read it from the environment with http.proxy_from_env().
 - [HTTP: URLs in parts](https://kavachlang.com/docs/networks/http/urls-in-parts/): http.parse_url splits a URL into its scheme, host, port, path, query and fragment, decoded where you need it, and url.text() puts one together again.
 - [HTTP: Serving](https://kavachlang.com/docs/networks/http/serving/): A server is one function from Request to Response. Route by r.method and r.path; answer with http.text or http.json_response.
@@ -558,8 +609,9 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Capabilities: Narrower file access](https://kavachlang.com/docs/agents/capabilities/narrower-file-access/): Fs can be granted in part: Fs.read only reads, Fs.write only changes, and Fs("./data") stays inside one folder.
 - [Capabilities: Narrower network access](https://kavachlang.com/docs/agents/capabilities/narrower-network-access/): Net can be kept to one host, one port, or both: uses Net(host: "api.stripe.com", port: 443). Any other address fails with Denied before anything is sent.
 - [Your Own Capabilities](https://kavachlang.com/docs/agents/your-own-capabilities/): Declare a capability for an outside system your code depends on, such as payments or email. Code calls it by name; who answers is decided elsewhere.
-- [Your Own Capabilities: Declaring a capability](https://kavachlang.com/docs/agents/your-own-capabilities/declaring-a-capability/): A capability names methods. Every method can be refused, so its error type must have a Denied(reason: String) case.
+- [Your Own Capabilities: Declaring a capability](https://kavachlang.com/docs/agents/your-own-capabilities/declaring-a-capability/): A capability names methods. Every call can be refused, so Kavach adds the error Denied(reason: String) to each method by itself.
 - [Your Own Capabilities: Implementing one](https://kavachlang.com/docs/agents/your-own-capabilities/implementing-one/): An implementation is an ordinary type with type Name: Capability, giving a body to each method.
+- [Your Own Capabilities: Methods with their own code](https://kavachlang.com/docs/agents/your-own-capabilities/methods-with-their-own-code/): A capability's methods can hold their own code. Then an agent starts with nothing to hand over: Helper.start().
 - [Your Own Capabilities: When a call is refused](https://kavachlang.com/docs/agents/your-own-capabilities/when-a-call-is-refused/): A refused call fails with Denied(reason), an ordinary error: match on it like any other.
 - [Agents](https://kavachlang.com/docs/agents/agents/): An agent is a program that reacts to events and acts on the world. Its declaration says what it may touch, how much, and when a person decides; the compiler and the runtime hold it to that.
 - [Agents: Declaring an agent](https://kavachlang.com/docs/agents/agents/declaring-an-agent/): agent Name { … } declares an agent: its model, its can, its limits and approvals, and its on handlers.
@@ -592,6 +644,8 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Secrets: Secret parameters](https://kavachlang.com/docs/agents/secrets/secret-parameters/): A secret can go to a parameter that is secret itself, and nowhere else.
 - [Secrets: Secret results](https://kavachlang.com/docs/agents/secrets/secret-results/): A function that returns a secret says so in its result: -> secret T. Its caller gets a secret, like the field it came from.
 - [Secrets: reveal](https://kavachlang.com/docs/agents/secrets/reveal/): reveal(value) lets a secret through on purpose, where review can see it.
+- [Secrets: Keys in the program](https://kavachlang.com/docs/agents/secrets/keys-in-the-program/): A key, a password or a token written in the program can be read by anyone who can read the program. Kavach warns where one is given to the standard library.
+- [Secrets: Errors and panics](https://kavachlang.com/docs/agents/secrets/errors-and-panics/): An error made from a secret is a secret too, and a panic about one shows <secret> for its values.
 - [Plugins](https://kavachlang.com/docs/agents/plugins/): plugin.load<T> loads Kavach source while the program runs, such as a game's mods. The program decides what a plugin may touch, and each plugin runs in a sandboxed process of its own.
 - [Agent Use Cases](https://kavachlang.com/docs/agents/agent-use-cases/): Four agents, each with a real risk and the line of code that removes it: a spending limit, a person who approves, a model that can only sort, a folder that can't be left.
 - [Agents in Practice](https://kavachlang.com/docs/agents/agents-in-practice/): Real AI tasks from support, retail, insurance, health care, operations, law, logistics and finance, measured against Python done the usual ways: the same inputs, the same models, the same right answers. Kavach's goal: fewer tokens, no worse answers, less time.
@@ -624,7 +678,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Formatter](https://kavachlang.com/docs/tools/formatter/): kavach fmt lays out every file the same way. It has no options, so teams never argue about style.
 - [Editor Setup](https://kavachlang.com/docs/tools/editor-setup/): The Kavach extension for VS Code, Cursor and other VS Code-based editors colors code and shows errors as you type.
 - [Small Files](https://kavachlang.com/docs/tools/small-files/): A file may have at most 500 lines, and a function about 80: small files are easier to read, review, test and give to an AI.
-- [Stable and Experimental](https://kavachlang.com/docs/tools/stable-and-experimental/): Every feature of Kavach is stable unless spec 12.8 lists it as experimental. After 1.0, a stable feature changes only in a new major version; an experimental one may still change in a minor version.
+- [Stable and Experimental](https://kavachlang.com/docs/tools/stable-and-experimental/): Every feature of Kavach is stable unless spec 12.8 lists it as experimental. A change that breaks a stable feature comes only in a new edition, which each package chooses; an experimental one may change in any minor version.
 - [Tools for AI](https://kavachlang.com/docs/tools/tools-for-ai/): AI assistants pay for every token they read. Kavach hands them the part of the code they need, instead of whole files.
 - [Tools for AI: outline](https://kavachlang.com/docs/tools/tools-for-ai/outline/): kavach outline shows a file's declarations, contracts and doc comments, with every body left out.
 - [Tools for AI: query](https://kavachlang.com/docs/tools/tools-for-ai/query/): kavach query answers one question exactly: who calls a function, what a type holds, which names match.
@@ -634,10 +688,10 @@ version's git tag; benchmarks carry one command to reproduce them.
 
 ## Part 12: Speed
 
-- [How Kavach Is Fast](https://kavachlang.com/docs/speed/how-kavach-is-fast/): Kavach is fast because it does less work: no interpreter, no garbage collector, no copies it can avoid, and every core when you ask for it.
-- [Loops on All Cores](https://kavachlang.com/docs/speed/loops-on-all-cores/): Every loop runs on one core, in order, unless you write on cores before it. Then its rounds run on all the program's cores, and the compiler checks that the answer is the one-core answer, exactly.
-- [Byte-packed Lists](https://kavachlang.com/docs/speed/byte-packed-lists/): A list of bytes stores bytes: [UInt8], [Int8] and [Bool] take one byte per item, so binary work runs at cache speed.
-- [Fast Sorting](https://kavachlang.com/docs/speed/fast-sorting/): Long lists of whole numbers sort with a radix sort, a few passes by digit instead of comparing pairs, with buckets on every core.
+- [How Kavach Is Fast](https://kavachlang.com/docs/speed/how-kavach-is-fast/): A program made with kavach build is fast because it does less work: no interpreter, no garbage collector, no copies it can avoid, and several cores when you ask for them.
+- [Loops on All Cores](https://kavachlang.com/docs/speed/loops-on-all-cores/): Every loop runs on one core, in order, unless you write on cores before it. Then its rounds may be shared between the cores, and the compiler checks that the answer is the one-core answer, exactly. In 1.0, long loops that add up a total are the ones that are spread.
+- [Byte-packed Lists](https://kavachlang.com/docs/speed/byte-packed-lists/): In a built program, a list of small numbers is packed: [UInt8], [Int8] and [Bool] take one byte per item, and 16- and 32-bit numbers take two and four.
+- [Fast Sorting](https://kavachlang.com/docs/speed/fast-sorting/): In a built program, a list of 512 or more whole numbers sorts with a radix sort: a few passes by digit instead of comparing pairs.
 - [As Data Grows](https://kavachlang.com/docs/speed/as-data-grows/): Speed at one size can mislead. The same reads and sorts at four sizes, from data that fits in the fastest cache to data that only fits in memory.
 - [GPU](https://kavachlang.com/docs/speed/gpu/): Mark a function gpu fn and map a list with it. No buffers, no indices, no launches: the compiler and the runtime do the GPU work, and the answers are the CPU's.
 - [GPU: gpu fn](https://kavachlang.com/docs/speed/gpu/gpu-fn/): A gpu fn uses only what a GPU can do: 32-bit numbers and Bool, arithmetic, if, loops and other gpu fns. Anything else is a compile error that names it.
@@ -654,9 +708,9 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [GPU: Filtering and grouping](https://kavachlang.com/docs/speed/gpu/filtering-and-grouping/): filter, count_by, unique_by and a sum per key run on the GPU when their list is already there. The code and the results are the same as on the CPU.
 - [GPU: Tensors on the GPU](https://kavachlang.com/docs/speed/gpu/tensors-on-the-gpu/): std.tensor's operations run on the GPU when a tensor's numbers are already there, and the result stays there for the next one. The code doesn't change.
 - [GPU: GPU features](https://kavachlang.com/docs/speed/gpu/gpu-features/): Some GPUs can do more than others. gpu.features() says what the program's GPU has, so a kernel uses subgroups or 64-bit atomics only where they work, and takes another path elsewhere.
-- [GPU: Groups in unsafe kernels](https://kavachlang.com/docs/speed/gpu/groups-in-unsafe-kernels/): An unsafe gpu kernel fn runs in groups of numbers that share memory and wait for each other at barriers: the way fast sums, prefix sums and sorts are written on a GPU.
+- [GPU: Groups in unsafe kernels](https://kavachlang.com/docs/speed/gpu/groups-in-unsafe-kernels/): An unsafe gpu kernel fn runs in groups of numbers that share memory and wait for each other at barriers: the way sums, prefix sums and sorts are written on a GPU.
 - [GPU: Use cases](https://kavachlang.com/docs/speed/gpu/use-cases/): Work that does the same thing to many items, with enough math in each, is GPU work: images, audio, maps, finance, science and simulation.
-- [Native Executables](https://kavachlang.com/docs/speed/native-executables/): kavach build turns a program into one executable file of native machine code, about half a megabyte, that runs on its own.
+- [Native Executables](https://kavachlang.com/docs/speed/native-executables/): kavach build turns a program into one executable file of native machine code that runs on its own: about half a megabyte for a program that only prints a line, and more as a program uses more.
 
 ## Part 13: Other Languages
 
@@ -685,6 +739,8 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Write an HTTP Service](https://kavachlang.com/docs/guides/write-an-http-service/): One task from start to finish: a small JSON service that keeps a shop's stock. It answers GET and POST, says clearly what is wrong, shares one value between requests, and is tested without a network.
 - [Read and Write Data Files](https://kavachlang.com/docs/guides/read-and-write-data-files/): One task from start to finish: read sales from a CSV file into typed rows, total them per item, write a JSON report and read it back. Bad data is refused with the line and the column, and the tests find a bug before any user does.
 - [Build an Agent with Limits and Approvals](https://kavachlang.com/docs/guides/build-an-agent-with-limits-and-approvals/): One task from start to finish: an agent that refunds orders. It may only refund, never more than a limit a person set, and it asks finance before a large refund. Every call it makes is in an audit log.
+- [An Agent That Asks a Person](https://kavachlang.com/docs/guides/an-agent-that-asks-a-person/): One task from start to finish: an agent that pays invoices, and asks a person about the large ones. The person approves or refuses at the terminal or from a web page, and the request survives a restart.
+- [An Agent That Calls an HTTP API](https://kavachlang.com/docs/guides/an-agent-that-calls-an-http-api/): One task from start to finish: an agent that books parcels through a carrier's HTTP API, with a key from the environment, retries, a time limit, rules on every call, and a test against a fake carrier.
 - [Test with Contracts and Generated Tests](https://kavachlang.com/docs/guides/test-with-contracts-and-generated-tests/): One task from start to finish: split a bill between people so no cent is lost. Say what must be true as contracts, and kavach test checks them against hundreds of generated bills, finds the smallest that breaks one, and keeps it as an example once it is fixed.
 - [Data Work with Tensors](https://kavachlang.com/docs/guides/data-work-with-tensors/): One task from start to finish: read hourly temperatures from three sensors into a matrix, find and repair a broken reading, and work out how fast each sensor warms, with masks, broadcasting and least squares, as NumPy users would.
 - [Use Every Core and the GPU](https://kavachlang.com/docs/guides/use-every-core-and-the-gpu/): One task from start to finish: find the number below 100,000 whose Collatz chain is longest, running one function on one core, on every core with on cores, and on the GPU with a map, and check that all three agree.
@@ -697,7 +753,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Capabilities in Types](https://kavachlang.com/docs/concepts/capabilities-in-types/): A function's type says what it may touch: files, the network, the clock, a payment API. A function that says nothing touches nothing beyond the project's defaults, printing unless kavach.toml takes it away, and the compiler holds every function to what it says.
 - [Memory without a Garbage Collector](https://kavachlang.com/docs/concepts/memory-without-a-garbage-collector/): Kavach frees memory without a garbage collector and without a borrow checker: the compiler finds each value's last use, a count kept while running frees it at that moment, and values with one holder change in place.
 - [Tests from Contracts](https://kavachlang.com/docs/concepts/tests-from-contracts/): In Kavach you write the rules a function follows, as contracts, and kavach test writes the tests: it generates inputs from the types, checks every rule, and shrinks a failure to the smallest case.
-- [The One-Core Answer](https://kavachlang.com/docs/concepts/the-one-core-answer/): A loop runs on one core unless it says on cores. Then its rounds run on every core, and the compiler checks that the answer is exactly the one-core answer, so using more cores never changes what a program does.
+- [The One-Core Answer](https://kavachlang.com/docs/concepts/the-one-core-answer/): A loop runs on one core unless it says on cores. Then its rounds may be shared between the cores, and the compiler checks that the answer is exactly the one-core answer, so using more cores never changes what a program does.
 - [No Silent Number Surprises](https://kavachlang.com/docs/concepts/no-silent-number-surprises/): A number in Kavach never changes kind on its own, and never wraps around silently. Every conversion is written, and a result that doesn't fit is a panic at the line that made it.
 - [Small Files, Enforced](https://kavachlang.com/docs/concepts/small-files-enforced/): Kavach holds every file to 500 lines and every function to 80 by default, and checks a project's architecture in kavach.toml, so a codebase can't decay slowly while nobody looks.
 - [Built for AI to Read and Write](https://kavachlang.com/docs/concepts/built-for-ai-to-read-and-write/): Kavach is built for AI to write and read: signatures say everything a caller needs, and the tools answer questions about code exactly, so an assistant reads a few lines instead of whole files.
@@ -723,8 +779,8 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Compiler Messages: can-fail](https://kavachlang.com/docs/reference/compiler-messages/can-fail/): The can-fail code: an error not handled with try, catch or match, or handled where nothing fails. Every message with it, when it happens, and a sample that shows it.
 - [Compiler Messages: cannot-change](https://kavachlang.com/docs/reference/compiler-messages/cannot-change/): The cannot-change code: a change to a const or to what isn't a variable. Every message with it, when it happens, and a sample that shows it.
 - [Compiler Messages: not-covered](https://kavachlang.com/docs/reference/compiler-messages/not-covered/): The not-covered code: a match that misses a case. Every message with it, when it happens, and a sample that shows it.
-- [Compiler Messages: private](https://kavachlang.com/docs/reference/compiler-messages/private/): The private code: a private name used outside its module, a pub(read) field changed there, or a record with a private or pub(read) field made there (10.1); a secret value leaving (8.7). Every message with it, when it happens, and a sample that shows it.
-- [Compiler Messages: secret](https://kavachlang.com/docs/reference/compiler-messages/secret/): The secret code: a private name used outside its module, a pub(read) field changed there, or a record with a private or pub(read) field made there (10.1); a secret value leaving (8.7). Every message with it, when it happens, and a sample that shows it.
+- [Compiler Messages: private](https://kavachlang.com/docs/reference/compiler-messages/private/): The private code: a private name used outside its module, a pub(read) field changed there, or a record with a private or pub(read) field made there (10.1); a secret value leaving, or, as a warning, a key or a password written in the program (8.7). Every message with it, when it happens, and a sample that shows it.
+- [Compiler Messages: secret](https://kavachlang.com/docs/reference/compiler-messages/secret/): The secret code: a private name used outside its module, a pub(read) field changed there, or a record with a private or pub(read) field made there (10.1); a secret value leaving, or, as a warning, a key or a password written in the program (8.7). Every message with it, when it happens, and a sample that shows it.
 - [Compiler Messages: always-fails](https://kavachlang.com/docs/reference/compiler-messages/always-fails/): The always-fails code: a call or index that would always fail, found at compile time (7.7). Every message with it, when it happens, and a sample that shows it.
 - [Compiler Messages: operators](https://kavachlang.com/docs/reference/compiler-messages/operators/): The operators code: an operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice or a built-in name declared again (1.15), a value from a function that gives none, something used where it doesn't go. Every message with it, when it happens, and a sample that shows it.
 - [Compiler Messages: variant](https://kavachlang.com/docs/reference/compiler-messages/variant/): The variant code: an operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice or a built-in name declared again (1.15), a value from a function that gives none, something used where it doesn't go. Every message with it, when it happens, and a sample that shows it.

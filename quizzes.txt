@@ -74,6 +74,24 @@ print(price)
 
    Why: Decimal is exact. A Float rounds in binary, so cents can drift.
 
+### [Data Types: Mixing numbers](https://kavachlang.com/docs/basics/data-types/mixing-numbers/)
+
+1. Multiple choice: Given `const price: Float = 1.5` and `const n = 2`, which line compiles?
+
+   Choices: `print(price * 2)`, `print(price * n)`, `Both`
+
+   Answer: `print(price * 2)`
+
+   Why: The 2 is written in the code, so it fits beside a Float. n is an Int variable, so it needs Float(n).
+
+2. Multiple choice: A loop adds `Decimal` prices to a total. How should the total start?
+
+   Choices: `let total = 0`, `let total: Decimal = 0`, `let total = 0.0`
+
+   Answer: `let total: Decimal = 0`
+
+   Why: With no type written, 0 makes an Int and 0.0 a Float, and neither takes a Decimal later.
+
 ### [If...Else](https://kavachlang.com/docs/basics/if-else/)
 
 1. Type the output: What does this print?
