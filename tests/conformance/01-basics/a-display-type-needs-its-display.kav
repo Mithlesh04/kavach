@@ -1,0 +1,11 @@
+// Rule: A type that says it implements `Display` must have the method `fn display(self) -> String`.
+// Spec: 1.11
+// expect compile error
+
+type Money: Display {     // error: so it needs the method `fn display(self) -> String`
+    cents: Int
+}
+
+fn main() {
+    print(Money(cents: 5))
+}

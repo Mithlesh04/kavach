@@ -108,6 +108,16 @@ impl Checker<'_> {
         self.record = None;
     }
 
+    /// The type of `self` in a record's invariant (spec 7.3).
+    pub(crate) fn invariant_self(&self) -> Option<Ty> {
+        let def = self.record?;
+        let generics = &self.types.get(&def)?.generics;
+        Some(Ty::Adt(
+            def,
+            generics.iter().map(|g| Ty::Param(*g)).collect(),
+        ))
+    }
+
     /// `owner(…)` made without some fields: their defaults run here.
     pub(crate) fn defaults_filled(
         &mut self,

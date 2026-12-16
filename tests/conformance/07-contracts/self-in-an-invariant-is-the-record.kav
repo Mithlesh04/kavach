@@ -1,0 +1,14 @@
+// Rule: `self` in an invariant is the record: a field it doesn't have is a compile error.
+// Spec: 7.3
+// expect compile error
+
+type Basket {
+    items: [String]
+
+    invariant self.items.len() <= 2
+    invariant self.count <= 10      // error: `Basket` has no field `count`
+}
+
+fn main() {
+    print(Basket(items: ["soda"]).items)
+}

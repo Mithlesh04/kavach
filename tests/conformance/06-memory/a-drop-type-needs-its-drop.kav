@@ -1,0 +1,12 @@
+// Rule: A type that says it implements `Drop` must have the method `fn drop(self)`.
+// Spec: 6.1
+// expect compile error
+
+type Guard: Drop {     // error: so it needs the method `fn drop(self)`
+    name: String
+}
+
+fn main() {
+    const guard = Guard(name: "orders")
+    print(guard.name)
+}

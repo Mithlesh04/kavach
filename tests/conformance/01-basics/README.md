@@ -249,6 +249,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.1 | [a-list-of-names-in-braces-may-run-over-lines.kav](a-list-of-names-in-braces-may-run-over-lines.kav) | The names of a pattern in braces may each be on a line of its own, with or without a comma after the last. | runs |
 | 1.5 | [a-name-with-no-capitals-fits-both-styles.kav](a-name-with-no-capitals-fits-both-styles.kav) | A name in a script with no capital letters may name a type, a variant, a function or a variable. | runs |
 | 1.11 | [text-views-and-json-inside-a-collection.kav](text-views-and-json-inside-a-collection.kav) | Inside a collection, a `StrView` prints quoted, as a `String` does, and a `Json` as compact JSON with no quotes of its own. | runs |
+| 1.11 | [a-display-type-needs-its-display.kav](a-display-type-needs-its-display.kav) | A type that says it implements `Display` must have the method `fn display(self) -> String`. | compile error |
 | 1.13 | [a-module-constant-reads-only-constants-above-it.kav](a-module-constant-reads-only-constants-above-it.kav) | A module constant's value can't name a constant written below it, or itself. | compile error |
 | 1.13 | [a-module-constant-cant-hold-a-stream.kav](a-module-constant-cant-hold-a-stream.kav) | A module constant can't hold a stream, which is read once, or a record that holds one. | compile error |
 | 1.14 | [a-tuple-assignment-sets-each-variable-once.kav](a-tuple-assignment-sets-each-variable-once.kav) | A tuple assignment can't name one variable for two places. | compile error |

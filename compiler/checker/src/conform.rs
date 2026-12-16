@@ -9,7 +9,7 @@
 //! `Self` and the interface's type arguments are put in.
 
 use crate::checker::{Checker, FnSig};
-use crate::ty::Ty;
+use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
@@ -55,6 +55,40 @@ impl Checker<'_> {
         self.res.uses.get(&id.span.start).copied()
     }
 
+    /// `type Guard: Drop` has `fn drop(self)` (spec 6.1), and a `Display`
+    /// type `fn display(self) -> String` (1.11).
+    fn keeps_built_in(&mut self, name: &str, methods: &HashMap<String, FnSig>, i: &TypeExpr) {
+        let iface = self.res.builtin_named(i);
+        let (method, ret, want) = match iface {
+            Some("Drop") => ("drop", Ty::Unit, "fn drop(self)"),
+            Some("Display") => (
+                "display",
+                Ty::Prim(Prim::String),
+                "fn display(self) -> String",
+            ),
+            _ => return,
+        };
+        let iface = iface.unwrap_or_default();
+        let message = match methods.get(method) {
+            None => {
+                format!(
+                    "`{name}` says it implements `{}`, so it needs the method `{want}`",
+                    iface
+                )
+            }
+            Some(sig)
+                if !sig.has_self
+                    || !sig.params.is_empty()
+                    || sig.errors.is_some()
+                    || self.inf.resolve(&sig.ret) != ret =>
+            {
+                format!("`{name}.{method}` must be `{want}` for `{}`", iface)
+            }
+            Some(_) => return,
+        };
+        self.error(i.span, Code::TypeMismatch, message);
+    }
+
     /// Checks type `name`, which is `self_ty` and has `methods`, against
     /// each interface in `implements`.
     fn conforms(
@@ -69,6 +103,7 @@ impl Checker<'_> {
             let TypeKind::Named { path, .. } = &i.kind else {
                 continue;
             };
+            self.keeps_built_in(name, &methods, i);
             let Some(iface) = path.segments.last().and_then(|id| self.def_named(id)) else {
                 continue;
             };
