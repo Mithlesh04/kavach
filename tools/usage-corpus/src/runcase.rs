@@ -10,6 +10,7 @@
 //! every case is read here the same way.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 /// What a case expects (the conformance format's `expect` lines).
 #[derive(Default, Debug)]
@@ -78,6 +79,9 @@ pub(super) struct RunCase {
     pub(super) fixtures: Vec<String>,
     /// Files its corpus gives it (`corpus.rs`), which no line marks.
     pub(super) shared: Vec<(String, String)>,
+    /// Its `trace` and hash lines are the runner's (`probe.rs`).
+    pub(super) probe: bool,
+    pub(super) notes: super::probe::Notes,
 }
 
 impl RunCase {
@@ -93,6 +97,27 @@ impl RunCase {
 
     pub(super) fn main_path(&self) -> &str {
         &self.main
+    }
+
+    /// The case's files in a new folder: its other files, then the self.
+    pub(super) fn write(&self, proj: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(proj)?;
+        for (path, text) in self.shared.iter().chain(&self.files) {
+            let at = proj.join(path);
+            if path.ends_with('/') {
+                std::fs::create_dir_all(&at)?;
+                continue;
+            }
+            if let Some(parent) = at.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            std::fs::write(at, text)?;
+        }
+        let main = proj.join(self.main_path());
+        if let Some(parent) = main.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(main, &self.text)
     }
 
     /// The errors and warnings the case's lines are marked with.

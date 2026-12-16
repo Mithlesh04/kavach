@@ -9,9 +9,12 @@
 //! limit ends everything it started.
 
 use std::fs::File;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
+
+/// The most bytes a program may print.
+const MOST_PRINTED: u64 = 256_000_000;
 
 /// What a finished program gave.
 pub(super) struct Ran {
@@ -66,12 +69,18 @@ pub(super) fn run(
         Ok(c) => c,
         Err(e) => return failed(format!("can't start {:?}: {e}", cmd.get_program())),
     };
+    // A program that prints without end is stopped as one that runs
+    // without end is.
+    let printed = || {
+        let size = |p: &Path| std::fs::metadata(p).map_or(0, |m| m.len());
+        size(&out_path).max(size(&err_path))
+    };
     let start = Instant::now();
     let mut timed_out = false;
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break Some(status),
-            Ok(None) if start.elapsed() > limit => {
+            Ok(None) if start.elapsed() > limit || printed() > MOST_PRINTED => {
                 timed_out = true;
                 stop(&mut child);
                 break child.wait().ok();
@@ -89,6 +98,29 @@ pub(super) fn run(
         stderr: read(&err_path),
         code: status.and_then(|s| s.code()),
         timed_out,
+    }
+}
+
+/// Gives a program its temporary folder, and finds the C libraries in
+/// `libs`: for the linker, and for the program it makes.
+pub(super) fn surround(cmd: &mut Command, temp: Option<&Path>, libs: &[PathBuf]) {
+    if let Some(dir) = temp {
+        let _ = std::fs::create_dir_all(dir);
+        for name in ["TMPDIR", "TMP", "TEMP"] {
+            cmd.env(name, dir);
+        }
+    }
+    let names = match std::env::consts::OS {
+        "windows" => ["LIB", "PATH"],
+        "macos" => ["LIBRARY_PATH", "DYLD_LIBRARY_PATH"],
+        _ => ["LIBRARY_PATH", "LD_LIBRARY_PATH"],
+    };
+    for name in names.into_iter().filter(|_| !libs.is_empty()) {
+        let before = std::env::var_os(name).unwrap_or_default();
+        let before = std::env::split_paths(&before).filter(|p| !p.as_os_str().is_empty());
+        if let Ok(paths) = std::env::join_paths(libs.iter().cloned().chain(before)) {
+            cmd.env(name, paths);
+        }
     }
 }
 

@@ -10,6 +10,7 @@
 //! output folder (`output.rs`).
 
 use super::case;
+use super::output::sum;
 use super::runcase::RunCase;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -242,6 +243,44 @@ impl Corpus {
             .collect()
     }
 
+    /// The sum of what the corpus gives every case: its settings, its
+    /// values, its fixtures and the code of the packages it depends on.
+    pub(super) fn sum(&self) -> String {
+        let mut text = format!(
+            "{:?} {:?} {:?} {:?}",
+            self.repo, self.project, self.modules, self.c_libs
+        );
+        for value in &self.values {
+            text.push_str(&format!("{value:?}"));
+        }
+        for path in super::files(&self.root.join("fixtures")) {
+            text.push_str(&super::read(&path));
+        }
+        let mut left: Vec<PathBuf> = self
+            .dependencies
+            .iter()
+            .map(|(_, p, _)| p.clone())
+            .collect();
+        let mut seen = BTreeSet::new();
+        while let Some(dir) = left.pop() {
+            let dir = std::fs::canonicalize(&dir).unwrap_or(dir);
+            if !seen.insert(dir.clone()) {
+                continue;
+            }
+            code(&dir, &mut text);
+            // A package's own packages, by their paths.
+            let settings = case::parse(&super::read(&dir.join("kavach.toml"))).unwrap_or_default();
+            let named = settings.get("dependencies").and_then(Value::as_table);
+            for dependency in named.into_iter().flat_map(Table::values) {
+                left.extend(dependency.get("path").map(|p| dir.join(case::text(p))));
+            }
+        }
+        for (name, _, keys) in &self.dependencies {
+            text.push_str(&format!("{name} {keys}"));
+        }
+        sum(text.as_bytes())
+    }
+
     /// Every file of the corpus that may be a case, in order: not its
     /// fixtures, its modules, nor a package (a folder with a
     /// `kavach.toml`, as test support kept beside the cases).
@@ -310,6 +349,22 @@ impl Corpus {
                 shared.insert("kavach.toml".into(), text);
             }
         }
+        // C runs only in native code (spec 10.7); `kavach test` builds a
+        // test that reaches C itself.
+        if case.list("Needs").iter().any(|n| n == "c") {
+            let mut stages = case.list("Stages");
+            if stages.is_empty() {
+                stages = ["check", "build", "release"].map(str::to_string).to_vec();
+                stages.extend(case.expect.test.map(|_| "test".to_string()));
+            }
+            stages.retain(|s| s != "run");
+            case.headers.insert("Stages".into(), stages.join(", "));
+        }
+        // The second run `same-twice` compares the first with.
+        if case.list("Check").iter().any(|c| c == "same-twice") {
+            case.repeat = case.repeat.max(2);
+        }
+        case.probe = !self.own;
         // A case's own file wins over a shared one.
         shared.retain(|path, _| case.files.iter().all(|(own, _)| own != path));
         case.shared = shared.into_iter().collect();
@@ -334,6 +389,26 @@ impl Corpus {
             }
         }
         out
+    }
+}
+
+/// Adds the code in a package's folder to `text`, a file's sum each: not
+/// what is built in it.
+fn code(dir: &Path, text: &mut String) {
+    let (files, dirs) = super::entries(dir);
+    for name in files {
+        if [".kav", ".toml", ".c", ".h"]
+            .iter()
+            .any(|e| name.ends_with(e))
+        {
+            let bytes = std::fs::read(dir.join(&name)).unwrap_or_default();
+            text.push_str(&format!("{name} {}", sum(&bytes)));
+        }
+    }
+    for name in dirs {
+        if !name.starts_with('.') && !["target", "node_modules"].contains(&name.as_str()) {
+            code(&dir.join(name), text);
+        }
     }
 }
 
@@ -395,4 +470,4 @@ fn categories(format: &str) -> BTreeSet<String> {
 
 #[cfg(test)]
 #[path = "corpus_tests.rs"]
-mod tests;
+pub(crate) mod tests;

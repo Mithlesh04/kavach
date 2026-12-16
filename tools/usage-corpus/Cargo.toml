@@ -10,6 +10,9 @@ publish = false
 [dependencies]
 # Reads the usage tables; the same version kavach-driver uses.
 toml = "0.8"
+# A case's shard and split, from the hash of its ID; the version
+# kavach-driver uses.
+sha2 = "0.10"
 
 [lints]
 workspace = true

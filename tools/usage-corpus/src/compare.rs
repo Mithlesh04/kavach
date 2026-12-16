@@ -16,7 +16,8 @@ pub(super) fn compare(case: &RunCase, ran: &Ran, command: bool) -> Result<(), St
     if ran.timed_out {
         return Err("timed out".into());
     }
-    let got: Vec<&str> = ran.stdout.lines().collect();
+    let lines = ran.stdout.lines();
+    let got: Vec<&str> = lines.filter(|l| !case.leaves_out(l)).collect();
     let unchecked = e.output.is_empty() && (command || e.panic.is_some());
     if !unchecked && got != e.output {
         let tail = if ran.exit() != 0 {
@@ -105,7 +106,7 @@ fn same_kind(a: &Mark, b: &Mark) -> bool {
 }
 
 /// The text of `"key":"…"` in a JSON line, its escapes read.
-fn json_text(line: &str, key: &str) -> Option<String> {
+pub(super) fn json_text(line: &str, key: &str) -> Option<String> {
     let rest = line.split_once(&format!("\"{key}\":\""))?.1;
     let mut out = String::new();
     let mut chars = rest.chars();

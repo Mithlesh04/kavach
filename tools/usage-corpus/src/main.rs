@@ -7,8 +7,10 @@
 //! repository only, not part of the `kavach` command that developers use:
 //! `cargo run -p kavach-usage-corpus -- <command>`. These commands only
 //! read the cases, except `run`, which runs the cases one feature names;
-//! `index` writes the README tables the tool keeps. One line per fact, so answers stay short; `map` gives
-//! JSON, for the docs site.
+//! `index` writes the README tables the tool keeps. One line per fact, so
+//! answers stay short; `map` gives JSON, for the docs site. With `--root
+//! <folder>` it reads another repository's corpus and never writes there
+//! (`corpus.rs`).
 
 /// `println!` that stops quietly when the reader has gone, as when the
 /// output is piped into `head`: the answer was read, so it is no error.
@@ -31,10 +33,12 @@ macro_rules! print {
     }};
 }
 
+mod batch;
 mod case;
 mod check;
 mod compare;
 mod corpus;
+mod count;
 mod covering;
 mod find;
 mod gaps;
@@ -44,9 +48,12 @@ mod layout;
 mod layout_lines;
 mod map;
 mod matrix;
+mod output;
+mod probe;
 mod proc;
 mod run;
 mod runcase;
+mod select;
 mod show;
 mod source;
 mod spec_gaps;
@@ -66,7 +73,7 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach-usage-corpus [--root <folder> [--map FROM=TO]… [--output <folder>]] check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--container-ok] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
+const USAGE: &str = "usage: kavach-usage-corpus [--root <folder> [--map FROM=TO]… [--output <folder>]] check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | count [<id or folder>…] | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--seeds N] [--sample N] [--stages check,…] [--container-ok] [--reference] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
 
 /// `kavach-usage-corpus <command> …`, from inside the Kavach repository,
 /// or with `--root <folder>` for another repository's corpus.
@@ -98,6 +105,10 @@ fn main() -> ExitCode {
         ["find", query @ ..] if !query.is_empty() => find::find(&corpus, &query.join(" ")),
         ["show", id] => show::show(&corpus, id),
         ["run", rest @ ..] => run::run(&corpus, rest),
+        ["count", rest @ ..] => match run::options(rest) {
+            Ok(o) => count::count(&corpus, &o),
+            Err(why) => fail(why),
+        },
         // These read Kavach's own spec, or write into the corpus.
         ["index" | "gaps" | "map", ..] if !corpus.own => fail(format!(
             "{} reads only Kavach's own corpus: not with --root",

@@ -16,7 +16,7 @@ use std::process::ExitCode;
 use toml::{Table, Value};
 
 /// A table's keys that become one header line each, in format.md's order.
-const HEADERS: [(&str, &str); 12] = [
+const HEADERS: [(&str, &str); 16] = [
     ("item", "Item"),
     ("category", "Category"),
     ("about", "About"),
@@ -29,6 +29,10 @@ const HEADERS: [(&str, &str); 12] = [
     ("deprecated", "Deprecated"),
     ("needs", "Needs"),
     ("only", "Only"),
+    ("check", "Check"),
+    ("budget_ms", "Budget-ms"),
+    ("trace", "Trace"),
+    ("ticks", "Ticks"),
 ];
 
 /// How many IDs the answer to a wrong one lists.
@@ -132,7 +136,11 @@ fn block(text: &str, out: &mut Vec<String>) {
 /// One row of a table, as a `.kav` case: headers, then the program.
 pub(super) fn expand(table: &Table, row: &Row) -> String {
     let vars = &row.vars;
-    let get = |key: &str| table.get(key).map(|v| case::fill(&case::text(v), vars));
+    let get = |key: &str| {
+        // A list, as `check` takes one, is one header: its words.
+        let words = case::texts(Some(table.get(key)?)).join(", ");
+        Some(case::fill(&words, vars))
+    };
     let all = |key: &str| -> Vec<String> {
         let found = case::texts(table.get(key));
         found.iter().map(|t| case::fill(t, vars)).collect()

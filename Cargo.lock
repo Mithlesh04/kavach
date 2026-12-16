@@ -2405,6 +2405,7 @@ version = "1.0.2"
 name = "kavach-usage-corpus"
 version = "1.0.2"
 dependencies = [
+ "sha2",
  "toml",
 ]
 

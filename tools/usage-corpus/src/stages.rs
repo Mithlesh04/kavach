@@ -27,6 +27,13 @@ pub(super) struct Ctx {
     pub(super) release: bool,
     /// `--layouts`: each positive case's layout variants run too.
     pub(super) layouts: bool,
+    /// `--stages`: only these, of the stages each case runs in.
+    pub(super) only: Vec<String>,
+    /// Where `kavach` puts its temporary files, for a corpus outside this
+    /// repository; its programs get their case's own folder.
+    pub(super) temp: Option<PathBuf>,
+    /// The folders of the C libraries `Needs: c` asks for.
+    pub(super) c_libs: Vec<PathBuf>,
 }
 
 /// One stage's result.
@@ -56,7 +63,8 @@ pub(super) fn run_case(
         return Err(format!("needs {needs}: runs only with --container-ok"));
     }
     let (proj, io) = (dir.join("case"), dir.join("io"));
-    write_case(case, &proj).map_err(|e| format!("can't write the case: {e}"))?;
+    case.write(&proj)
+        .map_err(|e| format!("can't write the case: {e}"))?;
     std::fs::create_dir_all(&io).map_err(|e| e.to_string())?;
     let mut run = Runner {
         ctx,
@@ -68,7 +76,8 @@ pub(super) fn run_case(
         return Ok(vec![("command".into(), run.commands())]);
     }
     let named = case.list("Stages");
-    let wanted = |s: &str| named.is_empty() || named.iter().any(|n| n == s);
+    let asked = |list: &[String], s: &str| list.is_empty() || list.iter().any(|n| n == s);
+    let wanted = |s: &str| asked(&named, s) && asked(&ctx.only, s);
     let engine = |e: &str| {
         !only.iter().any(|w| w == "interp" || w == "native") || only.iter().any(|w| w == e)
     };
@@ -135,27 +144,6 @@ fn limits_lines(case: &RunCase) -> bool {
     (case.files.iter()).any(|(path, text)| path == "kavach.toml" && text.contains("limits"))
 }
 
-/// The case's files in a new folder: its other files, then the case.
-fn write_case(case: &RunCase, proj: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(proj)?;
-    for (path, text) in case.shared.iter().chain(&case.files) {
-        let at = proj.join(path);
-        if path.ends_with('/') {
-            std::fs::create_dir_all(&at)?;
-            continue;
-        }
-        if let Some(parent) = at.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::write(at, text)?;
-    }
-    let main = proj.join(case.main_path());
-    if let Some(parent) = main.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(main, &case.text)
-}
-
 struct Runner<'a> {
     ctx: &'a Ctx,
     case: &'a RunCase,
@@ -193,7 +181,16 @@ impl Runner<'_> {
         if let Some(n) = cores {
             cmd.env("KAVACH_CORES", n);
         }
-        proc::run(cmd, self.proj, self.io, stdin, self.ctx.timeout * limit)
+        let temp = match program == self.ctx.kavach {
+            true => self.ctx.temp.clone(),
+            false => self.ctx.temp.as_ref().map(|_| self.io.join("tmp")),
+        };
+        proc::surround(&mut cmd, temp.as_deref(), &self.ctx.c_libs);
+        let start = std::time::Instant::now();
+        let ran = proc::run(cmd, self.proj, self.io, stdin, self.ctx.timeout * limit);
+        let took = start.elapsed();
+        (self.case).note(program, &self.ctx.kavach, args, (&ran, took));
+        ran
     }
 
     fn kavach(&self, args: &[&str], limit: u32) -> Ran {

@@ -22,12 +22,18 @@
 //! engine's stages to fail (`known.rs`).
 //! `--layouts` also runs each positive case's layout variants
 //! (`layout.rs`), each a stage `layout~<variant>`: per feature, never
-//! across the corpus.
+//! across the corpus. `--stages check,run` keeps only those stages, and
+//! `--seeds 10` only the first 10 numbers of each range axis.
+//!
+//! With `--root` the cases are another repository's and the output goes
+//! where its settings say (`batch.rs`): `--sample N` takes N cases spread
+//! over its files, and `--reference` says this is the machine its
+//! `budget_ms` are written for.
 
 use super::corpus::Corpus;
 use super::known::{self, Outcome};
 use super::runcase::RunCase;
-use super::source::CaseFile;
+use super::select::select;
 use super::stages::{self, Ctx, Stage};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -37,7 +43,7 @@ use std::time::Duration;
 
 /// What a case came to.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Status {
+pub(super) enum Status {
     Fail,
     Stale,
     Known,
@@ -45,8 +51,17 @@ enum Status {
     Pass,
 }
 
+/// Every status, in the order the counts are shown.
+pub(super) const STATUSES: [Status; 5] = [
+    Status::Pass,
+    Status::Fail,
+    Status::Stale,
+    Status::Known,
+    Status::Skipped,
+];
+
 impl Status {
-    fn word(self) -> &'static str {
+    pub(super) fn word(self) -> &'static str {
         match self {
             Status::Pass => "PASS",
             Status::Fail => "FAIL",
@@ -57,22 +72,28 @@ impl Status {
     }
 }
 
-struct Done {
-    id: String,
+pub(super) struct Done {
+    pub(super) id: String,
     file: String,
-    status: Status,
+    pub(super) status: Status,
     stages: Vec<(String, Stage)>,
-    reason: String,
+    pub(super) reason: String,
 }
 
 #[derive(Default)]
-struct Options {
-    specs: Vec<String>,
-    finds: Vec<String>,
-    ids: Vec<String>,
-    container_ok: bool,
-    layouts: bool,
-    keep: bool,
+pub(super) struct Options {
+    pub(super) specs: Vec<String>,
+    pub(super) finds: Vec<String>,
+    pub(super) ids: Vec<String>,
+    pub(super) container_ok: bool,
+    pub(super) layouts: bool,
+    pub(super) keep: bool,
+    /// At most this many numbers of each range axis.
+    pub(super) seeds: Option<usize>,
+    /// At most this many cases, spread over the files.
+    pub(super) sample: Option<usize>,
+    stages: Vec<String>,
+    pub(super) reference: bool,
     jobs: Option<usize>,
     timeout: Option<u64>,
     kavach: Option<PathBuf>,
@@ -80,7 +101,15 @@ struct Options {
     work: Option<PathBuf>,
 }
 
-fn options(args: &[&str]) -> Result<Options, String> {
+impl Options {
+    pub(super) fn jobs(&self) -> usize {
+        let cores = || std::thread::available_parallelism().map_or(4, |n| n.get());
+        self.jobs.unwrap_or_else(cores).max(1)
+    }
+}
+
+/// Reads the options of `run`, `count` and `export`.
+pub(super) fn options(args: &[&str]) -> Result<Options, String> {
     let mut o = Options::default();
     let mut it = args.iter();
     while let Some(&arg) = it.next() {
@@ -97,6 +126,12 @@ fn options(args: &[&str]) -> Result<Options, String> {
             "--container-ok" => o.container_ok = true,
             "--layouts" => o.layouts = true,
             "--keep" => o.keep = true,
+            "--reference" => o.reference = true,
+            "--seeds" => o.seeds = Some(value()?.parse().map_err(|_| "--seeds takes a number")?),
+            "--sample" => o.sample = Some(value()?.parse().map_err(|_| "--sample takes a number")?),
+            "--stages" => o
+                .stages
+                .extend(value()?.split(',').map(|s| s.trim().to_string())),
             "--jobs" => o.jobs = Some(value()?.parse().map_err(|_| "--jobs takes a number")?),
             "--timeout" => {
                 o.timeout = Some(value()?.parse().map_err(|_| "--timeout takes seconds")?)
@@ -111,8 +146,8 @@ fn options(args: &[&str]) -> Result<Options, String> {
         }
     }
     o.specs.retain(|s| !s.is_empty());
-    if o.specs.is_empty() && o.finds.is_empty() && o.ids.is_empty() {
-        return Err("name what to run: --spec, --find or a case ID or folder (never the whole corpus at once)".into());
+    if let Some(wrong) = o.stages.iter().find(|s| !stages::ALL.contains(&s.as_str())) {
+        return Err(format!("no stage `{wrong}`: {}", stages::ALL.join(", ")));
     }
     Ok(o)
 }
@@ -125,6 +160,10 @@ pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if let Err(why) = fits(corpus, &o) {
+        eprintln!("error: {why}");
+        return ExitCode::from(2);
+    }
     let kavach = o.kavach.clone().unwrap_or_else(|| {
         let here = std::env::current_exe().unwrap_or_default();
         here.with_file_name("kavach")
@@ -138,13 +177,6 @@ pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
         return ExitCode::from(2);
     }
     let kavach = std::fs::canonicalize(&kavach).unwrap_or(kavach);
-    let picked: Vec<RunCase> = CaseFile::all(corpus)
-        .flat_map(|file| {
-            let cases = (0..file.len(usize::MAX)).map(|n| file.get(corpus, n));
-            cases.filter(|c| picks(&o, c)).collect::<Vec<_>>()
-        })
-        .collect();
-    eprintln!("{} cases picked", picked.len());
     let release = std::process::Command::new(&kavach)
         .args(["build", "--help"])
         .output()
@@ -157,13 +189,21 @@ pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
         container_ok: o.container_ok,
         release,
         layouts: o.layouts,
+        only: o.stages.clone(),
+        temp: None,
+        c_libs: corpus.c_libs.clone(),
     };
+    if !corpus.own {
+        return super::batch::run(corpus, &o, ctx);
+    }
+    let picked: Vec<RunCase> = (select(corpus, &o).iter())
+        .flat_map(|p| (0..p.len()).map(|k| p.file.get(corpus, p.at(k))))
+        .collect();
+    eprintln!("{} cases picked", picked.len());
     let work = o.work.clone().unwrap_or_else(|| {
         std::env::temp_dir().join(format!("kavach-usage-{}", std::process::id()))
     });
-    let jobs = o
-        .jobs
-        .unwrap_or_else(|| std::thread::available_parallelism().map_or(4, |n| n.get()));
+    let jobs = o.jobs();
     let out = o
         .out
         .clone()
@@ -173,7 +213,7 @@ pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
     let log = std::fs::File::create(out.join("progress.txt"))
         .ok()
         .map(Mutex::new);
-    let results = run_all(&ctx, &picked, &work, jobs.max(1), log.as_ref());
+    let results = run_all(&ctx, &picked, &work, jobs, log.as_ref());
     if !o.keep {
         let _ = std::fs::remove_dir_all(&work);
     }
@@ -182,22 +222,6 @@ pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
         .clone()
         .unwrap_or_else(|| corpus.repo.join("target").join("usage"));
     report(&o, &ctx, &results, &out)
-}
-
-fn picks(o: &Options, c: &RunCase) -> bool {
-    let specs = c.get("Spec").split(',').map(str::trim).collect::<Vec<_>>();
-    let by_spec = (o.specs.iter()).any(|want| {
-        specs
-            .iter()
-            .any(|s| s == want || s.starts_with(&format!("{want}.")))
-    });
-    let by_item = (o.finds.iter()).any(|item| {
-        super::find::listed(c.get("Item"), item) || super::find::listed(c.get("Uses"), item)
-    });
-    let by_id = (o.ids.iter()).any(|id| {
-        c.id == *id || c.id.starts_with(&format!("{id}/")) || c.id.starts_with(&format!("{id}#"))
-    });
-    by_spec || by_item || by_id
 }
 
 /// Every case, `jobs` at a time, each in a folder of its own.
@@ -224,7 +248,7 @@ fn run_all(
                     let Some(case) = cases.get(n) else { break };
                     let dir = work.join(n.to_string());
                     note(format!("start {}\n", case.id));
-                    let result = one(ctx, case, &dir);
+                    let result = one(ctx, false, case, &dir);
                     note(format!(
                         "{} {}  {}\n",
                         result.status.word(),
@@ -246,7 +270,8 @@ fn run_all(
     all
 }
 
-fn one(ctx: &Ctx, case: &RunCase, dir: &Path) -> Done {
+/// Runs one case in the folder `dir`.
+pub(super) fn one(ctx: &Ctx, reference: bool, case: &RunCase, dir: &Path) -> Done {
     let mark = known::Mark::parse(case.get("Known-bug"));
     let mut done = Done {
         id: case.id.clone(),
@@ -255,9 +280,14 @@ fn one(ctx: &Ctx, case: &RunCase, dir: &Path) -> Done {
         stages: Vec::new(),
         reason: String::new(),
     };
+    if let Some(why) = left_out(ctx, case) {
+        done.reason = why;
+        return done;
+    }
     match stages::run_case(ctx, case, dir) {
         Err(why) => done.reason = why,
-        Ok(stages) => {
+        Ok(mut stages) => {
+            stages.extend(super::probe::checks(case, reference));
             (done.status, done.reason) = match known::judge(&stages, mark.as_ref()) {
                 Outcome::Pass => (Status::Pass, String::new()),
                 Outcome::Fail(why) => (Status::Fail, why),
@@ -269,6 +299,33 @@ fn one(ctx: &Ctx, case: &RunCase, dir: &Path) -> Done {
         }
     }
     done
+}
+
+/// Why a case doesn't run at all with these options.
+fn left_out(ctx: &Ctx, case: &RunCase) -> Option<String> {
+    if !case.commands.is_empty() && !ctx.only.is_empty() {
+        return Some("runs commands, not stages".into());
+    }
+    let links = ctx.only.is_empty() || ctx.only.iter().any(|s| s != "check" && s != "fmt");
+    let c = case.list("Needs").iter().any(|n| n == "c");
+    (c && links && ctx.c_libs.is_empty())
+        .then(|| "needs c: corpus.toml gives no [c] libs".to_string())
+}
+
+/// A run must name what it runs, and only a corpus outside this
+/// repository has an output folder and a reference machine.
+fn fits(corpus: &Corpus, o: &Options) -> Result<(), String> {
+    let named = !(o.specs.is_empty() && o.finds.is_empty() && o.ids.is_empty());
+    if !named && (corpus.own || o.sample.is_none()) {
+        return Err("name what to run: --spec, --find or a case ID or folder (never the whole corpus at once)".into());
+    }
+    if corpus.own && (o.sample.is_some() || o.reference) {
+        return Err("--sample and --reference go with --root <folder>".into());
+    }
+    if !corpus.own && (o.out.is_some() || o.work.is_some()) {
+        return Err("--out and --work are for this repository's corpus: with --root, --output <folder> is where a run writes".into());
+    }
+    Ok(())
 }
 
 fn skips(stages: &[(String, Stage)]) -> String {
@@ -285,18 +342,34 @@ fn skips(stages: &[(String, Stage)]) -> String {
     }
 }
 
+/// A case's result as a JSON object, with more fields at its end.
+pub(super) fn row(d: &Done, more: &str) -> String {
+    let quote = super::map::quote;
+    let stages: Vec<String> = (d.stages.iter())
+        .map(|(name, s)| {
+            let word = match s {
+                Stage::Pass => "pass",
+                Stage::Fail(_) => "fail",
+                Stage::Skip(_) => "skip",
+            };
+            format!("{}: \"{word}\"", quote(name))
+        })
+        .collect();
+    format!(
+        "{{\"id\": {}, \"file\": {}, \"status\": \"{}\", \"stages\": {{{}}}, \"reason\": {}{more}}}",
+        quote(&d.id),
+        quote(&d.file),
+        d.status.word(),
+        stages.join(", "),
+        quote(&d.reason)
+    )
+}
+
 /// The readable report on standard output and in `report.txt`, and
 /// `run.json`.
 fn report(o: &Options, ctx: &Ctx, results: &[Done], out: &Path) -> ExitCode {
     let count = |s: Status| results.iter().filter(|d| d.status == s).count();
-    let statuses = [
-        Status::Pass,
-        Status::Fail,
-        Status::Stale,
-        Status::Known,
-        Status::Skipped,
-    ];
-    let counts: Vec<String> = statuses
+    let counts: Vec<String> = STATUSES
         .iter()
         .map(|s| format!("{} {}", count(*s), s.word()))
         .collect();
@@ -322,7 +395,7 @@ fn report(o: &Options, ctx: &Ctx, results: &[Done], out: &Path) -> ExitCode {
         "  \"kavach\": {},\n  \"spec\": {},\n  \"find\": {},\n  \"ids\": {},\n  \"container_ok\": {},\n  \"release\": {},\n",
         quote(&kavach), selection[0], selection[1], selection[2], o.container_ok, ctx.release
     ));
-    let counts: Vec<String> = statuses
+    let counts: Vec<String> = STATUSES
         .iter()
         .map(|s| format!("{}: {}", quote(s.word()), count(*s)))
         .collect();
@@ -331,24 +404,8 @@ fn report(o: &Options, ctx: &Ctx, results: &[Done], out: &Path) -> ExitCode {
         results.len(),
         counts.join(", ")
     ));
-    let lines: Vec<String> = sorted
-        .iter()
-        .map(|d| {
-            let stages: Vec<String> = (d.stages.iter())
-                .map(|(name, s)| {
-                    let word = match s {
-                        Stage::Pass => "pass",
-                        Stage::Fail(_) => "fail",
-                        Stage::Skip(_) => "skip",
-                    };
-                    format!("{}: \"{word}\"", quote(name))
-                })
-                .collect();
-            format!(
-                "    {{\"id\": {}, \"file\": {}, \"status\": \"{}\", \"stages\": {{{}}}, \"reason\": {}}}",
-                quote(&d.id), quote(&d.file), d.status.word(), stages.join(", "), quote(&d.reason)
-            )
-        })
+    let lines: Vec<String> = (sorted.iter())
+        .map(|d| format!("    {}", row(d, "")))
         .collect();
     json.push_str(&lines.join(",\n"));
     json.push_str("\n  ]\n}\n");
@@ -370,8 +427,25 @@ fn report(o: &Options, ctx: &Ctx, results: &[Done], out: &Path) -> ExitCode {
 mod tests {
     #[test]
     fn a_run_must_name_what_it_runs() {
-        assert!(super::options(&[]).is_err());
-        assert!(super::options(&["--container-ok"]).is_err());
+        let own = super::Corpus::own(std::path::PathBuf::new());
+        let other = super::Corpus::default();
+        let fits = |corpus, args: &[&str]| {
+            super::options(args)
+                .and_then(|o| super::fits(corpus, &o))
+                .is_ok()
+        };
+        for (args, here, there) in [
+            (vec![], false, false),
+            (vec!["--container-ok"], false, false),
+            (vec!["int/abs"], true, true),
+            (vec!["--sample", "200"], false, true),
+            (vec!["int/abs", "--out", "x"], true, false),
+            (vec!["int/abs", "--reference"], false, true),
+            (vec!["int/abs", "--stages", "check,bulid"], false, false),
+        ] {
+            assert_eq!(fits(&own, &args), here, "{args:?}");
+            assert_eq!(fits(&other, &args), there, "{args:?}");
+        }
         let o =
             super::options(&["--spec", "9.10, 14.11", "--find", "decimal", "int/abs/"]).unwrap();
         assert_eq!(o.specs, ["9.10", "14.11"]);

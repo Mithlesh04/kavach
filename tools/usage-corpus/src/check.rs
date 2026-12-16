@@ -225,7 +225,12 @@ fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
         let run = table.get("run").and_then(Value::as_table);
         names.extend(run.into_iter().flat_map(|r| r.keys().cloned()));
     }
-    let mut texts: Vec<String> = ["template", "about", "item"]
+    for name in case::texts(table.get("check")) {
+        if !super::probe::CHECKS.contains(&name.as_str()) {
+            out.push(format!("unknown check `{name}`"));
+        }
+    }
+    let mut texts: Vec<String> = ["template", "about", "item", "budget_ms", "trace", "ticks"]
         .iter()
         .map(|k| table.get(*k).map(case::text).unwrap_or_default())
         .collect();
