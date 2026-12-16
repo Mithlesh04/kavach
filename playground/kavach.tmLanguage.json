@@ -277,7 +277,7 @@
         },
         {
           "comment": "`within` after a spawned call on the same line is the task's time limit (spec 9.6), colored as `spawn` is; what lies between is colored as usual (no string in it, so a `within` in a text isn't taken)",
-          "match": "\\b(spawn)\\b(?:\\s+(thread|cores|process)\\b(?=\\s*[A-Za-z_{]))?([^\\n\"]*?)\\b(within)\\b(?!\\s*(:|=(?!=)))",
+          "match": "\\b(spawn)\\b(?:\\s+(thread|cores|process)\\b(?=\\s*[A-Za-z_{]))?([^\\n\"]*?)\\b(within)\\b(?=\\s+[\\p{L}\\p{N}_(])(?!\\s+(?:and|or|is|catch)\\b)",
           "captures": {
             "1": { "name": "keyword.other.kavach" },
             "2": { "name": "keyword.other.kavach" },
@@ -287,7 +287,7 @@
         },
         {
           "comment": "`} within 5.seconds`: a spawned block's time limit (spec 9.6)",
-          "match": "(?<=\\})\\s*(within)\\b(?!\\s*(:|=(?!=)))",
+          "match": "(?<=\\})\\s*(within)\\b(?=\\s+[\\p{L}\\p{N}_(])(?!\\s+(?:and|or|is|catch)\\b)",
           "captures": {
             "1": { "name": "keyword.other.kavach" }
           }
@@ -295,7 +295,7 @@
         {
           "comment": "`within` and `uses` inside a clause or signature (`within`: an approval's deadline, decision 0072); not after a dot, and not a name given a value (`within: 3`); `by` is with `approve` in #clause-lines, `per` with its unit above",
           "name": "keyword.other.agent.kavach",
-          "match": "(?<!\\.)\\b(within|uses)\\b(?!\\s*(:|=(?!=)))"
+          "match": "(?<!\\.)\\buses\\b(?!\\s*(:|=(?!=)))|(?<=[\\p{L}\\p{N}_)\\]\"]\\s)\\bwithin\\b(?=\\s+[\\p{L}\\p{N}_(])(?!\\s+(?:and|or|is|catch)\\b)"
         },
         {
           "comment": "`const` is a declaration keyword, scoped as TypeScript's `const` is, so themes color both alike (owner, 2026-11-03)",

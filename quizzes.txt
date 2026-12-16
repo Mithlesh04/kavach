@@ -130,7 +130,7 @@ for fruit in ["mango", "fig"] {
 ```kavach
 let fuel = 3
 while fuel > 0 {
-    print("burn {fuel}")
+    print(`burn {fuel}`)
     fuel -= 1
 }
 print("empty")
@@ -205,6 +205,16 @@ print(add(2, 3))
    Answer: `It is cancelled: tasks never outlive the function that started them`
 
    Why: A task belongs to the function that spawned it and is cancelled when that function returns (spec 9.2).
+
+### [HTTP: Redirects and retries](https://kavachlang.com/docs/networks/http/redirects-and-retries/)
+
+1. Multiple choice: You send a `POST` with a body, and the server answers `302`. What does the client send next?
+
+   Choices: `A GET with no body, to the new address`, `The same POST with its body`, `Nothing: you get the 302`
+
+   Answer: `A GET with no body, to the new address`
+
+   Why: After a 301, 302 or 303 a POST becomes a GET with no body, as in a browser. A 307 or 308 keeps the method and the body.
 
 ## Part 9: Concurrency
 
