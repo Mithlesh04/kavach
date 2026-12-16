@@ -353,6 +353,7 @@ impl<'a> Lowerer<'a> {
                     value = self.mark_given(value, index, line);
                 }
                 self.note_type_at(e.span);
+                let value = self.base_first(value);
                 return self.with_invariants(value);
             }
             ExprKind::List(items) => {

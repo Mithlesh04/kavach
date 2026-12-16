@@ -44,6 +44,17 @@ fn from_end(key: &ast::Expr) -> &ast::Expr {
     }
 }
 
+/// The record that the fields in `e` are set on.
+fn changed_base(e: &mut ir::Expr) -> &mut ir::Expr {
+    if !matches!(e.kind, K::SetField(..)) {
+        return e;
+    }
+    let K::SetField(inner, ..) = &mut e.kind else {
+        unreachable!("just checked");
+    };
+    changed_base(inner)
+}
+
 /// The variables working out `e` sets: a call given one as `inout` does.
 pub(crate) fn sets(e: &ir::Expr) -> Vec<Local> {
     let mut set = Vec::new();
@@ -188,6 +199,31 @@ impl<'a> Lowerer<'a> {
             !key.is_plain()
                 || others && any_expr(worked_out, &mut |x| matches!(x.kind, K::Local(_)))
         })
+    }
+
+    /// `p with { x: moved(p) }`: the old `p`, when a field's value changes
+    /// it, kept before the values are worked out.
+    pub(crate) fn base_first(&mut self, mut value: ir::Expr) -> ir::Expr {
+        let mut set = Vec::new();
+        let mut at = &value;
+        while let K::SetField(inner, _, field) = &at.kind {
+            set.extend(sets(field));
+            at = inner;
+        }
+        if !reads(at, &set) {
+            return value;
+        }
+        let base = changed_base(&mut value);
+        let (ty, line) = (base.ty, base.line);
+        let local = self.new_local(ty);
+        let read = self.local_expr(local, line);
+        let stmts = vec![Stmt::Let(local, std::mem::replace(base, read))];
+        let (ty, line) = (value.ty, value.line);
+        let kind = K::Block(Block {
+            stmts,
+            value: Some(Box::new(value)),
+        });
+        ir::Expr { kind, ty, line }
     }
 
     /// `xs.push(next(xs))`: the op `changed` on a place, with its other

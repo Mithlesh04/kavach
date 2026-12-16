@@ -27,11 +27,11 @@ type Fast: Meter {
 
 fn main() {
     let n = 1
-    print([1, 2].map(_ => put(n, 5)), n)
+    print([1, 2].map(_ => put(n, 5)), n)            // warning: `n` is a copy inside this lambda
     const fast = Fast(k: 4)
-    print([1, 2].map(i => fast.read(n) + i), n)
+    print([1, 2].map(i => fast.read(n) + i), n)     // warning: `n` is a copy inside this lambda
     const meter: Meter = Fast(k: 6)
-    print([1, 2].map(i => meter.read(n) + i), n)
+    print([1, 2].map(i => meter.read(n) + i), n)    // warning: `n` is a copy inside this lambda
     const metered = [Fast(k: 3), Fast(k: 3)]
     print(metered.map(.read(n)), n)
 }

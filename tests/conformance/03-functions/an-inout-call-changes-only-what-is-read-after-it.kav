@@ -13,6 +13,7 @@
 // expect output: P(x: 12, y: 1, xs: []) P(x: 5, y: 1, xs: [3])
 // expect output: [8, 9, 1] P(x: 4, y: 0, xs: [3, 1]) [[1, 9], [2]]
 // expect output: [1, 2, 4, 4] [2, 8, 3] 3
+// expect output: P(x: 1, y: 0, xs: []) P(x: 2, y: 9, xs: [])
 
 type P {
     x: Int
@@ -110,4 +111,10 @@ fn main() {
     let from = 0
     part[from:from + 2] = [bump(from), 8]
     print(es, part, last)
+    let w = P(x: 2, y: 0, xs: [])
+    w = w with { x: moved(w) }       // the `w` before `moved`
+    const z = P(x: 2, y: 1, xs: [])
+    let u = z
+    const changed = u with { y: moved(u) + 8 }
+    print(w, changed)
 }

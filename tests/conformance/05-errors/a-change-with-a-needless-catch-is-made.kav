@@ -5,7 +5,7 @@
 // expect output: {"tea": 2} [5, 6]
 
 fn put(inout xs: [Int]) ! Error {
-    try xs.insert(0, 0)
+    try xs.insert(0, 0)                  // warning: `try` does nothing here
     if xs.len() > 9 { fail "too many" }
 }
 
@@ -15,14 +15,14 @@ type Shelf {
 
 fn main() {
     let xs: [Int]<max: 3> = [1]
-    xs.push(3) catch e => print(e)
+    xs.push(3) catch e => print(e)       // warning: `catch` does nothing here
     let ys = [1]
     put(ys) catch e => print(e)
     print(xs, ys)
     let stock: {String: Int} = {"tea": 2, "soda": 1}
-    stock.remove("soda") catch _ => {}
+    stock.remove("soda") catch _ => {}   // warning: `catch` does nothing here
     let shelf = Shelf(items: [5])
-    shelf.items.push(6) catch e => {
+    shelf.items.push(6) catch e => {     // warning: `catch` does nothing here
         print(e)
     }
     print(stock, shelf.items)
