@@ -18,11 +18,11 @@ fn can_hold(t: &Ty) -> bool {
     match t {
         Ty::Prim(p) => {
             p.is_int()
+                || p.is_decimal()
                 || matches!(
                     p,
                     Prim::Float
                         | Prim::Float32
-                        | Prim::Decimal
                         | Prim::BigInt
                         | Prim::Bool
                         | Prim::Char

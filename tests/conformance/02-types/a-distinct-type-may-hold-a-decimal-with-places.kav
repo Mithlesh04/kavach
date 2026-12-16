@@ -1,0 +1,10 @@
+// Rule: A distinct type may hold any built-in number, a `Decimal<digits: …, places: …>` too.
+// Spec: 2.21, 2.1
+// expect output: 19.99 19.99 true true
+
+type Price = distinct Decimal<digits: 5, places: 2>
+
+fn main() {
+    const low = Price(19.99)
+    print(low, low.value, low < Price(20.00), low == Price(19.99))
+}
