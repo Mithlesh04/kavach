@@ -160,6 +160,9 @@ impl Checker<'_> {
                     types.push(self.branch(&arm.body, expected, want_value));
                 }
                 self.check_coverage(arms, &read, e.span);
+                if want_value && expected.is_none() {
+                    self.check_arm_ends(arms, &mut types);
+                }
             }
             ExprKind::Select(arms) => {
                 self.select_arms(arms, e.span, expected, want_value, &mut types)

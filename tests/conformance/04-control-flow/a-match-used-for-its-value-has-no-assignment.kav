@@ -10,6 +10,21 @@ fn name_of(n: Int) -> String {
     }
 }
 
+fn kept(n: Int) -> Int {
+    let last = 0
+    const size = match n {
+        1 => 10
+        _ => last = n           // error: expected `Int`, but this returns nothing
+    }
+    print(match n {
+        1 => {                  // error: expected `String`, but this returns nothing
+            last = n
+        }
+        _ => "more"
+    })
+    size + last
+}
+
 fn main() {
     const limit = 3
     match limit {

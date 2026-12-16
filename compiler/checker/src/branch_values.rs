@@ -73,6 +73,32 @@ impl Checker<'_> {
         );
     }
 
+    /// In a `match` whose value is used and whose arms gave `types`, an
+    /// arm that ends with an assignment gives no value (spec 4.3). Told at
+    /// the arm when another gives one, as where the value's type is known.
+    pub(crate) fn check_arm_ends(&mut self, arms: &[MatchArm], types: &mut [Ty]) {
+        let given = types.iter().find(|t| match self.inf.shallow(t) {
+            Ty::Unit | Ty::Never | Ty::Error => false,
+            Ty::Var(v) => self.inf.kind(v) != crate::infer::VarKind::Any,
+            _ => true,
+        });
+        let Some(given) = given.cloned() else {
+            return;
+        };
+        for (arm, t) in arms.iter().zip(types) {
+            let ExprKind::Block(b) = &arm.body.kind else {
+                continue;
+            };
+            let last = b.stmts.last().map(|s| &s.kind);
+            if matches!(last, Some(StmtKind::Assign { .. }))
+                && matches!(self.inf.shallow(t), Ty::Unit)
+            {
+                self.mismatch(&arm.body, &given, &Ty::Unit);
+                *t = Ty::Never;
+            }
+        }
+    }
+
     /// `result` made optional, when branch type `t` is `none`'s; `None`
     /// when not.
     pub(crate) fn with_none(&mut self, result: &Ty, t: &Ty) -> Option<Ty> {
