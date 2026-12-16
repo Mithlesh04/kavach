@@ -279,9 +279,12 @@ impl<'a> Interp<'a> {
         let value = match found {
             Some(v) => v,
             None if place.last_key().is_some() && self.keyed_by_dict(target) => Value::None,
-            // Not there: as the place is read when written alone, with
-            // its panic (a list's item out of range).
-            None => self.eval(target)?,
+            // Not there: a list's item out of range, its key not worked
+            // out again; or as the place is read when written alone.
+            None => match self.past_a_list(place) {
+                Some(why) => return Err(self.panic(why, target.span)),
+                None => self.eval(target)?,
+            },
         };
         if let (Value::None, Some(key)) = (&value, place.last_key())
             && self.keyed_by_dict(target)
@@ -290,6 +293,20 @@ impl<'a> Interp<'a> {
             return Err(self.panic(format!("the dict has no key `{key}`"), target.span));
         }
         Ok(value)
+    }
+
+    /// Why `place` isn't there, when a key in it is past its list.
+    fn past_a_list(&mut self, place: &Place<'a>) -> Option<String> {
+        let slot = self.frame().vars.get(&place.def?)?;
+        (place.steps.iter().enumerate()).find_map(|(k, step)| {
+            let (Step::Index(Value::Int(i, _)), Some(Value::List(items))) =
+                (step, get(slot, &place.steps[..k]))
+            else {
+                return None;
+            };
+            let there = usize::try_from(*i).is_ok_and(|i| i < items.len());
+            (!there).then(|| kavach_runtime_core::list_index_panic(*i, items.len()))
+        })
     }
 
     /// Takes the value out of a place, leaving it empty while the value
