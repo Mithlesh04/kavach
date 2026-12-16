@@ -21,6 +21,7 @@ The compiler knows exactly what every name refers to. Questions get exact answer
 
 ```
 kavach query callers orders.total_paid      # who calls it
+kavach query callers Order.total            # a method: each call the compiler knows is of it
 kavach query uses Payments                  # every function that can touch Payments
 kavach query fails BankError                # every function that can fail with it
 kavach query type Order                     # fields, variants, methods, invariants

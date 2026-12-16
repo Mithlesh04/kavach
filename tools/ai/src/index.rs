@@ -54,8 +54,10 @@ pub struct Decl {
 /// One use of a declared name in the program's own code.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Ref {
-    /// The name, and the module that declares it.
+    /// The name, the type a method belongs to, and the module that
+    /// declares it.
     pub name: String,
+    pub owner: Option<String>,
     pub module: String,
     pub file: String,
     pub line: usize,
@@ -65,30 +67,38 @@ pub struct Ref {
     pub text: String,
 }
 
+/// `Order.total` for a method, `refund` for the rest.
+fn short_name(owner: Option<&String>, name: &str) -> String {
+    match owner {
+        Some(owner) => format!("{owner}.{name}"),
+        None => name.to_string(),
+    }
+}
+
+/// Whether `asked` is `short`, with or without its module before it.
+fn is_named(asked: &str, module: &str, short: &str) -> bool {
+    asked == short
+        || (asked.strip_prefix(module)).and_then(|rest| rest.strip_prefix('.')) == Some(short)
+}
+
 impl Decl {
     /// `Order.total` for a method, `refund` for the rest.
     pub fn short_name(&self) -> String {
-        match &self.owner {
-            Some(owner) => format!("{owner}.{}", self.name),
-            None => self.name.clone(),
-        }
+        short_name(self.owner.as_ref(), &self.name)
     }
 
     /// Whether `name` names it, with or without its module (spec 13.9):
     /// `refund`, `orders.refund`, `Order.total`, `orders.Order.total`.
     pub fn is_named(&self, name: &str) -> bool {
-        let short = self.short_name();
-        name == short
-            || name
-                .strip_prefix(self.module.as_str())
-                .and_then(|rest| rest.strip_prefix('.'))
-                == Some(short.as_str())
+        is_named(name, &self.module, &self.short_name())
     }
 }
 
 impl Ref {
+    /// As `Decl::is_named`, and a method's own name is enough: `total`.
     pub fn is_named(&self, name: &str) -> bool {
-        self.name == name || format!("{}.{}", self.module, self.name) == name
+        let short = short_name(self.owner.as_ref(), &self.name);
+        self.name == name || is_named(name, &self.module, &short)
     }
 }
 
@@ -225,8 +235,14 @@ impl Index {
         }
         found.sort_by_key(|x| x.0);
 
-        let mut uses: Vec<(u32, usize)> = res.uses.iter().map(|(a, d)| (*a, *d)).collect();
+        // Method calls, which the checker follows, are uses too.
+        let used = res.uses.iter().chain(&c.method_calls);
+        let mut uses: Vec<(u32, usize)> = used.map(|(a, d)| (*a, *d)).collect();
         uses.sort_unstable();
+        uses.dedup_by_key(|(at, _)| *at);
+        let owners: HashMap<u32, String> = (functions.iter())
+            .filter_map(|(f, _, owner)| Some((f.name.span.start, owner.clone()?)))
+            .collect();
         let top_level: HashMap<u32, usize> = found
             .iter()
             .enumerate()
@@ -270,6 +286,7 @@ impl Index {
             let (file, line) = lines.at(*at);
             refs.push(Ref {
                 name: d.name.clone(),
+                owner: owners.get(&span.start).cloned(),
                 module: module_of(span.start),
                 file,
                 line,
