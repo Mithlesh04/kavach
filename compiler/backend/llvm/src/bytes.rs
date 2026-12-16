@@ -42,9 +42,14 @@ impl FnEmit<'_> {
     /// `b.len()` on `Bytes`: one runtime function that only reads, which
     /// LLVM may move out of a loop, not the runtime's general `BytesLen`
     /// (Sakshi's S18: an invariant reading `data.len()` cost 27 ns a check).
+    /// It depends on `b`'s reference alone for LLVM, which could then work
+    /// the length out after the `Bytes` is let go of, from freed memory.
+    /// Code that only names the length, and that LLVM must leave between
+    /// the calls around it, keeps it before every release.
     pub(crate) fn bytes_len(&mut self, b: &Expr) -> Option<String> {
         let (bytes, owned) = self.borrow(b, true)?;
         let len = self.call_rt("kv_bytes_count", "i64", &[("i64", bytes.clone())], false);
+        self.ins(format!("call void asm sideeffect \"\", \"r\"(i64 {len})"));
         if owned {
             self.release(&bytes);
         }

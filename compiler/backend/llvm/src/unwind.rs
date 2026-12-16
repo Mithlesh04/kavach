@@ -28,9 +28,9 @@ fn assigns(e: &Expr, l: Local) -> bool {
 }
 
 /// `call` instruction `text` as the start of an `invoke` (without its
-/// labels), when it is a call that may unwind: not an intrinsic, and not
-/// `kv_free`, which never panics (a `drop` waits for a statement's end,
-/// spec 6.1).
+/// labels), when it is a call that may unwind: not an intrinsic nor
+/// `asm`, and not `kv_free`, which never panics (a `drop` waits for a
+/// statement's end, spec 6.1).
 pub(crate) fn as_invoke(text: &str) -> Option<String> {
     let (lhs, rest) = match text.split_once(" = ") {
         Some((l, r)) if l.starts_with('%') && !l.contains(' ') => (format!("{l} = "), r),
@@ -38,7 +38,7 @@ pub(crate) fn as_invoke(text: &str) -> Option<String> {
     };
     let rest = rest.strip_prefix("notail ").unwrap_or(rest);
     let rest = rest.strip_prefix("call ")?;
-    if rest.contains("@llvm.") || rest.contains("@kv_free(") {
+    if rest.contains("@llvm.") || rest.contains("@kv_free(") || rest.contains(" asm ") {
         return None;
     }
     Some(format!("{lhs}invoke {rest}"))
