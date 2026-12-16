@@ -44,6 +44,46 @@ impl<'a> Lowerer<'a> {
         })
     }
 
+    /// A lambda's body where it is inlined, after `stmts`. An outside
+    /// variable that a call in it sets, as a generic function or a method
+    /// with an `inout` parameter does, is a copy for this call (spec 3.3),
+    /// as one `stmts` copied already is.
+    pub(super) fn inlined_body(
+        &mut self,
+        body: &'a ast::Expr,
+        line: u32,
+        stmts: &mut Vec<Stmt>,
+    ) -> Lowered<ir::Expr> {
+        let copied = |l: &Local| stmts.iter().any(|s| matches!(s, Stmt::Let(c, _) if c == l));
+        let outside: Vec<Local> = (self.local_ids.values().copied())
+            .filter(|l| !copied(l))
+            .collect();
+        let value = self.lambda_body(body, line)?;
+        let mut set = crate::lower_order::sets(&value);
+        set.retain(|l| outside.contains(l));
+        set.sort_unstable();
+        set.dedup();
+        let ty = value.ty;
+        let mut block = Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(value)),
+        };
+        for l in set {
+            let copy = self.new_local(self.locals[l as usize]);
+            stmts.push(Stmt::Let(copy, self.local_expr(l, line)));
+            kavach_kir::walk::locals_mut(&mut block, &mut |x| {
+                if *x == l {
+                    *x = copy;
+                }
+            });
+        }
+        let kind = match (block.value.take(), block.stmts.is_empty()) {
+            (Some(v), true) => v.kind,
+            (value, _) => K::Block(Block { value, ..block }),
+        };
+        Ok(ir::Expr { kind, ty, line })
+    }
+
     /// A lambda's body: a value, or for a body that gives nothing
     /// (`x => print(x)`), its statements, which `print` needs.
     pub(crate) fn lambda_body(&mut self, body: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {

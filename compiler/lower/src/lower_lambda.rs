@@ -112,7 +112,7 @@ impl<'a> Lowerer<'a> {
                     self.local_ids.insert(def, copy);
                     outside.push((def, l));
                 }
-                let body = self.lambda_body(body, line);
+                let body = self.inlined_body(body, line, &mut stmts);
                 for (def, l) in outside {
                     self.local_ids.insert(def, l);
                 }
@@ -128,9 +128,10 @@ impl<'a> Lowerer<'a> {
                 };
                 let local = self.new_local(arg.ty);
                 self.its.push(local);
-                let value = self.lambda_body(body, line);
+                let mut stmts = vec![Stmt::Let(local, arg)];
+                let value = self.inlined_body(body, line, &mut stmts);
                 self.its.pop();
-                (vec![Stmt::Let(local, arg)], self.coerce(value?, ret)?)
+                (stmts, self.coerce(value?, ret)?)
             }
             // A named function (`items.map(double)`): called directly, as
             // in `x => double(x)`, so the backend can inline it.

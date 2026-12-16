@@ -1,0 +1,37 @@
+// Rule: A lambda that gives an outside `let` to any call's `inout` parameter, a generic function's, a method's or an interface's, changes only its own copy, and each call starts again from it.
+// Spec: 3.3, 3.9
+// expect warning
+// expect output: [1, 1] 1
+// expect output: [6, 7] 1
+// expect output: [8, 9] 1
+// expect output: [4, 4] 1
+
+fn put<T>(inout x: T, y: T) -> T {
+    const old = x
+    x = y
+    old
+}
+
+interface Meter {
+    fn read(self, inout n: Int) -> Int
+}
+
+type Fast: Meter {
+    k: Int
+
+    fn read(self, inout n: Int) -> Int {
+        n += self.k
+        n
+    }
+}
+
+fn main() {
+    let n = 1
+    print([1, 2].map(_ => put(n, 5)), n)
+    const fast = Fast(k: 4)
+    print([1, 2].map(i => fast.read(n) + i), n)
+    const meter: Meter = Fast(k: 6)
+    print([1, 2].map(i => meter.read(n) + i), n)
+    const metered = [Fast(k: 3), Fast(k: 3)]
+    print(metered.map(.read(n)), n)
+}
