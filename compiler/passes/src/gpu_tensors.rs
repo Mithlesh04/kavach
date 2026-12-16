@@ -225,9 +225,9 @@ fn block(b: &mut Block, t: &Tensors, fetched: &HashSet<Local>, types: &[Type]) {
     let mut out = Vec::with_capacity(b.stmts.len());
     for mut s in std::mem::take(&mut b.stmts) {
         let line = first_line(&s);
+        let ahead = ahead(&s, t, fetched, types);
         match &mut s {
             Stmt::While { cond, body } => {
-                let ahead = ahead(body, Some(cond), t, fetched, types);
                 out.extend(ahead.iter().map(|l| fetch_stmt(*l, t, types, line)));
                 let inside: HashSet<Local> = fetched.iter().copied().chain(ahead).collect();
                 expr(cond, t, &inside, types);
@@ -238,13 +238,11 @@ fn block(b: &mut Block, t: &Tensors, fetched: &HashSet<Local>, types: &[Type]) {
             } => {
                 expr(start, t, fetched, types);
                 expr(end, t, fetched, types);
-                let ahead = ahead(body, None, t, fetched, types);
                 out.extend(ahead.iter().map(|l| fetch_stmt(*l, t, types, line)));
                 let inside: HashSet<Local> = fetched.iter().copied().chain(ahead).collect();
                 block(body, t, &inside, types);
             }
             Stmt::ForEach { body, .. } => {
-                let ahead = ahead(body, None, t, fetched, types);
                 out.extend(ahead.iter().map(|l| fetch_stmt(*l, t, types, line)));
                 let inside: HashSet<Local> = fetched.iter().copied().chain(ahead).collect();
                 block(body, t, &inside, types);
@@ -274,15 +272,14 @@ fn block(b: &mut Block, t: &Tensors, fetched: &HashSet<Local>, types: &[Type]) {
     }
 }
 
-/// The tensor locals whose `items` a loop (`body`, and `cond`) reads and
-/// doesn't change: fetched once before it.
-fn ahead(
-    body: &Block,
-    cond: Option<&Expr>,
-    t: &Tensors,
-    fetched: &HashSet<Local>,
-    types: &[Type],
-) -> Vec<Local> {
+/// The tensor locals whose `items` loop `s` reads each round and doesn't
+/// change, in its body, condition or bounds: fetched once before it.
+fn ahead(s: &Stmt, t: &Tensors, fetched: &HashSet<Local>, types: &[Type]) -> Vec<Local> {
+    let (cond, body) = match s {
+        Stmt::While { cond, body } => (Some(cond), body),
+        Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => (None, body),
+        _ => return Vec::new(),
+    };
     let mut read = HashSet::new();
     let mut note = |e: &Expr| {
         if let K::GetField(base, k) = &e.kind
@@ -299,7 +296,7 @@ fn ahead(
     }
     let mut ahead: Vec<Local> = read
         .into_iter()
-        .filter(|l| !fetched.contains(l) && !walk::sets_local(body, *l))
+        .filter(|l| !fetched.contains(l) && !walk::stmt_sets_local(s, *l))
         .collect();
     ahead.sort_unstable();
     ahead

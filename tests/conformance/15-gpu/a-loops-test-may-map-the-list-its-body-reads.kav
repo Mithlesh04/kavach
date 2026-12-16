@@ -1,0 +1,36 @@
+// Rule: A list a `while`'s test or a `for`'s range maps on the GPU is read in the loop with its new items.
+// Spec: 15.2
+// expect output: 40 5 6
+// expect output: 61
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for _ in 0..100_000 {
+        xs.push(1)
+    }
+    let rounds = 0
+    let seen = 0
+    while (if rounds < 5 {
+        xs = xs.map(step)
+        true
+    } else {
+        false
+    }) {
+        seen += Int(xs[7]) + Int(xs[99_999])
+        rounds += 1
+    }
+    print(seen, rounds, xs[3])
+    for i in (if rounds > 0 {
+        xs = xs.map(step)
+        0
+    } else {
+        1
+    })..3 {
+        seen += Int(xs[i])
+    }
+    print(seen)
+}

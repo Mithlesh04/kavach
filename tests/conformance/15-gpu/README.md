@@ -176,3 +176,4 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.10, 14.33 | [tensor-argmin-argmax-on-the-gpu.kav](tensor-argmin-argmax-on-the-gpu.kav) | `argmin` and `argmax` along an axis on the GPU give the CPU's places. | runs |
 | 14.5, 15.3 | [fwidth-works-only-in-a-fragment-fn.kav](fwidth-works-only-in-a-fragment-fn.kav) | `math.fwidth` called in an ordinary function is a compile error. | compile error |
 | 15.2 | [a-loops-test-sees-the-sum-of-the-round-before.kav](a-loops-test-sees-the-sum-of-the-round-before.kav) | A `while`'s test that reads a total of GPU sums, or changes what their statement reads, gives the CPU's answer. | runs |
+| 15.2 | [a-loops-test-may-map-the-list-its-body-reads.kav](a-loops-test-may-map-the-list-its-body-reads.kav) | A list a `while`'s test or a `for`'s range maps on the GPU is read in the loop with its new items. | runs |

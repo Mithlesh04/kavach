@@ -218,6 +218,10 @@ fn block(b: &mut Block, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, t
     let mut out = Vec::with_capacity(b.stmts.len());
     for mut s in std::mem::take(&mut b.stmts) {
         let line = first_line(&s);
+        // By the body, a `while`'s condition or a `for`'s bounds.
+        let set_in_loop: HashSet<Local> = (set_by_gpu.iter().copied())
+            .filter(|l| walk::stmt_sets_local(&s, *l))
+            .collect();
         let body = match &mut s {
             Stmt::While { cond, body } => {
                 expr(cond, set_by_gpu, fetched, types);
@@ -243,9 +247,7 @@ fn block(b: &mut Block, set_by_gpu: &HashSet<Local>, fetched: &HashSet<Local>, t
                 let ahead: Vec<Local> = set_by_gpu
                     .iter()
                     .copied()
-                    .filter(|l| {
-                        !fetched.contains(l) && reads(body, *l) && !walk::sets_local(body, *l)
-                    })
+                    .filter(|l| !fetched.contains(l) && reads(body, *l) && !set_in_loop.contains(l))
                     .collect();
                 out.extend(ahead.iter().map(|l| fetch_stmt(*l, types, line)));
                 let inside: HashSet<Local> = fetched.iter().copied().chain(ahead).collect();

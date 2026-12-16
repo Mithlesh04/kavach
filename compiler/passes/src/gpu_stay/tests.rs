@@ -163,3 +163,21 @@ fn a_loop_of_runs_fetches_once_after_it() {
     assert_eq!(ops(src, RtOp::GpuRun), 0);
     assert_eq!(ops(src, RtOp::GpuFetch), 1);
 }
+
+/// A list the loop's condition sets is fetched in the loop, each round.
+#[test]
+fn a_list_the_condition_sets_isnt_fetched_before_the_loop() {
+    let src = "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2]\n    let n = 0\n    let t = 0\n    while (if n < 5 {\n        xs = xs.map(step)\n        true\n    } else { false }) {\n        t += Int(xs[1])\n        n += 1\n    }\n    print(t)\n}\n";
+    let c = kavach_driver::compile(src, "t.kav", Default::default());
+    let program = kavach_lower::lower(&c).expect("lowers");
+    let main = &program.functions[program.entry as usize];
+    let in_loop = main.body.stmts.iter().any(|s| match s {
+        kavach_kir::ir::Stmt::While { body, .. } => {
+            kavach_kir::walk::any_in_block(body, &mut |e| {
+                matches!(&e.kind, ExprKind::Rt(RtOp::GpuFetch, _))
+            })
+        }
+        _ => false,
+    });
+    assert!(in_loop);
+}
