@@ -1,0 +1,38 @@
+// Rule: A `Drop` value `try` gives straight to a call drops by the end of its statement, as any value without a name does.
+// Spec: 6.1
+// expect output: released a
+// expect output: 1
+// expect output: released b
+// expect output: 1
+// expect output: next
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn make(name: String) -> Guard ! Error {
+    if name.is_empty() {
+        fail Error("a guard needs a name")
+    }
+    Guard(name: name)
+}
+
+fn letters(g: Guard) -> Int {
+    g.name.len()
+}
+
+fn run() ! Error {
+    const n = letters(try make("a"))
+    print(n)
+}
+
+fn main() ! Error {
+    try run()
+    const n = letters(try make("b"))
+    print(n)
+    print("next")
+}

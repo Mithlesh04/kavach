@@ -80,7 +80,7 @@ fn operands_up_to_the_exit_go_into_locals_in_order() {
         panic!("{value:?}")
     };
     let kinds: Vec<_> = args.iter().map(|a| format!("{:?}", a.kind)).collect();
-    assert_eq!(kinds, ["Local(2)", "Int(7)", "Local(3)", "Local(1)"]);
+    assert_eq!(kinds, ["Move(2)", "Int(7)", "Local(3)", "Local(1)"]);
 }
 
 /// `a + (x ?? return)`, an exit as the right operand of an operator:
@@ -161,7 +161,7 @@ fn a_call_that_can_fail_stays_the_call_of_its_let_result() {
         args[..],
         [
             Expr {
-                kind: ExprKind::Local(3),
+                kind: ExprKind::Move(3),
                 ..
             },
             Expr {

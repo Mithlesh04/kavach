@@ -91,8 +91,14 @@ fn keep(e: &mut Expr, locals: &mut Vec<Type>) {
             }
             let l = locals.len() as Local;
             locals.push(x.ty);
+            // Taken out, not only read: the `moves` pass leaves a value that
+            // is or holds a `Drop` value where it is, so its local would
+            // keep it to the function's end (spec 6.1).
             let read = Expr {
-                kind: ExprKind::Local(l),
+                kind: match x.ty.is_ref() {
+                    true => ExprKind::Move(l),
+                    false => ExprKind::Local(l),
+                },
                 ty: x.ty,
                 line: x.line,
             };
