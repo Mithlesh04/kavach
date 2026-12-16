@@ -1,0 +1,16 @@
+// Rule: `?.` reads a field of a frozen value in an optional, and the part it gives is frozen.
+// Spec: 2.20, 2.7
+// expect output: 4
+// expect output: 1
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const queue = [Order(id: 4, lines: ["tea"])].freeze()
+    print(queue.first()?.id ?? 0)
+    const lines: Frozen<[String]>? = queue.first()?.lines
+    print(lines?.len() ?? 0)
+}

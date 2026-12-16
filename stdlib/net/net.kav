@@ -116,13 +116,17 @@ pub type Cidr: Display {
         example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167772160), prefix: 8).contains(IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 184549377))
         example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 0), prefix: 0).contains(IpAddress(version: 6, w0: 0, w1: 0, w2: 0, w3: 0))
     {
-        const net = self.address
-        if ip.version != net.version {
+        if ip.version != self.address.version {
             return false
         }
         // Bits of the prefix left for each 32-bit word, IPv4's in the last.
-        let left = self.prefix + (if net.version == 4 { 96 } else { 0 })
-        const words = [(ip.w0, net.w0), (ip.w1, net.w1), (ip.w2, net.w2), (ip.w3, net.w3)]
+        let left = self.prefix + (if self.address.version == 4 { 96 } else { 0 })
+        const words = [
+            (ip.w0, self.address.w0),
+            (ip.w1, self.address.w1),
+            (ip.w2, self.address.w2),
+            (ip.w3, self.address.w3),
+        ]
         for (mine, theirs) in words {
             const bits = if left >= 32 { 32 } else if left <= 0 { 0 } else { left }
             const mask = 4294967295 - ((1 << (32 - bits)) - 1)

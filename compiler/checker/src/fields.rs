@@ -94,7 +94,9 @@ impl Checker<'_> {
             return Ty::Error;
         }
         let (inner, wrap) = match self.inf.resolve(&t) {
-            Ty::Optional(inner) if optional => (*inner, true),
+            // A frozen one is read as its `T`, and `part_of` freezes the
+            // field (spec 2.20).
+            Ty::Optional(inner) if optional => (self.inf.resolve(&inner), true),
             Ty::Optional(_) => {
                 self.error(
                     e.span,
