@@ -73,6 +73,7 @@ impl<'a> Interp<'a> {
             }
         }
         self.filled.clear();
+        skipped.extend(self.own_bodies());
         (targets, skipped)
     }
 

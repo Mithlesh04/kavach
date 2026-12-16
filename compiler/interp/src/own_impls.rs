@@ -9,7 +9,7 @@
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
-use kavach_ast::{AgentDecl, AgentMember, FnDecl};
+use kavach_ast::{AgentDecl, AgentMember, FnDecl, ItemKind};
 use std::collections::HashMap;
 
 impl<'a> Interp<'a> {
@@ -55,5 +55,27 @@ impl<'a> Interp<'a> {
         }
         let cap = call.split('.').next().unwrap_or(call);
         Err(self.denied(decl, &kavach_runtime_core::agents::no_own_body_in_test(cap)))
+    }
+
+    /// Each body of the program's own capabilities, for the report of
+    /// `kavach test` (spec 11.2): nothing there runs or checks it.
+    pub(crate) fn own_bodies(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for item in self.c.own_items() {
+            let ItemKind::Capability(c) = &item.kind else {
+                continue;
+            };
+            for m in &c.methods {
+                if let ItemKind::Fn(f) = &m.kind
+                    && f.body.is_some()
+                {
+                    let name = format!("{}.{}", c.name.name, f.name.name);
+                    out.push(format!(
+                        "{name}: a capability's own body, which never runs in a test (8.2)"
+                    ));
+                }
+            }
+        }
+        out
     }
 }

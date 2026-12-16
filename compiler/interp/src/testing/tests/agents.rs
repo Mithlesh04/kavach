@@ -245,3 +245,31 @@ agent Buyer {
     assert!(out.contains("✓ limit Shops.price: item <= 100"), "{out}");
     assert!(out.contains("✓ approve Shops.price"), "{out}");
 }
+
+/// A capability's own body never runs in a test (spec 8.2), so the report
+/// names it, and the run doesn't fail for it.
+#[test]
+fn a_capabilitys_body_is_listed() {
+    let src = "type BookError = Full | Denied(reason: String)
+
+capability Carrier {
+    fn book(items: Int) -> Int ! BookError {
+        panic(\"booked\")
+    }
+}
+
+agent Desk {
+    can Carrier.book
+
+    on send(items: Int) -> Int ! BookError {
+        try Carrier.book(items)
+    }
+}
+";
+    let compiled = kavach_driver::compile(src, "desk.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default());
+    let line = "\n  not generated: Carrier.book: a capability's own body, which never runs in a test (8.2)\n";
+    assert!(out.stdout.contains(line), "{}", out.stdout);
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+}
