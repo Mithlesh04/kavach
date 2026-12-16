@@ -1,0 +1,23 @@
+// Item: hooks
+// Category: nest
+// About: A hook called inside another hook's argument gets the smaller number, as it runs first.
+// Spec: 3.11, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: site_id, template
+// expect output: [title#1]#2
+// expect output: footer#3
+
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+hook fn use_box(inside: String) -> String {
+    `[{inside}]#{site_id()}`
+}
+
+fn main() {
+    print(use_box(use_label("title")))
+    print(use_label("footer"))
+}

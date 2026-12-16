@@ -1,0 +1,35 @@
+schema = 1
+item = "ask"
+category = "misuse"
+about = "`ask<{type}>` is refused at the call: {why}."
+spec = "8.4, 2.12, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Photo {
+    title: String
+    pixels: Bytes
+}
+
+fn main() ! AiError uses Ai, Console {
+    const answer = try ask<{type}>("Describe the menu")          // error: type-mismatch
+    print(answer)
+    print(Photo(title: "menu", pixels: Bytes([1])).title)
+}
+'''
+fix = '''
+fn main() ! AiError uses Ai, Console {
+    const answer = try ask<{right}>("Describe the menu")
+    print(answer)
+}
+'''
+columns = ["case", "type", "why", "right"]
+rows = [
+  ["bytes",                  "Bytes",            "a model can't write bytes well",                 "String"],
+  ["a-set",                  "Set<String>",      "a set has no schema: ask for a list",            "[String]"],
+  ["a-function",             "fn(Int) -> Int",   "a function has no schema",                       "Int"],
+  ["a-record-with-bytes",    "Photo",            "its field holds Bytes",                          "String"],
+  ["sets-in-a-dict",         "{String: Set<Int>}", "the dict's values are sets",                   "{String: [Int]}"],
+  ["an-optional-of-bytes",   "Bytes?",           "the value it may hold is Bytes",                 "String?"],
+]

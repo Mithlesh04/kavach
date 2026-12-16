@@ -1,0 +1,30 @@
+// Item: spawn
+// Category: misuse
+// About: A task a lambda spawns and gives back is cancelled when the lambda returns, so every wait fails: parallel_map runs the work instead.
+// Spec: 9.2, 9.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, task.wait, catch
+// Fix:
+//     fn double(n: Int) -> Int {
+//         n * 2
+//     }
+//
+//     fn main() {
+//         print([4, 5].parallel_map(n => double(n)))
+//     }
+// expect warning
+// expect output: -1
+// expect output: -1
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const tasks = [4, 5].map(n => spawn double(n))          // warning: check
+    for task in tasks {
+        print(task.wait() catch -1)
+    }
+}

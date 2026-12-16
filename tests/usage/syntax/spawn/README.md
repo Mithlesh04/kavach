@@ -20,10 +20,14 @@
 | [mix-nested-a-parent-ends-while-children-run.cases.toml](mix-nested-a-parent-ends-while-children-run.cases.toml) | mix | positive, 4 rows | a parent returns (with one child, with two), fails with `fail`, or passes a sibling's error on with `try`, while its child waits for a grandchild: both are cancelled and the grandchild's cleanup runs before the caller goes on |
 | [mix-nested-a-computing-child-finishes-after-its-parent-returns](mix-nested-a-computing-child-finishes-after-its-parent-returns.kav) | mix | positive | a child that never waits finishes its work when its parent returns, and the return waits for it |
 | [mix-nested-a-parent-panics-while-its-child-waits](mix-nested-a-parent-panics-while-its-child-waits.kav) | mix | failure | a spawned parent panics while its child sleeps: the wait gives `panicked: …`, and the child never wakes |
+| [mix-return-and-try-in-a-block.cases.toml](mix-return-and-try-in-a-block.cases.toml) | mix | positive, 4 rows | `return`, `try` and `fail` in a spawned block end the task, not the function |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, matrix | 0, 1, 2 and 1000 tasks of each kind, repeated |
 | [misuse-arithmetic-on-the-task](misuse-arithmetic-on-the-task.kav) | misuse | negative | `spawn f(x) * 10` multiplies a task |
 | [misuse-task-used-as-its-value](misuse-task-used-as-its-value.kav) | misuse | negative | a `Task` is not its value |
 | [misuse-nested-an-inner-wait-left-unhandled](misuse-nested-an-inner-wait-left-unhandled.kav) | misuse | negative | inside a spawned block, an inner task's wait used in arithmetic without `catch` |
+| [misuse-break-out-of-a-block](misuse-break-out-of-a-block.kav) | misuse | negative | `break` can't leave the block for a loop around it |
+| [misuse-a-task-a-lambda-gives-back](misuse-a-task-a-lambda-gives-back.kav) | misuse | warning | a task given back by the lambda that spawned it: a warning |
+| [misuse-a-task-stopped-at-its-first-wait](misuse-a-task-stopped-at-its-first-wait.kav) | misuse | warning | a task nobody waits for: a warning |
 | [fails-error-passed-on-with-try](fails-error-passed-on-with-try.kav) | fails | failure | `try` on a failed wait ends `main` with exit code 1 |
 | [fails-an-argument-panics-in-the-spawning-code](fails-an-argument-panics-in-the-spawning-code.kav) | fails | failure | an argument worked out at the spawn panics in the spawning function, after the first task's value printed |
 | [recipes-load-a-dashboard](recipes-load-a-dashboard.kav) | recipes | positive | two parts worked out at once |

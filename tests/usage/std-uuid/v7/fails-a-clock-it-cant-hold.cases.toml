@@ -1,0 +1,23 @@
+schema = 1
+item = "std.uuid.v7"
+category = "fails"
+about = "uuid.v7() panics when the clock is {what}: its first 48 bits can't hold that time."
+spec = "14.36, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.freeze, test"
+template = '''
+use std.time
+use std.uuid
+
+test "an id made on that clock" {
+    time.freeze({ms})
+    assert uuid.v7().version() == 7
+}
+'''
+expect_test = "fail"
+columns = ["id", "what", "ms"]
+rows = [
+  ["just-before-1970",   "one millisecond before 1970",              "-1"],
+  ["one-past-48-bits",   "one millisecond past the year 10889's last", "281_474_976_710_656"],
+]

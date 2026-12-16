@@ -1,0 +1,23 @@
+// Item: gpu tensors
+// Category: basic
+// About: A tensor of a list a GPU map made works on the GPU, with no code changed, and its numbers come back when they are printed.
+// Spec: 15.10, 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, std.tensor.of
+// Needs: gpu
+// expect output: [1.0, 3.0, 5.0, 7.0]
+
+use std.tensor
+
+gpu fn same(i: Int32) -> Float32 {
+    Float32(i)
+}
+
+fn main() {
+    const count: Int32 = 4
+    const xs = (0..count).map(i => same(i))
+    const t = tensor.of(xs) * 2.0 + 1.0
+    print(t.items)
+}

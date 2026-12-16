@@ -1,0 +1,21 @@
+schema = 1
+item = "list"
+category = "literals"
+about = "A list literal's for item takes {what}: it goes before a for statement."
+spec = "2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    const sizes = [1, 2, 3]
+    const doubled = [{wrong} for s in sizes { s * 2 }]          // error: wrong-place
+    print(doubled)
+}
+'''
+columns = ["case", "what", "wrong"]
+rows = [
+  ["a-label",     "no label",           "rows:"],
+  ["on-cores",    "no `on cores`",      "on cores"],
+  ["on-threads",  "no `on threads(2)`", "on threads(2)"],
+]

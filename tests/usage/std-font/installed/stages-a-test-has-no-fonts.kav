@@ -1,0 +1,23 @@
+// Item: std.font.installed
+// Category: stages
+// About: A test's fake System has no fonts installed on any machine, so a program's fallback for a machine without fonts is what a test sees.
+// Spec: 14.31.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.font.fallback
+// Stages: test
+// expect test pass
+
+use std.font
+
+/// The first installed family, or a name of the program's own.
+fn menu_font() -> String uses System {
+    font.installed().first()?.family ?? "Own Sans"
+}
+
+test "with no fonts, the program's own is used" uses System with System = fake {
+    assert font.installed().is_empty()
+    assert font.fallback("日本語") == none
+    assert menu_font() == "Own Sans"
+}

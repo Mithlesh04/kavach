@@ -17,8 +17,10 @@
 | [stages-index-known-past-end](stages-index-known-past-end.kav) | stages | negative | An index past the end of a list whose length is known is found by kavach check, before anything runs. |
 | [stages-value-known-while-running](stages-value-known-while-running.kav) | stages | positive | A conversion whose value is known only while running passes kavach check; kavach run panics on 300 (run/stages-value-known-while-running). |
 | n/a | edges | | an empty `src/main.kav`: the spec doesn't say whether an entry file with nothing in it is a program |
+| [edges-a-program-with-its-packages-name](edges-a-program-with-its-packages-name.kav) | edges | positive | with no `src/lib.kav`, it may |
 | [fails-errors-exit-code](fails-errors-exit-code.kav) | fails | failure | kavach check that finds an error in the code ends with exit code 1. |
 | [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach check given a file that doesn't exist says so and ends with exit code 1. |
+| [misuse-a-module-with-the-packages-name](misuse-a-module-with-the-packages-name.kav) | misuse | failure | beside a `src/lib.kav` |
 | [chain-after-fix](chain-after-fix.kav) | chain | positive | kavach fix writes var as let, so kavach check after it finds no error and ends with exit code 0. |
 | [mix-dependency-warning-not-shown](mix-dependency-warning-not-shown.kav) | mix | positive | Warnings in a dependency's code are its authors' to fix, so kavach check shows none for an unused constant there, and the program runs. |
 | n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

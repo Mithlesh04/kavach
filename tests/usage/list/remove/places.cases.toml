@@ -1,0 +1,39 @@
+schema = 1
+item = "list.remove"
+category = "places"
+about = "remove is called in {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-while-loop", "a while loop that empties the list from its start", "4.5", "while, list.is_empty", "", '''let steps = ["mix", "bake"]
+    while not steps.is_empty() {
+        print(steps.remove(0))
+    }
+    print(steps.len())''', "mix\nbake\n0"],
+  ["a-task", "a function a task runs, on the task's own copy", "9.1, 9.5", "spawn, task.wait, catch", '''fn without_first(xs: [Int]) -> [Int] {
+    let rest = xs
+    if not rest.is_empty() {
+        rest.remove(0)
+    }
+    rest
+}
+
+''', '''const all = [1, 2, 3]
+    const task = spawn without_first(all)
+    print(task.wait() catch [], all)''', "[2, 3] [1, 2, 3]"],
+  ["a-match-arm", "a match arm", "4.3", "match", "", '''let hand = ["7", "K"]
+    const card = match hand.len() {
+        0 => "none",
+        _ => hand.remove(hand.len() - 1),
+    }
+    print(card, hand)''', 'K ["7"]'],
+]

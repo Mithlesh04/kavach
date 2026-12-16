@@ -14,6 +14,7 @@
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | context naming the line that failed |
 | [mix-two-layers-keep-the-variant](mix-two-layers-keep-the-variant.kav) | mix | positive | two contexts stack, and match still sees the variant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | empty context text, Unicode, a success |
+| [edges-empty-text](edges-empty-text.kav) | edges | positive | an empty context adds nothing |
 | [fails-ends-main-with-the-context](fails-ends-main-with-the-context.kav) | fails | failure | `main` passes the error on, and the message printed holds the context |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | context without try |
 | [recipes-name-the-file-that-failed](recipes-name-the-file-that-failed.kav) | recipes | positive | each settings file's name added to its error |

@@ -1,0 +1,26 @@
+schema = 1
+item = "channel"
+category = "declare"
+about = "The arguments of Channel are named, so they go in any order: {args}."
+spec = "9.4, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, sender.put, sender.close, for"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>({args})
+    send.put(1)
+    send.put(2)
+    send.close()
+    for n in receive {
+        print(n)
+    }
+}
+'''
+expect_output = ["1", "2"]
+columns = ["case", "args"]
+rows = [
+  ["capacity-first",      "capacity: 2, one_sender: true"],
+  ["one-sender-first",    "one_sender: true, capacity: 2"],
+  ["false-first",         "one_sender: false, capacity: 2"],
+]

@@ -1,0 +1,24 @@
+// Item: kavach-cli.run
+// Category: misuse
+// About: A file with only test blocks has nothing to run, so kavach run says so and ends with exit code 1: kavach test runs its tests.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// Command: kavach run
+// Fix:
+//     kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 1
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+test "a total of two prices" {
+    assert total([250, 300]) == 550
+}

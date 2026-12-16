@@ -12,6 +12,7 @@
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 7 rows | ways to make the ends, `one_sender: true` and `false` among them, and `Sender<T>`, `Receiver<T>`, `Taken<T>` written as types |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 2 rows | `one_sender` given a value that isn't a `Bool` |
 | [declare-one-sender-from-a-task](declare-one-sender-from-a-task.kav) | declare | positive | a one-sender channel fed by a task on several cores, taken in order |
+| [declare-arguments-in-any-order.cases.toml](declare-arguments-in-any-order.cases.toml) | declare | positive, 3 rows | `one_sender:` and `capacity:` in any order |
 | n/a | convert | | the spec defines no conversion to or from a channel |
 | n/a | ops | | the spec defines no operator on a channel |
 | [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | each item type of values.toml, the sized ones too (not floats: `==` on floats worked out while running warns, 1.8) × no, one or two values |

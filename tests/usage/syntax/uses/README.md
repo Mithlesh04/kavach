@@ -14,6 +14,7 @@
 | [mix-env-secret-and-reveal](mix-env-secret-and-reveal.kav) | mix | positive | `uses Env`, a secret result and `reveal` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | ports 1 and 65535, an IPv6 host, a host in capitals, the folder `.`, a Japanese folder, capabilities that can't be defaults, six at once |
 | [misuse-sleep-without-clock](misuse-sleep-without-clock.kav) | misuse | negative | `time.sleep` in a function that lists only Console |
+| [misuse-a-limit-written-wrongly.cases.toml](misuse-a-limit-written-wrongly.cases.toml) | misuse | negative, 6 rows | a port out of range, a host, port or folder taken from a value |
 | [fails-host-not-allowed](fails-host-not-allowed.kav) | fails | failure | `127.0.0.1` under `Net(host: "localhost")` is `Denied`, nothing sent |
 | [recipes-pure-prices-and-a-printing-shell](recipes-pure-prices-and-a-printing-shell.kav) | recipes | positive | `default = []`: pure price rules, one function that prints |
 | [stages-folder-checked-when-it-runs](stages-folder-checked-when-it-runs.kav) | stages | failure | Fs.read is checked while compiling, but the folder in uses Fs.read("…") only when the program runs: a path written out that leaves the folder compiles, and the read fails with Denied. |

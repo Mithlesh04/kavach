@@ -1,0 +1,28 @@
+schema = 1
+item = "std.gpu.texture16"
+category = "fails"
+about = "gpu.texture16 panics when {what}, worked out while running: its contract is checked first."
+spec = "14.24, 14.24.1, 7.1"
+since = "1.0.0"
+source = "ai"
+needs = "gpu"
+template = '''
+use std.gpu
+
+fn made(width: Int, channels: Int, pixels: [UInt16]) -> Texture ! GpuError uses Window {
+    try gpu.texture16(width, 1, pixels, channels: channels)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const map = try made({width}, {channels}, {pixels})
+    print(map.bits)
+}
+'''
+expect_panic = ""
+columns = ["case", "what", "width", "channels", "pixels"]
+rows = [
+  ["too-few-parts",     "a four-channel pixel has three parts",      "1",    "4", "[1, 2, 3]"],
+  ["two-channels",      "it is given two channels, not one or four", "1",    "2", "[1, 2]"],
+  ["no-width",          "its width is 0",                            "0",    "1", "[]"],
+  ["past-the-widest",   "its width is past 8192",                    "8193", "1", "(0..8193).map(_ => UInt16(0))"],
+]

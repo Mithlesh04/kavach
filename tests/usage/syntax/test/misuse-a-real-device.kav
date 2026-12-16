@@ -1,0 +1,21 @@
+// Item: test
+// Category: misuse
+// About: Only Ai takes `real` in a test: a window is always its fake, so `with Window = real` is refused.
+// Spec: 11.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert, std.window.open
+// Fix:
+//     test "a window opens" uses Window {
+//         const win = try window.open("Menu", 320, 240)
+//         assert win.events().is_empty()
+//     }
+// expect compile error
+
+use std.window
+
+test "a window opens" uses Window with Window = real {          // error: arguments
+    const win = try window.open("Menu", 320, 240)
+    assert win.events().is_empty()
+}

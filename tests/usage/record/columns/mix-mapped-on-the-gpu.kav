@@ -1,0 +1,24 @@
+// Item: record.columns
+// Category: mix
+// About: A list of a Columns record goes through a gpu fn as any list of records does, with the same results.
+// Spec: 2.26, 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map
+// Needs: gpu
+// expect output: [Mote(x: 1.5, dx: 0.5), Mote(x: 3.0, dx: -1.0)]
+
+type Mote: Columns {
+    x: Float32
+    dx: Float32
+}
+
+gpu fn drift(m: Mote) -> Mote {
+    Mote(x: m.x + m.dx, dx: m.dx)
+}
+
+fn main() {
+    const motes = [Mote(x: 1.0, dx: 0.5), Mote(x: 4.0, dx: -1.0)]
+    print(motes.map(drift))
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "list.remove"
+category = "edges"
+about = "remove takes {what}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let items: {type} = {items}
+    const out = items.remove({at})
+    print(out, items)
+}
+'''
+expect_output = ["{out} {left}"]
+columns = ["case", "what", "type", "items", "at", "out", "left"]
+rows = [
+  ["the-only-item",        "the only item",                            "[Int]",          "[7]",                     "0", "7",      "[]"],
+  ["the-last",             "the item at the last position",            "[Int]",          "[7, 8, 9]",               "2", "9",      "[7, 8]"],
+  ["none-as-an-item",      "an item that is none, so it gives none",   "[Int?]",         "[none, 4]",               "0", "none",   "[4]"],
+  ["an-empty-list",        "a list inside a list, itself empty",       "[[Int]]",        "[[1], []]",               "1", "[]",     "[[1]]"],
+  ["text-in-any-script",   "text in another script",                   "[String]",       '["日本語", "한국어"]',      "0", "日本語", '["한국어"]'],
+  ["a-full-limited-list",  "an item of a full list with a limit",      "[Int]<max: 2>",  "[1, 2]",                  "0", "1",      "[2]"],
+]

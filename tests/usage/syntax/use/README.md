@@ -22,9 +22,11 @@
 | [misuse-name-without-module](misuse-name-without-module.kav) | misuse | negative | a name used without the module's name after `use cart` |
 | [misuse-unknown-module](misuse-unknown-module.kav) | misuse | negative | a misspelled module |
 | [misuse-unknown-name-in-braces](misuse-unknown-name-in-braces.kav) | misuse | negative | a name in braces the module doesn't declare |
+| [misuse-a-name-the-file-has.cases.toml](misuse-a-name-the-file-has.cases.toml) | misuse | negative, 3 rows | the file's function, its constant, another `use` |
 | [recipes-receipt-from-two-modules](recipes-receipt-from-two-modules.kav) | recipes | positive | a receipt written by two modules |
 | [stages-unknown-module-in-another-module](stages-unknown-module-in-another-module.kav) | stages | negative | a missing module, needed only by a function never called, found by `check` |
 | n/a | layout | | made by the tool from the cases above. Whether the names in `{ … }` may go over several lines is not settled: 1.1 ends a statement at a line break inside `{ … }` |
+| [layout-names-over-lines.cases.toml](layout-names-over-lines.cases.toml) | layout | positive, 3 rows | the names in braces over lines, with and without a last comma, with a comment line |
 | n/a | inputs | | `use` takes a module path, never a value; every kind of path (a module, a folder module, names, `as`, `std`, a dependency) is in the forms cases |
 | n/a | chain | | `use` is a declaration and gives no value (10.2); calls through what it brings in are in the other cases |
 | n/a | fails | | `use` is resolved while compiling (10.2): a missing module or name is a compile error ([misuse](misuse-unknown-module.kav), [stages](stages-unknown-module-in-another-module.kav)), and nothing of it runs |

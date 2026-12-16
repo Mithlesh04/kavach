@@ -1,0 +1,30 @@
+schema = 1
+item = "gpu tensors"
+category = "nest"
+about = "A tensor kept on the GPU is read inside {what}, which brings its numbers back."
+spec = "15.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, template, if"
+needs = "gpu"
+template = '''
+use std.tensor
+
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
+fn main() {
+    const raw: [Int32] = [3, 4, 5]
+    const t = tensor.of(raw.map(same)) * 2
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "body", "out"]
+rows = [
+  ["a-template",   "a template",               "1.11", "print(`t is {t}`)",                                    "t is Tensor(shape: [3], items: [6, 8, 10])"],
+  ["a-condition",  "a condition",              "4.1",  "if t[1] == 8 {\n        print(t[#1] - t[0])\n    }",   "4"],
+  ["a-list",       "a list literal",           "2.2",  "print([t[0], t[2]], t.len())",                         "[6, 10] 3"],
+  ["an-equality",  "`==` of two tensors",      "1.8",  "print(t == t + 0, t == t + 1)",                        "true false"],
+]

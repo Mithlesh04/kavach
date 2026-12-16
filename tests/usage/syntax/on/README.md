@@ -18,6 +18,7 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | more cores or threads than exist, one core, one round, no round, the largest `Int` total, negative numbers |
 | [misuse-writes-another-rounds-slot](misuse-writes-another-rounds-slot.kav) | misuse | negative | `out[i + 1]` is another round's slot |
 | [misuse-pushes-to-an-outer-list](misuse-pushes-to-an-outer-list.kav) | misuse | negative | `push` changes a list every round shares |
+| [misuse-cores-count-of-zero](misuse-cores-count-of-zero.kav) | misuse | negative | `on cores(0)`, written or a const |
 | [fails-a-round-panics](fails-a-round-panics.kav) | fails | failure | a division by zero in a round panics |
 | [recipes-check-each-order](recipes-check-each-order.kav) | recipes | positive | `on threads` rounds print in round order |
 | [conformance: on-cores-count-of-zero-is-an-error, on-cores-count-under-one-panics](../../../conformance/04-control-flow/README.md) | stages | conformance | a count written as 0 is a compile error; one worked out while running panics. [forms.matrix.toml](forms.matrix.toml) runs every stage on 1, 2 and all cores |

@@ -1,0 +1,31 @@
+schema = 1
+item = "list.remove"
+category = "misuse"
+about = "{what}."
+spec = "2.2, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    {bind} names = ["Anna", "Liam", "Maria"]
+    {wrong}          // error: {code}
+    print(names)
+}
+'''
+fix = '''
+fn main() {
+    let names = ["Anna", "Liam", "Maria"]
+    {right}
+    print(names)
+}
+'''
+columns = ["case", "what", "spec", "bind", "wrong", "code", "right"]
+rows = [
+  ["on-a-const",         "A const list can't lose an item: declare it with let",          "1.4",  "const", "names.remove(0)",        "cannot-change", "names.remove(0)"],
+  ["a-value",            "remove works by position, never by value",                      "14.2", "let",   'names.remove("Liam")',   "type-mismatch", 'names = names.filter(n => n != "Liam")'],
+  ["two-positions",      "One call takes one position; several go to remove_many",        "14.2", "let",   "names.remove(0, 2)",     "arguments",     "names.remove_many([0, 2])"],
+  ["a-list",             "A list of positions goes to remove_many",                       "14.2", "let",   "names.remove([0, 1])",   "type-mismatch", "names.remove_many([0, 1])"],
+  ["pythons-del",        "Python's del is remove here",                                   "14.2", "let",   "del names[0]",           "not-kavach",    "names.remove(0)"],
+  ["csharps-remove-at",  "C#'s removeAt is remove here",                                  "14.2", "let",   "names.removeAt(0)",      "not-kavach",    "names.remove(0)"],
+]

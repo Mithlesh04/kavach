@@ -1,0 +1,32 @@
+schema = 1
+item = "record.columns"
+category = "types"
+about = "A Columns record with a field of {elem.type}, {size.name}, read and set in place."
+spec = "2.26, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Row: Columns {
+    {size.before}value: {elem.type}
+    seen: Bool
+}
+
+fn main() {
+    let rows: [Row] = []
+    for i in 0..{size.count} {
+        rows.push(Row({size.given}value: {elem.other}, seen: i == 0))
+    }
+    rows[{size.last}].value = {elem.sample}
+    print(rows[{size.last}].value, rows.len(), rows.count(r => r.seen))
+}
+'''
+expect_output = ["{elem.shown} {size.count} 1"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "bool", "char"] }
+size = [
+  { name = "one item",                  before = "",                given = "",         count = "1",   last = "0" },
+  { name = "three items after a Float", before = "at: Float\n    ", given = "at: 0.5, ", count = "3",   last = "2" },
+  { name = "a hundred items after a Bool", before = "lit: Bool\n    ", given = "lit: true, ", count = "100", last = "99" },
+]

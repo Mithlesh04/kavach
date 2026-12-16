@@ -1,0 +1,28 @@
+schema = 1
+item = "list.insert"
+category = "misuse"
+about = "{what}."
+spec = "2.2, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    {bind} names = ["Anna", "Maria"]
+    {wrong}          // error: {code}
+    print(names)
+}
+'''
+fix = '''
+fn main() {
+    let names = ["Anna", "Maria"]
+    {right}
+    print(names)
+}
+'''
+columns = ["case", "what", "spec", "bind", "wrong", "code", "right"]
+rows = [
+  ["on-a-const",          "A const list can't get an item: declare it with let",   "1.4",  "const", 'names.insert(1, "Liam")', "cannot-change", 'names.insert(1, "Liam")'],
+  ["a-number-for-text",   "The item is of the list's item type",                   "14.2", "let",   'names.insert(1, 2)',      "type-mismatch", 'names.insert(1, "Liam")'],
+  ["no-position",         "insert needs a position; push adds at the end",         "14.2", "let",   'names.insert("Liam")',    "arguments",     'names.push("Liam")'],
+]

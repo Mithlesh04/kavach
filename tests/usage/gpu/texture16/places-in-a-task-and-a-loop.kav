@@ -1,0 +1,28 @@
+// Item: std.gpu.texture16
+// Category: places
+// About: A task makes a 16-bit texture for the code that spawned it, and a loop makes one for each tile.
+// Spec: 14.24.1, 9.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, for
+// Needs: gpu
+// expect output: 0.4
+// expect output: tile 0: 0.0
+// expect output: tile 1: 0.2
+
+use std.gpu
+
+fn flat(height: UInt16) -> Texture ! GpuError uses Window {
+    try gpu.texture16(1, 1, [height], channels: 1)
+}
+
+fn main() ! Error uses Window, Console {
+    const loading = spawn flat(26_214)
+    const loaded = try loading.wait()
+    print(loaded.sample(0.5, 0.5).0)
+    for (i, height) in [0, 13_107].enumerate() {
+        const tile = try flat(UInt16(height))
+        print(`tile {i}: {tile.sample(0.5, 0.5).0}`)
+    }
+}

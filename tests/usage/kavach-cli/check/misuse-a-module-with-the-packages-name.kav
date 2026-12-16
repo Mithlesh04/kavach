@@ -1,0 +1,29 @@
+// Item: kavach-cli.check
+// Category: misuse
+// About: In a package with a src/lib.kav, no module may have the package's name, as use geometry would name either.
+// Spec: 10.12, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// Fix: kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+// File: kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: src/lib.kav
+//     pub(out) fn area(side: Int) -> Int {
+//         side * side
+//     }
+// File: src/geometry.kav
+//     pub fn side() -> Int {
+//         3
+//     }
+// expect exit: 1
+
+fn main() {
+    print("shapes")
+}

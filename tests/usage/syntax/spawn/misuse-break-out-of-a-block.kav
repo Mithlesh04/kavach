@@ -1,0 +1,32 @@
+// Item: spawn
+// Category: misuse
+// About: A spawned block is code of its own, so break in it can't leave the loop around the spawn.
+// Spec: 9.1, 4.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: break
+// Fix:
+//     fn main() {
+//         for n in 1..4 {
+//             const t = spawn { n * 10 }
+//             const tens = t.wait() catch 0
+//             if tens > 10 {
+//                 break
+//             }
+//             print(tens)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    for n in 1..4 {
+        const t = spawn {
+            if n > 1 {
+                break          // error: wrong-place
+            }
+            n * 10
+        }
+        print(t.wait() catch 0)
+    }
+}

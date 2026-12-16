@@ -1,0 +1,45 @@
+schema = 1
+item = "gpu tensors"
+category = "places"
+about = "A tensor kept on the GPU is used in {what}."
+spec = "15.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, {uses}"
+needs = "gpu"
+template = '''
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+{top}fn main() {
+    const raw: [Float32] = [1.0, 2.0, 4.0]
+    const start = tensor.of(raw.map(same))
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-loop", "a loop that changes it each round, and reads it once after", "4.4", "for", "", '''let t = start
+    for _ in 0..10 {
+        t = t * 2.0
+    }
+    print(t.items)''', "[1024.0, 2048.0, 4096.0]"],
+  ["a-function", "a function that takes a tensor and gives one", "3.1", "fn", '''fn halved(t: Tensor<Float32>) -> Tensor<Float32> {
+    t / 2.0
+}
+
+''', '''print(halved(halved(start)).items)''', "[0.25, 0.5, 1.0]"],
+  ["a-task", "a spawned task, which gives its result back", "9.1", "spawn, task.wait, catch", '''fn grown(t: Tensor<Float32>) -> Tensor<Float32> {
+    t + 0.5
+}
+
+''', '''const task = spawn grown(start)
+    const t = task.wait() catch start
+    print((t * 2.0).items)''', "[3.0, 5.0, 9.0]"],
+  ["a-lambda", "a lambda, for each of several numbers", "3.3", "lambda, list.map", "", '''const factors: [Float32] = [0.0, 1.0, 2.0]
+    print(factors.map(f => (start * f).items[2]))''', "[0.0, 4.0, 8.0]"],
+]

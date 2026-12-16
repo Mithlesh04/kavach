@@ -1,0 +1,38 @@
+schema = 1
+item = "record.columns"
+category = "nest"
+about = "A list of a Columns record is {what}."
+spec = "2.26, 2.2, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, record, list.push"
+template = '''
+type Step: Columns {
+    minute: Int
+    done: Bool
+}
+
+type Plan {
+    name: String
+    steps: [Step]
+}
+
+fn main() {
+    const bake = Plan(name: "bake", steps: [Step(minute: 5, done: true)])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "body", "out"]
+rows = [
+  ["a-records-field", "another record's field, changed in place", '''let plan = bake
+    plan.steps.push(Step(minute: 40, done: false))
+    plan.steps[1].done = true
+    print(plan, bake.steps.len())''', 'Plan(name: "bake", steps: [Step(minute: 5, done: true), Step(minute: 40, done: true)]) 1'],
+  ["a-dicts-value", "a dict's value, changed in place", '''let plans = {"bake": bake.steps}
+    plans["bake"].push(Step(minute: 9, done: false))
+    print(plans)''', '{"bake": [Step(minute: 5, done: true), Step(minute: 9, done: false)]}'],
+  ["an-item-of-a-list", "an item of another list", '''let days = [bake.steps, []]
+    days[1].push(Step(minute: 1, done: false))
+    print(days)''', "[[Step(minute: 5, done: true)], [Step(minute: 1, done: false)]]"],
+]

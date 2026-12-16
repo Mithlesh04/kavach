@@ -1,0 +1,22 @@
+schema = 1
+item = "list.remove"
+category = "chain"
+about = "What remove gives is the item itself, never an optional, so {what} follows at once."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, string.len, string.split"
+template = '''
+fn main() {
+    let names = ["Anna Moreau", "Liam", "Maria"]
+    print(names.remove(0){next})
+    print(names)
+}
+'''
+expect_output = ["{out}", '["Liam", "Maria"]']
+columns = ["case", "what", "next", "out"]
+rows = [
+  ["upper",         "upper",                   ".upper()",         "ANNA MOREAU"],
+  ["len-plus-one",  "len, then arithmetic",    ".len() + 1",       "12"],
+  ["split-index",   "split, then an index",    '.split(" ")[1]',   "Moreau"],
+]

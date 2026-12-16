@@ -23,6 +23,7 @@
 | [a-test-may-ask-for-the-fake-disk](../../../conformance/11-testing/a-test-may-ask-for-the-fake-disk.kav) | forms | conformance | `uses Fs with Fs = fake` |
 | [tests-use-nothing-unless-given](../../../conformance/11-testing/tests-use-nothing-unless-given.kav) | misuse | conformance | a capability not given |
 | [only-window-and-system-fakes-take-arguments](../../../conformance/11-testing/only-window-and-system-fakes-take-arguments.kav) | misuse | conformance | arguments to a fake that takes none |
+| [misuse-a-real-device](misuse-a-real-device.kav) | misuse | negative | `with Window = real` |
 | [a-test-cancels-the-tasks-it-leaves](../../../conformance/11-testing/a-test-cancels-the-tasks-it-leaves.kav) | mix | conformance | tasks left running are cancelled |
 | [stages-a-failing-test-runs-only-under-test](stages-a-failing-test-runs-only-under-test.kav) | stages | positive; failure under test | test blocks are left out of `kavach run`, so a false assert fails only under `kavach test` |
 | n/a | layout | | made by the tool from other cases |

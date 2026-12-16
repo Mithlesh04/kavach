@@ -18,6 +18,8 @@ Methods declared in a type's body with `self`, functions without `self` called o
 | [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 12 rows | Through a generic interface bound, in match guards, one that fails with `try`, a type function with a default, through `?.`, records in a dict, a union's added method, a task, a module constant, example lines, a test block, a `while` condition |
 | [edges-on-an-empty-list-field](edges-on-an-empty-list-field.kav) | edges | positive | A sum over an empty list field is 0 |
 | [misuse-method-the-type-lacks](misuse-method-the-type-lacks.kav) | misuse | negative | A method the type doesn't have |
+| [misuse-a-method-nobody-calls](misuse-a-method-nobody-calls.kav) | misuse | warning | a method never called gets a warning |
+| [misuse-used-without-its-parentheses](misuse-used-without-its-parentheses.kav) | misuse | negative | `door.area` for `door.area()` |
 | n/a | fails | | A method fails only as its body does (chapter 5) |
 | [recipes-invoice](recipes-invoice.kav) | recipes | positive | Lines, tax and total of an invoice |
 | [recipes-shopping-cart](recipes-shopping-cart.kav) | recipes | positive | a cart type that adds items and totals itself |

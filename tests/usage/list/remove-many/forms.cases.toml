@@ -1,0 +1,25 @@
+schema = 1
+item = "list.remove_many"
+category = "forms"
+about = "The positions are given as {what}: the items come back in the order of the positions."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "operator.range"
+template = '''
+fn main() {
+    let cups = ["tea", "soda", "milk", "cocoa", "water"]
+    const out = cups.remove_many({places})
+    print(out)
+    print(cups)
+}
+'''
+expect_output = ["{out}", "{left}"]
+columns = ["case", "what", "places", "out", "left"]
+rows = [
+  ["a-list",            "a list",                          "[0, 4]",    '["tea", "water"]',          '["soda", "milk", "cocoa"]'],
+  ["a-list-of-one",     "a list of one position",          "[3]",       '["cocoa"]',                 '["tea", "soda", "milk", "water"]'],
+  ["a-list-any-order",  "a list in no order",              "[4, 0, 2]", '["water", "tea", "milk"]',  '["soda", "cocoa"]'],
+  ["a-range",           "a range that leaves its end out", "1..3",      '["soda", "milk"]',          '["tea", "cocoa", "water"]'],
+  ["a-range-with-end",  "a range that holds its end",      "1..=3",     '["soda", "milk", "cocoa"]', '["tea", "water"]'],
+]

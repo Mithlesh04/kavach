@@ -1,0 +1,17 @@
+// Item: list.remove_many
+// Category: edges
+// About: Every other item of a long list goes in one call.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.sum, operator.range
+// expect output: 500 500
+// expect output: 249500 250000
+
+fn main() {
+    let numbers = (0..1000).map(i => i)
+    const evens = numbers.remove_many((0..1000).filter(i => i % 2 == 0))
+    print(evens.len(), numbers.len())
+    print(evens.sum(n => n), numbers.sum(n => n))
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.optional-chain"
+category = "layout"
+about = "A line that starts with `?.` goes on with the one before it: {what}."
+spec = "1.1, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "record, operator.default, string.upper"
+template = '''
+type Order {
+    note: String?
+    lines: [String]
+}
+
+fn find(id: Int) -> Order? {
+    if id == 7 { Order(note: " no ice ", lines: ["soda", "muffin"]) } else { none }
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "body", "out"]
+rows = [
+  ["after-a-call",         "after a call",                                  "const count = find(7)\n        ?.lines.len()\n    print(count)",                                       "2"],
+  ["a-step-a-line",        "each step of a chain on a line of its own",     "const note = find(7)\n        ?.note\n        ?.trim()\n        .upper()\n    print(note)",            "NO ICE"],
+  ["with-comments",        "with a comment line between the steps",         "const first = find(7)\n        // the first thing ordered\n        ?.lines[0]\n    print(first)",       "soda"],
+  ["then-a-default",       "and `??` ends the last line",                   "const count = find(1)\n        ?.lines\n        .len() ?? 0\n    print(count)",                         "0"],
+]

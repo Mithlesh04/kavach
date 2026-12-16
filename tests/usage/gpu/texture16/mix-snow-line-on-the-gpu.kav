@@ -1,0 +1,44 @@
+// Item: std.gpu.texture16
+// Category: mix
+// About: A fragment fn reads two heights of a 16-bit texture and paints white only where one is above the snow line and the other below it.
+// Spec: 14.24.1, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fragment fn, gpu vertex fn, std.gpu.pipeline, std.gpu.canvas
+// Needs: gpu
+// expect output: [255, 255, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn snow(s: Spot, heights: Texture) -> (Float32, Float32, Float32, Float32) {
+    const valley = heights.sample(0.25, 0.5)
+    const peak = heights.sample(0.75, 0.5)
+    if valley.0 < 0.5 and peak.0 > 0.9 {
+        return (1.0, 1.0, 1.0, 1.0)
+    }
+    (0.0, 0.0, 0.0, 1.0)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const heights = try gpu.texture16(2, 1, [10_000, 60_000], channels: 1, nearest: true)
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    const all = [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+    frame.draw(gpu.pipeline(place, snow), all, textures: [heights])
+    frame.show()
+    print(canvas.pixels())
+}

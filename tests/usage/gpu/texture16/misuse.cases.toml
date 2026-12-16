@@ -1,0 +1,33 @@
+schema = 1
+item = "std.gpu.texture16"
+category = "misuse"
+about = "{what}."
+spec = "14.24, 14.24.1, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+use std.gpu
+
+fn main() ! GpuError uses {uses_list} {
+    const heights: [{type}] = [0, 255]
+    const map = {wrong}          // error: {code}
+    print(map.width)
+}
+'''
+fix = '''
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const heights: [UInt16] = [0, 255]
+    const map = {right}
+    print(map.width)
+}
+'''
+columns = ["case", "what", "spec", "uses_list", "type", "wrong", "code", "right"]
+rows = [
+  ["bytes-for-pixels",  "Its pixels are a [UInt16]; a [UInt8] goes to gpu.texture",                  "2.1", "Window, Console", "UInt8",  "try gpu.texture16(2, 1, heights, channels: 1)",                "type-mismatch", "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["mipmaps",           "It takes no mipmaps: only channels and nearest, as gpu.texture takes them", "3.2", "Window, Console", "UInt16", "try gpu.texture16(2, 1, heights, channels: 1, mipmaps: true)", "arguments",     "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["without-window",    "It draws, so it needs the capability Window",                               "8.1", "Console",         "UInt16", "try gpu.texture16(2, 1, heights, channels: 1)",                "capability",    "try gpu.texture16(2, 1, heights, channels: 1)"],
+  ["without-try",       "It can fail, so its error is handled",                                      "5.2", "Window, Console", "UInt16", "gpu.texture16(2, 1, heights, channels: 1)",                    "can-fail",      "try gpu.texture16(2, 1, heights, channels: 1)"],
+]

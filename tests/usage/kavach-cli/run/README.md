@@ -35,5 +35,6 @@
 | n/a | forms | | `--tracy`: it needs the Tracy profiler to connect |
 | n/a | misuse | | `--record` or `--replay` with `--native`, `--hot`, `--watch` or `--dry-run`: the spec says they say so and run nothing, but gives no exit code |
 | [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach run given a file that doesn't exist says so, runs nothing and ends with exit code 1. |
+| [misuse-a-file-with-only-tests](misuse-a-file-with-only-tests.kav) | misuse | failure | nothing to run: exit code 1 |
 | [chain-record-then-replay](chain-record-then-replay.kav) | chain | positive | kavach run --replay runs the program with the answers kavach run --record wrote, here a file's text, and prints the same. |
 | n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

@@ -1,0 +1,24 @@
+// Item: record.methods
+// Category: misuse
+// About: A method isn't a value to read: without its `()` the name is looked for among the fields.
+// Spec: 2.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(door.area())
+// expect compile error
+
+type Door {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    const door = Door(width: 80, height: 200)
+    print(door.area)          // error: no-field
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.gpu.texture16"
+category = "forms"
+about = "gpu.texture16 {what}."
+spec = "14.24, 14.24.1, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments"
+needs = "gpu"
+template = '''
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const map = try gpu.texture16({args})
+    print(map.sample({spot}), map.channels, map.nearest)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "args", "spot", "out"]
+rows = [
+  ["four-channels",      "with four parts a pixel, the default",                    "1, 1, [13_107, 26_214, 39_321, 52_428]",               "0.5, 0.5",  "(0.2, 0.4, 0.6, 0.8) 4 false"],
+  ["one-channel",        "with one part a pixel, which sample gives as red",        "1, 1, [52_428], channels: 1",                          "0.5, 0.5",  "(0.8, 0.0, 0.0, 1.0) 1 false"],
+  ["blended",            "blends the nearest pixels between their middles",         "2, 1, [0, 65_535], channels: 1",                       "0.5, 0.5",  "(0.5, 0.0, 0.0, 1.0) 1 false"],
+  ["nearest",            "with nearest: true reads the pixel under the spot",       "2, 1, [0, 65_535], channels: 1, nearest: true",        "0.4, 0.5",  "(0.0, 0.0, 0.0, 1.0) 1 true"],
+  ["every-name-written", "with every argument by name, in another order",           "pixels: [65_535, 0], height: 2, width: 1, nearest: true, channels: 1", "0.5, 0.75", "(0.0, 0.0, 0.0, 1.0) 1 true"],
+]

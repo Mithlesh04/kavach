@@ -1,0 +1,26 @@
+// Item: record.columns
+// Category: stages
+// About: A known index past the end of a list of a Columns record is refused while compiling, as for any list; worked out while running it panics (fails.cases.toml).
+// Spec: 2.26, 1.8, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Dot: Columns {
+//         x: Int
+//     }
+//
+//     fn main() {
+//         const dots = [Dot(x: 1), Dot(x: 2)]
+//         print(dots[1].x)
+//     }
+// expect compile error
+
+type Dot: Columns {
+    x: Int
+}
+
+fn main() {
+    const dots = [Dot(x: 1), Dot(x: 2)]
+    print(dots[2].x)          // error: always-fails
+}

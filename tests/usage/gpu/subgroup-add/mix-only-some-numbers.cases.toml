@@ -1,0 +1,48 @@
+schema = 1
+item = "std.gpu.subgroup_add"
+category = "mix"
+about = "Only the numbers that reach the call take part: {what}."
+spec = "15.8, 4.1, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "gpu kernel fn, inout, if, return"
+needs = "gpu"
+template = '''
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const x = xs[i]
+    {open}
+        const s = gpu.subgroup_add(x)
+        if gpu.subgroup_exclusive_add(1) == 0 {
+            const _ = gpu.atomic_add(sums[0], s)
+        }
+    }
+}
+
+gpu kernel fn total_plain(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const x = xs[i]
+    {open}
+        const _ = gpu.atomic_add(sums[0], x)
+    }
+}
+
+fn main() {
+    const xs: [Int32] = [4, -7, 10, 3, -2, 8]
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    print(sums[0])
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "open", "out"]
+rows = [
+  ["a-branch",              "the even ones, in their branch of an if",           "if x % 2 == 0 {",                                         "20"],
+  ["two-conditions",        "those between two limits",                          "if x > 0 and x < 9 {",                                    "15"],
+  ["after-an-early-return", "those that didn't return earlier",                  "if x < 0 {\n        return\n    }\n    if i > 0 {",       "21"],
+  ["none-at-all",           "nobody, so nothing is added",                       "if x > 100 {",                                            "0"],
+]

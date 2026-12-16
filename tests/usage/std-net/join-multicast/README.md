@@ -21,6 +21,7 @@ Every case binds its socket at `127.0.0.1:0`, an IPv4 address, as an IPv4 group 
 | [conformance: net-udp-sockets-join-and-leave-multicast-groups](../../../conformance/14-standard-library/net-udp-sockets-join-and-leave-multicast-groups.kav) | basic | conformance | join, then leave |
 | [fails-not-a-group.cases.toml](fails-not-a-group.cases.toml) | fails | failure, 5 rows | empty text, a name, a private address, a plain IPv6 address, a network |
 | [conformance: net-joining-an-address-that-is-no-group-fails](../../../conformance/14-standard-library/net-joining-an-address-that-is-no-group-fails.kav) | fails | conformance | a loopback address and a group with a port |
+| [fails-a-group-of-the-other-family](fails-a-group-of-the-other-family.kav) | fails | positive | an IPv6 group on an IPv4 socket |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [misuse-the-group-as-a-number](misuse-the-group-as-a-number.kav) | misuse | negative | a number for the group |
 | [recipes-join-the-groups-in-settings](recipes-join-the-groups-in-settings.kav) | recipes | positive | join every group in the settings, report the rest |

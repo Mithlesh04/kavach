@@ -1,0 +1,28 @@
+// Item: record.columns
+// Category: places
+// About: Columns is written once, where the type is declared; a list made in any module is kept that way, with nothing to write there.
+// Spec: 2.26, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "sky"
+//     version = "0.1.0"
+// File: src/stars.kav
+//     pub type Star: Columns {
+//         pub x: Float
+//         pub bright: Bool
+//     }
+// expect output: 2.5
+// expect output: [Star(x: 1.5, bright: true), Star(x: 2.5, bright: false)]
+
+use stars.{Star}
+
+fn main() {
+    let night = [Star(x: 1.5, bright: true), Star(x: 2.0, bright: false)]
+    night[1].x = night[1].x + 0.5
+    print(night[1].x)
+    print(night)
+}

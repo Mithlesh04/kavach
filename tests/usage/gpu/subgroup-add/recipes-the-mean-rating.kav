@@ -1,0 +1,54 @@
+// Item: std.gpu.subgroup_add
+// Category: recipes
+// About: One kernel adds up ratings and counts the ones given, two atomics a subgroup, and the CPU divides.
+// Spec: 15.8, 15.7, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, record, if, template
+// Needs: gpu
+// expect output: 4 ratings, mean 3.5
+
+use std.gpu
+
+type Rating {
+    given: Bool
+    stars: Int32
+}
+
+gpu kernel fn tally(i: Int32, inout sums: [Int32], ratings: [Rating]) {
+    const r = ratings[i]
+    const stars = if r.given { r.stars } else { 0 }
+    const one = if r.given { 1 } else { 0 }
+    const all_stars = gpu.subgroup_add(stars)
+    const all_given = gpu.subgroup_add(one)
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], all_stars)
+        const _ = gpu.atomic_add(sums[1], all_given)
+    }
+}
+
+gpu kernel fn tally_plain(i: Int32, inout sums: [Int32], ratings: [Rating]) {
+    const r = ratings[i]
+    if r.given {
+        const _ = gpu.atomic_add(sums[0], r.stars)
+        const _ = gpu.atomic_add(sums[1], 1)
+    }
+}
+
+fn main() {
+    const ratings = [
+        Rating(given: true, stars: 5),
+        Rating(given: false, stars: 0),
+        Rating(given: true, stars: 2),
+        Rating(given: true, stars: 4),
+        Rating(given: true, stars: 3),
+    ]
+    let sums: [Int32] = [0, 0]
+    if gpu.features().subgroups {
+        gpu.run(tally, ratings.len(), sums, ratings)
+    } else {
+        gpu.run(tally_plain, ratings.len(), sums, ratings)
+    }
+    print(`{sums[1]} ratings, mean {Float(sums[0]) / Float(sums[1])}`)
+}

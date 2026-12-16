@@ -1,0 +1,39 @@
+// Item: extend
+// Category: misuse
+// About: A method another module adds isn't there in a file that doesn't use that module, even when a module it uses does; the error names the module.
+// Spec: 2.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "menu"
+//     version = "0.1.0"
+// File: src/words.kav
+//     extend String {
+//         pub fn shout(self) -> String {
+//             self.upper() + "!"
+//         }
+//     }
+// File: src/greeter.kav
+//     use words
+//
+//     pub fn greet(name: String) -> String {
+//         `hello {name}`.shout()
+//     }
+// Fix:
+//     use greeter
+//     use words
+//
+//     fn main() {
+//         print(greeter.greet("Anna"))
+//         print("soda".shout())
+//     }
+// expect compile error
+
+use greeter
+
+fn main() {
+    print(greeter.greet("Anna"))
+    print("soda".shout())          // error: no-method
+}

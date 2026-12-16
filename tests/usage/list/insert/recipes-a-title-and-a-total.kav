@@ -1,0 +1,22 @@
+// Item: list.insert
+// Category: recipes
+// About: A report gets a title as its first line and a total as its last.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sum, list.join, list.len, template
+// expect output: Today
+// expect output: soda 3
+// expect output: muffin 2
+// expect output: total 5
+
+fn main() {
+    const sold = [("soda", 3), ("muffin", 2)]
+    let lines = sold.map(s => `{s.0} {s.1}`)
+    lines.insert(0, "Today")
+    lines.insert(lines.len(), `total {sold.sum(s => s.1)}`)
+    for line in lines {
+        print(line)
+    }
+}

@@ -1,0 +1,55 @@
+schema = 1
+item = "record.columns"
+category = "places"
+about = "A list of a Columns record is {what}."
+spec = "2.26, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+type Cell: Columns {
+    row: Int
+    alive: Bool
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-module-constant", "a module constant", "1.13", "module-constant", '''const start = [Cell(row: 1, alive: true), Cell(row: 2, alive: false)]
+
+''', '''print(start.count(c => c.alive), start[1])''', "1 Cell(row: 2, alive: false)"],
+  ["a-parameter-and-result", "given to a function and given back changed; the caller's stays as it was", "3.1, 6.1", "fn, let", '''fn flipped(cells: [Cell]) -> [Cell] {
+    let out = cells
+    for i in 0..out.len() {
+        out[i].alive = not out[i].alive
+    }
+    out
+}
+
+''', '''const cells = [Cell(row: 1, alive: true)]
+    print(flipped(cells), cells)''', "[Cell(row: 1, alive: false)] [Cell(row: 1, alive: true)]"],
+  ["a-spawned-task", "copied into a task, whose changes stay its own", "9.1, 9.5", "spawn, task.wait, catch", '''fn rows_of(cells: [Cell]) -> Int {
+    cells.sum(c => c.row)
+}
+
+''', '''const cells = [Cell(row: 1, alive: true), Cell(row: 5, alive: true)]
+    const task = spawn rows_of(cells)
+    print(task.wait() catch 0)''', "6"],
+  ["an-inout-argument", "an inout argument, and so is one item's field", "3.9", "inout", '''fn add_row(inout cells: [Cell]) {
+    cells.push(Cell(row: cells.len(), alive: false))
+}
+
+fn bump(inout n: Int) {
+    n += 100
+}
+
+''', '''let cells: [Cell] = []
+    add_row(cells)
+    add_row(cells)
+    bump(cells[1].row)
+    print(cells)''', "[Cell(row: 0, alive: false), Cell(row: 101, alive: false)]"],
+]

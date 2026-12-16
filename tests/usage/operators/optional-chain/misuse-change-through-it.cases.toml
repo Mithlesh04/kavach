@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.optional-chain"
+category = "misuse"
+about = "`?.` reaches a copy of the value inside, so {what} is refused: change the entry itself."
+spec = "2.7, 2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    let teams = {"red": ["Anna", "Liam"]}
+    {wrong}          // error: wrong-place
+    print(teams)
+}
+'''
+fix = '''
+fn main() {
+    let teams = {"red": ["Anna", "Liam"]}
+    {right}
+    print(teams)
+}
+'''
+columns = ["case", "what", "wrong", "right"]
+rows = [
+  ["push",         "push on a dict's entry",          'teams["red"]?.push("Maria")',        'teams["red"].push("Maria")'],
+  ["remove",       "remove on what get gives",        'teams.get("red")?.remove(0)',        'teams["red"].remove(0)'],
+  ["remove-many",  "remove_many on a dict's entry",   'teams["red"]?.remove_many([0, 1])',  'teams["red"].remove_many([0, 1])'],
+]

@@ -22,6 +22,7 @@
 | [conformance: a-frozen-value-cant-be-frozen-again](../../../conformance/02-types/a-frozen-value-cant-be-frozen-again.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | [conformance: a-frozen-list-cant-change-in-place](../../../conformance/02-types/a-frozen-list-cant-change-in-place.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | [conformance: nested-is-written-true-or-false](../../../conformance/02-types/nested-is-written-true-or-false.kav) | misuse | conformance | Already a conformance test, linked, not copied |
+| [misuse-remove-and-insert.cases.toml](misuse-remove-and-insert.cases.toml) | misuse | negative, 4 rows | `remove`, `remove_many`, `insert` and an assigned field |
 | n/a | fails | | Freezing never fails while running |
 | [recipes-hand-out-a-price-list](recipes-hand-out-a-price-list.kav) | recipes | positive | A frozen price list handed out and read for a bill |
 | [recipes-tax-rates-table](recipes-tax-rates-table.kav) | recipes | positive | a frozen tax table read by a plain function |

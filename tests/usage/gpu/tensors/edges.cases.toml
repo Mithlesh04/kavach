@@ -1,0 +1,35 @@
+schema = 1
+item = "gpu tensors"
+category = "edges"
+about = "{what} on the GPU as on the CPU."
+spec = "15.10, 14.33, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, env.KAVACH_GPU"
+needs = "gpu"
+env = { KAVACH_GPU = "on" }
+template = '''
+use std.tensor
+
+gpu fn same(x: {type}) -> {type} {
+    x
+}
+
+fn main() {
+    const raw: [{type}] = [{numbers}]
+    const t = tensor.of(raw.map(same))
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "type", "numbers", "call", "out"]
+rows = [
+  ["one-number",          "One number is worked out",                                "Float32", "0.5",                         "(t + 0.25).items",                              "[0.75]"],
+  ["no-numbers",          "A tensor of no numbers gives none",                       "Int32",   "",                            "(t * 2).items, t.shape",                        "[] [0]"],
+  ["largest-int32",       "The largest and the smallest Int32 come out exact",       "Int32",   "2147483646, -2147483647",     "(t + tensor.of(raw.map(x => x.clamp(-1, 1)))).items", "[2147483647, -2147483648]"],
+  ["largest-uint32",      "The largest UInt32 comes out exact",                      "UInt32",  "4294967294, 0",               "(t + 1).items",                                 "[4294967295, 1]"],
+  ["nan-compares-false",  "NaN compares false with `<` and `>=`, and is not equal to itself", "Float32", "0.0 / 0.0, 1.0",     "(t < 2.0).items, (t >= 0.0).items, t.ne(t).items", "[false, true] [false, true] [true, false]"],
+  ["zeros-are-equal",     "-0.0 equals 0.0",                                         "Float32", "-0.0, 0.0",                   "t.eq(0.0).items, (t < 0.0).items",              "[true, true] [false, false]"],
+  ["nan-sorts-last",      "max gives NaN, after every number, and min the smallest", "Float32", "2.0, 0.0 / 0.0, 3.0",         "t.reshape([1, 3]).max(axis: 1).items, t.reshape([1, 3]).min(axis: 1).items", "[NaN] [2.0]"],
+  ["an-exact-sum",        "A Float32 sum along an axis is exact and rounded once",   "Float32", "16777216.0, 1.0, 1.0, -16777216.0", "t.reshape([1, 4]).sum(axis: 1).items",     "[2.0]"],
+]

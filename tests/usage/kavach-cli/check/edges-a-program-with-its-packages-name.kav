@@ -1,0 +1,24 @@
+// Item: kavach-cli.check
+// Category: edges
+// About: A program with no src/lib.kav may have a module named as its package is.
+// Spec: 10.12, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: src/geometry.kav
+//     pub fn side() -> Int {
+//         3
+//     }
+// expect exit: 0
+
+use geometry
+
+fn main() {
+    print(geometry.side())
+}

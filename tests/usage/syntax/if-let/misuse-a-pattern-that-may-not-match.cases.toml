@@ -1,0 +1,38 @@
+schema = 1
+item = "if let"
+category = "misuse"
+about = "if let takes only a pattern that fits every value: {what} may not match, so it goes in a match."
+spec = "4.2, 4.3, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Shape = Circle(radius: Int) | Dot
+
+fn main() {
+    const shape: Shape? = Shape.Circle(radius: 2)
+    const pair: (Int, Int)? = (0, 5)
+    if let {pattern} = {value} {          // error: wrong-place
+        print("matched")
+    }
+    print(shape, pair)
+}
+'''
+fix = '''
+type Shape = Circle(radius: Int) | Dot
+
+fn main() {
+    const shape: Shape? = Shape.Circle(radius: 2)
+    const pair: (Int, Int)? = (0, 5)
+    match {value} {
+        {pattern} => print("matched"),
+        _ => {},
+    }
+    print(shape, pair)
+}
+'''
+columns = ["case", "what", "pattern", "value"]
+rows = [
+  ["a-variant",              "a union's variant",                 "Shape.Circle(_)",   "shape"],
+  ["a-number-in-a-tuple",    "a tuple with a number in it",       "(0, _)",            "pair"],
+]

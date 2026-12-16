@@ -1,0 +1,23 @@
+// Item: tuple-assignment
+// Category: misuse
+// About: A tuple assignment names each variable once, as only the last value would stay.
+// Spec: 1.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         let low = 0
+//         let high = 0
+//         (low, high) = (1, 9)
+//         print(low, high)
+//     }
+// expect compile error
+
+fn main() {
+    let low = 0
+    let high = 0
+    (low, low) = (1, 9)          // error: duplicate
+    print(low, high)
+    high = 9
+}

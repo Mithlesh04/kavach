@@ -1,0 +1,16 @@
+// Item: module-constant
+// Category: edges
+// About: A lambda in a module constant may name a constant written below it, as it reads it only when it is called.
+// Spec: 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, function-values
+// expect output: 120
+
+const with_fee = (cents: Int) => cents + fee
+const fee = 20
+
+fn main() {
+    print(with_fee(100))
+}

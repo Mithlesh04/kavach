@@ -12,6 +12,7 @@ Records people declare with `type Name { field: Type … }` (spec [2.4](../../..
 | [only/](only/README.md) | item | 12 | `only`, and `r.only(…)` (2.24) |
 | [partial/](partial/README.md) | item | 13 | `partial` (2.24) |
 | [has/](has/README.md) | item | 12 | `partial.has` (2.24) |
+| [columns/](columns/README.md) | item | 20 | `record.columns`: a type that implements `Columns`, kept field by field in lists (2.26) |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 25 rows | A field of each built-in type, from [values.toml](../values.toml) |
 | [declare-fields.cases.toml](declare-fields.cases.toml) | declare | positive, 12 rows | Defaults, fields that may be left out, collection, tuple, anonymous and union fields |
 | [declare-numbers.cases.toml](declare-numbers.cases.toml) | declare | positive, 8 rows | A record type that takes numbers (2.9): named in any order, 1 by 1, 0 wide, from the variable's type, from a constant, a default |
@@ -25,6 +26,8 @@ Records people declare with `type Name { field: Type … }` (spec [2.4](../../..
 | [declare-layout-empty.cases.toml](declare-layout-empty.cases.toml) | declare | positive, 7 rows | No fields: braces with a space, over lines, with a comment; made over lines |
 | [declare-layout-generic.matrix.toml](declare-layout-generic.matrix.toml) | declare | positive, pairwise | `type Pair<A, B>` and `Pair<T, U>` broken after the comma, with comments; every type |
 | [declare-layout-bounds.matrix.toml](declare-layout-bounds.matrix.toml) | declare | positive, pairwise | `<A: Number, B: Number>` broken after the comma, with comments; 13 number types at an edge |
+| [declare-numbers-by-name.cases.toml](declare-numbers-by-name.cases.toml) | declare | negative, 3 rows | a type's numbers with no names, or missing |
+| [declare-numbers-from-a-function](declare-numbers-from-a-function.kav) | declare | positive | a function over a grid of any size |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 7 rows | Ways to write a record value |
 | [literals-layout.matrix.toml](literals-layout.matrix.toml) | literals | positive, pairwise | Made on one line, a field a line with and without a last comma, the value after its `:` on the next line, comments, blank lines; every type; 1, 2 and 6 fields |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 6 rows | To text, a template and JSON |

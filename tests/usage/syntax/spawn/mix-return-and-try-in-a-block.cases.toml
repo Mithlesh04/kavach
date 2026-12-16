@@ -1,0 +1,54 @@
+schema = 1
+item = "spawn"
+category = "mix"
+about = "{what}: what leaves a spawned block ends the task, not the function around it."
+spec = "9.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, catch, {uses}"
+template = '''
+fn stock(item: String) -> Int ! Error {
+    if item == "tea" {
+        fail Error("no tea")
+    }
+    item.len()
+}
+
+/// It can't fail itself: no `!`.
+fn report(item: String) -> String {
+    const counting = spawn {
+        {block}
+    }
+    const n = counting.wait() catch e => {
+        return `failed: {{e}}`
+    }
+    `{{item}}: {{n}}`
+}
+
+fn main() {
+    print(stock("soda") catch 0)
+    print(report("soda"))
+    print(report("tea"))
+    print(report(""))
+}
+'''
+expect_output = ["4", "{soda}", "{tea}", "{empty}"]
+columns = ["case", "what", "spec", "uses", "block", "soda", "tea", "empty"]
+rows = [
+  ["an-early-return", "return gives the task's value early", "3.1", "return, if", '''if item == "" {
+            return -1
+        }
+        const n = stock(item) catch 0
+        n * 10''', "soda: 40", "tea: 0", ": -1"],
+  ["try-fails-the-task", "try passes an error on to whoever waits", "5.2", "try", '''const n = try stock(item)
+        n + 1''', "soda: 5", "failed: no tea", ": 1"],
+  ["fail-fails-the-task", "fail makes the wait fail", "5.1", "fail, if", '''if item.is_empty() {
+            fail Error("nothing to count")
+        }
+        item.len()''', "soda: 4", "tea: 3", "failed: nothing to count"],
+  ["return-and-try-together", "return and try in one block", "5.2", "return, try, if", '''const n = try stock(item)
+        if n > 3 {
+            return 100
+        }
+        n''', "soda: 100", "failed: no tea", ": 0"],
+]

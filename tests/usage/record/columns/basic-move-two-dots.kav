@@ -1,0 +1,23 @@
+// Item: record.columns
+// Category: basic
+// About: A record type that implements Columns is used in a list as any record is; only where its fields are in memory differs.
+// Spec: 2.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, record.field
+// expect output: [Dot(x: 3, y: 1, speed: 3), Dot(x: 9, y: 5, speed: -1)]
+
+type Dot: Columns {
+    x: Int
+    y: Int
+    speed: Int
+}
+
+fn main() {
+    let dots = [Dot(x: 0, y: 1, speed: 3), Dot(x: 10, y: 5, speed: -1)]
+    for i in 0..dots.len() {
+        dots[i].x += dots[i].speed
+    }
+    print(dots)
+}

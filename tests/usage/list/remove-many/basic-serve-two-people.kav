@@ -1,0 +1,16 @@
+// Item: list.remove_many
+// Category: basic
+// About: remove_many takes out the items at two positions and gives them back; the list keeps the rest.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["Anna", "Maria"]
+// expect output: ["Liam", "Noah"]
+
+fn main() {
+    let queue = ["Anna", "Liam", "Maria", "Noah"]
+    const served = queue.remove_many([0, 2])
+    print(served)
+    print(queue)
+}

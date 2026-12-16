@@ -1,0 +1,23 @@
+// Item: ensure
+// Category: misuse
+// About: A method a capability declares with no body takes no ensure either: each value that implements the capability says its own.
+// Spec: 7.8, 8.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     capability Till {
+//         fn total() -> Int ! TillError
+//     }
+// expect compile error
+
+type TillError = Locked | Denied(reason: String)
+
+capability Till {
+    fn total() -> Int ! TillError
+        ensure result >= 0          // error: contract
+}
+
+fn main() {
+    print(Till.total() catch 0)
+}

@@ -27,6 +27,8 @@
 | [misuse-missing-try](misuse-missing-try.kav) | misuse | negative | the result taken without `try` |
 | [misuse-secret-in-prompt](misuse-secret-in-prompt.kav) | misuse | negative | a secret in the prompt |
 | [misuse-type-that-holds-itself](misuse-type-that-holds-itself.kav) | misuse | negative | a record that holds itself has no schema |
+| [misuse-types-with-no-schema.cases.toml](misuse-types-with-no-schema.cases.toml) | misuse | negative, 6 rows | `Bytes`, a set, a function, and types that hold them |
+| [misuse-a-models-numbers.cases.toml](misuse-a-models-numbers.cases.toml) | misuse | negative, 3 rows | `max_tokens` past 128,000, `retries` below 0 |
 | [fails-key-not-set-ends-main](fails-key-not-set-ends-main.kav) | fails | failure | `NoKey` passed on with `try` ends `main` with exit code 1 |
 | [recipes-tag-reviews-offline](recipes-tag-reviews-offline.kav) | recipes | positive | reviews tagged by the model, or from their stars when it can't be reached |
 | [stages-test-block-gets-generated-answers](stages-test-block-gets-generated-answers.kav) | stages | positive | under `kavach test`, a `test` block's ask gets a generated answer of its type (11.8) |

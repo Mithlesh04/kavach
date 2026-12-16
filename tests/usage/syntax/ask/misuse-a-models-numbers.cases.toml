@@ -1,0 +1,36 @@
+schema = 1
+item = "ask"
+category = "misuse"
+about = "A Model's {what} is refused while compiling."
+spec = "8.4, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+use std.ai
+
+fn menu_model() -> Model {
+    Model(name: "claude-haiku-5-5", {wrong})          // error: literal
+}
+
+fn main() ! AiError uses Ai, Console {
+    print(try ask<String>("Name a soup", model: menu_model()))
+}
+'''
+fix = '''
+use std.ai
+
+fn menu_model() -> Model {
+    Model(name: "claude-haiku-5-5", {right})
+}
+
+fn main() ! AiError uses Ai, Console {
+    print(try ask<String>("Name a soup", model: menu_model()))
+}
+'''
+columns = ["case", "what", "wrong", "right"]
+rows = [
+  ["max-tokens-far-past",   "max_tokens of 200,000, past the 128,000 it may be",  "max_tokens: 200_000",  "max_tokens: 2_000"],
+  ["max-tokens-one-past",   "max_tokens of 128,001, one past the largest",        "max_tokens: 128_001",  "max_tokens: 128_000"],
+  ["retries-below-zero",    "retries below 0",                                    "retries: -1",          "retries: 0"],
+]

@@ -1,0 +1,23 @@
+// Item: std.gpu.texture16
+// Category: types
+// About: gpu.texture16 and gpu.texture both give a Texture; its bits say which one made it, and a list can hold both.
+// Spec: 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.texture, for, list
+// Needs: gpu
+// expect output: 16 bits, 1 channels
+// expect output: 8 bits, 4 channels
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const maps: [Texture] = [
+        try gpu.texture16(1, 1, [9], channels: 1),
+        try gpu.texture(1, 1, [255, 255, 255, 255]),
+    ]
+    for map in maps {
+        print(`{map.bits} bits, {map.channels} channels`)
+    }
+}

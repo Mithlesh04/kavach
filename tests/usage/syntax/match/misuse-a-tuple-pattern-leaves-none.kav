@@ -1,0 +1,29 @@
+// Item: match
+// Category: misuse
+// About: A tuple's pattern on an optional matches only a present tuple, so a match without a none arm doesn't cover every case.
+// Spec: 4.3, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn span(ends: (Int, Int)?) -> Int {
+//         match ends {
+//             (low, high) => high - low,
+//             none => 0,
+//         }
+//     }
+//
+//     fn main() {
+//         print(span((1, 9)), span(none))
+//     }
+// expect compile error
+
+fn span(ends: (Int, Int)?) -> Int {
+    match ends {          // error: not-covered
+        (low, high) => high - low,
+    }
+}
+
+fn main() {
+    print(span((1, 9)), span(none))
+}

@@ -1,0 +1,27 @@
+// Item: spawn
+// Category: misuse
+// About: A task nobody waits for stops at its first wait when the function ends, so its work is lost, and the compiler warns.
+// Spec: 9.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.sleep
+// Needs: clock
+// Fix:
+//     const sending = spawn send("Anna")
+//     print("closing")
+//     sending.wait() catch _ => {}
+// expect warning
+// expect output: closing
+
+use std.time
+
+fn send(name: String) {
+    time.sleep(2.seconds)
+    print(`sent to {name}`)
+}
+
+fn main() {
+    const _ = spawn send("Anna")          // warning: check
+    print("closing")
+}

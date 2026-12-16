@@ -1,0 +1,18 @@
+// Item: operator.optional-chain
+// Category: mix
+// About: unwrap reads the optional the whole chain gives, not a value inside it, so what follows it has a plain value.
+// Spec: 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional.unwrap, list.last, string.upper
+// expect warning
+// expect output: MUFFIN!
+
+fn last_item(items: [String]) -> String {
+    items.last()?.trim().upper().unwrap() + "!"          // warning: unwrap
+}
+
+fn main() {
+    print(last_item(["soda", " muffin "]))
+}

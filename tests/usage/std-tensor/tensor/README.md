@@ -21,6 +21,7 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `tensor`: on a union variant's payload in a `match` arm |
 | [edges.cases.toml](../edges.cases.toml) | edges | positive, 1 row | the row `tensor-no-dimensions`: at an edge value, as each row's name says |
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, 1 row | the row `tensor`: refused when compiling, with its fix |
+| [misuse-numbers-with-a-range](misuse-numbers-with-a-range.kav) | misuse | negative | a tensor of `Int<range: 0..=100>` |
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, 1 row | the row `tensor`: a value worked out while running breaks its contract or a shape rule: a panic |
 | [recipes-repeat-a-simulation](../random/recipes-repeat-a-simulation.kav) | recipes | positive | repeat a simulation under one seed, with `std.tensor.random` |
 | n/a | stages | | its `require`s read the tensor itself, which is never a known value (1.8 names literals and constants of them), so they are checked only while running: see the fails row; every stage gives the same result |

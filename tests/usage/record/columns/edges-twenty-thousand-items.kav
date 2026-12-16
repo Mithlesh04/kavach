@@ -1,0 +1,27 @@
+// Item: record.columns
+// Category: edges
+// About: A list that grows to twenty thousand items keeps every field of every item in its place.
+// Spec: 2.26, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, list.sum, list.count
+// expect output: 20000 199990000
+// expect output: 10000
+// expect output: Row(id: 19999, double: 39998, even: false)
+
+type Row: Columns {
+    id: Int
+    double: Int32
+    even: Bool
+}
+
+fn main() {
+    let rows: [Row] = []
+    for i in 0..20_000 {
+        rows.push(Row(id: i, double: Int32(i * 2), even: i % 2 == 0))
+    }
+    print(rows.len(), rows.sum(r => r.id))
+    print(rows.count(r => r.even))
+    print(rows[#1])
+}

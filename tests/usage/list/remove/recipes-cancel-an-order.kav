@@ -1,0 +1,40 @@
+// Item: list.remove
+// Category: recipes
+// About: A waiter cancels an order by its number: it leaves the list, or an error says there is none.
+// Spec: 2.2, 14.2, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.find_index, error-type, fail, catch, return
+// expect output: cancelled: soda
+// expect output: NoOrder(id: 9)
+// expect output: 1 left
+
+type Order {
+    id: Int
+    item: String
+}
+
+type CancelError = NoOrder(id: Int)
+
+fn cancel(orders: [Order], id: Int) -> (String, [Order]) ! CancelError {
+    let rest = orders
+    if let at = rest.find_index(o => o.id == id) {
+        const gone = rest.remove(at)
+        return (gone.item, rest)
+    }
+    fail CancelError.NoOrder(id: id)
+}
+
+fn main() {
+    let orders = [Order(id: 3, item: "muffin"), Order(id: 4, item: "soda")]
+    for id in [4, 9] {
+        const (item, rest) = cancel(orders, id) catch e => {
+            print(e)
+            continue
+        }
+        print(`cancelled: {item}`)
+        orders = rest
+    }
+    print(`{orders.len()} left`)
+}

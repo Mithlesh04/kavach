@@ -1,0 +1,25 @@
+schema = 1
+item = "list.remove"
+category = "types"
+about = "remove({at.code}) on a list of {elem.type} gives the item there."
+spec = "2.2, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    let items: [{elem.type}] = {at.list}
+    const out: {elem.type} = items.remove({at.code})
+    print(out)
+    print(items.len())
+}
+'''
+expect_output = ["{elem.shown}", "{at.left}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+at = [
+  { name = "first",  code = "0", list = "[{elem.sample}, {elem.other}]",               left = "1" },
+  { name = "middle", code = "1", list = "[{elem.other}, {elem.sample}, {elem.other}]", left = "2" },
+  { name = "only",   code = "0", list = "[{elem.sample}]",                             left = "0" },
+]

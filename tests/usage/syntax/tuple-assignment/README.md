@@ -17,6 +17,7 @@ Spec: [1.14 Tuple assignment](../../../../docs/spec/01-basics/14-tuple-assignmen
 | [mix-swap-list-items-in-loop](mix-swap-list-items-in-loop.kav) | mix | positive | One pass of a bubble sort swaps neighbouring list items with tuple assignment inside an if. |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | six places, equal values, the smallest and largest `Int8`, an empty list, Unicode text, three types at once |
 | [misuse-parameter-place](misuse-parameter-place.kav) | misuse | negative | A parameter can't be a place in a tuple assignment, as it can't be given a value with `=`. |
+| [misuse-one-variable-twice](misuse-one-variable-twice.kav) | misuse | negative | `(low, low) = (1, 9)` |
 | [fails-index-past-the-end](fails-index-past-the-end.kav) | fails | failure | `(n, slots[n]) = (at, 0)` sets `n` first, so `slots[5]` panics |
 | [recipes-order-a-span](recipes-order-a-span.kav) | recipes | positive | Two ends given in either order are put low first with one tuple assignment. |
 | [stages-known-values-stay-known](stages-known-values-stay-known.kav) | stages | negative | a let set by a tuple assignment of known values stays known (1.14) |

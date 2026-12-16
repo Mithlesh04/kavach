@@ -1,0 +1,21 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: fails
+// About: An IPv6 group needs a socket bound to an IPv6 address, so joining one on an IPv4 socket fails with Failed, whose reason says which address to bind.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, match, catch
+// Needs: net
+// expect output: ff02::1234 was not joined, with a reason: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    sock.join_multicast("ff02::1234") catch e => match e {
+        NetError.Failed(address, reason) => print(`{address} was not joined, with a reason: {not reason.is_empty()}`),
+        _ => print("another error"),
+    }
+    sock.close()
+}

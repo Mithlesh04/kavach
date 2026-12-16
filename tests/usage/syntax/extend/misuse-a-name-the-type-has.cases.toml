@@ -1,0 +1,67 @@
+schema = 1
+item = "extend"
+category = "misuse"
+about = "A method can't be added under a name the type has already: {what}."
+spec = "2.5, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Parcel {
+    grams: Int
+
+    fn heavy(self) -> Bool {
+        self.grams > 5000
+    }
+}
+
+extend Parcel {
+    fn kilos(self) -> Int {
+        self.grams / 1000
+    }
+}
+
+extend {type} {
+    fn {taken}(self) -> {gives} {          // error: duplicate
+        {value}
+    }
+}
+
+fn main() {
+    const parcel = Parcel(grams: 7000)
+    print(parcel.heavy(), parcel.kilos())
+}
+'''
+fix = '''
+type Parcel {
+    grams: Int
+
+    fn heavy(self) -> Bool {
+        self.grams > 5000
+    }
+}
+
+extend Parcel {
+    fn kilos(self) -> Int {
+        self.grams / 1000
+    }
+}
+
+extend {type} {
+    fn own_{taken}(self) -> {gives} {
+        {value}
+    }
+}
+
+fn main() {
+    const parcel = Parcel(grams: 7000)
+    print(parcel.heavy(), parcel.kilos(), {call_right})
+}
+'''
+columns = ["case", "what", "type", "taken", "gives", "value", "call_right"]
+rows = [
+  ["from-its-body",          "its own body declares it",               "Parcel", "heavy",   "Bool",   "self.grams > 100",  "parcel.own_heavy()"],
+  ["from-another-extend",    "another extend added it",                "Parcel", "kilos",   "Int",    "self.grams",        "parcel.own_kilos()"],
+  ["from-the-language",      "the language gives it to a String",      "String", "trim",    "String", "self",              '"a".own_trim()'],
+  ["from-the-language-to-an-int", "the language gives is_even to an Int", "Int", "is_even", "Bool",  "self % 2 == 0",     "parcel.grams.own_is_even()"],
+]

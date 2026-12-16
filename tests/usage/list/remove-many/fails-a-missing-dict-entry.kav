@@ -1,0 +1,15 @@
+// Item: list.remove_many
+// Category: fails
+// About: remove_many on a dict's entry that isn't there panics, naming the key.
+// Spec: 2.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect panic: the dict has no key `late`
+
+fn main() {
+    let shifts = {"early": ["Anna", "Liam"]}
+    shifts["late"].remove_many([0])
+    print(shifts)
+}

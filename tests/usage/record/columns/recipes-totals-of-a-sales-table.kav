@@ -1,0 +1,27 @@
+// Item: record.columns
+// Category: recipes
+// About: A table of sales is summed over two of its fields, without reading the rest.
+// Spec: 2.26, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, list.filter, template
+// expect output: 7 items, 1150 cents
+// expect output: paid: 900 cents
+
+type Sale: Columns {
+    item: Int
+    count: Int
+    cents: Int
+    paid: Bool
+}
+
+fn main() {
+    const sales = [
+        Sale(item: 1, count: 4, cents: 150, paid: true),
+        Sale(item: 2, count: 2, cents: 125, paid: false),
+        Sale(item: 1, count: 1, cents: 300, paid: true),
+    ]
+    print(`{sales.sum(s => s.count)} items, {sales.sum(s => s.count * s.cents)} cents`)
+    print(`paid: {sales.filter(s => s.paid).sum(s => s.count * s.cents)} cents`)
+}

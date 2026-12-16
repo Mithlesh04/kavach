@@ -8,6 +8,7 @@
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 13 rows | `Taken.Item(n)`, by field name, by the bare field name, `Taken.Item(_)`, a name for the whole `Taken`, `_`, no pattern, a put arm, an `after` arm, an `else` arm, as a value, block arms, `continue` in an arm |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 6 rows | on one line with a last comma, arms on lines, comments between arms, block arms over lines, tabs, CR LF line ends |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | the channel from a record field or a list item; the put value from an expression or a call; `after` a named `Duration`, a whole-number variable with a unit, a sum, a call |
+| [inputs-after-in-parentheses.cases.toml](inputs-after-in-parentheses.cases.toml) | inputs | positive, 3 rows | `after` a difference in parentheses, one below 0, a record's field |
 | [types-every-value.matrix.toml](types-every-value.matrix.toml) | types | positive; matrix, pairwise | a channel of every type of values.toml × a take arm, the `select` as a typed value, a put arm |
 | [types.cases.toml](types.cases.toml) | types | positive, 8 rows | tuples and records taken apart in `Taken.Item(…)`, a union matched in the arm, optionals (`none` is an item), lists, dicts, a generic function, channels of different types in one `select` |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 4 rows | as a call's argument, in arithmetic, in another `select`'s arm, in a lambda given to `map` |

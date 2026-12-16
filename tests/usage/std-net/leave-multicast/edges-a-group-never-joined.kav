@@ -1,0 +1,24 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: edges
+// About: Leaving a group the socket never joined, or one it left already, does nothing and doesn't fail.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast
+// Needs: net
+// expect output: never joined: fine
+// expect output: left twice: fine
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.leave_multicast("239.20.0.7")
+    print("never joined: fine")
+    try sock.join_multicast("239.20.0.8")
+    try sock.leave_multicast("239.20.0.8")
+    try sock.leave_multicast("239.20.0.8")
+    print("left twice: fine")
+    sock.close()
+}

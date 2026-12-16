@@ -1,0 +1,16 @@
+// Item: std.gpu.texture16
+// Category: nest
+// About: What sample gives is used inside arithmetic: halfway between the sea and a peak of 1000 m is 500 m.
+// Spec: 14.24.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 500.0 m
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const slope = try gpu.texture16(2, 1, [0, 65_535], channels: 1)
+    print(`{slope.sample(0.5, 0.5).0 * 1000.0} m`)
+}

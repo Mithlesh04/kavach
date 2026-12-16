@@ -1,0 +1,26 @@
+schema = 1
+item = "list.insert"
+category = "types"
+about = "insert({at.code}, …) puts an item into a list of {elem.type}, {at.name}."
+spec = "2.2, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    let items: [{elem.type}] = {at.list}
+    items.insert({at.code}, {elem.sample})
+    print(items[{at.code}])
+    print(items.len())
+}
+'''
+expect_output = ["{elem.shown}", "{at.len}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+at = [
+  { name = "empty",   code = "0", list = "[]",                           len = "1" },
+  { name = "start",   code = "0", list = "[{elem.other}]",               len = "2" },
+  { name = "middle",  code = "1", list = "[{elem.other}, {elem.other}]", len = "3" },
+  { name = "end",     code = "2", list = "[{elem.other}, {elem.other}]", len = "3" },
+]

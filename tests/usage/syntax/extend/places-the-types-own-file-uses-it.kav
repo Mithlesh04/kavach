@@ -1,0 +1,39 @@
+// Item: extend
+// Category: places
+// About: When the type's own file uses the module that adds its methods, they are there wherever the type is, with no other use.
+// Spec: 2.5, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+// File: src/rect.kav
+//     use rect_math
+//
+//     pub type Rect {
+//         pub width: Int
+//         pub height: Int
+//     }
+// File: src/rect_math.kav
+//     use rect.{Rect}
+//
+//     extend Rect {
+//         pub fn area(self) -> Int {
+//             self.width * self.height
+//         }
+//
+//         pub fn turned(self) -> Rect {
+//             Rect(width: self.height, height: self.width)
+//         }
+//     }
+// expect output: 12 Rect(width: 4, height: 3)
+
+use rect.{Rect}
+
+fn main() {
+    const door = Rect(width: 3, height: 4)
+    print(door.area(), door.turned())
+}

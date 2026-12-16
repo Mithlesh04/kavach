@@ -17,6 +17,7 @@
 | [mix-fields-into-a-dict](mix-fields-into-a-dict.kav) | mix | positive | fields filtered by a closure into a dict, the method found with `if let` |
 | [edges-empty-and-nothing](edges-empty-and-nothing.kav) | edges | positive | no members, a result of `Nothing` |
 | [edges-unknown-has-none](edges-unknown-has-none.kav) | edges | positive | `Unknown.members()` is empty |
+| [edges-methods-only-looked-at](edges-methods-only-looked-at.kav) | edges | positive | methods a program only looks at get no warning |
 | [misuse-a-name-as-an-argument](misuse-a-name-as-an-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | known while compiling: it never fails |
 | [recipes-a-csv-header-from-a-record](recipes-a-csv-header-from-a-record.kav) | recipes | positive | a CSV header from the fields |

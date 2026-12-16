@@ -1,0 +1,34 @@
+// Item: record.columns
+// Category: misuse
+// About: A type can't be both Columns and Drop: each value of a Drop type is an object of its own, kept until its drop runs.
+// Spec: 2.26, 6.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Lease: Drop {
+//         id: Int
+//
+//         fn drop(self) uses Console {
+//             print(`released {self.id}`)
+//         }
+//     }
+//
+//     fn main() {
+//         const lease = Lease(id: 4)
+//         print(lease.id)
+//     }
+// expect compile error
+
+type Lease: Columns, Drop {          // error: type-mismatch
+    id: Int
+
+    fn drop(self) uses Console {
+        print(`released {self.id}`)
+    }
+}
+
+fn main() {
+    const lease = Lease(id: 4)
+    print(lease.id)
+}

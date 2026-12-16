@@ -1,0 +1,27 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "`{wrong}` is refused: a type's number is written by its name, and can't be left out."
+spec = "2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Grid<T, rows: Int, cols: Int> {
+    cells: [[T]<len: cols>]<len: rows>
+}
+
+fn cell_count(grid: {wrong}) -> Int {          // error: arguments
+    grid.cells.len() * 3
+}
+
+fn main() {
+    print(cell_count(Grid<Int, rows: 1, cols: 3>(cells: [[1, 2, 3]])))
+}
+'''
+columns = ["case", "wrong"]
+rows = [
+  ["numbers-without-names",  "Grid<Int, 1, 3>"],
+  ["no-numbers",             "Grid<Int>"],
+  ["one-number-missing",     "Grid<Int, rows: 1>"],
+]

@@ -17,6 +17,7 @@ These are warnings. The spec's one refusal is a release build, which treats warn
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | warning | a repeated arm in a `match` inside a lambda |
 | [mix-while-true-with-break](mix-while-true-with-break.kav) | mix | positive | `while true` gets no warning |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | no warning: a higher bound first, `>=` after `>`, two variables, a guarded `_`, a loop that changes its condition, one that breaks |
+| [edges-ranges-that-overlap](edges-ranges-that-overlap.kav) | edges | positive | ranges that only overlap get no warning |
 | [misuse-same-pattern-twice](misuse-same-pattern-twice.kav) | misuse | warning | an arm with an earlier arm's pattern |
 | [misuse-release-build-refuses-it](misuse-release-build-refuses-it.kav) | misuse | negative | a release build stops on the warning (Known-bug: not built, 12.7) |
 | n/a | fails | | the warning is found while compiling and changes nothing while running (4.7); the code it names never runs, so it can't fail |
@@ -24,5 +25,6 @@ These are warnings. The spec's one refusal is a release build, which treats warn
 | [conformance: match-arm-that-never-matches-warns](../../../conformance/04-control-flow/match-arm-that-never-matches-warns.kav) | basic | conformance | both kinds of dead arm |
 | [conformance: else-if-that-is-never-true-warns](../../../conformance/04-control-flow/else-if-that-is-never-true-warns.kav) | forms | conformance | both kinds of dead `else if` |
 | [conformance: while-that-never-ends-warns](../../../conformance/04-control-flow/while-that-never-ends-warns.kav) | forms | conformance | a `while` that never ends, and `while true` |
+| [forms-inside-an-earlier-range.cases.toml](forms-inside-an-earlier-range.cases.toml) | forms | warning, 6 rows | a number, a character or a range inside an earlier arm's range |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | the warning comes from the code's shape alone, when compiling, and the code it names runs at no stage |

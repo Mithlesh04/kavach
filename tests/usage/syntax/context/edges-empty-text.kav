@@ -1,0 +1,29 @@
+// Item: context
+// Category: edges
+// About: An empty context leaves the error's message as it was, with no colon before it, so a caller may pass one on only when it has one.
+// Spec: 5.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch, for, error-type
+// expect output: NoRoom
+// expect output: hall B: NoRoom
+
+type BookingError = NoRoom
+
+fn book() -> Int ! BookingError {
+    fail BookingError.NoRoom
+}
+
+fn book_in(hall: String) -> Int ! Error {
+    try book() context hall
+}
+
+fn main() {
+    for hall in ["", "hall B"] {
+        const _ = book_in(hall) catch e => {
+            print(e)
+            0
+        }
+    }
+}

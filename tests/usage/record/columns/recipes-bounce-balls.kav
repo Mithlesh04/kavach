@@ -1,0 +1,35 @@
+// Item: record.columns
+// Category: recipes
+// About: A physics step over many balls reads and changes two fields of each, and turns the ones that hit the floor.
+// Spec: 2.26, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.compound-assignment, list.map
+// expect output: [4.0, 1.0]
+// expect output: [3.0, 1.0]
+// expect output: [2.0, 2.0]
+
+type Ball: Columns {
+    height: Float
+    speed: Float
+    bounces: Int32
+}
+
+fn main() {
+    let balls = [
+        Ball(height: 5.0, speed: -1.0, bounces: 0),
+        Ball(height: 2.0, speed: -1.0, bounces: 0),
+    ]
+    for _ in 0..3 {
+        for i in 0..balls.len() {
+            balls[i].height += balls[i].speed
+            if balls[i].height < 1.0 {
+                balls[i].height = 1.0
+                balls[i].speed = 1.0
+                balls[i].bounces += 1
+            }
+        }
+        print(balls.map(b => b.height))
+    }
+}

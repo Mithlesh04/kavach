@@ -1,0 +1,24 @@
+schema = 1
+item = "list.insert"
+category = "edges"
+about = "insert puts {what}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let items: {type} = {items}
+    items.insert({at}, {item})
+    print(items)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "type", "items", "at", "item", "out"]
+rows = [
+  ["into-an-empty-list",   "the first item into an empty list",          "[String]",       "[]",              "0", '"soda"',   '["soda"]'],
+  ["the-last-room",        "an item into the last room of a limited list", "[Int]<max: 3>", "[1, 3]",         "1", "2",        "[1, 2, 3]"],
+  ["an-empty-list",        "an empty list into a list of lists",         "[[Int]]",        "[[1]]",           "1", "[]",       "[[1], []]"],
+  ["none",                 "none into a list of optionals",              "[Int?]",         "[4]",             "0", "none",     "[none, 4]"],
+  ["text-in-any-script",   "text in another script",                     "[String]",       '["日本語"]',       "0", '"한국어"', '["한국어", "日本語"]'],
+  ["the-largest-value",    "the largest UInt8",                          "[UInt8]",        "[0]",             "1", "255",      "[0, 255]"],
+]

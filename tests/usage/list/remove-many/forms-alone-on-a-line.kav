@@ -1,0 +1,15 @@
+// Item: list.remove_many
+// Category: forms
+// About: What remove_many gives back may be left unused: alone on a line, it deletes the items.
+// Spec: 2.2, 14.2, 3.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range
+// expect output: ["cocoa", "water"]
+
+fn main() {
+    let cups = ["tea", "soda", "milk", "cocoa", "water"]
+    cups.remove_many(0..3)
+    print(cups)
+}

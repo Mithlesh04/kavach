@@ -1,0 +1,30 @@
+schema = 1
+item = "record.columns"
+category = "fails"
+about = "A list of a Columns record panics as any list does {what}."
+spec = "2.26, 2.2, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Score: Columns {
+    points: Int8
+    final: Bool
+}
+
+fn raised(scores: [Score], at: Int, by: Int8) -> [Score] {
+    let out: {type} = {start}
+    {change}
+    out
+}
+
+fn main() {
+    print(raised([Score(points: 120, final: true), Score(points: 3, final: false)], {at}, 10))
+}
+'''
+expect_panic = "{message}"
+columns = ["case", "what", "type", "start", "change", "at", "message"]
+rows = [
+  ["an-index-past-the-end", "on an index past its end",              "[Score]", "scores", "out[at].points += by", "2", "index 2 is out of range: the list has 2 items"],
+  ["a-field-overflows",     "when a field overflows",                 "[Score]", "scores", "out[at].points += by", "0", "integer overflow: 120 + 10 doesn't fit in Int8"],
+  ["a-full-list",           "when it is full",                        "[Score]", "List.capacity(scores.len(), scores)", "out.push(Score(points: by, final: at == 0))", "0", "the list is full (max 2)"],
+]

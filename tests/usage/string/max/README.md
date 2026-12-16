@@ -10,6 +10,7 @@ Conformance: [a-text-literal-longer-than-max-is-an-error](../../../conformance/0
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 7 rows | the limit as a literal on a `let` and a `const`, in hexadecimal, with `_`, as a module constant, as a number parameter worked out or written at the call |
 | n/a | layout | | made by the tool from the other cases; no line break changes what it means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | a literal, a template, a plain variable, `+`, a call's result, a slice, a method's result, a smaller limit, `String(42)` |
+| [inputs-a-number-from-the-text.cases.toml](inputs-a-number-from-the-text.cases.toml) | inputs | positive, 5 rows | `n` of a generic function from a literal's bytes, or the limit of a const, a let or a field |
 | [types.cases.toml](types.cases.toml) | types | positive, 9 rows | as a parameter, result, record field, optional, list item, dict value, tuple item, union payload, generic argument |
 | [types-string-methods.cases.toml](types-string-methods.cases.toml) | types | positive, 26 rows | every `String` method on a full `String<max: 12>` of mixed scripts: `len` counts characters, the limit bytes; `repeat`, `pad_left` and `+` give plain text |
 | [types-let-drops-const-keeps](types-let-drops-const-keeps.kav) | types | positive | a `let` copy grows past the limit with no panic; a `const` keeps `is_full` |

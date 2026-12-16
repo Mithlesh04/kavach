@@ -1,0 +1,21 @@
+schema = 1
+item = "list.remove_many"
+category = "stages"
+about = "remove_many on a list of known length is refused while compiling when {what}; the same positions worked out while running panic (fails.cases.toml)."
+spec = "2.2, 1.8, 7.7"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    let jobs = ["wash", "dry", "fold"]
+    print(jobs.remove_many({places}))          // error: always-fails
+}
+'''
+columns = ["case", "what", "places"]
+rows = [
+  ["past-the-end",        "a position is one past the last item",  "[0, 3]"],
+  ["below-zero",          "a position is below zero",              "[-1]"],
+  ["twice",               "one position is given twice",           "[2, 0, 2]"],
+  ["a-range-past-the-end", "a range goes past the end",            "1..=3"],
+]

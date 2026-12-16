@@ -1,0 +1,37 @@
+// Item: record.methods
+// Category: misuse
+// About: A method whose name the program never writes after a `.` gets a warning: take it out, or start its name with `_`.
+// Spec: 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Timer {
+//         seconds: Int
+//
+//         fn minutes(self) -> Int {
+//             self.seconds / 60
+//         }
+//     }
+//
+//     fn main() {
+//         print(Timer(seconds: 150).minutes())
+//     }
+// expect warning
+// expect output: 2
+
+type Timer {
+    seconds: Int
+
+    fn minutes(self) -> Int {
+        self.seconds / 60
+    }
+
+    fn hours(self) -> Int {          // warning: unused
+        self.seconds / 3600
+    }
+}
+
+fn main() {
+    print(Timer(seconds: 150).minutes())
+}

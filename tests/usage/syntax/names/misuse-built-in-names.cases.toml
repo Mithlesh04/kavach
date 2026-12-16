@@ -1,0 +1,36 @@
+schema = 1
+item = "names"
+category = "misuse"
+about = "{what} is refused: the name means the same in every file, so a program can't give it another meaning."
+spec = "1.15, 10.2, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{wrong}
+
+fn main() {
+    print("open")
+}
+'''
+fix = '''
+{right}
+
+fn main() {
+    print("open")
+}
+'''
+columns = ["case", "what", "wrong", "right"]
+rows = [
+  ["fn-print",   "A function named print",  "fn print(text: String) {          // error: duplicate\n    debug(text)\n}",  "fn print_line(text: String) {\n    debug(text)\n}"],
+  ["fn-ask",     "A function named ask",    "fn ask(name: String) -> String {          // error: duplicate\n    `who is {name}?`\n}", "fn question(name: String) -> String {\n    `who is {name}?`\n}"],
+  ["fn-env",     "A function named env",    "fn env(name: String) -> String {          // error: duplicate\n    name.upper()\n}", "fn setting(name: String) -> String {\n    name.upper()\n}"],
+  ["type-string", "A type named String",    "type String {          // error: duplicate\n    letters: [Char]\n}",              "type Letters {\n    letters: [Char]\n}"],
+  ["type-int",   "A union named Int",       "type Int = Small | Large          // error: duplicate",                              "type Size = Small | Large"],
+  ["interface-shared", "An interface named Shared", "interface Shared {          // error: duplicate\n    fn owner(self) -> Bool\n}", "interface Owned {\n    fn owner(self) -> Bool\n}"],
+  ["type-window", "A type named Window, as the capability is", "type Window {          // error: duplicate\n    title: Char\n}", "type Pane {\n    title: Char\n}"],
+  ["type-clock", "A type named Clock, as the capability is", "type Clock {          // error: duplicate\n    hour: Int\n}", "type WallClock {\n    hour: Int\n}"],
+  ["capability-fs", "A capability named Fs",  "type DiskError = Full | Denied(reason: String)\n\ncapability Fs {          // error: duplicate\n    fn free_space() -> Int ! DiskError\n}", "type DiskError = Full | Denied(reason: String)\n\ncapability Disk {\n    fn free_space() -> Int ! DiskError\n}"],
+  ["a-type-parameter", "A type parameter named Int", "fn same<Int>(x: Int) -> Int {          // error: duplicate\n    x\n}", "fn same<T>(x: T) -> T {\n    x\n}"],
+  ["a-parameter-that-holds-a-function", "A parameter named debug that holds a function", "fn each(xs: [Bool], debug: fn(Bool)) {          // error: duplicate\n    for x in xs {\n        debug(x)\n    }\n}", "fn each(xs: [Bool], show: fn(Bool)) {\n    for x in xs {\n        show(x)\n    }\n}"],
+]

@@ -1,0 +1,61 @@
+schema = 1
+item = "within"
+category = "mix"
+about = "{what}: the tasks a limited task spawns have its limit too, or their own when that is sooner."
+spec = "9.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, while, std.time.Duration"
+needs = "clock"
+template = '''
+/// Counts for ever, and never waits.
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+{top}
+
+fn main() {
+    {body}
+    print("the program goes on")
+}
+'''
+expect_output = ["{out}", "the program goes on"]
+columns = ["case", "what", "spec", "top", "body", "out"]
+rows = [
+  ["a-child-that-only-computes", "A child that never waits stops at its parent's limit", "9.2", '''fn parent() -> Int {
+    const child = spawn spin()
+    child.wait() catch _ => 0
+}''', '''const t = spawn parent() within 40.ms
+    const n = t.wait() catch e => {
+        print(e)
+        0
+    }
+    print(n)''', "timed out after 40 ms\n0"],
+  ["a-grandchild", "So does a child's child", "9.2", '''fn child() -> Int {
+    const inner = spawn spin()
+    inner.wait() catch _ => 0
+}
+
+fn parent() -> Int {
+    const outer = spawn child()
+    outer.wait() catch _ => 0
+}''', '''const t = spawn parent() within 40.ms
+    print(t.wait() catch -1)''', "-1"],
+  ["its-own-sooner-limit", "A child with a sooner limit of its own stops first, and its parent ends in time", "9.1", '''fn parent() -> String {
+    const child = spawn spin() within 20.ms
+    const n = child.wait() catch e => {
+        return `child: {e}`
+    }
+    `{n}`
+}''', '''const t = spawn parent() within 60.seconds
+    print(t.wait() catch "parent stopped")''', "child: timed out after 20 ms"],
+  ["through-timeout", "A call given .timeout passes its limit on as well", "9.2", '''fn parent() -> Int {
+    const child = spawn spin()
+    child.wait() catch _ => 0
+}''', '''print(parent().timeout(40.ms) catch -1)''', "-1"],
+]

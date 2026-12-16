@@ -1,0 +1,43 @@
+schema = 1
+item = "match"
+category = "types"
+about = "On an optional, {what} matches a present value that fits it, and none has an arm of its own."
+spec = "4.3, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "optional, {uses}"
+template = '''
+type Point {
+    x: Int
+    y: Int
+}
+
+fn said(value: {type}?) -> String {
+    match value {
+        {arms}
+    }
+}
+
+fn main() {
+    print(said({one}), said({two}), said(none))
+    print(Point(x: 1, y: 2).x)
+}
+'''
+expect_output = ["{out}", "1"]
+columns = ["case", "what", "spec", "uses", "type", "arms", "one", "two", "out"]
+rows = [
+  ["a-tuples-pattern", "a tuple's pattern", "2.3", "tuple", "(Int, Int)", '''(0, y) => `left at {y}`,
+        (x, y) => `{x * y}`,
+        none => "nowhere",''', "(0, 4)", "(3, 4)", "left at 4 12 nowhere"],
+  ["a-tuple-after-none", "a tuple's pattern after the none arm", "2.3", "tuple", "(String, Bool)", '''none => "-",
+        (name, true) => name.upper(),
+        (name, _) => name,''', '("Anna", true)', '("Liam", false)', "ANNA Liam -"],
+  ["a-records-pattern", "a record's pattern", "2.4", "record", "Point", '''Point(x: 0, y) => `on the axis at {y}`,
+        Point(x, y) if x == y => "diagonal",
+        Point(x) => `x {x}`,
+        none => "nowhere",''', "Point(x: 0, y: 7)", "Point(x: 5, y: 5)", "on the axis at 7 diagonal nowhere"],
+  ["a-range-of-numbers", "a range", "1.8", "operator.range", "Int", '''1..=9 => "one digit",
+        none => "no number",
+        _ => "another",''', "9", "10", "one digit another no number"],
+  ["a-range-of-characters", "a range of characters", "1.7", "operator.range, char", "Char", "'a'..='f' => \"a hex letter\",\n        '0'..='9' => \"a digit\",\n        none => \"nothing\",\n        _ => \"no hex\",", "'f'", "'g'", "a hex letter no hex nothing"],
+]

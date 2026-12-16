@@ -1,0 +1,21 @@
+// Item: bytes
+// Category: declare
+// About: The length in a type must be known while compiling, so a parameter can't give it: take Bytes of any length, or a number parameter.
+// Spec: 2.9, 2.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn blank<n: Int>(like: Bytes<len: n>) -> Int {
+//         n - like.len()
+//     }
+// expect compile error
+
+fn blank(n: Int) -> Int {
+    const key: Bytes<len: n> = Bytes([0, 0])          // error: literal
+    key.len()
+}
+
+fn main() {
+    print(blank(2))
+}

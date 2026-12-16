@@ -1,0 +1,46 @@
+schema = 1
+item = "gpu tensors"
+category = "types"
+about = "{what} gives the CPU's numbers on the GPU."
+spec = "15.10, 14.33"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, std.tensor.Tensor.reshape"
+needs = "gpu"
+env = { KAVACH_GPU = "on" }
+template = '''
+use std.tensor
+
+gpu fn same(x: {type}) -> {type} {
+    x
+}
+
+fn main() {
+    const raw: [{type}] = [{numbers}]
+    const a = tensor.of(raw.map(same)).reshape([2, 3])
+    const b = a.transpose()
+    print({call}, b.shape)
+}
+'''
+expect_output = ["{out} [3, 2]"]
+columns = ["case", "what", "type", "numbers", "call", "out"]
+rows = [
+  ["float32-arithmetic",  "`+`, `-` and `*` of Float32s",           "Float32", "1.5, 2.0, 2.5, 3.0, 3.5, 4.0",  "((a + a) * 0.5 - 1.0).items",      "[0.5, 1.0, 1.5, 2.0, 2.5, 3.0]"],
+  ["float32-division",    "`/` by a power of two",                  "Float32", "1.0, 2.0, 3.0, 4.0, 5.0, 6.0",  "(a / 4.0).items",                  "[0.25, 0.5, 0.75, 1.0, 1.25, 1.5]"],
+  ["int32-remainder",     "`%` and `-` of Int32s",                  "Int32",   "1, -2, 3, 7, 8, 9",             "(-(a % 4)).items",                 "[-1, 2, -3, -3, 0, -1]"],
+  ["uint32-division",     "`/` of UInt32s",                         "UInt32",  "4000000000, 7, 9, 10, 0, 3",    "(a / 2).items",                    "[2000000000, 3, 4, 5, 0, 1]"],
+  ["matrix-product",      "`@`",                                    "Int32",   "1, 2, 3, 4, 5, 6",              "(a @ b).items",                    "[14, 32, 32, 77]"],
+  ["matmul",              "matmul",                                 "Int32",   "1, 0, 0, 0, 1, 0",              "a.matmul(b).items",                "[1, 0, 0, 1]"],
+  ["transpose",           "transpose",                              "Int32",   "1, 2, 3, 4, 5, 6",              "b.items",                          "[1, 4, 2, 5, 3, 6]"],
+  ["sum-along-an-axis",   "sum(axis: 1) of Float32s",               "Float32", "0.5, 0.25, 0.25, 8.0, -8.0, 1.5", "a.sum(axis: 1).items",           "[1.0, 1.5]"],
+  ["min-and-max",         "min and max along an axis",              "Int32",   "4, -2, 9, 1, 7, 3",             "a.min(axis: 0).items, a.max(axis: 1).items", "[1, -2, 3] [9, 7]"],
+  ["argmin-and-argmax",   "argmin and argmax along an axis",        "Float32", "4.0, -2.0, 9.0, 1.0, 7.0, 3.0", "a.argmin(axis: 1).items, a.argmax(axis: 1).items", "[1, 0] [2, 1]"],
+  ["mean-along-an-axis",  "mean(axis: 1)",                          "Float32", "1.0, 2.0, 3.0, 4.0, 5.0, 9.0",  "a.mean(axis: 1).items",            "[2.0, 6.0]"],
+  ["var-and-std",         "var and std along an axis",              "Float32", "1.0, 4.0, 7.0, 5.0, 5.0, 5.0",  "a.var(axis: 1, correction: 1).items, a.std(axis: 1, correction: 1).items", "[9.0, 0.0] [3.0, 0.0]"],
+  ["a-mask",              "A comparison, then `~` of its mask",     "Int32",   "1, 2, 3, 4, 5, 6",              "(~(a > 3)).items",                 "[true, true, true, false, false, false]"],
+  ["two-masks",           "`&` of two masks",                       "UInt32",  "1, 2, 3, 4, 5, 6",              "((a >= 2) & (a < 5)).items",       "[false, true, true, true, false, false]"],
+  ["eq",                  "eq, number by number",                   "Int32",   "7, 0, 7, 1, 7, 2",              "a.eq(7).items",                    "[true, false, true, false, true, false]"],
+  ["where",               "tensor.where",                           "Int32",   "1, -2, 3, -4, 5, -6",           "tensor.where(a < 0, 0, a).items",  "[1, 0, 3, 0, 5, 0]"],
+  ["clamp",               "clamp",                                  "Float32", "-1.0, 0.5, 2.0, 1.0, 0.0, 9.0", "a.clamp(0.0, 1.0).items",          "[0.0, 0.5, 1.0, 1.0, 0.0, 1.0]"],
+  ["converted",           "A conversion from Float32 to Int32",     "Float32", "1.9, -1.9, 0.5, 7.0, 2.5, 0.0", "Tensor<Int32>(a).items",           "[1, -1, 0, 7, 2, 0]"],
+]

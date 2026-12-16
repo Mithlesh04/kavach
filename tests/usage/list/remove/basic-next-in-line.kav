@@ -1,0 +1,16 @@
+// Item: list.remove
+// Category: basic
+// About: remove takes out the item at a position and gives it back; the items after it move down by one.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Anna
+// expect output: ["Liam", "Maria"]
+
+fn main() {
+    let queue = ["Anna", "Liam", "Maria"]
+    const next = queue.remove(0)
+    print(next)
+    print(queue)
+}

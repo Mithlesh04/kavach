@@ -1,0 +1,28 @@
+schema = 1
+item = "list.remove_many"
+category = "inputs"
+about = "{what}."
+spec = "2.2, 14.2, 1.8, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "operator.range, list.filter, list.len, dict, record"
+template = '''
+{top}fn main() {
+    let sizes = [10, 20, 30, 40, 50]
+    {setup}
+    const out = {call}
+    print(out, {left})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "top", "setup", "call", "left", "out"]
+rows = [
+  ["places-in-a-const",     "The positions are a list in a const",                    "", "const places = [0, 3]",              "sizes.remove_many(places)",                          "sizes", "[10, 40] [20, 30, 50]"],
+  ["places-from-sums",      "Each position is worked out in the list literal",         "", "const at = 1",                       "sizes.remove_many([at, at + 2])",                    "sizes", "[20, 40] [10, 30, 50]"],
+  ["places-from-a-call",    "The positions are what a filter over a range gives",      "", "const step = 2",                     "sizes.remove_many((0..sizes.len()).filter(i => i % step == 0))", "sizes", "[10, 30, 50] [20, 40]"],
+  ["range-of-variables",    "A range between two variables gives the positions",       "", "const (first, stop) = (2, 4)",       "sizes.remove_many(first..stop)",                     "sizes", "[30, 40] [10, 20, 50]"],
+  ["the-last-two",          "A range up to the length takes out the last two items",   "", "const keep = sizes.len() - 2",       "sizes.remove_many(keep..sizes.len())",               "sizes", "[40, 50] [10, 20, 30]"],
+  ["on-an-item",            "remove_many changes an item of a list where it is",       "", "let rows = [sizes, [1, 2, 3]]",      "rows[1].remove_many([2, 0])",                        "rows",  "[3, 1] [[10, 20, 30, 40, 50], [2]]"],
+  ["on-a-dict-entry",       "remove_many changes a dict's entry where it is",          "", 'let groups = {"small": sizes}',      'groups["small"].remove_many(1..4)',                  "groups", '[20, 30, 40] {"small": [10, 50]}'],
+  ["on-a-field",            "remove_many changes a record's field where it is",        "type Shelf {\n    sizes: [Int]\n}\n\n", "let shelf = Shelf(sizes: sizes)", "shelf.sizes.remove_many([4, 1])", "shelf", "[50, 20] Shelf(sizes: [10, 30, 40])"],
+]

@@ -1,0 +1,23 @@
+schema = 1
+item = "list.remove_many"
+category = "types"
+about = "remove_many works on a list of {what}."
+spec = "2.2, 2.3, 2.6, 2.7, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    let items: [{type}] = [{a}, {b}, {c}]
+    print(items.remove_many([2, 1]))
+    print(items)
+}
+'''
+expect_output = ["[{shown_c}, {shown_b}]", "[{shown_a}]"]
+columns = ["case", "what", "type", "top", "a", "b", "c", "shown_a", "shown_b", "shown_c"]
+rows = [
+  ["optionals",  "optionals, none among them", "Int?",            "", "1", "none", "3", "1", "none", "3"],
+  ["tuples",     "tuples",                     "(String, Int)",   "", '("Anna", 31)', '("Liam", 27)', '("Kenji", 40)', '("Anna", 31)', '("Liam", 27)', '("Kenji", 40)'],
+  ["dicts",      "dicts",                      "{String: Int}",   "", '{"soda": 2}', '{:}', '{"muffin": 1}', '{"soda": 2}', '{:}', '{"muffin": 1}'],
+  ["sets",       "sets",                       "Set<Int>",        "", "Set.of(1)", "Set.of(2, 3)", "Set.of(4)", "Set.of(1)", "Set.of(2, 3)", "Set.of(4)"],
+  ["a-union",    "a union's values",           "Status",          "type Status = Open | Closed(by: String)\n\n", "Status.Open", 'Status.Closed(by: "Maria")', "Status.Open", "Open", 'Closed(by: "Maria")', "Open"],
+]

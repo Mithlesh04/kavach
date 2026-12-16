@@ -1,0 +1,20 @@
+// Item: unfreeze
+// Category: misuse
+// About: A value sealed with a key opens only with one, so unfreeze without a key is refused while compiling.
+// Spec: 2.20, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const mine = prices.unfreeze(key: Key(n: 1)) catch [0]
+// expect compile error
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const prices = [250, 300].freeze(key: Key(n: 1))
+    const mine = prices.unfreeze()          // error: arguments
+    print(mine)
+}

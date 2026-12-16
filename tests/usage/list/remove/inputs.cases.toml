@@ -1,0 +1,26 @@
+schema = 1
+item = "list.remove"
+category = "inputs"
+about = "{what}."
+spec = "2.2, 14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "list.len, list.index_of, operator.default, dict, record"
+template = '''
+{top}fn main() {
+    let sizes = [10, 20, 30]
+    {setup}
+    const out = {call}
+    print(out, {left})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "top", "setup", "call", "left", "out"]
+rows = [
+  ["a-const",         "The position is a const",                          "", "const at = 1",                  "sizes.remove(at)",                          "sizes",  "20 [10, 30]"],
+  ["the-last-item",   "The last position is the length less one",         "", "const last = sizes.len() - 1",  "sizes.remove(last)",                        "sizes",  "30 [10, 20]"],
+  ["found-by-value",  "The position is found by the item's value first",  "", "const at = sizes.index_of(20) ?? 0", "sizes.remove(at)",                     "sizes",  "20 [10, 30]"],
+  ["on-an-item",      "remove changes an item of a list where it is",     "", "let rows = [sizes, [1, 2]]",    "rows[1].remove(0)",                         "rows",   "1 [[10, 20, 30], [2]]"],
+  ["on-a-dict-entry", "remove changes a dict's entry where it is",        "", 'let groups = {"small": sizes}', 'groups["small"].remove(2)',                 "groups", '30 {"small": [10, 20]}'],
+  ["on-a-field",      "remove changes a record's field where it is",      "type Shelf {\n    sizes: [Int]\n}\n\n", "let shelf = Shelf(sizes: sizes)", "shelf.sizes.remove(1)", "shelf", "20 Shelf(sizes: [10, 30])"],
+]

@@ -1,0 +1,26 @@
+schema = 1
+item = "names"
+category = "misuse"
+about = "{what}: inside this scope the name is the inner one, and the error says which is meant."
+spec = "1.15, {spec}, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+fix = '''
+{top}fn main() {
+    {body_fixed}
+}
+'''
+columns = ["case", "what", "spec", "top", "body", "body_fixed"]
+rows = [
+  ["a-module",       "A variable hides the module std.math",      "14.5", "use std.math\n\n", "const math = 5\n    print(math.sqrt(4.0))          // error: no-method", "const points = 5\n    print(points, math.sqrt(4.0))"],
+  ["a-function",     "A variable hides the program's function",    "3.1",  "fn total() -> Int {\n    9\n}\n\n", "const total = 5\n    print(total())          // error: type-mismatch", "const first = 5\n    print(first, total())"],
+  ["a-built-in-function", "A variable hides the function debug",   "10.2", "", "const debug = true\n    debug(3)          // error: type-mismatch", "const verbose = true\n    debug(verbose)"],
+  ["the-task-spawn-gives", "The file's own Task isn't the one spawn gives", "9.1", "type Task {\n    title: String\n}\n\nfn show(task: Task) -> String {\n    task.title\n}\n\n", "const running = spawn show(Task(title: \"paint\"))\n    print(show(running))          // error: type-mismatch", "const running = spawn show(Task(title: \"paint\"))\n    print(running.wait() catch \"\")"],
+  ["task-of-int",    "The file's own Task takes no types",         "2.9",  "type Task {\n    title: String\n}\n\n", "const waiting: [Task<Int>] = []          // error: arguments\n    print(waiting.len())", "const waiting: [Task] = []\n    print(waiting.len())"],
+]

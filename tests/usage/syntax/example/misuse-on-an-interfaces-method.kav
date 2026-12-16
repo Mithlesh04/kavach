@@ -1,0 +1,29 @@
+// Item: example
+// Category: misuse
+// About: An example on an interface's method with no body has nothing to run, so it is refused: write it on a method that has one.
+// Spec: 7.8, 7.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     interface Shape {
+//         fn corners(self) -> Int
+//     }
+// expect compile error
+
+interface Shape {
+    fn corners(self) -> Int
+        example Square(side: 2).corners() == 4          // error: contract
+}
+
+type Square: Shape {
+    side: Int
+
+    fn corners(self) -> Int {
+        4
+    }
+}
+
+fn main() {
+    print(Square(side: 3).corners())
+}

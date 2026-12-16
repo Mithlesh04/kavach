@@ -114,6 +114,7 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [convert-bool](convert-bool.kav) | convert | negative | A Bool is not a number, so Int(true) is a compile error; an if gives the number |
 | [convert-char-past](convert-char-past.kav) | convert | failure | A Char whose code point doesn't fit the whole-number type panics when it is converted while running |
 | [conformance: sized-integers-do-not-mix](../../conformance/02-types/sized-integers-do-not-mix.kav) | declare | conformance | already a conformance test, linked, not copied |
+| [declare-numbers-not-allowed.cases.toml](declare-numbers-not-allowed.cases.toml) | declare | negative, 4 rows | widths and ranges out of their limits, as a field's type |
 | [conformance: bit-operators-on-a-range-are-errors](../../conformance/02-types/bit-operators-on-a-range-are-errors.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: shifts-move-bits](../../conformance/01-basics/shifts-move-bits.kav) | ops | conformance | already a conformance test, linked, not copied |
 | [conformance: a-range-keeps-its-range-through-arithmetic](../../conformance/02-types/a-range-keeps-its-range-through-arithmetic.kav) | ops | conformance | already a conformance test, linked, not copied |

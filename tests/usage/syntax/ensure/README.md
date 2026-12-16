@@ -36,3 +36,4 @@
 | [misuse-combo-old-is-not-kavach-syntax](misuse-combo-old-is-not-kavach-syntax.kav) | misuse | negative | `old(total)` in an ensure |
 | [misuse-combo-result-in-the-body](misuse-combo-result-in-the-body.kav) | misuse | negative | `result` read in the body |
 | [misuse-combo-result-compared-with-text](misuse-combo-result-compared-with-text.kav) | misuse | negative | an `Int` result compared with text |
+| [misuse-on-a-capabilitys-method](misuse-on-a-capabilitys-method.kav) | misuse | negative | on a capability's method with no body |

@@ -18,6 +18,7 @@ Its random bits are never printed. On a clock frozen with `time.freeze` (14.4), 
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | 0, 1, 1000 ms, 2026-01-01, the largest 48 bits |
 | [misuse-a-time-argument](misuse-a-time-argument.kav) | misuse | negative | the time passed in |
 | n/a | fails | | the spec names no failure |
+| [fails-a-clock-it-cant-hold.cases.toml](fails-a-clock-it-cant-hold.cases.toml) | fails | failure, 2 rows | a clock before 1970 or past the year 10889 |
 | [recipes-rows-sorted-by-id](recipes-rows-sorted-by-id.kav) | recipes | positive | rows sorted by id come back in the order added |
 | [recipes-newest-posts-first](recipes-newest-posts-first.kav) | recipes | positive | the newest posts first, on a frozen clock |
 | [recipes-ids-made-in-two-tasks](recipes-ids-made-in-two-tasks.kav) | recipes | positive | ids made in two tasks, all version 7 |

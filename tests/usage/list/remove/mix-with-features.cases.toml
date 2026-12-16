@@ -1,0 +1,36 @@
+schema = 1
+item = "list.remove"
+category = "mix"
+about = "{what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["with-if-let", "An item is taken out by its value: if let gives its position, and an item that isn't there changes nothing", "4.2, 14.2", "if let, list.index_of, for", "", '''let guests = ["Anna", "Liam", "Maria"]
+    for name in ["Liam", "Omar"] {
+        if let at = guests.index_of(name) {
+            guests.remove(at)
+        }
+    }
+    print(guests)''', '["Anna", "Maria"]'],
+  ["after-a-changed-position", "Two calls of remove: the second sees the items the first one moved", "14.2", "list.remove_many", "", '''let letters = ["a", "b", "c", "d"]
+    const first = letters.remove(1)
+    const second = letters.remove(1)
+    print(first, second, letters)''', 'b c ["a", "d"]'],
+  ["a-copy-made-before", "A copy made before the call keeps the item", "6.1", "const", "", '''let seats = ["1A", "1B"]
+    const before = seats
+    seats.remove(0)
+    print(seats, before)''', '["1B"] ["1A", "1B"]'],
+  ["put-back-with-insert", "An item moves to another place: remove takes it, insert puts it back", "14.2", "list.insert", "", '''let tracks = ["intro", "song", "outro"]
+    const track = tracks.remove(2)
+    tracks.insert(0, track)
+    print(tracks)''', '["outro", "intro", "song"]'],
+]

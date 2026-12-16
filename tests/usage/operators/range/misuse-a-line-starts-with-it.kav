@@ -1,0 +1,19 @@
+// Item: operator.range
+// Category: misuse
+// About: A line that starts with `..` doesn't go on with the line before it, unlike one that starts with `.`: end the line with `..`.
+// Spec: 1.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const pages = 1..4
+//         print(pages.len())
+//     }
+// expect compile error
+
+fn main() {
+    const pages = 1
+        ..4          // error: syntax
+    print(pages.len())
+}

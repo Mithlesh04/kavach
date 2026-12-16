@@ -1,0 +1,14 @@
+// Item: list.insert
+// Category: basic
+// About: insert puts an item before a position; the items from there on move up by one.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["Anna", "Noah", "Liam"]
+
+fn main() {
+    let queue = ["Anna", "Liam"]
+    queue.insert(1, "Noah")
+    print(queue)
+}

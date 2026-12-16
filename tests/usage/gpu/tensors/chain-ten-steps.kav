@@ -1,0 +1,23 @@
+// Item: gpu tensors
+// Category: chain
+// About: Each result stays in GPU memory for the next operation, so a chain of reshape, +, @, transpose and sum copies back once, at the end.
+// Spec: 15.10, 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, std.tensor.of, std.tensor.Tensor.reshape, std.tensor.Tensor.transpose, std.tensor.Tensor.sum
+// Needs: gpu
+// expect output: [2] [106, 232]
+
+use std.tensor
+
+gpu fn counted(i: Int32) -> Int32 {
+    i
+}
+
+fn main() {
+    const count: Int32 = 6
+    const m = tensor.of((0..count).map(i => counted(i))).reshape([2, 3]) + 1
+    const s = ((m @ m.transpose()) * 2 + 7).sum(axis: 1)
+    print(s.shape, s.items)
+}

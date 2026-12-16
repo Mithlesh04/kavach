@@ -1,0 +1,42 @@
+schema = 1
+item = "std.gpu.subgroup_add"
+category = "stages"
+about = "With KAVACH_GPU={mode} the total is the same: a kernel that adds each subgroup's sum once doesn't show how big the subgroups are."
+spec = "15.8, 15.7, 15.2"
+since = "1.0.0"
+source = "ai"
+uses = "gpu kernel fn, inout, env.KAVACH_GPU"
+needs = "gpu"
+env = { KAVACH_GPU = "{mode}" }
+template = '''
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const s = gpu.subgroup_add(xs[i])
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+}
+
+gpu kernel fn total_plain(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const _ = gpu.atomic_add(sums[0], xs[i])
+}
+
+fn main() {
+    const xs = (0..300).map(n => Int32(n))
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    print(sums[0])
+}
+'''
+expect_output = ["44850"]
+columns = ["name", "mode"]
+rows = [
+  ["on",    "on"],
+  ["check", "check"],
+  ["off",   "off"],
+]

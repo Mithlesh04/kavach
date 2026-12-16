@@ -1,0 +1,28 @@
+// Item: std.gpu.subgroup_add
+// Category: misuse
+// About: It works only in the kernel's own body, not in a gpu fn the kernel calls.
+// Spec: 15.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu kernel fn share(i: Int32, inout shares: [Int32]) {
+//         shares[i] = shares[i].min(gpu.subgroup_add(shares[i]))
+//     }
+// expect compile error
+
+use std.gpu
+
+gpu fn capped(x: Int32) -> Int32 {
+    x.min(gpu.subgroup_add(x))          // error: gpu
+}
+
+gpu kernel fn share(i: Int32, inout shares: [Int32]) {
+    shares[i] = capped(shares[i])
+}
+
+fn main() {
+    let shares: [Int32] = [1, 2]
+    gpu.run(share, shares.len(), shares)
+    print(shares)
+}

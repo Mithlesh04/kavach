@@ -1,0 +1,42 @@
+schema = 1
+item = "gpu tensors"
+category = "forms"
+about = "{what}, so the operation runs there, and gives the CPU's numbers."
+spec = "15.10, 15.7, 15.2"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, gpu kernel fn, env.KAVACH_GPU, std.tensor.of"
+needs = "gpu"
+env = { KAVACH_GPU = "{mode}" }
+template = '''
+{top}
+
+fn main() {
+    {list}
+    const t = tensor.of(xs)
+    print((t + t).items)
+}
+'''
+expect_output = ["[2, 4, 6]"]
+columns = ["case", "what", "mode", "top", "list"]
+rows = [
+  ["a-gpu-map", "A gpu fn's map left the numbers in GPU memory", "on", '''use std.tensor
+
+gpu fn next(n: Int32) -> Int32 {
+    n + 1
+}''', '''const start: [Int32] = [0, 1, 2]
+    const xs = start.map(next)'''],
+  ["a-kernel", "A kernel's run left the numbers in GPU memory", "on", '''use std.gpu
+use std.tensor
+
+gpu kernel fn fill(i: Int32, inout xs: [Int32]) {
+    xs[i] = i + 1
+}''', '''let xs: [Int32] = [0, 0, 0]
+    gpu.run(fill, xs.len(), xs)'''],
+  ["kavach-gpu-on", "KAVACH_GPU=on sends a list that is only on the CPU, in a program that uses the GPU", "on", '''use std.tensor
+
+gpu fn next(n: Int32) -> Int32 {
+    n + 1
+}''', '''const xs: [Int32] = [1, 2, 3]
+    const _ = xs.map(next)'''],
+]

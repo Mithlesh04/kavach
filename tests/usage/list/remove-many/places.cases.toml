@@ -1,0 +1,56 @@
+schema = 1
+item = "list.remove_many"
+category = "places"
+about = "remove_many is called in {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-while-loop", "a while loop that takes two items a round", "4.5", "while, int.min", "", '''let jobs = [1, 2, 3, 4, 5]
+    while not jobs.is_empty() {
+        print(jobs.remove_many(0..jobs.len().min(2)))
+    }''', "[1, 2]\n[3, 4]\n[5]"],
+  ["a-task", "a function a task runs, on the task's own copy", "9.1, 9.5", "spawn, task.wait, catch", '''fn without_ends(xs: [Int]) -> [Int] {
+    if xs.len() < 2 {
+        return []
+    }
+    let rest = xs
+    rest.remove_many([0, rest.len() - 1])
+    rest
+}
+
+''', '''const all = [1, 2, 3, 4]
+    const task = spawn without_ends(all)
+    print(task.wait() catch [])
+    print(all)''', "[2, 3]\n[1, 2, 3, 4]"],
+  ["a-match-arm", "a match arm", "4.3", "match", "", '''let cards = ["7", "K", "A"]
+    for move in ["draw two", "wait"] {
+        match move {
+            "draw two" => print(cards.remove_many(0..2)),
+            _ => print(cards),
+        }
+    }''', "[\"7\", \"K\"]\n[\"A\"]"],
+  ["a-module-constant", "a function a module constant is worked out with", "1.13", "module-constant", '''const seasons = without_first_two(["spring", "summer", "autumn", "winter"])
+
+fn without_first_two(names: [String]) -> [String] {
+    let rest = names
+    rest.remove_many(0..rest.len().min(2))
+    rest
+}
+
+''', '''print(seasons)''', '["autumn", "winter"]'],
+  ["a-lambda", "a lambda, on a copy of its parameter", "3.3", "lambda, list.map", "", '''const trimmed = [[1, 2, 3], [4, 5, 6]].map(row => {
+        let rest = row
+        rest.remove_many([0, 2])
+        rest
+    })
+    print(trimmed)''', "[[2], [5]]"],
+]

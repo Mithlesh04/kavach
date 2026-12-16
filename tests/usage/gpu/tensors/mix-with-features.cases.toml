@@ -1,0 +1,49 @@
+schema = 1
+item = "gpu tensors"
+category = "mix"
+about = "{what}."
+spec = "15.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, {uses}"
+needs = "gpu"
+template = '''
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+{top}fn main() {
+    const raw: [Float32] = [1.0, 2.0, 3.0, 4.0]
+    let t = tensor.of(raw.map(same)) * 2.0
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-number-set-on-the-cpu", "A number set on the CPU is the one the next operation on the GPU reads, and a copy made before keeps its own", "15.7, 6.1", "std.tensor.Tensor.index_set", "", '''const before = t
+    t[0] = 100.0
+    print((t + 1.0).items, before.items[0])''', "[101.0, 5.0, 7.0, 9.0] 2.0"],
+  ["a-record-of-tensors", "A record holds two tensors kept there, and a method works them out", "2.4, 2.5", "record.methods", '''type Layer {
+    weights: Tensor<Float32>
+    bias: Tensor<Float32>
+
+    fn apply(self, x: Tensor<Float32>) -> Tensor<Float32> {
+        self.weights @ x + self.bias
+    }
+}
+
+''', '''const ones: [Float32] = [1.0, -1.0]
+    const layer = Layer(weights: t.reshape([2, 2]), bias: tensor.of(ones))
+    t = layer.apply(tensor.of(ones))
+    print(t.items)''', "[-1.0, -3.0]"],
+  ["back-to-a-gpu-fn", "A result's items go on into another gpu fn's map", "15.2", "list.map", "", '''t = tensor.of(t.items.map(x => same(x))) - 2.0
+    print(t.items)''', "[0.0, 2.0, 4.0, 6.0]"],
+  ["a-match-on-a-result", "A match reads the largest number's place", "4.3, 2.3", "match, std.tensor.Tensor.argmax", "", '''t = t.reshape([2, 2])
+    print(match t.argmax(axis: 1).items[0] {
+        1 => "the last column",
+        _ => "another",
+    })''', "the last column"],
+]

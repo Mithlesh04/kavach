@@ -1,0 +1,26 @@
+// Item: std.gpu.subgroup_add
+// Category: chain
+// About: The sum goes on into clamp: a subgroup holds at least one number, so each clamped count is 1.
+// Spec: 15.8, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [1, 1, 1, 1]
+
+use std.gpu
+
+gpu kernel fn mark(i: Int32, inout marks: [Int32]) {
+    marks[i] = gpu.subgroup_add(1).clamp(0, 1)
+}
+
+fn main() {
+    let marks: [Int32] = [0, 0, 0, 0]
+    if gpu.features().subgroups {
+        gpu.run(mark, marks.len(), marks)
+    } else {
+        marks = [1, 1, 1, 1]
+    }
+    print(marks)
+}

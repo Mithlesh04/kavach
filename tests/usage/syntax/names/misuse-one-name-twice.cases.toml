@@ -1,0 +1,25 @@
+schema = 1
+item = "names"
+category = "misuse"
+about = "{what} is refused: a name has one meaning in a scope."
+spec = "1.15, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+fix = '''
+{top_fixed}fn main() {
+    {body_fixed}
+}
+'''
+columns = ["case", "what", "top", "body", "top_fixed", "body_fixed"]
+rows = [
+  ["a-constant-and-a-function", "A function with the name of a module constant", "const total = 3\n\nfn total() -> Int {          // error: duplicate\n    4\n}\n\n", "print(\"open\")", "const start = 3\n\nfn total() -> Int {\n    4\n}\n\n", "print(start, total())"],
+  ["two-functions", "A second function of one name, for other arguments", "fn area(side: Int) -> Int {\n    side * side\n}\n\nfn area(w: Int, h: Int) -> Int {          // error: not-kavach\n    w * h\n}\n\n", "print(\"open\")", "fn square_area(side: Int) -> Int {\n    side * side\n}\n\nfn area(w: Int, h: Int) -> Int {\n    w * h\n}\n\n", "print(square_area(3), area(2, 3))"],
+  ["two-parameters", "A second parameter of one name", "fn sum(a: Int, a: Int) -> Int {          // error: duplicate\n    a\n}\n\n", "print(sum(1, 2))", "fn sum(a: Int, b: Int) -> Int {\n    a + b\n}\n\n", "print(sum(1, 2))"],
+  ["two-names-in-a-pattern", "One name twice in a pattern", "", "const (a, a) = (1, 2)          // error: duplicate\n    print(a)", "", "const (a, b) = (1, 2)\n    print(a, b)"],
+]

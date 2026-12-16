@@ -1,0 +1,38 @@
+schema = 1
+item = "if let"
+category = "forms"
+about = "if let takes the present value apart with {what}."
+spec = "4.2, 1.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+type Point {
+    x: Int
+    y: Int
+}
+
+fn shown(value: {type}?) -> String {
+    if let {pattern} = value {
+        {then}
+    } else {
+        "nothing"
+    }
+}
+
+fn main() {
+    print(shown({value}), shown(none))
+    print(Point(x: 1, y: 2))
+}
+'''
+expect_output = ["{out} nothing", "Point(x: 1, y: 2)"]
+columns = ["case", "what", "spec", "uses", "type", "pattern", "then", "value", "out"]
+rows = [
+  ["a-tuple-pattern",           "a tuple's pattern",                                   "2.3", "tuple",  "(String, Int)",        "(name, age)",          "`{name} is {age}`",         '("Anna", 31)',       "Anna is 31"],
+  ["a-tuple-with-an-underscore", "a tuple's pattern that leaves a part out",           "2.3", "tuple",  "(String, Int)",        "(name, _)",            "name",                      '("Liam", 27)',       "Liam"],
+  ["tuples-in-a-tuple",         "a pattern inside a pattern",                          "2.3", "tuple",  "(Int, (Int, Int))",    "(a, (b, c))",          "`{a + b + c}`",             "(1, (2, 3))",        "6"],
+  ["a-record-by-name",          "a record's pattern with its type's name",             "4.3", "record", "Point",                "Point(x, y)",          "`{x} and {y}`",             "Point(x: 3, y: 4)",  "3 and 4"],
+  ["a-record-in-braces",        "a record's pattern in braces, its field renamed",     "2.4", "record", "Point",                "{ y: height }",        "`{height} high`",           "Point(x: 3, y: 4)",  "4 high"],
+  ["a-list-pattern",            "a list's pattern, whose items may be missing",        "2.2", "list, operator.default", "[Int]", "[first, second]",      "`{first ?? 0} {second ?? 0}`", "[8]",             "8 0"],
+  ["a-list-with-the-rest",      "a list's pattern that keeps the rest",                "2.2", "list, operator.default", "[Int]", "[first, ...rest]",     "`{first ?? 0} then {rest}`", "[8, 9, 10]",        "8 then [9, 10]"],
+]

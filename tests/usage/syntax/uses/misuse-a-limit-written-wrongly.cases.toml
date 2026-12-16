@@ -1,0 +1,35 @@
+schema = 1
+item = "uses"
+category = "misuse"
+about = "{what}: the limits of a uses clause are written as plain text and a number."
+spec = "8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn fetch(host: String, port: Int) -> String uses {wrong} {          // error: {code}
+    `{{host}}:{{port}}`
+}
+
+fn main() {
+    print(fetch("127.0.0.1", 8080))
+}
+'''
+fix = '''
+fn fetch(host: String, port: Int) -> String uses {right} {
+    `{{host}}:{{port}}`
+}
+
+fn main() {
+    print(fetch("127.0.0.1", 8080))
+}
+'''
+columns = ["case", "what", "wrong", "code", "right"]
+rows = [
+  ["a-port-past-the-last",     "Port 70,000 is past 65535",                   "Net(port: 70_000)",  "literal",     "Net(port: 8080)"],
+  ["port-65536",               "Port 65536 is one past the last",             "Net(port: 65536)",   "literal",     "Net(port: 65535)"],
+  ["port-0",                   "Port 0 is below the first",                   "Net(port: 0)",       "literal",     "Net(port: 1)"],
+  ["a-host-from-a-parameter",  "A host taken from a value",                   "Net(host: host)",    "capability",  'Net(host: "127.0.0.1")'],
+  ["a-port-from-a-parameter",  "A port taken from a value",                   "Net(port: port)",    "capability",  "Net(port: 8080)"],
+  ["a-folder-from-a-parameter", "A folder taken from a value",                "Fs.read(host)",      "capability",  'Fs.read("./data")'],
+]

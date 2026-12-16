@@ -54,3 +54,4 @@ Text: the `String` type ([2.1](../../../docs/spec/02-types/01-built-in-types.md)
 | [string.upper](upper/README.md) | 14 | 1 | 0 | 8 |
 | [string.view](view/README.md) | 10 | 1 | 0 | 7 |
 | [string.words](words/README.md) | 10 | 1 | 0 | 7 |
+| [inputs-a-char-for-the-part.cases.toml](inputs-a-char-for-the-part.cases.toml) | inputs | positive, 9 rows | `index_of`, `last_index_of` and `count` given a `Char` |

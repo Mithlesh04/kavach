@@ -1,0 +1,32 @@
+schema = 1
+item = "catch"
+category = "types"
+about = "A handler that gives none makes the whole an optional, {what}."
+spec = "5.3, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "optional, {uses}"
+template = '''
+type AgeError = Empty | TooOld(age: Int)
+
+fn parse(text: String) -> Int ! AgeError {
+    const age = Int(text) catch _ => fail AgeError.Empty
+    if age > 150 {
+        fail AgeError.TooOld(age: age)
+    }
+    age
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "body", "out"]
+rows = [
+  ["without-a-name",      "with no name for the error",                      "5.1", "const",            'const here = parse("31") catch none\n    const missing = parse("") catch none\n    print(here, missing)', "31 none"],
+  ["then-a-default",      "and ?? gives a default after it",                 "2.7", "operator.default", 'print((parse("x") catch none) ?? 18)',                                         "18"],
+  ["then-if-let",         "and if let reads it",                             "4.2", "if let",           'const read = parse("40") catch none\n    if let age = read {\n        print(age + 1)\n    }', "41"],
+  ["with-the-error",      "in a block that looks at the error first",        "5.1", "const",            'const age: Int? = parse("200") catch e => {\n        print(e)\n        none\n    }\n    print(age)', "TooOld(age: 200)\nnone"],
+  ["for-some-errors",     "for one error, and a number for the other",       "4.3", "match, list.map",  'const read = ["", "999"].map(text => parse(text) catch e => match e {\n        AgeError.Empty => none,\n        AgeError.TooOld(age) => age,\n    })\n    print(read)', "[none, 999]"],
+]

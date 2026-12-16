@@ -1,0 +1,39 @@
+schema = 1
+item = "gpu tensors"
+category = "misuse"
+about = "{what}."
+spec = "15.10, {spec}, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+use std.tensor
+
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
+fn main() {
+    const raw: [Int32] = [1, 2, 3, 4]
+    const t = tensor.of(raw.map(same))
+    print({wrong})          // error: {code}
+}
+'''
+fix = '''
+use std.tensor
+
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
+fn main() {
+    const raw: [Int32] = [1, 2, 3, 4]
+    const t = tensor.of(raw.map(same))
+    print({right})
+}
+'''
+columns = ["case", "what", "spec", "wrong", "code", "right"]
+rows = [
+  ["two-kinds-of-numbers",  "An Int32 tensor and a Float number don't mix, on the GPU or off it: convert the tensor", "14.33", "(t * 0.5).items",   "type-mismatch", "(Tensor<Float32>(t) * 0.5).items"],
+  ["a-mean-of-int32s",      "A mean needs a floating-point tensor: convert it first",                                 "14.33", "t.mean()",          "type-mismatch", "Tensor<Float32>(t).mean()"],
+]

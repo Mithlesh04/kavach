@@ -45,3 +45,4 @@
 | [stages-combo-a-known-argument-breaks-the-second-part](stages-combo-a-known-argument-breaks-the-second-part.kav) | stages | negative | a known argument breaks the second part of an `and` |
 | [stages-combo-the-same-value-through-a-parameter](stages-combo-the-same-value-through-a-parameter.kav) | stages | failure; failure under test | the same value through a parameter panics with the whole contract |
 | [misuse-combo-a-number-not-a-condition](misuse-combo-a-number-not-a-condition.kav) | misuse | negative | an `Int` parameter alone as a require |
+| [misuse-on-a-method-with-no-body](misuse-on-a-method-with-no-body.kav) | misuse | negative | on an interface's method with no body |

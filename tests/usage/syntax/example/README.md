@@ -23,6 +23,7 @@
 | [wrong-method-example-fails-tests](../../../conformance/07-contracts/wrong-method-example-fails-tests.kav) | fails | conformance | a false example on a method |
 | [examples-see-a-frozen-clock](../../../conformance/07-contracts/examples-see-a-frozen-clock.kav) | edges | conformance | an example reads the frozen clock |
 | [what-an-example-calls-is-not-in-its-functions-uses](../../../conformance/07-contracts/what-an-example-calls-is-not-in-its-functions-uses.kav) | misuse | conformance | an example that uses a capability |
+| [misuse-on-an-interfaces-method](misuse-on-an-interfaces-method.kav) | misuse | negative | on a method with no body |
 | [stages-a-wrong-example-fails-only-under-test](stages-a-wrong-example-fails-only-under-test.kav) | stages | positive; failure under test | examples are left out of `kavach run`, so a wrong one fails only under `kavach test` |
 | n/a | layout | | made by the tool from other cases |
 | [mix-combo-examples-and-contracts.cases.toml](mix-combo-examples-and-contracts.cases.toml) | mix | positive, 5 rows | with require and ensure on a method of a type with an invariant, a method extend adds to a union, an interface method, a generic function, an optional result |

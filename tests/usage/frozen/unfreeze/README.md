@@ -17,6 +17,7 @@
 | [misuse-key-on-an-unsealed-value](misuse-key-on-an-unsealed-value.kav) | misuse | negative | A key for a value with none |
 | [conformance: only-a-frozen-value-unfreezes](../../../conformance/02-types/only-a-frozen-value-unfreezes.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | [conformance: a-sealed-value-needs-its-key](../../../conformance/02-types/a-sealed-value-needs-its-key.kav) | misuse | conformance | Already a conformance test, linked, not copied |
+| [misuse-a-key-left-out](misuse-a-key-left-out.kav) | misuse | negative | a sealed value with no key given |
 | [fails-wrong-key-falls-back](fails-wrong-key-falls-back.kav) | fails | positive | A wrong key fails; `catch` gives a fallback (the message is not fixed by the spec) |
 | [conformance: a-wrong-key-is-an-error](../../../conformance/02-types/a-wrong-key-is-an-error.kav) | fails | conformance | Already a conformance test, linked, not copied |
 | [recipes-apply-a-discount](recipes-apply-a-discount.kav) | recipes | positive | A frozen catalog copied and discounted |

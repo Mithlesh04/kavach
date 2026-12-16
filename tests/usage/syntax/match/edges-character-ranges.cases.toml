@@ -1,0 +1,30 @@
+schema = 1
+item = "match"
+category = "edges"
+about = "A pattern that is a range of characters counts them by their code points: {what}."
+spec = "4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "operator.range, char, list.map"
+template = '''
+fn inside(c: Char) -> Bool {
+    match c {
+        {range} => true,
+        _ => false,
+    }
+}
+
+fn main() {
+    print([{chars}].map(c => inside(c)))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "range", "chars", "out"]
+rows = [
+  ["both-ends-in",        "`..=` takes both ends in",                          "'b'..='d'",   "'a', 'b', 'd', 'e'",  "[false, true, true, false]"],
+  ["the-end-left-out",    "`..` leaves the end out",                           "'b'..'d'",    "'b', 'c', 'd'",       "[true, true, false]"],
+  ["one-character",       "a range of one character",                          "'x'..='x'",   "'w', 'x', 'y'",       "[false, true, false]"],
+  ["capitals-come-first", "capitals come before small letters, and `_` between them", "'A'..='z'", "'Z', '_', 'a', '~'", "[true, true, true, false]"],
+  ["another-script",      "letters of the Greek alphabet",                     "'α'..='ω'",   "'α', 'λ', 'ω', 'a'",  "[true, true, true, false]"],
+  ["past-16-bits",        "characters past the first 65,536",                  "'🌀'..='🙏'", "'🌍', '日', '🚀'",     "[true, false, false]"],
+]

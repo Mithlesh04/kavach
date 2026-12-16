@@ -1,0 +1,28 @@
+// Item: std.tensor.Tensor
+// Category: misuse
+// About: A tensor holds Float, Float32, a whole-number type or Decimal; a whole number with a range of its own is refused, as arithmetic on it could leave the range.
+// Spec: 14.33, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.tensor
+//
+//     fn total(scores: Tensor<Int>) -> Int {
+//         scores.sum()
+//     }
+//
+//     fn main() {
+//         print(total(tensor.of([70, 25])))
+//     }
+// expect compile error
+
+use std.tensor
+
+fn total(scores: Tensor<Int<range: 0..=100>>) -> Int {          // error: type-mismatch
+    scores.len()
+}
+
+fn main() {
+    print(tensor.of([70, 25]).sum())
+}

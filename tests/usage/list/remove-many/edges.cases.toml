@@ -1,0 +1,28 @@
+schema = 1
+item = "list.remove_many"
+category = "edges"
+about = "remove_many: {what}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "operator.range, list.is_full, list.push"
+template = '''
+fn main() {
+    let items: {type} = {items}
+    const out = items.remove_many({places})
+    print(out, items)
+}
+'''
+expect_output = ["{out} {left}"]
+columns = ["case", "what", "type", "items", "places", "out", "left"]
+rows = [
+  ["every-item",               "every item goes, and the list is empty",             "[Int]",          "[1, 2, 3]",        "0..3",      "[1, 2, 3]",  "[]"],
+  ["nothing-of-nothing",       "an empty range on an empty list",                    "[Int]",          "[]",               "0..0",      "[]",         "[]"],
+  ["no-positions",             "an empty list of positions takes nothing",           "[String]",       '["soda"]',         "[]",        "[]",         '["soda"]'],
+  ["an-empty-range-at-the-end", "an empty range at the list's end takes nothing",    "[Int]",          "[1, 2]",           "2..2",      "[]",         "[1, 2]"],
+  ["the-only-item",            "the only item",                                      "[Int]",          "[7]",              "[0]",       "[7]",        "[]"],
+  ["both-ends",                "the last item and the first",                        "[UInt8]",        "[0, 128, 255]",    "[2, 0]",    "[255, 0]",   "[128]"],
+  ["equal-items",              "items go by position, so an equal one stays",        "[Int]",          "[5, 5, 5]",        "[0, 2]",    "[5, 5]",     "[5]"],
+  ["text-in-any-script",       "text in several scripts",                            "[String]",       '["日本語", "é", "한국어"]', "[2, 0]", '["한국어", "日本語"]', '["é"]'],
+  ["a-full-limited-list",      "a full list with a limit",                           "[Int]<max: 3>",  "[1, 2, 3]",        "[0, 1]",    "[1, 2]",     "[3]"],
+]

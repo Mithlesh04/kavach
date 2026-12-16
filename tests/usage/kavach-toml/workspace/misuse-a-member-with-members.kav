@@ -1,0 +1,35 @@
+// Item: kavach-toml.workspace.members
+// Category: misuse
+// About: A member can't have a [workspace] of its own: the root's lists every package.
+// Spec: 10.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["apps/*"]
+// File: apps/api/kavach.toml
+//     [package]
+//     name = "api"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["plugins/*"]
+// File: apps/api/src/main.kav
+//     fn main() {
+//         print("api ready")
+//     }
+// Fix: apps/api/kavach.toml
+//     [package]
+//     name = "api"
+//     version = "0.1.0"
+// expect exit: 1
+
+fn main() {
+    print("shop ready")
+}

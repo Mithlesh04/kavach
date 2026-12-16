@@ -1,0 +1,27 @@
+// Item: std.reflect.members
+// Category: edges
+// About: In a program that looks at a type's members, a method nothing calls gets no warning, as the program uses it by looking.
+// Spec: 14.32, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, list.sort
+// expect output: ["hours", "minutes"]
+
+use std.reflect.{MemberKind, MemberOrigin}
+
+type Timer {
+    seconds: Int
+
+    fn minutes(self) -> Int {
+        self.seconds / 60
+    }
+
+    fn hours(self) -> Int {
+        self.seconds / 3600
+    }
+}
+
+fn main() {
+    print(Timer.members().filter(m => m.kind == MemberKind.Method and m.origin == MemberOrigin.Declared).map(m => m.name).sort())
+}

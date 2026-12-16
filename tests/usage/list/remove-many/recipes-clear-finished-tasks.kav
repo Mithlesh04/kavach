@@ -1,0 +1,27 @@
+// Item: list.remove_many
+// Category: recipes
+// About: A to-do list moves its finished tasks to an archive, all in one call.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, operator.range, list.len
+// expect output: archived ["buy soda", "call Maria"]
+// expect output: open ["book a train"]
+
+type Todo {
+    title: String
+    done: Bool
+}
+
+fn main() {
+    let todos = [
+        Todo(title: "buy soda", done: true),
+        Todo(title: "book a train", done: false),
+        Todo(title: "call Maria", done: true),
+    ]
+    const finished = (0..todos.len()).filter(i => todos[i].done)
+    const archive = todos.remove_many(finished)
+    print("archived", archive.map(t => t.title))
+    print("open", todos.map(t => t.title))
+}

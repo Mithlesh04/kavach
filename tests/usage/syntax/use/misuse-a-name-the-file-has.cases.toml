@@ -1,0 +1,41 @@
+schema = 1
+item = "use"
+category = "misuse"
+about = "A use never replaces a name: {what}; rename one with as."
+spec = "10.2, 1.15, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+files = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+''', "src/orders.kav" = '''
+pub fn total() -> Int {
+    12
+}
+''', "src/returns.kav" = '''
+pub fn total() -> Int {
+    2
+}
+''' }
+template = '''
+{uses_wrong}
+
+{own}fn main() {
+    print({call})
+}
+'''
+fix = '''
+{uses_right}
+
+{own}fn main() {
+    print({call_right})
+}
+'''
+columns = ["case", "what", "uses_wrong", "own", "call", "uses_right", "call_right"]
+rows = [
+  ["its-own-function",  "the file has a function of that name",   "use orders.{total}          // error: duplicate",                      "fn total() -> Int {\n    3\n}\n\n", "total()", "use orders.total as orders_total", "orders_total() - total()"],
+  ["its-own-constant",  "the file has a constant of that name",   "use orders.{total}          // error: duplicate",                      "const total = 3\n\n",              "3",       "use orders.total as orders_total", "orders_total() - total"],
+  ["another-use",       "another use brought that name in",       "use orders.{total}\nuse returns.{total}          // error: duplicate",  "",                               "total()", "use orders.{total}\nuse returns.total as returned", "total() - returned()"],
+]

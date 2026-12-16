@@ -1,0 +1,20 @@
+// Item: destructuring
+// Category: misuse
+// About: `...rest` comes last in a list's pattern, so a name after it is a syntax error: read the last item with `#1`.
+// Spec: 1.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.index
+// Fix:
+//     fn main() {
+//         const stops = ["Berlin", "Paris", "Lisbon"]
+//         print(stops[#1])
+//     }
+// expect compile error
+
+fn main() {
+    const stops = ["Berlin", "Paris", "Lisbon"]
+    const [...rest, last] = stops          // error: syntax
+    print(rest, last)
+}

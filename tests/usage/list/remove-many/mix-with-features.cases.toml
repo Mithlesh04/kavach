@@ -1,0 +1,69 @@
+schema = 1
+item = "list.remove_many"
+category = "mix"
+about = "{what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["two-positions-found-first", "Two positions are found by value with if let, and then both items go at once", "4.2, 14.2", "if let, list.index_of", "", '''let guests = ["Anna", "Liam", "Maria", "Kenji"]
+    if let a = guests.index_of("Kenji") {
+        if let b = guests.index_of("Liam") {
+            print(guests.remove_many([a, b]))
+        }
+    }
+    print(guests)''', "[\"Kenji\", \"Liam\"]\n[\"Anna\", \"Maria\"]"],
+  ["an-error-when-too-few", "A function fails with an error of its own when there are fewer items than asked for, and takes nothing", "5.1, 5.3", "fail, catch, error-type", '''type StockError = TooFew(left: Int)
+
+fn take(stock: [String], count: Int) -> [String] ! StockError
+    require count >= 0
+{
+    let rest = stock
+    if count > rest.len() {
+        fail StockError.TooFew(left: rest.len())
+    }
+    rest.remove_many(0..count)
+}
+
+''', '''const stock = ["soda", "muffin", "soda"]
+    print(take(stock, 2) catch [])
+    const all = take(stock, 4) catch e => {
+        print(e)
+        []
+    }
+    print(all)''', "[\"soda\", \"muffin\"]\nTooFew(left: 3)\n[]"],
+  ["a-generic-function", "A generic function splits a list into the items at some positions and the rest", "2.9, 2.3, 1.12", "generics, tuple, destructuring", '''fn pick<T>(items: [T], places: [Int]) -> ([T], [T]) {
+    let rest = items
+    const picked = rest.remove_many(places)
+    (picked, rest)
+}
+
+''', '''const (picked, rest) = pick(["a", "b", "c"], [2, 0])
+    print(picked, rest)
+    print(pick([1.5, 2.5], [1]))''', "[\"c\", \"a\"] [\"b\"]\n([2.5], [1.5])"],
+  ["while-a-for-walks-the-list", "A for loop walks the list as it was when it began, though remove_many shortens it", "4.4", "for, if", "", '''let turns = [1, 2, 3, 4]
+    for turn in turns {
+        if turn == 2 {
+            turns.remove_many(2..4)
+        }
+        print(turn)
+    }
+    print(turns)''', "1\n2\n3\n4\n[1, 2]"],
+  ["a-copy-made-before", "A copy made before the call keeps every item, and so does a frozen one", "2.20, 6.1", "freeze", "", '''let seats = ["1A", "1B", "1C"]
+    const before = seats
+    const plan = seats.freeze()
+    seats.remove_many([0, 1])
+    print(seats, before, plan)''', '["1C"] ["1A", "1B", "1C"] ["1A", "1B", "1C"]'],
+  ["put-back-elsewhere", "The items taken out are added at the end with +=, so they move there in their order", "1.8", "operator.compound-assignment", "", '''let tracks = ["intro", "song", "solo", "outro"]
+    const moved = tracks.remove_many([1, 0])
+    tracks += moved
+    print(tracks)''', '["solo", "outro", "song", "intro"]'],
+]

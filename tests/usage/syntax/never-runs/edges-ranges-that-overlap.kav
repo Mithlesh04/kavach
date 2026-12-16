@@ -1,0 +1,22 @@
+// Item: never-runs
+// Category: edges
+// About: A range that only overlaps an earlier one, or a number just past it, can still match, so neither gets a warning.
+// Spec: 4.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, operator.range
+// expect output: low middle ten high
+
+fn word(n: Int) -> String {
+    match n {
+        1..10 => "low",
+        10 => "ten",
+        5..=20 => "middle",
+        _ => "high",
+    }
+}
+
+fn main() {
+    print(word(9), word(11), word(10), word(21))
+}

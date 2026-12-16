@@ -22,4 +22,5 @@ What is installed depends on the machine, so the case says `Needs: machine` and 
 | n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |
 | n/a | fails | | no contract and no error: it always gives an answer (`[]` or `none` on a machine with no fonts) |
 | n/a | stages | | no contract on a value; what differs between stages is only that `kavach test` fakes `System` (11.5) |
+| [stages-a-test-has-no-fonts](stages-a-test-has-no-fonts.kav) | stages | positive | a test's fake `System` has no fonts |
 | n/a | edges | | its only edge, a machine with no fonts (`[]`), can't be chosen by a case: what it finds depends on the machine |

@@ -1,0 +1,29 @@
+// Item: record.columns
+// Category: misuse
+// About: Columns can't be added to a type with extend: it goes where the type is declared, so every module keeps its lists the same way.
+// Spec: 2.26, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Point: Columns {
+//         x: Int
+//         y: Int
+//     }
+//
+//     fn main() {
+//         print([Point(x: 1, y: 2)])
+//     }
+// expect compile error
+
+type Point {
+    x: Int
+    y: Int
+}
+
+extend Point: Columns {          // error: wrong-place
+}
+
+fn main() {
+    print([Point(x: 1, y: 2)])
+}

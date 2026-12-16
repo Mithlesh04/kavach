@@ -1,0 +1,18 @@
+// Item: std.gpu.texture16
+// Category: edges
+// About: A 16-bit texture may be 8192 pixels wide, the widest there is.
+// Spec: 14.24, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, operator.range
+// Needs: gpu
+// expect output: 8192 1.0
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const row = (0..8192).map(x => UInt16(if x == 8191 { 65_535 } else { 0 }))
+    const ground = try gpu.texture16(8192, 1, row, channels: 1, nearest: true)
+    print(ground.width, ground.sample(1.0, 0.5).0)
+}

@@ -1,0 +1,42 @@
+schema = 1
+item = "list.insert"
+category = "places"
+about = "insert is called in {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-for-loop", "a for loop, each item before the last one put in", "4.4", "for", "", '''let backwards: [Int] = []
+    for n in 1..=4 {
+        backwards.insert(0, n)
+    }
+    print(backwards)''', "[4, 3, 2, 1]"],
+  ["a-method", "a method, on a copy of self", "2.5", "record.methods, let", '''type Playlist {
+    songs: [String] = []
+
+    fn play_next(self, song: String) -> Playlist {
+        let out = self
+        out.songs.insert(0, song)
+        out
+    }
+}
+
+''', '''const list = Playlist(songs: ["b"]).play_next("a")
+    print(list)''', 'Playlist(songs: ["a", "b"])'],
+  ["a-match-arm", "a match arm", "4.3", "match, tuple, for", "", '''let jobs = ["sweep"]
+    for (urgent, job) in [(true, "fire"), (false, "paint")] {
+        match urgent {
+            true => jobs.insert(0, job),
+            false => jobs.push(job),
+        }
+    }
+    print(jobs)''', '["fire", "sweep", "paint"]'],
+]

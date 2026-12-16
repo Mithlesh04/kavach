@@ -1,0 +1,30 @@
+// Item: names
+// Category: misuse
+// About: A module's print can't be brought in alone, as a bare print is always Kavach's: call it through its module.
+// Spec: 1.15, 10.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "bakery"
+//     version = "0.1.0"
+// File: src/receipt.kav
+//     pub use receipt.print_row as print
+//
+//     pub fn print_row(item: String) {
+//         print(`- {item}`)
+//     }
+// Fix:
+//     use receipt
+//
+//     fn main() {
+//         receipt.print("soda")
+//     }
+// expect compile error
+
+use receipt.{print}          // error: duplicate
+
+fn main() {
+    print("soda")
+}

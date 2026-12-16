@@ -16,6 +16,7 @@ Spec: [4.6 break and continue](../../../../docs/spec/04-control-flow.md#46-break
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 2 rows | outside any loop, inside a lambda |
 | [misuse-label-twice](misuse-label-twice.kav) | misuse | negative | Two loops, one inside the other, can't share a label. |
 | [misuse-in-a-list-literal-for](misuse-in-a-list-literal-for.kav) | misuse | negative | `continue` can't skip a round of a list literal's `for`: put an `if` around the item instead. |
+| [misuse-a-label-that-has-ended](misuse-a-label-that-has-ended.kav) | misuse | negative | the label of a loop that ended before |
 | [recipes-skip-config-comments](recipes-skip-config-comments.kav) | recipes | positive | Reading settings lines, continue skips blank lines and lines that start with `#`. |
 | [stages-continue-skips-the-zero-round](stages-continue-skips-the-zero-round.kav) | stages | positive | A for over known numbers whose body can continue is not checked while compiling, so dividing by the loop's number compiles, and the continue skips the 0 round while running. |
 | n/a | layout | | made by the tool from the cases above; `continue` is one word, and no line break changes its meaning (1.1) |

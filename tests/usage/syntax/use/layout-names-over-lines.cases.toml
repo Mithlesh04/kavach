@@ -1,0 +1,35 @@
+schema = 1
+item = "use"
+category = "layout"
+about = "The names of a use in braces may go over lines, {what}."
+spec = "1.1, 10.2"
+since = "1.0.0"
+source = "ai"
+uses = "pub"
+files = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+''', "src/prices.kav" = '''
+pub const soda = 250
+
+pub fn with_tax(cents: Int) -> Int {
+    cents + cents / 5
+}
+''' }
+template = '''
+use prices.{
+{names}
+}
+
+fn main() {
+    print(with_tax(soda))
+}
+'''
+expect_output = ["300"]
+columns = ["case", "what", "names"]
+rows = [
+  ["without-a-last-comma",  "with no comma after the last one",       "    soda,\n    with_tax"],
+  ["with-a-last-comma",     "with a comma after the last one",        "    soda,\n    with_tax,"],
+  ["with-a-comment-line",   "with a comment line between them",       "    soda,\n    // a fifth more\n    with_tax"],
+]

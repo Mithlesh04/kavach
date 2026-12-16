@@ -1,0 +1,40 @@
+schema = 1
+item = "record.columns"
+category = "edges"
+about = "{what}."
+spec = "2.26, 2.2, 6.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Tick: Columns {
+    at: UInt8
+    open: Bool
+    mark: Char
+}
+
+fn main() {
+    let ticks: [Tick] = [{items}]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "items", "body", "out"]
+rows = [
+  ["an-empty-list", "An empty list of a Columns record prints, sums and gives none", "", '''print(ticks, ticks.len(), ticks.first())
+    ticks.push(Tick(at: 0, open: true, mark: 'a'))
+    print(ticks)''', "[] 0 none\n[Tick(at: 0, open: true, mark: 'a')]"],
+  ["emptied-and-filled-again", "A list emptied item by item is filled again", "Tick(at: 1, open: true, mark: 'x'), Tick(at: 2, open: false, mark: 'y')", '''while not ticks.is_empty() {
+        ticks.pop()
+    }
+    ticks += [Tick(at: 255, open: false, mark: '日')]
+    print(ticks)''', "[Tick(at: 255, open: false, mark: '日')]"],
+  ["fields-of-three-widths", "Fields of one byte, a Bool and a character keep their own values at their limits", "Tick(at: 0, open: false, mark: 'é'), Tick(at: 255, open: true, mark: '가')", '''ticks[0].at = 254
+    ticks[1].mark = 'z'
+    print(ticks)''', "[Tick(at: 254, open: false, mark: 'é'), Tick(at: 255, open: true, mark: 'z')]"],
+  ["a-copy-stays", "A copy of the list keeps its values when one field changes", "Tick(at: 7, open: true, mark: 'm')", '''const before = ticks
+    ticks[0].open = false
+    print(before[0].open, ticks[0].open, before == ticks)''', "true false false"],
+  ["an-item-taken-out-stays", "An item taken out whole is a plain record of its own", "Tick(at: 7, open: true, mark: 'm')", '''const item = ticks[0]
+    ticks[0].at = 8
+    print(item, ticks[0].at)''', "Tick(at: 7, open: true, mark: 'm') 8"],
+]

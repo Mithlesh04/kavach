@@ -1,0 +1,18 @@
+// Item: list.insert
+// Category: mix
+// About: Each number goes before the first larger one, found with find_index and ??, so the list stays sorted.
+// Spec: 2.2, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find_index, operator.default, for, list.len
+// expect output: [5, 12, 12, 30, 41]
+
+fn main() {
+    let sorted: [Int] = []
+    for n in [30, 12, 41, 5, 12] {
+        const at = sorted.find_index(x => x > n) ?? sorted.len()
+        sorted.insert(at, n)
+    }
+    print(sorted)
+}

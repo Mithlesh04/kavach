@@ -1,0 +1,35 @@
+// Item: record.columns
+// Category: stages
+// About: The same loop over a Columns type and over a plain record with the same fields prints the same, in the interpreter and in native code, debug or release.
+// Spec: 2.26
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, list.sum
+// expect output: 332833500 332833500
+// expect output: true
+
+type ByColumn: Columns {
+    n: Int
+    square: Int
+}
+
+type ByRow {
+    n: Int
+    square: Int
+}
+
+fn main() {
+    let columns: [ByColumn] = []
+    let rows: [ByRow] = []
+    for n in 0..1000 {
+        columns.push(ByColumn(n: n, square: 0))
+        rows.push(ByRow(n: n, square: 0))
+    }
+    for i in 0..1000 {
+        columns[i].square = columns[i].n * columns[i].n
+        rows[i].square = rows[i].n * rows[i].n
+    }
+    print(columns.sum(c => c.square), rows.sum(r => r.square))
+    print(columns.map(c => c.n) == rows.map(r => r.n))
+}

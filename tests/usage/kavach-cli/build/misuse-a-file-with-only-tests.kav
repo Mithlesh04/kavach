@@ -1,0 +1,24 @@
+// Item: kavach-cli.build
+// Category: misuse
+// About: A file that only declares has no place to start, so kavach build makes no program and ends with exit code 1.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// Command: kavach build
+// Fix:
+//     kavach test
+// File: kavach.toml
+//     [package]
+//     name = "greeter"
+//     version = "0.1.0"
+// expect exit: 1
+
+fn greeting(name: String) -> String {
+    `hello {name}`
+}
+
+test "a greeting names the guest" {
+    assert greeting("Maria") == "hello Maria"
+}

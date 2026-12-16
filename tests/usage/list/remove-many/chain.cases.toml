@@ -1,0 +1,24 @@
+schema = 1
+item = "list.remove_many"
+category = "chain"
+about = "What remove_many gives goes on into {what}."
+spec = "2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.sort, list.map, list.join, list.sum, list.first, operator.default"
+template = '''
+fn main() {
+    let prices = [40, 10, 30, 20]
+    print(prices.remove_many([0, 2, 1]){next})
+    print(prices)
+}
+'''
+expect_output = ["{out}", "[20]"]
+columns = ["case", "what", "next", "out"]
+rows = [
+  ["sort",          "sort",                    ".sort()",                              "[10, 30, 40]"],
+  ["map-and-join",  "map, then join",          ".map(p => `{p} cents`).join(\", \")",  "40 cents, 30 cents, 10 cents"],
+  ["sum",           "sum",                     ".sum(p => p)",                         "80"],
+  ["an-index",      "an index",                "[1]",                                  "30"],
+  ["first",         "first, with a default",   ".first() ?? 0",                        "40"],
+]

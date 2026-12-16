@@ -1,0 +1,26 @@
+schema = 1
+item = "list.remove_many"
+category = "fails"
+about = "remove_many panics when {what}, worked out while running."
+spec = "2.2, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "operator.range"
+template = '''
+/// The positions somebody asked for.
+fn asked() -> [Int] {
+    {asked}
+}
+
+fn main() {
+    let jobs = ["wash", "dry", "fold"]
+    print(jobs.remove_many(asked()))
+}
+'''
+expect_panic = "{message}"
+columns = ["case", "what", "asked", "message"]
+rows = [
+  ["past-the-end",     "a position is one past the last item",           "[0, 3]",     "index 3 is out of range: the list has 3 items"],
+  ["below-zero",       "a position is below zero",                       "[-1]",       "index -1 is out of range: the list has 3 items"],
+  ["twice",            "one position is given twice",                    "[2, 0, 2]",  "`remove_many` was given position 2 twice"],
+]

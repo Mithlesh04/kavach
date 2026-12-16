@@ -1,0 +1,20 @@
+schema = 1
+item = "kavach-toml.log.keep"
+category = "misuse"
+about = "`keep = {value}` is an error: keep is how many older files stay, 1 or more."
+spec = "14.12, 10.11, 13.6"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\nkeep = {value}  # error: settings\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\nkeep = 1\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["value"]
+rows = [
+  ["0"],
+  ["-1"],
+]

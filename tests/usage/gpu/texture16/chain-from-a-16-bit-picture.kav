@@ -1,0 +1,20 @@
+// Item: std.gpu.texture16
+// Category: chain
+// About: The width, height and pixels that image.decode16 reads from a PNG file are what gpu.texture16 takes.
+// Spec: 14.24.1, 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.decode16, std.image.png16
+// Needs: gpu
+// expect output: (0.0, 0.2, 0.4, 1.0)
+
+use std.gpu
+use std.image
+
+fn main() ! Error uses Window, Console {
+    const file = image.png16(Image16(width: 1, height: 1, pixels: [0, 13_107, 26_214, 65_535]))
+    const normals = try image.decode16(file)
+    const map = try gpu.texture16(normals.width, normals.height, normals.pixels)
+    print(map.sample(0.5, 0.5))
+}

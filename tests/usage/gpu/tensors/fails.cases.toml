@@ -1,0 +1,32 @@
+schema = 1
+item = "gpu tensors"
+category = "fails"
+about = "{what} panics as on the CPU, with the CPU's message."
+spec = "15.10, 14.33, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, env.KAVACH_GPU"
+needs = "gpu"
+env = { KAVACH_GPU = "on" }
+template = '''
+use std.tensor
+
+gpu fn same(x: {type}) -> {type} {
+    x
+}
+
+fn main() {
+    const raw: [{type}] = [{numbers}]
+    const t = tensor.of(raw.map(same))
+    print({call})
+}
+'''
+expect_panic = "{message}"
+columns = ["case", "what", "type", "numbers", "call", "message"]
+rows = [
+  ["an-overflow",           "An overflow on the GPU",                     "Int32",   "1, 2147483647",  "(t + t).items",             "integer overflow"],
+  ["below-zero",            "A UInt32 below zero",                        "UInt32",  "5, 0",           "(t - 1).items",             "integer overflow"],
+  ["division-by-zero",      "A division by zero",                         "Int32",   "4, 0",           "(t / t).items",             ""],
+  ["a-conversion",          "A number past what an Int32 holds",          "Float32", "1.0, 1e12",      "Tensor<Int32>(t).items",    "doesn't fit in Int32"],
+  ["shapes-that-dont-fit",  "Two shapes that don't broadcast",            "Int32",   "1, 2, 3",        "(t + tensor.of(raw[:2])).items", "`+` can't broadcast [3] with [2]: sizes 3 and 2 don't fit, and neither is 1"],
+]

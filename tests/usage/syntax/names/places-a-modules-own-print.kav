@@ -1,0 +1,27 @@
+// Item: names
+// Category: places
+// About: A module offers a function as its print through pub use with as; a bare print stays Kavach's in every file.
+// Spec: 1.15, 10.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub use, use
+// File: kavach.toml
+//     [package]
+//     name = "bakery"
+//     version = "0.1.0"
+// File: src/receipt.kav
+//     pub use receipt.print_row as print
+//
+//     pub fn print_row(item: String, cents: Int) {
+//         print(`{item.pad_right(8, '.')}{cents}`)
+//     }
+// expect output: soda....250
+// expect output: thank you
+
+use receipt
+
+fn main() {
+    receipt.print("soda", 250)
+    print("thank you")
+}

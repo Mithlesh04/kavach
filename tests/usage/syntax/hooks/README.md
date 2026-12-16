@@ -15,6 +15,7 @@
 | [inputs-keys.cases.toml](inputs-keys.cases.toml) | inputs | positive, 5 rows | keys from an `Int`, a `String`, each worked out, a field: the same key keeps its id at one place |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a hook written for every type of values.toml, and a generic one, giving the value and its id |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | a hook in a hook (`outer * 1_000_003 + n`), an unmarked function and a method that become hooks, a hook in an `if` condition, a `match` value, a `for` list |
+| [nest-a-hook-in-an-argument](nest-a-hook-in-an-argument.kav) | nest | positive | the hook in the argument is numbered first |
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | a hook's result then `upper`, `split` and `len`, `ends_with`, `map` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | places numbered in written order, one place run by two callers, one key twice in a loop, the id kept in a `const` for a lambda |
 | n/a | fails | | a hook's rules are checked when compiling (3.11), and its ids come from the program's text, so a hook adds no failure while running; its refused places are the `places` and `misuse` cases |

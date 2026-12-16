@@ -1,0 +1,36 @@
+schema = 1
+item = "record.columns"
+category = "forms"
+about = "{what}."
+spec = "2.26, {spec}"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Point: Columns{more} {
+    x: Int
+    y: Int{body}
+}
+
+fn main() {
+    {lines}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "more", "body", "lines", "out"]
+rows = [
+  ["a-limited-list", "A list with a limit keeps its Columns records field by field too", "2.2", "", "", '''let points: [Point]<max: 2> = [Point(x: 1, y: 2)]
+    points.push(Point(x: 3, y: 4))
+    print(points.is_full(), points)''', "true [Point(x: 1, y: 2), Point(x: 3, y: 4)]"],
+  ["a-fixed-list", "So does a list of fixed length", "2.2", "", "", '''let points: [Point]<len: 2> = [Point(x: 1, y: 2), Point(x: 3, y: 4)]
+    points[0].y = 9
+    print(points)''', "[Point(x: 1, y: 9), Point(x: 3, y: 4)]"],
+  ["a-ring", "So does a Ring, which drops its oldest item", "2.2", "", "", '''let points: Ring<Point, max: 2> = Ring()
+    for n in 1..=3 {
+        points.push(Point(x: n, y: n * 10))
+    }
+    print(points.to_list())''', "[Point(x: 2, y: 20), Point(x: 3, y: 30)]"],
+  ["with-a-default", "A Columns record may have fields with defaults", "2.4", "", "\n    z: Int = 7", '''print([Point(x: 1, y: 2), Point(x: 3, y: 4, z: 5)])''', "[Point(x: 1, y: 2, z: 7), Point(x: 3, y: 4, z: 5)]"],
+  ["with-a-method", "A Columns record may have methods, called on an item", "2.5", "", "\n\n    fn sum(self) -> Int {\n        self.x + self.y\n    }", '''const points = [Point(x: 1, y: 2), Point(x: 3, y: 4)]
+    print(points[1].sum(), points.map(p => p.sum()))''', "7 [3, 7]"],
+  ["with-display", "Columns goes beside another interface, as Display", "1.11, 2.8", ", Display", "\n\n    fn display(self) -> String {\n        `({self.x}, {self.y})`\n    }", '''print([Point(x: 1, y: 2), Point(x: 3, y: 4)])''', "[(1, 2), (3, 4)]"],
+]

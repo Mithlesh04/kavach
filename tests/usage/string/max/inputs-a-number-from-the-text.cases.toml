@@ -1,0 +1,36 @@
+schema = 1
+item = "string.max"
+category = "inputs"
+about = "The number of `String<max: n>` in a generic function is worked out from {what}."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "generics, string.bytes"
+template = '''
+type Label {
+    text: String<max: 20>
+}
+
+/// How many more bytes fit.
+fn room<n: Int>(text: String<max: n>) -> Int {
+    n - text.bytes().len()
+}
+
+fn main() {
+    const code: String<max: 12> = "soda"
+    let line: String<max: 6> = "tea"
+    line += "s"
+    const label = Label(text: "muffin")
+    print(room({given}))
+    print(code, line, label.text)
+}
+'''
+expect_output = ["{out}", "soda teas muffin"]
+columns = ["case", "what", "given", "out"]
+rows = [
+  ["a-literals-bytes",       "a literal's bytes, so nothing more fits",          '"soda"',      "0"],
+  ["bytes-not-characters",   "a literal's bytes, 9 for three characters of 3",   '"日本語"',     "0"],
+  ["a-consts-limit",         "the limit of a const",                             "code",        "8"],
+  ["a-lets-limit",           "the limit in a let's type",                        "line",        "2"],
+  ["a-fields-limit",         "the limit in a field's type",                      "label.text",  "14"],
+]

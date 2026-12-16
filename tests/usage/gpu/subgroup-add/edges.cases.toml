@@ -1,0 +1,42 @@
+schema = 1
+item = "std.gpu.subgroup_add"
+category = "edges"
+about = "The sums of the subgroups add up to the whole for {what}."
+spec = "15.8, 15.7"
+since = "1.0.0"
+source = "ai"
+uses = "gpu kernel fn, inout, list.map, operator.range"
+needs = "gpu"
+template = '''
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const s = gpu.subgroup_add(xs[i])
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+}
+
+gpu kernel fn total_plain(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const _ = gpu.atomic_add(sums[0], xs[i])
+}
+
+fn main() {
+    const xs: [Int32] = {xs}
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    print(sums[0])
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "xs", "out"]
+rows = [
+  ["no-numbers",            "no numbers: the kernel never runs",           "[]",                                  "0"],
+  ["one-number",            "one number, a subgroup of its own",           "[7]",                                 "7"],
+  ["one-past-a-power",      "129 numbers, one past the widest subgroup",   "(0..129).map(_ => Int32(1))",         "129"],
+  ["a-hundred-thousand",    "a hundred thousand numbers",                  "(0..100_000).map(n => Int32(n % 10))", "450000"],
+]

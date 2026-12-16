@@ -1,0 +1,43 @@
+schema = 1
+item = "std.gpu.subgroup_add"
+category = "types"
+about = "gpu.subgroup_add of {type}s gives {a_type}, {what}."
+spec = "15.8"
+since = "1.0.0"
+source = "ai"
+uses = "gpu kernel fn, inout"
+needs = "gpu"
+template = '''
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [{type}], xs: [{type}]) {
+    const s: {type} = gpu.subgroup_add(xs[i])
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+}
+
+gpu kernel fn total_plain(i: Int32, inout sums: [{type}], xs: [{type}]) {
+    const _ = gpu.atomic_add(sums[0], xs[i])
+}
+
+fn main() {
+    const xs: [{type}] = [{xs}]
+    let sums: [{type}] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    print(sums[0])
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "type", "a_type", "what", "xs", "out"]
+rows = [
+  ["int32",                 "Int32",  "an Int32",  "below zero too",                  "4, -9, 2",                "-3"],
+  ["int32-largest",         "Int32",  "an Int32",  "up to the largest",               "2147483646, 0, 1",        "2147483647"],
+  ["int32-smallest",        "Int32",  "an Int32",  "down to the smallest",            "-2147483647, -1",         "-2147483648"],
+  ["uint32",                "UInt32", "a UInt32",  "past what an Int32 holds",        "2147483647, 1, 2",        "2147483650"],
+  ["uint32-largest",        "UInt32", "a UInt32",  "up to the largest",               "4294967295, 0",           "4294967295"],
+]

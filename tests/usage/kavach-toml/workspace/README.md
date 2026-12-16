@@ -6,6 +6,8 @@
 |---|---|---|---|
 | [basic-members](basic-members.kav) | basic | positive | a root package with members |
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 3 rows | keys `[workspace]` doesn't have |
+| [misuse-what-it-may-not-be.cases.toml](misuse-what-it-may-not-be.cases.toml) | misuse | failure, 3 rows | a folder listed twice, or by a `*` and by name, a root program with no `[package]` |
+| [misuse-a-member-with-members](misuse-a-member-with-members.kav) | misuse | failure | a member with a `[workspace]` of its own |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 5 rows | `members` under a header, as a dotted key, an inline table, literal strings, a list over lines |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | one folder, `*` last or in the middle, a pattern and a folder, each named |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | an empty list, `*` skipping a folder with no `kavach.toml`, one folder of two |

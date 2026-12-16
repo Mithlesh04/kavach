@@ -1,0 +1,25 @@
+// Item: gpu tensors
+// Category: types
+// About: A GPU holds only 32-bit numbers, so a tensor of Float or Int stays on the CPU, with KAVACH_GPU=on too, and works the same.
+// Spec: 15.10, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, env.KAVACH_GPU, std.tensor.of
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [3] [0.5, 2.5]
+// expect output: [9000000000, 0]
+
+use std.tensor
+
+gpu fn next(n: Int32) -> Int32 {
+    n + 1
+}
+
+fn main() {
+    const small: [Int32] = [2]
+    const halves = tensor.of([0.25, 1.25]) * 2.0
+    print(small.map(next), halves.items)
+    print((tensor.of([3_000_000_000, 0]) * 3).items)
+}

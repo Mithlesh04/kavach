@@ -1,0 +1,26 @@
+schema = 1
+item = "list.remove_many"
+category = "types"
+about = "remove_many takes {places.code} out of a list of {elem.type}: the first item taken and how many stay."
+spec = "2.2, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    let items: [{elem.type}] = [{elem.sample}, {elem.other}, {elem.sample}]
+    const out: [{elem.type}] = items.remove_many({places.code})
+    print(out[0])
+    print(out.len(), items.len())
+}
+'''
+expect_output = ["{elem.shown}", "{places.out} {places.left}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+places = [
+  { name = "one",        code = "[2]",     out = "1", left = "2" },
+  { name = "backwards",  code = "[2, 1]",  out = "2", left = "1" },
+  { name = "range",      code = "0..2",    out = "2", left = "1" },
+  { name = "all",        code = "0..=2",   out = "3", left = "0" },
+]

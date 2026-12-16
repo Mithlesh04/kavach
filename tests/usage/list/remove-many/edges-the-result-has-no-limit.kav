@@ -1,0 +1,21 @@
+// Item: list.remove_many
+// Category: edges
+// About: What remove_many takes out of a limited list is a new list with no limit; the list itself keeps its limit, and has room again.
+// Spec: 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.is_full, list.push
+// expect output: [1, 2, 8, 9] false
+// expect output: [3, 4, 5] true
+
+fn main() {
+    let slots: [Int]<max: 3> = [1, 2, 3]
+    let out = slots.remove_many(0..2)
+    out.push(8)
+    out.push(9)
+    print(out, out.is_full())
+    slots.push(4)
+    slots.push(5)
+    print(slots, slots.is_full())
+}

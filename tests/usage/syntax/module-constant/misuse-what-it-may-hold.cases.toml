@@ -1,0 +1,25 @@
+schema = 1
+item = "module-constant"
+category = "misuse"
+about = "A module constant {what}."
+spec = "1.13, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{wrong}
+
+fn main() {
+    print("open")
+}
+'''
+fix = '''
+{right}
+'''
+columns = ["case", "what", "spec", "wrong", "right"]
+rows = [
+  ["reads-one-below",   "can't read one written below it: move that one above",              "1.4",  "const area = width * 2          // error: unknown-name\nconst width = 3", "const width = 3\nconst area = width * 2\n\nfn main() {\n    print(area)\n}"],
+  ["reads-itself",      "can't read itself",                                                 "1.4",  "const count = count + 1          // error: unknown-name", "const count = 1\n\nfn main() {\n    print(count)\n}"],
+  ["holds-a-stream",    "can't hold a stream, which is read once: make it in main",          "2.22", "const names: Stream<String> = [\"Anna\", \"Liam\"]          // error: wrong-place", "fn main() {\n    const names: Stream<String> = [\"Anna\", \"Liam\"]\n    print(names.to_list())\n}"],
+  ["holds-a-shared",    "can't hold a Shared, which would be state the whole program shares", "6.2", "const visits = Shared(0)          // error: wrong-place", "fn main() {\n    const visits = Shared(0)\n    print(visits.get())\n}"],
+]

@@ -17,6 +17,7 @@ Spec: [4.6 break and continue](../../../../docs/spec/04-control-flow.md#46-break
 | [misuse-in-a-lambda](misuse-in-a-lambda.kav) | misuse | negative | A lambda's body is a function of its own, so a break inside it can't leave a loop outside. |
 | [misuse-outside-a-loop.cases.toml](misuse-outside-a-loop.cases.toml) | misuse | negative, 3 rows | in a `catch` handler of a function, in a function called from a loop, in a `match` arm with no loop |
 | [misuse-in-a-list-literal-for](misuse-in-a-list-literal-for.kav) | misuse | negative | `break` can't leave a list literal's `for`: put an `if` around the item instead. |
+| [misuse-a-label-that-is-not-around](misuse-a-label-that-is-not-around.kav) | misuse | negative | `break row` inside `rows:` |
 | [recipes-first-free-hour](recipes-first-free-hour.kav) | recipes | positive | A loop over the working hours stops at the first hour that isn't booked. |
 | n/a | layout | | made by the tool from the cases above; `break` and its label are one line, and no line break changes its meaning (1.1) |
 | n/a | inputs | | `break` takes no value (4.6): only an optional label, shown in [forms-labeled](forms-labeled.kav) |

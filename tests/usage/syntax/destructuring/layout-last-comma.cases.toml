@@ -1,0 +1,30 @@
+schema = 1
+item = "destructuring"
+category = "layout"
+about = "A record's pattern in braces may go over lines, {what}."
+spec = "1.1, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "record"
+template = '''
+type Person {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const person = Person(name: "Anna", age: 31)
+    const {
+{names}
+    } = person
+    print(name, years)
+}
+'''
+expect_output = ["Anna 31"]
+columns = ["case", "what", "names"]
+rows = [
+  ["without-a-last-comma",  "with no comma after the last name",           "        name,\n        age: years"],
+  ["with-a-last-comma",     "with a comma after the last name",            "        name,\n        age: years,"],
+  ["with-a-comment",        "with a comment after the last name",          "        name,\n        age: years // at the last birthday"],
+  ["two-on-a-line",         "two names on one line and no last comma",     "        name, age: years"],
+]

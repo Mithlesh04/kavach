@@ -1,0 +1,28 @@
+// Item: gpu tensors
+// Category: recipes
+// About: A small network's layer scores two pictures on the GPU: weights times inputs, a bias added, negative scores made 0, then the best class of each.
+// Spec: 15.10, 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, std.tensor.of, std.tensor.where, std.tensor.Tensor.argmax
+// Needs: gpu
+// expect output: [2.0, 0.0, 1.5, 0.0, 4.0, 0.5]
+// expect output: best classes [0, 1]
+
+use std.tensor
+
+gpu fn pixel(x: Float32) -> Float32 {
+    x - 1.0
+}
+
+fn main() {
+    const read: [Float32] = [2.0, 1.0, 1.0, 3.0]
+    const inputs = tensor.of(read.map(pixel)).reshape([2, 2])
+    const w: [Float32] = [2.0, -1.0, 1.0, -1.0, 2.0, 0.0]
+    const b: [Float32] = [0.0, 0.0, 0.5]
+    const scores = inputs @ tensor.of(w).reshape([2, 3]) + tensor.of(b)
+    const active = tensor.where(scores > 0.0, scores, 0.0)
+    print(active.items)
+    print("best classes", active.argmax(axis: 1).items)
+}

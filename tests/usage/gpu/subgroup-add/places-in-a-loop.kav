@@ -1,0 +1,39 @@
+// Item: std.gpu.subgroup_add
+// Category: places
+// About: A kernel calls it in a loop over a range, once for each column of a table, and each column gets its own total.
+// Spec: 15.8, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, for
+// Needs: gpu
+// expect output: [9, 12]
+
+use std.gpu
+
+// rows: two numbers for each row, one after another.
+gpu kernel fn columns(i: Int32, inout sums: [Int32], rows: [Int32]) {
+    for c in 0..2 {
+        const s = gpu.subgroup_add(rows[i * 2 + c])
+        if gpu.subgroup_exclusive_add(1) == 0 {
+            const _ = gpu.atomic_add(sums[c], s)
+        }
+    }
+}
+
+gpu kernel fn columns_plain(i: Int32, inout sums: [Int32], rows: [Int32]) {
+    for c in 0..2 {
+        const _ = gpu.atomic_add(sums[c], rows[i * 2 + c])
+    }
+}
+
+fn main() {
+    const rows: [Int32] = [1, 2, 3, 4, 5, 6]
+    let sums: [Int32] = [0, 0]
+    if gpu.features().subgroups {
+        gpu.run(columns, 3, sums, rows)
+    } else {
+        gpu.run(columns_plain, 3, sums, rows)
+    }
+    print(sums)
+}

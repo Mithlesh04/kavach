@@ -1,0 +1,26 @@
+// Item: kavach-toml.ai.provider
+// Category: misuse
+// About: [ai] provider is "anthropic"; another provider is chosen in the code, in a Model, so its name here is an error.
+// Spec: 8.4, 10.11, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "openai"  # error: settings
+// Fix: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "anthropic"
+// expect compile error
+
+fn main() {
+    print("open")
+}

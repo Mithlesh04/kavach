@@ -1,0 +1,26 @@
+schema = 1
+item = "list.remove"
+category = "nest"
+about = "remove is used inside {what}."
+spec = "2.2, 1.7, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "template, list.push, tuple"
+template = '''
+fn main() {
+    let todo = ["wash", "dry", "fold"]
+    let done: [String] = []
+    {body}
+    print(todo, done)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "body", "out"]
+rows = [
+  ["a-push",      "another list's push, so an item moves over",  "done.push(todo.remove(1))",  '["wash", "fold"] ["dry"]'],
+  ["a-template",  "a template",  '''print(`now {todo.remove(0)}`)
+    done.push("wash")''', '''now wash
+["dry", "fold"] ["wash"]'''],
+  ["a-tuple",     "a tuple, the first call before the second", '''const (a, b) = (todo.remove(0), todo.remove(0))
+    done += [a, b]''', '["fold"] ["wash", "dry"]'],
+]

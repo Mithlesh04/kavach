@@ -1,0 +1,41 @@
+schema = 1
+item = "operator.optional-chain"
+category = "forms"
+about = "One `?.` covers {what}: the whole chain is one optional."
+spec = "2.7, 2.19, 2.3"
+since = "1.0.0"
+source = "ai"
+uses = "record, list.index, list.slice, tuple, record.methods, operator.default"
+template = '''
+type Order {
+    customer: String
+    lines: [String]
+    size: (Int, Int)
+
+    fn doubled(self) -> Order {
+        self with { lines: self.lines + self.lines }
+    }
+}
+
+fn find(id: Int) -> Order? {
+    if id == 7 { Order(customer: "Anna", lines: ["soda", "muffin"], size: (30, 20)) } else { none }
+}
+
+fn main() {
+    print(find(7)?.{rest})
+    print(find(1)?.{rest})
+    print(find(1)?.doubled().size)
+}
+'''
+expect_output = ["{out}", "{missing}", "none"]
+columns = ["case", "what", "rest", "out", "missing"]
+rows = [
+  ["a-field-and-methods",   "a field and the methods after it",               "customer.upper().len()",        "4",                       "none"],
+  ["an-index",              "an index after it",                              "lines[0]",                      "soda",                    "none"],
+  ["a-slice",               "a slice after it, and what follows",             "lines[1:].len()",               "1",                       "none"],
+  ["a-tuples-part",         "a tuple's part after it",                        "size.0",                        "30",                      "none"],
+  ["its-own-method",        "a method that gives the record again",           "doubled().lines.join(\"+\")",   "soda+muffin+soda+muffin", "none"],
+  ["a-lambda",              "a method given a lambda",                        "lines.map(l => l.len())",       "[4, 6]",                  "none"],
+  ["a-default-at-the-end",  "the chain up to `??`, which reads its optional", "lines.len() ?? 0",              "2",                       "0"],
+  ["a-comparison-ends-it",  "the chain up to `==`, which compares its optional", "customer == \"Anna\"",       "true",                    "false"],
+]

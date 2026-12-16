@@ -1,0 +1,22 @@
+schema = 1
+item = "std.gpu.texture16"
+category = "stages"
+about = "{what}, all known while compiling, is a compile error; worked out while running it panics (fails.cases.toml)."
+spec = "14.24, 7.7, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const map = try gpu.texture16({args})          // error: always-fails
+    print(map.bits)
+}
+'''
+columns = ["case", "what", "args"]
+rows = [
+  ["no-width",         "A width of 0",                     "0, 1, [], channels: 1"],
+  ["two-channels",     "Two channels, not one or four",    "1, 1, [1, 2], channels: 2"],
+  ["past-the-widest",  "A width past 8192",                "8193, 1, [1], channels: 1"],
+]

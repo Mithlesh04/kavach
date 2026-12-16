@@ -1,0 +1,24 @@
+// Item: record
+// Category: declare
+// About: A function takes a grid of any size through number parameters of its own, named after the type's.
+// Spec: 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, list.map
+// expect output: 2 by 3
+// expect output: [[1, 4], [2, 5], [3, 6]]
+
+type Grid<T, rows: Int, cols: Int> {
+    cells: [[T]<len: cols>]<len: rows>
+}
+
+fn size<T, r: Int, c: Int>(_grid: Grid<T, rows: r, cols: c>) -> String {
+    `{r} by {c}`
+}
+
+fn main() {
+    const grid = Grid<Int, rows: 2, cols: 3>(cells: [[1, 2, 3], [4, 5, 6]])
+    print(size(grid))
+    print((0..3).map(c => grid.cells.map(row => row[c])))
+}

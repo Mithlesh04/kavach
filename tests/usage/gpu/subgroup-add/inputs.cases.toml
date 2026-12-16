@@ -1,0 +1,45 @@
+schema = 1
+item = "std.gpu.subgroup_add"
+category = "inputs"
+about = "Each number gives gpu.subgroup_add {what}."
+spec = "15.8, 15.7"
+since = "1.0.0"
+source = "ai"
+uses = "gpu kernel fn, gpu fn, inout"
+needs = "gpu"
+template = '''
+use std.gpu
+
+gpu fn squared(x: Int32) -> Int32 {
+    x * x
+}
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const s = gpu.subgroup_add({value})
+    if gpu.subgroup_exclusive_add(1) == 0 {
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+}
+
+gpu kernel fn total_plain(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const _ = gpu.atomic_add(sums[0], {value})
+}
+
+fn main() {
+    const xs: [Int32] = [1, 2, 3, 4, 5, 6]
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    print(sums[0], xs.sum(x => squared(x)))
+}
+'''
+expect_output = ["{out} 91"]
+columns = ["case", "what", "value", "out"]
+rows = [
+  ["an-item",           "its item of a list",                  "xs[i]",              "21"],
+  ["its-own-number",    "its own number times its item",       "i * xs[i]",          "70"],
+  ["a-gpu-fns-result",  "what a gpu fn gives",                 "squared(xs[i])",     "91"],
+]

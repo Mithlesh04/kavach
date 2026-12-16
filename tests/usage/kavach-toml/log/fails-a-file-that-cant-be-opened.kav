@@ -1,0 +1,28 @@
+// Item: kavach-toml.log.file
+// Category: fails
+// About: A log file that can't be opened, here as a folder has its name, stops the program at its first event with a panic that names the file.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.info
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//
+//     [log]
+//     console = false
+//     file = "app.log"
+// File: app.log/
+// expect panic: the log file app.log can't be written
+
+use std.log
+
+type Opened: LogEvent {
+    door: Int
+}
+
+fn main() {
+    log.info(Opened(door: 1))
+}

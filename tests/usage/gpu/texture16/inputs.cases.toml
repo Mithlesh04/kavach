@@ -1,0 +1,25 @@
+schema = 1
+item = "std.gpu.texture16"
+category = "inputs"
+about = "The pixels of a 16-bit texture are {what}."
+spec = "14.24, 14.24.1, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, operator.range"
+needs = "gpu"
+template = '''
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    {setup}
+    const ground = try gpu.texture16({pixels}.len(), 1, {pixels}, channels: 1, nearest: true)
+    print(ground.width, ground.sample(1.0, 0.5).0)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "setup", "pixels", "out"]
+rows = [
+  ["a-typed-const",     "a const list of UInt16, its length the width",   "const heights: [UInt16] = [0, 13_107]",                                              "heights",        "2 0.2"],
+  ["a-map-over-a-range", "worked out by a map over a range",              "const step: UInt16 = 13_107",                                                        "(0..5).map(k => UInt16(k) * step)", "5 0.8"],
+  ["converted-from-ints", "Ints converted one by one",                    "const metres = [0, 30, 100]",                                                        "metres.map(m => UInt16(m * 65_535 / 100))", "3 1.0"],
+]

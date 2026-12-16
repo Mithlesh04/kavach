@@ -1,0 +1,28 @@
+// Item: record.columns
+// Category: misuse
+// About: A field of a type parameter could hold anything, so a Columns record can't have one.
+// Spec: 2.26, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Sample: Columns {
+//         at: Int
+//         value: Float
+//     }
+//
+//     fn main() {
+//         const samples = [Sample(at: 1, value: 2.5)]
+//         print(samples[0].value)
+//     }
+// expect compile error
+
+type Sample<T>: Columns {
+    at: Int
+    value: T          // error: type-mismatch
+}
+
+fn main() {
+    const samples = [Sample(at: 1, value: 2.5)]
+    print(samples[0].value)
+}

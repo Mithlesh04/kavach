@@ -1,0 +1,19 @@
+// Item: list.remove_many
+// Category: recipes
+// About: Each player is dealt three cards from the top of the deck.
+// Spec: 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, list.len
+// expect output: Anna: [5, 12, 1]
+// expect output: Kenji: [9, 3, 7]
+// expect output: 2 cards left
+
+fn main() {
+    let deck = [5, 12, 1, 9, 3, 7, 10, 2]
+    for player in ["Anna", "Kenji"] {
+        print(`{player}: {deck.remove_many(0..3)}`)
+    }
+    print(`{deck.len()} cards left`)
+}

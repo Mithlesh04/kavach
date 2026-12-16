@@ -1,0 +1,37 @@
+schema = 1
+item = "select"
+category = "inputs"
+about = "after takes {what}."
+spec = "9.10, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.Duration, sender.put, receiver.take"
+needs = "clock"
+template = '''
+type Plan {
+    limit: Duration
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const plan = Plan(limit: 30.ms)
+    const used = {used}
+    select {
+        after {after} => print("too late"),
+        Taken.Item(n) = receive.take() => print(n),
+    }
+    send.put(1)
+    select {
+        after {after} => print("too late"),
+        Taken.Item(n) = receive.take() => print(`took {{n}}`),
+    }
+    print(used.ms)
+}
+'''
+expect_output = ["too late", "took 1", "{shown}"]
+columns = ["case", "what", "used", "after", "shown"]
+rows = [
+  ["a-difference",        "a difference in parentheses",                           "10.ms",  "(plan.limit - used)",  "10"],
+  ["a-difference-below-0", "a difference below 0, which has passed already",       "40.ms",  "(plan.limit - used)",  "40"],
+  ["a-field",             "a record's field",                                      "0.ms",   "plan.limit",           "0"],
+]

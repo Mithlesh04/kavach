@@ -1,0 +1,20 @@
+// Item: std.gpu.subgroup_add
+// Category: misuse
+// About: Code that runs on the CPU has no subgroup: a list's own sum adds it up.
+// Spec: 15.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const scores: [Int32] = [5, 10]
+//         print(scores.sum(s => s))
+//     }
+// expect compile error
+
+use std.gpu
+
+fn main() {
+    const scores: [Int32] = [5, 10]
+    print(gpu.subgroup_add(scores[0]))          // error: gpu
+}

@@ -29,6 +29,9 @@ Usage tests for running and drawing on the GPU: `gpu fn` and `map` (spec [chapte
 | [depths](depths/README.md) | `canvas.depths` | 5 |
 | [limits](limits/README.md) | `gpu.limits`, `GpuLimits` (14.24.5) | 5 |
 | [lost](lost/README.md) | `GpuError.Lost`, a lost GPU (14.24.6) | 7 |
+| [texture16](texture16/README.md) | `gpu.texture16`, textures of 16-bit parts (14.24.1) | 10 + 5 tables (19 rows) |
+| [subgroup-add](subgroup-add/README.md) | `gpu.subgroup_add` (15.8) | 8 + 5 tables (19 rows) |
+| [tensors](tensors/README.md) | `std.tensor`'s operations on the GPU (15.10) | 6 + 10 tables (57 rows) |
 
 The group's name has no `std-`, so the tool asks it for a type family's dimensions. It has none:
 

@@ -9,6 +9,7 @@
 | [forms-lib-project](forms-lib-project.kav) | forms | positive | kavach build --lib in a project builds its src/lib.kav as a shared library with a C header. |
 | [forms-options.cases.toml](forms-options.cases.toml) | forms | positive, 10 rows | `kv build`, `src/main.kav`, `--compress`, `--compress=max`, `--watch-nan`, `--tracy`, `--env`, `--env-file`, `--no-env-file`, `--bundle` |
 | [forms-release](forms-release.kav) | forms | positive | kavach build --release makes an optimized build of the project. |
+| [forms-exe-added-on-windows.cases.toml](forms-exe-added-on-windows.cases.toml) | forms | positive, 3 rows | `-o app`, `-o app.exe` and no `-o` on Windows |
 | [inputs-one-file.cases.toml](inputs-one-file.cases.toml) | inputs | positive, 3 rows | one file, with `-o`, and packed |
 | [edges-compile-error](edges-compile-error.kav) | edges | negative | kavach build refuses a program with a type error and writes no executable. |
 | [edges-empty-main](edges-empty-main.kav) | edges | positive | A project whose main does nothing still builds, with exit code 0. |
@@ -18,6 +19,7 @@
 | [recipes-workspace](recipes-workspace.kav) | recipes | positive | kavach build at a workspace's root builds every member, and ends with exit code 0 when all of them build. |
 | n/a | stages | | what `build` checks that `run` doesn't (`[build] icon`, the app settings) is in [kavach-toml/build/](../../kavach-toml/build/README.md) |
 | n/a | misuse | | a file that doesn't exist: the spec gives no exit code |
+| [misuse-a-file-with-only-tests](misuse-a-file-with-only-tests.kav) | misuse | failure | no place to start: exit code 1 |
 | n/a | edges | | the symbol file written beside every program (`game.debug`, `game.pdb`, 10.5): it is binary, and `Expect-file:` holds text |
 | [chain-then-version](chain-then-version.kav) | chain | positive | The program kavach build writes carries what built it, so kavach version reads it and ends with exit code 0. |
 | [mix-path-dependency](mix-path-dependency.kav) | mix | positive | kavach build compiles the project's path dependency into the program, and ends with exit code 0. |

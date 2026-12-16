@@ -19,4 +19,5 @@
 | n/a | fails | | the setting fails nothing by itself: a failure comes from an `ask` call, which needs the network |
 | n/a | layout | | TOML's own layout (spaces, comments, blank lines) is read by the TOML reader; the tool's layout variants rewrite Kavach code only |
 | n/a | misuse | | another provider's name: the spec doesn't say what happens |
+| [misuse-another-provider](misuse-another-provider.kav) | misuse | negative | `provider = "openai"` |
 | n/a | stages | | `provider` has one value, and calling a model needs a network |

@@ -1,0 +1,23 @@
+// Item: on
+// Category: misuse
+// About: A loop runs on at least one core, so `on cores(0)` is refused, and so is a const of 0.
+// Spec: 4.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, const
+// Fix:
+//     on cores(2) for i in 0..3 {
+// expect compile error
+
+fn main() {
+    const none_left = 0
+    let squares = [0, 0, 0]
+    on cores(0) for i in 0..3 {          // error: wrong-place
+        squares[i] = i * i
+    }
+    on cores(none_left) for i in 0..3 {          // error: wrong-place
+        squares[i] = i
+    }
+    print(squares)
+}

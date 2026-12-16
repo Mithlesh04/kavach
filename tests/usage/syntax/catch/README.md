@@ -9,6 +9,7 @@
 | [forms-fallback-inside-a-handler](forms-fallback-inside-a-handler.kav) | forms | positive | a chain of fallbacks |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | the default as a literal, a negative literal, a `const`, a `let`, arithmetic, a call, a list item, the error's field, `_`, a handler block, a caught call, an `if` |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every built-in type (values.toml) × the call succeeds or fails × a value, `_ =>`, a handler block, a `match` on the error |
+| [types-none-makes-an-optional.cases.toml](types-none-makes-an-optional.cases.toml) | types | positive, 5 rows | `catch none` alone, before `??`, read by `if let`, in a block, for some errors only |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 10 rows | in a template, a list, parentheses, around arithmetic, an `if` condition, a `match` subject, another catch's value and handler, an argument, a loop |
 | [nest-try-in-the-argument-leaves-the-function](nest-try-in-the-argument-leaves-the-function.kav) | nest | positive | a call's `catch` handles its own error, not a failed `try` in its argument |
 | [nest-catch-covers-the-whole-sum](nest-catch-covers-the-whole-sum.kav) | nest | positive | `count(p) + 1 catch 0` is `(count(p) + 1) catch 0` |

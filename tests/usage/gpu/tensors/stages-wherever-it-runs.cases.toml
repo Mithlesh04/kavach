@@ -1,0 +1,31 @@
+schema = 1
+item = "gpu tensors"
+category = "stages"
+about = "With KAVACH_GPU={mode} the same program prints the same: `on` sends every operation to the GPU, `check` compares it with the CPU, `off` keeps it on the CPU."
+spec = "15.10, 15.2"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, std.tensor.of, env.KAVACH_GPU"
+needs = "gpu"
+env = { KAVACH_GPU = "{mode}" }
+template = '''
+use std.tensor
+
+gpu fn wave(i: Int32) -> Float32 {
+    Float32(i % 4) * 0.5
+}
+
+fn main() {
+    const count: Int32 = 10_000
+    const t = tensor.of((0..count).map(i => wave(i))).reshape([100, 100])
+    const y = t * 2.0 + 1.0
+    print(y.sum(axis: 1).items[0], y.max(axis: 0).items[3], y.shape)
+}
+'''
+expect_output = ["250.0 4.0 [100, 100]"]
+columns = ["name", "mode"]
+rows = [
+  ["on",    "on"],
+  ["check", "check"],
+  ["off",   "off"],
+]

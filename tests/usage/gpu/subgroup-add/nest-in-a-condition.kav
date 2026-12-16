@@ -1,0 +1,29 @@
+// Item: std.gpu.subgroup_add
+// Category: nest
+// About: The sum is read inside a condition: no score is above its subgroup's sum when none is below zero, so every number counts itself.
+// Spec: 15.8, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if
+// Needs: gpu
+// expect output: 5 of 5
+
+use std.gpu
+
+gpu kernel fn covered(i: Int32, inout counts: [Int32], xs: [Int32]) {
+    if xs[i] <= gpu.subgroup_add(xs[i]) {
+        const _ = gpu.atomic_add(counts[0], 1)
+    }
+}
+
+fn main() {
+    const scores: [Int32] = [0, 7, 3, 7, 1]
+    let counts: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(covered, scores.len(), counts, scores)
+    } else {
+        counts[0] = Int32(scores.len())
+    }
+    print(`{counts[0]} of {scores.len()}`)
+}

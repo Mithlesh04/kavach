@@ -1,0 +1,32 @@
+schema = 1
+item = "never-runs"
+category = "forms"
+about = "A match arm for {what} inside an earlier arm's range can't run, and gets a warning."
+spec = "4.7, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "match, operator.range"
+expect_warning = true
+template = '''
+fn word({name}: {type}) -> String {
+    match {name} {
+        {earlier} => "first",
+        {later} => "second",          // warning: never-runs
+        _ => "last",
+    }
+}
+
+fn main() {
+    print(word({value}))
+}
+'''
+expect_output = ["first"]
+columns = ["case", "what", "name", "type", "earlier", "later", "value"]
+rows = [
+  ["a-number",               "a number",                  "n", "Int",   "1..=9",      "5",          "5"],
+  ["the-last-number",        "the last number",           "n", "Int",   "1..=9",      "9",          "9"],
+  ["a-smaller-range",        "a range",                   "n", "Int",   "1..=9",      "2..4",       "3"],
+  ["the-same-numbers",       "a range of the same numbers", "n", "Int", "0..10",      "0..=9",      "0"],
+  ["a-character",            "a character",               "c", "Char",  "'a'..='z'",  "'k'",        "'k'"],
+  ["a-range-of-characters",  "a range of characters",     "c", "Char",  "'a'..='z'",  "'b'..='d'",  "'c'"],
+]

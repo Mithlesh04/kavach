@@ -1,0 +1,30 @@
+// Item: break
+// Category: misuse
+// About: A break names a label of a loop around it; another name is refused, and the error lists the labels there are.
+// Spec: 4.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         rows: for row in 0..3 {
+//             for cell in 0..3 {
+//                 if cell > row {
+//                     break rows
+//                 }
+//                 print(row, cell)
+//             }
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    rows: for row in 0..3 {
+        for cell in 0..3 {
+            if cell > row {
+                break row          // error: unknown-name
+            }
+            print(row, cell)
+        }
+    }
+}

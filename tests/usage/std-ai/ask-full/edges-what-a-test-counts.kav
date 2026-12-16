@@ -1,0 +1,29 @@
+// Item: std.ai.ask_full
+// Category: edges
+// About: A test asks no model, so ask_full gives the scripted value with the model's name, and no count and no cost.
+// Spec: 8.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try
+// Stages: test
+// expect test pass
+
+use std.ai
+
+type Rating {
+    stars: Int
+    note: String
+}
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+test "a scripted answer costs nothing" uses Ai with Ai = fake(answers: [Rating(stars: 5, note: "lovely")]) {
+    const asked = try ai.ask_full<Rating>("Rate: lovely soda", model: offline())
+    assert asked.value == Rating(stars: 5, note: "lovely")
+    assert asked.model == "claude-haiku-5-5"
+    assert asked.cost == none
+    assert asked.usage.input == none and asked.usage.output == none
+}

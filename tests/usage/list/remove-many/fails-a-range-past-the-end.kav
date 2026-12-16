@@ -1,0 +1,18 @@
+// Item: list.remove_many
+// Category: fails
+// About: A range that runs past the list's end panics at its first position that has no item.
+// Spec: 2.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range
+// expect panic: index 3 is out of range: the list has 3 items
+
+fn first_jobs(jobs: [String], count: Int) -> [String] {
+    let rest = jobs
+    rest.remove_many(0..count)
+}
+
+fn main() {
+    print(first_jobs(["wash", "dry", "fold"], 5))
+}

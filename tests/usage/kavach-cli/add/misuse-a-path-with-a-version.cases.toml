@@ -1,0 +1,33 @@
+schema = 1
+item = "kavach-cli.add"
+category = "misuse"
+about = "--path names a folder, read as it is, so {option} beside it is a command line kavach add can't take: exit code 2."
+spec = "10.5, 10.12"
+since = "1.0.0"
+source = "ai"
+command = "kavach add geometry --path libs/geometry {option} {value}"
+files = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+''', "libs/geometry/kavach.toml" = '''
+[package]
+name = "geometry"
+version = "0.1.0"
+''', "libs/geometry/src/lib.kav" = '''
+pub(out) fn area(width: Int, height: Int) -> Int {
+    width * height
+}
+''' }
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 2
+columns = ["name", "option", "value"]
+rows = [
+  ["a-tag",     "--tag",     "v1.0.0"],
+  ["a-branch",  "--branch",  "main"],
+  ["a-commit",  "--rev",     "445b5b6"],
+]

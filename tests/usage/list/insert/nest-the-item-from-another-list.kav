@@ -1,0 +1,16 @@
+// Item: list.insert
+// Category: nest
+// About: The item is what another list's remove gives, so it moves from one list to the other in one line.
+// Spec: 2.2, 14.2, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.remove
+// expect output: ["Liam"] ["Maria", "Anna"]
+
+fn main() {
+    let waiting = ["Liam", "Maria"]
+    let seated = ["Anna"]
+    seated.insert(0, waiting.remove(1))
+    print(waiting, seated)
+}

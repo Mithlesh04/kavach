@@ -1,0 +1,26 @@
+// Item: list.remove_many
+// Category: misuse
+// About: remove_many on a list that no variable holds is refused: the change would be lost.
+// Spec: 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn team() -> [String] {
+//         ["Anna", "Liam", "Maria"]
+//     }
+//
+//     fn main() {
+//         let names = team()
+//         names.remove_many([0])
+//         print(names)
+//     }
+// expect compile error
+
+fn team() -> [String] {
+    ["Anna", "Liam", "Maria"]
+}
+
+fn main() {
+    team().remove_many([0])          // error: cannot-change
+}

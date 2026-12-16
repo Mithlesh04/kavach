@@ -1,0 +1,14 @@
+// Item: list.remove
+// Category: forms
+// About: What remove gives back may be left unused: alone on a line, it deletes the item.
+// Spec: 2.2, 14.2, 3.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["soda", "water"]
+
+fn main() {
+    let cups = ["soda", "tea", "water"]
+    cups.remove(1)
+    print(cups)
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "inputs"
+about = "`s.{call}` takes a Char where it takes text: {what}."
+spec = "14.2, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "char, operator.default"
+template = '''
+fn main() {
+    const word = "banana, 日本, naïve"
+    const letter: Char = 'n'
+    print(word.{call})
+    print(letter)
+}
+'''
+expect_output = ["{out}", "n"]
+columns = ["case", "func", "call", "what", "out"]
+rows = [
+  ["index-of-a-char",            "string.index_of",       "index_of('a')",             "the first place it is at",                "1"],
+  ["index-of-a-char-variable",   "string.index_of",       "index_of(letter)",          "the character held in a const",           "2"],
+  ["index-of-a-missing-char",    "string.index_of",       "index_of('z')",             "none when it isn't there",                "none"],
+  ["index-of-counts-characters", "string.index_of",       "index_of('本')",            "places count characters, not bytes",      "9"],
+  ["last-index-of-a-char",       "string.last_index_of",  "last_index_of('n')",        "the last place it is at",                 "12"],
+  ["last-index-of-missing",      "string.last_index_of",  "last_index_of('!') ?? -1",  "none when it isn't there, here -1",       "-1"],
+  ["count-a-char",               "string.count",          "count('a')",                "how many times it is there",              "4"],
+  ["count-another-letter",       "string.count",          "count('ï')",                "an accented letter is a letter of its own", "1"],
+  ["count-a-missing-char",       "string.count",          "count(' ') - 2",            "two spaces, less two",                    "0"],
+]

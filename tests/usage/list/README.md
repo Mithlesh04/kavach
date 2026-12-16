@@ -17,6 +17,7 @@ The dimension files are at the top; each method has a folder.
 | [literals-if-and-for-refused.cases.toml](literals-if-and-for-refused.cases.toml) | literals | negative, 5 rows | `break` and `continue` in an item's `for`, items of another type |
 | [literals-if-and-for-in-order](literals-if-and-for-in-order.kav) | literals | positive | plain, `if` and `for` items in the order written |
 | [literals-if-and-for-with-try](literals-if-and-for-with-try.kav) | literals | positive | `try` inside a `for` item fails the whole function |
+| [literals-if-and-for-labels.cases.toml](literals-if-and-for-labels.cases.toml) | literals | negative, 3 rows | a label, `on cores` or `on threads(2)` before a list literal's `for` |
 | [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every type of values.toml × 13 layouts (empty, one, two, four items; own lines with and without a trailing comma, closing on the last line, first on the opening line, commas first, comment lines, a blank line, after `=`), pairwise |
 | [layout-edges.matrix.toml](layout-edges.matrix.toml) | layout | positive, matrix | each whole-number and sized type's smallest, largest and sample value × 3 layouts over lines, pairwise |
 | [layout-if-and-for-items.cases.toml](layout-if-and-for-items.cases.toml) | layout | positive, 7 rows | `if` and `for` items over lines: `else` and `{` on the next line inside `[ … ]`, a body over lines, a method on the next line, a condition broken after `and`, commas first, comments |
@@ -84,3 +85,7 @@ The dimension files are at the top; each method has a folder.
 | [unique/](unique/README.md) | method | 18 cases | `list.unique` |
 | [unique-by/](unique-by/README.md) | method | 15 cases | `list.unique_by` |
 | [var/](var/README.md) | method | 17 cases | `list.var` |
+| [insert/](insert/README.md) | method | 11 cases | `list.insert` |
+| [remove/](remove/README.md) | method | 13 cases | `list.remove` |
+| [remove-many/](remove-many/README.md) | method | 21 cases | `list.remove_many` |
+| [misuse-no-order.cases.toml](misuse-no-order.cases.toml) | misuse | negative, 5 rows | `sort`, `min`, `max`, `sort_by`, `min_by` of dicts and records |

@@ -27,6 +27,7 @@
 | [mix-nested-handed-out-task-is-cancelled](mix-nested-handed-out-task-is-cancelled.kav) | mix | positive | a limited block hands out its helper, which is cancelled as the block ends |
 | [mix-nested-select-after-and-limits.cases.toml](mix-nested-select-after-and-limits.cases.toml) | mix | positive, 4 rows | a `select` with `after` in a limited task: `after` sooner, the limit sooner, `after 0.ms`, no limit |
 | [mix-nested-refused.cases.toml](mix-nested-refused.cases.toml) | mix | negative, 5 rows | one call down: the wait not handled, `try` where nothing may fail, a bare number, text or a float as the limit |
+| [mix-a-childs-time-limit.cases.toml](mix-a-childs-time-limit.cases.toml) | mix | positive, 4 rows | a child, and a child's child, that only computes; a sooner limit of its own; through `.timeout` |
 | [recipes-gather-quotes-each-with-a-limit](recipes-gather-quotes-each-with-a-limit.kav) | recipes | positive | one limit for the whole gathering, a shorter one for each quote |
 
 Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `a-time-limit-stops-a-stuck-task`.

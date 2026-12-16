@@ -13,6 +13,7 @@
 | [misuse-unsafe-package-without-unsafe](misuse-unsafe-package-without-unsafe.kav) | misuse | failure | A package that sets unsafe = true is used only when its entry allows it, so without --unsafe the build kavach run starts stops, with exit code 1. |
 | [misuse-git-refs.cases.toml](misuse-git-refs.cases.toml) | misuse | failure, 5 rows | two of `--tag`, `--branch` and `--rev`, a tag with no source, `--git` with no URL |
 | n/a | misuse | | a name that isn't a module name, a folder with no library: the spec gives no exit code |
+| [misuse-a-path-with-a-version.cases.toml](misuse-a-path-with-a-version.cases.toml) | misuse | failure, 3 rows | `--tag`, `--branch` or `--rev` beside `--path` |
 | [chain-then-run](chain-then-run.kav) | chain | positive | After kavach add, kavach run builds the program with the new dependency, which it uses with use. |
 | [chain-unsafe-then-audit](chain-unsafe-then-audit.kav) | chain | failure | A dependency added with --unsafe may do anything, so kavach audit --fail-on-unsafe lists it and ends with exit code 1, though it has no unsafe block. |
 | [mix-second-dependency](mix-second-dependency.kav) | mix | positive | kavach add puts a second dependency beside one already in [dependencies], and the program uses both. |

@@ -1,0 +1,153 @@
+schema = 1
+item = "names"
+category = "forms"
+about = "A program may reuse a name {what}."
+spec = "1.15, 1.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "program", "out"]
+rows = [
+  ["a-contextual-keyword-as-a-variable", "that is a keyword only in its own place, for a variable", "1.4", "let", '''fn main() {
+    let on = 2
+    on += 1
+    const after = on * 10
+    print(on, after)
+}''', "3 30"],
+  ["a-contextual-keyword-as-a-function", "that is a keyword only in its own place, for a function", "9.10", "fn", '''fn select(names: [String], at: Int) -> String {
+    names.get(at) ?? "nobody"
+}
+
+fn main() {
+    print(select(["Anna", "Liam"], 1))
+}''', "Liam"],
+  ["another-languages-word-as-a-function", "another language has as a word, for a function", "13.6", "fn", '''fn switch(lamp: Int) {
+    print(`lamp {lamp} switched`)
+}
+
+fn main() {
+    switch(2)
+}''', "lamp 2 switched"],
+  ["a-built-in-functions-name-as-a-value", "of a built-in function, for a value that can't be called", "10.2", "module-constant, fn", '''const env = "prod"
+
+fn show(debug: Bool) -> String {
+    `{env}, debug {debug}`
+}
+
+fn main() {
+    print(show(false))
+}''', "prod, debug false"],
+  ["a-built-in-functions-name-as-a-method", "of a built-in function, for a method and a field, which are reached through their value", "2.5", "record.methods", '''type Printer {
+    debug: Bool
+
+    fn print(self, text: String) {
+        print(`page: {text}`)
+    }
+}
+
+fn main() {
+    const printer = Printer(debug: true)
+    printer.print("menu")
+    print(printer.debug)
+}''', "page: menu\ntrue"],
+  ["a-built-in-types-name-as-a-type", "of a built-in type that is not a basic one, for a type of its own", "2.4, 9.1", "record, spawn, task.wait, catch", '''type Task {
+    title: String
+}
+
+fn length(task: Task) -> Int {
+    task.title.len()
+}
+
+fn main() {
+    const task = Task(title: "buy soda")
+    const running = spawn length(task)
+    print(task, running.wait() catch 0)
+}''', 'Task(title: "buy soda") 8'],
+  ["a-range-of-your-own", "of the type a range has, while `0..n` still gives Kavach's", "2.4, 1.8", "record, operator.range", '''type Range {
+    low: Float
+    high: Float
+}
+
+fn main() {
+    const safe = Range(low: 1.5, high: 4.0)
+    for i in 0..2 {
+        print(`{i}: {safe.low + Float(i)} of {safe.high}`)
+    }
+}''', "0: 1.5 of 4.0\n1: 2.5 of 4.0"],
+  ["an-error-type-of-your-own", "of the error `Int(text)` gives, for an error of its own", "5.1, 2.1", "error-type, fail, catch", '''type ParseError = NoDigits | TooLong
+
+fn read(text: String) -> Int ! ParseError {
+    if text.len() > 3 {
+        fail ParseError.TooLong
+    }
+    Int(text) catch _ => fail ParseError.NoDigits
+}
+
+fn main() {
+    for text in ["42", "abc", "12345"] {
+        const n = read(text) catch e => {
+            print(e)
+            -1
+        }
+        print(n)
+    }
+}''', "42\nNoDigits\n-1\nTooLong\n-1"],
+  ["a-built-in-types-name-as-a-variant", "of a built-in type, for a variant, written with its union's name", "2.6", "union, match", '''type Shape = List | Range(size: Int)
+
+fn main() {
+    for shape in [Shape.List, Shape.Range(size: 3)] {
+        print(match shape {
+            Shape.List => "a list",
+            Shape.Range(size) => `a range of {size}`,
+        })
+    }
+}''', "a list\na range of 3"],
+  ["the-programs-function-as-a-variable", "of its own function, inside another function", "1.4", "fn, const", '''fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn label() -> String {
+    const total = "sum"
+    total.upper()
+}
+
+fn main() {
+    print(label(), total([2, 3]))
+}''', "SUM 5"],
+  ["a-module-it-uses-as-a-variable", "of a module it uses, in a function that doesn't need the module", "10.2, 14.5", "use, std.math.sqrt", '''use std.math
+
+fn grade(points: Int) -> String {
+    const math = points / 10
+    `math: {math}`
+}
+
+fn main() {
+    print(grade(85), math.sqrt(4.0))
+}''', "math: 8 2.0"],
+  ["a-type-named-like-a-type-parameter", "of its own type, for a type parameter", "2.9", "generics", '''type T {
+    n: Int
+}
+
+fn twice<T>(x: T) -> [T] {
+    [x, x]
+}
+
+fn main() {
+    print(twice("a"), twice(T(n: 1)))
+}''', '["a", "a"] [T(n: 1), T(n: 1)]'],
+  ["an-underscore-twice", "twice in one pattern only when it is `_`, as that names nothing", "1.12", "destructuring", '''fn main() {
+    const (_, middle, _) = (1, 2, 3)
+    print(middle)
+}''', "2"],
+  ["result-as-a-parameter", "`result`, for a parameter of a function with no `ensure`", "7.2", "fn", '''fn shown(result: Int) -> String {
+    `result: {result}`
+}
+
+fn main() {
+    print(shown(4))
+}''', "result: 4"],
+]

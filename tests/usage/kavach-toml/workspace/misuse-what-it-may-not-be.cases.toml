@@ -1,0 +1,41 @@
+schema = 1
+item = "kavach-toml.workspace.members"
+category = "misuse"
+about = "{what} is an error, from every command that runs on the members."
+spec = "10.14, 13.6"
+since = "1.0.0"
+source = "ai"
+command = "kavach check"
+files = { "kavach.toml" = '''
+{root}
+[workspace]
+members = [{members}]
+''', "apps/api/kavach.toml" = '''
+[package]
+name = "api"
+version = "0.1.0"
+''', "apps/api/src/main.kav" = '''
+fn main() {
+    print("api ready")
+}
+''' }
+fix = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+
+[workspace]
+members = ["apps/*"]
+''' }
+template = '''
+fn main() {
+    print("shop ready")
+}
+'''
+expect_exit = 1
+columns = ["case", "what", "root", "members"]
+rows = [
+  ["a-folder-named-twice",       "A folder listed twice",                                   "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n", '"apps/api", "apps/api"'],
+  ["a-pattern-and-its-folder",   "A folder listed by a * and by its name",                  "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n", '"apps/*", "apps/api"'],
+  ["a-program-without-a-package", "A root with a src/main.kav and no [package]",            "",                                                  '"apps/*"'],
+]

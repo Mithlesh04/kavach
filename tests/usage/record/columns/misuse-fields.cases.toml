@@ -1,0 +1,43 @@
+schema = 1
+item = "record.columns"
+category = "misuse"
+about = "A Columns record can't have {what}: its fields are numbers, Bool or Char."
+spec = "2.26, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{top}type Row: Columns {
+    id: Int
+    value: {type}          // error: type-mismatch
+}
+
+fn main() {
+    const rows = [Row(id: 1, value: {value})]
+    print(rows.len())
+}
+'''
+fix = '''
+{top}type Row {
+    id: Int
+    value: {type}
+}
+
+fn main() {
+    const rows = [Row(id: 1, value: {value})]
+    print(rows.len())
+}
+'''
+columns = ["case", "what", "type", "top", "value"]
+rows = [
+  ["text",           "text",                             "String",        "", '"soda"'],
+  ["a-list",         "a list",                           "[Int]",         "", "[1, 2]"],
+  ["an-optional",    "an optional",                      "Int?",          "", "none"],
+  ["a-dict",         "a dict",                           "{String: Int}", "", '{"soda": 1}'],
+  ["a-tuple",        "a tuple",                          "(Int, Int)",    "", "(1, 2)"],
+  ["a-decimal",      "a Decimal",                        "Decimal",       "", "1.25"],
+  ["a-bigint",       "a BigInt",                         "BigInt",        "", "7"],
+  ["another-record", "another record",                   "Spot",          "type Spot {\n    x: Int\n}\n\n", "Spot(x: 1)"],
+  ["a-union",        "a union's value",                  "Side",          "type Side = Left | Right\n\n", "Side.Left"],
+  ["a-distinct-type", "a distinct type over a number",   "Cents",         "type Cents = distinct Int\n\n", "Cents(5)"],
+]

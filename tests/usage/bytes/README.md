@@ -12,6 +12,7 @@ Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods a
 | [declare-fixed.cases.toml](declare-fixed.cases.toml) | declare | positive, 6 rows |
 | [declare-refused.cases.toml](declare-refused.cases.toml) | declare | negative, 3 rows |
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |
+| [declare-a-length-known-while-running](declare-a-length-known-while-running.kav) | declare | negative | a length taken from a parameter |
 | [limits.cases.toml](limits.cases.toml) | limits | positive, 5 rows |
 | [limits-fixed-past.cases.toml](limits-fixed-past.cases.toml) | limits | negative, 5 rows |
 | [limits-fixed-index-past.cases.toml](limits-fixed-index-past.cases.toml) | limits | negative, 4 rows |

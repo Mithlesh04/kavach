@@ -1,0 +1,39 @@
+// Item: require
+// Category: misuse
+// About: A method an interface declares with no body takes no contract, as nothing would check it: write it on each method that implements it.
+// Spec: 7.8, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     interface Priced {
+//         fn price(self, count: Int) -> Int
+//     }
+//
+//     type Soda: Priced {
+//         cents: Int
+//
+//         fn price(self, count: Int) -> Int
+//             require count >= 1 and count <= 100 and self.cents >= 0 and self.cents <= 10_000
+//         {
+//             self.cents * count
+//         }
+//     }
+// expect compile error
+
+interface Priced {
+    fn price(self, count: Int) -> Int
+        require count >= 1          // error: contract
+}
+
+type Soda: Priced {
+    cents: Int
+
+    fn price(self, count: Int) -> Int {
+        self.cents * count
+    }
+}
+
+fn main() {
+    print(Soda(cents: 250).price(2))
+}

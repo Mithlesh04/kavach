@@ -1,0 +1,38 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "{what} have no order, so `{call}` is refused."
+spec = "1.8, 14.2, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Order {
+    id: Int
+    lines: {String: Int}
+}
+
+fn main() {
+    const orders = [Order(id: 2, lines: {"soda": 1}), Order(id: 1, lines: {"muffin": 3})]
+    print({call})          // error: operators
+}
+'''
+fix = '''
+type Order {
+    id: Int
+    lines: {String: Int}
+}
+
+fn main() {
+    const orders = [Order(id: 2, lines: {"soda": 1}), Order(id: 1, lines: {"muffin": 3})]
+    print({right})
+}
+'''
+columns = ["case", "func", "what", "call", "right"]
+rows = [
+  ["sort-dicts",         "list.sort",    "Dicts",       '[{"a": 2}, {"a": 1}].sort()',      '[{"a": 2}, {"a": 1}].sort_by(d => d["a"] ?? 0)'],
+  ["min-of-dicts",       "list.min",     "Dicts",       '[{"a": 2}, {"a": 1}].min()',       '[{"a": 2}, {"a": 1}].min_by(d => d["a"] ?? 0)'],
+  ["max-of-dicts",       "list.max",     "Dicts",       '[{"a": 2}, {"a": 1}].max()',       '[{"a": 2}, {"a": 1}].max_by(d => d["a"] ?? 0)'],
+  ["sort-by-a-dict",     "list.sort_by", "Dicts",       "orders.sort_by(o => o.lines)",     "orders.sort_by(o => o.id)"],
+  ["min-by-a-record",    "list.min_by",  "Records",     "orders.min_by(o => o)",            "orders.min_by(o => o.id)"],
+]

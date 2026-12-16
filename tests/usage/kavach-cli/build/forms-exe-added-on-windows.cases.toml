@@ -1,0 +1,29 @@
+schema = 1
+item = "kavach-cli.build"
+category = "forms"
+about = "On Windows, `{build}` writes {file}: .exe is added to a name that doesn't end in it."
+spec = "10.9, 10.5"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-cli.version"
+only = "windows"
+command = ["{build}", "kavach version {file}"]
+template = '''
+fn main() {
+    print("not this one")
+}
+'''
+expect_exit = 0
+columns = ["name", "build", "file"]
+rows = [
+  ["a-plain-name",     "kavach build hello.kav -o app",       "app.exe"],
+  ["already-an-exe",   "kavach build hello.kav -o app.exe",   "app.exe"],
+  ["no-name-given",    "kavach build hello.kav",              "hello.exe"],
+]
+
+[files]
+"hello.kav" = '''
+fn main() {
+    print("hello")
+}
+'''

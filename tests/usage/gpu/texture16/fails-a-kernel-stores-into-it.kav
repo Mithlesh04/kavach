@@ -1,0 +1,21 @@
+// Item: std.gpu.texture16
+// Category: fails
+// About: A kernel stores only into a texture of four 8-bit channels; storing into one of 16-bit parts is a panic.
+// Spec: 15.7, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+gpu kernel fn flatten(i: Int32, inout ground: Texture) {
+    ground.store(i, 0, (0.5, 0.5, 0.5, 1.0))
+}
+
+fn main() ! GpuError uses Window {
+    let ground = try gpu.texture16(2, 1, [0, 1, 2, 3, 4, 5, 6, 7])
+    gpu.run(flatten, 2, ground)
+}

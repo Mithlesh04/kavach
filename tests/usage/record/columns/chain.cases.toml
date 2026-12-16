@@ -1,0 +1,28 @@
+schema = 1
+item = "record.columns"
+category = "chain"
+about = "{what} on a list of a Columns record gives what it gives for any record."
+spec = "2.26, 14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "list.filter, list.map, list.sort_by, list.sum, list.max_by, list.group_by"
+template = '''
+type Sale: Columns {
+    shop: Int
+    cents: Int
+}
+
+fn main() {
+    const sales = [Sale(shop: 1, cents: 250), Sale(shop: 2, cents: 900), Sale(shop: 1, cents: 100)]
+    print(sales{next})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "next", "out"]
+rows = [
+  ["filter-then-sum",   "filter, then sum",          ".filter(s => s.shop == 1).sum(s => s.cents)",              "350"],
+  ["sort-by-then-map",  "sort_by, then map",         ".sort_by(s => s.cents).map(s => s.cents)",                 "[100, 250, 900]"],
+  ["a-slice",           "a slice, then an index",    "[1:][0]",                                                  "Sale(shop: 2, cents: 900)"],
+  ["max-by",            "max_by, then ?.",           ".max_by(s => s.cents)?.shop",                              "2"],
+  ["group-by",          "group_by, then map_values", ".group_by(s => s.shop).map_values(g => g.len())",          "{1: 2, 2: 1}"],
+]

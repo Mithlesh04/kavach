@@ -17,6 +17,7 @@ Every case binds its socket at `127.0.0.1:0`. Leaving a group the socket never j
 | [mix-errors-matched-in-catch-arms.cases.toml](../mix-errors-matched-in-catch-arms.cases.toml) | mix | failure, 1 row | the `NetError` told by a `match` in `catch` arms, one `Failed` arm with a guard on the reason: row `std.net.UdpSocket.leave_multicast` |
 | [mix-groups-from-settings-records.cases.toml](../mix-groups-from-settings-records.cases.toml) | mix | failure, 1 row | in a `for` loop over settings records with a default and an optional field, `continue` and a `catch` arm: row `std.net.UdpSocket.leave_multicast` |
 | n/a | edges | | the range's edges are checked as `join_multicast` checks them, shown in [join-multicast](../join-multicast/README.md) |
+| [edges-a-group-never-joined](edges-a-group-never-joined.kav) | edges | positive | a group never joined, or left twice |
 | [fails-not-a-group.cases.toml](fails-not-a-group.cases.toml) | fails | failure, 3 rows | a private address, a word, a group with a port |
 | [conformance: net-joining-an-address-that-is-no-group-fails](../../../conformance/14-standard-library/net-joining-an-address-that-is-no-group-fails.kav) | fails | conformance | a loopback IPv6 address |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |

@@ -13,6 +13,7 @@
 | [places-in-a-test.cases.toml](../places-in-a-test.cases.toml) | places | positive, 1 row | in a function and a loop, in a test |
 | [mix-in-a-test.cases.toml](../mix-in-a-test.cases.toml) | mix | positive, 1 row | with `catch`, `match` and `if`, in a test |
 | [edges-in-a-test.cases.toml](../edges-in-a-test.cases.toml) | edges | positive, 1 row | an empty prompt, a `Bool` answer |
+| [edges-what-a-test-counts](edges-what-a-test-counts.kav) | edges | positive | in a test: the value and the model's name, no counts, no cost |
 | [misuse-needs-ai.cases.toml](../misuse-needs-ai.cases.toml) | misuse | negative, 1 row | called where `Ai` isn't listed |
 | [fails-in-a-test.cases.toml](../fails-in-a-test.cases.toml) | fails | failure, 3 rows | a scripted error, answers that run out, an answer of the wrong type: the test fails |
 | [recipes-ratings-with-what-they-took](recipes-ratings-with-what-they-took.kav) | recipes | positive | a review tool rates each review with `ask_full` and keeps the value; the test scripts the model's answers |

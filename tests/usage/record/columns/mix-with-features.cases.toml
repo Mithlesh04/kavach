@@ -1,0 +1,47 @@
+schema = 1
+item = "record.columns"
+category = "mix"
+about = "{what}."
+spec = "2.26, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}type Coin: Columns {
+    cents: Int
+    heads: Bool
+}
+
+fn main() {
+    let coins = [Coin(cents: 5, heads: true), Coin(cents: 20, heads: false), Coin(cents: 50, heads: true)]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-record-pattern", "An item is taken out as a whole record and matched by its fields", "4.3, 4.4", "match, for, template", "", '''for coin in coins {
+        print(match coin {
+            Coin(cents, heads: true) => `{cents} heads`,
+            Coin(cents, _) if cents > 10 => `{cents} tails`,
+            _ => "small change",
+        })
+    }''', "5 heads\n20 tails\n50 heads"],
+  ["with-and-a-whole-item", "An item is replaced by a copy made with `with`", "2.4", "with", "", '''coins[1] = coins[1] with { heads: true }
+    print(coins.all(c => c.heads), coins[1])''', "true Coin(cents: 20, heads: true)"],
+  ["swapped-fields", "Tuple assignment swaps a field of two items, and swap the items themselves", "1.14, 2.2", "tuple-assignment, list.swap", "", '''(coins[0].cents, coins[2].cents) = (coins[2].cents, coins[0].cents)
+    coins.swap(0, 1)
+    print(coins)''', "[Coin(cents: 20, heads: false), Coin(cents: 50, heads: true), Coin(cents: 5, heads: true)]"],
+  ["to-json-and-back", "A list of them goes to JSON and back as any list of records", "2.12, 5.3", "std.json.stringify, std.json.decode, catch", "use std.json\n\n", '''const text = json.stringify(coins[0:2])
+    print(text)
+    const back = json.decode<[Coin]>(text) catch []
+    print(back == coins[0:2])''', "[{\"cents\":5,\"heads\":true},{\"cents\":20,\"heads\":false}]\ntrue"],
+  ["insert-and-remove", "Items are put in, taken out one by one and several at once", "2.2", "list.insert, list.remove, list.remove_many", "", '''coins.insert(1, Coin(cents: 1, heads: false))
+    print(coins.remove(0))
+    print(coins.remove_many([2, 0]))
+    print(coins)''', "Coin(cents: 5, heads: true)\n[Coin(cents: 50, heads: true), Coin(cents: 1, heads: false)]\n[Coin(cents: 20, heads: false)]"],
+  ["frozen", "A frozen list of them reads as before, and unfreeze gives a copy that changes", "2.20", "freeze, unfreeze", "", '''const kept = coins.freeze()
+    let mine = kept.unfreeze()
+    mine[0].cents = 1
+    print(kept[0], mine[0])''', "Coin(cents: 5, heads: true) Coin(cents: 1, heads: true)"],
+]

@@ -1,0 +1,34 @@
+schema = 1
+item = "if let"
+category = "mix"
+about = "{what}, taken apart in if let."
+spec = "4.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+fn main() {
+    const ages = [("Anna", 31), ("Liam", 27), ("Maria", 45)]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "body", "out"]
+rows = [
+  ["find-on-pairs",    "The pair find gives",                  "14.2", "list.find",       '''if let (name, age) = ages.find(p => p.1 > 40) {
+        print(`{name}, {age}`)
+    }''', "Maria, 45"],
+  ["max-by-in-an-else",  "The pair max_by gives, in the else of another if let", "14.2, 4.1", "list.find, list.max_by", '''if let (name, _) = ages.find(p => p.1 > 90) {
+        print(name)
+    } else {
+        if let (name, age) = ages.max_by(p => p.1) {
+            print(`oldest: {name}, {age}`)
+        }
+    }''', "oldest: Maria, 45"],
+  ["pop-in-a-loop",    "Each pair pop gives in a loop",         "14.2, 4.5", "list.pop, while", '''let left = ages
+    while not left.is_empty() {
+        if let (name, _) = left.pop() {
+            print(name)
+        }
+    }''', "Maria\nLiam\nAnna"],
+]

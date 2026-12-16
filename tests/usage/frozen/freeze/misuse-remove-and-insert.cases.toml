@@ -1,0 +1,39 @@
+schema = 1
+item = "freeze"
+category = "misuse"
+about = "A frozen value can't be changed with {what}: call unfreeze() for a copy that can."
+spec = "2.20, 2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    let order = Order(id: 7, lines: ["soda", "muffin"]).freeze()
+    {wrong}          // error: cannot-change
+    print(order)
+}
+'''
+fix = '''
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    let order = Order(id: 7, lines: ["soda", "muffin"])
+    {wrong}
+    print(order)
+}
+'''
+columns = ["case", "what", "wrong"]
+rows = [
+  ["remove",        "remove on its list",       "order.lines.remove(0)"],
+  ["remove-many",   "remove_many on its list",  "order.lines.remove_many([0, 1])"],
+  ["insert",        "insert on its list",       'order.lines.insert(0, "tea")'],
+  ["a-field",       "an assignment to a field", "order.id = 8"],
+]

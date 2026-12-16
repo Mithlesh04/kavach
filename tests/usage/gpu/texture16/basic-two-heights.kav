@@ -1,0 +1,18 @@
+// Item: std.gpu.texture16
+// Category: basic
+// About: A texture of 16-bit parts keeps one height a pixel, and sample gives the height as a value from 0 to 1.
+// Spec: 14.24, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 2 x 1, 16 bits
+// expect output: (1.0, 0.0, 0.0, 1.0)
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const ground = try gpu.texture16(2, 1, [0, 65_535], channels: 1, nearest: true)
+    print(`{ground.width} x {ground.height}, {ground.bits} bits`)
+    print(ground.sample(0.75, 0.5))
+}
