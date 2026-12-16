@@ -9,7 +9,7 @@
 
 Games let players and creators add content. Some of it is code: a job layout that places targets when the alarm goes off, a rule for a custom race. Today a mod is usually Lua, C# or a native library, and a bad mod can read the player's files, open network connections, hang a frame or crash the game. Kavach's platform page promises better: "Mods are Kavach code limited by capabilities" ([platform.md](../vision/platform.md#games)), and plugins for services are "loaded as sandboxed Kavach code" there too.
 
-The first user is VAULTFALL, on the Swarm engine. Its plan (Swarm 1.0, Phase 4) asks for "sandboxed creator scripts, limited by capabilities": job layouts may use small scripts, and a creator may change targets, stashes and routes, never physics, police strength or scores. What the game's design adds:
+The first user is a game, on the Swarm engine. Its plan (Swarm 1.0, Phase 4) asks for "sandboxed creator scripts, limited by capabilities": job layouts may use small scripts, and a creator may change targets, stashes and routes, never physics, police strength or scores. What the game's design adds:
 
 - **Native code.** The game calls C (Jolt), so it runs only as native code (`kavach build`, `kavach run --native`). Mods must run beside a native program.
 - **Same results everywhere.** Co-op and leaderboard replays need the simulation to give the same bits on every machine (decision [0122](0122-floats-give-the-same-bits-everywhere.md)). A mod that runs during a job must do the same, and fail the same way on every machine.

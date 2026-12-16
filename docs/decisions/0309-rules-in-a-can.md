@@ -1,6 +1,6 @@
 # 0309. A permission's rules may be written in its `can`
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** spec [8.3](../spec/08-capabilities-and-agents/03-agents.md#a-permissions-rules-written-in-its-can)
 

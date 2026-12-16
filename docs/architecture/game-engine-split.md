@@ -19,7 +19,7 @@ The rule it checks (a maintainer, 2026-12-09): keep Kavach things, and the small
 
 - **Nothing built in Kavach has to move out.** Every item below is core or a small common piece, and none holds engine policy: there is no renderer, camera, scene, entity system, input actions, tone mapping, spatialiser, bus or reverb in `runtime/` or `stdlib/`.
 - **Four items are borderline** (marked *B* below): `voice.ramp`, the Opus codec, the Radiance and OpenEXR readers, and KTX2 parsing. Each could live outside Kavach. Each is small and also serves non-game programs, so the audit keeps them, and says what to stop adding there.
-- **One overlap hurts.** `std.audio` grew a game mixer (exact start, ramps, a limiter, any number of voices), but the engine's plan (VAULTFALL's audio design, section 2) mixes every game sound itself, in Kavach, into one `audio.voice()`. The two hooks that plan needs are still missing: `sound.samples()` and a block fill. See [Sound](#sound).
+- **One overlap hurts.** `std.audio` grew a game mixer (exact start, ramps, a limiter, any number of voices), but the engine's plan (the game's audio design, section 2) mixes every game sound itself, in Kavach, into one `audio.voice()`. The two hooks that plan needs are still missing: `sound.samples()` and a block fill. See [Sound](#sound).
 - **Two asked hooks are missing:** `sound.samples()` and the running program's own folder in `std.app` (both asked 2026-12-08, to-do step 7, item 3).
 
 ## GPU
@@ -67,14 +67,14 @@ Everything here is core: GPU code is compiled by Kavach (`compiler/backend/wgsl`
 | Listing and choosing devices, up to 8 channels | 17 | 14.27 | Core | Yes | Nothing |
 | Opus encoder and decoder, Ogg Opus files | 18 | 14.27, [decision 0210](../decisions/0210-opus-through-libopus.md) | Std-common *B* | Keep | See below |
 | Recording (`audio.listen`) | earlier | 14.27 | Core | Yes | Nothing |
-| `sound.samples()` (**missing**) | asked 2026-12-08 | 14.27 | Std-common hook | Should be built | The engine's mixer must read a decoded sound's samples. Until then VAULTFALL ships effects as WAV and reads them with its own WAV reader |
-| Block fill for `audio.voice()` (**missing**) | asked by VAULTFALL | 14.27 | Std-common hook | Should be specified | `voice.fill` calls a function once per sample frame. An engine that mixes 480-frame blocks in Kavach needs to hand over a `[Float32]` block in one call |
+| `sound.samples()` (**missing**) | asked 2026-12-08 | 14.27 | Std-common hook | Should be built | The engine's mixer must read a decoded sound's samples. Until then the game ships effects as WAV and reads them with its own WAV reader |
+| Block fill for `audio.voice()` (**missing**) | asked by the game | 14.27 | Std-common hook | Should be specified | `voice.fill` calls a function once per sample frame. An engine that mixes 480-frame blocks in Kavach needs to hand over a `[Float32]` block in one call |
 
 *B*, `voice.ramp`: it overlaps the engine's mixer, but it is one function and a non-game program can't fade a `play` voice smoothly without it. Buses, effects, filters, Doppler, ducking, 3D sound and voice priority must not be added to `std.audio`: they are the engine's mixer policy.
 
 *B*, Opus: Opus is a codec, and voice is a package's work. Since [decision 0208](../decisions/0208-prebuilt-and-cpp-c-files.md) a package can carry C files, so a `kavach-opus` package could hold libopus. It stays because `audio.decode` reads Ogg Opus files with the same libopus, and moving the encoder alone would put two copies of libopus in a program. Jitter buffers, echo cancelling (AEC3) and voice chat stay packages, as planned.
 
-**The overlap that hurts.** Task 16 built a game mixer in `std.audio`. VAULTFALL's audio design (section 2) instead mixes every game sound in Kavach, in the Swarm engine, into one `audio.voice()`, for pitch, Doppler, filters and buses. So the engine won't use most of task 16, and waits for the two hooks above. Recommendation: build `sound.samples()` now (it is queued as K-samp), specify a block fill, and add nothing more to the `std.audio` mixer.
+**The overlap that hurts.** Task 16 built a game mixer in `std.audio`. The game's audio design (section 2) instead mixes every game sound in Kavach, in the Swarm engine, into one `audio.voice()`, for pitch, Doppler, filters and buses. So the engine won't use most of task 16, and waits for the two hooks above. Recommendation: build `sound.samples()` now (it is queued as K-samp), specify a block fill, and add nothing more to the `std.audio` mixer.
 
 ## Video and pictures
 
@@ -96,10 +96,10 @@ Everything here is core: GPU code is compiled by Kavach (`compiler/backend/wgsl`
 | Small records as plain values in loops | 28 | step 2, item 7 | Core | Yes | Compiler work |
 | `Columns` (struct of arrays) | 30 | [2.26](../spec/02-types/26-column-layouts.md), [decision 0218](../decisions/0218-column-layouts.md) | Core | Yes | A language feature. An entity system on top of it is the engine's or a package's |
 | A frame's scratch memory, measured | 31 | none | Core | Yes | A benchmark only; no region was built |
-| Hot reload in native code, and when fields change | 25, 26, 45 | 10.5, [decision 0211](../decisions/0211-native-hot-reload.md), [decision 0212](../decisions/0212-hot-reload-when-fields-change.md) | Core | Yes | Reloading data files and assets (VAULTFALL's F8) is the engine's or the game's |
+| Hot reload in native code, and when fields change | 25, 26, 45 | 10.5, [decision 0211](../decisions/0211-native-hot-reload.md), [decision 0212](../decisions/0212-hot-reload-when-fields-change.md) | Core | Yes | Reloading data files and assets (the game's F8) is the engine's or the game's |
 | Debug symbols for profilers and debuggers | 32 | [decision 0213](../decisions/0213-symbols-beside-the-program.md) | Core | Yes | Nothing |
 | Tracy, one row per task | 49 | [decision 0175](../decisions/0175-tracy-fibers.md) | Core | Yes | The engine's own zones are its own |
-| The running program's own folder in `std.app` (**missing**) | asked 2026-12-08 | [14.30](../spec/14-standard-library/30-app.md) | Std-common hook | Should be built | For shipped assets and libraries. Until then VAULTFALL reads `content/` relative to the working folder |
+| The running program's own folder in `std.app` (**missing**) | asked 2026-12-08 | [14.30](../spec/14-standard-library/30-app.md) | Std-common hook | Should be built | For shipped assets and libraries. Until then the game reads `content/` relative to the working folder |
 
 ## Tasks, the network and files
 
@@ -127,20 +127,20 @@ Safe mod scripting (to-do Later, item 6; taken after item 3) splits in three. No
 |---|---|
 | Loading Kavach code with only the capabilities granted to it, with limits on time and memory, and no way out | Core: only the compiler and runtime can promise it |
 | The mod API: what a mod may read and change, its events, finding and listing mods | Engine |
-| The mods themselves, and VAULTFALL's creator scripts | Game |
+| The mods themselves, and the game's creator scripts | Game |
 
 Keep Kavach's part to the sandbox and one way to call into it. The engine decides what a mod sees.
 
 ## The engine's repository
 
-The engine is Swarm 0.1, in `D:\Projects\kavach-swarm\engine` (7 files, about 1,140 lines: the frame loop on a fixed tick, entities, the grey-box renderer, cameras, input actions, maths). Its packages are in the same repository: `packages/jolt` (a safe Jolt binding over joltc) and `packages/netcode` (state sync for up to 4 machines). The game, VAULTFALL, is in `D:\Projects\vaultfall`. Its `docs/tech/architecture.md` uses the same layers as this page.
+The engine is Swarm 0.1, in `D:\Projects\kavach-swarm\engine` (7 files, about 1,140 lines: the frame loop on a fixed tick, entities, the grey-box renderer, cameras, input actions, maths). Its packages are in the same repository: `packages/jolt` (a safe Jolt binding over joltc) and `packages/netcode` (state sync for up to 4 machines). The game is a project of its own, with the same layers as this page.
 
 What the audit found there:
 
 - **No duplicate of Kavach's work, and none the other way.** The engine uses `std.window`, `std.input`, `std.gpu`, `std.vec`, `std.net`, `std.time`, `std.random` and `std.math` as they are. Kavach holds none of the engine's parts.
 - **The engine's mixer plan and `std.audio` overlap** (see [Sound](#sound)). The engine expects `sound.samples()` and a block fill, which Kavach doesn't have.
 - **`packages/jolt` has its own `Vec3`, `Quat`, `Vec4` and `Mat4`**, laid out as joltc's structs so they go to C through a pointer. That is right for a C binding. If Kavach someday promises that a record of plain numbers has C's layout (10.7), the package could take `std.vec`'s types directly.
-- **The packages live inside the engine's repository**, though VAULTFALL's layers name them as repositories of their own (`kavach-jolt`, `kavach-netcode`). That is the engine's to fix, not Kavach's.
+- **The packages live inside the engine's repository**, though the game's layers name them as repositories of their own (`kavach-jolt`, `kavach-netcode`). That is the engine's to fix, not Kavach's.
 - **The game's docs are behind Kavach.** `architecture.md` section 6.1 and `rendering-and-performance-budgets.md` say kernels, atomics, render targets, shadow maps, indirect draws and Opus are not built. All were built on 2026-12-09.
 
 ## What to do

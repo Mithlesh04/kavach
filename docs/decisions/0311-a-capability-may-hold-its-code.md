@@ -1,6 +1,6 @@
 # 0311. A capability may hold its own code
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** spec [8.2](../spec/08-capabilities-and-agents/02-declaring-capabilities.md#methods-with-a-body), [8.8](../spec/08-capabilities-and-agents/08-running-an-agent.md)
 

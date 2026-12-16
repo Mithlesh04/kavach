@@ -1,6 +1,6 @@
 # 0310. `Denied` without writing it
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** spec [8.2](../spec/08-capabilities-and-agents/02-declaring-capabilities.md), which asked every capability method to declare an error union with `Denied(reason: String)`
 
