@@ -20,6 +20,20 @@ type RequestId = distinct String
 //               ^^^^^^^^ keyword.other.kavach
 //                        ^^^^^^ support.type.primitive.kavach
 
+type Event json camel {
+// <---- storage.type.kavach
+//   ^^^^^ entity.name.type.kavach
+//         ^^^^ keyword.other.kavach
+//              ^^^^^ keyword.other.kavach
+    kind: String as "type" = "paid"
+//               ^^ keyword.other.kavach
+//                  ^^^^^^ string.quoted.double.kavach
+}
+
+const camel = json.parse(text)
+//    ^^^^^ - keyword.other.kavach
+//            ^^^^ - keyword.other.kavach
+
 const unique = distinct.len()
 //             ^^^^^^^^ - keyword.other.kavach
 

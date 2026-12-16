@@ -307,6 +307,14 @@
           "match": "\\b(fn|type|interface|extend|agent|capability|let)\\b"
         },
         {
+          "comment": "`json camel` before a record's `{`: its fields' names in JSON (spec 2.12)",
+          "match": "\\b(json)\\s+(camel)(?=\\s*\\{)",
+          "captures": {
+            "1": { "name": "keyword.other.kavach" },
+            "2": { "name": "keyword.other.kavach" }
+          }
+        },
+        {
           "comment": "`pub(out)`: a name a library offers to other packages (spec 10.1), coloured apart from plain `pub`",
           "name": "storage.modifier.out.kavach",
           "match": "\\bpub\\s*\\(\\s*out\\s*\\)"
