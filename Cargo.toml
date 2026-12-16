@@ -29,9 +29,13 @@ all = { level = "warn", priority = -1 }
 debug = "line-tables-only"
 opt-level = 1
 
+# In as many units as a release build has (below), so a test of a program's
+# size measures what users get. Cargo's own number is 256 only with
+# incremental builds; with 16, "hello world" linked all of SDL (3.4 MB).
 [profile.dev.package.kavach-runtime-native]
 opt-level = 3
 debug = false
+codegen-units = 256
 
 [profile.dev.package.kavach-runtime-core]
 opt-level = 3
