@@ -60,7 +60,7 @@ impl<'a> Interp<'a> {
                     (Receiver::Value(Value::Record { def, .. }), _) => self.methods.get(def),
                     (Receiver::Value(Value::Variant { union, .. }), _) => self.methods.get(union),
                     (Receiver::Value(v), _) => {
-                        crate::calls::type_name(v).and_then(|t| self.ext_methods.get(t))
+                        crate::collect::type_name(v).and_then(|t| self.ext_methods.get(t))
                     }
                     (Receiver::Later, ExprKind::Name(id)) => {
                         self.methods.get(uses.get(&id.span.start)?)

@@ -338,7 +338,7 @@ impl<'a> Interp<'a> {
         let user = match &receiver {
             Value::Record { def, .. } => self.methods.get(def),
             Value::Variant { union, .. } => self.methods.get(union),
-            other => type_name(other).and_then(|t| self.ext_methods.get(t)),
+            other => crate::collect::type_name(other).and_then(|t| self.ext_methods.get(t)),
         };
         if let Some(f) = user.and_then(|m| m.get(name.name.as_str())).copied() {
             self.method_generics(f, call);
@@ -367,25 +367,4 @@ impl<'a> Interp<'a> {
         let args = self.method_args(&receiver, &name.name, args, span)?;
         self.builtin_method(receiver, &name.name, args, span)
     }
-}
-
-/// The name `extend` uses for a built-in value's type.
-pub(crate) fn type_name(v: &Value<'_>) -> Option<&'static str> {
-    Some(match v {
-        Value::Str(_) => "String",
-        Value::Int(_, p) | Value::Wide(_, p) => p.name(),
-        Value::Float(_) => "Float",
-        Value::Float32(_) => "Float32",
-        Value::Decimal(_) | Value::BigDecimal(_) => "Decimal",
-        Value::BigInt(_) => "BigInt",
-        Value::Bool(_) => "Bool",
-        Value::Char(_) => "Char",
-        Value::Bytes(_) => "Bytes",
-        // Methods added with `extend<T> [T]` and the like (spec 2.5).
-        Value::List(items) if items.ring => "Ring",
-        Value::List(_) => "List",
-        Value::Map(_) => "Dict",
-        Value::Set(_) => "Set",
-        _ => return None,
-    })
 }

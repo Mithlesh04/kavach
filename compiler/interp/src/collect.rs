@@ -7,6 +7,7 @@
 //! `interp.rs`).
 
 use crate::interp::Interp;
+use crate::value::Value;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
@@ -105,4 +106,25 @@ impl<'a> Interp<'a> {
             }
         }
     }
+}
+
+/// The name `extend` uses for a built-in value's type.
+pub(crate) fn type_name(v: &Value<'_>) -> Option<&'static str> {
+    Some(match v {
+        Value::Str(_) => "String",
+        Value::Int(_, p) | Value::Wide(_, p) => p.name(),
+        Value::Float(_) => "Float",
+        Value::Float32(_) => "Float32",
+        Value::Decimal(_) | Value::BigDecimal(_) => "Decimal",
+        Value::BigInt(_) => "BigInt",
+        Value::Bool(_) => "Bool",
+        Value::Char(_) => "Char",
+        Value::Bytes(_) => "Bytes",
+        // Methods added with `extend<T> [T]` and the like (spec 2.5).
+        Value::List(items) if items.ring => "Ring",
+        Value::List(_) => "List",
+        Value::Map(_) => "Dict",
+        Value::Set(_) => "Set",
+        _ => return None,
+    })
 }
