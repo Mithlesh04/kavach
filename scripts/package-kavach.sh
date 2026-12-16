@@ -113,10 +113,11 @@ https://datatracker.ietf.org/ipr/1914/
 Broadcom Corporation:
 https://datatracker.ietf.org/ipr/1526/
 
-kavach holds accesskit_winit 0.34.3, licensed under Apache-2.0 only
-(LICENSE-APACHE here). Every other Rust crate it holds is listed with
-its licence in the repository's Cargo.lock and on https://crates.io/.
+Every Rust crate that kavach, kavach-plugin-host and the runtime library
+hold is listed with its licence in THIRD-PARTY-LICENSES.txt, beside this
+file. Some are under Apache-2.0 only (LICENSE-APACHE here).
 EOF
+sh scripts/list-licenses.sh "$dist/THIRD-PARTY-LICENSES.txt"
 cat > "$dist/README.txt" <<EOF
 Kavach $version
 
