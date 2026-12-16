@@ -130,6 +130,13 @@ fn prefix_number(start: usize) -> Option<usize> {
     (magic == MAGIC).then_some(number as usize)
 }
 
+/// The registers `RtlCaptureContext` fills. Windows writes them with
+/// instructions that fault unless they are on a 16-byte boundary, which
+/// `windows-sys` doesn't say: its struct landed on one by luck.
+#[cfg(all(windows, target_arch = "x86_64"))]
+#[repr(C, align(16))]
+struct Registers(windows_sys::Win32::System::Diagnostics::Debug::CONTEXT);
+
 /// The return addresses on this thread's stack, innermost first: walked
 /// with the unwind tables, the program's own and those the JIT registered
 /// (`unwind_tables.rs`), as an exception would unwind. The walk stops at
@@ -140,7 +147,7 @@ fn prefix_number(start: usize) -> Option<usize> {
 #[allow(unsafe_code)]
 fn return_addresses() -> Vec<usize> {
     use windows_sys::Win32::System::Diagnostics::Debug::{
-        CONTEXT, RtlCaptureContext, RtlLookupFunctionEntry, RtlVirtualUnwind,
+        RtlCaptureContext, RtlLookupFunctionEntry, RtlVirtualUnwind,
     };
     let (mut low, mut high) = (0usize, 0usize);
     // SAFETY: writes this thread's stack bounds into the two locals.
@@ -148,9 +155,11 @@ fn return_addresses() -> Vec<usize> {
         windows_sys::Win32::System::Threading::GetCurrentThreadStackLimits(&mut low, &mut high)
     };
     // SAFETY: `CONTEXT` is plain data, all zeros a valid value.
-    let mut ctx: CONTEXT = unsafe { std::mem::zeroed() };
-    // SAFETY: fills `ctx` with this point's registers.
-    unsafe { RtlCaptureContext(&mut ctx) };
+    let mut registers = Registers(unsafe { std::mem::zeroed() });
+    let ctx = &mut registers.0;
+    // SAFETY: fills `ctx`, aligned as the call needs, with this point's
+    // registers.
+    unsafe { RtlCaptureContext(ctx) };
     let mut out = Vec::new();
     while ctx.Rip != 0 && out.len() < 128 {
         out.push(ctx.Rip as usize);
@@ -180,7 +189,7 @@ fn return_addresses() -> Vec<usize> {
                     base,
                     ctx.Rip,
                     entry,
-                    &mut ctx,
+                    ctx,
                     &mut data,
                     &mut frame,
                     std::ptr::null_mut(),
@@ -340,6 +349,15 @@ mod tests {
         assert!(!on_stack(0x1ffc, 8, low, high));
         assert!(!on_stack(0xff8, 8, low, high));
         assert!(!on_stack(usize::MAX - 2, 8, low, high));
+    }
+
+    /// Wherever the compiler puts them: the start is on the boundary, and
+    /// the system's struct starts there.
+    #[cfg(all(windows, target_arch = "x86_64"))]
+    #[test]
+    fn the_registers_are_on_a_16_byte_boundary() {
+        assert_eq!(std::mem::align_of::<Registers>(), 16);
+        assert_eq!(std::mem::offset_of!(Registers, 0), 0);
     }
 
     #[test]
