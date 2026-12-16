@@ -193,10 +193,8 @@ impl Checker<'_> {
                     sig(vec![t.clone()], t.clone())
                 }
                 // The bit operators' methods, for whole numbers (spec 2.16).
-                "bit_and" | "bit_or" if matches!(t, Ty::Prim(p) if p.is_int()) => {
-                    sig(vec![t.clone()], t.clone())
-                }
-                "bit_not" if matches!(t, Ty::Prim(p) if p.is_int()) => sig(vec![], t.clone()),
+                "bit_and" | "bit_or" if bits_of(t) => sig(vec![t.clone()], t.clone()),
+                "bit_not" if bits_of(t) => sig(vec![], t.clone()),
                 // Whole numbers of a fixed size (spec 14.2): `x ** n`, and
                 // what their bits hold, for `Int<bits: n>` too.
                 "pow" if sized_int(t) => sig(vec![t.clone()], t.clone()),
@@ -274,6 +272,12 @@ pub fn regex_params(name: &str) -> &'static [&'static str] {
 /// A wider one is a `BigInt` underneath, which they don't read yet.
 fn bit_width(t: &Ty) -> bool {
     sized_int(t) || matches!(t, Ty::Prim(Prim::Bits(n, _)) if *n <= 64)
+}
+
+/// A whole number the bit operators work on: any but a range, which is
+/// about values, not bits (spec 2.1).
+fn bits_of(t: &Ty) -> bool {
+    matches!(t, Ty::Prim(p) if p.is_int() && !matches!(p, Prim::Ranged(..)))
 }
 
 /// `Int`, `Int8` … `UInt64`: a whole number of 8, 16, 32 or 64 bits.

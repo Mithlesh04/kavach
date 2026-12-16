@@ -154,6 +154,8 @@ impl Checker<'_> {
                 (self.ext_methods.get(p.name())).is_some_and(|ms| ms.contains_key(m))
             }
             Ty::Adt(def, _) if m == DISPLAY => self.display_types.contains(&def),
+            // A range is about values, not bits (spec 2.1).
+            Ty::Prim(Prim::Ranged(..)) => !is_bit(m),
             Ty::Prim(p) if p.is_numeric() => !is_bit(m) || p.is_int(),
             Ty::Prim(Prim::Bool) => is_bit(m),
             Ty::Prim(Prim::String) => m == "compare",

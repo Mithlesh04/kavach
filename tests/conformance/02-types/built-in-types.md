@@ -95,6 +95,7 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 5.6 | [checked-add-on-a-range-gives-none.kav](checked-add-on-a-range-gives-none.kav) | `checked_add` on a range gives `none` when the sum is out of the range. | runs |
 | 2.1 | [wrapping-on-a-range-is-an-error.kav](wrapping-on-a-range-is-an-error.kav) | Wrapping has no meaning for a range: `wrapping_add` on one is a compile error. | compile error |
 | 2.1 | [bit-operators-on-a-range-are-errors.kav](bit-operators-on-a-range-are-errors.kav) | The bit operators work on bits, not on a range: they are compile errors on one. | compile error |
+| 2.1, 2.16 | [bit-methods-on-a-range-are-errors.kav](bit-methods-on-a-range-are-errors.kav) | The bit operators' methods, `bit_and`, `bit_or` and `bit_not`, are compile errors on a range, as the operators are. | compile error |
 | 2.1, 5.6 | [a-conversion-into-a-range-that-does-not-fit-panics.kav](a-conversion-into-a-range-that-does-not-fit-panics.kav) | `Int<range: a..=b>(n)` panics when `n` is out of the range; `Int(p)` converts back. | panic |
 | 2.1, 2.9 | [try-into-a-range-fails-with-a-size-error.kav](try-into-a-range-fails-with-a-size-error.kav) | `try Int<range: a..=b>(n)` fails with a `SizeError` when `n` is out of the range. | runs |
 | 2.1 | [a-range-up-to-its-end-leaves-the-end-out.kav](a-range-up-to-its-end-leaves-the-end-out.kav) | `Int<range: a..b>` leaves `b` out: it is the type `Int<range: a..=b-1>`. | panic |

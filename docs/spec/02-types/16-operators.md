@@ -99,7 +99,7 @@ total([Money(cents: 150), Money(cents: 99)], Money(cents: 0))   // Money(cents: 
 
 - `a + b` on a `T: Add` calls `add`: for a number, its own `+`, so each copy of the function (2.9) runs one instruction; for a program's own type, its method.
 - A number's methods are the operators: `7.add(2)` is `9`, and `7.compare(9)` is `-1`. A float's `compare` gives 0 when neither comes first, as with a `NaN`.
-- **The bit operators in generic code.** The whole-number types meet `BitAnd`, `BitOr` and `BitNot` as they are: `12.bit_and(10)` is `8`. `Bool` meets them too, as `and`, `or` and `not` with both sides worked out: `true.bit_or(false)` is `true`. So a generic type can give `&`, `|` and `~` to its `Bool`s and whole numbers alike, as a tensor does (14.33). Written on two `Bool`s, `&` and `|` stay compile errors that name `and` and `or`: one name per job (14.2).
+- **The bit operators in generic code.** The whole-number types meet `BitAnd`, `BitOr` and `BitNot` as they are, but for a range, which has no bits (2.1): `12.bit_and(10)` is `8`. `Bool` meets them too, as `and`, `or` and `not` with both sides worked out: `true.bit_or(false)` is `true`. So a generic type can give `&`, `|` and `~` to its `Bool`s and whole numbers alike, as a tensor does (14.33). Written on two `Bool`s, `&` and `|` stay compile errors that name `and` and `or`: one name per job (14.2).
 - **A method's `where` may name an operator's interface** (2.9): `fn bit_and(self, other: Grid<T>) -> Grid<T> where T: BitAnd` may use `&` on its `T`s, and is called only on a `Grid` whose `T` meets `BitAnd`.
 - A type given for a `T` with operator bounds must have them: `total(["a"], "")` is a compile error, as `String` doesn't meet `Add`.
 

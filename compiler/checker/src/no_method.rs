@@ -14,6 +14,16 @@ impl Checker<'_> {
     /// has no method `name`.
     pub(crate) fn no_method(&mut self, recv: &Ty, base: &Expr, name: &Ident, args: &[Arg]) -> Ty {
         let given = args.len();
+        // `p.bit_and(1)` on a range is `p & 1` (spec 2.1).
+        let bits = match name.name.as_str() {
+            "bit_and" => Some("&"),
+            "bit_or" => Some("|"),
+            "bit_not" => Some("~"),
+            _ => None,
+        };
+        if bits.is_some_and(|op| self.no_bits_on_range(base, recv, op)) {
+            return Ty::Error;
+        }
         // `s.join("-")` on a `Stream<Int>`: the method is there, its items
         // lack what it asks (13.6).
         if let Some(why) = self.stream_item_lacks(recv, &name.name) {

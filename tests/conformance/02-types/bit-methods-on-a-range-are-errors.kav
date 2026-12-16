@@ -1,0 +1,10 @@
+// Rule: The bit operators' methods, `bit_and`, `bit_or` and `bit_not`, are compile errors on a range, as the operators are.
+// Spec: 2.1, 2.16
+// expect compile error
+
+fn main() {
+    const p: Int<range: 1..=9> = 5
+    print(p.bit_and(p))    // error: `&` works on bits, and `Int<range
+    print(p.bit_or(p))     // error: `|` works on bits, and `Int<range
+    print(p.bit_not())     // error: `~` works on bits, and `Int<range
+}
