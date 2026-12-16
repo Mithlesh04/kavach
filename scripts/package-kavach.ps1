@@ -3,15 +3,20 @@
 # https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 # Packages an installable Kavach (decision 0080) for Windows: a zip with
-# bin\ (kavach.exe, kv.exe), lib\ (the runtime library), llvm\ (opt and
-# llc from the Rust toolchain) and the licences, plus a .sha256 beside
-# it, in .kavach\dist\. Needs cargo and rustup's llvm-tools component.
+# bin\ (kavach.exe, kv.exe, the plugins' host), lib\ (the runtime
+# library), llvm\ (opt and llc from the Rust toolchain) and the licences,
+# plus a .sha256 beside it, in .kavach\dist\. Needs cargo and rustup's
+# llvm-tools component.
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
 Write-Host "building the compiler (release)"
 cargo build -q --release -p kavach-cli -p kavach-runtime-features
+if ($LASTEXITCODE -ne 0) { exit 1 }
+# The program plugins run in (spec 8.10), built on its own: with the
+# compiler it would get the system's parts, which it must not hold.
+cargo build -q --release -p kavach-plugin-host
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 $sysroot = (& rustc --print sysroot).Trim()
@@ -37,6 +42,7 @@ foreach ($d in "bin", "lib", "llvm") {
 
 Copy-Item "$target\release\kavach.exe" "$dist\bin\kavach.exe"
 Copy-Item "$target\release\kavach.exe" "$dist\bin\kv.exe"
+Copy-Item "$target\release\kavach-plugin-host.exe" "$dist\bin\"
 # The runtime library sits in deps\ with a hash; the newest is current.
 $lib = Join-Path "$target\release" "kavach_runtime_native.lib"
 if (-not (Test-Path $lib)) {

@@ -4,10 +4,10 @@
 # https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 # Packages an installable Kavach (decision 0080) for this machine's
-# system: a tar.gz with bin/ (kavach, kv), lib/ (the runtime library),
-# llvm/ (opt and llc from the Rust toolchain) and the licences, plus a
-# .sha256 beside it, in .kavach/dist/. Needs cargo and rustup's
-# llvm-tools component.
+# system: a tar.gz with bin/ (kavach, kv, the plugins' host), lib/ (the
+# runtime library), llvm/ (opt and llc from the Rust toolchain) and the
+# licences, plus a .sha256 beside it, in .kavach/dist/. Needs cargo and
+# rustup's llvm-tools component.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -23,6 +23,9 @@ esac
 target="${CARGO_TARGET_DIR:-target}"
 echo "building the compiler (release)"
 cargo build -q --release -p kavach-cli -p kavach-runtime-features
+# The program plugins run in (spec 8.10), built on its own: with the
+# compiler it would get the system's parts, which it must not hold.
+cargo build -q --release -p kavach-plugin-host
 
 sysroot="$(rustc --print sysroot)"
 tools="$(dirname "$(find "$sysroot" -name opt -type f | head -1)")"
@@ -40,6 +43,7 @@ mkdir -p "$dist/bin" "$dist/lib" "$dist/llvm"
 
 cp "$target/release/kavach" "$dist/bin/kavach"
 cp "$target/release/kavach" "$dist/bin/kv"
+cp "$target/release/kavach-plugin-host" "$dist/bin/"
 # The runtime library may sit in deps/ with a hash; the newest is current.
 lib="$target/release/libkavach_runtime_native.a"
 if [ ! -f "$lib" ]; then
