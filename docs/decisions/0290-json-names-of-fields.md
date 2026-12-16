@@ -1,6 +1,6 @@
 # 0290. JSON names of fields: `as "type"` and `json camel`
 
-- **Status:** Accepted in its choice (a maintainer, 2026-12-16: two explicit ways, nothing automatic); Proposed in its exact syntax and in the points marked for review below
+- **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-16
 - **Changes:** a section in [2.12](../spec/02-types/12-json.md#json-names); a row in [1.6](../spec/01-basics/06-keywords.md)
 
@@ -34,9 +34,8 @@ type Event json camel {
 3. **The JSON name is the field's only name in JSON.** Accepting both would let data hold one field twice.
 4. **What the program keeps for itself uses the field's own name:** journals and `spawn process`. Giving a type JSON names must not break a run that waits to go on.
 
-For a maintainer's review:
+Also decided:
 
-- **The forms** above, which are the ones a maintainer was shown.
 - **Made types** (`User only user_id`) keep the names, so such a type differs from `(user_id: Int)` written out, where 2.24 said the shape is the type. Without this, one value would be written under different names depending on the type it last passed through. A literal fits either.
 - **`json.decode_fields` takes JSON names,** like all of `std.json`. A database whose columns are `user_id` needs a record without `json camel`, or a query that names its columns (`select user_id as "userId"`). Taking the field's own names there would fit databases better, but `json.schema`, which query checks read, gives the JSON names.
 - **A CSV's columns** (`std.table`) are headed by the JSON names, as they come from the schema.
@@ -47,6 +46,7 @@ For a maintainer's review:
 - API data is read into records with Kavach's own field names.
 - A field named with `as` can have any JSON name, so a keyword or a name with `-` is no longer a reason to use `Json`.
 - Renaming a field in code can keep the data as it is, with `as`.
+- Giving a field another JSON name makes its old name an unknown field, which decoding skips ([0296](0296-unknown-fields-are-skipped.md)). A required field is then a problem that shows the near name; an optional one is `none` and one with a default takes it, with no message. `unknown: JsonUnknown.Refuse` finds such data.
 - A schema, a model's answer, a web client and a binding all see the same name.
 
 ## Alternatives considered

@@ -4,7 +4,7 @@
 
 //! Scopes, definitions and lookups.
 
-use crate::naming::{mixed_scripts, pascal_case_fix, snake_case_fix};
+use crate::naming::mixed_scripts;
 use crate::prelude;
 use crate::{Def, DefId, DefKind, Diagnostic, Resolution};
 use kavach_ast::{Arg, Code, Expr, ExprKind, FloorDivision, Ident, Span};
@@ -435,36 +435,6 @@ impl Resolver {
             .flat_map(|s| s.keys())
             .chain(self.variants.keys());
         closest(name, candidates)
-    }
-
-    /// `what` is the plural shown in the message: "variables", "functions"…
-    pub(crate) fn check_snake(&mut self, ident: &Ident, what: &str) {
-        if let Some(fixed) = snake_case_fix(&ident.name) {
-            let json = match what {
-                "fields" => format!(
-                    "; for JSON that has `{0}`, write `{fixed}: … as \"{0}\"` (spec 2.12)",
-                    ident.name
-                ),
-                _ => String::new(),
-            };
-            self.error(
-                ident.span,
-                Code::Style,
-                format!("{what} use snake_case: write `{fixed}`{json}"),
-            );
-            self.res.name_fixes.push((ident.span, fixed));
-        }
-    }
-
-    pub(crate) fn check_pascal(&mut self, ident: &Ident, what: &str) {
-        if let Some(fixed) = pascal_case_fix(&ident.name) {
-            self.error(
-                ident.span,
-                Code::Style,
-                format!("{what} use PascalCase: write `{fixed}`"),
-            );
-            self.res.name_fixes.push((ident.span, fixed));
-        }
     }
 }
 

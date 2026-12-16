@@ -41,7 +41,7 @@ fn show(e: JsonError) {
 }
 
 fn user(text: String) {
-    const _u = json.decode<User>(text) catch e => return show(e)
+    const _u = json.decode<User>(text, unknown: JsonUnknown.Refuse) catch e => return show(e)
 }
 
 fn plain(text: String, unknown: JsonUnknown) {

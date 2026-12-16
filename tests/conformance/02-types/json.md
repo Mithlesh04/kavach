@@ -92,6 +92,7 @@ Conformance tests for spec section [2.12 Json](../../../docs/spec/02-types/12-js
 | 2.12 | [a-json-name-goes-before-the-default.kav](a-json-name-goes-before-the-default.kav) | A field's JSON name goes after its type and before its default. | compile error |
 | 2.12 | [after-json-comes-camel.kav](after-json-comes-camel.kav) | `camel` is the one word that may follow `json` before a record's `{`. | compile error |
 | 2.12 | [json-camel-goes-on-a-record.kav](json-camel-goes-on-a-record.kav) | `json camel` goes on a record, not on a union. | compile error |
+| 2.12 | [a-fields-own-name-in-the-data-is-skipped.kav](a-fields-own-name-in-the-data-is-skipped.kav) | A field with a JSON name is read by that name only: its own name in the data is skipped and the field takes its default or `none`; `JsonUnknown.Refuse` refuses it. | runs |
 | 2.12 | [a-schema-has-the-json-names.kav](a-schema-has-the-json-names.kav) | `json.schema` and `json.describe` give the fields by their JSON names. | runs |
 | 2.12 | [a-variants-field-takes-a-json-name.kav](a-variants-field-takes-a-json-name.kav) | A union variant's field takes `as` too; the variant's own name stays. | runs |
 | 2.12 | [as-names-a-field-in-json.kav](as-names-a-field-in-json.kav) | `kind: String as "type"` names one field in JSON, when reading and when writing; in code it keeps its own name. | runs |

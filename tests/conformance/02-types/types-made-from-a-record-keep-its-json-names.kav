@@ -28,7 +28,7 @@ fn main() ! JsonError {
     const changes = try json.decode<partial User without password>(`\{"nickName": null}`)
     print(json.stringify(changes))
     print(u with changes)
-    const _in = json.decode<User without password>(`\{"userId": 3, "Password": "x"}`) catch e => {
+    const _in = json.decode<User without password>(`\{"userId": 3, "Password": "x"}`, unknown: JsonUnknown.Refuse) catch e => {
         print(e)
         (user_id: 0)
     }

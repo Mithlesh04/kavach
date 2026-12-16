@@ -1,0 +1,22 @@
+// Rule: A field with a JSON name is read by that name only: its own name in the data is a field the type doesn't have, so it is skipped and the field takes its default or `none`; `JsonUnknown.Refuse` refuses it.
+// Spec: 2.12
+// expect output: User(user_id: 1, nick_name: none, shirt_size: "small")
+// expect output: User(user_id: 1, nick_name: "Anna", shirt_size: "large")
+// expect output: Invalid(problems: [JsonProblem(path: "nick_name", expected: "no field of this name; for `nick_name`, write `nick_name: … as \"nick_name\"`")])
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    nick_name?: String
+    shirt_size: String = "small"
+}
+
+fn main() ! JsonError {
+    print(try json.decode<User>(`\{"userId": 1, "nick_name": "Anna", "shirt_size": "large"}`))
+    print(try json.decode<User>(`\{"userId": 1, "nickName": "Anna", "shirtSize": "large"}`))
+    const _refused = json.decode<User>(`\{"userId": 1, "nick_name": "Anna"}`, unknown: JsonUnknown.Refuse) catch e => {
+        print(e)
+        User(user_id: 0)
+    }
+}

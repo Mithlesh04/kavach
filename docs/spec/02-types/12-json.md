@@ -361,7 +361,7 @@ fn main() ! JsonError {
 }
 ```
 
-In code the field is always `user_id`: only JSON sees the other name, both when reading and when writing. The name is the only one JSON has for the field: `user_id` in the data is then a field the type doesn't have.
+In code the field is always `user_id`: only JSON sees the other name, both when reading and when writing. The name is the only one JSON has for the field: `user_id` in the data is then a field the type doesn't have, so it is skipped without a word: a required field is still a problem, but an optional one becomes `none` and one with a default takes it. When data written before a type got its JSON names may still arrive, decode with `unknown: JsonUnknown.Refuse`, which names such a field.
 
 **The camelCase rule.** Each `_` between two parts of a name goes, and the first character after it becomes a capital. Everything else stays as it is.
 
@@ -383,7 +383,7 @@ In code the field is always `user_id`: only JSON sees the other name, both when 
 - **`json camel` is for the record it is on.** A record inside it has its own names, or its own `json camel`. A generic record is named once, for every type argument.
 - **An anonymous record** (2.14) has no other names: declare a type to give them.
 - **Types made from a record** (2.24) keep its JSON names: `User without password`, `User only user_id` and `partial User` read and write `userId`. The names are part of such a type: where they differ from the fields', a record built elsewhere as `(user_id: Int)` doesn't fit it. A literal does.
-- **Everything else stays:** a `secret` field is written `"<secret>"` under its JSON name, a private field can't be filled from outside its module whatever its name, a key given twice is an error, and unknown fields are refused or skipped as above.
+- **Everything else stays:** a `secret` field is written `"<secret>"` under its JSON name, a private field can't be filled from outside its module whatever its name, a key given twice is an error, and unknown fields are skipped or refused as above.
 
 ```kavach
 type Item {
@@ -423,5 +423,7 @@ print(json.decode<Account>("{}") catch e => e)
 print(json.decode<Account>(`\{"userId": "x"}`) catch e => e)
 // at `userId`: a whole number that fits `Int` (`user_id`)
 print(json.decode<User>(`\{"userId": 1}`) catch e => e)
-// at `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type
+// a field `user_id`; the data has `userId`: write `user_id: … as "userId"`, or `json camel` before the `{` of its type
+print(json.decode<User>(`\{"userId": 1}`, unknown: JsonUnknown.Refuse) catch e => e)
+// at `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type; and at ``: a field `user_id`
 ```
