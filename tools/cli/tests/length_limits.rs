@@ -35,6 +35,31 @@ fn a_long_file_in_no_project_is_a_warning() {
     }
     let (code, _, err) = kavach(&dir, &["check", "long.kav"]);
     assert_eq!(code, 0, "{err}");
+    // The one warning a release build lets through (spec 12.7).
+    let release = ["build", "--release", "long.kav"];
+    let (code, _, err) = kavach(&dir, &release);
+    assert_eq!(code, 0, "{err}");
+    assert!(err.starts_with("warning: long.kav has 612 lines"), "{err}");
+    let body = "    print(1)\n".repeat(90);
+    for (other, why) in [
+        (
+            "fn main() {\n    const spare = 1\n}\n".to_string(),
+            "`spare` is never used",
+        ),
+        (
+            format!("fn main() {{\n{body}}}\n"),
+            "`main` has 92 lines (limit 80)",
+        ),
+    ] {
+        write(&dir.join("long.kav"), &long(&other, 612));
+        let (code, _, err) = kavach(&dir, &release);
+        assert_eq!(code, 1, "{err}");
+        assert!(
+            err.contains(why) && err.contains("stops on warnings"),
+            "{err}"
+        );
+    }
+    write(&dir.join("long.kav"), &long(MAIN, 612));
     // With a `kavach.toml`, the default is an error, as before.
     write(&dir.join("kavach.toml"), "[package]\nname = \"long\"\n");
     let (code, _, err) = kavach(&dir, &["run", "long.kav"]);

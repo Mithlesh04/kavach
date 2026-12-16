@@ -379,8 +379,7 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
         return Err(ExitCode::from(1));
     }
     // A release build stops on a warning too (spec 12.7).
-    let warned = (compiled.messages.iter()).any(|m| m.severity == kavach_driver::Severity::Warning);
-    if warned
+    if compiled.has_release_warnings()
         && kavach_driver::is_release()
         && compiled.config.build.release.warnings == kavach_driver::Warnings::Error
     {

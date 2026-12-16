@@ -7,12 +7,21 @@
 
 use crate::render::{display_path, render_at};
 use crate::std_modules::is_builtin;
-use crate::{Compiled, Severity, SourceFile};
-use kavach_ast::Item;
+use crate::{Compiled, Message, Severity, SourceFile};
+use kavach_ast::{Code, Item};
 
 impl Compiled {
     pub fn has_errors(&self) -> bool {
         self.messages.iter().any(|m| m.severity == Severity::Error)
+    }
+
+    /// Whether a warning stops `kavach build --release` (spec 12.7): any but
+    /// the length of a file in no project, which nothing could allow (12.1).
+    /// A function's length names the function; a file's has no width.
+    pub fn has_release_warnings(&self) -> bool {
+        let lone = self.config.root.is_none();
+        let of_file = |m: &Message| m.code == Code::TooLong.as_str() && m.span.start == m.span.end;
+        (self.messages.iter()).any(|m| m.severity == Severity::Warning && !(lone && of_file(m)))
     }
 
     /// All messages, rendered for a terminal.

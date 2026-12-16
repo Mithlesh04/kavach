@@ -17,7 +17,7 @@ level = "error"           # "error" | "warn" | "off": for files
 
 - **These are defaults.** How long a file may be isn't part of the language, so a project sets its own numbers, or turns the limits off ([decision 0305](../decisions/0305-a-project-sets-its-own-layout.md)).
 - **File limit:** a `.kav` file longer than `file_lines` is a compile error (or a warning with `level = "warn"`).
-- **A file in no project** (no `kavach.toml` above it, 10.9) has the same limits, but there a long file is a **warning**: nothing could allow it, and `kavach run long.kav` should run. `kavach build --release` stops on it, as on any warning (12.7).
+- **A file in no project** (no `kavach.toml` above it, 10.9) has the same limits, but there a long file is a **warning**: nothing could allow it, and `kavach run long.kav` should run. So this is the one warning that doesn't stop `kavach build --release` (12.7).
 - **Function limit:** a function whose body is longer than `fn_lines` is a **warning** on its `fn` line. The body is counted from the line of its `{` to the line of its closing `}`, so signature lines before the `{` (`require`, `ensure`, `example`) don't count. It is a warning whatever `level` says, as long functions are sometimes clearer than split ones, so the developer decides; only `level = "off"` turns it off, with the file limit.
 
   ```kavach
@@ -218,7 +218,7 @@ Many small rules matter at scale because they remove arguments between teams:
       select id from orders
       `
   ```
-- **No warnings in release builds.** `kavach build --release` stops on a warning as on an error: it prints the warnings, then one error line, ends with exit code 1 and writes no program ([decision 0258](../decisions/0258-debug-and-release-builds.md)). `[build.release] warnings = "allow"` lets them through. Every other command only prints them.
+- **No warnings in release builds.** `kavach build --release` stops on a warning as on an error: it prints the warnings, then one error line, ends with exit code 1 and writes no program ([decision 0258](../decisions/0258-debug-and-release-builds.md)). Only the length of a file in no project doesn't stop it (12.1). `[build.release] warnings = "allow"` lets them through. Every other command only prints them.
 
   ```
   $ kavach build --release
