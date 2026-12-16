@@ -1,0 +1,44 @@
+// Rule: A call that ends by dropping a value it was given still gives its `inout` parameters' last values back.
+// Spec: 3.9, 6.1
+// expect output: drop 4
+// expect output: 9 5
+// expect output: drop 7
+// expect output: [1, 2] 2
+// expect output: drop 1
+// expect output: 1
+
+type Ticket: Drop {
+    n: Int
+
+    fn drop(self) uses Console {
+        print(`drop {self.n}`)
+    }
+}
+
+fn used(ticket: Ticket, inout total: Int) -> Int {
+    total += ticket.n
+    5
+}
+
+fn noted(inout xs: [Int], _ticket: Ticket) -> Int {
+    xs.push(2)
+    xs.len()
+}
+
+fn risky(inout n: Int, ticket: Ticket) -> Int ! String {
+    n = 0
+    if ticket.n > 0 { fail "no" }
+    n
+}
+
+fn main() {
+    let total = 5
+    const five = used(Ticket(n: 4), total)
+    print(total, five)
+    let xs = [1]
+    const len = noted(xs, Ticket(n: 7))
+    print(xs, len)
+    let n = 1
+    const _ = risky(n, Ticket(n: 1)) catch _ => 0
+    print(n)                         // it failed, so `n` keeps its value (3.9)
+}

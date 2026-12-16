@@ -4,6 +4,7 @@ Conformance tests for spec chapter [6. Memory](../../../docs/spec/06-memory.md).
 
 | Spec | Test | Rule | Expects |
 |---|---|---|---|
+| 3.9, 6.1 | [an-inout-value-goes-back-past-a-drop.kav](an-inout-value-goes-back-past-a-drop.kav) | A call that ends by dropping a value it was given still gives its `inout` parameters' last values back. | runs |
 | 6.1 | [lists-are-values.kav](lists-are-values.kav) | Assigning a list never shares it; changing the copy leaves the original alone. | runs |
 | 6.1 | [rows-made-from-one-list-are-separate.kav](rows-made-from-one-list-are-separate.kav) | A list built from the same list three times holds three separate rows: setting an item of one row changes only that row. | runs |
 | 6.1 | [a-dict-keeps-the-value-it-was-given.kav](a-dict-keeps-the-value-it-was-given.kav) | A dict holds the value it was given: changing the variable afterwards leaves the dict alone, and the other way round. | runs |

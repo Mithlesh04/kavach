@@ -173,7 +173,10 @@ impl<'a> Interp<'a> {
             let drop = self.methods.get(def).and_then(|m| m.get("drop")).copied();
             if let Some(f) = drop {
                 let floor = std::mem::replace(&mut self.drop_floor, self.drops.len());
+                // What the ending call gives its `inout` places back waits.
+                let back = std::mem::take(&mut self.inout_out);
                 let ran: Eval<'a> = self.call_fn(f, Some(next), Vec::new(), span);
+                self.inout_out = back;
                 self.drop_floor = floor;
                 if let Err(e @ (Flow::Panic(..) | Flow::Exit(_))) = ran {
                     return Err(e);
