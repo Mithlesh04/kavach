@@ -13,11 +13,11 @@ use super::runcase::{Mark, RunCase};
 /// is checked only when the case gives it, and so is a panicking run's.
 pub(super) fn compare(case: &RunCase, ran: &Ran, command: bool) -> Result<(), String> {
     let e = &case.expect;
+    let ran = &case.compared(ran);
     if ran.timed_out {
         return Err("timed out".into());
     }
-    let lines = ran.stdout.lines();
-    let got: Vec<&str> = lines.filter(|l| !case.leaves_out(l)).collect();
+    let got: Vec<&str> = ran.stdout.lines().collect();
     let unchecked = e.output.is_empty() && (command || e.panic.is_some());
     if !unchecked && got != e.output {
         let tail = if ran.exit() != 0 {
@@ -66,11 +66,10 @@ pub(super) fn message(line: &str, case: &RunCase) -> Option<Mark> {
         .into_iter()
         .find(|p| file == *p || file.ends_with(&format!("/{p}")))
         .unwrap_or(file);
-    let severity = json_text(line, "severity")?;
     // A case uses part of what a shared file offers: the rest is no
     // mistake of the case.
     let shared = || (case.shared.iter()).any(|(p, _)| file.ends_with(p.as_str()));
-    if severity == "warning" && shared() {
+    if line.contains("\"severity\":\"warning\"") && shared() {
         return None;
     }
     let after = line.split_once("\"line\":")?.1;
@@ -78,7 +77,7 @@ pub(super) fn message(line: &str, case: &RunCase) -> Option<Mark> {
     Some(Mark {
         file,
         line: number.parse().unwrap_or(0),
-        severity,
+        severity: json_text(line, "severity")?,
         code: json_text(line, "code")?,
         count: None,
     })

@@ -68,6 +68,17 @@ impl RunCase {
             && !self.expect.output.iter().any(|want| want == line)
     }
 
+    /// A run as it is compared: without the lines `leaves_out` names.
+    pub(super) fn compared(&self, ran: &Ran) -> Ran {
+        let kept = ran.stdout.lines().filter(|line| !self.leaves_out(line));
+        Ran {
+            stdout: kept.map(|line| format!("{line}\n")).collect(),
+            stderr: ran.stderr.clone(),
+            code: ran.code,
+            timed_out: ran.timed_out,
+        }
+    }
+
     /// Notes what a program of the case printed, when it was a run of the
     /// case itself: `kavach run`, `kavach test` or a program built.
     pub(super) fn note(
