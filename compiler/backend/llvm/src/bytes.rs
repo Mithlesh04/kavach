@@ -80,7 +80,7 @@ mod tests {
         let ir = crate::emit(&program);
         assert!(ir.contains("call i64 @kv_bytes_data("), "{ir}");
         assert!(
-            ir.contains("declare i64 @kv_bytes_data(i64) memory(none) nounwind willreturn\n"),
+            ir.contains("declare i64 @kv_bytes_data(i64) memory(inaccessiblemem: read) nounwind willreturn\n"),
             "{ir}"
         );
     }

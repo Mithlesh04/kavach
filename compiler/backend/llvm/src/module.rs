@@ -69,18 +69,28 @@ impl Module {
     /// Declares a function the code calls (runtime or intrinsic). Runtime
     /// functions that panic never return, which LLVM may rely on.
     pub(crate) fn declare(&mut self, name: &str, ret: &str, params: &[&str], never_returns: bool) {
-        // `kv_bytes_data` and `kv_bytes_count` give what a `Bytes` holds,
-        // which never changes while it is held (a change copies it, spec
-        // 2.13): so they depend on their argument alone, and LLVM reads
-        // them once before a loop even when the loop calls the runtime
-        // (Sakshi's S11 probe: 5 ns a byte). Not speculatable: LLVM could
-        // then move a call to where the `Bytes` may already be freed, and
-        // read the freed object. They still take 0 (`rt_bytes.rs`).
+        // `memory(none)` lets LLVM move a call past anything, a free of
+        // its argument too. It is right only when the answer stays the
+        // same for the whole run, or is used only as an address whose
+        // loads come before the free.
+        //
+        // `kv_bytes_data` and `kv_bytes_count` read the `Bytes` object,
+        // which a free or a change in place ends. Only the runtime writes
+        // there, never generated code: so their memory is "inaccessible"
+        // here, and a call that may write it (`kv_free`, `kv_rt`) stays
+        // where it is beside them, while a store to a list or to a count
+        // doesn't keep them in a loop. They were `memory(none)`, and
+        // `head(b).len()` read the length after the free, as 0. Not
+        // speculatable either: LLVM could then call them where the `Bytes`
+        // may be gone. They still take 0 (`rt_bytes.rs`).
         let attrs = match (never_returns, name) {
             (true, _) => " noreturn cold",
-            (_, "kv_bytes_data" | "kv_bytes_count") => " memory(none) nounwind willreturn",
-            // The same for a map's `IntView` (`maps.rs`): its address is
-            // fixed while the map lives; its fields are loaded each use.
+            (_, "kv_bytes_data" | "kv_bytes_count") => {
+                " memory(inaccessiblemem: read) nounwind willreturn"
+            }
+            // A map's `IntView` (`maps.rs`): its address is fixed while
+            // the map lives, a change in place too. Only its fields are
+            // used, by loads, which LLVM keeps before a free or a change.
             (_, "kv_map_int_view") => " memory(none) nounwind willreturn",
             // A number fixed for the whole run: asked once per function.
             (_, "kv_map_table_at") => " memory(none) nounwind willreturn speculatable",

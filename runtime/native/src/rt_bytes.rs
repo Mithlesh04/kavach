@@ -359,7 +359,8 @@ fn read_number(d: &[u8], at: i64, big_endian: bool, item: Type) -> Option<i64> {
 
 /// Where `b`'s bytes are and how many: read straight, with no borrow
 /// taken, so the two functions below change no memory, and generated
-/// code may read them once before a loop (`compiler/backend/llvm`).
+/// code may read them once before a loop that neither frees nor changes
+/// a `Bytes` (`compiler/backend/llvm/src/module.rs`).
 /// For 0, no object, they give 0. They were once `speculatable`, and
 /// LLVM copied a call onto the branch where a null check before it
 /// failed, then lifted that call, now of 0, out of the loop; they are
