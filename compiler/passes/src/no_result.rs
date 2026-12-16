@@ -75,8 +75,13 @@ fn breaks(block: &mut Block) -> bool {
     for s in &mut block.stmts {
         match s {
             Stmt::Break => found = true,
-            // A `break` inside is that loop's own.
-            Stmt::While { .. } | Stmt::ForRange { .. } | Stmt::ForEach { .. } => {}
+            // A `break` inside is that loop's own; one in its condition or
+            // bounds leaves this one.
+            Stmt::While { cond, .. } => found |= breaks_in(Part::Expr(cond)),
+            Stmt::ForRange { start, end, .. } => {
+                found |= breaks_in(Part::Expr(start)) | breaks_in(Part::Expr(end));
+            }
+            Stmt::ForEach { .. } => {}
             s => stmt_parts(s, &mut |p| found |= breaks_in(p)),
         }
     }
@@ -177,6 +182,14 @@ mod tests {
                 "a loop inside left",
                 block(vec![endless(vec![endless(vec![Stmt::Break])])]),
                 0,
+            ),
+            (
+                "left from the condition of a loop inside",
+                block(vec![endless(vec![Stmt::While {
+                    cond: valued(leave_loop()).value.map(|v| *v).expect("a value"),
+                    body: block(Vec::new()),
+                }])]),
+                1,
             ),
         ];
         for (name, body, want) in cases {
