@@ -1,0 +1,33 @@
+// Rule: A `while`'s test that reads a total of GPU sums, or changes what their statement reads, gives the CPU's answer.
+// Spec: 15.2
+// expect output: 600000 3
+// expect output: 3000000 6
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn next(inout k: Int) -> Bool {
+    k += 1
+    k < 6
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for _ in 0..100_000 {
+        xs.push(1)
+    }
+    let total = 0
+    let rounds = 0
+    while total < 500_000 and rounds < 20 {
+        total += Int(xs.map(step).sum(x => x))
+        rounds += 1
+    }
+    print(total, rounds)
+    let weighted = 0
+    let k = 0
+    while next(k) {
+        weighted += Int(xs.map(step).sum(x => x)) * k
+    }
+    print(weighted, k)
+}

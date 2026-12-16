@@ -53,11 +53,12 @@ pub(super) fn reduce_of(e: &Expr) -> Option<RtOp> {
 }
 
 /// Whether the statement that sets `total` in the loop of `body` can run
-/// later: it is the only mention of `total` in the loop, what it reads
-/// doesn't change in the loop, it does nothing but work out a number, and
-/// its list is on the GPU. If not, why, when its list is on the GPU.
+/// later: it is the only mention of `total` in the loop and in its
+/// condition `test`, what it reads doesn't change in either, it does
+/// nothing but work out a number, and its list is on the GPU. If not, why, when its list is on the GPU.
 pub(super) fn fits(
     body: &Block,
+    test: &Block,
     total: Local,
     on_gpu: &HashSet<Local>,
 ) -> Result<(), Option<&'static str>> {
@@ -73,13 +74,13 @@ pub(super) fn fits(
     if !list_on_gpu {
         return Err(None);
     }
-    if mentions(body) != mentions(&one_statement(statement)) {
+    if mentions(test) > 0 || mentions(body) != mentions(&one_statement(statement)) {
         return Err(Some("the loop also reads what it adds up to"));
     }
     if !plain(value) {
         return Err(Some("the statement does more than work out numbers"));
     }
-    if !exits_are_statements(body) {
+    if !exits_are_statements(body) || has_exit(test) {
         return Err(Some("the loop can leave in the middle of an expression"));
     }
     // What runs later reads these. The list and closure are worked out in
@@ -92,7 +93,8 @@ pub(super) fn fits(
         reads.insert(*l);
     });
     reads.remove(&total);
-    let unchanged = (reads.iter()).all(|l| defined.contains(l) || !walk::sets_local(body, *l));
+    let changes = |l: Local| walk::sets_local(body, l) || walk::sets_local(test, l);
+    let unchanged = (reads.iter()).all(|l| defined.contains(l) || !changes(*l));
     if !unchanged || has_exit(&block) {
         return Err(Some("the statement reads a value the loop changes"));
     }

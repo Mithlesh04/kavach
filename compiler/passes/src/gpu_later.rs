@@ -56,9 +56,14 @@ fn in_block(b: &mut Block, on_gpu: &HashSet<Local>, locals: &mut Vec<Type>, note
     let mut i = 0;
     while i < b.stmts.len() {
         walk::stmt_parts(&mut b.stmts[i], &mut |p| in_part(p, on_gpu, locals, notes));
+        // A `while`'s condition runs each round too.
+        let test = match &b.stmts[i] {
+            Stmt::While { cond, .. } => one_statement(cond),
+            _ => Block::default(),
+        };
         let (before, after) = match &mut b.stmts[i] {
             Stmt::While { body, .. } | Stmt::ForRange { body, .. } | Stmt::ForEach { body, .. } => {
-                in_loop(body, on_gpu, locals, notes)
+                in_loop(body, &test, on_gpu, locals, notes)
             }
             _ => (Vec::new(), Vec::new()),
         };
@@ -79,9 +84,11 @@ fn in_part(p: Part<'_>, on_gpu: &HashSet<Local>, locals: &mut Vec<Type>, notes: 
     }
 }
 
-/// The statements that go before and after the loop of `body`.
+/// The statements that go before and after the loop of `body`, whose
+/// condition is `test`.
 fn in_loop(
     body: &mut Block,
+    test: &Block,
     on_gpu: &HashSet<Local>,
     locals: &mut Vec<Type>,
     notes: &mut Notes,
@@ -91,7 +98,7 @@ fn in_loop(
     let mut totals = Vec::new();
     accumulators(body, &mut totals);
     for total in totals {
-        if let Err(why) = fits(body, total, on_gpu) {
+        if let Err(why) = fits(body, test, total, on_gpu) {
             if let (Some(why), Some(line)) = (why, fits::line_of(body, total)) {
                 notes.entry(line).or_insert(why);
             }

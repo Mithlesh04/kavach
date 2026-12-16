@@ -175,3 +175,4 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.10, 14.33 | [tensor-mean-var-std-on-the-gpu-are-exact.kav](tensor-mean-var-std-on-the-gpu-are-exact.kav) | `mean`, `var` and `std` along an axis on the GPU are exact, rounded once. | runs |
 | 15.10, 14.33 | [tensor-argmin-argmax-on-the-gpu.kav](tensor-argmin-argmax-on-the-gpu.kav) | `argmin` and `argmax` along an axis on the GPU give the CPU's places. | runs |
 | 14.5, 15.3 | [fwidth-works-only-in-a-fragment-fn.kav](fwidth-works-only-in-a-fragment-fn.kav) | `math.fwidth` called in an ordinary function is a compile error. | compile error |
+| 15.2 | [a-loops-test-sees-the-sum-of-the-round-before.kav](a-loops-test-sees-the-sum-of-the-round-before.kav) | A `while`'s test that reads a total of GPU sums, or changes what their statement reads, gives the CPU's answer. | runs |

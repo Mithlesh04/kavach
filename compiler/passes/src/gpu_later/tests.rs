@@ -91,3 +91,19 @@ fn leaving_the_function_runs_what_is_left_first() {
     // In the loop, after it, and before the `fail`.
     assert_eq!(ops(&src, RtOp::GpuLaterNext), 3);
 }
+
+#[test]
+fn a_condition_that_reads_the_total_waits() {
+    let src = program(
+        "    const xs = rounds[0]\n    while total < 9 {\n        total += Int(xs.map(step).sum(x => x))\n    }",
+    );
+    assert!(waits(&src));
+}
+
+#[test]
+fn a_condition_that_changes_what_the_statement_reads_waits() {
+    let src = program(
+        "    const xs = rounds[0]\n    let k = 0\n    while (if k < 5 {\n        k += 1\n        true\n    } else { false }) {\n        total += Int(xs.map(step).sum(x => x)) * k\n    }",
+    );
+    assert!(waits(&src));
+}
