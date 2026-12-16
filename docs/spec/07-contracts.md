@@ -45,7 +45,7 @@ type Account {
 }
 ```
 
-An invariant is checked whenever a value of the type is created or changed. An `Account` with a negative balance cannot exist. A change to one field checks again only the invariants that name that field (or `self`): the others still hold, as they did before the change.
+An invariant is checked whenever a value of the type is created or changed, and one that doesn't hold is a panic. When the compiler knows the values, it is a compile error instead (7.7). An `Account` with a negative balance cannot exist. A change to one field checks again only the invariants that name that field (or `self`): the others still hold, as they did before the change.
 
 A generic type's invariant is checked for each type the value is made with. It may use the type's parameters, and its number parameters (2.9).
 
@@ -58,7 +58,7 @@ type Range<T: Comparable> {
 }
 
 const r = Range(low: 1, high: 3)       // a Range<Int>
-const s = Range(low: "b", high: "a")   // panic: contract failed: invariant low <= high
+const s = Range(low: "b", high: "a")   // error: this always breaks `invariant low <= high` (7.7)
 ```
 
 An invariant that walks a collection (`times.all(…)`, `sum`, `count`, `contains` and other methods that read every item) costs a walk on each change. A change to such a value inside a loop is a warning: the loop would walk the collection each round, which grows with the square of its size. Build the collection first, then make the value once.
@@ -213,7 +213,7 @@ print(half(-4))     // error: this call always breaks `require x > 0` of `half`:
 
 - A literal default that the call leaves out is a known argument too: with `fn half(x: Int = -4)`, `half()` is the same error.
 - A method of the program's own is checked the same way: with `fn add(self, n: Int) require n > 0` on `Meter`, `meter.add(-4)` is the same error. A part that reads `self` is checked only while running.
-- A generic function's own `require` that isn't such a comparison is checked only while running: its type may be known only for each call.
+- In a generic function, only a `require` that compares parameters is checked this way, with a number or with each other: with `fn biggest<T: Comparable>(a: T, b: T) -> T require a != b`, `biggest(2, 2)` is the same error. Any other `require` of a generic function, such as one that calls a function, is checked only while running.
 - A call through a function value is checked only while running, even when the value is known: `const f = half`, then `f(-4)`, compiles and panics.
 
 The same goes for a value a function returns. When the compiler knows it (the last expression of the body, of a branch at the end of it, or a `return`), and an `ensure` that compares `result` with a number is false for it, that is a compile error, even in a branch that may not run: whenever it runs, it panics.
@@ -262,12 +262,26 @@ let line: String<max: 8> = "sum: "
 line += "1000"                             // error: text of 9 bytes doesn't fit String<max: 8>
 ```
 
-**Only what is certain.** It is an error only when every way to reach the line surely fails there with these values. What an `if`, a `while`, a `match`, `and`, `or` or `??` tests is not known in the code it decides about, a `const` too, since the test may be what keeps that code safe; nor after it, when that code leaves the function or the loop:
+**Only what is certain.** It is an error only when the line fails every time it runs. A test before the line may be there to keep the bad value away, so a name that a test reads isn't known in two places:
+
+- in the code the test decides about: the branches of an `if` or a `match`, the body of a `while`, the right side of `and`, `or` and `??`;
+- after that code, when it leaves with `return`, `fail`, `break` or `continue`.
+
+This holds for a `const` too. Everywhere else the name is known:
 
 ```kavach
 const people = 0
 if people > 0 {
-    print(100 / people)     // no error: it never runs
+    print(100 / people)     // no error: the `if` tests `people`
+}
+print(100 / people)         // error: this always panics: division by zero
+```
+
+```kavach
+fn show_share(total: Int) {
+    const people = 0
+    if people == 0 { return }
+    print(total / people)   // no error: the `if` above leaves when `people` is 0
 }
 ```
 

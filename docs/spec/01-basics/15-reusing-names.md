@@ -44,6 +44,16 @@ Without the first rule, `panic("negative age")` would print and the program woul
 | `_` | Any number of times: it names nothing (1.4) | `let (_, _) = p` | Nothing; reading `_` is an error |
 | `result` | Yes, but not for a parameter of a function with an `ensure` | `fn f(result: Int) -> Int ensure result > 0` | `` `result` in an `ensure` is the value the function returns (spec 7.2), so a parameter of this function can't be named `result` `` |
 
+**Three groups of built-in type names.** Before you give a type of your own a built-in name, look it up here:
+
+| Group | May your file declare it? | Example |
+|---|---|---|
+| Basic types | No | `type String { … }` is an error |
+| Capabilities | No | `type Net { … }` is an error |
+| Every other built-in type and interface | Yes, and in that file the name means yours | `type Task { title: String }` |
+
+Every program uses the first two groups in its signatures, so `String` and `uses Net` must mean the same in every file. The names of the third group, such as `Task`, `Range` and `Index`, are ordinary words that programs need for their own things.
+
 **The basic types,** which no file may declare again: `Int`, `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `UInt`, `Float`, `Float32`, `Decimal`, `BigInt`, `Bool`, `Char`, `String`, `Bytes`, `Shared`, `Channel`, `Unknown`, `Self`.
 
 **The capabilities,** which no file may declare again: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`, `Clipboard`, `Serial`, `Approvals`, `Window`, `Input`, `Process`, `System`, `Audio`, `Microphone`, `Keychain`, `Gpu`.

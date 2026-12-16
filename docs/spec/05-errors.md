@@ -58,9 +58,11 @@ const prices = try orders.map(price)              // fails with the first order'
 const total = orders.sum(o => price(o) catch _ => 0.0)  // handled inside: can't fail
 ```
 
-`try` or `catch` on something that can't fail is a warning (`can-fail`), and does nothing. Neither takes a block: `try { … }` is a block's value, and a call inside it that can fail still needs a `try` of its own. A conversion the compiler works out itself can't fail: `Int("2") catch 0` is just `2`, since the compiler read that text already (2.1).
+`try` or `catch` on something that can't fail is a warning (`can-fail`), and does nothing. Neither takes a block: `try { … }` is a block's value, and a call inside it that can fail still needs a `try` of its own.
 
-A call whose type can fail (`!`) always needs `try` or `catch`, even when its written argument was checked while compiling (a maintainer decided this, 2026-12-15). Its type says so, whatever it is given, so there is no warning:
+**Which calls need `try` or `catch`?** Every call of a function whose type has a `!`. What you give it makes no difference, even when you can see that it can't fail (a maintainer decided this, 2026-12-15).
+
+There is one exception: a conversion of text written in the call. The compiler reads `Int("2")` itself, so it is the number `2` and needs no `try`. `Int("two")` is a compile error (2.1).
 
 ```kavach
 const word = try regex.new("[a-z]+")     // needs `try`: `regex.new` gives `Regex ! RegexError` (14.8)
@@ -84,13 +86,12 @@ More about handlers:
 
 - After a call that gives nothing, the handler gives nothing: `save(user) catch e => print(e)`. A value there is a `type-mismatch`.
 - A handler that gives `none` makes the whole optional, as a branch does (2.7): `parse_age(input) catch none` is an `Int?` (for a maintainer's review).
-- **Two fallbacks in a row need parentheses** for now:
+- **A handler that can fail needs a handler of its own,** in parentheses. `catch` groups to the left, so without them the second `catch` belongs to the whole `a() catch b()`, not to `b()`:
 
   ```kavach
-  const n = primary() catch (backup() catch 0)    // 0 when both fail
+  const n = primary() catch backup() catch 0      // error: `backup` can fail: handle the error
+  const m = primary() catch (backup() catch 0)    // 0 when both fail
   ```
-
-  Without them, `primary() catch backup() catch 0` is `(primary() catch backup()) catch 0`. Nothing there handles `backup`'s error, so it is a compile error. A later minor version will read it as the line above (decision 0307).
 - A `match` on the error names only variants it can hold: one its type doesn't have is `unknown-name`, one of another type a `type-mismatch` (2.6).
 
 A call's `catch` handles that call's own error, never one raised while its arguments are worked out: a `fail` or `try` in an argument leaves the function, as it would with no `catch` around the call.
@@ -270,6 +271,7 @@ panic: index 3 is out of range: the list has 2 items
 
 - Only places are printed, never a value an argument had, as it may be a secret (8.7).
 - A call of a lambda counts too. Calls in a row on one line show it once, and a call in the standard library's own code adds no line.
+- The `…` line doesn't end such a row. When a function calls itself on line 2, the trace is `at main.kav:2`, then `… 11 more calls`, then the line that called it first: line 2 isn't shown again for the outer calls.
 - Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them. A native program that ran out of stack may be millions of calls deep: past 100,000, the list ends with `  … over <n> more calls`, and the outermost are not shown.
 - In a task, the list ends at the `spawn`; in an agent's handler, at the send.
 - The calls are gathered only once there is a panic, so a program that doesn't panic runs as fast. A native program (`kavach run --native` and `kavach build`) holds a table of where each call is, 8 bytes a call, that nothing reads before.

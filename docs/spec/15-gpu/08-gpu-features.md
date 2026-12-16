@@ -45,11 +45,12 @@ fn sum(xs: [Int32]) -> Int32 {
 | `gpu.subgroup_min(x)`, `gpu.subgroup_max(x)` | The smallest or the largest `x` over the subgroup |
 | `gpu.subgroup_all(b)`, `gpu.subgroup_any(b)` | Whether `b` is `true` for every number of the subgroup, or for any |
 
-- `x` is an `Int32` or a `UInt32`, and the result has its type; `b` is a `Bool`. A sum is checked as `+` is: an overflow panics.
+- `x` is an `Int32` or a `UInt32`, and the result has its type; `b` is a `Bool`. A sum is checked as `+` is: an overflow panics. Any other type, as a `Float32`, is a `gpu` compile error (13.6).
 - Only the numbers that reach the call take part: those that returned earlier, or took another branch of an `if`, don't.
 - Anywhere but in a `gpu kernel fn`'s own body, they are a compile error, as atomics are (15.7): not in a `gpu fn` it calls, nor in a vertex or fragment fn.
 - **Behind the feature:** where `gpu.features().subgroups` is `false`, each call is a panic, wherever the kernel runs: `gpu.subgroup_add needs subgroups, which this program's GPU doesn't have: check gpu.features().subgroups first` (the wording was accepted by a maintainer, 2026-12-09).
-- **On the CPU,** where a kernel runs with little work or with `KAVACH_GPU=off` (15.7), or called directly as a function, each number is a subgroup of its own: `subgroup_add(x)` is `x`, `subgroup_exclusive_add(x)` is 0, and `subgroup_all(b)` is `b`. That is a size a GPU may have too. A run on a device that has no subgroups, when the program's GPU has them (15.6), goes to the CPU.
+- **With `KAVACH_GPU=off`,** the program has no GPU, so `gpu.features().subgroups` is `false` and each call is that panic.
+- **On the CPU,** where a kernel with little work runs (15.7), or one called directly as a function, when the program's GPU has the feature, each number is a subgroup of its own: `subgroup_add(x)` is `x`, `subgroup_exclusive_add(x)` is 0, and `subgroup_all(b)` is `b`. That is a size a GPU may have too. A run on a device that has no subgroups, when the program's GPU has them (15.6), goes to the CPU.
 - **Results depend on the GPU:** which numbers share a subgroup, and how many, is the GPU's. So a kernel that uses subgroups gives the same results on every GPU and on the CPU only when it is written to, as `total` above is: every subgroup adds its sum once. `KAVACH_GPU=check` (15.2) doesn't compare such a kernel's lists, as it doesn't compare one with atomics.
 
 Left out on purpose: subgroup operations on `Float32`, as a float sum would depend on the order (15.5 keeps sums exact) and a float minimum on how a GPU orders `NaN` (14.2); broadcasts and shuffles, a subgroup's size and a number's place in it, and subgroup barriers, which come with groups in unsafe kernels (15.9). **(Accepted by a maintainer, 2026-12-09.)**

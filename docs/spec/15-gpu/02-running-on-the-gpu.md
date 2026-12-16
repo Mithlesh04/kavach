@@ -53,6 +53,8 @@ print(xs.sum(x => x))           // on the GPU: only the sum comes back
 print(xs.max())
 ```
 
+*Not built yet:* `sum` of `Float32` items on the GPU. The list comes back, and the CPU adds it, with the same result (15.5).
+
 A loop that adds up results doesn't wait for each one. When a statement like `total += xs.map(f).sum(g)` (with `sum`, `min` or `max`, on a list a GPU `map` or `filter` made) is the only place the loop mentions `total`, and the statement only works out numbers from values the loop doesn't change, the loop goes on while the GPU works, so the next chunk is read and copied over in the meantime ([decision 0067](../../decisions/0067-streaming-data-through-the-gpu.md)). The statement still runs once for each round, in order, with its checks, before any code after the loop. A few rounds' work may be under way at once, fewer for big chunks. This is invisible: nothing can read `total` until its statements have run. Only the moment of a panic shows, as for a `map` that doesn't wait: code after the statement in the loop, and later rounds, may have run by then. A panic that stops the task, or an agent's handler (5.6), lets go of the rounds still under way with the rest of what the loop held: their statements never run. A `print(total)` in the loop keeps the loop as written: each round waits for its sum. `kavach check` says which loops wait, and why: `main.kav:7: note: this loop waits for the GPU each round: the loop also reads what it adds up to`. It says so only for loops in the program's own files: a loop inside the standard library, which the program can't change, gets no note.
 
 ```kavach
@@ -84,7 +86,7 @@ const n: Int32 = 1_000_000
 const waves = (0..n).map(i => wave(i, 0.5))   // no list of 0 to n - 1 is made or copied
 ```
 
-The environment variable `KAVACH_GPU` changes where it runs, for debugging: `off` (or `cpu`) runs everything on the CPU, `on` uses the GPU for any length, and `check` runs both and panics at the first item whose results differ (floats compared with `near`, 14.2). `[run] gpu = "cpu"` in `kavach.toml` keeps a program's maps on the CPU the same way, as on a machine whose GPU it shouldn't use; `KAVACH_GPU` at launch wins (decision 0126). Both can name a device too (15.6). Both are read in any case: `KAVACH_GPU=CPU` is `cpu`, and `gpu = "Off"` is `"off"`.
+The environment variable `KAVACH_GPU` changes where it runs, for debugging: `off` (or `cpu`) runs everything on the CPU, `on` uses the GPU for any length, and `check` runs each `map`, `gpu.run` (15.7) and tensor operation (15.10) on both and panics at the first item whose results differ (floats compared with `near`, 14.2). Under `check`, a list's `sum`, `filter` and the methods of 15.5 run on the CPU only. `[run] gpu = "cpu"` in `kavach.toml` keeps a program's maps on the CPU the same way, as on a machine whose GPU it shouldn't use; `KAVACH_GPU` at launch wins (decision 0126). Both can name a device too (15.6). Both are read in any case: `KAVACH_GPU=CPU` is `cpu`, and `gpu = "Off"` is `"off"`.
 
 With `on` or `check`, a machine whose only GPUs are software ones (14.24.3) uses the first of them, as if named (15.6). GPU work that no GPU can take still runs on the CPU, and the first such work says so on standard error, so a test meant for the GPU can't pass on the CPU unnoticed (for a maintainer's review):
 

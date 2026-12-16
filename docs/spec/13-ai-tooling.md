@@ -154,22 +154,25 @@ kavach check --format json
 | A list whose items have no order sorted, or asked for its `min` or `max` | `operators` | `[{"a": 1}].sort()` (1.8) |
 | Two values that hold a function compared | `operators` | `button_a == button_b` (1.8) |
 | A pattern that may not match in `const`, `let`, `for` or `if let`; a record pattern by its type's name inside a list pattern | `wrong-place` | `const Shape.Circle(r) = s` (1.12) |
+| A pattern that takes apart another kind of value than it is given | `type-mismatch` | `for [a] in [1, 2]`, `const (x, y) = 3` (1.12) |
 | `...rest` before another item of a pattern | `syntax` | `const [...rest, last] = xs` (1.12) |
 | A module constant read by one written above it, or by itself | `unknown-name` | `const a = b + 1` above `const b = 2` (1.13) |
 | A module constant that holds a stream, or a value with one in it | `wrong-place` | `const names: Stream<String> = ["Anna"]` (1.13) |
 | A variable set twice in one tuple assignment | `duplicate` | `(a, a) = (1, 2)` (1.14) |
+| An `if`, `match` or `select` whose value is used, with a branch that gives none: an assignment, or a call that returns nothing | `no-value` | `const n = match k { 1 => 5, _ => total = k }` (4.3) |
 | A `break` or `continue` with no loop around it | `wrong-place` | `xs.map(x => { break })` (4.6) |
 | A label that names no loop around it; a loop's label used again inside it | `unknown-name`; `duplicate` | `break rows` outside `rows:` (4.6) |
 | A label or `on` before a `for` in a list literal | `wrong-place` | `[on cores for x in xs { x }]` (2.2) |
 | A method that changes its value called through `?.` | `wrong-place` | `groups.get("a")?.push(1)` (2.7) |
 | An `extend` whose method the type has already | `duplicate` | `extend String { fn upper(self) … }` (2.5) |
 | A method an `extend` adds in a module this file doesn't use | `no-method` | `"a".shout()` with no `use words` (2.5) |
-| A frozen value changed | `cannot-change` | `limits["cpu"] = 4` (2.20) |
+| A frozen value changed; a fixed-length list given or losing an item | `cannot-change` | `limits["cpu"] = 4` (2.20), `v.push(4.0)` on a `[Float]<len: 3>` (2.2) |
 | A key given to `unfreeze` of a value with none, or left out for a sealed one | `arguments` | `limits.unfreeze(key: k)` (2.20) |
 | `fail` with a value that isn't of the function's error type; a `catch` handler that gives a value of another type | `type-mismatch` | `fail 3` in `fn f() ! AgeError` (5.1) |
 | A count of cores or threads below 1 | `wrong-place` | `on cores(0)` (4.9) |
 | A `Shared`, or a value that holds one, as a module constant | `wrong-place` | `const m = memo.new(f)` (1.13) |
 | An `extend` of a list, dict, set or ring of one written item type | `wrong-place` | `extend [Int] { … }`: write `extend<T> [T]` (2.5) |
+| A `Columns` type with a field it can't hold, or with `Drop`; `Columns` in an `extend` | `type-mismatch`; `wrong-place` | `type Named: Columns` with a `String` field; `extend P: Columns` (2.26) |
 | `deprecated` before anything but a `fn` | `wrong-place` | `deprecated "…"` before a `const` (12.6) |
 | `with X = real` on a capability other than `Ai` and `Env` | `arguments` | `with Window = real` (11.8) |
 | `try` in a function whose error type doesn't hold the call's error | `can-fail` | `try load()` of a `LoadError` in `fn f() ! SaveError` (5.2) |

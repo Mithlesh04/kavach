@@ -49,6 +49,8 @@ To extend a generic type, name its parameters after `extend`, as a generic funct
 
 ```kavach
 // app.kav
+use routes                  // whoever has an `App` has the methods of routes.kav too (below)
+
 pub type App<S> {
     pub state: S
     pub routes: Int = 0
@@ -90,4 +92,5 @@ const ok = {"a": 1, "b": 2}.has_all(["a", "z"])  // false
 - An item type written out, as `extend [Int]`, is an error: the methods are for every list.
 - A method with the name of one the collection already has (`len`, `push`, …) is an error, so `xs.len()` always means the same.
 - Methods are added, never changed or taken away. A name the type already has, from its own body, another `extend` or the language (`upper` of a `String`), is a compile error (`duplicate`, 13.6), wherever the two are written.
-- **A method added in another module is there only where that module is used** ([decision 0284](../../decisions/0284-added-methods-need-their-module.md)), with a `use` of it or of a name in it. Elsewhere the call is a `no-method` error that names the module. When the type's own file uses that module, the method is there wherever the type is, so a library spreads a type's methods over files and its users write nothing more: `app.kav` above says `use routes`. A package's methods come with any `use` of the package.
+- **To call a method another module adds, use that module** ([decision 0284](../../decisions/0284-added-methods-need-their-module.md)). Say `words.kav` adds `shout` to `String`. A file that writes `"hi".shout()` needs `use words`, or a `use` of a name in it. Without it, the call is a `no-method` error that names the module. Any `use` of a package brings the methods of all its modules.
+- **The one exception: the type's own file uses that module.** Then the methods go with the type, and other files need no `use` for them. `app.kav` above says `use routes`, so a file with only `use app` can call `app.App(state: 1).route()`. A library can so spread one type's methods over several files, and its users needn't know.

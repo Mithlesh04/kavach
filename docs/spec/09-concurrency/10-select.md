@@ -44,7 +44,17 @@ fn main() {
 // fire
 ```
 
-**A closed channel.** `take()` on a closed, empty channel can always go on: it gives `Taken.Closed`. An arm whose pattern is `Taken.Item(…)` waits only for values, so once its channel is closed and empty, the `select` leaves the arm out. When every arm is left out, `else` runs; a `select` with no `else` then panics: `every channel of this select is closed`. It panics at once with an `after` too: nothing is left to wait for, and waiting would only hide that (for a maintainer's review). So a loop can take from two channels until both are closed:
+**A closed channel.** What an arm does once its channel is closed and empty depends on how it is written:
+
+| Arm | When its channel is closed and empty |
+|---|---|
+| `Taken.Item(x) = r.take()` | Left out: no value can come any more |
+| `t = r.take()`, or `r.take()` alone | Runs, as `take()` gives `Taken.Closed` at once |
+| `s.put(v)` | Panics, as `put` does (9.4), also when every receiver is gone. A `put` arm is never left out |
+
+When every arm is left out, `else` runs. Without an `else`, the `select` panics: `every channel of this select is closed`. An `after` doesn't change that: no arm can run any more, so waiting for the time would only hide it (for a maintainer's review).
+
+With `else`, a loop can take from two channels until both are closed:
 
 ```kavach
 fn merge(a: Receiver<Int>, b: Receiver<Int>) {
@@ -59,7 +69,7 @@ fn merge(a: Receiver<Int>, b: Receiver<Int>) {
 }
 ```
 
-A `put` arm is never left out: a `put` into a closed channel, or one whose receivers are all gone, panics as `put` does (9.4), and so does a `select` waiting to put when that happens.
+A `select` that is already waiting does the same when a channel closes while it waits.
 
 **A time limit.** `after d` runs when `d` has passed since the `select` started and no other arm could go on first. `d` is any expression that gives a `Duration`: `after limit`, `after (end - now)`. `after 0.ms`, or a duration below 0, tries each arm once and never waits: a `put` that sends only when there is room, as `try_put` does, but for one of several channels.
 

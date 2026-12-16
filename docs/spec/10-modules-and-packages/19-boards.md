@@ -80,7 +80,8 @@ fn main() {
 - A text literal stays in the program's read-only data. A variable given only literals points at them: `const name = "pump"`.
 - A function takes text as a parameter, and reads it where it is.
 - Text may be a field of a record, a union, a tuple or an optional. A variable holding such a value has a room for each text written while running, as large as the `max` of what it is given, and the text is copied in when the variable is given a value. Literals are pointed at, not copied.
-- A function gives text back into a room its caller sets aside, as large as the `max` of its result: `-> String<max: 12>`. Text that is only literals is given back as it is. Any other text's size isn't known when building, so giving it back is an error: `text given back whose size isn't known when building`; give the result a type `String<max: n>`.
+- **A function that makes text says how long it can get:** `-> String<max: 12>`. A board can't ask for memory while it runs, so the caller sets that much room aside before the call, and the function writes its text there. Without a `max`, nobody knows how much room to set aside, so it is an error: `text given back whose size isn't known when building`.
+- **A function that gives back only literals needs no `max`:** they are in the program already, so nothing is written. `fn name(on: Bool) -> String { if on { "on" } else { "off" } }` is allowed. With a `max`, a function may give back either, as `label` below does.
 - `s = "x" + s` works: what `s` had is copied aside first.
 - Text's `len`, `is_empty`, `==`, `!=`, `starts_with`, `ends_with` and `contains` (with a `String` or a `Char`), slices `s[a:b]`, and `for c in s.chars()` work on a board. A slice is the same bytes, read where they are; given to a `String<max: n>` it is copied. Text's other methods are not built yet.
 

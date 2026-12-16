@@ -1,0 +1,16 @@
+// Rule: `catch` groups to the left, so in `a() catch b() catch c` nothing handles `b()`'s error: a handler that can fail has its own `catch`, in parentheses.
+// Spec: 5.3
+// expect compile error
+
+fn primary() -> Int ! Error {
+    fail Error("down")
+}
+
+fn backup() -> Int ! Error {
+    fail Error("down too")
+}
+
+fn main() {
+    print(primary() catch (backup() catch 0))
+    print(primary() catch backup() catch 0)    // error: `backup` can fail
+}

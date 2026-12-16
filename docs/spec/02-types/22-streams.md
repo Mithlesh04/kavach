@@ -66,7 +66,7 @@ fn longest(names: Stream<String>) -> Int {
     names.map(n => n.len()).max() ?? 0
 }
 
-print(longest(["anna", "ravindra"]))        // 8
+print(longest(["anna", "giovanni"]))        // 8
 print(longest(try fs.lines("names.txt")))   // the file is read line by line
 ```
 
@@ -97,15 +97,27 @@ A stream can be held by a variable, a parameter, a function's result and a recor
 
 ## When a read fails
 
-A source that can fail (a file, a network body, JSON text) sends a failed read to the `try` or `catch` written on the call that opened it, or to the `ok` and `err` arms of a `match` on it (4.3), when the stream is read in that same statement: in a `for` header (14.3), or by a chain that ends in a method that reads it. The items before the failure have been worked on.
+Reading a file, a network body or JSON text can fail half way. The items before the failure have been worked on. What happens then depends on where the stream was opened:
+
+| How the stream is opened and read | A failed read is |
+|---|---|
+| In one statement: `try fs.lines(path).count(f)`, or `for line in try fs.lines(path)` | An error, which goes to that `try` or `catch`, or to the `ok` and `err` arms of a `match` on the chain (4.3) |
+| Opened in one statement, kept or given to a function, and read later | A panic |
+
+To handle a failed read, open and read in one statement:
 
 ```kavach
-const errors = try fs.lines("server.log").count(l => l.contains("ERROR"))   // a failed read returns its FsError
+const errors = try fs.lines("server.log").count(l => l.contains("ERROR"))   // a failed read is an FsError here
+
+const lines = try fs.lines("server.log")                // this `try` handles only the opening
+const more = lines.count(l => l.contains("ERROR"))      // a failed read is a panic here
 ```
+
+The reason: a `try` handles what goes wrong while its call runs. In the second form that call has ended before the first line is read.
 
 The steps' functions may fail too (3.3): the stream's error and theirs must then be one type (5.2). A `for` whose header has `try` or `catch` around such a chain works the same way: `for line in try fs.lines(path).map(l => l.trim())`.
 
-A stream kept and read in a later statement, or given to a function, has no such place: a failed read is then a panic, as 14.3 says of a reader kept in a variable. So is a stream opened inside another call of the statement, by a `try` of its own: in `try json.items<Order>(try fs.chunks(path, 65_536)).count(f)`, a failed read of the file is a panic, while broken JSON goes to the outer `try` (for a maintainer's review: the inner `try` has been worked out by the time the file is read).
+**A stream inside another.** `try json.items<Order>(try fs.chunks(path, 65_536)).count(f)` opens two streams, each with a `try` of its own. Broken JSON goes to the first `try`, whose call reads the items. The second `try` handles only the opening of the file: it has ended by the time the file is read, so a failed read of the file is a panic (for a maintainer's review).
 
 **A step kept in a value.** Steps need not be read where they are written: `json.items<Order>(src.map(f))` gives the stream `src.map(f)` to a function, and a function may return one. Its items still go through every step one at a time, when the stream is read.
 
