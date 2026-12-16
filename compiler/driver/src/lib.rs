@@ -389,7 +389,8 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     hidden_names::explain(&mut messages[syntax_errors..], &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {
-        if is_builtin(&s.path) {
+        // A dependency's files are its own package's to count (12.1).
+        if is_builtin(&s.path) || !s.package.is_empty() {
             continue;
         }
         let end = f.start + s.text.len() as u32;

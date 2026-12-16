@@ -56,7 +56,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         }
     }
     let sources = test_source::own_sources(c);
-    let options = c.config.options_for(Path::new(&c.files[0].path));
+    let options = c.config.options();
     let todo = |o: &[Option<NativeOutcome>]| -> Vec<usize> {
         (0..tests.len()).filter(|i| o[*i].is_none()).collect()
     };

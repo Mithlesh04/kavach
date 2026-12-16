@@ -79,8 +79,9 @@ pub(crate) fn check(
         return out;
     }
     let lines = text.lines().count();
-    if lines > limits.file_lines && !generated(text) {
-        let at = start + line_start(text, limits.file_lines + 1);
+    let most = limits.lines_of(path);
+    if lines > most && !generated(text) {
+        let at = start + line_start(text, most + 1);
         let name = std::path::Path::new(path)
             .file_name()
             .map_or(path.into(), |n| n.to_string_lossy().to_string());
@@ -91,9 +92,9 @@ pub(crate) fn check(
             },
             code: Code::TooLong.as_str(),
             text: format!(
-                "{name} has {lines} lines (limit {}){}",
-                limits.file_lines,
-                split_hint(items, src, start, &name, lines - limits.file_lines)
+                "{name} has {lines} lines (limit {most}){}{}",
+                split_hint(items, src, start, &name, lines - most),
+                limits.how_to_allow(path, lines)
             ),
             span: Span::new(at as usize, at as usize),
         });

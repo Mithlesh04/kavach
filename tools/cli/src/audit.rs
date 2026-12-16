@@ -11,7 +11,6 @@
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::{Expr, ExprKind, ItemKind, Span};
 use kavach_driver::Compiled;
-use std::path::Path;
 use std::process::ExitCode;
 
 /// `kavach audit [--fail-on-unsafe] <file>`: with the flag, exit code 1
@@ -68,7 +67,7 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
     }
     // Each dependency allowed `unsafe`, at any depth, said plainly: its
     // `can` is no limit (spec 10.12).
-    let mut anything = c.config.options_for(Path::new(&c.path)).unsafe_packages;
+    let mut anything = c.config.options().unsafe_packages;
     anything.sort();
     let any_unsafe = !lines.is_empty() || !anything.is_empty();
     if anything.is_empty() || !lines.is_empty() {
@@ -156,7 +155,7 @@ fn default_capabilities(c: &Compiled) {
         }
     }
     packages[1..].sort();
-    let defaults = c.config.options_for(Path::new(&c.path)).defaults;
+    let defaults = c.config.options().defaults;
     // An agent's handlers get no defaults: they use what its `can` lists.
     let agents: Vec<Span> = (c.file.items.iter())
         .filter(|item| matches!(item.kind, ItemKind::Agent(_)))

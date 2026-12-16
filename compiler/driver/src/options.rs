@@ -6,10 +6,9 @@
 //! passed on to the checker.
 
 use crate::Config;
-use std::path::Path;
 
 /// What the compiler is told about a file, usually from `kavach.toml`
-/// (see [`Config::options_for`]).
+/// (see [`Config::options`]).
 ///
 /// The default is what a file in no project gets.
 #[derive(Clone, Debug)]
@@ -59,23 +58,14 @@ impl Options {
 }
 
 impl Config {
-    /// The compiler options for `file`, with its own line limit if
-    /// `[limits.files]` gives it one.
-    pub fn options_for(&self, file: &Path) -> Options {
+    /// The compiler options of the programs of this project, or of a file
+    /// in no project.
+    pub fn options(&self) -> Options {
         let log_otlp = self.log.otlp.is_some();
-        let mut limits = match &self.root {
+        let limits = match &self.root {
             Some(_) => self.limits.clone(),
             None => crate::Limits::of_no_project(),
         };
-        if let Some(root) = &self.root {
-            let full = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
-            if let Ok(rel) = full.strip_prefix(root) {
-                let rel = rel.to_string_lossy().replace('\\', "/");
-                if let Some(n) = self.limits.files.get(&rel) {
-                    limits.file_lines = *n;
-                }
-            }
-        }
         let packages: Vec<crate::deps::Package> = self
             .root
             .as_deref()

@@ -143,7 +143,7 @@ fn check_program(path: &Path) -> Vec<String> {
         return Vec::new();
     }
     // With the project's own settings (`[capabilities]`, `unsafe`).
-    let options = Config::for_file(path).unwrap().options_for(path);
+    let options = Config::for_file(path).unwrap().options();
     let c = compile_sources(sources.clone(), options);
     let errors: Vec<(&str, usize, String)> = c
         .messages

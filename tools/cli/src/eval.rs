@@ -6,7 +6,6 @@
 //! value (spec 10.9), in the interpreter, which starts at once (decision
 //! 0014).
 
-use std::path::Path;
 use std::process::ExitCode;
 
 /// `expression` as the program `fn main() { print(<expression>) }`, with
@@ -14,7 +13,7 @@ use std::process::ExitCode;
 pub(crate) fn eval(expression: &str) -> ExitCode {
     let src = format!("fn main() {{\n    print({expression})\n}}\n");
     let options = match kavach_driver::Config::parse("") {
-        Ok(config) => config.options_for(Path::new("eval.kav")),
+        Ok(config) => config.options(),
         Err(e) => return crate::fail(&e),
     };
     let sources = vec![kavach_driver::Source::single("eval.kav", &src)];

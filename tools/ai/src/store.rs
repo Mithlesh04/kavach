@@ -29,7 +29,7 @@ pub enum NoIndex {
 pub fn index_for(entry: &str) -> Result<Index, NoIndex> {
     let path = Path::new(entry);
     let config = Config::for_file(path).map_err(NoIndex::Failed)?;
-    let options = config.options_for(path);
+    let options = config.options();
     let (Some(sources), Some(root)) = (project_sources(path), config.root) else {
         let src = std::fs::read_to_string(path)
             .map_err(|e| NoIndex::Failed(format!("can't read {entry}: {e}")))?;

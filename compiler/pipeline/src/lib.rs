@@ -28,7 +28,7 @@ use std::path::Path;
 /// (spec 10.4), or the defaults without one. An error is a `kavach.toml`
 /// that can't be read.
 pub fn options(path: &Path) -> Result<Options, String> {
-    Ok(Config::for_file(path)?.options_for(path))
+    Ok(Config::for_file(path)?.options())
 }
 
 /// `path` checked as `kavach check` checks it, as a library when
