@@ -13,6 +13,10 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[package]` | `edition` | text, such as `"2026"` | `""` | 10.8 |
 | `[package]` | `description` | text | `""` | 10.17: the program's description, which Windows and a Linux menu show |
 | `[package]` | `unsafe` | `true`, `false` | `false` | 6.4 |
+| `[layout]` | `source` | a folder's path; `"."` for the folder `kavach.toml` is in | `"src"` | 10.3: where the program's modules are |
+| `[layout]` | `main` | a `.kav` file's path in the source folder | `"main.kav"` | 10.3: the entry file |
+| `[layout]` | `lib` | a `.kav` file's path in the source folder | `"lib.kav"` | 10.3: a library's root |
+| `[layout]` | `tests` | a folder's path | `"tests"` | 10.3: stories, and `found/` (11.4) |
 | `[capabilities]` | `default` | a list of capability names | `["Console"]` | 8.1: what every function in the package may use without writing `uses`; `[]` makes every effect explicit |
 | `[build]` | `version_flag` | `true`, `false` | `false` | 10.5: the program answers `--version` itself |
 | `[build]` | `icon` | a PNG file's path, relative to `kavach.toml` | none | 10.5: the Windows executable's icon; 10.17: a bundle's icon |
@@ -33,8 +37,8 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
 | `[limits]` | `level` | `"error"`, `"warn"`, `"off"` | `"error"` | 12.1 |
-| `[limits]` | `include` | a list of file patterns | `["**/*.kav"]` | 12.1; *not built yet*: accepted, not read |
-| `[limits]` | `exclude` | a list of file patterns | `[]` | 12.1; *not built yet*: accepted, not read |
+| `[limits]` | `include` | a list of file patterns | `["**/*.kav"]` | 12.1: the files counted |
+| `[limits]` | `exclude` | a list of file patterns | `[]` | 12.1: the files left out |
 | `[limits.files]` | a file's path | a whole number: that file's own limit | none | 12.1 |
 | `[run]` | `cores` | a whole number, 1 or more | all the machine gives the program | 4.9: the most cores the program uses; `KAVACH_CORES` wins |
 | `[run]` | `threads` | a whole number, 1 or more | `256` | 4.9: the most `on threads` rounds running at once in the whole program |

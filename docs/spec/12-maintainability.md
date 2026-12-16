@@ -15,7 +15,9 @@ fn_lines = 80             # default; lines in one function body
 level = "error"           # "error" | "warn" | "off": for files
 ```
 
+- **These are defaults.** How long a file may be isn't part of the language, so a project sets its own numbers, or turns the limits off ([decision 0305](../decisions/0305-a-project-sets-its-own-layout.md)).
 - **File limit:** a `.kav` file longer than `file_lines` is a compile error (or a warning with `level = "warn"`).
+- **A file in no project** (no `kavach.toml` above it, 10.9) has the same limits, but there a long file is a **warning**: nothing could allow it, and `kavach run long.kav` should run. `kavach build --release` stops on it, as on any warning (12.7).
 - **Function limit:** a function whose body is longer than `fn_lines` is a **warning** on its `fn` line. The body is counted from the line of its `{` to the line of its closing `}`, so signature lines before the `{` (`require`, `ensure`, `example`) don't count. It is a warning whatever `level` says, as long functions are sometimes clearer than split ones, so the developer decides; only `level = "off"` turns it off, with the file limit.
 
   ```kavach
@@ -34,15 +36,17 @@ The error is at the first line past the limit, line 501 by default, in a workspa
 error: billing.kav has 612 lines (limit 500)
   The file has 3 separate parts. Suggested split:
     type Invoice + 6 methods (lines 12–241)  →  billing/invoice.kav
-    fn tax_for(...) + helpers (lines 250–398) →  billing/tax.kav
-  The language server can do this: "Move to new file".
+    fn tax_for (lines 250–398)  →  billing/tax_for.kav
+  To allow longer files in the whole project, in kavach.toml: `file_lines = 700` under `[limits]`
+  To allow only this one: `"src/billing.kav" = 700` under `[limits.files]`
+   --> src/billing.kav:501:1
 ```
 
-### Other files
+For a file in no project, the last two lines are one: `To allow it, put a kavach.toml beside it with file_lines = 700 under [limits]`.
 
-*Not built yet:* `include` and `exclude` are accepted but not read (10.11); today the limit covers the program's `.kav` files.
+### Which files are counted
 
-Developers can apply the same limit to any text file in the project, such as docs or config:
+`include` and `exclude` say which files are counted. The same limit can so cover any text file in the project, such as docs or config:
 
 ```toml
 [limits]
@@ -51,14 +55,21 @@ include = ["**/*.kav", "docs/**/*.md"]    # default: ["**/*.kav"]
 exclude = ["src/generated/**"]
 ```
 
+- A pattern is a path from the folder `kavach.toml` is in, written with `/`. `*` stands for any text in one name, and `**` for any number of folders, also none.
+- A file is counted when a pattern of `include` matches it and none of `exclude` does. `include` replaces the default: one without a pattern for `.kav` files counts none of them.
+- **A `.kav` file** is counted when it is part of the program being checked, as without `include`. One left out has no limit at all, so its long functions get no warning either.
+- **Any other file** is counted by every command that checks the program, and its error looks the same: `docs/guide.md:501:1`. A file that isn't text is left out, and so are `.git/`, `.kavach/`, `kavach_modules/` and folders with a `kavach.toml` of their own.
+
 ### Exceptions
 
-An exception for one file is written in `kavach.toml`, not in the file itself, so all exceptions are in one place and visible in review:
+A longer (or shorter) limit for one file is written in `kavach.toml`, not in the file itself, so all exceptions are in one place and visible in review:
 
 ```toml
 [limits.files]
 "src/tables/unicode.kav" = 3_000     # large data table
 ```
+
+It holds for that file only, whichever file of the program is being run or checked.
 
 `kavach audit` lists every exception.
 
