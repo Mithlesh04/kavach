@@ -34,6 +34,7 @@ macro_rules! print {
 mod case;
 mod check;
 mod compare;
+mod covering;
 mod find;
 mod gaps;
 mod index;

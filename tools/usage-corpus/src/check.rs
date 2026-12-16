@@ -175,7 +175,13 @@ fn table_problems(text: &str, name: &str) -> Vec<String> {
         let axes = table.get("axes").and_then(Value::as_table);
         for (axis, values) in axes.into_iter().flatten() {
             names.insert(axis.clone());
-            if values.as_table().is_some() {
+            if let Some((_, count)) = super::matrix::range(values) {
+                if count == 0 {
+                    out.push(format!(
+                        "the axis `{axis}`: range = [first, end] takes two whole numbers, the end after the first"
+                    ));
+                }
+            } else if values.as_table().is_some() {
                 names.extend(VALUE_FIELDS.iter().map(|f| format!("{axis}.{f}")));
             }
             let fields = values
@@ -305,6 +311,15 @@ mod tests {
                  [axes]\nbind = [\"let\"]\nelem = { from = \"values\" }\n\
                  fill = [{ name = \"one\", code = \"[1]\" }]\n[run]\ncores = [1]",
                 vec!["puts in what is no column or axis: type"],
+            ),
+            (
+                "shapes-seeds.matrix.toml",
+                "category = \"shapes\"\ntemplate = '''{seed} {cut} {seed.type}'''\n\
+                 [axes]\nseed = { range = [0, 1000] }\ncut = { range = [5, 5] }",
+                vec![
+                    "the axis `cut`: range = [first, end] takes two whole numbers, the end after the first",
+                    "puts in what is no column or axis: seed.type",
+                ],
             ),
             (
                 "ops.cases.toml",

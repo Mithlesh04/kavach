@@ -17,7 +17,8 @@ Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kav
 | `src/map.rs` | `map`: every case by spec section, as JSON for the docs site |
 | `src/run.rs` | `run`: picking the cases, running them in parallel, `run.json` and `report.txt` |
 | `src/runcase.rs` | A case read in full for running: every header and block, its `expect` lines and marked codes |
-| `src/matrix.rs` | A matrix's combinations: the covering array (in-parameter-order) and one per bad value |
+| `src/matrix.rs` | A matrix's combinations, each made when asked for: the ones its strength gives, one per bad value, and each of them once per number of a `range` axis |
+| `src/covering.rs` | The covering array of a strength (in-parameter-order) |
 | `src/known.rs` | `Known-bug:` marks: plain (every engine) or `native:` / `interp:` (that engine's stages only), and what the stages come to under one |
 | `src/stages.rs` | One case through its stages (`check`, `run`, `build`, `release`, `fmt`, `fix`, `test`) or its `Command:` lines |
 | `src/compare.rs` | What the stages compare: output, exit, panic, stderr, error and warning codes, a `Fix:` |

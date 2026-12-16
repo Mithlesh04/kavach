@@ -6,11 +6,13 @@
 //! covering array its `strength` asks for, made by a fixed algorithm
 //! (in-parameter-order), so the same file always gives the same
 //! combinations; then one combination per bad value, with good values on
-//! every other axis. Each combination becomes a table row for
+//! every other axis. A `range` axis makes each of them once per number.
+//! Each combination becomes a table row for
 //! `show::expand`, so a combination is read and run as a row is.
 
 use super::case::{self, Row};
-use std::collections::{BTreeMap, BTreeSet};
+use super::covering::covering;
+use std::collections::BTreeMap;
 use toml::{Table, Value};
 
 /// One value of an axis: its name for the ID, and its fields.
@@ -24,51 +26,174 @@ struct AxisValue {
     own: bool,
 }
 
-/// A matrix's combinations: each a row, and the table it is expanded with
-/// (a bad value's `expect_` keys in place of the matrix's).
-pub(super) fn combinations(text: &str, matrix: &Table, values: &[Table]) -> Vec<(Table, Row)> {
-    let empty = Table::new();
-    let axes_table = matrix
-        .get("axes")
-        .and_then(Value::as_table)
-        .unwrap_or(&empty);
-    let axes: Vec<(String, Vec<AxisValue>)> = axis_order(text, axes_table)
-        .into_iter()
-        .map(|name| {
-            let found = axis_values(&name, &axes_table[&name], values);
-            (name, found)
-        })
+impl AxisValue {
+    /// A value that is one word, and no fields.
+    fn word(axis: &str, word: String, own: bool) -> AxisValue {
+        AxisValue {
+            vars: BTreeMap::from([(axis.to_string(), word.clone())]),
+            name: word,
+            bad: Table::new(),
+            own,
+        }
+    }
+}
+
+/// One axis: the values the file gives, or a `range` of whole numbers.
+struct Axis {
+    name: String,
+    values: Vec<AxisValue>,
+    range: Option<(i64, usize)>,
+}
+
+/// A matrix's combinations, each made when it is asked for, so a matrix
+/// of a million holds no more than its axes.
+pub(super) struct Combos {
+    matrix: Table,
+    axes: Vec<Axis>,
+    /// The combinations of the axes that are no range, each axis's value
+    /// by its number; a range axis's place holds 0.
+    picks: Vec<Vec<usize>>,
+}
+
+impl Combos {
+    pub(super) fn read(text: &str, matrix: &Table, values: &[Table]) -> Combos {
+        let empty = Table::new();
+        let axes_table = matrix
+            .get("axes")
+            .and_then(Value::as_table)
+            .unwrap_or(&empty);
+        let axes: Vec<Axis> = axis_order(text, axes_table)
+            .into_iter()
+            .map(|name| {
+                let range = range(&axes_table[&name]);
+                let values = match range {
+                    Some(_) => Vec::new(),
+                    None => axis_values(&name, &axes_table[&name], values),
+                };
+                Axis {
+                    name,
+                    values,
+                    range,
+                }
+            })
+            .collect();
+        let strength = match matrix.get("strength").and_then(Value::as_str) {
+            Some("each") => 1,
+            Some("3-wise") => 3,
+            Some("full") => usize::MAX,
+            _ => 2,
+        };
+        Combos {
+            matrix: matrix.clone(),
+            picks: picks(&axes, strength),
+            axes,
+        }
+    }
+
+    /// The sizes of the range axes, in order, each at most `seeds`.
+    fn ranges(&self, seeds: usize) -> Vec<usize> {
+        let sizes = self.axes.iter().filter_map(|a| a.range);
+        sizes.map(|(_, size)| size.min(seeds)).collect()
+    }
+
+    /// How many combinations there are with at most `seeds` numbers of
+    /// each range axis.
+    pub(super) fn len(&self, seeds: usize) -> usize {
+        self.picks.len() * self.each(seeds)
+    }
+
+    /// How many times each combination of the other axes is made: a
+    /// `range` axis is made in full whatever the strength.
+    pub(super) fn each(&self, seeds: usize) -> usize {
+        (self.ranges(seeds).iter()).fold(1, |n, &size| n.saturating_mul(size))
+    }
+
+    /// The number, in the whole matrix, of the `n`th combination of those
+    /// with at most `seeds` numbers of each range axis.
+    pub(super) fn at(&self, mut n: usize, seeds: usize) -> usize {
+        let (kept, whole) = (self.ranges(seeds), self.ranges(usize::MAX));
+        let (mut number, mut step) = (0, 1);
+        for (kept, whole) in kept.iter().zip(&whole).rev() {
+            number += n % kept * step;
+            n /= kept;
+            step *= whole;
+        }
+        n * step + number
+    }
+
+    /// The `n`th combination of the whole matrix: a row, and the table it
+    /// is expanded with (a bad value's `expect_` keys in place of the
+    /// matrix's).
+    pub(super) fn get(&self, n: usize) -> (Table, Row) {
+        let each = self.each(usize::MAX).max(1);
+        let (pick, mut left) = (&self.picks[n / each], n % each);
+        let mut numbers = BTreeMap::new();
+        for (a, axis) in self.axes.iter().enumerate().rev() {
+            if let Some((first, size)) = axis.range {
+                let number = first + i64::try_from(left % size).unwrap_or(0);
+                left /= size;
+                numbers.insert(a, AxisValue::word(&axis.name, number.to_string(), false));
+            }
+        }
+        let chosen: Vec<(&str, &AxisValue)> = (self.axes.iter().enumerate())
+            .map(|(a, axis)| {
+                let value = numbers.get(&a).unwrap_or_else(|| &axis.values[pick[a]]);
+                (axis.name.as_str(), value)
+            })
+            .collect();
+        combination(&self.matrix, &chosen)
+    }
+}
+
+/// `{ range = [0, 1000] }`: the first number, and how many there are up
+/// to the last, which is left out.
+pub(super) fn range(axis: &Value) -> Option<(i64, usize)> {
+    let range = axis.as_table()?.get("range")?;
+    let ends: Vec<i64> = (range.as_array().into_iter().flatten())
+        .filter_map(Value::as_integer)
         .collect();
+    match ends[..] {
+        [first, end] => Some((first, usize::try_from(end.checked_sub(first)?).unwrap_or(0))),
+        _ => Some((0, 0)),
+    }
+}
+
+/// The combinations `strength` asks for of the axes that are no range,
+/// then one per bad value.
+fn picks(axes: &[Axis], strength: usize) -> Vec<Vec<usize>> {
     let good: Vec<Vec<usize>> = (axes.iter())
-        .map(|(_, vals)| {
-            let good: Vec<usize> = (0..vals.len())
-                .filter(|&i| vals[i].bad.is_empty())
+        .map(|axis| {
+            let good: Vec<usize> = (0..axis.values.len())
+                .filter(|&i| axis.values[i].bad.is_empty())
                 .collect();
             if good.is_empty() {
-                (0..vals.len()).collect()
+                (0..axis.values.len()).collect()
             } else {
                 good
             }
         })
         .collect();
-    let strength = match matrix.get("strength").and_then(Value::as_str) {
-        Some("each") => 1,
-        Some("3-wise") => 3,
-        Some("full") => usize::MAX,
-        _ => 2,
-    };
-    let sizes: Vec<usize> = good.iter().map(Vec::len).collect();
+    let plain: Vec<usize> = (0..axes.len())
+        .filter(|&a| axes[a].range.is_none())
+        .collect();
+    let sizes: Vec<usize> = plain.iter().map(|&a| good[a].len()).collect();
     let mut picks: Vec<Vec<usize>> = covering(&sizes, strength)
         .into_iter()
-        .map(|row| row.iter().enumerate().map(|(a, &v)| good[a][v]).collect())
+        .map(|row| {
+            let mut pick = vec![0; axes.len()];
+            for (&a, &v) in plain.iter().zip(&row) {
+                pick[a] = good[a][v];
+            }
+            pick
+        })
         .collect();
     // One combination per bad value, the first one's good values elsewhere.
     let first: Vec<usize> = good
         .iter()
         .map(|g| g.first().copied().unwrap_or(0))
         .collect();
-    for (a, (_, vals)) in axes.iter().enumerate() {
-        for (v, value) in vals.iter().enumerate() {
+    for (a, axis) in axes.iter().enumerate() {
+        for (v, value) in axis.values.iter().enumerate() {
             if !value.bad.is_empty() && !good[a].contains(&v) {
                 let mut pick = first.clone();
                 pick[a] = v;
@@ -77,9 +202,6 @@ pub(super) fn combinations(text: &str, matrix: &Table, values: &[Table]) -> Vec<
         }
     }
     picks
-        .into_iter()
-        .map(|pick| combination(matrix, &axes, &pick))
-        .collect()
 }
 
 /// The most fields that may use one another in a row: a field that uses
@@ -87,17 +209,15 @@ pub(super) fn combinations(text: &str, matrix: &Table, values: &[Table]) -> Vec<
 const MAX_CHAIN: usize = 8;
 
 /// The table and row of one combination.
-fn combination(matrix: &Table, axes: &[(String, Vec<AxisValue>)], pick: &[usize]) -> (Table, Row) {
-    let chosen: Vec<&AxisValue> = (axes.iter().zip(pick))
-        .map(|((_, vals), &v)| &vals[v])
-        .collect();
-    let raw: BTreeMap<String, String> = chosen.iter().flat_map(|v| v.vars.clone()).collect();
+fn combination(matrix: &Table, chosen: &[(&str, &AxisValue)]) -> (Table, Row) {
+    let values: Vec<&AxisValue> = chosen.iter().map(|(_, v)| *v).collect();
+    let raw: BTreeMap<String, String> = values.iter().flat_map(|v| v.vars.clone()).collect();
     // A field may use another axis's field, which may use a third's: each
     // pass fills the fields as written with what the last pass gave.
     let mut vars = raw;
     for _ in 0..MAX_CHAIN {
         let last = vars.clone();
-        for value in chosen.iter().filter(|v| v.own) {
+        for value in values.iter().filter(|v| v.own) {
             for (key, text) in &value.vars {
                 vars.insert(key.clone(), case::fill(text, &last));
             }
@@ -106,17 +226,17 @@ fn combination(matrix: &Table, axes: &[(String, Vec<AxisValue>)], pick: &[usize]
             break;
         }
     }
-    let id = (axes.iter().zip(&chosen))
-        .map(|((axis, _), v)| format!("{axis}={}", case::id_part(&v.name)))
+    let id = (chosen.iter())
+        .map(|(axis, v)| format!("{axis}={}", case::id_part(&v.name)))
         .collect::<Vec<_>>()
         .join(",");
     let mut table = matrix.clone();
-    for value in &chosen {
+    for value in &values {
         if value.bad.keys().any(|k| k.starts_with("expect_")) {
             table.retain(|k, _| !k.starts_with("expect_"));
         }
     }
-    for value in &chosen {
+    for value in &values {
         for (key, item) in &value.bad {
             table.insert(key.clone(), item.clone());
         }
@@ -213,120 +333,7 @@ fn axis_values(axis: &str, value: &Value, values: &[Table]) -> Vec<AxisValue> {
                     own: true,
                 }
             }
-            None => {
-                let word = case::text(item);
-                AxisValue {
-                    vars: BTreeMap::from([(axis.to_string(), word.clone())]),
-                    name: word,
-                    bad: Table::new(),
-                    own: true,
-                }
-            }
-        })
-        .collect()
-}
-
-/// Rows of value indexes in which every `t` values of every `t` axes
-/// appear together at least once: in-parameter-order (IPOG). Axes are
-/// added one at a time; each row takes the value that covers the most
-/// tuples not yet covered, and rows are added for the tuples left.
-pub(super) fn covering(sizes: &[usize], t: usize) -> Vec<Vec<usize>> {
-    if sizes.contains(&0) {
-        return Vec::new();
-    }
-    if t == 1 {
-        let n = sizes.iter().copied().max().unwrap_or(1);
-        return (0..n)
-            .map(|i| sizes.iter().map(|&s| i % s).collect())
-            .collect();
-    }
-    let t = t.min(sizes.len());
-    let mut rows: Vec<Vec<Option<usize>>> = product(&sizes[..t])
-        .into_iter()
-        .map(|r| r.into_iter().map(Some).collect())
-        .collect();
-    for k in t..sizes.len() {
-        let mut left: BTreeSet<(Vec<usize>, Vec<usize>)> = BTreeSet::new();
-        for axes in subsets(k, t - 1) {
-            let fixed: Vec<usize> = axes.iter().map(|&a| sizes[a]).collect();
-            for mut vals in product(&fixed) {
-                for v in 0..sizes[k] {
-                    let mut all = axes.clone();
-                    all.push(k);
-                    vals.push(v);
-                    left.insert((all, vals.clone()));
-                    vals.pop();
-                }
-            }
-        }
-        let covers = |row: &[Option<usize>], (axes, vals): &(Vec<usize>, Vec<usize>)| {
-            axes.iter().zip(vals).all(|(&a, &v)| row[a] == Some(v))
-        };
-        for row in rows.iter_mut() {
-            let mut best = (0, 0);
-            for v in 0..sizes[k] {
-                row.push(Some(v));
-                let n = left.iter().filter(|tuple| covers(row, tuple)).count();
-                row.pop();
-                if n > best.1 {
-                    best = (v, n);
-                }
-            }
-            row.push(Some(best.0));
-            left.retain(|tuple| !covers(row, tuple));
-        }
-        for (axes, vals) in left {
-            let fits = |row: &Vec<Option<usize>>| {
-                axes.iter()
-                    .zip(&vals)
-                    .all(|(&a, &v)| row[a].is_none_or(|have| have == v))
-            };
-            let at = match rows.iter().position(fits) {
-                Some(at) => at,
-                None => {
-                    rows.push(vec![None; k + 1]);
-                    rows.len() - 1
-                }
-            };
-            for (&a, &v) in axes.iter().zip(&vals) {
-                rows[at][a] = Some(v);
-            }
-        }
-    }
-    rows.into_iter()
-        .map(|r| r.into_iter().map(|v| v.unwrap_or(0)).collect())
-        .collect()
-}
-
-/// Every combination of values of axes with these sizes, in order.
-fn product(sizes: &[usize]) -> Vec<Vec<usize>> {
-    let mut out = vec![Vec::new()];
-    for &size in sizes {
-        out = out
-            .into_iter()
-            .flat_map(|r| {
-                (0..size).map(move |v| {
-                    let mut r = r.clone();
-                    r.push(v);
-                    r
-                })
-            })
-            .collect();
-    }
-    out
-}
-
-/// Every set of `n` axes out of the first `k`, in order.
-fn subsets(k: usize, n: usize) -> Vec<Vec<usize>> {
-    if n == 0 {
-        return vec![Vec::new()];
-    }
-    (0..k)
-        .flat_map(|last| {
-            subsets(last, n - 1).into_iter().map(move |mut s| {
-                s.push(last);
-                s
-            })
+            None => AxisValue::word(axis, case::text(item), true),
         })
         .collect()
 }
@@ -334,39 +341,6 @@ fn subsets(k: usize, n: usize) -> Vec<Vec<usize>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Whether every `t` values of every `t` axes meet in some row.
-    fn covers_all(rows: &[Vec<usize>], sizes: &[usize], t: usize) -> bool {
-        subsets(sizes.len(), t).iter().all(|axes| {
-            let fixed: Vec<usize> = axes.iter().map(|&a| sizes[a]).collect();
-            product(&fixed).iter().all(|vals| {
-                rows.iter()
-                    .any(|r| axes.iter().zip(vals).all(|(&a, &v)| r[a] == v))
-            })
-        })
-    }
-
-    #[test]
-    fn every_strength_covers_what_it_promises() {
-        for sizes in [
-            vec![2, 3],
-            vec![3, 3, 3],
-            vec![2, 4, 3, 2],
-            vec![5, 1, 2, 3, 2],
-        ] {
-            for t in 1..=3.min(sizes.len()) {
-                let rows = covering(&sizes, t);
-                assert!(covers_all(&rows, &sizes, t), "{sizes:?} t={t}");
-                assert_eq!(rows, covering(&sizes, t), "the same every time");
-            }
-            let full = covering(&sizes, usize::MAX);
-            assert_eq!(full.len(), sizes.iter().product::<usize>());
-        }
-        assert!(
-            covering(&[3, 3, 3, 3], 2).len() < 27,
-            "pairwise is smaller than full"
-        );
-    }
 
     #[test]
     fn bad_values_get_one_combination_each() {
@@ -380,7 +354,8 @@ fill = [
 bind = ["let", "const"]
 "#;
         let matrix = case::parse(text).unwrap();
-        let found = combinations(text, &matrix, &[]);
+        let combos = Combos::read(text, &matrix, &[]);
+        let found: Vec<(Table, Row)> = (0..combos.len(1)).map(|n| combos.get(n)).collect();
         let ids: Vec<&str> = found.iter().map(|(_, r)| r.id.as_str()).collect();
         assert_eq!(
             ids,
@@ -395,6 +370,52 @@ bind = ["let", "const"]
         assert!(!found[2].0.contains_key("expect_output"));
     }
 
+    #[test]
+    fn a_range_is_made_in_full_and_named_in_the_id() {
+        let text = r#"template = "{shape} {seed}"
+strength = "each"
+[axes]
+shape = ["box", "ball", { name = "none", code = "x", expect_panic = "" }]
+seed = { range = [5, 1005] }
+size = ["1", "2"]
+"#;
+        let matrix = case::parse(text).unwrap();
+        let combos = Combos::read(text, &matrix, &[]);
+        // Two combinations and one bad value, each a thousand times.
+        assert_eq!(combos.len(usize::MAX), 3000);
+        let id = |n: usize| combos.get(n).1.id;
+        assert_eq!(id(0), "shape=box,seed=5,size=1");
+        assert_eq!(id(999), "shape=box,seed=1004,size=1");
+        assert_eq!(id(1000), "shape=ball,seed=5,size=2");
+        assert_eq!(combos.get(1234).1.vars["seed"], "239");
+        assert!(combos.get(2001).0.contains_key("expect_panic"));
+        // The first 10 seeds of each keep their numbers in the whole.
+        assert_eq!(combos.len(10), 30);
+        assert_eq!(combos.at(9, 10), 9);
+        assert_eq!(combos.at(10, 10), 1000);
+        assert_eq!(id(combos.at(29, 10)), "shape=none,seed=14,size=1");
+        let ids: std::collections::BTreeSet<String> = (0..3000).map(id).collect();
+        assert_eq!(ids.len(), 3000);
+    }
+
+    #[test]
+    fn two_ranges_meet_in_full() {
+        let text = "[axes]\na = { range = [0, 3] }\nb = { range = [0, 4] }\n";
+        let combos = Combos::read(text, &case::parse(text).unwrap(), &[]);
+        assert_eq!(combos.len(usize::MAX), 12);
+        assert_eq!(combos.get(11).1.id, "a=2,b=3");
+        let kept: Vec<String> = (0..combos.len(2))
+            .map(|n| combos.get(combos.at(n, 2)).1.id)
+            .collect();
+        assert_eq!(kept, ["a=0,b=0", "a=0,b=1", "a=1,b=0", "a=1,b=1"]);
+        // A range that ends before it starts has no numbers.
+        let text = "[axes]\na = { range = [3, 0] }\n";
+        assert_eq!(
+            Combos::read(text, &case::parse(text).unwrap(), &[]).len(9),
+            0
+        );
+    }
+
     /// `{place.code}` uses `{op.code}`, which uses `{ty.sample}`; doubled
     /// braces become one at any depth.
     #[test]
@@ -405,7 +426,7 @@ ty = [{ name = "int", sample = "7" }]
 op = [{ name = "same", code = "`{{x}}` == {ty.sample}" }]
 place = [{ name = "if", code = "if {op.code} { {{y}} }" }]"#;
         let table: Table = text.parse().unwrap();
-        let (_, row) = &combinations(text, &table, &[])[0];
+        let (_, row) = Combos::read(text, &table, &[]).get(0);
         assert_eq!(row.vars["place.code"], "if `{x}` == 7 { {y} }");
     }
 }

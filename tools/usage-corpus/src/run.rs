@@ -231,7 +231,9 @@ fn all(root: &Path) -> Vec<RunCase> {
             .and_then(|r| r.get("repeat"))
             .and_then(Value::as_integer)
             .unwrap_or(1);
-        for (t, row) in super::matrix::combinations(&text, &table, &values) {
+        let combos = super::matrix::Combos::read(&text, &table, &values);
+        for n in 0..combos.len(usize::MAX) {
+            let (t, row) = combos.get(n);
             let program = super::show::expand(&t, &row);
             let mut c = runcase::parse(&format!("{id}#{}", row.id), &file, &program, true);
             c.cores = cores.clone();

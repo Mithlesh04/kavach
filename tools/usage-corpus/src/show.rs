@@ -31,6 +31,9 @@ const HEADERS: [(&str, &str); 12] = [
     ("only", "Only"),
 ];
 
+/// How many IDs the answer to a wrong one lists.
+const MOST_IDS: usize = 200;
+
 pub(super) fn show(root: &Path, id: &str) -> ExitCode {
     let id = id.replace('\\', "/");
     let id = id.strip_prefix("tests/usage/").unwrap_or(&id);
@@ -60,16 +63,22 @@ pub(super) fn show(root: &Path, id: &str) -> ExitCode {
             let Ok(matrix) = case::parse(&text) else {
                 return fail(&format!("{base}.matrix.toml can't be read"));
             };
-            let found = super::matrix::combinations(&text, &matrix, &case::values(root));
-            match found.iter().find(|(_, row)| row.id == wanted) {
+            let combos = super::matrix::Combos::read(&text, &matrix, &case::values(root));
+            let count = combos.len(usize::MAX);
+            match (0..count)
+                .map(|n| combos.get(n))
+                .find(|(_, row)| row.id == wanted)
+            {
                 Some((table, row)) => {
-                    print!("{}", expand(table, row));
+                    print!("{}", expand(&table, &row));
                     ExitCode::SUCCESS
                 }
                 None => {
-                    let ids: Vec<&str> = found.iter().map(|(_, r)| r.id.as_str()).collect();
+                    let ids = (0..count.min(MOST_IDS)).map(|n| combos.get(n).1.id);
+                    let ids: Vec<String> = ids.collect();
+                    let more = if count > MOST_IDS { " …" } else { "" };
                     fail(&format!(
-                        "no combination `{wanted}` in {base}.matrix.toml; it has: {}",
+                        "no combination `{wanted}` in {base}.matrix.toml; it has {count}: {}{more}",
                         ids.join(" ")
                     ))
                 }
