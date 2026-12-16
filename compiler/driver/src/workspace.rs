@@ -43,11 +43,20 @@ pub fn members(root: &Path) -> Result<Vec<PathBuf>, String> {
         return Ok(Vec::new());
     };
     let mut out: Vec<PathBuf> = Vec::new();
+    // Each names the line of `members`, so a tool reads it as a mistake
+    // in `kavach.toml` (code `settings`, spec 13.6).
+    let wrong = |member: &str, why: &str| {
+        let place = crate::toml_places::place(root, "workspace", "members");
+        format!(
+            "workspace member `{member}` {why} (spec 10.14){}",
+            place.unwrap_or_default()
+        )
+    };
     for pattern in patterns {
         if pattern.starts_with('/') || pattern.split('/').any(|p| p == "..") {
-            return Err(format!(
-                "workspace member `{pattern}` in {}: write a folder inside the workspace (spec 10.14)",
-                root.join("kavach.toml").display()
+            return Err(wrong(
+                &pattern,
+                "isn't a folder inside the workspace: write its path from the root",
             ));
         }
         let mut found = vec![root.to_path_buf()];
@@ -77,23 +86,14 @@ pub fn members(root: &Path) -> Result<Vec<PathBuf>, String> {
                 if wild {
                     continue;
                 }
-                return Err(format!(
-                    "workspace member `{pattern}` has no kavach.toml (spec 10.14)"
-                ));
+                return Err(wrong(&pattern, "has no kavach.toml"));
             }
-            let wrong = |why: &str| {
-                let place = crate::toml_places::place(root, "workspace", "members");
-                format!(
-                    "workspace member `{}` {why} (spec 10.14){}",
-                    shown(root, &dir),
-                    place.unwrap_or_default()
-                )
-            };
             if out.contains(&dir) {
-                return Err(wrong("is in `members` twice"));
+                return Err(wrong(&shown(root, &dir), "is in `members` twice"));
             }
             if listed(&dir).is_some() {
                 return Err(wrong(
+                    &shown(root, &dir),
                     "has a `[workspace]` of its own: a workspace isn't inside another",
                 ));
             }

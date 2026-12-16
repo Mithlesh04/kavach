@@ -60,7 +60,7 @@ pub fn of_project(top: &Path) -> Result<Vec<CPackage>, String> {
         };
         let table: toml::Table = text
             .parse()
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+            .map_err(|e| format!("{}: {e}", crate::relative_path(&file)))?;
         if let Some(package) = of_package(&root, &table).map_err(|why| {
             // A place the message names stays its last line.
             let (why, at) = why.split_once("\n  --> ").unwrap_or((why.as_str(), ""));
@@ -69,7 +69,10 @@ pub fn of_project(top: &Path) -> Result<Vec<CPackage>, String> {
             } else {
                 format!("\n  --> {at}")
             };
-            format!("`[c]` in {}: {why} (spec 10.7){at}", file.display())
+            format!(
+                "`[c]` in {}: {why} (spec 10.7){at}",
+                crate::relative_path(&file)
+            )
         })? {
             out.push(package);
         }

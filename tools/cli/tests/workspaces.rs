@@ -194,6 +194,8 @@ fn a_workspace_lists_each_package_once_and_holds_no_other() {
     };
     for (members, why) in [
         ("[\"shop\", \"sh*\"]", "`shop` is in `members` twice"),
+        ("[\"shp\"]", "`shp` has no kavach.toml"),
+        ("[\"../shop\"]", "`../shop` isn't a folder inside"),
         (
             "[\"nested\"]",
             "`nested` has a `[workspace]` of its own: a workspace isn't inside another",
@@ -203,6 +205,14 @@ fn a_workspace_lists_each_package_once_and_holds_no_other() {
         assert_eq!(code, Some(1), "{said}");
         assert!(said.contains(why), "{said}");
         assert!(said.contains("--> kavach.toml:2"), "{said}");
+        // And for tools, with its code (spec 13.6).
+        let out = kavach(&dir, &["check", "--format", "json"]);
+        let json = String::from_utf8_lossy(&out.stdout).to_string();
+        assert!(
+            json.starts_with("{\"file\":\"kavach.toml\",\"line\":2,"),
+            "{json}"
+        );
+        assert!(json.contains("\"code\":\"settings\""), "{json}");
     }
     // The root's own program needs a `[package]`.
     write(&dir.join("src/main.kav"), main);

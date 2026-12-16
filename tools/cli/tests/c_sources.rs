@@ -223,6 +223,8 @@ fn c_files_need_unsafe() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(out.status.code(), Some(1), "{text}");
     assert!(text.contains("needs `unsafe = true`"), "{text}");
+    // Its path from here, as every other setting's error shows it.
+    assert!(text.contains("`[c]` in kavach.toml: "), "{text}");
 }
 
 const SHAPES_TOML: &str = "[package]
