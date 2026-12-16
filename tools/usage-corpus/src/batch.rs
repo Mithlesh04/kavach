@@ -32,6 +32,10 @@ const MOST_SHOWN: usize = 100;
 /// How often the run looks at the space left on the disk.
 const LOOK: Duration = Duration::from_secs(20);
 
+/// Raised when the tool makes or judges a case in another way, so results
+/// from before don't count.
+const RULES: u32 = 1;
+
 /// What every part of a run shares.
 struct Batch<'a> {
     corpus: &'a Corpus,
@@ -379,7 +383,7 @@ fn resume(path: &Path, key: &str) -> std::io::Result<HashMap<usize, Status>> {
 /// packages, `kavach` with its runtime library, and what the run asks.
 fn base(corpus: &Corpus, o: &Options, ctx: &Ctx) -> String {
     let mut text = format!(
-        "1 {} {} {} {} {:?} {:?}",
+        "{RULES} {} {} {} {} {:?} {:?}",
         machine(),
         o.container_ok,
         o.layouts,
