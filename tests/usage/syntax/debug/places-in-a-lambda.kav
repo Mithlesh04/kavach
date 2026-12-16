@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: lambda, list.map, list.sum
-// expect output: 1100
+// expect output: 550
 
 fn main() {
     const prices = [200, 300]

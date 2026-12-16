@@ -1,6 +1,6 @@
 // Item: debug
 // Category: forms
-// About: debug in another module of a project shows that file's name and the line of the call, then the value: `shop.kav:12: 42`.
+// About: debug in another module of a project shows that file's path in the project and the line of the call, then the value: `src/shop.kav:12: 42`.
 // Spec: 1.10, 10.1
 // Since: 1.0.0
 // Source: ai
@@ -28,7 +28,7 @@
 //         total
 //     }
 // expect output: 42
-// expect stderr: shop.kav:12: 42
+// expect stderr: src/shop.kav:12: 42
 
 use shop
 
