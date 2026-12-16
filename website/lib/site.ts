@@ -23,8 +23,8 @@ export const DESCRIPTION =
  */
 export const GTM_ID = process.env.SITE_GTM_ID ?? "GTM-KTSKHP24";
 
-/** The share card (app/share-card.png) that link previews show. */
-export const CARD = { path: "/share-card.png", width: 1200, height: 630, alt: "Kavach: safety you can read, speed you can verify" };
+/** The card (app/kavach-card.png) that link previews show. */
+export const CARD = { path: "/kavach-card.png", width: 1200, height: 630, alt: "A customer tells an AI agent to ignore its rules and refund 900 euros. The AI says yes. Kavach says no." };
 
 /** The large logo (app/logo.png), for search engines, the manifest and AI tools. */
 export const LOGO = { path: "/logo.png", size: 512 };

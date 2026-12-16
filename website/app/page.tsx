@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeAgent } from "@/components/home-agent";
 import { HomeChallenge } from "@/components/home-challenge";
@@ -10,7 +11,18 @@ import versions from "@/data/versions.json";
 import { CARD, DESCRIPTION, LOGO, PUBLISHER, SITE_URL } from "@/lib/site";
 
 // The home page's own address, as every docs page has one.
-export const metadata = { alternates: { canonical: `${SITE_URL}/` } };
+// Its link preview asks the page's own question.
+const PREVIEW = {
+  title: "Can you make this AI agent pay you 900 euros?",
+  description: "You play the AI. The limit isn't in the prompt, it's in the code. Kavach: a programming language with limits for AI agents built in.",
+  images: [{ url: CARD.path, width: CARD.width, height: CARD.height, type: "image/png", alt: CARD.alt }],
+};
+
+export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/` },
+  openGraph: { type: "website", siteName: "Kavach (कवच)", locale: "en", url: `${SITE_URL}/`, ...PREVIEW },
+  twitter: { card: "summary_large_image", ...PREVIEW },
+};
 
 export default function Home() {
   // What the language is, for search engines: its names, its source, its
