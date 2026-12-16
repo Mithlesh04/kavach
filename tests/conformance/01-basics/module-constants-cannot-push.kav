@@ -5,7 +5,7 @@
 const names = ["anna", "liam"]
 
 fn add(name: String) {
-    names.push(name)                // error: `push` changes `names`, but it is a `const`
+    names.push(name)                // error: `push` changes `names`, but it is a `const` of the module
 }
 
 fn main() {

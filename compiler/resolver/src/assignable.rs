@@ -49,6 +49,15 @@ impl Resolver {
                         ),
                     )
                 }
+                Some(DefKind::Local { mutable: false })
+                    if (self.res.uses.get(&ident.span.start))
+                        .is_some_and(|d| self.res.module_consts.contains(d)) =>
+                {
+                    (
+                        Code::CannotChange,
+                        format!("`{}` is {}", ident.name, crate::MODULE_CONST_CHANGED),
+                    )
+                }
                 Some(DefKind::Local { mutable: false }) => (
                     Code::CannotChange,
                     format!(

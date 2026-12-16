@@ -5,6 +5,6 @@
 const limit = 3
 
 fn main() {
-    limit = 4                       // error: `limit` is a `const`
+    limit = 4                       // error: `limit` is a `const` of the module
     print(limit)
 }

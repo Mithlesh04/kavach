@@ -47,7 +47,13 @@ impl Checker<'_> {
             return;
         }
         let name = &id.name;
+        let module_const =
+            (self.res.uses.get(&id.span.start)).is_some_and(|d| self.res.module_consts.contains(d));
         let message = match kind {
+            Some(DefKind::Local { mutable: false }) if module_const => format!(
+                "`{method}` changes `{name}`, but it is {}",
+                kavach_resolver::MODULE_CONST_CHANGED
+            ),
             Some(DefKind::Local { mutable: false }) => {
                 format!("`{method}` changes `{name}`, but it is a `const`: declare it with `let`")
             }

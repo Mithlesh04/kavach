@@ -76,8 +76,18 @@ pub(crate) fn suggest(
     // A changed `const`: by a method, or by an assignment.
     if message.contains("but it is a `const`: declare it with `let`")
         || message.contains("is a `const`, so it can't change: declare it with `let`")
+        || message.contains(kavach_resolver::MODULE_CONST_CHANGED)
     {
         let def = *c.resolution.uses.get(&((base + at) as u32))?;
+        // A module constant changed in a function: as a `let` the function
+        // couldn't read it (spec 1.13). In a script's statement it can.
+        let place = (base + at) as u32;
+        let in_item = |i: &Item| i.span.start <= place && place < i.span.end;
+        if c.resolution.module_consts.contains(&def)
+            && (c.file.items.iter()).any(|i| in_item(i) && !matches!(i.kind, ItemKind::Stmt(_)))
+        {
+            return None;
+        }
         let mut find = ConstOf {
             name: c.resolution.defs[def].span?.start,
             found: None,

@@ -195,3 +195,25 @@ fn a_changed_const_becomes_a_let() {
     let _ = fs::remove_dir_all(&dir);
     assert_eq!(fixed, code.replace("const", "let"), "{}", text(&out));
 }
+
+/// A module constant a function changes gets no fix: as a `let`, the
+/// function couldn't read it (spec 1.13). One a script's own statement
+/// changes becomes a `let`.
+#[test]
+fn a_module_constant_a_function_changes_has_no_fix() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-fix-module-const-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let code = "const visits = 0\n\nfn record() {\n    visits += 1\n}\n\nfn main() {\n    record()\n    print(visits)\n}\n";
+    let script = "const total = 1\ntotal = 2\nprint(total)\n";
+    write(&dir.join("a.kav"), code);
+    write(&dir.join("b.kav"), script);
+    let checked = kavach(&dir, &["check", "--format", "json", "a.kav"]);
+    let out = kavach(&dir, &["fix", "b.kav"]);
+    let fixed = fs::read_to_string(dir.join("b.kav")).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let said = text(&checked);
+    assert!(said.contains("\"code\":\"cannot-change\""), "{said}");
+    assert!(!said.contains("\"fix\""), "{said}");
+    assert_eq!(fixed, script.replace("const", "let"), "{}", text(&out));
+}

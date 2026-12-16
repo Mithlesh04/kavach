@@ -103,6 +103,10 @@ pub struct UnusedMethod {
     pub warning: Diagnostic,
 }
 
+/// What a message says of a module constant something would change: a
+/// `let` in its place couldn't be read by a function (spec 1.13).
+pub const MODULE_CONST_CHANGED: &str = "a `const` of the module, so it can't change: keep what changes in a `let` of `main`, and pass it to the functions that use it (spec 1.13)";
+
 #[derive(Clone, Debug, Default)]
 pub struct Resolution {
     pub defs: Vec<Def>,
