@@ -363,7 +363,7 @@ mod tests {
                  [axes]\nseed = { range = [0, 1000] }\ncut = { range = [5, 5] }",
                 vec![
                     "the axis `cut`: range = [first, end] takes two whole numbers, the end after the first",
-                    "puts in what is no column or axis: seed.type",
+                    "puts in what is no column or axis: seed.type, type",
                 ],
             ),
             (
