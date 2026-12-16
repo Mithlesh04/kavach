@@ -3,7 +3,7 @@
 > **कवच (Kavach)** means *armor*.
 > A programming language that is **easy to write, fast to run, and safe for AI agents.**
 
-**Status:** pre-alpha. Phase 1 done; Phase 2 under way ([roadmap](docs/vision/roadmap.md)). Programs can be checked and run with `kavach run` (interpreted), and compiled to native code with `kavach run --native` and `kavach build` for a growing subset. The [language spec](docs/spec/README.md) is the source of truth.
+**Status:** version 1.0, for Windows and Linux on x86-64. Stable features keep working in every later version; many newer parts, agents among them, are still [experimental](docs/spec/12-maintainability.md#128-stable-and-experimental-features). Read [what 1.0 is and isn't](docs/vision/version-1.md) before you depend on it. `kavach run` runs a program, and `kavach build` compiles it to native code. The [language spec](docs/spec/README.md) is the source of truth.
 
 Website: [kavachlang.com](https://kavachlang.com/)
 
@@ -23,7 +23,7 @@ Kavach makes that visible and enforced:
 - **Contracts:** `require` / `ensure` state intent in one line, so humans review intent instead of hundreds of lines.
 - **Tests without test files:** `kavach test` generates test data from types and contracts, fakes every outside system, and suggests fixes for every crash it finds.
 - **Cheap for AI to work on:** AI assistants ask the compiler (`kavach query`, `outline`, `context`) instead of reading whole files. Goal: 90% fewer tokens for the same task. Connect any assistant with `kavach mcp`; [llms.txt](llms.txt) is the language in about 1,350 tokens.
-- **Built for big codebases:** file length limits, enforced architecture rules and API break checks are part of the toolchain.
+- **Built for big codebases:** file length limits and workspaces are part of the toolchain; architecture rules and API break checks are specified, and not built yet.
 
 ## A quick look
 
@@ -52,7 +52,7 @@ The agent cannot call anything outside `can`. Refunds above 10,000 are blocked, 
 
 ## Install
 
-Kavach is pre-alpha. Ready-built releases are on the [releases page](https://github.com/Mithlesh04/kavach/releases), for Windows and Linux on x86-64. Each archive has a `.sha256` file to check it against.
+Ready-built releases are on the [releases page](https://github.com/Mithlesh04/kavach/releases), for Windows and Linux on x86-64. Each archive has a `.sha256` file to check it against.
 
 - **Windows:** download and run [`scripts/install-kavach.ps1`](scripts/install-kavach.ps1). It installs the newest release.
 - **Linux:** download and run [`scripts/install-kavach.sh`](scripts/install-kavach.sh). It installs the newest release into `~/.kavach`, links `kavach` into `~/.local/bin`, and checks for a C compiler, which linking needs. `kavach` starts without ALSA's sound library; only a program that plays or records sound needs it, which desktop Linux has (on a server, install `libasound2t64` (Ubuntu 24.04, Debian 13), `libasound2` (older Ubuntu and Debian) or `alsa-lib` (Fedora)).
@@ -89,9 +89,10 @@ Without LLVM's tools, `kavach build` still works through its other backend, Cran
 ## Start reading
 
 1. [Vision](docs/vision/vision.md): the problem, who Kavach is for, and how it gets adopted
-2. [Roadmap](docs/vision/roadmap.md): what gets built, in what order
-3. [Language spec](docs/spec/README.md): how the language works
-4. [Examples](examples/README.md): what Kavach code looks like
+2. [What 1.0 is, and what it isn't](docs/vision/version-1.md): the promise, the limits, and how Kavach changes from here
+3. [Roadmap](docs/vision/roadmap.md): what gets built, in what order
+4. [Language spec](docs/spec/README.md): how the language works
+5. [Examples](examples/README.md): what Kavach code looks like
 
 ## Feedback and contributing
 
@@ -100,6 +101,8 @@ The most useful thing you can do is tell us where the design is wrong:
 - **[Discussions](https://github.com/Mithlesh04/kavach/discussions)** — the language's open design questions live there; your opinion directly shapes the spec.
 - **[Good first issues](https://github.com/Mithlesh04/kavach/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** — small, self-contained ways in, from porting a benchmark to reporting your first 15 minutes.
 - **[Playground](https://kavachlang.com/playground/)** — the real compiler checks your program in the browser, nothing to install.
+
+Found a security problem? [SECURITY.md](SECURITY.md) says how to report it.
 
 For code changes, see [CONTRIBUTING.md](CONTRIBUTING.md). Rules for every contributor, including AI assistants and agents, are in [AGENTS.md](AGENTS.md).
 

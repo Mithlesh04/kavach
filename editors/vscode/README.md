@@ -1,6 +1,6 @@
 # Kavach for VS Code
 
-[Kavach](https://kavachlang.com) is a programming language that is easy to write, fast to run, and safe for AI agents. It is pre-alpha.
+[Kavach](https://kavachlang.com) is a programming language that is easy to write, fast to run, and safe for AI agents. This extension is for Kavach 1.0.
 
 This extension brings Kavach to VS Code, Cursor and other VS Code-based editors. Syntax highlighting for:
 

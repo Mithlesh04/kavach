@@ -6,7 +6,7 @@ If a rule here conflicts with a request, follow the request and say which rule i
 
 ## 1. Where things stand
 
-- Kavach is pre-alpha: **Phase 1 is done and Phase 2 is under way**. The interpreter and native code run the spec's chapters; see the [roadmap](docs/vision/roadmap.md).
+- Kavach is at **version 1.0**: a stable feature changes only in a new edition, and the experimental ones are listed in [spec 12.8](docs/spec/12-maintainability.md#128-stable-and-experimental-features). What 1.0 is and isn't: [version-1.md](docs/vision/version-1.md); what comes next: the [roadmap](docs/vision/roadmap.md).
 - Run a program: `cargo run -p kavach-cli -- run file.kav`. Build an executable: `cargo run -p kavach-cli -- build file.kav`. Run all conformance tests: `cargo test -p kavach-cli`.
 - The [language spec](docs/spec/README.md) is the source of truth. If code and spec disagree, the code is wrong.
 - Where files go is defined in [repo-structure.md](docs/architecture/repo-structure.md). Follow it.
