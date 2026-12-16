@@ -68,6 +68,24 @@ impl<'a> Lowerer<'a> {
         let simple = crate::std_ops::std_op(module, name);
         let prompt = args.iter().find(|a| a.name.is_none());
         let op = match (module, name) {
+            // `time.freeze(ms, zone: z)`: the zone by its name (14.4).
+            ("time", "freeze") => {
+                let zone = args.iter().enumerate().find(|(i, a)| match &a.name {
+                    Some(n) => n.name == "zone",
+                    None => *i == 1,
+                });
+                let text = self.str_type();
+                let (mut ms, mut named) = (None, self.at(K::Str("UTC".into()), text, line));
+                for (i, a) in args.iter().enumerate() {
+                    let value = self.expr(&a.value)?;
+                    match zone.is_some_and(|z| z.0 == i) {
+                        true => named = self.at(K::GetField(Box::new(value), 0), text, line),
+                        false => ms = Some(value),
+                    }
+                }
+                let ms = ms.ok_or_else(|| self.unsupported("`time.freeze()`", span))?;
+                return Ok(self.at(K::Rt(RtOp::TimeFreeze, vec![ms, named]), ty, line));
+            }
             // `ai.ask_full<T>(prompt)`: `ask`, with what it took (8.4).
             ("ai", "ask_full") if let Some(prompt) = prompt => {
                 return self.ask_call(span, &prompt.value, line);

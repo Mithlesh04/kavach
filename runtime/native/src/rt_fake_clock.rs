@@ -20,19 +20,23 @@ fn clock() -> MutexGuard<'static, Option<Clock>> {
     clock.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// Whether the clock is a fake one now: given, or frozen.
-pub fn clock_faked() -> bool {
-    clock().is_some()
+/// The machine's zone on a fake clock, given or frozen; `None` on the
+/// real one.
+pub(crate) fn zone() -> Option<String> {
+    clock().as_ref().map(|c| c.zone().to_string())
 }
 
-/// `time.freeze(ms)` (spec 14.4): from now on the clock is fake, its wall
-/// clock at `ms`, as the interpreter's frozen clock is.
-fn freeze(ms: i64) {
-    clock().get_or_insert_with(Clock::default).freeze(ms);
+/// `time.freeze(ms, zone:)` (spec 14.4): from now on the clock is fake,
+/// its wall clock at `ms` and the machine in the zone named `zone`
+/// (owned), as the interpreter's frozen clock is.
+fn freeze(ms: i64, zone: i64) {
+    let name = crate::heap::str_of(zone);
+    crate::heap::release(zone);
+    clock().get_or_insert_with(Clock::default).freeze(ms, &name);
 }
 
 /// A clock op on the fake clock: sleeping moves it on at once.
-pub(crate) fn time_op(op: RtOp, a: i64) -> Option<i64> {
+pub(crate) fn time_op(op: RtOp, a: i64, b: i64) -> Option<i64> {
     let time = matches!(
         op,
         RtOp::TimeNowMs
@@ -42,7 +46,7 @@ pub(crate) fn time_op(op: RtOp, a: i64) -> Option<i64> {
             | RtOp::TimeSleepMs
     );
     if op == RtOp::TimeFreeze {
-        freeze(a);
+        freeze(a, b);
         return Some(0);
     }
     if !time {

@@ -165,7 +165,7 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             | RtOp::FsWriteBytes
             | RtOp::FsWriteDurable
     );
-    if let Some(v) = crate::rt_fake_clock::time_op(op, a) {
+    if let Some(v) = crate::rt_fake_clock::time_op(op, a, b) {
         return v;
     }
     if file_op {

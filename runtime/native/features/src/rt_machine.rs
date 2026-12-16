@@ -78,14 +78,13 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
         // 14.30, 14.31.2, 11.5).
         RtOp::MachineText => {
             let fake = match a {
-                6 => crate::rt_fake_clock::clock_faked(),
-                7..=10 => crate::rt_std::faking("System"),
-                _ => false,
+                6 => crate::rt_fake_clock::zone(),
+                7..=10 if crate::rt_std::faking("System") => {
+                    Some(kavach_runtime_process::locale::faked(a).to_string())
+                }
+                _ => None,
             };
-            let text = match fake {
-                true => kavach_runtime_process::locale::faked(a).to_string(),
-                false => machine::text(a),
-            };
+            let text = fake.unwrap_or_else(|| machine::text(a));
             new_str(text, type_of(code))
         }
         RtOp::MachineNumber => machine::number(a),

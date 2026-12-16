@@ -7,7 +7,7 @@ Status words: **Handled** (works as it should), **Fixed** (was wrong, fixed with
 ## How Kavach keeps time
 
 - **Waits are measured on a clock that never jumps** (Rust's `Instant`): `time.sleep`, `every`, `after`, `.timeout(d)` (spec 9.6), network deadlines, `std.ai` timeouts and retries, and limit windows (8.4). Changing the wall clock doesn't move them.
-- **Moments are UTC**: `time.now_ms()`, `today()`, `now()`, audit log and OTLP times. Kavach never reads the machine's time zone, so changing it changes nothing.
+- **Moments are UTC**: `time.now_ms()`, `now()`, audit log and OTLP times. Only `time.local_zone()` and `time.today()` read the machine's time zone (spec 14.4), so changing it changes nothing else.
 - **Nothing about a wait is saved.** A wait lasts only while the program runs.
 
 ## Time

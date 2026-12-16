@@ -10,14 +10,14 @@ use crate::value::{Eval, Value};
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
 use kavach_runtime_core::fake_clock::Clock;
-use std::cell::Cell;
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::OnceLock;
 use std::time::Instant;
 
 /// A test's frozen clock (spec 14.4): what `now_ms` and `monotonic_ms`
 /// give, moved on only by sleeping, as native code's fake clock.
-pub(crate) type Frozen = Option<Rc<Cell<Clock>>>;
+pub(crate) type Frozen = Option<Rc<RefCell<Clock>>>;
 
 /// Milliseconds since 1970-01-01 UTC, by the wall clock.
 pub(crate) fn wall_ms() -> i128 {
@@ -148,15 +148,22 @@ impl<'a> Interp<'a> {
 
 impl<'a> Interp<'a> {
     /// `time.local_zone()`'s name, fact `which` of the machine (spec
-    /// 14.4): `UTC` on a fake or frozen clock (11.5), and in a build
-    /// without the system's parts (the browser playground).
+    /// 14.4): on a frozen clock the zone the test gave, `UTC` on a fake
+    /// one (11.5), and in a build without the system's parts (the
+    /// browser playground).
     fn local_zone(&self, which: Option<&Value<'a>>) -> Value<'a> {
         let which = match which {
             Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
             _ => -1,
         };
-        let fake = self.frozen.is_some() || self.faking("Clock");
-        let zone = if fake { None } else { machine_text(which) };
+        if let Some(clock) = &self.frozen {
+            return self.str_value(clock.borrow().zone());
+        }
+        let zone = if self.faking("Clock") {
+            None
+        } else {
+            machine_text(which)
+        };
         self.str_value(zone.as_deref().unwrap_or("UTC"))
     }
 }
@@ -272,9 +279,8 @@ impl<'a> Interp<'a> {
         let Some(clock) = &self.frozen else {
             return false;
         };
-        let mut c = clock.get();
-        c.sleep_ms(ms.clamp(0, i128::from(i64::MAX)) as i64);
-        clock.set(c);
+        let ms = ms.clamp(0, i128::from(i64::MAX)) as i64;
+        clock.borrow_mut().sleep_ms(ms);
         true
     }
 
@@ -284,15 +290,23 @@ impl<'a> Interp<'a> {
     fn frozen_call(&mut self, name: &str, args: &[Value<'a>]) -> Option<Value<'a>> {
         let int = |v: &i128| (*v).clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
         let value = |n: i64| Some(Value::Int(i128::from(n), Prim::Int));
-        if let ("freeze", Some(Value::Int(ms, _))) = (name, args.first()) {
+        if name == "freeze" {
+            // The moment, and the zone if one is given, in either order.
+            let (mut ms, mut zone) = (0, "UTC".to_string());
+            for a in args {
+                match a {
+                    Value::Int(n, _) => ms = int(n),
+                    Value::Record { fields, .. } => {
+                        zone = fields.first().map_or(zone, |f| f.value.display());
+                    }
+                    _ => {}
+                }
+            }
             let clock = self.frozen.get_or_insert_with(Rc::default);
-            let mut c = clock.get();
-            c.freeze(int(ms));
-            clock.set(c);
+            clock.borrow_mut().freeze(ms, &zone);
             return Some(Value::Unit);
         }
-        let clock = self.frozen.as_ref()?;
-        let mut c = clock.get();
+        let mut c = self.frozen.as_ref()?.borrow_mut();
         match (name, args.first()) {
             ("sleep_ms", Some(Value::Int(ms, _))) => c.sleep_ms(int(ms)),
             ("sleep", d) => c.sleep_ms(duration_ms(d) as i64),
@@ -300,7 +314,6 @@ impl<'a> Interp<'a> {
             ("monotonic_ms", _) => return value(c.monotonic_ms()),
             _ => return None,
         }
-        clock.set(c);
         Some(Value::Unit)
     }
 }

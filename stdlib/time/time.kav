@@ -356,8 +356,9 @@ pub fn zone(name: String) -> Zone ! ZoneError
 }
 
 /// The machine's own time zone: the one `TZ` names, else the system's
-/// setting; `UTC` where neither names a zone the database has, and on a
-/// test's fake or frozen clock (spec 14.4).
+/// setting; `UTC` where neither names a zone the database has. On a
+/// test's clock it is `UTC`, or the zone given to `time.freeze` (spec
+/// 14.4).
 pub fn local_zone() -> Zone {
     Zone(name: time.machine_text_id(6))
 }
@@ -410,12 +411,16 @@ pub fn utc(ms: Int) -> DateTime
     )
 }
 
-/// Today's date in UTC.
+/// Today's date where the program runs, as the clocks in the machine's
+/// zone (`local_zone`) show it. The date in UTC is `time.now().date`, and
+/// in another zone `zone.at(time.now_ms()).date`.
 pub fn today() -> Date {
-    utc(time.now_ms()).date
+    local_zone().at(time.now_ms()).date
 }
 
-/// The date and time of day now, in UTC.
+/// The date and time of day now in UTC, whatever zone the machine is set
+/// to. On the machine's clocks it is
+/// `time.local_zone().at(time.now_ms())`.
 pub fn now() -> DateTime {
     utc(time.now_ms())
 }

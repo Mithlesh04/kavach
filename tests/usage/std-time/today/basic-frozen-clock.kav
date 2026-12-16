@@ -1,6 +1,6 @@
 // Item: std.time.today
 // Category: basic
-// About: today gives the Date now in UTC; on a clock frozen at 2026-01-01 00:00 UTC it is that day.
+// About: today gives the local Date; on a clock frozen at 2026-01-01 00:00 UTC it is that day.
 // Spec: 14.4
 // Since: 1.0.0
 // Source: ai

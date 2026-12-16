@@ -1,6 +1,6 @@
 # std.time.today
 
-`time.today() -> Date` gives today's date in UTC. Reading the clock needs no capability. A `test` block reads the real clock unless it freezes it (`time.freeze`); an example's clock is frozen at 2026-01-01 00:00 UTC. These cases read it only on a frozen clock, so their results are fixed. Spec [14.4](../../../../docs/spec/14-standard-library/04-time.md).
+`time.today() -> Date` gives today's date where the program runs, as the clocks in the machine's zone show it (`time.now().date` is the date in UTC). Reading the clock needs no capability. A `test` block reads the real clock unless it freezes it (`time.freeze`); an example's clock is frozen at 2026-01-01 00:00 UTC. These cases read it only on a frozen clock, so their results are fixed. Spec [14.4](../../../../docs/spec/14-standard-library/04-time.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

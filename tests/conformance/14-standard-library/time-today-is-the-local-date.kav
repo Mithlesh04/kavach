@@ -1,0 +1,40 @@
+// Rule: `time.today()` is the date the clocks in the machine's zone show, and `time.now()` is in UTC; a test gives its clock a zone with `time.freeze(ms, zone: z)`, and `UTC` without one.
+// Spec: 14.4
+// expect test pass
+
+use std.time
+use std.time.{Zone}
+
+test "in Tokyo at two in the morning" {
+    time.freeze(1_767_200_400_000, zone: Zone(name: "Asia/Tokyo"))     // 2025-12-31 17:00 UTC
+    assert time.today().iso() == "2026-01-01"
+    assert time.now().date.iso() == "2025-12-31"
+    assert time.now().iso() == "2025-12-31T17:00:00"
+    assert time.local_zone().name == "Asia/Tokyo"
+    time.sleep(22.hours)
+    assert time.today().iso() == "2026-01-02"
+    assert time.now().date.iso() == "2026-01-01"
+}
+
+test "west of Greenwich, with daylight saving time" {
+    time.freeze(zone: Zone(name: "America/New_York"), ms: 1_782_878_400_000)     // 2026-07-01 04:00 UTC
+    assert time.today().iso() == "2026-07-01"
+    time.freeze(1_782_878_399_999, zone: Zone(name: "America/New_York"))
+    assert time.today().iso() == "2026-06-30"
+    const offset = try time.zone("-05:00")
+    time.freeze(1_782_878_400_000, zone: offset)
+    assert time.today().iso() == "2026-06-30"
+}
+
+test "in UTC when no zone is given" {
+    time.freeze(1_767_200_400_000, zone: Zone(name: "Asia/Tokyo"))
+    time.freeze(1_767_200_400_000)
+    assert time.today() == time.now().date
+    assert time.local_zone().name == "UTC"
+}
+
+test "a task sees the same zone" uses Clock {
+    time.freeze(1_767_200_400_000, zone: Zone(name: "Asia/Tokyo"))
+    const day = spawn time.today().iso()
+    assert try day.wait() == "2026-01-01"
+}

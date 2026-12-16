@@ -251,6 +251,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0294](0294-runtime-features-crate.md) | The runtime's features are a crate of their own, so no program loads a library it doesn't use | Accepted |
 | [0295](0295-text-of-one-character-as-a-char.md) | Text of one character is a `Char` where one is expected | Accepted |
 | [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted |
+| [0297](0297-today-is-the-local-date.md) | `time.today()` is the local date; `time.now()` stays in UTC, and a test gives its clock a zone | Accepted |
 
 ## Open decisions
 

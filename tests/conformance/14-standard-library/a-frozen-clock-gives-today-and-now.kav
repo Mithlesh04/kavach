@@ -1,4 +1,4 @@
-// Rule: On a frozen clock, `time.today()` and `time.now()` give the frozen moment's date and time in UTC, and `sleep` moves them on.
+// Rule: On a frozen clock, `time.today()` and `time.now()` give the frozen moment's date and time in UTC when the test gives no zone, and `sleep` moves them on.
 // Spec: 14.4
 // expect test pass
 

@@ -3,6 +3,7 @@
 - **Status:** Accepted (a maintainer's choice, 2026-12-08)
 - **Date:** 2026-12-08
 - **Changes:** spec 14.4 ("The machine's zone"), 14.30 ("Languages and region"), 8.1, 11.5; amends [decision 0064](0064-time-zones-through-jiff.md), which said Kavach never reads the machine's own zone
+- **Changed 2026-12-16** by [0297](0297-today-is-the-local-date.md): `time.today()` reads the machine's zone, and `time.freeze(ms, zone: z)` gives a test's clock one.
 
 ## Context
 

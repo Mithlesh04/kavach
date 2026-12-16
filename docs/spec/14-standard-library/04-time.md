@@ -79,7 +79,8 @@ A **moment** is a number of milliseconds since 1970-01-01 UTC, as `time.now_ms()
 
 | Function or method | Gives |
 |---|---|
-| `time.today()`, `time.now()` | Today's `Date`, and the `DateTime` now, in UTC |
+| `time.today()` | Today's `Date` where the program runs, as the clocks in the machine's zone show it (see "Today, here and elsewhere") |
+| `time.now()` | The `DateTime` now in UTC, whatever zone the machine is set to |
 | `time.utc(ms)`, `dt.utc_ms()` | A moment as a `DateTime` in UTC, and back |
 | `time.parse_date(text)` | The `Date` of `2026-11-04`; fails with `Invalid(text)` for anything else, an impossible date (`2026-02-30`) too |
 | `time.is_leap_year(year)`, `time.days_in_month(year, month)` | As their names say. `days_in_month` has `require month >= 1 and month <= 12`: a month outside it panics, and one known while compiling is a compile error (7.7): `time.days_in_month(2026, 13)` |
@@ -98,6 +99,18 @@ print(time.utc(0).iso())             // 1970-01-01T00:00:00
 const day = try time.parse_date("2026-11-04")
 print(time.today().days_until(day))
 ```
+
+**Today, here and elsewhere** (a maintainer, 2026-12-16, [decision 0297](../../decisions/0297-today-is-the-local-date.md)). "Today" is a question about a place: at 02:00 in Tokyo it is still yesterday in UTC. `time.today()` answers it for the person at the machine, with the machine's zone (below). For another place, ask its clock:
+
+```kavach
+const here = time.today()                                  // the local date
+const utc = time.now().date                                // the date in UTC
+const tokyo = try time.zone("Asia/Tokyo")
+const there = tokyo.at(time.now_ms()).date                 // the date in Tokyo
+const clock = time.local_zone().at(time.now_ms())          // the local date and time of day
+```
+
+So `time.today()` and `time.now().date` can be one day apart. `now()` stays in UTC because a `DateTime` has no zone: kept in a file or compared on another machine, a local one would mean another moment. A server is often set to UTC, where both give one date; one whose users are elsewhere uses the zone of each user.
 
 The rules that keep the usual date mistakes out:
 
@@ -192,8 +205,7 @@ It is found each time it is called, so a program sees a change the person makes 
 
 A name the zone database doesn't have is passed over, as is a `TZ` written as a POSIX rule (`JST-9`). With none left, the zone is `UTC`, so `local_zone` never fails.
 
-Under `kavach test`, on a fake clock (11.5) or one frozen with `time.freeze`, the zone is `UTC`, so a test gives the same answer on every machine.
-
+Under `kavach test`, on a fake clock (11.5) or one frozen with `time.freeze`, the zone is `UTC`, or the one given to `time.freeze`, so a test gives the same answer on every machine.
 
 ## Times as text
 
@@ -298,7 +310,8 @@ A `test` block (11.8) reads the real clock, as a program does. To check code at 
 
 | Function | Does |
 |---|---|
-| `time.freeze(ms)` | From now on in this test, the clock is fake: `now_ms` gives `ms` (milliseconds since 1970-01-01 UTC), and `sleep`, a round of `every` and the wait of `after` move it on at once instead of waiting |
+| `time.freeze(ms)` | From now on in this test, the clock is fake: `now_ms` gives `ms` (milliseconds since 1970-01-01 UTC), and `sleep`, a round of `every` and the wait of `after` move it on at once instead of waiting. The machine's zone is `UTC` |
+| `time.freeze(ms, zone: z)` | The same, with the machine in the `Zone` `z`: what `time.local_zone()` and `time.today()` use |
 
 ```kavach
 use std.time
@@ -311,7 +324,16 @@ test "a trial ends after 30 days" {
 }
 ```
 
-Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it starts at 0 and counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
+```kavach
+test "the day changes at midnight in Tokyo" {
+    const tokyo = time.Zone(name: "Asia/Tokyo")
+    time.freeze(1_767_200_400_000, zone: tokyo)     // 2025-12-31 17:00 UTC, 02:00 in Tokyo
+    assert time.today().iso() == "2026-01-01"
+    assert time.now().date.iso() == "2025-12-31"
+}
+```
+
+Calling `time.freeze` again sets the zone again too (`UTC` when it gives none), and makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it starts at 0 and counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
 
 `time.freeze` is only for tests: anywhere but directly in a `test` block it is a compile error. Generated tests (11.5) need no call: their clock is already frozen, at 2026-01-01 00:00 UTC.
 
@@ -383,4 +405,4 @@ Chosen 2026-12-08, for a maintainer's review: a `Date` plus a period with a dura
 
 - `time.local_zone()` needs no capability, as `time.zone` doesn't, though the zone says roughly where a person is: a maintainer accepted this with [decision 0196](../../decisions/0196-reading-the-machines-zone.md) (2026-12-08), which amends [decision 0064](../../decisions/0064-time-zones-through-jiff.md)'s "Kavach never reads the machine's own zone".
 - A maintainer accepted these as built (`time.local_zone()`, 2026-12-08): it is `UTC` on a fake or frozen clock rather than under a `System` fake; a `TZ` set to a name the database lacks is passed over, not an error; and on Windows a `TZ` that `jiff` can't read gives `UTC` rather than the system's zone.
-- `time.local_zone()` in a recorded run (10.18) is read again when the run is replayed, not taken from the recording, so a replay on a machine in another zone can differ.
+- `time.local_zone()`, and `time.today()` through it, in a recorded run (10.18) and in a durable handler run again after a crash (8.5) read the machine's zone again, not the one they read before, so a replay on a machine in another zone can give another date. A handler that keeps a date uses a named zone.

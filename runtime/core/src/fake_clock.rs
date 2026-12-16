@@ -11,11 +11,13 @@
 pub const START_MS: i64 = 1_767_225_600_000;
 
 /// A fake clock: the wall clock's and the monotonic clock's
-/// milliseconds, moved on together by sleeping.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// milliseconds, moved on together by sleeping, and the machine's zone
+/// as `time.local_zone()` names it.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Clock {
     now_ms: i64,
     mono_ms: i64,
+    zone: String,
 }
 
 impl Default for Clock {
@@ -23,6 +25,7 @@ impl Default for Clock {
         Clock {
             now_ms: START_MS,
             mono_ms: 0,
+            zone: "UTC".to_string(),
         }
     }
 }
@@ -57,10 +60,16 @@ impl Clock {
         self.sleep_ms(whole_ms(ns));
     }
 
-    /// `time.freeze(ms)` (spec 14.4): sets the wall clock only, as a
-    /// person changing the machine's clock would.
-    pub fn freeze(&mut self, ms: i64) {
+    /// The machine's zone, by its name: `UTC` unless `freeze` gave one.
+    pub fn zone(&self) -> &str {
+        &self.zone
+    }
+
+    /// `time.freeze(ms, zone:)` (spec 14.4): sets the wall clock and the
+    /// zone only, as a person changing the machine's would.
+    pub fn freeze(&mut self, ms: i64, zone: &str) {
         self.now_ms = ms;
+        self.zone = zone.to_string();
     }
 }
 
@@ -82,7 +91,9 @@ mod tests {
         c.sleep_ns(1);
         assert_eq!((c.now_ms(), c.monotonic_ms()), (START_MS + 1_501, 1_501));
         assert_eq!(c.monotonic_ns(), 1_501_000_000);
-        c.freeze(5);
+        assert_eq!(c.zone(), "UTC");
+        c.freeze(5, "Asia/Tokyo");
         assert_eq!((c.now_ms(), c.monotonic_ms()), (5, 1_501));
+        assert_eq!(c.zone(), "Asia/Tokyo");
     }
 }

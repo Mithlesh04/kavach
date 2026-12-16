@@ -266,6 +266,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.4 | [contracts-cannot-read-the-clock.kav](contracts-cannot-read-the-clock.kav) | A contract may not read the clock. | compile error |
 | 14.4 | [impossible-dates-cannot-be-made.kav](impossible-dates-cannot-be-made.kav) | A `Date` that can't exist breaks its invariant. | panic |
 | 14.4 | [durations-add-and-compare.kav](durations-add-and-compare.kav) | `Duration` is `Add`, `Sub`, `Mul<Int>` and `Comparable`. | runs |
+| 14.4 | [time-today-is-the-local-date.kav](time-today-is-the-local-date.kav) | `time.today()` is the date the clocks in the machine's zone show, and `time.now()` is in UTC; a test gives its clock a zone with `time.freeze(ms, zone: z)`. | test passes |
 | 14.4 | [a-frozen-clock-gives-today-and-now.kav](a-frozen-clock-gives-today-and-now.kav) | On a frozen clock, `time.today()` and `time.now()` give the frozen moment's date and time in UTC, and `sleep` moves them on. | tests pass |
 | 14.4, 5.6 | [a-unit-too-large-overflows.kav](a-unit-too-large-overflows.kav) | A whole number too large for its unit overflows like any `Int` arithmetic, so it panics. | panic |
 | 14.4 | [dates-move-across-months-and-years.kav](dates-move-across-months-and-years.kav) | `add_days` and `add_months` move across months and years, back for a negative `n`, a month too short giving its last day; `days_until` is negative when the other date comes first. | runs |
