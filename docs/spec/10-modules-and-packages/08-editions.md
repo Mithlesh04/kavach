@@ -37,7 +37,10 @@ fn explain(e: FsError) -> String {
 }
 ```
 
-**What isn't a breaking change.** Two changes may come in any version, and the release notes list them:
+**What isn't a breaking change.** Three changes may come in any version, and the release notes list them:
 
 - Fixing a wrong result: Kavach did something else than this spec says.
 - Refusing a program that always fails, such as a call that always panics (7.7).
+- Closing a hole in safety or security: refusing a program that the rules of memory, capabilities or secrets were meant to refuse.
+
+**What was never promised:** speed, memory and the size of programs; the cases `kavach test` makes, so a new version may find a mistake an older one missed; the files in `.kavach/`; and the Rust crates Kavach is built from.

@@ -129,7 +129,9 @@ Always enforced, with no configuration:
 
 ## 12.5 Stable public APIs
 
-When many teams share a library, a careless change breaks people far away. Kavach checks this before a release:
+*Not built yet:* `kavach api check` says so and stops (10.5). Until then, compare the `pub` signatures yourself with the table below.
+
+When many teams share a library, a careless change breaks people far away. Kavach will check this before a release:
 
 ```
 kavach api check
@@ -146,7 +148,7 @@ It compares every `pub` signature with the last released version, the newest git
 | Stronger `require` | Yes: some old calls become invalid |
 | Stronger `ensure` | No |
 
-A breaking change requires a new major version in `[package] version`. Because capabilities and contracts are in signatures, Kavach catches breaking changes that other languages miss.
+A breaking change requires a new major version in `[package] version`. Because capabilities and contracts are in signatures, the check catches breaking changes that other languages miss.
 
 ## 12.6 Deprecation with automatic migration
 
@@ -222,12 +224,38 @@ Many small rules matter at scale because they remove arguments between teams:
 
 Every feature in this spec is **stable** unless the list below names it as **experimental** ([decision 0190](../decisions/0190-stable-and-experimental-features.md)). After 1.0, a change that breaks a stable feature comes only in a new edition, which each package chooses. [10.8](10-modules-and-packages/08-editions.md#108-editions) says so, and what a minor version may add. An experimental feature may change in any minor version, also in a way that breaks programs. When it settles, it leaves the list, and the release notes say so.
 
+Where the Spec column says *part of* a section, the rest of that section is stable.
+
 | Experimental feature | Spec |
 |---|---|
-| `gpu vertex fn` and `gpu fragment fn` (drawing), kernels and atomics | [15](15-gpu/README.md), [14.24](14-standard-library/24-gpu.md) |
+| The GPU: `gpu fn`, `map` and other list work on the GPU, kernels and atomics, drawing, tensors and tables there, `std.gpu` | [15](15-gpu/README.md), [14.24](14-standard-library/24-gpu.md) |
 | Agents: `agent`, approvals, `ask<T>`, models and providers, `std.agents` | [8.3](08-capabilities-and-agents/03-agents.md)–[8.6](08-capabilities-and-agents/06-audit-log.md), [8.8](08-capabilities-and-agents/08-running-an-agent.md), [8.9](08-capabilities-and-agents/09-generated-plans.md), [14.16](14-standard-library/16-agents.md); their settings in `kavach.toml`, `[ai]` and `[agents]`, too |
-| `std.window`, `std.audio`, `std.input`, `std.app`, `std.font`, `std.image` | [14.22](14-standard-library/22-window/README.md), [14.27](14-standard-library/27-audio.md), [14.26](14-standard-library/26-input.md), [14.30](14-standard-library/30-app.md), [14.31](14-standard-library/31-font.md), [14.29](14-standard-library/29-image.md) |
+| Plugins: `plugin.load`, what a plugin may use, its budgets and its host program | [8.10](08-capabilities-and-agents/10-plugins.md) |
+| The finer rules on what stays secret and what makes a secret plain. Stable: a `secret` value is never printed, logged or written to JSON, and `reveal` is how it becomes plain | part of [section 8.7](08-capabilities-and-agents/07-secrets.md) |
+| What a test's fakes hold when the test doesn't say: which capabilities are real and which are fakes, what `fake` and `real` give, and what happens to scripted answers left over. Stable: `test`, `example` and the contracts as they are written | part of [section 11.8](11-testing/08-hand-written-tests.md) |
+| `std.window`, `std.audio`, `std.input`, `std.app`, `std.font`, `std.image`, `std.video` | [14.22](14-standard-library/22-window/README.md), [14.27](14-standard-library/27-audio.md), [14.26](14-standard-library/26-input.md), [14.30](14-standard-library/30-app.md), [14.31](14-standard-library/31-font.md), [14.29](14-standard-library/29-image.md), [14.38](14-standard-library/38-video.md) |
 | `std.tensor`, with its `Quantized` tensors, `std.table`, `std.vec` | [14.33](14-standard-library/33-tensor.md), [14.35](14-standard-library/35-quantized.md), [14.34](14-standard-library/34-table.md), [14.28](14-standard-library/28-vec.md) |
+| `std.http` beyond a plain client and server: HTTP/2 and HTTP/3, forms read part by part, WebSockets and events, limits, compression, cookies and cookie jars, caching, ranges, files and folders, CORS, progress, pieces made over time, proxies and retries, what a client does by itself (redirects, how long it waits, unpacking bodies), the helpers for tests. Names, types and units may change: `Cookie.same_site` is text today, and some times are seconds and others milliseconds. Stable: `http.get`, `post`, `request` and `serve` with no setting but a `cert` and `key`, `get_json`, `post_json` and `read_json`, and the answers made with `text` and `json_response` | part of [section 14.11](14-standard-library/11-http/README.md) |
+| `std.grpc` | [14.14](14-standard-library/14-grpc.md) |
+| QUIC and datagrams in batches: `connect_quic`, `listen_quic` and their streams, `send_all`, `receive_some` | part of [section 14.10](14-standard-library/10-net.md) |
+| Which parameters and results of `std.crypto` are secret: `decrypt`, `token` and `random_bytes` give plain values today. Stable: what each function works out | part of [section 14.19](14-standard-library/19-crypto.md) |
+| `std.system`, `std.devices`, `std.clipboard`, `std.reflect`, `std.memo` | [14.25](14-standard-library/25-system.md), [14.18](14-standard-library/18-devices.md), [14.17](14-standard-library/17-clipboard.md), [14.32](14-standard-library/32-reflect.md), [14.37](14-standard-library/37-memo.md) |
+| Random numbers from keys: `random.key` and the methods of a `Key` | part of [section 14.15](14-standard-library/15-random.md) |
+| Compressing piece by piece: `compress.deflate_piece` and `compress.crc32` | part of [section 14.21](14-standard-library/21-compress.md) |
+| Frozen values, streams, `Unknown`, types made from other types, column layouts. Stable: a `for` over `fs.lines` and `fs.chunks` | [2.20](02-types/20-frozen-values.md), [2.22](02-types/22-streams.md)–[2.24](02-types/24-types-made-from-types.md), [2.26](02-types/26-column-layouts.md) |
+| Numbers in a text's type, `String<max: n>`: `n` counts bytes of UTF-8 today, not characters, so `"éé"` takes 4 | part of [section 2.1](02-types/01-built-in-types.md) |
+| Reading JSON into an inline union whose members can both fit the same text, such as `String \| Date`: which one it becomes may depend on the order another file writes them in | parts of [section 2.6](02-types/06-unions.md) and [section 2.12](02-types/12-json.md) |
+| The errors that `.wait()` and `.timeout` give for a task: only their text tells cancelled, timed out and panicked apart today. A type with a variant for each is planned | parts of [section 9.1](09-concurrency/01-tasks.md) and [section 9.6](09-concurrency/06-timeouts-and-cancellation.md) |
+| What `send.put(v)` does when nobody receives any more: today it panics, while `try_put` gives `false` | part of [section 9.4](09-concurrency/04-channels.md) |
+| `parallel_map` without `max`: today it has no limit, and starts a task for every item at once | part of [section 9.3](09-concurrency/03-doing-many-things-at-once.md) |
+| Hooks and provided values | [3.11](03-functions.md#311-hooks), [3.12](03-functions.md#312-provided-values) |
+| `select`, a thread's priority, `spawn process` | [9.10](09-concurrency/10-select.md), [9.9](09-concurrency/09-thread-priority.md), part of [section 9.8](09-concurrency/08-how-tasks-run.md) |
+| Hardware registers and `kavach svd`; boards and the `no_heap` profile | [6.5](06-memory.md#65-hardware-registers-volatile-memory), [10.19](10-modules-and-packages/19-boards.md) |
+| Libraries for other languages: `kavach build --lib`, its C header and its bindings; C and C++ files in a package (`[c]`). Stable: calling C with `extern` | [10.10](10-modules-and-packages/10-a-library-for-other-languages.md), part of [section 10.7](10-modules-and-packages/07-interop.md) |
+| Declaring a tag for tagged literals: `literal` with its checker, `param`, `schema` and `language` | [10.15](10-modules-and-packages/15-tagged-literals.md) |
+| Shipping an app: `kavach build --bundle` and the settings it reads | [10.17](10-modules-and-packages/17-shipping-an-app.md) |
+| `kavach run --hot`, `--tracy`, `--record` and `--replay` | part of [section 10.5](10-modules-and-packages/05-command-line.md), [10.18](10-modules-and-packages/18-recording-and-replaying-a-run.md) |
+| What `kavach query`, `outline` and `context` print, and the tools of `kavach mcp` | [13.2](13-ai-tooling.md#132-ask-the-compiler-dont-read-files-kavach-query)–[13.4](13-ai-tooling.md#134-exactly-the-context-needed-kavach-context), [13.8](13-ai-tooling.md#138-one-guide-and-one-server-for-every-ai-tool) |
 
 Using an experimental feature gives no warning and needs no setting: this list and the mark on its pages in the docs say it.
 
