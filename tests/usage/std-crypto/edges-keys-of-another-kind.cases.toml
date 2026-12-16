@@ -22,7 +22,7 @@ expect_output = ["bad key"]
 columns = ["case", "func", "way", "key"]
 rows = [
   ["ed25519-given-p256",  "ed25519_public", "a P-256 secret key",          "crypto.p256_secret()"],
-  ["ed25519-one-byte",    "ed25519_public", "one byte",                    "Bytes([0])"],
+  ["ed25519-one-byte",    "ed25519_public", "one byte",                    "crypto.random_bytes(1)"],
   ["ed25519-cut-short",   "ed25519_public", "its own key cut short",       "crypto.ed25519_secret()[:82]"],
   ["p256-given-ed25519",  "p256_public",    "an Ed25519 secret key",       "crypto.ed25519_secret()"],
   ["p256-cut-short",      "p256_public",    "its own key cut short",       "crypto.p256_secret()[:137]"],

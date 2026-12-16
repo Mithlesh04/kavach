@@ -9,10 +9,10 @@
 
 use std.http
 
-fn header_for(user: String) -> Header {
-    http.basic(user, "not-a-real-password")
+fn header_for(user: String, password: String) -> Header {
+    http.basic(user, password)
 }
 
 fn main() {
-    print(header_for("anna:shop").name)
+    print(header_for("anna:shop", "not-a-real-password").name)
 }

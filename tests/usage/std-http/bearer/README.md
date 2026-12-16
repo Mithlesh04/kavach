@@ -1,13 +1,13 @@
 # std.http.bearer
 
-`http.bearer(token) -> Header` builds an `authorization: Bearer …` header (RFC 6750). A secret token has to be revealed first, as `Header`'s fields are not secret. It needs no capability ([spec 14.11.11](../../../../docs/spec/14-standard-library/11-http/11-around-a-request.md)). Every token here is made up.
+`http.bearer(token) -> Header` builds an `authorization: Bearer …` header (RFC 6750). `token` takes a secret (8.7), and a printed header shows `<secret>` in its place. It needs no capability ([spec 14.11.11](../../../../docs/spec/14-standard-library/11-http/11-around-a-request.md)). Every token here is made up.
 
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-a-token](basic-a-token.kav) | basic | positive | The header's name and value |
 | [forms-more-named-arguments.cases.toml](../forms-more-named-arguments.cases.toml), row `bearer` | forms | positive, 1 row | every argument by name |
 | [forms-more-named-by-use.cases.toml](../forms-more-named-by-use.cases.toml), row `bearer` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
-| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | A literal, a variable, joined text, a token from the environment made public with `reveal` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | A secret from the environment, as it is and made public with `reveal`, a variable, joined text |
 | [types-more.cases.toml](../types-more.cases.toml), row `bearer` | types | positive, 1 row | what goes in and what comes out, held in variables with their types written |
 | [nest-more.cases.toml](../nest-more.cases.toml), row `bearer` | nest | positive, 1 row | inside another call or expression |
 | [chain-more.cases.toml](../chain-more.cases.toml), row `bearer` | chain | positive, 1 row | its result feeds the next call |
@@ -16,7 +16,6 @@
 | [places-more-in-a-module-constant.cases.toml](../places-more-in-a-module-constant.cases.toml), row `bearer` | places | positive, 1 row | working out a module constant before `main` |
 | [mix-more.cases.toml](../mix-more.cases.toml), row `a-token-for-each-shop` | mix | positive, 1 row | with loops, `match`, records, tasks and dicts, as each row says |
 | [edges-a-token-with-dots-and-signs](edges-a-token-with-dots-and-signs.kav) | edges | positive | A token of three parts, unchanged |
-| [misuse-a-secret-token](misuse-a-secret-token.kav) | misuse | negative | A secret given without `reveal` |
 | [misuse-more.cases.toml](../misuse-more.cases.toml), row `bearer` | misuse | negative, 1 row | refused when compiling |
 | [recipes-a-service-that-checks-tokens](recipes-a-service-that-checks-tokens.kav) | recipes | positive | Two tokens known, another and none refused |
 | n/a | fails | | the spec names no failure: it builds a header from any text |

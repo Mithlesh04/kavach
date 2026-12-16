@@ -7,7 +7,7 @@
 | [basic-a-user-and-a-password](basic-a-user-and-a-password.kav) | basic | positive | The header's name and value |
 | [forms-more-named-arguments.cases.toml](../forms-more-named-arguments.cases.toml), row `basic` | forms | positive, 1 row | every argument by name |
 | [forms-more-named-by-use.cases.toml](../forms-more-named-by-use.cases.toml), row `basic` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
-| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | Literals, variables, a record's fields, a password made public with `reveal` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | Text made while running, a secret, a record's field, a password made public with `reveal`, joined text |
 | [types-more.cases.toml](../types-more.cases.toml), row `basic` | types | positive, 1 row | what goes in and what comes out, held in variables with their types written |
 | [nest-more.cases.toml](../nest-more.cases.toml), row `basic` | nest | positive, 1 row | inside another call or expression |
 | [chain-more.cases.toml](../chain-more.cases.toml), row `basic` | chain | positive, 1 row | its result feeds the next call |

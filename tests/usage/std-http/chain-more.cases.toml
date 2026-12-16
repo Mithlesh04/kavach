@@ -23,7 +23,7 @@ rows = [
   ["date", "split at its spaces", '''print(http.date(0).split(" ")[3])''', "1970"],
   ["call", "its text split into lines", '''print((http.call(q => http.text(200, `{q.method}\n{q.path}`), "GET", "/menu").body.text() ?? "").split(`\n`).len())''', "2"],
   ["basic", "its value split at the space", '''print(http.basic("anna", "").value.split(" ")[1])''', "YW5uYTo="],
-  ["bearer", "its value checked for how it starts", '''print(http.bearer("fake-token").value.starts_with("Bearer "))''', "true"],
+  ["bearer", "its value checked for how it starts", '''print(http.bearer("fake token".replace(" ", "-")).value.starts_with("Bearer "))''', "true"],
   ["retrying", "its body read as text, in capitals", '''print(((try http.retrying("GET", () => http.text(200, "open"))).body.text() ?? "").upper())''', "OPEN"],
   ["parse_query", "its values mapped and joined", '''print((try http.parse_query("a=1&b=2")).map(p => p.value).join("+"))''', "1+2"],
 ]

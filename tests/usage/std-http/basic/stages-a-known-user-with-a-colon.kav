@@ -9,12 +9,12 @@
 //     use std.http
 //
 //     fn main() {
-//         print(http.basic("anna", "not-a-real-password").name)
+//         print(http.basic("anna", "").name)
 //     }
 // expect compile error
 
 use std.http
 
 fn main() {
-    print(http.basic("anna:shop", "not-a-real-password").name)     // error: always-fails
+    print(http.basic("anna:shop", "").name)     // error: always-fails
 }

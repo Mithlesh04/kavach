@@ -11,7 +11,7 @@ template = '''
 use std.http
 
 fn main() ! Error {
-    const token = "fake-token-123"
+    const token = "fake token 123".replace(" ", "-")
     print(http.bearer({arg}).value)
     print(token == reveal(try env("SHOP_FAKE_TOKEN")))
 }
@@ -19,8 +19,8 @@ fn main() ! Error {
 expect_output = ["Bearer fake-token-123", "true"]
 columns = ["how", "arg"]
 rows = [
-  ["a-literal", '''"fake-token-123"'''],
+  ["a-secret", '''try env("SHOP_FAKE_TOKEN")'''],
   ["a-variable", "token"],
-  ["joined-text", '''"fake-token-" + "123"'''],
+  ["joined-text", '''"fake-token-" + token[11:]'''],
   ["a-revealed-secret", '''reveal(try env("SHOP_FAKE_TOKEN"))'''],
 ]

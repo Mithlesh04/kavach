@@ -21,7 +21,7 @@ rows = [
   ["date", "use std.http.{date}", '''print(date(0))''', "Thu, 01 Jan 1970 00:00:00 GMT"],
   ["call", "use std.http.{call, text}", '''print(call(r => text(200, r.path), "GET", "/menu").body.text() ?? "")''', "/menu"],
   ["basic", "use std.http.{basic}", '''print(basic("anna", "").value)''', "Basic YW5uYTo="],
-  ["bearer", "use std.http.{bearer}", '''print(bearer("fake-token").value)''', "Bearer fake-token"],
+  ["bearer", "use std.http.{bearer}", '''print(bearer("fake token".replace(" ", "-")).value)''', "Bearer fake-token"],
   ["retrying", "use std.http.{retrying, text, Retry}", '''print((try retrying("GET", () => text(200, "open"), retry: Retry(attempts: 2))).status)''', "200"],
   ["parse_query", "use std.http.{parse_query}", '''print((try parse_query("q=soda"))[0].value)''', "soda"],
 ]

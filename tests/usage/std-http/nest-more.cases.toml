@@ -23,7 +23,7 @@ rows = [
   ["date", "as a header's value", '''print(Header(name: "expires", value: http.date(0)).value)''', "Thu, 01 Jan 1970 00:00:00 GMT"],
   ["call", "inside a template", '''print(`status {http.call(q => http.text(404, q.path), "GET", "/attic").status}`)''', "status 404"],
   ["basic", "in a request's list of headers", '''print(Request(method: "GET", path: "/", headers: [http.basic("anna", "")], body: Bytes([])).header("Authorization") ?? "none")''', "Basic YW5uYTo="],
-  ["bearer", "in the headers given to http.call", '''print(http.call(q => http.text(200, q.header("authorization") ?? "none"), "GET", "/", headers: [http.bearer("fake-token")]).body.text() ?? "")''', "Bearer fake-token"],
+  ["bearer", "in the headers given to http.call", '''print(http.call(q => http.text(200, q.header("authorization") ?? "none"), "GET", "/", headers: [http.bearer("fake token".replace(" ", "-"))]).body.text() ?? "")''', "Bearer fake-token"],
   ["retrying", "inside an if's condition", '''print(if (try http.retrying("GET", () => http.text(200, "open"))).status == 200 { "open" } else { "closed" })''', "open"],
   ["parse_query", "inside a template", '''print(`{(try http.parse_query("a=1&b=2")).len()} params`)''', "2 params"],
 ]

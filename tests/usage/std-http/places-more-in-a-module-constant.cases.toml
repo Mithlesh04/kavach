@@ -19,7 +19,7 @@ expect_output = ["{out}"]
 columns = ["func", "name", "value", "out"]
 rows = [
   ["date", "long_ago", "http.date(0)", "Thu, 01 Jan 1970 00:00:00 GMT"],
-  ["basic", "kiosk_login", '''http.basic("kiosk", "fake-pass").value''', "Basic a2lvc2s6ZmFrZS1wYXNz"],
-  ["bearer", "kiosk_token", '''http.bearer("fake-token").value''', "Bearer fake-token"],
+  ["basic", "kiosk_login", '''http.basic("kiosk", "fake pass".replace(" ", "-")).value''', "Basic a2lvc2s6ZmFrZS1wYXNz"],
+  ["bearer", "kiosk_token", '''http.bearer("fake token".replace(" ", "-")).value''', "Bearer fake-token"],
   ["parse_query", "default_filters", '''http.parse_query("sort=price&page=1") catch _ => []''', '''[Param(name: "sort", value: "price"), Param(name: "page", value: "1")]'''],
 ]

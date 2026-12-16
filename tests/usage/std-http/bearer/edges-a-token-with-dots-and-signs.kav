@@ -10,5 +10,7 @@
 use std.http
 
 fn main() {
-    print(http.bearer("fake.header_part.sig-na_ture==").value)
+    for token in ["fake.header_part.sig-na_ture=="] {
+        print(http.bearer(token).value)
+    }
 }

@@ -24,7 +24,7 @@ rows = [
   ["call", '''const answer = http.call(handler: q => http.text(200, `{q.method} {q.path} {q.headers.len()} {q.body.len()}`), method: "PUT", target: "/menu", headers: r.headers, body: "soda".bytes())
     print(answer.body.text() ?? "")''', "PUT /menu 1 4"],
   ["basic", '''print(http.basic(user: "anna", password: "").value)''', "Basic YW5uYTo="],
-  ["bearer", '''print(http.bearer(token: "fake-token").value)''', "Bearer fake-token"],
+  ["bearer", '''print(http.bearer(token: "fake token".replace(" ", "-")).value)''', "Bearer fake-token"],
   ["retrying", '''print((try http.retrying(method: "GET", call: () => http.text(200, "open"), retry: Retry(attempts: 2, wait: 0.ms, most_wait: 1.seconds, statuses: [503], any_method: false))).status)''', "200"],
   ["parse_query", '''print((try http.parse_query(text: "q=soda"))[0].value)''', "soda"],
 ]

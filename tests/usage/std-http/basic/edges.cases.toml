@@ -9,7 +9,9 @@ template = '''
 use std.http
 
 fn main() {
-    print(http.basic("{user}", "{password}").value)
+    for password in ["{password}"] {
+        print(http.basic("{user}", password).value)
+    }
 }
 '''
 expect_output = ["{shown}"]

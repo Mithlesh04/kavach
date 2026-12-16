@@ -10,6 +10,6 @@
 use std.http
 
 fn main() {
-    const header = http.bearer("fake-token-123")
+    const header = http.bearer("fake token 123".replace(" ", "-"))
     print(`{header.name}: {header.value}`)
 }

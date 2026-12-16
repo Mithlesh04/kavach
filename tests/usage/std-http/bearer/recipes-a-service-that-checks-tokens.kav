@@ -23,9 +23,13 @@ fn service(r: Request) -> Response {
     http.text(401, "unknown")
 }
 
+fn signed(token: String) -> [Header] {
+    [http.bearer(token)]
+}
+
 fn main() ! Error {
     try http.test_server(service, s => {
-        for headers in [[http.bearer("fake-till")], [http.bearer("fake-kitchen")], [http.bearer("fake-guess")], []] {
+        for headers in [signed("fake-till"), signed("fake-kitchen"), signed("fake-guess"), []] {
             const page = try http.request("GET", s.url, headers: headers)
             print(`{page.status} {page.body.text() ?? ""}`)
         }

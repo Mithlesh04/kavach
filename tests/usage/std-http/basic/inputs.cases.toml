@@ -25,8 +25,9 @@ fn main() ! Error {
 expect_output = ["Basic a2lvc2s6ZmFrZS1wYXNz", "true"]
 columns = ["how", "arg"]
 rows = [
-  ["a-literal", '''"fake-pass"'''],
+  ["text-made-while-running", '''"fake pass".replace(" ", "-")'''],
+  ["a-secret", '''try env("SHOP_FAKE_PASSWORD")'''],
   ["a-revealed-variable", "password"],
   ["a-records-field", "login.password"],
-  ["joined-text", '''"fake" + "-" + "pass"'''],
+  ["joined-text", '''"fake-" + login.password[5:]'''],
 ]

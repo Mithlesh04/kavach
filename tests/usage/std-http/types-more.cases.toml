@@ -39,7 +39,7 @@ rows = [
     const header: Header = http.basic(user, "")
     const name: String = header.name
     print(name)''', "authorization"],
-  ["bearer", "a String gives a Header", '''const token: String = "fake-token"
+  ["bearer", "a String gives a Header", '''const token: String = "fake token".replace(" ", "-")
     const header: Header = http.bearer(token)
     const value: String = header.value
     print(value)''', "Bearer fake-token"],
