@@ -5,7 +5,6 @@ about = "Patterns nested in a match's arms: {what}."
 spec = "4.3, 5.1, 5.4, 2.3, 2.4, 2.6, 2.7, 1.12, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "record-holding-a-tuple-and-a-variant" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)", "tuple-of-a-variant-and-a-bool" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "union, record, tuple, optional, fail, for, destructuring"
 template = '''
 {top}fn main() {

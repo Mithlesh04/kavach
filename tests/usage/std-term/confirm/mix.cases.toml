@@ -5,7 +5,6 @@ about = "term.confirm's answer is used {how}; each question is printed with [y/N
 spec = "14.13, 14.6, 1.10, 1.11, 2.2, 3.3, 4.1, 4.3, 4.5, 9.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "match-tuple" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "while, operator.compound-assignment, list.filter, lambda, match, tuple, dict, if, spawn, task.wait, catch"
 stdin = "{input}"
 template = '''

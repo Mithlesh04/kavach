@@ -1,0 +1,47 @@
+// Rule: A `match` on a tuple, a record or an optional inside one that misses one mix of its parts' cases is a compile error that names it.
+// Spec: 4.3
+// expect compile error
+
+type Key = Letter(c: Char) | Left(by: Bool)
+
+type Slot {
+    key: Key
+    held: Bool
+}
+
+fn pair(a: Bool, b: Bool) -> Int {
+    match (a, b) {                  // error: does not cover `(false, true)`
+        (true, _) => 1,
+        (_, false) => 2,
+    }
+}
+
+fn press(k: (Key, Bool)) -> Int {
+    match k {                       // error: does not cover `(Key.Left(by: false), true)`
+        (Key.Letter(_), _) => 1,
+        (Key.Left(by: true), _) => 2,
+        (_, false) => 3,
+    }
+}
+
+fn hold(s: Slot) -> Int {
+    match s {                       // error: does not cover `Slot(key: Key.Letter(..), held: true)`
+        Slot(key: Key.Left(_)) => 1,
+        Slot(held: false) => 2,
+    }
+}
+
+fn first(p: (Int?, Bool)) -> Int {
+    match p {                       // error: does not cover `(none, true)`
+        (none, false) => 0,
+        (n, true) if n == 1 => 1,
+        (1, _) => 2,
+        (_, false) => 3,
+        (2..=9, true) => 4,
+    }
+}
+
+fn main() {
+    print(pair(true, true), press((Key.Left(by: true), true)))
+    print(hold(Slot(key: Key.Left(by: true), held: true)), first((1, true)))
+}

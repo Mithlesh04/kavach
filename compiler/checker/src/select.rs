@@ -9,6 +9,7 @@
 //! mistakes has the code `select` (spec 13.6).
 
 use crate::checker::Checker;
+use crate::missed::Missed;
 use crate::ty::Ty;
 use kavach_ast::{Code, Expr, ExprKind, Pattern, PatternKind, SelectArm, SelectWait, Span};
 
@@ -30,9 +31,9 @@ impl Checker<'_> {
                 SelectWait::Call { pattern, call } => {
                     waits += 1;
                     let t = self.value(call, None);
-                    self.select_wait(call, pattern.as_ref());
+                    let takes = self.select_wait(call, pattern.as_ref());
                     item_arms += usize::from(pattern.as_ref().is_some_and(item_pattern));
-                    Some(t)
+                    Some((t, takes))
                 }
                 SelectWait::After(d) => {
                     self.second_arm(&mut after, arm.body.span, "after");
@@ -65,10 +66,14 @@ impl Checker<'_> {
                 SelectWait::Call {
                     pattern: Some(p), ..
                 },
-                Some(t),
+                Some((t, takes)),
             ) = (&arm.wait, &t)
             {
+                let errors = self.errors.len();
                 self.bind(p, t);
+                if *takes && self.errors.len() == errors {
+                    self.sure_taken(p, t);
+                }
             }
             types.push(self.branch(&arm.body, expected, want_value));
         }
@@ -88,7 +93,8 @@ impl Checker<'_> {
 
     /// The wait of an arm must be `receive.take()` or `send.put(v)`, and
     /// only a `take` gives something its pattern can take apart.
-    fn select_wait(&mut self, call: &Expr, pattern: Option<&Pattern>) {
+    /// Whether it is a `take`.
+    fn select_wait(&mut self, call: &Expr, pattern: Option<&Pattern>) -> bool {
         let ExprKind::Call { callee, args, .. } = &call.kind else {
             return self.not_a_wait(call.span);
         };
@@ -100,11 +106,11 @@ impl Checker<'_> {
             .map(|(_, t)| self.inf.resolve(t));
         let end = match recv {
             Some(Ty::Builtin(end @ ("Receiver" | "Sender"), _)) => end,
-            Some(Ty::Error) => return,
+            Some(Ty::Error) => return false,
             _ => return self.not_a_wait(call.span),
         };
         match (end, name.name.as_str(), args.len()) {
-            ("Receiver", "take", 0) => {}
+            ("Receiver", "take", 0) => true,
             ("Sender", "put", 1) => {
                 if let Some(p) = pattern {
                     self.error(
@@ -113,11 +119,20 @@ impl Checker<'_> {
                         "a `put` gives nothing to take apart: write the arm without `… =` (spec 9.10)",
                     );
                 }
-                return;
+                false
             }
-            _ => return self.not_a_wait(call.span),
+            _ => self.not_a_wait(call.span),
         }
-        if let Some(p) = pattern.filter(|p| !every_taken(p)) {
+    }
+
+    /// The pattern of a `take` arm, its names already typed: one every
+    /// `Taken<T>` (`t`) matches, or `Taken.Item(p)` with `p` matching
+    /// every value.
+    fn sure_taken(&mut self, p: &Pattern, t: &Ty) {
+        let left = self.missed(&[p], t);
+        let closed =
+            |m: &Missed| matches!(m, Missed::Fields { name, .. } if name == "Taken.Closed");
+        if !left.iter().all(closed) {
             self.error(
                 p.span,
                 Code::Select,
@@ -126,12 +141,14 @@ impl Checker<'_> {
         }
     }
 
-    fn not_a_wait(&mut self, span: Span) {
+    /// Refuses the wait at `span`: it is no `take`.
+    fn not_a_wait(&mut self, span: Span) -> bool {
         self.error(
             span,
             Code::Select,
             "a `select` arm waits with `receive.take()` or `send.put(v)` on a channel's end (spec 9.10)",
         );
+        false
     }
 }
 
@@ -140,27 +157,6 @@ impl Checker<'_> {
 fn item_pattern(p: &Pattern) -> bool {
     match &p.kind {
         PatternKind::Variant { path, .. } => path.segments.last().is_some_and(|s| s.name == "Item"),
-        _ => false,
-    }
-}
-
-/// A pattern for what `take()` gives: one every `Taken<T>` matches, or
-/// `Taken.Item(p)` with `p` matching every value.
-fn every_taken(p: &Pattern) -> bool {
-    match &p.kind {
-        PatternKind::Variant { fields, .. } if item_pattern(p) => {
-            fields.iter().flatten().all(|f| matches_all(&f.pattern))
-        }
-        _ => matches_all(p),
-    }
-}
-
-/// A pattern every value of its type matches (spec 1.12).
-fn matches_all(p: &Pattern) -> bool {
-    match &p.kind {
-        PatternKind::Wildcard | PatternKind::Binding(_) => true,
-        PatternKind::Tuple(items) => items.iter().all(matches_all),
-        PatternKind::Record(fields) => fields.iter().all(|f| matches_all(&f.pattern)),
         _ => false,
     }
 }

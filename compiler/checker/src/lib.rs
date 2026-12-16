@@ -108,6 +108,7 @@ mod made_values;
 mod method_names;
 mod methods;
 mod mismatch;
+mod missed;
 mod mixed_literals;
 mod module_consts;
 mod more_methods;

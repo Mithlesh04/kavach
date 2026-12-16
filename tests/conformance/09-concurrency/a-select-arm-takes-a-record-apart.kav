@@ -1,0 +1,19 @@
+// Rule: A `take` arm's `Taken.Item(p)` may take a tuple or a record apart, as every value matches such a pattern; one a value may not match is a compile error.
+// Spec: 9.10, 1.12
+// expect compile error
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const (send, receive) = Channel<(String, Point)>(capacity: 2)
+    send.put(("tile", Point(x: 2, y: 5)))
+    select {
+        Taken.Item((label, Point(x, y))) = receive.take() => print(label, x * y),
+    }
+    select {
+        Taken.Item((label, Point(x: 0, y))) = receive.take() => print(label, y),    // error: this pattern may not match
+    }
+}

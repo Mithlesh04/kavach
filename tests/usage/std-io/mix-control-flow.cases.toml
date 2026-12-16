@@ -5,7 +5,6 @@ about = "io.{func} is used {how}; standard input is a pipe and output is not a t
 spec = "14.6, 1.10, 1.11, 2.2, 2.3, 2.7, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 9.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "is_terminal-match-tuple" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "match, for, operator.range, while, break, if let, operator.optional-chain, operator.default, tuple, string.split, string.words, spawn, task.wait, catch, if, operator.compound-assignment, list.enumerate, dict, list.filter, lambda, operator.logic"
 stdin = "{input}"
 template = '''

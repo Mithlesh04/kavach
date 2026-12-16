@@ -118,7 +118,7 @@ match parcel {                                   // parcel: Box<Point>, a `Full(
 }
 ```
 
-Covering every case looks inside nested variants: arms that differ in one field cover the variant when, between them, they cover that field's type. A `match` on an optional may list `none` and the variants of the value inside, which match a present value:
+Covering every case looks inside nested variants, tuples and records: arms cover one when, between them, they cover every mix of its parts' cases. So `(true, _)`, `(false, true)` and `(false, false)` cover a `(Bool, Bool)`, and a `match` that leaves `(false, true)` out is an error that names it. A `match` on an optional may list `none` and the variants of the value inside, which match a present value:
 
 ```kavach
 match parcel {                                   // parcel: Box<Shape>, a `Full(item: Shape)` or `Empty`

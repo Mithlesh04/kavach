@@ -2,29 +2,68 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! What a `match`'s arms cover between them, looking inside nested
-//! variants and records (spec 4.3): `Full(s: Circle(r))` and
-//! `Full(s: Square(x))` cover `Full`, and `Customer(name)` covers
-//! `Customer`.
+//! What a `match`'s arms cover between them (spec 4.3), looking inside
+//! tuples, records and variants. The arms are rows of patterns, one
+//! column for the value matched. A column is split by the cases its type
+//! has (a union's variants, `true` and `false`, `none` and a present
+//! value, a tuple's or record's one shape): each case keeps the rows that
+//! may match it, with a column for each part inside, until no column is
+//! left. A case no row is left for is missed (Maranget's way, "Warnings
+//! for pattern matching"). What is missed is in `missed.rs`.
 
 use crate::checker::{Checker, FieldInfo, Shape};
+use crate::missed::{Missed, OTHER, texts};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
+use std::cell::Cell;
+use std::collections::HashMap;
 
-/// What a `match` misses when no list of cases can name it.
-const OTHER: &str = "every other value";
+/// One arm's patterns, one for each column left: `None` matches every
+/// value.
+type Row<'p> = Vec<Option<&'p Pattern>>;
+
+/// The steps one `match` may take: far more than any real one needs. Past
+/// it, the `match` is asked for a `_` arm.
+const STEPS: u32 = 200_000;
+
+/// The most cases named that differ only inside one case.
+const NAMED: usize = 8;
+
+/// One case of a column's type.
+struct Case {
+    key: Key,
+    /// The names of a variant's or record's fields.
+    names: Vec<String>,
+    /// The types of the parts inside, each a column of its own.
+    parts: Vec<Ty>,
+    /// The case missed, given what is missed of its parts.
+    missed: Box<dyn Fn(Vec<Missed>) -> Missed>,
+}
+
+/// Which case a pattern is for.
+#[derive(PartialEq, Eq, Hash, Clone)]
+enum Key {
+    /// A type with one shape: a tuple, a record.
+    Only,
+    Variant(DefId),
+    Bool(bool),
+    None,
+    Present,
+    Ok,
+    Err,
+    Member(usize),
+}
 
 impl Checker<'_> {
     /// A `match` must cover every possible case (spec 4.3).
     pub(crate) fn check_coverage(&mut self, arms: &[MatchArm], ty: &Ty, span: Span) {
-        let open: Vec<&Pattern> = arms
-            .iter()
-            .filter(|a| a.guard.is_none())
+        let open: Vec<&Pattern> = (arms.iter().filter(|a| a.guard.is_none()))
             .map(|a| &a.pattern)
             .collect();
-        if open.iter().any(|p| self.takes_every(p, ty, 0)) {
+        let missed = self.missed(&open, ty);
+        if missed.is_empty() {
             return;
         }
         if matches!(self.inf.resolve(ty), Ty::Builtin("Error", _)) {
@@ -43,282 +82,303 @@ impl Checker<'_> {
             );
             return;
         }
-        // A form of a union has only the variants it keeps (spec 2.24).
-        let kept = |t: &Ty| match self.inf.shallow_keep(t) {
-            Ty::Variants(_, kept, _) => Some(kept),
-            _ => None,
-        };
-        let (kept_top, kept_err) = match self.inf.shallow_keep(ty) {
-            Ty::Result(_, err) => (None, kept(&err)),
-            _ => (kept(ty), None),
-        };
-        let union_missing =
-            |def: DefId, pats: &[&Pattern], kept: &Option<Vec<String>>| -> Vec<String> {
-                match self.types.get(&def).map(|t| &t.shape) {
-                    // Named as a case is written: with the union (decision 0070).
-                    Some(Shape::Union(vs)) => vs
-                        .iter()
-                        .filter(|v| kept.as_ref().is_none_or(|k| k.contains(&v.name)))
-                        .filter(|v| !self.variant_covered(pats, def, v.def, 0))
-                        .flat_map(|v| self.missing_in(pats, def, v.def, 0))
-                        .collect(),
-                    // Every value of a record fits its pattern's shape.
-                    Some(Shape::Record(fs)) if self.fields_covered(pats, def, fs, 0) => Vec::new(),
-                    _ => vec![OTHER.to_string()],
-                }
-            };
-        let missing: Vec<String> = match self.inf.resolve(ty) {
-            Ty::Adt(def, _) => union_missing(def, &open, &kept_top),
-            Ty::Prim(Prim::Bool) => ["true", "false"]
-                .into_iter()
-                .filter(|b| !open.iter().any(|p| matches!(&p.kind, PatternKind::Literal(Expr { kind: ExprKind::Bool(v), .. }) if v.to_string() == *b)))
-                .map(String::from)
-                .collect(),
-            // `none` and the present values: a name, or patterns that cover
-            // the inner type, such as each variant of a union (C9).
-            Ty::Optional(inner) => {
-                let has_none = open.iter().any(|p| matches!(p.kind, PatternKind::None));
-                let present: Vec<&Pattern> = (open.iter().copied())
-                    .filter(|p| !matches!(p.kind, PatternKind::None))
-                    .collect();
-                let mut missing = Vec::new();
-                if !has_none {
-                    missing.push("none".to_string());
-                }
-                if !self.pats_cover(&present, &inner, 0) {
-                    missing.push("a present value (`value => …`)".to_string());
-                }
-                missing
-            }
-            Ty::Result(ok, err) => {
-                let mut missing = Vec::new();
-                let oks: Vec<&Pattern> = open.iter().filter_map(|p| match &p.kind { PatternKind::Ok(i) => Some(&**i), _ => None }).collect();
-                if !self.pats_cover(&oks, &ok, 0) {
-                    missing.push("ok(…)".to_string());
-                }
-                let errs: Vec<&Pattern> = open.iter().filter_map(|p| match &p.kind { PatternKind::Err(i) => Some(&**i), _ => None }).collect();
-                if !errs.iter().any(|p| irrefutable(p)) {
-                    match self.inf.resolve(&err) {
-                        Ty::Adt(def, _) => missing.extend(union_missing(def, &errs, &kept_err).into_iter().map(|v| format!("err({v})"))),
-                        _ => missing.push("err(…)".to_string()),
-                    }
-                }
-                missing
-            }
-            // Each member, by an arm `s: String` (spec 2.6).
-            Ty::Union(members) => (members.iter())
-                .filter(|m| !self.member_covered(&open, m))
-                .map(|m| self.show(m))
-                .collect(),
-            Ty::Error | Ty::Var(_) => Vec::new(),
-            _ => vec![OTHER.to_string()],
-        };
-        if !missing.is_empty() {
-            let list = (missing.iter())
-                .map(|m| match m.as_str() {
-                    OTHER => m.clone(),
-                    _ => format!("`{m}`"),
-                })
-                .collect::<Vec<_>>()
-                .join(", ");
-            let add = match missing.iter().any(|m| m == OTHER) {
-                true => ": add `_ => …`",
-                false => "",
-            };
-            self.error(
-                span,
-                Code::NotCovered,
-                format!("this `match` does not cover {list}{add}"),
-            );
-        }
-    }
-
-    /// Whether `pats` together match every value of `variant` of union
-    /// `union`.
-    pub(crate) fn variant_covered(
-        &self,
-        pats: &[&Pattern],
-        union: DefId,
-        variant: DefId,
-        depth: usize,
-    ) -> bool {
-        let fields = self.variant_fields(union, variant).unwrap_or_default();
-        self.fields_covered(pats, variant, &fields, depth)
-    }
-
-    /// Whether `pats` together match every value of `def`, a variant or a
-    /// record whose fields are `fields`: one arm takes any value of each
-    /// field, or the arms differ in one field only and cover that field's
-    /// type between them.
-    fn fields_covered(
-        &self,
-        pats: &[&Pattern],
-        def: DefId,
-        fields: &[FieldInfo],
-        depth: usize,
-    ) -> bool {
-        let arms = self.arms_of(pats, def);
-        let whole = arms
-            .iter()
-            .any(|fs| (fs.iter().enumerate()).all(|(k, f)| self.takes_any(k, f, fields, depth)));
-        if whole {
-            return true;
-        }
-        if depth > 8 {
-            return false;
-        }
-        (self.told_apart(&arms, fields, depth))
-            .is_some_and(|(_, inner, ty)| self.pats_cover(&inner, &ty, depth + 1))
-    }
-
-    /// Whether field pattern `f`, the `k`th, takes any value of its field:
-    /// a name or `_`, or a pattern that covers the field's type, such as a
-    /// record pattern of names (`item: Point(x, y)`).
-    fn takes_any(&self, k: usize, f: &FieldPattern, fields: &[FieldInfo], depth: usize) -> bool {
-        irrefutable(&f.pattern)
-            || (depth <= 8
-                && field_of(k, f, fields)
-                    .is_some_and(|i| self.pats_cover(&[&f.pattern], &i.ty, depth + 1)))
-    }
-
-    /// The arms of one variant or record type, as their field patterns.
-    fn arms_of<'p>(&self, pats: &[&'p Pattern], def: DefId) -> Vec<&'p [FieldPattern]> {
-        (pats.iter())
-            .filter_map(|p| match &p.kind {
-                PatternKind::Variant { path, fields } => {
-                    let last = path.segments.last()?;
-                    (self.pattern_variants.get(&last.span.start) == Some(&def))
-                        .then_some(fields.as_deref().unwrap_or(&[]))
-                }
-                _ => None,
+        let missing = texts(&missed);
+        let list = (missing.iter())
+            .map(|m| match m.as_str() {
+                OTHER => m.clone(),
+                _ => format!("`{m}`"),
             })
+            .collect::<Vec<_>>()
+            .join(", ");
+        let add = match missing.iter().any(|m| m == OTHER) {
+            true => ": add `_ => …`",
+            false => "",
+        };
+        self.error(
+            span,
+            Code::NotCovered,
+            format!("this `match` does not cover {list}{add}"),
+        );
+    }
+
+    /// The cases of `ty` that no pattern of `pats` matches.
+    pub(crate) fn missed(&self, pats: &[&Pattern], ty: &Ty) -> Vec<Missed> {
+        let rows: Vec<Row> = pats.iter().map(|p| vec![self.cell(p, ty)]).collect();
+        let steps = Cell::new(0);
+        (self.uncovered(&rows, std::slice::from_ref(ty), true, &steps))
+            .into_iter()
+            .flatten()
             .collect()
     }
 
-    /// The one field `arms` tell apart, by name or by place: its name, the
-    /// arms' patterns for it, and its type.
-    fn told_apart<'p>(
+    /// The values `rows` miss between them, as what is missed of each
+    /// column; `top` for the column of the `match` itself, whose cases
+    /// are all named.
+    fn uncovered(
         &self,
-        arms: &[&'p [FieldPattern]],
-        fields: &[FieldInfo],
-        depth: usize,
-    ) -> Option<(String, Vec<&'p Pattern>, Ty)> {
-        let mut tested = (arms.iter().flat_map(|fs| fs.iter().enumerate()))
-            .filter(|(k, f)| !self.takes_any(*k, f, fields, depth))
-            .map(|(k, f)| field_of(k, f, fields).map(|i| i.name.clone()));
-        let field = tested.next()??;
-        if tested.any(|n| n.as_ref() != Some(&field)) {
-            return None;
-        }
-        let info = fields.iter().find(|f| f.name == field)?;
-        let inner: Vec<&Pattern> = (arms.iter())
-            .flat_map(|fs| fs.iter().enumerate())
-            .filter(|(k, f)| field_of(*k, f, fields).is_some_and(|i| i.name == field))
-            .map(|(_, f)| &f.pattern)
-            .collect();
-        Some((field, inner, info.ty.clone()))
-    }
-
-    /// `variant` of `union` as a `match` misses it, named down to the
-    /// inner variant the arms leave out: `Box.Full(s: Shape.Square(..))`.
-    pub(crate) fn missing_in(
-        &self,
-        pats: &[&Pattern],
-        union: DefId,
-        variant: DefId,
-        depth: usize,
-    ) -> Vec<String> {
-        let name = (self.types.get(&union).and_then(|t| match &t.shape {
-            Shape::Union(vs) => vs.iter().find(|v| v.def == variant).map(|v| v.name.clone()),
-            _ => None,
-        }))
-        .unwrap_or_default();
-        let whole = format!("{}.{name}", self.def_name(union));
-        let arms = self.arms_of(pats, variant);
-        let fields = self.variant_fields(union, variant).unwrap_or_default();
-        let inside = (depth < 8)
-            .then(|| self.told_apart(&arms, &fields, depth))
-            .flatten();
-        let Some((field, inner, ty)) = inside else {
-            return vec![whole];
+        rows: &[Row],
+        types: &[Ty],
+        top: bool,
+        steps: &Cell<u32>,
+    ) -> Vec<Vec<Missed>> {
+        let Some((ty, rest)) = types.split_first() else {
+            return if rows.is_empty() {
+                vec![vec![]]
+            } else {
+                vec![]
+            };
         };
-        let Ty::Adt(def, _) = self.inf.resolve(&ty) else {
-            return vec![whole];
-        };
-        let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape) else {
-            return vec![whole];
-        };
-        let out: Vec<String> = (vs.iter())
-            .filter(|v| !self.variant_covered(&inner, def, v.def, depth + 1))
-            .flat_map(|v| self.missing_in(&inner, def, v.def, depth + 1))
-            .map(|m| format!("{whole}({field}: {m}(..))"))
-            .collect();
-        if out.is_empty() { vec![whole] } else { out }
-    }
-
-    /// Whether `p` alone matches every value of type `ty`: a name, or a
-    /// tuple pattern whose parts each do. On an optional, a tuple pattern
-    /// leaves out `none`.
-    fn takes_every(&self, p: &Pattern, ty: &Ty, depth: usize) -> bool {
-        match (&p.kind, self.inf.resolve(ty)) {
-            (PatternKind::Tuple(items), Ty::Tuple(ts)) => {
-                depth <= 8
-                    && (items.iter().zip(&ts)).all(|(p, t)| self.pats_cover(&[p], t, depth + 1))
-            }
-            (PatternKind::Tuple(_), Ty::Optional(_)) => false,
-            (PatternKind::Tuple(items), _) => items.iter().all(irrefutable),
-            _ => irrefutable(p),
+        steps.set(steps.get() + 1);
+        if steps.get() > STEPS {
+            return vec![vec![Missed::Other; types.len()]];
         }
-    }
-
-    /// Whether `pats` together match every value of type `ty`.
-    pub(crate) fn pats_cover(&self, pats: &[&Pattern], ty: &Ty, depth: usize) -> bool {
-        if pats.iter().any(|p| self.takes_every(p, ty, depth)) {
-            return true;
+        // A type an earlier error left unknown.
+        if matches!(self.inf.shallow(ty), Ty::Error) || self.inf.is_open(ty) {
+            return Vec::new();
         }
-        match self.inf.resolve(ty) {
-            Ty::Optional(inner) => {
-                pats.iter().any(|p| matches!(p.kind, PatternKind::None))
-                    && self.pats_cover(pats, &inner, depth)
-            }
-            Ty::Adt(def, _) => match self.types.get(&def).map(|t| &t.shape) {
-                Some(Shape::Union(vs)) => {
-                    (vs.iter()).all(|v| self.variant_covered(pats, def, v.def, depth))
+        if !top && rows.iter().all(|r| r[0].is_none()) {
+            let rows: Vec<Row> = rows.iter().map(|r| r[1..].to_vec()).collect();
+            return before(Missed::Any, self.uncovered(&rows, rest, false, steps));
+        }
+        let cases = self.cases(ty);
+        // The rows for each case, and those for every case.
+        let mut by_case: HashMap<Key, Vec<&Row>> = HashMap::new();
+        let mut every: Vec<&Row> = Vec::new();
+        for row in rows {
+            match row[0] {
+                None => every.push(row),
+                Some(p) => {
+                    for key in self.keys(p, ty) {
+                        by_case.entry(key).or_default().push(row);
+                    }
                 }
-                Some(Shape::Record(fs)) => self.fields_covered(pats, def, fs, depth),
-                _ => false,
-            },
-            Ty::Prim(Prim::Bool) => ["true", "false"].iter().all(|b| {
-                pats.iter().any(|p| {
-                    matches!(&p.kind, PatternKind::Literal(Expr { kind: ExprKind::Bool(v), .. })
-                        if v.to_string() == *b)
-                })
-            }),
-            Ty::Union(members) => members.iter().all(|m| self.member_covered(pats, m)),
-            _ => false,
+            }
         }
+        // A type with too many values to list them: only a name takes them.
+        let Some(cases) = cases else {
+            let rows: Vec<Row> = every.iter().map(|r| r[1..].to_vec()).collect();
+            return before(Missed::Other, self.uncovered(&rows, rest, false, steps));
+        };
+        let mut out = Vec::new();
+        for case in cases {
+            let own = by_case.get(&case.key).map_or(&[][..], |r| &r[..]);
+            let mut inside: Vec<Row> = Vec::with_capacity(own.len() + every.len());
+            for row in own {
+                let p = row[0].expect("a row of one case has its pattern");
+                let mut cells = self.parts(p, &case);
+                cells.extend(&row[1..]);
+                inside.push(cells);
+            }
+            for row in &every {
+                let mut cells = vec![None; case.parts.len()];
+                cells.extend(&row[1..]);
+                inside.push(cells);
+            }
+            let n = case.parts.len();
+            let mut types = case.parts.clone();
+            types.extend_from_slice(rest);
+            for mut missed in self.uncovered(&inside, &types, false, steps) {
+                let rest = missed.split_off(n);
+                let mut one = vec![(case.missed)(missed)];
+                one.extend(rest);
+                out.push(one);
+                if !top && out.len() >= NAMED {
+                    return out;
+                }
+            }
+        }
+        out
     }
 
-    /// Whether an arm `s: T`, or `v: T | U`, takes member `m` of an
-    /// inline union.
-    fn member_covered(&self, pats: &[&Pattern], m: &Ty) -> bool {
-        (pats.iter()).any(|p| match self.unions.patterns.get(&p.span.start) {
-            Some(Ty::Union(taken)) => taken.contains(m),
-            taken => taken == Some(m),
+    /// The cases of type `ty`, or `None` when they can't be listed.
+    fn cases(&self, ty: &Ty) -> Option<Vec<Case>> {
+        let case = |key, parts, missed: Box<dyn Fn(Vec<Missed>) -> Missed>| Case {
+            key,
+            names: Vec::new(),
+            parts,
+            missed,
+        };
+        let inside = |key, t: Ty, of: fn(Box<Missed>) -> Missed| {
+            let missed = move |mut m: Vec<Missed>| of(Box::new(m.pop().unwrap_or(Missed::Any)));
+            case(key, vec![t], Box::new(missed))
+        };
+        let word = |key, text: String| {
+            case(
+                key,
+                Vec::new(),
+                Box::new(move |_| Missed::Word(text.clone())),
+            )
+        };
+        Some(match self.inf.resolve(ty) {
+            Ty::Prim(Prim::Bool) => [true, false]
+                .map(|b| word(Key::Bool(b), b.to_string()))
+                .into(),
+            // The present values, by the patterns for what is inside (C9).
+            Ty::Optional(inner) => vec![
+                word(Key::None, "none".to_string()),
+                inside(Key::Present, *inner, Missed::Present),
+            ],
+            Ty::Result(ok, err) => vec![
+                inside(Key::Ok, *ok, |_| Missed::Word("ok(…)".to_string())),
+                inside(Key::Err, self.kept_err(ty).unwrap_or(*err), Missed::Err),
+            ],
+            Ty::Tuple(parts) => vec![case(Key::Only, parts, Box::new(Missed::Tuple))],
+            // Each member, by an arm `s: String` (spec 2.6).
+            Ty::Union(members) => (members.iter().enumerate())
+                .map(|(i, m)| word(Key::Member(i), self.show(m)))
+                .collect(),
+            Ty::Adt(def, args) => {
+                let subst = self.subst_of(def, &args);
+                let of_fields = |key, name: String, fs: &[FieldInfo], record: bool| {
+                    let parts = fs.iter().map(|f| self.inf.subst(&f.ty, &subst)).collect();
+                    let names: Vec<String> = fs.iter().map(|f| f.name.clone()).collect();
+                    let fields = names.clone();
+                    let missed = move |m: Vec<Missed>| Missed::Fields {
+                        name: name.clone(),
+                        parts: fields.iter().cloned().zip(m).collect(),
+                        record,
+                    };
+                    Case {
+                        key,
+                        names,
+                        parts,
+                        missed: Box::new(missed),
+                    }
+                };
+                match &self.types.get(&def)?.shape {
+                    // Named as a case is written: with the union (decision
+                    // 0070). A form of a union has only the variants it
+                    // keeps (spec 2.24).
+                    Shape::Union(vs) => {
+                        let kept = self.kept(ty);
+                        (vs.iter())
+                            .filter(|v| kept.as_ref().is_none_or(|k| k.contains(&v.name)))
+                            .map(|v| {
+                                let name = format!("{}.{}", self.def_name(def), v.name);
+                                of_fields(Key::Variant(v.def), name, &v.fields, false)
+                            })
+                            .collect()
+                    }
+                    Shape::Record(fs) => {
+                        let name = self.def_name(def).to_string();
+                        vec![of_fields(Key::Only, name, fs, true)]
+                    }
+                    _ => return None,
+                }
+            }
+            _ => return None,
         })
     }
-}
 
-/// The field that field pattern `f`, the `k`th, takes: the one it names,
-/// or the one at its place.
-fn field_of<'f>(k: usize, f: &FieldPattern, fields: &'f [FieldInfo]) -> Option<&'f FieldInfo> {
-    match &f.name {
-        Some(n) => fields.iter().find(|i| i.name == n.name),
-        None => fields.get(k),
+    /// The cases of type `ty` that pattern `p` is for; none when it
+    /// matches only some values of a type whose cases can't be listed.
+    fn keys(&self, p: &Pattern, ty: &Ty) -> Vec<Key> {
+        let ty = self.inf.resolve(ty);
+        match (&p.kind, &ty) {
+            (PatternKind::None, Ty::Optional(_)) => vec![Key::None],
+            (_, Ty::Optional(_)) => vec![Key::Present],
+            (PatternKind::Ok(_), Ty::Result(..)) => vec![Key::Ok],
+            (PatternKind::Err(_), Ty::Result(..)) => vec![Key::Err],
+            (PatternKind::Tuple(items), Ty::Tuple(ts)) if items.len() == ts.len() => {
+                vec![Key::Only]
+            }
+            (PatternKind::Literal(e), Ty::Prim(Prim::Bool)) => match &e.kind {
+                ExprKind::Bool(b) => vec![Key::Bool(*b)],
+                _ => Vec::new(),
+            },
+            (PatternKind::Typed(..), Ty::Union(members)) => {
+                let taken = self.unions.patterns.get(&p.span.start);
+                (members.iter().enumerate())
+                    .filter(|(_, m)| match taken {
+                        Some(Ty::Union(taken)) => taken.contains(m),
+                        taken => taken == Some(m),
+                    })
+                    .map(|(i, _)| Key::Member(i))
+                    .collect()
+            }
+            (PatternKind::Variant { path, .. }, Ty::Adt(of, _)) => {
+                let last = path.segments.last();
+                match last.and_then(|l| self.pattern_variants.get(&l.span.start)) {
+                    Some(def) if def == of => vec![Key::Only],
+                    Some(def) => vec![Key::Variant(*def)],
+                    None => Vec::new(),
+                }
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// The patterns `p`, which is for `case`, has for its parts.
+    fn parts<'p>(&self, p: &'p Pattern, case: &Case) -> Row<'p> {
+        let one = |x: &'p Pattern| vec![self.cell(x, &case.parts[0])];
+        match (&p.kind, &case.key) {
+            (_, Key::Present) => one(p),
+            (PatternKind::Ok(x) | PatternKind::Err(x), _) => one(x),
+            (PatternKind::Tuple(items), _) => (items.iter().zip(&case.parts))
+                .map(|(x, t)| self.cell(x, t))
+                .collect(),
+            (PatternKind::Variant { fields, .. }, _) => {
+                let mut row = vec![None; case.parts.len()];
+                for (k, f) in fields.iter().flatten().enumerate() {
+                    // The field it names, or the one at its place.
+                    let at = match &f.name {
+                        Some(n) => case.names.iter().position(|name| *name == n.name),
+                        None => Some(k),
+                    };
+                    if let Some(at) = at.filter(|at| *at < row.len()) {
+                        row[at] = self.cell(&f.pattern, &case.parts[at]);
+                    }
+                }
+                row
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// `p` as a column's pattern for a value of type `ty`: `None` when it
+    /// is a name or `_`, or one an error already refused.
+    fn cell<'p>(&self, p: &'p Pattern, ty: &Ty) -> Option<&'p Pattern> {
+        let every = match &p.kind {
+            PatternKind::Wildcard | PatternKind::Binding(_) => true,
+            PatternKind::List { .. } | PatternKind::Record(_) => true,
+            PatternKind::Tuple(items) => {
+                !matches!(self.inf.shallow(ty), Ty::Tuple(_) | Ty::Optional(_))
+                    && (items.iter())
+                        .all(|i| matches!(i.kind, PatternKind::Wildcard | PatternKind::Binding(_)))
+            }
+            _ => false,
+        };
+        (!every).then_some(p)
+    }
+
+    /// The variants `ty`, a form of a union, keeps (spec 2.24).
+    fn kept(&self, ty: &Ty) -> Option<Vec<String>> {
+        let mut ty = self.inf.shallow_keep(ty);
+        while let Ty::Sized(base, ..) | Ty::Frozen(base, ..) = &ty {
+            ty = self.inf.shallow_keep(base);
+        }
+        match ty {
+            Ty::Variants(_, kept, _) => Some(kept),
+            _ => None,
+        }
+    }
+
+    /// The error type of the result `ty`, as written: a form of a union
+    /// keeps its variants.
+    fn kept_err(&self, ty: &Ty) -> Option<Ty> {
+        match self.inf.shallow_keep(ty) {
+            Ty::Result(_, err) => Some(*err),
+            _ => None,
+        }
     }
 }
 
-/// A name or `_`, which matches every value.
-fn irrefutable(p: &Pattern) -> bool {
-    matches!(p.kind, PatternKind::Wildcard | PatternKind::Binding(_))
+/// `first` missed of a column, before each of `rest`.
+fn before(first: Missed, rest: Vec<Vec<Missed>>) -> Vec<Vec<Missed>> {
+    (rest.into_iter())
+        .map(|mut r| {
+            r.insert(0, first.clone());
+            r
+        })
+        .collect()
 }

@@ -5,7 +5,6 @@ about = "A select on {what}."
 spec = "9.10, 9.4, 4.3, 2.2, 2.3, 2.4, 2.6, 2.7, 2.9, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "records-by-a-record-pattern" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "sender.put, receiver.take, tuple, record, union, match, optional, list.len, dict.len, generics, template"
 template = '''
 {top}fn main() {

@@ -1,0 +1,61 @@
+// Rule: Arms cover a tuple, a record or a variant when, between them, they cover every mix of its parts' cases.
+// Spec: 4.3
+// expect output: both
+// expect output: first
+// expect output: not the first
+// expect output: on at 2
+// expect output: off
+// expect output: missing
+// expect output: left q
+// expect output: two values 5
+
+type Switch {
+    on: Bool
+    level: Int?
+}
+
+type Key = Letter(c: Char) | Left(by: Bool)
+
+fn pair(a: Bool, b: Bool) -> String {
+    match (a, b) {
+        (true, true) => "both",
+        (true, false) => "first",
+        (false, _) => "not the first",
+    }
+}
+
+fn state(s: Switch) -> String {
+    match s {
+        Switch(on: true, level: none) => "missing",
+        Switch(on: true, level) => `on at {level ?? 0}`,
+        Switch(on: false, level: _) => "off",
+    }
+}
+
+fn press(k: (Key, Bool)) -> String {
+    match k {
+        (Key.Letter(c), true) => `left {c}`,
+        (Key.Left(by: true), _) => "left key",
+        (Key.Letter(_), false) => "letter",
+        (Key.Left(by: false), _) => "right key",
+    }
+}
+
+fn add(a: Int?, b: Int?) -> String {
+    match (a, b) {
+        (none, _) => "no first",
+        (_, none) => "no second",
+        (x, y) => `two values {(x ?? 0) + (y ?? 0)}`,
+    }
+}
+
+fn main() {
+    print(pair(true, true))
+    print(pair(true, false))
+    print(pair(false, true))
+    print(state(Switch(on: true, level: 2)))
+    print(state(Switch(on: false, level: 2)))
+    print(state(Switch(on: true, level: none)))
+    print(press((Key.Letter(c: 'q'), true)))
+    print(add(2, 3))
+}

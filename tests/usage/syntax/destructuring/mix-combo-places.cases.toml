@@ -5,7 +5,6 @@ about = "A nested pattern {what}."
 spec = "1.12, 4.2, 4.3, 4.4, 5.1, 5.3, 9.1, 9.10, 3.3, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "select-arm-tuple-holding-a-record" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "for, match, select, catch, fail, if let, lambda, list.map, spawn, task.wait, sender.put, receiver.take, tuple, record, union, dict, list.sum"
 template = '''
 {top}fn main() {

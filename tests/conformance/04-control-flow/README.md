@@ -99,3 +99,5 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.7 | [an-arm-inside-an-earlier-range-never-matches.kav](an-arm-inside-an-earlier-range-never-matches.kav) | An arm whose value or range lies inside an earlier arm's range gets a warning. | warning |
 | 4.4 | [a-loops-names-go-in-brackets.kav](a-loops-names-go-in-brackets.kav) | A `for` loop with several names has them in brackets: `for i, x in …` is a compile error that shows the loop to write. | compile error |
 | 4.3, 3.3 | [a-guards-call-may-take-a-lambda.kav](a-guards-call-may-take-a-lambda.kav) | A lambda may stand inside the brackets of a guard; outside them, `=>` ends the guard. | runs |
+| 4.3 | [a-match-covers-tuples-between-its-arms.kav](a-match-covers-tuples-between-its-arms.kav) | Arms cover a tuple, a record or a variant when, between them, they cover every mix of its parts' cases. | runs |
+| 4.3 | [a-match-names-the-tuple-it-misses.kav](a-match-names-the-tuple-it-misses.kav) | A `match` on a tuple, a record or an optional inside one that misses one mix of its parts' cases is a compile error that names it. | compile error |
