@@ -1,4 +1,4 @@
-// Rule: `on threads(n)` runs its rounds at the same time, each a task of its own: a round that waits less finishes first, while slot writes and whole-number sums are applied in round order, giving the one-core result.
+// Rule: `on threads(n)` runs its rounds at the same time, each a task of its own: a round can wait for a later one, while slot writes and whole-number sums are applied in round order, giving the one-core result.
 // Spec: 4.9
 // expect output: round 1 done
 // expect output: round 3 done
@@ -10,14 +10,19 @@
 use std.time
 
 fn main() {
-    // Far apart, so a busy machine keeps the order.
     const waits = [1200, 100, 700, 400]
+    // Round 0 waits for 2, 2 for 3, and 3 for 1: one after another, round 0 would wait forever.
+    const turns = [Channel<Int>(capacity: 1), Channel<Int>(capacity: 1), Channel<Int>(capacity: 1), Channel<Int>(capacity: 1)]
+    const waits_for = [2, 1, 3, 1]
     let out = [0, 0, 0, 0]
     let total = 0
     let m = 0
     on threads(4) for i in 0..4 {
-        time.sleep_ms(waits[i])
+        if i != 1 {
+            const _ = turns[waits_for[i]].1.take()
+        }
         print(`round {i} done`)
+        turns[i].0.put(i)
         out[i] = waits[i] * 2
         total += waits[i]
         m = (m + waits[i]) % 7
