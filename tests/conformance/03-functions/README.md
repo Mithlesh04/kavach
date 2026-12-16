@@ -84,6 +84,8 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.1 | [too-many-arguments-are-an-error.kav](too-many-arguments-are-an-error.kav) | A call can't give more arguments than the function has parameters. | compile error |
 | 3.1 | [a-fn-cant-be-declared-inside-a-function.kav](a-fn-cant-be-declared-inside-a-function.kav) | A `fn` declared inside a function's body is a compile error that names a lambda or a top-level `fn` as the fix. | compile error |
 | 3.1, 3.2 | [zero-to-sixteen-parameters-arrive-in-place.kav](zero-to-sixteen-parameters-arrive-in-place.kav) | The spec sets no limit on how many parameters a function has: 0, 1, 8 and 16 parameters of mixed types each arrive in their own place, passed by position or by name. | runs |
+| 3.1, 13.6 | [a-call-that-gives-nothing-is-no-value.kav](a-call-that-gives-nothing-is-no-value.kav) | A call of a function that gives nothing has no value to print, fill in, put in a list or pass on. | compile error |
+| 3.1, 13.6 | [a-missing-arrow-is-one-mistake.kav](a-missing-arrow-is-one-mistake.kav) | A function whose last line is a value but has no `->` gets one message, and its calls get none. | compile error |
 | 3.2, 2.1 | [a-default-has-the-parameters-type.kav](a-default-has-the-parameters-type.kav) | A parameter's default value must have the parameter's type. | compile error |
 | 3.2 | [a-parameter-without-a-default-must-be-given.kav](a-parameter-without-a-default-must-be-given.kav) | A parameter without a default must be given an argument. | compile error |
 | 3.2 | [an-argument-is-given-once.kav](an-argument-is-given-once.kav) | Each parameter gets one argument: a parameter given by position and again by name is an error. | compile error |

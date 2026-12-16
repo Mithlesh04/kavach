@@ -7,9 +7,100 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Code, Expr, ExprKind};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
+use kavach_resolver::DefId;
+use std::collections::HashSet;
+
+/// The calls told that their function gives no value.
+#[derive(Default)]
+pub(crate) struct Nothing {
+    /// Each such call's function, and where the call is.
+    told: Vec<(DefId, Span)>,
+    /// The functions with no `->` whose last line is a value.
+    no_arrow: HashSet<DefId>,
+}
 
 impl Checker<'_> {
+    /// `print(w.close())`: `e`, of type `t`, goes where a value does, to
+    /// `use` or `keep`, and a call of a function that gives none has none
+    /// (spec 13.6). Gives `t`, or an error's type, so one mistake has one
+    /// message.
+    pub(crate) fn some_value(&mut self, e: &Expr, t: Ty, to: &str) -> Ty {
+        if !matches!(self.inf.shallow(&t), Ty::Unit) {
+            return t;
+        }
+        let what = self.describe(e);
+        let here = if to == "use" { " here" } else { "" };
+        if let Some(def) = self.called(e) {
+            self.unions.nothing.told.push((def, e.span));
+        }
+        self.error(
+            e.span,
+            Code::NoValue,
+            format!("{what} returns nothing, so there is no value to {to}{here}"),
+        );
+        Ty::Error
+    }
+
+    /// The function call `e` calls, also under a `try`.
+    fn called(&self, e: &Expr) -> Option<DefId> {
+        match &e.kind {
+            ExprKind::Try { expr, .. } => self.called(expr),
+            ExprKind::Call { callee, .. } => match &callee.kind {
+                ExprKind::Name(f) => self.res.uses.get(&f.span.start).copied(),
+                ExprKind::Field { name, .. } => self.method_calls.get(&name.span.start).copied(),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// An error about `e`, the last line of a function with no `->`.
+    pub(crate) fn last_value_error(&mut self, e: &Expr, code: Code, message: String) {
+        if code == Code::NoValue {
+            self.unions.nothing.no_arrow.extend(self.current_fn);
+        }
+        self.error(e.span, code, message);
+    }
+
+    /// Once every body is checked: a function told to write its `->` gives
+    /// a value then, so its calls have no mistake of their own (13.6).
+    pub(crate) fn drop_no_value_repeats(&mut self) {
+        let nothing = std::mem::take(&mut self.unions.nothing);
+        let again: Vec<Span> = (nothing.told.iter())
+            .filter(|(def, _)| nothing.no_arrow.contains(def))
+            .map(|(_, span)| *span)
+            .collect();
+        (self.errors).retain(|e| e.code != Code::NoValue || !again.contains(&e.span));
+    }
+
+    /// `names.map(n => print(n))`: `name` collects what its function
+    /// gives, and this one gives nothing (spec 13.6, 14.2).
+    pub(crate) fn nothing_collected(
+        &mut self,
+        name: &str,
+        args: &[Arg],
+        params: &[(String, Ty, bool)],
+        ret: Ty,
+    ) -> Ty {
+        if !holds_nothing(&self.inf.resolve(&ret)) {
+            return ret;
+        }
+        for (a, (_, p, _)) in args.iter().zip(params) {
+            if let Ty::Fn(_, gives, _) = self.inf.shallow(p)
+                && matches!(self.inf.shallow(&gives), Ty::Unit)
+            {
+                self.error(
+                    a.value.span,
+                    Code::NoValue,
+                    format!("this function returns nothing, so `{name}` has no values to collect: to call it for each item, write `for_each` (spec 14.2)"),
+                );
+                return Ty::Error;
+            }
+        }
+        ret
+    }
+
     pub(crate) fn mismatch(&mut self, e: &Expr, expected: &Ty, actual: &Ty) {
         if let Some(message) = self.sized_mismatch(expected, actual) {
             return self.error(e.span, Code::CanFail, message);
@@ -164,6 +255,7 @@ impl Checker<'_> {
                 ExprKind::Field { name, .. } => format!("`{}`", name.name),
                 _ => "this call".to_string(),
             },
+            ExprKind::Try { expr, .. } => self.describe(expr),
             _ => "this".to_string(),
         }
     }
@@ -189,5 +281,18 @@ fn adts(ty: &Ty, out: &mut Vec<usize>) {
         }
         Ty::Anon(fs, _) => fs.iter().for_each(|(_, t)| adts(t, out)),
         _ => {}
+    }
+}
+
+/// Whether `t` is a collection or a stream of nothing at all.
+fn holds_nothing(t: &Ty) -> bool {
+    match t {
+        Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Map(_, x) => {
+            **x == Ty::Unit || holds_nothing(x)
+        }
+        // `for_each` with a function that can fail gives nothing itself.
+        Ty::Result(x, _) => holds_nothing(x),
+        Ty::Builtin("Stream", xs) => xs.contains(&Ty::Unit),
+        _ => false,
     }
 }

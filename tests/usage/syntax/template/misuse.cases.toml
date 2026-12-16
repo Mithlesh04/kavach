@@ -5,7 +5,6 @@ about = "A template that is refused when compiling: {why}."
 spec = "1.7, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "a-call-that-gives-nothing" = "a value that isn't there is taken as an argument (spec 13.6)" }
 expect_compile_error = true
 template = '''
 {top}fn main() {

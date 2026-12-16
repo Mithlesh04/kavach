@@ -57,6 +57,7 @@ impl Checker<'_> {
         let hint = common.told.is_none()
             || matches!(x.kind, ExprKind::Lambda { .. } | ExprKind::DotLambda(_));
         let actual = self.value(x, hint.then_some(&common.want));
+        let actual = self.some_value(x, actual, "use");
         if common.open {
             common.found.push(actual.clone());
         }

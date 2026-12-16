@@ -269,7 +269,7 @@ impl Checker<'_> {
                             ),
                         ),
                     };
-                    self.error(e.span, code, message);
+                    self.last_value_error(e, code, message);
                 }
                 continue;
             }
@@ -302,14 +302,7 @@ impl Checker<'_> {
                     Some(t) => self.check_expect(value, t),
                     None => self.value(value, None),
                 };
-                if matches!(self.inf.shallow(&actual), Ty::Unit) {
-                    let what = self.describe(value);
-                    self.error(
-                        value.span,
-                        Code::NoValue,
-                        format!("{what} returns nothing, so there is no value to keep"),
-                    );
-                }
+                let actual = self.some_value(value, actual, "keep");
                 let ty = declared.unwrap_or_else(|| self.let_type(actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);
                 self.with_frozen_parts(self.deep_frozen(&ty), |c| {

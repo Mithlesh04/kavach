@@ -1,0 +1,8 @@
+// Rule: `map` collects what its function gives, so one that gives nothing is a compile error: `for_each` is for that.
+// Spec: 2.2, 14.2
+// expect compile error
+
+fn main() {
+    const shown = ["Anna", "Liam"].map(n => print(n))     // error: this function returns nothing
+    print(shown.len())
+}

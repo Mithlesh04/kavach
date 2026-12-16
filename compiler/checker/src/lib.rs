@@ -250,6 +250,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.collect_gpu_fns(file);
     checker.check_file(file);
     checker.no_distinct_methods(file);
+    checker.drop_no_value_repeats();
     checker.check_frozen_passes(file);
     checker.check_numbers_later();
     checker.iface_bounds_later();

@@ -127,6 +127,10 @@ pub(crate) struct Unions {
     pub(crate) aliases: Vec<DefId>,
     /// The type each `s: String` pattern takes, by its start.
     pub(crate) patterns: HashMap<u32, Ty>,
+    /// The calls told to give no value (`mismatch.rs`).
+    pub(crate) nothing: crate::mismatch::Nothing,
+    /// The `?.` chains being checked (`extra_dots.rs`).
+    pub(crate) chains: crate::extra_dots::Chains,
     /// The names narrowed now by `is` (`is_checks.rs`).
     pub(crate) narrowed: Vec<DefId>,
     /// The names an `is` checks here but can't narrow, as the code it

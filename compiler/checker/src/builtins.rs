@@ -340,6 +340,7 @@ impl Checker<'_> {
                 // A value after `sep:` is the parser's error already.
                 None => {
                     let t = self.value(&a.value, None);
+                    let t = self.some_value(&a.value, t, "use");
                     self.stream_misuse(&a.value, &t, "print");
                 }
                 Some(n) if n.name == "sep" || n.name == "end" => {

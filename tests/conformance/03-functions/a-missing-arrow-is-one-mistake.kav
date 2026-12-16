@@ -1,0 +1,12 @@
+// Rule: A function whose last line is a value but has no `->` gets one message, and its calls get none.
+// Spec: 3.1, 13.6
+// expect compile error
+
+fn double(n: Int) {
+    n * 2          // error: `double` has no `->`
+}
+
+fn main() {
+    const d = double(3)
+    print(d, double(4))
+}

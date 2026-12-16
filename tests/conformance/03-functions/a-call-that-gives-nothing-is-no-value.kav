@@ -1,0 +1,16 @@
+// Rule: A call of a function that gives nothing has no value to print, fill in, put in a list or pass on.
+// Spec: 3.1, 13.6
+// expect compile error
+
+fn note() {
+    print("noted")
+}
+
+fn same<T>(x: T) -> T { x }
+
+fn main() {
+    print(note())             // error: `note` returns nothing
+    print(`so {note()}`)      // error: `note` returns nothing
+    print([note()].len())     // error: `note` returns nothing
+    print(same(note()))       // error: `note` returns nothing
+}

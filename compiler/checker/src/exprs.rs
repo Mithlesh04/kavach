@@ -79,7 +79,8 @@ impl Checker<'_> {
                                 Code::Check, "this `{…}` holds only text, so the template goes on past it: write `\\{` for a brace, or the text in quotes (spec 1.7)",
                             );
                         }
-                        self.value(x, None);
+                        let t = self.value(x, None);
+                        self.some_value(x, t, "use");
                         self.check_secret(x, "text");
                     }
                 }

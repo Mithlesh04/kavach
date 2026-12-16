@@ -120,6 +120,12 @@ impl Checker<'_> {
                 self.mismatch(&a.value, want, &actual);
             }
             passing = self.rethrow.take();
+            // A `T` given nothing has no type either.
+            let open = self.inf.is_open(want);
+            let actual = match open {
+                true => self.some_value(&a.value, actual, "use"),
+                false => actual,
+            };
             if !secret.get(index).copied().unwrap_or(false) {
                 self.check_secret_arg(&a.value, what, &params[index].0, owner);
             }

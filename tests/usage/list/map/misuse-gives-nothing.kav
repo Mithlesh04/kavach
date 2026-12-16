@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: a value that isn't there is taken as an argument (spec 13.6)
 // Fix:
 //     const names = ["Anna", "Liam"]
 //     names.for_each(n => print(n))

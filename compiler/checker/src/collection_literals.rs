@@ -118,7 +118,7 @@ impl Checker<'_> {
                     let given = self.check_expect(x, t);
                     self.numbered(t, given)
                 }
-                None => self.value(x, None),
+                None => self.part(x),
             });
         }
         Ty::Tuple(parts)
@@ -140,7 +140,7 @@ impl Checker<'_> {
                     let given = self.check_expect(x, &given);
                     self.numbered(want, given)
                 }
-                None => self.value(x, None),
+                None => self.part(x),
             };
             if fs.iter().any(|(n, _)| *n == name.name) {
                 self.error(
