@@ -117,8 +117,12 @@ match parse_age(input) {
 
 ## Capabilities and agents
 ```kavach
+type PaymentError = Declined | Unavailable    // Kavach adds `Denied(reason: String)`: any call can be refused
+
 capability Payments {
-    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError
+    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
 }
 
 agent RefundBot {
@@ -132,12 +136,16 @@ agent RefundBot {
     on request(order: Order) ! Error {
         const decision = try ask<RefundDecision>(`Refund order {order.id}?`)
         if decision.approve {
-            const receipt = try Payments.refund(order.id, order.amount)
+            const _ = try Payments.refund(order.id, order.amount)
         }
     }
 }
+
+fn serve(order: Order) ! Error uses Ai, Payments {
+    try RefundBot.start().request(order)
+}
 ```
-`can Ai, Email.send` lists several. Rules may also stand apart: `limit Payments.refund { … }`, `approve Payments.refund when … by …`. A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
+A method that declares no error fails with `CapabilityError.Denied(reason)` when refused. Bodies are optional and never run in a test: a `type Stripe: Payments` with `fn refund(self, …)` is given as `RefundBot.start(Payments: Stripe(…))`, and a test gives a fake so. `can Ai, Email.send` lists several. Rules may also stand apart: `limit Payments.refund { … }`, `approve Payments.refund when … by …`. A function without `uses` is pure. Built-in capabilities: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`. `ask<T>` returns a checked `T`.
 
 ## Memory
 Automatic, no garbage collector. `Shared(0)` for shared state, `arena { … }` for bulk allocation (values can't escape), `unsafe { … }` only when `kavach.toml` sets `unsafe = true`.
