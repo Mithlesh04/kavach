@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.retrying"
+category = "edges"
+about = "http.retrying of a {method} answered {busy} until try {ready}, with the default attempts and statuses, gives {shown}."
+spec = "14.11.11, 6.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text, shared, shared.update, shared.get"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const tries = Shared(0)
+    const answer = try http.retrying("{method}", () => {
+        const n = tries.update(count => count + 1)
+        if n < {ready} { http.text({busy}, "busy") } else { http.text(200, "ready") }
+    }, retry: Retry(wait: 0.ms))
+    print(`{{answer.status}} after {{tries.get()}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "method", "busy", "ready", "shown"]
+rows = [
+  ["ready-at-once", "GET", "503", "1", "200 after 1"],
+  ["ready-one-try-too-late", "GET", "503", "4", "503 after 3"],
+  ["too-many-requests", "GET", "429", "2", "200 after 2"],
+  ["a-bad-gateway", "GET", "502", "2", "200 after 2"],
+  ["a-gateway-timeout", "GET", "504", "2", "200 after 2"],
+  ["a-server-error", "GET", "500", "2", "500 after 1"],
+  ["a-page-not-found", "GET", "404", "2", "404 after 1"],
+  ["head", "HEAD", "503", "2", "200 after 2"],
+  ["options", "OPTIONS", "503", "2", "200 after 2"],
+  ["trace", "TRACE", "503", "2", "200 after 2"],
+  ["put", "PUT", "503", "2", "200 after 2"],
+  ["delete", "DELETE", "503", "2", "200 after 2"],
+  ["post", "POST", "503", "2", "503 after 1"],
+  ["patch", "PATCH", "503", "2", "503 after 1"],
+]

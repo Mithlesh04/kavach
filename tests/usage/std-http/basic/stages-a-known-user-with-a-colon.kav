@@ -1,0 +1,20 @@
+// Item: std.http.basic
+// Category: stages
+// About: A user name with a colon, written in the call, always breaks http.basic's require, so it is refused before the program runs; worked out while running it panics.
+// Spec: 14.11.11, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.http
+//
+//     fn main() {
+//         print(http.basic("anna", "not-a-real-password").name)
+//     }
+// expect compile error
+
+use std.http
+
+fn main() {
+    print(http.basic("anna:shop", "not-a-real-password").name)     // error: always-fails
+}

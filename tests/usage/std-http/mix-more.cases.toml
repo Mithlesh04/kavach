@@ -1,0 +1,104 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} {what}."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text, {uses}"
+template = '''
+use std.http
+
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "func", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-format-counted-in-a-dict", "compressed", "answers clients in a for loop, and a dict counts the formats used", "2.2, 4.4", "dict, dict.get, for", '''fn format_for(accepts: String) -> String {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: accepts)], body: Bytes([]))
+    http.compressed(r, http.text(200, "a".repeat(2_000))).header("content-encoding") ?? "plain"
+}''', '''let used: {String: Int} = {:}
+    for accepts in ["gzip", "gzip, br", "br", "identity"] {
+        const format = format_for(accepts)
+        used[format] = (used.get(format) ?? 0) + 1
+    }
+    print(used)''', '''{"gzip": 1, "br": 2, "plain": 1}'''],
+  ["a-session-opened-with-if-let", "cookies", "gives a dict whose value if let opens, with a match on it inside", "4.2, 4.3, 2.2", "if-let, match, dict.get, return", '''fn greeting(sent: String) -> String {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: sent)], body: Bytes([]))
+    if let role = http.cookies(r).get("role") {
+        return match role {
+            "cook" => "to the kitchen",
+            _ => `hello, {role}`,
+        }
+    }
+    "who are you?"
+}''', '''for sent in ["role=cook", "role=guest", "lang=fr"] {
+        print(greeting(sent))
+    }''', "to the kitchen\nhello, guest\nwho are you?"],
+  ["a-record-with-its-expiry", "date", "is called in a record's method, on a sum of two fields", "2.4, 2.5", "record, record.methods", '''type Ticket {
+    sold_ms: Int
+    hours: Int = 1
+
+    fn expires(self) -> String {
+        http.date(self.sold_ms + self.hours * 3_600_000)
+    }
+}''', '''print(Ticket(sold_ms: 0).expires())
+    print(Ticket(sold_ms: 0, hours: 24).expires())''', "Thu, 01 Jan 1970 01:00:00 GMT\nFri, 02 Jan 1970 00:00:00 GMT"],
+  ["two-handlers-in-a-dict", "call", "runs the handler a dict gives for each name", "3.4, 2.2, 4.4", "dict, for, function-values", '''fn menu(r: Request) -> Response {
+    http.text(200, `menu at {r.path}`)
+}
+
+fn gone(_r: Request) -> Response {
+    http.text(410, "gone")
+}''', '''const handlers: {String: fn(Request) -> Response} = {"menu": menu, "attic": gone}
+    for (name, handler) in handlers {
+        const answer = http.call(handler, "GET", `/{name}`)
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }''', "200 menu at /menu\n410 gone"],
+  ["a-login-as-a-union", "basic", "is called in one arm of a match on a union, http.bearer in another", "2.6, 4.3", "union, match, for", '''type Login = Password(user: String, password: String) | Token(text: String) | Guest
+
+fn headers(login: Login) -> [Header] {
+    match login {
+        Login.Password(user, password) => [http.basic(user, password)],
+        Login.Token(text) => [http.bearer(text)],
+        Login.Guest => [],
+    }
+}''', '''for login in [Login.Password(user: "anna", password: ""), Login.Token(text: "fake-token"), Login.Guest] {
+        print(headers(login).map(h => h.value))
+    }''', "[\"Basic YW5uYTo=\"]\n[\"Bearer fake-token\"]\n[]"],
+  ["a-token-for-each-shop", "bearer", "takes its token from an optional field, and a shop without one sends no header", "2.4, 2.7, 4.2", "record, if-let, list.push, for", '''type Shop {
+    name: String
+    token: String? = none
+}
+
+fn headers(shop: Shop) -> [Header] {
+    let sent = [Header(name: "x-shop", value: shop.name)]
+    if let token = shop.token {
+        sent.push(http.bearer(token))
+    }
+    sent
+}''', '''for shop in [Shop(name: "berlin", token: "fake-b"), Shop(name: "lisbon")] {
+        print(headers(shop).map(h => h.value))
+    }''', "[\"berlin\", \"Bearer fake-b\"]\n[\"lisbon\"]"],
+  ["two-services-in-tasks", "retrying", "runs in two tasks, waited for in order", "9.1, 4.4", "spawn, task.wait, list.push, for", '''fn visit(status: Int) -> Int ! HttpError uses Clock {
+    const answer = try http.retrying("GET", () => http.text(status, "page"), retry: Retry(attempts: 2, wait: 0.ms))
+    answer.status
+}''', '''let tasks: [Task<Int>] = []
+    for status in [200, 503] {
+        tasks.push(spawn visit(status))
+    }
+    for task in tasks {
+        print(try task.wait())
+    }''', "200\n503"],
+  ["params-into-a-dict-of-lists", "parse_query", "fills a dict of lists, so a name given twice keeps both values", "2.2, 4.4", "dict, dict.get, for", '''fn grouped(query: String) -> {String: [String]} ! HttpError {
+    let found: {String: [String]} = {:}
+    for param in try http.parse_query(query) {
+        found[param.name] = (found.get(param.name) ?? []) + [param.value]
+    }
+    found
+}''', '''print(try grouped("tag=new&page=2&tag=sale"))''', '''{"tag": ["new", "sale"], "page": ["2"]}'''],
+]

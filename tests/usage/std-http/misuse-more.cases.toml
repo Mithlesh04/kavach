@@ -1,0 +1,39 @@
+schema = 1
+item = "std.http.{func}"
+category = "misuse"
+about = "{why}: refused when compiling."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+expect_compile_error = true
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    {wrong}    // error: {code}
+    print(r.path)
+}
+'''
+fix = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    {right}
+    print(r.path)
+}
+'''
+columns = ["func", "why", "code", "wrong", "right"]
+rows = [
+  ["compressed", "a page's text where http.compressed takes a Response", "type-mismatch", '''print(http.compressed(r, "soda").status)''', '''print(http.compressed(r, http.text(200, "soda")).status)'''],
+  ["cookies", "a header's text where http.cookies takes the request", "type-mismatch", '''print(http.cookies("cart=7").len())''', '''print(http.cookies(r).len())'''],
+  ["date", "a Duration where http.date takes a moment in milliseconds", "type-mismatch", '''print(http.date(60.seconds))''', '''print(http.date(60_000))'''],
+  ["call", "http.call given the handler's answer in place of the handler", "type-mismatch", '''print(http.call(http.text(200, "soda"), "GET", "/").status)''', '''print(http.call(_r => http.text(200, "soda"), "GET", "/").status)'''],
+  ["basic", "http.basic called without a password", "arguments", '''print(http.basic("anna").name)''', '''print(http.basic("anna", "").name)'''],
+  ["bearer", "a number where http.bearer takes text", "type-mismatch", '''print(http.bearer(123).name)''', '''print(http.bearer("123").name)'''],
+  ["retrying", "an answer where http.retrying takes the function that asks for it", "type-mismatch", '''print((try http.retrying("GET", http.text(200, "open"))).status)''', '''print((try http.retrying("GET", () => http.text(200, "open"))).status)'''],
+  ["parse_query", "http.parse_query's error not handled before its list is read", "can-fail", '''const params = http.parse_query("q=soda")''', '''const params = try http.parse_query("q=soda")
+    print(params.len())'''],
+]

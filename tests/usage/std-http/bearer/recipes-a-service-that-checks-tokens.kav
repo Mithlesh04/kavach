@@ -1,0 +1,33 @@
+// Item: std.http.bearer
+// Category: recipes
+// About: A service knows two clients by their tokens: it answers each by name, and 401 to a request with an unknown token or none.
+// Spec: 14.11.11, 14.11.9, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.request, std.http.test_server, std.http.text, dict.get, module-constant, if-let, for
+// Needs: net
+// expect output: 200 hello, till
+// expect output: 200 hello, kitchen
+// expect output: 401 unknown
+// expect output: 401 unknown
+
+use std.http
+
+const clients = {"Bearer fake-till": "till", "Bearer fake-kitchen": "kitchen"}
+
+fn service(r: Request) -> Response {
+    if let name = clients.get(r.header("authorization") ?? "") {
+        return http.text(200, `hello, {name}`)
+    }
+    http.text(401, "unknown")
+}
+
+fn main() ! Error {
+    try http.test_server(service, s => {
+        for headers in [[http.bearer("fake-till")], [http.bearer("fake-kitchen")], [http.bearer("fake-guess")], []] {
+            const page = try http.request("GET", s.url, headers: headers)
+            print(`{page.status} {page.body.text() ?? ""}`)
+        }
+    })
+}

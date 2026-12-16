@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.basic"
+category = "inputs"
+about = "http.basic takes its password as {how}."
+spec = "14.11.11, 8.7, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, record"
+env = { SHOP_FAKE_PASSWORD = "fake-pass" }
+template = '''
+use std.http
+
+type Login {
+    user: String
+    password: String
+}
+
+fn main() ! Error {
+    const login = Login(user: "kiosk", password: "fake-pass")
+    const password = reveal(try env("SHOP_FAKE_PASSWORD"))
+    print(http.basic(login.user, {arg}).value)
+    print(password == login.password)
+}
+'''
+expect_output = ["Basic a2lvc2s6ZmFrZS1wYXNz", "true"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", '''"fake-pass"'''],
+  ["a-revealed-variable", "password"],
+  ["a-records-field", "login.password"],
+  ["joined-text", '''"fake" + "-" + "pass"'''],
+]

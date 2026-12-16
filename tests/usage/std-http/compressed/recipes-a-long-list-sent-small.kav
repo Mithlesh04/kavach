@@ -1,0 +1,26 @@
+// Item: std.http.compressed
+// Category: recipes
+// About: A server compresses a long price list; http.get asks for it compressed and decodes it by itself, and a client that names accept-encoding gets the compressed bytes.
+// Spec: 14.11.8, 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.test_server, std.http.get, std.http.request, std.http.text, string.repeat, catch
+// Needs: net
+// expect output: 4000 characters, content-encoding none
+// expect output: gzip, smaller: true
+
+use std.http
+
+fn prices(r: Request) -> Response {
+    http.compressed(r, http.text(200, `soda 25\n`.repeat(500)))
+}
+
+fn main() ! Error {
+    try http.test_server(prices, s => {
+        const page = try http.get(s.url)
+        print(`{(page.body.text() ?? "").len()} characters, content-encoding {page.header("content-encoding") ?? "none"}`)
+        const raw = try http.request("GET", s.url, headers: [Header(name: "accept-encoding", value: "gzip")])
+        print(`{raw.header("content-encoding") ?? "none"}, smaller: {raw.body.len() < 4_000}`)
+    })
+}

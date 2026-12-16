@@ -1,0 +1,39 @@
+// Item: std.http.retrying
+// Category: recipes
+// About: A till posts an order to a service that is busy at first. Each try carries the same order number, so the service can tell a repeat, and any_method lets the post be tried again.
+// Spec: 14.11.11, 14.11.9, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.request, std.http.test_server, std.http.text, shared, shared.update, shared.get, record
+// Needs: net
+// expect output: 201 order a7 kept
+// expect output: 3 requests, all for a7: true
+
+use std.http
+
+type Seen {
+    count: Int = 0
+    numbers: [String] = []
+}
+
+fn till(r: Request, seen: Shared<Seen>) -> Response {
+    const number = r.header("idempotency-key") ?? "none"
+    const now = seen.update(s => Seen(count: s.count + 1, numbers: s.numbers + [number]))
+    if now.count < 3 {
+        return Response(status: 503, headers: [Header(name: "retry-after", value: "0")], body: Bytes([]))
+    }
+    http.text(201, `order {number} kept`)
+}
+
+fn main() ! Error {
+    const seen = Shared(Seen())
+    try http.test_server(r => till(r, seen), s => {
+        const number = [Header(name: "idempotency-key", value: "a7")]
+        const post = () => try http.request("POST", s.url, headers: number, body: "2 sodas".bytes())
+        const answer = try http.retrying("POST", post, retry: Retry(any_method: true, wait: 0.ms))
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    })
+    const all = seen.get()
+    print(`{all.count} requests, all for a7: {all.numbers.all(n => n == "a7")}`)
+}

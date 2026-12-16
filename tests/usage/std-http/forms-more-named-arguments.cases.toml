@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} takes every argument by name, the ones with a default too."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: "cart=7")], body: Bytes([]))
+    {body}
+    print(r.method)
+}
+'''
+expect_output = ["{out}", "GET"]
+columns = ["func", "body", "out"]
+rows = [
+  ["compressed", '''print(http.compressed(r: r, response: http.text(200, "soda")).status)''', "200"],
+  ["cookies", '''print(http.cookies(r: r))''', '''{"cart": "7"}'''],
+  ["date", '''print(http.date(ms: 0))''', "Thu, 01 Jan 1970 00:00:00 GMT"],
+  ["call", '''const answer = http.call(handler: q => http.text(200, `{q.method} {q.path} {q.headers.len()} {q.body.len()}`), method: "PUT", target: "/menu", headers: r.headers, body: "soda".bytes())
+    print(answer.body.text() ?? "")''', "PUT /menu 1 4"],
+  ["basic", '''print(http.basic(user: "anna", password: "").value)''', "Basic YW5uYTo="],
+  ["bearer", '''print(http.bearer(token: "fake-token").value)''', "Bearer fake-token"],
+  ["retrying", '''print((try http.retrying(method: "GET", call: () => http.text(200, "open"), retry: Retry(attempts: 2, wait: 0.ms, most_wait: 1.seconds, statuses: [503], any_method: false))).status)''', "200"],
+  ["parse_query", '''print((try http.parse_query(text: "q=soda"))[0].value)''', "soda"],
+]

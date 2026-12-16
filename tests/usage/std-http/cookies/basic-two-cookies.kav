@@ -1,0 +1,15 @@
+// Item: std.http.cookies
+// Category: basic
+// About: http.cookies gives a request's cookies as a dict, by name.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: {"theme": "dark", "lang": "fr"}
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: "theme=dark; lang=fr")], body: Bytes([]))
+    print(http.cookies(r))
+}

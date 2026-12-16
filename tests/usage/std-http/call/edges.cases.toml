@@ -1,0 +1,38 @@
+schema = 1
+item = "std.http.call"
+category = "edges"
+about = "http.call of {how} gives {shown}."
+spec = "14.11.9, 14.11.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text, std.http.websocket, std.http.events, match"
+template = '''
+use std.http
+
+fn site(r: Request) -> Response {
+    match r.path {
+        "/panic" => panic("the shelf fell"),
+        "/stream" => Response(status: 200, headers: [Header(name: "X-Shop", value: "open")], body: "one".bytes(), stream: [" two".bytes(), " three".bytes()]),
+        "/chat" => http.websocket(r, ws => ws.close()),
+        "/news" => http.events(r, out => try out.send("open")),
+        _ => http.text(200, "menu"),
+    }
+}
+
+fn main() {
+    const answer = http.call(site, "{method}", "{path}")
+    print(`{{answer.status}} {shows}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "method", "path", "shows", "shown"]
+rows = [
+  ["a-head-request", "HEAD", "/menu", '''[{answer.body.text() ?? ""}]''', "200 []"],
+  ["a-handler-that-panics", "GET", "/panic", '''{answer.stream == none}''', "500 true"],
+  ["a-streamed-body", "GET", "/stream", '''{answer.body.text() ?? ""} {answer.stream == none}''', "200 one two three true"],
+  ["a-streamed-body-for-head", "HEAD", "/stream", '''{answer.body.len()} {answer.stream == none}''', "200 0 true"],
+  ["a-header-name-in-capitals", "GET", "/stream", '''{answer.headers[0].name}''', "200 x-shop"],
+  ["a-length-nobody-gave", "GET", "/menu", '''{answer.header("content-length") ?? "none"}''', "200 none"],
+  ["a-plain-request-for-a-websocket", "GET", "/chat", '''{answer.take_over == none}''', "400 true"],
+  ["events-not-sent-yet", "GET", "/news", '''{answer.body.len()} {answer.take_over == none}''', "200 0 false"],
+]

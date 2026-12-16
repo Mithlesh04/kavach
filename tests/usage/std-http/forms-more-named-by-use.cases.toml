@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} is named alone after use brings it in by name, with the types it takes."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 14.11, 10.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "body", "out"]
+rows = [
+  ["compressed", "use std.http.{compressed, text, Request}", '''const r = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    print(compressed(r, text(200, "soda")).status)''', "200"],
+  ["cookies", "use std.http.{cookies, Header, Request}", '''print(cookies(Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: "cart=7")], body: Bytes([]))))''', '''{"cart": "7"}'''],
+  ["date", "use std.http.{date}", '''print(date(0))''', "Thu, 01 Jan 1970 00:00:00 GMT"],
+  ["call", "use std.http.{call, text}", '''print(call(r => text(200, r.path), "GET", "/menu").body.text() ?? "")''', "/menu"],
+  ["basic", "use std.http.{basic}", '''print(basic("anna", "").value)''', "Basic YW5uYTo="],
+  ["bearer", "use std.http.{bearer}", '''print(bearer("fake-token").value)''', "Bearer fake-token"],
+  ["retrying", "use std.http.{retrying, text, Retry}", '''print((try retrying("GET", () => text(200, "open"), retry: Retry(attempts: 2))).status)''', "200"],
+  ["parse_query", "use std.http.{parse_query}", '''print((try parse_query("q=soda"))[0].value)''', "soda"],
+]

@@ -1,0 +1,24 @@
+// Item: std.http.retrying
+// Category: fails
+// About: An error that isn't the network's, such as a URL the client refuses, fails at once: another try would fail the same way.
+// Spec: 14.11.11, 14.11.3, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.get, shared, shared.update, shared.get, match
+// expect output: BadUrl(url: "ftp://shop.example/") after 1
+
+use std.http
+
+fn visit(tries: Shared<Int>) -> Response ! HttpError uses Net {
+    tries.update(count => count + 1)
+    try http.get("ftp://shop.example/")
+}
+
+fn main() {
+    const tries = Shared(0)
+    match http.retrying("GET", () => try visit(tries), retry: Retry(wait: 0.ms)) {
+        ok(answer) => print(answer.status),
+        err(e) => print(`{e} after {tries.get()}`),
+    }
+}

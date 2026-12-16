@@ -1,0 +1,56 @@
+schema = 1
+item = "std.http.{func}"
+category = "types"
+about = "{func}'s arguments and result, held in variables with their types written: {what}."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 1.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "body", "out"]
+rows = [
+  ["compressed", "a Request and a Response give a Response", '''const r: Request = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    const page: Response = http.text(200, "soda")
+    const answer: Response = http.compressed(r, page)
+    const body: Bytes = answer.body
+    print(body.len())''', "4"],
+  ["cookies", "a Request gives a {String: String}", '''const sent: [Header] = [Header(name: "cookie", value: "cart=7")]
+    const r: Request = Request(method: "GET", path: "/", headers: sent, body: Bytes([]))
+    const cookies: {String: String} = http.cookies(r)
+    const cart: String? = cookies.get("cart")
+    print(cart ?? "none")''', "7"],
+  ["date", "an Int gives a String", '''const ms: Int = 0
+    const date: String = http.date(ms)
+    print(date.len())''', "29"],
+  ["call", "a function, two Strings, a [Header] and Bytes give a Response", '''const handler: fn(Request) -> Response = r => http.text(200, r.path)
+    const target: String = "/menu"
+    const headers: [Header] = []
+    const body: Bytes = Bytes([])
+    const answer: Response = http.call(handler, "GET", target, headers: headers, body: body)
+    print(answer.body.text() ?? "")''', "/menu"],
+  ["basic", "two Strings give a Header", '''const user: String = "anna"
+    const header: Header = http.basic(user, "")
+    const name: String = header.name
+    print(name)''', "authorization"],
+  ["bearer", "a String gives a Header", '''const token: String = "fake-token"
+    const header: Header = http.bearer(token)
+    const value: String = header.value
+    print(value)''', "Bearer fake-token"],
+  ["retrying", "a String, a function and a Retry give a Response", '''const visit: fn() -> Response ! HttpError = () => http.text(200, "open")
+    const often: Retry = Retry(attempts: 2)
+    const answer: Response = try http.retrying("GET", visit, retry: often)
+    const status: Int = answer.status
+    print(status)''', "200"],
+  ["parse_query", "a String gives a [Param]", '''const text: String = "q=soda"
+    const params: [Param] = try http.parse_query(text)
+    const first: Param = params[0]
+    const name: String = first.name
+    print(name)''', "q"],
+]

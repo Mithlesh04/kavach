@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.date"
+category = "edges"
+about = "http.date of {how} gives {shown}."
+spec = "14.11.8, 14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    print(http.date({ms}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "ms", "shown"]
+rows = [
+  ["the-moment-0", "0", "Thu, 01 Jan 1970 00:00:00 GMT"],
+  ["one-second-before-1970", "-1_000", "Wed, 31 Dec 1969 23:59:59 GMT"],
+  ["a-part-of-a-second-left-out", "1_793_783_130_999", "Wed, 04 Nov 2026 09:05:30 GMT"],
+  ["a-leap-day", "1_709_164_800_000", "Thu, 29 Feb 2024 00:00:00 GMT"],
+  ["the-leap-day-of-2000", "951_782_400_000", "Tue, 29 Feb 2000 00:00:00 GMT"],
+  ["the-last-second-of-a-year", "1_767_225_599_000", "Wed, 31 Dec 2025 23:59:59 GMT"],
+  ["the-first-second-of-a-year", "1_767_225_600_000", "Thu, 01 Jan 2026 00:00:00 GMT"],
+  ["a-day-of-one-digit", "784_111_777_000", "Sun, 06 Nov 1994 08:49:37 GMT"],
+]

@@ -1,0 +1,27 @@
+// Item: std.http.compressed
+// Category: edges
+// About: A compressed response has no content-length of its own, and its etag becomes weak, as the bytes differ; its other headers stay.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.repeat
+// expect output: content-length: none
+// expect output: etag: W/"v7"
+// expect output: x-shop: open
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "br")], body: Bytes([]))
+    const page = Response(status: 200, headers: [
+        Header(name: "content-type", value: "text/plain"),
+        Header(name: "content-length", value: "2000"),
+        Header(name: "etag", value: `"v7"`),
+        Header(name: "x-shop", value: "open"),
+    ], body: "a".repeat(2_000).bytes())
+    const answer = http.compressed(r, page)
+    for name in ["content-length", "etag", "x-shop"] {
+        print(`{name}: {answer.header(name) ?? "none"}`)
+    }
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.parse_query"
+category = "inputs"
+about = "http.parse_query takes its text as {how}."
+spec = "14.11.3, 14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.query_text, std.http.Request.query"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    const r = Request(method: "GET", path: "/find", query: "q=soda&page=2", headers: [], body: Bytes([]))
+    print(try http.parse_query({arg}))
+    print(r.path)
+}
+'''
+expect_output = ['[Param(name: "q", value: "soda"), Param(name: "page", value: "2")]', "/find"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", '''"q=soda&page=2"'''],
+  ["a-requests-query", "r.query"],
+  ["text-query-text-wrote", '''http.query_text([Param(name: "q", value: "soda"), Param(name: "page", value: "2")])'''],
+  ["joined-text", '''"q=soda" + "&" + "page=2"'''],
+]

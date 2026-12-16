@@ -1,0 +1,27 @@
+// Item: std.http.date
+// Category: recipes
+// About: A handler sends the moment its offer last changed as last-modified, and a client that has that version already gets 304.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.not_modified, std.http.text, list.push, operator.default
+// expect output: 200 Wed, 04 Nov 2026 12:00:00 GMT
+// expect output: 304
+
+use std.http
+
+const changed_ms = 1_793_793_600_000
+
+fn offer(r: Request) -> Response {
+    let page = http.text(200, "two muffins for one")
+    page.headers.push(Header(name: "last-modified", value: http.date(changed_ms)))
+    http.not_modified(r, page)
+}
+
+fn main() {
+    const first = http.call(offer, "GET", "/offer")
+    const date = first.header("last-modified") ?? "none"
+    print(`{first.status} {date}`)
+    print(http.call(offer, "GET", "/offer", headers: [Header(name: "if-modified-since", value: date)]).status)
+}

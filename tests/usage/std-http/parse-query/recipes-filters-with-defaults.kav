@@ -1,0 +1,45 @@
+// Item: std.http.parse_query
+// Category: recipes
+// About: A product list reads its filters from the query into a record: a page with a default, every tag given, and 400 for a query it can't read.
+// Spec: 14.11.3, 14.11.9, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.Request.query, record, list.push, for, match, catch
+// expect output: 200 page 2, tags new, sale
+// expect output: 200 page 1, tags none
+// expect output: 400 unreadable query
+
+use std.http
+
+type Filters {
+    page: Int = 1
+    tags: [String] = []
+}
+
+fn filters(query: String) -> Filters ! HttpError {
+    let found = Filters()
+    for param in try http.parse_query(query) {
+        match param.name {
+            "page" => {
+                found.page = Int(param.value) catch _ => 1
+            },
+            "tag" => found.tags.push(param.value),
+            _ => print(`skipped {param.name}`),
+        }
+    }
+    found
+}
+
+fn products(r: Request) -> Response {
+    const wanted = filters(r.query) catch _ => return http.text(400, "unreadable query")
+    const tags = if wanted.tags.is_empty() { "none" } else { wanted.tags.join(", ") }
+    http.text(200, `page {wanted.page}, tags {tags}`)
+}
+
+fn main() {
+    for target in ["/products?page=2&tag=new&tag=sale", "/products", "/products?tag=%"] {
+        const answer = http.call(products, "GET", target)
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

@@ -1,0 +1,20 @@
+// Item: std.http.retrying
+// Category: basic
+// About: http.retrying runs a call again while it answers 503, and gives the first answer that isn't.
+// Spec: 14.11.11, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, shared, shared.update, shared.get
+// expect output: 200 ready after 3 tries
+
+use std.http
+
+fn main() ! Error {
+    const tries = Shared(0)
+    const answer = try http.retrying("GET", () => {
+        const n = tries.update(count => count + 1)
+        if n < 3 { http.text(503, "busy") } else { http.text(200, "ready") }
+    }, retry: Retry(wait: 0.ms))
+    print(`{answer.status} {answer.body.text() ?? ""} after {tries.get()} tries`)
+}

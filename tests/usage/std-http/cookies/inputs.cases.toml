@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.cookies"
+category = "inputs"
+about = "http.cookies of a request with {how} gives {shown} cookies."
+spec = "14.11.8, 14.11"
+since = "1.0.0"
+source = "ai"
+uses = "dict.len, dict.get"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [{headers}], body: Bytes([]))
+    const cookies = http.cookies(r)
+    print(`{{cookies.len()}} {{cookies.get("cart") ?? "none"}}`)
+}
+'''
+expect_output = ["{shown} {cart}"]
+columns = ["how", "headers", "shown", "cart"]
+rows = [
+  ["no-header", "", "0", "none"],
+  ["another-header", '''Header(name: "accept", value: "cart=7")''', "0", "none"],
+  ["one-header", '''Header(name: "cookie", value: "cart=7; lang=fr")''', "2", "7"],
+  ["two-headers", '''Header(name: "cookie", value: "lang=fr"), Header(name: "cookie", value: "cart=7")''', "2", "7"],
+  ["its-name-in-capitals", '''Header(name: "Cookie", value: "cart=7")''', "1", "7"],
+]

@@ -1,0 +1,23 @@
+// Item: std.http.compressed
+// Category: basic
+// About: http.compressed compresses a page for a client that accepts gzip, and decoding the body gives the page back.
+// Spec: 14.11.8, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.compress.decode, string.repeat
+// expect output: gzip
+// expect output: true
+// expect output: true
+
+use std.compress
+use std.http
+
+fn main() ! Error {
+    const page = "soda and muffins, ".repeat(100)
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "gzip")], body: Bytes([]))
+    const answer = http.compressed(r, http.text(200, page))
+    print(answer.header("content-encoding") ?? "none")
+    print(answer.body.len() < page.len())
+    print((try compress.decode(answer.body, Format.Gzip)).text() == page)
+}

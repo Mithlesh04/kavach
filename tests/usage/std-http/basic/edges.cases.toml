@@ -1,0 +1,22 @@
+schema = 1
+item = "std.http.basic"
+category = "edges"
+about = "http.basic with {how} gives {shown}."
+spec = "14.11.11, 14.20"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    print(http.basic("{user}", "{password}").value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "user", "password", "shown"]
+rows = [
+  ["an-empty-password", "anna", "", "Basic YW5uYTo="],
+  ["an-empty-user", "", "fake", "Basic OmZha2U="],
+  ["colons-in-the-password", "anna", "a:b:c", "Basic YW5uYTphOmI6Yw=="],
+  ["three-byte-characters", "maria", "日本語", "Basic bWFyaWE65pel5pys6Kqe"],
+]

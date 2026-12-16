@@ -1,0 +1,14 @@
+// Item: std.http.date
+// Category: basic
+// About: http.date writes a moment as an HTTP header does.
+// Spec: 14.11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Wed, 04 Nov 2026 09:05:30 GMT
+
+use std.http
+
+fn main() {
+    print(http.date(1_793_783_130_000))
+}

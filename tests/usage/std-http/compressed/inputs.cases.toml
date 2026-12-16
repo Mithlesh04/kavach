@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.compressed"
+category = "inputs"
+about = "http.compressed for a request that accepts '{accepts}' uses: {coding}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text, string.repeat"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "{accepts}")], body: Bytes([]))
+    const answer = http.compressed(r, http.text(200, "soda and muffins, ".repeat(100)))
+    print(`{{answer.header("content-encoding") ?? "none"}}, vary {{answer.header("vary") ?? "none"}}`)
+}
+'''
+expect_output = ["{coding}, vary accept-encoding"]
+columns = ["how", "accepts", "coding"]
+rows = [
+  ["one-format", "zstd", "zstd"],
+  ["all-three-alike", "gzip, zstd, br", "br"],
+  ["two-alike", "gzip, zstd", "zstd"],
+  ["weights", "br;q=0.5, zstd;q=0.8, gzip;q=0.9", "gzip"],
+  ["a-weight-of-0", "gzip, br;q=0", "gzip"],
+  ["a-star", "*", "br"],
+  ["a-star-below-a-name", "*;q=0.1, gzip", "gzip"],
+  ["none-of-the-three", "deflate, identity", "none"],
+  ["every-weight-0", "br;q=0, zstd;q=0, gzip;q=0", "none"],
+]

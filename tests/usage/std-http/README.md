@@ -105,6 +105,24 @@ Every case that uses the network has `Needs: net` and talks only to a server the
 | `fails`: 4 items | [fails-helpers-bad-urls.cases.toml](fails-helpers-bad-urls.cases.toml) | 4 (4 failure) | - |
 | `fails`: 3 items | [fails-helpers-nobody-answers.cases.toml](fails-helpers-nobody-answers.cases.toml) | 3 (3 failure) | - |
 | `stages`: 6 items | [stages-helpers-test-needs-uses.cases.toml](stages-helpers-test-needs-uses.cases.toml) | 6 (6 negative) | - |
+| `std.http.compressed` | [compressed/](compressed/README.md) | 23 (23 positive) | - |
+| `std.http.cookies` | [cookies/](cookies/README.md) | 17 (17 positive) | - |
+| `std.http.date` | [date/](date/README.md) | 13 (13 positive) | - |
+| `std.http.call` | [call/](call/README.md) | 16 (16 positive) | - |
+| `std.http.basic` | [basic/](basic/README.md) | 12 (10 positive, 1 negative, 1 failure) | - |
+| `std.http.bearer` | [bearer/](bearer/README.md) | 8 (7 positive, 1 negative) | - |
+| `std.http.retrying` | [retrying/](retrying/README.md) | 37 (31 positive, 6 failure) | - |
+| `std.http.parse_query` | [parse-query/](parse-query/README.md) | 22 (17 positive, 5 failure) | - |
+| `forms`: 8 items | [forms-more-named-arguments.cases.toml](forms-more-named-arguments.cases.toml) | 8 (8 positive) | - |
+| `forms`: 8 items | [forms-more-named-by-use.cases.toml](forms-more-named-by-use.cases.toml) | 8 (8 positive) | - |
+| `types`: 8 items | [types-more.cases.toml](types-more.cases.toml) | 8 (8 positive) | - |
+| `nest`: 8 items | [nest-more.cases.toml](nest-more.cases.toml) | 8 (8 positive) | - |
+| `chain`: 8 items | [chain-more.cases.toml](chain-more.cases.toml) | 8 (8 positive) | - |
+| `places`: 8 items | [places-more-in-a-test-block.cases.toml](places-more-in-a-test-block.cases.toml) | 8 (8 positive) | - |
+| `places`: 8 items | [places-more-in-a-lambda.cases.toml](places-more-in-a-lambda.cases.toml) | 8 (8 positive) | - |
+| `places`: 4 items | [places-more-in-a-module-constant.cases.toml](places-more-in-a-module-constant.cases.toml) | 4 (4 positive) | - |
+| `mix`: 8 items | [mix-more.cases.toml](mix-more.cases.toml) | 8 (8 positive) | - |
+| `misuse`: 8 items | [misuse-more.cases.toml](misuse-more.cases.toml) | 8 (8 negative) | - |
 
 ## Open questions
 

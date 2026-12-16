@@ -1,0 +1,31 @@
+// Item: std.http.call
+// Category: recipes
+// About: A small shop's routes are checked in one loop over a list of requests and the status each must get, with no server started.
+// Spec: 14.11.9, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, match, for, tuple
+// expect output: GET /menu 200 ok
+// expect output: POST /orders 201 ok
+// expect output: DELETE /menu 405 ok
+// expect output: GET /attic 404 ok
+
+use std.http
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "/menu" => if r.method == "GET" { http.text(200, "soda") } else { http.text(405, "read only") },
+        "/orders" => http.text(201, "made"),
+        _ => http.text(404, "no such page"),
+    }
+}
+
+fn main() {
+    const expected = [("GET", "/menu", 200), ("POST", "/orders", 201), ("DELETE", "/menu", 405), ("GET", "/attic", 404)]
+    for (method, target, status) in expected {
+        const answer = http.call(shop, method, target)
+        const said = if answer.status == status { "ok" } else { `wrong: wanted {status}` }
+        print(`{method} {target} {answer.status} {said}`)
+    }
+}

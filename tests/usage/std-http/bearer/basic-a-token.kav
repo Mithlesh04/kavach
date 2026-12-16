@@ -1,0 +1,15 @@
+// Item: std.http.bearer
+// Category: basic
+// About: http.bearer builds the header that sends a token with a request.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: authorization: Bearer fake-token-123
+
+use std.http
+
+fn main() {
+    const header = http.bearer("fake-token-123")
+    print(`{header.name}: {header.value}`)
+}

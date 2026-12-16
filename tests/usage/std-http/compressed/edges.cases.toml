@@ -1,0 +1,33 @@
+schema = 1
+item = "std.http.compressed"
+category = "edges"
+about = "http.compressed of {how} gives the content-encoding {coding}, and {vary} for vary."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+uses = "string.repeat"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "gzip")], body: Bytes([]))
+    const headers = [Header(name: "content-type", value: "{kind}"), Header(name: "{name}", value: "{value}")]
+    const answer = http.compressed(r, Response(status: {status}, headers: headers, body: "a".repeat({size}).bytes()))
+    print(`{{answer.header("content-encoding") ?? "none"}}, vary {{answer.header("vary") ?? "none"}}`)
+}
+'''
+expect_output = ["{coding}, vary {vary}"]
+columns = ["how", "status", "kind", "size", "name", "value", "coding", "vary"]
+rows = [
+  ["a-body-of-1023-bytes", "200", "text/plain", "1_023", "x-shop", "open", "none", "none"],
+  ["a-body-of-1024-bytes", "200", "text/plain", "1_024", "x-shop", "open", "gzip", "accept-encoding"],
+  ["an-empty-body", "200", "text/plain", "0", "x-shop", "open", "none", "none"],
+  ["json-of-a-kind-of-its-own", "200", "application/ld+json", "2_000", "x-shop", "open", "gzip", "accept-encoding"],
+  ["an-svg-picture", "200", "image/svg+xml", "2_000", "x-shop", "open", "gzip", "accept-encoding"],
+  ["a-webassembly-module", "200", "application/wasm", "2_000", "x-shop", "open", "gzip", "accept-encoding"],
+  ["a-photo", "200", "image/jpeg", "2_000", "x-shop", "open", "none", "none"],
+  ["an-archive", "200", "application/zip", "2_000", "x-shop", "open", "none", "none"],
+  ["an-error-page", "404", "text/html", "2_000", "x-shop", "open", "gzip", "accept-encoding"],
+  ["a-body-compressed-already", "200", "text/plain", "2_000", "content-encoding", "br", "br", "none"],
+  ["a-body-that-may-not-change", "200", "text/plain", "2_000", "cache-control", "max-age=60, no-transform", "none", "none"],
+]

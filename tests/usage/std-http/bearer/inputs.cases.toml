@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.bearer"
+category = "inputs"
+about = "http.bearer takes its token as {how}."
+spec = "14.11.11, 8.7, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+env = { SHOP_FAKE_TOKEN = "fake-token-123" }
+template = '''
+use std.http
+
+fn main() ! Error {
+    const token = "fake-token-123"
+    print(http.bearer({arg}).value)
+    print(token == reveal(try env("SHOP_FAKE_TOKEN")))
+}
+'''
+expect_output = ["Bearer fake-token-123", "true"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", '''"fake-token-123"'''],
+  ["a-variable", "token"],
+  ["joined-text", '''"fake-token-" + "123"'''],
+  ["a-revealed-secret", '''reveal(try env("SHOP_FAKE_TOKEN"))'''],
+]

@@ -1,0 +1,14 @@
+// Item: std.http.bearer
+// Category: edges
+// About: A token is put in the header as it is: the dots, dashes and equals signs of a signed token stay.
+// Spec: 14.11.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Bearer fake.header_part.sig-na_ture==
+
+use std.http
+
+fn main() {
+    print(http.bearer("fake.header_part.sig-na_ture==").value)
+}

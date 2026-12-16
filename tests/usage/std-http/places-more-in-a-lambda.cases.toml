@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called inside a lambda that map runs on each item: {what}."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, std.http.text"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/menu", headers: [Header(name: "accept-encoding", value: "gzip")], body: Bytes([]))
+    print({list}.map({lambda}))
+    print(r.path)
+}
+'''
+expect_output = ["{out}", "/menu"]
+columns = ["func", "what", "list", "lambda", "out"]
+rows = [
+  ["compressed", "whether a page of each size is compressed", "[100, 2_000]", '''size => http.compressed(r, http.text(200, "a".repeat(size))).header("content-encoding") != none''', "[false, true]"],
+  ["cookies", "the number of cookies in each header", '''["", "cart=7", "cart=7; lang=fr"]''', '''sent => http.cookies(r with { headers: [Header(name: "cookie", value: sent)] }).len()''', "[0, 1, 2]"],
+  ["date", "the weekday of each moment", "[0, 86_400_000]", '''ms => http.date(ms)[:3]''', '''["Thu", "Fri"]'''],
+  ["call", "the status of each path", '''["/menu", "/attic"]''', '''path => http.call(q => http.text(if q.path == r.path { 200 } else { 404 }, "page"), "GET", path).status''', "[200, 404]"],
+  ["basic", "a header for each user", '''["anna", ""]''', '''user => http.basic(user, if user == "" { "fake" } else { "" }).value''', '''["Basic YW5uYTo=", "Basic OmZha2U="]'''],
+  ["bearer", "a header for each token", '''["fake-a", "fake-b"]''', '''token => http.bearer(token).value''', '''["Bearer fake-a", "Bearer fake-b"]'''],
+  ["retrying", "the last status of each service, tried twice", "[200, 503]", '''status => match http.retrying("GET", () => http.text(status, "page"), retry: Retry(attempts: 2, wait: 0.ms)) {
+        ok(answer) => answer.status,
+        err(_) => 0,
+    }''', "[200, 503]"],
+  ["parse_query", "the number of params in each text, -1 for one that can't be read", '''["a=1&b=2", "", "a=%"]''', '''text => match http.parse_query(text) {
+        ok(params) => params.len(),
+        err(_) => -1,
+    }''', "[2, 0, -1]"],
+]

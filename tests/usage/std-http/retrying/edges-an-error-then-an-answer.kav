@@ -1,0 +1,26 @@
+// Item: std.http.retrying
+// Category: edges
+// About: A call that can't connect the first time is run again, and its answer is given as if nothing had failed.
+// Spec: 14.11.11, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, shared, shared.update, shared.get, fail
+// expect output: 200 after 2 tries
+
+use std.http
+use std.net
+
+fn visit(tries: Shared<Int>) -> Response ! HttpError {
+    const n = tries.update(count => count + 1)
+    if n == 1 {
+        fail HttpError.Network(error: NetError.TimedOut(address: "shop.example:80"))
+    }
+    http.text(200, "open")
+}
+
+fn main() ! Error {
+    const tries = Shared(0)
+    const answer = try http.retrying("GET", () => try visit(tries), retry: Retry(wait: 0.ms))
+    print(`{answer.status} after {tries.get()} tries`)
+}

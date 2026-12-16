@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.parse_query"
+category = "fails"
+about = "http.parse_query of {how} fails with BadUrl, as http.percent_decode does."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+template = '''
+use std.http
+
+fn main() {
+    match http.parse_query("{text}") {
+        ok(params) => print(params),
+        err(e) => match e {
+            HttpError.BadUrl(_) => print("BadUrl"),
+            _ => print("another error"),
+        },
+    }
+}
+'''
+expect_output = ["BadUrl"]
+columns = ["how", "text"]
+rows = [
+  ["a-percent-at-the-end", "page=2&off=50%"],
+  ["a-percent-with-one-digit", "off=5%2"],
+  ["letters-that-are-not-digits", "off=%zz"],
+  ["a-bad-escape-in-a-name", "o%=1&page=2"],
+  ["bytes-that-are-not-text", "word=%FF%FE"],
+]

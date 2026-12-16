@@ -1,0 +1,18 @@
+// Item: std.http.basic
+// Category: fails
+// About: A user name with a colon, known only while running, breaks http.basic's require, and the program panics.
+// Spec: 14.11.11, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+use std.http
+
+fn header_for(user: String) -> Header {
+    http.basic(user, "not-a-real-password")
+}
+
+fn main() {
+    print(header_for("anna:shop").name)
+}

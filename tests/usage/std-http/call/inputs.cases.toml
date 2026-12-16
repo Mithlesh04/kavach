@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.call"
+category = "inputs"
+about = "http.call with {how}: the handler sees {shown}."
+spec = "14.11.9, 14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text, list.map, list.join"
+template = '''
+use std.http
+
+fn look(r: Request) -> Response {
+    const names = r.headers.map(h => h.name).join(",")
+    http.text(200, `{{r.method}} {{r.path}} [{{r.query}}] [{{names}}] {{r.body.len()}} [{{r.peer}}]`)
+}
+
+fn main() {
+    print(http.call({args}).body.text() ?? "")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "args", "shown"]
+rows = [
+  ["a-path-alone", '''look, "GET", "/menu"''', "GET /menu [] [] 0 []"],
+  ["a-path-and-a-query", '''look, "GET", "/find?q=tea&page=2"''', "GET /find [q=tea&page=2] [] 0 []"],
+  ["a-second-question-mark", '''look, "GET", "/find?q=why?"''', "GET /find [q=why?] [] 0 []"],
+  ["a-header-in-capitals", '''look, "GET", "/", headers: [Header(name: "X-Shop", value: "berlin")]''', "GET / [] [x-shop] 0 []"],
+  ["a-body", '''look, "POST", "/orders", body: "soda".bytes()''', "POST /orders [] [] 4 []"],
+  ["a-lambda-for-its-handler", '''r => look(r), "DELETE", "/orders/7"''', "DELETE /orders/7 [] [] 0 []"],
+]

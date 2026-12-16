@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.retrying"
+category = "edges"
+about = "http.retrying with {how} waits from {low} to {high} milliseconds in all, checked on a frozen clock, where a wait ends at once."
+spec = "14.11.11, 14.11.8, 14.4"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+needs = "clock"
+uses = "std.time.freeze, std.time.monotonic_ms, test, assert"
+template = '''
+use std.http
+use std.time
+
+test "{how}" {
+    time.freeze(1_793_793_600_000)
+    const busy = Response(status: 503, headers: [{headers}], body: Bytes([]))
+    const answer = try http.retrying("GET", () => busy, retry: {retry})
+    const waited = time.monotonic_ms()
+    assert answer.status == 503
+    assert waited >= {low}
+    assert waited <= {high}
+}
+'''
+expect_test = "pass"
+columns = ["how", "headers", "retry", "low", "high"]
+rows = [
+  ["the-defaults", "", "Retry()", "750", "938"],
+  ["a-first-wait-of-a-second", "", "Retry(wait: 1.seconds)", "3_000", "3_750"],
+  ["a-longest-wait", "", "Retry(wait: 10.seconds, most_wait: 15.seconds, attempts: 4)", "40_000", "42_500"],
+  ["one-attempt", "", "Retry(attempts: 1)", "0", "0"],
+  ["retry-after-in-seconds", '''Header(name: "retry-after", value: "5")''', "Retry()", "10_000", "10_000"],
+  ["retry-after-as-a-date", '''Header(name: "retry-after", value: http.date(1_793_793_620_000))''', "Retry()", "20_000", "20_000"],
+  ["retry-after-past-the-longest-wait", '''Header(name: "retry-after", value: "3600")''', "Retry()", "0", "0"],
+]

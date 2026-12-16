@@ -1,0 +1,20 @@
+// Item: std.http.call
+// Category: basic
+// About: http.call runs a handler on a request and gives its answer, with no server and no network.
+// Spec: 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text
+// expect output: 200 hello anna
+
+use std.http
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello {r.query}`)
+}
+
+fn main() {
+    const answer = http.call(hello, "GET", "/hi?anna")
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

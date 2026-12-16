@@ -1,0 +1,29 @@
+schema = 1
+item = "std.http.{func}"
+category = "chain"
+about = "What {func} gives feeds the next call: {what}."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.text"
+template = '''
+use std.http
+
+fn main() ! Error {
+    const r = Request(method: "GET", path: "/menu", headers: [Header(name: "cookie", value: "drink=green%20tea; cart=7")], body: Bytes([]))
+    {body}
+    print(r.path)
+}
+'''
+expect_output = ["{out}", "/menu"]
+columns = ["func", "what", "body", "out"]
+rows = [
+  ["compressed", "its body read as text, in capitals", '''print((http.compressed(r, http.text(200, "soda")).body.text() ?? "").upper())''', "SODA"],
+  ["cookies", "a value taken, then percent-decoded", '''print(try http.percent_decode(http.cookies(r).get("drink") ?? ""))''', "green tea"],
+  ["date", "split at its spaces", '''print(http.date(0).split(" ")[3])''', "1970"],
+  ["call", "its text split into lines", '''print((http.call(q => http.text(200, `{q.method}\n{q.path}`), "GET", "/menu").body.text() ?? "").split(`\n`).len())''', "2"],
+  ["basic", "its value split at the space", '''print(http.basic("anna", "").value.split(" ")[1])''', "YW5uYTo="],
+  ["bearer", "its value checked for how it starts", '''print(http.bearer("fake-token").value.starts_with("Bearer "))''', "true"],
+  ["retrying", "its body read as text, in capitals", '''print(((try http.retrying("GET", () => http.text(200, "open"))).body.text() ?? "").upper())''', "OPEN"],
+  ["parse_query", "its values mapped and joined", '''print((try http.parse_query("a=1&b=2")).map(p => p.value).join("+"))''', "1+2"],
+]

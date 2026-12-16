@@ -1,0 +1,29 @@
+schema = 1
+item = "std.http.cookies"
+category = "edges"
+about = "http.cookies of a header with {how} gives {shown}."
+spec = "14.11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: `{value}`)], body: Bytes([]))
+    print(http.cookies(r))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["how", "value", "shown"]
+rows = [
+  ["an-empty-value", "cart=", '''{"cart": ""}'''],
+  ["quotes-around-a-value", '''lang="fr"''', '''{"lang": "fr"}'''],
+  ["no-space-after-the-semicolon", "cart=7;lang=fr", '''{"cart": "7", "lang": "fr"}'''],
+  ["spaces-around-the-pairs", "  cart=7 ;   lang=fr  ", '''{"cart": "7", "lang": "fr"}'''],
+  ["a-word-with-no-equals-sign", "cart=7; secure", '''{"cart": "7"}'''],
+  ["an-empty-name", "=7; lang=fr", '''{"lang": "fr"}'''],
+  ["a-space-in-a-name", "my cart=7; lang=fr", '''{"lang": "fr"}'''],
+  ["a-name-twice", "lang=fr; lang=de", '''{"lang": "fr"}'''],
+  ["names-that-differ-in-case", "Lang=fr; lang=de", '''{"Lang": "fr", "lang": "de"}'''],
+  ["a-semicolon-at-the-end", "cart=7;", '''{"cart": "7"}'''],
+]

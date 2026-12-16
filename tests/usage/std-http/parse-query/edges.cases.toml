@@ -1,0 +1,31 @@
+schema = 1
+item = "std.http.parse_query"
+category = "edges"
+about = "http.parse_query of {how} gives {shown}."
+spec = "14.11.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, list.join"
+template = '''
+use std.http
+
+fn main() ! HttpError {
+    const params = try http.parse_query("{text}")
+    print(`{{params.len()}}: {{params.map(p => `{{p.name}}[{{p.value}}]`).join(" ")}}.`)
+}
+'''
+expect_output = ["{shown}."]
+columns = ["how", "text", "shown"]
+rows = [
+  ["empty-text", "", "0: "],
+  ["only-separators", "&&", "0: "],
+  ["an-empty-piece", "a=1&&b=2&", "2: a[1] b[2]"],
+  ["no-equals-sign", "gift", "1: gift[]"],
+  ["an-empty-name", "=1", "1: [1]"],
+  ["an-equals-sign-in-a-value", "rule=a=b", "1: rule[a=b]"],
+  ["a-plus-and-an-encoded-plus", "sum=1+1&sign=%2B", "2: sum[1 1] sign[+]"],
+  ["an-encoded-separator", "name=a%26b", "1: name[a&b]"],
+  ["small-hexadecimal-digits", "path=a%2fb", "1: path[a/b]"],
+  ["three-byte-characters", "word=%E6%97%A5%E6%9C%AC%E8%AA%9E", "1: word[日本語]"],
+  ["a-name-twice", "tag=new&tag=sale", "2: tag[new] tag[sale]"],
+]

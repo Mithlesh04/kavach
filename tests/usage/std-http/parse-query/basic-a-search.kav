@@ -1,0 +1,17 @@
+// Item: std.http.parse_query
+// Category: basic
+// About: http.parse_query splits a query into its names and values, decoded.
+// Spec: 14.11.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: q = green tea
+// expect output: page = 2
+
+use std.http
+
+fn main() ! HttpError {
+    for param in try http.parse_query("q=green+tea&page=2") {
+        print(`{param.name} = {param.value}`)
+    }
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called in a test block, and its result is checked with assert."
+spec = "14.11.3, 14.11.8, 14.11.9, 14.11.11, 11.2"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, assert"
+template = '''
+use std.http
+
+test "{func} in a test" {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["func", "body"]
+rows = [
+  ["compressed", '''const r = Request(method: "GET", path: "/", headers: [Header(name: "accept-encoding", value: "gzip")], body: Bytes([]))
+    assert http.compressed(r, http.text(200, "a".repeat(2_000))).header("content-encoding") == "gzip"
+    assert http.compressed(r, http.text(200, "short")).header("content-encoding") == none'''],
+  ["cookies", '''const r = Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: "cart=7")], body: Bytes([]))
+    assert http.cookies(r) == {"cart": "7"}'''],
+  ["date", '''assert http.date(1_793_783_130_000) == "Wed, 04 Nov 2026 09:05:30 GMT"'''],
+  ["call", '''const answer = http.call(r => http.text(200, `hello {r.query}`), "GET", "/hi?anna")
+    assert answer.status == 200
+    assert answer.body.text() == "hello anna"
+    assert answer.header("Content-Type") == "text/plain; charset=utf-8"'''],
+  ["basic", '''assert http.basic("anna", "").value == "Basic YW5uYTo="'''],
+  ["bearer", '''assert http.bearer("fake-token") == Header(name: "authorization", value: "Bearer fake-token")'''],
+  ["retrying", '''const answer = try http.retrying("POST", () => http.text(503, "busy"))
+    assert answer.status == 503'''],
+  ["parse_query", '''assert (try http.parse_query("q=green+tea")) == [Param(name: "q", value: "green tea")]'''],
+]

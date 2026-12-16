@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.date"
+category = "inputs"
+about = "http.date takes its moment as {how}."
+spec = "14.11.8, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.parse_moment"
+template = '''
+use std.http
+use std.time
+
+fn main() ! Error {
+    const noon = try time.parse_moment("2026-11-04T12:00:00Z")
+    print(http.date({arg}))
+    print(noon)
+}
+'''
+expect_output = ["Wed, 04 Nov 2026 12:00:00 GMT", "1793793600000"]
+columns = ["how", "arg"]
+rows = [
+  ["a-literal", "1_793_793_600_000"],
+  ["a-variable", "noon"],
+  ["a-sum", "1_793_790_000_000 + 3_600_000"],
+]

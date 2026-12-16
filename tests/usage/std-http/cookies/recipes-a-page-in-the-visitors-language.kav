@@ -1,0 +1,27 @@
+// Item: std.http.cookies
+// Category: recipes
+// About: A site greets each visitor in the language a cookie names, and in English when the cookie is missing or names one it doesn't have.
+// Spec: 14.11.8, 14.11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, dict.get, operator.default, module-constant, for
+// expect output: bonjour
+// expect output: hello
+// expect output: hello
+
+use std.http
+
+const greetings = {"en": "hello", "fr": "bonjour", "pt": "olá"}
+
+fn home(r: Request) -> Response {
+    const lang = http.cookies(r).get("lang") ?? "en"
+    http.text(200, greetings.get(lang) ?? "hello")
+}
+
+fn main() {
+    for sent in ["theme=dark; lang=fr", "theme=dark", "lang=xx"] {
+        const page = http.call(home, "GET", "/", headers: [Header(name: "cookie", value: sent)])
+        print(page.body.text() ?? "")
+    }
+}
