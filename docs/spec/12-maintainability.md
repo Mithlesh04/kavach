@@ -71,7 +71,12 @@ A longer (or shorter) limit for one file is written in `kavach.toml`, not in the
 
 It holds for that file only, whichever file of the program is being run or checked.
 
-`kavach audit` lists every exception.
+`kavach audit` lists every exception, with how long the file is now, so one no longer needed is seen (10.5):
+
+```
+length limits:
+  src/tables/unicode.kav: limit 3000, not 500 (has 2804 lines)
+```
 
 ## 12.2 Workspaces: many packages, one repository
 

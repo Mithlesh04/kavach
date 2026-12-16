@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach check --format json` (spec 13.6): one compact line per message.
+//! `kavach check --format json` (spec 13.6): one compact line per message;
+//! and `kavach audit --format json` (10.5), one per thing it lists.
 
 use kavach_driver::{Compiled, Severity};
 
@@ -77,6 +78,19 @@ pub fn line_json(file: &str, line: usize, code: &str, message: &str) -> String {
         "{{\"file\":{},\"line\":{line},\"col\":1,\"severity\":\"error\",\"code\":\"{code}\",\"message\":{}}}\n",
         quote(file),
         quote(message)
+    )
+}
+
+/// One thing `kavach audit --format json` lists (spec 10.5), as one JSON
+/// line: the list it is in, where it is, when it has a place, and what it is.
+pub fn audit_json(list: &str, place: Option<(&str, usize)>, what: &str) -> String {
+    let place = place.map_or(String::new(), |(file, line)| {
+        format!("\"file\":{},\"line\":{line},", quote(file))
+    });
+    format!(
+        "{{\"list\":{},{place}\"what\":{}}}\n",
+        quote(list),
+        quote(what)
     )
 }
 

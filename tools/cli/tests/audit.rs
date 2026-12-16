@@ -94,6 +94,41 @@ fn main() {
     }
 }
 
+/// Each file with a length limit of its own (spec 12.1), with how long it
+/// is now, in text and as JSON lines, where an empty list has none.
+#[test]
+fn audit_lists_each_files_own_length_limit() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-audit-limits-{}", std::process::id()));
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("src/main.kav"), "fn main() {\n    print(1)\n}\n").unwrap();
+    let audit = |toml: &str, flags: &[&str]| {
+        let toml = format!("[package]\nname = \"shop\"\n{toml}");
+        fs::write(dir.join("kavach.toml"), toml).unwrap();
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        let out = command.arg("audit").args(flags).current_dir(&dir).output();
+        let out = out.unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{flags:?}: {err}");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let limits = "\n[limits]\nfile_lines = 400\n\n[limits.files]\n\"src/main.kav\" = 3_000\n\"old.kav\" = 20\n";
+    let text = audit(limits, &[]);
+    let want = "length limits:\n  old.kav: limit 20, not 400 (there is no such file)\n  src/main.kav: limit 3000, not 400 (has 3 lines)\n";
+    assert!(text.ends_with(want), "{text}");
+    let json = audit(limits, &["--fail-on-unsafe", "--format", "json"]);
+    let want = [
+        r#"{"list":"capability use","file":"src/main.kav","line":1,"what":"fn main: Console"}"#,
+        r#"{"list":"default capabilities","what":"shop: Console (used by main)"}"#,
+        r#"{"list":"length limits","what":"old.kav: limit 20, not 400 (there is no such file)"}"#,
+        r#"{"list":"length limits","what":"src/main.kav: limit 3000, not 400 (has 3 lines)"}"#,
+    ];
+    assert_eq!(json.lines().collect::<Vec<_>>(), want);
+    let text = audit("", &["src/main.kav"]);
+    assert!(text.ends_with("length limits:\n  nothing\n"), "{text}");
+    let _ = fs::remove_dir_all(&dir);
+}
+
 /// Only the program's own functions are listed: a program that only
 /// reads lists no `fs.write` of the standard library. With
 /// `--fail-on-unsafe`, unsafe code fails the audit (exit 1).
@@ -190,6 +225,7 @@ fn audit_lists_each_packages_default_capabilities() {
     let said = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success(), "{text}{said}");
     let defaults = text.split("default capabilities:\n").nth(1).unwrap_or("");
+    let defaults = defaults.split("length limits:").next().unwrap_or("");
     assert_eq!(
         defaults,
         "  shop: Console (used by main), Fs.read (used by notes, main), Random (unused)\n  quiet: none\n",

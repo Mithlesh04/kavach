@@ -5,26 +5,77 @@
 //! `kavach audit` (spec 10.5): list unsafe code and the dependencies
 //! allowed it, revealed secrets, calls of `audited fn`s (spec 10.15),
 //! capability use and each package's default capabilities (spec 8.1)
-//! across the program and everything it pulls in, so a review sees every
-//! place the safety promises are loosened.
+//! across the program and everything it pulls in, and each file with a
+//! length limit of its own (spec 12.1), so a review sees every place the
+//! promises are loosened.
 
 use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
 use kavach_ast::{Expr, ExprKind, ItemKind, Span};
 use kavach_driver::Compiled;
 use std::process::ExitCode;
 
-/// `kavach audit [--fail-on-unsafe] <file>`: with the flag, exit code 1
-/// when any unsafe code is listed, so CI can refuse it.
+/// What `kavach audit` found, list by list.
+struct Report {
+    /// One JSON line for each thing (spec 10.5), not text under headings.
+    json: bool,
+    list: &'static str,
+}
+
+impl Report {
+    /// Starts the list named `name`.
+    fn start(&mut self, name: &'static str) {
+        self.list = name;
+        if !self.json {
+            println!("{name}:");
+        }
+    }
+
+    /// One thing in the list, at the `place` it is, when it has one.
+    fn say(&self, place: Option<(&str, usize)>, what: &str) {
+        match (self.json, place) {
+            (true, _) => print!("{}", kavach_ai::audit_json(self.list, place, what)),
+            (false, Some((path, line))) => println!("  {path}:{line}  {what}"),
+            (false, None) => println!("  {what}"),
+        }
+    }
+
+    /// An empty list, which text says and JSON shows by having no line.
+    fn nothing(&self) {
+        if !self.json {
+            println!("  nothing");
+        }
+    }
+}
+
+/// `kavach audit [--fail-on-unsafe] [--format json] <file>`: with the first
+/// flag, exit code 1 when any unsafe code is listed, so CI can refuse it.
 pub(crate) fn audit(args: &[&str]) -> ExitCode {
-    let (fail_on_unsafe, path) = match args {
-        ["--fail-on-unsafe", path] => (true, *path),
-        [path] if !path.starts_with('-') => (false, *path),
-        [] | ["--fail-on-unsafe"] => {
+    let mut report = Report {
+        json: false,
+        list: "",
+    };
+    let (mut fail_on_unsafe, mut rest) = (false, args);
+    loop {
+        rest = match rest {
+            ["--fail-on-unsafe", more @ ..] => {
+                fail_on_unsafe = true;
+                more
+            }
+            ["--format", "json", more @ ..] => {
+                report.json = true;
+                more
+            }
+            _ => break,
+        };
+    }
+    let path = match rest {
+        [path] if !path.starts_with('-') => *path,
+        [] => {
             eprintln!("error: give a file (`kavach audit app.kav`) or run it inside a project");
             return ExitCode::from(2);
         }
         _ => {
-            eprintln!("error: usage: kavach audit [--fail-on-unsafe] [file.kav]");
+            eprintln!("error: usage: kavach audit [--fail-on-unsafe] [--format json] [file.kav]");
             return ExitCode::from(2);
         }
     };
@@ -36,7 +87,7 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
     let mut file = c.file.clone();
     walk_file(&mut found, &mut file);
 
-    println!("unsafe code:");
+    report.start("unsafe code");
     let mut lines = Vec::new();
     for item in &c.file.items {
         if let ItemKind::Fn(f) = &item.kind
@@ -71,22 +122,22 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
     anything.sort();
     let any_unsafe = !lines.is_empty() || !anything.is_empty();
     if anything.is_empty() || !lines.is_empty() {
-        list(&c, lines);
+        list(&c, &report, lines);
     }
     for name in &anything {
-        println!("  {}", may_do_anything(name));
+        report.say(None, &may_do_anything(name));
     }
 
-    println!("revealed secrets:");
+    report.start("revealed secrets");
     let lines = found
         .reveals
         .iter()
         .map(|span| (*span, "reveal(…)".to_string()))
         .collect();
-    list(&c, lines);
+    list(&c, &report, lines);
 
     // Text made into a tagged literal's type while the program runs.
-    println!("audited calls:");
+    report.start("audited calls");
     let audited: std::collections::HashMap<usize, &str> = c
         .file
         .items
@@ -112,12 +163,12 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
             audited.get(def).map(|name| (*span, format!("{name}(…)")))
         })
         .collect();
-    list(&c, lines);
+    list(&c, &report, lines);
 
     // The program's functions and its dependencies'. A standard library
     // function isn't listed: what it uses shows on the functions that
     // call it, as their `uses` include it (spec 8.1).
-    println!("capability use:");
+    report.start("capability use");
     let mut lines = Vec::new();
     for (def, uses) in &c.uses {
         if uses.is_empty() {
@@ -131,8 +182,9 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
         }
         lines.push((span, format!("fn {}: {}", d.name, uses.join(", "))));
     }
-    list(&c, lines);
-    default_capabilities(&c);
+    list(&c, &report, lines);
+    default_capabilities(&c, &mut report);
+    own_limits(&c, &mut report);
     if fail_on_unsafe && any_unsafe {
         eprintln!("error: the program has unsafe code (`--fail-on-unsafe`)");
         return ExitCode::from(1);
@@ -144,8 +196,8 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
 /// the functions that use it: `  app: Console (used by main)`, or
 /// `  app: none` for `default = []`. The program comes first, then its
 /// dependencies by name; the standard library has no defaults.
-fn default_capabilities(c: &Compiled) {
-    println!("default capabilities:");
+fn default_capabilities(c: &Compiled, report: &mut Report) {
+    report.start("default capabilities");
     let res = &c.resolution;
     let mut packages = vec![String::new()];
     for m in &res.modules {
@@ -189,7 +241,7 @@ fn default_capabilities(c: &Compiled) {
             name => name,
         };
         if caps.is_empty() {
-            println!("  {name}: none");
+            report.say(None, &format!("{name}: none"));
             continue;
         }
         let each = caps.iter().map(|cap| {
@@ -203,7 +255,30 @@ fn default_capabilities(c: &Compiled) {
                 _ => format!("{cap} (used by {})", users.join(", ")),
             }
         });
-        println!("  {name}: {}", each.collect::<Vec<_>>().join(", "));
+        let each = each.collect::<Vec<_>>().join(", ");
+        report.say(None, &format!("{name}: {each}"));
+    }
+}
+
+/// Each file with a length limit of its own (spec 12.1), from
+/// `[limits.files]`, with how long it is now: `  src/tax.kav: limit 3000,
+/// not 500 (has 2804 lines)`. A dependency's are its own package's.
+fn own_limits(c: &Compiled, report: &mut Report) {
+    report.start("length limits");
+    let limits = &c.config.limits;
+    let mut files: Vec<(&String, &usize)> = limits.files.iter().collect();
+    files.sort();
+    if files.is_empty() {
+        report.nothing();
+    }
+    for (file, most) in files {
+        let text = (limits.root.as_ref()).map(|root| std::fs::read_to_string(root.join(file)));
+        let now = match text {
+            Some(Ok(text)) => format!("has {} lines", text.lines().count()),
+            _ => "there is no such file".to_string(),
+        };
+        let usual = limits.file_lines;
+        report.say(None, &format!("{file}: limit {most}, not {usual} ({now})"));
     }
 }
 
@@ -213,11 +288,10 @@ pub(crate) fn may_do_anything(name: &str) -> String {
     format!("{name}: unsafe = true: may do anything, its unsafe code and C are not checked")
 }
 
-/// Prints `lines` sorted by place, as `  path:line  what`.
-fn list(c: &Compiled, mut lines: Vec<(Span, String)>) {
+/// Reports `lines` sorted by place, as `  path:line  what`.
+fn list(c: &Compiled, report: &Report, mut lines: Vec<(Span, String)>) {
     if lines.is_empty() {
-        println!("  nothing");
-        return;
+        report.nothing();
     }
     lines.sort_by_key(|(span, _)| span.start);
     for (span, what) in lines {
@@ -225,7 +299,7 @@ fn list(c: &Compiled, mut lines: Vec<(Span, String)>) {
         // Relative to where `kavach` runs, so the list is the same on
         // every machine.
         let path = kavach_driver::relative_path(std::path::Path::new(&path));
-        println!("  {path}:{line}  {what}");
+        report.say(Some((&path, line)), &what);
     }
 }
 
