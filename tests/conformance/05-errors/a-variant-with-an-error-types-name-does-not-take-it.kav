@@ -1,0 +1,24 @@
+// Rule: A variant whose name is an error type's is not that type: `try` can't pass such an error on into its union.
+// Spec: 5.2, 2.6
+// expect compile error: `try` can't pass on `ParseError`: `load` only returns `! AppError`
+
+type ParseError = Broken(line: Int) | Short
+type AppError = NotFound | ParseError
+
+fn parse(text: String) -> Int ! ParseError {
+    if text.is_empty() {
+        fail ParseError.Short
+    }
+    text.len()
+}
+
+fn load(text: String) -> Int ! AppError {
+    if text == "?" {
+        fail AppError.NotFound
+    }
+    try parse(text)
+}
+
+fn main() {
+    print(load("a") catch 0)
+}

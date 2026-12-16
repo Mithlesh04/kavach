@@ -48,7 +48,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 22 | number type → another number type, `Int<bits: n>` or `Int<range: …>` ↔ `Int` | Never: there are no implicit number conversions; convert with `Int8(x)` | 2.1 | `Infer::unify` (two types) |
 | 23 | anonymous record → anonymous record | The same field names, each field the same type. A record literal where one is expected checks each field with `fits`, so a `T` fills a `T?` field | 2.14 | `same`, `collection_literals.rs` |
 | 24 | list, set, dict, optional, tuple, range → the same form | Each part the same type, but for the `uses` limits of functions in them (below). A literal where its type is expected checks each part with `fits`, so a `T` fills a `T?` part | 2.2, 2.3, 2.7 | `same`, `limits_fit`, `collection_literals.rs` |
-| 25 | error type → a function's error type | The same type, the `Error` catch-all, or a union with a variant of that name | 5.2 | `error_fits` (`failures.rs`) |
+| 25 | error type → a function's error type | The same type, the `Error` catch-all, or an inline union the type is a member of | 5.2 | `error_fits` (`failures.rs`), `error_joins` (`inline_unions.rs`) |
 | 26 | `StrView`, `TextBuilder` → `String` | Where text is read: comparisons, `+`, text functions | 2.18 | `text_views.rs` (`is_text`) |
 | 27 | number → `Tensor<T>` argument | A tensor of shape `[]` holding it | 14.33 | `number_as_tensor` (`std_tensor.rs`) |
 | 28 | anything else | Never | — | `Infer::unify` |

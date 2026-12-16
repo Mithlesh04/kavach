@@ -5,7 +5,7 @@
 //! Errors as values (spec 5): `try`, `fail`, `return`, and which error
 //! types fit together; plus the `unsafe` opt-in (spec 6.4).
 
-use crate::checker::{Checker, Shape};
+use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -171,23 +171,14 @@ impl Checker<'_> {
         self.current_fn.is_some_and(|f| self.gpu_fns.contains(&f))
     }
 
-    /// Whether error type `err` is part of `own` (spec 5.2): the same type,
-    /// the `Error` catch-all, or a union with a variant of that name. An
-    /// inline union's member is `error_joins`'.
+    /// Whether error type `err` is part of `own` (spec 5.2): the same type
+    /// or the `Error` catch-all. A union of types' member is
+    /// `error_joins`'; a variant with the type's name holds no such error.
     pub(crate) fn error_fits(&mut self, err: &Ty, own: &Ty) -> bool {
         if let Some(fits) = self.variants_error_fits(err, own) {
             return fits;
         }
-        if matches!(own, Ty::Builtin("Error", _)) || self.inf.unify(err, own) {
-            return true;
-        }
-        let (Ty::Adt(own_def, _), Ty::Adt(err_def, _)) =
-            (self.inf.resolve(own), self.inf.resolve(err))
-        else {
-            return false;
-        };
-        let err_name = self.def_name(err_def).to_string();
-        matches!(&self.types.get(&own_def).map(|t| &t.shape), Some(Shape::Union(vs)) if vs.iter().any(|v| v.name == err_name))
+        matches!(own, Ty::Builtin("Error", _)) || self.inf.unify(err, own)
     }
 
     pub(crate) fn check_unsafe(&mut self, span: Span) {

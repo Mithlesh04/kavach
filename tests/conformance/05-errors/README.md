@@ -77,3 +77,4 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.7 | [an-empty-context-adds-nothing.kav](an-empty-context-adds-nothing.kav) | `context` with empty text leaves the error's message as it was. | runs |
 | 5.1 | [an-error-type-follows-the-bang.kav](an-error-type-follows-the-bang.kav) | A `!` in a signature has the type of the errors after it: with none, one compile error at the `!` shows `! Error`. | compile error |
 | 5.2, 2.6 | [try-passes-an-error-into-a-union-of-errors.kav](try-passes-an-error-into-a-union-of-errors.kav) | `try` passes an error on into a union of error types it is a member of, where a `match` on its type finds it, and `fail` gives such a union too. | runs |
+| 5.2, 2.6 | [a-variant-with-an-error-types-name-does-not-take-it.kav](a-variant-with-an-error-types-name-does-not-take-it.kav) | A variant whose name is an error type's is not that type: `try` can't pass such an error on into its union. | compile error |
