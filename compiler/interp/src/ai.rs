@@ -50,8 +50,8 @@ impl<'a> Interp<'a> {
         }
         let shown = format!("ask(\"{}\")", prompt.chars().take(60).collect::<String>());
         // An explored agent's prompts are checked for secrets (11.6).
-        if let Some(scene) = &mut self.scene {
-            scene.prompts.push(prompt.clone());
+        if let Some(scene) = &self.scene {
+            scene.borrow_mut().prompts.push(prompt.clone());
         }
         // The call's own model, else its agent's (decision 0056).
         let named = agent.as_ref().map(|a| a.decl.name.name.as_str());

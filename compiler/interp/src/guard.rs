@@ -201,8 +201,9 @@ impl<'a> Interp<'a> {
         let mut c = agent.guard.borrow().begin(call, shown);
         // Exploring the agent (spec 11.6): each call needs an audit entry.
         // One of an agent that its handler started is in that one's log.
-        if let (Some(scene), 1) = (&mut self.scene, self.running.len()) {
-            scene.checked += 1;
+        let scene = self.scene.clone().filter(|_| self.running.len() == 1);
+        if let Some(scene) = &scene {
+            scene.borrow_mut().checked += 1;
         }
         c.bound = bound;
         if let Some((bytes, models)) = priced {
@@ -254,8 +255,8 @@ impl<'a> Interp<'a> {
                     continue;
                 }
                 // Exploring the agent (spec 11.6): what each rule allowed.
-                if let Some(scene) = &mut self.scene {
-                    scene.rule_checked(i, ok);
+                if let Some(scene) = &scene {
+                    scene.borrow_mut().rule_checked(i, ok);
                 }
                 if agent
                     .guard
@@ -275,8 +276,8 @@ impl<'a> Interp<'a> {
             if self.with_args(a.when, &a.params, args)? == Value::Bool(true) {
                 let by = self.eval(a.by)?.display();
                 let label = format!("{by} ({})", self.source_of(a.when));
-                if let Some(scene) = &mut self.scene {
-                    scene.asked.push((k, label));
+                if let Some(scene) = &scene {
+                    scene.borrow_mut().asked.push((k, label));
                 }
                 // `within d`: the `Duration`'s `ms`.
                 let within = match a.within {
@@ -313,11 +314,11 @@ impl<'a> Interp<'a> {
         }
         // Exploring the agent (spec 11.6): each request answered by the
         // scenario, a timed-out one moving the clock past its deadline.
-        if let Some(scene) = &mut self.scene {
+        if let Some(scene) = self.scene.clone() {
             let (_, waited) = agent
                 .guard
                 .borrow()
-                .step_answered(&mut c, |l| scene.answer(l));
+                .step_answered(&mut c, |l| scene.borrow_mut().answer(l));
             self.move_clock(agent, waited);
             return Ok(c);
         }

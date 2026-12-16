@@ -358,10 +358,9 @@ impl<'a> Interp<'a> {
         self.dry_calls += 1;
         let mut rng = crate::testing::values::Rng::new(self.dry_calls);
         let (pick, near) = match &self.scene {
-            Some(scene) => scene.pick(&mut rng),
-            None => (crate::testing::values::Pick::Random, &[][..]),
+            Some(scene) => scene.borrow().pick(&mut rng),
+            None => (crate::testing::values::Pick::Random, Vec::new()),
         };
-        let near = near.to_vec();
         let value = ret
             .and_then(|t| self.gen_of(t))
             .and_then(|g| self.generate(&g, pick, &near, &mut rng, 0))

@@ -114,7 +114,7 @@ pub(crate) struct Interp<'a> {
     /// no]` (spec 11.8), its tasks' too.
     pub(crate) approval_script: Option<Rc<RefCell<kavach_runtime_core::agents::ScriptedApprovals>>>,
     /// The scenario an agent's exploration runs now (spec 11.6).
-    pub(crate) scene: Option<crate::testing::explore::Scene>,
+    pub(crate) scene: Option<Rc<RefCell<crate::testing::explore::Scene>>>,
     /// Running a generated test: the terminal gives no input.
     pub(crate) testing: bool,
     /// Running a `test` block without `with Ai = real`: each `ask` gives

@@ -16,6 +16,7 @@ use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{AgentDecl, AgentMember, FnDecl, ItemKind, Span};
 use kavach_runtime_core::agents::Answered;
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
@@ -57,10 +58,10 @@ impl Scene {
     /// How the answer of an `ask` or of a capability is chosen: one in
     /// four is a value always tried first, as an event's arguments are,
     /// with the numbers in the agent's rules among them (spec 11.6).
-    pub(crate) fn pick(&self, rng: &mut Rng) -> (Pick, &[i128]) {
+    pub(crate) fn pick(&self, rng: &mut Rng) -> (Pick, Vec<i128>) {
         match rng.below(4) {
-            0 => (Pick::Edge(rng.below(1 << 16)), &self.near),
-            _ => (Pick::Random, &[]),
+            0 => (Pick::Edge(rng.below(1 << 16)), self.near.clone()),
+            _ => (Pick::Random, Vec::new()),
         }
     }
 
@@ -187,9 +188,9 @@ impl<'a> Interp<'a> {
         self.dry_calls = seed;
         self.random = Some(Rng::new(seed));
         let world = crate::fakes::World::new(seed);
-        self.fake = Some(Rc::new(std::cell::RefCell::new(world)));
+        self.fake = Some(Rc::new(RefCell::new(world)));
         let near = targets.iter().flat_map(|t| t.near.clone()).collect();
-        self.scene = Some(Scene::new(seed, near));
+        self.scene = Some(Rc::new(RefCell::new(Scene::new(seed, near))));
         let (ended, ..) = self.apart(|i| i.events(a, targets, seed, tally));
         self.scene = None;
         self.fake = None;
@@ -276,7 +277,7 @@ impl<'a> Interp<'a> {
         let kept = (agent.guard.borrow().kept.as_ref())
             .map(|k| k.lock().unwrap_or_else(|e| e.into_inner()).clone())
             .unwrap_or_default();
-        let checked = self.scene.as_ref().map_or(0, |s| s.checked);
+        let checked = self.scene.as_ref().map_or(0, |s| s.borrow().checked);
         if kept.len() < checked {
             let missing = checked - kept.len();
             let sent = shown.join(", ");
@@ -284,7 +285,7 @@ impl<'a> Interp<'a> {
                 "{missing} capability calls have no entry in the audit log\n    {sent}"
             ));
         }
-        let prompts = self.scene.as_ref().map(|s| s.prompts.join("\n"));
+        let prompts = self.scene.as_ref().map(|s| s.borrow().prompts.join("\n"));
         let places = [
             ("the audit log", kept.join("\n")),
             ("a prompt", prompts.unwrap_or_default()),
@@ -313,7 +314,8 @@ impl<'a> Interp<'a> {
     ) {
         let observe =
             agent.guard.borrow().settings.mode == kavach_runtime_core::agents::Mode::Observe;
-        let Some(scene) = &mut self.scene else { return };
+        let Some(scene) = &self.scene else { return };
+        let mut scene = scene.borrow_mut();
         for (i, ok) in scene.rules.drain(..) {
             let n = if ok {
                 0
@@ -402,8 +404,8 @@ impl<'a> Interp<'a> {
     }
 
     fn called(&mut self, call: &str, ok: bool) {
-        if let Some(scene) = &mut self.scene {
-            scene.calls.push((call.to_string(), ok));
+        if let Some(scene) = &self.scene {
+            scene.borrow_mut().calls.push((call.to_string(), ok));
         }
     }
 }

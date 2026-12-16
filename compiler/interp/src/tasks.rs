@@ -371,7 +371,8 @@ impl<'a> Interp<'a> {
             ai_script: self.ai_script.clone(),
             native_script: Default::default(),
             approval_script: self.approval_script.clone(),
-            scene: None,
+            // A call in a task is the scenario's too (spec 11.6).
+            scene: self.scene.clone(),
             testing: self.testing,
             fake_ai: self.fake_ai,
             tasks: Some(tasks),

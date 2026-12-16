@@ -215,3 +215,33 @@ agent Boss {
     );
     assert!(out.contains("Boss   200 scenarios   ✓"), "{out}");
 }
+
+/// A call that a handler makes in a task is the scenario's as any other
+/// (spec 11.6): it gets a fake answer, and its rules count as reached.
+#[test]
+fn a_call_in_a_task_reaches_the_rules() {
+    let out = tested(
+        "type PriceError = Unknown | Denied(reason: String)
+
+capability Shops {
+    fn price(item: Int) -> Int ! PriceError
+}
+
+agent Buyer {
+    can Shops.price
+
+    limit Shops.price {
+        item <= 100
+    }
+    approve Shops.price when item > 50 by \"finance\"
+
+    on ask(item: Int) -> Int ! Error {
+        try (spawn Shops.price(item)).wait()
+    }
+}
+",
+    );
+    assert!(out.contains("Buyer   200 scenarios   ✓"), "{out}");
+    assert!(out.contains("✓ limit Shops.price: item <= 100"), "{out}");
+    assert!(out.contains("✓ approve Shops.price"), "{out}");
+}
