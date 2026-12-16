@@ -5,7 +5,8 @@
 //! More programs `boards.rs` runs on the test board (spec 10.19), each
 //! with what it prints and its exit code: text inside values, text given
 //! back, text's methods, `try_put` and `try_take`, lists of records, and
-//! what a `for`'s range sets or returns. What each prints is what the
+//! items put into and taken out of a list, and what a `for`'s range sets or
+//! returns. What each prints is what the
 //! interpreter and native code print for it.
 
 /// Each case: its name, the program, what it prints, and its exit code.
@@ -15,6 +16,19 @@ pub const MORE: &[(&str, &str, &str, i32)] = &[
     ("try-channel", TRY_CHANNEL, TRY_CHANNEL_PRINT, 0),
     ("list-records", LIST_RECORDS, LIST_RECORDS_PRINT, 101),
     ("range-gives", RANGE_GIVES, RANGE_GIVES_PRINT, 0),
+    ("list-edits", LIST_EDITS, LIST_EDITS_PRINT, 101),
+    (
+        "insert-past-the-limit",
+        "fn add(n: Int) {\n    let xs: [Int]<max: 3> = []\n    for i in 0..n {\n        xs.insert(0, i)\n        print(xs)\n    }\n}\n\nfn main() {\n    add(4)\n}\n",
+        "[0]\n[1, 0]\n[2, 1, 0]\npanic: the list is full (max 3)\n  at main.kav:4\n",
+        101,
+    ),
+    (
+        "insert-out-of-range",
+        "fn add(at: Int) {\n    let xs: [Int]<max: 3> = [5]\n    xs.insert(at, 6)\n    print(xs)\n}\n\nfn main() {\n    add(1)\n    add(2)\n}\n",
+        "[5, 6]\npanic: index 2 is out of range: the list has 1 item\n  at main.kav:3\n",
+        101,
+    ),
     // Spec 10.19's own program.
     (
         "spec-text-held",
@@ -222,3 +236,48 @@ fn main() {
 
 const RANGE_GIVES_PRINT: &str =
     "[1] [77, 78]\n0 6\n1 6\n[5, 6, 7, 8, 9, 10] [77, 78]\n691\nearly on 9 early on 7 end in\n";
+
+/// `insert`, `remove`, `remove_many` and `swap` on limited lists, of
+/// numbers and of records.
+const LIST_EDITS: &str = r#"type Reading {
+    pin: Int32
+    level: Float
+}
+
+fn take(places: [Int]<max: 4>) {
+    let xs: [Int16]<max: 6> = [10, 11, 12, 13]
+    const taken = xs.remove_many(places)
+    print(taken, xs)
+}
+
+fn main() {
+    let xs: [Int32]<max: 6> = []
+    xs.insert(0, 1)
+    xs.insert(0, 2)
+    xs.insert(1, 3)
+    xs.insert(3, 4)
+    print(xs)
+    print(xs.remove(1), xs)
+    xs.remove(0)
+    xs.swap(0, 1)
+    print(xs, xs.len())
+    const copy = xs
+    xs.insert(1, 9)
+    print(copy, xs)
+    let rs: [Reading]<max: 4> = [Reading(pin: 1, level: 0.5)]
+    rs.insert(0, Reading(pin: 2, level: 1.5))
+    rs.insert(1, Reading(pin: 3, level: 2.5))
+    print(rs.remove(0).pin, rs)
+    rs.swap(0, 1)
+    print(rs[0])
+    let ys: [Int]<max: 8> = [0, 1, 2, 3, 4, 5, 6]
+    const odd = ys.remove_many([5, 1, 3])
+    print(odd, ys)
+    print(ys.remove_many([]), ys.len())
+    take([3, 0])
+    take([0, 1, 2, 3])
+    take([2, 1, 2])
+}
+"#;
+
+const LIST_EDITS_PRINT: &str = "[2, 3, 1, 4]\n3 [2, 1, 4]\n[4, 1] 2\n[4, 1] [4, 9, 1]\n2 [Reading(pin: 3, level: 2.5), Reading(pin: 1, level: 0.5)]\nReading(pin: 1, level: 0.5)\n[5, 1, 3] [0, 2, 4, 6]\n[] 4\n[13, 10] [11, 12]\n[10, 11, 12, 13] []\npanic: `remove_many` was given position 2 twice\n  at main.kav:8\n";

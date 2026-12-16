@@ -14,6 +14,8 @@
 
 mod exprs;
 mod layout;
+mod list_checks;
+mod list_edits;
 mod list_eq;
 mod list_items;
 mod lists;
@@ -68,6 +70,7 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
             result: results[i].clone(),
             own: 0,
             rooms: HashMap::new(),
+            room_sizes: HashMap::new(),
             text_rooms: HashMap::new(),
             was: HashMap::new(),
             single: HashSet::new(),
@@ -157,6 +160,8 @@ pub(super) struct Rewriter<'a, 'b> {
     was: HashMap<Local, Type>,
     /// Each list variable's room: the local with its address.
     rooms: HashMap<Local, Local>,
+    /// How many items each list variable's room holds.
+    room_sizes: HashMap<Local, i64>,
     /// Each text variable written into: its room's address, and size.
     text_rooms: HashMap<Local, (Local, i64)>,
     /// Lists set once, or parameters: moving one shares its items.

@@ -23,7 +23,7 @@ A list could grow and shrink only at its end (`push`, `pop`). Taking an item out
 
 - An index in the middle costs time that grows with the items after it. `remove_many` is one pass, so taking out many items doesn't cost a shift for each.
 - A range given to `remove_many` is read as the list of its numbers, as a range a list method is called on is (2.2). No other built-in method takes a list or a range.
-- Not built yet on a board (10.19).
+- Not built yet on a board (10.19). Built on 2026-12-16, for lists with a limit.
 - A program can no longer add a method named `insert` or `remove` to lists with `extend` (2.5).
 
 ## Alternatives considered

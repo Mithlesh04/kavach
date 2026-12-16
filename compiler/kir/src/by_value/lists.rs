@@ -11,6 +11,7 @@
 //! to a function is read where it is.
 
 use super::layout::zero;
+use super::list_checks::full_check;
 use super::{Rewriter, local};
 use crate::{BinOp, Block, Expr, ExprKind as K, FastOp, Local, RtOp, Shape, Stmt, Type};
 use std::collections::HashMap;
@@ -33,7 +34,7 @@ pub(super) fn int(n: i64, line: u32) -> Expr {
     }
 }
 
-fn op(o: FastOp, a: Expr, b: Expr) -> Expr {
+pub(super) fn op(o: FastOp, a: Expr, b: Expr) -> Expr {
     let line = a.line;
     Expr {
         kind: K::Fast(o, Box::new(a), Box::new(b)),
@@ -150,11 +151,13 @@ impl Rewriter<'_, '_> {
     /// Each list variable's room, found from what is given to it, and a
     /// local for its room's address, set at the function's start.
     pub(super) fn rooms(&mut self, f: &crate::Function, out: &mut Vec<Stmt>) {
-        let mut room: HashMap<Local, Option<i64>> = HashMap::new();
+        // A parameter's room is its caller's: how large isn't known here.
+        let mut room: HashMap<Local, Option<i64>> = f.params.iter().map(|p| (*p, None)).collect();
         let mut given: Vec<(Local, Expr)> = Vec::new();
         collect(&f.body, &mut given);
         for _ in 0..4 {
             for (l, e) in &given {
+                let e = last(e);
                 if !self.split.contains_key(l) || !self.is_list(f.locals[*l as usize]) {
                     continue;
                 }
@@ -165,14 +168,26 @@ impl Rewriter<'_, '_> {
                     },
                     K::List(items) => Some(items.len() as i64),
                     K::Local(m) | K::Move(m) if m == l => continue,
-                    K::Local(m) | K::Move(m) => room.get(m).copied().flatten(),
+                    // One not looked at yet is known the next time round.
+                    K::Local(m) | K::Move(m) => match room.get(m) {
+                        Some(n) => *n,
+                        None => continue,
+                    },
+                    // What `remove_many` gives back: no more than the list.
+                    K::Rt(RtOp::ListItemsAt, args) => match args[0].kind {
+                        K::Local(m) | K::Move(m) => match room.get(&m) {
+                            Some(n) => *n,
+                            None => continue,
+                        },
+                        _ => None,
+                    },
                     K::Rt(_, args) if matches!(args.first().map(|a| &a.kind), Some(K::Move(m) | K::Local(m)) if m == l) =>
                     {
                         continue;
                     }
                     _ => None,
                 };
-                if matches!(e.kind, K::List(_))
+                if matches!(e.kind, K::List(_) | K::Rt(RtOp::ListItemsAt, _))
                     || matches!(e.kind, K::Local(m) | K::Move(m) if self.unlimited.contains(&m))
                 {
                     self.unlimited.insert(*l);
@@ -210,6 +225,7 @@ impl Rewriter<'_, '_> {
                 rt(RtOp::BoardBuffer, vec![bytes], Type::I64, f.line),
             ));
             self.rooms.insert(l, buffer);
+            self.room_sizes.insert(l, n);
         }
         for p in &f.params {
             self.single.insert(*p);
@@ -223,10 +239,39 @@ impl Rewriter<'_, '_> {
         let leaves = self.split[&l].clone();
         match &e.kind {
             K::Local(_) | K::Move(_) if mine(e) => {}
+            // `const odd = xs.remove_many(…)`: what it does, then its value.
+            K::Block(Block {
+                stmts,
+                value: Some(value),
+            }) => {
+                let before = Block {
+                    stmts: stmts.clone(),
+                    value: None,
+                };
+                out.extend(self.block(&before).stmts);
+                self.give_list(l, value, out);
+            }
+            K::Rt(RtOp::ListItemsAt, args) => {
+                let (Some(&room), Some(&most)) = (self.rooms.get(&l), self.room_sizes.get(&l))
+                else {
+                    return self.problem(line, "`remove_many` on a list whose room isn't known when building, which a board can't copy from");
+                };
+                let to = local(room, Type::I64, line);
+                let len = self.items_at(args, &to, out);
+                out.push(Stmt::Let(leaves[0], len));
+                out.push(Stmt::Let(leaves[1], int(most, line)));
+                out.push(Stmt::Let(leaves[2], to));
+            }
             K::Rt(_, args) if args.first().is_some_and(mine) => {
                 let _ = self.agg(e, out);
             }
-            K::Move(m) if self.single.contains(m) && !self.mutated.contains(&l) => {
+            K::Move(m) | K::Local(m)
+                if self.single.contains(m)
+                    && !self.mutated.contains(&l)
+                    // Both stay, so neither may change.
+                    && (matches!(e.kind, K::Move(_))
+                        || self.single.contains(&l) && !self.mutated.contains(m)) =>
+            {
                 let from = self.agg(e, out);
                 for (to, v) in leaves.into_iter().zip(from) {
                     out.push(Stmt::Let(to, v));
@@ -315,13 +360,19 @@ impl Rewriter<'_, '_> {
                 self.copy(&first[2], &first[0], &at, item, out);
                 Some(vec![first[0].clone(), int(n as i64, line), at])
             }
+            K::Rt(
+                o @ (RtOp::ListInsert | RtOp::ListRemove | RtOp::ListRemoveMany | RtOp::ListSwap),
+                args,
+            ) => {
+                if *o == RtOp::ListInsert {
+                    self.may_grow(&args[0], line);
+                }
+                self.list_edit(*o, args, item?, line, out)
+            }
             K::Rt(o @ (RtOp::ListPush | RtOp::ListSet | RtOp::ListTruncate), args) => {
                 let item = item?;
-                let grows =
-                    matches!(args[0].kind, K::Move(m) | K::Local(m) if self.unlimited.contains(&m));
-                if *o == RtOp::ListPush && grows {
-                    let why = "a list without a limit known when building, which a board can't grow: give it a type with `max` (spec 10.19)";
-                    self.problem(line, why);
+                if *o == RtOp::ListPush {
+                    self.may_grow(&args[0], line);
                 }
                 let list = self.agg(&args[0], out);
                 let K::Local(len) = list[0].kind else {
@@ -338,15 +389,7 @@ impl Rewriter<'_, '_> {
                 };
                 match o {
                     RtOp::ListPush => {
-                        let full = vec![
-                            text("the list is full (max ", line),
-                            list[1].clone(),
-                            text(")", line),
-                        ];
-                        out.push(if_then(
-                            cmp(BinOp::Ge, list[0].clone(), list[1].clone()),
-                            vec![panic(full, line)],
-                        ));
+                        out.push(full_check(&list, line));
                         let writes = self.write_item(&list[2], &list[0], &parts, item);
                         out.extend(writes);
                         out.push(Stmt::Let(
@@ -419,44 +462,13 @@ impl Rewriter<'_, '_> {
             _ => None,
         }
     }
+}
 
-    /// A panic when `i` is not an index of a list of `len` items.
-    pub(super) fn index_check(&mut self, i: &Expr, len: &Expr) -> Stmt {
-        let line = i.line;
-        let outside = Expr {
-            kind: K::Or(
-                Box::new(cmp(BinOp::Lt, i.clone(), int(0, line))),
-                Box::new(cmp(BinOp::Ge, i.clone(), len.clone())),
-            ),
-            ty: Type::Bool,
-            line,
-        };
-        let message = |items: &str| {
-            vec![
-                text("index ", line),
-                i.clone(),
-                text(" is out of range: the list has ", line),
-                len.clone(),
-                text(items, line),
-            ]
-        };
-        let one = cmp(BinOp::Eq, len.clone(), int(1, line));
-        let which = Stmt::Expr(Expr {
-            kind: K::If(
-                Box::new(one),
-                Block {
-                    stmts: vec![panic(message(" item"), line)],
-                    value: None,
-                },
-                Block {
-                    stmts: vec![panic(message(" items"), line)],
-                    value: None,
-                },
-            ),
-            ty: Type::Unit,
-            line,
-        });
-        if_then(outside, vec![which])
+/// The value a block gives in the end, or `e` itself.
+fn last(e: &Expr) -> &Expr {
+    match &e.kind {
+        K::Block(Block { value: Some(v), .. }) => last(v),
+        _ => e,
     }
 }
 
