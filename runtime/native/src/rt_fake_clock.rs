@@ -22,7 +22,7 @@ fn clock() -> MutexGuard<'static, Option<Clock>> {
 
 /// The machine's zone on a fake clock, given or frozen; `None` on the
 /// real one.
-pub(crate) fn zone() -> Option<String> {
+pub fn zone() -> Option<String> {
     clock().as_ref().map(|c| c.zone().to_string())
 }
 
