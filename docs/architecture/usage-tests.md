@@ -1,6 +1,6 @@
 # Usage tests: how the tool works
 
-**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show` and `map` ([tools/usage-corpus/](../../tools/usage-corpus/README.md)). `run` is built for one feature at a time, layout variants included (below); the cache, the blocked order, `failing` and `export` are planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
+**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show`, `map` and `count` ([tools/usage-corpus/](../../tools/usage-corpus/README.md)). `run` is built for one feature at a time, layout variants included (below), and for [corpora outside this repository](#a-corpus-outside-this-repository), which `export` writes as a dataset; the cache, the blocked order, `failing` and this repository's `export` are planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
 
 This page is for whoever builds the tool, `kavach-usage-corpus`. It is a tool for the Kavach repository only, not a command of `kavach`: developers who write programs in Kavach never need it, and their own tests are chapter 11's. Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`, run from anywhere inside the repository. How to write a case is in [tests/usage/format.md](../../tests/usage/format.md).
 
@@ -62,6 +62,94 @@ The usage tests check every way of using every item of the language and the stan
 - **Results.** Each case is `PASS`, `FAIL`, `KNOWN` (a `Known-bug:` case that fails, as it should), `STALE` (a `Known-bug:` case that passes) or `SKIPPED`, with the reason. Standard output lists the failures and stale marks and the counts; `--out` (default `target/usage`) gets `report.txt`, every case, and `run.json`. The exit code is 1 when a case failed or a mark is stale.
 - **Layout variants.** `--layouts` also runs each positive case's variants when its own run passes (not `layout` cases, nor cases whose `expect stderr` names lines, nor cases whose `kavach.toml` sets `[limits]`, as a variant has more lines), each as a stage `layout~<variant>`: `spaces`, `lines`, `lines-bare` (no trailing commas), `open-close` (the items on one line of their own, the closing bracket on its own line), `params` (definitions only, each parameter with its default on its own line, the return type after the `)`), `nested` (`lines` inside each item too), `comments` and `tight`. Each must print what the case prints, and `kavach fmt` must accept it, changing at most its indentation and blank lines. The request was that `kavach fmt` turn each variant back into the case, as the table above says, but spec [12.7](../spec/12-maintainability.md#127-one-way-to-write-it) has fmt set only the layout of lines, never what is on them, so it can't join lines or change the spaces inside one; a maintainer kept 12.7 and this check (2026-12-10). The rewrite is lexical: only the space between tokens changes, so brackets holding only type names stay. A maintainer asked for the four new variants on 2026-12-10, per feature, never across the corpus.
 - **Isolation.** Each case gets a new folder, and none of Kavach's environment variables from the runner's own, but `KAVACH_GPU` (a container's software GPU), and not that either when the case's `kavach.toml` sets `[run] gpu`; each program a time limit (`--timeout`, 60 s; builds four times that) and, on Linux and macOS, a process group that is ended with it.
+
+## A corpus outside this repository
+
+`--root <folder>` before any command reads another repository's corpus in this format: a library's, or an engine's. The tool only reads there. `check`, `find`, `show`, `count`, `run` and `export` take it; `index`, `gaps` and `map` read Kavach's own spec or write into the corpus, so they don't.
+
+The folder has a `corpus.toml`, a `project.toml`, or both:
+
+```toml
+# corpus.toml: every table is optional
+schema = 1
+name = "shop"
+
+[dependencies]           # every case's project gets these
+prices = { path = "packages/prices", can = ["Net"] }
+
+[modules]                # helper files copied into every case's src/
+from = ["tests/helpers"]
+skip = ["README.md"]
+
+[values]                 # values files read besides the corpus's values.toml
+also = ["../shared/values.toml"]
+
+[c]                      # folders with the C libraries of `Needs: c`
+libs = ["third_party/lib"]
+
+[output]
+root = "/data/shop-corpus"
+shard_lines = 100000     # the most lines in one file (this is the default)
+min_free_gb = 50         # what a run leaves free on that disk (the default)
+
+[split]
+eval_below = 26          # `eval` when the first byte of the ID's hash is below it
+```
+
+- **Paths** start from the repository: the folder that holds the corpus's `tests` folder. An absolute path stays, and `--map FROM=TO` (as often as needed) changes the start of one on a machine where it is elsewhere: `--map D:/Projects=/srv/projects`. `--output <folder>` is used instead of `[output] root`. A key the tool doesn't know is an error.
+- **`project.toml`** is the `kavach.toml` of every case that gives none of its own. A case's own `File: kavach.toml` replaces it. `[dependencies]` of `corpus.toml` are added to either, unless it names them itself, as tables at its end, so its lines keep their numbers.
+- **Every case is a project** then, the case as `src/main.kav`, without its headers.
+- **`{repo}`** is the repository's path, in `project.toml` and in every `File:` (a table's `files` too).
+- **`Fixture: <name>`** (tables and matrices: `fixtures = ["<name>"]`) copies `fixtures/<name>.kav` into the case's `src/`. A fixture is plain Kavach and never a case. This repository's corpus may use them too.
+- **Values** with a `name` are named by it, and their other keys are their fields: `{mass.kg}`.
+- **No cases** are read from `fixtures/`, from `[modules]` folders, or from a folder with a `kavach.toml` of its own (a support package).
+- **`check`** takes any `Spec:` and `Since:`, and the categories the corpus's `format.md` adds: the names that start a row of a table headed `Category`.
+
+### Running one
+
+`run --root <folder>` has these options besides `run`'s:
+
+| Option | Does |
+|---|---|
+| `--seeds N` | Only the first N numbers of each `range` axis (this repository's corpus takes it too, and `--stages check,run`) |
+| `--sample N` | At most N cases, spread over the files; with nothing named, over the whole corpus |
+| `--reference` | This is the machine `budget_ms` is written for: `within-budget` is checked. Use `--jobs 1` with it |
+| `--output <folder>`, `--map FROM=TO` | Above |
+
+- **The output folder** is the tool's own: a file `.kavach-usage-corpus` marks it and is locked while a run uses it. A folder with other files in it is refused and never cleaned, and so is one inside a repository or on drive C:.
+- **Memory** doesn't grow with the corpus. A case is made when a worker takes it, and forgotten when its lines are written.
+- **A stopped run goes on.** `progress/` has a file per case file, with a line per case that ended. The same command skips those. They run again when the case file, the corpus's settings, values or fixtures, the code of a package it depends on, or `kavach` changed.
+- **The disk.** A run doesn't start when what it would write (`count`) would leave less than `min_free_gb` free, and stops when the space gets that low.
+- **Isolation.** Each case has its own folder under `work/`, removed after it, with the temporary files of its programs. A program is stopped at its time limit, or when it printed 256 MB.
+
+| Output | One line per |
+|---|---|
+| `results/<xx>/0000.jsonl` | case that ran: `id`, `file`, `status`, `stages`, `reason`, `ms`. `<xx>` is the first byte of the SHA-256 of the ID, so 256 folders; the next file starts after `shard_lines`. A case that ran again has two lines: the last counts |
+| `traces/<xx>/0000.jsonl` | passing case that printed `trace` lines: `id`, `split`, `trace` |
+| `hashes/<xx>/0000.jsonl` | case that checks `same-on-every-machine`: `id`, `hash`, `machine` |
+| `dataset/<xx>/0000.jsonl` | case, written by `export` |
+| `report.txt`, `run.json` | case of the last run that didn't pass; its counts, machine, cores and time |
+
+### Traces and hashes
+
+In these corpora two kinds of printed lines are not part of `expect output`, unless the case expects that very line:
+
+- **`trace <tick> <id> <values…>`** is kept for the dataset. `Trace: 10` (`trace = "10"`) keeps the ticks that 10 divides, `Trace: off` none; without it, all are kept.
+- **A hash line**, `<name> Bytes(<16 hex digits>)`, is what two checks compare.
+
+| `check` | Passes when |
+|---|---|
+| `same-twice` | The program, which runs its scene twice, prints each name's hash lines the same in the first half as in the second (one that compared the two itself prints one), and a second run of the program prints them again |
+| `same-on-every-machine` | Every engine on this machine printed the same hash lines. Then copy each machine's output folder, or its `hashes/`, to one place: `kavach-usage-corpus machines <folder> <folder>…` names each case whose hashes differ |
+| `within-budget` | The program ended within `budget_ms`, measured on its own: the quickest run of the release build, else of the debug build, else of the interpreter or `kavach test`, whose time holds the compiler's. Skipped without `--reference` |
+
+`Ticks:` (`ticks`) is how many ticks a case runs, for `count`.
+
+**`Needs: c`** says a case calls C, so it runs only in native code: in `check`, `build` and `release`, and `test` when it expects one, as `kavach test` builds a test that reaches C. Without `[c] libs` it is skipped, unless `--stages` asks only for stages that don't link. Like every `Needs:`, it runs only with `--container-ok`.
+
+### `count`
+
+`kavach-usage-corpus [--root <folder>] count [<id or folder>…]` gives each file's, each group's and all cases' number, the time they take on one core, and the disk space a run fills, before anything runs; then the time with `--jobs N` and the size `export` would write. The time is each stage's usual cost and, for each run of the program, its `budget_ms`, or its `ticks`. It is an estimate: good to a factor of two or three.
 
 ## Reports
 
@@ -143,13 +231,14 @@ Run results are not written into the indexes: they would change thousands of lin
 | `split` | `train` or `eval`: about one case in ten is `eval`, chosen by a hash of the ID, so a case stays in the same split in every version |
 | `kavach` | The version and commit that ran it |
 
+- **Built so far:** `export --root <folder>`, with every field a case itself gives: `schema`, `id`, `split`, `item`, `category`, `uses`, `about`, `spec`, `since`, `changed`, `deprecated`, `source`, `needs`, `known_bug`, `code`, `files`, `kind`, `valid`, `fix` (each file's text) with the mistake's `codes`, and `expect`. What a run gave is in `results/` and `traces/`, by the same ID and in the same shard. `works_from`, `derived` and `kavach` are planned, and so is `--after`.
 - `--after 1.2.0` writes only the cases new or changed since that version, and the IDs of those removed. The next version's dataset doesn't repeat the last one.
 - The export is published with each release (decision 0189). Its license is the code's: Apache-2.0 OR MIT.
 - A dataset card in [tests/usage/README.md](../../tests/usage/README.md) says what the fields mean and how cases are checked.
 
 ## Commands for people and AI
 
-Every question has a command, so nobody has to read folders to find an answer (spec 13). Output is one line per fact, with no decoration. Built: `check`, `index`, `gaps`, `find`, `show`, `map`, `run`; the rest is planned.
+Every question has a command, so nobody has to read folders to find an answer (spec 13). Output is one line per fact, with no decoration. Built: `check`, `index`, `gaps`, `find`, `show`, `map`, `count`, `run`, `machines`, and `export` with `--root`; the rest is planned.
 
 | Command | Answers |
 |---|---|
@@ -163,6 +252,8 @@ Every question has a command, so nobody has to read folders to find an answer (s
 | `kavach-usage-corpus check` | The format checks, one `path: problem` line each; exit code 1 when any. (Planned: `--fix` stamps `Since:` and fills missing headers) |
 | `kavach-usage-corpus index [--check]` | Writes the generated indexes: `syntax/README.md` and the Groups table of `tests/usage/README.md`. `--check` only reports them out of date. (Planned: the views, which need the item catalog) |
 | `kavach-usage-corpus map` | JSON for the docs site: each spec section, in spec order, with the cases that cite it, as `{path, file, line, item, category, about, kind}`. `path` is the case ID, `file` the repo-relative file, `line` where the case or row starts |
+| `kavach-usage-corpus count [<id or folder>…]` | How many cases, how long and how much disk ([as built](#count)) |
+| `kavach-usage-corpus machines <folder> <folder>…` | Which cases gave other hashes on another machine ([as built](#traces-and-hashes)) |
 | `kavach-usage-corpus rewrite <rule>` | Applies one rewrite to every case, for a language change that touches many |
 | `kavach-usage-corpus export [--after V]` | The dataset |
 
