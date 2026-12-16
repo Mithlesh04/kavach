@@ -62,10 +62,12 @@ fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
     )
 }
 
-/// The panic message and line, without the file's path.
+/// The panic message and its own line, without the file's path. The calls
+/// that led there, under it, only the interpreter prints (spec 5.6).
 fn panic_of(err: &str) -> Vec<String> {
     err.lines()
         .filter(|l| l.contains("panic") || l.contains("  at "))
+        .take(2)
         .map(|l| l.rsplit(['/', '\\']).next().unwrap_or(l).to_string())
         .collect()
 }

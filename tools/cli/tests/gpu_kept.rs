@@ -248,7 +248,7 @@ fn a_kernel_on_the_gpu_panics_as_the_cpu() {
         let (_, err) = run(src, true, &[("KAVACH_GPU", mode)]);
         assert!(
             err.contains("index 3 is out of range: the list has 3 items")
-                && err.contains("main.kav:10"),
+                && err.contains("main.kav:11"),
             "KAVACH_GPU={mode}: {err}"
         );
     }
@@ -264,7 +264,7 @@ fn a_store_outside_the_texture_panics_as_the_cpu() {
         let (_, err) = run(src, true, &[("KAVACH_GPU", mode)]);
         assert!(
             err.contains("require x >= 0 and y >= 0 and Int(x) < self.width")
-                && (mode == "cpu" || err.contains("main.kav:12") || err.contains("main.kav:23")),
+                && (mode == "cpu" || err.contains("main.kav:13") || err.contains("main.kav:24")),
             "KAVACH_GPU={mode}: {err}"
         );
     }
