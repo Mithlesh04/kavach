@@ -28,7 +28,7 @@ rows = [
     note?: String
 }''', '''print(try http.read_json<Line>(post(`\{"item": "tea"}`)))
     print(try http.read_json<Line>(post(`\{"item": "cake", "qty": 2, "note": "warm"}`)))''', '''Line(item: "tea", qty: 1, note: none)\nLine(item: "cake", qty: 2, note: "warm")'''],
-  ["catch-matches-invalid-by-variant", "fails on null for a field with a default and on a field the record lacks, and a catch matches Invalid to list the paths", "5.3, 4.3, 4.4", "catch, match, return, list.map, for", "use std.http\nuse std.json", '''pub type Line {
+  ["catch-matches-invalid-by-variant", "fails on null for a field with a default and skips a field the record lacks, and a catch matches Invalid to list the paths", "5.3, 4.3, 4.4", "catch, match, return, list.map, for", "use std.http\nuse std.json", '''pub type Line {
     item: String
     qty: Int = 1
 }
@@ -41,7 +41,7 @@ fn problems(body: String) -> [String] {
     [`ok: {line.item}`]
 }''', '''for body in [`\{"item": "tea", "qty": null}`, `\{"item": "tea", "size": "L"}`, "tea", `\{"item": "tea"}`] {
         print(problems(body))
-    }''', '''["qty"]\n["size"]\n["not JSON"]\n["ok: tea"]'''],
+    }''', '''["qty"]\n["ok: tea"]\n["not JSON"]\n["ok: tea"]'''],
   ["match-on-ok-with-a-guard", "is matched with ok and err, a guard telling a large order from a small one", "4.3, 5.4, 2.4", "match, record", "use std.http", '''pub type Line {
     item: String
     qty: Int = 1
