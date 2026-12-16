@@ -5,6 +5,8 @@ about = "A {elem.type} field declared {decl.about} and given its {value.name} va
 spec = "1.1, 1.2, 2.1, 2.4, 1.11"
 since = "1.0.0"
 source = "ai"
+# Not `fmt`: some of these layouts are ones `kavach fmt` changes.
+stages = "check, run, build, release"
 strength = "pairwise"
 template = '''
 type Box {decl.code}

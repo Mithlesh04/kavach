@@ -11,7 +11,7 @@
 
 type PayError = TooMuch(amount: Int)
 
-fn pay(amount: Int) -> Int ! PayError
+pub fn pay(amount: Int) -> Int ! PayError
     require amount > 0
 {
     if amount > 100 {

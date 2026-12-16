@@ -5,6 +5,8 @@ about = "A record of {count.name} {elem.type} fields made {layout.about} holds e
 spec = "1.1, 1.2, 2.4, 1.10, 1.11"
 since = "1.0.0"
 source = "ai"
+# Not `fmt`: some of these layouts are ones `kavach fmt` changes.
+stages = "check, run, build, release"
 strength = "pairwise"
 template = '''
 type Box {count.decl}

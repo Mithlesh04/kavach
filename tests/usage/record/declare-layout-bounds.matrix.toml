@@ -5,6 +5,8 @@ about = "A generic record whose parameters carry the `Number` bound, written {pa
 spec = "1.1, 1.2, 2.4, 2.9, 1.11"
 since = "1.0.0"
 source = "ai"
+# Not `fmt`: some of these layouts are ones `kavach fmt` changes.
+stages = "check, run, build, release"
 strength = "pairwise"
 template = '''
 type Pair{params.code} {
