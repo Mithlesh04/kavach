@@ -1,0 +1,29 @@
+// Rule: A `Shared`, or a generic type that holds one, given as one of a wider type is refused: what is put in it through the wider type may not fit the narrower one.
+// Spec: 6.2, 2.1, 2.9
+// expect compile error
+
+type Cell<T> {
+    at: Shared<T>
+}
+
+fn sign(note: Shared<String>) {
+    note.update(n => n + ", Anna")
+}
+
+fn add(list: Shared<[Int]>) {
+    list.update(xs => xs + [1, 2, 3])
+}
+
+fn sign_cell(cell: Cell<String>) {
+    cell.at.update(n => n + ", Anna")
+}
+
+fn main() {
+    const code: String<max: 4> = "soda"
+    const kept: Shared<String<max: 4>> = Shared(code)
+    sign(kept)  // error: expected `Shared<String>`, found `Shared<String<max: 4>>`
+    const two: Shared<[Int]<max: 2>> = Shared([1, 2])
+    add(two)  // error: expected `Shared<[Int]>`
+    const cell: Cell<String<max: 4>> = Cell(at: Shared(code))
+    sign_cell(cell)  // error: expected `Cell<String>`
+}

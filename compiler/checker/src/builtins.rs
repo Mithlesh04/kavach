@@ -103,7 +103,12 @@ impl Checker<'_> {
                     Some(Ty::Builtin("Shared", args)) => args.first().cloned(),
                     _ => None,
                 };
-                let t = one(self, want.clone());
+                let t = match (one(self, want.clone()), args) {
+                    // `Shared(Bytes([]))` may hold others: nobody wrote
+                    // its length as a type.
+                    (Ty::Sized(base, ..), [a]) if crate::lambdas::written_bytes(&a.value) => *base,
+                    (t, _) => t,
+                };
                 Ty::Builtin("Shared", vec![want.unwrap_or(t)])
             }
             // `Channel<T>(capacity: n)`: its two ends (spec 9.4).

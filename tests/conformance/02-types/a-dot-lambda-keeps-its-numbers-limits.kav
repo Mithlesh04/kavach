@@ -1,0 +1,22 @@
+// Rule: An operator in `.price * 1.15` works in the type of its numbers, as in `l => l.price * 1.15`: the result is rounded to the type's places, and one past a range panics.
+// Spec: 2.1, 3.3
+// expect output: [22.99, 1.14] true
+// expect output: [22.99, 1.14]
+// expect output: [22.99, 1.14]
+// expect output: [6.66, 0.33]
+// expect panic: integer overflow: 3 - 5 doesn't fit in Int<range: 0..=100>
+
+type Line {
+    price: Decimal<digits: 6, places: 2>
+    left: Int<range: 0..=100>
+}
+
+fn main() {
+    const cart = [Line(price: 19.99, left: 90), Line(price: 0.99, left: 3)]
+    const due = cart.map(.price * 1.15)
+    print(due, due[0] == 22.99)
+    print(cart.map(.price.mul(1.15)))
+    print(cart.map(l => l.price * 1.15))
+    print(cart.map(.price / 3))
+    print(cart.map(.left - 5))
+}

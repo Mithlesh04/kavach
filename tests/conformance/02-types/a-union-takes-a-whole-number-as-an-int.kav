@@ -1,0 +1,16 @@
+// Rule: Where `Int | Float` is expected, a written whole number is the `Int`.
+// Spec: 2.1, 2.6
+// expect output: Int 2
+// expect output: Float 2.0
+
+fn show(n: Int | Float) -> String {
+    match n {
+        i: Int => `Int {i}`,
+        f: Float => `Float {f}`,
+    }
+}
+
+fn main() {
+    print(show(2))
+    print(show(2.0))
+}

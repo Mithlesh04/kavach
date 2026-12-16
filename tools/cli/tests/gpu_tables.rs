@@ -96,8 +96,8 @@ fn main() {
 }
 ";
 
-/// A sum per key that overflows `Int32` as the CPU adds it.
-const OVERFLOWS: &str = "type Hit {
+/// A sum per key that passes `Int32`: an `Int`, the same on the GPU.
+const PAST_INT32: &str = "type Hit {
     sensor: UInt32
     energy: Int32
 }
@@ -133,14 +133,6 @@ fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
     (text(&out.stdout), reached::checked(name, text(&out.stderr)))
 }
 
-/// The panic message and line, without the file's path.
-fn panic_of(err: &str) -> Vec<String> {
-    err.lines()
-        .filter(|l| l.contains("panic") || l.contains("  at "))
-        .map(|l| l.rsplit(['/', '\\']).next().unwrap_or(l).to_string())
-        .collect()
-}
-
 #[test]
 fn sums_per_key_and_filters_give_the_cpus_answers() {
     let (cpu, err) = run(HITS, "hits-i", false, "off");
@@ -166,9 +158,9 @@ fn counts_and_first_rows_give_the_cpus_answers() {
 }
 
 #[test]
-fn an_overflowing_sum_per_key_panics_as_on_the_cpu() {
-    let (_, cpu) = run(OVERFLOWS, "overflows-i", false, "off");
-    assert!(cpu.contains("integer overflow"), "{cpu}");
-    let (_, gpu) = run(OVERFLOWS, "overflows-on", true, "on");
-    assert_eq!(panic_of(&gpu), panic_of(&cpu));
+fn a_sum_per_key_past_int32_is_the_cpus() {
+    let (cpu, _) = run(PAST_INT32, "past-i", false, "off");
+    assert_eq!(cpu, "{0: 2200000000, 1: 2200000000, 2: 2200000000}\n");
+    let (gpu, err) = run(PAST_INT32, "past-on", true, "on");
+    assert_eq!(gpu, cpu, "{err}");
 }

@@ -1,0 +1,18 @@
+// Rule: A range counts whole numbers: one whose numbers are used as a `Decimal` or a `T` is an error that says to convert them.
+// Spec: 1.8
+// expect compile error
+
+fn total<T: Number>(x: T) -> T {
+    let sum = x
+    for i in 0..3 { sum += i }              // error: expected `T`, found `Int`
+    sum
+}
+
+fn main() {
+    const price: Decimal = 5
+    for n in 1..3 { print(price * n) }      // error: `price * Decimal(n)`
+    print((1..4).map(n => price * n))       // error: `price * Decimal(n)`
+    const days: [Decimal] = (1..4).to_list()    // error: makes its numbers a `Decimal`
+    for n in 1..3 { print(price * Decimal(n)) }
+    print(total(1), days)
+}

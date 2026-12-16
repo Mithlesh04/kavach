@@ -1,0 +1,12 @@
+// Rule: `Shared(v)` given where a `Shared` of a wider type is expected is made as one, so the value in it may grow; `v` itself doesn't change.
+// Spec: 6.2, 2.1
+// expect output: soda and tea
+// expect output: soda
+
+fn main() {
+    const code: String<max: 4> = "soda"
+    const note: Shared<String> = Shared(code)
+    note.update(n => n + " and tea")
+    print(note.get())
+    print(code)
+}

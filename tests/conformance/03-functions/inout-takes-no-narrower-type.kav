@@ -1,0 +1,59 @@
+// Rule: A variable whose type can't hold every value of an `inout` parameter's type is refused: the function could give one back that doesn't fit.
+// Spec: 3.9, 2.1, 2.9
+// expect compile error
+
+type Card {
+    code: String<max: 4>
+}
+
+interface Named {
+    fn name(self) -> String
+}
+
+type Cat: Named {
+    lives: Int
+
+    fn name(self) -> String { "cat" }
+}
+
+type Status = Open | Paid | Lost
+
+fn grow(inout s: String) { s += " and more" }
+fn add(inout xs: [Int]) { xs.push(3) }
+fn pad(inout b: Bytes) { b = b + b }
+fn note(inout m: {String: Int}) { m["soda"] = 2 }
+fn push<T>(inout xs: [T], x: T) { xs.push(x) }
+fn set<T>(inout x: T, y: T) { x = y }
+fn longer(inout s: String<max: 9>) { s += " more" }
+fn clear(inout n: Int?) { n = none }
+fn swap_kind(inout x: Int | String) { x = "text" }
+fn rename(inout n: Named) { n = Cat(lives: 1) }
+fn lose(inout s: Status) { s = Status.Lost }
+
+fn main() {
+    let code: String<max: 4> = "soda"
+    let card = Card(code: "soda")
+    let codes: [String<max: 4>] = ["soda"]
+    let pair: [Int]<len: 2> = [1, 2]
+    let few: [Int]<max: 2> = [1, 2]
+    let key: Bytes<len: 2> = Bytes([1, 2])
+    let stock: {String: Int}<max: 1> = {"tea": 1}
+    let count = 4
+    let cat = Cat(lives: 9)
+    let state: Status without Lost = Status.Open
+    grow(code)                  // error: an `inout` `String` comes back changed, and `code` is `String<max: 4>`
+    grow(card.code)             // error: an `inout` `String` comes back changed, and `card.code` is `String<max: 4>`
+    grow(codes[0])              // error: an `inout` `String` comes back changed
+    longer(code)                // error: an `inout` `String<max: 9>` comes back changed
+    add(pair)                   // error: an `inout` `[Int]` comes back changed
+    add(few)                    // error: an `inout` `[Int]` comes back changed
+    push(pair, 3)               // error: an `inout` `[Int]` comes back changed
+    set(code, "a long text")    // error: an `inout` `String` comes back changed
+    pad(key)                    // error: an `inout` `Bytes` comes back changed
+    note(stock)                 // error: an `inout` `{String: Int}` comes back changed
+    clear(count)                // error: an `inout` `Int?` comes back changed, and `count` is `Int`
+    swap_kind(count)            // error: an `inout` `Int | String` comes back changed
+    rename(cat)                 // error: an `inout` `Named` comes back changed, and `cat` is `Cat`
+    lose(state)                 // error: an `inout` `Status` comes back changed
+    print(code, card, codes, pair, few, key, stock, count, cat, state)
+}

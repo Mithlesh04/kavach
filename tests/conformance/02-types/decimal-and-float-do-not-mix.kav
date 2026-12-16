@@ -1,10 +1,17 @@
-// Rule: A `Decimal` and a `Float` can't be added: there are no implicit number conversions.
+// Rule: A `Decimal` and a float never mix, either way round, beside each other or given as the other.
 // Spec: 2.1
 // expect compile error
 
+fn pay(amount: Decimal) -> Decimal { amount }
+
 fn main() {
-    const price: Decimal = 1.25
-    const rate: Float = 0.5
-    print(price * 2)               // fine: 2 is a Decimal here
-    print(price * rate)            // error: no implicit number conversions
+    const price: Decimal = 2.50
+    const rate: Float = 0.1
+    print(price * rate)           // error: Make `rate` a `Decimal` where it is first made
+    print(rate * price)           // error: Make `rate` a `Decimal` where it is first made
+    print(price > rate)           // error: Make `rate` a `Decimal` where it is first made
+    print(pay(rate))              // error: Make `rate` a `Decimal` where it is first made
+    const near: Float = price     // error: Take a `Decimal` there instead
+    print(near)
+    print(price * 2)              // fine: 2 is a `Decimal` here
 }

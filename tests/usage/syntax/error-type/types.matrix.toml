@@ -5,7 +5,6 @@ about = "`! Problem` after {shape.what} of {elem.type}: the call that succeeds g
 spec = "5.1, 5.3, 3.4, 2.7, 2.9"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=Int-bits--128-,shape=optional-result" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt-bits--256-,shape=optional-result" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,shape=optional-result" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "fail, catch, function-values, generics"
 strength = "pairwise"
 template = '''

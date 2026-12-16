@@ -1,0 +1,8 @@
+// Rule: Dividing a whole number by a constant that comes to 0 is a compile error: `18 / 32768` is 0.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    print(256 / (18 / 32768))       // error: this always panics: division by zero
+    print(256 % (4 % 2))            // error: this always panics: division by zero
+}

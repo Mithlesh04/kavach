@@ -1,0 +1,18 @@
+// Rule: A contract about a `Decimal` is checked on its exact value, also while compiling: 99.99999999999999999999 is less than 100.
+// Spec: 7.7, 2.1
+// expect output: 99.99999999999999999999 0.10000000000000000001
+
+fn pay(amount: Decimal) -> Decimal
+    require amount < 100
+    ensure result > 0.1
+{
+    amount
+}
+
+fn least() -> Decimal
+    ensure result > 0.1
+{
+    0.10000000000000000001
+}
+
+fn main() { print(pay(99.99999999999999999999), least()) }

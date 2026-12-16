@@ -1,0 +1,38 @@
+// Rule: A written number too big for an `Int` takes the type its place asks for, as any number does, also through an optional, a list, a branch, an operator or a call.
+// Spec: 2.1, 1.7
+// expect output: 12345678901234567890123456789012345678
+// expect output: 18000000000000000000
+// expect output: 18446744073709551615 18446744073709551615
+// expect output: 18446744073709551614 true
+// expect output: 18446744073709551615
+// expect output: -9223372036854775809
+// expect output: {"id":340282366920938463463374607431768211456}
+
+fn show(value: Decimal<digits: 38, places: 0>?) { print(value) }
+
+fn each(ids: Stream<UInt64>) { for id in ids { print(id) } }
+
+fn pick<T>(a: T, b: T) -> T { if true { a } else { b } }
+
+fn last(full: Bool, id: UInt64) -> UInt64 {
+    const found = if full { 18446744073709551615 } else { id }
+    found
+}
+
+fn lowest(empty: Bool, sum: BigInt) -> BigInt {
+    const found = if empty { -9223372036854775808 } else { sum }
+    found - 1
+}
+
+fn main() {
+    show(12345678901234567890123456789012345678)
+    each([18000000000000000000])
+    const one: UInt64 = 1
+    print(last(true, one), pick(18446744073709551615, one))
+    print(18446744073709551615 - one, 18446744073709551615 > one)
+    const none_yet: UInt64? = none
+    print(none_yet ?? 18446744073709551615)
+    print(lowest(true, 0))
+    const json: Json = {"id": 340282366920938463463374607431768211456}
+    print(json)
+}

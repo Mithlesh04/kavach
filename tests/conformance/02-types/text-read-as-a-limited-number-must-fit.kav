@@ -1,0 +1,41 @@
+// Rule: Text read as a number with limits of its own must be a number in them, else it fails with a `ParseError`, as `Int8(text)` does.
+// Spec: 2.1, 5.3
+// expect output: 4095 -2048 6 18446744073709551615 1267650600228229401496703205375
+// expect output: `4096` is not a valid UInt<bits: 12>
+// expect output: `7` is not a valid Int<range: 1..=6>
+// expect output: `six` is not a valid Int<range: 1..=6>
+// expect output: `1267650600228229401496703205376` is not a valid UInt<bits: 100>
+// expect output: `-1` is not a valid UInt64
+// expect output: 3 7
+
+fn rating(text: String) -> Int<range: 1..=6> ! ParseError { try Int<range: 1..=6>(text) }
+
+fn wide(text: String) -> UInt<bits: 100> ! ParseError { try UInt<bits: 100>(text) }
+
+fn code(text: String) -> UInt<bits: 12> ! ParseError { try UInt<bits: 12>(text) }
+
+fn id(text: String) -> UInt<bits: 64> ! ParseError { try UInt<bits: 64>(text) }
+
+fn told(text: String, kind: Int) -> String ! ParseError {
+    match kind {
+        0 => `{try code(text)}`
+        1 => `{try rating(text)}`
+        2 => `{try wide(text)}`
+        _ => `{try id(text)}`
+    }
+}
+
+fn shown(text: String) -> String { text }
+
+fn main() {
+    const low = Int<bits: 12>(shown("-2048")) catch _ => 0
+    const large = wide("1267650600228229401496703205375") catch _ => 0
+    print(code(" 4095 ") catch _ => 0, low, rating("6") catch _ => 1, id("18446744073709551615") catch _ => 0, large)
+    print(told("4096", 0) catch e => `{e}`)
+    print(told("7", 1) catch e => `{e}`)
+    print(told("six", 1) catch e => `{e}`)
+    print(told("1267650600228229401496703205376", 2) catch e => `{e}`)
+    print(told("-1", 3) catch e => `{e}`)
+    const n = 7
+    print(rating("0") catch _ => 3, UInt<bits: 64>(n))
+}

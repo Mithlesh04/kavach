@@ -5,7 +5,6 @@ about = "{form.about} made for {elem.type}."
 spec = "2.9, 2.4, 2.1, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=Int-bits--128-,form=generic-record" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt-bits--256-,form=generic-record" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,form=generic-record" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "fn, record, list, optional"
 strength = "pairwise"
 template = """

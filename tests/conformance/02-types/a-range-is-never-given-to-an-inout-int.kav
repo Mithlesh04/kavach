@@ -1,0 +1,34 @@
+// Rule: A range is never given to an `inout` `Int`, nor inside anything passed `inout`: the function could give back a number outside it.
+// Spec: 2.1, 3.9
+// expect compile error
+
+type Offer {
+    percent: Int<range: 0..=100>
+}
+
+type Shop {
+    name: String
+
+    fn raise(self, inout percent: Int) { percent += self.name.len() }
+}
+
+fn add_bonus(inout percent: Int) { percent += 30 }
+
+fn grow(inout all: [Int]) { all[0] = 900 }
+
+fn fill(inout maybe: Int?) { maybe = 900 }
+
+fn main() {
+    let percent: Int<range: 0..=100> = 80
+    let offer = Offer(percent: 80)
+    let all: [Int<range: 0..=100>] = [80]
+    let maybe: Int<range: 0..=100>? = 80
+    add_bonus(percent)                  // error: an `inout` `Int` comes back changed
+    add_bonus(percent: percent)         // error: an `inout` `Int` comes back changed
+    add_bonus(offer.percent)            // error: an `inout` `Int` comes back changed
+    add_bonus(all[0])                   // error: an `inout` `Int` comes back changed
+    Shop(name: "Anna").raise(percent)   // error: an `inout` `Int` comes back changed
+    grow(all)                           // error: expected `[Int]`, found `[Int<range: 0..=100>]`
+    fill(maybe)                         // error: expected `Int?`, found `Int<range: 0..=100>?`
+    print(percent, offer, all, maybe)
+}

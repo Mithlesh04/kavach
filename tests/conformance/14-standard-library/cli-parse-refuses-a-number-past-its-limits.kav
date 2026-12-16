@@ -1,0 +1,18 @@
+// Rule: An option given a number its type can't hold, as 7 for an `Int<range: 1..=6>`, is a `CliError`: the problem, then the usage.
+// Spec: 14.6, 2.1
+// args: --stars 7
+// expect output: --stars needs Int<range: 1..=6>, not `7`
+
+use std.cli
+
+type Args {
+    stars: Int<range: 1..=6> = 1
+}
+
+fn main() {
+    const a = cli.parse<Args>() catch e => {
+        print(`{e}`.lines()[0])
+        return
+    }
+    print(a.stars)
+}

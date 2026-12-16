@@ -1,0 +1,14 @@
+// Rule: A whole part that is meant, a plain `Decimal`, a known rate that fits its places and a division done last give no warning about a lost fraction.
+// Spec: 1.8, 2.1
+// expect output: 3.0 3.5 82.5000 82.5 500.0 41.25
+
+fn main() {
+    const a = 7
+    const net: Decimal = 1000
+    const vat: Decimal = 8.25
+    const price: Decimal<digits: 10, places: 2> = 1000
+    const tax: Decimal<digits: 10, places: 2> = 8.25
+    const half: Decimal<digits: 10, places: 2> = 50
+    const whole = Float(a.div_floor(2))
+    print(whole, Float(a) / 2, net * (vat / 100), price * tax / 100, price * (half / 100), price * tax / 200)
+}

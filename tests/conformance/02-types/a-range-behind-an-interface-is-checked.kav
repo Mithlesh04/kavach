@@ -1,0 +1,26 @@
+// Rule: A generic type's method called through an interface checks the limits of the number types it was made with, as a direct call does.
+// Spec: 2.1, 2.9, 2.15
+// expect output: 1000 4000
+// expect panic: integer overflow: 80 + 70 doesn't fit in Int<range: 0..=100>
+
+interface Discount {
+    fn percent(self) -> Int
+}
+
+type Stacked<T: Number>: Discount {
+    base: T
+    extra: T
+
+    fn percent(self) -> Int { Int(self.base + self.extra) }
+}
+
+fn price(cents: Int, d: Discount) -> Int { cents * (100 - d.percent()) / 100 }
+
+fn stacked(base: Int<range: 0..=100>, extra: Int<range: 0..=100>) -> Stacked<Int<range: 0..=100>> {
+    Stacked(base: base, extra: extra)
+}
+
+fn main() {
+    print(price(2000, stacked(30, 20)), price(2000, Stacked(base: -50, extra: -50)))
+    print(price(2000, stacked(80, 70)))
+}

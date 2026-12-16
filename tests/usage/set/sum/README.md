@@ -1,6 +1,6 @@
 # set.sum
 
-`s.sum(f: fn(T) -> N) -> N` adds `f` of each value, in insertion order, for any number type `N` ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md)). An empty set's sum is the zero of `N`: `0`, or `0.0` for a `Float`. A set's float sum is exact and rounded once, as a list's is; a whole-number sum that leaves its type panics.
+`s.sum(f: fn(T) -> N) -> N` adds `f` of each value, in insertion order, for any number type `N` ([14.2](../../../../docs/spec/14-standard-library/02-built-in-methods.md)). An empty set's sum is the zero of `N`: `0`, or `0.0` for a `Float`. A set's float sum is exact and rounded once, as a list's is; the sum of whole numbers with limits is an `Int`, and one past the largest `Int` panics.
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | [mix-a-generic-with-an-example.cases.toml](mix-a-generic-with-an-example.cases.toml) | mix | positive, 4 rows | a generic function with a `Number` bound, a `require` and an `example` line |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty Int and Float, equal values, exact float sums |
 | [misuse-text-sum](misuse-text-sum.kav) | misuse | negative | a lambda giving text |
-| [fails-overflow](fails-overflow.kav) | fails | failure | an `Int8` sum past 127 |
+| [fails-overflow](fails-overflow.kav) | fails | failure | a sum past the largest `Int` |
 | [recipes-badge-points](recipes-badge-points.kav) | recipes | positive | points for the badges earned |
 | [recipes-parcel-weight](recipes-parcel-weight.kav) | recipes | positive | the weight of a parcel's distinct items |
 | [recipes-skill-points](recipes-skill-points.kav) | recipes | positive | skills learned within a points budget |

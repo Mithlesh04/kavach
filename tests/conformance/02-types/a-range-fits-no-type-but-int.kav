@@ -1,0 +1,17 @@
+// Rule: A value of a range type fits no type but its own and `Int`, and nothing else becomes a range by itself.
+// Spec: 2.1
+// expect compile error
+
+fn check(stars: Int<range: 1..=5>, n: Int, all: [Int<range: 1..=5>]) {
+    const a: Float = stars                   // error: `Float(stars)`
+    const b: Decimal = stars                 // error: `Decimal(stars)`
+    const c: Int32 = stars                   // error: `Int32(stars)`
+    const d: Int<range: 0..=10> = stars      // error: `Int<range: 0..=10>(stars)`
+    const e: Int<range: 1..=5> = n           // error: `Int<range: 1..=5>(n)`
+    const f: [Int] = all                     // error: expected `[Int]`, found `[Int<range: 1..=5>]`
+    print(a, b, c, d, e, f)
+}
+
+fn main() {
+    check(3, 4, [5])
+}

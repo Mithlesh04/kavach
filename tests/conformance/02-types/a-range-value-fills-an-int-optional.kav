@@ -1,0 +1,16 @@
+// Rule: A range's value fits where an `Int?` is expected, as the same number: returned, passed, assigned or put in a field.
+// Spec: 2.1, 2.7
+// expect output: 4 9 5 true
+
+type Seat {
+    row: Int?
+}
+
+fn next(n: Int?) -> Int { (n ?? 0) + 5 }
+
+fn main() {
+    const stars: Int<range: 1..=5> = 4
+    const maybe: Int? = stars
+    const seat = Seat(row: stars)
+    print(maybe ?? 0, next(stars), (seat.row ?? 0) + 1, maybe == seat.row)
+}

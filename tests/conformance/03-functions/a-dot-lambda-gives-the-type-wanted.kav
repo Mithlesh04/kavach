@@ -1,0 +1,24 @@
+// Rule: `.id` given where a function type is wanted gives that type, as `o => o.id` does: an inline union, an optional or an `Unknown`.
+// Spec: 3.3, 2.6, 2.23
+// expect output: 7 number 7 number
+// expect output: 7 7 7 7
+
+type Order {
+    id: Int
+    note: String
+}
+
+fn key(o: Order, f: fn(Order) -> Int | String) -> String {
+    const k = f(o)
+    `{k} {if k is Int { "number" } else { "text" }}`
+}
+
+fn maybe(o: Order, f: fn(Order) -> Int?) -> Int { f(o) ?? 0 }
+
+fn any(o: Order, f: fn(Order) -> Unknown) -> Unknown { f(o) }
+
+fn main() {
+    const o = Order(id: 7, note: "tea")
+    print(key(o, .id), key(o, o => o.id))
+    print(maybe(o, .id), maybe(o, o => o.id), any(o, .id), any(o, o => o.id))
+}

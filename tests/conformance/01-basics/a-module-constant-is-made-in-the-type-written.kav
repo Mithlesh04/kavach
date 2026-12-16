@@ -1,0 +1,57 @@
+// Rule: A module constant's value is put into the type written for it, an optional, a union or an interface, as a local constant's is.
+// Spec: 1.13, 2.7, 2.6, 2.8
+// expect output: 5 ada none 2.5
+// expect output: 5 18000000000000000000 2.50 [1, 2]
+// expect output: whole 7
+// expect output: text blue
+// expect output: [5, none] {"a": 5} Limits(most: 9, label: none)
+// expect output: a square of 4
+// expect output: 6 14
+
+interface Shape {
+    fn name(self) -> String
+}
+
+type Square: Shape {
+    side: Int
+
+    fn name(self) -> String { `a square of {self.side}` }
+}
+
+type Limits {
+    most: Int?
+    label: String? = none
+}
+
+const most: Int? = 5
+const owner: String? = "ada"
+const missing: Int? = none
+const rate: Float? = 2.5
+const small: Int<range: 1..=6>? = 5
+const large: UInt64? = 18000000000000000000
+const price: Decimal? = 2.50
+const list: [Int]? = [1, 2]
+const id: Int | String = 7
+const color: (Int | String)? = "blue"
+const several: [Int?] = [5, none]
+const named: {String: Int?} = {"a": 5}
+const limits: Limits? = Limits(most: 9)
+const shape: Shape = Square(side: 4)
+const next: Int? = (most ?? 0) + 1
+
+fn shown(value: Int | String) {
+    match value {
+        n: Int => print("whole", n)
+        s: String => print("text", s)
+    }
+}
+
+fn main() {
+    print(most, owner, missing, rate)
+    print(small, large, price, list)
+    shown(id)
+    if let c = color { shown(c) }
+    print(several, named, limits)
+    print(shape.name())
+    print(next, (limits?.most ?? 0) + (most ?? 0))
+}

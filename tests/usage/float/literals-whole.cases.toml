@@ -1,7 +1,7 @@
 schema = 1
 item = "float"
 category = "literals"
-about = "The whole-number literal {code} is not a {type}: it is a compile error that says to write {fix}."
+about = "A {type} can't hold the whole number {code} exactly: a compile error that says to write {fix} for the nearest."
 spec = "2.1, 1.7, 13.6"
 since = "1.0.0"
 source = "ai"
@@ -20,6 +20,6 @@ fn main() {
 expect_compile_error = true
 columns = ["case", "type", "code", "fix"]
 rows = [
-  ["Float",    "Float",    "3",      "3.0"],
-  ["Float32",  "Float32",  "-12",    "-12.0"],
+  ["Float",    "Float",    "9007199254740993",  "9007199254740993.0"],
+  ["Float32",  "Float32",  "-16777217",         "-16777217.0"],
 ]

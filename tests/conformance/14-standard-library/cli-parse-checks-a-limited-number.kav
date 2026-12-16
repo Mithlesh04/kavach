@@ -1,0 +1,23 @@
+// Rule: An option whose type is a number with its own limits takes only a number in them; another is a `CliError` that names the type.
+// Spec: 14.6, 2.1
+// args: --stars 6 --code 4095 --huge 1267650600228229401496703205375 --total 100000000000000000000 --id 18446744073709551615
+// expect output: 6 4095 none 1267650600228229401496703205375 100000000000000000000 18446744073709551615
+
+use std.cli
+
+type Args {
+    stars: Int<range: 1..=6> = 1
+    code: UInt<bits: 12> = 0
+    maybe: UInt<bits: 12>?
+    huge: UInt<bits: 100> = 0
+    total: BigInt = 0
+    id: UInt<bits: 64> = 0
+}
+
+fn main() {
+    const a = cli.parse<Args>() catch e => {
+        print(`{e}`)
+        return
+    }
+    print(a.stars, a.code, a.maybe, a.huge, a.total, a.id)
+}

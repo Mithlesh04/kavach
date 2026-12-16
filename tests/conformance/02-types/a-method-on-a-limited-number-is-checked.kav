@@ -1,0 +1,27 @@
+// Rule: A number's methods check its type's limits as its operators do: `left.add(right)` is `left + right`, so a sum past a range panics.
+// Spec: 2.1, 2.16, 5.6
+// expect output: 4 2 1 6 [4, 2]
+// expect output: 4088 7
+// expect output: 3.60 0.01
+// expect panic: integer overflow: 6 + 1 doesn't fit in Int<range: 1..=6>
+
+fn twice<T: Add>(x: T) -> T { x + x }
+
+fn shown(a: Int<range: 1..=6>, b: UInt<bits: 12>) {
+    print(a.add(a), a.mul(a).sub(a), a.div(a), twice(a).add(a), [twice(a), a])
+    print(b.bit_not(), b.abs())
+}
+
+fn bill(price: Decimal<digits: 4, places: 2>, rate: Decimal<digits: 4, places: 2>) {
+    print(price.mul(rate), rate.div(price))
+}
+
+fn more(left: Int<range: 1..=6>, right: Int<range: 1..=6>) -> Int<range: 1..=6> {
+    left.add(right)
+}
+
+fn main() {
+    shown(2, 7)
+    bill(19.99, 0.18)
+    print(more(6, 1))
+}

@@ -1,6 +1,6 @@
 // Item: generics
 // Category: misuse
-// About: A whole-number literal is not a float, so a pair made of them can't call a method that needs `T: Floating`: write 1.0.
+// About: A whole-number literal given for a type parameter is an Int, so a pair made of them can't call a method that needs `T: Floating`: write 1.0.
 // Spec: 2.9, 2.1, 13.6
 // Since: 1.0.0
 // Source: ai

@@ -1,0 +1,43 @@
+// Rule: A number written in generic code is a `T` however the code is reached: by a call, as a function value, through an interface, or as the default of a field.
+// Spec: 2.9
+// expect output: 2 2
+// expect output: [0.9, 0]
+// expect output: 0.9 0
+// expect output: Invoice(net: 100, rate: 0.19) Invoice(net: 100, rate: 0)
+// expect output: true
+
+fn is_free<T: Number>(price: T) -> Bool { price == 0 }
+
+fn tax<T: Number>(price: T) -> T { price * 18 / 100 }
+
+interface Taxed { fn tax(self) -> String }
+
+type Item<T: Number>: Taxed {
+    price: T
+
+    fn tax(self) -> String { `{self.price * 18 / 100}` }
+}
+
+type Invoice<T: Number> {
+    net: T
+    rate: T = T(19) / 100
+}
+
+type Till<T: Number> {
+    cash: T
+
+    fn check(self) -> fn(T) -> Bool { x => x == 5 and self.cash != 5 }
+}
+
+fn main() {
+    const prices: [Decimal] = [0, 5, 0]
+    print(prices.count(is_free), prices.count(p => is_free(p)))
+    const taxes: [fn(Decimal) -> Decimal] = [tax, x => tax(x - 5)]
+    print(taxes.map(f => f(5)))
+    const five: Decimal = 5
+    const items: [Taxed] = [Item(price: five), Item(price: 5)]
+    print(items[0].tax(), items[1].tax())
+    const net: Decimal = 100
+    print(Invoice(net: net), Invoice(net: 100))
+    print((Till(cash: net).check())(five))
+}

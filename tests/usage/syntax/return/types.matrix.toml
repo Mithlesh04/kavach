@@ -5,7 +5,6 @@ about = "return leaves {form.say} early with a {elem.type}."
 spec = "3.1, 3.3, 2.5, 2.9"
 since = "1.0.0"
 source = "ai"
-known_bug = { "elem=Int-bits--128-,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt-bits--256-,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "lambda, generics, record"
 strength = "pairwise"
 template = '''

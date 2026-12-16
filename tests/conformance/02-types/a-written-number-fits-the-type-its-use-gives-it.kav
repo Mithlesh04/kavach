@@ -1,0 +1,33 @@
+// Rule: A written number must fit its type, however that type is worked out: from another branch, another item, or a call.
+// Spec: 2.1
+// expect compile error
+
+fn small(xs: [Int8]) -> Int { xs.len() }
+
+fn same<T>(x: T) -> T { x }
+
+fn cap(high: Bool, base: Int32) -> Int32 {
+    const limit = if high { 5_000_000_000 } else { base }   // error: `5000000000` doesn't fit in `Int32`
+    limit
+}
+
+fn main() {
+    print(cap(true, 7))
+    const tiny: Int8 = 1
+    for x in [1000, tiny] {             // error: `1000` doesn't fit in `Int8`
+        print(x)
+    }
+    print(small([300, tiny]))           // error: `300` doesn't fit in `Int8`
+    const called: Int8 = same(200)      // error: `200` doesn't fit in `Int8`
+    const fee: Int32 = [
+        5_000_000_000,                  // error: `5000000000` doesn't fit in `Int32`
+        1,
+    ].max() ?? 0
+    print(called, fee)
+    const byte: UInt8 = 250
+    const least = [byte, -5].min()      // error: `-5` doesn't fit in `UInt8`
+    print(least)
+    for i in byte..256 {                // error: `256` doesn't fit in `UInt8`
+        print(i)
+    }
+}

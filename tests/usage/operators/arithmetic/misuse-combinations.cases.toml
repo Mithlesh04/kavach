@@ -20,7 +20,7 @@ expect_compile_error = true
 columns = ["case", "says", "body", "fix"]
 rows = [
   ["optional-before-a-default", "an optional on one side, as `??` binds looser than `-`", "const found: Int? = 5\n    print(10 - found ?? 0)          // error: type-mismatch", "const found: Int? = 5\n    print(10 - (found ?? 0))"],
-  ["whole-literal-beside-a-float-in-a-lambda", "a whole-number literal beside a Float in a lambda: write 2.0", "const double = (price: Float) => price * 2       // error: type-mismatch\n    print(double(2.5))", "const double = (price: Float) => price * 2.0\n    print(double(2.5))"],
-  ["decimal-times-a-float-const", "a Decimal and a Float const, as there are no implicit conversions", "const price: Decimal = 19.99\n    const rate = 1.5\n    print(price * rate)             // error: type-mismatch", "const price: Decimal = 19.99\n    const rate = 1.5\n    print(price * Decimal(rate))"],
+  ["whole-arithmetic-beside-a-float-in-a-lambda", "whole-number arithmetic beside a Float in a lambda: only a number written alone is taken as one", "const double = (price: Float) => price * (1 + 1) // error: type-mismatch\n    print(double(2.5))", "const double = (price: Float) => price * 2\n    print(double(2.5))"],
+  ["decimal-times-a-float-const", "a Decimal and a Float const, as there are no implicit conversions", "const price: Decimal = 19.99\n    const rate = 1.5\n    print(price * rate)             // error: type-mismatch", "const price: Decimal = 19.99\n    const rate: Decimal = 1.5\n    print(price * rate)"],
   ["int8-and-int-in-a-match-guard", "an Int8 and an Int in a match guard", "const small: Int8 = 5\n    const limit = 10\n    match small {\n        _ if small + limit > 0 => print(\"over\"),     // error: type-mismatch\n        _ => print(\"under\"),\n    }", "const small: Int8 = 5\n    const limit = 10\n    match small {\n        _ if Int(small) + limit > 0 => print(\"over\"),\n        _ => print(\"under\"),\n    }"],
 ]

@@ -1,0 +1,15 @@
+// Rule: `mean`, `median`, `var`, `std` and `describe` work on values of a range type, whatever numbers it leaves out.
+// Spec: 14.2, 2.1
+// expect output: 4.5 4.5
+// expect output: 0.5 0.7071067811865476
+// expect output: (count: 2, mean: 4.5, std: 0.7071067811865476, min: 4.0, q1: 4.25, median: 4.5, q3: 4.75, max: 5.0)
+// expect output: 11.5
+
+fn main() {
+    const stars: [Int<range: 1..=5>] = [5, 4]
+    print(stars.mean(s => s) ?? 0.0, stars.median(s => s) ?? 0.0)
+    print(stars.var(s => s) ?? 0.0, stars.std(s => s) ?? 0.0)
+    print(stars.describe(s => s) ?? panic("no stars"))
+    const teens: [Int<range: 10..=19>] = [10, 13]
+    print(teens.mean(t => t) ?? 0.0)
+}

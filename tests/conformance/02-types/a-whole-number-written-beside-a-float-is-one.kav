@@ -1,0 +1,31 @@
+// Rule: A whole number written alone beside a `Float` or a `Float32` is one, on either side of an operator or a comparison.
+// Spec: 2.1
+// expect output: 2.5
+// expect output: 2.5
+// expect output: 3.0
+// expect output: 0.5
+// expect output: 3.5
+// expect output: 2.25
+// expect output: true
+// expect output: true
+// expect output: false
+// expect output: 5.5
+// expect output: 3.0
+
+fn main() {
+    const x: Float = 1.5
+    print(1 + 1.50)
+    print(1.50 + 1)
+    print(2 * x)
+    print(x - 1)
+    print(7 / 2.0)
+    print(x ** 2)
+    print(x < 3)
+    print(0 < x <= 2)
+    print(x == 2)
+    let total = 2.5
+    total += 3
+    print(total)
+    const single: Float32 = 1.5
+    print(single * 2)
+}

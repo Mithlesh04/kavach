@@ -1,0 +1,28 @@
+// Rule: A number written in generic code is a `T`, so it must fit every type the code is called with; the error is at the call.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn is_300<T: Number>(a: T) -> Bool { a == 300 }
+
+fn scaled<T: Number>(a: T) -> T { a * 256 }
+
+fn passed_on<T: Number>(a: T) -> T { scaled(a) }
+
+type Pair<T: Number> {
+    a: T
+    b: T
+
+    fn sum(self) -> T { self.a + self.b }
+    fn above(self) -> Bool { self.a + self.b > 1000 }
+}
+
+fn main() {
+    const wide: Int16 = 300
+    print(is_300(wide), is_300(300), is_300(2.5), scaled(wide))
+    const small: Int8 = 44
+    print(is_300(small))            // error: `is_300` uses the number `300` as a `T`, and here that is `Int8`
+    print(passed_on(small))         // error: `passed_on` uses the number `256` as a `T`
+    print([small].map(scaled))      // error: `scaled` uses the number `256` as a `T`
+    const pair = Pair(a: small, b: small)
+    print(pair.sum(), pair.above())     // error: `above` uses the number `1000` as a `T`
+}

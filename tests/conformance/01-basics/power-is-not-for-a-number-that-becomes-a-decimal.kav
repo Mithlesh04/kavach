@@ -1,0 +1,26 @@
+// Rule: `**` is not for a `Decimal`, also when its numbers become one only from where they go, or in generic code.
+// Spec: 1.8
+// expect compile error
+
+type Loan {
+    amount: Decimal
+}
+
+fn grown(p: Decimal) -> Decimal {
+    p * (1 + 5.0 / 100) ** 12            // error: `**` works on whole numbers and floats, not on `Decimal`
+}
+
+fn hundreds<T: Number>(x: T) -> T { x * 10 ** 2 }
+
+fn main() {
+    print(grown(1000))
+    const kilo: Decimal = 2 ** 10       // error: `**` works on whole numbers and floats, not on `Decimal`
+    print(kilo, Loan(amount: 10 ** 2))  // error: `**` works on whole numbers and floats, not on `Decimal`
+    print(kilo * 1.05 ** 3)             // error: `**` works on whole numbers and floats, not on `Decimal`
+    print(kilo * 2 ** 1.5)              // error: `**` works on whole numbers and floats, not on `Decimal`
+    print(kilo == 10 ** 3)              // error: `**` works on whole numbers and floats, not on `Decimal`
+    let grows: Decimal = 2
+    grows **= 3                         // error: `**` works on whole numbers and floats, not on `Decimal`
+    print(grows, hundreds(5), hundreds(0.5))
+    print(hundreds(kilo))               // error: `hundreds` uses `**` on a `T`, and here that is `Decimal`
+}

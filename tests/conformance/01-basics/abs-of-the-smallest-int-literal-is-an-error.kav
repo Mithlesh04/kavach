@@ -1,0 +1,9 @@
+// Rule: `abs` and `neg` of a literal that is its type's smallest value always panic, so they are compile errors.
+// Spec: 1.8, 14.2
+// expect compile error
+
+fn main() {
+    print(-9223372036854775807.abs())
+    print(-9223372036854775808.abs())       // error: this always panics: integer overflow: -(-9223372036854775808) doesn't fit in Int
+    print(-9223372036854775808.neg())       // error: this always panics: integer overflow: -(-9223372036854775808) doesn't fit in Int
+}

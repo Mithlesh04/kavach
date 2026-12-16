@@ -1,0 +1,13 @@
+// Rule: `Shared(Bytes([]))` is a `Shared<Bytes>`, as no type says a length, so longer bytes may be put in it.
+// Spec: 6.2, 2.13
+// expect output: 3 3
+
+fn fill(held: Shared<Bytes>) {
+    held.update(b => b + Bytes([1, 2, 3]))
+}
+
+fn main() {
+    const held = Shared(Bytes([]))
+    fill(held)
+    print(held.get().len(), held.get().to_list().len())
+}

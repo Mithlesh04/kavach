@@ -1,0 +1,11 @@
+// Rule: A `Decimal<digits: d, places: p>` beside a number with more places is worked out in `Decimal`s and rounded once: the error never says to round the rate.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const euros: Decimal<digits: 10, places: 2> = 250
+    const rate: Decimal = 1.0845
+    print(euros * rate)             // error: round once: `Decimal<digits: 10, places: 2>(Decimal(euros) * rate)`
+    print(euros * 0.062)            // error: round once: `Decimal<digits: 10, places: 2>(Decimal(euros) * 0.062)`
+    print(euros < rate)             // error: `Decimal(euros) < rate`
+}

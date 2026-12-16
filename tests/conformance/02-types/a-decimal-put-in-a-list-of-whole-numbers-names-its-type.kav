@@ -1,0 +1,16 @@
+// Rule: A list, a dict or a `none` with no type that a whole number settled says, for a `Decimal` put in it, to write its type where it is declared, not to round the `Decimal`.
+// Spec: 1.7, 2.1
+// expect compile error
+
+fn main() {
+    const price: Decimal = 2.49
+    let cart = []
+    cart.push(5)
+    cart.push(price)                // error: Write the type there: `let cart: [Decimal] = []`
+    let totals = {"food": 0}
+    totals["food"] += price         // error: Write the type there: `let totals: {String: Decimal} = {"food": 0}`
+    let best = none
+    best = 5
+    best = price                    // error: Write the type there: `let best: Decimal? = none`
+    print(cart, totals, best)
+}

@@ -36,3 +36,4 @@ Conformance tests for std.table (14.34): tables of records, their columns and me
 | 14.34, 8.7 | [table-describe-leaves-out-secret-columns.kav](table-describe-leaves-out-secret-columns.kav) | `t.describe()` leaves out the column of a `secret` field. | runs |
 | 14.34, 8.7 | [csv-errors-hide-secret-cells.kav](csv-errors-hide-secret-cells.kav) | A `CsvError` shows the cell of a `secret` field as `<secret>`. | runs |
 | 14.34, 2.12, 8.7 | [csv-a-secret-column-is-hidden-under-any-name.kav](csv-a-secret-column-is-hidden-under-any-name.kav) | A `CsvError` hides a `secret` field's cell whichever of its JSON names the column has. | runs |
+| 14.34, 2.1 | [a-csv-cell-must-fit-a-limited-number.kav](a-csv-cell-must-fit-a-limited-number.kav) | A CSV cell with a number its column's type can't hold is a `CsvError`, as one that isn't a number is: 110 for an `Int<range: 0..=100>`, three places for a `Decimal` with two. | runs |

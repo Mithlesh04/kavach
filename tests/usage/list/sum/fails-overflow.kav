@@ -1,0 +1,16 @@
+// Item: list.sum
+// Category: fails
+// About: A sum is an Int, so a total past the largest Int panics with an overflow.
+// Spec: 14.2, 5.6, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+fn total(levels: [Int]) -> Int {
+    levels.sum(n => n)
+}
+
+fn main() {
+    print(total([9_223_372_036_854_775_807, 1]))
+}

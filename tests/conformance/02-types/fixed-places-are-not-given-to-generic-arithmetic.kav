@@ -1,0 +1,25 @@
+// Rule: A `Decimal` with places isn't given to generic code that does arithmetic yet, whatever its bound and however it is called: the code would not round.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn line<T: Mul>(price: T, qty: T) -> T { price * qty }
+
+fn twice<T: Number>(price: T) -> T { price + price }
+
+type Pair<T> {
+    a: T
+    b: T
+
+    fn total(self) -> T where T: Add { self.a + self.b }
+
+    fn half(self) -> T where T: Number { self.a / 2 }
+}
+
+fn main() {
+    const price: Decimal<digits: 8, places: 2> = 19.99
+    print(line(price, 1.15))                        // error: a generic function given a `Decimal<digits: 8, places: 2>` is not built yet
+    print([price].map(twice))                       // error: a generic function given a `Decimal<digits: 8, places: 2>` is not built yet
+    print(Pair(a: price, b: price).total())         // error: a generic function given a `Decimal<digits: 8, places: 2>` is not built yet
+    print(Pair(a: price, b: price).half())          // error: a generic function given a `Decimal<digits: 8, places: 2>` is not built yet
+    print(Pair(a: price, b: price).a)
+}

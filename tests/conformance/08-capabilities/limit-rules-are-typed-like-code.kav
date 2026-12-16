@@ -30,7 +30,8 @@ agent Bot {
 
 fn main() {
     const bot = Bot.start(Payments: FakePayments())
-    for amount in [49.99, 120.00] {
+    const amounts: [Decimal] = [49.99, 120.00]
+    for amount in amounts {
         const r = bot.refund(amount) catch e => {
             print(e)
             continue

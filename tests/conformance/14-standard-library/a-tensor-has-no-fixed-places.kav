@@ -1,0 +1,11 @@
+// Rule: A tensor's items are not `Decimal`s with fixed places yet: they would not be rounded.
+// Spec: 14.33, 2.1
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const prices: [Decimal<digits: 6, places: 2>] = [19.99, 9999.99]
+    const taxed = tensor.of(prices)      // error: a tensor of fixed places, `Tensor<Decimal<digits: 6, places: 2>>`, is not built yet
+    print(taxed.items)
+}

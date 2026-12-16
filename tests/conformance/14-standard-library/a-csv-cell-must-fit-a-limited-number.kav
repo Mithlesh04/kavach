@@ -1,0 +1,26 @@
+// Rule: A CSV cell with a number its column's type can't hold is a `CsvError`, as one that isn't a number is: 110 for an `Int<range: 0..=100>`, three places for a `Decimal` with two.
+// Spec: 14.34, 2.1
+// expect output: [Row(who: "Anna", owed: 19.99, off: 5)]
+// expect output: refused
+// expect output: refused
+
+use std.table
+
+type Row {
+    who: String
+    owed: Decimal<digits: 6, places: 2>
+    off: Int<range: 0..=100>
+}
+
+fn show(text: String) {
+    match table.parse_csv<Row>(text) {
+        ok(t) => print(t.rows()),
+        err(_) => print("refused"),
+    }
+}
+
+fn main() {
+    show(`who,owed,off\nAnna,19.99,5\n`)
+    show(`who,owed,off\nAnna,19.99,110\n`)
+    show(`who,owed,off\nAnna,19.999,5\n`)
+}

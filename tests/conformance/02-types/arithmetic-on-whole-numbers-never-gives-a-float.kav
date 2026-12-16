@@ -1,0 +1,15 @@
+// Rule: What arithmetic gives is not a number written alone: it stays a whole number, and is never taken as a float.
+// Spec: 2.1, 1.8
+// expect compile error
+
+fn half(x: Float) -> Float { x / 2 }
+
+fn main() {
+    const x: Float = 1.5
+    print(7 / 2 * 1.5)            // error: Divide as `Decimal`s or floats: `Decimal(7) / 2 * 1.5`
+    print(x + 7 / 2)              // error: Divide as `Float`s: `x + Float(7) / 2`
+    const f: Float = 7 / 2        // error: Divide as `Float`s: `Float(7) / 2`
+    print((1 + 2) * x)            // error: Convert it: `Float(1 + 2) * x`
+    print(half(7 / 2))            // error: expected a `Float`, and `7 / 2` is an `Int`
+    print(f)
+}

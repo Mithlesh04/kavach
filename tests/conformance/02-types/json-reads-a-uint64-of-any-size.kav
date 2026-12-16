@@ -1,0 +1,17 @@
+// Rule: A `UInt64` is read from JSON up to its largest value, 18,446,744,073,709,551,615.
+// Spec: 2.1, 2.12
+// expect output: [18446744073709551615, 0]
+// expect output: true
+// expect output: [1] [1]
+
+use std.json
+
+fn main() {
+    const all = json.decode<[UInt64]>("[18446744073709551615, 0]") catch []
+    print(all)
+    print((json.decode<[UInt64]>(json.stringify(all)) catch []) == all)
+    print(
+        json.decode<[UInt64]>("[18446744073709551616]") catch [1],
+        json.decode<[UInt64]>("[-1]") catch [1],
+    )
+}

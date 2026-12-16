@@ -1,0 +1,9 @@
+// Rule: A written number beside a range need only be an `Int`, and the result is checked as a whole: a product too big for an `Int` panics, and never wraps round into the range.
+// Spec: 2.1, 5.6
+// expect panic: integer overflow: 4 * 4611686018427387904 doesn't fit in Int<range: 0..=100>
+
+fn times(p: Int<range: 0..=100>) -> Int<range: 0..=100> { p * 4_611_686_018_427_387_904 }
+
+fn main() {
+    print(times(4))
+}

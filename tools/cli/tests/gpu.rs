@@ -230,9 +230,8 @@ fn main() {
 }
 ";
 
-/// A sum that overflows partway, as the CPU adds it: the same panic on
-/// the GPU, at the same line.
-const SUM_OVERFLOWS: &str = "gpu fn big(x: Int32) -> Int32 {
+/// A sum that passes `Int32` partway: an `Int`, the same on the GPU.
+const SUM_PAST_INT32: &str = "gpu fn big(x: Int32) -> Int32 {
     x * 1000000
 }
 
@@ -434,18 +433,11 @@ fn sums_and_extremes_on_the_gpu_give_the_cpus_answers() {
         assert_eq!(got, cpu, "KAVACH_GPU={mode}: {err}");
         assert!(!err.contains("not freed"), "{err}");
     }
-    let (_, cpu) = run(SUM_OVERFLOWS, "sum-overflows-i", false, "off");
-    let (_, gpu) = run(SUM_OVERFLOWS, "sum-overflows-on", true, "on");
-    assert!(cpu.contains("integer overflow"), "{cpu}");
-    assert_eq!(panic_of(&gpu), panic_of(&cpu));
-}
-
-/// The panic message and line, without the file's path.
-fn panic_of(err: &str) -> Vec<String> {
-    err.lines()
-        .filter(|l| l.contains("panic") || l.contains("  at "))
-        .map(|l| l.rsplit(['/', '\\']).next().unwrap_or(l).to_string())
-        .collect()
+    // A total past `Int32`: the GPU can't hold it, so the CPU adds.
+    let (cpu, _) = run(SUM_PAST_INT32, "sum-past-i", false, "off");
+    let (gpu, err) = run(SUM_PAST_INT32, "sum-past-on", true, "on");
+    assert_eq!(cpu, "3000000000\n");
+    assert_eq!(gpu, cpu, "{err}");
 }
 
 #[test]

@@ -1,0 +1,16 @@
+// Rule: An operator on a range and an `Int` variable is an error, either way round.
+// Spec: 2.1
+// expect compile error
+
+fn more(stars: Int<range: 1..=5>, count: Int) -> Int {
+    print(stars + count)             // error: Convert the range: `Int(stars) + count`
+    print(count - stars)             // error: Convert the range: `count - Int(stars)`
+    print(stars < count)             // error: Convert the range: `Int(stars) < count`
+    let total = count
+    total += stars                   // error: convert with `Int(stars)`
+    total
+}
+
+fn main() {
+    print(more(3, 10))
+}

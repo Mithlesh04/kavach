@@ -1,0 +1,18 @@
+// Rule: The sum of a group is checked against its type as a list's sum is: a total with more digits than a `Decimal<digits: 6, places: 2>` holds panics.
+// Spec: 14.2, 2.1
+// expect output: {"Anna": 10.50, "Liam": 4}
+// expect panic: decimal overflow: 19998 doesn't fit in Decimal<digits: 6, places: 2>
+
+type Sale {
+    who: String
+    owed: Decimal<digits: 6, places: 2>
+}
+
+fn totals(sales: [Sale]) {
+    print(sales.group_by(.who).map_values(g => g.sum(.owed)))
+}
+
+fn main() {
+    totals([Sale(who: "Anna", owed: 10), Sale(who: "Liam", owed: 4), Sale(who: "Anna", owed: 0.50)])
+    totals([Sale(who: "Anna", owed: 9999), Sale(who: "Anna", owed: 9999)])
+}

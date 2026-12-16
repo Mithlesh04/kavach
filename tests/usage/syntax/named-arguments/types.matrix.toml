@@ -26,14 +26,3 @@ call = [
   { name = "fallback-only", say = "only the one with a default, by name", code = "pick(fallback: {elem.sample})" },
   { name = "positional-then-named", say = "the first by place and the second by name", code = "pick({elem.other}, chosen: {elem.sample})" },
 ]
-
-[known_bug]
-"elem=Int-bits--128-,call=both-reversed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=Int-bits--128-,call=chosen-only" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=Int-bits--128-,call=positional-then-named" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt-bits--256-,call=both-reversed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt-bits--256-,call=chosen-only" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt-bits--256-,call=positional-then-named" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt64,call=both-reversed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt64,call=chosen-only" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt64,call=positional-then-named" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"

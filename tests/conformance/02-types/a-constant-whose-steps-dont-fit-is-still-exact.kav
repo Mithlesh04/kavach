@@ -1,0 +1,14 @@
+// Rule: A constant is worked out exactly, so one that fits its type is right even when a step of it doesn't fit.
+// Spec: 2.1
+// expect output: 100 5 -3
+// expect output: 1.00 1.00
+
+fn main() {
+    const tenth: Int8 = 1000 / 10
+    const half: Int<range: 1..=5> = 10 / 2
+    const below: Int8 = 197 - 200
+    print(tenth, half, below)
+    const eighths: Decimal<digits: 6, places: 2> = 1.0 / 8 * 8
+    const thirds: Decimal<digits: 6, places: 2> = 1.0 / 3 * 3
+    print(eighths, thirds)
+}

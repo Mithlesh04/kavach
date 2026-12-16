@@ -1,0 +1,19 @@
+// Rule: `T(x)` in generic code checks the limits of a `T` that is a range or a `bits` type.
+// Spec: 2.1, 2.9
+// expect output: 300
+// expect panic: 300 doesn't fit in Int<range: 1..=5>
+
+fn as_same<T: Number>(like: T, n: Int) -> T {
+    const zero = like - like
+    zero + T(n)
+}
+
+fn plain<T: Number>(like: T, n: Int) -> T {
+    if like == T(n) { like } else { T(n) }
+}
+
+fn main() {
+    print(as_same(UInt<bits: 12>(7), 300))
+    const stars: Int<range: 1..=5> = 3
+    print(plain(stars, 300))
+}

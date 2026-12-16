@@ -61,10 +61,14 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/integration.rs` | Every program in `tests/integration/` passes `kavach test` |
 | `tests/stdlib.rs` | The standard library modules written in Kavach pass `kavach test` |
 | `tests/native.rs` | Native code must match the interpreter on every program it supports |
+| `tests/number_advice.rs` | Following a message about two number types word for word gives the right number, a division's fraction included, and with a `Decimal` in the expression no message says to write a `Float` (decision 0268) |
+| `tests/number_pairs.rs` | Every pair of number types, written and in variables, with every operator and at every place a value is given, against the tables of spec 2.1, in three engines (decision 0268) |
+| `tests/limited_numbers.rs` | Every operator, method and `std.math` function that gives a number, on types with limits of their own (`UInt<bits: 12>`, ranges, `Decimal<digits: …, places: …>`), at their limits, in three engines (spec 2.1) |
+| `tests/limited_ways.rs` | The ways a number of such a type is passed on before an operator (a lambda, a field, an interface, generic code, a task, a table: `limited_ways/values.rs`, `generic.rs`) or read from outside (`reads.rs`), in three engines (spec 2.1); and the programs built code refuses, as one function would serve values with different limits (`one_for_all.rs`) |
 | `tests/passes_off.rs` | The differential test: conformance programs, examples and benchmarks built with `KAVACH_PASSES=none` behave as with every pass (spec 10.11); by default chapters 4 and 6, the loop benchmarks and one in eight of the rest, all of them with `KAVACH_PASSES_OFF_ALL=1`, or one part of them with `2/3` |
 | `tests/memcheck.rs` | Ignored by default: conformance programs built against a runtime library made for a memory checker and run under it; none may get a report, crash or differ from the interpreter (`scripts/memcheck.sh`, [memcheck.md](../../docs/architecture/memcheck.md)) |
 | `tests/times.rs` | `KAVACH_TIMES=1` prints each compiler stage's time, in order, for `build` and `run --native` (spec 10.11) |
-| `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms |
+| `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms, and a `main` of very many waits for tasks builds with Cranelift |
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
 | `tests/project.rs` | `kavach new` and commands without a file inside a project |
@@ -137,7 +141,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/gpu_kept.rs` | Lists kept in GPU memory (spec 15.7): items set and lists drawn give the CPU's results, and an unchanged list is drawn without sending it again |
 | `tests/gpu_tasks.rs` | GPU uploads from worker tasks (spec 14.24, 15.7): a task loads 50 textures for the frames to draw, and a mesh another task drew is drawn with nothing sent, in both engines |
 | `tests/gpu_groups.rs` | Unsafe kernels run in groups (spec 15.9): on the GPU, compared with the CPU, and on the CPU as coroutines, they give the interpreter's results, and a number's panic is the CPU's |
-| `tests/gpu_tables.rs` | Grouping and tables on the GPU (spec 15.5): sums and counts per key, `count_by`, `unique`, `unique_by` and `filter` of records, on lists and tables, with `KAVACH_GPU=on`, give the interpreter's results, and an overflowing sum per key panics at the CPU's item |
+| `tests/gpu_tables.rs` | Grouping and tables on the GPU (spec 15.5): sums and counts per key, `count_by`, `unique`, `unique_by` and `filter` of records, on lists and tables, with `KAVACH_GPU=on`, give the interpreter's results, and a sum per key past `Int32` is the CPU's |
 | `tests/gpu_choice.rs` | Choosing a GPU (spec 15.6), with fake AMD and NVIDIA GPUs and Windows' WARP as a real second device |
 | `tests/gpu_split.rs` | One `map` split across GPUs (spec 15.6, decision 0144) |
 | `tests/fake_gpus.rs` | `system.gpus()` with `KAVACH_FAKE_GPUS`: GPUs of every vendor on any machine, best kind first (spec 14.25) |

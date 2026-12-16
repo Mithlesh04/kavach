@@ -1,0 +1,13 @@
+// Rule: A written whole number a float can't hold exactly is a compile error where the float goes.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const a: Float = 9007199254740993          // error: a `Float` can't hold `9007199254740993` exactly
+    const b: Float32 = 16777217                // error: a `Float32` can't hold `16777217` exactly
+    const x: Float32 = 1.5
+    print(-16777217 * x)                       // error: a `Float32` can't hold `-16777217` exactly
+    const c: Float = 9007199254740992          // 2 ** 53: exact
+    const d: Float = 9007199254740993.0        // a float as written: the nearest one
+    print(a, b, c, d)
+}

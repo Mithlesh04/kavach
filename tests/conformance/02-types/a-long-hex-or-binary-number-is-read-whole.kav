@@ -1,0 +1,12 @@
+// Rule: A hex, octal or binary number may be of any size, as a decimal one: it takes its place's type, and is a `BigInt` without one.
+// Spec: 1.7, 2.1
+// expect output: 340282366920938463463374607431768211455
+// expect output: 18446744073709551616 18446744073709551616
+// expect output: 1361129467683753853853498429727072845823 255
+
+fn main() {
+    const all: UInt<bits: 128> = 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff
+    print(all)
+    print(0x1_0000_0000_0000_0000, 0b1_00000000_00000000_00000000_00000000_00000000_00000000_00000000_00000000)
+    print(0o17777777777777777777777777777777777777777777, 0xff)
+}

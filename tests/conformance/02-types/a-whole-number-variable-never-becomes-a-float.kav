@@ -1,0 +1,16 @@
+// Rule: A variable that holds a whole number never becomes a float by itself: given where one is expected, or of a sized type beside one.
+// Spec: 2.1
+// expect compile error
+
+fn half(x: Float) -> Float { x / 2 }
+
+fn main() {
+    const price: Float = 1.5
+    const count: Int = 2
+    const small: Int8 = 2
+    let n = 2
+    print(half(count))            // error: Convert it where that is meant: `Float(count)`
+    print(price * small)          // error: Convert it where that is meant: `price * Float(small)`
+    print(price * n)              // error: or `let n: Float = 2` where the nearest float will do
+    print(half(2))
+}

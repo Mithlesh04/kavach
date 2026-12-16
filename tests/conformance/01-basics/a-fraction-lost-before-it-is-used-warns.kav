@@ -1,0 +1,30 @@
+// Rule: Converting a division of whole numbers to a float or a `Decimal`, and multiplying by a division that a `Decimal` with places rounds, give a warning that shows what to write; no result changes.
+// Spec: 1.8, 2.1
+// expect warning
+// expect output: 3.0
+// expect output: 33
+// expect output: 3.0
+// expect output: 1080.00
+// expect output: 80.00
+// expect output: 80.00
+
+type Cart {
+    total: Int
+    people: Int
+}
+
+fn main() {
+    const a = 7
+    const b = 2
+    print(Float(a / b))                  // warning: write `Float(a) / Float(b)`, or `Float(a.div_floor(b))`
+    const cart = Cart(total: 100, people: 3)
+    print(Decimal(cart.total / cart.people)) // warning: write `Decimal(cart.total) / Decimal(cart.people)`
+    print(Float(a / 2))                  // warning: write `Float(a) / 2`
+    const net: Decimal<digits: 10, places: 2> = 1000
+    const vat: Decimal<digits: 10, places: 2> = 8.25
+    print(net + net * (vat / 100))       // warning: Multiply first, then divide: `net * vat / 100`
+    print((vat / 100) * net)             // warning: Multiply first, then divide: `vat * net / 100`
+    let total = net
+    total *= vat / 100                   // warning: Multiply first, then divide: `total = total * vat / 100`
+    print(total)
+}

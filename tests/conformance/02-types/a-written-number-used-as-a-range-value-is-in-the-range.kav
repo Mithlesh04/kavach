@@ -1,0 +1,23 @@
+// Rule: A number that becomes a range value through a branch, another item or a call must be in the range.
+// Spec: 2.1
+// expect compile error
+
+type Review {
+    stars: Int<range: 1..=5>
+}
+
+fn same<T>(x: T) -> T { x }
+
+fn review(top: Bool, given: Int<range: 1..=5>) -> Review {
+    const stars = if top { 10 } else { given }      // error: `10` doesn't fit in `Int<range: 1..=5>`
+    Review(stars: stars)
+}
+
+fn main() {
+    print(review(true, 3))
+    const best: Int<range: 1..=5> = 5
+    for n in [best, 6] {                            // error: `6` is not in `Int<range: 1..=5>`
+        print(Review(stars: n))
+    }
+    print(Review(stars: same(7)))                   // error: `7` doesn't fit in `Int<range: 1..=5>`
+}

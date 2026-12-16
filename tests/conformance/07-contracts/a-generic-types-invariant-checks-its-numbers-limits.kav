@@ -1,0 +1,21 @@
+// Rule: An `invariant` of a generic type works in the type it is made with: a sum past the limits of its `T` panics.
+// Spec: 7.3, 2.1, 2.9
+// expect output: Pair(a: 60, b: 99999)
+// expect output: Pair(a: 60, b: 30)
+// expect panic: integer overflow: 60 + 50 doesn't fit in Int<range: 0..=100>
+
+type Pair<T: Number> {
+    a: T
+    b: T
+
+    invariant a + b >= 0
+}
+
+fn main() {
+    const plain: Int = 60
+    const part: Int<range: 0..=100> = 60
+    print(Pair(a: plain, b: 99_999))
+    const pair = Pair(a: part, b: 30)
+    print(pair)
+    print(pair with { b: 50 })
+}

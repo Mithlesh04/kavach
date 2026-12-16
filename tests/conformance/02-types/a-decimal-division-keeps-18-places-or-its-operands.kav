@@ -1,0 +1,23 @@
+// Rule: A `Decimal` division keeps 18 places, or as many as its operands have when that is more, and cuts the rest off; so a number halved again and again reaches 0.
+// Spec: 2.1
+// expect output: 0.333333333333333333 66.666666666666666666
+// expect output: 0.3333333333333333333333
+// expect output: 0.000000000000000001 true
+// expect output: true
+
+fn main() {
+    const one: Decimal = 1
+    const price: Decimal = 200
+    const fine: Decimal = 1.0000000000000000000000
+    print(one / 3, price / 3)
+    print(fine / 3)
+    const small: Decimal = 0.000000000000000002
+    print(small / 2, small / 4 == 0)
+    let value: Decimal = 1000
+    let years = 0
+    while value > 0 {
+        value /= 2
+        years += 1
+    }
+    print(years < 100)
+}

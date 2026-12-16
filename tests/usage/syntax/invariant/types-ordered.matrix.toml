@@ -34,11 +34,3 @@ body = "const span: Span<{elem.type}> = Span(low: {elem.sample}, high: {elem.sam
 name = "changed"
 about = "after a change"
 body = "let span: Span<{elem.type}> = Span(low: {elem.sample}, high: {elem.sample})\n    span.high = {elem.sample}\n    print(span.low)"
-
-[known_bug]
-"elem=Int-bits--128-,form=changed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=Int-bits--128-,form=made" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt-bits--256-,form=changed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt-bits--256-,form=made" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt64,form=changed" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"elem=UInt64,form=made" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"

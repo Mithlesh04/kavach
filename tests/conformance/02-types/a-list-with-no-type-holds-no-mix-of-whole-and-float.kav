@@ -1,0 +1,11 @@
+// Rule: A list or dict whose type isn't known from its place holds one kind of number: `[1, 2.5]` is an error.
+// Spec: 2.1, 2.2
+// expect compile error
+
+fn main() {
+    print([1, 2.5])               // error: write that one with a point
+    print([2.5, 1])               // error: write it with a point, `1.0`
+    print({"a": 1, "b": 2.5})     // error: write that one with a point, as `1.0`
+    const xs: [Float] = [1.5]
+    print(xs + [1])               // error: write it with a point, `1.0`
+}

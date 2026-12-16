@@ -1,0 +1,10 @@
+// Rule: `-0` with no point in generic code is an error where it is called with a float: a whole number has no minus zero, and a float has one.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn over<T: Number>(a: T) -> T { a * -0 }
+
+fn main() {
+    print(over(2))
+    print(over(2.0))        // error: `over` uses the whole number `-0` as a `T`
+}

@@ -5,7 +5,7 @@
 use std.window
 
 fn points(p: Preferences) -> Int {
-    p.text_scale      // error: there are no implicit number conversions
+    p.text_scale      // error: expected an `Int`, and `p.text_scale` is a `Float`
 }
 
 fn main() {

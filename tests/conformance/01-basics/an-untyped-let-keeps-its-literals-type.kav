@@ -1,0 +1,28 @@
+// Rule: A `let` with no written type keeps its number literal's own type, `Int` or `Float`; a later use doesn't decide it.
+// Spec: 1.7
+// expect compile error
+
+fn scaled(price: Decimal) -> Decimal {
+    let rate = 0.1
+    rate = rate + 0.2
+    price * rate                          // error: Write the type there: `let rate: Decimal = 0.1`
+}
+
+fn total(prices: [Decimal]) -> Decimal {
+    let total = 0
+    for p in prices {
+        total += p                        // error: Write the type there: `let total: Decimal = 0`
+    }
+    Decimal(total)
+}
+
+fn small(n: Int8) -> Int8 {
+    let step = -2
+    n + step                              // error: Write the type there: `let step: Int8 = -2`
+}
+
+fn main() {
+    print(scaled(2.50))
+    print(total([2.50, 1.25]))
+    print(small(3))
+}

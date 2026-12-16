@@ -1,0 +1,14 @@
+// Rule: A number's type is settled where it is written, so a line added later never changes what an earlier one gives.
+// Spec: 1.7
+// expect output: 0.30000000000000004
+// expect output: 0.3
+// expect output: 0.250
+
+fn main() {
+    let price: Decimal = 2.50
+    let rate = 0.1
+    print(rate + 0.2)                     // a `Float`, whatever comes after
+    let exact: Decimal = 0.1
+    print(exact + 0.2)
+    print(price * exact)
+}

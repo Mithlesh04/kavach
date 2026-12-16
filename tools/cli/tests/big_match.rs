@@ -5,7 +5,8 @@
 //! A `match` with many arms builds in time that grows with its arms, not
 //! doubling with each one. A `match` is a chain of `if`s in KIR, and
 //! passes that looked at a branch's whole depth again at each `if` took
-//! minutes for 30 arms (a font table, 2026-11-27).
+//! minutes for 30 arms (a font table, 2026-11-27). And a `main` of many
+//! waits for tasks builds at all.
 
 use std::io::Read;
 use std::process::{Command, Stdio};
@@ -17,8 +18,8 @@ const LIMIT: Duration = Duration::from_secs(60);
 
 const ARMS: usize = 100;
 
-/// Builds `src` within `LIMIT` and gives what the program prints.
-fn build_and_run(name: &str, src: &str) -> String {
+/// Builds `src` with `backend` within `LIMIT` and gives what the program prints.
+fn build_and_run(name: &str, backend: &str, src: &str) -> String {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join(format!("kavach-big-match-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -26,6 +27,7 @@ fn build_and_run(name: &str, src: &str) -> String {
     std::fs::write(&source, src).unwrap();
     let exe = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     let mut child = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .env("KAVACH_BACKEND", backend)
         .arg("build")
         .arg(&source)
         .arg("-o")
@@ -50,7 +52,7 @@ fn build_and_run(name: &str, src: &str) -> String {
             let _ = child.kill();
             let _ = child.wait();
             let _ = std::fs::remove_dir_all(&dir);
-            panic!("building `{name}` ({ARMS} arms) took more than {LIMIT:?}");
+            panic!("building `{name}` took more than {LIMIT:?}");
         }
         std::thread::sleep(Duration::from_millis(50));
     };
@@ -95,7 +97,9 @@ fn a_match_of_a_hundred_lists_builds_quickly() {
         .chain(["zz: 0 -".to_string(), "6".to_string()])
         .collect();
     assert_eq!(
-        build_and_run("glyphs", &src).lines().collect::<Vec<_>>(),
+        build_and_run("glyphs", "llvm", &src)
+            .lines()
+            .collect::<Vec<_>>(),
         want
     );
 }
@@ -113,5 +117,27 @@ fn a_match_of_a_hundred_arms_in_a_loop_builds_quickly() {
     src += "            _ => 1,\n        }\n    }\n    sum\n}\n\n";
     src += &format!("fn main() {{\n    print(score({}))\n}}\n", ARMS + 5);
     // 0 to 9 ten times, then 1 for each of the 5 past the arms.
-    assert_eq!(build_and_run("scores", &src), "455\n");
+    assert_eq!(build_and_run("scores", "llvm", &src), "455\n");
+}
+
+/// A `main` of very many waits for tasks, on numbers kept on the heap:
+/// Cranelift ran out of numbers for its values (2026-12-16).
+#[test]
+fn a_main_of_many_waits_builds_with_cranelift() {
+    let mut src = String::from(
+        "fn add(a: Int<bits: 100>, b: Int<bits: 100>) -> Int<bits: 100> { a + b }\n\nfn main() {\n    const a: Int<bits: 100> = 7\n",
+    );
+    for i in 0..150 {
+        src += &format!(
+            "    match (spawn add(a, {i})).wait() {{ ok(v) => print(v), err(e) => print(e) }}\n"
+        );
+    }
+    src += "}\n";
+    let want: Vec<String> = (0..150).map(|i| (i + 7).to_string()).collect();
+    assert_eq!(
+        build_and_run("waits", "cranelift", &src)
+            .lines()
+            .collect::<Vec<_>>(),
+        want
+    );
 }

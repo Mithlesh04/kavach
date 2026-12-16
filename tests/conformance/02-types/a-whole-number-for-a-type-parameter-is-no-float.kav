@@ -1,0 +1,16 @@
+// Rule: A whole number given for a type parameter is an `Int`, also when another argument or a written type makes the parameter a float.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn add<T: Number>(a: T, b: T) -> T { a + b }
+
+fn pick<T>(a: T, b: T) -> T { if true { a } else { b } }
+
+fn main() {
+    const x: Float = 1.5
+    const xs: [Float] = [1.5]
+    print(add(1, 2.5))            // error: write that one with a point
+    print(add(x, 2))              // error: write it with a point, `2.0`
+    print(add<Float>(1, x))       // error: write it with a point, `1.0`
+    print(pick(xs, [1, 2.5]))     // error: write it with a point, `1.0`
+}

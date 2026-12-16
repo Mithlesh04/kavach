@@ -1,0 +1,19 @@
+// Rule: A literal with its minus is one number beside a range: it need only be an `Int`, in generic code too.
+// Spec: 2.1, 2.9
+// expect output: true 2
+// expect output: true true 2 18
+// expect output: true 22
+
+fn above<T: Number>(x: T) -> Bool { x > -1 }
+
+fn more<T: Number>(x: T) -> T { x - -18 }
+
+fn show(r: Int<range: 1..=50>) {
+    print(r > -1, r + -2)
+    print(-1 < r, -10 != r, -2 + r, -2 + r * 5)
+    print(above(r), more(r))
+}
+
+fn main() {
+    show(4)
+}

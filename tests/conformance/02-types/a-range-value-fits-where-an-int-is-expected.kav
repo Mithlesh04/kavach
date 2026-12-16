@@ -1,0 +1,26 @@
+// Rule: A value of a range type fits where a plain `Int` is expected: returned, passed, assigned or put in a field.
+// Spec: 2.1
+// expect output: 4
+// expect output: 8
+// expect output: 4
+// expect output: Rating(stars: 4)
+// expect output: 104
+
+type Rating {
+    stars: Int
+}
+
+fn plain(stars: Int<range: 1..=5>) -> Int { stars }
+
+fn double(n: Int) -> Int { n * 2 }
+
+fn main() {
+    const stars: Int<range: 1..=5> = 4
+    print(plain(stars))
+    print(double(stars))
+    let count = 0
+    count = stars
+    print(count)
+    print(Rating(stars: stars))
+    print(plain(stars) + 100)        // an `Int` from here on, with an `Int`'s limits
+}

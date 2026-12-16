@@ -1,0 +1,12 @@
+// Rule: `/` between two whole-number literals that don't divide evenly warns where they are `BigInt`s too.
+// Spec: 1.8
+// expect warning
+// expect output: 0
+// expect output: 0
+
+fn main() {
+    const cents: BigInt = 1999
+    print(cents * (18 / 100))           // warning: `18 / 100` is `0`
+    const rate: BigInt = 18 / 100       // warning: `18 / 100` is `0`
+    print(rate)
+}

@@ -115,6 +115,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [pivot-groups-by-two-keys.kav](pivot-groups-by-two-keys.kav) | `pivot(row_key, column_key, cell)` gives, for each row key and in it each column key, `cell` of the items with both; a missing cell is read with `??`. | runs |
 | 14.2 | [columns-are-picked-out-with-map.kav](columns-are-picked-out-with-map.kav) | picking columns out of a list of records is `map` to an anonymous record. | runs |
 | 14.2 | [a-range-groups-and-averages.kav](a-range-groups-and-averages.kav) | a range has the grouping and statistics methods, as it has every method that reads a list. | runs |
+| 14.2, 2.1 | [a-groups-sum-fits-its-type.kav](a-groups-sum-fits-its-type.kav) | The sum of a group is checked against its type as a list's sum is: a total with more digits than a `Decimal<digits: 6, places: 2>` holds panics. | panic |
 | 14.2 | [float-sums-are-exact-and-rounded-once.kav](float-sums-are-exact-and-rounded-once.kav) | `sum(f)` of floats is the exact sum, rounded once, so it gives the same bits in any order; a set's and a list of records' too. | runs |
 | 14.2 | [float-sums-of-nan-infinities-and-zeros.kav](float-sums-of-nan-infinities-and-zeros.kav) | an exact float sum is NaN for a NaN or infinities of both signs, an infinity for one, an infinity when it rounds past the largest value, `-0.0` only when every value is `-0.0`, and `0.0` when empty. | runs |
 | 14.2 | [float32-sums-round-once-to-float32.kav](float32-sums-round-once-to-float32.kav) | a `Float32` sum is rounded once, to a `Float32`, never to a `Float` on the way. | runs |
@@ -329,6 +330,8 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.5 | [math-isqrt-of-a-negative-number-panics.kav](math-isqrt-of-a-negative-number-panics.kav) | `math.isqrt(n)` takes an `n` not below 0: a negative one breaks its contract, a panic. | panic |
 | 14.5, 2.9 | [math-number-functions-take-a-floating-t.kav](math-number-functions-take-a-floating-t.kav) | `math.abs`, `math.min`, `math.max` and `math.clamp` take a `T: Floating`, as the other functions of `std.math` do. | runs |
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
+| 14.6, 2.1 | [cli-parse-checks-a-limited-number.kav](cli-parse-checks-a-limited-number.kav) | An option whose type is a number with its own limits takes only a number in them; another is a `CliError` that names the type. | runs |
+| 14.6, 2.1 | [cli-parse-refuses-a-number-past-its-limits.kav](cli-parse-refuses-a-number-past-its-limits.kav) | An option given a number its type can't hold, as 7 for an `Int<range: 1..=6>`, is a `CliError`: the problem, then the usage. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |
 | 14.6 | [cli-parse-reports-unknown-commands.kav](cli-parse-reports-unknown-commands.kav) | An unknown command is an error: the problem, then the usage of every command. | runs |
@@ -409,6 +412,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2, 1.8 | [sort-takes-every-ordered-type.kav](sort-takes-every-ordered-type.kav) | `sort`, `sort_by`, `min` and `max` take a list of any type `<` compares: lists, `Bytes` and text views too. | runs |
 | 14.2 | [text-search-takes-a-character.kav](text-search-takes-a-character.kav) | A text's `index_of`, `last_index_of` and `count` take a `Char` as they take text. | runs |
 | 14.11, 2.12 | [http-read-json-skips-unknown-fields.kav](http-read-json-skips-unknown-fields.kav) | `http.read_json<T>(request)` skips fields `T` doesn't have, as `json.decode` does. | runs |
+| 14.2 | [statistics-of-range-values.kav](statistics-of-range-values.kav) | `mean`, `median`, `var`, `std` and `describe` work on values of a range type, whatever numbers it leaves out. | runs |
 | 14.11 | [http-read-json-takes-request-by-name.kav](http-read-json-takes-request-by-name.kav) | `http.read_json<T>`'s parameter is named `request`, as 14.11's table names it. | runs |
 | 14.2, 4.1 | [a-for-each-lambda-may-end-in-an-if.kav](a-for-each-lambda-may-end-in-an-if.kav) | `for_each` runs its function for what it does, so a lambda given to it may end in an `if` with no `else`. | runs |
 | 14.2, 2.7 | [a-list-of-optionals-finds-a-plain-value.kav](a-list-of-optionals-finds-a-plain-value.kav) | `contains` and `index_of` on a list of `T?` take a plain `T` as well as `none`. | runs |

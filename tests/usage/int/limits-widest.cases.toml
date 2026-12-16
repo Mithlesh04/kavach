@@ -5,7 +5,6 @@ about = "{type}, the widest width there is, holds {code}, a number of {digits} c
 spec = "2.1, 2.9"
 since = "1.0.0"
 source = "ai"
-known_bug = { "Int-largest" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "Int-smallest" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "UInt-largest" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "string.len"
 template = '''
 fn keep(value: {type}) -> {type} {

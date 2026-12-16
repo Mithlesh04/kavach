@@ -1,0 +1,18 @@
+// Rule: A written number too big for an `Int` must fit the type its place gives it.
+// Spec: 2.1
+// expect compile error
+
+fn show(value: Decimal<digits: 37, places: 0>?) { print(value) }
+
+fn pick<T>(a: T, b: T) -> T { if true { a } else { b } }
+
+fn above<T: Number>(a: T) -> Bool { a > 18446744073709551615 }
+
+fn main() {
+    show(12345678901234567890123456789012345678)    // error: has 38 digits before the point
+    const id: UInt64 = 1
+    print(pick(18446744073709551616, id))           // error: `18446744073709551616` doesn't fit in `UInt64`
+    const count = 1
+    print(pick(2 ** 70, count))                     // error: `1180591620717411303424` doesn't fit in `Int`
+    print(above(id), above(1))                      // error: `above` uses the number `18446744073709551615` as a `T`
+}

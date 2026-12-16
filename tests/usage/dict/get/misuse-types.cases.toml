@@ -24,7 +24,7 @@ columns = ["type", "wrong", "right", "says"]
 rows = [
   ["Int",     '"5"',   "5",            "text where an Int goes"],
   ["Int8",    "2.5",   "2",            "a float where an Int8 goes"],
-  ["Float",   "2",     "2.0",          "a whole-number literal where a Float goes: write 2.0"],
+  ["Float",   '"2"',   "2",            "text where a Float goes"],
   ["Char",    '"kk"',  "'k'",          "text of two characters where a Char goes"],
   ["String",  "'k'",   '"k"',          "a Char where a String goes"],
   ["Bool",    "1",     "true",         "a number where a Bool goes"],

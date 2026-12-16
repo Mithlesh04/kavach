@@ -1,0 +1,13 @@
+// Rule: Money kept as whole cents in an `Int` meets a written float only with a conversion.
+// Spec: 2.1
+// expect compile error
+
+fn with_tax(cents: Int) -> Float {
+    cents * 1.1                   // error: Convert it: `Decimal(cents) * 1.1` for money
+}
+
+fn main() {
+    const cents = 110
+    print(cents * 1.1)            // error: `const cents: Decimal = 110` for money
+    print(with_tax(cents))
+}

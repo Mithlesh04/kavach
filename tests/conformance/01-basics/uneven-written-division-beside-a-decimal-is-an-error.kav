@@ -1,0 +1,34 @@
+// Rule: Two written whole numbers that don't divide evenly are an error beside a `Decimal`, where one is expected, and in generic code: the message shows the exact number, or a division that says what it divides.
+// Spec: 1.8
+// expect compile error
+
+type Rate<T: Number> {
+    net: T
+    part: T = 19 / 100                        // error: `19 / 100` is `0` for an `Int` and `0.19` for a `Decimal`, and a `T` may be either: write `T(19) / 100`
+}
+
+fn tax<T: Number>(price: T) -> T {
+    price * (18 / 100)                        // error: multiply first, then divide: `price * 18 / 100`
+}
+
+fn third<T: Number>(price: T) -> Bool {
+    price > 1 / 3                             // error: `1 / 3` is `0` for an `Int` and `0.333…` for a `Decimal`, and a `T` may be either: write `T(1) / 3`
+}
+
+fn half<T: Floating>(x: T) -> T {
+    x * (7 / 2)                               // error: write the number you mean, `3.5`
+}
+
+fn main() {
+    const price: Decimal = 200
+    const cents: Decimal<digits: 8, places: 2> = 200
+    print(price * (18 / 100))                 // error: `18 / 100` divides whole numbers, which gives `0` where no `Decimal` is, so it could mean two numbers here: write the number you mean, `0.18`
+    print(price + price * (1 / 3))            // error: multiply first, then divide: `price * 1 / 3`
+    print(price - (1 + 7 / 2))                // error: write the number you mean, `3.5`
+    print(price < 7 / 2)                      // error: write the number you mean, `3.5`
+    print(cents * (5 / 100))                  // error: write the number you mean, `0.05`
+    const d: Decimal = 7 / 2                  // error: write the number you mean, `3.5`
+    const rates: [Decimal] = [1, -1 / 3]      // error: write `Decimal(-1) / 3`
+    const maybe: Decimal? = 1 / 8             // error: write the number you mean, `0.125`
+    print(d, rates, maybe, Rate(net: price), tax(price), third(price), half(2.0))
+}

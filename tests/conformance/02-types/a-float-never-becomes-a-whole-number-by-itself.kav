@@ -1,0 +1,13 @@
+// Rule: A float given where a whole number is expected is an error that says to convert it, written or not.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const x: Float = 2.0
+    const a: Int = x              // error: `Int(math.round(x))`
+    const b: Int = 2.5            // error: `Int(math.round(2.5))`
+    for i in 0..x {               // error: `Int(math.round(x))`
+        print(i)
+    }
+    print(a, b)
+}

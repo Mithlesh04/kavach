@@ -1,0 +1,10 @@
+// Rule: `Float(110) * 1.1` is worked out in floats, so it is not exactly 121; a `Decimal` is.
+// Spec: 2.1
+// expect output: 121.00000000000001
+// expect output: 121.0
+
+fn main() {
+    const cents: Int = 110
+    print(Float(cents) * 1.1)
+    print(Decimal(cents) * 1.1)
+}

@@ -1,0 +1,29 @@
+// Rule: An `inout` argument's type may be wider than the parameter's, or have the same numbers: whatever comes back fits it. A `T` that is only passed on comes back as one of the values given for it.
+// Spec: 3.9, 2.1, 2.9
+// expect output: tea tea tea [3, 2]
+// expect output: [5, 6] [3, 2]
+
+fn shorten(inout s: String<max: 4>) { s = "tea" }
+
+fn first(inout xs: [Int]<len: 2>) { xs[0] = 3 }
+
+fn swap<T>(inout a: T, inout b: T) {
+    const t = a
+    a = b
+    b = t
+}
+
+fn main() {
+    let plain = "soda"
+    let same: String<max: 4> = "soda"
+    let longer: String<max: 9> = "soda"
+    let pair: [Int]<len: 2> = [1, 2]
+    shorten(plain)
+    shorten(same)
+    shorten(longer)
+    first(pair)
+    print(plain, same, longer, pair)
+    let other: [Int]<len: 2> = [5, 6]
+    swap(pair, other)
+    print(pair, other)
+}

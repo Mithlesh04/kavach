@@ -1,0 +1,14 @@
+// Rule: A division of written numbers that comes out even, or with a point in it, is a `Decimal` beside one; a whole-number one stays whole; and generic code may divide a `T`.
+// Spec: 1.8, 2.1
+// expect output: 800 36.00 36 66.666666666666666666
+// expect output: 0.18 0 0.18 0.333333333333333333
+
+fn part<T: Number>(n: T) -> T { n * 18 / 100 }
+
+fn rate<T: Number>(_like: T) -> T { T(18) / 100 }
+
+fn main() {
+    const price: Decimal = 200
+    print(price * (100 / 25), price * (18.0 / 100), part(price), price * 1 / 3)
+    print(rate(price), rate(200), 18 / 100.0, Decimal(1) / 3)
+}

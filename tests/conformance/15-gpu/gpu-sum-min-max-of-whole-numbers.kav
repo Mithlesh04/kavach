@@ -1,8 +1,8 @@
-// Rule: `sum`, `min` and `max` of `Int32` or `UInt32` give the CPU's answers wherever they run, and a sum that overflows panics as the CPU adds it.
-// Spec: 15.2
+// Rule: `sum`, `min` and `max` of `Int32` or `UInt32` give the CPU's answers wherever they run, and a sum past the items' type is an `Int` like any other.
+// Spec: 15.2, 14.2
 // expect output: 24 -1 9
 // expect output: 30 none
-// expect panic: integer overflow: 2147483647 + 1 doesn't fit in Int32
+// expect output: 2147483647 4294967300
 
 gpu fn step(x: Int32) -> Int32 {
     x * 2 - 3
@@ -16,5 +16,6 @@ fn main() {
     let empty: [UInt32] = []
     print(`{us.sum(u => u)} {empty.min()}`)
     let big: [Int32] = [2147483647, 1, -1]
-    print(big.sum(x => x))
+    const wide: [UInt32] = [4294967295, 5]
+    print(`{big.sum(x => x)} {wide.map(u => u).sum(u => u)}`)
 }

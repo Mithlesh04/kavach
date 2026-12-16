@@ -1,0 +1,27 @@
+// Rule: `Shared(v)` given where a `Shared<Cost>` is expected, with `Cost` an interface, holds an interface's value: its methods are called through it, and `update` may put in a value of another type.
+// Spec: 6.2, 2.15
+// expect output: 7 0
+
+interface Cost {
+    fn total(self) -> Int
+}
+
+type Flat: Cost {
+    tea: Int
+    soda: Int
+
+    fn total(self) -> Int { self.tea + self.soda }
+}
+
+type Free: Cost {
+    why: String
+
+    fn total(self) -> Int { 0 }
+}
+
+fn main() {
+    const cost: Shared<Cost> = Shared(Flat(tea: 3, soda: 4))
+    const before = cost.get().total()
+    cost.update(_ => Free(why: "a gift"))
+    print(before, cost.get().total())
+}

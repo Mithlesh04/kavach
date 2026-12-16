@@ -4,7 +4,7 @@
 
 fn total(price: Decimal) -> Decimal {
     const rate = 1.5
-    price * rate                          // error: `Decimal`
+    price * rate                          // error: Write the type there: `const rate: Decimal = 1.5`
 }
 
 fn total_written(price: Decimal) -> Decimal {
@@ -13,7 +13,7 @@ fn total_written(price: Decimal) -> Decimal {
 }
 
 fn small(n: Int8) -> Int8 {
-    let step = 2
+    let step: Int8 = 2
     n + step
 }
 

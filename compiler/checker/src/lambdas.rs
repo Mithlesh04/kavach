@@ -212,9 +212,9 @@ fn ends_in_if(e: &Expr) -> bool {
     }
 }
 
-/// Whether lambda body `e` ends with `Bytes([1, 2])`, whose length nobody
+/// Whether `e`, a lambda's body, ends with `Bytes([1, 2])`, whose length nobody
 /// wrote as a type: it isn't kept, as a list literal's items' isn't.
-fn written_bytes(e: &Expr) -> bool {
+pub(crate) fn written_bytes(e: &Expr) -> bool {
     match &e.kind {
         ExprKind::Block(b) => matches!(b.stmts.last().map(|s| &s.kind),
             Some(StmtKind::Expr(x)) if written_bytes(x)),

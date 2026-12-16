@@ -43,10 +43,3 @@ params = [
   { name = "block-comment-in-bound", about = "with a block comment between `:` and the bound", code = "<A: /* any number */ Number, B: Number>" },
   { name = "block-comment-lines",   about = "with a block comment over lines after the comma", code = "<A: Number, /* and the\n    right one */ B: Number>" },
 ]
-
-[known_bug]
-"num=UInt64,params=block-comment-in-bound" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"num=UInt64,params=block-comment-lines" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"num=UInt64,params=break-after-comma" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"num=UInt64,params=comment-after-comma" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
-"num=UInt64,params=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"

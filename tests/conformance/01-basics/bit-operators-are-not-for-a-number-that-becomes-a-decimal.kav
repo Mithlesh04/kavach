@@ -1,0 +1,15 @@
+// Rule: Bit operators are for whole numbers, also when their numbers become a `Decimal`, a `BigInt` or a `T` only from where they go.
+// Spec: 1.8
+// expect compile error
+
+fn masked<T: Number>(x: T) -> T {
+    x * (5 & 3)                     // error: `&` works on whole numbers, and `T` may be a `Float`
+}
+
+fn main() {
+    const both: Decimal = 5 & 3     // error: `&` works on whole-number types
+    const moved: Decimal = 5 << 3   // error: `<<` works on whole-number types
+    const flipped: Decimal = ~5     // error: `~` works on whole-number types
+    const big: BigInt = 1 << 4      // error: `<<` works on whole-number types
+    print(both, moved, flipped, big, masked(2))
+}

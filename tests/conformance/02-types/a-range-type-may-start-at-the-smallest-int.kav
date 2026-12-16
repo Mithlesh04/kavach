@@ -1,0 +1,8 @@
+// Rule: A range type's ends may be the smallest and the largest `Int`.
+// Spec: 2.1, 1.7
+// expect output: -9223372036854775808
+
+fn main() {
+    const low: Int<range: -9223372036854775808..=0> = -9223372036854775808
+    print(low)
+}

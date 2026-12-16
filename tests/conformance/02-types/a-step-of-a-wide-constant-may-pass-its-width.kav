@@ -1,0 +1,12 @@
+// Rule: A constant that fits its wide type is right even when a step of it passes the type's width.
+// Spec: 2.1
+// expect output: 19728 19729
+// expect output: 340282366920938463463374607431768211455
+
+fn main() {
+    const largest: Int<bits: 65535> = 2 ** 65534 - 1
+    const smallest: Int<bits: 65535> = -(2 ** 65534)
+    print(String(largest).len(), String(smallest).len())
+    const all: UInt<bits: 128> = 2 ** 128 - 1
+    print(all)
+}

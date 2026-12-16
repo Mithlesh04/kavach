@@ -1,0 +1,37 @@
+// Rule: The sum of whole numbers with limits that an `Int` holds is a plain `Int`: for a list, a set, a table, a sum per key and a pivot, also when empty; in generic code it stays a `T`.
+// Spec: 14.2, 2.1
+// expect output: 245 0 4100 200 -300
+// expect output: 170 245
+// expect output: {"Anna": 150, "Liam": 95}
+// expect output: {"Anna": 150, "Liam": 95}
+// expect output: 95 70 81.66666666666667
+// expect output: 90
+// expect panic: integer overflow: 80 + 70 doesn't fit in Int<range: 1..=100>
+
+use std.table
+
+type Mark {
+    who: String
+    points: Int<range: 1..=100>
+}
+
+fn total<T: Number>(xs: [T]) -> T { xs.sum(x => x) }
+
+fn limit(n: Int) -> Int { n }
+
+fn main() {
+    const marks: [Int<range: 1..=100>] = [80, 70, 95]
+    const none_yet: [Int<range: 1..=100>] = []
+    const words: [UInt<bits: 12>] = [4000, 100]
+    const small: [Int8] = [100, 100]
+    const low: Set<Int16> = Set.of(-100, -200)
+    print(limit(marks.sum(m => m)), none_yet.sum(m => m), words.sum(w => w), small.sum(n => n), low.sum(n => n))
+    const rows = [Mark(who: "Anna", points: 80), Mark(who: "Anna", points: 70), Mark(who: "Liam", points: 95)]
+    const list = table.of(rows)
+    print(marks.filter(m => m < 95).map(m => m).sum(m => m) + 20, list.sum(.points))
+    print(rows.group_by(.who).map_values(g => g.sum(.points)))
+    print(list.group_by(.who).map_values(g => g.sum(.points)))
+    print(marks.max() ?? 1, rows.map(r => r.points).min() ?? 1, marks.mean(m => m) ?? 0.0)
+    print(total<Int<range: 1..=100>>([40, 50]))
+    print(total(marks))
+}

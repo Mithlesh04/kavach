@@ -1,0 +1,28 @@
+// Rule: A whole number written alone fits a `Float?` and `std.math`'s functions of floats, and is a `Decimal` beside a written fraction where a `Decimal` is expected; each is exact.
+// Spec: 2.1, 14.5
+// expect output: 2.0 3.0 none
+// expect output: 2.0 6.25 8.0 1024.0 5.0
+// expect output: 2.50 230.00 11.50
+// expect output: 23.00 true
+
+use std.math
+
+fn shown(x: Float? = 3) -> Float { x ?? 0 }
+
+type Rate {
+    part: Float?
+}
+
+fn main() {
+    const maybe: Float? = 2
+    print(maybe ?? 0, shown(), Rate(part: none).part)
+    const x: Float = 2.5
+    const y: Float32 = 2
+    print(math.sqrt(4), math.pow(x, 2), math.pow(y, 3), math.pow(2, 10), math.hypot(3, 4))
+    const d: Decimal = 1 + 1.50
+    const price: Decimal = 200
+    const ten: Decimal? = 10 * (1 + 0.15)
+    print(d, price * (1 + 0.15), ten ?? 0)
+    const cents: Decimal<digits: 8, places: 2> = 20
+    print(cents * (1 + 0.15), shown(2) == 2)
+}

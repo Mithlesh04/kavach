@@ -16,7 +16,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.1, 14.5 | [gpu-fn-uses-math.kav](gpu-fn-uses-math.kav) | A `gpu fn` may use `math.sqrt`, `floor`, `ceil`, `round` and `pow` on `Float32`. | runs |
 | 15.1 | [gpu-fn-has-no-inout.kav](gpu-fn-has-no-inout.kav) | A `gpu fn` gives its result back; it can't take `inout` parameters. | compile error |
 | 15.1 | [gpu-fn-uses-no-capabilities.kav](gpu-fn-uses-no-capabilities.kav) | A `gpu fn` can't use capabilities: reading a file in one is a compile error that says so. | compile error |
-| 15.2 | [gpu-sum-min-max-of-whole-numbers.kav](gpu-sum-min-max-of-whole-numbers.kav) | `sum`, `min` and `max` of `Int32` or `UInt32` give the CPU's answers, and a sum that overflows panics as the CPU adds it. | panic |
+| 15.2 | [gpu-sum-min-max-of-whole-numbers.kav](gpu-sum-min-max-of-whole-numbers.kav) | `sum`, `min` and `max` of `Int32` or `UInt32` give the CPU's answers, and a sum past the items' type is an `Int` like any other. | runs |
 | 15.2 | [gpu-sums-in-a-loop-run-in-order.kav](gpu-sums-in-a-loop-run-in-order.kav) | A loop's sums the loop doesn't wait for are added in order, each with its checks, before any code after the loop. | panic |
 | 15.2 | [gpu-filter-keeps-the-order.kav](gpu-filter-keeps-the-order.kav) | `filter` of a list a GPU `map` made keeps the items the CPU keeps, in their order. | runs |
 | 15.2 | [gpu-chained-maps-run-as-one.kav](gpu-chained-maps-run-as-one.kav) | `map`s chained in one expression give the results of each `map` in turn, on the GPU as on the CPU, with each lambda's captured values. | runs |

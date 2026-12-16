@@ -1,0 +1,11 @@
+// Rule: A number written in generic code called with `Float32` must fit one.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn huge<T: Floating>(x: T) -> T { x * 1e300 }
+
+fn main() {
+    print(huge(1.0))
+    const x: Float32 = 1.0
+    print(huge(x))          // error: `huge` uses the number `1e300` as a `T`, and here that is `Float32`
+}

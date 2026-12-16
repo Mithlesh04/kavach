@@ -1,0 +1,12 @@
+// Rule: A constant that needs no more places than its type has is used exactly, and a division done last rounds once.
+// Spec: 2.1
+// expect output: 125.00
+// expect output: 155
+// expect output: 2625.00
+
+fn main() {
+    const gross: Decimal<digits: 10, places: 2> = 2500
+    print(gross * (5.0 / 100))
+    print(gross * 62 / 1000)
+    print(gross * (1 + 5.0 / 100))
+}

@@ -1,0 +1,42 @@
+// Rule: A whole number written alone fits where a `Float` or a `Float32` is expected, with its minus, its `_` and parentheses.
+// Spec: 2.1
+// expect output: 2.0
+// expect output: 6.0
+// expect output: -1500.0
+// expect output: 3.0
+// expect output: 1.0
+// expect output: [1.0, 2.5, 4.0] {"a": 1.0, "b": 2.5}
+// expect output: 9.0
+// expect output: 0.0
+// expect output: 1.1805916207174113e21
+
+type Size {
+    width: Float
+    depth: Float32 = 3
+}
+
+fn area(width: Float, height: Float) -> Float { width * height }
+
+fn sign(up: Bool) -> Float {
+    if up { 1 } else { -1 }
+}
+
+fn main() {
+    const whole: Float = 2
+    print(whole)
+    print(area(2, 3))
+    print(area(-1_000, (1.5)))
+    print(Size(width: 7).depth)
+    print(sign(true))
+    let sizes: [Float] = [1, 2.5]
+    sizes.push(4)
+    const named: {String: Float} = {"a": 1, "b": 2.5}
+    print(sizes, named)
+    let total: Float = 0
+    total = 9
+    print(total)
+    const none_yet: [Float] = []
+    print(none_yet.max() ?? 0)
+    const big: Float = 1180591620717411303424        // 2 ** 70: a `Float` holds it
+    print(big)
+}

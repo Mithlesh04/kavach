@@ -1,0 +1,18 @@
+// Rule: `x > 5` after `x >= 6` can be true for a number with a fraction, so it gets no never-runs warning.
+// Spec: 4.7
+// expect no stderr
+// expect output: between
+// expect output: between
+
+fn place(x: Float) -> String {
+    if x >= 6 { "above" } else if x > 5 { "between" } else { "below" }
+}
+
+fn exact(x: Decimal) -> String {
+    if x >= 6 { "above" } else if x > 5 { "between" } else { "below" }
+}
+
+fn main() {
+    print(place(5.5))
+    print(exact(5.5))
+}
