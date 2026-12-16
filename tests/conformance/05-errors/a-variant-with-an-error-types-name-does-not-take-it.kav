@@ -16,7 +16,7 @@ fn load(text: String) -> Int ! AppError {
     if text == "?" {
         fail AppError.NotFound
     }
-    try parse(text)    // error: can-fail
+    try parse(text)    // error: `try` can't pass on `ParseError`
 }
 
 fn main() {
