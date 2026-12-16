@@ -91,6 +91,11 @@ fn value(t: &Tree, ty: Type, templates: i64, plan: &[i64], line: i32) -> i64 {
     }
 }
 
+/// The program ends: the events its agents leave for the next start.
+fn say_unfinished() {
+    eprint!("{}", kavach_runtime_core::journal::under_way::left());
+}
+
 /// The journal ops (operands owned). `code` is the result type.
 pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     match op {
@@ -101,7 +106,10 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             if let Err(why) = kavach_runtime_core::agents::lock_folder(path.as_ref()) {
                 panic_with(&why, line);
             }
-            let (journal, unfinished) = Journal::open(path.into());
+            static AT_END: std::sync::Once = std::sync::Once::new();
+            AT_END.call_once(|| crate::rt_end::at_exit(say_unfinished));
+            let agent = crate::rt_agents::name_of(a);
+            let (journal, unfinished) = Journal::open(&agent, path.into());
             crate::rt_agents::note_set_aside(a, &journal.set_aside);
             let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
             all.retain(|d| d.handle != a);

@@ -8,6 +8,10 @@
 
 use std::process::Command;
 
+/// What a program says that ends with an event of its agent unfinished.
+const LEFT: &str =
+    "Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)\n";
+
 const PROGRAM: &str = "use std.cli
 
 type Receipt { id: String }
@@ -121,12 +125,7 @@ fn story(name: &str, first: Way, then: Way) {
     let crashed = run(first, &["crash"]);
     assert_eq!(
         crashed,
-        (
-            "[pay] refund 7
-"
-            .to_string(),
-            Some(3)
-        ),
+        (format!("[pay] refund 7\n{LEFT}"), Some(3)),
         "{name}"
     );
     // Starting again finishes the event: the email, but no second refund.
@@ -332,7 +331,7 @@ fn a_call_keeps_its_key_after_a_crash() {
         };
         assert_eq!(
             run(first, &["crash"]),
-            "outside: none\n[pay] Bot-1-1\n[email] Bot-1-2\n"
+            format!("outside: none\n[pay] Bot-1-1\n[email] Bot-1-2\n{LEFT}")
         );
         assert_eq!(run(then, &[]), "[email] Bot-1-2\noutside: none\n");
         std::fs::remove_dir_all(&dir).unwrap();
@@ -411,7 +410,7 @@ fn a_journaled_value_past_its_types_limits_is_refused() {
                 String::from_utf8_lossy(&out.stdout).into_owned()
                     + &String::from_utf8_lossy(&out.stderr)
             };
-            assert_eq!(run(PAID, &["crash"]), "", "{n} native {native}");
+            assert_eq!(run(PAID, &["crash"]), LEFT, "{n} native {native}");
             let said = run(changed, &[]);
             assert!(
                 said.contains("panic: the journal holds a value of another type"),

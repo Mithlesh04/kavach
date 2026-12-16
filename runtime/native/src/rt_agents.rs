@@ -477,6 +477,11 @@ pub(crate) fn note(handle: i64, text: &str) {
     });
 }
 
+/// The name of agent `handle`.
+pub(crate) fn name_of(handle: i64) -> String {
+    with_agent(handle as usize, |s| s.guard.settings.name.clone())
+}
+
 pub(crate) fn note_set_aside(handle: i64, events: &[(i64, String)]) {
     if !events.is_empty() {
         with_agent(handle as usize, |s| s.guard.set_aside(events));

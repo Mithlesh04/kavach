@@ -7,5 +7,6 @@ Approvals that wait (spec 8.3, decision 0072), run as one test target: `cargo te
 | `main.rs` | A person approves or denies a waiting call, and a request runs out of time |
 | `setup.rs` | What every test here needs: the program, its project, starting it, answering and reading it |
 | `restarts.rs` | Across a restart: an answer given while the program was down, events cut short, joined and equal events run again |
+| `leaving.rs` | A program that ends while an event waits for a person says so |
 | `in_code.rs` | Another program answers the requests in code (spec 14.16) |
 | `roles.rs` | Two `approve` lines whose conditions hold: each role is asked in turn |

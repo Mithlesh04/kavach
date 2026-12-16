@@ -15,6 +15,8 @@ use std::path::PathBuf;
 
 /// The journal of a whole run (spec 10.18).
 pub mod run;
+/// The events left unfinished when the program ends.
+pub mod under_way;
 
 /// What a call gave: its value, or its error.
 #[derive(Clone, Debug)]
@@ -58,6 +60,7 @@ pub const STARTS: u32 = 3;
 
 #[derive(Debug)]
 pub struct Journal {
+    agent: String,
     path: PathBuf,
     next: i64,
     current: Vec<Current>,
@@ -74,13 +77,13 @@ fn field<'t>(t: &'t Tree, name: &str) -> Option<&'t Tree> {
 }
 
 impl Journal {
-    /// The journal at `path` (empty if there is none yet), and its events
+    /// The journal of `agent` at `path` (empty if there is none yet), and its events
     /// that never ended, in order. Events that ended are dropped from the
     /// file, which is written again with only the rest, so it never grows
     /// without end; a `next` line keeps the events' numbers going, as
     /// call keys (spec 14.16) must never repeat. Lines a crash cut off
     /// go too.
-    pub fn open(path: PathBuf) -> (Journal, Vec<Unfinished>) {
+    pub fn open(agent: &str, path: PathBuf) -> (Journal, Vec<Unfinished>) {
         let text = std::fs::read_to_string(&path).unwrap_or_default();
         let mut events: Vec<Unfinished> = Vec::new();
         let mut next = 1;
@@ -166,6 +169,7 @@ impl Journal {
             }
         }
         let journal = Journal {
+            agent: agent.to_string(),
             path,
             next,
             current: Vec::new(),
@@ -209,6 +213,7 @@ impl Journal {
     pub fn begin(&mut self, handler: &str, args: Vec<Tree>) -> Result<i64, String> {
         let event = self.next;
         self.next += 1;
+        under_way::started(&self.agent, &self.path, event);
         self.current.push(Current {
             event,
             recorded: Vec::new(),
@@ -226,6 +231,7 @@ impl Journal {
     /// an event that keeps stopping the program is set aside after
     /// `STARTS` starts (decision 0073).
     pub fn again(&mut self, u: Unfinished) -> Result<i64, String> {
+        under_way::started(&self.agent, &self.path, u.event);
         self.current.push(Current {
             event: u.event,
             recorded: u.calls,
@@ -241,6 +247,7 @@ impl Journal {
             return Ok(());
         };
         self.current.remove(i);
+        under_way::ended(&self.path, event);
         self.append(Tree::Object(vec![("done".into(), Tree::Int(event))]))
     }
 
@@ -308,12 +315,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("journal");
-        let (mut j, _) = Journal::open(path.clone());
+        let (mut j, _) = Journal::open("Bot", path.clone());
         j.begin("stuck", vec![Tree::Int(1)]).unwrap();
         j.begin("fine", vec![Tree::Int(2)]).unwrap();
         // Two more starts of each: the program stopped in both every time.
         for _ in 0..2 {
-            let (mut j, unfinished) = Journal::open(path.clone());
+            let (mut j, unfinished) = Journal::open("Bot", path.clone());
             assert_eq!(unfinished.len(), 2);
             assert!(j.set_aside.is_empty());
             for u in unfinished {
@@ -321,7 +328,7 @@ mod tests {
             }
         }
         // The fourth start: both started 3 times, so both are set aside.
-        let (j, unfinished) = Journal::open(path.clone());
+        let (j, unfinished) = Journal::open("Bot", path.clone());
         assert!(unfinished.is_empty());
         assert_eq!(
             j.set_aside,
@@ -330,7 +337,7 @@ mod tests {
         let aside = std::fs::read_to_string(dir.join("set-aside")).unwrap();
         assert_eq!(aside.lines().count(), 6, "{aside}");
         // They are gone from the journal, and the numbers go on.
-        let (mut j, unfinished) = Journal::open(path.clone());
+        let (mut j, unfinished) = Journal::open("Bot", path.clone());
         assert!(unfinished.is_empty() && j.set_aside.is_empty());
         j.begin("next", Vec::new()).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
@@ -348,7 +355,7 @@ mod tests {
         let path = dir.join("journal");
         let text = "{\"event\":1,\"handler\":\"on_order\",\"args\":[7]}\n{\"of\":1,\"call\":\"pa";
         std::fs::write(&path, text).unwrap();
-        let (mut journal, unfinished) = Journal::open(path.clone());
+        let (mut journal, unfinished) = Journal::open("Bot", path.clone());
         assert_eq!(unfinished.len(), 1);
         for u in unfinished {
             let event = journal.again(u).unwrap();
@@ -356,7 +363,7 @@ mod tests {
                 .record(event, "pay", Outcome::Ok(Tree::Bool(true)))
                 .unwrap();
         }
-        let (_, unfinished) = Journal::open(path);
+        let (_, unfinished) = Journal::open("Bot", path);
         assert_eq!(unfinished.len(), 1);
         assert_eq!(unfinished[0].calls.len(), 1, "the call's outcome was lost");
         let _ = std::fs::remove_dir_all(&dir);
@@ -369,12 +376,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kavach-journal-keep-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("journal");
-        let (mut j, _) = Journal::open(path.clone());
+        let (mut j, _) = Journal::open("Bot", path.clone());
         let done = j.begin("done_one", Vec::new()).unwrap();
         j.end(done).unwrap();
         let cut = j.begin("cut_off", Vec::new()).unwrap();
         j.record(cut, "pay", Outcome::Ok(Tree::Int(1))).unwrap();
-        let (mut j, unfinished) = Journal::open(path.clone());
+        let (mut j, unfinished) = Journal::open("Bot", path.clone());
         assert_eq!(unfinished.len(), 1);
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(!text.contains("done_one"), "{text}");
@@ -383,7 +390,7 @@ mod tests {
             let event = j.again(u).unwrap();
             j.end(event).unwrap();
         }
-        let (mut j, unfinished) = Journal::open(path.clone());
+        let (mut j, unfinished) = Journal::open("Bot", path.clone());
         assert!(unfinished.is_empty());
         let later = j.begin("later", Vec::new()).unwrap();
         assert_eq!(j.call_key(later, "Bot").as_deref(), Some("Bot-3-1"));
@@ -399,14 +406,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("journal");
-        let (mut j, _) = Journal::open(path.clone());
+        let (mut j, _) = Journal::open("Bot", path.clone());
         let first = j.begin("request", vec![Tree::Int(1)]).unwrap();
         let second = j.begin("request", vec![Tree::Int(2)]).unwrap();
         j.record(first, "pay", Outcome::Ok(Tree::Int(10))).unwrap();
         j.record(second, "pay", Outcome::Ok(Tree::Int(20))).unwrap();
         assert_eq!(j.call_key(first, "Bot").as_deref(), Some("Bot-1-2"));
         j.end(first).unwrap();
-        let (mut j, unfinished) = Journal::open(path.clone());
+        let (mut j, unfinished) = Journal::open("Bot", path.clone());
         assert_eq!(unfinished.len(), 1);
         let event = j.again(unfinished.into_iter().next().unwrap()).unwrap();
         assert_eq!(event, second);
@@ -424,7 +431,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kavach-journal-ro-{}", std::process::id()));
         // A folder where the journal file should be.
         std::fs::create_dir_all(dir.join("journal")).unwrap();
-        let (mut j, _) = Journal::open(dir.join("journal"));
+        let (mut j, _) = Journal::open("Bot", dir.join("journal"));
         let why = j.begin("x", Vec::new()).unwrap_err();
         assert!(why.contains("can't be written"), "{why}");
         let _ = std::fs::remove_dir_all(&dir);
@@ -472,7 +479,7 @@ mod tests {
             };
             let path = dir.join(format!("j{case}.jsonl"));
             std::fs::write(&path, &text).unwrap();
-            let (_, unfinished) = Journal::open(path);
+            let (_, unfinished) = Journal::open("Bot", path);
             // Opening also decided which events to replay; both survived.
             let _ = unfinished.len();
         }

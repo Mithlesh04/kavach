@@ -8,6 +8,10 @@
 
 use std::process::Command;
 
+/// What a program says that ends with an event of its agent unfinished.
+const LEFT: &str =
+    "Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)\n";
+
 fn kavach() -> Command {
     Command::new(env!("CARGO_BIN_EXE_kavach"))
 }
@@ -193,8 +197,8 @@ fn every_round_already_waited_for_passes_at_once() {
         std::fs::write(&file, TICKS).unwrap();
         let (said, code, _) = run(&file, first, &["crash"]);
         assert_eq!(
-            (said.as_str(), code),
-            ("[email] tick 0\n[email] tick 1\n", Some(3)),
+            (said, code),
+            (format!("[email] tick 0\n[email] tick 1\n{LEFT}"), Some(3)),
             "{name}"
         );
         let (said, code, took) = run(&file, then, &[]);

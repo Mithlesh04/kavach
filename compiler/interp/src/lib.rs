@@ -473,6 +473,12 @@ fn on_big_stack(
             output.stderr.push_str(&report);
         }
     }
+    let left = kavach_runtime_core::journal::under_way::left();
+    if live {
+        eprint!("{left}");
+    } else {
+        output.stderr.push_str(&left);
+    }
     // The program's agents end with it: their folders are free again
     // (decision 0073), for the next program this process runs.
     kavach_runtime_core::agents::unlock_all();

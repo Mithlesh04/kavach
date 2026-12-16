@@ -63,7 +63,7 @@ impl<'a> Interp<'a> {
             locked.map_err(|why| self.panic(why, span))?;
         }
         let journal = (settings.journal.as_ref())
-            .map(|p| kavach_runtime_core::journal::Journal::open(p.into()));
+            .map(|p| kavach_runtime_core::journal::Journal::open(&decl.name.name, p.into()));
         let signing_key = self.audit_seal(settings.audit_key_env.as_deref(), span)?;
         // Explored (spec 11.6): the audit log in memory, nothing sent.
         let exploring = self.scene.is_some();

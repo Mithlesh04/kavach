@@ -9,6 +9,10 @@
 use std::path::Path;
 use std::process::Command;
 
+/// What a program says that ends with an event of its agent unfinished.
+const LEFT: &str =
+    "Bot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)\n";
+
 /// The program, with `head` and `field` as the changing parts of its type.
 fn program(head: &str, field: &str) -> String {
     r#"use std.cli
@@ -105,7 +109,7 @@ fn a_journal_goes_on_after_a_type_gets_json_names() {
             };
             write(before);
             let stopped = run(&dir, first, Some("crash"));
-            assert_eq!(stopped, ("[pay] refund 7\n".to_string(), Some(3)));
+            assert_eq!(stopped, (format!("[pay] refund 7\n{LEFT}"), Some(3)));
             write(after);
             let went_on = run(&dir, then, None);
             assert_eq!(went_on, ("[email] r7\nstarted\n".to_string(), Some(0)));

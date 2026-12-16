@@ -8,6 +8,7 @@
 //! when it starts again.
 
 mod in_code;
+mod leaving;
 mod restarts;
 mod roles;
 mod setup;
