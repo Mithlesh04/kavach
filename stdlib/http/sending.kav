@@ -15,6 +15,7 @@ use std.http.h2
 use std.http.message
 use std.http.policy
 use std.http.policy.{Hop}
+use std.http.progress
 use std.http.proxying
 use std.http.proxying.{Proxy, Via}
 use std.net
@@ -29,16 +30,18 @@ pub type Way {
     pub until: Int = 0
     pub proxy: Proxy? = none
     pub pool: Pool? = none
+    /// What hears how far each request has come.
+    pub on_progress: fn(FetchProgress)? = none
 }
 
 /// The way of a call that starts now, its end `limits.total_timeout`
 /// from now.
-pub fn way(limits: FetchLimits, roots: String, proxy: Proxy?, pool: Pool?) -> Way {
+pub fn way(limits: FetchLimits, roots: String, proxy: Proxy?, pool: Pool?, on_progress: fn(FetchProgress)? = none) -> Way {
     let until = 0
     if let total = limits.total_timeout {
         until = time.monotonic_ms() + total.ms.max(1)
     }
-    Way(limits: limits, roots: roots, until: until, proxy: proxy, pool: pool)
+    Way(limits: limits, roots: roots, until: until, proxy: proxy, pool: pool, on_progress: on_progress)
 }
 
 /// `method url` with `headers` and `body`, as `http.request` sends it
@@ -156,15 +159,24 @@ fn send_h1(conn: Connection, hop: Hop, headers: [Header], via: Via?, w: Way, kee
     if not keep {
         head = head + `connection: close{crlf}`
     }
-    const wait = wait_for(w.limits.read_timeout, w.until, t.host) catch e => {
-        conn.close()
-        fail e
+    const told = progress.meter(w.on_progress, hop.body.len())
+    // A large body goes in pieces, each held to `read_timeout`.
+    let data = (head + crlf).bytes() + hop.body[:65_536]
+    let sent = hop.body.len().min(65_536)
+    while not data.is_empty() {
+        const wait = wait_for(w.limits.read_timeout, w.until, t.host) catch e => {
+            conn.close()
+            fail e
+        }
+        conn.write(data).timeout(wait) catch e => {
+            conn.close()
+            fail HttpError.Network(error: e)
+        }
+        told.sent(sent)
+        data = hop.body[sent:sent + 65_536]
+        sent += data.len()
     }
-    conn.write((head + crlf).bytes() + hop.body).timeout(wait) catch e => {
-        conn.close()
-        fail HttpError.Network(error: e)
-    }
-    client.read_response(conn, hop.method, t.name, w.limits, until: w.until) catch e => {
+    client.read_response(conn, hop.method, t.name, w.limits, until: w.until, told: told) catch e => {
         conn.close()
         fail e
     }
@@ -199,7 +211,7 @@ fn over_h2(conn: Connection, hop: Hop, headers: [Header], w: Way) -> Response ! 
         }
     }
     const limits = w.limits
-    const answer = h2.request_within(conn, pseudo, hop.body, limits.max_header_bytes, limits.max_body_bytes) catch e => {
+    const answer = h2.request_within(conn, pseudo, hop.body, limits.max_header_bytes, limits.max_body_bytes, told: progress.meter(w.on_progress, hop.body.len())) catch e => {
         conn.close()
         fail client.from_h2(e)
     }

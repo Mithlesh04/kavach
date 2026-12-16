@@ -1,0 +1,55 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.progress (spec 14.11.11): how far a client's request has come,
+// told to the program's `on_progress` after each piece sent and each
+// piece received. `std.http` shows `FetchProgress` as its own.
+
+use std.http
+
+/// How far a request has come, in bytes of its body and its answer's,
+/// as they go over the wire (spec 14.11.11).
+pub type FetchProgress {
+    pub sent: Int = 0
+    /// The whole body to send; `none` for one made as it is sent.
+    pub to_send: Int? = none
+    pub received: Int = 0
+    /// What the answer's `content-length` says, once its headers came;
+    /// `none` without one.
+    pub to_receive: Int? = none
+}
+
+/// What tells a program its request's progress; nothing when it didn't
+/// ask.
+pub type FetchMeter {
+    tell: fn(FetchProgress)?
+    at: Shared<FetchProgress>
+
+    /// `n` bytes of the body are sent so far.
+    pub fn sent(self, n: Int) {
+        if let f = self.tell {
+            f(self.at.update(p => p with { sent: n }))
+        }
+    }
+
+    /// `n` bytes of the answer's body came so far, of `all`.
+    pub fn received(self, n: Int, all: Int?) {
+        if let f = self.tell {
+            f(self.at.update(p => p with { received: n, to_receive: all }))
+        }
+    }
+}
+
+/// A meter for a request with a body of `to_send` bytes, telling `tell`.
+pub fn meter(tell: fn(FetchProgress)?, to_send: Int?) -> FetchMeter {
+    FetchMeter(tell: tell, at: Shared(FetchProgress(to_send: to_send)))
+}
+
+/// The length `value`, a `content-length`, says; `none` for anything else.
+pub fn length_of(value: String?) -> Int?
+    example length_of("12") == 12
+    example length_of("x") == none
+{
+    Int(value ?? return none) catch _ => none
+}

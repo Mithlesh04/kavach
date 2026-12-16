@@ -14,6 +14,7 @@ use std.http
 use std.http.client
 use std.http.hpack
 use std.http.message
+use std.http.progress
 use std.http.url
 use std.http.url.{Param}
 use std.net
@@ -248,8 +249,9 @@ pub fn post_form(target: String, fields: [Param]) -> Response ! HttpError uses N
 }
 
 /// Posts `fields` as `multipart/form-data` over HTTP/1.1, in chunks, each
-/// field's stream sent a piece at a time as it is read (spec 14.11).
-pub fn post_multipart(target: String, fields: [FormField]) -> Response ! HttpError uses Net {
+/// field's stream sent a piece at a time as it is read (spec 14.11),
+/// telling `on_progress` how far it has come.
+pub fn post_multipart(target: String, fields: [FormField], on_progress: fn(FetchProgress)? = none) -> Response ! HttpError uses Net {
     const t = try client.split_url(target)
     // A field's `content_type` is a line of its part's head.
     try client.check_request("POST", fields.map(f => Header(name: "content-type", value: f.content_type)))
@@ -267,6 +269,8 @@ pub fn post_multipart(target: String, fields: [FormField]) -> Response ! HttpErr
     }
     head += `content-type: multipart/form-data; boundary={boundary}{crlf}transfer-encoding: chunked{crlf}{crlf}`
     try send(conn, head.bytes())
+    const told = progress.meter(on_progress, none)
+    let sent = 0
     for f in fields {
         let about = `--{boundary}{crlf}content-disposition: form-data; name="{quoted(f.name)}"`
         if let name = f.filename {
@@ -275,16 +279,24 @@ pub fn post_multipart(target: String, fields: [FormField]) -> Response ! HttpErr
         } else if not f.content_type.is_empty() {
             about += `{crlf}content-type: {f.content_type}`
         }
-        try send(conn, chunk((about + crlf + crlf).bytes() + f.value))
+        const start = (about + crlf + crlf).bytes() + f.value
+        try send(conn, chunk(start))
+        sent += start.len()
+        told.sent(sent)
         if let pieces = f.stream {
             for piece in pieces {
                 try send(conn, chunk(piece))
+                sent += piece.len()
+                told.sent(sent)
             }
         }
         try send(conn, chunk(crlf.bytes()))
+        sent += 2
     }
-    try send(conn, chunk(`--{boundary}--{crlf}`.bytes()) + `0{crlf}{crlf}`.bytes())
-    try client.read_response(conn, "POST", t.name, FetchLimits())
+    const last = `--{boundary}--{crlf}`.bytes()
+    try send(conn, chunk(last) + `0{crlf}{crlf}`.bytes())
+    told.sent(sent + last.len())
+    try client.read_response(conn, "POST", t.name, FetchLimits(), told: told)
 }
 
 /// `data` as one chunk of a chunked body; nothing for no data.

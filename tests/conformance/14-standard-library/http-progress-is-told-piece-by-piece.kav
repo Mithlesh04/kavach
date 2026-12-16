@@ -1,0 +1,52 @@
+// Rule: `on_progress` hears how far a request has come: the bytes of its body sent, then those of the answer's received, after each piece, never going back, and the whole sizes where they are known; `http.request`, a client's `request` and `http.post_multipart` take it.
+// Spec: 14.11.11
+// expect output: 200000 of 200000 sent, then 300000 of 300000 received; in pieces: true, true; never back: true
+// expect output: client: 5 of 5 sent, then 300000 of 300000 received
+// expect output: chunked: past 8 of none
+// expect output: form: the file's 120000 and more, of none; in pieces: true
+
+use std.http
+use std.net
+
+fn handle(r: Request) -> Response uses Net {
+    if r.path == "/chunks" {
+        const parts: [Bytes] = ["some".bytes(), "more".bytes()]
+        return Response(status: 200, headers: [], body: Bytes([]), stream: parts)
+    }
+    while true {
+        const _ = (r.read_body() catch _ => none) ?? break
+    }
+    Response(status: 200, headers: [], body: "b".repeat(300_000).bytes())
+}
+
+fn last(told: [FetchProgress]) -> FetchProgress {
+    told.last() ?? FetchProgress()
+}
+
+fn main() ! Error {
+    const none_yet: [FetchProgress] = []
+    const told = Shared(none_yet)
+    const hear: fn(FetchProgress) = p => {
+        const _ = told.update(all => all + [p])
+    }
+    try http.test_server(handle, s => {
+        const _ = try http.request("POST", s.url, body: "a".repeat(200_000).bytes(), on_progress: hear)
+        const all = told.get()
+        const end = last(all)
+        const back = (1..all.len()).any(i => all[i].sent < all[i - 1].sent or all[i].received < all[i - 1].received)
+        const up = all.count(p => p.received == 0) > 2
+        const down = all.count(p => p.received > 0) > 1
+        print(`{end.sent} of {end.to_send ?? 0} sent, then {end.received} of {end.to_receive ?? 0} received; in pieces: {up}, {down}; never back: {not back}`)
+        const _ = try http.new_client().request("PUT", s.url, body: "hello".bytes(), on_progress: hear)
+        const mine = last(told.get())
+        print(`client: {mine.sent} of {mine.to_send ?? 0} sent, then {mine.received} of {mine.to_receive ?? 0} received`)
+        const _ = try http.request("GET", `{s.url}/chunks`, on_progress: hear)
+        const chunked = last(told.get())
+        print(`chunked: past {if chunked.received > 8 { 8 } else { 0 }} of {chunked.to_receive}`)
+        told.update(_ => [])
+        const file: [Bytes] = ["f".repeat(60_000).bytes(), "f".repeat(60_000).bytes()]
+        const _ = try http.post_multipart(s.url, [FormField(name: "file", filename: "a.txt", stream: file)], on_progress: hear)
+        const form = last(told.get())
+        print(`form: the file's 120000 and more, of {form.to_send}; in pieces: {form.sent > 120_000 and told.get().any(p => p.sent > 60_000 and p.sent < 120_000)}`)
+    })
+}

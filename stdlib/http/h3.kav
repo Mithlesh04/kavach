@@ -12,6 +12,7 @@
 use std.net
 use std.http
 use std.http.hpack
+use std.http.progress
 
 /// Why an HTTP/3 exchange failed.
 pub type H3Error = Network(error: NetError) | Protocol(reason: String)
@@ -34,8 +35,9 @@ pub fn request(conn: Connection, headers: [Header], body: Bytes) -> H3Message ! 
 /// `http.get3`'s. What comes is kept in one buffer that grows in place,
 /// and each frame is counted once, so a large response takes time in
 /// proportion to its size.
-pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: FetchLimits) -> H3Message ! HttpError uses Net {
-    const stream = start(conn, headers, body) catch e => fail http_error(e)
+pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: FetchLimits, told: FetchMeter? = none) -> H3Message ! HttpError uses Net {
+    const meter = told ?? progress.meter(none, none)
+    const stream = start(conn, headers, body, meter) catch e => fail http_error(e)
     let got = Bytes([])
     let counted = Counted()
     while true {
@@ -47,6 +49,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: 
         if let field = counted.past {
             fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes })
         }
+        meter.received((got.len() - counted.head).max(0), none)
     }
     read_message(got) catch e => fail http_error(e)
 }
@@ -54,7 +57,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, limits: 
 /// Opens a request stream on `conn` and sends the request on it: the
 /// stream to read the response from. The connection's first request
 /// (stream 0) opens its control stream too: one for each connection.
-fn start(conn: Connection, headers: [Header], body: Bytes) -> Int ! H3Error uses Net {
+fn start(conn: Connection, headers: [Header], body: Bytes, meter: FetchMeter) -> Int ! H3Error uses Net {
     const stream = try open(conn, true)
     if stream == 0 {
         // The control stream (type 0), with empty SETTINGS: no dynamic
@@ -62,11 +65,15 @@ fn start(conn: Connection, headers: [Header], body: Bytes) -> Int ! H3Error uses
         const control = try open(conn, false)
         try send(conn, control, Bytes([UInt8(0)]) + frame(4, Bytes([])), false)
     }
-    let out = frame(1, encode(headers))
-    if body.len() > 0 {
-        out = out + frame(0, body)
+    const prefix = if body.is_empty() { Bytes([]) } else { frame_prefix(0, body.len()) }
+    try send(conn, stream, frame(1, encode(headers)) + prefix, body.is_empty())
+    let sent = 0
+    while sent < body.len() {
+        const next = (sent + 65_536).min(body.len())
+        try send(conn, stream, body[sent:next], next == body.len())
+        sent = next
+        meter.sent(sent)
     }
-    try send(conn, stream, out, true)
     stream
 }
 

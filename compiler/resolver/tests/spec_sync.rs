@@ -257,6 +257,10 @@ const BUILTIN: [(&str, &str); 96] = [
         include_str!("../../../stdlib/http/jar.kav"),
     ),
     (
+        "std.http.progress",
+        include_str!("../../../stdlib/http/progress.kav"),
+    ),
+    (
         "std.http.testing",
         include_str!("../../../stdlib/http/testing.kav"),
     ),

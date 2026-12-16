@@ -16,6 +16,7 @@ use std.http.h3
 use std.http.message
 use std.http.policy
 use std.http.policy.{Hop}
+use std.http.progress
 use std.http.proxying
 use std.http.proxying.{Proxy}
 use std.http.sending
@@ -46,9 +47,10 @@ pub type Client {
 
     /// A request with any `method`, `headers` and `body`: over HTTP/3
     /// when the origin said where it speaks it, else as `http.request`
-    /// sends it, on a connection the client kept when it may (14.11.11).
-    pub fn request(self, method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError uses Net {
-        const w = sending.way(self.limits, self.roots, self.proxy, self.pool)
+    /// sends it, on a connection the client kept when it may (14.11.11),
+    /// telling `on_progress` how far it has come.
+    pub fn request(self, method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), on_progress: fn(FetchProgress)? = none) -> Response ! HttpError uses Net {
+        const w = sending.way(self.limits, self.roots, self.proxy, self.pool, on_progress: on_progress)
         try policy.follow(method, url, headers, body, self.limits, hop => {
             const jar = self.jar ?? return try self.once(hop, w)
             const r = try self.once(jar.on(hop), w)
@@ -70,7 +72,7 @@ pub type Client {
         }
         if direct {
             if let address = self.alternatives.get().get(target.host) {
-                const answered = try self.over_http3(address, hop)
+                const answered = try self.over_http3(address, hop, w)
                 if let r = answered {
                     self.learn(target, r)
                     return r
@@ -85,7 +87,7 @@ pub type Client {
     /// The request sent over HTTP/3 to `address`, or `none` when
     /// connecting fails, so it goes over TCP. Either way a failure
     /// forgets the alternative.
-    fn over_http3(self, address: String, hop: Hop) -> Response? ! HttpError uses Net {
+    fn over_http3(self, address: String, hop: Hop, w: Way) -> Response? ! HttpError uses Net {
         const target = hop.target
         const headers = client.traced(hop.headers)
         try client.check_request(hop.method, headers)
@@ -104,7 +106,7 @@ pub type Client {
                 pseudo.push(Header(name: h.name.lower(), value: h.value))
             }
         }
-        const reply = h3.request_within(conn, pseudo, hop.body, self.limits) catch e => {
+        const reply = h3.request_within(conn, pseudo, hop.body, self.limits, told: progress.meter(w.on_progress, hop.body.len())) catch e => {
             conn.close()
             self.forget(target.host)
             fail e

@@ -369,6 +369,7 @@ mod tests {
                     "std.http.files",
                     "std.http.streaming",
                     "std.http.jar",
+                    "std.http.progress",
                     "std.http.testing",
                     "std.http.eventsource",
                     "std.http.policy",

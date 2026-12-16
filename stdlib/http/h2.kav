@@ -12,6 +12,7 @@
 use std.net
 use std.http.hpack
 use std.http.h2.wire
+use std.http.progress
 pub use std.http.h2.client.{H2Client, connect}
 
 /// What `next` found: the link, and a request unless the client is done.
@@ -39,12 +40,20 @@ pub type Within = Answer(message: H2Message) | Past(field: String)
 /// body past `most_body` bytes. std.http's client limits (spec 14.11).
 /// The body is taken out of the link as each frame comes and kept in
 /// one buffer that grows in place, so a large one takes time in
-/// proportion to its size.
-pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_head: Int, most_body: Int) -> Within ! H2Error uses Net {
+/// proportion to its size. `told` hears of each piece sent and received.
+pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_head: Int, most_body: Int, told: FetchMeter? = none) -> Within ! H2Error uses Net {
     try wire.client_hello(conn)
     let first = wire.start(conn, Bytes([]))
     first.most_head = most_head
-    let l = try wire.send(first, 1, headers, body, [])
+    const meter = told ?? progress.meter(none, none)
+    let l = try wire.block(first, 1, headers, body.is_empty())
+    let sent = 0
+    while sent < body.len() {
+        const next = (sent + 65_536).min(body.len())
+        l = try wire.data(l, 1, body[sent:next], next == body.len())
+        sent = next
+        meter.sent(sent)
+    }
     let got = Bytes([])
     while l.done.is_empty() {
         if l.past_head {
@@ -56,6 +65,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_hea
                 let drained = p
                 drained.body = Bytes([])
                 l.partial[1] = drained
+                meter.received(got.len(), progress.length_of(p.headers.get("content-length")))
             }
             if most_body >= 0 and got.len() > most_body {
                 return Within.Past(field: "max_body_bytes")
@@ -74,6 +84,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_hea
     if most_body >= 0 and got.len() > most_body {
         return Within.Past(field: "max_body_bytes")
     }
+    meter.received(got.len(), progress.length_of(m.headers.get("content-length")))
     Within.Answer(message: H2Message(stream: m.stream, headers: m.headers, body: got, trailers: m.trailers))
 }
 

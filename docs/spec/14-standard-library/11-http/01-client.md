@@ -67,7 +67,7 @@ match http.get("http://127.0.0.1:8080/slow").timeout(2.seconds) {
 |---|---|
 | `http.new_client(limits:, roots:, proxy:, jar:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike, and keeping cookies in `jar` ([14.11.12](12-kept-cookies.md)) when given one |
 | `c.get(url)`, `c.post(url, body) -> Response ! HttpError` | `GET url`, or `POST url` with `body`, through `c` |
-| `c.request(method, url, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | Any method, as `http.request` sends it, through `c` |
+| `c.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), on_progress: fn(FetchProgress)? = none) -> Response ! HttpError` | Any method, as `http.request` sends it, through `c` |
 
 What a client remembers is where an `https://` server says it also speaks HTTP/3: its `alt-svc` header (RFC 7838), such as the `alt-svc: h3=":8443"` that `http.serve` sends. The client's later requests to the same origin (scheme, host and port) go over HTTP/3, to that port on the same host, with any method, headers and body, each response held to the client's limits as `http.get3` holds one. The next `alt-svc` from that origin replaces what was remembered: `alt-svc: clear`, or one with no `h3` alternative on the same host, makes the client forget it. An alternative on another host (`h3="other.example.com:443"`) is not used yet, and neither are `ma` and `persist`: what is remembered stays until it is replaced or fails.
 

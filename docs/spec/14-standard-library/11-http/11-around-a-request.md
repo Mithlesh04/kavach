@@ -10,7 +10,7 @@ What `std.http`'s client (14.11) does around each request: it follows redirects,
 | `http.retry_after(value, now) -> Duration?` | How long a `retry-after` header's `value` asks to wait, at the moment `now` (milliseconds since 1970, `time.now_ms()`): seconds, or an HTTP date; `none` for anything else |
 | `http.proxy_from_env() -> Proxy` | The proxies the environment names (below). Needs `Env` |
 
-`http.request` and `http.new_client` take `proxy: Proxy? = none` after their other arguments.
+`http.request` and `http.new_client` take `proxy: Proxy? = none` after their other arguments, and `http.request`, a `Client`'s `request` and `http.post_multipart` take `on_progress: fn(FetchProgress)? = none` (*Progress*, below).
 
 ## Redirects
 
@@ -124,6 +124,26 @@ for id in 1..100 {
     const r = try web.get(`http://127.0.0.1:8080/items/{id}`)    // one connection for all 99
 }
 ```
+
+## Progress
+
+With `on_progress`, a program hears how far a request has come, for a progress bar or a log line: the function is called with a `FetchProgress` after each piece of the body is sent (at most 64 KB each) and after each piece of the answer's body has come.
+
+```kavach
+pub type FetchProgress {
+    pub sent: Int = 0             // bytes of the request's body sent
+    pub to_send: Int? = none      // all of them; `none` for `post_multipart`, whose files are read as they are sent
+    pub received: Int = 0         // bytes of the answer's body that came
+    pub to_receive: Int? = none   // the answer's `content-length`; `none` without one
+}
+
+const show = (p: FetchProgress) => print(`{p.received / 1_000} of {(p.to_receive ?? 0) / 1_000} KB`)
+const dump = try http.request("GET", "https://example.com/dump.tar", limits: FetchLimits(max_body_bytes: 500_000_000), on_progress: show)
+```
+
+The bytes are those on the wire: a compressed body's before it is decoded, a chunked one's with its chunk sizes. Over HTTP/3 `to_receive` is always `none`. Each request of a call counts from 0, so a redirect starts again. The function runs on the request's own task, between two pieces, so a slow one slows the request down; to stop a request, cancel its task (9.6).
+
+A body over 64 KB is sent in pieces over HTTP/1.1 whether or not `on_progress` is given, each held to `read_timeout`: a long upload that keeps moving is not cut off.
 
 ## Open questions
 

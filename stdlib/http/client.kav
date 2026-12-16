@@ -11,6 +11,7 @@
 use std.http
 use std.http.h2
 use std.http.message
+use std.http.progress.{FetchMeter}
 use std.http.sending
 use std.log
 use std.net
@@ -161,7 +162,8 @@ pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: F
 /// time in proportion to its size. Each wait is held to
 /// `limits.read_timeout`, and ends by `until` (`time.monotonic_ms()`;
 /// 0: no end): past either, the connection is closed (spec 14.11.11).
-pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits, until: Int = 0) -> Response ! HttpError uses Net {
+/// `told` hears of each piece once the head has come.
+pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits, until: Int = 0, told: FetchMeter? = none) -> Response ! HttpError uses Net {
     let data = Bytes([])
     let reading = Reading()
     let closed = false
@@ -169,6 +171,11 @@ pub fn read_response(conn: Connection, method: String, host: String, limits: Fet
         const got = advance(data, reading, closed, method, limits) catch e => match e {
             HttpError.TooLarge(field, limit) => fail too_large(conn, field, limit),
             _ => fail e,
+        }
+        if let m = told {
+            if got.reading.head != none {
+                m.received(data.len() - got.reading.start, got.reading.length)
+            }
         }
         if let response = got.response {
             return response

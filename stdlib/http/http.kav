@@ -41,6 +41,7 @@ pub use std.http.jar.{CookieJar, cookie_jar}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
 use std.http.policy.{Hop}
 pub use std.http.policy.{basic, bearer, retrying, retry_after}
+pub use std.http.progress.{FetchProgress}
 pub use std.http.proxying.{Proxy, proxy_from_env}
 use std.http.sending
 use std.http.server
@@ -203,9 +204,10 @@ pub fn text(status: Int, body: String) -> Response {
 /// A request with any `method`, `headers` and `body`, over HTTP/2 when
 /// the server offers it with TLS, else HTTP/1.1 (spec 14.11), the
 /// response held to `limits`, a TLS server's certificate checked with
-/// `roots` (spec 14.10), through `proxy` when one is given (14.11.11).
-pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Response ! HttpError uses Net {
-    try sending.call(method, url, headers, body, sending.way(limits, roots, proxy, none))
+/// `roots` (spec 14.10), through `proxy` when one is given (14.11.11),
+/// telling `on_progress` how far it has come.
+pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none, on_progress: fn(FetchProgress)? = none) -> Response ! HttpError uses Net {
+    try sending.call(method, url, headers, body, sending.way(limits, roots, proxy, none, on_progress: on_progress))
 }
 
 /// `GET url`.
