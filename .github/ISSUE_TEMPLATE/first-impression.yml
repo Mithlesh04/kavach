@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Kavach is still early, so your first reaction is the most useful thing we can get.
-        Please read [examples/05-refund-bot](https://github.com/Mithlesh04/kavach/blob/main/examples/05-refund-bot/src/main.kav) first (about 90 lines).
+        Your first reaction is one of the most useful things we can get.
+        Please read [examples/05-refund-bot](https://github.com/Mithlesh04/kavach/blob/main/examples/05-refund-bot/src/main.kav) first (about 90 lines, a third of them comments and empty lines).
   - type: dropdown
     id: would-try
     attributes:

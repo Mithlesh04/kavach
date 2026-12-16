@@ -1,0 +1,58 @@
+name: Bug report
+description: Kavach gave a wrong answer, stopped, or said something that made no sense
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. A security problem is better reported in private: see [SECURITY.md](https://github.com/Mithlesh04/kavach/blob/main/SECURITY.md).
+        Please leave out passwords, keys and other private data.
+  - type: textarea
+    id: program
+    attributes:
+      label: The smallest program that shows it
+      description: A few lines are best. If it needs a project, say what is in it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What you ran, and what happened
+      description: The command, such as `kavach run app.kav` or `kavach build app.kav`, and all it printed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: What `kavach --version` prints
+      placeholder: kavach 1.0.0 (commit cbb4d503)
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - Linux
+        - The playground
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: both
+    attributes:
+      label: Do `kavach run` and the built program do the same?
+      options:
+        - I haven't tried both
+        - Both show the bug
+        - Only `kavach run` shows it
+        - Only the built program shows it
