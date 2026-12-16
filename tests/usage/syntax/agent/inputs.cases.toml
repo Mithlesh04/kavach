@@ -23,7 +23,7 @@ rows = [
   ["literals", "", "", "\"soda\", 3"],
   ["consts", "", "const item = \"soda\"\n    const count = 3\n    ", "item, count"],
   ["a-let", "", "let count = 2\n    count += 1\n    ", "\"soda\", count"],
-  ["expressions", "", "const cups = 2\n    ", "\"ch\" + \"ai\", cups + 1"],
+  ["expressions", "", "const cups = 2\n    ", "\"so\" + \"da\", cups + 1"],
   ["call-results", "\nfn usual() -> String {\n    \"soda\"\n}\n\nfn cups_for(people: Int) -> Int {\n    people + 1\n}\n", "", "usual(), cups_for(2)"],
   ["named", "", "", "item: \"soda\", count: 3"],
   ["named-reversed", "", "", "count: 3, item: \"soda\""],
