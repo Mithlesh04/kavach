@@ -380,7 +380,7 @@ fn common_mistakes_have_the_codes_the_spec_names() {
         (
             "fn main() {\n    const xs = [1, 2, 3]\n    print(xs[0:3:0])\n}\n",
             "the step of a slice can't be 0",
-            "always-fails",
+            "literal",
         ),
         (
             "fn main() {\n    const room = 0\n    const (_s, _r) = Channel<Int>(capacity: room)\n}\n",

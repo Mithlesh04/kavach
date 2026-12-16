@@ -114,7 +114,7 @@ kavach check --format json
 | `private`, `secret` | A private name used outside its module, a `pub(read)` field changed there, or a record with a private or `pub(read)` field made there (10.1); a secret value leaving, or, as a warning, a key or a password written in the program (8.7) |
 | `always-fails` | A call or index that would always fail, found at compile time (7.7) |
 | `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice or a built-in name declared again (1.15), a value from a function that gives none, something used where it doesn't go |
-| `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a collection's limit (2.2) |
+| `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a number written where only some are allowed (below) |
 | `unused`, `style`, `too-long` | A name never used (a warning), a name in the wrong style (an error, 1.5), a file named as no module can be (a warning, 10.1), a file or function over its limit (12.1: a file is an error, a function a warning, by default) |
 | `embedded-file` | A file or folder named by `embed`, `embed_text` or `embed_dir`, or its path, that is wrong: missing or unreadable, a file where a folder goes or the other way round, outside the package, not written as text with `/` from the package's root, or not UTF-8 (10.16) |
 | `settings` | A mistake in `kavach.toml`: a section or setting that is unknown, of the wrong type or out of range, or a dependency that can't be used (10.4, 10.11, 10.12) |
@@ -124,6 +124,12 @@ kavach check --format json
 | `check` | Any other |
 
 **Which code a mistake gets.** Where a mistake could be read as two kinds, this table decides. The compiler, the editor and the usage tests use the same code.
+
+A wrong number gets one of three codes. The first that fits decides:
+
+1. **`literal`: the place takes only some numbers,** whatever their type. Examples are a channel's capacity, a count of cores, a port, a type's width, a slice's step: `on cores(0)`, `xs[::0]`. So is anything else written where a number must be known while compiling: `Bytes<len: n>`.
+2. **`type-mismatch`: the number doesn't fit the type it is given as:** `const n: Int8 = 300`.
+3. **`always-fails`: the number is fine, and the call, index or operator it is used in would fail each time it runs:** `Int8(300)`, `Int("two")`, `sizes[5]` of three items, `math.isqrt(-4)`.
 
 | Mistake | Code | Example |
 |---|---|---|
@@ -150,7 +156,7 @@ kavach check --format json
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
 | A number literal outside its type's range, or with more digits than its type holds | `type-mismatch` | `const n: Int8 = 300` (2.1) |
-| A conversion of a known value that doesn't fit | `always-fails` | `Int8(300)` (2.1) |
+| A conversion of a known value that doesn't fit, or of written text that can't be read | `always-fails` | `Int8(300)`, `Int("two")` (2.1) |
 | A list whose items have no order sorted, or asked for its `min` or `max` | `operators` | `[{"a": 1}].sort()` (1.8) |
 | Two values that hold a function compared | `operators` | `button_a == button_b` (1.8) |
 | A pattern that may not match in `const`, `let`, `for` or `if let`; a record pattern by its type's name inside a list pattern | `wrong-place` | `const Shape.Circle(r) = s` (1.12) |
@@ -169,7 +175,7 @@ kavach check --format json
 | A frozen value changed; a fixed-length list given or losing an item | `cannot-change` | `limits["cpu"] = 4` (2.20), `v.push(4.0)` on a `[Float]<len: 3>` (2.2) |
 | A key given to `unfreeze` of a value with none, or left out for a sealed one | `arguments` | `limits.unfreeze(key: k)` (2.20) |
 | `fail` with a value that isn't of the function's error type; a `catch` handler that gives a value of another type | `type-mismatch` | `fail 3` in `fn f() ! AgeError` (5.1) |
-| A count of cores or threads below 1 | `wrong-place` | `on cores(0)` (4.9) |
+| A count of cores or threads below 1; a GPU's number or a tensor's axis below 0 | `literal` | `on cores(0)` (4.9), `on gpu(-1)` (15.6), `t.sum(axis: -1)` (14.33) |
 | A `Shared`, or a value that holds one, as a module constant | `wrong-place` | `const m = memo.new(f)` (1.13) |
 | An `extend` of a list, dict, set or ring of one written item type | `wrong-place` | `extend [Int] { … }`: write `extend<T> [T]` (2.5) |
 | A `Columns` type with a field it can't hold, or with `Drop`; `Columns` in an `extend` | `type-mismatch`; `wrong-place` | `type Named: Columns` with a `String` field; `extend P: Columns` (2.26) |
@@ -183,7 +189,7 @@ kavach check --format json
 | A type's width out of 1 to 65,535, or a range that holds no value | `literal` | `Int<bits: 70_000>`, `Int<range: 5..5>` (2.1) |
 | A type's number without its name, or missing | `arguments` | `Grid<Float, 2, 3>`, `Grid<Float>`: write `Grid<Float, rows: 2, cols: 3>` (2.9) |
 | A type's number known only while running | `literal` | `Bytes<len: n>` with `n` a `let` or a parameter (2.9) |
-| A `Decimal`'s `digits` or `places` out of its range | `check` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
+| A `Decimal`'s `digits` or `places` out of its range | `literal` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
 | A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
 | A fraction before a `Duration`'s unit | `literal` | `1.5.seconds`: write `1500.ms` (14.4) |
@@ -192,7 +198,8 @@ kavach check --format json
 | Some of a capability's methods with a body and some without; a `self` in one with a body | `capability` | `fn send(to: String) ! EmailError { … }` beside `fn check(to: String) ! EmailError` (8.2) |
 | A contract or an `example` on a capability's method | `contract` | `require to != ""` on `Email.send` (8.2, 7.8) |
 | A host, port or folder in `uses` that isn't written as plain text or a number | `capability` | `uses Net(host: h)` (8.1) |
-| A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |
+| A written slice step of 0 | `literal` | `xs[::0]` (2.19) |
+| A written index past a `Bytes<len: n>` | `always-fails` | `key[32]` (2.13) |
 | A typed constant whose value overflows | `always-fails` | `const big: Int = 9223372036854775807 + 1` |
 | A loop over `0..=xs.len()` that reads `xs[i]` (a warning) | `always-fails` | `for i in 0..=xs.len()` (4.4) |
 | A written negative index | `not-kavach` | `xs[-1]`: write `xs[#1]` (2.19) |

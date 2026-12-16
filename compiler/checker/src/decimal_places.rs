@@ -36,7 +36,7 @@ impl Checker<'_> {
             let Some(v) = self.const_num(value) else {
                 self.error(
                     value.span,
-                    Code::Check,
+                    Code::Literal,
                     "`digits` and `places` are whole-number literals or constants known while compiling (spec 2.9)",
                 );
                 return fallback;
@@ -67,7 +67,7 @@ impl Checker<'_> {
         if !(1..=65_535).contains(&d) {
             self.error(
                 span,
-                Code::Check,
+                Code::Literal,
                 format!("`digits` is from 1 to 65,535, not {d} (spec 2.1)"),
             );
             return fallback;
@@ -75,7 +75,7 @@ impl Checker<'_> {
         if !(0..=d).contains(&p) {
             self.error(
                 span,
-                Code::Check,
+                Code::Literal,
                 format!("`places` is from 0 to `digits`, which is {d}, not {p} (spec 2.1)"),
             );
             return fallback;

@@ -10,5 +10,5 @@
 // expect compile error
 
 fn main() {
-    print("soda"[::0])              // error: always-fails
+    print("soda"[::0])              // error: literal
 }

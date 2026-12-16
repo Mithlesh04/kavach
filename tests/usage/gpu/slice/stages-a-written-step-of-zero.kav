@@ -17,5 +17,5 @@ gpu fn step(x: Int32) -> Int32 {
 fn main() {
     let xs: [Int32] = [1, 2, 3]
     xs = xs.map(step)
-    print(xs[::0])      // error: always-fails
+    print(xs[::0])      // error: literal
 }

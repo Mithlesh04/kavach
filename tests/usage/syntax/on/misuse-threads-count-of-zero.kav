@@ -12,7 +12,7 @@
 
 fn main() {
     let sizes = [0, 0, 0]
-    on threads(0) for i in 0..3 {       // error: wrong-place
+    on threads(0) for i in 0..3 {       // error: literal
         sizes[i] = i * 10
     }
     print(sizes)

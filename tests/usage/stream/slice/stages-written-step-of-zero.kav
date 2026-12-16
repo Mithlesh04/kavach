@@ -9,7 +9,7 @@
 // expect compile error
 
 fn every(s: Stream<Int>) {
-    print(s[::0].to_list())               // error: always-fails
+    print(s[::0].to_list())               // error: literal
 }
 
 fn main() {

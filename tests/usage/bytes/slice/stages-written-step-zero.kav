@@ -11,5 +11,5 @@
 
 fn main() {
     const data = Bytes([1, 2, 3])
-    print(data[::0])                   // error: always-fails
+    print(data[::0])                   // error: literal
 }

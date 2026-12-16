@@ -212,7 +212,7 @@ impl Checker<'_> {
                 && let ExprKind::Unary(UnaryOp::Neg, x) = &a.value.kind
                 && matches!(x.kind, ExprKind::Int(_))
             {
-                self.error(a.value.span, Code::TypeMismatch, "axes count from 0, and a written negative axis is not one: the last axis is `t.dims() - 1` (spec 14.33)");
+                self.error(a.value.span, Code::Literal, "axes count from 0, and a written negative axis is not one: the last axis is `t.dims() - 1` (spec 14.33)");
             }
         }
     }

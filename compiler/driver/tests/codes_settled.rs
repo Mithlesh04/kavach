@@ -135,7 +135,44 @@ fn patterns_branches_and_known_text_have_their_kinds() {
         (
             "fn f() {\n    const d = Decimal(\"1e999999999\") catch _ => 0.0\n    print(d)\n}",
             "`1e999999999` is not a valid Decimal",
+            "always-fails",
+        ),
+        // One rule for numbers (spec 13.6): where only some are allowed,
+        // out of a type, and a call that always fails.
+        (
+            "fn f() {\n    on cores(0) for i in 0..2 {\n        print(i)\n    }\n}",
+            "a loop runs on at least one core",
+            "literal",
+        ),
+        (
+            "fn f(xs: [Int]) {\n    print(on cores(0) xs.sort())\n}",
+            "work runs on at least one core",
+            "literal",
+        ),
+        (
+            "use std.tensor\n\nfn f(t: Tensor<Float>) {\n    print(t.sum(axis: -1).items)\n}",
+            "axes count from 0",
+            "literal",
+        ),
+        (
+            "fn half(x: Float32) -> Float32 {\n    x / 2.0\n}\n\nfn f(xs: [Float32]) uses Gpu {\n    print(on gpu(-1) xs.map(half))\n}",
+            "GPUs are numbered from 0",
+            "literal",
+        ),
+        (
+            "fn f() {\n    const n: Int8 = 300\n    print(n)\n}",
+            "doesn't fit in `Int8`",
             "type-mismatch",
+        ),
+        (
+            "fn f() {\n    print(Int8(300))\n}",
+            "300 doesn't fit in Int8",
+            "always-fails",
+        ),
+        (
+            "fn f() {\n    print(Int8(\"300\"))\n}",
+            "`300` is not a valid Int8",
+            "always-fails",
         ),
         (
             "fn f() {\n    const c: Char | Int = \"h\"\n    print(c)\n}",

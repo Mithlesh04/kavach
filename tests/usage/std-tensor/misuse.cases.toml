@@ -39,7 +39,7 @@ rows = [
   ["dims", "std.tensor.Tensor.dims", "an argument: `dims()` takes none", "tensor.of([1]).dims(0)", "arguments", "tensor.of([1]).dims()"],
   ["item", "std.tensor.Tensor.item", "an index: `item()` takes none, as the tensor holds one number", "tensor.of([2.5]).item(0)", "arguments", "tensor.of([2.5]).item()"],
   ["index", "std.tensor.Tensor.index", "a written negative index", "tensor.of([1, 2])[-1]", "not-kavach", "tensor.of([1, 2])[#1]"],
-  ["slice", "std.tensor.Tensor.slice", "a written slice step of 0", "tensor.of([1, 2, 3])[::0].items", "always-fails", "tensor.of([1, 2, 3])[::1].items"],
+  ["slice", "std.tensor.Tensor.slice", "a written slice step of 0", "tensor.of([1, 2, 3])[::0].items", "literal", "tensor.of([1, 2, 3])[::1].items"],
   ["get", "std.tensor.Tensor.get", "one number where `at:`, a list of indexes, goes", "tensor.of([1, 2]).get(1)", "type-mismatch", "tensor.of([1, 2]).get(at: [1])"],
   ["reshape", "std.tensor.Tensor.reshape", "the sizes one by one, not as a list", "tensor.of([1, 2]).reshape(2, 1).shape", "arguments", "tensor.of([1, 2]).reshape([2, 1]).shape"],
   ["transpose", "std.tensor.Tensor.transpose", "axes: `transpose()` swaps the last two and takes none", "tensor.of_rows([[1, 2]]).transpose(0, 1).shape", "arguments", "tensor.of_rows([[1, 2]]).transpose().shape"],

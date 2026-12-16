@@ -55,7 +55,7 @@ impl Checker<'_> {
                 let what = if place.threads { "thread" } else { "core" };
                 self.error(
                     n.span,
-                    Code::WrongPlace,
+                    Code::Literal,
                     format!("a loop runs on at least one {what}: give 1 or more (spec 4.9)"),
                 );
             }
@@ -162,7 +162,7 @@ impl Checker<'_> {
                 if below_one(self, n) {
                     self.error(
                         n.span,
-                        Code::WrongPlace,
+                        Code::Literal,
                         "work runs on at least one core: give 1 or more (spec 4.9)",
                     );
                 }
@@ -172,7 +172,7 @@ impl Checker<'_> {
                 if matches!(n.kind, ExprKind::Unary(UnaryOp::Neg, _)) {
                     self.error(
                         n.span,
-                        Code::Gpu, "GPUs are numbered from 0, as `system.gpus()` lists them: give 0 or more (spec 15.6)",
+                        Code::Literal, "GPUs are numbered from 0, as `system.gpus()` lists them: give 0 or more (spec 15.6)",
                     );
                 }
                 // Choosing a GPU needs `uses Gpu` (spec 15.6).

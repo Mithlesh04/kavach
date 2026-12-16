@@ -11,7 +11,7 @@
 fn main() {
     const workers = 0
     let squares = [0, 0, 0]
-    on cores(workers) for i in 0..3 {   // error: wrong-place
+    on cores(workers) for i in 0..3 {   // error: literal
         squares[i] = i * i
     }
     print(squares)

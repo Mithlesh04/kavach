@@ -59,7 +59,7 @@ rows = [
   ["columns", "std.table.Table.columns", "data.columns(1)", "arguments", "data.columns()"],
   ["index", "std.table.Table.index", "data[-1].month", "not-kavach", "data[#1].month"],
   ["get", "std.table.Table.get", "data.get(\"north\")", "type-mismatch", "data.get(0)"],
-  ["slice", "std.table.Table.slice", "data[::0].len()", "always-fails", "data[::1].len()"],
+  ["slice", "std.table.Table.slice", "data[::0].len()", "literal", "data[::1].len()"],
   ["column", "std.table.Table.column", "data[\"amont\"]", "no-field", "data[\"amount\"]"],
   ["rows", "std.table.Table.rows", "data.rows(2)", "arguments", "data.rows()[0:2]"],
   ["filter", "std.table.Table.filter", "data.filter(.amount).len()", "type-mismatch", "data.filter(.amount > 0.0).len()"],
