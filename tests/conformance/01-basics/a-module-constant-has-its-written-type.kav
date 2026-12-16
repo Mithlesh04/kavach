@@ -1,0 +1,51 @@
+// Rule: A module constant has the type written for it: a value of `Int?`, an inline union or an interface, made from a plain one, is read as that type.
+// Spec: 1.13, 2.6, 2.7, 2.15
+// expect output: 42
+// expect output: none
+// expect output: none is here
+// expect output: true
+// expect output: text: soda
+// expect output: 2.5
+// expect output: woof
+// expect output: 7
+
+interface Speaker {
+    fn speak(self) -> String
+}
+
+type Dog: Speaker {
+    name: String
+
+    fn speak(self) -> String {
+        "woof"
+    }
+}
+
+const most: Int? = 42
+const least: Int? = none
+const ready: Bool? = true
+const item: String | Int = "soda"
+const ratio: Float? = 2.5
+const speaker: Speaker = Dog(name: "Rex")
+const plain: Int = 7
+
+fn show(n: Int?) -> String {
+    if let found = n {
+        return `{found}`
+    }
+    "none"
+}
+
+fn main() {
+    print(show(most))
+    print(show(least))
+    print(if least == none { "none is here" } else { "a number" })
+    print(ready ?? false)
+    print(match item {
+        s: String => `text: {s}`,
+        n: Int => `number: {n}`,
+    })
+    print(ratio ?? 0.0)
+    print(speaker.speak())
+    print(plain)
+}

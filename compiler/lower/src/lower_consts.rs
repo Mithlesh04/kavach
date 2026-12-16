@@ -24,6 +24,8 @@ use std::collections::HashMap;
 #[derive(Default)]
 pub(crate) struct Consts<'a> {
     values: HashMap<DefId, &'a ast::Expr>,
+    /// Those with their type written, with the pattern it is beside.
+    written: HashMap<DefId, (&'a ast::TypeExpr, &'a ast::Pattern)>,
     made: HashMap<DefId, FuncId>,
     /// The local constants set to a list literal, with how many items it
     /// has (spec 1.12).
@@ -39,8 +41,12 @@ impl<'a> Lowerer<'a> {
     /// Notes top-level statement `s` when it is a module constant: then it
     /// isn't a statement of `main`.
     pub(crate) fn note_const(&mut self, s: &'a ast::Stmt) -> bool {
-        let (Some(id), ast::StmtKind::Let { value, .. }) =
-            (kavach_resolver::module_const(s), &s.kind)
+        let (
+            Some(id),
+            ast::StmtKind::Let {
+                value, ty, pattern, ..
+            },
+        ) = (kavach_resolver::module_const(s), &s.kind)
         else {
             return false;
         };
@@ -51,6 +57,9 @@ impl<'a> Lowerer<'a> {
             return false;
         }
         self.consts.values.insert(def, value);
+        if let Some(ty) = ty {
+            self.consts.written.insert(def, (ty, pattern));
+        }
         true
     }
 
@@ -146,16 +155,25 @@ impl<'a> Lowerer<'a> {
         self.coerce(value, ty).map(Some)
     }
 
+    /// The type of constant `def`: the one written, as `Int?` in `const
+    /// most: Int? = 42`, else its value's.
+    fn const_type(&mut self, def: DefId) -> Lowered<Type> {
+        match self.consts.written.get(&def).copied() {
+            Some((ty, pattern)) => self.declared_type(ty, pattern),
+            None => self.ty_of(self.consts.values[&def]),
+        }
+    }
+
     /// The function that works out constant `def`, made now if not yet.
     fn const_fn(&mut self, def: DefId, span: ast::Span) -> Lowered<FuncId> {
         if let Some(&f) = self.consts.made.get(&def) {
             return Ok(f);
         }
         let value = self.consts.values[&def];
-        let ty = self.ty_of(value)?;
+        let ty = self.const_type(def)?;
         let line = self.line(span);
         let saved = self.save_function(ty);
-        let lowered = self.expr(value);
+        let lowered = self.expr(value).and_then(|v| self.coerce(v, ty));
         let locals = self.locals.clone();
         self.restore_function(saved);
         let lowered = lowered?;
@@ -260,7 +278,7 @@ impl<'a> Lowerer<'a> {
                 .span
                 .unwrap_or(ast::Span { start: 0, end: 0 });
             let f = self.const_fn(d, span)?;
-            let ty = self.ty_of(self.consts.values[&d])?;
+            let ty = self.const_type(d)?;
             let line = self.line(span);
             out.push(Stmt::Expr(ir::Expr {
                 kind: K::Call(f, Vec::new()),
