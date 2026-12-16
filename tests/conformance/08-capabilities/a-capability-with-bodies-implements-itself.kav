@@ -2,7 +2,7 @@
 // Spec: 8.2, 8.8
 // expect output: [email to anna@example.com] Hello, Anna
 // expect output: 11
-// expect output: failed: EmailError.NotSent
+// expect output: failed: NotSent
 
 type EmailError = NotSent | Denied(reason: String)
 
