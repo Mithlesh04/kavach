@@ -1,0 +1,48 @@
+// Rule: The lambdas a `for` loop's stream goes through keep the values of outside variables from when they were made, also when the loop's body changes them.
+// Spec: 2.22, 3.3
+// expect output: map 2
+// expect output: map 4
+// expect output: map 6
+// expect output: 5
+// expect output: 5
+// expect output: 2
+// expect output: 5
+// expect output: 3
+// expect output: 5
+// expect output: 4
+// expect output: 5
+// expect output: 5
+// expect output: 9
+// expect output: pre1
+// expect output: pre2
+// expect output: pre3
+// expect output: pre!!!
+
+fn raised(inout n: Int) -> Int {
+    n += 1
+    n
+}
+
+fn main() {
+    let n = 2
+    const a: Stream<Int> = [1, 2, 3]
+    for x in a.map(q => q * n) {
+        n += 1
+        print("map", x)
+    }
+    print(n)
+    const b: Stream<Int> = [1, 2, 3, 4, 5]
+    let m = 1
+    for x in b.filter(q => q > m).flat_map(q => [n, q]) {
+        const _ = raised(n) + raised(m)
+        print(x)
+    }
+    print(m)
+    let before = "pre"
+    const c: Stream<Int> = [1, 2, 3]
+    for x in c.map(q => `{before}{q}`) {
+        before = before + "!"
+        print(x)
+    }
+    print(before)
+}

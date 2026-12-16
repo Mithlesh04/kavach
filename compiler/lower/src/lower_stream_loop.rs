@@ -185,6 +185,11 @@ impl<'a> Lowerer<'a> {
         }
         let n = self.new_local(item);
         let (mut cur, mut setup, mut layers) = (n, Vec::new(), Vec::new());
+        let mut copies = Copies {
+            outside: n,
+            body: &body,
+            made: Vec::new(),
+        };
         for (call, name, g) in steps.iter().rev() {
             let x = self.local_expr(cur, line);
             let out = match self.ty_of(call).map(|t| self.shapes.shape(t).cloned())? {
@@ -193,11 +198,13 @@ impl<'a> Lowerer<'a> {
             };
             match (*name, g) {
                 ("filter", Some(g)) => {
-                    layers.push(Layer::Keep(self.inline_lambda(g, vec![x], line)?));
+                    let keep = self.inline_lambda(g, vec![x], line)?;
+                    layers.push(Layer::Keep(copies.read_in(keep, &mut self.locals)));
                     continue;
                 }
                 ("map", Some(g)) => {
                     let v = self.inline_lambda(g, vec![x], line)?;
+                    let v = copies.read_in(v, &mut self.locals);
                     let l = self.new_local(out);
                     layers.push(Layer::Set(vec![Stmt::Let(l, self.coerce(v, out)?)]));
                     cur = l;
@@ -217,6 +224,7 @@ impl<'a> Lowerer<'a> {
                 ("flat_map", Some(g)) => {
                     let list_ty = self.list_type(out);
                     let v = self.inline_lambda(g, vec![x], line)?;
+                    let v = copies.read_in(v, &mut self.locals);
                     let list = self.new_local(list_ty);
                     layers.push(Layer::Set(vec![Stmt::Let(list, self.coerce(v, list_ty)?)]));
                     let (each, index) = (self.new_local(out), self.new_local(Type::I64));
@@ -226,6 +234,7 @@ impl<'a> Lowerer<'a> {
                 _ => return Err(self.unsupported(format!("`{name}` on a stream"), call.span)),
             }
         }
+        setup.extend((copies.made.iter()).map(|&(l, c)| Stmt::Let(c, self.local_expr(l, line))));
         let mut stmts = vec![Stmt::Let(var, self.local_expr(cur, line))];
         stmts.extend(body.stmts);
         let mut inner = Block { stmts, value: None };
@@ -275,6 +284,40 @@ impl<'a> Lowerer<'a> {
             setup.push(Stmt::Let(d, self.at(K::Bool(false), Type::Bool, line)));
         }
         Ok((setup, n, inner))
+    }
+}
+
+/// A lambda keeps the value each outside variable had when it was made
+/// (spec 3.3): one the loop's body changes is copied before the loop, and
+/// the steps read the copy.
+struct Copies<'b> {
+    /// The locals before this one are from outside the loop.
+    outside: Local,
+    body: &'b Block,
+    /// Each variable copied, and its copy.
+    made: Vec<(Local, Local)>,
+}
+
+impl Copies<'_> {
+    /// Lambda body `e`, reading the copies.
+    fn read_in(&mut self, e: ir::Expr, locals: &mut Vec<Type>) -> ir::Expr {
+        let mut b = Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(e)),
+        };
+        walk::locals_mut(&mut b, &mut |l| {
+            if *l >= self.outside || !walk::sets_local(self.body, *l) {
+                return;
+            }
+            let copy = (self.made.iter()).find_map(|&(from, c)| (from == *l).then_some(c));
+            *l = copy.unwrap_or_else(|| {
+                let c = locals.len() as Local;
+                locals.push(locals[*l as usize]);
+                self.made.push((*l, c));
+                c
+            });
+        });
+        *b.value.expect("the value put in")
     }
 }
 
