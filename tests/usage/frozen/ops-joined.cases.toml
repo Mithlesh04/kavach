@@ -1,0 +1,53 @@
+schema = 1
+item = "frozen"
+category = "ops"
+about = "Two collections put together follow the one the method is called on: {say}."
+spec = "2.20, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "uses", "body", "out"]
+rows = [
+  ["union-of-a-frozen-set", "a frozen set's union with a plain one fits a Frozen<Set<String>>", "freeze, set.union", '''const base = Set.of("read").freeze()
+    const both: Frozen<Set<String>> = base.union(Set.of("write"))
+    print(both)''', 'Set.of("read", "write")'],
+  ["intersection-of-a-frozen-set", "so does its intersection", "freeze, set.intersection", '''const base = Set.of("read", "write").freeze()
+    const both: Frozen<Set<String>> = base.intersection(Set.of("write"))
+    print(both)''', 'Set.of("write")'],
+  ["difference-of-a-frozen-set", "so does its difference", "freeze, set.difference", '''const base = Set.of("read", "write").freeze()
+    const rest: Frozen<Set<String>> = base.difference(Set.of("write"))
+    print(rest)''', 'Set.of("read")'],
+  ["merge-of-a-frozen-dict", "a frozen dict's merge with a plain one fits a Frozen<{String: Int}>", "freeze, dict.merge", '''const defaults = {"size": 12}.freeze()
+    const merged: Frozen<{String: Int}> = defaults.merge({"size": 14, "width": 80})
+    print(merged, defaults)''', '{"size": 14, "width": 80} {"size": 12}'],
+  ["two-frozen-sets", "two frozen sets give a frozen one", "freeze, set.union", '''const a = Set.of(1, 2).freeze()
+    const b = Set.of(2, 3).freeze()
+    const both: Frozen<Set<Int>> = a.union(b)
+    print(both)''', "Set.of(1, 2, 3)"],
+  ["a-plain-sets-union", "a plain set's union with a frozen one is plain, so it can change", "freeze, set.union, set.add", '''const base = Set.of("read").freeze()
+    let mine = Set.of("write").union(base)
+    mine.add("admin")
+    print(mine, base)''', 'Set.of("write", "read", "admin") Set.of("read")'],
+  ["a-plain-sets-intersection", "a plain set's intersection with a frozen one is plain", "freeze, set.intersection, set.add", '''const base = Set.of("read", "write").freeze()
+    let mine = Set.of("write", "admin").intersection(base)
+    mine.add("print")
+    print(mine, base)''', 'Set.of("write", "print") Set.of("read", "write")'],
+  ["a-plain-sets-difference", "a plain set's difference with a frozen one is plain", "freeze, set.difference, set.add", '''const base = Set.of("read").freeze()
+    let mine = Set.of("read", "write").difference(base)
+    mine.add("admin")
+    print(mine, base)''', 'Set.of("write", "admin") Set.of("read")'],
+  ["a-plain-dicts-merge", "a plain dict's merge with a frozen one is plain", "freeze, dict.merge, let", '''const defaults = {"size": 12}.freeze()
+    let mine = {"width": 80}.merge(defaults)
+    mine["size"] = 14
+    print(mine, defaults)''', '{"width": 80, "size": 14} {"size": 12}'],
+  ["a-copy-of-a-frozen-union", "unfreeze() gives a copy of a frozen union that can change", "freeze, unfreeze, set.union, set.add", '''const both = Set.of("read").freeze().union(Set.of("write"))
+    let mine = both.unfreeze()
+    mine.add("admin")
+    print(mine, both)''', 'Set.of("read", "write", "admin") Set.of("read", "write")'],
+]

@@ -1,0 +1,30 @@
+// Item: std.table.Table.fold
+// Category: recipes
+// About: fold reads a bank statement from CSV text row by row, and keeps the balance now and the lowest one so far.
+// Spec: 14.34, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.parse_csv, record, with, float.min, try
+// expect output: now 135.0, lowest -20.0
+
+use std.table
+
+type Entry {
+    day: Int
+    amount: Float
+}
+
+type Balance {
+    now: Float = 0.0
+    lowest: Float = 0.0
+}
+
+fn main() ! CsvError {
+    const entries = try table.parse_csv<Entry>(`day,amount\n1,50.0\n2,-70.0\n3,200.0\n4,-45.0\n`)
+    const end = entries.fold(Balance(), (so_far, entry) => {
+        const now = so_far.now + entry.amount
+        so_far with { now: now, lowest: so_far.lowest.min(now) }
+    })
+    print(`now {end.now}, lowest {end.lowest}`)
+}

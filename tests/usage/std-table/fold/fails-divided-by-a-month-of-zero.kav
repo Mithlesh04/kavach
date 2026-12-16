@@ -1,0 +1,25 @@
+// Item: std.table.Table.fold
+// Category: fails
+// About: A panic in fold's function ends the program: the second row's month is 0, and a whole number can't be divided by it.
+// Spec: 14.34, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.of, operator.arithmetic
+// expect panic: division by zero
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 0, amount: 80.0),
+    ])
+    print(sales.fold(100, (left, sale) => left / sale.month))
+}

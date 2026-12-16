@@ -1,0 +1,47 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "mix"
+about = "fold over a table's rows, with {say}."
+spec = "14.34, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+{top}fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["the-same-as-its-rows", "the same result as fold over the list of its rows", "1.8", "std.table.Table.rows, list.fold, operator.compare", "", '''const of_table = sales.fold(0.0, (sum, sale) => sum + sale.amount)
+    const of_rows = sales.rows().fold(0.0, (sum, sale) => sum + sale.amount)
+    print(of_table, of_table == of_rows)''', "300.0 true"],
+  ["groups-of-a-table", "one fold for each table that group_by gives", "4.4", "std.table.Table.group_by, for", "", '''for (region, rows) in sales.group_by(sale => sale.region) {
+        print(region, rows.fold(0.0, (sum, sale) => sum + sale.amount))
+    }''', "north 220.0\nsouth 80.0"],
+  ["an-error-that-ends-it", "a function that can fail, whose first error ends it", "5.2, 5.3", "catch, fail, function-values", '''type SaleError = TooSmall(region: String)
+
+fn add(sum: Float, sale: Sale) -> Float ! SaleError {
+    print(`adding {sale.amount}`)
+    if sale.amount < 100.0 {
+        fail SaleError.TooSmall(region: sale.region)
+    }
+    sum + sale.amount
+}
+
+''', '''print(sales.fold(0.0, add) catch -1.0)''', "adding 120.0\nadding 80.0\n-1.0"],
+]

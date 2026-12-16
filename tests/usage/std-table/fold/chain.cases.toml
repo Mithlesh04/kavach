@@ -1,0 +1,34 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "chain"
+about = "fold stands in a chain: {say}."
+spec = "14.34, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+{top}fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["after-filter", "after filter, it goes through the rows that passed", "1.11", "std.table.Table.filter", "", '''print(sales.filter(sale => sale.region == "north").fold(0.0, (sum, sale) => sum + sale.amount))''', "220.0"],
+  ["after-sort-by", "after sort_by, it goes through the rows in the new order", "1.11", "std.table.Table.sort_by, template", "", '''print(sales.sort_by(sale => sale.amount).fold("", (all, sale) => `{all} {sale.amount}`).trim())''', "80.0 100.0 120.0"],
+  ["after-a-slice", "after a slice, it goes through the rows of the slice", "2.2", "std.table.Table.slice", "", "print(sales[1:].fold(0.0, (sum, sale) => sum + sale.amount))", "180.0"],
+  ["then-a-number-method", "its result's own method is called next", "1.11", "float.text", "", "print(sales.fold(0.0, (sum, sale) => sum + sale.amount).text(places: 2))", "300.00"],
+]

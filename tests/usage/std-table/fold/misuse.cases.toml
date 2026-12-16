@@ -1,0 +1,50 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "misuse"
+about = "fold on a table is refused when {why}."
+spec = "14.34, 14.2, 13.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 0, amount: 80.0),
+    ])
+    print({wrong})      // error: {code}
+}
+'''
+fix = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 0, amount: 80.0),
+    ])
+    print({right})
+}
+'''
+expect_compile_error = true
+columns = ["case", "why", "spec", "uses", "wrong", "code", "right"]
+rows = [
+  ["a-whole-start-for-floats", "its start is a whole number and the column holds floats", "2.1", "lambda", "sales.fold(0, (sum, sale) => sum + sale.amount)", "type-mismatch", "sales.fold(0.0, (sum, sale) => sum + sale.amount)"],
+  ["a-column-it-lacks", "its function reads a column the rows don't have", "2.4", "lambda", "sales.fold(0.0, (sum, sale) => sum + sale.price)", "no-field", "sales.fold(0.0, (sum, sale) => sum + sale.amount)"],
+  ["reduce", "it is written `reduce`, another language's name", "14.2", "lambda", "sales.reduce((sum, sale) => sum + sale.amount)", "not-kavach", "sales.fold(0.0, (sum, sale) => sum + sale.amount)"],
+  ["a-row-added-to-a-number", "its function adds the whole row in place of one of its columns", "1.8", "lambda", "sales.fold(0.0, (sum, sale) => sum + sale)", "type-mismatch", "sales.fold(0.0, (sum, sale) => sum + sale.amount)"],
+]

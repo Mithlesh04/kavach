@@ -21,8 +21,11 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | overflow of `Int8` and `UInt8` and a division by zero in `T: Number` code |
 | [forms-floating-bound](forms-floating-bound.kav) | forms | positive | `T: Floating` calls `math.sqrt` on a `Float32` and gives a `Float32` |
 | [forms-method-bound-with-where](forms-method-bound-with-where.kav) | forms | positive | a method with `where T: Floating` beside one every number type has |
+| [forms-text-of-a-number.cases.toml](forms-text-of-a-number.cases.toml) | forms | positive, 6 rows | `x.text(places:, thousands:)` on a `T: Number`: Int, Int8, UInt64, Float, Float32, Decimal |
+| [mix-text-in-a-price-list](mix-text-in-a-price-list.kav) | mix | positive | one generic function lines up Decimal prices and Int counts |
 | [inputs-number-parameter-from-a-literal](inputs-number-parameter-from-a-literal.kav) | inputs | positive | `n` of `dot<n: Int>` from a list literal's length |
 | [misuse-whole-literals-for-a-floating-method](misuse-whole-literals-for-a-floating-method.kav) | misuse | negative | `Pair(a: 1, b: 2).mean()`: a whole literal given for a type parameter is an Int |
+| [misuse-text-without-the-number-bound.cases.toml](misuse-text-without-the-number-bound.cases.toml) | misuse | negative, 2 rows | `text` on a `T` with no bound, or only `Comparable` |
 | [layout.matrix.toml](layout.matrix.toml) | layout | positive; matrix, pairwise | 1, 2 and 4 type parameters × every type × 9 layouts: breaks after `,` and comments in the declaration's `<…>`; breaks before `<`, after `<`, before `>` and comments in a call inside `print( … )` |
 | [layout-call-breaks-refused.cases.toml](layout-call-breaks-refused.cases.toml) | layout | negative, 2 rows | a generic call at the start of a statement broken after `<` or before `>` |
 

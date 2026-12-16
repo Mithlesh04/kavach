@@ -1,0 +1,37 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "edges"
+about = "fold over a table {say}."
+spec = "14.34, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+{top}fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["no-rows", "with no rows gives its start and never calls the function", "4.1", "std.table.Table.filter", "", '''print(sales.filter(sale => sale.month > 5).fold(7, (n, sale) => {
+        print("called")
+        n + sale.month
+    }))''', "7"],
+  ["one-row", "with one row calls the function once", "2.2", "std.table.Table.slice", "", "print(sales[:1].fold(10, (n, sale) => n * 10 + sale.month))", "101"],
+  ["its-order", "goes from the first row to the last", "1.8", "fold", "", "print(sales.fold(0, (digits, sale) => digits * 10 + sale.month))", "112"],
+  ["the-table-stays", "leaves the table as it was", "6.1", "std.table.Table.len", "", "print(sales.fold(0, (n, sale) => n + sale.month), sales.len(), sales[0].amount)", "4 3 120.0"],
+]

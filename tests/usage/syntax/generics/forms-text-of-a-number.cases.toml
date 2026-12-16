@@ -1,0 +1,28 @@
+schema = 1
+item = "generics"
+category = "forms"
+about = "A `T: Number` has `text`, which writes {say} as that number type does."
+spec = "2.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn shown<T: Number>(x: T) -> String {
+    x.text({options})
+}
+
+fn main() {
+    const amount: {type} = {value}
+    print(shown(amount))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "uses", "options", "type", "value", "out"]
+rows = [
+  ["an-int",            "an Int with both options",               "int.text",     'places: 2, thousands: ","', "Int",     "1234",                 "1,234.00"],
+  ["the-smallest-int8", "the smallest Int8",                      "int.text",     "places: 1",                 "Int8",    "-128",                 "-128.0"],
+  ["the-largest-uint64", "the largest UInt64",                    "int.text",     'thousands: ","',            "UInt64",  "18446744073709551615", "18,446,744,073,709,551,615"],
+  ["a-float",           "a Float with both options",              "float.text",   'places: 2, thousands: ","', "Float",   "1234.5",               "1,234.50"],
+  ["a-float32",         "a Float32 with a zero added",            "float.text",   "places: 2",                 "Float32", "2.5",                  "2.50"],
+  ["a-decimal",         "a Decimal with zeros added",             "decimal.text", "places: 3",                 "Decimal", "19.5",                 "19.500"],
+]

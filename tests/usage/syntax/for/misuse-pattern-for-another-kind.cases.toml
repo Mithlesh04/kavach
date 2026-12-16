@@ -1,0 +1,52 @@
+schema = 1
+item = "for"
+category = "misuse"
+about = "A for whose pattern takes apart another kind of value than the items are is refused: {say}."
+spec = "4.4, 1.12, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring, {uses}"
+template = '''
+{top}fn main() {
+    {wrong}
+}
+'''
+fix = '''
+{top}fn main() {
+    {right}
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "uses", "top", "wrong", "right"]
+rows = [
+  ["a-list-pattern-on-numbers", "a list pattern on numbers", "list", "", '''for [a] in [1, 2] {      // error: type-mismatch
+        print(a)
+    }''', '''for a in [1, 2] {
+        print(a)
+    }'''],
+  ["a-tuple-pattern-on-numbers", "a tuple pattern on numbers, where the place of each was meant", "tuple, list.enumerate", "", '''for (i, n) in [4, 5] {      // error: type-mismatch
+        print(i, n)
+    }''', '''for (i, n) in [4, 5].enumerate() {
+        print(i, n)
+    }'''],
+  ["a-list-pattern-on-tuples", "a list pattern on tuples", "tuple", "", '''for [name, age] in [("Anna", 31), ("Liam", 28)] {      // error: type-mismatch
+        print(name, age)
+    }''', '''for (name, age) in [("Anna", 31), ("Liam", 28)] {
+        print(name, age)
+    }'''],
+  ["a-tuple-pattern-on-lists", "a tuple pattern on lists", "list", "", '''for (a, b) in [[1, 2], [3, 4]] {      // error: type-mismatch
+        print(a, b)
+    }''', '''for [a = 0, b = 0] in [[1, 2], [3, 4]] {
+        print(a, b)
+    }'''],
+  ["a-list-pattern-on-records", "a list pattern on records", "record", '''type City {
+    name: String
+    people: Int
+}
+
+''', '''for [name, people] in [City(name: "Lisbon", people: 545_000)] {      // error: type-mismatch
+        print(name, people)
+    }''', '''for {name, people} in [City(name: "Lisbon", people: 545_000)] {
+        print(name, people)
+    }'''],
+]

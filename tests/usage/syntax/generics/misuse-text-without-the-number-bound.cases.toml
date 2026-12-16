@@ -1,0 +1,32 @@
+schema = 1
+item = "generics"
+category = "misuse"
+about = "`text` belongs to numbers, so on a `T` {say} it is refused: ask for `T: Number`."
+spec = "2.9, 14.2, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "int.text"
+template = '''
+fn shown<{bound}>(x: T) -> String {
+    x.text(places: 2)      // error: no-method
+}
+
+fn main() {
+    print(shown(4))
+}
+'''
+fix = '''
+fn shown<T: Number>(x: T) -> String {
+    x.text(places: 2)
+}
+
+fn main() {
+    print(shown(4))
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "bound"]
+rows = [
+  ["no-bound",         "with no bound",             "T"],
+  ["comparable-bound", "that is only `Comparable`", "T: Comparable"],
+]

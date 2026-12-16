@@ -27,6 +27,7 @@ Usage cases for `std.table`: tables of records kept as columns, with the methods
 | [pivot](pivot/README.md) | `std.table.Table.pivot` | cells by two keys |
 | [print](print/README.md) | `std.table.Table.print` | a table printed as a grid |
 | [describe](describe/README.md) | `std.table.Table.describe` | a summary of each number column |
+| [fold](fold/README.md) | `std.table.Table.fold` | one value from all the rows |
 
 
 ## Tables across the items

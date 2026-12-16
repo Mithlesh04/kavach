@@ -1,0 +1,39 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "forms"
+about = "fold on a table takes its function as {say}."
+spec = "14.34, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+{top}fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-short-lambda", "a lambda of one expression", "3.2", "lambda", "", "print(sales.fold(0, (months, sale) => months + sale.month))", "4"],
+  ["a-lambda-with-a-block", "a lambda with a block", "3.2", "lambda, if", "", '''print(sales.fold(0.0, (most, sale) => {
+        if sale.amount > most { sale.amount } else { most }
+    }))''', "120.0"],
+  ["a-named-function", "a function given by its name", "3.4", "fn", '''fn longer(so_far: String, sale: Sale) -> String {
+    if sale.region.len() > so_far.len() { sale.region } else { so_far }
+}
+
+''', '''print(sales.fold("", longer))''', "north"],
+]

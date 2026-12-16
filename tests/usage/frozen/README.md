@@ -10,7 +10,9 @@
 | [convert.cases.toml](convert.cases.toml) | convert | 6 rows | To text, a template, a plain copy, sorted and mapped lists, a tuple |
 | [convert-json.cases.toml](convert-json.cases.toml) | convert | 5 rows | To JSON as its value |
 | [ops.cases.toml](ops.cases.toml) | ops | 9 rows | Reading: `==`, order, length, items, slices, methods |
+| [ops-joined.cases.toml](ops-joined.cases.toml) | ops | 10 rows | `union`, `intersection`, `difference` and `merge`: frozen or plain as the one they are called on |
 | [ops-past.cases.toml](ops-past.cases.toml) | ops | 6 rows | Changes refused on lists and dicts |
+| [ops-joined-past.cases.toml](ops-joined-past.cases.toml) | ops | 4 rows | A change refused on what a frozen set or dict gives when joined with a plain one |
 | [freeze/](freeze/README.md) | item | 11 cases | `freeze`: make a frozen value |
 | [unfreeze/](unfreeze/README.md) | item | 11 cases | `unfreeze`: a copy that can change |
 

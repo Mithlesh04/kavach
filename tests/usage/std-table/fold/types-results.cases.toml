@@ -1,0 +1,42 @@
+schema = 1
+item = "std.table.Table.fold"
+category = "types"
+about = "fold over a table gives {say}, a type of its own."
+spec = "14.34, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+{top}fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "say", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["an-int", "an Int, the rows of one month counted", "4.1", "if", "", "print(sales.fold(0, (n, sale) => if sale.month == 1 { n + 1 } else { n }))", "2"],
+  ["a-string", "text, the regions in the order of the rows", "1.7", "template", "", '''print(sales.fold("", (all, sale) => `{all}{sale.region};`))''', "north;south;north;"],
+  ["a-bool", "a Bool, whether every sale is above 50", "1.8", "operator.logic", "", "print(sales.fold(true, (all, sale) => all and sale.amount > 50.0))", "true"],
+  ["a-tuple", "a tuple, the first and the last month", "2.3", "tuple, int.min, int.max", "", "print(sales.fold((12, 1), (ends, sale) => (ends.0.min(sale.month), ends.1.max(sale.month))))", "(1, 2)"],
+  ["a-list", "a list, the total after each row", "2.2", "list.last", "", '''const none_yet: [Float] = []
+    print(sales.fold(none_yet, (sums, sale) => sums + [(sums.last() ?? 0.0) + sale.amount]))''', "[120.0, 200.0, 300.0]"],
+  ["a-record", "a record of two totals, changed with `with`", "2.4", "record, with", '''type Totals {
+    rows: Int = 0
+    amount: Float = 0.0
+}
+
+''', "print(sales.fold(Totals(), (t, sale) => t with { rows: t.rows + 1, amount: t.amount + sale.amount }))", "Totals(rows: 3, amount: 300.0)"],
+]

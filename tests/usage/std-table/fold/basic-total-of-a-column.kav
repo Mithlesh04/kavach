@@ -1,0 +1,21 @@
+// Item: std.table.Table.fold
+// Category: basic
+// About: fold goes through a table's rows in order and adds up one column, starting from 0.0.
+// Spec: 14.34, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.of
+// expect output: 5.5
+
+use std.table
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([Sale(region: "north", amount: 2.0), Sale(region: "south", amount: 3.5)])
+    print(sales.fold(0.0, (total, sale) => total + sale.amount))
+}

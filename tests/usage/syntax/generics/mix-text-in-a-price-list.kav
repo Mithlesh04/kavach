@@ -1,0 +1,27 @@
+// Item: generics
+// Category: mix
+// About: One generic function lines up amounts of any number type, with `text` on its `T: Number` inside a template.
+// Spec: 2.9, 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.text, decimal.text, template, for, tuple
+// expect output: soda: 1,250.00
+// expect output: muffin: 980.00
+// expect output: cups: 3.00
+// expect output: pens: 1,200.00
+
+fn line<T: Number>(name: String, amount: T) -> String {
+    `{name}: {amount.text(places: 2, thousands: ",")}`
+}
+
+fn main() {
+    const sales: [(String, Decimal)] = [("soda", 1250), ("muffin", 980)]
+    const stock = [("cups", 3), ("pens", 1200)]
+    for (name, amount) in sales {
+        print(line(name, amount))
+    }
+    for (name, count) in stock {
+        print(line(name, count))
+    }
+}

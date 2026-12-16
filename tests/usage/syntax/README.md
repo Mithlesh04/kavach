@@ -16,7 +16,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `break` | [break/](break/README.md) | 38 | `break` leaves the innermost loop; `break name` leaves the loop with that label. |
 | `can` | [can/](can/README.md) | 14 | `can` lists what an agent's handlers may touch: built-in capabilities and declared ones, whole (`Payments`) or per method… |
 | `capability` | [capability/](capability/README.md) | 131 + 1 matrix | `capability Name { fn method(…) -> T ! E }` names an outside system the code depends on. |
-| `catch` | [catch/](catch/README.md) | 71 + 3 matrices | `call catch value` or `call catch e => handler` handles the call's own error here: it gives a value, or leaves with `return`, `break` or… |
+| `catch` | [catch/](catch/README.md) | 97 + 4 matrices | `call catch value` or `call catch e => handler` handles the call's own error here: it gives a value, or leaves with `return`, `break` or… |
 | `comments` | [comments/](comments/README.md) | 29 | Comments: `// a line`, `/* a block */` (block comments nest and may sit between any two tokens), and `/// a doc comment` for the… |
 | `const` | [const/](const/README.md) | 72 + 1 matrix | `const` names a value that never changes: `const limit = 10`. |
 | `context` | [context/](context/README.md) | 37 | `try call context "text"` puts a short explanation in front of the message of an error that `try` passes on. |
@@ -36,9 +36,9 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `extern c` | [extern-c/](extern-c/README.md) | 38 | `extern c "library" { fn name(…) -> T }` declares functions of a C library by their C names, with C's types written as Kavach types. |
 | `fail` | [fail/](fail/README.md) | 72 + 1 matrix | `fail value` leaves the function at once and gives `value` to the caller as its error. |
 | `fn` | [fn/](fn/README.md) | 31 + 8 matrices | `fn name(parameters) -> Result { body }` declares a function. |
-| `for` | [for/](for/README.md) | 130 + 3 matrices | `for name in values { … }` runs once per item of a list, range, dict or other sequence. |
+| `for` | [for/](for/README.md) | 135 + 3 matrices | `for name in values { … }` runs once per item of a list, range, dict or other sequence. |
 | `function-values` | [function-values/](function-values/README.md) | 56 + 1 matrix | Functions are values: a named function or a lambda can be kept in a variable, a field, a list or a dict, passed and returned. |
-| `generics` | [generics/](generics/README.md) | 58 + 2 matrices | `fn first<T>(items: [T]) -> T?` is a generic function: `T` stands for any type, worked out from the arguments and from where the result… |
+| `generics` | [generics/](generics/README.md) | 67 + 2 matrices | `fn first<T>(items: [T]) -> T?` is a generic function: `T` stands for any type, worked out from the arguments and from where the result… |
 | `hooks` | [hooks/](hooks/README.md) | 61 + 1 matrix | `hook fn use_label(name: String) -> String` marks a hook: a function that keeps something for the place it is called from. |
 | `if` | [if/](if/README.md) | 71 + 2 matrices | `if cond { … } else { … }` runs one block by a `Bool` condition, with no truthiness. |
 | `if let` | [if-let/](if-let/README.md) | 54 + 1 matrix | `if let name = optional { … } else { … }` runs the block with the value when the optional holds one. |
@@ -54,7 +54,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `module` | [module/](module/README.md) | 24 | One file is one module: `src/orders.kav` is `orders`, and `src/billing/invoice.kav` is `billing.invoice`. |
 | `module-constant` | [module-constant/](module-constant/README.md) | 51 + 1 matrix | A `const` at the top level of a file is a module constant: every function in the file reads it. |
 | `named-arguments` | [named-arguments/](named-arguments/README.md) | 44 + 3 matrices | Any parameter can be passed by name, after the positional arguments. |
-| `names` | [names/](names/README.md) | 77 + 1 matrix | Names are letters of any script, digits and `_`, not starting with a digit: `snake_case` for values and functions, `PascalCase` for types. |
+| `names` | [names/](names/README.md) | 91 + 1 matrix | Names are letters of any script, digits and `_`, not starting with a digit: `snake_case` for values and functions, `PascalCase` for types. |
 | `never-runs` | [never-runs/](never-runs/README.md) | 36 + 1 matrix | Code that can never run gets a warning, with what to change: a `match` arm after one that matches everything or with an earlier arm's… |
 | `on` | [on/](on/README.md) | 36 + 4 matrices | `on` before a `for` says where its rounds run: `on cores` (all the program's cores), `on cores(n)` (at most `n`), `on threads(n)`… |
 | `package` | [package/](package/README.md) | 29 + 1 matrix | A project uses another Kavach package, a library (`src/lib.kav`), by naming it in `[dependencies]`. |
