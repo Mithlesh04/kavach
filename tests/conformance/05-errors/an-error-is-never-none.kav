@@ -1,0 +1,48 @@
+// Rule: An error is always a value: an optional error type, `fail none` and `fail` of a value that may be `none` are compile errors, through a type parameter too.
+// Spec: 5.1
+// expect compile error
+
+type Problem = Missing(name: String) | Bad
+
+fn optional_type(n: Int) -> Int ! Int? {    // error: an error type can't be optional, and `Int?` is
+    fail n
+}
+
+fn optional_union(n: Int) -> Int ! Problem | String | none {    // error: an error type can't be optional
+    fail Problem.Bad
+}
+
+fn run(f: fn(Int) -> Int ! Problem?) -> Int {    // error: an error type can't be optional, and `Problem?` is
+    f(1) catch 0
+}
+
+fn fails_none() -> Int ! Error {
+    fail none    // error: `none` isn't an error
+}
+
+fn fails_maybe(found: Problem?) -> Int ! Error {
+    fail found    // error: `fail` needs an error, and this is `Problem?`
+}
+
+fn fails_given<T>(value: T) -> Int ! Error {
+    fail value
+}
+
+fn given_on<T>(value: T) -> Int ! Error {
+    try fails_given(value)
+}
+
+fn fails_own<E>(value: E) -> Int ! E {
+    fail value
+}
+
+fn main() {
+    const maybe: Int? = none
+    print(fails_given(maybe) catch 1)    // error: `fails_given` fails with its `T`, and here that is `Int?`
+    print(given_on(maybe) catch 1)       // error: `given_on` fails with its `T`, and here that is `Int?`
+    print(fails_own(maybe) catch 1)      // error: `fails_own` fails with its `E`, and here that is `Int?`
+    print(fails_given(2) catch 1, fails_own("a") catch 1)
+    if let n = maybe {
+        print(fails_given(n) catch 1)
+    }
+}

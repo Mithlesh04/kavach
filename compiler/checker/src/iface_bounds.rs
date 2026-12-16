@@ -74,6 +74,8 @@ impl Checker<'_> {
         }
         // `==` on a `T` asks, as a bound does, that no function is inside.
         self.check_compared_params();
+        // Nor does a `T` that a function fails with hold a `none`.
+        self.optional_error_args();
     }
 
     /// The bounds of each generic type written with its arguments so far:

@@ -70,6 +70,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/dict_patterns.rs` | Dict patterns written with braces, `{host: h}`: a record pattern on a dict, made the dict pattern it means (spec 1.12) |
 | `src/tuple_assign.rs` | Tuple assignment, `(a, b) = (b, a)` (spec 1.14): each place checked as `=` checks it alone |
 | `src/collection_literals.rs` | List, dict, tuple and anonymous record literals: each part checked with `fits` where the literal's type is expected (spec 2.2, 2.3, 2.14) |
+| `src/errors_present.rs` | An error is always a value (spec 5.1): no error type is optional, and `fail` takes no value that may be `none`, also through a type parameter |
 | `src/failures.rs` | `try`, `fail`, `return`, error compatibility, `unsafe` |
 | `src/calls.rs` | Calls and static calls |
 | `src/call_args.rs` | A call's arguments matched to its parameters (spec 3.2): in order, by name, each checked against its type |

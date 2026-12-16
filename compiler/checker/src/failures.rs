@@ -64,7 +64,8 @@ impl Checker<'_> {
             Some((_, Some(err))) => {
                 self.lambda_failed = true;
                 if matches!(err, Ty::Builtin("Error", _)) {
-                    self.value(x, None);
+                    let t = self.value(x, None);
+                    self.fails_with(x, &t);
                 } else {
                     self.check_expect(x, &err);
                     let own = self.inf.resolve(&err);
@@ -295,6 +296,9 @@ pub(crate) struct Catching {
     pub(crate) open: Vec<OpenCatch>,
     /// Every failing operand a `catch` handles (`Checked::caught_operands`).
     pub(crate) operands: HashSet<(u32, u32)>,
+    /// The type parameters a `fail` was given a value of
+    /// (`errors_present.rs`).
+    pub(crate) params: HashSet<kavach_resolver::DefId>,
 }
 
 impl Catching {

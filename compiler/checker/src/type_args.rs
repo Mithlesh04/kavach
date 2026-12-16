@@ -154,7 +154,7 @@ impl Checker<'_> {
     /// with: `! E` of it, or of a function it takes. Given functions that
     /// can't fail, nothing says what `E` is, and the call can't fail
     /// (spec 3.4).
-    fn is_error_param(&self, callee: DefId, g: DefId) -> bool {
+    pub(crate) fn is_error_param(&self, callee: DefId, g: DefId) -> bool {
         let sig = (self.fns.get(&callee).into_iter())
             .chain(self.methods.values().flat_map(|m| m.values()))
             .chain(self.ext_methods.values().flat_map(|m| m.values()))

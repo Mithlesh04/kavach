@@ -143,6 +143,7 @@ kavach check --format json
 | Items or a key with no order, where one is asked for | `operators` | `max_by(p => p)` on records, `<` on optionals (1.8, 14.2) |
 | `x % 2 == 1` on a signed number (a warning) | `operators` | `if n % 2 == 1` (1.8) |
 | `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
+| An optional error type; `fail` given `none`, or a value that may be it | `can-fail` | `fn f() -> Int ! Int?`, `fail none` (5.1) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
 | A number literal outside its type's range, or with more digits than its type holds | `type-mismatch` | `const n: Int8 = 300` (2.1) |

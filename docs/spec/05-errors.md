@@ -24,6 +24,14 @@ fn parse_age(text: String) -> Int ! AgeError {
 - `fail value` returns an error from the function.
 - A function with no return value writes only `! E`: `fn save(user: User) ! DbError`.
 - `E` may be a type parameter: `fn route<P, R, E>(input: P, handler: fn(P) -> R ! E) -> R ! E` (3.4).
+- **An error is always a value** (for a maintainer's review). `none` says that nothing failed, so an error type can't be optional (`! Int?`), and `fail` takes no `none` and no value that may be one, also where a type parameter would bring it in. Each is a compile error (`can-fail`) that says what to write:
+
+  ```kavach
+  fn check(problem: String?) ! Error {
+      if let p = problem { fail p }    // fails only where there is one
+      fail problem                     // error: `problem` may be `none`
+  }
+  ```
 - Error types are ordinary types, so `fail` in a `! Error` function takes a value of any type (5.5). In any other, a value that isn't of its error type is a `type-mismatch`. An error's message is the text `print` shows for it (1.11), its name and fields: `AgeError.TooLarge(value: 200)` ending `main` prints `error: TooLarge(value: 200)`.
 
 ## 5.2 try: pass the error on

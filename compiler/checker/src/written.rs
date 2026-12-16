@@ -131,7 +131,7 @@ impl Checker<'_> {
             } => {
                 let r = ret.as_ref().map_or(Ty::Unit, |r| self.lower(r, self_ty));
                 let r = match errors {
-                    Some(e) => Ty::Result(Box::new(r), Box::new(self.lower(e, self_ty))),
+                    Some(e) => Ty::Result(Box::new(r), Box::new(self.error_type(e, self_ty))),
                     None => r,
                 };
                 let limit = uses.as_ref().map(|paths| {
