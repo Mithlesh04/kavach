@@ -89,8 +89,9 @@ fn wide_results_of_a_list_in_gpu_memory_come_in_passes() {
         slice::ITEM_AT
     );
     let mut out = vec![0u8; 8 * n];
-    let gpu = devices::compute_gpu().expect("a GPU");
-    map::resident_passes(gpu, &pair, &list, &[7], &mut out, 300).unwrap();
+    // On the GPU that holds the list: with more than one, the next piece
+    // of work may go to another.
+    map::resident_passes(list.gpu, &pair, &list, &[7], &mut out, 300).unwrap();
     let word = |j: usize| u32::from_le_bytes(out[4 * j..4 * j + 4].try_into().unwrap());
     let wrong = (0..n).find(|&i| word(2 * i) != i as u32 || word(2 * i + 1) != i as u32 + 7);
     assert_eq!(wrong, None);
