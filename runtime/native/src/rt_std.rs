@@ -48,12 +48,21 @@ fn str_type() -> Type {
 /// Leaves the error of a failed file operation for `kv_take_error`: an
 /// `FsError` from `std.fs` (spec 14.3).
 pub fn fail(_what: &str, path: &str, e: std::io::Error) -> i64 {
+    let path = kavach_runtime_core::fs_error::error_path(path, &e);
+    fs_error(
+        kavach_runtime_core::files::error_variant(path, &e),
+        path,
+        &e,
+    )
+}
+
+/// 0 with the `FsError` of `variant` at `path` set; `Failed` says why.
+pub(crate) fn fs_error(variant: &str, path: &str, e: &std::io::Error) -> i64 {
     let Some(ty) = crate::shapes::find_union("FsError", "NotFound") else {
         return 0;
     };
     let text = |s: &str| crate::shapes::new_text(s, str_type()) as u64;
-    let path = kavach_runtime_core::fs_error::error_path(path, &e);
-    let error = match kavach_runtime_core::files::error_variant(path, &e) {
+    let error = match variant {
         "Failed" => crate::rt_json::new_variant(ty, "Failed", &[text(path), text(&e.to_string())]),
         variant => crate::rt_json::new_variant(ty, variant, &[text(path)]),
     };

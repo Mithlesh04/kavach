@@ -198,10 +198,11 @@ impl Reader {
 
 pub type Shared = Arc<Mutex<Reader>>;
 
-/// 0 with `Denied(path)` set: `path` is outside this task's folders.
+/// 0 with `Denied(path)` set: `path` is outside this task's folders
+/// (spec 8.1), whatever is there.
 pub fn denied(path: &str) -> i64 {
     let e = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
-    crate::rt_std::fail("open", path, e)
+    crate::rt_std::fs_error("Denied", path, &e)
 }
 
 /// `fs.lines(path)` (`size` 0) and `fs.chunks(path, size)`: a reader of

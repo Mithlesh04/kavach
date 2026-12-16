@@ -1,0 +1,34 @@
+// Rule: inside `uses Fs("folder")`, a call that names a folder outside it fails with `Denied`, as one that names a file does, and changes nothing.
+// Spec: 8.1, 14.3
+// expect output: Denied(path: "kavach-scope-folders/photos")
+// expect output: 0 files: Denied(path: "kavach-scope-folders/photos")
+// expect output: Denied(path: "kavach-scope-folders/photos")
+// expect output: true
+
+use std.fs
+
+fn wipe(path: String) ! FsError uses Fs("./kavach-scope-folders/tmp") {
+    try fs.remove_all(path)
+}
+
+fn files(path: String) -> [String] ! FsError uses Fs("./kavach-scope-folders/tmp") {
+    try fs.list(path)
+}
+
+fn read(path: String) -> String ! FsError uses Fs("./kavach-scope-folders/tmp") {
+    try fs.read_text(path)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const photos = "kavach-scope-folders/photos"
+    try fs.create_dir("kavach-scope-folders/tmp")
+    try fs.create_dir(photos)
+    wipe(photos) catch e => print(e)
+    const found = files(photos) catch e => {
+        print(`0 files: {e}`)
+        []
+    }
+    print(read(photos) catch e => `{e}`)
+    print(fs.exists(photos) and found.is_empty())
+    try fs.remove_all("kavach-scope-folders")
+}
