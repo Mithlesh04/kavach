@@ -12,6 +12,7 @@ use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
+use std::collections::HashMap;
 
 impl Checker<'_> {
     /// Notes that type parameter `def` has a number bound, if `g` has one.
@@ -243,9 +244,14 @@ impl Checker<'_> {
     /// `Decimal<digits: …, places: …>` must fit it as written. A whole one
     /// that became a float other than by `whole_as_float` is an error.
     pub(crate) fn check_float32_literals(&mut self) {
+        let mut types = HashMap::new();
+        for (start, ty) in &self.literals {
+            types.entry(*start).or_insert_with(|| ty.clone());
+        }
         for (span, text) in std::mem::take(&mut self.float_texts) {
-            let ty = self.literals.iter().find(|(s, _)| *s == span.start);
-            let Some((_, ty)) = ty else { continue };
+            let Some(ty) = types.get(&span.start) else {
+                continue;
+            };
             let ty = self.inf.resolve(ty);
             if let Ty::Prim(Prim::Places(d, p)) = ty {
                 self.check_places_literal(span, &text, d, p);

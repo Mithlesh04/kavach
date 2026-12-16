@@ -28,12 +28,13 @@ impl Lexer<'_> {
         if (self.delims.iter()).any(|(d, _)| matches!(d, crate::lexer::Delim::Interp(_))) {
             return false;
         }
-        let line = self.rest_of_line();
-        let Some(end) = closing(&line[1..], '"') else {
+        // The line is read whole only for a text that holds a `\"`: a long
+        // list's texts are often all on one line.
+        let Some(end) = closing(&self.rest()[1..], '"') else {
             return false;
         };
-        let inside = line[1..=end].to_string();
-        if !inside.contains("\\\"") || !broken(line) {
+        let inside = self.rest()[1..=end].to_string();
+        if !inside.contains("\\\"") || !broken(self.rest_of_line()) {
             return false;
         }
         let message = format!(
@@ -47,11 +48,10 @@ impl Lexer<'_> {
     /// At a `'`: whether text is written in single quotes, which is refused
     /// here; they hold one character.
     pub(crate) fn single_quoted_text(&mut self) -> bool {
-        let line = self.rest_of_line();
-        let Some(end) = closing(&line[1..], '\'') else {
+        let Some(end) = closing(&self.rest()[1..], '\'') else {
             return false;
         };
-        let inside = line[1..=end].to_string();
+        let inside = self.rest()[1..=end].to_string();
         let escape = inside.starts_with('\\');
         let one = match escape {
             true => inside.chars().count() == 2 || inside.starts_with("\\u"),
@@ -95,14 +95,17 @@ impl Lexer<'_> {
 }
 
 /// Where the `quote` that closes a literal is in `rest`, what follows its
-/// opening one: the first with no backslash before it.
+/// opening one: the first on its line with no backslash before it.
 fn closing(rest: &str, quote: char) -> Option<usize> {
     let mut chars = rest.char_indices();
     while let Some((i, c)) = chars.next() {
         match c {
             '\\' => {
-                chars.next();
+                if chars.next().is_some_and(|(_, c)| c == '\n') {
+                    return None;
+                }
             }
+            '\n' => return None,
             c if c == quote => return Some(i),
             _ => {}
         }
