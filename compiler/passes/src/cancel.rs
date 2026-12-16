@@ -109,6 +109,8 @@ pub fn cancel_checks(functions: &mut [Function]) {
 fn waiting(e: &Expr, can_wait: &[bool], values_wait: bool) -> bool {
     match &e.kind {
         ExprKind::Rt(RtOp::TaskJoin, args) => arena_join(args),
+        // A send runs its handler through a function value.
+        ExprKind::Rt(RtOp::AgentRun, _) => values_wait,
         ExprKind::Rt(op, _) => waits(*op),
         ExprKind::Call(g, _) => can_wait[*g as usize],
         ExprKind::CallValue(..) => values_wait,

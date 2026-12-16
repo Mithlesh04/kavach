@@ -1,0 +1,53 @@
+// Rule: A send to an agent with a time limit stops its handler at the next wait and fails with the time limit's error; what the handler held is dropped, and the agent takes the next send.
+// Spec: 8.8, 9.6
+// expect output: freed
+// expect output: timed out after 100 ms
+// expect output: freed
+// expect output: 1
+// expect output: freed
+// expect output: the sender was stopped too
+// expect output: freed
+// expect output: 3
+
+use std.time
+
+type Held: Drop {
+    name: String
+
+    fn drop(self) {
+        print(self.name)
+    }
+}
+
+agent Lab {
+    can Console, Clock
+
+    on run(job: Int) -> Int {
+        const held = Held(name: "freed")
+        if job == 2 {
+            time.sleep(20.seconds)
+            print("never printed")
+        }
+        job
+    }
+}
+
+fn twice(lab: Lab) -> Int ! Error {
+    const first = try lab.run(2)
+    print("never printed either")
+    first + 1
+}
+
+fn main() ! Error {
+    const lab = Lab.start()
+    const slow = lab.run(2).timeout(100.ms) catch e => {
+        print(e)
+        0
+    }
+    print(slow + try lab.run(1))
+    const none_left = twice(lab).timeout(100.ms) catch _ => {
+        print("the sender was stopped too")
+        0
+    }
+    print(none_left + try lab.run(3))
+}

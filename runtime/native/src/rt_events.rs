@@ -55,6 +55,12 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
             crate::rt_errors::set_error(error);
             0
         }
+        // The task is cancelled, or its time limit passed: the handler left
+        // at a wait, and the sender leaves next (`passes/src/cancel.rs`).
+        (Ok(()), None) if crate::rt_tasks::CANCELLING.get() => {
+            pop_to(running);
+            0
+        }
         (Ok(()), None) => crate::rt::panic_with("the event gave no result", line),
     }
 }
