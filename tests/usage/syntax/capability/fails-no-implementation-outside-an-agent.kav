@@ -9,8 +9,8 @@
 // Stages: check, run
 // expect exit: 1
 // expect stderr: error: Denied(reason: "no implementation of Refunds")
-// expect stderr:   at fails-no-implementation-outside-an-agent.kav:21
-// expect stderr:   at fails-no-implementation-outside-an-agent.kav:25
+// expect stderr:   at fails-no-implementation-outside-an-agent.kav:22
+// expect stderr:   at fails-no-implementation-outside-an-agent.kav:26
 
 type RefundError = Declined | Denied(reason: String)
 
