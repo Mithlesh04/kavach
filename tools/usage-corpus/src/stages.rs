@@ -443,10 +443,12 @@ impl Runner<'_> {
         match (passed, want) {
             (a, b) if a == b => Stage::Pass,
             (true, _) => Stage::Fail("the tests pass; expect test fail".into()),
-            (false, _) => Stage::Fail(format!(
-                "the tests fail: {}",
-                first(&(ran.stdout + &ran.stderr))
-            )),
+            (false, _) => {
+                // What a test prints comes before what went wrong.
+                let said = ran.stdout + &ran.stderr;
+                let wrong = said.lines().find(|l| l.starts_with('✗'));
+                Stage::Fail(format!("the tests fail: {}", first(wrong.unwrap_or(&said))))
+            }
         }
     }
 
