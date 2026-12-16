@@ -1,0 +1,55 @@
+// Rule: a task cancelled while its arena waits, at its end, for the tasks spawned in it doesn't wait them out: they are cancelled in turn, also one that waits for its own, and nothing after the arena runs.
+// Spec: 9.6, 6.3
+// expect output: drop inner
+// expect output: drop outer
+// expect output: the task was cancelled
+// expect output: timed out after 20 ms
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn nap(ready: Sender<Bool>, name: String) uses Clock {
+    const _own = Noted(name: name)
+    ready.put(true)
+    time.sleep(1.hours)
+}
+
+fn pages(ready: Sender<Bool>) uses Console, Clock {
+    const _own = Noted(name: "outer")
+    arena {
+        const _t = spawn nap(ready, "inner")
+    }
+    print("all pages done")
+}
+
+fn slow() -> Int uses Clock {
+    arena {
+        const _t = spawn time.sleep(1.hours)
+    }
+    1
+}
+
+fn main() uses Console, Clock {
+    const (ready, started) = Channel<Bool>(capacity: 1)
+    const t = spawn {
+        arena {
+            const _p = spawn pages(ready)
+        }
+        print("not reached")
+    }
+    const _s = started.take()
+    t.cancel()
+    t.wait() catch e => print(e)
+    const late = spawn slow() within 20.ms
+    const _n = late.wait() catch e => {
+        print(e)
+        0
+    }
+}

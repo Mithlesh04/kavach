@@ -10,6 +10,7 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Flow};
 use kavach_ast::{Block, Span};
+use kavach_runtime_core::tasks::Stop;
 use std::sync::Arc;
 
 impl<'a> Interp<'a> {
@@ -17,7 +18,7 @@ impl<'a> Interp<'a> {
         let before: Vec<_> = (self.frames.last().into_iter())
             .flat_map(|f| f.spawned.iter().map(|t| t.id))
             .collect();
-        let result = self.block(b);
+        let mut result = self.block(b);
         let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
             return result;
         };
@@ -25,18 +26,30 @@ impl<'a> Interp<'a> {
             .flat_map(|f| f.spawned.iter().map(|t| t.id))
             .filter(|id| !before.contains(id))
             .collect();
-        // A task cancelled in the arena doesn't wait for its tasks to
-        // finish: they are cancelled in turn (spec 9.6).
-        if matches!(result, Err(Flow::Cancelled)) {
-            for &id in &ours {
-                sched.cancel_with(self.task, id);
-            }
+        // A task cancelled in the arena, or while it waits here, doesn't
+        // wait for its tasks to finish: they are cancelled in turn (spec
+        // 9.6).
+        let cancel_all = |me| ours.iter().for_each(|&id| sched.cancel_with(me, id));
+        let mut cancelled = matches!(result, Err(Flow::Cancelled));
+        if cancelled {
+            cancel_all(self.task);
         }
-        for id in ours {
+        for &id in &ours {
             if sched.is_done(id) {
                 continue;
             }
             self.flush();
+            if !cancelled {
+                match sched.wait_for(self.task, id) {
+                    Ok(()) => continue,
+                    Err(Stop::Cancelled) => {
+                        cancel_all(self.task);
+                        cancelled = true;
+                        result = Err(Flow::Cancelled);
+                    }
+                    Err(stop) => return Err(self.stopped(stop, span)),
+                }
+            }
             if let Err(stop) = sched.join(self.task, id) {
                 return Err(self.stopped(stop, span));
             }

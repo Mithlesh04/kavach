@@ -58,8 +58,9 @@ pub(crate) fn let_go_of_finished() {
 /// running are cancelled, then each is waited for, in order, and let go
 /// of (spec 9.2).
 /// Waits for the tasks spawned since `mark`; a function's end cancels them
-/// first (9.2), an arena's end (`cancel` false) lets them finish (6.3).
-pub(crate) fn join(mark: usize, cancel: bool, line: i32) {
+/// first (9.2), an arena's end (`cancel` false) lets them finish (6.3),
+/// until this task is itself cancelled (9.6).
+pub(crate) fn join(mark: usize, mut cancel: bool, line: i32) {
     let tasks = SPAWNED.with(|s| {
         let mut s = s.borrow_mut();
         let from = mark.min(s.len());
@@ -67,13 +68,23 @@ pub(crate) fn join(mark: usize, cancel: bool, line: i32) {
     });
     let s = sched();
     // A task cancelled with `cancel()` stops its tasks at once too.
-    for &task in tasks.iter().filter(|_| cancel) {
-        s.cancel_with(ME.get(), task_of(task).0);
+    let cancel_all = || {
+        for &task in &tasks {
+            s.cancel_with(ME.get(), task_of(task).0);
+        }
+    };
+    if cancel {
+        cancel_all();
     }
-    for task in tasks {
+    for &task in &tasks {
         let (id, _) = task_of(task);
-        let joined = s.join(ME.get(), id);
-        resumed(joined, None, line);
-        release(task);
+        if !cancel && !resumed(s.wait_for(ME.get(), id), None, line) {
+            cancel_all();
+            cancel = true;
+        }
+        if cancel {
+            resumed(s.join(ME.get(), id), None, line);
+        }
     }
+    tasks.into_iter().for_each(release);
 }

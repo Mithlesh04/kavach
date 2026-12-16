@@ -26,7 +26,8 @@ use kavach_kir::ir::*;
 use kavach_kir::walk::{any_in_block, blocks_mut, exprs_mut};
 
 /// Waits that a cancelled task stops at. (A function waiting for the
-/// tasks it spawned, `TaskJoin`, waits for them even then: spec 9.2.)
+/// tasks it spawned, `TaskJoin`, waits for them even then: spec 9.2. An
+/// arena's is a wait like these: `arena_join`.)
 fn waits(op: RtOp) -> bool {
     matches!(
         op,
@@ -107,11 +108,24 @@ pub fn cancel_checks(functions: &mut [Function]) {
 /// Whether `e` itself can wait.
 fn waiting(e: &Expr, can_wait: &[bool], values_wait: bool) -> bool {
     match &e.kind {
+        ExprKind::Rt(RtOp::TaskJoin, args) => arena_join(args),
         ExprKind::Rt(op, _) => waits(*op),
         ExprKind::Call(g, _) => can_wait[*g as usize],
         ExprKind::CallValue(..) => values_wait,
         _ => false,
     }
+}
+
+/// Whether a `TaskJoin` with `args` is an arena's (its second argument is
+/// 1), which a cancelled task doesn't wait out (spec 9.6).
+fn arena_join(args: &[Expr]) -> bool {
+    matches!(
+        args.get(1),
+        Some(Expr {
+            kind: ExprKind::Int(1),
+            ..
+        })
+    )
 }
 
 fn add_checks(f: &mut Function, can_wait: &[bool], values_wait: bool) {
@@ -285,6 +299,23 @@ mod tests {
         cancel_checks(&mut functions);
         let counts: Vec<usize> = functions.iter().map(checks).collect();
         assert_eq!(counts, [1, 1, 0]);
+    }
+
+    /// An arena's wait for its tasks is one a cancelled task stops at.
+    #[test]
+    fn an_arenas_join_gets_a_check_and_a_functions_none() {
+        let join = |arena| {
+            let args = vec![
+                e(ExprKind::Int(0), Type::I64),
+                e(ExprKind::Int(arena), Type::I64),
+            ];
+            let join = e(ExprKind::Rt(RtOp::TaskJoin, args), Type::Unit);
+            function(vec![Stmt::Expr(join)])
+        };
+        let mut functions = vec![join(1), join(0)];
+        cancel_checks(&mut functions);
+        let counts: Vec<usize> = functions.iter().map(checks).collect();
+        assert_eq!(counts, [1, 0]);
     }
 
     /// `mark; body(); drops; join`: the check comes after the join, which
