@@ -1,0 +1,28 @@
+// Rule: A pattern that may not match, also inside a list or `{ … }` pattern, can't go in a `for`, and a pattern must be of the items' kind.
+// Spec: 4.4, 1.12
+// expect compile error
+
+type Shape = Circle(radius: Int) | Dot
+
+type Row {
+    id: Int
+}
+
+fn main() {
+    const pairs = [[1, 2], [3, 4]]
+    for [1, second] in pairs {                  // error: this pattern may not match
+        print(second)
+    }
+    for [Shape.Circle(radius)] in [[Shape.Dot]] {       // error: this pattern may not match
+        print(radius)
+    }
+    for { id: 7 } in [Row(id: 7)] {             // error: this pattern may not match
+        print("seven")
+    }
+    for [a] in [1, 2] {                         // error: a list pattern takes a list apart, and this is `Int`
+        print(a)
+    }
+    for { name } in [Row(id: 7)] {              // error: `Row` has no field `name`
+        print(name)
+    }
+}

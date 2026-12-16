@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Destructuring in `const` and `let` (spec 1.12, decision 0037): lists
+//! Destructuring in `const`, `let` and `for` (spec 1.12, decision 0037): lists
 //! by position, maps by key, records by field name, patterns nested in
 //! each other. A part that may be missing (a list item past the end, a
 //! map value, a `T?` field) makes every name in it optional, unless the
@@ -21,8 +21,8 @@ pub(crate) struct Binding {
     /// In a `const`, `let` or `for` (spec 1.12): it must match every
     /// value, so one that may not is refused, once.
     sure: bool,
-    /// In a `const` or `let`: a list, dict or record pattern may stand
-    /// in it.
+    /// In a `const`, `let` or `for`: a list, dict or record pattern may
+    /// stand in it.
     pub(crate) takes_apart: bool,
 }
 
@@ -56,13 +56,17 @@ impl Checker<'_> {
         self.binding = Binding::default();
     }
 
-    /// Binds `for` pattern `p` to a value of type
-    /// `ty`. It must match every value: a variant, a literal, a range,
+    /// Binds `for` pattern `p` to a value of type `ty`: a list, dict or
+    /// record pattern may stand in it, as in a `const`. It must match
+    /// every value: a variant, a literal, a range,
     /// `none` or `ok(…)` may not, so it is refused (`unsure`).
     pub(crate) fn bind_sure(&mut self, p: &Pattern, ty: &Ty) {
-        self.binding.sure = true;
+        self.binding = Binding {
+            sure: true,
+            takes_apart: true,
+        };
         self.bind(p, ty);
-        self.binding.sure = false;
+        self.binding = Binding::default();
     }
 
     /// Refuses pattern `p`, which may not match, when it is bound by

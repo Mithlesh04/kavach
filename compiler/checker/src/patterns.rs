@@ -62,7 +62,7 @@ impl Checker<'_> {
                     );
                 }
             }
-            // Only `const` and `let` take lists and records apart
+            // `const`, `let` and `for` take lists and records apart
             // (`destructure.rs`); `match` doesn't yet (spec 1.12).
             PatternKind::List { .. } | PatternKind::Record(_) if self.binding.takes_apart => {
                 self.take_apart(p, ty, false, 0)
@@ -71,7 +71,7 @@ impl Checker<'_> {
                 self.error(
                     p.span,
                     Code::WrongPlace,
-                    "list and record patterns go in `const` and `let` (spec 1.12)",
+                    "list and record patterns go in `const`, `let` and `for` (spec 1.12)",
                 );
             }
             PatternKind::Ok(inner) | PatternKind::Err(inner) if self.unsure(p) => {

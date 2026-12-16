@@ -1,0 +1,43 @@
+// Rule: An arm of a `match` used as a statement may run an assignment, with any assignment operator, on a variable, a field or an item.
+// Spec: 4.3
+// expect output: 7 true [5, 0] Anna Maria
+// expect output: shown 7
+// expect output: 3
+
+type Event = Stop | Add(amount: Int) | Show | Rename(name: String)
+
+type User {
+    name: String
+    old: String = ""
+}
+
+fn main() {
+    let total = 0
+    let done = false
+    let counts = [0, 0]
+    let user = User(name: "Liam")
+    for event in [Event.Add(amount: 5), Event.Add(amount: 2), Event.Rename(name: "Maria"), Event.Stop] {
+        match event {
+            Event.Stop => done = true
+            Event.Add(amount) if amount > 3 => {
+                total += amount
+                counts[0] = amount
+            }
+            Event.Add(amount) => total += amount,
+            Event.Rename(name) => user.name = name
+            Event.Show => print("never")
+        }
+    }
+    match user.name { "Maria" => user.old = "Anna", _ => total = 0 }
+    print(total, done, counts, user.old, user.name)
+
+    match Event.Show {
+        Event.Show => print(`shown {total}`)
+        _ => counts[1] += 1
+    }
+    match counts.len() {
+        2 => (counts[0], counts[1]) = (1, 2)
+        _ => {}
+    }
+    print(counts.sum(x => x))
+}

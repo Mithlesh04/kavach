@@ -85,6 +85,16 @@ Arms are separated by a line end or a comma, so short arms fit on one line; a co
 const word = match n { 0 => "none", 1 => "one", _ => "many" }
 ```
 
+**An arm may run an assignment,** as a `select`'s arm may ([9.10](09-concurrency/10-select.md)), when the `match` is a statement: `Event.Stop => done = true`, with `+=` and the others too (a maintainer, 2026-12-16). It needs no braces. Such an arm gives no value, so a `match` whose value is used can't have one: `const n = match …` with an arm `x => total = x` is a compile error.
+
+```kavach
+match event {
+    Event.Stop => done = true
+    Event.Add(amount) => total += amount
+    Event.Show => print(total)
+}
+```
+
 Patterns:
 
 | Pattern | Matches |
@@ -212,12 +222,19 @@ for _ in 0..3 {
 }
 ```
 
-The loop's name may take each item apart, as `const` does (1.12): a tuple, or a record pattern with its type's name. A pattern that may not match, as `Shape.Circle(radius)`, is a compile error that says to use `match` inside the loop.
+The loop's name may take each item apart, as `const` does (1.12): a tuple, a list, a record or dict in `{ … }`, or a record pattern with its type's name. A pattern that may not match, as `Shape.Circle(radius)`, is a compile error that says to use `match` inside the loop.
 
 ```kavach
 for Point(x, y) in points {
     print(x + y)
 }
+for [name, role = "guest"] in [["Anna", "admin"], ["Liam"]] {
+    print(`{name ?? "?"}: {role}`)         // a list may be shorter, so `name` is a `String?`
+}
+for {title, price} in books {
+    print(`{title}: {price}`)
+}
+for [1, second] in pairs { … }             // error: an item may not be 1
 ```
 
 **Counting with no end.** `for i in 0..infinity { … }` counts `0`, `1`, `2`, … until a `break`, `return` or `fail` leaves the loop (1.8). Writing `infinity` says an endless loop is meant, as `while true` does (4.7), so it gets no warning. The count is an `Int`: counting past its largest value panics, as `i + 1` would (5.6). It runs on one core: with `on cores` or `on threads` (4.9) it is a compile error.

@@ -97,7 +97,7 @@ while attempts < 3 {
     attempts += 1
 }
 ```
-`match` must cover every case. Conditions must be `Bool`. A loop may have a label (`outer: for row in grid`) for `break outer` and `continue outer`.
+`match` must cover every case; an arm may be an assignment (`Event.Stop => done = true`). A `for` takes items apart as `const` does (`for {name, age} in users`). Conditions must be `Bool`. A loop may have a label (`outer: for row in grid`) for `break outer` and `continue outer`.
 
 ## Errors
 ```kavach

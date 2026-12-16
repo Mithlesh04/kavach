@@ -1,0 +1,19 @@
+// Rule: An arm that runs an assignment gives no value, so a `match` whose value is used can't have one.
+// Spec: 4.3
+// expect compile error
+
+fn name_of(n: Int) -> String {
+    let last = 0
+    match n {
+        1 => "one"
+        _ => last = n           // error: expected `String`, but this returns nothing
+    }
+}
+
+fn main() {
+    const limit = 3
+    match limit {
+        3 => limit = 4          // error: `limit` is a `const`
+        _ => print(name_of(1))
+    }
+}

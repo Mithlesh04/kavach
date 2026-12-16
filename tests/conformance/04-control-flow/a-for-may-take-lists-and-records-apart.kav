@@ -1,0 +1,55 @@
+// Rule: The name of a `for` may be a list pattern or a `{ … }` pattern, as in `const`: an item that may be missing is optional or has a default, and the patterns nest.
+// Spec: 4.4, 1.12
+// expect output: Anna admin
+// expect output: Liam guest
+// expect output: 1 [2, 3]
+// expect output: 4 []
+// expect output: Emma by 12 in Berlin
+// expect output: soda 2 8080
+// expect output: cups 1 80
+// expect output: north 120
+// expect output: 0 5 6
+// expect output: 11
+// expect output: [4, 6]
+
+type Address {
+    city: String
+}
+
+type Book {
+    title: String
+    price: Int
+    home: Address
+}
+
+type Total {
+    total: Int
+}
+
+fn main() {
+    for [name, role = "guest"] in [["Anna", "admin"], ["Liam"]] {
+        print(name ?? "?", role)
+    }
+    for [first, ...rest] in [[1, 2, 3], [4]] {
+        print(first ?? 0, rest)
+    }
+    for { title, price: cost, home: { city } } in [Book(title: "Emma", price: 12, home: Address(city: "Berlin"))] {
+        print(`{title} by {cost} in {city}`)
+    }
+    const rows: [{String: Int}] = [{"soda": 2, "port": 8080}, {"cups": 1}]
+    for { soda, cups, port = 80 } in rows {
+        print(if soda != none { "soda" } else { "cups" }, soda ?? cups ?? 0, port)
+    }
+    for (region, { total }) in {"north": Total(total: 120)} {
+        print(region, total)
+    }
+    for (i, [a, b = 0]) in [[5, 6]].enumerate() {
+        print(i, a ?? 0, b)
+    }
+    let sum = 0
+    for [x = 0, y = 0] in [[1, 2], [3], [5]].filter(p => p.len() > 0) {
+        sum += x + y
+    }
+    print(sum)
+    print([for [x = 0, y = 0] in [[1, 3], [6]] { x + y }])
+}

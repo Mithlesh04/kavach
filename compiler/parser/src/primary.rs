@@ -437,7 +437,7 @@ impl Parser<'_> {
                 let pattern = self.arm_pattern();
                 let guard = self.eat_kw(Keyword::If).then(|| self.guard());
                 self.expect(&TokenKind::FatArrow, "`=>` after the pattern");
-                let body = self.expr();
+                let body = self.arm_body();
                 arms.push(MatchArm {
                     pattern,
                     guard,

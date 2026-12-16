@@ -48,7 +48,7 @@ impl Parser<'_> {
                 let before = self.position();
                 let wait = self.select_wait();
                 self.expect(&TokenKind::FatArrow, "`=>` after the select's wait");
-                let body = self.select_body();
+                let body = self.arm_body();
                 arms.push(SelectArm { wait, body });
                 if !self.eat(&TokenKind::Comma) {
                     self.end_of_stmt();
@@ -62,9 +62,9 @@ impl Parser<'_> {
         ExprKind::Select(arms)
     }
 
-    /// What an arm runs: an expression, or one assignment, `else => more =
-    /// false`, read as a block that holds it.
-    fn select_body(&mut self) -> Expr {
+    /// What an arm of a `select` or a `match` runs: an expression, or one
+    /// assignment, `else => more = false`, read as a block that holds it.
+    pub(crate) fn arm_body(&mut self) -> Expr {
         let start = self.span();
         let target = self.expr();
         let kind = match self.assign(target) {

@@ -1,6 +1,6 @@
 # 1.12 Destructuring
 
-`const` and `let` can take a value apart, as JavaScript does, with Kavach's types ([decision 0037](../../decisions/0037-destructuring-as-javascript-does.md)). Tuples do it by position (2.3); lists by position; records by field name.
+`const`, `let` and the name of a `for` can take a value apart, as JavaScript does, with Kavach's types ([decision 0037](../../decisions/0037-destructuring-as-javascript-does.md)). Tuples do it by position (2.3); lists by position; records by field name.
 
 ```kavach
 const [first, second] = scores            // first: Int?, second: Int?
@@ -37,6 +37,14 @@ const [(key, count) = ("", 0)] = entries  // entries: [(String, Int)]; key is a 
 
 - When the part a nested pattern takes apart may be missing (a list item, a dict value, a `T?` field), every name inside it is `none` when it is, so their types are optional, unless they have defaults. A part with a default of its own (`[x, y] = [0, 0]`) is never missing.
 - With `let`, the names are variables; with `const`, they never change.
+- **In a `for`** (4.4), the pattern takes each item apart by the same rules, so a list's item may be missing there too (a maintainer, 2026-12-16):
+
+```kavach
+for [name, port = "80"] in rows { … }     // rows: [[String]]; name: String?, port: String
+for {title, author: {city}} in books { … }
+for (region, {total}) in by_region { … }  // a dict's key, and its record's field
+```
+
 - To set variables that already exist from a tuple, use tuple assignment (1.14): `(low, high) = (high, low)`.
 - **A record pattern with its type's name** (4.3) takes a record apart as `{ … }` does, by place or by field name, never both in one pattern (4.3): `const Point(x, y) = p`. It works in `const`, `let`, `for` and `if let` (4.2), and inside a tuple pattern, as every value of the type fits it. Not inside a list pattern, whose items may be missing: there, take the record's fields with `{ … }`. Each field's own pattern must fit every value too.
 - **A pattern that may not match** can't go in `const`, `let`, `for` or `if let`: a union variant, a literal, a range, `none`, `ok(…)` or `err(…)`, or a record pattern on a value that may be `none`. Each is a compile error that says to use `match`, which says what happens when the value doesn't fit. The same holds inside a tuple or a record pattern (`wrong-place`, 13.6). A part of a tuple pattern takes no default: a tuple always has all its parts.
