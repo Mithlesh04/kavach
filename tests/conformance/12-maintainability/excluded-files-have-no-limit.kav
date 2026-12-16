@@ -1,0 +1,35 @@
+// Rule: A file that `[limits] exclude` names has no limit, for its lines or its functions'.
+// Spec: 12.1
+// expect no stderr
+// expect output: 21
+
+// This folder's kavach.toml sets file_lines = 30 and fn_lines = 6, and
+// leaves out `excluded-*.kav`: this file has 35 lines, and `main` 23.
+//
+//
+
+fn main() {
+    let sum = 0
+    for n in 1..=6 {
+        sum += n
+    }
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    // A comment is a line of the function too.
+    print(sum)
+}

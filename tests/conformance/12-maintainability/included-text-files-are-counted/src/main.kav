@@ -1,0 +1,8 @@
+// Rule: Another text file that `[limits] include` names has the same limit: too long, it is a compile error.
+// Spec: 12.1
+// expect compile error
+
+// docs/guide.md has 15 lines, 3 more than kavach.toml allows.
+fn main() {
+    print("never runs")
+}

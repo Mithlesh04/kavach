@@ -63,7 +63,7 @@ impl Compiled {
         let end = self
             .files
             .iter()
-            .find(|f| is_builtin(&f.path))
+            .find(|f| is_builtin(&f.path) || f.only_counted)
             .map_or(u32::MAX, |f| f.start);
         // A dependency's code is its own package's to test (spec 10.12).
         let m = self.resolution.module_at(offset);

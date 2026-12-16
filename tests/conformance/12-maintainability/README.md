@@ -9,6 +9,8 @@ Conformance tests for spec chapter [12. Maintainability](../../../docs/spec/12-m
 | 12.1 | [long-functions-only-warn.kav](long-functions-only-warn.kav) | A function longer than `fn_lines` is only a warning, even under `level = "error"`; the program still runs. | warning |
 | 12.1 | [fn-lines-count-the-body-only.kav](fn-lines-count-the-body-only.kav) | `fn_lines` counts a function's body, from its `{` to its `}`; its signature and contracts don't count. | warning |
 | 12.1 | [limit-exceptions-live-in-kavach-toml.kav](limit-exceptions-live-in-kavach-toml.kav) | A file can get its own limit in `[limits.files]` of kavach.toml. | runs |
+| 12.1 | [excluded-files-have-no-limit.kav](excluded-files-have-no-limit.kav) | A file that `[limits] exclude` names has no limit, for its lines or its functions'. | runs |
+| 12.1 | [included-text-files-are-counted/](included-text-files-are-counted/src/main.kav) | Another text file that `[limits] include` names has the same limit: too long, it is a compile error. | compile error |
 | 12.1 | [generated-files-are-not-counted.kav](generated-files-are-not-counted.kav) | A file a Kavach tool made, which says so in its opening comments, isn't counted toward `file_lines`. | runs |
 | 12.1 | [generated-files-get-no-unused-warnings.kav](generated-files-get-no-unused-warnings.kav) | A name nothing uses gets no warning in a file a Kavach tool made, which says so in its opening comments. | warning |
 | 12.6 | [deprecated-calls-warn.kav](deprecated-calls-warn.kav) | A call to a deprecated function gives a warning that shows its message; the function still works. | warning |

@@ -447,6 +447,7 @@ fn lower_all(
         path: c
             .files
             .iter()
+            .filter(|f| !f.only_counted)
             .map(|f| {
                 let std = if c.in_std(f.start) { "\tstd" } else { "" };
                 let path = kavach_driver::display_path(&f.path);

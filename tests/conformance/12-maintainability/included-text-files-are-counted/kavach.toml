@@ -1,0 +1,4 @@
+# Docs are held to the same limit as code (spec 12.1).
+[limits]
+file_lines = 12
+include = ["**/*.kav", "docs/**/*.md"]

@@ -6,7 +6,7 @@
 //! code, comments and blank lines. A long file gets a suggested split.
 
 use crate::limit_files::{Level, Limits};
-use crate::{Message, Severity};
+use crate::{Message, Severity, SourceFile};
 use kavach_ast::{Code, Item, ItemKind, Span};
 
 /// The offset where line `line` (1-based) starts.
@@ -79,25 +79,12 @@ pub(crate) fn check(
         return out;
     }
     let lines = text.lines().count();
-    let most = limits.lines_of(path);
+    let Some(most) = limits.lines_of(path) else {
+        return out; // `[limits]` leaves it out
+    };
     if lines > most && !generated(text) {
-        let at = start + line_start(text, most + 1);
-        let name = std::path::Path::new(path)
-            .file_name()
-            .map_or(path.into(), |n| n.to_string_lossy().to_string());
-        out.push(Message {
-            severity: match limits.level {
-                Level::Warn => Severity::Warning,
-                _ => Severity::Error,
-            },
-            code: Code::TooLong.as_str(),
-            text: format!(
-                "{name} has {lines} lines (limit {most}){}{}",
-                split_hint(items, src, start, &name, lines - most),
-                limits.how_to_allow(path, lines)
-            ),
-            span: Span::new(at as usize, at as usize),
-        });
+        let hint = |name: &str| split_hint(items, src, start, name, lines - most);
+        out.push(too_long(limits, path, text, most, start, hint));
     }
     for item in items {
         let fns: Vec<&kavach_ast::FnDecl> = match &item.kind {
@@ -138,6 +125,70 @@ pub(crate) fn check(
                     span: f.name.span,
                 });
             }
+        }
+    }
+    out
+}
+
+/// The message about the file at `path`, whose `text` starts at `start` and
+/// has more than `most` lines, with `hint` on how to split it.
+fn too_long(
+    limits: &Limits,
+    path: &str,
+    text: &str,
+    most: usize,
+    start: u32,
+    hint: impl FnOnce(&str) -> String,
+) -> Message {
+    let lines = text.lines().count();
+    let at = (start + line_start(text, most + 1)) as usize;
+    let name = std::path::Path::new(path)
+        .file_name()
+        .map_or(path.into(), |n| n.to_string_lossy().to_string());
+    Message {
+        severity: match limits.level {
+            Level::Warn => Severity::Warning,
+            _ => Severity::Error,
+        },
+        code: Code::TooLong.as_str(),
+        text: format!(
+            "{name} has {lines} lines (limit {most}){}{}",
+            hint(&name),
+            limits.how_to_allow(path, lines)
+        ),
+        span: Span::new(at, at),
+    }
+}
+
+/// Checks the project's files that are no `.kav` files (spec 12.1, *Which
+/// files are counted*). One that is too long is added at the end of `src`
+/// and `files`, for its message to show.
+pub(crate) fn check_others(
+    limits: &Limits,
+    src: &mut String,
+    files: &mut Vec<SourceFile>,
+) -> Vec<Message> {
+    let mut out = Vec::new();
+    if limits.level == Level::Off {
+        return out;
+    }
+    for (path, text, most) in limits.other_long_files() {
+        if generated(&text) {
+            continue;
+        }
+        let start = src.len() as u32;
+        let full = path.to_string_lossy();
+        let hint = |_: &str| split_hint(&[], src, start, "", 0);
+        out.push(too_long(limits, &full, &text, most, start, hint));
+        files.push(SourceFile {
+            path: crate::relative_path(&path),
+            start,
+            first_line: src.matches('\n').count() + 1,
+            only_counted: true,
+        });
+        src.push_str(&text);
+        if !text.ends_with('\n') {
+            src.push('\n');
         }
     }
     out

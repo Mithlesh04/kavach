@@ -400,6 +400,7 @@ impl Server {
             };
             if file_uri == uri {
                 list.extend(config_error.as_deref().map(diagnostics::config_diagnostic));
+                list.extend(diagnostics::of_other_files(compiled));
             } else if quick {
                 continue;
             }

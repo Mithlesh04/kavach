@@ -262,6 +262,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             path: s.path.clone(),
             start,
             first_line: lines + 1,
+            only_counted: false,
         });
         src.push_str(&s.text);
         if !s.text.ends_with('\n') {
@@ -429,11 +430,16 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     if messages.iter().any(|m| m.span.start < builtin_start) {
         messages.retain(|m| m.span.start < builtin_start);
     }
+    let mut src = src.to_string();
+    if !messages.iter().any(|m| m.code == Code::Syntax.as_str()) {
+        let others = limits::check_others(&options.limits, &mut src, &mut files);
+        messages.extend(others);
+    }
 
     let path = sources.first().map(|s| s.path.clone()).unwrap_or_default();
     let config = Config::for_file(std::path::Path::new(&path)).unwrap_or_default();
     Compiled {
-        src: src.to_string(),
+        src,
         path,
         files,
         file: parsed.file,

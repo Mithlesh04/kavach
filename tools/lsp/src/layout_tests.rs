@@ -111,3 +111,27 @@ fn a_wrong_layout_is_shown() {
         "{all}"
     );
 }
+
+/// A long text file that `[limits] include` names is shown on the document
+/// checked, as the editor may never open that file (spec 12.1).
+#[test]
+fn a_long_text_file_is_shown_on_the_document() {
+    let toml = "[limits]\nfile_lines = 3\ninclude = [\"**/*.kav\", \"docs/*.md\"]\n";
+    let main = "fn main() {\n}\n";
+    let p = Project::new(
+        "counted",
+        &[
+            ("kavach.toml", toml),
+            ("src/main.kav", main),
+            ("docs/guide.md", "1\n2\n3\n4\n"),
+        ],
+    );
+    let document = json!({"uri": p.uri("src/main.kav"), "text": main});
+    let (sent, _) = run(&[
+        request(1, "initialize", json!({})),
+        notify("textDocument/didOpen", json!({"textDocument": document})),
+    ]);
+    let shown = codes(&sent, &p.uri("src/main.kav"));
+    assert_eq!(shown, Some(vec!["too-long".to_string()]));
+    assert!(format!("{sent:?}").contains("docs/guide.md: guide.md has 4 lines (limit 3)"));
+}

@@ -47,6 +47,9 @@ pub struct SourceFile {
     pub start: u32,
     /// The combined source's line where this file's first line is.
     pub first_line: usize,
+    /// No part of the program: another file that is longer than `[limits]`
+    /// allows (spec 12.1), after every file of it.
+    pub only_counted: bool,
 }
 
 /// The files of the project `entry` belongs to, entry first: every `.kav`

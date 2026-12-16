@@ -24,7 +24,7 @@ fn listed(root: &Path) -> Option<Vec<String>> {
 }
 
 /// Whether folder `name` matches `pattern`, where `*` stands for any text.
-fn matches(pattern: &str, name: &str) -> bool {
+pub(crate) fn matches(pattern: &str, name: &str) -> bool {
     let Some((before, after)) = pattern.split_once('*') else {
         return pattern == name;
     };

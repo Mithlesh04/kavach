@@ -437,6 +437,13 @@ impl Config {
                 crate::Layout::from(&config.layout, dir)?;
                 config.root = Some(dir.to_path_buf());
                 config.limits.root.clone_from(&config.root);
+                if let Err((why, section, key)) = config.limits.settle() {
+                    let key_shown = key.trim_matches('"');
+                    return Err(format!(
+                        "`{key_shown}` in [{section}]: {why}{}",
+                        at(section, &key)
+                    ));
+                }
                 return Ok(config);
             }
         }

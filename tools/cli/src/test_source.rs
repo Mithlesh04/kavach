@@ -32,7 +32,7 @@ pub(crate) fn own_sources(c: &Compiled) -> Vec<(Source, u32)> {
     }
     let mut out = Vec::new();
     for (k, f) in c.files.iter().enumerate() {
-        if c.in_std(f.start) {
+        if c.in_std(f.start) || f.only_counted {
             continue;
         }
         let end = c.files.get(k + 1).map_or(c.src.len(), |n| n.start as usize);

@@ -12,7 +12,7 @@ The `kavach` command. Spec [10.5](../../docs/spec/10-modules-and-packages/05-com
 | `outline`, `query`, `context`, `mcp` | Tools for AI assistants (spec 13), through [tools/ai](../ai/README.md) |
 | `lsp` | The language server for editors (13.12), through [tools/lsp](../lsp/README.md) |
 
-Inside a project (a folder with `kavach.toml`, or below it), `run`, `build`, `test`, `check`, `audit` and `proto` need no file: they use `src/main.kav`, and `build` writes `.kavach/bin/<name>`. So do `query` and `context`, which answer from the project's index in `.kavach/index` (spec 13.9), and `fmt`, which formats the project's `src/` and `tests/`.
+Inside a project (a folder with `kavach.toml`, or below it), `run`, `build`, `test`, `check`, `audit` and `proto` need no file: they use `src/main.kav`, or the main file the project's `[layout]` names (spec 10.3), and `build` writes `.kavach/bin/<name>`. So do `query` and `context`, which answer from the project's index in `.kavach/index` (spec 13.9), and `fmt`, which formats the project's source and tests folders.
 
 Install it from the repository root with `cargo install --path tools/cli`, or run it without installing: `cargo run -p kavach-cli -- run file.kav`. The `kv` alias comes only with the release archives.
 
@@ -73,6 +73,9 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
 | `tests/project.rs` | `kavach new` and commands without a file inside a project |
+| `tests/layout.rs` | Every command that looks for files, in the usual layout and in three others, with spaces in folders' names (spec 10.3) |
+| `tests/layout_rules.rs` | The `[layout]`s refused, what `source = "."` leaves out, and the layouts of dependencies, members and boards (spec 10.3) |
+| `tests/length_limits.rs` | How long a file may be: a lone file, the settings its message names, `include` and `exclude` (spec 12.1) |
 | `tests/workspaces.rs` | A workspace: one lock and `kavach_modules/` at the root, members using each other by path, `check` and `build` per member; a git dependency's `dir`, refused when it leaves the repository (spec 10.14) |
 | `tests/packages.rs` | A git dependency: `kavach add`, the commit `kavach.lock` keeps until `kavach update`, and a package using `unsafe` refused until allowed (spec 10.12) |
 | `tests/packages_of_packages.rs` | A fetched package whose own dependencies come from git: the project's entry decides a version, and no `unsafe` code or local folder comes in unseen (spec 10.12) |

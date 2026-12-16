@@ -8,7 +8,7 @@
 
 use crate::position::position;
 use crate::quick::{self, Outline, Outlines};
-use kavach_driver::{Compiled, Layout, Options, Severity, Source};
+use kavach_driver::{Compiled, Layout, Message, Options, Severity, Source};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -135,6 +135,9 @@ pub fn diagnostics(c: &Compiled) -> Vec<(String, Vec<Value>)> {
         return out;
     }
     for m in &c.messages {
+        if counted_file(c, m).is_some() {
+            continue; // `of_other_files`
+        }
         // Text the parser can't close (a string left open) runs on into
         // the standard library; such messages belong to the last own file.
         let i = c
@@ -146,19 +149,49 @@ pub fn diagnostics(c: &Compiled) -> Vec<(String, Vec<Value>)> {
         let end = c.files.get(i + 1).map_or(c.src.len(), |f| f.start as usize);
         let text = &c.src[start..end];
         let at = |offset: u32| position(text, (offset as usize).saturating_sub(start));
-        let severity = match m.severity {
-            Severity::Error => 1,
-            Severity::Warning => 2,
-        };
         out[i].1.push(json!({
             "range": {"start": at(m.span.start), "end": at(m.span.end.max(m.span.start))},
-            "severity": severity,
+            "severity": severity(m),
             "source": "kavach",
             "code": m.code,
             "message": m.text,
         }));
     }
     out
+}
+
+/// The path of the file `m` is about, when `[limits]` counts it and it is
+/// no file of the program (spec 12.1).
+fn counted_file<'c>(c: &'c Compiled, m: &Message) -> Option<&'c str> {
+    let i = c.files.partition_point(|f| f.start <= m.span.start);
+    let file = &c.files[i.saturating_sub(1)];
+    file.only_counted.then_some(&*file.path)
+}
+
+/// The messages about files that are no part of the program, such as a
+/// long text file, for the first line of the document checked: the editor
+/// may never open those files, and then nothing would clear them.
+pub fn of_other_files(c: &Compiled) -> Vec<Value> {
+    let at = json!({"line": 0, "character": 0});
+    (c.messages.iter())
+        .filter_map(|m| Some((counted_file(c, m)?, m)))
+        .map(|(path, m)| {
+            json!({
+                "range": {"start": at, "end": at},
+                "severity": severity(m),
+                "source": "kavach",
+                "code": m.code,
+                "message": format!("{path}: {}", m.text),
+            })
+        })
+        .collect()
+}
+
+fn severity(m: &Message) -> u8 {
+    match m.severity {
+        Severity::Error => 1,
+        Severity::Warning => 2,
+    }
 }
 
 /// A diagnostic for an error in `kavach.toml`, shown on the first line.
