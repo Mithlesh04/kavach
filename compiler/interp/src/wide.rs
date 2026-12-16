@@ -64,11 +64,11 @@ pub(crate) fn generate<'a>(
     let w = wide_of(p);
     let (lo, hi) = w.limits();
     let mut edges: Vec<BigInt> = vec![0.into(), 1.into(), (-1).into(), lo.clone(), hi.clone()];
-    edges.extend(
-        near.iter()
-            .flat_map(|n| [n - 1, *n, n + 1])
-            .map(BigInt::from),
-    );
+    // Worked out as a `BigInt`: `near` may be an `Int<bits: 128>`'s end.
+    edges.extend(near.iter().flat_map(|n| {
+        let n = BigInt::from(*n);
+        [&n - 1, n.clone(), n + 1]
+    }));
     edges.retain(|n| w.fits(n));
     let n = match edge {
         Some(i) => edges[i % edges.len()].clone(),

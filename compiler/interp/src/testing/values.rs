@@ -140,7 +140,7 @@ impl<'a> Interp<'a> {
             Gen::Int(p) => {
                 let (lo, hi) = int_range(*p);
                 let mut edges = vec![0, 1, -1, lo, hi];
-                edges.extend(near.iter().flat_map(|n| [n - 1, *n, n + 1]));
+                edges.extend(near.iter().flat_map(|n| [n - 1, *n, n.saturating_add(1)]));
                 edges.retain(|n| (lo..=hi).contains(n));
                 let n = match edge(edges.len()) {
                     Some(i) => edges[i],
@@ -185,7 +185,7 @@ impl<'a> Interp<'a> {
                         .collect();
                 edges.extend(
                     near.iter()
-                        .flat_map(|n| [n - 1, *n, n + 1])
+                        .flat_map(|n| [n - 1, *n, n.saturating_add(1)])
                         .map(|n| n.to_string()),
                 );
                 let text = match edge(edges.len()) {

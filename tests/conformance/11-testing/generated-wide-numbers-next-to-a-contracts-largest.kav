@@ -1,0 +1,11 @@
+// Rule: Generated values next to a number in a `require` are only those the type holds, also at the ends of an `Int<bits: 128>`.
+// Spec: 11.3, 2.1
+// expect test pass
+
+fn keep(value: Int<bits: 128>) -> Int<bits: 128>
+    require value >= -170141183460469231731687303715884105728
+    require value <= 170141183460469231731687303715884105727
+    ensure result == value
+{
+    value
+}
