@@ -1,0 +1,4 @@
+[package]
+name = "a-files-own-channel-beside-the-builtin-one"
+version = "0.1.0"
+edition = "2026"

@@ -1,0 +1,17 @@
+// Rule: Making a built-in channel or `Shared` in a file that declares its own gives one error that says which type the name means.
+// Spec: 1.15
+// expect compile error
+
+type Channel {
+    name: String
+}
+
+type Shared {
+    by: String
+}
+
+fn main() {
+    const (put, take) = Channel<String>(capacity: 2)   // error: a `built-in Channel` can't be made where `Channel` names a type of your own
+    const count = Shared(0)                            // error: records are created with named arguments: write `Shared(by: …)`
+    print(Channel(name: "News"), Shared(by: "Anna"))
+}

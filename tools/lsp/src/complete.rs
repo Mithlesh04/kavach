@@ -285,6 +285,16 @@ fn names(c: &Compiled, path: &str, at: usize) -> Vec<Value> {
     // The module around the cursor, and the names it brings in.
     let module = c.resolution.module_at(at);
     let imported = imports::imported(c, module);
+    // Kavach's `Task` where this file has a type `Task` (spec 1.15).
+    let hidden = |built_in: usize| {
+        let here = |d: usize| {
+            let at = c.resolution.defs[d]
+                .span
+                .map(|s| c.resolution.module_at(s.start));
+            at == Some(module) || imported.contains(&d)
+        };
+        (c.resolution.hides.iter()).any(|(own, b)| *b == built_in && here(*own))
+    };
     let index = Index::new(c);
     let mut out = Vec::new();
     for (id, d) in c.resolution.defs.iter().enumerate() {
@@ -299,6 +309,7 @@ fn names(c: &Compiled, path: &str, at: usize) -> Vec<Value> {
                 }
                 VARIABLE
             }
+            DefKind::Builtin if hidden(id) => continue,
             DefKind::Builtin => match d.name.chars().next() {
                 Some(c) if c.is_uppercase() => CLASS,
                 _ => FUNCTION,

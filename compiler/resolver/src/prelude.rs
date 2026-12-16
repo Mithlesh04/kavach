@@ -86,8 +86,7 @@ pub const TYPES: &[&str] = &[
 /// any other of [`TYPES`], as `Task` or `Range`.
 pub const FIXED_TYPES: &[&str] = &[
     "Int", "Int8", "Int16", "Int32", "UInt8", "UInt16", "UInt32", "UInt64", "UInt", "Float",
-    "Float32", "Decimal", "BigInt", "Bool", "Char", "String", "Bytes", "Shared", "Channel",
-    "Unknown", "Self",
+    "Float32", "Decimal", "BigInt", "Bool", "Char", "String", "Bytes", "Unknown", "Self",
 ];
 
 /// Parts of a built-in capability that the whole doesn't cover: each is

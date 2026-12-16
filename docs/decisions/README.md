@@ -269,6 +269,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0314](0314-an-agents-send-finds-its-event-again.md) | An event that a durable agent's handler sends to another agent has the send's key in both journals; after a restart the same send finds its event and never starts a second one | Accepted |
 | [0305](0305-a-project-sets-its-own-layout.md) | A project sets its own layout (`[layout]`: `source`, `main`, `lib`, `tests`) and length limits; ours are the defaults; a long file in no project is a warning; `[limits] include` and `exclude` are built | Accepted (a maintainer, 2026-12-16) |
 | [0307](0307-catch-groups-to-the-right.md) | `catch` groups to the right | Accepted |
+| [0308](0308-own-shared-and-channel-types.md) | A program may declare its own type `Shared` or `Channel`, as it may `Task` | Accepted |
 
 ## Open decisions
 

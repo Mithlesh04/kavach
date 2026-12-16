@@ -123,3 +123,26 @@ impl Checker<'_> {
         instance
     }
 }
+
+impl Checker<'_> {
+    /// `Channel<Int>(capacity: 2)` where `Channel` names the program's own
+    /// type `def`, with no field `capacity` (spec 1.15): one error says
+    /// so, for the type arguments, the field and the two ends it gives.
+    pub(crate) fn means_channel(&mut self, def: DefId, args: &[Arg], span: Span) -> bool {
+        let capacity = |a: &Arg| a.name.as_ref().is_some_and(|n| n.name == "capacity");
+        let hidden = self.res.hides.get(&def).map(|d| &self.res.defs[*d].name);
+        let own = match self.types.get(&def).map(|t| &t.shape) {
+            Some(Shape::Record(fields)) => fields.iter().any(|f| f.name == "capacity"),
+            _ => false,
+        };
+        let meant = hidden.is_some_and(|n| n == "Channel") && args.iter().any(capacity) && !own;
+        if meant {
+            self.error(
+                span,
+                Code::Arguments,
+                "a `built-in Channel` can't be made where `Channel` names a type of your own (spec 1.15)",
+            );
+        }
+        meant
+    }
+}

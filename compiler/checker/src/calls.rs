@@ -69,6 +69,9 @@ impl Checker<'_> {
                             }
                         }
                         DefKind::Type => {
+                            if callee.span == id.span && self.means_channel(def, args, e.span) {
+                                return Ty::Error;
+                            }
                             if let Some(t) = self.tensor_conversion(def, generics, args, e.span) {
                                 return t;
                             }

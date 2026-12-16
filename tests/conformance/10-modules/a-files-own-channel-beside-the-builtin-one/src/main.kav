@@ -1,0 +1,33 @@
+// Rule: A file's own `Channel` is what the name means there, and Kavach's in every other file; a built-in channel's ends may be given to that file.
+// Spec: 1.15, 9.4, 10.2
+// expect output: News
+// expect output: ["Sport", "Films"]
+// expect output: 10
+// expect output: 3 Channel(name: "Sport")
+
+use guide
+use tv
+
+fn main() {
+    const (put, take) = Channel<String>(capacity: 2)
+    put.put("News")
+    print(tv.next(take)?.name ?? "none")
+
+    const sport = tv.Channel(name: "Sport")
+    print(guide.names(tv.Shared(with_all: [sport, tv.Channel(name: "Films")])))
+
+    const (numbers, to_count) = Channel<Int>(capacity: 1)
+    const (doubled, results) = Channel<Int>(capacity: 1)
+    const work = spawn tv.count_in(to_count, doubled)
+    numbers.put(5)
+    match results.take() {
+        Taken.Item(n) => print(n)
+        _ => print("closed")
+    }
+    numbers.close()
+    work.wait() catch e => print(e)
+
+    const seen = Shared(2)
+    seen.update(n => n + 1)
+    print(seen.get(), sport)
+}

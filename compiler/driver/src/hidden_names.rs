@@ -39,15 +39,18 @@ fn known_for(name: &str) -> &'static str {
         "Error" => " that any error fits",
         "List" => ", written `[T]`",
         "Dict" => ", written `{K: V}`",
+        "Shared" | "Channel" => ": make the built-in one in a file that doesn't declare its own",
         _ => "",
     }
 }
 
 /// Built-in types a program makes with a call, `Regex("…")`.
-const CALLED: [&str; 6] = [
+const CALLED: [&str; 8] = [
+    "Channel",
     "Error",
     "Regex",
     "Ring",
+    "Shared",
     "TextBuilder",
     "Weak",
     "ParseError",
@@ -78,6 +81,10 @@ fn confused(text: &str, code: &str, name: &str, at_name: bool, res: &Resolution)
     }
     if code == Code::Arguments.as_str() {
         return text.contains("type argument") || CALLED.contains(&name);
+    }
+    // `Shared(0)` where the program's is a union or an interface.
+    if CALLED.contains(&name) && text.contains("create one") {
+        return true;
     }
     at_name && text.contains("a bound names")
 }

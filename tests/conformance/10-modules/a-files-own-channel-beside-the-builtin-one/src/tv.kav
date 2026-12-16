@@ -1,0 +1,20 @@
+pub type Channel {
+    pub name: String
+}
+
+pub type Shared<T> {
+    pub with_all: [T]
+}
+
+pub fn next(names: Receiver<String>) -> Channel? {
+    match names.take() {
+        Taken.Item(name) => Channel(name: name)
+        _ => none
+    }
+}
+
+pub fn count_in(numbers: Receiver<Int>, done: Sender<Int>) {
+    for n in numbers {
+        done.put(n * 2)
+    }
+}

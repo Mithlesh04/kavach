@@ -1,0 +1,5 @@
+use tv.{Channel, Shared}
+
+pub fn names(all: Shared<Channel>) -> [String] {
+    all.with_all.map(c => c.name)
+}

@@ -438,3 +438,27 @@ fn a_method_call_is_a_use_of_its_method() {
         .collect();
     assert!(to.contains(&&json!("label")), "{}", outgoing[0]);
 }
+
+/// A file with its own `Channel` (spec 1.15): hover and completion show
+/// that one there, and Kavach's elsewhere.
+#[test]
+fn an_own_channel_is_the_files_own_in_the_editor() {
+    let tv = "/// One on the air.\npub type Channel {\n    pub name: String\n}\n\npub fn first() -> Channel {\n    Channel(name: \"News\")\n}\n";
+    let main = "use tv\n\nfn main() {\n    const (put, take) = Channel<Int>(capacity: 1)\n    put.put(1)\n    print(take.try_take(), tv.first().name)\n}\n";
+    let p = Project::new("own-channel", &[("src/main.kav", main), ("src/tv.kav", tv)]);
+    let (hover, complete) = ("textDocument/hover", "textDocument/completion");
+    let found = p.ask("src/tv.kav", tv, &[(hover, at(6, 6)), (complete, at(6, 6))]);
+    let text = found[0]["contents"]["value"].as_str().unwrap();
+    assert!(text.contains("One on the air."), "{text}");
+    let channels = |answer: &Value| labels(answer).iter().filter(|l| *l == "Channel").count();
+    assert_eq!(channels(&found[1]), 1);
+    let found = p.ask(
+        "src/main.kav",
+        main,
+        &[(hover, at(3, 26)), (complete, at(3, 26))],
+    );
+    assert!(!found[0].to_string().contains("on the air"), "{}", found[0]);
+    let items = found[1]["items"].as_array().unwrap();
+    let alone = |i: &&Value| i["label"] == "Channel" && i["additionalTextEdits"].is_null();
+    assert_eq!(items.iter().filter(alone).count(), 1);
+}

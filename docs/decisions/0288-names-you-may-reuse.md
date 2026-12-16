@@ -31,7 +31,7 @@ Trying the other cases found three more that changed a meaning without a word:
 
 ## Decision
 
-1. **A program can't declare again what other code relies on:** a built-in function (as a function or a tag), a basic type (`String`, the numbers, `Bool`, `Char`, `Bytes`, `Shared`, `Channel`, `Unknown`, `Self`), or a capability (`Fs`, `Net`, `Window`…). The error is `duplicate`, and suggests another name. This covers dependencies too, so no package can offer a fake `Fs`. Any other built-in type's name (`Task`, `Range`, `Number`, `ParseError`) is the file's own when the file declares one, as `Json` and `Duration` already were. Spec 1.15 has both lists. A dependency's type never takes such a name in your file.
+1. **A program can't declare again what other code relies on:** a built-in function (as a function or a tag), a basic type (`String`, the numbers, `Bool`, `Char`, `Bytes`, `Unknown`, `Self`), or a capability (`Fs`, `Net`, `Window`…). The error is `duplicate`, and suggests another name. This covers dependencies too, so no package can offer a fake `Fs`. (`Shared` and `Channel` were on this list until [0308](0308-own-shared-and-channel-types.md).) Any other built-in type's name (`Task`, `Range`, `Number`, `ParseError`) is the file's own when the file declares one, as `Json` and `Duration` already were. Spec 1.15 has both lists. A dependency's type never takes such a name in your file.
 2. **Something reached through something may have a built-in function's name:** a method, a field, a variant, and what a module offers with `pub use log.print_line as print` (`log.print`). No file declares `fn print` itself, not even a module's `pub fn`: a bare `print(…)` in that file could be read as either, and nothing there could name Kavach's.
 3. **A variable, constant or parameter may have a built-in function's name when it can't be called** (`let env = "prod"`). Calling it is already an error, so the name can't mislead. When it holds a function it is refused.
 4. **A `use` never replaces a name the file has.** It is the error `duplicate`.
@@ -60,7 +60,7 @@ All of them allow it, mostly so that a new built-in name never breaks old code. 
 
 ## Consequences
 
-- A few common words can't name a program's own type: `Window`, `Input`, `Process`, `System`, `Channel`. They are capabilities and basic types.
+- A few common words can't name a program's own type: `Window`, `Input`, `Process`, `System`. They are capabilities.
 - A file with its own `Task` can't write the built-in one's name. It can still use one (`const t = spawn work()`). An error where the two meet says "`built-in Task<Int>`", and where yours is declared.
 - The error texts for hidden names are longer by one line.
 - A module that offers `log.debug` writes one more line, the `pub use`. The standard library's own `log.debug` is the exception.

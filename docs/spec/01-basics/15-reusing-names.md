@@ -25,7 +25,7 @@ Without the first rule, `panic("negative age")` would print and the program woul
 | | Yes for a method, a field or a variant | `logger.print(x)`, `doc.debug` | Nothing: each is reached through something |
 | | Yes for what a module offers, with `pub use … as` (below) | `log.print(x)` | Nothing |
 | | Not through a `use` that brings the function in alone | `use log.{print}` | `` `print` is built into Kavach, so a `use` can't give that name another meaning `` |
-| A basic type (list below): `String`, `Int`, `Shared`… | No: not for a type, interface, agent or type parameter, in any file | `type Bytes { … }`, `fn f<String>(…)` | `` `Bytes` is built into Kavach, so your program can't define its own `` |
+| A basic type (list below): `String`, `Int`, `Bytes`… | No: not for a type, interface, agent or type parameter, in any file | `type Bytes { … }`, `fn f<String>(…)` | `` `Bytes` is built into Kavach, so your program can't define its own `` |
 | A built-in capability (8.1): `Fs`, `Net`, `Window`, `Input`… | Never, in a program or in a package | `capability Fs { … }`, `type Net { … }` | `` `Fs` is built into Kavach, so your program can't define its own `` |
 | Any other built-in type or interface (list below): `Task`, `Range`, `ParseError`… | Yes: the file's own is meant | `type Task { … }` | Nothing; an error where the two meet says which is which |
 | | Not for a type of another package that a `use` brings in alone | `use geo.{Range}` | `` `Range` is built into Kavach, so a `use` can't give that name another meaning ``; write `geo.Range` |
@@ -54,11 +54,11 @@ Without the first rule, `panic("negative age")` would print and the program woul
 
 Every program uses the first two groups in its signatures, so `String` and `uses Net` must mean the same in every file. The names of the third group, such as `Task`, `Range` and `Index`, are ordinary words that programs need for their own things.
 
-**The basic types,** which no file may declare again: `Int`, `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `UInt`, `Float`, `Float32`, `Decimal`, `BigInt`, `Bool`, `Char`, `String`, `Bytes`, `Shared`, `Channel`, `Unknown`, `Self`.
+**The basic types,** which no file may declare again: `Int`, `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `UInt`, `Float`, `Float32`, `Decimal`, `BigInt`, `Bool`, `Char`, `String`, `Bytes`, `Unknown`, `Self`.
 
 **The capabilities,** which no file may declare again: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`, `Clipboard`, `Serial`, `Approvals`, `Window`, `Input`, `Process`, `System`, `Audio`, `Microphone`, `Keychain`, `Gpu`.
 
-**The types a file may have its own of:** `List`, `Dict`, `Set`, `Weak`, `Frozen`, `Ring`, `Range`, `Stream`, `StrView`, `TextBuilder`, `Task`, `Sender`, `Receiver`, `Listener`, `Connection`, `UdpSocket`, `Ptr`, `Error`, `ParseError`, `InvariantError`, `SizeError`, `MemoryError`, `CliError`, `LibraryError`, `Regex`, `Display`, `Drop`, `Columns`, `Pipeline`, `Add`, `Sub`, `Mul`, `Div`, `Rem`, `MatMul`, `Neg`, `Pow`, `Comparable`, `Compare`, `BitAnd`, `BitOr`, `BitNot`, `BitXor`, `Shl`, `Shr`, `Index`, `IndexSet`, `Slice`, `Number`, `Floating`.
+**The types a file may have its own of:** `List`, `Dict`, `Set`, `Shared`, `Weak`, `Frozen`, `Ring`, `Range`, `Stream`, `StrView`, `TextBuilder`, `Task`, `Channel`, `Sender`, `Receiver`, `Listener`, `Connection`, `UdpSocket`, `Ptr`, `Error`, `ParseError`, `InvariantError`, `SizeError`, `MemoryError`, `CliError`, `LibraryError`, `Regex`, `Display`, `Drop`, `Columns`, `Pipeline`, `Add`, `Sub`, `Mul`, `Div`, `Rem`, `MatMul`, `Neg`, `Pow`, `Comparable`, `Compare`, `BitAnd`, `BitOr`, `BitNot`, `BitXor`, `Shl`, `Shr`, `Index`, `IndexSet`, `Slice`, `Number`, `Floating`.
 
 A file that declares one of these means its own by that name, and what gives the built-in one still does: `spawn` gives a task, `0..n` a range, `Int(text)` fails with Kavach's `ParseError`. Other files aren't touched: there `Task` is Kavach's, and yours is `todo.Task`, or `Task` after `use todo.{Task}`. An error where the two meet calls Kavach's "built-in":
 
@@ -76,6 +76,35 @@ fn main() {
 ```
 
 In that file there is no way to write the built-in type's name (`Task<Int>`). Where you need both, put your own type in a module of its own.
+
+A `Shared` and a channel are made by their type's name, so a file with its own `Channel` can use a built-in channel's ends, but not make one ([decision 0308](../../decisions/0308-own-shared-and-channel-types.md)). Make it in a file that doesn't declare its own:
+
+```kavach
+// src/tv.kav
+pub type Channel {
+    pub name: String
+}
+
+pub fn show_all(names: Receiver<String>) {       // the built-in channel's end
+    for name in names {
+        print(Channel(name: name).name)           // this file's own `Channel`
+    }
+}
+```
+
+```kavach
+// src/main.kav
+use tv
+
+fn main() {
+    const (put, take) = Channel<String>(capacity: 2)   // Kavach's, as this file has no `Channel` of its own
+    put.put("News")
+    put.close()
+    tv.show_all(take)                                  // News
+    const own = tv.Channel(name: "Sport")
+    print(own.name)                                    // Sport
+}
+```
 
 **A module may offer its own `print`,** under another name in its file. No file declares a function named `print`, a module's `pub fn` included: inside that file, `print(…)` could be read as either.
 
