@@ -6,6 +6,7 @@
 //! project depends on before it is compiled is in
 //! `kavach_pipeline::check_file`.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -22,23 +23,47 @@ fn project_root() -> Result<PathBuf, ExitCode> {
 }
 
 /// `kavach update`: every git dependency fetched again at the tag, branch
-/// or commit `kavach.toml` asks for, and `kavach.lock` rewritten.
+/// or commit `kavach.toml` asks for, and `kavach.lock` rewritten. Members of
+/// a workspace share one lock (spec 10.14), so all of them are updated.
 pub fn update() -> ExitCode {
     let root = match project_root() {
         Ok(r) => r,
         Err(code) => return code,
     };
-    let _ = std::fs::remove_file(root.join("kavach.lock"));
-    match kavach_driver::deps::resolve(&root, true) {
+    let home = kavach_driver::workspace::home(&root);
+    let lock = home.join("kavach.lock");
+    let old = std::fs::read(&lock);
+    let _ = std::fs::remove_file(&lock);
+    match update_all(&home) {
         Ok(found) => {
-            eprintln!("{} dependencies, kavach.lock written", found.len());
+            match found.len() {
+                0 => eprintln!("no dependencies"),
+                1 => eprintln!("1 dependency, kavach.lock written"),
+                n => eprintln!("{n} dependencies, kavach.lock written"),
+            }
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("error: {e}");
-            ExitCode::from(1)
+            // As it was: the versions it holds are still the right ones.
+            if let Ok(old) = old {
+                let _ = std::fs::write(&lock, old);
+            }
+            crate::problem(&e)
         }
     }
+}
+
+/// The names of the dependencies of the project at `home` and of each
+/// member of its workspace, fetched, with `kavach.lock` written.
+fn update_all(home: &Path) -> Result<BTreeSet<String>, String> {
+    let mut roots = vec![home.to_path_buf()];
+    roots.extend(kavach_driver::workspace::members(home)?);
+    let mut names = BTreeSet::new();
+    for root in roots {
+        let found = kavach_driver::deps::resolve(&root, true)?;
+        names.extend(found.into_iter().map(|p| p.name));
+    }
+    Ok(names)
 }
 
 /// `kavach add <name> --path <folder>` or `kavach add <name> --git <url>
@@ -87,7 +112,7 @@ pub fn add(args: &[&str]) -> ExitCode {
             let end = text[at..].find('\n').map_or(text.len(), |n| at + n + 1);
             format!("{}{entry}\n{}", &text[..end], &text[end..])
         }
-        None => format!("{}\n[dependencies]\n{entry}\n", text.trim_end()),
+        None => format!("{}\n\n[dependencies]\n{entry}\n", text.trim_end()),
     };
     if std::fs::write(&file, &new).is_err() {
         eprintln!("error: can't write {}", file.display());

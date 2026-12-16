@@ -109,6 +109,27 @@ fn members_share_one_lock_and_run_together() {
         text(&ran)
     );
 
+    // `update`, in a member or at the root, updates the one lock: a commit
+    // made since is in it, whichever asks.
+    let locked = || fs::read_to_string(ws.join("kavach.lock")).unwrap();
+    for from in [&app, &ws] {
+        let before = locked();
+        assert!(before.contains("name = \"greet\""), "{before}");
+        git(&repo, &["commit", "-q", "--allow-empty", "-m", "next"]);
+        let updated = kavach(from, &["update"]);
+        assert!(updated.status.success(), "{}", text(&updated));
+        assert!(
+            text(&updated).contains("2 dependencies"),
+            "{}",
+            text(&updated)
+        );
+        let after = locked();
+        assert!(
+            after.contains("name = \"greet\"") && after != before,
+            "{after}"
+        );
+    }
+
     // The app's tests run none of the router's examples (spec 10.12).
     let tested = kavach(&app, &["test"]);
     assert!(!text(&tested).contains("route"), "{}", text(&tested));
