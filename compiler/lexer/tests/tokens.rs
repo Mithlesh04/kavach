@@ -298,7 +298,7 @@ fn errors_are_reported_and_lexing_continues() {
     assert_eq!(
         errors(r"'\q'"),
         [
-            r"1: unknown escape `\q`: a Char knows `\n`, `\r`, `\t`, `\\`, `\'` and `\u{1F600}`; write `\\` for a backslash (spec 1.7)"
+            r"1: unknown escape `\q`: a Char knows `\n`, `\r`, `\t`, `\\`, `` \` ``, `\{`, `\'` and `\u{1F600}`; write `\\` for a backslash (spec 1.7)"
         ]
     );
     assert_eq!(errors(r"'\''"), [] as [&str; 0]);

@@ -1,0 +1,7 @@
+// Rule: A `Char` reads the escapes a template does, `\`` and `\{` too, and `\'`.
+// Spec: 1.7
+// expect output: true true ' 10
+
+fn main() {
+    print('\`' == '`', '\{' == '{', '\'', Int('\n'))
+}

@@ -146,7 +146,7 @@ impl Lexer<'_> {
     }
 
     /// Reads an escape starting at `\`. `quote` is a backtick in templates and
-    /// `'` in characters, which decides whether `` \` ``, `\{` or `\'` is allowed.
+    /// `'` in characters, which read `\'` too.
     /// Reports an error and returns `None` for an invalid escape.
     pub(crate) fn escape(&mut self, quote: char) -> Option<char> {
         let start = self.pos;
@@ -169,7 +169,7 @@ impl Lexer<'_> {
             'r' => '\r',
             't' => '\t',
             '\\' => '\\',
-            '`' | '{' if quote == '`' => c,
+            '`' | '{' => c,
             '\'' if quote == '\'' => c,
             'u' => return self.unicode_escape(start),
             _ => {
@@ -178,9 +178,9 @@ impl Lexer<'_> {
                     self.pos,
                     Code::Syntax,
                     format!(
-                        "unknown escape `\\{c}`: {} knows `\\n`, `\\r`, `\\t`, `\\\\`, {} and `\\u{{1F600}}`; write `\\\\` for a backslash (spec 1.7)",
+                        "unknown escape `\\{c}`: {} knows `\\n`, `\\r`, `\\t`, `\\\\`, `` \\` ``, `\\{{`{} and `\\u{{1F600}}`; write `\\\\` for a backslash (spec 1.7)",
                         if quote == '`' { "a template" } else { "a Char" },
-                        if quote == '`' { "`` \\` ``, `\\{`" } else { "`\\'`" },
+                        if quote == '`' { "" } else { ", `\\'`" },
                     ),
                 );
                 return None;

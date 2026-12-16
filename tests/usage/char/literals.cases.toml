@@ -5,7 +5,6 @@ about = "The Char written {says} has code point {point}."
 spec = "1.7, 2.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "backtick" = "a Char doesn't know the escape of a backtick (spec 1.7)" }
 template = '''
 fn main() {
     print(Int({code}))
