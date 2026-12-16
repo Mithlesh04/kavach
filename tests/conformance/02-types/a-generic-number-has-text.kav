@@ -1,0 +1,16 @@
+// Rule: `x.text(places:, thousands:)` may be called on a `T: Number`, and writes it as it writes the number type the call gives.
+// Spec: 2.9, 14.2
+// expect output: 1,234.50
+// expect output: 1,234.00
+// expect output: 1,234.57
+
+fn shown<T: Number>(x: T) -> String {
+    x.text(places: 2, thousands: ",")
+}
+
+fn main() {
+    print(shown(1234.5))
+    print(shown(1234))
+    const price: Decimal = 1234.565
+    print(shown(price))
+}

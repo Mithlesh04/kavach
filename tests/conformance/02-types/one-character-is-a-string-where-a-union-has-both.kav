@@ -1,0 +1,16 @@
+// Rule: Where a `String | Char` is expected, `"h"` is a `String` and `'h'` a `Char`: a literal takes its own type when the union has it.
+// Spec: 2.6, 2.1
+// expect output: text h
+// expect output: character h
+
+fn show(x: String | Char) -> String {
+    match x {
+        s: String => `text {s}`,
+        c: Char => `character {c}`,
+    }
+}
+
+fn main() {
+    print(show("h"))
+    print(show('h'))
+}

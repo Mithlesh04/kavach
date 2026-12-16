@@ -279,6 +279,9 @@ The tests are listed in nine files, by section:
 | 2.20 | [a-frozen-list-cant-change-in-place.kav](a-frozen-list-cant-change-in-place.kav) | A method that changes a value in place, such as `push`, on a frozen value is a compile error. | compile error |
 | 2.20 | [a-frozen-item-cant-be-assigned.kav](a-frozen-item-cant-be-assigned.kav) | Assigning an item of a frozen list or dict is a compile error. | compile error |
 | 2.20 | [a-frozen-value-cant-take-op-assign.kav](a-frozen-value-cant-take-op-assign.kav) | `+=` and the other `op=` on a frozen value are compile errors. | compile error |
+| 2.20, 14.2 | [joining-sets-and-dicts-follows-the-one-called-on.kav](joining-sets-and-dicts-follows-the-one-called-on.kav) | `union`, `intersection` and `difference` of a set and `merge` of a dict give a frozen value when called on a frozen one, and a plain one when called on a plain one. | runs |
+| 2.20 | [a-frozen-sets-union-is-frozen.kav](a-frozen-sets-union-is-frozen.kav) | What `union` gives, called on a frozen set, can't change, even when the other set can. | compile error |
+| 2.6, 2.1 | [one-character-is-a-string-where-a-union-has-both.kav](one-character-is-a-string-where-a-union-has-both.kav) | Where a `String \| Char` is expected, `"h"` is a `String` and `'h'` a `Char`. | runs |
 | 2.20 | [a-frozen-value-cant-go-to-inout.kav](a-frozen-value-cant-go-to-inout.kav) | Passing a frozen value, or a part of it, to an `inout` parameter is a compile error. | compile error |
 | 2.20 | [a-plain-value-goes-into-a-frozen-one-as-a-copy.kav](a-plain-value-goes-into-a-frozen-one-as-a-copy.kav) | A plain `T` goes where a `Frozen<T>` is written, as a copy: changing the plain value later doesn't change the frozen one. | runs |
 | 2.20 | [a-plain-value-is-not-a-sealed-one.kav](a-plain-value-is-not-a-sealed-one.kav) | A plain `T` doesn't go where a sealed `Frozen<T, K>` is written: only `.freeze(key: k)` makes one. | compile error |

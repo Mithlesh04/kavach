@@ -1,0 +1,29 @@
+// Rule: `union`, `intersection` and `difference` of a set and `merge` of a dict give a frozen value when called on a frozen one, and a plain one when called on a plain one, whatever the other is.
+// Spec: 2.20, 14.2
+// expect output: Set.of("read", "write")
+// expect output: Set.of("write", "read", "admin")
+// expect output: {"b": 2, "a": 1, "c": 3}
+// expect output: {"a": 1}
+
+type Kept {
+    both: Frozen<Set<String>>
+    same: Frozen<Set<String>>
+    rest: Frozen<Set<String>>
+    merged: Frozen<{String: Int}>
+}
+
+fn main() {
+    const base = Set.of("read").freeze()
+    const extra = Set.of("write")
+    const ages = {"a": 1}.freeze()
+    const more = {"b": 2}
+    const kept = Kept(both: base.union(extra), same: base.intersection(extra), rest: base.difference(extra), merged: ages.merge(more))
+    print(kept.both)
+    let mine = extra.union(base)
+    mine.add("admin")
+    print(mine)
+    let joined = more.merge(ages)
+    joined["c"] = 3
+    print(joined)
+    print(ages)
+}

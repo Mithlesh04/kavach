@@ -1,0 +1,17 @@
+// Rule: A table has `fold`, as a list does: `f(so_far, row)` for each row in order.
+// Spec: 14.34, 14.2
+// expect output: 5.5
+// expect output: north south
+
+use std.table
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([Sale(region: "north", amount: 2.0), Sale(region: "south", amount: 3.5)])
+    print(sales.fold(0.0, (so_far, s) => so_far + s.amount))
+    print(sales.fold("", (so_far, s) => `{so_far} {s.region}`).trim())
+}

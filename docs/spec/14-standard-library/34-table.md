@@ -80,7 +80,7 @@ const wrong = sales["amont"]            // error: `Sale` has no field `amont`; i
 
 ## The same methods as a list
 
-A table has every method a list of records has, with the same meaning, the same order of results and the same rules for keys and numbers (14.2): `filter`, `map`, `sort_by`, `find`, `any`, `all`, `count`, `sum`, `for_each`, `group_by`, `count_by`, `unique`, `unique_by`, `min_by`, `max_by`, `mean`, `median`, `var`, `std`, `describe`, `inner_join`, `left_join` and `pivot`.
+A table has every method a list of records has, with the same meaning, the same order of results and the same rules for keys and numbers (14.2): `filter`, `map`, `sort_by`, `find`, `any`, `all`, `count`, `sum`, `fold`, `for_each`, `group_by`, `count_by`, `unique`, `unique_by`, `min_by`, `max_by`, `mean`, `median`, `var`, `std`, `describe`, `inner_join`, `left_join` and `pivot`.
 
 Where a list's method gives a list of records, a table's gives a table:
 

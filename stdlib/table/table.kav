@@ -117,6 +117,12 @@ pub type Table<R>: Index<Int, R>, Slice, Display {
         self.kept.sum(r => M(f(r)))
     }
 
+    /// One value made from the rows: `f(so_far, row)` for each in order,
+    /// where `so_far` is `start` at first.
+    pub fn fold<A>(self, start: A, f: fn(A, R) -> A) -> A {
+        self.kept.fold(start, f)
+    }
+
     /// Calls `f` on every row, in order.
     pub fn for_each(self, f: fn(R)) {
         self.kept.for_each(f)

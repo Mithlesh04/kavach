@@ -74,6 +74,17 @@ mine.push("cake")               // fine: `mine` is a plain `[String]`
 
 The same holds for what a method gives: an item, or a collection of items, that a method hands out of a value frozen all the way down is frozen too, as `xs[0]` is (a maintainer, 2026-12-06). So `xs.first()`, `xs.last()`, `xs.get(i)`, `xs.find(…)`, `xs.min()` and `xs.max()` give a `Frozen<T>?`, and `m.get(k)` a `Frozen<V>?`; `m.values()`, `m.keys()`, `xs.filter(…)`, `xs.sort()` and `xs.enumerate()` give a frozen list. One rule covers it all: anything taken out of a frozen value stays frozen, and `unfreeze()` gives a copy that can change. A result the call makes rather than takes out is plain: a count, a `Bool`, and a new collection that also holds what the call works out, such as the dict `m.map_values(f)` gives. Items of the frozen value inside such a collection stay frozen: `orders.group_by(f)` is a plain dict of plain lists of `Frozen<Order>` (for a maintainer's review). A part that can't change in place keeps its plain type, as above.
 
+A method that puts two collections together follows the one it is called on: `union`, `intersection` and `difference` of a set, and `merge` of a dict. Called on a frozen value they give a frozen one, whatever the other is. Called on a plain value they give a plain one, with copies of the other's items:
+
+```kavach
+const base = Set.of("read").freeze()
+const extra = Set.of("write")
+let both = base.union(extra)            // a Frozen<Set<String>>, as `base` is
+both.add("admin")                       // compile error: `both` is frozen
+let mine = extra.union(base)            // a plain Set<String>
+mine.add("admin")                       // fine
+```
+
 ```kavach
 const orders = [Order(id: 7, lines: ["tea"])].freeze()
 let first = orders.first() ?? panic("no orders")   // a Frozen<Order>

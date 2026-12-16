@@ -79,7 +79,7 @@ fn swap<A, B>(a: A, b: B, n: Int) -> Int {
 
 Two built-in bounds let generic code do arithmetic ([decision 0115](../../decisions/0115-generic-math-and-std-vec.md)):
 
-- `T: Number` is met by every number type: the whole-number types, `Float`, `Float32` and `Decimal`. Code may use `+ - * / %`, unary `-`, the comparisons, number literals, and `T(x)`, which converts any number to `T` as a conversion to a number type does (2.1). The other way, `Float(x)` of a `T` converts it to that number type.
+- `T: Number` is met by every number type: the whole-number types, `Float`, `Float32` and `Decimal`. Code may use `+ - * / %`, unary `-`, the comparisons, number literals, and `T(x)`, which converts any number to `T` as a conversion to a number type does (2.1), and `x.text(places:, thousands:)`, the number as text for people (14.2). The other way, `Float(x)` of a `T` converts it to that number type.
 - `T: Floating` is met by `Float` and `Float32`. It is a `Number`, and code may also call `std.math`'s functions on a `T` (14.5): `math.sqrt(x)` of a `Float32` gives a `Float32`.
 
 ```kavach

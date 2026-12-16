@@ -1,0 +1,10 @@
+// Rule: What `union` gives, called on a frozen set, can't change, even when the other set can.
+// Spec: 2.20
+// expect compile error
+
+fn main() {
+    const base = Set.of("read").freeze()
+    const extra = Set.of("write")
+    let both = base.union(extra)
+    both.add("admin")    // error: `both` is frozen
+}
