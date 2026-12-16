@@ -12,8 +12,7 @@
 //! **a thread touches a value only while its task holds the turn**:
 //! makes it, clones it, reads it, or lets it go.
 //!
-//! This is the interpreter's one `unsafe`, outside the places AGENTS.md
-//! section 8 allows; it waits for a decision record (unsafe audit,
+//! This is the interpreter's one `unsafe` (decision 0146; unsafe audit,
 //! `docs/architecture/unsafe-audit.md`, (a) 5).
 
 use crate::interp::Interp;

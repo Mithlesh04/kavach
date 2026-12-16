@@ -345,6 +345,35 @@ mod tests {
             assert!(!unreaped(first), "reaped when the tree goes");
         }
 
+        /// The same as a Kavach program sees it: `start`, its end taken,
+        /// then `close` (a `Child` whose last holder ends, spec 14.23).
+        #[test]
+        fn closing_a_child_that_ended_ends_what_it_started() {
+            let script = "sleep 60 >/dev/null 2>&1 & echo $$ $!; exit 7";
+            let args = ["-c".to_string(), script.to_string()];
+            let id = crate::start("sh", &args, &[]).unwrap();
+            let until = Instant::now() + Duration::from_secs(10);
+            let mut ids = Vec::new();
+            let exit = loop {
+                assert!(Instant::now() < until, "it never ended");
+                match crate::next(id) {
+                    Some(crate::Event::Ended(exit)) => break exit,
+                    Some(crate::Event::Out(line)) => {
+                        ids.extend((line.split(' ')).map(|n| n.parse::<libc::pid_t>().unwrap()))
+                    }
+                    _ => std::thread::sleep(Duration::from_millis(5)),
+                }
+            };
+            assert_eq!(exit.code, 7);
+            let (first, second) = (ids[0], ids[1]);
+            assert!(runs_in(second, first), "the second outlives it");
+            crate::close(id);
+            while runs_in(second, first) {
+                assert!(Instant::now() < until, "the second kept running");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+
         #[test]
         fn a_tree_dropped_while_it_runs_is_ended_and_reaped() {
             let (child, tree) = spawn(Command::new("sleep").arg("60")).unwrap();
