@@ -3,8 +3,10 @@
 // expect output: accept: text/html
 // expect output: 7 bytes
 // expect output: none
+// expect output: 2 0 theme
 
 use std.http.{Client, EventStream, FetchLimits, Form, FormField, FormPart, Header, HttpError}
+use std.http.{Cookie, CookieJar, FetchProgress, Retry, cookie_jar}
 use std.http.{Param, Proxy, Request, Response, ServeLimits, Session, WebSocket, WsMessage}
 
 fn shown(h: Header) -> String {
@@ -23,4 +25,7 @@ fn main() {
     print(`{size(WsMessage.Text(text: "bonjour"))} bytes`)
     const proxy: Proxy? = none
     print(proxy)
+    const jar: CookieJar = cookie_jar()
+    const _kept = jar
+    print(Retry(attempts: 2).attempts, FetchProgress().sent, Cookie(name: "theme", value: "dark").name)
 }

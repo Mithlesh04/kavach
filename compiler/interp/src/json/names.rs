@@ -191,12 +191,7 @@ impl<'a> Interp<'a> {
 
     /// What `read` gives, reading the field at `path`; `own`: its own
     /// name for a message, empty when the data has that.
-    fn as_field<R>(
-        &mut self,
-        path: &str,
-        own: String,
-        read: impl FnOnce(&mut Self) -> R,
-    ) -> R {
+    fn as_field<R>(&mut self, path: &str, own: String, read: impl FnOnce(&mut Self) -> R) -> R {
         if own.is_empty() {
             return read(self);
         }

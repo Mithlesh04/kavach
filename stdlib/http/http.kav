@@ -40,7 +40,7 @@ pub use std.http.testing.{TestServer, call, test_server}
 pub use std.http.jar.{CookieJar, cookie_jar}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
 use std.http.policy.{Hop}
-pub use std.http.policy.{basic, bearer, retrying, retry_after}
+pub use std.http.policy.{Retry, basic, bearer, retrying, retry_after}
 pub use std.http.progress.{FetchProgress}
 pub use std.http.proxying.{Proxy, proxy_from_env}
 use std.http.sending
