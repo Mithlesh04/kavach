@@ -269,7 +269,7 @@ fn pick_now(kernel: &str, holder: Option<usize>) -> Option<&'static Gpu> {
 
 /// Opens device `i` on a thread of its own, once: work goes to it when
 /// it is ready, and doesn't wait for it. The program's end does
-/// (`background.rs`).
+/// (`driver_threads.rs` in `runtime/core`).
 fn open_later(i: usize) {
     if !table()[i].opening.swap(true, Ordering::Relaxed) {
         crate::in_background(move || {

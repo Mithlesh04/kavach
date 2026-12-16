@@ -59,7 +59,7 @@ kavach/
 │   ├── dialog/             the system's dialogs for std.app, through rfd
 │   ├── process/            other programs for std.process, as trees (unsafe allowed, decision 0105)
 │   ├── matrix/             fixed-order and fast products for std.tensor's @ (gemm)
-│   ├── native/             run-time library of native programs
+│   ├── native/             run-time library of native programs; features/ is its part built on the crates above
 │   ├── unpack/             packed executables: the format and the C starter
 │   ├── plugin/             kavach-plugin-host, the sandboxed program each plugin runs in
 │   ├── memory/             empty for now (runtime/README.md says where the code is)

@@ -281,6 +281,8 @@ The first two savings are measured. The others are estimates, from which functio
 | `main` run on a thread made without `std::thread` | about 15 KB (Linux) | More `unsafe`, and a stack overflow handler of our own |
 | The scheduler linked only with tasks | about 10 KB | Freeing a channel or a task asks the scheduler: each such place would go through a hook |
 
+**The features' own crate** ([decision 0294](../decisions/0294-runtime-features-crate.md)). Every program also *loaded* the network, its encryption, SDL and more: the linker read 1,564 compiled units for hello world and dropped most of the code. With the features apart it reads 535. On Linux the file keeps its size, and `kavach build` of it takes 3.1 s, not 9.8 (one core of a busy server). On Windows, where `ring`'s assembly can't be dropped, about 125 KB should go; that is still to be measured.
+
 So 300 KB needs the first or the second step on Linux, and one of the smaller ones. `tools/cli/tests/size.rs` holds a released hello world to its size: the package scripts run it on the Kavach they made.
 
 ## 7. What each backend asks of its code generator

@@ -13,7 +13,7 @@ use kavach_runtime_core::reads::noted;
 /// What `op` does to its paths, checked against `uses Fs("…")` already:
 /// a read notes `path`; a write, a move, a copy, a removal or a watch
 /// leaves the paths it changes to the program.
-pub(crate) fn note(op: RtOp, path: &str, to: &str) {
+pub fn note(op: RtOp, path: &str, to: &str) {
     match op {
         RtOp::FsReadText
         | RtOp::FsReadBytes

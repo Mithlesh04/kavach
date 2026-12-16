@@ -190,6 +190,9 @@ impl RtOp {
             "kv_rt_net"
         } else if group("Task") || group("Chan") {
             "kv_rt_tasks"
+        } else if self == RtOp::AgentStart {
+            // Its audit log needs the network crate; tasks need the rest.
+            "kv_rt_agent_start"
         } else if group("Agent") {
             "kv_rt_agents"
         } else if group("Otlp") {
@@ -305,6 +308,8 @@ impl RtOp {
                 | RtOp::ListMaxBy
         ) {
             "kv_rt_list_methods"
+        } else if self == RtOp::ListRoom {
+            "kv_rt_room"
         } else if group("List") || group("Ring") {
             "kv_rt_lists"
         } else if group("Map") || group("Set") || group("Shared") {

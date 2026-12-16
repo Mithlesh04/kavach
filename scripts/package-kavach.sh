@@ -22,7 +22,7 @@ esac
 
 target="${CARGO_TARGET_DIR:-target}"
 echo "building the compiler (release)"
-cargo build -q --release -p kavach-cli
+cargo build -q --release -p kavach-cli -p kavach-runtime-features
 
 sysroot="$(rustc --print sysroot)"
 tools="$(dirname "$(find "$sysroot" -name opt -type f | head -1)")"

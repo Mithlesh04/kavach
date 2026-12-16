@@ -2,9 +2,11 @@
 
 The run-time library of native Kavach programs ([decision 0016](../../docs/decisions/0016-native-runtime-and-executables.md)): what compiled code calls for heap values, printing, panics and errors. Its output must match the interpreter exactly.
 
-It is built two ways: as a Rust library the compiler uses for `kavach run --native`, and as a static library that `kavach build` links into every executable. Every function native code calls is an unmangled `extern "C"` symbol, so both ways find it.
+It is built two ways: as a Rust library the compiler uses for `kavach run --native`, and inside the static library of `features/`, which `kavach build` links into every executable. Every function native code calls is an unmangled `extern "C"` symbol, so both ways find it.
 
-This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling the compiled entry function, and turning object pointers back into objects. Each use has a `SAFETY:` comment.
+This crate and `features/` hold the runtime's `unsafe` Rust: exporting unmangled symbols, calling the compiled entry function, and turning object pointers back into objects. Each use has a `SAFETY:` comment.
+
+Features built on other libraries (the network, the GPU, windows, sound, …) are in [features/](features/README.md), a crate of their own, so that no program links one it doesn't use.
 
 | File | Job |
 |---|---|
@@ -41,7 +43,6 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/huge_pages.rs` | Blocks of 2 MB or more asked for on huge pages (`madvise` on Linux), as most Linux systems give them only when asked |
 | `src/rt_stop.rs` | Ctrl+C, `SIGTERM` and closing the console (spec 5.8, decision 0063): the finishing end hooks run (`rt_end`), then exit code 130 or 143; a second one ends at once |
 | `src/rt_zone.rs` | Time zones (spec 14.4): `time.zone_offset` through `runtime/core`; its own entry, so only programs that use zones link `jiff` and the zone data |
-| `src/rt_clipboard.rs` | The clipboard (spec 14.17): text, pictures, HTML and lists of files through `runtime/core`; its own entry, so only programs that use it link `arboard` |
 | `src/rt_process.rs` | `spawn process f(args)` (spec 9.8): the call run in a child, its value or error given back as JSON; its own entry, so only programs that use it link it |
 | `src/rt_serial.rs` | Serial ports (spec 14.18): by number, through `runtime/core`; its own entry, so only programs that use them link `serial2` |
 | `src/rt_tasks.rs` | Tasks (spec 9), taking turns through the scheduler in `runtime/core` |
@@ -55,15 +56,11 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_agents.rs` | Agents (spec 8.3): started agents' guards (bookkeeping from `runtime/core`), the stack of running agents, each call's checks |
 | `src/rt_approvals.rs` | Approval requests answered in code (spec 14.16): `agents.waiting` and `answer`, in the project's agents folder, through `runtime/core` |
 | `src/rt_replays.rs` | Events run again after a restart (decision 0072): each a task `start` waits for until it ends or asks a person; one left waiting is joined by a send of the same event, and its outcome goes to the audit log |
-| `src/rt_ai.rs` | `ask<T>` (spec 8.4): the model call from `runtime/core`, the answer decoded as `T`, asked again when it doesn't fit |
 | `src/opaque.rs` | A feature's own values (sockets, regexes) in heap objects, freed through the feature's functions so other programs don't link its code (decision 0024) |
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
 | `src/rt_channels/try_take.rs` | `receive.try_take()` (spec 9.4): the next value if one is there, or `none`, never waiting |
 | `src/rt_bytes.rs` | `Bytes` (spec 2.13): raw data in one buffer |
-| `src/rt_net.rs` | `std.net` (spec 14.10): TCP, with the code in `runtime/core` |
-| `src/rt_fake_window.rs` | The `Window` and `Input` fakes of a native test (spec 11.2): the interpreter's windows in memory, from `runtime/core`, with the script `kavach test` hands over; screens that draw nothing, dialogs that cancel, fake trays |
 | `src/rt_fake_clock.rs` | The `Clock` fake of a native test (spec 11.2), given or from `time.freeze` on (14.4): the interpreter's clock, from `runtime/core` |
-| `src/rt_fake_net.rs` | The `Net` fake of a native test (spec 11.2): connections to the interpreter's fake server, from `runtime/core` |
 | `src/rt_writers.rs` | `FileWriter` (spec 14.3): its own entry, by the writer's number, which carries `FileReader` too |
 | `src/rt_readers.rs` | `FileReader` (spec 14.3): a file read at any offset, by the reader's number |
 | `src/rt_strings.rs` | Text: making it, string interpolation, its length, comparing and `+` (growing text with one holder in place); split from `rt_data.rs`, which re-exports these |
@@ -91,38 +88,13 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/rt_log.rs` | `std.log`'s lines (spec 14.12): written as `[log]` in `kavach.toml` says, with `runtime/core`'s log writer |
 | `src/rt_journal.rs` | Durable agents (spec 8.5): each agent's journal (`runtime/core`), the events left unfinished, values to and from JSON; its own entry, so only programs with a durable agent link it |
 | `src/rt_ptr.rs` | Raw memory (spec 6.4): `alloc` and `free` are C's `calloc` and `free`; text copied for C with a zero byte after it, and C's text copied back, UTF-8, UTF-16 or in the ANSI code page (10.7); text and errors across a library's boundary, `<package>_free` and `<package>_last_error` (10.10) |
-| `src/rt_otlp.rs` | Log events, spans and metrics to an OpenTelemetry collector (spec 14.12), with `runtime/net`'s exporter; its own entry, so only programs that export link it |
 | `src/rt_cli.rs` | `cli.parse<T>()`: reading and converting the arguments |
 | `src/rt_maps.rs` | Map and set operations, `Shared`, `list[i] = v` |
 | `src/rt_maps/known_keys.rs` | `map["key"]` for a constant key: each key's hash and entry kept by its address, and the key object held once found twice, so a JSON object's key is found by comparing addresses |
 | `src/display.rs` | Printing (spec 1.11) |
 | `src/equality.rs` | Equality (spec 1.8), ordering and hashing of values; map keys and set items where NaN equals NaN (spec 2.2) |
-| `src/rt_crypto.rs` | `std.crypto` (spec 14.19): its own entry, so only a program that uses it links `ring` and `argon2` |
 | `src/rt_base64.rs` | `std.base64` (spec 14.20): its own entry |
 | `src/rt_compress.rs` | `std.compress` (spec 14.21): its own entry |
 | `src/rt_console.rs` | Colors in the Windows console (spec 14.13): the console's virtual terminal mode turned on when a program or `kavach` starts |
-| `src/rt_draw.rs` | `std.gpu`'s drawing (spec 14.24): its own entry, by number |
-| `src/rt_gpu/check.rs` | `KAVACH_GPU=check` (spec 15.2): a `map`'s results on the GPU compared with the CPU's, floats with `near` |
-| `src/rt_gpu/choice.rs` | Choosing a GPU (spec 15.6): the `GpuPlace` scope runtime/gpu asks, and the start's check that every GPU the program names is there |
-| `src/rt_gpu/grouped.rs` | A sum per key on the GPU (spec 15.5): the kernel's table, read with keys in the order first seen, and the dict made from it; the CPU does it when a whole-number part leaves its type |
-| `src/rt_gpu/keyed.rs` | Counts per key and first rows on the GPU (spec 15.5): the dict of counts, or the rows at each key's first place, from the kernel's table |
-| `src/rt_gpu/range.rs` | `(a..b).map(f)` on the GPU (spec 15.2): the range's ends `GpuMap` gets, its first number and its length |
-| `src/rt_gpu/slice.rs` | `xs[a:b:step]` of a list in GPU memory (spec 15.4): made there by the GPU when its items are only there or the slice stays there, else on the CPU |
-| `src/rt_gpu/tensor.rs` | `std.tensor`'s operations on the GPU (spec 15.10, decisions 0254 and 0255): run where a tensor's numbers are, or with `KAVACH_GPU=on`; the result left only there until the CPU reads it; `where`'s three lists; `var`'s means first |
-| `src/rt_gpu/tensor_rounding.rs` | `Float32` sums, means and variances along an axis on the GPU: each lane's exact parts divided and rounded once here, as `std.tensor.exact` does |
-| `src/rt_gpu/kept.rs` | Lists kept in GPU memory while the program holds them (spec 15.7): brought back once when read, items set sent before the next GPU use, the one used longest ago let go when GPU memory is full |
-| `src/rt_gpu/kept_table.rs` | The table of kept lists, one for each home: shared by tasks that take turns, a thread's own in an LLVM build (spec 15.7) |
-| `src/rt_gpu/run.rs` | `gpu.run` on the GPU (spec 15.7): the kernel run where its lists are, which stay there; the CPU runs it when a list it sets is held elsewhere, or the work is small; `KAVACH_GPU=check` compares; a kernel's atomics (64-bit ones too) and subgroup calls on the CPU, lists of `Int`s sent and brought back each run, and `gpu.features()` (15.8) |
-| `src/rt_gpu/groups.rs` | An unsafe kernel's groups on the CPU (spec 15.9): each number a coroutine that gives way at each barrier, the kernel's `inout` lists and the group's memory handed from number to number |
-| `src/rt_gpu/written.rs` | `xs[i] = v` and `xs[a:b:step] = ys` on a kept list, in place with only those items sent; a draw's lists kept, and its indices checked once until they change (spec 15.7) |
-| `src/rt_run.rs` | `std.process` (spec 14.23): its own entry, by the child's number; waiting lets other tasks run. Also `app.open` (14.30), which starts the system's program |
-| `src/rt_window.rs` | `std.window` (spec 14.22): its own entry, so only programs with windows link `winit` |
-| `src/rt_input.rs` | `std.input` (spec 14.26): its own entry, so only programs that read gamepads link SDL3 |
-| `src/rt_audio.rs` | `std.audio` (spec 14.27): its own entry, so only programs with sound link `cpal` (on Linux, the code that loads ALSA on first use) |
-| `src/rt_watch.rs` | `std.fs`'s `Watcher` (spec 14.3): its own entry, so only programs that watch files link `notify` |
-| `src/rt_image.rs` | `std.image` (spec 14.29): its own entry, so only programs with images link the decoders |
-| `src/rt_font.rs` | `std.font` (spec 14.31): its own entry, so only programs with fonts link the shaper |
 | `src/rt_clib.rs` | Libraries loaded while running (spec 10.7): `dlopen` and `dlsym`, or `LoadLibraryW` and `GetProcAddress`; its own entry, so only programs that load libraries link it. `load_for_run` loads a package's C files, built into a shared library, for `kavach run --native` |
 | `src/rt_c_threads.rs` | Callbacks on C's own threads (spec 10.7): the threads that run Kavach code mark themselves; the function C calls for a callback checks the mark first and ends the program, naming the callback, on a thread C started itself |
-| `src/rt_tracy.rs` | `kv_tracy_start`, which `main` calls in a program built with `--tracy` (decision 0123), so only such a program links Tracy |
-| `src/rt_app.rs` | `std.app` (spec 14.30): folders and crash reports, the system's secret store (`kavach_runtime_process::keychain`), and the dialogs in an entry of their own, so only programs with dialogs link `rfd` |

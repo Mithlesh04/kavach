@@ -48,7 +48,7 @@ pub fn in_background(f: impl FnOnce() + Send + 'static) {
 static LEFT_BEHIND: AtomicBool = AtomicBool::new(false);
 
 /// Notes a thread left inside the driver, never to be waited for.
-pub(crate) fn left_behind() {
+pub fn left_behind() {
     LEFT_BEHIND.store(true, Ordering::Relaxed);
 }
 

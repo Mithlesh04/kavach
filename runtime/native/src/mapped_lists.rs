@@ -41,7 +41,7 @@ fn held<R>(f: impl FnOnce(&mut HashMap<usize, Arc<Mapping>>) -> R) -> R {
 }
 
 /// Whether `p` is a view.
-pub(crate) fn is_view(p: i64) -> bool {
+pub fn is_view(p: i64) -> bool {
     let o = obj(p);
     o.kind == LIST && o.fixed_len == VIEW
 }

@@ -111,7 +111,7 @@ CliStopOn,
 ZoneOffset,
     time.zone_offset(name: String, ms: Int) -> Int?
 /// `clipboard.read_text()` and `write_text(text)` (spec 14.17);
-/// both can fail (`runtime/native/src/rt_clipboard.rs`).
+/// both can fail (`runtime/native/features/src/rt_clipboard.rs`).
 ClipReadText,
 ClipWriteText,
 /// `clipboard.read_image_id()` and `write_image_id(width, height,
@@ -167,7 +167,7 @@ ScopeProgram,
 /// either part empty for any) may be reached; `FsScopeLeave` ends it.
 ScopeNet,
 /// `std.process` (spec 14.23), by the child's number
-/// (`runtime/native/src/rt_run.rs`): start (the program, its arguments,
+/// (`runtime/native/features/src/rt_run.rs`): start (the program, its arguments,
 /// the folder then the environment's names and values; can fail), the
 /// next line as its kind and text (waits), the end as code, processor
 /// milliseconds and peak bytes (waits), kill, close, and this program's
@@ -210,7 +210,7 @@ FsWriterClose,
 /// `fs.watch` (spec 14.3, decision 0116), by the watcher's number: start
 /// watching path `a` (owned; can fail), the next change (waits) and the
 /// changes so far, each as its kind's digit, a space and the path, and
-/// close (`runtime/native/src/rt_watch.rs`).
+/// close (`runtime/native/features/src/rt_watch.rs`).
 FsWatchOpen,
     std fs.watch_open_id(path: String) -> Int ! FsError
 FsWatchNext,
@@ -222,7 +222,7 @@ FsWatchClose,
 /// `std.app` (spec 14.30, decision 0118): a program's folder (`a` its
 /// kind, `b` its name, owned; can fail), crash reports into folder `a`
 /// (owned; can fail), and a dialog (`a` which, `b` its title and `c` its
-/// text, owned) (`runtime/native/src/rt_app.rs`).
+/// text, owned) (`runtime/native/features/src/rt_app.rs`).
 AppDir,
 AppCrashReports,
 AppDialog,
@@ -232,7 +232,7 @@ RunCpu,
 /// 4.9) as `a`, 0 when not set, `b` 1 for `gpu = "cpu"` (15.2), and
 /// `threads` (4.9) as `c`, 0 when not set; the environment at launch wins.
 RunCores,
-/// `std.system` (spec 14.25, `runtime/native/src/rt_machine.rs`): fact
+/// `std.system` (spec 14.25, `runtime/native/features/src/rt_machine.rs`): fact
 /// `a` of the machine as text, then as a number, and the GPUs as four
 /// texts each. `time.local_zone()` and `app.languages()` and `region()`
 /// read facts 6, 7 and 8 (spec 14.4, 14.30), and `font.system_ui()` and
@@ -272,7 +272,7 @@ CallAddress,
 CallC,
 /// `gpu.compressed_texture` (spec 14.24): a texture of the KTX2 file's
 /// bytes `a` (owned), read past its edges as `b` says (spec 15.3): its
-/// number, width and height (can fail) (`runtime/native/src/rt_draw.rs`).
+/// number, width and height (can fail) (`runtime/native/features/src/rt_draw.rs`).
 DrawCompressed,
     std gpu.compressed_id(file: Bytes, edges: Int) -> [Int] ! GpuError
 /// `on threads` rounds in all the program's loops (spec 4.9, `[run]
@@ -326,28 +326,28 @@ ReaderOf,
 /// `clipboard.read_html_id()`, `write_html(html, text)` and
 /// `read_files_id()` (spec 14.17): the HTML ("" for none) and the
 /// files' paths (none at all for none); all can fail
-/// (`runtime/native/src/rt_clipboard.rs`).
+/// (`runtime/native/features/src/rt_clipboard.rs`).
 ClipReadHtml,
 ClipWriteHtml,
 ClipReadFiles,
 /// `app.keep_awake(on)` (spec 14.30): keep the screen awake while `a` is
-/// 1 (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::awake`).
+/// 1 (`runtime/native/features/src/rt_machine.rs`, `kavach_runtime_process::awake`).
 MachineKeepAwake,
     std app.keep_awake_id(on: Bool)
 /// `app.open(target)` (spec 14.30): link or path `a` (owned) handed to
 /// the system's program for it; can fail. Carried by `kv_rt_run`
-/// (`runtime/native/src/rt_run.rs`), as it starts another program.
+/// (`runtime/native/features/src/rt_run.rs`), as it starts another program.
 RunOpen,
     std app.open_id(target: String) -> nothing ! AppError
 /// `app.notify(title, text)` (spec 14.30): title `a` and text `b` (both
 /// owned) shown among the system's notifications; can fail
-/// (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::notify`).
+/// (`runtime/native/features/src/rt_machine.rs`, `kavach_runtime_process::notify`).
 MachineNotify,
     std app.notify_id(title: String, text: String) -> nothing ! AppError
 /// The system's secret store (spec 14.30, decision 0202), by service
 /// `a` and name `b` (owned): the value kept there as a list of none or
 /// one, keeping value `c` (owned), and removing it; each can fail
-/// (`runtime/native/src/rt_app.rs`, `kavach_runtime_process::keychain`).
+/// (`runtime/native/features/src/rt_app.rs`, `kavach_runtime_process::keychain`).
 AppSecretGet,
     std app.secret_get_id(service: String, name: String) -> [String] ! AppError
 AppSecretSet,
@@ -359,7 +359,7 @@ AppSecretRemove,
 /// tray's number (can fail); tray `a`'s next click, 1 `Clicked`, 2
 /// `DoubleClicked`, 3 `RightClicked`, waiting for one while other tasks
 /// run (0 once the task is cancelled); and take tray `a` away
-/// (`runtime/native/src/rt_machine.rs`, `kavach_runtime_process::tray`).
+/// (`runtime/native/features/src/rt_machine.rs`, `kavach_runtime_process::tray`).
 MachineTrayOpen,
     std app.tray_open_id(width: Int, pixels: Bytes, tooltip: String) -> Int ! AppError
 MachineTrayNext,
@@ -379,7 +379,7 @@ _,
     time.every_ms(ms: Int) -> Ticker
 /// `tasks.set_priority(p)` (spec 9.9): asks the system to run the
 /// calling thread at level `a`, 0 low, 1 normal, 2 high; nothing changes
-/// where it refuses (`runtime/native/src/rt_machine.rs`,
+/// where it refuses (`runtime/native/features/src/rt_machine.rs`,
 /// `kavach_runtime_process::priority`).
 MachineThreadPriority,
     std tasks.set_priority_id(level: Int)
@@ -387,7 +387,7 @@ MachineThreadPriority,
 /// it with first line `a` (owned) and memory budget `b`; send it line `b`
 /// (owned); its next line within `b` milliseconds, as a list of one, or
 /// none once it has ended (waits); why it ended; end it
-/// (`runtime/native/src/rt_run.rs`, `kavach_runtime_process::plugins`).
+/// (`runtime/native/features/src/rt_run.rs`, `kavach_runtime_process::plugins`).
 RunPluginOpen,
 RunPluginSend,
 RunPluginNext,
@@ -395,7 +395,7 @@ RunPluginWhy,
 RunPluginClose,
 /// `app.folder()` (spec 14.30): the running program's own folder, a
 /// built program's executable's or, under `kavach run`, its package's
-/// root (`runtime/native/src/rt_app.rs`, `kavach_runtime_core::app`).
+/// root (`runtime/native/features/src/rt_app.rs`, `kavach_runtime_core::app`).
 AppFolder,
     std app.folder_id() -> String
 /// A stream whose items function `a` gives, until it gives `none` (spec

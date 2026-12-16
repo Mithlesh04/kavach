@@ -243,7 +243,7 @@ pub fn items_of(p: i64) -> Items {
 }
 
 /// The type of slot `i` of object `p`.
-pub(crate) fn slot_type(p: i64, i: usize) -> Type {
+pub fn slot_type(p: i64, i: usize) -> Type {
     let o = obj(p);
     match shape(o.ty()) {
         // A list of text: its words are not slots (see `text_items.rs`).
@@ -280,7 +280,7 @@ pub(crate) fn slot_type(p: i64, i: usize) -> Type {
 /// signature `F`, an `extern "C-unwind" fn` pointer type. Nothing at run
 /// time can check that: a closure object doesn't record its signature.
 #[allow(unsafe_code)]
-pub(crate) unsafe fn closure_fn<F: Copy>(closure: i64) -> F {
+pub unsafe fn closure_fn<F: Copy>(closure: i64) -> F {
     const { assert!(size_of::<F>() == size_of::<usize>()) };
     let f = slots(closure)[0] as usize;
     debug_assert_ne!(f, 0, "slot 0 of a closure holds its function");

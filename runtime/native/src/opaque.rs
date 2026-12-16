@@ -84,8 +84,11 @@ impl Drop for Opaque {
 /// `$wrap(Arc<$t>) -> Opaque` and `$unwrap(&Opaque) -> Option<Arc<$t>>`.
 /// The functions are made in the feature's own module, so its code stays
 /// apart from the rest.
+#[macro_export]
+#[doc(hidden)]
 macro_rules! opaque_kind {
     ($kind:ident, $t:ty, $wrap:ident, $unwrap:ident, $describe:expr) => {
+        #[allow(unsafe_code)]
         static $kind: $crate::opaque::Kind = {
             const fn send_sync<T: Send + Sync>() {}
             send_sync::<$t>();
@@ -109,12 +112,14 @@ macro_rules! opaque_kind {
             }
         };
 
+        #[allow(unsafe_code)]
         fn $wrap(value: std::sync::Arc<$t>) -> $crate::opaque::Opaque {
             let ptr = std::sync::Arc::into_raw(value) as *const ();
             // SAFETY: `ptr` comes from `Arc::into_raw` of an `Arc<$t>`.
             unsafe { $crate::opaque::Opaque::from_raw(ptr, &$kind) }
         }
 
+        #[allow(unsafe_code)]
         fn $unwrap(o: &$crate::opaque::Opaque) -> Option<std::sync::Arc<$t>> {
             let p = o.get(&$kind)? as *const $t;
             // SAFETY: `p` is a live `Arc<$t>`, held by `o`; this adds the
@@ -126,7 +131,7 @@ macro_rules! opaque_kind {
         }
     };
 }
-pub(crate) use opaque_kind;
+pub use opaque_kind;
 
 /// What a regex (or other feature) object `p` prints, compares and hashes
 /// by: through its kind, so this needs none of the feature's code.

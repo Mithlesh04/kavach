@@ -209,7 +209,7 @@ pub(crate) fn real() -> Vec<Real> {
 /// What `list` gives, worked out on a thread of its own, or `None` when
 /// it takes longer than `limit`: the program goes on with no GPU. A
 /// thread still in the driver is left behind; nothing waits for it, the
-/// program's end included (`background::in_driver`).
+/// program's end included (`driver_threads::in_driver`).
 fn within<T: Send + 'static>(
     limit: Duration,
     list: impl FnOnce() -> Vec<T> + Send + 'static,
@@ -224,7 +224,7 @@ fn within<T: Send + 'static>(
         Ok(listed) => Some(listed),
         Err(e) => {
             if e == std::sync::mpsc::RecvTimeoutError::Timeout {
-                crate::background::left_behind();
+                kavach_runtime_core::driver_threads::left_behind();
             }
             None
         }

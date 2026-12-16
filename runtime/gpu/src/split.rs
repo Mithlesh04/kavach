@@ -57,7 +57,7 @@ pub fn work_per_item(kernel: &str) -> u64 {
 }
 
 /// About how long `n` items of `work` each take the CPU, in nanoseconds:
-/// a unit of work is about 0.1 ns (`runtime/native/src/rt_gpu.rs`).
+/// a unit of work is about 0.1 ns (`runtime/native/features/src/rt_gpu.rs`).
 pub fn cpu_ns(n: usize, work: u64) -> u64 {
     (n as u64).saturating_mul(work) / 10
 }

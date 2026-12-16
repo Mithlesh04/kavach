@@ -1,6 +1,6 @@
 # runtime/gpu/
 
-GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), through `wgpu`: a table of every device, the least busy or the chosen one running each piece of work (spec 15.6), a pipeline compiled once per kernel and device, and `map` over 32-bit items. Native code reaches it through `kv_rt_gpu` (`runtime/native/src/rt_gpu.rs`), so programs without GPU code don't link it (decision 0024). The kernels' WGSL comes from `compiler/backend/wgsl`.
+GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [decision 0044](../../docs/decisions/0044-gpu-through-wgpu.md)), through `wgpu`: a table of every device, the least busy or the chosen one running each piece of work (spec 15.6), a pipeline compiled once per kernel and device, and `map` over 32-bit items. Native code reaches it through `kv_rt_gpu` (`runtime/native/features/src/rt_gpu.rs`), so programs without GPU code don't link it (decision 0024). The kernels' WGSL comes from `compiler/backend/wgsl`.
 
 | File | Job |
 |---|---|
@@ -11,7 +11,6 @@ GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [
 | [src/devices.rs](src/devices.rs) | The program's devices (spec 15.6): one table listed once, each opened when work first goes to it, opened again when it is lost, skipped once it fails; `pick` for each piece of work, the program's GPU for drawing (a software one when no other opens, spec 14.24.3), and the start's check |
 | [src/first.rs](src/first.rs) | Drawing's head start (spec 15.6): the first screen or canvas opens the first discrete GPU Vulkan lists, device 0 whatever the other interfaces add, before they are listed; the table takes it as its device 0 |
 | [src/split.rs](src/split.rs) | Splitting one big `map` across the GPUs (spec 15.6, decision 0144), as plain functions tested on any machine: whether its size pays, each device's speed (guessed by kind, then measured), and the run of items each takes |
-| [src/background.rs](src/background.rs) | Work in the driver on threads of their own (opening a device for later, compiling kernels ahead), counted, so the program's end waits for it (`settle`): a process ended in the middle can hang |
 | [src/choice.rs](src/choice.rs) | Which device gets the work, as plain functions tested on any machine: the least busy, a chosen one then the rest, a `gpu(n) fn`'s kernel line, `KAVACH_GPU` and `[run] gpu` (a number, a vendor, `software` or `low-power`), the start's messages |
 | [src/map.rs](src/map.rs) | `map` and `read`, and running work on the chosen device with its items moved there through main memory, the next device when one is lost; a split `map`'s parts at once, one thread for each device |
 | [src/listing.rs](src/listing.rs) | Listing every GPU for `system.gpus()` (spec 14.25), best kind first, without opening one; two of one model told apart by their bus; vendors by PCI ID; `KAVACH_FAKE_GPUS` in its place for tests |

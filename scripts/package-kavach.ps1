@@ -11,7 +11,7 @@ Set-Location (Join-Path $PSScriptRoot "..")
 
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
 Write-Host "building the compiler (release)"
-cargo build -q --release -p kavach-cli
+cargo build -q --release -p kavach-cli -p kavach-runtime-features
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
 $sysroot = (& rustc --print sysroot).Trim()

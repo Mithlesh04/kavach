@@ -15,7 +15,7 @@ use kavach_runtime_core::fake_fs::Disk;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 /// The fake disk, when `kavach test` gives this native test one.
-pub(crate) fn disk() -> Option<MutexGuard<'static, Disk>> {
+pub fn disk() -> Option<MutexGuard<'static, Disk>> {
     static DISK: OnceLock<Option<Mutex<Disk>>> = OnceLock::new();
     let disk = DISK.get_or_init(|| {
         // A `test` block's disk, as the interpreter gives it (11.8).

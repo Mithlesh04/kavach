@@ -3,7 +3,7 @@
 /// `std.window` (spec 14.22), by the window's number: open (title and
 /// the list of settings, both owned; can fail), the events as numbers (wait), their texts,
 /// the size, the scale, listening to input, the title, full screen,
-/// locking the pointer, and close (`runtime/native/src/rt_window.rs`).
+/// locking the pointer, and close (`runtime/native/features/src/rt_window.rs`).
 WindowOpen,
     std window.open_id(title: String, settings: [Int]) -> Int ! WindowError
 WindowEvents,
@@ -27,7 +27,7 @@ WindowClose,
 /// `std.input` (spec 14.26, decision 0113): start watching gamepads, the
 /// pads now as numbers (eight a pad), their names, and rumble (pad `a`;
 /// `b` the list of the two motors' strengths, `c` the milliseconds)
-/// (`runtime/native/src/rt_input.rs`).
+/// (`runtime/native/features/src/rt_input.rs`).
 InputStart,
 InputPads,
 InputNames,
@@ -39,7 +39,7 @@ InputRumble,
 /// start at, `c` looped; can fail), stopping a voice, setting its volume,
 /// pan or place (`b` a list of one value, `c` 0, 1 or 2: a seek in
 /// milliseconds, spec 14.27) or ramping its volume (`b` the volume and
-/// seconds, `c` 3), and whether it plays (`runtime/native/src/rt_audio.rs`).
+/// seconds, `c` 3), and whether it plays (`runtime/native/features/src/rt_audio.rs`).
 AudioSound,
     std audio.sound_id(samples: [Float32], rate: Int, channels: Int) -> Int
 AudioDecode,
@@ -60,7 +60,7 @@ AudioPlaying,
 /// (owned; can fail; at most `b` bytes of pixels, a JPEG smaller when its
 /// longer side is past `c`) and keep the picture, its size, its pixels as
 /// `Bytes` (letting it go), and a PNG file of `b` × `c`… (`a` wide, `b`
-/// high, `c` the pixels, owned) (`runtime/native/src/rt_image.rs`).
+/// high, `c` the pixels, owned) (`runtime/native/features/src/rt_image.rs`).
 ImageDecode,
     std image.decode_id(bytes: Bytes, most: Int, max_side: Int) -> Int ! ImageError
 ImageSize,
@@ -73,7 +73,7 @@ ImagePng,
 /// (owned, `""` the default; can fail), what it heard since the last take
 /// as a sound, stop it, let it go (`a` the recording); and record `a`
 /// seconds (a `Float`'s bits) from the input named `b` (owned; can fail)
-/// (`runtime/native/src/rt_audio.rs`).
+/// (`runtime/native/features/src/rt_audio.rs`).
 AudioListen,
     std audio.listen_id(device: String) -> Int ! AudioError
 AudioTake,
@@ -88,7 +88,7 @@ AudioRecord,
 /// file's bytes `a` (owned; can fail), `b` (text, owned) shaped at `c`
 /// pixels (a `Float`'s bits) from font `a`, an atlas of its glyphs kept
 /// by number, that atlas's size and boxes, and its pixels as `Bytes`
-/// (letting it go) (`runtime/native/src/rt_font.rs`).
+/// (letting it go) (`runtime/native/features/src/rt_font.rs`).
 FontMetrics,
 FontShape,
 FontAtlas,
@@ -96,13 +96,13 @@ FontAtlasBoxes,
 FontAtlasPixels,
 /// `audio.stream` (spec 14.27): plays the file at path `a` (owned) a
 /// piece at a time, with `b` its volume and pan (owned) and `c` whether it
-/// loops; its voice's number (can fail) (`runtime/native/src/rt_audio.rs`).
+/// loops; its voice's number (can fail) (`runtime/native/features/src/rt_audio.rs`).
 AudioStream,
     std audio.stream_id(path: String, settings: [Float], looped: Bool) -> Int ! AudioError
 /// A voice the program fills (`audio.voice`, spec 14.27): start one with
 /// volume and pan `a` (owned; can fail), how many frames voice `a` takes
 /// now, and frames `b` (owned, left and right in turn) given to voice `a`
-/// (`runtime/native/src/rt_audio.rs`).
+/// (`runtime/native/features/src/rt_audio.rs`).
 AudioVoice,
     std audio.voice_id(settings: [Float]) -> Int ! AudioError
 AudioVoiceRoom,
@@ -110,7 +110,7 @@ AudioVoiceRoom,
 AudioVoiceFeed,
     std audio.voice_feed_id(id: Int, samples: [Float32])
 /// `win.wake()` (spec 14.22): window `a`'s waiting `events()` gives a
-/// `Woken` event, from any task (`runtime/native/src/rt_window.rs`).
+/// `Woken` event, from any task (`runtime/native/features/src/rt_window.rs`).
 WindowWake,
     std window.wake_id(id: Int)
 /// `win.set_text_input(on)` (`b` 1) and `win.set_caret` (`b` the list of
@@ -123,7 +123,7 @@ WindowCaret,
 /// to (`a` its pixels, `b` its layout, both owned; `c` its size's bits);
 /// the installed fonts' texts; a fallback for text `a` (owned), an index
 /// or -1; and an installed font's file, path `a` (owned)
-/// (`runtime/native/src/rt_font.rs`).
+/// (`runtime/native/features/src/rt_font.rs`).
 FontAtlasBase,
 FontInstalled,
 FontFallback,
@@ -131,52 +131,52 @@ FontFile,
 /// `std.window`'s settings (spec 14.22.3): a change to window `a`, `b`
 /// saying which and `c` the list (owned) of its numbers; and what window
 /// `a` says of `b`, as a list of whole numbers
-/// (`runtime/native/src/rt_window.rs`).
+/// (`runtime/native/features/src/rt_window.rs`).
 WindowSet,
     std window.set_id(id: Int, which: Int, values: [Int])
 WindowInfo,
     std window.info_id(id: Int, which: Int) -> [Int]
 /// `window.monitors()` (spec 14.22.3): the screens as six numbers each,
-/// and the names of those last read (`runtime/native/src/rt_window.rs`).
+/// and the names of those last read (`runtime/native/features/src/rt_window.rs`).
 WindowMonitors,
     std window.monitors_id() -> [Float]
 WindowMonitorNames,
     std window.monitor_names_id() -> [String]
 /// `window.preferences()` (spec 14.22.4): the desktop's preferences as
-/// seven numbers (`runtime/native/src/rt_window.rs`).
+/// seven numbers (`runtime/native/features/src/rt_window.rs`).
 WindowPreferences,
     std window.preferences_id() -> [Float]
 /// `win.present(pixels, width, height)` (spec 14.22.5): window `a`'s
 /// pixels shown with no GPU; `b` the list of `UInt8`s and `c` the list of
 /// width and height, both owned; fails with `WindowError`
-/// (`runtime/native/src/rt_window.rs`).
+/// (`runtime/native/features/src/rt_window.rs`).
 WindowPresent,
     std window.present_id(id: Int, pixels: [UInt8], size: [Int]) -> nothing ! WindowError
 /// `image.decode_frames` (spec 14.29, decision 0192): decode every frame
 /// of file `a` (owned; can fail), their pixels together at most `b`
 /// bytes, and keep each: its number, then its duration in milliseconds
-/// (`runtime/native/src/rt_image.rs`).
+/// (`runtime/native/features/src/rt_image.rs`).
 ImageFrames,
     std image.frames_id(bytes: Bytes, most: Int) -> [Int] ! ImageError
 /// `voice.position_ms()` (spec 14.27): where voice `a` is, in
-/// milliseconds from its sound's start (`runtime/native/src/rt_audio.rs`).
+/// milliseconds from its sound's start (`runtime/native/features/src/rt_audio.rs`).
 AudioPosition,
     std audio.position_id(id: Int) -> Int
 /// `audio.now()` (spec 14.27): the sound clock, the frame the mixer makes
-/// next, at 48,000 a second (`runtime/native/src/rt_audio.rs`).
+/// next, at 48,000 a second (`runtime/native/features/src/rt_audio.rs`).
 AudioNow,
     std audio.now_id() -> Int
 /// `win.start_drag_out(files, text)` (spec 14.22.7): the system's drag of
 /// files `b` and text `c` (both owned) out of window `a`, waited for; how
 /// it ended, numbered as `DragOutcome`'s variants
-/// (`runtime/native/src/rt_window.rs`).
+/// (`runtime/native/features/src/rt_window.rs`).
 WindowDragOut,
     std window.drag_out_id(id: Int, files: [String], text: String) -> Int
 /// `win.set_accessibility(tree)` and `update_accessibility(nodes)` (spec
 /// 14.22.8): window `a`'s accessibility tree, whole when the numbers `b`
 /// start with 1, the changed nodes when with 0, the names and values `c`
 /// (both owned); a broken tree is a panic. Then the tree kept, as numbers
-/// and as texts (`runtime/native/src/rt_window.rs`).
+/// and as texts (`runtime/native/features/src/rt_window.rs`).
 WindowAccess,
     std window.access_id(id: Int, numbers: [Float], texts: [String])
 WindowAccessNumbers,
@@ -186,7 +186,7 @@ WindowAccessTexts,
 /// `image.decode_float` (spec 14.29): decode a Radiance or OpenEXR file
 /// `a` (owned; can fail), its pixels at most `b` bytes, sixteen a pixel,
 /// and keep the floats: their number, width and height; then the kept
-/// floats, taken (`runtime/native/src/rt_image.rs`).
+/// floats, taken (`runtime/native/features/src/rt_image.rs`).
 ImageDecodeFloat,
     std image.decode_float_id(bytes: Bytes, most: Int) -> [Int] ! ImageError
 ImageFloatPixels,
@@ -194,13 +194,13 @@ ImageFloatPixels,
 /// `win.set_menu(items)` and `win.show_menu(items, x, y)` (spec 14.22.9):
 /// window `a`'s menu bar, or a menu opened at `c`, from the menu's texts
 /// `b`, six an item; `c` (owned) is `[]` for the bar, `[x, y]` for a menu
-/// at a place (`runtime/native/src/rt_window.rs`).
+/// at a place (`runtime/native/features/src/rt_window.rs`).
 WindowMenu,
     std window.menu_id(id: Int, items: [String], at: [Float]) -> nothing ! WindowError
 /// The sound devices (spec 14.27): the outputs and the inputs, the
 /// system's default first, as a name then its channels for each; and all
 /// sound moved to the output named `a` (owned, `""` the default; can
-/// fail) (`runtime/native/src/rt_audio.rs`).
+/// fail) (`runtime/native/features/src/rt_audio.rs`).
 AudioOutputs,
     std audio.outputs_id() -> [String]
 AudioInputs,
@@ -211,7 +211,7 @@ AudioUseOutput,
 /// with `b` channels (0 when refused), one packet of encoder `a`'s
 /// samples `b` (owned; empty when refused), a decoder, the sound in
 /// packet `b` (owned; empty: a lost one) from decoder `a` (can fail), and
-/// letting an encoder or decoder go (`runtime/native/src/rt_audio.rs`).
+/// letting an encoder or decoder go (`runtime/native/features/src/rt_audio.rs`).
 AudioOpusEncoder,
     std audio.opus_encoder_id(rate: Int, channels: Int) -> Int
 AudioOpusEncode,
@@ -225,7 +225,7 @@ AudioOpusDrop,
 /// `image.decode16` (spec 14.29): decode PNG file `a` (owned; can fail),
 /// its pixels at most `b` bytes, eight a pixel, and keep the picture as
 /// `ImageDecode` does, each 16-bit part two bytes, the low one first
-/// (`runtime/native/src/rt_image.rs`).
+/// (`runtime/native/features/src/rt_image.rs`).
 ImageDecode16,
     std image.decode16_id(bytes: Bytes, most: Int) -> Int ! ImageError
 /// Video (spec 14.38, decision 0214): an encoder of codec `a` (0 H.264,
@@ -235,7 +235,7 @@ ImageDecode16,
 /// encoder `a`; ending its stream; each giving the `at` and key (1 or 0)
 /// of the packets ready, two numbers a packet (can fail); the bytes of
 /// its next packet (owned); whether its stream has ended; and letting it
-/// go (`runtime/native/src/rt_video.rs`).
+/// go (`runtime/native/features/src/rt_video.rs`).
 VideoEncoder,
     std video.encoder_id(codec: Int, size: [Int]) -> Int ! VideoError
 VideoAacEncoder,
@@ -257,7 +257,7 @@ VideoDrop,
 /// (1 or 0) for decoder `a`, or ending what it holds, each giving the
 /// `at`, width and height of the pictures ready, three numbers a picture
 /// (can fail); the next picture as a texture's number (can fail); and
-/// letting decoder `a` go (`runtime/native/src/rt_video.rs`).
+/// letting decoder `a` go (`runtime/native/features/src/rt_video.rs`).
 VideoDecoder,
     std video.decoder_id(codec: Int) -> Int ! VideoError
 VideoDecode,
@@ -270,6 +270,6 @@ VideoDropDecoder,
     std video.drop_decoder_id(id: Int)
 /// `sound.samples()` (spec 14.27): a copy of sound `a`'s samples, its
 /// channels taking turns; none once it is gone
-/// (`runtime/native/src/rt_audio.rs`).
+/// (`runtime/native/features/src/rt_audio.rs`).
 AudioSamples,
     std audio.samples_id(id: Int) -> [Float32]

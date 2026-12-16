@@ -52,7 +52,7 @@ pub fn at_exit(f: fn()) {
 
 /// Runs `f` only when `main` returns, to let go of what a feature kept
 /// for the whole program, for the leak check.
-pub(crate) fn free_at_end(f: fn()) {
+pub fn free_at_end(f: fn()) {
     FREE_AT_END
         .lock()
         .unwrap_or_else(|e| e.into_inner())

@@ -23,7 +23,7 @@ use crate::{LOOPS_END, struct_fields};
 use kavach_kir::{Expr, ExprKind as K, FuncId, Local, Program, RtOp, Shape, Stmt, Type, walk};
 use std::collections::HashMap;
 
-/// The code of an item out of range (`runtime/native/src/rt_gpu.rs`).
+/// The code of an item out of range (`runtime/native/features/src/rt_gpu.rs`).
 const OUT_OF_RANGE: u32 = 29;
 
 /// One of a kernel's lists, as it binds it.

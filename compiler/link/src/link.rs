@@ -55,7 +55,7 @@ fn runtime_lib() -> Result<PathBuf, String> {
         return Ok(path);
     }
     Err(format!(
-        "can't find the runtime library `{RUNTIME_LIB}` next to `{}`; build it with `cargo build -p kavach-runtime-native` or set KAVACH_RUNTIME_LIB",
+        "can't find the runtime library `{RUNTIME_LIB}` next to `{}`; build it with `cargo build -p kavach-runtime-features` or set KAVACH_RUNTIME_LIB",
         exe.display()
     ))
 }

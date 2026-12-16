@@ -225,6 +225,28 @@ pub(crate) fn in_spawned_task() -> bool {
     crate::rt_tasks::TASK.get() != 0 || crate::rt_tasks::EVENTS.with(|e| !e.borrow().is_empty())
 }
 
+/// How many queues this thread made, and what lets go of them.
+pub type GpuSums = (fn() -> i64, fn(i64));
+
+/// The GPU sums a loop doesn't wait for (spec 15.2), for a panic: how
+/// many queues this thread made so far, and letting go of the running
+/// task's queues from one on. `rt_gpu/later.rs`, in the features crate,
+/// sets it with the first queue, so other programs link no GPU code.
+pub static GPU_SUMS: std::sync::OnceLock<GpuSums> = std::sync::OnceLock::new();
+
+/// How many queues of GPU sums this thread has made.
+pub(crate) fn gpu_queues() -> i64 {
+    GPU_SUMS.get().map_or(0, |(made, _)| made())
+}
+
+/// Lets go of the running task's GPU sums under way, in the queues
+/// numbered `from` on.
+pub(crate) fn gpu_sums_let_go(from: i64) {
+    if let Some((_, let_go)) = GPU_SUMS.get() {
+        let_go(from);
+    }
+}
+
 /// What a task that panicked leaves for whoever waits for it: the error
 /// `panicked: … at …`, already printed when it happened. The functions it
 /// unwound out of left their marks of spawned tasks; the task's end joins
@@ -234,7 +256,7 @@ pub(crate) fn panicked(task: i64, payload: Box<dyn std::any::Any + Send>) {
     let why = panic_text(payload);
     crate::rt_tasks::MARKS.with(|m| m.borrow_mut().clear());
     crate::send::let_go_after_panic();
-    crate::rt_gpu::later::let_go_after_panic(0);
+    gpu_sums_let_go(0);
     crate::rt_tasks::CANCELLING.set(false);
     let text = crate::heap::first_of(&kavach_kir::Shape::Str);
     let error = crate::shapes::new_text(&why, text);
@@ -253,7 +275,7 @@ pub(crate) fn lib_call_panicked(payload: Box<dyn std::any::Any + Send>) -> Strin
     let why = panic_text(payload);
     crate::rt_tasks::MARKS.with(|m| m.borrow_mut().clear());
     crate::send::let_go_after_panic();
-    crate::rt_gpu::later::let_go_after_panic(0);
+    gpu_sums_let_go(0);
     drops_after_panic();
     why
 }

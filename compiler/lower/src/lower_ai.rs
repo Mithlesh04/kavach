@@ -7,7 +7,7 @@
 //! that asks through the running agent's guard when an agent that can use
 //! `Ai` is running (`lower_guard.rs`), and directly otherwise. The model
 //! call, the decoding and the retries are the runtime's
-//! (`runtime/native/src/rt_ai.rs`); the schema is built here, when the
+//! (`runtime/native/features/src/rt_ai.rs`); the schema is built here, when the
 //! program is compiled, like the interpreter builds it.
 
 use crate::lower::{Lowered, Lowerer};

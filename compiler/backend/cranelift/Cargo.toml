@@ -8,7 +8,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-kavach-runtime-native = { path = "../../../runtime/native" }
+kavach-runtime-native = { path = "../../../runtime/native", package = "kavach-runtime-native" }
+kavach-runtime-features = { path = "../../../runtime/native/features", package = "kavach-runtime-features" }
 kavach-kir = { path = "../../kir" }
 kavach-link = { path = "../../link" }
 kavach-times = { path = "../../times" }

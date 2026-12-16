@@ -17,7 +17,7 @@ Options for a maintainer, for four P1 asks of the game engine research ([to-do](
 
 ## What there is today
 
-- **GPU data is lists.** A `map`'s result stays in GPU memory until the CPU reads it (decision 0055); the compiler adds the fetch (`compiler/passes/src/gpu_stay.rs`). The runtime keeps at most 4 lists and 512 MB (`KEEP` and `KEEP_BYTES` in `runtime/native/src/rt_gpu/kept.rs`). The table holds a reference to each list, so a write copies the list first (copy-on-write), and the GPU copy stays true.
+- **GPU data is lists.** A `map`'s result stays in GPU memory until the CPU reads it (decision 0055); the compiler adds the fetch (`compiler/passes/src/gpu_stay.rs`). The runtime keeps at most 4 lists and 512 MB (`KEEP` and `KEEP_BYTES` in `runtime/native/features/src/rt_gpu/kept.rs`). The table holds a reference to each list, so a write copies the list first (copy-on-write), and the GPU copy stays true.
 - **A kernel binds four buffers:** the items, the results, `info` (the count and captured numbers) and `stop` (the panic flag), with 256 items a workgroup (`runtime/gpu/src/lib.rs`). A `gpu fn` takes no lists, no `inout`, and gives one result per item (spec 15.1).
 - **A draw uploads its data every time.** Vertices, instances, indices and the shared value held by the CPU each go into a new buffer through `create_buffer_init` on every draw (`runtime/gpu/src/render.rs`, lines 103 to 160). Only a list a GPU `map` left in GPU memory is drawn where it is. The index check (every index below the vertex count) also runs on every draw.
 - **The device asks for the adapter's own limits** (`runtime/gpu/src/device.rs`, line 89), not `wgpu`'s smaller defaults.

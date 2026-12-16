@@ -23,7 +23,7 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     release(name);
     let marks = MARKS.with(|m| m.borrow().len());
     let running = running_depth();
-    let queues = crate::rt_gpu::later::made_so_far();
+    let queues = crate::rt_task_errors::gpu_queues();
     EVENTS.with(|e| e.borrow_mut().push(None));
     // SAFETY: the code generator compiled an event's thunk as
     // `fn(closure)`, which borrows the closure.
@@ -41,7 +41,7 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
             panicked.store(true, std::sync::atomic::Ordering::Relaxed);
             pop_to(running);
             crate::send::let_go_after_panic();
-            crate::rt_gpu::later::let_go_after_panic(queues);
+            crate::rt_task_errors::gpu_sums_let_go(queues);
             crate::rt_task_errors::drops_after_panic();
             let why = crate::rt_task_errors::panic_text(payload);
             crate::rt_agents::note(agent, &format!("{handler} {why}"));

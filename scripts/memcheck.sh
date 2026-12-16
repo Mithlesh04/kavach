@@ -118,10 +118,10 @@ runtime_lib() {
     flags="$2 -Cdebuginfo=line-tables-only -Cforce-frame-pointers=yes"
     if [ "$3" = nightly ]; then
         RUSTFLAGS="$flags" CARGO_TARGET_DIR=$dir cargo +nightly build -Zbuild-std \
-            --target $TARGET -p kavach-runtime-native --features memcheck
+            --target $TARGET -p kavach-runtime-features --features memcheck
     else
         RUSTFLAGS="$flags" CARGO_TARGET_DIR=$dir cargo build \
-            --target $TARGET -p kavach-runtime-native --features memcheck
+            --target $TARGET -p kavach-runtime-features --features memcheck
     fi
 }
 

@@ -9,13 +9,12 @@
 //! captured values) and `stop` (set by the first item that panics: a
 //! flag, what happened, and its two operands).
 
+pub use kavach_runtime_core::driver_threads::{in_background, in_driver, settle};
 use std::sync::Arc;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 use wgpu::util::DeviceExt;
 
-mod background;
-pub use background::{in_background, in_driver, settle};
 mod canvas;
 mod choice;
 mod compile;

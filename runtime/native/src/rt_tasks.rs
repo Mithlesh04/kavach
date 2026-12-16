@@ -35,10 +35,8 @@ use std::cell::{Cell, RefCell};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
-pub use crate::rt_waits::sleep_until;
-pub(crate) use crate::rt_waits::{
-    cancelling, me, note_cancel, park, refuse_if_held, resumed, unpark, wait_outside,
-};
+pub use crate::rt_waits::{cancelling, me, note_cancel, refuse_if_held, sleep_until, wait_outside};
+pub(crate) use crate::rt_waits::{park, resumed, unpark};
 
 /// What a `Task` object holds: the task, and once it has ended, its
 /// value and its error (one of them 0).
@@ -88,11 +86,11 @@ pub(crate) fn sched() -> &'static Arc<Scheduler> {
 
 thread_local! {
     /// The task this thread runs: 0 is `main`.
-    pub(crate) static ME: Cell<TaskId> = const { Cell::new(0) };
+    pub static ME: Cell<TaskId> = const { Cell::new(0) };
     /// The `Task` object of this thread's task (0 for `main`).
     pub(crate) static TASK: Cell<i64> = const { Cell::new(0) };
     /// This thread's stack limit, for `kv_stack_limit` when its turn comes.
-    pub(crate) static LIMIT: Cell<usize> = const { Cell::new(0) };
+    pub static LIMIT: Cell<usize> = const { Cell::new(0) };
     /// The task is cancelled and on its way out (spec 9.6): a wait ended
     /// because of it, and generated code returns from each function
     /// until the task's thunk (`compiler/passes/src/cancel.rs`).
@@ -124,7 +122,7 @@ pub(crate) fn scheduler() -> &'static Arc<Scheduler> {
 
 /// Before an effect other tasks could see: a task running ahead waits
 /// for its turn, so effects happen in the order of turns (spec 9.7).
-pub(crate) fn turn() {
+pub fn turn() {
     crate::lib_calls::turn();
     if !HAS_TURN.get() {
         let _ = sched().begin(ME.get());

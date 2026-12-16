@@ -5,7 +5,7 @@
 //! Lists kept in GPU memory while the program holds them (spec 15.7,
 //! decision 0172): room made when that memory is full, some items of a
 //! list written over, and a draw's list sent once. Which lists are kept
-//! is the runtime's (`runtime/native/src/rt_gpu/kept.rs`).
+//! is the runtime's (`runtime/native/features/src/rt_gpu/kept.rs`).
 
 use crate::{Gpu, Resident, devices, spare};
 use std::sync::{Arc, OnceLock};

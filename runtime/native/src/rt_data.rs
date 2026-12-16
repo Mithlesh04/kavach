@@ -318,9 +318,12 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
 /// entry is written in its group's own module, so it is compiled apart
 /// from the core and only linked into a program that uses the group
 /// (decision 0024).
+#[macro_export]
+#[doc(hidden)]
 macro_rules! entry {
     ($name:ident, |$op:ident, $a:ident, $b:ident, $c:ident, $code:ident, $line:ident| $body:expr) => {
         #[unsafe(no_mangle)]
+        #[allow(unsafe_code)]
         pub extern "C-unwind" fn $name(
             $op: i64,
             $a: i64,
@@ -334,7 +337,7 @@ macro_rules! entry {
         }
     };
 }
-pub(crate) use entry;
+pub use entry;
 
 const INOUT_SLOTS: usize = 8;
 

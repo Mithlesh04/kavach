@@ -8,9 +8,10 @@ repository.workspace = true
 publish = false
 
 [lib]
-# `rlib` for running in memory (`kavach run --native`), `staticlib` to link
-# into executables (`kavach build`).
-crate-type = ["rlib", "staticlib"]
+# The library users link is the one `features/` makes, and has the name
+# `kavach_runtime_native` (decision 0294), so this crate needs another.
+# The crates that use it keep the old name with `package`.
+name = "kavach_runtime_native_core"
 
 [features]
 # For memory checkers only (`scripts/memcheck.sh`): every allocation goes
@@ -20,20 +21,9 @@ crate-type = ["rlib", "staticlib"]
 memcheck = []
 
 [dependencies]
+# No library that only a feature needs: those go in `features/`, as every
+# program links this crate (decision 0024).
 kavach-runtime-core = { path = "../core" }
-kavach-runtime-net = { path = "../net" }
-kavach-runtime-window = { path = "../window" }
-kavach-runtime-input = { path = "../input" }
-kavach-runtime-audio = { path = "../audio" }
-kavach-runtime-video = { path = "../video" }
-kavach-runtime-watch = { path = "../watch" }
-kavach-runtime-image = { path = "../image" }
-kavach-runtime-font = { path = "../font" }
-kavach-runtime-tracy = { path = "../tracy" }
-kavach-runtime-dialog = { path = "../dialog" }
-kavach-runtime-process = { path = "../process" }
-kavach-runtime-matrix = { path = "../matrix" }
-kavach-runtime-gpu = { path = "../gpu" }
 kavach-kir = { path = "../../compiler/kir" }
 # Tasks as stackful coroutines (decision 0048).
 corosensei = "0.3"

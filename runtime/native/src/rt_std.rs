@@ -25,7 +25,7 @@ pub fn set_args(args: Vec<String>) {
 
 /// Whether `kavach test` fakes capability `cap` for this native test
 /// (spec 11.2): it names them in `KAVACH_TEST_FAKES`, split by commas.
-pub(crate) fn faking(cap: &str) -> bool {
+pub fn faking(cap: &str) -> bool {
     static FAKES: OnceLock<Vec<String>> = OnceLock::new();
     let fakes = FAKES.get_or_init(|| {
         let names = std::env::var("KAVACH_TEST_FAKES").unwrap_or_default();
@@ -47,7 +47,7 @@ fn str_type() -> Type {
 
 /// Leaves the error of a failed file operation for `kv_take_error`: an
 /// `FsError` from `std.fs` (spec 14.3).
-pub(crate) fn fail(_what: &str, path: &str, e: std::io::Error) -> i64 {
+pub fn fail(_what: &str, path: &str, e: std::io::Error) -> i64 {
     let Some(ty) = crate::shapes::find_union("FsError", "NotFound") else {
         return 0;
     };

@@ -55,7 +55,7 @@ cache gave.**
 2. **The program's name.** `name` is the main file's name without
    `.kav`, as spec 14.30 names a program. `runtime/gpu` doesn't know it,
    so it gets `kavach_runtime_gpu::name_program(main_file)`: native code
-   calls it from `runtime/native/src/rt_gpu.rs` (at the GPU's start) and
+   calls it from `runtime/native/features/src/rt_gpu.rs` (at the GPU's start) and
    `rt_draw.rs` (the first screen, canvas or pipeline) with
    `rt::main_file()`, and the interpreter from
    `compiler/interp/src/std_gpu.rs`. No name given (as in the WGSL

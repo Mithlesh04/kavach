@@ -133,7 +133,7 @@ const _: () = assert!(
 #[repr(C)]
 pub(crate) struct WithData {
     head: Obj,
-    pub(crate) data: RefCell<Data>,
+    pub data: RefCell<Data>,
 }
 
 #[derive(Clone)]
@@ -221,7 +221,7 @@ pub(crate) fn fixed_layout(n: usize) -> Layout {
 
 /// A tuple, record or union value with `n` zeroed slots after its header.
 #[allow(unsafe_code)]
-pub(crate) fn alloc_fixed(ty: Type, tag: u32, n: usize) -> i64 {
+pub fn alloc_fixed(ty: Type, tag: u32, n: usize) -> i64 {
     count_live(1);
     let n16 = u16::try_from(n).expect("at most 65535 fields");
     let layout = fixed_layout(n);
@@ -460,7 +460,7 @@ pub fn tag_of(p: i64) -> u32 {
 #[allow(unsafe_code)]
 /// A packed list (decision 0030) straight from its words: `len` counts
 /// items (bytes), the words hold them eight to one.
-pub(crate) fn new_list_raw(ty: Type, tag: u32, mut words: Vec<u64>, len: usize) -> i64 {
+pub fn new_list_raw(ty: Type, tag: u32, mut words: Vec<u64>, len: usize) -> i64 {
     count_live(1);
     // Zero-filled to capacity, the invariant `with_packed` keeps.
     words.resize(words.capacity(), 0);

@@ -85,7 +85,7 @@ const _ = gpu.atomic_add(cells[c], 1)    // many items may add to one cell at on
 - Spec 15.1's bans on lists and `inout` in a `gpu fn` get one exception, `gpu kernel fn` (spec [15.7](../spec/15-gpu/07-lists-kept-on-the-gpu.md#157-lists-kept-on-the-gpu)). Spec 15.2's "a list held by the runtime is copied before a change" no longer counts the runtime's own hold.
 - Keeping GPU memory needs no capability, as a `map` needs none. This answers spec 15's open question.
 - A kernel with a race can give different results on different runs. Only kernels say so in their name.
-- To build, in order: the cap lifted and draws keeping their lists (`runtime/native/src/rt_gpu/kept.rs`, `runtime/gpu/src/render.rs`); writes of items sent by range; `gpu kernel fn` and `gpu.run` (parser, checker, WGSL backend, `runtime/gpu`, interpreter); atomics.
+- To build, in order: the cap lifted and draws keeping their lists (`runtime/native/features/src/rt_gpu/kept.rs`, `runtime/gpu/src/render.rs`); writes of items sent by range; `gpu kernel fn` and `gpu.run` (parser, checker, WGSL backend, `runtime/gpu`, interpreter); atomics.
 
 ## Alternatives considered
 

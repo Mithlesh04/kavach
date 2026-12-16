@@ -5,7 +5,7 @@
 //! Kernels for `sum`, `min` and `max` of `Int32` or `UInt32` on the GPU
 //! (spec 15.2). Each workgroup combines its 256 items in their order and
 //! writes one partial into `out`, three words per group; the runtime
-//! combines the partials in order (`runtime/native/src/rt_gpu.rs`).
+//! combines the partials in order (`runtime/native/features/src/rt_gpu.rs`).
 //!
 //! A `sum` partial is the sum, the lowest and the highest running sum
 //! from the group's start (counting the empty start, 0), so the runtime

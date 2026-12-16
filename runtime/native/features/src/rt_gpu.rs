@@ -20,7 +20,7 @@ mod grouped;
 mod groups;
 mod kept;
 mod keyed;
-pub(crate) mod later;
+mod later;
 mod range;
 mod reduce;
 mod run;
@@ -189,6 +189,7 @@ fn slot(w: u32, t: Type) -> u64 {
 }
 
 /// `words` as their bytes, in memory order (little-endian).
+#[allow(unsafe_code)]
 pub(super) fn as_bytes(words: &[u64]) -> &[u8] {
     // SAFETY: any `u64` is 8 valid bytes, `u8` needs no alignment, and the
     // slice borrows `words` for its whole life.
@@ -196,6 +197,7 @@ pub(super) fn as_bytes(words: &[u64]) -> &[u8] {
 }
 
 /// `words` as their bytes, to write.
+#[allow(unsafe_code)]
 fn as_bytes_mut(words: &mut [u64]) -> &mut [u8] {
     // SAFETY: as in `as_bytes`, and any 8 bytes are a valid `u64`.
     unsafe { std::slice::from_raw_parts_mut(words.as_mut_ptr().cast(), words.len() * 8) }

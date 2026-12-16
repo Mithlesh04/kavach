@@ -131,10 +131,9 @@ pub extern "C-unwind" fn kv_list_reserve(p: i64, extra: i64) {
 /// `false` past the machine's memory (1 GB in a test, spec 11.9), asked
 /// of no one, or when the system won't give it, which is given back here
 /// instead of ending the program (`room_for`, spec 5.10).
-pub fn try_room(p: i64, n: usize) -> bool {
+pub fn try_room(p: i64, n: usize, past_memory: fn(usize) -> bool) -> bool {
     let past = |bytes: usize| {
-        (under_test() && bytes > kavach_runtime_core::MAX_REPEAT)
-            || kavach_runtime_process::machine::past_memory(bytes)
+        (under_test() && bytes > kavach_runtime_core::MAX_REPEAT) || past_memory(bytes)
     };
     let room = |w: &mut Vec<u64>, want: usize| {
         let more = want.saturating_sub(w.len());
@@ -155,7 +154,7 @@ pub fn try_room(p: i64, n: usize) -> bool {
 
 /// Whether this program is a native test of `kavach test`, which always
 /// gives it a seed (`rt_random`).
-pub(crate) fn under_test() -> bool {
+pub fn under_test() -> bool {
     static UNDER_TEST: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *UNDER_TEST.get_or_init(|| std::env::var_os("KAVACH_TEST_SEED").is_some())
 }

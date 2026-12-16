@@ -17,13 +17,13 @@ use kavach_kir::RtOp;
 use kavach_runtime_core::agents::{Check, Guard, Mode, Num, Rule, Settings, Step, UnderWay};
 use kavach_runtime_core::json::{self, Tree};
 use std::cell::RefCell;
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 /// A started agent: its guard, and from its description, every capability
 /// method's name and parameters (secret or not), and each approval's
 /// condition as written.
-pub(crate) struct Started {
-    pub(crate) guard: Guard,
+pub struct Started {
+    pub guard: Guard,
     calls: Vec<(String, Vec<(String, bool)>)>,
     approvals: Vec<String>,
 }
@@ -42,6 +42,10 @@ pub(crate) struct Pending {
 }
 
 static STARTED: Mutex<Vec<Started>> = Mutex::new(Vec::new());
+/// Sends the audit entries still waiting for a collector, at the
+/// program's end. `AgentStart`'s entry, in the features crate, sets it,
+/// so the programs that only run tasks link no network code.
+pub static AUDIT_FINISH: OnceLock<fn()> = OnceLock::new();
 static PENDING: Mutex<Vec<Option<Pending>>> = Mutex::new(Vec::new());
 
 /// A running agent: its record, its kind, and the journaled event its
@@ -50,10 +54,13 @@ pub(crate) type Inside = (i64, i64, i64);
 
 thread_local! {
     /// The running agents, innermost last.
-    pub(crate) static RUNNING: RefCell<Vec<Inside>> = const { RefCell::new(Vec::new()) };
+    pub static RUNNING: RefCell<Vec<Inside>> = const { RefCell::new(Vec::new()) };
     /// How many capability calls are running: their implementations'
     /// clock reads and waits aren't journaled, the call's outcome is.
     static IN_CALL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// The model of this thread's last `ask` and the tokens it took, for
+    /// its line in the agent's audit log (spec 8.6): `rt_ai` leaves it.
+    pub static LAST_ASK: RefCell<Option<(kavach_runtime_core::agents::Asked, i64)>> = const { RefCell::new(None) };
 }
 
 /// The journal handle and name of the agent whose capability call runs
@@ -284,7 +291,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             }
             let mut p = p;
             if p.check.call == "Ai.ask"
-                && let Some((shown, took)) = crate::rt_ai::take_last()
+                && let Some((shown, took)) = LAST_ASK.with(|l| l.borrow_mut().take())
             {
                 // A cost that isn't known counts as 0 (spec 8.3).
                 let zero = kavach_runtime_core::Decimal::from_int(0);
@@ -307,7 +314,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     }
 }
 
-pub(crate) fn with_agent<R>(handle: usize, f: impl FnOnce(&mut Started) -> R) -> R {
+pub fn with_agent<R>(handle: usize, f: impl FnOnce(&mut Started) -> R) -> R {
     let mut started = STARTED.lock().unwrap_or_else(|e| e.into_inner());
     f(&mut started[handle])
 }
@@ -349,26 +356,20 @@ fn start(description: &str, line: i32) -> Started {
         otlp: match field("otlp") {
             Some(Tree::Array(parts)) => match &parts[..] {
                 [Tree::Text(endpoint), Tree::Text(service)] => {
-                    kavach_runtime_core::agents::set_audit_sink(
-                        kavach_runtime_net::otlp::export_audit,
-                    );
-                    crate::rt_end::at_exit(kavach_runtime_net::otlp::finish);
+                    if let Some(finish) = AUDIT_FINISH.get() {
+                        crate::rt_end::at_exit(*finish);
+                    }
                     Some((endpoint.clone(), service.clone()))
                 }
                 _ => None,
             },
             _ => None,
         },
-        signing_key: {
-            // The audit log's chain and its key (decision 0186).
-            kavach_runtime_core::agents::set_audit_seal(
-                kavach_runtime_net::audit_seal::audit_seal(),
-            );
-            text(field("audit_key")).map(|var| {
-                kavach_runtime_core::agents::signing_key(&var)
-                    .unwrap_or_else(|why| crate::rt::panic_with(&why, line))
-            })
-        },
+        // The audit log's chain's key (decision 0186).
+        signing_key: text(field("audit_key")).map(|var| {
+            kavach_runtime_core::agents::signing_key(&var)
+                .unwrap_or_else(|why| crate::rt::panic_with(&why, line))
+        }),
         state: text(field("state")).map(Into::into),
         under_way: UnderWay::named(&text(field("under_way")).unwrap_or_default()),
     };

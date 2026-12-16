@@ -25,7 +25,7 @@ thread_local! {
 
 /// Where spans that end go: set by `rt_otlp.rs` when `[log.otlp]` names a
 /// collector, so a program without one links no network code.
-pub(crate) static SPAN_SINK: OnceLock<fn(Vec<Finished>)> = OnceLock::new();
+pub static SPAN_SINK: OnceLock<fn(Vec<Finished>)> = OnceLock::new();
 
 /// Puts `scopes` in place of this thread's, giving those: tasks switching
 /// on one thread keep their own (`rt_coroutines.rs`).
@@ -38,7 +38,7 @@ pub(crate) fn swap_scopes(scopes: Vec<Scope>) -> Vec<Scope> {
 /// `kavach test`, a `Random` fake of its own, seeded with this task's
 /// next bits, as the interpreter seeds it (spec 11.5).
 pub(crate) fn inherited(another_thread: bool) -> Vec<Scope> {
-    let fake = crate::rt_random::fake_bits().map(Scope::RandomFake);
+    let fake = fake_bits().map(Scope::RandomFake);
     let mut kept = SCOPES.with(|s| scope::inherited(&s.borrow()));
     kept.extend(fake);
     for s in kept.iter_mut().filter(|_| another_thread) {
@@ -66,7 +66,7 @@ fn keep_word(word: u64, more: bool) {
     }
 }
 
-pub(crate) fn scopes() -> Vec<Scope> {
+pub fn scopes() -> Vec<Scope> {
     SCOPES.with(|s| s.borrow().clone())
 }
 
@@ -84,30 +84,30 @@ fn above(depth: usize) -> Vec<Scope> {
 }
 
 /// Whether `path` is inside this task's folders.
-pub(crate) fn allowed(path: &str) -> bool {
+pub fn allowed(path: &str) -> bool {
     SCOPES.with(|s| scope::inside(&s.borrow(), path))
 }
 
 /// Whether `address` has the host and port of this task's `Net(…)`s.
-pub(crate) fn may_reach(address: &str) -> bool {
+pub fn may_reach(address: &str) -> bool {
     SCOPES.with(|s| scope::may_reach(&s.borrow(), address))
 }
 
 /// The span the task runs in.
-pub(crate) fn current_span() -> Option<SpanId> {
+pub fn current_span() -> Option<SpanId> {
     SCOPES.with(|s| scope::current_span(&s.borrow()))
 }
 
 /// The task's place (`on cores(n) x`, `on cpu x`, `on gpu(n) x`), which
 /// the runtime core's `cores`, `gpu_mode` and `gpu_place` ask for.
-pub(crate) fn current_place() -> (usize, scope::GpuPlace) {
+pub fn current_place() -> (usize, scope::GpuPlace) {
     SCOPES
         .try_with(|s| scope::place(&s.borrow()))
         .unwrap_or_default()
 }
 
 /// 64 bits from the innermost `random.seeded` block, if any.
-pub(crate) fn seeded_bits() -> Option<u64> {
+pub fn seeded_bits() -> Option<u64> {
     SCOPES.with(|s| scope::seeded_bits(&s.borrow()))
 }
 
@@ -122,7 +122,25 @@ pub(crate) fn task_fake_bits() -> Option<u64> {
     })
 }
 
-pub(crate) fn push(entry: Scope) -> i64 {
+/// The `Random` fake of a native test (spec 11.5): `kavach test` gives
+/// the test's seed in `KAVACH_TEST_SEED`, and the numbers are drawn from
+/// it as the interpreter draws them, so both give the same. The main
+/// task draws from the seed; a spawned task from a generator of its own
+/// (`inherited`).
+pub fn fake_bits() -> Option<u64> {
+    static FAKE: OnceLock<Option<Mutex<u64>>> = OnceLock::new();
+    let fake = FAKE.get_or_init(|| {
+        let seed = std::env::var("KAVACH_TEST_SEED").ok()?;
+        seed.parse().ok().map(Mutex::new)
+    });
+    let fake = fake.as_ref()?;
+    task_fake_bits().or_else(|| {
+        let mut state = fake.lock().unwrap_or_else(|e| e.into_inner());
+        Some(kavach_runtime_core::seeded::split_mix(&mut state))
+    })
+}
+
+pub fn push(entry: Scope) -> i64 {
     SCOPES.with(|s| {
         let mut s = s.borrow_mut();
         s.push(entry);

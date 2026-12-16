@@ -194,7 +194,7 @@ pub(crate) fn variant(ty: Type, name: &str) -> (u32, Option<Type>) {
 }
 
 /// A new object of union `ty`: variant `name` with these field slots.
-pub(crate) fn new_variant(ty: Type, name: &str, fields: &[u64]) -> i64 {
+pub fn new_variant(ty: Type, name: &str, fields: &[u64]) -> i64 {
     let p = alloc_zeroed(ty, variant(ty, name).0, fields.len());
     slots_mut(p).copy_from_slice(fields);
     p

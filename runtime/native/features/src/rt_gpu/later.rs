@@ -60,6 +60,7 @@ thread_local! {
 
 /// `GpuLaterNew`.
 pub(super) fn new_queue() -> i64 {
+    let _ = crate::rt_task_errors::GPU_SUMS.set((made_so_far, let_go_after_panic));
     NEXT.with(|n| n.replace(n.get() + 1))
 }
 
@@ -150,7 +151,7 @@ pub(super) fn next(q: i64, all: i64) -> i64 {
 }
 
 /// The number the next queue gets.
-pub(crate) fn made_so_far() -> i64 {
+fn made_so_far() -> i64 {
     NEXT.get()
 }
 
@@ -158,7 +159,7 @@ pub(crate) fn made_so_far() -> i64 {
 /// of the rounds that the loops it left still had under way, in the
 /// task's queues numbered `from` on (spec 15.2). Their statements never
 /// run, and the GPU's work is dropped unread.
-pub(crate) fn let_go_after_panic(from: i64) {
+fn let_go_after_panic(from: i64) {
     let me = ME.get();
     let mut left = Vec::new();
     QUEUES.with(|queues| {
@@ -236,6 +237,7 @@ pub(super) fn list() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kavach_kir::{FieldShape, Shape};
 
     /// Puts a round that holds `list` into queue `id` of task `task`.
     fn queue(id: i64, task: TaskId, list: i64) {
@@ -254,11 +256,21 @@ mod tests {
     /// 15.2). They used to stay, with their lists, until the program ended.
     #[test]
     fn a_panic_lets_go_of_its_tasks_rounds() {
-        crate::send::tests::set_shapes();
-        // The test types' `Pair`, standing for each round's list; the test
-        // keeps a reference of its own to see the round's go.
+        let field = |name: &str| FieldShape {
+            name: name.into(),
+            ty: Type::I64,
+            secret: false,
+        };
+        crate::shapes::set_shapes(&[Shape::Record {
+            name: "Pair".into(),
+            fields: vec![field("a"), field("b")],
+            drop: false,
+            columns: false,
+        }]);
+        // A record, standing for each round's list; the test keeps a
+        // reference of its own to see the round's go.
         let lists: Vec<i64> = (0..3)
-            .map(|_| crate::heap::alloc_fixed(Type::Ref(6), 0, 2))
+            .map(|_| crate::heap::alloc_fixed(Type::Ref(0), 0, 2))
             .collect();
         lists.iter().for_each(|l| crate::heap::retain(*l));
         let held = || {

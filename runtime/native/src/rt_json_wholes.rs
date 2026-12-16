@@ -106,18 +106,18 @@ fn parse(words: &[i64]) -> Option<Vec<Node>> {
 }
 
 /// Starts a decode with plan `words` (empty: none).
-pub(crate) fn begin(words: &[i64]) {
+pub fn begin(words: &[i64]) {
     let plan = parse(words).map(Rc::new);
     PLAN.with(|p| *p.borrow_mut() = plan);
 }
 
 /// Ends what `begin` started.
-pub(crate) fn end() {
+pub fn end() {
     PLAN.with(|p| *p.borrow_mut() = None);
 }
 
 /// Where to start: `ROOT` while a plan is in force, else nothing.
-pub(crate) fn root() -> usize {
+pub fn root() -> usize {
     PLAN.with(|p| if p.borrow().is_some() { ROOT } else { 0 })
 }
 

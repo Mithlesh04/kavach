@@ -166,7 +166,7 @@ pub(crate) fn fits(n: i64, ty: Type) -> bool {
 }
 
 /// `t` as an owned slot of type `ty`.
-pub(crate) fn decode(t: &Tree, ty: Type, path: &str, templates: i64) -> Result<u64, Failed> {
+pub fn decode(t: &Tree, ty: Type, path: &str, templates: i64) -> Result<u64, Failed> {
     decode_at(t, ty, path, templates, 0)
 }
 
@@ -185,7 +185,7 @@ fn int_name(t: Type, n: usize) -> String {
 
 /// `t` as an owned slot of type `ty`, with node `n` of the plan of
 /// whole numbers with their own limits (`rt_json_wholes.rs`).
-pub(crate) fn decode_at(
+pub fn decode_at(
     t: &Tree,
     ty: Type,
     path: &str,

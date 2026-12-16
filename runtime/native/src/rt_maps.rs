@@ -24,7 +24,7 @@ pub(crate) mod known_keys;
 /// once a GPU call keeps a list. A hook, so a program with no GPU calls
 /// doesn't link the GPU's runtime (decision 0024).
 pub(crate) type KeptSet = (fn(i64, i64) -> Option<i64>, fn(i64, usize));
-pub(crate) static KEPT_SET: std::sync::OnceLock<KeptSet> = std::sync::OnceLock::new();
+pub static KEPT_SET: std::sync::OnceLock<KeptSet> = std::sync::OnceLock::new();
 
 /// `list[i] = v`: a copy of the list (unless unshared) with item `i` set.
 /// A list kept in GPU memory that only the program and the runtime hold

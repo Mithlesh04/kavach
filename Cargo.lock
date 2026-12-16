@@ -1960,6 +1960,7 @@ dependencies = [
  "gimli",
  "kavach-kir",
  "kavach-link",
+ "kavach-runtime-features",
  "kavach-runtime-native",
  "kavach-times",
 ]
@@ -2233,6 +2234,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "kavach-runtime-features"
+version = "0.2.0"
+dependencies = [
+ "corosensei",
+ "kavach-kir",
+ "kavach-runtime-audio",
+ "kavach-runtime-core",
+ "kavach-runtime-dialog",
+ "kavach-runtime-font",
+ "kavach-runtime-gpu",
+ "kavach-runtime-image",
+ "kavach-runtime-input",
+ "kavach-runtime-matrix",
+ "kavach-runtime-native",
+ "kavach-runtime-net",
+ "kavach-runtime-process",
+ "kavach-runtime-tracy",
+ "kavach-runtime-video",
+ "kavach-runtime-watch",
+ "kavach-runtime-window",
+]
+
+[[package]]
 name = "kavach-runtime-font"
 version = "0.2.0"
 dependencies = [
@@ -2282,20 +2306,7 @@ version = "0.2.0"
 dependencies = [
  "corosensei",
  "kavach-kir",
- "kavach-runtime-audio",
  "kavach-runtime-core",
- "kavach-runtime-dialog",
- "kavach-runtime-font",
- "kavach-runtime-gpu",
- "kavach-runtime-image",
- "kavach-runtime-input",
- "kavach-runtime-matrix",
- "kavach-runtime-net",
- "kavach-runtime-process",
- "kavach-runtime-tracy",
- "kavach-runtime-video",
- "kavach-runtime-watch",
- "kavach-runtime-window",
  "libc",
  "windows-sys 0.61.2",
 ]

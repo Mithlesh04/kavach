@@ -17,6 +17,7 @@ pub mod compress;
 pub mod copy_all;
 mod decimal;
 mod decimal_places;
+pub mod driver_threads;
 pub mod dry_disk;
 pub mod env_file;
 pub mod fake_clock;

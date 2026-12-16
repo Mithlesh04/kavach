@@ -11,24 +11,13 @@
 
 use crate::heap::{first_of, release, slots};
 use crate::rt::type_of;
+use crate::rt_agents::LAST_ASK;
 use crate::rt_errors::set_error;
 use crate::shapes::{find_union, new_text, str_of, with_str};
 use kavach_kir::{Shape, Type};
 use kavach_runtime_core::json::{self, Tree};
 use kavach_runtime_net::ai;
 use std::time::Instant;
-
-thread_local! {
-    /// The model of this thread's last `ask` and the tokens it took, for
-    /// its line in the agent's audit log (spec 8.6).
-    static LAST: std::cell::RefCell<Option<(kavach_runtime_core::agents::Asked, i64)>> = const { std::cell::RefCell::new(None) };
-}
-
-/// The model and tokens of this thread's last `ask`, as the audit log
-/// shows them and as a count, once.
-pub(crate) fn take_last() -> Option<(kavach_runtime_core::agents::Asked, i64)> {
-    LAST.with(|l| l.borrow_mut().take())
-}
 
 /// Native code's side of an `ask`, or of a count.
 pub(crate) struct Asking {
@@ -184,7 +173,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
         counted: false,
     };
     let took = i64::try_from(asked.tokens.input + asked.tokens.output).unwrap_or(i64::MAX);
-    LAST.with(|l| *l.borrow_mut() = Some((shown, took)));
+    LAST_ASK.with(|l| *l.borrow_mut() = Some((shown, took)));
     let result = match asked.result {
         // With what it took (spec 8.4, *Usage and cost*).
         Ok(_) if full => {

@@ -428,7 +428,7 @@ fn numbers_as_bytes(a: i64, big: bool, size: usize) -> Vec<u8> {
     data
 }
 
-pub(crate) fn list_bytes(a: i64) -> Vec<u8> {
+pub fn list_bytes(a: i64) -> Vec<u8> {
     if crate::flat::packed(crate::heap::obj(a).ty()) {
         // Whole words at a time: the packed order is the byte order
         // (little-endian), so this is a straight copy.

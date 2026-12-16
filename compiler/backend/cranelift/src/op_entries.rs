@@ -38,8 +38,8 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             "kv_rt_json",
             kavach_runtime_native::rt_json::kv_rt_json as *const u8,
         ),
-        ("kv_rt_net", kavach_runtime_native::kv_rt_net as *const u8),
-        ("kv_rt_gpu", kavach_runtime_native::kv_rt_gpu as *const u8),
+        ("kv_rt_net", kavach_runtime_features::kv_rt_net as *const u8),
+        ("kv_rt_gpu", kavach_runtime_features::kv_rt_gpu as *const u8),
         (
             "kv_rt_drops",
             kavach_runtime_native::kv_rt_drops as *const u8,
@@ -57,22 +57,33 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             kavach_runtime_native::kv_rt_agents as *const u8,
         ),
         (
+            "kv_rt_agent_start",
+            kavach_runtime_features::kv_rt_agent_start as *const u8,
+        ),
+        (
+            "kv_rt_room",
+            kavach_runtime_features::kv_rt_room as *const u8,
+        ),
+        (
             "kv_rt_journal",
             kavach_runtime_native::kv_rt_journal as *const u8,
         ),
-        ("kv_rt_otlp", kavach_runtime_native::kv_rt_otlp as *const u8),
+        (
+            "kv_rt_otlp",
+            kavach_runtime_features::kv_rt_otlp as *const u8,
+        ),
         (
             "kv_rt_random",
-            kavach_runtime_native::kv_rt_random as *const u8,
+            kavach_runtime_features::kv_rt_random as *const u8,
         ),
         ("kv_rt_zone", kavach_runtime_native::kv_rt_zone as *const u8),
         (
             "kv_rt_clipboard",
-            kavach_runtime_native::kv_rt_clipboard as *const u8,
+            kavach_runtime_features::kv_rt_clipboard as *const u8,
         ),
         (
             "kv_rt_crypto",
-            kavach_runtime_native::kv_rt_crypto as *const u8,
+            kavach_runtime_features::kv_rt_crypto as *const u8,
         ),
         (
             "kv_rt_base64",
@@ -84,19 +95,19 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
         ),
         (
             "kv_rt_window",
-            kavach_runtime_native::kv_rt_window as *const u8,
+            kavach_runtime_features::kv_rt_window as *const u8,
         ),
         (
             "kv_rt_input",
-            kavach_runtime_native::kv_rt_input as *const u8,
+            kavach_runtime_features::kv_rt_input as *const u8,
         ),
         (
             "kv_rt_audio",
-            kavach_runtime_native::kv_rt_audio as *const u8,
+            kavach_runtime_features::kv_rt_audio as *const u8,
         ),
         (
             "kv_rt_video",
-            kavach_runtime_native::kv_rt_video as *const u8,
+            kavach_runtime_features::kv_rt_video as *const u8,
         ),
         (
             "kv_rt_text_methods",
@@ -104,27 +115,30 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
         ),
         (
             "kv_rt_watch",
-            kavach_runtime_native::kv_rt_watch as *const u8,
+            kavach_runtime_features::kv_rt_watch as *const u8,
         ),
         (
             "kv_rt_image",
-            kavach_runtime_native::kv_rt_image as *const u8,
+            kavach_runtime_features::kv_rt_image as *const u8,
         ),
-        ("kv_rt_font", kavach_runtime_native::kv_rt_font as *const u8),
+        (
+            "kv_rt_font",
+            kavach_runtime_features::kv_rt_font as *const u8,
+        ),
         ("kv_rt_clib", kavach_runtime_native::kv_rt_clib as *const u8),
-        ("kv_rt_app", kavach_runtime_native::kv_rt_app as *const u8),
+        ("kv_rt_app", kavach_runtime_features::kv_rt_app as *const u8),
         (
             "kv_rt_dialog",
-            kavach_runtime_native::kv_rt_dialog as *const u8,
+            kavach_runtime_features::kv_rt_dialog as *const u8,
         ),
-        ("kv_rt_run", kavach_runtime_native::kv_rt_run as *const u8),
+        ("kv_rt_run", kavach_runtime_features::kv_rt_run as *const u8),
         (
             "kv_rt_machine",
-            kavach_runtime_native::kv_rt_machine as *const u8,
+            kavach_runtime_features::kv_rt_machine as *const u8,
         ),
         (
             "kv_rt_matrix",
-            kavach_runtime_native::kv_rt_matrix as *const u8,
+            kavach_runtime_features::kv_rt_matrix as *const u8,
         ),
         (
             "kv_rt_writers",
@@ -143,7 +157,10 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             kavach_runtime_native::kv_rt_whole as *const u8,
         ),
         ("kv_rt_nan", kavach_runtime_native::kv_rt_nan as *const u8),
-        ("kv_rt_draw", kavach_runtime_native::kv_rt_draw as *const u8),
+        (
+            "kv_rt_draw",
+            kavach_runtime_features::kv_rt_draw as *const u8,
+        ),
         (
             "kv_rt_normalize",
             kavach_runtime_native::kv_rt_normalize as *const u8,
@@ -170,7 +187,7 @@ pub(crate) fn op_entries() -> Vec<RuntimeFn> {
             kavach_runtime_native::kv_rt_serial as *const u8,
         ),
         ("kv_rt_log", kavach_runtime_native::kv_rt_log as *const u8),
-        ("kv_rt_ai", kavach_runtime_native::kv_rt_ai as *const u8),
+        ("kv_rt_ai", kavach_runtime_features::kv_rt_ai as *const u8),
     ];
     entries
         .iter()

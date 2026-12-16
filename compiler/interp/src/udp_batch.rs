@@ -4,7 +4,7 @@
 
 //! UDP in batches (spec 14.10, decision 0209): `sock.send_all` and
 //! `sock.receive_some`, the same as native code
-//! (`runtime/native/src/rt_net_batch.rs`), waiting as `net.rs` waits.
+//! (`runtime/native/features/src/rt_net_batch.rs`), waiting as `net.rs` waits.
 
 use crate::interp::Interp;
 use crate::value::{Eval, Field, Value};

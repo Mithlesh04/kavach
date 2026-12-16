@@ -1,6 +1,6 @@
 # runtime/tracy/
 
-Spans and the GPU's timed work shown live in the Tracy profiler (spec 14.12), through the `tracy-client` crate (decision 0123). Linked only into `kavach run --tracy` and programs built with `kavach build --tracy`, whose `main` calls `kv_tracy_start` (`runtime/native/src/rt_tracy.rs`); other programs hold none of it (decision 0024).
+Spans and the GPU's timed work shown live in the Tracy profiler (spec 14.12), through the `tracy-client` crate (decision 0123). Linked only into `kavach run --tracy` and programs built with `kavach build --tracy`, whose `main` calls `kv_tracy_start` (`runtime/native/features/src/rt_tracy.rs`); other programs hold none of it (decision 0024).
 
 | File | Job |
 |---|---|

@@ -6,7 +6,7 @@
 //! interpreter (spec 14.33, decisions 0111 and 0136): the lists' items
 //! read as the numbers they are, by their first item, and the work done by
 //! `kavach_runtime_matrix`, as native code does
-//! (`runtime/native/src/rt_matrix.rs`).
+//! (`runtime/native/features/src/rt_matrix.rs`).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Value};

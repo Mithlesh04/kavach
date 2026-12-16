@@ -70,7 +70,7 @@ Code linked into programs, or used by the interpreter. [runtime/README.md](../..
 | Part | Folder | Job |
 |---|---|---|
 | Shared core | `runtime/core` | What the interpreter and native code share: JSON, text, `Decimal`, the task scheduler, agents' bookkeeping, the journal of durable handlers |
-| Native runtime | `runtime/native` | The run-time library of native programs, linked into every executable ([decision 0016](../decisions/0016-native-runtime-and-executables.md)): heap values and reference counts, printing, panics, tasks, agents' guards |
+| Native runtime | `runtime/native` | The run-time library of native programs, linked into every executable ([decision 0016](../decisions/0016-native-runtime-and-executables.md)): heap values and reference counts, printing, panics, tasks, agents' guards; `runtime/native/features` holds its entries for the libraries below |
 | One library per feature | `runtime/net`, `gpu`, `window`, `input`, `audio`, `watch`, `image`, `font`, `dialog`, `process`, `matrix`, `tracy`, `unpack` | Networking, the GPU, windows and the other parts of the standard library that need native code, the Tracy profiler's client, and the starter of packed executables; each linked only into programs that use it ([decision 0024](../decisions/0024-pay-only-for-what-you-use.md)) |
 
 `runtime/memory`, `runtime/tasks`, `runtime/agents` and `runtime/durable` are empty: what they were kept for lives in `core/` and `native/`.

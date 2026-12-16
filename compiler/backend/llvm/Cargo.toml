@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 kavach-kir = { path = "../../kir" }
-kavach-runtime-native = { path = "../../../runtime/native" }
+kavach-runtime-native = { path = "../../../runtime/native", package = "kavach-runtime-native" }
 kavach-link = { path = "../../link" }
 kavach-times = { path = "../../times" }
 

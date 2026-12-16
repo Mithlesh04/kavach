@@ -69,7 +69,7 @@ GpuSliceStay,
 /// compile the kernels (its text, joined by `\0`) on a background
 /// thread, while the program does its first work.
 GpuWarm,
-/// Drawing in a window (spec 14.24, `runtime/native/src/rt_draw.rs`), by
+/// Drawing in a window (spec 14.24, `runtime/native/features/src/rt_draw.rs`), by
 /// number: a screen on window `a` (can fail), the screen's next frame
 /// (`a` the screen, `b` its window; can fail), clearing frame `a` to the
 /// colors in list `b`, showing it, letting it go, and closing a screen.
@@ -188,7 +188,7 @@ GpuGroupGive,
 /// next of its group; `compiler/backend/wgsl` writes the GPU's barrier.
 GpuBarrier,
 /// A tensor's operation on the GPU (spec 15.10, decisions 0254 and 0255,
-/// `runtime/native/src/rt_gpu/tensor.rs`): `matrix.gpu_id<T, U>(a, b,
+/// `runtime/native/features/src/rt_gpu/tensor.rs`): `matrix.gpu_id<T, U>(a, b,
 /// plan)`, the numbers of lists `a` and `b` worked out as list `c`, the
 /// plan, says; gives the result's list, only in GPU memory until the CPU
 /// reads it, or `none` for the CPU to do it.

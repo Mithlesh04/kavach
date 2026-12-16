@@ -21,7 +21,7 @@ fn clock() -> MutexGuard<'static, Option<Clock>> {
 }
 
 /// Whether the clock is a fake one now: given, or frozen.
-pub(crate) fn clock_faked() -> bool {
+pub fn clock_faked() -> bool {
     clock().is_some()
 }
 

@@ -31,7 +31,7 @@ pub fn sleep_until(at: Instant, line: i32) {
 
 /// Panics when this task waits inside `Shared.update` (spec 6.2), for
 /// waits that don't go through the scheduler, which refuses its own.
-pub(crate) fn refuse_if_held(line: i32) {
+pub fn refuse_if_held(line: i32) {
     if kavach_runtime_core::tasks::holding() {
         panic_with(kavach_runtime_core::tasks::HELD, line);
     }
@@ -42,7 +42,7 @@ pub(crate) fn refuse_if_held(line: i32) {
 /// it happen calls, and gives `false` when there is no need to wait (it
 /// happened already). Gives up at `at`, and the caller looks again.
 /// `false` without tasks: then the caller waits alone.
-pub(crate) fn wait_outside(
+pub fn wait_outside(
     at: Option<Instant>,
     line: i32,
     register: impl FnOnce(Box<dyn FnOnce() + Send>) -> bool,
@@ -61,10 +61,7 @@ pub(crate) fn wait_outside(
 
 /// A call that may block, such as a file's (spec 9.7): on the runtime's
 /// pool, while the other tasks take their turns. Without tasks, here.
-pub(crate) fn off_worker<T: Send + 'static>(
-    line: i32,
-    call: impl FnOnce() -> T + Send + 'static,
-) -> T {
+pub fn off_worker<T: Send + 'static>(line: i32, call: impl FnOnce() -> T + Send + 'static) -> T {
     turn();
     let Some(s) = SCHED.get() else {
         return call();
@@ -80,7 +77,7 @@ pub(crate) fn off_worker<T: Send + 'static>(
 
 /// A cancel that came while this task didn't wait counts now: its next
 /// `cancelling()` is true (spec 9.6).
-pub(crate) fn note_cancel() {
+pub fn note_cancel() {
     if let Some(s) = SCHED.get()
         && s.is_cancelled(ME.get())
     {
@@ -89,12 +86,12 @@ pub(crate) fn note_cancel() {
 }
 
 /// Whether this task is being cancelled (its last wait ended for that).
-pub(crate) fn cancelling() -> bool {
+pub fn cancelling() -> bool {
     CANCELLING.get()
 }
 
 /// The running task.
-pub(crate) fn me() -> TaskId {
+pub fn me() -> TaskId {
     ME.get()
 }
 

@@ -58,7 +58,7 @@ fn sort(list: i64, item: Type) -> i64 {
 }
 
 /// A new list of type `code` holding these slots, each retained.
-pub(crate) fn list_of(slots: &[u64], item: Type, code: i64) -> i64 {
+pub fn list_of(slots: &[u64], item: Type, code: i64) -> i64 {
     if item.is_ref() {
         slots.iter().for_each(|s| retain(*s as i64));
     }

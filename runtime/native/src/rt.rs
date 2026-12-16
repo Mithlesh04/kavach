@@ -134,7 +134,7 @@ pub fn set_path(table: &str) {
 }
 
 /// The program's main file, as messages show it: the first file.
-pub(crate) fn main_file() -> &'static str {
+pub fn main_file() -> &'static str {
     FILES
         .get()
         .and_then(|f| f.first())
