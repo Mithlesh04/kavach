@@ -67,6 +67,9 @@ impl Checker<'_> {
         if self.in_example {
             return;
         }
+        // A TLS private key goes with its certificate; `sign_cookie`'s key
+        // is any text.
+        let tls = params.iter().any(|p| p.0 == "cert" || p.0.starts_with("argument "));
         for (i, a) in args.iter().enumerate() {
             let i = match &a.name {
                 Some(n) => params.iter().position(|p| p.0 == n.name),
@@ -79,7 +82,7 @@ impl Checker<'_> {
             // `accept_tls`'s key has no name: `argument 2`.
             let unnamed = name.starts_with("argument ").then_some(0);
             if let Some(param) = (PARAMS.iter().position(|(p, _)| p == name)).or(unnamed) {
-                let pem = param == 0 && *ty == Ty::Prim(Prim::String);
+                let pem = tls && param == 0 && *ty == Ty::Prim(Prim::String);
                 let value = a.value.clone();
                 (self.secret_flow.keys).push(Given { value, param, pem });
             }

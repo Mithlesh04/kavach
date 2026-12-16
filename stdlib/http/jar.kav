@@ -14,11 +14,10 @@ use std.http.client.{Target}
 use std.http.policy.{Hop}
 use std.time
 
-/// A cookie as it is kept: whose it is, and where it goes. Its value may
-/// be a session's, so a printed jar shows `<secret>`, as a `Header` does.
+/// A cookie as it is kept: whose it is, and where it goes.
 type KeptCookie {
     name: String
-    secret value: String
+    value: String
     /// The host that set it, or with `shared` a domain all of whose hosts
     /// get it.
     domain: String
@@ -41,7 +40,7 @@ pub type CookieJar {
         let out: {String: String} = {:}
         for c in self.sent_to(try client.split_url(url)) {
             if not out.contains_key(c.name) {
-                out[c.name] = reveal(c.value)
+                out[c.name] = c.value
             }
         }
         out
@@ -53,7 +52,7 @@ pub type CookieJar {
         if hop.headers.any(h => h.name.lower() == "cookie") {
             return hop
         }
-        const pairs = self.sent_to(hop.target).map(c => `{c.name}={reveal(c.value)}`)
+        const pairs = self.sent_to(hop.target).map(c => `{c.name}={c.value}`)
         if pairs.is_empty() {
             return hop
         }
