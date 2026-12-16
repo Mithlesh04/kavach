@@ -1,0 +1,13 @@
+// Rule: `contains` and `index_of` on a list of `T?` take a plain `T` as well as `none`.
+// Spec: 14.2, 2.7
+// expect output: 1 true false
+// expect output: 0 true
+// expect output: 1 true
+
+fn main() {
+    const ages: [Int?] = [none, 2]
+    print(ages.index_of(2), ages.contains(2), ages.contains(3))
+    print(ages.index_of(none), ages.contains(none))
+    const names: [String?] = [none, "Anna"]
+    print(names.index_of("Anna"), names.contains("Anna"))
+}
