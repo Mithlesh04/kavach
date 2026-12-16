@@ -1,0 +1,41 @@
+// Rule: A `while`'s test may read a text's or a list's length and then change it: the next round reads the new length.
+// Spec: 4.5
+// expect output: aaaa 4
+// expect output: 3 3
+// expect output: [0, 0, 0] 3
+
+fn grown(inout s: String) -> Bool {
+    s = s + "a"
+    true
+}
+
+fn fed(inout b: Bytes) -> Bool {
+    b = b + Bytes([1])
+    true
+}
+
+fn added(inout xs: [Int]) -> Bool {
+    xs.push(0)
+    true
+}
+
+fn main() {
+    let s = ""
+    let rounds = 0
+    while s.len() < 4 and grown(s) and rounds < 20 {
+        rounds += 1
+    }
+    print(s, rounds)
+    let b = Bytes([])
+    let fills = 0
+    while b.len() < 3 and fed(b) and fills < 20 {
+        fills += 1
+    }
+    print(b.len(), fills)
+    let xs: [Int] = []
+    let adds = 0
+    while xs.len() < 3 and added(xs) and adds < 20 {
+        adds += 1
+    }
+    print(xs, adds)
+}

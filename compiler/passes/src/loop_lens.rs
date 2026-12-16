@@ -35,11 +35,16 @@ pub fn hoist_loop_lens(f: &mut Function) {
     f.locals = locals;
 }
 
-/// Each length in `cond` of a local `body` never sets: replaced by a new
-/// local, set by the statements given back.
+/// Each length in `cond` of a local neither `body` nor `cond` itself sets
+/// (`s.len() < 4 and grown(s)`): replaced by a new local, set by the
+/// statements given back.
 fn hoist(cond: &mut Expr, body: &Block, locals: &mut Vec<Type>) -> Vec<Stmt> {
     let mut out = Vec::new();
     let mut seen: Vec<(RtOp, Local, Local)> = Vec::new();
+    let round = Block {
+        stmts: vec![Stmt::Expr(cond.clone())],
+        value: None,
+    };
     replace(cond, &mut |e| {
         let ExprKind::Rt(op, args) = &e.kind else {
             return None;
@@ -48,7 +53,7 @@ fn hoist(cond: &mut Expr, body: &Block, locals: &mut Vec<Type>) -> Vec<Stmt> {
         let ExprKind::Local(l) = arg.kind else {
             return None;
         };
-        if !length_op(*op) || sets_local(body, l) {
+        if !length_op(*op) || sets_local(body, l) || sets_local(&round, l) {
             return None;
         }
         if let Some(&(_, _, held)) = seen.iter().find(|(o, x, _)| o == op && *x == l) {
