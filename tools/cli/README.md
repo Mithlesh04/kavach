@@ -122,6 +122,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/stopping.rs` | A program holding its stop finishes its work after `SIGTERM`, and a server answers the request under way (decision 0088; Unix) |
 | `tests/error_mixes.rs` | An error of each type made an error of each type it fits, through every way it can go, then matched and printed; and an error with a `context` used as its own type (spec 5.2, 5.5, 5.7), interpreted and natively |
 | `tests/denied.rs` | Conformance tests that write `Denied(reason: String)` do the same without it, in both engines, as a dry run and under `kavach test`; methods with no error are refused, audited, observed and replayed (spec 8.2) |
+| `tests/denied_bodies.rs` | A capability whose methods have bodies and no error: refused, audited and faked as any other, in both engines (spec 8.2) |
 | `tests/llvm_frees.rs` | What is read from a value before it is freed or changed stays what it was in code LLVM builds: random programs of `Bytes`, text, lists, dicts and sets, against the interpreter. `KAVACH_LLVM_FREES=5000` runs that many; not run without LLVM's tools |
 | `tests/task_kinds.rs` | `spawn`, `spawn thread` and `spawn cores` print the same, alone and together (spec 9.8, decision 0069) |
 | `tests/cores_everywhere.rs` | `spawn cores` tasks compute on several cores with `run --native` and both backends, and the conformance tests with `spawn cores` built with Cranelift print what the interpreter prints (spec 9.8) |

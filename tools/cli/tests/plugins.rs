@@ -256,11 +256,26 @@ the game goes on
 /// implementation given answers, and the plugin never sees a body.
 #[test]
 fn a_mod_runs_no_body_of_a_capability() {
-    let signature = "fn place_target(at: Spot) -> Int ! JobError\n}";
-    let body = "fn place_target(at: Spot) -> Int ! JobError uses Fs {\n        fs.write_text(\"ran.txt\", \"\") catch _ => fail JobError.NoRoom\n        7\n    }\n}";
-    assert!(GAME.contains(signature));
+    let write = "uses Fs {\n        fs.write_text(\"ran.txt\", \"\") catch _ => ";
+    let mut game = GAME.to_string();
+    for (signature, body) in [
+        (
+            "fn place_target(at: Spot) -> Int ! JobError\n",
+            format!(
+                "fn place_target(at: Spot) -> Int ! JobError {write}fail JobError.NoRoom\n        7\n    }}\n"
+            ),
+        ),
+        // One that declares no error (spec 8.2).
+        (
+            "fn nowhere() -> Int         // no error of its own (spec 8.2)\n",
+            format!("fn nowhere() -> Int {write}return 8\n        8\n    }}\n"),
+        ),
+    ] {
+        assert!(game.contains(signature));
+        game = game.replacen(signature, &body, 1);
+    }
     let dir = folder("bodies", &[("good.kav", GOOD)]);
-    std::fs::write(dir.join("game.kav"), GAME.replace(signature, body)).unwrap();
+    std::fs::write(dir.join("game.kav"), game).unwrap();
     for native in [false, true] {
         let out = play(&dir, native, &["good.kav"]);
         assert!(out.starts_with("Layout(name: \"vault 47 -1\""), "{out}");

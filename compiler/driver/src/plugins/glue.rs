@@ -378,16 +378,22 @@ pub(super) fn write(n: usize, d: &Decls<'_>) -> Result<String, String> {
 
 /// A type's declaration for `host`: a record's fields without defaults,
 /// invariants or methods; a union's variants; an alias; a capability's
-/// text as written, or its methods up to their errors when they have
+/// text as written, or its methods up to their `uses` when they have
 /// bodies (spec 8.2), which a plugin never runs.
 fn declaration(item: &Item, src: &str) -> String {
     if let ItemKind::Capability(c) = &item.kind
         && c.has_bodies()
     {
         let methods = fns_of(&c.methods).zip(&c.methods).filter_map(|(f, m)| {
-            let end = f.errors.as_ref()?.span.end;
-            let text = Span { end, ..m.span }.text(src).trim().to_string();
-            Some(format!("    {text}\n"))
+            // Where the body starts, or the first name after `uses`.
+            let body = f.body.as_ref()?.span.start;
+            let end = f.uses.first().map_or(body, |u| u.span.start);
+            let text = Span { end, ..m.span }.text(src);
+            let text = match f.uses.is_empty() {
+                true => text,
+                false => &text[..text.rfind("uses")?],
+            };
+            Some(format!("    {}\n", text.trim()))
         });
         let methods: String = methods.collect();
         return format!("pub capability {} {{\n{methods}}}", c.name.name);
