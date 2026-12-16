@@ -28,6 +28,7 @@ use kavach_ast::visit::walk_item;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use num_bigint::{BigInt, Sign};
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 const UNWRAP_NONE: &str = "this always panics: `.unwrap()` on `none`. Handle `none` with `if let`, `match` or `?? default` (spec 1.8)";
@@ -55,6 +56,7 @@ impl Checker<'_> {
             records: HashMap::new(),
             hidden: Vec::new(),
             known_calls: Vec::new(),
+            written: RefCell::new(Vec::new()),
             errors: Vec::new(),
             warnings: Vec::new(),
         };
@@ -76,7 +78,9 @@ impl Checker<'_> {
         let errors = std::mem::take(&mut found.errors);
         let warnings = std::mem::take(&mut found.warnings);
         let known_calls = std::mem::take(&mut found.known_calls);
+        let written = found.written.take();
         self.known_calls.extend(known_calls);
+        self.literals.extend(written);
         for (span, message) in errors {
             self.error(span, Code::AlwaysFails, message);
         }
@@ -106,6 +110,10 @@ struct Known<'c, 'r> {
     /// interpreter checks (`std_contracts.rs`), and the calls it checks.
     std_contracts: HashMap<DefId, std_contracts::StdContract>,
     known_calls: Vec<KnownCheck>,
+    /// The number type of each variable written out as its value in a
+    /// known call, by its place: the interpreter reads a literal's type
+    /// there, and `0.1` alone would be a `Float`.
+    written: RefCell<Vec<(u32, Ty)>>,
     /// The records with an `invariant` (`makes.rs`).
     records: HashMap<DefId, makes::Record>,
     /// The `const`s a test that may leave the function asks about, known

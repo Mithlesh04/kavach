@@ -324,13 +324,17 @@ impl Known<'_, '_> {
                 let d = self.checker.res.uses.get(&id.span.start)?;
                 match self.consts.get(d).or_else(|| self.lets.get(d))? {
                     Holds::Text(t) => ExprKind::Str(vec![StrPart::Text(t.clone())]),
-                    Holds::Exact(x) => return Some(super::numbers::written(x, e.span)),
+                    Holds::Exact(x) => {
+                        self.keeps_its_type(e);
+                        return Some(super::numbers::written(x, e.span));
+                    }
                     Holds::Nothing => ExprKind::None,
                     _ => return None,
                 }
             }
             ExprKind::Name(_) => {
                 let n = self.value(e)?;
+                self.keeps_its_type(e);
                 let whole = ExprKind::Int(u64::try_from(n.magnitude()).ok()?);
                 match n.sign() {
                     num_bigint::Sign::Minus => ExprKind::Unary(
@@ -346,6 +350,18 @@ impl Known<'_, '_> {
             _ => return None,
         };
         Some(Expr { kind, span: e.span })
+    }
+
+    /// Notes the number type of `e`, a variable about to be written out as
+    /// its value: a `Float32` or a `Decimal` compares with its own kind.
+    fn keeps_its_type(&self, e: &Expr) {
+        let mut ty = self.types.get(&(e.span.start, e.span.end));
+        while let Some(Ty::Optional(inner)) = ty {
+            ty = Some(inner);
+        }
+        if let Some(t @ Ty::Prim(_)) = ty {
+            self.written.borrow_mut().push((e.span.start, t.clone()));
+        }
     }
 
     /// Whether `callee` is a number type that converts: `Float32`.

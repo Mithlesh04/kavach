@@ -1,0 +1,30 @@
+// Rule: A known variable that breaks a `require` is a compile error in every number type, compared as that type.
+// Spec: 7.7
+// expect compile error
+
+fn single(x: Float32) -> Float32
+    require x > 0.0
+{
+    x
+}
+
+fn money(x: Decimal) -> Decimal
+    require x > 0
+{
+    x
+}
+
+fn cents(x: Decimal<digits: 8, places: 2>) -> Decimal<digits: 8, places: 2>
+    require x >= 0.01
+{
+    x
+}
+
+fn main() {
+    const down: Float32 = -0.5
+    const debt: Decimal = -2.5
+    const free: Decimal<digits: 8, places: 2> = 0.00
+    print(single(down))    // error: from its known arguments `down`
+    print(money(debt))     // error: from its known arguments `debt`
+    print(cents(free))     // error: from its known arguments `free`
+}

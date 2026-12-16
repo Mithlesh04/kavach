@@ -1,0 +1,107 @@
+// Rule: A variable whose value the compiler knows is checked against a `require` as the number type it has, so a right call compiles.
+// Spec: 7.7
+// expect output: 0.5 0.1 5 0.50 7 5 5 12
+// expect output: -0.5 -2.5 3 0.25
+// expect output: Price(amount: 9.99, weight: 0.1)
+// expect output: [0.5, 0.1] true 1.5
+
+const share: Float32 = 0.5
+
+type Price {
+    amount: Decimal<digits: 8, places: 2>
+    weight: Float32
+
+    invariant amount > 0 and weight > 0.0
+}
+
+extend Price {
+    fn times(self, by: Float32) -> Float32
+        require by > 0.0 and by <= 100.0
+    {
+        self.weight * by
+    }
+}
+
+fn single(x: Float32) -> Float32
+    require x > 0.0 and x < 1.0
+{
+    x
+}
+
+fn money(x: Decimal) -> Decimal
+    require x > 0
+    require x <= 1_000_000.5
+{
+    x
+}
+
+fn cents(x: Decimal<digits: 8, places: 2>) -> Decimal<digits: 8, places: 2>
+    require x >= 0.01
+{
+    x
+}
+
+fn big(x: BigInt) -> BigInt
+    require x > 0 and x < 2 ** 70
+{
+    x
+}
+
+fn small(x: UInt8) -> UInt8
+    require x > 0
+{
+    x
+}
+
+fn below(x: Float32) -> Float32
+    require x < 0.0
+{
+    x
+}
+
+fn owed(x: Decimal) -> Decimal
+    require x < 0
+{
+    x
+}
+
+fn maybe(x: Decimal? = none) -> Decimal
+    require (x ?? 1) > 0
+{
+    x ?? 1
+}
+
+fn every(xs: [Float32]) -> [Float32]
+    require xs.all(x => x > 0.0)
+{
+    xs
+}
+
+fn main() {
+    const tenth: Float32 = 0.1
+    const price: Decimal = 5
+    const tip: Decimal<digits: 8, places: 2> = 0.50
+    const huge: BigInt = 7
+    let count: UInt8 = 5
+    let total: Decimal = 5
+    const width: BigInt = 12
+    print(single(share), single(tenth), money(price), cents(tip), big(huge), small(count), money(total), big(width))
+
+    const down: Float32 = -0.5
+    const debt: Decimal = -2.5
+    const set: Decimal? = 3
+    let part: Decimal = 0.25
+    print(below(down), owed(debt), maybe(set), money(part))
+
+    const weight: Float32 = 0.1
+    const amount: Decimal<digits: 8, places: 2> = 9.99
+    const p = Price(amount: amount, weight: weight)
+    print(p)
+
+    const half: Float32 = 0.5
+    const by: Float32 = 15.0
+    print(every([half, tenth]), money(price) == 5, p.times(by))
+    count = 1
+    total = 1
+    part = 1
+}
