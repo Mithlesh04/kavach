@@ -1,0 +1,17 @@
+// Rule: `out.send` requires that `event` and `id` hold no line break: a known one that does is a compile error.
+// Spec: 14.11, 7.7
+// expect compile error
+
+use std.http
+
+fn news(r: Request) -> Response {
+    http.events(r, out => {
+        try out.send("hi", event: `news\ndata: more`)    // error: from its known arguments
+        try out.send("hi", id: `7\u{D}event: other`)     // error: from its known arguments
+        try out.send(`one\ntwo`, event: "news", id: "7")
+    })
+}
+
+fn main() {
+    print(news(Request(method: "GET", path: "/", headers: [], body: Bytes([]))).status)
+}

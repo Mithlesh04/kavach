@@ -303,8 +303,12 @@ pub type EventStream {
     conn: Connection
 
     /// Sends one event: `data` (a line each for its lines), with an
-    /// `event` name and an `id` when given.
-    pub fn send(self, data: String, event: String = "", id: String = "") ! NetError uses Net {
+    /// `event` name and an `id` when given. A line break in either would
+    /// start a line of the stream, and so another event (spec 14.11).
+    pub fn send(self, data: String, event: String = "", id: String = "") ! NetError uses Net
+        require not event.contains(`\n`) and not event.contains(`\u{D}`)
+        require not id.contains(`\n`) and not id.contains(`\u{D}`)
+    {
         let text = ""
         if not event.is_empty() {
             text = text + `event: {event}\n`
@@ -312,11 +316,20 @@ pub type EventStream {
         if not id.is_empty() {
             text = text + `id: {id}\n`
         }
-        for line in data.split(`\n`) {
+        for line in data_lines(data) {
             text = text + `data: {line}\n`
         }
         try self.conn.write((text + `\n`).bytes())
     }
+}
+
+/// The lines of an event's `data`: a CR ends one too, alone or before an
+/// LF, as a browser reads them (WHATWG 9.2.6).
+fn data_lines(data: String) -> [String]
+    example data_lines(`a\r\nb\rc\n`) == ["a", "b", "c", ""]
+    example data_lines("") == [""]
+{
+    data.replace(`\r\n`, `\n`).replace(`\u{D}`, `\n`).split(`\n`)
 }
 
 /// The events of a response on `conn`.

@@ -1,0 +1,33 @@
+// Rule: text from outside never adds a line to an event stream: `out.send` panics on a line break in `event` or `id`, with nothing sent, and a CR in `data` ends a line of it, as an LF does.
+// Spec: 14.11
+// expect output: event name: news 1: one|two|three|event: forged
+// expect output: event name: nothing more
+// expect output: event id: news 1: one|two|three|event: forged
+// expect output: event id: nothing more
+
+use std.http
+
+fn feed(r: Request) -> Response {
+    // The client's own text, with its line breaks: `x\r\ndata: forged`.
+    const said = http.percent_decode(r.query) catch _ => ""
+    const name = if r.path == "/name" { said } else { "news" }
+    const id = if r.path == "/id" { said } else { "2" }
+    http.events(r, out => {
+        try out.send(`one\r\ntwo\rthree\revent: forged`, event: "news", id: "1")
+        try out.send("not sent", event: name, id: id)
+    })
+}
+
+fn main() ! Error {
+    try http.test_server(feed, s => {
+        for part in ["name", "id"] {
+            const source = try http.event_source(`{s.url}/{part}?x%0D%0Adata:%20forged%0A%0Adata:%20more`)
+            if let e = try source.next() {
+                print(`event {part}: {e.event} {e.id}: {e.data.replace(`\n`, "|")}`)
+            }
+            const more = source.next().timeout(500.ms) catch _ => none
+            print(`event {part}: {if more == none { "nothing more" } else { "a forged event" }}`)
+            source.close()
+        }
+    })
+}
