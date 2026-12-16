@@ -212,6 +212,13 @@ const LISTS: &str = r#"fn total(xs: [Int32]<max: 8>) -> Int32 {
     t
 }
 
+fn fill(n: Int) {
+    let full: [Int]<max: 2> = []
+    for i in 0..n {
+        full.push(i)
+    }
+}
+
 fn main() {
     let xs: [Int32]<max: 8> = []
     xs.push(4)
@@ -228,12 +235,11 @@ fn main() {
     print(last, xs)
     const cs: [Char]<len: 2> = ['a', 'b']
     print(cs)
-    let full: [Int]<max: 2> = [1, 2]
-    full.push(3)
+    fill(3)
 }
 "#;
 
-const LISTS_PRINT: &str = "5 2 false\n[1, 2, 3]\n12\n[7, 5] [7, 5, 9]\n5 [7]\n['a', 'b']\npanic: the list is full (max 2)\n  at main.kav:26\n";
+const LISTS_PRINT: &str = "5 2 false\n[1, 2, 3]\n12\n[7, 5] [7, 5, 9]\n5 [7]\n['a', 'b']\npanic: the list is full (max 2)\n  at main.kav:12\n";
 
 /// Records, tuples, unions, optionals and errors, kept by value.
 const RECORDS: &str = r#"type Point {
