@@ -1,0 +1,21 @@
+// Rule: After `n < 5 and bump(n) > 0`, where `bump` changes `n`, `n` may be 5 or more: compiled code gives the same answers.
+// Spec: 4.1
+// expect output: 1 1
+// expect output: 2 2
+// expect output: 3 3
+// expect output: 4 4
+// expect output: 5 0
+
+fn bump(inout n: Int) -> Int {
+    n += 1
+    n
+}
+
+fn main() {
+    let n = 0
+    for _ in 0..6 {
+        if n < 5 and bump(n) > 0 {
+            print(n, n % 5)
+        }
+    }
+}

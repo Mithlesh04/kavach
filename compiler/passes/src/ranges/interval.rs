@@ -71,9 +71,18 @@ pub(super) type Facts = (Vec<(Local, Range)>, Vec<(Local, Range)>);
 /// branch. Comparisons of an integer local with a constant, and `&&`s of
 /// them: where `a && b` holds, both do (as in `version.rs`'s test
 /// `0 <= x && x <= hi && total >= 0`); where it doesn't, nothing is known.
+/// `b` runs after `a`, so what `a` says of a local `b` sets no longer holds:
+/// `n < 5 and bump(n) > 0`.
 pub(super) fn branch_facts(cond: &Expr) -> Facts {
     if let ExprKind::And(a, b) = &cond.kind {
         let (mut yes, _) = branch_facts(a);
+        if !yes.is_empty() {
+            let after = Block {
+                stmts: vec![Stmt::Expr(b.as_ref().clone())],
+                value: None,
+            };
+            yes.retain(|(l, _)| !kavach_kir::walk::sets_local(&after, *l));
+        }
         yes.extend(branch_facts(b).0);
         return (yes, Vec::new());
     }
