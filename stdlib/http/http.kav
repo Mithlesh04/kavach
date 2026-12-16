@@ -29,7 +29,7 @@ use std.log
 use std.http.message
 use std.http.multipart
 pub use std.http.multipart.{Form, FormField, FormPart, form_fields, post_form, post_multipart}
-pub use std.http.caching.{CacheControl, cache_control, date, not_modified}
+pub use std.http.caching.{CacheControl, cache_control, changed, date, not_modified}
 pub use std.http.compressing.{compressed, decoded_body}
 pub use std.http.cookies.{Cookie, cookies, set_cookie}
 pub use std.http.cors.{Cors, preflight, with_cors}

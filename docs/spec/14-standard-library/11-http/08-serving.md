@@ -11,6 +11,7 @@ Helpers a handler of `http.serve` ([14.11.2](02-server.md)) calls to answer as b
 | `http.date(ms) -> String` | The moment `ms` (14.4) as an HTTP date: `Wed, 04 Nov 2026 09:05:30 GMT` |
 | `http.cache_control(c) -> Header` | A `cache-control` header for a `CacheControl` (*Caching*) |
 | `http.not_modified(r, response) -> Response` | `304 Not Modified` in place of `response` when `r` already holds it, else `response` |
+| `http.changed(r, etag: String?, modified_ms: Int? = none) -> Response?` | `412 Precondition Failed` when `r` was made for another version than `etag`'s, or `none` to go on (*Writing only what was read*) |
 | `http.send_file(r, path) -> Response ! FsError` | The file at `path`, as `http.file` sends it, with `etag` and `last-modified`, answering `304` and ranges (*Files*) |
 | `http.from_dir(r, root, strip: String = "") -> Response` | The file under the folder `root` that `r`'s path names, never one outside it (*A folder of files*) |
 | `http.preflight(r, cors) -> Response?` | The answer to a CORS preflight, or `none` for any other request (*CORS*) |
@@ -110,7 +111,24 @@ fn logo(r: Request) -> Response uses Fs.read {
 }
 ```
 
-**Files.** `http.send_file(r, path)` sends the file as `http.file(path)` does (14.11), and adds `last-modified`, from the file's last change, an `etag` made of its last change and its size (`"18c2f1a3b40-1f4"`, as nginx makes them), and `accept-ranges: bytes`. Then it answers `304` as `http.not_modified` does, and a range.
+**Writing only what was read.** Two people open the same page, and both save: the second save would silently undo the first. So a client sends the version it read with its write, in `if-match`, and the server refuses a write made for another version (RFC 9110 13.1.1). `http.changed(r, etag, modified_ms:)` gives that answer, `412 Precondition Failed`, for the handler to return before it changes anything, or `none` when it may go on. `etag` and `modified_ms` (14.4) are those of the version there is now; give `none` for both when there is none.
+
+- `if-match` must name `etag`, or be `*` and there be a version. It is compared strongly: a weak tag (`W/…`), on either side, never matches.
+- Without `if-match`, an `if-unmodified-since` must not be before `modified_ms`, in whole seconds. A date that can't be read is left out.
+- For a method other than `GET` and `HEAD`, an `if-none-match` must not name `etag`; `if-none-match: *` so means "only if there is none yet", for a `PUT` that must create.
+- A request with none of these headers goes on. To insist on one, answer `428` when `r.header("if-match")` is `none`.
+
+```kavach
+fn save(r: Request) -> Response uses Db {
+    const order = try order_of(r)
+    if let stop = http.changed(r, `"{order.version}"`) {
+        return stop        // 412: someone saved it after this client read it
+    }
+    store(r, order)
+}
+```
+
+**Files.** `http.send_file(r, path)` sends the file as `http.file(path)` does (14.11), and adds `last-modified`, from the file's last change, an `etag` made of its last change and its size (`"18c2f1a3b40-1f4"`, as nginx makes them), and `accept-ranges: bytes`. Then it answers `412` as `http.changed` does, `304` as `http.not_modified` does, and a range.
 
 A `GET` with `range: bytes=a-b` (RFC 9110 14.2) gets `206 Partial Content` with those bytes, `b` cut to the file's end; `bytes=a-` gets the rest from `a`, and `bytes=-n` the last `n` bytes. Its `content-range` says which: `bytes 0-99/5000`. The part is mapped from the file (`fs.map`, 14.3), not read into memory, so a range of a large video costs no more than the bytes sent. A range that starts past the end gets `416 Range Not Satisfiable` with `content-range: bytes */5000`. With `if-range`, the range is sent only when it names the file's `etag` or its `last-modified` exactly; otherwise the whole file, as for a request without a range. A `range` that isn't one of the three forms, or names more than one range, is left out and the whole file is sent, as RFC 9110 allows (several ranges in one answer, for a maintainer's review).
 

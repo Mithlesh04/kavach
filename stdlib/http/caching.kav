@@ -3,8 +3,9 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.http.caching (spec 14.11.8): what a cache needs from a response,
-// `etag`, `last-modified` and `cache-control`, and `304 Not Modified`
-// for a request that already holds it (RFC 9110 13, RFC 9111).
+// `etag`, `last-modified` and `cache-control`, `304 Not Modified` for a
+// request that already holds it, and `412 Precondition Failed` for one
+// made for another version (RFC 9110 13, RFC 9111).
 // `std.http` shows these as its own (decision 0246).
 
 use std.http
@@ -152,6 +153,45 @@ pub fn not_modified(r: Request, response: Response) -> Response {
     const dropped = ["content-type", "content-length", "content-encoding", "transfer-encoding"]
     const kept = response.headers.filter(h => not dropped.contains(h.name.lower()))
     Response(status: 304, headers: kept, body: Bytes([]))
+}
+
+/// `412 Precondition Failed` when `r` was made for another version than
+/// the one there is (spec 14.11.8, RFC 9110 13.2.2), whose tag is `etag`
+/// and which last changed at `modified_ms` (both `none`: there is none);
+/// `none` when the handler may go on. An `if-match` must name the tag, or
+/// without one, `if-unmodified-since` not be before the change; and for a
+/// method that writes, `if-none-match` must not name it.
+pub fn changed(r: Request, etag: String?, modified_ms: Int? = none) -> Response? {
+    const there = etag != none or modified_ms != none
+    const tag = etag ?? ""
+    const matched = r.headers_named("if-match")
+    let stale = false
+    if not matched.is_empty() {
+        const wanted = matched.join(",")
+        stale = not (if wanted.trim() == "*" { there } else { names_strongly(wanted, tag) })
+    } else if let since = read_date(r.header("if-unmodified-since") ?? "") {
+        // An HTTP date counts in whole seconds.
+        stale = (modified_ms ?? since) / 1_000 > since / 1_000
+    }
+    if r.method != "GET" and r.method != "HEAD" {
+        const unwanted = r.headers_named("if-none-match").join(",")
+        const named = if unwanted.trim() == "*" { there } else { not tag.is_empty() and names_tag(unwanted, tag) }
+        stale = stale or named
+    }
+    if not stale {
+        return none
+    }
+    http.text(412, "this has changed since")
+}
+
+/// Whether `if-match`'s value `wanted` names the tag `etag` strongly
+/// (RFC 9110 13.1.1): a weak tag never matches.
+fn names_strongly(wanted: String, etag: String) -> Bool
+    example names_strongly(`"a", "b"`, `"b"`)
+    example not names_strongly(`W/"b"`, `W/"b"`)
+    example not names_strongly("", "")
+{
+    not etag.is_empty() and not etag.starts_with("W/") and wanted.split(",").any(t => t.trim() == etag)
 }
 
 /// The `etag` of a file of `size` bytes last changed at `modified_ms`,

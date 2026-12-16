@@ -85,7 +85,8 @@ fn same_version(value: String, etag: String, modified: String) -> Bool {
 
 /// The file at `path` for `r` (spec 14.11.8): sent as `http.file` sends
 /// it, with `etag`, `last-modified` and `accept-ranges`; `304` when `r`
-/// holds it already, `206` for a range, `416` for one past the end.
+/// holds it already, `412` when it asks for another version, `206` for a
+/// range, `416` for one past the end.
 pub fn send_file(r: Request, path: String) -> Response ! FsError uses Fs.read {
     const info = try fs.info(path)
     if info.kind == FileKind.Folder {
@@ -97,6 +98,9 @@ pub fn send_file(r: Request, path: String) -> Response ! FsError uses Fs.read {
     whole.headers.push(Header(name: "etag", value: etag))
     whole.headers.push(Header(name: "last-modified", value: modified))
     whole.headers.push(Header(name: "accept-ranges", value: "bytes"))
+    if let stop = caching.changed(r, etag, modified_ms: info.modified_ms) {
+        return stop
+    }
     const fresh = caching.not_modified(r, whole)
     if fresh.status == 304 or r.method != "GET" {
         return fresh

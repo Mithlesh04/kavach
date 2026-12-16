@@ -1,0 +1,60 @@
+// Rule: `http.changed` gives `412` when a request was made for another version than the one there is: an `if-match` that doesn't name its tag strongly, else an `if-unmodified-since` before its last change, or, for a method that writes, an `if-none-match` that names it; `http.send_file` answers so too.
+// Spec: 14.11.8
+// expect output: PUT []: go on
+// expect output: PUT [if-match: "v2"]: go on
+// expect output: PUT [if-match: "v1", "v2"]: go on
+// expect output: PUT [if-match: "v1"]: 412
+// expect output: PUT [if-match: W/"v2"]: 412
+// expect output: PUT [if-match: *]: go on
+// expect output: PUT [if-none-match: *]: 412
+// expect output: GET [if-none-match: *]: go on
+// expect output: PUT [if-unmodified-since: Wed, 04 Nov 2026 09:05:30 GMT]: go on
+// expect output: PUT [if-unmodified-since: Wed, 04 Nov 2026 09:05:29 GMT]: 412
+// expect output: PUT [if-unmodified-since: yesterday]: go on
+// expect output: nothing there: if-match * 412, if-none-match * go on
+// expect output: a file: 412, then 200
+
+use std.fs
+use std.http
+
+/// When the version there is last changed: 09:05:30 and a bit.
+fn at() -> Int {
+    1_793_783_130_400
+}
+
+fn asking(method: String, headers: [Header]) -> Request {
+    Request(method: method, path: "/", headers: headers, body: Bytes([]))
+}
+
+fn said(answer: Response?) -> String {
+    if let r = answer { `{r.status}` } else { "go on" }
+}
+
+fn main() ! Error {
+    const tag = `"v2"`
+    print(`PUT []: {said(http.changed(asking("PUT", []), tag, modified_ms: at()))}`)
+    for (method, name, value) in [
+        ("PUT", "if-match", tag),
+        ("PUT", "if-match", `"v1", "v2"`),
+        ("PUT", "if-match", `"v1"`),
+        ("PUT", "if-match", `W/"v2"`),
+        ("PUT", "if-match", "*"),
+        ("PUT", "if-none-match", "*"),
+        ("GET", "if-none-match", "*"),
+        ("PUT", "if-unmodified-since", "Wed, 04 Nov 2026 09:05:30 GMT"),
+        ("PUT", "if-unmodified-since", "Wed, 04 Nov 2026 09:05:29 GMT"),
+        ("PUT", "if-unmodified-since", "yesterday"),
+    ] {
+        const r = asking(method, [Header(name: name, value: value)])
+        print(`{method} [{name}: {value}]: {said(http.changed(r, tag, modified_ms: at()))}`)
+    }
+    const match_any = http.changed(asking("PUT", [Header(name: "if-match", value: "*")]), none)
+    const create = http.changed(asking("PUT", [Header(name: "if-none-match", value: "*")]), none)
+    print(`nothing there: if-match * {said(match_any)}, if-none-match * {said(create)}`)
+    try fs.write_text("kavach-changed.txt", "hello")
+    const first = try http.send_file(asking("GET", [Header(name: "if-match", value: `"old"`)]), "kavach-changed.txt")
+    const now = (try http.send_file(asking("GET", []), "kavach-changed.txt")).header("etag") ?? ""
+    const second = try http.send_file(asking("GET", [Header(name: "if-match", value: now)]), "kavach-changed.txt")
+    print(`a file: {first.status}, then {second.status}`)
+    try fs.remove("kavach-changed.txt")
+}
