@@ -107,7 +107,12 @@ pub(super) fn texts(value: Option<&Value>) -> Vec<String> {
 
 /// The `[[value]]` entries of `values.toml`, or none if it can't be read.
 pub(super) fn values(root: &Path) -> Vec<Table> {
-    let Ok(file) = parse(&super::read(&root.join("values.toml"))) else {
+    values_in(&root.join("values.toml"))
+}
+
+/// The `[[value]]` entries of one file.
+pub(super) fn values_in(path: &Path) -> Vec<Table> {
+    let Ok(file) = parse(&super::read(path)) else {
         return Vec::new();
     };
     let entries = file.get("value").and_then(Value::as_array);
@@ -120,7 +125,9 @@ pub(super) fn values(root: &Path) -> Vec<Table> {
 }
 
 /// A table's rows: its own `rows`, or with `rows_from`, the entries of
-/// `values.toml` its `where` picks, with every field as a column.
+/// `values.toml` its `where` picks, with every field as a column. An entry
+/// with a `name` has the fields it gives and is named by that; any other
+/// is a type, with every field of `VALUE_FIELDS`, named by its `type`.
 pub(super) fn rows(table: &Table, values: &[Table]) -> Vec<Row> {
     if table.contains_key("rows_from") {
         let pick = table.get("where").and_then(Value::as_table);
@@ -128,10 +135,17 @@ pub(super) fn rows(table: &Table, values: &[Table]) -> Vec<Row> {
             .iter()
             .filter(|entry| pick.is_none_or(|pick| picked(entry, pick)))
             .map(|entry| {
-                let vars: BTreeMap<String, String> = VALUE_FIELDS
-                    .iter()
-                    .map(|f| (f.to_string(), entry.get(*f).map(text).unwrap_or_default()))
-                    .collect();
+                let mut vars: BTreeMap<String, String> =
+                    entry.iter().map(|(f, v)| (f.clone(), text(v))).collect();
+                if let Some(name) = vars.get("name") {
+                    return Row {
+                        id: name.clone(),
+                        vars,
+                    };
+                }
+                for field in VALUE_FIELDS {
+                    vars.entry(field.to_string()).or_default();
+                }
                 Row {
                     id: vars["type"].clone(),
                     vars,

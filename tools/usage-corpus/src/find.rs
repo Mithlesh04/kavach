@@ -14,22 +14,21 @@
 //! row that matches is its own line, `int/abs/edges#Int-zero`.
 
 use super::case::{self, Row};
+use super::corpus::Corpus;
 use std::collections::BTreeMap;
-use std::path::Path;
 use std::process::ExitCode;
 use toml::Table;
 
-pub(super) fn find(root: &Path, query: &str) -> ExitCode {
+pub(super) fn find(corpus: &Corpus, query: &str) -> ExitCode {
     let query = Query::parse(query);
-    let values = case::values(root);
     let mut count = 0;
-    for path in super::files(root) {
-        let rel = super::rel(root, &path);
+    for path in corpus.files() {
+        let rel = super::rel(&corpus.root, &path);
         let Some(ext) = case::EXTENSIONS.iter().find(|e| rel.ends_with(**e)) else {
             continue;
         };
         let id = &rel[..rel.len() - ext.len()];
-        for line in found_in(id, ext, &super::read(&path), &query, &values) {
+        for line in found_in(id, ext, &super::read(&path), &query, &corpus.values) {
             println!("{line}");
             count += 1;
         }

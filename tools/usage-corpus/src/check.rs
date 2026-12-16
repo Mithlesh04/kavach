@@ -10,8 +10,9 @@
 //! fields. One line per problem.
 
 use super::case::{self, VALUE_FIELDS};
+use super::corpus::Corpus;
+use super::runcase;
 use std::collections::BTreeSet;
-use std::path::Path;
 use std::process::ExitCode;
 use toml::Value;
 
@@ -28,8 +29,8 @@ const TABLE_REQUIRED: [&str; 7] = [
 /// The longest file the repository takes (AGENTS.md, section 3).
 const MOST_LINES: usize = 500;
 
-pub(super) fn check(root: &Path) -> ExitCode {
-    let found = problems(root);
+pub(super) fn check(corpus: &Corpus) -> ExitCode {
+    let found = problems(corpus);
     for problem in &found {
         println!("{problem}");
     }
@@ -42,9 +43,10 @@ pub(super) fn check(root: &Path) -> ExitCode {
 }
 
 /// Every problem in the corpus, as `path: problem`.
-fn problems(root: &Path) -> Vec<String> {
+fn problems(corpus: &Corpus) -> Vec<String> {
+    let root = corpus.root.as_path();
     let mut out = Vec::new();
-    for dir in super::folders(root) {
+    for dir in corpus.folders() {
         let (files, _) = super::entries(&dir);
         let top = dir == root;
         let readme = files.iter().any(|f| f == "README.md");
@@ -80,9 +82,9 @@ fn problems(root: &Path) -> Vec<String> {
                 }
                 let text = String::from_utf8_lossy(&raw);
                 if name.ends_with(".kav") {
-                    found.extend(kav_problems(&text, name));
+                    found.extend(kav_problems(corpus, &text, name));
                 } else if name.ends_with(".toml") {
-                    found.extend(table_problems(&text, name));
+                    found.extend(table_problems(corpus, &text, name));
                 }
             }
             out.extend(found.into_iter().map(|p| format!("{shown}: {p}")));
@@ -93,11 +95,14 @@ fn problems(root: &Path) -> Vec<String> {
 
 /// A category that is no category or dimension, or that the file name
 /// doesn't start with.
-fn category_problems(category: &str, name: &str, out: &mut Vec<String>) {
+fn category_problems(corpus: &Corpus, category: &str, name: &str, out: &mut Vec<String>) {
     if category.is_empty() {
         return;
     }
-    if !super::CATEGORIES.contains(&category) && !super::DIMENSIONS.contains(&category) {
+    if !super::CATEGORIES.contains(&category)
+        && !super::DIMENSIONS.contains(&category)
+        && !corpus.categories.contains(category)
+    {
         out.push(format!("unknown category `{category}`"));
     }
     if super::first_word(name) != category {
@@ -108,7 +113,7 @@ fn category_problems(category: &str, name: &str, out: &mut Vec<String>) {
 }
 
 /// The problems of a hand-written case.
-fn kav_problems(text: &str, name: &str) -> Vec<String> {
+fn kav_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     let header = case::header(text);
     let mut out: Vec<String> = REQUIRED
         .iter()
@@ -116,11 +121,12 @@ fn kav_problems(text: &str, name: &str) -> Vec<String> {
         .map(|h| format!("no `{h}:` header"))
         .collect();
     let category = header.get("Category").map_or("", |c| c.trim());
-    category_problems(category, name, &mut out);
+    category_problems(corpus, category, name, &mut out);
     if category == "misuse" && !header.contains_key("Fix") {
         out.push("a misuse case without `Fix:`".to_string());
     }
     if let Some(since) = header.get("Since")
+        && corpus.own
         && since.trim() != "1.0.0"
     {
         out.push(format!(
@@ -128,11 +134,22 @@ fn kav_problems(text: &str, name: &str) -> Vec<String> {
             since.trim()
         ));
     }
+    let fixtures = runcase::parse("", "", text, true).fixtures;
+    fixture_problems(corpus, &fixtures, &mut out);
     out
 }
 
+/// A fixture the corpus doesn't have.
+fn fixture_problems(corpus: &Corpus, names: &[String], out: &mut Vec<String>) {
+    for name in names {
+        if corpus.fixture(name).is_none() {
+            out.push(format!("no fixture `fixtures/{name}.kav`"));
+        }
+    }
+}
+
 /// The problems of a table or a matrix.
-fn table_problems(text: &str, name: &str) -> Vec<String> {
+fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     let table = match case::parse(text) {
         Ok(t) => t,
         Err(e) => return vec![format!("not valid TOML: {e}")],
@@ -143,13 +160,19 @@ fn table_problems(text: &str, name: &str) -> Vec<String> {
         .map(|k| format!("no `{k}` key"))
         .collect();
     let category = table.get("category").map(case::text).unwrap_or_default();
-    category_problems(&category, name, &mut out);
+    category_problems(corpus, &category, name, &mut out);
+    fixture_problems(corpus, &case::texts(table.get("fixtures")), &mut out);
     let mut names: BTreeSet<String> = BTreeSet::new();
     if name.ends_with(".cases.toml") {
         let columns = case::texts(table.get("columns"));
         names.extend(columns.iter().cloned());
         if table.contains_key("rows_from") {
             names.extend(VALUE_FIELDS.map(String::from));
+            let rows = case::rows(&table, &corpus.values);
+            if rows.is_empty() && !corpus.values.is_empty() {
+                out.push("`where` picks no entry of values.toml".to_string());
+            }
+            names.extend(rows.into_iter().flat_map(|row| row.vars.into_keys()));
         }
         let rows: Vec<Vec<String>> = (table.get("rows").and_then(Value::as_array))
             .into_iter()
@@ -183,6 +206,11 @@ fn table_problems(text: &str, name: &str) -> Vec<String> {
                 }
             } else if values.as_table().is_some() {
                 names.extend(VALUE_FIELDS.iter().map(|f| format!("{axis}.{f}")));
+                let fields = super::matrix::value_fields(axis, values, &corpus.values);
+                if fields.is_empty() && !corpus.values.is_empty() {
+                    out.push(format!("the axis `{axis}` picks no entry of values.toml"));
+                }
+                names.extend(fields);
             }
             let fields = values
                 .as_array()
@@ -217,7 +245,7 @@ fn table_problems(text: &str, name: &str) -> Vec<String> {
     let unknown: BTreeSet<String> = texts
         .iter()
         .flat_map(|t| case::placeholders(t))
-        .filter(|n| !names.contains(n))
+        .filter(|n| !names.contains(n) && (corpus.own || n != "repo"))
         .collect();
     if !unknown.is_empty() && !names.is_empty() {
         let list: Vec<String> = unknown.into_iter().collect();
@@ -234,7 +262,19 @@ fn table_problems(text: &str, name: &str) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{kav_problems, table_problems};
+    use super::Corpus;
+
+    fn kav_problems(text: &str, name: &str) -> Vec<String> {
+        super::kav_problems(&own(), text, name)
+    }
+
+    fn table_problems(text: &str, name: &str) -> Vec<String> {
+        super::table_problems(&own(), text, name)
+    }
+
+    fn own() -> Corpus {
+        Corpus::own(std::path::PathBuf::new())
+    }
 
     const HEAD: &str = "// Item: int.abs\n// About: a\n// Spec: 14.2\n// Since: 1.0.0\n\
                         // Source: ai\n// Schema: 1\n";

@@ -34,6 +34,7 @@ macro_rules! print {
 mod case;
 mod check;
 mod compare;
+mod corpus;
 mod covering;
 mod find;
 mod gaps;
@@ -47,10 +48,12 @@ mod proc;
 mod run;
 mod runcase;
 mod show;
+mod source;
 mod spec_gaps;
 mod spec_names;
 mod stages;
 
+use corpus::{Corpus, Place};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -63,32 +66,49 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--container-ok] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
+const USAGE: &str = "usage: kavach-usage-corpus [--root <folder> [--map FROM=TO]… [--output <folder>]] check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--container-ok] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
 
-/// `kavach-usage-corpus <command> …`, from inside the Kavach repository.
+/// `kavach-usage-corpus <command> …`, from inside the Kavach repository,
+/// or with `--root <folder>` for another repository's corpus.
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let Some(root) = corpus_root() else {
-        eprintln!(
-            "error: no tests/usage/format.md in this folder or above it: run it inside the Kavach repository"
-        );
-        return ExitCode::from(2);
+    let fail = |why: String| {
+        eprintln!("error: {why}");
+        ExitCode::from(2)
     };
-    match args.as_slice() {
-        ["check"] => check::check(&root),
-        ["index"] => index::index(&root, false),
-        ["index", "--check"] => index::index(&root, true),
-        ["gaps"] => gaps::gaps(&root, None),
-        ["gaps", only] => gaps::gaps(&root, Some(only)),
-        ["find", query @ ..] if !query.is_empty() => find::find(&root, &query.join(" ")),
-        ["show", id] => show::show(&root, id),
-        ["map"] => map::map(&root),
-        ["run", rest @ ..] => run::run(&root, rest),
-        _ => {
-            eprintln!("error: {USAGE}");
-            ExitCode::from(2)
+    let (place, args) = match Place::take(std::env::args().skip(1).collect()) {
+        Ok(found) => found,
+        Err(why) => return fail(why),
+    };
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let corpus = match (&place.root, corpus_root()) {
+        (Some(root), _) => match Corpus::open(root, &place) {
+            Ok(corpus) => corpus,
+            Err(why) => return fail(why),
+        },
+        (None, Some(root)) => Corpus::own(root),
+        (None, None) => {
+            return fail(
+                "no tests/usage/format.md in this folder or above it: run it inside the Kavach repository, or give another corpus's folder with --root".into(),
+            );
         }
+    };
+    let root = corpus.root.as_path();
+    match args.as_slice() {
+        ["check"] => check::check(&corpus),
+        ["find", query @ ..] if !query.is_empty() => find::find(&corpus, &query.join(" ")),
+        ["show", id] => show::show(&corpus, id),
+        ["run", rest @ ..] => run::run(&corpus, rest),
+        // These read Kavach's own spec, or write into the corpus.
+        ["index" | "gaps" | "map", ..] if !corpus.own => fail(format!(
+            "{} reads only Kavach's own corpus: not with --root",
+            args[0]
+        )),
+        ["index"] => index::index(root, false),
+        ["index", "--check"] => index::index(root, true),
+        ["gaps"] => gaps::gaps(root, None),
+        ["gaps", only] => gaps::gaps(root, Some(only)),
+        ["map"] => map::map(root),
+        _ => fail(USAGE.into()),
     }
 }
 

@@ -10,8 +10,8 @@
 //! program the runner makes of it.
 
 use super::case::{self, Row};
+use super::corpus::Corpus;
 use std::collections::BTreeMap;
-use std::path::Path;
 use std::process::ExitCode;
 use toml::{Table, Value};
 
@@ -34,7 +34,8 @@ const HEADERS: [(&str, &str); 12] = [
 /// How many IDs the answer to a wrong one lists.
 const MOST_IDS: usize = 200;
 
-pub(super) fn show(root: &Path, id: &str) -> ExitCode {
+pub(super) fn show(corpus: &Corpus, id: &str) -> ExitCode {
+    let root = &corpus.root;
     let id = id.replace('\\', "/");
     let id = id.strip_prefix("tests/usage/").unwrap_or(&id);
     let (base, row) = match id.split_once('#') {
@@ -49,11 +50,11 @@ pub(super) fn show(root: &Path, id: &str) -> ExitCode {
         .iter()
         .find(|ext| root.join(format!("{base}{ext}")).is_file())
     else {
-        return fail(&format!("no case `{base}` in tests/usage"));
+        return fail(&format!("no case `{base}` in the corpus"));
     };
     let text = super::read(&root.join(format!("{base}{ext}")));
     match (*ext, row) {
-        (".cases.toml", _) => table(root, base, &text, row),
+        (".cases.toml", _) => table(&corpus.values, base, &text, row),
         (_, None) => {
             print!("{text}");
             ExitCode::SUCCESS
@@ -63,7 +64,7 @@ pub(super) fn show(root: &Path, id: &str) -> ExitCode {
             let Ok(matrix) = case::parse(&text) else {
                 return fail(&format!("{base}.matrix.toml can't be read"));
             };
-            let combos = super::matrix::Combos::read(&text, &matrix, &case::values(root));
+            let combos = super::matrix::Combos::read(&text, &matrix, &corpus.values);
             let count = combos.len(usize::MAX);
             match (0..count)
                 .map(|n| combos.get(n))
@@ -93,12 +94,12 @@ fn fail(message: &str) -> ExitCode {
 }
 
 /// A table's row as a program, or the IDs of its rows.
-fn table(root: &Path, base: &str, text: &str, wanted: Option<&str>) -> ExitCode {
+fn table(values: &[Table], base: &str, text: &str, wanted: Option<&str>) -> ExitCode {
     let table = match case::parse(text) {
         Ok(t) => t,
         Err(e) => return fail(&format!("{base}.cases.toml: {e}")),
     };
-    let rows = case::rows(&table, &case::values(root));
+    let rows = case::rows(&table, values);
     let Some(wanted) = wanted else {
         for row in &rows {
             println!("{base}#{}", row.id);
@@ -160,6 +161,9 @@ pub(super) fn expand(table: &Table, row: &Row) -> String {
             Some(engine) => out.push(format!("// Known-bug: {engine}: {bug}")),
             None => out.push(format!("// Known-bug: {bug}")),
         }
+    }
+    for fixture in all("fixtures") {
+        out.push(format!("// Fixture: {fixture}"));
     }
     if let Some(stages) = get("stages") {
         out.push(format!("// Stages: {stages}"));

@@ -74,6 +74,10 @@ pub(super) struct RunCase {
     /// The matrix's `[run]` axes: each core count (none: all), and repeats.
     pub(super) cores: Vec<Option<String>>,
     pub(super) repeat: usize,
+    /// `Fixture:`: files of the corpus's `fixtures/` this case gets.
+    pub(super) fixtures: Vec<String>,
+    /// Files its corpus gives it (`corpus.rs`), which no line marks.
+    pub(super) shared: Vec<(String, String)>,
 }
 
 impl RunCase {
@@ -207,6 +211,10 @@ fn read(id: &str, file: &str, text: &str) -> RunCase {
             "Stdin" => Some(Block::Stdin),
             "Command" => {
                 case.commands.push(value.to_string());
+                None
+            }
+            "Fixture" => {
+                case.fixtures.push(value.to_string());
                 None
             }
             "Env" => {

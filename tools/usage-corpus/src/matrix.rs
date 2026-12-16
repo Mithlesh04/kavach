@@ -271,6 +271,13 @@ fn axis_order(text: &str, axes: &Table) -> Vec<String> {
     order
 }
 
+/// The fields, `{axis}` and `{axis.field}`, of an axis taken from
+/// `values.toml`; none when it picks no entry.
+pub(super) fn value_fields(axis: &str, value: &Value, values: &[Table]) -> Vec<String> {
+    let found = axis_values(axis, value, values);
+    (found.into_iter().flat_map(|v| v.vars.into_keys())).collect()
+}
+
 /// An axis's values: words, tables of fields, or `from = "values"`.
 fn axis_values(axis: &str, value: &Value, values: &[Table]) -> Vec<AxisValue> {
     if let Some(from) = value.as_table() {

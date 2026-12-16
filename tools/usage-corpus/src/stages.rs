@@ -138,7 +138,7 @@ fn limits_lines(case: &RunCase) -> bool {
 /// The case's files in a new folder: its other files, then the case.
 fn write_case(case: &RunCase, proj: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(proj)?;
-    for (path, text) in &case.files {
+    for (path, text) in case.shared.iter().chain(&case.files) {
         let at = proj.join(path);
         if path.ends_with('/') {
             std::fs::create_dir_all(&at)?;

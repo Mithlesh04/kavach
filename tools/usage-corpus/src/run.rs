@@ -24,16 +24,16 @@
 //! (`layout.rs`), each a stage `layout~<variant>`: per feature, never
 //! across the corpus.
 
-use super::case;
+use super::corpus::Corpus;
 use super::known::{self, Outcome};
-use super::runcase::{self, RunCase};
+use super::runcase::RunCase;
+use super::source::CaseFile;
 use super::stages::{self, Ctx, Stage};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
-use toml::Value;
 
 /// What a case came to.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -117,7 +117,7 @@ fn options(args: &[&str]) -> Result<Options, String> {
     Ok(o)
 }
 
-pub(super) fn run(root: &Path, args: &[&str]) -> ExitCode {
+pub(super) fn run(corpus: &Corpus, args: &[&str]) -> ExitCode {
     let o = match options(args) {
         Ok(o) => o,
         Err(e) => {
@@ -125,11 +125,6 @@ pub(super) fn run(root: &Path, args: &[&str]) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let repo = root
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or(root)
-        .to_path_buf();
     let kavach = o.kavach.clone().unwrap_or_else(|| {
         let here = std::env::current_exe().unwrap_or_default();
         here.with_file_name("kavach")
@@ -143,7 +138,12 @@ pub(super) fn run(root: &Path, args: &[&str]) -> ExitCode {
         return ExitCode::from(2);
     }
     let kavach = std::fs::canonicalize(&kavach).unwrap_or(kavach);
-    let picked: Vec<RunCase> = all(root).into_iter().filter(|c| picks(&o, c)).collect();
+    let picked: Vec<RunCase> = CaseFile::all(corpus)
+        .flat_map(|file| {
+            let cases = (0..file.len(usize::MAX)).map(|n| file.get(corpus, n));
+            cases.filter(|c| picks(&o, c)).collect::<Vec<_>>()
+        })
+        .collect();
     eprintln!("{} cases picked", picked.len());
     let release = std::process::Command::new(&kavach)
         .args(["build", "--help"])
@@ -167,7 +167,7 @@ pub(super) fn run(root: &Path, args: &[&str]) -> ExitCode {
     let out = o
         .out
         .clone()
-        .unwrap_or_else(|| repo.join("target").join("usage"));
+        .unwrap_or_else(|| corpus.repo.join("target").join("usage"));
     let _ = std::fs::create_dir_all(&out);
     // Each case as it starts and ends: a run that is killed shows where.
     let log = std::fs::File::create(out.join("progress.txt"))
@@ -180,68 +180,8 @@ pub(super) fn run(root: &Path, args: &[&str]) -> ExitCode {
     let out = o
         .out
         .clone()
-        .unwrap_or_else(|| repo.join("target").join("usage"));
+        .unwrap_or_else(|| corpus.repo.join("target").join("usage"));
     report(&o, &ctx, &results, &out)
-}
-
-/// Every case of the corpus, tables and matrices expanded.
-fn all(root: &Path) -> Vec<RunCase> {
-    let values = case::values(root);
-    let mut found = Vec::new();
-    for path in super::files(root) {
-        let rel = super::rel(root, &path);
-        let Some(ext) = case::EXTENSIONS.iter().find(|e| rel.ends_with(**e)) else {
-            continue;
-        };
-        let (id, file, text) = (
-            &rel[..rel.len() - ext.len()],
-            format!("tests/usage/{rel}"),
-            super::read(&path),
-        );
-        if *ext == ".kav" {
-            found.push(runcase::parse(id, &file, &text, false));
-            continue;
-        }
-        let Ok(table) = case::parse(&text) else {
-            eprintln!("warning: {file} can't be read; `kavach-usage-corpus check` says why");
-            continue;
-        };
-        if *ext == ".cases.toml" {
-            for row in case::rows(&table, &values) {
-                let program = super::show::expand(&table, &row);
-                found.push(runcase::parse(
-                    &format!("{id}#{}", row.id),
-                    &file,
-                    &program,
-                    true,
-                ));
-            }
-            continue;
-        }
-        let run = table.get("run").and_then(Value::as_table);
-        let cores: Vec<Option<String>> =
-            match run.and_then(|r| r.get("cores")).and_then(Value::as_array) {
-                Some(list) => list
-                    .iter()
-                    .map(|v| Some(case::text(v)).filter(|n| n != "all"))
-                    .collect(),
-                None => vec![None],
-            };
-        let repeat = run
-            .and_then(|r| r.get("repeat"))
-            .and_then(Value::as_integer)
-            .unwrap_or(1);
-        let combos = super::matrix::Combos::read(&text, &table, &values);
-        for n in 0..combos.len(usize::MAX) {
-            let (t, row) = combos.get(n);
-            let program = super::show::expand(&t, &row);
-            let mut c = runcase::parse(&format!("{id}#{}", row.id), &file, &program, true);
-            c.cores = cores.clone();
-            c.repeat = usize::try_from(repeat).unwrap_or(1);
-            found.push(c);
-        }
-    }
-    found
 }
 
 fn picks(o: &Options, c: &RunCase) -> bool {
