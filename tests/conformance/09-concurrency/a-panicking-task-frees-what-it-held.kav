@@ -7,7 +7,7 @@ use std.process
 
 fn handle(i: Int) -> Int {
     const name = `request {i}`
-    const parts = [name, name + "!", "x".repeat(4000)]
+    const parts = [name, name + "!", "x".repeat(40_000)]
     const xs = [1, 2, 3]
     xs[i % 7 + 3] + parts.len()
 }
@@ -27,8 +27,10 @@ fn main() {
     const first = rounds(1000)
     const before = process.peak_bytes()
     const rest = rounds(9000)
-    // Each panic held over 4 KB: kept, they would add 36 MB.
+    // Each panic held over 40 KB: kept, they would add 360 MB. Linux
+    // counts a program's memory per core, up to 512 KB behind on each
+    // of 64, so a program that keeps nothing may seem to grow by 32 MB.
     const grew = process.peak_bytes() - before
     print(`{first + rest} tasks panicked`)
-    print(`memory stayed flat: {grew < 4000000}`)
+    print(`memory stayed flat: {grew < 50_000_000}`)
 }
