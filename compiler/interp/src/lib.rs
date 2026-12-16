@@ -473,11 +473,9 @@ fn on_big_stack(
             output.stderr.push_str(&report);
         }
     }
-    let left = kavach_runtime_core::journal::under_way::left();
+    // Only a program run for real: a test's process runs several at once.
     if live {
-        eprint!("{left}");
-    } else {
-        output.stderr.push_str(&left);
+        eprint!("{}", kavach_runtime_core::journal::under_way::left());
     }
     // The program's agents end with it: their folders are free again
     // (decision 0073), for the next program this process runs.
