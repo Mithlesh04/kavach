@@ -4,7 +4,7 @@ This example is an **agent**: a program that handles events (here, refund reques
 
 | File | What it is |
 |---|---|
-| [src/main.kav](src/main.kav) | The agent, its capabilities, simple implementations, and `main` |
+| [src/main.kav](src/main.kav) | The agent, its capabilities with simple bodies, and `main` |
 | [kavach.toml](kavach.toml) | The package; the agent's mode and audit log are its `settings` in the code |
 
 The rules are in [spec chapter 8](../../docs/spec/08-capabilities-and-agents/README.md). This page explains them with this example.
@@ -30,7 +30,7 @@ agent RefundBot {
 
 | Part | Meaning | Checked |
 |---|---|---|
-| `capability Payments { … }` | An outside system the code depends on, described as functions. Code calls `Payments.refund(…)` without knowing who implements it. | – |
+| `capability Payments { … }` | An outside system the code depends on, described as functions. Here each has a body to try the agent with; a real service is a type given to `start` (below). Code calls `Payments.refund(…)` either way. | – |
 | `can` | The capabilities (whole, `Email`, or one method, `Payments.refund`) the agent's handlers may use, directly or through any function they call. | **Compile time**: anything else is an error. |
 | `{ amount <= 10_000 … }` after a `can` | Limits on that one permission. Inside the block, the method's arguments (`amount`, `order_id`) are names. A `limit Payments.refund { … }` of its own means the same. | **Each call**, at run time |
 | `approve when … by …` in that block | When the condition is true for a call, a person in the named role must approve it first. `approve Payments.refund when … by …` outside a block means the same. | **Each call**, at run time |
@@ -41,14 +41,23 @@ agent RefundBot {
 ## Starting the agent
 
 ```kavach
-const bot = RefundBot.start(
-    Payments: FakePayments(),    // who answers Payments calls
-    Email: ConsoleEmail(),       // who answers Email calls
-)
+const bot = RefundBot.start()
 try bot.request(order)           // handle one event
 ```
 
-`start` needs exactly one implementation for each capability the agent `can` use (built-in ones like `Ai` need none). A missing one, or a type that doesn't implement the capability, is a compile error. Swapping `FakePayments()` for a real Stripe client changes nothing else in the code.
+The methods of `Payments` and `Email` have bodies, so `start` needs nothing. For a real service, write a type that implements the capability, and give it to `start`. The agent doesn't change:
+
+```kavach
+type StripePayments: Payments {
+    secret api_key: String
+
+    fn refund(self, order_id: Int, amount: Decimal) -> Receipt ! PaymentError uses Net { … }
+}
+
+const bot = RefundBot.start(Payments: StripePayments(api_key: try env("STRIPE_KEY")))
+```
+
+A type that doesn't implement the capability is a compile error, and so is a missing one for a capability without bodies. A `test` block gives a fake the same way, since a capability's own body never runs in a test ([spec 8.2](../../docs/spec/08-capabilities-and-agents/02-declaring-capabilities.md)).
 
 ## The flow of one event
 
@@ -59,7 +68,7 @@ flowchart TD
     A -->|"decision.approve is false"| Done["return: nothing refunded"]
     A -->|"decision.approve is true"| R["Payments.refund(order.id, order.amount)"]
     R --> G{"guard: the checks below"}
-    G -->|allowed| X["FakePayments.refund runs → Receipt"]
+    G -->|allowed| X["the body of Payments.refund runs → Receipt"]
     G -->|refused| D["fails with Denied(reason)<br/>try passes it to the caller"]
     X --> M["Email.send(…) goes through the same guard"]
     M --> Done2["done"]
@@ -77,7 +86,7 @@ In this order ([spec 8.3](../../docs/spec/08-capabilities-and-agents/03-agents.m
 | 2. `--dry-run` | Is this a dry run? | (If yes: the call is checked and logged, but not executed; it gets a simulated result) |
 | 3. Limits | Does the call keep every limit rule, counting this call in its window's totals? | Refused: `Denied("limit broken: amount <= 10_000")` |
 | 4. Approval | Does an `approve` condition hold? Then: does the person approve? | Refused if rejected or timed out: `Denied(…)` |
-| 5. The call | Runs on the implementation given to `start` | (Its own errors, such as `Declined`) |
+| 5. The call | Runs the method's body, or the implementation given to `start` | (Its own errors, such as `Declined`) |
 
 Limits come before the approval, so the finance team is never asked about a refund that would be refused anyway. Only calls that actually run count toward `sum(amount)` and `count`.
 
@@ -93,7 +102,7 @@ With the rules above, in `enforce` mode:
 | any that takes the last 24 hours' total above 50,000 | `sum(amount) <= 50_000 per day` would be broken | – | `Denied` until older refunds are more than 24 hours old |
 | the 101st in 24 hours | `count <= 100 per day` is broken | – | `Denied` until older refunds are more than 24 hours old |
 
-A refused call fails with the error `Denied(reason)`. Every capability method's error type declares that variant (`type PaymentError = Declined | Unavailable | Denied(reason: String)`), and the compiler checks it, so code handles a refusal like any other error. Here `try` passes it on, so `bot.request(order)` fails with it.
+A refused call fails with the error `Denied(reason)`. Kavach adds that error by itself: `type PaymentError = Declined | Unavailable` has a `PaymentError.Denied(reason)` too, and `Email.send`, which has no error of its own, fails with the built-in `CapabilityError.Denied(reason)`. So code handles a refusal like any other error, and the compiler asks for it. Here `try` passes it on, so `bot.request(order)` fails with it.
 
 ## Modes: earning trust step by step
 

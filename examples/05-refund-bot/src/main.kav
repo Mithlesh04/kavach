@@ -17,18 +17,26 @@ type RefundDecision {
 }
 
 // ---- Outside systems the agent depends on ----
+// These bodies are for trying it locally. For a real payment service, write
+// a type that implements the capability (`type StripePayments: Payments`)
+// and give it to `start`, as a test does with a fake one:
+// `RefundBot.start(Payments: StripePayments(…))`.
 
 type Receipt { id: String }
-// Every capability call can be refused by a limit or a person: Denied (spec 8.2).
-type PaymentError = Declined | Unavailable | Denied(reason: String)
-type EmailError = BadAddress | NotSent | Denied(reason: String)
+type PaymentError = Declined | Unavailable
 
+// A limit or a person can refuse any call. Kavach adds that error, `Denied`,
+// by itself: to `PaymentError` here, and to `send`, which has no other.
 capability Payments {
-    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError
+    fn refund(order_id: Int, amount: Decimal) -> Receipt ! PaymentError {
+        Receipt(id: `fake-{order_id}`)
+    }
 }
 
 capability Email {
-    fn send(to: String, body: String) ! EmailError
+    fn send(to: String, body: String) uses Console {
+        print(`[email to {to}] {body}`)
+    }
 }
 
 // ---- The agent ----
@@ -71,27 +79,8 @@ agent RefundBot {
     }
 }
 
-// ---- Simple implementations for trying it locally ----
-// In production, swap these for real ones (e.g. a Stripe client).
-
-type FakePayments: Payments {
-    fn refund(self, order_id: Int, amount: Decimal) -> Receipt ! PaymentError {
-        Receipt(id: `fake-{order_id}`)
-    }
-}
-
-type ConsoleEmail: Email {
-    fn send(self, to: String, body: String) ! EmailError uses Console {
-        print(`[email to {to}] {body}`)
-    }
-}
-
 fn main() ! Error {
-    const bot = RefundBot.start(
-        Payments: FakePayments(),
-        Email: ConsoleEmail(),
-    )
-
+    const bot = RefundBot.start()
     try bot.request(Order(
         id: 1042,
         customer_email: "anna@example.com",
