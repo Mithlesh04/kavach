@@ -1,0 +1,14 @@
+// Rule: A `test` block that says nothing of `Env` sees an empty environment: a variable of the machine isn't set there, and the error says how to set one.
+// Spec: 11.8, 10.13
+// expect test pass
+
+test "the machine's variables aren't there" uses Env {
+    assert (env("PATH") catch _ => "").is_empty()
+}
+
+test "the error says how to set one" uses Env {
+    const why = reveal(env("SHOP_PORT") catch e => `{e}`)
+    assert why.contains("a test's environment is empty")
+    assert why.contains("kavach test --env SHOP_PORT=")
+    assert why.contains("with Env = real")
+}

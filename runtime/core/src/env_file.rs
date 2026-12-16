@@ -65,6 +65,36 @@ pub fn not_set(name: &str) -> String {
     )
 }
 
+/// Beside `Env` in a `test` block's fakes: the environment it sees is
+/// empty but for `--env` values, as it says nothing of `Env` (spec 11.8).
+pub const EMPTY_ENV: &str = "EmptyEnv";
+
+/// The variable that hands a native test the `--env` values, written as
+/// a `.env` file.
+pub const TEST_ENV: &str = "KAVACH_TEST_ENV";
+
+/// The `--env` values: all that a test's empty environment holds.
+pub fn given() -> Vec<(String, String)> {
+    let s = SET.read().map(|s| s.0.clone()).unwrap_or_default();
+    s.into_iter().collect()
+}
+
+/// `env(name)` in a test's empty environment, in the interpreter or, with
+/// the values `TEST_ENV` hands it, in a native test.
+pub fn test_value(name: &str) -> Option<String> {
+    let handed = std::env::var(TEST_ENV).unwrap_or_default();
+    let handed = parse(&handed, TEST_ENV).unwrap_or_default();
+    let mut all = given().into_iter().chain(handed);
+    all.find(|(n, _)| n == name).map(|(_, v)| v)
+}
+
+/// The error of `env(name)` in such a test.
+pub fn not_set_in_test(name: &str) -> String {
+    format!(
+        "environment variable `{name}` is not set: a test's environment is empty. Fill it with `kavach test --env {name}=…`, or write `with Env = real` after the test's `uses` to read the real one (spec 11.8)"
+    )
+}
+
 /// What a process the program starts must be given, so it sees the same
 /// values: every `--env` value, and each file value the real environment
 /// lacks.

@@ -99,6 +99,7 @@ For running programs:
 | `KAVACH_ENV_FILE` | a file's path | The `.env` file a built program reads, instead of the one beside it | 10.13 |
 | `KAVACH_PROCESS_CALL` | a number | Set by `spawn process` for the program it starts: run only that call; not for setting by hand | 9.8 |
 | `KAVACH_TEST_FAKES` | capability names split by `,` | Set by `kavach test` for each native test it runs (11.2): the fakes of 11.5 that test is given, as `Env` or `Clock`; not for setting by hand | 11.2 |
+| `KAVACH_TEST_ENV` | the text of a `.env` file | Set by `kavach test` for each native test it runs whose environment is empty (11.8): the variables `--env` gives; not for setting by hand | 11.2 |
 | `KAVACH_TEST_SEED` | a number | Set by `kavach test` for each native test it runs (11.2): the seed its random numbers are drawn from, as in the interpreter (11.5); not for setting by hand | 11.2 |
 | `KAVACH_TEST_SCRIPT` | a file's path | Set by `kavach test` for each native test it runs (11.2): the file holding the window events, frames and tray clicks the test scripted (11.8); not for setting by hand | 11.2 |
 | `KAVACH_TEST_APPROVALS` | answers `yes` or `no` split by `,`, in `[` and `]` | Set by `kavach test` for each native test it runs that scripts them (11.2): the test block's `approvals:` (11.8); not for setting by hand | 11.2 |

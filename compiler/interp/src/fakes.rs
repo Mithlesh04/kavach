@@ -57,10 +57,19 @@ pub(crate) struct World {
 }
 
 impl World {
+    /// Whether this is a `test` block's empty environment (spec 11.8).
+    fn empty_env(&self) -> bool {
+        (self.only.iter().flatten()).any(|c| c == kavach_runtime_core::env_file::EMPTY_ENV)
+    }
+
     /// `env(name)` in a case (spec 11.5): decided from the case's seed
     /// and the name, as native code decides it.
-    pub(crate) fn env(&self, name: &str) -> Option<&'static str> {
-        kavach_runtime_core::env_file::fake(self.seed, name)
+    pub(crate) fn env(&self, name: &str) -> Option<String> {
+        use kavach_runtime_core::env_file;
+        match self.empty_env() {
+            true => env_file::test_value(name),
+            false => env_file::fake(self.seed, name).map(str::to_string),
+        }
     }
 
     /// Fake window `n`'s accessibility tree; `None` once it is closed
@@ -122,8 +131,9 @@ impl World {
 
 /// The capabilities every `test` block gets the fake of, whether or not
 /// it says `with X = fake` (spec 11.8): those that reach the machine's
-/// devices, and the system's secret store. `Fs`, `Net`, `Env`, `Clock`
-/// and `System` stay real unless the test asks for their fakes.
+/// devices, and the system's secret store. `Fs`, `Net`, `Clock` and
+/// `System` stay real unless the test asks for their fakes; `Env` is
+/// empty (`fake_script::test_fakes`).
 pub(crate) const DEVICES: [&str; 7] = [
     "Clipboard",
     "Window",
@@ -206,8 +216,18 @@ impl<'a> Interp<'a> {
         span: kavach_ast::Span,
     ) -> Result<Option<String>, crate::value::Flow<'a>> {
         match &self.fake {
-            Some(world) if self.faking("Env") => Ok(world.borrow().env(name).map(str::to_string)),
+            Some(world) if self.faking("Env") => Ok(world.borrow().env(name)),
             _ => self.recorded_env(name, || kavach_runtime_core::env_file::get(name), span),
+        }
+    }
+
+    /// The error of `env(name)` for a variable that is not set.
+    pub(crate) fn env_missing(&self, name: &str) -> String {
+        match &self.fake {
+            Some(w) if w.borrow().empty_env() => {
+                kavach_runtime_core::env_file::not_set_in_test(name)
+            }
+            _ => kavach_runtime_core::env_file::not_set(name),
         }
     }
 

@@ -254,10 +254,7 @@ impl<'a> Interp<'a> {
                     });
                     let kind = NativeKind::Block {
                         body: t.body.span,
-                        with: (t.with.iter())
-                            .filter(|(_, v)| crate::fake_script::is_fake_word(v))
-                            .map(|(c, _)| c.name.clone())
-                            .collect(),
+                        with: crate::fake_script::native_fakes(&t.with),
                         real_ai,
                         gives: gives.clone(),
                         approvals: t.approvals.clone(),

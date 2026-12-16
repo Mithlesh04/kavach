@@ -44,8 +44,37 @@ pub(crate) fn test_fakes(
             _ => {}
         }
     }
+    if !with.iter().any(|(c, _)| c.name == "Env") {
+        fakes.extend(empty_env());
+    }
     (fakes, events)
 }
+
+/// The fakes of a `test` block that says nothing of `Env`: its
+/// environment is empty (spec 11.8).
+fn empty_env() -> [String; 2] {
+    ["Env", kavach_runtime_core::env_file::EMPTY_ENV].map(str::to_string)
+}
+
+/// What a `test` block run in native code is told of its `with`: each
+/// capability it names, `REAL_ENV` for `with Env = real`, and the empty
+/// environment without one.
+pub(crate) fn native_fakes(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> Vec<String> {
+    let mut names: Vec<String> = (with.iter())
+        .filter(|(_, v)| is_fake_word(v))
+        .map(|(c, _)| match c.name == "Env" && asks_real(with, "Env") {
+            true => REAL_ENV.to_string(),
+            false => c.name.clone(),
+        })
+        .collect();
+    if !with.iter().any(|(c, _)| c.name == "Env") {
+        names.extend(empty_env());
+    }
+    names
+}
+
+/// `with Env = real` among a native test's fakes.
+pub const REAL_ENV: &str = "RealEnv";
 
 /// The implementations a `test` block gives capabilities (spec 11.8),
 /// `with Payments = FakePayments()`, by the capability's name.
@@ -72,8 +101,13 @@ pub(crate) fn is_fake_word(value: &kavach_ast::Expr) -> bool {
 /// Whether a `test` block asks a real model, `with Ai = real` (spec
 /// 11.8); without it, each `ask` gives a generated answer.
 pub(crate) fn real_ai(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> bool {
+    asks_real(with, "Ai")
+}
+
+/// Whether a `test` block says `with <wanted> = real`.
+fn asks_real(with: &[(kavach_ast::Ident, kavach_ast::Expr)], wanted: &str) -> bool {
     with.iter().any(|(capability, value)| {
-        capability.name == "Ai"
+        capability.name == wanted
             && matches!(&value.kind, kavach_ast::ExprKind::Name(n) if n.name == "real")
     })
 }

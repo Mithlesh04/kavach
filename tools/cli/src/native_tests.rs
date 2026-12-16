@@ -6,7 +6,8 @@
 //! one native program, as `kavach build` builds, and each runs in a
 //! process of its own, so a panic or a crash inside C stops only that
 //! test. Native code has the `Env`, `Clock`, `Fs` and `Net` fakes
-//! (`with Env = fake`; an example's clock is always the fake one), a
+//! (`with Env = fake`, or the empty environment of a test that says
+//! nothing of it; an example's clock is always the fake one), a
 //! `test` block's `Window` and `Input` fakes with the events it scripted,
 //! the implementations it gives the program's own capabilities, and
 //! `time.freeze`, and seeds random numbers as the interpreter does, so a
@@ -15,7 +16,8 @@
 
 use crate::test_source::{self, MARK};
 use kavach_driver::{Compiled, Severity, Source};
-use kavach_interp::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
+use kavach_interp::{NativeKind, NativeOutcome, NativeRunner, NativeTest, REAL_ENV};
+use kavach_runtime_core::env_file::{self, EMPTY_ENV};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -211,12 +213,16 @@ fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
 }
 
 /// The fakes test `t` is given: a `test` block's with `with`, as `with
-/// Env = fake`, and those of the machine's devices; an example's clock is
+/// Env = fake` (or `real`), and those of the machine's devices; an
+/// example's clock is
 /// the fake one, as the interpreter's frozen clock (7.6).
 pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
     match &t.kind {
         NativeKind::Block { with, .. } => {
-            let mut all: Vec<&str> = with.iter().map(String::as_str).collect();
+            let mut all: Vec<&str> = (with.iter().map(String::as_str))
+                .filter(|w| *w != EMPTY_ENV)
+                .map(|w| if w == REAL_ENV { "Env" } else { w })
+                .collect();
             let more = DEVICES
                 .iter()
                 .copied()
@@ -226,6 +232,11 @@ pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
         }
         NativeKind::Example { .. } => vec!["Clock"],
     }
+}
+
+/// Whether `named`, `REAL_ENV` or `EMPTY_ENV`, is test `t`'s environment.
+fn has_env(t: &NativeTest, named: &str) -> bool {
+    matches!(&t.kind, NativeKind::Block { with, .. } if with.iter().any(|w| w == named))
 }
 
 /// Whether test `t` says `with Ai = real`: only then does its `ask`
@@ -301,9 +312,19 @@ fn run_one(exe: &Path, i: usize, t: &NativeTest, script: &Path, limit: Duration)
     if real_ai(t) {
         command.env("KAVACH_TEST_REAL_AI", "1");
     }
+    // The real environment, with the `--env` values and the `.env` file
+    // this run read (10.13), or an empty one, with only the first (11.8).
+    let mut faked = fakes(t);
+    if has_env(t, REAL_ENV) {
+        faked.retain(|c| *c != "Env");
+        command.envs(env_file::for_child());
+    } else if has_env(t, EMPTY_ENV) {
+        faked.push(EMPTY_ENV);
+        command.env(env_file::TEST_ENV, env_file::write(&env_file::given()));
+    }
     let child = command
         .arg(i.to_string())
-        .env("KAVACH_TEST_FAKES", fakes(t).join(","))
+        .env("KAVACH_TEST_FAKES", faked.join(","))
         .env("KAVACH_TEST_SEED", t.seed.to_string())
         .env("KAVACH_TEST_SCRIPT", script)
         .stdin(Stdio::null())

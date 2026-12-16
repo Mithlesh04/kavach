@@ -357,7 +357,10 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
                 std::process::exit(2);
             }
             let name = text(a);
-            let value = if fake {
+            let empty = faking(kavach_runtime_core::env_file::EMPTY_ENV);
+            let value = if empty {
+                kavach_runtime_core::env_file::test_value(&name)
+            } else if fake {
                 // The seed of a `test` block's fakes in the interpreter.
                 kavach_runtime_core::env_file::fake(1, &name).map(str::to_string)
             } else {
@@ -366,7 +369,10 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             match value {
                 Some(v) => new_str(v, type_of(code)),
                 None => {
-                    let message = kavach_runtime_core::env_file::not_set(&name);
+                    let message = match empty {
+                        true => kavach_runtime_core::env_file::not_set_in_test(&name),
+                        false => kavach_runtime_core::env_file::not_set(&name),
+                    };
                     set_error(crate::shapes::new_text(&message, str_type()));
                     0
                 }

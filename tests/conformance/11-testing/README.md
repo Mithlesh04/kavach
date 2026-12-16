@@ -8,6 +8,8 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.5 | [capability-errors-are-tried.kav](capability-errors-are-tried.kav) | The program's own capabilities are faked: a call gives a generated value or a declared error, so error paths are tried. | tests fail |
 | 11.5 | [capability-fakes-run-the-success-path.kav](capability-fakes-run-the-success-path.kav) | A function that handles every error of a faked capability passes. | tests pass |
 | 11.5, 10.13 | [env-fake-stays-the-same-in-a-case.kav](env-fake-stays-the-same-in-a-case.kav) | In a generated test, `Env` is faked: each variable is not set or set to generated text, the same for the rest of the case. | tests pass |
+| 11.8, 10.13 | [a-tests-environment-is-empty.kav](a-tests-environment-is-empty.kav) | A `test` block that says nothing of `Env` sees an empty environment, and the error of `env` says how to set a variable. | tests pass |
+| 11.8, 10.13 | [a-test-may-ask-for-the-real-environment.kav](a-test-may-ask-for-the-real-environment.kav) | `with Env = real` gives a `test` block the real environment. | tests pass |
 | 11.5 | [fs-fake-is-in-memory.kav](fs-fake-is-in-memory.kav) | In a generated test, `Fs` is a file system in memory: what a case writes, it reads back, and nothing reaches the disk. | tests pass |
 | 11.5 | [fs-fake-disk-can-be-full.kav](fs-fake-disk-can-be-full.kav) | In a generated test, the fake disk is full for some paths, so code that can't handle a failed save is found. | tests fail |
 | 11.5 | [net-fake-never-reaches-the-network.kav](net-fake-never-reaches-the-network.kav) | In a generated test, `Net` never reaches the network: a connection fails with `Refused` or `TimedOut`, or reaches a fake server that answers HTTP with HTTP. | tests pass |
@@ -54,7 +56,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8, 14.26 | [scripted-pad-events-move-the-pads.kav](scripted-pad-events-move-the-pads.kav) | `input.pads()` follows the scripted pad events, lost ones too. | tests pass |
 | 11.8 | [frames-and-events-dont-mix.kav](frames-and-events-dont-mix.kav) | A fake `Window` takes `events:` or `frames:`, not both; `frames:` is a list of lists of `Event`s. | compile error |
 | 11.8, 11.5 | [ask-in-a-test-gets-generated-answers.kav](ask-in-a-test-gets-generated-answers.kav) | In a `test` block, `ask<T>` gives a generated `T`: no model is called. | tests pass |
-| 11.8 | [only-ai-takes-real.kav](only-ai-takes-real.kav) | Only `Ai` takes `real`: `with Ai = real` asks a real model in a test, and no other capability can be given `real`. | compile error |
+| 11.8 | [only-ai-and-env-take-real.kav](only-ai-and-env-take-real.kav) | Only `Ai` and `Env` take `real`, and no other capability can be given it. | compile error |
 | 11.8 | [a-test-asking-a-real-model-is-skipped.kav](a-test-asking-a-real-model-is-skipped.kav) | Without `--real-ai`, a `test` block with `with Ai = real` is skipped: nothing in it runs, and it doesn't fail the run. | tests pass |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
 | 11.5, 15.3 | [a-test-block-may-make-a-pipeline.kav](a-test-block-may-make-a-pipeline.kav) | Under `kavach test`, a pipeline made only in a `test` block or a method draws, as one made in a function does. | tests pass |

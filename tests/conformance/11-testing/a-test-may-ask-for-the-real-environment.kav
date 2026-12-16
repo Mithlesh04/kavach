@@ -1,0 +1,9 @@
+// Rule: `with Env = real` gives a `test` block the real environment, with no flag of `kavach test`.
+// Spec: 11.8, 10.13
+// expect test pass
+
+test "the real environment isn't a test's empty one" uses Env with Env = real {
+    const why = reveal(env("KAVACH_CONFORMANCE_NEVER_SET") catch e => `{e}`)
+    assert why.contains("is not set")
+    assert not why.contains("a test's environment is empty")
+}

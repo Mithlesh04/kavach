@@ -19,14 +19,15 @@ impl Checker<'_> {
     /// Checks the arguments of each `fake(...)` a test gives.
     pub(crate) fn check_test_fakes(&mut self, with: &[(Ident, Expr)]) {
         for (capability, value) in with {
-            // `with Ai = real`: only `Ai` has a real one to choose.
+            // `with Ai = real`, `with Env = real`: the others have no
+            // real one to choose.
             if matches!(&value.kind, ExprKind::Name(n) if n.name == "real")
-                && capability.name != "Ai"
+                && !matches!(capability.name.as_str(), "Ai" | "Env")
             {
                 self.error(
                     value.span,
                     Code::Arguments,
-                    "only `Ai` takes `real`: a test asks a real model with `with Ai = real` (spec 11.8)",
+                    "only `Ai` and `Env` take `real`: a test asks a real model with `with Ai = real`, and reads the real environment with `with Env = real` (spec 11.8)",
                 );
                 continue;
             }

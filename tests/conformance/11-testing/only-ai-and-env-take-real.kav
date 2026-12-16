@@ -1,0 +1,6 @@
+// Rule: Only `Ai` and `Env` take `real`: `with Ai = real` asks a real model in a test, `with Env = real` reads the real environment, and no other capability can be given `real`.
+// Spec: 11.8
+// expect compile error
+
+test "a real disk" uses Fs with Fs = real { // error: only `Ai` and `Env` take `real`
+}

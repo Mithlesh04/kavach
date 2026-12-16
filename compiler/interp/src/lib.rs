@@ -145,6 +145,7 @@ mod udp_batch;
 mod value;
 mod wide;
 
+pub use fake_script::REAL_ENV;
 use kavach_driver::Compiled;
 pub use plugin_child::{Ask, Calls, serve_plugin};
 pub use processes::set_restart;
