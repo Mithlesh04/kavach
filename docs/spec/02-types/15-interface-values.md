@@ -22,6 +22,7 @@ fn main() {
 - Printing an interface value prints the concrete value. Two interface values are equal when they hold the same concrete type with equal values.
 - A method that can fail (`fn read(self) -> Int ! ReadError`) fails the same way through an interface value: the call takes `try` or `catch`, as a direct call does (chapter 5).
 - A generic interface is a value type with its type arguments: a `Getter<Int>` holds any type that implements `Getter<Int>`, and its `get` gives an `Int`. A type that implements `Getter<String>` doesn't fit there.
+- An interface takes the arguments it declares and no others, as a type does (2.9): `Describe<3>`, `Describe<Int>` and a `Getter` without its type argument are compile errors (`arguments`, 13.6), in a bound and after `type Name:` too.
 
 **Checking a value's type: `is`** ([decision 0149](../../decisions/0149-is-checks-a-type.md)). `x is T` gives a `Bool`: whether `x` holds a `T`, for an interface value, an inline union (2.6), a declared union's variant or an `Unknown` (2.23). Inside `if x is T { … }`, and in the rest of a condition joined by `and`, `x` is a `T`:
 

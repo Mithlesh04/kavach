@@ -1,0 +1,55 @@
+// Rule: An interface takes the type arguments and numbers it declares and no others, in a type, a bound and after a type's name; a generic one without its type argument is a compile error.
+// Spec: 2.15, 2.9
+// expect compile error
+
+interface Shape {
+    fn area(self) -> Float
+}
+
+interface Getter<T> {
+    fn get(self) -> T
+}
+
+type Square: Shape {
+    side: Float
+
+    fn area(self) -> Float {
+        self.side * self.side
+    }
+}
+
+type Circle: Shape<3> {     // error: `Shape` takes no numbers
+    r: Float
+
+    fn area(self) -> Float {
+        3.0 * self.r * self.r
+    }
+}
+
+fn shown(s: Shape<3>) -> Float {        // error: `Shape` takes no numbers
+    s.area()
+}
+
+fn each(shapes: [Shape<Int>]) -> Int {  // error: `Shape` takes no type arguments
+    shapes.len()
+}
+
+fn bound<T: Shape<3, 4>>(s: T) -> Float {       // error: `Shape` takes no numbers
+    s.area()
+}
+
+fn got(g: Getter<Int, 3>) -> Int {      // error: `Getter` takes no numbers
+    g.get()
+}
+
+fn two(g: Getter<Int, Int>) -> Int {    // error: `Getter` takes 1 type argument, not more
+    g.get()
+}
+
+fn bare(g: Getter) -> Int {     // error: `Getter` needs its type argument `T`
+    1
+}
+
+fn main() {
+    print(shown(Square(side: 2.0)))
+}

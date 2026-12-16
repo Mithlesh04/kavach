@@ -104,7 +104,13 @@ impl Checker<'_> {
                     self.note_generics(&f.generics);
                 }
                 ItemKind::Extend(e) => self.note_method_generics(&e.methods),
-                ItemKind::Interface(i) => self.note_method_generics(&i.methods),
+                ItemKind::Interface(i) => {
+                    let defs = self.note_generics(&i.generics);
+                    if let Some(&def) = self.decl.get(&i.name.span.start) {
+                        self.sizes.type_generics.insert(def, defs);
+                    }
+                    self.note_method_generics(&i.methods);
+                }
                 _ => {}
             }
         }
@@ -303,6 +309,7 @@ impl Checker<'_> {
             .collect();
         let (mut next_type, mut seen_num) = (0, false);
         let mut unnamed: Vec<(Span, String)> = Vec::new();
+        let mut too_many = false;
         for a in args {
             let TypeKind::Num { name, value } = &a.kind else {
                 if seen_num {
@@ -333,6 +340,10 @@ impl Checker<'_> {
                     .find(|i| self.is_num_param(generics[*i]) && out[*i].is_none()),
             };
             let Some(i) = place.filter(|i| self.is_num_param(generics[*i])) else {
+                // `Shape<3, 4>` is one mistake.
+                if name.is_none() && std::mem::replace(&mut too_many, true) {
+                    continue;
+                }
                 let (code, message) = match (name, place) {
                     (Some(n), Some(_)) => (
                         Code::Arguments,
@@ -348,12 +359,18 @@ impl Checker<'_> {
                             format!("`{owner}` has no number `{}`{named} (spec 2.9)", n.name),
                         )
                     }
-                    (None, _) => (
-                        Code::Arguments,
-                        format!("`{owner}` takes no more numbers (spec 2.9)"),
-                    ),
+                    (None, _) => {
+                        let more = match generics.iter().any(|g| self.is_num_param(*g)) {
+                            true => "more ",
+                            false => "",
+                        };
+                        (
+                            Code::Arguments,
+                            format!("`{owner}` takes no {more}numbers (spec 2.9)"),
+                        )
+                    }
                 };
-                self.error(a.span, code, message);
+                self.error_once(a.span, code, message);
                 continue;
             };
             let pname = self.def_name(generics[i]).to_string();

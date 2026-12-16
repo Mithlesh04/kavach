@@ -39,6 +39,12 @@ impl Checker<'_> {
                     self.written_bounds.push((def, args.clone(), t.span, None));
                     return Ty::Adt(def, args);
                 }
+                // An interface takes its own arguments, and no others (2.15).
+                if matches!(kind, DefKind::Interface) {
+                    let args = self.adt_args(def, written, self_ty, t.span, false);
+                    self.too_many_types(def, args.len(), t.span);
+                    return Ty::Adt(def, args);
+                }
                 // Numbers come after the types (spec 2.9).
                 let nums: Vec<&TypeExpr> = (written.iter())
                     .filter(|a| matches!(a.kind, TypeKind::Num { .. }))
@@ -49,7 +55,14 @@ impl Checker<'_> {
                     .collect();
                 let d = &self.res.defs[def];
                 match d.kind {
-                    DefKind::Interface | DefKind::Capability | DefKind::Agent => Ty::Adt(def, args),
+                    DefKind::Capability | DefKind::Agent => {
+                        if let Some(n) = nums.first() {
+                            let name = d.name.clone();
+                            self.not_built_numbers(&name, n.span);
+                        }
+                        self.too_many_types(def, args.len(), t.span);
+                        Ty::Adt(def, args)
+                    }
                     DefKind::GenericParam if self.is_num_param(def) => {
                         self.error(t.span, Code::Check, format!("`{}` is a number, not a type: it goes in `<…>` with a name, as `[Float]<len: {0}>` (spec 2.9)", d.name));
                         Ty::Error

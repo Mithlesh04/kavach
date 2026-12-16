@@ -29,7 +29,10 @@ impl Checker<'_> {
                 let Some(&def) = self.res.uses.get(&named.span.start) else {
                     return;
                 };
-                if self.res.defs[def].kind != DefKind::Type || self.aliases.contains_key(&def) {
+                let kind = self.res.defs[def].kind;
+                if !matches!(kind, DefKind::Type | DefKind::Interface)
+                    || self.aliases.contains_key(&def)
+                {
                     return;
                 }
                 // Number parameters are checked with the type (`sizes.rs`).

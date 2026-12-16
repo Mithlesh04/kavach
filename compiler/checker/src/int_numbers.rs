@@ -267,7 +267,7 @@ impl Checker<'_> {
     /// A built-in type that takes no numbers (decision 0137).
     pub(crate) fn not_built_numbers(&mut self, what: &str, span: Span) {
         let message = format!("`{what}` takes no numbers (spec 2.9)");
-        self.error(span, Code::Arguments, message);
+        self.error_once(span, Code::Arguments, message);
     }
 }
 
