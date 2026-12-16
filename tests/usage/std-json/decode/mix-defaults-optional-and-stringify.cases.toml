@@ -42,5 +42,5 @@ rows = [
   ["owner-null",               '`\{"id": 4, "owner": null}`',                           "open, unassigned\n{\"id\":4,\"status\":\"open\",\"owner\":null}"],
   ["status-null",              '`\{"id": 5, "status": null}`',                          "refused"],
   ["status-by-its-name",       '`\{"id": 6, "status": "Closed"}`',                      "refused"],
-  ["a-field-it-lacks",         '`\{"id": 7, "priority": 1}`',                           "refused"],
+  ["a-field-it-lacks",         '`\{"id": 7, "priority": 1}`',                           "open, unassigned\n{\"id\":7,\"status\":\"open\",\"owner\":null}"],
 ]

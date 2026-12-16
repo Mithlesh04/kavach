@@ -46,7 +46,7 @@ fn login(r: Request) -> Response {
 | `http.get_json<T>(url) -> T ! HttpError` | `GET url`, the response's JSON body decoded into a `T` (`json.decode<T>`, 2.12) |
 | `http.post_json<T>(url, body) -> T ! HttpError` | `POST url` with the `Json` value `body`, the response's JSON decoded into a `T` |
 | `http.json_response(status, value) -> Response` | A response with the `Json` value `value` (write `json.of(order)` for a typed value) |
-| `http.read_json<T>(request) -> T ! JsonError` | A request's JSON body decoded into a `T`; an empty body is `JsonError.Syntax` |
+| `http.read_json<T>(request) -> T ! JsonError` | A request's JSON body decoded into a `T`, fields `T` doesn't have skipped (2.12); an empty body is `JsonError.Syntax` |
 | `http.percent_encode(text) -> String` | `text` ready for a URL's path segment or query value: each UTF-8 byte but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) written `%XX`, in capitals ([14.11.3](03-forms-and-urls.md)) |
 | `http.percent_decode(text) -> String ! HttpError` | `text` with each `%XX` turned back into its byte; `BadUrl(url: text)` for a `%` without two hexadecimal digits after it, or bytes that aren't UTF-8 ([14.11.3](03-forms-and-urls.md)) |
 

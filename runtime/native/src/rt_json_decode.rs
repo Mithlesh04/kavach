@@ -34,9 +34,9 @@ thread_local! {
     /// stop at the first.
     static PROBLEMS: std::cell::RefCell<Option<Vec<Failed>>> =
         const { std::cell::RefCell::new(None) };
-    /// Whether decoding skips fields its type doesn't have: `json.decode`
-    /// sets it from `unknown` (decision 0096); other readers, such as an
-    /// agent's saved state, skip them.
+    /// Whether decoding skips fields its type doesn't have: unless
+    /// `json.decode` and its kin are given `unknown: JsonUnknown.Refuse`
+    /// (decision 0296).
     pub(crate) static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 

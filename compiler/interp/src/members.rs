@@ -9,7 +9,7 @@
 
 use crate::error_values::bare;
 use crate::interp::Interp;
-use crate::json_decode::{problems_noted, take_back_problems};
+use crate::json_decode::{ignore_unknown, ignoring_unknown, problems_noted, take_back_problems};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Ident, Pattern, Span};
 use kavach_checker::{Prim, Ty, TypeTest};
@@ -111,10 +111,24 @@ impl<'a> Interp<'a> {
     }
 
     /// `json.decode` into an inline union (spec 2.6): the first member,
-    /// in the order written, that the JSON fits; a `Json` member takes
-    /// what the others don't, wherever it is written.
+    /// in the order written, that the JSON fits with no field left over,
+    /// or else the first it fits with the others skipped (decision 0296);
+    /// a `Json` member takes what the others don't, wherever it is
+    /// written.
     pub(crate) fn decode_member(&mut self, t: &Tree, members: &[Ty], path: &str) -> Eval<'a> {
         let json = |m: &&Ty| matches!(m, Ty::Adt(d, _) if crate::json::is_json(*d));
+        if ignoring_unknown() && members.iter().any(|m| !json(&m)) {
+            ignore_unknown(false);
+            let plain: Vec<Ty> = members.iter().filter(|m| !json(m)).cloned().collect();
+            let noted = problems_noted();
+            let whole = self.decode_member(t, &plain, path);
+            ignore_unknown(true);
+            match whole {
+                Ok(v) if problems_noted() == noted => return Ok(v),
+                Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
+                Err(other) => return Err(other),
+            }
+        }
         let plain = members.iter().filter(|m| !json(m));
         for m in plain.chain(members.iter().filter(json)) {
             let noted = problems_noted();

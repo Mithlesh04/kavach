@@ -157,8 +157,11 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
         Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
             let b = r.peek().ok_or(Wrong)?;
             let (i, at) = crate::rt_json_members::first_for(variants, node, b).ok_or(Wrong)?;
-            let v = read(r, variants[i].fields[0].ty, templates, at)?;
-            Ok(fixed(ty, i as u32, &[v]))
+            // With a field left over, another member may fit better.
+            let skipping = crate::rt_json_decode::IGNORE.with(|i| i.replace(false));
+            let v = read(r, variants[i].fields[0].ty, templates, at);
+            crate::rt_json_decode::IGNORE.with(|i| i.set(skipping));
+            Ok(fixed(ty, i as u32, &[v?]))
         }
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
             let mut b = crate::rt_json_build::Builder::new(None);

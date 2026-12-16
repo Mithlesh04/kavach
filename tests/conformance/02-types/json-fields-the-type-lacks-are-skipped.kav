@@ -1,0 +1,50 @@
+// Rule: Every reader of JSON into a type skips fields the type doesn't have, at any depth: `decode`, `decode_value`, `decode_fields` and `items`. A required field that is missing is still a problem, and the text must still be JSON.
+// Spec: 2.12
+// expect output: Order(id: 1, buyer: Buyer(name: "Anna"), kind: Card(last4: "4242"), tags: [Tag(id: 2)], size: "small")
+// expect output: Order(id: 1, buyer: Buyer(name: "Anna"), kind: Card(last4: "4242"), tags: [Tag(id: 2)], size: "small")
+// expect output: Buyer(name: "Liam")
+// expect output: [Tag(id: 1), Tag(id: 2)]
+// expect output: Invalid(problems: [JsonProblem(path: "", expected: "a field `name`")])
+// expect output: not JSON: 1
+
+use std.json
+
+type Buyer {
+    name: String
+}
+
+type Kind = Cash | Card(last4: String)
+
+type Tag {
+    id: Int
+}
+
+type Order {
+    id: Int
+    buyer: Buyer
+    kind: Kind
+    tags: [Tag]
+    size: String = "small"
+}
+
+const sent = `\{"note": [1, \{"a": null}], "id": 1, "buyer": \{"name": "Anna", "age": 30}, "kind": \{"Card": \{"last4": "4242", "bank": "x"}}, "tags": [\{"id": 2, "hot": true}], "sise": "large"}`
+
+fn main() ! JsonError {
+    print(try json.decode<Order>(sent))
+    print(try json.decode_value<Order>(try json.parse(sent)))
+    print(try json.decode_fields<Buyer>(["name", "age"], [json.of("Liam"), json.of(31)]))
+    const pieces = [`[\{"id": 1, "x": 0}, \{"y"`.bytes(), `: [], "id": 2}]`.bytes()]
+    print(try json.items<Tag>(pieces).to_list())
+    const misspelled = json.decode<Buyer>(`\{"nmae": "Emma"}`) catch e => {
+        print(e)
+        Buyer(name: "")
+    }
+    const broken = json.decode<Tag>(`\{"id": 1, "more": [1,]}`) catch e => match e {
+        JsonError.Syntax(line) => {
+            print(`not JSON: {line}`)
+            Tag(id: 0)
+        }
+        _ => Tag(id: -1)
+    }
+    assert misspelled.name == "" and broken.id == 0
+}

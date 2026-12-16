@@ -30,15 +30,20 @@ thread_local! {
     /// lists every problem (spec 2.12, decision 0086).
     static PROBLEMS: std::cell::RefCell<Option<Vec<(String, String)>>> =
         const { std::cell::RefCell::new(None) };
-    /// Whether decoding skips fields its type doesn't have: `json.decode`
-    /// sets it from `unknown` (decision 0096); other readers, such as an
-    /// agent's saved state, skip them.
+    /// Whether decoding skips fields its type doesn't have: unless
+    /// `json.decode` and its kin are given `unknown: JsonUnknown.Refuse`
+    /// (decision 0296).
     static IGNORE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
-/// Whether decoding skips fields its type doesn't have (decision 0096).
+/// Whether decoding skips fields its type doesn't have (decision 0296).
 pub(crate) fn ignoring_unknown() -> bool {
     IGNORE.with(std::cell::Cell::get)
+}
+
+/// Sets that, giving what it was.
+pub(crate) fn ignore_unknown(ignore: bool) -> bool {
+    IGNORE.with(|i| i.replace(ignore))
 }
 
 /// How many problems are noted so far, to try an inline union's member
@@ -68,9 +73,9 @@ impl<'a> Interp<'a> {
             _ => &["value", "unknown"],
         };
         let a = crate::json::arrange(args, names);
-        let ignore = matches!(
+        let ignore = !matches!(
             a.last(),
-            Some(Some(Value::Variant { name, .. })) if &**name == "Ignore"
+            Some(Some(Value::Variant { name, .. })) if &**name == "Refuse"
         );
         let tree = if name == "decode" {
             let text = match &a[0] {
@@ -94,9 +99,9 @@ impl<'a> Interp<'a> {
     /// `tree` decoded as `t`, listing every problem, then the invariants.
     pub(crate) fn decode_tree(&mut self, tree: &Tree, t: &Ty, ignore: bool) -> Eval<'a> {
         PROBLEMS.with(|p| *p.borrow_mut() = Some(Vec::new()));
-        IGNORE.with(|i| i.set(ignore));
+        ignore_unknown(ignore);
         let decoded = self.decode(tree, t, "");
-        IGNORE.with(|i| i.set(true));
+        ignore_unknown(true);
         let mut problems = PROBLEMS.with(|p| p.borrow_mut().take()).unwrap_or_default();
         let value = decoded?;
         // Once the shapes fit, the invariants (spec 7.3).
@@ -438,8 +443,8 @@ impl<'a> Interp<'a> {
         path: &str,
     ) -> Result<Vec<Field<'a>>, Flow<'a>> {
         let mut out = Vec::with_capacity(declared.len());
-        // A field the type doesn't have (decision 0096).
-        if !IGNORE.with(std::cell::Cell::get) {
+        // A field the type doesn't have (decision 0296).
+        if !ignoring_unknown() {
             for (k, _) in given {
                 if !declared.iter().any(|f| f.name.name == *k) {
                     self.problem(&path_field(path, k), expected::NO_FIELD)?;

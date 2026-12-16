@@ -27,7 +27,7 @@ pub mod expected {
     pub const BYTES: &str = "base64 text";
     pub const ARRAY: &str = "an array";
     pub const OBJECT: &str = "an object";
-    /// For a field the type doesn't have (decision 0096).
+    /// For a field the type doesn't have (decisions 0096, 0296).
     pub const NO_FIELD: &str = "no field of this name";
 
     /// For an integer field of type `name` (`Int`, `UInt8`…).

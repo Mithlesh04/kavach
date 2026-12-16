@@ -352,7 +352,7 @@ fn effort_of(name: String?) -> Effort?
 /// text, so the runtime needs no Kavach types.
 fn wire(given: Provider?, settings: String) -> fn(String) -> String {
     const p: Provider = given ?? Anthropic()
-    const s = json.decode<WireModel>(settings, unknown: JsonUnknown.Ignore) catch e => WireModel(model: "")
+    const s = json.decode<WireModel>(settings) catch e => WireModel(model: "")
     const timeout = if let ms = s.timeout_ms { Duration(ms: ms) } else { none }
     const model = Model(name: s.model, effort: effort_of(s.effort), max_tokens: s.max_tokens,
         thinking: s.thinking, instructions: s.instructions, stop: s.stop, timeout: timeout,

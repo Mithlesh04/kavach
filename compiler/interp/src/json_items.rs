@@ -47,9 +47,9 @@ impl<'a> Interp<'a> {
             max_fields: crate::json::int_or(&a[3], d.max_fields),
             comments: false,
         };
-        let ignore = matches!(
+        let ignore = !matches!(
             &a[4],
-            Some(Value::Variant { name, .. }) if &**name == "Ignore"
+            Some(Value::Variant { name, .. }) if &**name == "Refuse"
         );
         let source = a[0].clone().unwrap_or(Value::Unit);
         let source = self.as_stream(source, span)?;

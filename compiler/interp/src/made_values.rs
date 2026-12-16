@@ -125,8 +125,8 @@ impl<'a> Interp<'a> {
     }
 
     /// A JSON object read as `fs`, the fields of a type made from a record
-    /// (spec 2.24): a field the type doesn't have is refused (decision
-    /// 0096), so a field left out can't be smuggled in.
+    /// (spec 2.24): a field the type doesn't have is skipped, or refused
+    /// (decision 0296), so a field left out can't be smuggled in.
     pub(crate) fn decode_anon(
         &mut self,
         given: &[(String, Tree)],

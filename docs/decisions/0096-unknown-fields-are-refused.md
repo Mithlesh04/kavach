@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-12
+- **Changed 2026-12-16** by [0296](0296-unknown-fields-are-skipped.md): every reader skips such fields by default, and `unknown: JsonUnknown.Refuse` refuses them.
 
 ## Context
 

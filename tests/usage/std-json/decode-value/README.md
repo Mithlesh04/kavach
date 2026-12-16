@@ -1,6 +1,6 @@
 # std.json.decode_value
 
-`json.decode_value<T>(j) -> T ! JsonError`: a `T` read from the `Json` value `j`, as `json.decode` reads it from text: the same strict rules, the same problems, and `unknown: JsonUnknown.Ignore` too. Use it when a program has parsed a document already and reads one part of it as a type. Spec [2.12](../../../../docs/spec/02-types/12-json.md#stdjson).
+`json.decode_value<T>(j) -> T ! JsonError`: a `T` read from the `Json` value `j`, as `json.decode` reads it from text: the same strict rules, the same problems, and `unknown: JsonUnknown.Refuse` too. Use it when a program has parsed a document already and reads one part of it as a type. Spec [2.12](../../../../docs/spec/02-types/12-json.md#stdjson).
 
 | Case | Category | Check | About |
 |---|---|---|---|

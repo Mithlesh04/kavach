@@ -1,4 +1,4 @@
-// Rule: Decoding refuses a field the type doesn't have, listing each at its path; `unknown: JsonUnknown.Ignore` skips them.
+// Rule: With `unknown: JsonUnknown.Refuse`, decoding refuses a field the type doesn't have, listing each at its path; without it, or with `JsonUnknown.Ignore`, it skips them.
 // Spec: 2.12
 // expect output: Invalid(problems: [JsonProblem(path: "note", expected: "no field of this name")])
 // expect output: 0
@@ -20,7 +20,7 @@ type Box {
 
 fn main() {
     const text = `\{"id": 1, "item": "pen", "note": "x"}`
-    const strict = json.decode<Order>(text) catch e => {
+    const strict = json.decode<Order>(text, unknown: JsonUnknown.Refuse) catch e => {
         print(e)
         Order(id: 0, item: "")
     }
@@ -30,11 +30,11 @@ fn main() {
     const v = json.parse(`\{"order": \{"id": 2, "item": "ink", "extra": 1}, "more": true}`) catch _ => {
         return
     }
-    const nested = json.decode_value<Box>(v) catch e => {
+    const nested = json.decode_value<Box>(v, unknown: JsonUnknown.Refuse) catch e => {
         print(e)
         Box(order: Order(id: 0, item: ""))
     }
     print(json.decode_value<Box>(v, unknown: JsonUnknown.Ignore) catch _ => nested)
-    const fast = json.decode<Order>(`\{"id": 3, "item": "cap"}`) catch _ => Order(id: -3, item: "")
+    const fast = json.decode<Order>(`\{"id": 3, "item": "cap"}`, unknown: JsonUnknown.Refuse) catch _ => Order(id: -3, item: "")
     print(fast)
 }

@@ -1,0 +1,36 @@
+// Rule: JSON is read into an inline union as its first member that has every field of the object; when there is none, as the first it fits with the other fields skipped. A `Json` member takes only what no other fits.
+// Spec: 2.6, 2.12
+// expect output: User(id: 1, name: "Anna")
+// expect output: Id(id: 2)
+// expect output: Id(id: 3)
+// expect output: [User(id: 4, name: "Emma"), Id(id: 5)]
+// expect output: {"name":"Liam"}
+// expect output: Invalid(problems: [JsonProblem(path: "", expected: "one of Id, User")])
+
+use std.json
+
+type Id {
+    id: Int
+}
+
+type User {
+    id: Int
+    name: String
+}
+
+fn read(text: String) -> Id | User ! JsonError {
+    try json.decode<Id | User>(text)
+}
+
+fn main() ! JsonError {
+    print(try read(`\{"id": 1, "name": "Anna"}`))
+    print(try read(`\{"id": 2}`))
+    print(try read(`\{"id": 3, "more": [1, 2]}`))
+    print(try json.decode<[Id | User]>(`[\{"id": 4, "name": "Emma"}, \{"id": 5, "age": 7}]`))
+    print(try json.decode<Json | Id | User>(`\{"name": "Liam"}`))
+    const refused = json.decode<Id | User>(`\{"id": 3, "more": 1}`, unknown: JsonUnknown.Refuse) catch e => {
+        print(e)
+        return
+    }
+    print(refused)
+}

@@ -23,7 +23,7 @@ pub(crate) fn decode_fields(
     nodes: &[usize],
 ) -> Result<Vec<u64>, Failed> {
     let types: Vec<Type> = fields.iter().map(|f| f.ty).collect();
-    // A field the type doesn't have (decision 0096).
+    // A field the type doesn't have (decision 0296).
     if !IGNORE.with(std::cell::Cell::get) {
         for (k, _) in given {
             if !fields.iter().any(|f| f.name == *k)

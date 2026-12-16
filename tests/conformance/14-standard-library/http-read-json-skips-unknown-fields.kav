@@ -1,0 +1,16 @@
+// Rule: `http.read_json<T>(request)` skips fields `T` doesn't have, as `json.decode` does.
+// Spec: 14.11, 2.12
+// expect output: Order(id: 7, item: "soda")
+
+use std.http
+use std.json
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() ! JsonError {
+    const r = http.Request(method: "POST", path: "/orders", headers: [], body: `\{"id": 7, "item": "soda", "coupon": "x"}`.bytes())
+    print(try http.read_json<Order>(r))
+}

@@ -17,9 +17,9 @@ fn main() {
     const r = json.decode_fields<Row>(["id", "name"], [json.of(7), json.of("pen")]) catch _ => return
     print(r)
     const names = ["id", "name", "x"]
-    const s = json.decode_fields<Row>(names, [json.of(1), json.of("ink"), Json.Null], unknown: JsonUnknown.Ignore) catch _ => return
+    const s = json.decode_fields<Row>(names, [json.of(1), json.of("ink"), Json.Null]) catch _ => return
     print(s)
-    const _ = json.decode_fields<Row>(names, [json.of("7"), json.of("pen"), Json.Null]) catch e => match e {
+    const _ = json.decode_fields<Row>(names, [json.of("7"), json.of("pen"), Json.Null], unknown: JsonUnknown.Refuse) catch e => match e {
         JsonError.Invalid(problems) => {
             for p in problems {
                 print(`{p.path}: {p.expected}`)

@@ -1,6 +1,6 @@
 # std.json.decode
 
-`json.decode<T>(text) -> T ! JsonError`: a `T` read straight from JSON text, with no `Json` in between. It is strict: every field must fit its type, a missing field takes its default or `none`, and a field `T` doesn't have is a problem unless `unknown: JsonUnknown.Ignore` is given. It takes the same limits as `json.parse`. Spec [2.12](../../../../docs/spec/02-types/12-json.md#stdjson).
+`json.decode<T>(text) -> T ! JsonError`: a `T` read straight from JSON text, with no `Json` in between. It is strict: every field must fit its type, a missing field takes its default or `none`, and a field `T` doesn't have is skipped, or a problem when `unknown: JsonUnknown.Refuse` is given. It takes the same limits as `json.parse`. Spec [2.12](../../../../docs/spec/02-types/12-json.md#stdjson).
 
 | Case | Category | Check | About |
 |---|---|---|---|

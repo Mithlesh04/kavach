@@ -26,7 +26,7 @@ Conformance tests for spec section [2.24 Types made from other types](../../../d
 | 2.24 | [without-names-fields-of-the-value.kav](without-names-fields-of-the-value.kav) | `u.without(…)` takes the names of fields the value has. | compile error |
 | 2.24 | [a-whole-record-does-not-fit-a-made-type.kav](a-whole-record-does-not-fit-a-made-type.kav) | A whole record where a type made from it is expected is a compile error whose help names `.without(...)`. | compile error |
 | 2.24 | [a-types-own-without-method-is-used.kav](a-types-own-without-method-is-used.kav) | A method the type declares itself named `without` is used instead of the built-in one. | runs |
-| 2.24 | [made-types-decode-json-refusing-left-out-fields.kav](made-types-decode-json-refusing-left-out-fields.kav) | Decoding JSON into `User without password` refuses an object that holds `password`, at that path. | runs |
+| 2.24 | [made-types-decode-json-refusing-left-out-fields.kav](made-types-decode-json-refusing-left-out-fields.kav) | Decoding JSON into `User without password` never takes an object's `password`: it is skipped, or with `unknown: JsonUnknown.Refuse` a problem at that path. | runs |
 | 2.24 | [made-types-have-a-json-schema-of-kept-fields.kav](made-types-have-a-json-schema-of-kept-fields.kav) | The JSON schema of a made type lists only the kept fields. | runs |
 | 2.24 | [made-types-decode-json-with-default-values.kav](made-types-decode-json-with-default-values.kav) | Decoding JSON into a made type fills a kept field left out of the object with its default value. | runs |
 | 2.24, 2.20 | [without-on-a-frozen-value-gives-one-not-frozen.kav](without-on-a-frozen-value-gives-one-not-frozen.kav) | `u.without(…)` on a frozen value gives a value that isn't frozen. | runs |

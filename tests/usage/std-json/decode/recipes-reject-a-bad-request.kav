@@ -18,7 +18,7 @@ type NewUser {
 }
 
 fn register(body: String) -> String {
-    match json.decode<NewUser>(body) {
+    match json.decode<NewUser>(body, unknown: JsonUnknown.Refuse) {
         ok(user) => `created {user.name}`,
         err(JsonError.Invalid(problems)) => problems.map(p => `at "{p.path}": {p.expected}`).join("; "),
         err(e) => `bad request: {e}`,

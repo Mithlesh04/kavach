@@ -61,8 +61,9 @@ impl<'a> Lowerer<'a> {
             let source = self.shapes.intern(Shape::Reader(bytes));
             first = self.coerce(first, source)?;
         }
-        // `unknown: JsonUnknown.Ignore` (variant 1) as 1, after the limits
-        // in the numbers the runtime is given (decision 0096).
+        // `unknown: JsonUnknown.Ignore` (variant 1), the default, as 1,
+        // after the limits in the numbers the runtime is given (decision
+        // 0296).
         let ignore = match given.last().copied().flatten() {
             Some(e) => {
                 let value = self.expr(e)?;
@@ -73,7 +74,7 @@ impl<'a> Lowerer<'a> {
                 let is = at(K::HasVariant(Box::new(value), 1), Type::Bool);
                 at(K::If(Box::new(is), number(1), number(0)), Type::I64)
             }
-            None => at(K::Int(0), Type::I64),
+            None => at(K::Int(1), Type::I64),
         };
         let list = self.list_type(Type::I64);
         let (op, limits) = if name != "decode_value" {

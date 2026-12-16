@@ -170,7 +170,7 @@ A type made by these words goes anywhere a type goes: a `const` or `let`, a para
 
 The results of `without` and `only` on records and inline unions are anonymous records and inline unions, so JSON writes and reads them as it does those (2.12). Declared unions are above.
 
-- **Fields the type doesn't have are refused,** as always (decision [0096](../../decisions/0096-unknown-fields-are-refused.md)). So `json.decode<User without password>` of an object that holds a `password` is a problem at that path: the field can't be smuggled in.
+- **Fields the type doesn't have are skipped,** as always (2.12). So `json.decode<User without password>` of an object that holds a `password` gives a value without it: the field can't be smuggled in. With `unknown: JsonUnknown.Refuse` it is a problem at that path.
 - **Decoding a `partial`** follows JSON Merge Patch: a missing field is left out, a value is given, and `null` clears the field. A `null` for a field that can't be cleared is a `Mismatch` at its path, expecting the field's type.
 - **Writing a `partial`** leaves out the fields left out and writes a cleared field as `null`, so it reads back the same.
 - **The schema** (`json.schema<T>()`) has only the kept fields, and lists no `partial` field under `"required"`. A `partial` field allows `null` only when it can be cleared.

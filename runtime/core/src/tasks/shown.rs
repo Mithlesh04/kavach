@@ -24,22 +24,13 @@ pub fn panic_shown(why: &str) {
     shown().insert(why.to_string());
 }
 
-/// The line that ends a program whose `main` failed with error `text`,
-/// and a help line after it when a JSON field the type doesn't have is
-/// why (spec 5.8). Only here: the error's own text may reach a server's
-/// callers or a model.
+/// The line that ends a program whose `main` failed with error `text`.
 pub fn main_error_line(text: &str) -> String {
-    if shown().contains(text) {
-        return "error: the panic above ended the program".to_string();
-    }
-    let no_field = format!("expected: \"{}\")", crate::json::expected::NO_FIELD);
-    match text.contains("JsonProblem(path: ") && text.contains(&no_field) {
-        true => format!("error: {text}\n{UNKNOWN_FIELD}"),
+    match shown().contains(text) {
+        true => "error: the panic above ended the program".to_string(),
         false => format!("error: {text}"),
     }
 }
-
-const UNKNOWN_FIELD: &str = "help: to skip fields the type doesn't have, write `json.decode<T>(text, unknown: JsonUnknown.Ignore)` (spec 2.12)";
 
 #[cfg(test)]
 mod tests {
@@ -54,21 +45,5 @@ mod tests {
             main_error_line(why),
             "error: the panic above ended the program"
         );
-    }
-
-    /// Only a JSON field the type doesn't have gets the help line.
-    #[test]
-    fn an_unknown_json_field_has_a_help_line() {
-        let invalid = |expected: &str| {
-            format!("Invalid(problems: [JsonProblem(path: \"id\", expected: \"{expected}\")])")
-        };
-        let unknown = invalid(crate::json::expected::NO_FIELD);
-        assert_eq!(
-            main_error_line(&unknown),
-            format!("error: {unknown}\n{UNKNOWN_FIELD}")
-        );
-        for other in [invalid("text"), "no field of this name".to_string()] {
-            assert_eq!(main_error_line(&other), format!("error: {other}"));
-        }
     }
 }

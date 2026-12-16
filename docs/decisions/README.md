@@ -101,7 +101,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0093](0093-std-crypto.md) | `std.crypto` from `ring` (already used for TLS) and `argon2` for passwords; no capability | Accepted |
 | [0094](0094-secret-results.md) | A function that returns a secret writes `-> secret T`; returning one without it is a compile error | Accepted |
 | [0095](0095-shared-update-gives-a-result.md) | `Shared.update` gives the new value; `update_with` gives its function's result beside it | Accepted |
-| [0096](0096-unknown-fields-are-refused.md) | Decoding refuses fields the type doesn't have; `unknown: JsonUnknown.Ignore` skips them, as `std.http`'s client does | Accepted |
+| [0096](0096-unknown-fields-are-refused.md) | Decoding refuses fields the type doesn't have; `unknown: JsonUnknown.Ignore` skips them, as `std.http`'s client does | Accepted (the default: changed by [0296](0296-unknown-fields-are-skipped.md)) |
 | [0097](0097-take-gives-taken.md) | `receive.take()` gives `Taken<T> = Item(value: T) \| Closed`, so a sent `none` isn't a closed channel | Accepted |
 | [0098](0098-kavach-written-modules-in-their-own-repositories.md) | Modules written in Kavach (`std.http`, `std.grpc`, `std.term`'s prompts) move to repositories of their own; what is native stays | Accepted |
 | [0099](0099-client-certificate-names.md) | A client certificate's names with mutual TLS (`conn.client_cert()`, `r.client_cert`), read with `x509-cert` | Accepted |
@@ -250,6 +250,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0293](0293-calls-that-led-to-a-panic.md) | A panic under `kavach run` prints the calls that led to it, as `at <file>:<line>` lines: places only, the middle of a deep recursion left out; native code prints its own place only | Proposed |
 | [0294](0294-runtime-features-crate.md) | The runtime's features are a crate of their own, so no program loads a library it doesn't use | Accepted |
 | [0295](0295-text-of-one-character-as-a-char.md) | Text of one character is a `Char` where one is expected | Accepted |
+| [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted |
 
 ## Open decisions
 

@@ -4,16 +4,18 @@
 
 //! `json.decode` into an inline union (spec 2.6), as the interpreter
 //! does it (`compiler/interp/src/members.rs`): the first member, in the
-//! order written, that the JSON fits; a `Json` member takes what the
-//! others don't, wherever it is written. An inline union is a union shape
+//! order written, that the JSON fits with no field left over, or else
+//! the first it fits with the others skipped (decision 0296); a `Json`
+//! member takes what the others don't, wherever it is written. An inline union is a union shape
 //! whose variants are its members, each holding the value as its one
 //! field (`compiler/lower/src/lower_members.rs`).
 
 use crate::heap::release_slot;
-use crate::rt_json_decode::{Failed, decode_at, fixed, problems_noted, take_back_problems};
+use crate::rt_json_decode::{Failed, IGNORE, decode_at, fixed, problems_noted, take_back_problems};
 use crate::shapes::shape;
 use kavach_kir::{Shape, Type, VariantShape};
 use kavach_runtime_core::json::Tree;
+use std::cell::Cell;
 
 /// The members in the order they are tried: as written, `Json` last.
 fn in_order(variants: &[VariantShape]) -> impl Iterator<Item = (usize, &VariantShape)> {
@@ -42,10 +44,20 @@ pub(crate) fn decode(
     templates: i64,
     node: usize,
 ) -> Result<u64, Failed> {
-    for (i, v) in in_order(variants) {
+    // With fields to skip, first as if they were refused.
+    let skipping = IGNORE.with(Cell::get);
+    let json = |v: &VariantShape| crate::rt_json::is_json(v.fields[0].ty);
+    let strict = (in_order(variants).filter(|(_, v)| !json(v))).map(|m| (false, m));
+    let tries = strict
+        .filter(|_| skipping)
+        .chain(in_order(variants).map(|m| (skipping, m)));
+    for (skip, (i, v)) in tries {
+        IGNORE.with(|i| i.set(skip));
         let noted = problems_noted();
         let field = v.fields[0].ty;
-        match decode_at(t, field, path, templates, member_node(node, i)) {
+        let decoded = decode_at(t, field, path, templates, member_node(node, i));
+        IGNORE.with(|i| i.set(skipping));
+        match decoded {
             Ok(slot) if problems_noted() == noted => return Ok(fixed(ty, i as u32, &[slot])),
             Ok(slot) => {
                 release_slot(slot as i64, field);
@@ -62,8 +74,8 @@ pub(crate) fn decode(
 /// (`rt_json_pull.rs`): the member `decode` would try first that may fit
 /// a JSON value starting with byte `b`, and its plan node. Every member
 /// tried before it refuses every such value, so when the reader can read
-/// this member, `decode` would have chosen it too; when it can't, the
-/// reader gives up and `decode` decides.
+/// this member with no field left over, `decode` would have chosen it too;
+/// when it can't, the reader gives up and `decode` decides.
 pub(crate) fn first_for(variants: &[VariantShape], node: usize, b: u8) -> Option<(usize, usize)> {
     in_order(variants)
         .map(|(i, _)| (i, member_node(node, i)))

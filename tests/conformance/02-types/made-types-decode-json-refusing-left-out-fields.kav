@@ -1,6 +1,7 @@
-// Rule: Decoding JSON into `User without password` refuses an object that holds `password`, at that path.
+// Rule: Decoding JSON into `User without password` never takes an object's `password`: it is skipped, or with `unknown: JsonUnknown.Refuse` a problem at that path.
 // Spec: 2.24, 2.12
 // expect output: Anna
+// expect output: (id: 1, name: "Anna")
 // expect output: Invalid(problems: [JsonProblem(path: "password", expected: "no field of this name")])
 
 use std.json
@@ -16,7 +17,9 @@ fn main() {
         return
     }
     print(ok.name)
-    const bad = json.decode<User without password>(`\{"id": 1, "name": "Anna", "password": "x"}`) catch e => {
+    const text = `\{"id": 1, "name": "Anna", "password": "x"}`
+    print(json.decode<User without password>(text) catch _ => ok)
+    const bad = json.decode<User without password>(text, unknown: JsonUnknown.Refuse) catch e => {
         print(e)
         return
     }
