@@ -58,6 +58,18 @@ if let user = find_user(id) {
 }
 ```
 
+`else if` may be followed by `let` too. The tests are tried in order, as in any `if`:
+
+```kavach
+if let user = find_user(id) {
+    print(user.name)
+} else if let guest = find_guest(id) {
+    print(`{guest.name} (guest)`)
+} else {
+    print("No such user")
+}
+```
+
 A pattern that fits every value of the type takes the value apart right there, as in `const` (1.12): a tuple's, a record's or a list's. One that may not match, such as a union's variant, is a compile error (`wrong-place`, 13.6) that says to use `match`.
 
 ```kavach
@@ -329,8 +341,8 @@ Every loop runs on one core, in order, as in C, Go, Rust and JavaScript. `on` be
 for i in 0..n { out[i] = f(i) }                 // one core, in order
 on cores for i in 0..n { out[i] = f(i) }        // all the program's cores
 on cores(2) for i in 0..n { out[i] = f(i) }     // at most 2 of them
-on threads(8) for i in 0..paths.len() {         // waiting work: up to 8 rounds wait at once
-    sizes[i] = fs.size(paths[i])
+on threads(8) for i in 0..urls.len() {          // waiting work: up to 8 rounds wait at once
+    sizes[i] = download_size(urls[i])
 }
 rows: on cores for row in 0..h { … }            // a label comes first
 ```

@@ -200,15 +200,47 @@ const PIECE: [&str; 5] = [
     "doesn't allow `unsafe`",
 ];
 
+/// The same for a block without `fn main`, which shows a few lines of a
+/// program.
+const LINES: [&str; 10] = [
+    // A value on a line of its own: `total([1, 2])   // 3`.
+    "is unused",
+    // A signature, a clause of an agent or a contract, alone.
+    "expected the end of the statement",
+    "expected `{`",
+    "goes in the function's signature",
+    // A type shown without all its methods.
+    "so it needs the method",
+    // Code of a library.
+    "offers a name to other packages",
+    // A line of a function, where a script's is a module constant.
+    "is a module constant",
+    // A type the page declares in another block.
+    "`User` has no field",
+    "`partial User`",
+    "`Key` has no field",
+];
+
 /// Programs the spec shows that the compiler doesn't take yet, as their
 /// section says (*Not built yet*): the page, and a line of the program.
-const NOT_BUILT: [(&str, &str); 0] = [];
+const NOT_BUILT: [(&str, &str); 1] = [
+    // In a script, what a `const` takes from a `let` list isn't known.
+    ("02-types/02-collections.md", "const late = queue.remove(5)"),
+];
 
-/// Every whole program in the spec, a `kavach` block with a `fn main`,
-/// compiles, but on the lines marked `// error` or `// compile error`,
-/// each of which has an error (the spec's words for it may differ from
-/// the compiler's). A block that leans on code it doesn't show (`PIECE`)
-/// is skipped, as are blocks without `fn main`: they are pieces.
+/// Blocks whose error is inside text of several lines, with its marker on
+/// another line: the page, and a line of the block.
+const MARKED_APART: [(&str, &str); 2] = [
+    ("12-maintainability.md", "const q = sql"),
+    ("01-basics/07-literals.md", "// error at `second`"),
+];
+
+/// Every `kavach` block in the spec compiles, but on the lines marked
+/// `// error` or `// compile error`, each of which has an error (the
+/// spec's words for it may differ from the compiler's). A block without
+/// `fn main` is compiled as a script, as `kavach run` takes it (spec
+/// 1.3). One that leans on code it doesn't show (`PIECE`, `LINES`), or
+/// that leaves code out with `…`, is skipped.
 #[test]
 fn spec_programs_check() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/spec");
@@ -220,8 +252,10 @@ fn spec_programs_check() {
         let name = page.strip_prefix(&root).unwrap().to_string_lossy();
         let name = name.replace('\\', "/");
         for (line, src) in kavach_blocks(&text) {
-            let not_built = (NOT_BUILT.iter()).any(|(p, l)| *p == name && src.contains(l));
-            if src.lines().any(|l| l.starts_with("fn main(")) && !not_built {
+            let not_built =
+                (NOT_BUILT.iter().chain(&MARKED_APART)).any(|(p, l)| *p == name && src.contains(l));
+            let left_out = |l: &str| l.split("//").next().is_some_and(|code| code.contains('…'));
+            if !src.lines().any(left_out) && !not_built {
                 programs.push((format!("{name}:{line}"), src));
             }
         }
@@ -229,7 +263,11 @@ fn spec_programs_check() {
     let path = root.join("program.kav").to_string_lossy().to_string();
     let checked = in_parallel(&programs, |(name, src)| {
         let errors = errors(src, &path);
-        if (errors.iter()).any(|(_, t)| PIECE.iter().any(|p| t.contains(p))) {
+        let whole = src.lines().any(|l| l.starts_with("fn main("));
+        let alone = |t: &str| {
+            PIECE.iter().any(|p| t.contains(p)) || !whole && LINES.iter().any(|p| t.contains(p))
+        };
+        if errors.iter().any(|(_, t)| alone(t)) {
             return None;
         }
         let marked: Vec<usize> = (src.lines().enumerate())
@@ -239,8 +277,16 @@ fn spec_programs_check() {
             .filter(|(_, l)| !l.contains("// error on a board"))
             .map(|(i, _)| i + 1)
             .collect();
+        // A list of mistakes: one may stop the compiler before the next.
+        let hidden = !whole && errors.iter().any(|(l, _)| marked.contains(l));
+        // Some are found once the program is checked, by running what a
+        // contract calls (spec 7.7): `kavach check` shows them.
+        let later = |l: usize| {
+            let line = src.lines().nth(l - 1).unwrap_or_default();
+            line.contains("`invariant ") || line.contains("always-fails")
+        };
         let mut wrong: Vec<String> = (marked.iter())
-            .filter(|l| !errors.iter().any(|(e, _)| e == *l))
+            .filter(|l| !hidden && !later(**l) && !errors.iter().any(|(e, _)| e == *l))
             .map(|l| format!("line {l}: no error"))
             .collect();
         wrong.extend(
@@ -252,7 +298,7 @@ fn spec_programs_check() {
     });
     let whole = checked.iter().flatten().count();
     let problems: Vec<String> = checked.into_iter().flatten().flatten().collect();
-    assert!(whole > 40, "only {whole} whole programs checked");
+    assert!(whole > 320, "only {whole} blocks checked");
     assert!(
         problems.is_empty(),
         "{} spec programs differ from their markers:\n{}",

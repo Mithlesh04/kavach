@@ -82,5 +82,5 @@ for p in prices {
 
 ```kavach
 const port = read_port().unwrap()                       // warning: panics on `none`, says nothing of why
-const port = read_port() ?? panic("kavach.toml sets a port")  // no warning: the reason is written
+const sure = read_port() ?? panic("kavach.toml sets a port")  // no warning: the reason is written
 ```

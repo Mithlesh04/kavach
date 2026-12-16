@@ -29,8 +29,7 @@ Functions list the capabilities they use with `uses`:
 
 ```kavach
 pub fn fetch_rates(url: String) -> Rates ! HttpError uses Net {
-    const body = try http.get(url)
-    try json.decode<Rates>(body)
+    try http.get_json<Rates>(url)
 }
 ```
 

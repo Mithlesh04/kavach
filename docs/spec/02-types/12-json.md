@@ -90,7 +90,7 @@ const order: Json = {
 
 ```kavach
 print(json.of({1: "x", 2: "y"}))          // {"1":"x","2":"y"}
-print(json.of({[2, 3, 4]: "name"}))       // {"[2,3,4]":"name"}
+print(json.of({[[2, 3, 4]]: "name"}))     // {"[2,3,4]":"name"}
 print(json.of({true: 1, false: 0}))       // {"true":1,"false":0}
 const back = try json.decode<{Int: String}>(`\{"1": "x"}`)
 print(back[1])                            // x
@@ -151,8 +151,8 @@ print(json.stringify(b))   // {"day":"2024-01-02","made":"2023-12-31T20:30:00Z"}
 
 ```kavach
 const text = `\{"id": 1, "note": "x"}`
-const a = json.decode<Order>(text)                               // `note` is skipped
-const b = json.decode<Order>(text, unknown: JsonUnknown.Refuse)  // Invalid: `note` is no field of `Order`
+const a = try json.decode<Order>(text)                               // `note` is skipped
+const b = try json.decode<Order>(text, unknown: JsonUnknown.Refuse)  // Invalid: `note` is no field of `Order`
 ```
 
 **A type's schema** is a `Json` value a program can read: a record is `{"type": "object", "properties": {...}, "required": [...], "additionalProperties": false}` with its fields in the order they are declared, and an anonymous record (2.14) the same, its fields in the order its type writes them, `Int` and the sized integers are `{"type": "integer"}`, with `"minimum": 0` for the unsigned ones (`UInt8` to `UInt64`), `Float` and `Decimal` `{"type": "number"}`, `Bool` `{"type": "boolean"}`, `String` `{"type": "string"}`, a list `{"type": "array", "items": ...}`, an optional `{"anyOf": [..., {"type": "null"}]}`, a union `{"anyOf": [...]}` of its variants as JSON writes them (for variants that carry values, `{"type": "string", "enum": [...]}` of the texts or `{"type": "integer", "enum": [...]}` of the numbers), a dict with `String` keys `{"type": "object", "additionalProperties": ...}`, and a `Json` value `{}`, which allows any JSON value (for a maintainer's review). A type's doc comment (`///`) becomes its schema's `"description"`, and so does a field's. When both a field and its type have one, the field's comes first in one `"description"`, then the type's: `"How sure the model is. How sure."`. A type with no schema (dicts with other keys, sets, tuples, functions, and `BigInt`, which has no limits: `Int<bits: 256>` has a schema) is a compile error, and so is a record or union holding one, however deep. A record or union that holds itself, directly or through a list, optional or dict (`type Node { next: Node? }`), has no schema either, since it would never end: also a compile error (for a maintainer's review; see 2's open questions). `ask<T>` (8.4) sends dicts and tuples in a shape of its own, as a model answers closed objects only.
@@ -419,13 +419,13 @@ type Account json camel {
     user_id: Int
 }
 
-print(json.decode<Account>("{}") catch e => e)
+match json.decode<Account>("{}") { ok(_) => {}, err(e) => print(e) }
 // a field `userId` (`user_id`)
-print(json.decode<Account>(`\{"userId": "x"}`) catch e => e)
+match json.decode<Account>(`\{"userId": "x"}`) { ok(_) => {}, err(e) => print(e) }
 // at `userId`: a whole number that fits `Int` (`user_id`)
-print(json.decode<User>(`\{"userId": 1}`) catch e => e)
+match json.decode<User>(`\{"userId": 1}`) { ok(_) => {}, err(e) => print(e) }
 // a field `user_id`; the data has `userId`: write `user_id: … as "userId"`, or `json camel` before the `{` of its type
-print(json.decode<User>(`\{"userId": 1}`, unknown: JsonUnknown.Refuse) catch e => e)
+match json.decode<User>(`\{"userId": 1}`, unknown: JsonUnknown.Refuse) { ok(_) => {}, err(e) => print(e) }
 // at `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type; and at ``: a field `user_id`
 ```
 

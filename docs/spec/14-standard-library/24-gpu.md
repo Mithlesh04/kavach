@@ -97,7 +97,7 @@ frame.draw(scene, ground)                    // a mesh drawn every frame: sent o
 - **Loading in another task.** `gpu.texture`, `gpu.compressed_texture`, `gpu.update` and canvases work in any task, of any kind (9.8), so a game loads between its frames. A texture's pixels go to the GPU from the task that makes it, at once, not with the next frame: a frame that draws it later doesn't wait for them. A `Texture` crosses tasks as any value does: the copies are one texture, let go of when the last holder's block ends (6.1, 9.1). Tasks take turns (9.7), and `screen.frame()` is a wait: the loading task runs there, while the frame loop only draws. For a maintainer's review: the frame is a wait in every present mode, so a program runs the same in each; the other ways were (b) a task running ahead (9.8) making textures while the frames run, and (c) the frame loop sleeping or taking from a channel itself. A list a loading task drew stays in GPU memory in the task that gets it (15.7):
 
 ```kavach
-fn load(names: [String], send: Sender<Texture>) ! Error uses (Fs, Window) {
+fn load(names: [String], send: Sender<Texture>) ! Error uses Fs, Window {
     for name in names {
         const img = try image.decode(try fs.read_bytes(name))
         send.put(try gpu.texture(img.width, img.height, img.pixels))

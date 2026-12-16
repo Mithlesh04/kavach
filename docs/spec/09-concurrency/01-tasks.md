@@ -52,7 +52,7 @@ A spawned block reads copies of the outside variables it uses, taken at the spaw
 
 The spawned code can fail without `try`: its error comes out of `.wait()`, which gives `T ! Error`. Above, a failed `fetch_profile` makes `try profile.wait()` pass the error on. A task's value or error stays in the `Task` until it is read; `.wait()` can be called again and gives the same.
 
-**`return`, `try` and `fail` in a spawned block belong to the task,** not to the function around it. `return` ends the task and gives its value; `try` and `fail` end it with an error, which comes out of `.wait()`, so the function needs no `!` for them. The block's `return`s and its last value are of one type, as a lambda's are (3.3). `break` and `continue` can't leave the block for a loop around it (for a maintainer's review):
+**`return`, `try` and `fail` in a spawned block belong to the task,** not to the function around it. `return` ends the task and gives its value; `try` and `fail` end it with an error, which comes out of `.wait()`, so the function needs no `!` for them. The block's `return`s and its last value are of one type, as a lambda's are (3.3); when they aren't, the error is on the line of the block's `{`. `break` and `continue` can't leave the block for a loop around it (for a maintainer's review):
 
 ```kavach
 fn count(path: String) -> String uses Fs.read {
@@ -121,9 +121,13 @@ A `spawn` on a line of its own starts a task nobody waits for, as `go f()` does 
 A panic (5.6) stops only the task it happens in. It is printed when it happens, `panic: <message>` and its place, and `.wait()` on that task fails with an error whose message is `panicked: <message> at <file>:<line>` ([decision 0065](../../decisions/0065-a-panic-stops-only-its-task.md)). When that error ends `main`, the program's last line doesn't print it again: it says `error: the panic above ended the program`. A panicked task nobody waits for prints its panic only once too: it isn't printed again as an error nobody read (above). A panic in the main task ends the program (5.8). A panic inside the function of a `Shared` value's `update` (6.2) leaves the value as it was, and other tasks can go on using it.
 
 ```kavach
-const task = spawn [1, 2][5]        // not a call: it all runs in the task
-const n = task.wait() catch e => {
-    print(`{e}`)   // panicked: index 5 is out of range: the list has 2 items at main.kav:1
-    0
+fn item(xs: [Int], at: Int) -> Int {
+    const task = spawn xs[at]       // not a call: it all runs in the task
+    task.wait() catch e => {
+        print(`{e}`)                // panicked: index 5 is out of range: the list has 2 items at main.kav:2
+        0
+    }
 }
+
+const n = item([1, 2], 5)           // 0
 ```

@@ -107,9 +107,9 @@ fn free_8080() ! SystemError uses System.critical.read, System.critical.write, C
 - A new user's name is 1 to 20 characters: ASCII letters, digits, `_`, `-` and `.`, the first a letter or `_`. Every system takes such a name (20 is Windows' limit), so a program that makes users works the same everywhere. Any other name fails with `Failed` before anything changes:
 
   ```kavach
-  system.add_user("web-01", pw)        // a name every system takes
-  system.add_user("Web Team", pw)      // Failed: a space
-  system.add_user("2nd", pw)           // Failed: starts with a digit
+  try system.add_user("web-01", pw)        // a name every system takes
+  try system.add_user("Web Team", pw)      // fails with Failed: a space
+  try system.add_user("2nd", pw)           // fails with Failed: starts with a digit
   ```
 - A port found free can be taken by another program before this one listens on it: a server that can should listen on port 0 and read the port it got (14.10).
 - Their tests change the machine, so they run only in a throwaway container: the tests in the repository check what is refused without the rights.

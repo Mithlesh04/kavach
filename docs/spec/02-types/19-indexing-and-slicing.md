@@ -56,7 +56,7 @@ print("kavach"[0:3])    // kav
   print(s[#1])          // o
   print(s[1:3])         // él
   print(s[::-1])        // olléh
-  print(s[9])           // panic: index 9 is out of range: the text has 5 characters
+  print(s[9])           // error: this always panics: index 9 is out of range: the text has 5 characters
   ```
 
 - The parts are worked out left to right, after the value being cut, as everything is ([3.10](../03-functions.md#310-the-order-things-are-worked-out-in)): `xs`, then `start`, `end` and `step`.

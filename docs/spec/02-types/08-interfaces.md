@@ -60,11 +60,12 @@ fn save(r: Report) ! Error uses Fs {   // calling `write` needs `Fs`
 type User: Describe {
     name: String
 
-    fn describe(self) -> String uses Console {   // error: `Describe.describe` uses nothing
-        print(self.name)
-        self.name
+    fn describe(self) -> String uses Clock {   // error: `Describe.describe` doesn't list `Clock`
+        `{self.name} at {time.now_ms()}`
     }
 }
 ```
+
+`uses Console` would be no error there: `Console` is a default capability, which every function has unless `kavach.toml` takes it away (8.1).
 
 An interface is also a value type: see [2.15](15-interface-values.md).

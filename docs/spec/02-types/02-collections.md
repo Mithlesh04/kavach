@@ -40,7 +40,7 @@ let recent: [Float]<max: 3> = [0.5]        // 0.5, and room for 2 more
 recent.push(1.5)
 recent.push(2.5)
 print(recent.is_full())                     // true
-recent.push(3.5)                            // panic: the list is full (max 3)
+recent.push(3.5)                            // error: this always panics: the list is full (max 3)
 
 let ages: {String: Int}<max: 2> = {"anna": 31}
 ages["anna"] = 32                           // changes a key: not adding, so no panic
@@ -155,7 +155,7 @@ print((groups["large"] ?? []).len())     // 0
 let xs = ["a", "b", "c"]
 xs.swap(0, 2)                  // ["c", "b", "a"]
 xs.swap(1, 1)                  // no change
-xs.swap(0, 3)                  // panic: index 3 is out of range: the list has 3 items
+xs.swap(0, 3)                  // error: this always panics: index 3 is out of range: the list has 3 items
 ```
 
 **Taking items out, and putting one in** ([decision 0280](../../decisions/0280-list-remove-and-insert.md)). These work by position, never by value, and change the list, so like `push` they need a `let`:

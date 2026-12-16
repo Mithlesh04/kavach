@@ -31,7 +31,7 @@ const [first, [x, y]] = pairs             // pairs: [[Int]]; x and y are Int?
 const [_, [low = 0, high = 0]] = pairs    // low and high are Int
 const { home: { city } } = user           // home: Address, so city: String
 const {config: {port = 8080}} = settings  // settings: {String: {String: Int}}
-const (id, [low = 0, high = 0]) = row     // row: (Int, [Int])
+const (id, [least = 0, most = 0]) = row   // row: (Int, [Int])
 const [(key, count) = ("", 0)] = entries  // entries: [(String, Int)]; key is a String
 ```
 

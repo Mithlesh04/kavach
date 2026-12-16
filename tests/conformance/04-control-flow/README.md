@@ -105,6 +105,7 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.3 | [a-match-names-the-tuple-it-misses.kav](a-match-names-the-tuple-it-misses.kav) | A `match` on a tuple, a record or an optional inside one that misses one mix of its parts' cases is a compile error that names it. | compile error |
 | 4.3 | [a-match-arm-may-run-an-assignment.kav](a-match-arm-may-run-an-assignment.kav) | An arm of a `match` used as a statement may run an assignment, with any assignment operator, on a variable, a field or an item. | runs |
 | 4.3 | [a-match-used-for-its-value-has-no-assignment.kav](a-match-used-for-its-value-has-no-assignment.kav) | An arm that runs an assignment gives no value, so a `match` whose value is used can't have one. | compile error |
+| 4.2 | [else-if-may-take-let.kav](else-if-may-take-let.kav) | `else if` may be followed by `let`, and the tests are tried in order. | runs |
 | 4.4, 1.12 | [a-for-may-take-lists-and-records-apart.kav](a-for-may-take-lists-and-records-apart.kav) | The name of a `for` may be a list pattern or a `{ … }` pattern, as in `const`. | runs |
 | 4.4, 1.12 | [a-for-pattern-must-match-every-item.kav](a-for-pattern-must-match-every-item.kav) | A pattern that may not match can't go in a `for`, also inside a list or `{ … }` pattern. | compile error |
 | 4.7 | [an-arm-with-an-earlier-nested-pattern-never-matches.kav](an-arm-with-an-earlier-nested-pattern-never-matches.kav) | A `match` arm whose tuple, record or variant pattern is the same as an earlier arm's never matches: a warning. | warning |

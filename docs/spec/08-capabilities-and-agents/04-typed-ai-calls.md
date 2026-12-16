@@ -35,7 +35,7 @@ type Model {
     instructions?: String      // none: none; standing instructions sent with every ask
     stop?: [String]            // none: none; text that ends the answer where the model writes it
     timeout?: Duration         // none: 120 seconds for each try
-    retries?: Int              // none: 4; tries again after a busy or dropped call
+    retries?: Int              // none: 4; tries again after a busy or dropped call, 0 to 10
     api_url?: String           // none: `KAVACH_AI_URL`, or the provider's address
     api_key_env?: String       // none: the provider's, "ANTHROPIC_API_KEY" for Anthropic
     extra?: String             // none: none; more request fields, as a JSON object
@@ -78,21 +78,21 @@ fn careful() -> Model {
 - `ask` fails with an `AiError`, from `std.ai` (like every standard type, its name needs no `use`). Each kind of trouble has a variant of its own, which means the same for every provider ([decision 0140](../../decisions/0140-ai-providers.md)):
 
 ```kavach
-type AiError = NoKey(variable: String)                 // the key's variable is not set
-    | RateLimited(message: String)                    // still too many calls after the retries
-    | QuotaUsedUp(message: String)                    // the account's money or quota ran out
-    | Overloaded(message: String)                     // the provider is busy, after the retries
-    | BadKey(message: String)                         // the key is wrong, ran out, or may not do this
-    | NotFound(model: String)                         // no such model here
-    | BadRequest(message: String)                     // a setting or a schema the provider refused
-    | TooLong(message: String)                        // the prompt is past the model's context window
-    | Refused(reason: String?)                        // the model or a filter refused to answer
-    | CutOff(max_tokens: Int)                         // the answer stopped at `max_tokens`
-    | TimedOut(after: Duration)                       // no answer within `timeout`, after the retries
-    | Network(message: String)                        // no connection, or it dropped, after the retries
-    | InvalidOutput(answer: String)                   // still not a valid T after the retries
-    | Denied(reason: String)                          // a limit on `Ai` refused the call
-    | Failed(status: Int, message: String)            // anything else
+type AiError = NoKey(variable: String) |  // the key's variable is not set
+    RateLimited(message: String) |        // still too many calls after the retries
+    QuotaUsedUp(message: String) |        // the account's money or quota ran out
+    Overloaded(message: String) |         // the provider is busy, after the retries
+    BadKey(message: String) |             // the key is wrong, ran out, or may not do this
+    NotFound(model: String) |             // no such model here
+    BadRequest(message: String) |         // a setting or a schema the provider refused
+    TooLong(message: String) |            // the prompt is past the model's context window
+    Refused(reason: String?) |            // the model or a filter refused to answer
+    CutOff(max_tokens: Int) |             // the answer stopped at `max_tokens`
+    TimedOut(after: Duration) |           // no answer within `timeout`, after the retries
+    Network(message: String) |            // no connection, or it dropped, after the retries
+    InvalidOutput(answer: String) |       // still not a valid T after the retries
+    Denied(reason: String) |              // a limit on `Ai` refused the call
+    Failed(status: Int, message: String)  // anything else
 ```
 
   How Anthropic's answers map to these:
@@ -160,24 +160,32 @@ pub type AskCall {
                         // false: the type is already written into `prompt` (decision 0057)
 }
 
-pub type HttpCall { url: String, headers: {String: String}, body: String }
-pub type HttpReply { status: Int, headers: {String: String}, body: String }
+pub type HttpCall {
+    url: String
+    headers: {String: String}
+    body: String
+}
+pub type HttpReply {
+    status: Int
+    headers: {String: String}
+    body: String
+}
 
 /// Where the key goes. The runtime reads it and puts it there.
-pub type Auth = NoKey                    // a server that takes none
-    | Bearer                             // `authorization: Bearer <key>`
-    | InHeader(name: String)             // `x-api-key`, `api-key`, `x-goog-api-key`
-    | AwsSignature(service: String, region: String)   // signed by the runtime (below)
-    | GoogleToken(scope: String)                      // a token the runtime gets (below)
+pub type Auth = NoKey |                              // a server that takes none
+    Bearer |                                         // `authorization: Bearer <key>`
+    InHeader(name: String) |                         // `x-api-key`, `api-key`, `x-goog-api-key`
+    AwsSignature(service: String, region: String) |  // signed by the runtime (below)
+    GoogleToken(scope: String)                       // a token the runtime gets (below)
 
-pub type Reply = Answer(text: String, usage: Usage)
-    | Refused(reason: String?, usage: Usage)   // the model or a filter said no
-    | CutOff(usage: Usage)                     // stopped at `max_tokens`
-    | Problem(kind: Trouble, message: String, wait: Duration?)
+pub type Reply = Answer(text: String, usage: Usage) |
+    Refused(reason: String?, usage: Usage) |  // the model or a filter said no
+    CutOff(usage: Usage) |                    // stopped at `max_tokens`
+    Problem(kind: Trouble, message: String, wait: Duration?)
 
 /// What went wrong, as the provider means it, not as its status says.
-pub type Trouble = RateLimited | QuotaUsedUp | Overloaded | BadKey
-    | NotFound | BadRequest | TooLong | TimedOut | Other(status: Int)
+pub type Trouble = RateLimited | QuotaUsedUp | Overloaded | BadKey |
+    NotFound | BadRequest | TooLong | TimedOut | Other(status: Int)
 
 /// Tokens as the provider counts them; none: it didn't say.
 pub type Usage {

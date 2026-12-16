@@ -1,0 +1,25 @@
+// Rule: `else if` may be followed by `let`, and the tests are tried in order.
+// Spec: 4.2
+// expect output: found 1
+// expect output: guest 2
+// expect output: nobody
+
+fn find(id: Int, from: Int) -> Int? {
+    if id == from { id } else { none }
+}
+
+fn who(id: Int) -> String {
+    if let user = find(id, 1) {
+        `found {user}`
+    } else if let guest = find(id, 2) {
+        `guest {guest}`
+    } else {
+        "nobody"
+    }
+}
+
+fn main() {
+    for id in 1..=3 {
+        print(who(id))
+    }
+}

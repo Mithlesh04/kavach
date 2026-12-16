@@ -240,7 +240,7 @@ const now = counter.get()
 
 ```kavach
 const page = try fetch(url)
-cache.update(c => c.with(url, page))     // not: cache.update(c => c.with(url, try fetch(url)))
+cache.update(c => c.merge({[url]: page}))     // not: cache.update(c => c.merge({[url]: try fetch(url)}))
 ```
 - `update` gives the new value, read while the lock is still held; it may be left unused (3.7). `update_with` takes a function that gives a pair, the new value and a result, and gives the result: take something and know what you took, in one step ([decision 0095](../decisions/0095-shared-update-gives-a-result.md)):
 

@@ -33,8 +33,8 @@ fn main() ! Error uses Serial, Console {
 - `port.read(0)` gives empty `Bytes` at once, without waiting. A negative `max` counts as 0, as a negative count does in 14.2.
 
 ```kavach
-devices.open_serial("/dev/ttyUSB0", 0)    // Failed(path: "/dev/ttyUSB0", reason: "0 isn't a baud rate")
-devices.open_serial("/home/anna", 9_600)  // Failed(path: "/home/anna", reason: "not a serial port")
-board.read(0)                             // Bytes([]), at once
+try devices.open_serial("/dev/ttyUSB0", 0)    // fails: Failed(path: "/dev/ttyUSB0", reason: "0 isn't a baud rate")
+try devices.open_serial("/home/anna", 9_600)  // fails: Failed(path: "/home/anna", reason: "not a serial port")
+try board.read(0)                             // Bytes([]), at once
 ```
 - Ports come through the `serial2` crate ([decision 0068](../../decisions/0068-serial-ports-through-serial2.md)). USB, HID, cameras and the rest of item 6 of the to-do come after.
