@@ -375,10 +375,16 @@ impl Parser<'_> {
     /// than a comparison: the angle brackets must hold only type syntax and
     /// be followed by `(`.
     pub(crate) fn generic_call_follows(&self, callee: &Expr) -> bool {
-        use TokenKind::*;
-        if !matches!(callee.kind, ExprKind::Name(_) | ExprKind::Field { .. }) {
-            return false;
+        match callee.kind {
+            ExprKind::Name(_) => self.type_args_of_call(true),
+            ExprKind::Field { .. } => self.type_args_of_call(false),
+            _ => false,
         }
+    }
+
+    /// `generic_call_follows`, for a callee that is a name alone or not.
+    pub(crate) fn type_args_of_call(&self, named: bool) -> bool {
+        use TokenKind::*;
         let mut depth = 0i32;
         let start = self.position();
         for i in start..start + 64 {
@@ -416,7 +422,6 @@ impl Parser<'_> {
             }
             if depth <= 0 {
                 let then = |k: usize| self.token_at(i + k).clone();
-                let named = matches!(callee.kind, ExprKind::Name(_));
                 let function = named && (then(1), then(2), then(3)) == (Dot, Ident, LParen);
                 return depth == 0 && (then(1) == LParen || function);
             }

@@ -55,14 +55,18 @@ impl Parser<'_> {
         if_held(base, inner, dot, end)
     }
 
-    /// Whether the chain goes on after `base?.name`: a call, an index or
-    /// another `.`. A field alone stays a field read through `?.`.
+    /// Whether the chain goes on after `base?.name`: a call, with type
+    /// arguments or not, an index or another `.`. A field alone stays a field read through `?.`.
     pub(crate) fn optional_goes_on(&self) -> bool {
         !self.ends_held_chain()
-            && matches!(
-                self.kind(),
-                TokenKind::LParen | TokenKind::LBracket | TokenKind::Dot | TokenKind::QuestionDot
-            )
+            && match self.kind() {
+                TokenKind::LParen
+                | TokenKind::LBracket
+                | TokenKind::Dot
+                | TokenKind::QuestionDot => true,
+                TokenKind::Lt => self.type_args_of_call(false),
+                _ => false,
+            }
     }
 
     /// `.unwrap()` and `with` end a `?.` chain (spec 2.7).

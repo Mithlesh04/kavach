@@ -1,0 +1,15 @@
+// Rule: `?.` calls a method with its type arguments written, as `.` does.
+// Spec: 2.7, 2.9
+// expect output: [7, 7] 0
+
+type Reader {
+    text: String
+
+    fn many<T>(self, item: T, n: Int) -> [T] { [for _ in 0..n { item }] }
+}
+
+fn main() {
+    const reader: Reader? = Reader(text: "a")
+    const gone: Reader? = none
+    print(reader?.many<Int>(7, 2) ?? [], gone?.many<Int>(7, 2).len() ?? 0)
+}

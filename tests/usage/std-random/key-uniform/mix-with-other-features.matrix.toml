@@ -5,7 +5,6 @@ about = "key.uniform is used {with.how}; the key alone fixes each number, so it 
 spec = "14.15, 1.10, 1.11, 2.2, 2.4, 2.6, 2.7, 3.3, 4.1, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.5, 6.2, 9.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "with=optionals" = "a method with type arguments can't be called through `?.` (spec 2.7)" }
 uses = "std.random.key, std.random.Key.fold, if, match, for, continue, list.push, while, break, list.map, dict, record, union, fail, try, catch, operator.optional-chain, operator.default, lambda, shared.update, shared.get, spawn, task.wait"
 strength = "each"
 template = '''
