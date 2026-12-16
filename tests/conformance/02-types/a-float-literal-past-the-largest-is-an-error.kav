@@ -1,0 +1,9 @@
+// Rule: A float literal past its type's largest value is a compile error.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const wide = 1e309               // error: `1e309` doesn't fit `Float`
+    const narrow: Float32 = 1e39     // error: `1e39` doesn't fit `Float32`
+    print(wide, narrow)
+}

@@ -7,7 +7,7 @@
 //! full one. A position below 0 does whatever the list's length.
 
 use super::{Holds, Known};
-use crate::ty::{SizeKind, Ty};
+use crate::ty::{Prim, SizeKind, Ty};
 use kavach_ast::*;
 use num_bigint::{BigInt, Sign};
 
@@ -56,6 +56,9 @@ impl Known<'_, '_> {
         {
             return;
         }
+        if let ExprKind::FromEnd(k) = &index.kind {
+            return self.index_from_end(e, base, k);
+        }
         self.text_index(e, base, index);
         // `["a"]` given to a `Json` is one, which reads past its end.
         if !self.is_list(base) {
@@ -71,6 +74,30 @@ impl Known<'_, '_> {
         };
         if !inside(&i, len) {
             self.out_of_range(e, &i, Some(len), "1.8");
+        }
+    }
+
+    /// `xs[#k]`, the place `len - k`: `#0` is one past the last item of
+    /// any list, text or `Bytes` (spec 2.19).
+    fn index_from_end(&mut self, e: &Expr, base: &Expr, k: &Expr) {
+        let Some(k) = self.value(k) else { return };
+        let len = self.list_len(base).filter(|_| self.is_list(base));
+        if let Some(len) = len {
+            let i = BigInt::from(len) - k;
+            if !inside(&i, len) {
+                self.out_of_range(e, &i, Some(len), "1.8");
+            }
+            return;
+        }
+        let counted = matches!(
+            self.types.get(&(base.span.start, base.span.end)),
+            Some(Ty::List(_) | Ty::Prim(Prim::String | Prim::Bytes))
+        );
+        if counted && k <= BigInt::ZERO {
+            let why = format!(
+                "this always panics: index `#{k}` is out of range: `#1` is the last one (spec 2.19)"
+            );
+            self.errors.push((e.span, why));
         }
     }
 

@@ -137,6 +137,7 @@ impl Holds {
     }
 }
 
+mod builtin_requires;
 mod contracts;
 pub(crate) mod help;
 mod lets;

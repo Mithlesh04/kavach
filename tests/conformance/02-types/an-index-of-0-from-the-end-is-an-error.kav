@@ -1,0 +1,13 @@
+// Rule: `xs[#0]` is one past the last item of any list or text, and `xs[#k]` past the first of a known one, so each is a compile error.
+// Spec: 2.19, 7.7
+// expect compile error
+
+fn last(xs: [Int]) -> Int {
+    xs[#0]                    // error: index `#0` is out of range
+}
+
+fn main() {
+    const marks = [70, 80, 90]
+    print(marks[#3], last(marks))
+    print(marks[#4])          // error: index -1 is out of range
+}

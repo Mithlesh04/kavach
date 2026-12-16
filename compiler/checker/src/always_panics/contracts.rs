@@ -312,6 +312,10 @@ fn show(e: &Expr) -> String {
         ExprKind::Int(n) => n.to_string(),
         ExprKind::Float(text) => text.clone(),
         ExprKind::Unary(UnaryOp::Neg, x) => format!("-{}", show(x)),
+        ExprKind::Call { callee, args, .. } if converted(e).is_some() => {
+            format!("{}({})", show(callee), show(&args[0].value))
+        }
+        ExprKind::Binary(BinaryOp::Default, l, r) => format!("({} ?? {})", show(l), show(r)),
         ExprKind::Binary(op, l, r) => {
             let op = match op {
                 BinaryOp::Lt => "<",
@@ -342,6 +346,22 @@ fn conjuncts<'e>(e: &'e Expr, out: &mut Vec<&'e Expr>) {
     }
 }
 
+/// The whole literal in `T(0)`, which is that number in any type `T`.
+fn converted(e: &Expr) -> Option<&Expr> {
+    let ExprKind::Call { callee, args, .. } = &e.kind else {
+        return None;
+    };
+    match (&callee.kind, args.as_slice()) {
+        (ExprKind::Name(t), [a])
+            if t.name.starts_with(char::is_uppercase)
+                && matches!(a.value.kind, ExprKind::Int(_)) =>
+        {
+            Some(&a.value)
+        }
+        _ => None,
+    }
+}
+
 /// Whether comparison `e` holds for the known parameters, with the ones it
 /// read; `None` when it isn't a comparison of known numbers.
 fn holds(e: &Expr, known: &HashMap<&str, Number>) -> Option<(bool, Vec<String>)> {
@@ -350,13 +370,18 @@ fn holds(e: &Expr, known: &HashMap<&str, Number>) -> Option<(bool, Vec<String>)>
     };
     let mut names = Vec::new();
     let mut side = |x: &Expr| -> Option<Number> {
+        // `top_k ?? 1` with a number given is that number.
+        let x = match &x.kind {
+            ExprKind::Binary(BinaryOp::Default, given, _) => given,
+            _ => x,
+        };
         match &x.kind {
             ExprKind::Name(id) => {
                 let v = known.get(id.name.as_str())?.clone();
                 names.push(id.name.clone());
                 Some(v)
             }
-            _ => crate::constants::const_int(x)
+            _ => crate::constants::const_int(converted(x).unwrap_or(x))
                 .map(Number::Whole)
                 .or_else(|| float_literal(x).map(Number::Float)),
         }

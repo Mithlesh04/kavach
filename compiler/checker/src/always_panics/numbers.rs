@@ -86,6 +86,15 @@ fn round((m, s): &Exact, places: u32) -> Exact {
     (q, places)
 }
 
+/// `infinity` or `-infinity`, as it prints.
+fn infinite(e: &Expr) -> Option<&'static str> {
+    match &e.kind {
+        ExprKind::Infinity => Some("inf"),
+        ExprKind::Unary(UnaryOp::Neg, x) if matches!(x.kind, ExprKind::Infinity) => Some("-inf"),
+        _ => None,
+    }
+}
+
 /// Whether `d` fits `Decimal<digits: digits, places: places>`, rounded
 /// to its places as the run does.
 fn fits_places(d: &Exact, digits: u16, places: u16) -> bool {
@@ -203,12 +212,17 @@ impl Known<'_, '_> {
         }
         let shown = match &v.kind {
             ExprKind::Char(c) => c.to_string(),
+            // `Int(infinity)`: no whole number is.
+            _ if infinite(v).is_some() && (p.is_int() || p == Prim::BigInt || p.is_decimal()) => {
+                infinite(v).unwrap_or_default().to_string()
+            }
             _ => match self.exact(v) {
                 Some(x) => show(&x),
                 None => return,
             },
         };
         let fit = match (&v.kind, p) {
+            _ if infinite(v).is_some() => false,
             (ExprKind::Char(c), p) if p.is_int() => fits(&BigInt::from(u32::from(*c)), p),
             (_, Prim::Places(digits, places)) => match self.exact(v) {
                 Some(x) => fits_places(&x, digits, places),

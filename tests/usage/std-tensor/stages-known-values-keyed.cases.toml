@@ -5,7 +5,6 @@ about = "`{func}` given values known while compiling that break its `require`: a
 spec = "14.33, 14.15, 7.7, 1.8, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "sample-top-k" = "a call or index known to fail isn't refused (spec 7.7)" }
 template = '''
 use std.random
 use std.tensor

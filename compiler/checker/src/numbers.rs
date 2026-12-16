@@ -238,12 +238,11 @@ impl Checker<'_> {
 }
 
 impl Checker<'_> {
-    /// A float literal that became a `Float32` must fit one (2.1): a
-    /// `1e300` there would be `inf`. A literal that became a
+    /// A float literal must fit its type (2.1): `1e309`, or `1e300` as a
+    /// `Float32`, would be `inf`. A literal that became a
     /// `Decimal<digits: …, places: …>` must fit it as written. A whole
     /// literal is never a float: `2` where a `Float` goes is `2.0` (2.1).
     pub(crate) fn check_float32_literals(&mut self) {
-        let float32 = Ty::Prim(Prim::Float32);
         for (span, text) in std::mem::take(&mut self.float_texts) {
             let ty = self.literals.iter().find(|(s, _)| *s == span.start);
             let Some((_, ty)) = ty else { continue };
@@ -268,12 +267,15 @@ impl Checker<'_> {
                 continue;
             }
             let wide: f64 = text.replace('_', "").parse().unwrap_or(0.0);
-            if ty == float32 && wide.is_finite() && (wide as f32).is_infinite() {
-                self.error(
-                    span,
-                    Code::TypeMismatch, format!("`{text}` doesn't fit `Float32`, whose largest is about 3.4e38: it would be `inf` (spec 2.1)"),
-                );
-            }
+            let (name, largest) = match ty {
+                Ty::Prim(Prim::Float32) if (wide as f32).is_infinite() => ("Float32", "3.4e38"),
+                Ty::Prim(Prim::Float) if wide.is_infinite() => ("Float", "1.8e308"),
+                _ => continue,
+            };
+            self.error(
+                span,
+                Code::TypeMismatch, format!("`{text}` doesn't fit `{name}`, whose largest is about {largest}: it would be `inf` (spec 2.1)"),
+            );
         }
     }
 }

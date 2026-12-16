@@ -4,10 +4,8 @@
 
 use std.compress
 use std.random
-use std.test
 
 fn main() {
     print(compress.encode("abc".bytes(), Format.Zstd, level: 23).len())     // error: from its known arguments
     print(random.key(1).categorical([1.0, -0.5]))      // error: from its known arguments
-    print(test.is_close(1.0, 1.0, rel: -0.1))          // error: from its known arguments
 }

@@ -1,0 +1,21 @@
+// Rule: A `require` that reads `n ?? 1`, or compares with `T(0)`, is checked for a known argument as one that reads `n` is.
+// Spec: 7.7
+// expect compile error
+
+fn take(n: Int? = none) -> Int
+    require (n ?? 1) >= 1
+{
+    n ?? 1
+}
+
+fn step<T: Number>(by: T) -> T
+    require by != T(0)
+{
+    by
+}
+
+fn main() {
+    print(take(), take(3), step(2))
+    print(take(0))     // error: this call always breaks `require (n ?? 1) >= 1` of `take`: `n` is 0
+    print(step(0))     // error: this call always breaks `require by != T(0)` of `step`: `by` is 0
+}

@@ -145,3 +145,5 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 5.6 | [decimal-places-round-past-their-digits-panics.kav](decimal-places-round-past-their-digits-panics.kav) | `round` that carries a digit past a `Decimal<digits: d, places: p>`'s digits panics, as overflow does. | panic |
 | 2.1, 14.2 | [a-sum-of-decimal-places-keeps-the-type.kav](a-sum-of-decimal-places-keeps-the-type.kav) | A list's `sum` of `Decimal<digits: d, places: p>` values gives the same type, checked once at the end. | runs |
 | 2.1, 5.6 | [a-sum-past-decimal-places-digits-panics.kav](a-sum-past-decimal-places-digits-panics.kav) | A `sum` of `Decimal<digits: d, places: p>` values whose total has more digits than the type holds panics. | panic |
+| 2.1, 7.7 | [a-known-infinity-fits-no-whole-number.kav](a-known-infinity-fits-no-whole-number.kav) | `Int(infinity)` always panics, so it is a compile error. | compile error |
+| 2.1 | [a-float-literal-past-the-largest-is-an-error.kav](a-float-literal-past-the-largest-is-an-error.kav) | A float literal past its type's largest value is a compile error. | compile error |

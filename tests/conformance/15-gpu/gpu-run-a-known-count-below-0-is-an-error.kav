@@ -1,0 +1,15 @@
+// Rule: `gpu.run` with a known count below 0 always breaks its contract, so it is a compile error.
+// Spec: 15.7, 7.7
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2]
+    gpu.run(double_at, -1, xs)     // error: this call always breaks `require n >= 0
+    print(xs)
+}
