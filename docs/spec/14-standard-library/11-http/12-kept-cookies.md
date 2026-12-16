@@ -16,7 +16,7 @@ const orders = try web.get("https://shop.example/orders")      // with the cooki
 print((try jar.cookies("https://shop.example/")).keys())       // ["session"]
 ```
 
-Each answer's `set-cookie` headers are read, a redirect's too, and each request, a redirect's next one too, carries the cookies of where it goes. Copies of a jar share what it holds, as copies of a `Client` do, so several clients and sessions may use one; a new jar is empty, and a jar is kept nowhere but in the program's memory. A request that names a `cookie` header itself sends that one, and none from the jar.
+Each answer's `set-cookie` headers are read, a redirect's too, and each request, a redirect's next one too, carries the cookies of where it goes. Copies of a jar share what it holds, as copies of a `Client` do, so several clients and sessions may use one; a new jar is empty, and a jar is kept nowhere but in the program's memory. A request that names a `cookie` header itself sends that one, and none from the jar. A printed jar shows each cookie's value as `<secret>`, as a `Header` does (14.11.11).
 
 **Where a cookie goes.** A jar follows RFC 6265bis, the rules browsers follow, and never sends a cookie to another site:
 

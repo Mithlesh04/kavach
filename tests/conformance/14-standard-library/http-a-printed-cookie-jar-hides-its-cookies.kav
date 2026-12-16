@@ -1,0 +1,19 @@
+// Rule: a printed `CookieJar` shows the value of each cookie it keeps as `<secret>`; `jar.cookies(url)` gives them, as its caller asked for them.
+// Spec: 14.11.12, 14.11.11
+// expect output: shows the value: false, shows <secret>: true
+// expect output: {"session": "k-1"}
+
+use std.http
+
+fn main() ! Error {
+    const set = http.set_cookie(Cookie(name: "session", value: "k-1")) catch e => fail e
+    const handler = (_: Request) => Response(status: 200, headers: [set], body: Bytes([]))
+    try http.test_server(handler, s => {
+        const jar = http.cookie_jar()
+        const web = http.new_client(jar: jar)
+        const _r = try web.get(s.url)
+        const shown = `{jar}`
+        print(`shows the value: {shown.contains("k-1")}, shows <secret>: {shown.contains("<secret>")}`)
+        print(try jar.cookies(s.url))
+    })
+}

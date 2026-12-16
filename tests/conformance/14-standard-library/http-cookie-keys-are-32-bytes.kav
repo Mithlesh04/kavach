@@ -2,9 +2,10 @@
 // Spec: 14.11.8
 // expect panic: contract failed: require key.bytes().len() >= 32
 
+use std.crypto
 use std.http
 
 fn main() {
-    const key = "secret".repeat(2)
+    const key = crypto.token()[:12]
     print(http.sign_cookie(Cookie(name: "session", value: "anna"), key).name)
 }

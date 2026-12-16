@@ -5,6 +5,7 @@
 // expect output: the value of cookie user holds a character a cookie can't hold
 // expect output: sent: user
 
+use std.crypto
 use std.http
 
 fn header(value: String, secret key: String) -> String {
@@ -17,7 +18,7 @@ fn header(value: String, secret key: String) -> String {
 }
 
 fn main() {
-    const key = "0123456789abcdef".repeat(2)
+    const key = crypto.token()
     for value in [`anna\u{D}\nx-evil: 1`, "anna; Path=/admin", "anna liam", "anna"] {
         print(header(value, key))
     }

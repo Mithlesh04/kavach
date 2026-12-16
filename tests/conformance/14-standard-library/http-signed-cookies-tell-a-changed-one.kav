@@ -7,6 +7,7 @@
 // expect output: not signed: none
 // expect output: not sent: none
 
+use std.crypto
 use std.http
 
 fn back(name: String, value: String) -> Request {
@@ -14,7 +15,7 @@ fn back(name: String, value: String) -> Request {
 }
 
 fn main() ! Error {
-    const key = "a made-up key of thirty-two chars"
+    const key = crypto.token()
     const cookie = http.sign_cookie(Cookie(name: "session", value: "anna.7"), key)
     const _header = try http.set_cookie(cookie)
     print(`session = {http.signed_cookie(back("session", cookie.value), "session", key)}`)

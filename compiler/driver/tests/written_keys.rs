@@ -116,6 +116,33 @@ fn main() ! Error uses Net {
     );
 }
 
+/// The keys that sign `std.http`'s cookies (spec 14.11.8) are keys too,
+/// and a `test` block may make up its own.
+#[test]
+fn a_cookies_key_is_one() {
+    let main = "use std.http
+
+fn who(r: Request, secret key: String) -> String? {
+    http.signed_cookie(r, \"user\", key)
+}
+
+fn main() {
+    const made_up = \"k\".repeat(32)
+    const c = http.sign_cookie(Cookie(name: \"user\", value: \"anna\"), made_up)
+    const r = Request(method: \"GET\", path: \"/\", headers: [], body: Bytes([]))
+    print(c.name, http.signed_cookie(r, \"user\", key: made_up), who(r, made_up))
+}
+
+test \"a cookie's own key\" {
+    assert http.sign_cookie(Cookie(name: \"user\", value: \"anna\"), \"k\".repeat(32)).name == \"user\"
+}
+";
+    assert_eq!(
+        warned(&[("src/main.kav", "main", main)]),
+        ["made_up: this key is written"; 2]
+    );
+}
+
 /// A constant of another module is followed, and a module's test file
 /// may make up its keys.
 #[test]
