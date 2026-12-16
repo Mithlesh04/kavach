@@ -16,11 +16,13 @@ const STATS: &str = "std.collections.stats";
 
 /// Kavach's name for a job on a list that other tools name differently:
 /// pandas' `value_counts` is `count_by`. For "has no method".
-pub(crate) fn table_name(recv: &Ty, name: &str) -> Option<&'static str> {
-    if !matches!(recv, Ty::List(_)) {
+pub(crate) fn table_name(recv: &Ty, table: bool, name: &str) -> Option<&'static str> {
+    if !table && !matches!(recv, Ty::List(_)) {
         return None;
     }
     Some(match name {
+        // A list's own are `kavach_name`'s.
+        "length" | "size" if table => "len()",
         "sum_by" | "sumBy" => {
             "group_by(key).map_values(g => g.sum(f))` for a sum per key, or `sum(f)"
         }

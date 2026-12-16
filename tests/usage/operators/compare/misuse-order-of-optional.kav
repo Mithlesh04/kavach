@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: the message has another code than the table's (spec 13.6)
 // Uses: operator.default
 // Fix:
 //     print((stock ?? 0) < 5)
@@ -13,5 +12,5 @@
 
 fn main() {
     const stock: Int? = 3
-    print(stock < 5)        // error: type-mismatch
+    print(stock < 5)        // error: operators
 }

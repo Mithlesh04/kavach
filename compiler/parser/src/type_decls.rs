@@ -31,7 +31,7 @@ impl Parser<'_> {
             if self.at_word("distinct")
                 && matches!(
                     self.nth(1),
-                    TokenKind::Ident | TokenKind::LBracket | TokenKind::LBrace
+                    TokenKind::Ident | TokenKind::LBracket | TokenKind::LBrace | TokenKind::LParen
                 )
             {
                 let span = self.span();

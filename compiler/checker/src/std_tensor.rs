@@ -222,7 +222,7 @@ impl Checker<'_> {
         }
         Some(match name {
             "ndim" | "rank" => "dims()",
-            "size" => "len()",
+            "size" | "length" => "len()",
             "clip" => "clamp(lo, hi)",
             "astype" => "Tensor<U>(t)",
             "T" => "transpose()",

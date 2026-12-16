@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {
-    const value: {type} = {value}       // error: check
+    const value: {type} = {value}       // error: literal
     print(value)
 }
 '''
@@ -23,13 +23,3 @@ rows = [
   ["range-left-out-empty",       "Int<range: 0..0>",     "0",  "the range is empty, as its end is left out"],
   ["range-negative-backwards",   "Int<range: -1..-5>",   "-3", "the range is empty"],
 ]
-
-[known_bug]
-"Int-bits-negative" = "the message has another code than the table's (spec 13.6)"
-"Int-bits-past-the-widest" = "the message has another code than the table's (spec 13.6)"
-"UInt-bits-far-past" = "the message has another code than the table's (spec 13.6)"
-"UInt-bits-past-the-widest" = "the message has another code than the table's (spec 13.6)"
-"UInt-bits-zero" = "the message has another code than the table's (spec 13.6)"
-"range-backwards" = "the message has another code than the table's (spec 13.6)"
-"range-left-out-empty" = "the message has another code than the table's (spec 13.6)"
-"range-negative-backwards" = "the message has another code than the table's (spec 13.6)"

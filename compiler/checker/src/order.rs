@@ -37,7 +37,7 @@ impl Checker<'_> {
         if self.updating > 0 {
             self.error(
                 span,
-                Code::TypeMismatch, format!("{what} waits, and the function given to `update` can't wait: the `Shared` value stays locked until it returns. Get what the update needs first, then update (spec 6.2)"),
+                Code::WrongPlace, format!("{what} waits, and the function given to `update` can't wait: the `Shared` value stays locked until it returns. Get what the update needs first, then update (spec 6.2)"),
             );
         }
     }

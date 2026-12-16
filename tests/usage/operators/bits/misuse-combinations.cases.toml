@@ -5,7 +5,6 @@ about = "A bit operator on {says} is refused."
 spec = "1.8, 2.1, 2.7, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "range-type-in-a-condition" = "the message has another code than the table's (spec 13.6)" }
 uses = "optional, operator.default, lambda, string"
 template = '''
 fn main() {

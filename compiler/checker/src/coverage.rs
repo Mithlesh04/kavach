@@ -69,7 +69,7 @@ impl Checker<'_> {
         if matches!(self.inf.resolve(ty), Ty::Builtin("Error", _)) {
             self.error(
                 span,
-                Code::TypeMismatch,
+                Code::NotCovered,
                 "a `match` on an `Error` needs a `_ => …` arm: an `Error` can hold any error type",
             );
             return;

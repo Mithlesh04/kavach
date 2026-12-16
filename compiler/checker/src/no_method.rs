@@ -40,12 +40,19 @@ impl Checker<'_> {
                 .or_else(|| self.unwrapped_method(recv, base, &name.name, args));
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
-                .or(crate::table_methods::table_name(recv, &name.name));
+                .or(crate::table_methods::table_name(
+                    recv,
+                    self.table_row(recv).is_some(),
+                    &name.name,
+                ));
             // Another language's name for a job Kavach has (spec 13.6).
             let code = if kavach.is_some() {
                 Code::NotKavach
             } else if unordered {
                 Code::Operators // an order its items don't have (13.6)
+            } else if matches!(recv, Ty::Optional(_)) && hint.is_some() {
+                // `names.last().upper()`: the value in it has the method.
+                Code::TypeMismatch
             } else {
                 Code::NoMethod
             };

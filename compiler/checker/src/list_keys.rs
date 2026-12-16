@@ -162,7 +162,7 @@ impl Checker<'_> {
         }
         self.error(
             index.span,
-            Code::Check,
+            Code::TypeMismatch,
             format!(
                 "this key is {}, but `{ty}` is indexed with {takes} (spec 2.16)",
                 crate::op_impls::a_shown(&shown)
@@ -246,7 +246,7 @@ impl Checker<'_> {
             let takes = self.shown_impls(&chosen, subst);
             self.error(
                 value.span(),
-                Code::Check,
+                Code::TypeMismatch,
                 format!(
                     "this value is {}, but `{ty}` is set with {takes} for this key (spec 2.16)",
                     crate::op_impls::a_shown(&shown)

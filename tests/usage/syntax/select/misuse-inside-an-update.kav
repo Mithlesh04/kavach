@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: the message has another code than the table's (spec 13.6)
 // Uses: shared, shared.update, shared.get, sender.put, receiver.take, lambda, std.time.Duration
 // Fix:
 //     fn main() {
@@ -26,7 +25,7 @@ fn main() {
     const (send, extra) = Channel<Int>(capacity: 1)
     send.put(5)
     total.update(n => n + select {
-        Taken.Item(k) = extra.take() => k,    // error: select
+        Taken.Item(k) = extra.take() => k,    // error: wrong-place
         after 0.ms => 0,
     })
     print(total.get())

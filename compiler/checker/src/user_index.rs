@@ -334,7 +334,7 @@ impl Checker<'_> {
             let (g, w) = (self.show(got), self.show(want));
             self.error(
                 index.span,
-                Code::Check,
+                Code::TypeMismatch,
                 format!(
                     "this key is {}, but the type is indexed with {} (spec 2.16)",
                     crate::op_impls::a_shown(&g),

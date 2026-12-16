@@ -5,7 +5,6 @@ about = "A checker that gives a {type} is refused at the tag: a constant can't b
 spec = "10.15, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "bytes" = "the message has another code than the table's (spec 13.6)", "decimal" = "the message has another code than the table's (spec 13.6)", "dict" = "the message has another code than the table's (spec 13.6)", "optional" = "the message has another code than the table's (spec 13.6)" }
 template = """
 literal value: {type} check read    // error: literal
 

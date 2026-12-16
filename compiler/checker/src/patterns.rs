@@ -240,7 +240,7 @@ impl Checker<'_> {
             let union = self.def_name(of).to_string();
             self.error(
                 p.span,
-                Code::Check,
+                Code::Variant,
                 format!(
                     "an `Error` can hold any error type: write `{union}.{}`",
                     last.name

@@ -312,7 +312,7 @@ impl Checker<'_> {
         };
         self.error(
             e.span,
-            Code::TypeMismatch, format!("`{op}` works on bits, and `{name}` is a range: convert it first, as `{first}`, or use an `Int<bits: n>` (spec 2.1)"),
+            Code::Operators, format!("`{op}` works on bits, and `{name}` is a range: convert it first, as `{first}`, or use an `Int<bits: n>` (spec 2.1)"),
         );
         true
     }
