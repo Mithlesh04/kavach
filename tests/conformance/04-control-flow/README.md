@@ -72,7 +72,7 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.9 | [on-cores-refuses-a-float-sum.kav](on-cores-refuses-a-float-sum.kav) | An `on cores` loop can't add floats into a shared `let`: the adding order would change the last bits. | compile error |
 | 4.9 | [on-cores-refuses-a-shared-change.kav](on-cores-refuses-a-shared-change.kav) | A round of an `on cores` loop may change only its own slot: pushing to a shared list, or setting a shared variable, is a compile error. | compile error |
 | 4.9 | [on-threads-rounds-may-print.kav](on-threads-rounds-may-print.kav) | An `on threads` loop's rounds may print and do other I/O, which `on cores` refuses; each round still writes only its own slot. | runs |
-| 4.9 | [on-threads-rounds-run-at-once.kav](on-threads-rounds-run-at-once.kav) | `on threads(n)` rounds run at the same time as tasks: a round that waits less finishes first, while slots and sums are applied in round order. | runs |
+| 4.9 | [on-threads-rounds-run-at-once.kav](on-threads-rounds-run-at-once.kav) | `on threads(n)` rounds run at the same time as tasks: a round can wait for a later one, while slots and sums are applied in round order. | runs |
 | 4.9 | [on-threads-runs-at-most-n-rounds.kav](on-threads-runs-at-most-n-rounds.kav) | At most `n` rounds run at once: with `threads(1)` each ends before the next begins. | runs |
 | 4.9 | [on-threads-leaving-early-runs-in-order.kav](on-threads-leaving-early-runs-in-order.kav) | A body that can leave early runs its rounds one after another. | runs |
 | 4.9 | [on-threads-leaves-unwritten-slots-alone.kav](on-threads-leaves-unwritten-slots-alone.kav) | A round that doesn't write its slot leaves it as it was, even past the list's end, as on one core. | runs |
