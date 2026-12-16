@@ -67,6 +67,8 @@ struct Inlinable {
     body: Block,
     size: usize,
     limit: usize,
+    /// Its name, for the calls a panic lists (`kavach_kir::inlined`).
+    name: String,
 }
 
 /// Inlines calls in `functions`. A function `gpu` marks (a `gpu fn`,
@@ -153,7 +155,7 @@ pub fn inline_calls(functions: &mut [Function], shapes: &[Shape], gpu: &[bool], 
             let ExprKind::Call(_, args) = std::mem::replace(&mut e.kind, ExprKind::None) else {
                 unreachable!("a call");
             };
-            e.kind = ExprKind::Block(copy_in(locals, &b.params, &b.locals, &b.body, args));
+            e.kind = ExprKind::Block(copy_in(locals, b, args, e.line));
         });
         if !cyclic[id] {
             bodies[id] = candidate(&functions[id], id as FuncId, shapes);
@@ -180,6 +182,7 @@ fn candidate(f: &Function, id: FuncId, shapes: &[Shape]) -> Option<Inlinable> {
         size: size(&body),
         body,
         limit,
+        name: f.name.clone(),
     })
 }
 
@@ -206,7 +209,14 @@ fn unroll(f: &mut Function, id: FuncId) {
         if !calls_itself || 2 * size(&f.body) > RECURSION_SIZE {
             return;
         }
-        let (params, callee_locals, body) = (f.params.clone(), f.locals.clone(), f.body.clone());
+        let own = Inlinable {
+            params: f.params.clone(),
+            locals: f.locals.clone(),
+            body: f.body.clone(),
+            size: 0,
+            limit: 0,
+            name: f.name.clone(),
+        };
         let locals = &mut f.locals;
         exprs_mut(&mut f.body, &mut |e| {
             let ExprKind::Call(callee, _) = &e.kind else {
@@ -218,7 +228,7 @@ fn unroll(f: &mut Function, id: FuncId) {
             let ExprKind::Call(_, args) = std::mem::replace(&mut e.kind, ExprKind::None) else {
                 unreachable!("a call");
             };
-            e.kind = ExprKind::Block(copy_in(locals, &params, &callee_locals, &body, args));
+            e.kind = ExprKind::Block(copy_in(locals, &own, args, e.line));
         });
     }
 }
@@ -283,22 +293,17 @@ fn size(block: &Block) -> usize {
     n
 }
 
-/// The body of a call to a function with these `params`, `locals` and
-/// `body`, with `args`, as a block in a caller whose locals are `into`.
-fn copy_in(
-    into: &mut Vec<Type>,
-    params: &[Local],
-    locals: &[Type],
-    body: &Block,
-    args: Vec<Expr>,
-) -> Block {
+/// The body of a call of `f` at `line`, with `args`, as a block in a
+/// caller whose locals are `into`.
+fn copy_in(into: &mut Vec<Type>, f: &Inlinable, args: Vec<Expr>, line: u32) -> Block {
     let base = into.len() as Local;
-    into.extend_from_slice(locals);
-    let mut copy = body.clone();
+    into.extend_from_slice(&f.locals);
+    let mut copy = f.body.clone();
+    kavach_kir::inlined::copied(&mut copy, &f.name, line);
     locals_mut(&mut copy, &mut |l| *l += base);
     let mut stmts = Vec::new();
     let late = set_later(&args);
-    for ((p, a), late) in params.iter().zip(args).zip(late) {
+    for ((p, a), late) in f.params.iter().zip(args).zip(late) {
         let p = p + base;
         if !late && a.ty == into[p as usize] && constant(&a, &mut copy, p) {
             exprs_mut(&mut copy, &mut |e| {

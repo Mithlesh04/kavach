@@ -48,11 +48,23 @@ pub fn register_eh_frame(eh_frame: Vec<u8>) {
 
 /// Registers a function table whose addresses are relative to `base`, for
 /// as long as the program runs (Windows; elsewhere it does nothing).
-/// `false` when the system refused it.
+/// `handled` is a handler's distance from `base`, and the addresses in the
+/// unwind codes where it goes first. `false` when the system refused it.
 #[allow(unsafe_code)]
-pub fn add_function_table(table: Vec<RuntimeFunction>, base: u64) -> bool {
+pub fn add_function_table(
+    table: Vec<RuntimeFunction>,
+    base: u64,
+    handled: Option<(u32, Vec<u64>)>,
+) -> bool {
     #[cfg(windows)]
     {
+        let (handler, places) = handled.unwrap_or_default();
+        for at in places {
+            // SAFETY: four bytes of the codes' data object, which the JIT
+            // placed as data to write, aligned to four; nothing reads them
+            // before the table is added below.
+            unsafe { (at as *mut u32).write(handler) };
+        }
         let table: &'static [RuntimeFunction] = table.leak();
         let count = u32::try_from(table.len()).unwrap_or(0);
         // SAFETY: `table` lists functions of code that lives as long as the
@@ -62,7 +74,7 @@ pub fn add_function_table(table: Vec<RuntimeFunction>, base: u64) -> bool {
     }
     #[cfg(not(windows))]
     {
-        let _ = (table, base);
+        let _ = (table, base, handled);
         true
     }
 }

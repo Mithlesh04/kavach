@@ -23,15 +23,24 @@ impl FnGen<'_, '_> {
 
     /// Calls something that can fail, keeping its value and error.
     pub(crate) fn let_result(&mut self, value: Local, error: Local, call: &Expr) {
+        let outer = self.at_call(call.line);
+        self.let_result_here(value, error, call);
+        self.at_call(outer);
+    }
+
+    fn let_result_here(&mut self, value: Local, error: Local, call: &Expr) {
         let (v, err) = match &call.kind {
             ExprKind::Call(f, args) if self.fails[*f as usize] => {
+                let on_way = self.on_way.len();
                 let Some((values, made)) = self.call_args(*f, args) else {
                     return;
                 };
                 self.check_stack(call.line);
+                // The call takes its arguments, not a closure made for it.
+                self.on_way.truncate(on_way + usize::from(made.is_some()));
                 let results = self.call_program(*f, &values);
                 if let Some(c) = made {
-                    self.release(c);
+                    self.release_held(c);
                 }
                 let err = *results.last().expect("an error result");
                 (
@@ -64,7 +73,7 @@ impl FnGen<'_, '_> {
             }
             ExprKind::Rt(op, args) if op.can_fail() => {
                 let a = self.slot_of(&args[0]);
-                let v = self.rt_call(*op, a, &args[1..], call.ty, call.line);
+                let v = self.rt_call(*op, (a, args[0].ty), &args[1..], call.ty, call.line);
                 let err = self.call_rt("kv_take_error", &[])[0];
                 ((call.ty != kavach_kir::Type::Unit).then_some(v), err)
             }
@@ -82,6 +91,13 @@ impl FnGen<'_, '_> {
     /// into the change, so an unshared value is changed in place instead
     /// of copied.
     pub(crate) fn assign(&mut self, local: Local, value: &Expr) {
+        let outer = self.at_line(value.line);
+        self.assign_here(local, value);
+        self.changing = None;
+        self.at_line(outer);
+    }
+
+    fn assign_here(&mut self, local: Local, value: &Expr) {
         let var = self.vars[local as usize];
         match &value.kind {
             ExprKind::Rt(RtOp::ListPush, args)
@@ -90,8 +106,10 @@ impl FnGen<'_, '_> {
                 // A record built right here goes into the list field by field.
                 let item = self.flat_item(&args[1]);
                 let current = self.use_var(var);
+                self.changing = Some(local);
                 let changed = self.flat_push(current, item, value.ty, value.line);
-                self.def_var(var, changed);
+                self.changing = None;
+                self.put(local, changed);
             }
             // An item of a list of text pushed or set as its two words, with
             // no object made (Sakshi's S7).
@@ -106,6 +124,7 @@ impl FnGen<'_, '_> {
                     return;
                 };
                 let current = self.use_var(var);
+                self.changing = Some(local);
                 let changed = match index {
                     Some(i) => {
                         self.text_set_words(current, i, (low, high, item.ty), value.ty, value.line)
@@ -115,7 +134,8 @@ impl FnGen<'_, '_> {
                         self.text_push(current, words, value.ty, value.line)
                     }
                 };
-                self.def_var(var, changed);
+                self.changing = None;
+                self.put(local, changed);
             }
             ExprKind::Rt(op, args) if op.changes_receiver() && is_local(&args[0], local) => {
                 // The other operands first: they may read the local.
@@ -124,6 +144,7 @@ impl FnGen<'_, '_> {
                     slots.push(self.int(types::I64, 0));
                 }
                 let current = self.use_var(var);
+                self.changing = Some(local);
                 let list = self.is_list(value.ty);
                 let changed = match op {
                     RtOp::ListPush if self.text_list(value.ty) => {
@@ -149,18 +170,21 @@ impl FnGen<'_, '_> {
                     }
                     _ => self.rt_slots(*op, current, slots[0], slots[1], value.ty, value.line),
                 };
-                self.def_var(var, changed);
+                self.changing = None;
+                self.put(local, changed);
             }
             ExprKind::SetField(base, i, field) if is_local(base, local) => {
                 let slot = self.slot_of(field);
                 let current = self.use_var(var);
+                self.changing = Some(local);
                 let changed = if self.has_fixed_fields(base.ty) {
                     self.set_field(current, *i, slot, field.ty)
                 } else {
                     let index = self.int(types::I64, *i as i64);
                     self.call_rt("kv_set", &[current, index, slot])[0]
                 };
-                self.def_var(var, changed);
+                self.changing = None;
+                self.put(local, changed);
             }
             _ => {
                 if let Some(v) = self.expr(value) {

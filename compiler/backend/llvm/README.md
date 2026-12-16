@@ -16,6 +16,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/module.rs` | Declarations, text constants, the C `main` |
 | `src/func.rs` | One function: stack slots, blocks, runtime calls, the stack check, returns |
 | `src/debug.rs` | Line tables for profilers and debuggers (spec 10.5, decision 0213): lines marked while writing, then a subprogram per function and a location on every instruction, which LLVM writes as DWARF or CodeView |
+| `src/call_places.rs`, `src/call_places/lines.rs` | The table of the program's calls, for the list a panic prints (spec 5.6, decision 0293): read from the object file LLVM wrote, its code for the calls and its DWARF for their lines and the calls LLVM inlined, and linked beside it |
 | `src/unwind.rs` | A panic frees what its task held (decision 0160): calls become `invoke`s whose unwind edge releases the function's heap locals |
 | `src/assign.rs` | Assignment to a local, changed in place where it can be |
 | `src/expr.rs` | Expressions |

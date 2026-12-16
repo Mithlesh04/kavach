@@ -394,6 +394,9 @@ fn run(id: TaskId, closure: i64, task: i64, ahead: bool) {
         let thunk: extern "C-unwind" fn(i64) = unsafe { crate::shapes::closure_fn(closure) };
         // A panic stops only this task (spec 9.1, decision 0065): it
         // unwinds to here, and `.wait()` gets it as an error.
+        // Its list of calls ends here too (spec 5.6).
+        let here = 0u8;
+        crate::call_places::start_at(&here, false);
         // One that stopped at its time limit before a crash stays so
         // (spec 8.5).
         let journaled = crate::rt_std::JOURNALED.get();

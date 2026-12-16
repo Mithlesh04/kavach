@@ -80,21 +80,20 @@ pub(crate) struct FnGen<'a, 'b> {
     /// For each enclosing `Fallback`'s fast block: its slow block, where
     /// a failed check goes instead of panicking (`kavach_passes::fuse`).
     pub(crate) fallbacks: Vec<CBlock>,
+    /// Where the function keeps what it holds for a panic, when one
+    /// passing it lets go of that; the values on their way; and the local
+    /// an operation is changing in place (`cleanup.rs`).
+    pub(crate) homes: Option<crate::cleanup::Homes>,
+    pub(crate) on_way: Vec<Value>,
+    pub(crate) changing: Option<Local>,
+    /// The program line the instructions written now come from, for the
+    /// calls that led to a panic (spec 5.6).
+    pub(crate) line: u32,
+    /// The line the function starts on.
+    pub(crate) fn_line: u32,
 }
 
 impl FnGen<'_, '_> {
-    /// Calls a runtime or program function and returns its results.
-    pub(crate) fn call(&mut self, id: CFuncId, args: &[Value]) -> Vec<Value> {
-        let fref = self.module.declare_func_in_func(id, self.b.func);
-        let inst = self.b.ins().call(fref, args);
-        self.b.inst_results(inst).to_vec()
-    }
-
-    pub(crate) fn call_rt(&mut self, name: &str, args: &[Value]) -> Vec<Value> {
-        let id = self.rt.id(name);
-        self.call(id, args)
-    }
-
     pub(crate) fn int(&mut self, ty: types::Type, n: i64) -> Value {
         self.b.ins().iconst(ty, n)
     }
@@ -193,7 +192,7 @@ impl FnGen<'_, '_> {
             let old = self.use_var(var);
             self.release(old);
         }
-        self.def_var(var, v);
+        self.put(local, v);
     }
 
     pub(crate) fn block(&mut self, block: &Block) -> Option<Value> {
@@ -204,6 +203,13 @@ impl FnGen<'_, '_> {
     }
 
     pub(crate) fn stmt(&mut self, s: &Stmt) {
+        // A value on its way never outlives its statement (`cleanup.rs`).
+        let on_way = self.on_way.len();
+        self.statement(s);
+        self.on_way.truncate(on_way);
+    }
+
+    fn statement(&mut self, s: &Stmt) {
         match s {
             // A capture a closure's function borrows: read in place.
             Stmt::Let(local, e) if self.borrowed[*local as usize] && self.is_place(e) => {
@@ -276,12 +282,14 @@ impl FnGen<'_, '_> {
                 line,
             } => {
                 let c = self.expr(cond).expect("a condition");
+                let outer = self.at_line(*line);
                 let (ok, fail) = (self.b.create_block(), self.b.create_block());
                 self.b.ins().brif(c, ok, &[], fail, &[]);
                 self.b.switch_to_block(fail);
                 self.panic(message, *line);
                 self.b.ins().jump(ok, &[]);
                 self.b.switch_to_block(ok);
+                self.at_line(outer);
             }
         }
     }
@@ -340,7 +348,18 @@ impl FnGen<'_, '_> {
         }
     }
 
+    /// `e`'s value, its instructions marked with its line.
     pub(crate) fn expr(&mut self, e: &Expr) -> Option<Value> {
+        let outer = match e.line == 0 && e.is_call() {
+            true => self.at_call(0),
+            false => self.at_line(e.line),
+        };
+        let v = self.expr_here(e);
+        self.at_call(outer);
+        v
+    }
+
+    fn expr_here(&mut self, e: &Expr) -> Option<Value> {
         let ty = cl_type(e.ty);
         match &e.kind {
             // Cranelift checks every index.
@@ -389,11 +408,14 @@ impl FnGen<'_, '_> {
                 Some(self.short_circuit(matches!(e.kind, ExprKind::And(..)), l, r))
             }
             ExprKind::Call(f, args) => {
+                let on_way = self.on_way.len();
                 let (values, made) = self.call_args(*f, args)?;
                 self.check_stack(e.line);
+                // The call takes its arguments, not a closure made for it.
+                self.on_way.truncate(on_way + usize::from(made.is_some()));
                 let results = self.call_fn(*f, args, &values);
                 if let Some(c) = made {
-                    self.release(c);
+                    self.release_held(c);
                 }
                 ty.and(results.first().copied())
             }

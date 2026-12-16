@@ -281,13 +281,8 @@ fn a_call_back_in_gives_the_outer_call_its_stack_limit_back() {
             said.contains("panic: stack overflow: calls are nested too deeply"),
             "{backend}: {out}{said}"
         );
-        // Through LLVM, `outer` can fail: its panic is its error -1
-        // (decision 0221). Cranelift's code can't unwind: it ends.
-        if backend == "llvm" {
-            assert!(out.contains("failed -1"), "{backend}: {out}{said}");
-            assert_eq!(ran.status.code(), Some(0), "{backend}: {out}{said}");
-        } else {
-            assert_eq!(ran.status.code(), Some(101), "{backend}: {out}{said}");
-        }
+        // `outer` can fail: its panic is its error -1 (decision 0221).
+        assert!(out.contains("failed -1"), "{backend}: {out}{said}");
+        assert_eq!(ran.status.code(), Some(0), "{backend}: {out}{said}");
     }
 }

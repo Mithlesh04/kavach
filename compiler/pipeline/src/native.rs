@@ -18,6 +18,10 @@ use std::path::Path;
 /// doesn't support yet.
 pub fn lower(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported> {
     let mut program = kavach_lower::lower_with(c, exports)?;
+    // A library's panic shows its own place only (spec 5.6).
+    if !exports.is_empty() {
+        program.forget_inlined();
+    }
     kavach_backend_wgsl::attach(&mut program);
     Ok(program)
 }
@@ -95,9 +99,11 @@ pub fn give_shaders(c: &Compiled, every_fn: bool) {
     } else {
         kavach_lower::lower(c)
     };
-    let Ok(program) = lowered else {
+    let Ok(mut program) = lowered else {
         return;
     };
+    // The interpreter knows no inlined lines.
+    program.forget_inlined();
     let mut shaders = std::collections::HashMap::new();
     for (key, text) in kavach_backend_wgsl::pipeline_sources(&program) {
         let defs: Vec<usize> = key.split(' ').filter_map(|d| d.parse().ok()).collect();

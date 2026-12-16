@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choices, 2026-12-10)
 - **Date:** 2026-12-10
+- **Note (2026-12-16):** point 2 holds for a library built with Cranelift too, as its code now unwinds and frees (0160's note).
 - **Builds on:** [decision 0026](0026-a-library-for-other-languages.md) (`kavach build --lib`), [decision 0035](0035-library-calls-overlap.md) (calls from many threads), [decision 0065](0065-a-panic-stops-only-its-task.md) and [decision 0160](0160-a-panic-frees-what-its-task-held.md) (a panic stops only its task); spec [10.7](../spec/10-modules-and-packages/07-interop.md), [10.10](../spec/10-modules-and-packages/10-a-library-for-other-languages.md)
 
 ## Context

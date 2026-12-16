@@ -9,7 +9,7 @@ use crate::abi::cl_type;
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::IntCC;
 use cranelift_codegen::ir::{InstBuilder, MemFlags, Value, types};
-use kavach_kir::{BinOp, Expr, ExprKind, RtOp, Shape, Type};
+use kavach_kir::{Expr, ExprKind, RtOp, Shape, Type};
 use kavach_runtime_native::heap::{LEN, PTR};
 
 impl FnGen<'_, '_> {
@@ -189,7 +189,7 @@ impl FnGen<'_, '_> {
                     let addr = self.text_addr(view.0, index);
                     let item = self.text_box(addr, e.ty);
                     if owned {
-                        self.release(obj);
+                        self.release_held(obj);
                     }
                     return Some(item);
                 }
@@ -201,7 +201,7 @@ impl FnGen<'_, '_> {
                     let item_view = self.item_view(obj, view.0, index, x.ty);
                     let item = self.flat_box(item_view, e.ty, width);
                     if owned {
-                        self.release(obj);
+                        self.release_held(obj);
                     }
                     return Some(item);
                 }
@@ -233,7 +233,7 @@ impl FnGen<'_, '_> {
                 let (key, fallback) = (self.slot_of(&args[1]), self.slot_of(&args[2]));
                 let slot = self.call_rt("kv_map_get_int", &[map, key, fallback])[0];
                 if owned {
-                    self.release(map);
+                    self.release_held(map);
                 }
                 self.unpack(slot, e.ty)
             }
@@ -257,7 +257,7 @@ impl FnGen<'_, '_> {
                 let (text, owned) = self.borrow(&args[0], true)?;
                 let n = self.call_rt("kv_str_len", &[text])[0];
                 if owned {
-                    self.release(text);
+                    self.release_held(text);
                 }
                 n
             }
@@ -307,8 +307,8 @@ impl FnGen<'_, '_> {
             ExprKind::Rt(op, args) => {
                 // An op without operands gets 0 for its first.
                 let a = match args.first() {
-                    Some(x) => self.slot_of(x),
-                    None => self.int(types::I64, 0),
+                    Some(x) => (self.slot_of(x), x.ty),
+                    None => (self.int(types::I64, 0), Type::I64),
                 };
                 let rest = args.get(1..).unwrap_or(&[]);
                 let v = self.rt_call(*op, a, rest, e.ty, e.line);
@@ -370,12 +370,25 @@ impl FnGen<'_, '_> {
     pub(crate) fn rt_call(
         &mut self,
         op: RtOp,
-        a: Value,
+        (a, a_ty): (Value, Type),
         rest: &[Expr],
         ty: Type,
         line: u32,
     ) -> Value {
-        let mut slots = rest.iter().map(|x| self.slot_of(x)).collect::<Vec<_>>();
+        // Each heap operand is on its way until the runtime takes them all.
+        let on_way = self.on_way.len();
+        if a_ty.is_ref() {
+            self.hold(a);
+        }
+        let mut slots = Vec::new();
+        for x in rest {
+            let slot = self.slot_of(x);
+            if x.ty.is_ref() {
+                self.hold(slot);
+            }
+            slots.push(slot);
+        }
+        self.on_way.truncate(on_way);
         while slots.len() < 2 {
             slots.push(self.int(types::I64, 0));
         }
@@ -397,10 +410,13 @@ impl FnGen<'_, '_> {
         ty: Type,
         line: u32,
     ) -> Value {
-        let entry = op.entry();
-        let (op, code) = (self.int(types::I64, op.code()), self.code(ty));
+        let (number, code) = (self.int(types::I64, op.code()), self.code(ty));
         let line = self.i32(line as i64);
-        let slot = self.call_rt(entry, &[op, a, b, c, code, line])[0];
+        let args = [number, a, b, c, code, line];
+        let slot = match op.never_panics() {
+            true => self.call_rt_quietly(op.entry(), &args),
+            false => self.call_rt(op.entry(), &args),
+        }[0];
         self.unpack(slot, ty)
     }
 
@@ -438,52 +454,5 @@ pub(crate) fn plain(e: &Expr) -> bool {
         ExprKind::Binary(_, a, b) => plain(a) && plain(b),
         ExprKind::Unary(_, a) | ExprKind::Convert(a, _) => plain(a),
         _ => false,
-    }
-}
-
-impl FnGen<'_, '_> {
-    /// Operators on heap values: `==`, `!=`, text `+`, ordering of text
-    /// and decimals, and decimal arithmetic.
-    pub(crate) fn ref_binary(
-        &mut self,
-        op: BinOp,
-        ty: Type,
-        a: Value,
-        b: Value,
-        line: u32,
-    ) -> Value {
-        let arith = [BinOp::Add, BinOp::Sub, BinOp::Mul, BinOp::Div, BinOp::Rem];
-        // `BigInt` goes through the same calls; the runtime tells them apart.
-        let is_decimal = matches!(ty, Type::Ref(id) if matches!(self.shapes[id as usize], Shape::Decimal | Shape::BigInt));
-        if let (true, Some(i)) = (is_decimal, arith.iter().position(|o| *o == op)) {
-            let (op, code, line) = (
-                self.int(types::I64, i as i64),
-                self.code(ty),
-                self.i32(line as i64),
-            );
-            return self.call_rt("kv_dec_arith", &[op, a, b, code, line])[0];
-        }
-        match op {
-            BinOp::Eq | BinOp::Ne => {
-                let code = self.code(ty);
-                let same = self.call_rt("kv_eq", &[a, b, code])[0];
-                if op == BinOp::Eq {
-                    same
-                } else {
-                    self.b.ins().bxor_imm(same, 1)
-                }
-            }
-            BinOp::Add => self.call_rt("kv_concat", &[a, b])[0],
-            _ => {
-                let order = self.call_rt("kv_cmp", &[a, b])[0];
-                let cc = match op {
-                    BinOp::Lt => IntCC::SignedLessThan,
-                    BinOp::Le => IntCC::SignedLessThanOrEqual,
-                    BinOp::Gt => IntCC::SignedGreaterThan,
-                    _ => IntCC::SignedGreaterThanOrEqual,
-                };
-                self.b.ins().icmp_imm(cc, order, 0)
-            }
-        }
     }
 }

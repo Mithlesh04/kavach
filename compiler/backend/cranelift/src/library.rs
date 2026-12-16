@@ -8,7 +8,8 @@
 //! text into Kavach text, calls it, turns a text result into C text, and
 //! writes out what it printed (`kv_lib_leave`). A function that can fail
 //! returns its error's number instead, its value through one more
-//! parameter (`kv_lib_error`). Records C passes by value come and go as
+//! parameter (`kv_lib_error`), and a panic in it is an error too
+//! (`library_guard.rs`). Records C passes by value come and go as
 //! the export's descriptor says (`c_abi::export_descriptor`, decision
 //! 0228). With `free` and `last_error`, the object is linked into a
 //! shared library.
@@ -17,7 +18,7 @@ use crate::abi::signature;
 use crate::blobs::place_text;
 use crate::{compile, new_isa};
 use cranelift_codegen::ir::{
-    AbiParam, ArgumentPurpose, InstBuilder, MemFlags, StackSlotData, StackSlotKind, types,
+    AbiParam, ArgumentPurpose, InstBuilder, MemFlags, StackSlotData, StackSlotKind, Value, types,
 };
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataId, Linkage, Module, default_libcall_names};
@@ -39,21 +40,27 @@ pub fn build_library(
 ) -> Result<(), String> {
     // A shared library on Linux and macOS is position-independent.
     let isa = new_isa(!cfg!(windows), false)?;
-    let builder = ObjectBuilder::new(isa, "kavach_library", default_libcall_names())
+    let builder = ObjectBuilder::new(isa.clone(), "kavach_library", default_libcall_names())
         .map_err(|e| e.to_string())?;
     let mut module = ObjectModule::new(builder);
     // A library runs no `main`, which starts the workers (spec 9.8).
-    compile(&mut module, program, false, None, false)?;
+    let mut unwinds = crate::unwind::Unwinds::default();
+    compile(&mut module, program, false, Some(&mut unwinds), false)?;
     let path = place_text(&mut module, &program.path);
     let shapes_text = encode_shapes(&program.shapes);
     let shapes = place_text(&mut module, &shapes_text);
     let texts = [(path, program.path.len()), (shapes, shapes_text.len())];
     for (id, name, shape) in &program.exports {
+        if program.functions[*id as usize].fails {
+            crate::library_guard::body(&mut module, program, *id as usize, name, &mut unwinds)?;
+        }
         export(&mut module, program, (*id as usize, name, shape), texts)?;
     }
     pass_on(&mut module, free_name, "kv_lib_free", (1, false))?;
     pass_on(&mut module, last_error_name, "kv_lib_last_error", (0, true))?;
-    let bytes = module.finish().emit().map_err(|e| e.to_string())?;
+    let mut product = module.finish();
+    crate::unwind::write(&mut product, &*isa, unwinds)?;
+    let bytes = product.emit().map_err(|e| e.to_string())?;
 
     let dir = link::build_folder("kavach-lib");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -153,21 +160,18 @@ fn export(
     }
     let enter = module.declare_func_in_func(enter, b.func);
     b.ins().call(enter, &setup);
-    let is_text = |t: Type| matches!(t, Type::Ref(id) if program.shapes.get(id as usize) == Some(&Shape::Str));
-    // C text in: a new Kavach text each, which the function owns.
-    for (arg, t) in args.iter_mut().zip(&params) {
-        if is_text(*t) {
-            let text_in = runtime(module, "kv_lib_text_in", 2, true)?;
-            let text_in = module.declare_func_in_func(text_in, b.func);
-            let code = b.ins().iconst(types::I64, type_code(*t));
-            let call = b.ins().call(text_in, &[*arg, code]);
-            *arg = b.inst_results(call)[0];
-        }
-    }
-    let inner = module.declare_func_in_func(inner, b.func);
-    let call = b.ins().call(inner, &args);
-    let mut results = b.inst_results(call).to_vec();
     let leave = module.declare_func_in_func(leave, b.func);
+    let is_text = |t: Type| is_text(program, t);
+    let mut results = match f.fails {
+        // Through its body, so a panic in it comes back as an error.
+        true => crate::library_guard::call(module, &mut b, program, (i, name), &args, leave)?,
+        false => {
+            text_in(module, program, &mut b, &params, &mut args)?;
+            let inner = module.declare_func_in_func(inner, b.func);
+            let call = b.ins().call(inner, &args);
+            b.inst_results(call).to_vec()
+        }
+    };
     let error = if f.fails { results.pop() } else { None };
     if let Some(error) = error {
         // Failed: the error's number, from the runtime, which keeps its
@@ -228,6 +232,32 @@ fn export(
         .map_err(|e| format!("{name}: {e:?}"))
 }
 
+/// Whether `t` is text.
+fn is_text(program: &Program, t: Type) -> bool {
+    matches!(t, Type::Ref(id) if program.shapes.get(id as usize) == Some(&Shape::Str))
+}
+
+/// C text in: a new Kavach text in place of each C text among `args`,
+/// which the function they are for owns.
+pub(crate) fn text_in(
+    module: &mut ObjectModule,
+    program: &Program,
+    b: &mut FunctionBuilder,
+    params: &[Type],
+    args: &mut [Value],
+) -> Result<(), String> {
+    for (arg, t) in args.iter_mut().zip(params) {
+        if is_text(program, *t) {
+            let text_in = runtime(module, "kv_lib_text_in", 2, true)?;
+            let text_in = module.declare_func_in_func(text_in, b.func);
+            let code = b.ins().iconst(types::I64, type_code(*t));
+            let call = b.ins().call(text_in, &[*arg, code]);
+            *arg = b.inst_results(call)[0];
+        }
+    }
+    Ok(())
+}
+
 /// The parts of the record result an export gives back (none when it
 /// gives its function's own value), and one word per parameter of the
 /// function, from its descriptor (`c_abi::export_descriptor`).
@@ -275,7 +305,7 @@ fn c_side(
 
 /// The runtime function `name` with `params` 64-bit parameters, giving a
 /// 64-bit result or nothing.
-fn runtime(
+pub(crate) fn runtime(
     module: &mut ObjectModule,
     name: &str,
     params: usize,

@@ -53,6 +53,7 @@ fn program(main: Vec<Stmt>) -> Program {
         approvals: false,
         cores: false,
         blobs: vec![],
+        inlined: Vec::new(),
     }
 }
 

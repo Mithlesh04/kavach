@@ -194,8 +194,8 @@ pub(crate) fn let_go(t: &TaskObj, value_ty: kavach_kir::Type) {
 pub(crate) static PANICKED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-/// Set by an LLVM build's `main`: its functions free their heap locals as
-/// a panic unwinds through them (decision 0160), so the leak check counts
+/// Set by a built program's `main`, and for the code `run --native` makes
+/// (`unwind_cleanup.rs`): its functions free their heap locals as a panic unwinds through them (decision 0160), so the leak check counts
 /// what a panicking task left too.
 #[unsafe(no_mangle)]
 #[allow(non_upper_case_globals)]

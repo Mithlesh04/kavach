@@ -217,17 +217,12 @@ fn python_calls_a_library_through_its_bindings() {
     );
 }
 
-/// Through Cranelift, whose code can't unwind, a panic ends the process
-/// (decision 0221): the same calls but that one.
+/// Built with Cranelift: the same, the panic too (decision 0221).
 #[test]
 fn python_calls_a_library_built_with_cranelift() {
     let python = if cfg!(windows) { "python" } else { "python3" };
-    let start = PYTHON.find("try:\n    shop.pick").unwrap();
-    let end = PYTHON.find("items = ").unwrap();
-    let program = format!("{}{}", &PYTHON[..start], &PYTHON[end..]);
-    let said = SAID.replace("panic Panicked yes\n", "");
     let run = [python, "-I", "main.py"];
-    check_with("cranelift", "python", &[("main.py", &program)], &run, &said);
+    check_with("cranelift", "python", &[("main.py", PYTHON)], &run, SAID);
 }
 
 #[cfg(unix)]

@@ -13,12 +13,17 @@ use kavach_kir::{Expr, ExprKind};
 
 impl FnGen<'_, '_> {
     /// The value of `e`, borrowed when it is a place and `may_borrow` (no
-    /// new reference): the value and whether the caller owns it.
+    /// new reference): the value and whether the caller owns it. An owned
+    /// one is on its way (`cleanup.rs`) until `release_held`.
     pub(crate) fn borrow(&mut self, e: &Expr, may_borrow: bool) -> Option<(Value, bool)> {
         if may_borrow && self.is_place(e) {
             return Some((self.place(e), false));
         }
-        Some((self.expr(e)?, true))
+        let v = self.expr(e)?;
+        if e.ty.is_ref() {
+            self.hold(v);
+        }
+        Some((v, true))
     }
 
     /// Whether `e` is a local, or an item or field inside one, reached
@@ -125,7 +130,7 @@ impl FnGen<'_, '_> {
             crate::abi::cl_type(self.types[l as usize]) == Some(cranelift_codegen::ir::types::I64);
         if wide {
             let empty = self.int(cranelift_codegen::ir::types::I64, 0);
-            self.def_var(var, empty);
+            self.put(l, empty);
         }
         v
     }

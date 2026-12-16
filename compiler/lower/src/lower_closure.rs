@@ -241,10 +241,11 @@ impl<'a> Lowerer<'a> {
                 let env = self.new_local(env_ty);
                 let params: Vec<Local> = param_types.iter().map(|t| self.new_local(*t)).collect();
                 let args = params.iter().map(|p| self.local_expr(*p, line)).collect();
+                // No line: a panic lists the call of the value only (5.6).
                 let call = ir::Expr {
                     kind: K::Call(fid, args),
                     ty: ret,
-                    line,
+                    line: 0,
                 };
                 let mut body = ir::Block::default();
                 if let Some(own) = own {

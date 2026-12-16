@@ -41,7 +41,11 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     // `fn(closure)`, which borrows the closure.
     #[allow(unsafe_code)]
     let thunk: extern "C-unwind" fn(i64) = unsafe { crate::shapes::closure_fn(closure) };
+    // A panic lists the handler's calls and the send (spec 5.6).
+    let here = 0u8;
+    let began = crate::call_places::start_at(&here, true);
     let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| thunk(closure)));
+    crate::call_places::swap_start(began);
     release(closure);
     let given = EVENTS.with(|e| e.borrow_mut().pop()).flatten();
     match (ran, given) {

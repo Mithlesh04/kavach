@@ -101,7 +101,7 @@ A type that has no JSON form, such as a `Task`, makes the function not exported,
 
 ### A panic in a function that can fail
 
-A panic in a function that can fail (`!`) stops only that call, as a panic stops only its task (9.1): the function returns `<PACKAGE>_PANICKED` (-1, named in the header), what the call held is let go of, and `<package>_last_error()` gives `panicked: <message> at <file>:<line>`. The panic is printed as a task's is. In a function that can't fail, and in a library built with Cranelift, a panic still ends the process.
+A panic in a function that can fail (`!`) stops only that call, as a panic stops only its task (9.1): the function returns `<PACKAGE>_PANICKED` (-1, named in the header), what the call held is let go of, and `<package>_last_error()` gives `panicked: <message> at <file>:<line>`. The panic is printed as a task's is. In a function that can't fail, a panic still ends the process.
 
 ```c
 int64_t x;

@@ -243,6 +243,12 @@ impl FnEmit<'_> {
     /// `value, error = call`: something that can fail, run for its value
     /// and its error (0 when it succeeded).
     pub(crate) fn let_result(&mut self, value: Local, error: Local, call: &Expr) {
+        let outer = self.at_call(call.line);
+        self.let_result_here(value, error, call);
+        self.at_call(outer);
+    }
+
+    fn let_result_here(&mut self, value: Local, error: Local, call: &Expr) {
         let (v, err) = match &call.kind {
             ExprKind::Call(f, args) if self.m.fails[*f as usize] => {
                 let Some(result) = self.call(*f as usize, args, call.ty, call.line) else {

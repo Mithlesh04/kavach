@@ -146,7 +146,7 @@ const SECRET_LINE: i32 = kavach_kir::SECRET_LINE as i32;
 
 /// The file and the line in it of line `line` of the program.
 pub(crate) fn location(line: i32) -> (&'static str, i32) {
-    let line = line & !SECRET_LINE;
+    let line = crate::call_places::written(line);
     let files = FILES.get().map_or(&[][..], Vec::as_slice);
     match files.iter().rev().find(|f| f.0 <= line) {
         Some((first, path, _)) => (path, line - first + 1),
@@ -154,25 +154,30 @@ pub(crate) fn location(line: i32) -> (&'static str, i32) {
     }
 }
 
+/// Whether line `line` of the program is in the standard library's code.
+pub(crate) fn in_std(line: i32) -> bool {
+    let line = crate::call_places::written(line);
+    let files = FILES.get().map_or(&[][..], Vec::as_slice);
+    (files.iter().rev().find(|f| f.0 <= line)).is_some_and(|f| f.2)
+}
+
 /// Where a panic at line `line` shows: a line in the standard library's
 /// code shows as the program's call into it, when one runs, with the
-/// library's own line under it (spec 5.6): `  inside std/…:line`. Also
-/// whether the panic is about a secret, at either.
+/// library's own line under it (spec 5.6): `  inside std/…:line`.
+/// Under it come the calls that led there. Also whether the panic is
+/// about a secret, at either.
 fn panic_location(line: i32) -> (&'static str, i32, String, bool) {
-    let files = FILES.get().map_or(&[][..], Vec::as_slice);
-    let plain = line & !SECRET_LINE;
-    let in_std = (files.iter().rev().find(|f| f.0 <= plain)).is_some_and(|f| f.2);
-    match CALL_LINE.with(std::cell::Cell::get) {
+    let in_std = in_std(line);
+    let (at, inside, marks) = match CALL_LINE.with(std::cell::Cell::get) {
         call if in_std && call > 0 => {
-            let ((path, at), (lib, lib_line)) = (location(call), location(line));
-            let secret = (line | call) & SECRET_LINE != 0;
-            (path, at, format!("\n  inside {lib}:{lib_line}"), secret)
+            let (lib, lib_line) = location(line);
+            let inside = format!("\n  inside {lib}:{lib_line}");
+            (location(call), inside, line | call)
         }
-        _ => {
-            let (path, at) = location(line);
-            (path, at, String::new(), line & SECRET_LINE != 0)
-        }
-    }
+        _ => (location(line), String::new(), line),
+    };
+    let calls = crate::call_places::shown(at);
+    (at.0, at.1, inside + &calls, marks & SECRET_LINE != 0)
 }
 
 /// The type codes are the compiler's (`kavach_kir::TYPE_CODES`), so the

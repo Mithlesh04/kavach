@@ -24,15 +24,12 @@ impl FnGen<'_, '_> {
         self.b.switch_to_block(rare);
         self.b.set_cold_block(rare);
         let at = self.i32(line as i64);
-        self.call_rt("kv_bytes_bad_index", &[index, len, at]);
-        self.b
-            .ins()
-            .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        self.fail_rt("kv_bytes_bad_index", &[index, len, at]);
         self.b.switch_to_block(fast);
         let addr = self.b.ins().iadd(data, index);
         let byte = self.b.ins().load(types::I8, MemFlags::trusted(), addr, 0);
         if owned {
-            self.release(bytes);
+            self.release_held(bytes);
         }
         Some(byte)
     }

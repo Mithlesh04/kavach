@@ -205,7 +205,7 @@ impl FnGen<'_, '_> {
         self.b.ins().jump(done, &[]);
         self.b.switch_to_block(done);
         if let Some(list) = list {
-            self.release(list);
+            self.release_held(list);
         }
         Some((low, high))
     }

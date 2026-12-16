@@ -60,7 +60,7 @@ impl FnGen<'_, '_> {
                 let fallback = self.slot_of(&args[2]);
                 let slot = self.call_rt("kv_map_get_item_or", &[map, addr, zero, fallback])[0];
                 if list_owned {
-                    self.release(list);
+                    self.release_held(list);
                 }
                 slot
             }
@@ -69,13 +69,13 @@ impl FnGen<'_, '_> {
                 let fallback = self.slot_of(&args[2]);
                 let slot = self.call_rt("kv_map_get_str_or", &[map, key, fallback])[0];
                 if key_owned {
-                    self.release(key);
+                    self.release_held(key);
                 }
                 slot
             }
         };
         if owned {
-            self.release(map);
+            self.release_held(map);
         }
         Some(self.unpack(slot, e.ty))
     }

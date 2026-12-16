@@ -15,6 +15,7 @@ pub mod board;
 mod board_emit;
 mod branches;
 mod bytes;
+mod call_places;
 mod calls;
 mod check;
 mod columns;
@@ -76,7 +77,7 @@ pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(),
     // The line tables of the symbol file beside the program (spec 10.5).
     let ir = debug::attach(&ir, program);
     let dir = kavach_link::build_folder("kavach-llvm");
-    let built = compile(&bin, &dir, &ir, out, &c_libraries(program), exe, &mut clock);
+    let built = compile(&bin, &dir, &ir, (out, program), exe, &mut clock);
     let _ = std::fs::remove_dir_all(&dir);
     built.map_err(NotBuilt::Failed)
 }
@@ -162,8 +163,7 @@ fn compile(
     bin: &Path,
     dir: &Path,
     ir: &str,
-    out: &Path,
-    libs: &[String],
+    (out, program): (&Path, &Program),
     exe: kavach_link::Exe,
     clock: &mut kavach_times::Clock,
 ) -> Result<(), String> {
@@ -189,9 +189,25 @@ fn compile(
     run(llc.arg(&bc).arg("-o").arg(&object))?;
     // LLVM's code generation: writing the IR, `opt` and `llc`.
     clock.lap("codegen");
-    let linked = kavach_link::link(&object, out, libs, exe);
+    let places = with_call_places(&object, program)?;
+    let libs = c_libraries(program);
+    let linked = kavach_link::link(&[&object, &places], out, &libs, exe);
     clock.lap("link");
     linked
+}
+
+/// Writes the table of `program`'s calls beside its `object`, as an object
+/// file of its own (`call_places.rs`): its path.
+fn with_call_places(object: &Path, program: &Program) -> Result<PathBuf, String> {
+    let mut bytes = std::fs::read(object).map_err(|e| e.to_string())?;
+    let table = call_places::table_object(&bytes, program)?;
+    if cfg!(windows) {
+        call_places::hide_dwarf(&mut bytes);
+        std::fs::write(object, &bytes).map_err(|e| e.to_string())?;
+    }
+    let places = object.with_file_name("calls.o");
+    std::fs::write(&places, table).map_err(|e| e.to_string())?;
+    Ok(places)
 }
 
 pub(crate) fn run(cmd: &mut Command) -> Result<(), String> {

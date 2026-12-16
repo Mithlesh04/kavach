@@ -13,6 +13,11 @@ use kavach_kir::RtOp;
 use kavach_kir::ir::{Expr, ExprKind, FuncId, Function, Shape};
 use kavach_passes::pass_set::PassSet;
 
+/// The first line of the program that is the standard library's.
+pub(crate) fn std_from(c: &Compiled) -> u32 {
+    (c.files.iter().find(|f| c.in_std(f.start))).map_or(u32::MAX, |f| f.first_line as u32)
+}
+
 /// Runs the passes on `functions`. `roots` are what the program starts
 /// from: its entry first, then a library's exports. Gives the functions
 /// kept, and the roots' new numbers. Of the passes that only make the
@@ -54,8 +59,7 @@ pub(crate) fn finish(
     crate::lower_tasks::scope_blocks(&mut functions, error_ty);
     let bodies = crate::lower_tasks::join_tasks(&mut functions, error_ty);
     // A panic in the standard library points at the program's call (5.6).
-    let std_from =
-        (c.files.iter().find(|f| c.in_std(f.start))).map_or(u32::MAX, |f| f.first_line as u32);
+    let std_from = std_from(c);
     kavach_passes::caller_lines::mark_calls(&mut functions, std_from);
     // The NaN watch (spec 5.9), before inlining and the loop passes, and
     // never in a `gpu fn`, which the GPU runs as it is.

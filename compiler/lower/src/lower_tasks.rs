@@ -403,7 +403,8 @@ fn around(
         .zip(&param_types)
         .map(|(p, t)| local(*p, *t, line))
         .collect();
-    let call = at(K::Call(inner_id, args), f.ret, line);
+    // No line: a panic lists the calls written (5.6).
+    let call = at(K::Call(inner_id, args), f.ret, 0);
     let leave = at(
         K::Rt(exit, vec![local(mark, Type::I64, line)]),
         Type::Unit,

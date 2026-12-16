@@ -9,7 +9,7 @@ use crate::abi::cl_type;
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::{FloatCC, IntCC};
 use cranelift_codegen::ir::{InstBuilder, InstructionData, Opcode, Value, types};
-use kavach_kir::{BinOp, FastOp, Type, UnOp};
+use kavach_kir::{BinOp, FastOp, Shape, Type, UnOp};
 use kavach_runtime_native::rt::type_code;
 
 impl FnGen<'_, '_> {
@@ -358,6 +358,53 @@ impl FnGen<'_, '_> {
                 let from_code = self.i32(type_code(from));
                 let in_range = self.call_rt("kv_check_int", &[wide, from_code, to_code, line])[0];
                 narrow(self, in_range)
+            }
+        }
+    }
+}
+
+impl FnGen<'_, '_> {
+    /// Operators on heap values: `==`, `!=`, text `+`, ordering of text
+    /// and decimals, and decimal arithmetic.
+    pub(crate) fn ref_binary(
+        &mut self,
+        op: BinOp,
+        ty: Type,
+        a: Value,
+        b: Value,
+        line: u32,
+    ) -> Value {
+        let arith = [BinOp::Add, BinOp::Sub, BinOp::Mul, BinOp::Div, BinOp::Rem];
+        // `BigInt` goes through the same calls; the runtime tells them apart.
+        let is_decimal = matches!(ty, Type::Ref(id) if matches!(self.shapes[id as usize], Shape::Decimal | Shape::BigInt));
+        if let (true, Some(i)) = (is_decimal, arith.iter().position(|o| *o == op)) {
+            let (op, code, line) = (
+                self.int(types::I64, i as i64),
+                self.code(ty),
+                self.i32(line as i64),
+            );
+            return self.call_rt("kv_dec_arith", &[op, a, b, code, line])[0];
+        }
+        match op {
+            BinOp::Eq | BinOp::Ne => {
+                let code = self.code(ty);
+                let same = self.call_rt("kv_eq", &[a, b, code])[0];
+                if op == BinOp::Eq {
+                    same
+                } else {
+                    self.b.ins().bxor_imm(same, 1)
+                }
+            }
+            BinOp::Add => self.call_rt("kv_concat", &[a, b])[0],
+            _ => {
+                let order = self.call_rt("kv_cmp", &[a, b])[0];
+                let cc = match op {
+                    BinOp::Lt => IntCC::SignedLessThan,
+                    BinOp::Le => IntCC::SignedLessThanOrEqual,
+                    BinOp::Gt => IntCC::SignedGreaterThan,
+                    _ => IntCC::SignedGreaterThanOrEqual,
+                };
+                self.b.ins().icmp_imm(cc, order, 0)
             }
         }
     }

@@ -42,6 +42,8 @@ pub fn board_program(c: &Compiled) -> Result<Program, BoardError> {
 /// `program` as a board keeps it (values by value, no `--version`
 /// text), and the lines the `no_heap` profile refuses.
 fn for_a_board(program: &mut Program) -> Vec<(u32, String)> {
+    // A board's runtime shows a panic's own line only.
+    program.forget_inlined();
     let mut refused = kavach_kir::by_value::run(program);
     kavach_kir::no_heap::strip_start(program);
     refused.extend(kavach_kir::no_heap::check(program));

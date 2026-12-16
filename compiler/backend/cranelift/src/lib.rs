@@ -14,6 +14,7 @@ mod blobs;
 mod bytes;
 mod c_calls;
 mod calls;
+mod cleanup;
 mod codegen;
 mod columns;
 mod data;
@@ -24,6 +25,7 @@ mod hot;
 mod inline;
 mod jit_unwind;
 mod library;
+mod library_guard;
 mod locals;
 mod loops;
 mod maps;
@@ -102,8 +104,8 @@ fn run_here(program: &Program) -> Result<i32, String> {
         runtime::rt::set_limit_slot(runtime::kv_thread_limit_slot);
     }
     runtime::start(&program.path, program.shapes.as_slice());
-    let (module, entry) = jit(program, None)?;
-    note_functions(&module, program);
+    let (module, entry, calls) = jit(program, None)?;
+    note_functions(&module, program, calls);
     let entry = Entry::of(&module, entry, program);
     clock.lap("codegen");
     // `module` keeps the code while it runs.
@@ -111,12 +113,12 @@ fn run_here(program: &Program) -> Result<i32, String> {
 }
 
 /// `program` compiled into a JIT module of its own, its code placed and
-/// its unwind tables registered; and its entry function. With `hot`, its
+/// its unwind tables registered; its entry function; and its calls. With `hot`, its
 /// calls of program functions go through that table (`hot.rs`).
 pub(crate) fn jit(
     program: &Program,
     hot: Option<&'static [std::sync::atomic::AtomicUsize]>,
-) -> Result<(JITModule, cranelift_module::FuncId), String> {
+) -> Result<(JITModule, cranelift_module::FuncId, Calls), String> {
     let isa = new_isa(false, true)?;
     // Each C function of the system's C library must be found here: one
     // that isn't is an error, not a crash (spec 10.7).
@@ -156,6 +158,10 @@ pub(crate) fn jit(
         kavach_runtime_native::system_symbol(name).map(|at| at as *const u8)
     }));
     builder.symbol(
+        unwind::HANDLER,
+        runtime::unwind_cleanup::kv_unwind_frame as *const u8,
+    );
+    builder.symbol(
         "kv_stack_limit",
         std::ptr::addr_of!(runtime::rt::kv_stack_limit) as *const u8,
     );
@@ -186,12 +192,24 @@ pub(crate) fn jit(
     )?;
     let prepared = jit_unwind::prepare(&mut module, &unwinds)?;
     module.finalize_definitions().map_err(|e| e.to_string())?;
+    let calls = std::mem::take(&mut unwinds.calls);
     jit_unwind::register(&module, module.isa(), unwinds, prepared);
-    Ok((module, entry))
+    Ok((module, entry, calls))
 }
 
-/// Each function's start, name and line, for crash reports (14.30).
-pub(crate) fn note_functions(module: &JITModule, program: &Program) {
+/// Each program function's calls, by its number (`cleanup::calls`).
+pub(crate) type Calls = Vec<Vec<(u32, u32)>>;
+
+/// The table of `program`'s calls, for the list a panic prints.
+pub(crate) fn call_table(program: &Program, mut calls: Calls) -> Vec<u32> {
+    calls.resize(program.functions.len(), Vec::new());
+    let inlined: Vec<(u32, u32)> = program.inlined.iter().map(|l| (l.line, l.call)).collect();
+    runtime::call_places::table(&calls, &inlined)
+}
+
+/// Each function's start, name and line, for crash reports (14.30), and
+/// its calls, for a panic's list (5.6).
+pub(crate) fn note_functions(module: &JITModule, program: &Program, calls: Calls) {
     let starts: Vec<usize> = (0..program.functions.len())
         .map(|i| match module.get_name(&format!("kv_fn_{i}")) {
             Some(cranelift_module::FuncOrDataId::Func(f)) => {
@@ -202,6 +220,7 @@ pub(crate) fn note_functions(module: &JITModule, program: &Program) {
         .collect();
     let names = runtime::crash_stack::names_text(&program.functions);
     runtime::crash_stack::set_functions(names, &starts);
+    runtime::call_places::set_table(call_table(program, calls).leak());
 }
 
 /// A program's entry function, compiled and placed by a JIT module, and
@@ -327,6 +346,17 @@ pub(crate) fn compile(
         ),
         false => None,
     };
+    // The functions a panic passing them lets go of what they hold
+    // (`cleanup.rs`): not `main`, where a panic ends the program, nor the
+    // loop chunks this backend never runs. Not macOS's yet: its linker
+    // wants the handler named another way.
+    let unwinding = unwinds.is_some() && !cfg!(target_os = "macos");
+    let cleans = |i: usize, f: &kavach_kir::Function| {
+        unwinding
+            && i != program.entry as usize
+            && i < program.quiet_from as usize
+            && f.locals.iter().any(|t| t.is_ref())
+    };
     let mut fctx = FunctionBuilderContext::new();
     for (i, f) in program.functions.iter().enumerate() {
         if f.external.is_some() {
@@ -375,7 +405,13 @@ pub(crate) fn compile(
             col_views: Default::default(),
             col_locals: vec![None; f.locals.len()],
             fallbacks: Vec::new(),
+            homes: cleans(i, f).then(|| cleanup::Homes::new(f.locals.len())),
+            on_way: Vec::new(),
+            changing: None,
+            line: 0,
+            fn_line: f.line,
         };
+        g.at_line(f.line);
         // A closure's function borrows its closure and the captures it
         // never changes (`kavach_kir::borrows`).
         if closures[i] {
@@ -386,6 +422,7 @@ pub(crate) fn compile(
         g.locals_on_stack();
         // Heap locals start as null, so storing into them can release the old value.
         for (i, t) in f.locals.iter().enumerate() {
+            // So do their homes (`start_homes`).
             if t.is_ref() && !f.params.contains(&(i as u32)) {
                 let null = g.int(cranelift_codegen::ir::types::I64, 0);
                 g.def_var(g.vars[i], null);
@@ -396,7 +433,7 @@ pub(crate) fn compile(
         }
         let args = g.b.block_params(entry).to_vec();
         for (p, v) in f.params.iter().zip(args) {
-            g.def_var(g.vars[*p as usize], v);
+            g.put(*p, v);
         }
         let value = g.block(&f.body);
         let value = if cl_type(f.ret).is_some() {
@@ -408,6 +445,7 @@ pub(crate) fn compile(
         // The block left open after the final return is unreachable.
         g.b.ins()
             .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        let homes = g.start_homes(entry);
         g.b.seal_all_blocks();
         g.b.finalize();
         // For work on the compiler: `KAVACH_CLIF=1` prints each function's
@@ -418,12 +456,15 @@ pub(crate) fn compile(
         module
             .define_function(funcs[i], &mut ctx)
             .map_err(|e| format!("{}: {e:?}", f.name))?;
-        if let (Some(u), Some(code)) = (unwinds.as_deref_mut(), ctx.compiled_code())
-            && let Some(frame) = unwind::Frame::of(code, module.isa())
-        {
-            u.0.push((funcs[i], frame, code.code_info().total_size));
+        if let (Some(u), Some(code)) = (unwinds.as_deref_mut(), ctx.compiled_code()) {
+            u.add(module.isa(), funcs[i], code, &homes);
+            u.calls.resize(i, Vec::new());
+            u.calls.push(cleanup::calls(code));
         }
         module.clear_context(&mut ctx);
+    }
+    if let Some(u) = unwinds {
+        u.add_handler(module)?;
     }
     Ok(funcs[program.entry as usize])
 }

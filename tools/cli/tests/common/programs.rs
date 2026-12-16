@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What the test targets that run many programs natively share
-//! (`native.rs`, `passes_off.rs`): finding the programs, which of them
+//! (`native.rs`, `passes_off.rs`, `backends.rs`): finding the programs, which of them
 //! run, their arguments, how a program stopped (a panic, or an error and
 //! its trace), and running a check on each
 //! program, several at once. A module of its own (`#[path]`), so the
@@ -81,15 +81,45 @@ pub fn panic_line(stderr: &str) -> Option<(&str, Option<&str>)> {
 }
 
 /// Whether a native run stopped as the interpreter did: the same panic
-/// or error line (`panic_line`), and the same error trace, which an
-/// executable from `kavach build` never prints (spec 5.8).
+/// or error line (`panic_line`), the same panics with the same calls
+/// (`panics`), and the same error trace, which an executable from
+/// `kavach build` never prints (spec 5.8).
 pub fn stops_alike(native: &str, interpreter: &str, built: bool) -> bool {
     let want = if built {
         Vec::new()
     } else {
         error_trace(interpreter)
     };
-    panic_line(native) == panic_line(interpreter) && error_trace(native) == want
+    panic_line(native) == panic_line(interpreter)
+        && panics(native) == panics(interpreter)
+        && error_trace(native) == want
+}
+
+/// Every panic printed, each with its place and the calls that led to it
+/// (spec 5.6), their files without the folders: in any order, as tasks
+/// may panic at the same time. Out of stack, only its message: how deep
+/// it got, and where, depends on the size of each mode's frames. Nor the
+/// library's own line (`  inside …`): native code does the work of some
+/// library functions itself, as a draw's, and has no line of theirs.
+pub fn panics(stderr: &str) -> Vec<Vec<String>> {
+    let mut lines = stderr.lines().peekable();
+    let mut found = Vec::new();
+    while let Some(line) = lines.next() {
+        if !line.starts_with("panic:") {
+            continue;
+        }
+        let mut panic = vec![line.to_string()];
+        while let Some(at) = lines.next_if(|l| l.starts_with("  ")) {
+            let file = at.rfind(['/', '\\']).filter(|_| at.starts_with("  at "));
+            let at = file.map_or(at.to_string(), |i| format!("  at {}", &at[i + 1..]));
+            if !line.contains("stack overflow") && !at.starts_with("  inside ") {
+                panic.push(at);
+            }
+        }
+        found.push(panic);
+    }
+    found.sort();
+    found
 }
 
 /// The places of the error trace under `main`'s error, each its file's
@@ -110,6 +140,29 @@ pub fn test_args(src: &str) -> Vec<String> {
         .map_or(Vec::new(), |w| {
             w.split_whitespace().map(String::from).collect()
         })
+}
+
+/// Which part environment variable `var` asks for: `1` is every program,
+/// `k/n` the `k`th of `n` parts; `None`, the default selection.
+pub fn part(var: &str) -> Option<(u64, u64)> {
+    let v = std::env::var(var).ok()?;
+    let (k, n) = v.split_once('/').unwrap_or((&v, "1"));
+    let (k, n) = (k.trim().parse().ok()?, n.trim().parse().ok()?);
+    (1..=n).contains(&k).then_some((k, n))
+}
+
+/// Whether the program named `name` (its path from the repository's
+/// root, with `/`) is checked: those in its part, or by default those
+/// in a `focus` folder and one in eight of the others.
+pub fn chosen(name: &str, part: Option<(u64, u64)>, focus: &[&str]) -> bool {
+    // FNV-1a, so the sample is the same on every machine and run.
+    let hash = name.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    match part {
+        Some((k, n)) => hash % n == k - 1,
+        None => focus.iter().any(|f| name.starts_with(f)) || hash % 8 == 0,
+    }
 }
 
 /// How many programs are checked at once: at most 8, or

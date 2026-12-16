@@ -14,11 +14,13 @@
 
 use crate::func::FnEmit;
 use crate::module::escape;
+use kavach_kir::inlined::{FIRST, Inlined};
 use kavach_kir::{Expr, Program};
 use kavach_runtime_native::crash_stack::shown_name;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
+use std::sync::Arc;
 
 /// The start of a marker line.
 const MARK: &str = ";L ";
@@ -26,9 +28,12 @@ const MARK: &str = ";L ";
 impl FnEmit<'_> {
     /// `e`'s value, its instructions marked with its line.
     pub(crate) fn expr(&mut self, e: &Expr) -> Option<String> {
-        let outer = self.at_line(e.line);
+        let outer = match e.line == 0 && e.is_call() {
+            true => self.at_call(0),
+            false => self.at_line(e.line),
+        };
         let v = self.expr_here(e);
-        self.at_line(outer);
+        self.at_call(outer);
         v
     }
 
@@ -42,21 +47,32 @@ impl FnEmit<'_> {
         }
         before
     }
+
+    /// `at_line` for a call itself, which may have no line: one the
+    /// compiler made, as around a function used as a value. A panic's list
+    /// leaves it out (`call_places.rs`).
+    pub(crate) fn at_call(&mut self, line: u32) -> u32 {
+        let before = std::mem::replace(&mut self.line, line);
+        if before != line {
+            self.mark(&format!("{MARK}{line}"));
+        }
+        before
+    }
 }
 
 /// A source file: its first line in the combined source (`Program::path`),
 /// its folder and its name.
-struct File {
-    first: u32,
-    dir: String,
-    name: String,
+pub(crate) struct File {
+    pub(crate) first: u32,
+    pub(crate) dir: String,
+    pub(crate) name: String,
 }
 
 /// The program's files, from `Program::path`'s `first<TAB>path[<TAB>std]`
 /// lines. A project's file gets its full path, which a debugger opens; a
 /// standard library module (`std/term.kav`) is inside Kavach and keeps
 /// its name.
-fn files(program: &Program) -> Vec<File> {
+pub(crate) fn files(program: &Program) -> Vec<File> {
     let mut files: Vec<File> = (program.path.lines())
         .filter_map(|l| {
             let mut parts = l.split('\t');
@@ -100,15 +116,22 @@ struct Scope {
 }
 
 /// The metadata nodes written so far.
-struct Meta {
+struct Meta<'p> {
     files: Vec<File>,
     next: usize,
     text: String,
     /// Each file's `DIFile`, once made.
     nodes: HashMap<usize, usize>,
+    /// What each inlined line stands for (`kavach_kir::inlined`).
+    inlined: &'p [Inlined],
+    /// The subprogram of each function inlined, by its name and file; and
+    /// what every one names: its type and its unit.
+    subprograms: HashMap<(Arc<str>, usize), usize>,
+    ty: usize,
+    unit: usize,
 }
 
-impl Meta {
+impl Meta<'_> {
     fn node(&mut self, text: &str) -> usize {
         let id = self.next;
         self.next += 1;
@@ -148,12 +171,41 @@ impl Meta {
         id
     }
 
-    /// The location of `s`'s current line.
-    fn location(&mut self, s: &mut Scope) -> usize {
-        if let Some(&id) = s.at.get(&s.line) {
+    /// A subprogram: function `name`, on line `line` of file `file`.
+    fn subprogram(&mut self, name: &str, file: usize, line: u32) -> usize {
+        let (f, name) = (self.file(file), escape(name.as_bytes()));
+        let (ty, unit) = (self.ty, self.unit);
+        self.node(&format!(
+            "distinct !DISubprogram(name: \"{name}\", scope: !{f}, file: !{f}, line: {line}, type: !{ty}, scopeLine: {line}, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !{unit})"
+        ))
+    }
+
+    /// The location of `s`'s line `at`.
+    fn location(&mut self, s: &mut Scope, at: u32) -> usize {
+        if let Some(&id) = s.at.get(&at) {
             return id;
         }
-        let (file, line) = self.place(s.line);
+        // Code the passes inlined: as LLVM says it of its own inlining.
+        let inlined = (at.checked_sub(FIRST)).and_then(|i| self.inlined.get(i as usize));
+        if let Some(Inlined { line, call, of }) = inlined {
+            let call = self.location(s, *call);
+            let (file, line) = self.place(*line);
+            let key = (of.clone(), file);
+            let sp = match self.subprograms.get(&key) {
+                Some(&sp) => sp,
+                None => {
+                    let sp = self.subprogram(shown_name(of), file, line);
+                    self.subprograms.insert(key, sp);
+                    sp
+                }
+            };
+            let id = self.node(&format!(
+                "!DILocation(line: {line}, scope: !{sp}, inlinedAt: !{call})"
+            ));
+            s.at.insert(at, id);
+            return id;
+        }
+        let (file, line) = self.place(at);
         let scope = match s.others.get(&file) {
             _ if file == s.file => s.sp,
             Some(&id) => id,
@@ -168,7 +220,7 @@ impl Meta {
             }
         };
         let id = self.node(&format!("!DILocation(line: {line}, scope: !{scope})"));
-        s.at.insert(s.line, id);
+        s.at.insert(at, id);
         id
     }
 }
@@ -270,13 +322,18 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
         next,
         text,
         nodes,
+        inlined: &program.inlined,
+        subprograms: HashMap::new(),
+        ty: 0,
+        unit: 0,
     };
     let main_file = m.file(0);
     let cu = m.node(&format!(
         "distinct !DICompileUnit(language: DW_LANG_C99, file: !{main_file}, producer: \"Kavach\", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)"
     ));
     let none = m.node("!{}");
-    let ty = m.node(&format!("!DISubroutineType(types: !{none})"));
+    m.ty = m.node(&format!("!DISubroutineType(types: !{none})"));
+    m.unit = cu;
     let mut out = String::with_capacity(ir.len() + ir.len() / 4);
     let mut scope: Option<Scope> = None;
     for line in ir.lines() {
@@ -287,7 +344,7 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
                 continue;
             }
             if line.starts_with("  ") && !line.trim_start().starts_with(';') {
-                let loc = m.location(s);
+                let loc = m.location(s, s.line);
                 let _ = writeln!(out, "{line}, !dbg !{loc}");
                 continue;
             }
@@ -299,11 +356,7 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
         {
             let (name, at) = named(head, program, &symbols);
             let (file, local) = m.place(at);
-            let f = m.file(file);
-            let sp = m.node(&format!(
-                "distinct !DISubprogram(name: \"{}\", scope: !{f}, file: !{f}, line: {local}, type: !{ty}, scopeLine: {local}, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !{cu})",
-                escape(name.as_bytes())
-            ));
+            let sp = m.subprogram(name, file, local);
             let _ = writeln!(out, "{head} !dbg !{sp} {{");
             let (at_line, others) = (HashMap::new(), HashMap::new());
             scope = Some(Scope {
@@ -318,17 +371,19 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
         out.push_str(line);
         out.push('\n');
     }
-    // CodeView, which the PDB holds, on Windows; DWARF 4 elsewhere, which
-    // every Linux tool reads.
-    let format = match cfg!(windows) {
-        true => "!{i32 2, !\"CodeView\", i32 1}",
-        false => "!{i32 2, !\"Dwarf Version\", i32 4}",
-    };
-    let format = m.node(format);
+    // DWARF 4, which every Linux tool reads, and the table of calls is
+    // made from (`call_places.rs`); and CodeView, which the PDB holds, on
+    // Windows.
+    let mut formats = vec![m.node("!{i32 2, !\"Dwarf Version\", i32 4}")];
+    if cfg!(windows) {
+        formats.push(m.node("!{i32 2, !\"CodeView\", i32 1}"));
+    }
     let version = m.node("!{i32 2, !\"Debug Info Version\", i32 3}");
     out.push_str(&m.text);
     let _ = writeln!(out, "!llvm.dbg.cu = !{{!{cu}}}");
-    let _ = writeln!(out, "!llvm.module.flags = !{{!{format}, !{version}}}");
+    formats.push(version);
+    let formats: Vec<String> = formats.iter().map(|f| format!("!{f}")).collect();
+    let _ = writeln!(out, "!llvm.module.flags = !{{{}}}", formats.join(", "));
     out
 }
 
@@ -397,6 +452,10 @@ mod tests {
             next: 0,
             text: String::new(),
             nodes: HashMap::new(),
+            inlined: &[],
+            subprograms: HashMap::new(),
+            ty: 0,
+            unit: 0,
         };
         assert_eq!(m.place(3), (0, 3));
         assert_eq!(m.place(40), (1, 1));

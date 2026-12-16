@@ -16,6 +16,7 @@
 
 #![allow(unsafe_code)]
 
+pub mod call_places;
 pub mod capacity;
 pub mod columns;
 pub mod display;
@@ -152,6 +153,7 @@ pub mod shapes;
 pub mod table;
 pub mod text;
 pub mod text_items;
+pub mod unwind_cleanup;
 pub mod unwind_tables;
 
 /// Native code runs on a thread with a large stack for deep recursion.

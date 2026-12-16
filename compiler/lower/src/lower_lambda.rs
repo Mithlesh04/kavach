@@ -116,7 +116,9 @@ impl<'a> Lowerer<'a> {
                 for (def, l) in outside {
                     self.local_ids.insert(def, l);
                 }
-                (stmts, body?)
+                let mut body = body?;
+                kavach_kir::inlined::lambda(&mut body, line);
+                (stmts, body)
             }
             ExprKind::DotLambda(body) => {
                 let Some(arg) = args.into_iter().next() else {
@@ -131,7 +133,9 @@ impl<'a> Lowerer<'a> {
                 let mut stmts = vec![Stmt::Let(local, arg)];
                 let value = self.inlined_body(body, line, &mut stmts);
                 self.its.pop();
-                (stmts, self.coerce(value?, ret)?)
+                let mut value = self.coerce(value?, ret)?;
+                kavach_kir::inlined::lambda(&mut value, line);
+                (stmts, value)
             }
             // A named function (`items.map(double)`): called directly, as
             // in `x => double(x)`, so the backend can inline it.

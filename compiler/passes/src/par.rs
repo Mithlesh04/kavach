@@ -18,6 +18,7 @@ use crate::par::analyze::{eligible, reduction, unshare, unshare_stmt};
 use crate::par::chunk::{call_site, fields_only, fixed_item, make_chunk};
 use crate::par::reduce::{make_red_chunk, red_call_site, stmt_line};
 use kavach_kir::RtOp;
+use kavach_kir::inlined::written;
 use kavach_kir::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt, Type};
 
 mod analyze;
@@ -213,7 +214,7 @@ fn rewrite(
                     body,
                 } = &s
                     && (big_enough(start, end) || rows_big_enough(start, end, body))
-                    && ON_CORES.with(|m| m.borrow().contains(&start.line))
+                    && ON_CORES.with(|m| m.borrow().contains(&written(start.line)))
                 {
                     if let Some(plan) = eligible(body, *var, fresh, locals) {
                         let chunk = next + chunks.len();
@@ -273,8 +274,8 @@ fn rewrite(
                     _ => None,
                 });
                 let list_line = on_cores.unwrap_or(0);
-                let on_cores =
-                    on_cores.is_some_and(|line| ON_CORES.with(|m| m.borrow().contains(&line)));
+                let on_cores = on_cores
+                    .is_some_and(|line| ON_CORES.with(|m| m.borrow().contains(&written(line))));
                 // Records are read field by field in their list, in place.
                 let item_ok = locals[var as usize] == Type::I64
                     || (fixed_item(locals[var as usize], shapes) && fields_only(body, var));

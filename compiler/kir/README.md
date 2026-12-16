@@ -20,5 +20,6 @@ This crate holds only what they share: the KIR types, `RtOp`, `Shape`, how lists
 | `src/rt_op/groups.rs` | What each op is like: whether it changes its receiver or can fail, and which runtime entry carries out its group |
 | `src/rt_op/never_panic.rs` | The runtime calls and ops that never panic, which native code calls with no unwind edge (decision 0160) |
 | `src/borrows.rs` | A closure's function borrows its closure, and the captures it never changes: which functions and locals, for both backends |
+| `src/inlined.rs` | Lines of inlined code (decision 0293): the number a line gets when its code is copied into a caller, and the line and call it stands for |
 | `src/walk.rs` | Looking through KIR: whether any expression in a block matches a test |
 | `src/encode.rs` | The shape table as text, carried inside executables |

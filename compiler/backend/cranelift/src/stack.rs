@@ -11,7 +11,7 @@
 
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::IntCC;
-use cranelift_codegen::ir::{InstBuilder, MemFlags, TrapCode, Value, types};
+use cranelift_codegen::ir::{InstBuilder, MemFlags, Value, types};
 use cranelift_module::Module;
 
 impl FnGen<'_, '_> {
@@ -26,6 +26,8 @@ impl FnGen<'_, '_> {
     /// limit per thread), a compare and a branch, with no store, so calls
     /// stay as cheap as the hardware allows.
     pub(crate) fn check_stack(&mut self, line: u32) {
+        // A call the compiler made has no line of its own (`at_call`).
+        let line = if line == 0 { self.fn_line } else { line };
         let limit = match self.own_limit {
             Some(limit) => limit,
             None => {
@@ -43,8 +45,7 @@ impl FnGen<'_, '_> {
         self.b.switch_to_block(bad);
         self.b.set_cold_block(bad);
         let line = self.i32(line as i64);
-        self.call_rt("kv_stack_overflow", &[line]);
-        self.b.ins().trap(TrapCode::user(1).expect("a trap code"));
+        self.fail_rt("kv_stack_overflow", &[line]);
         self.b.switch_to_block(ok);
     }
 }

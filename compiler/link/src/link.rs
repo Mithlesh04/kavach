@@ -125,15 +125,15 @@ pub struct Exe<'a> {
     pub app: Option<&'a crate::AppInfo>,
 }
 
-/// Links `object` with the runtime, the C libraries `libs` and the
-/// packages' C files and libraries (spec 10.7) into the executable `out`: `"c"` and
+/// Links `objects`, the program's own first, with the runtime, the C
+/// libraries `libs` and the packages' C files and libraries (spec 10.7) into the executable `out`: `"c"` and
 /// `"m"` are always there; another `"z"` is `-lz`, or `z.lib` on Windows.
 /// On
 /// Windows it also gets its resources: a manifest, and the app's icon
 /// and version information (spec 10.5, 10.17, `resources.rs`); with
 /// `console` false, it is a window program, which starts with no console
 /// window.
-pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), String> {
+pub fn link(objects: &[&Path], out: &Path, libs: &[String], exe: Exe) -> Result<(), String> {
     let libs = by_name(libs);
     let lib = runtime_lib()?;
     let c_objects = crate::c_files::inputs()?;
@@ -141,6 +141,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
     cmd.args(crate::hardening::PROGRAM);
     if cfg!(windows) {
         set_aside(out);
+        let object = objects.first().ok_or("no object file to link")?;
         let res = object.with_extension("res");
         let file = out.file_name().map(|f| f.to_string_lossy().into_owned());
         let version = (exe.app)
@@ -161,7 +162,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
             // The manifest is the one in `res`, not one of the linker's.
             .arg("/MANIFEST:NO")
             .arg(format!("/OUT:{}", out.display()))
-            .arg(object)
+            .args(objects)
             .args(&c_objects)
             .arg(&res)
             .arg(&lib)
@@ -170,7 +171,7 @@ pub fn link(object: &Path, out: &Path, libs: &[String], exe: Exe) -> Result<(), 
         cmd.args(libs.iter().map(|l| format!("{l}.lib")));
         cmd.args(crate::c_files::cpp_runtime());
     } else {
-        cmd.arg(object)
+        cmd.args(objects)
             .args(&c_objects)
             .arg(&lib)
             .arg("-o")

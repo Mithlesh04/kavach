@@ -69,6 +69,7 @@ fn program(step: i128, consts: Consts) -> Program {
         approvals: false,
         cores: false,
         blobs: Vec::new(),
+        inlined: Vec::new(),
     }
 }
 

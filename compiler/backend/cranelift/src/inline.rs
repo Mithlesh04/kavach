@@ -206,7 +206,7 @@ impl FnGen<'_, '_> {
             self.retain(slot);
         }
         if owned {
-            self.release(obj);
+            self.release_held(obj);
         }
         self.b.ins().jump(merge, &[slot.into()]);
 
@@ -275,7 +275,7 @@ impl FnGen<'_, '_> {
             self.retain(item);
         }
         if owned {
-            self.release(obj);
+            self.release_held(obj);
         }
         item
     }
@@ -284,7 +284,7 @@ impl FnGen<'_, '_> {
     pub(crate) fn list_len(&mut self, obj: Value, owned: bool) -> Value {
         let n = self.slot_count(obj);
         if owned {
-            self.release(obj);
+            self.release_held(obj);
         }
         n
     }

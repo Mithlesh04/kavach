@@ -40,6 +40,8 @@ pub(crate) struct TaskState {
     spawned: Vec<i64>,
     marks: Vec<crate::rt_task_joins::Mark>,
     events: Vec<Option<(u64, i64)>>,
+    /// Where the calls a panic lists begin (`call_places.rs`).
+    start: crate::call_places::Start,
 }
 
 impl Default for TaskState {
@@ -54,6 +56,7 @@ impl Default for TaskState {
             spawned: Vec::new(),
             marks: Vec::new(),
             events: Vec::new(),
+            start: (0, false),
         }
     }
 }
@@ -71,6 +74,7 @@ impl TaskState {
             spawned: rt_tasks::SPAWNED.take(),
             marks: rt_tasks::MARKS.take(),
             events: rt_tasks::EVENTS.take(),
+            start: crate::call_places::swap_start((0, false)),
         }
     }
 
@@ -89,6 +93,7 @@ impl TaskState {
         rt_tasks::SPAWNED.set(self.spawned);
         rt_tasks::MARKS.set(self.marks);
         rt_tasks::EVENTS.set(self.events);
+        crate::call_places::swap_start(self.start);
     }
 }
 

@@ -123,8 +123,7 @@ impl FnGen<'_, '_> {
         let fref = self.module.declare_func_in_func(id, self.b.func);
         let address = self.b.ins().func_addr(types::I64, fref);
         let sig = self.b.import_signature(sig);
-        let inst = self.b.ins().call_indirect(sig, address, &values);
-        self.b.inst_results(inst).to_vec()
+        self.call_at(sig, address, &values)
     }
 
     /// A call of the C function at address `args[0]` with the other
@@ -135,8 +134,7 @@ impl FnGen<'_, '_> {
         let types: Vec<Type> = args[1..].iter().map(|a| a.ty).collect();
         let sig = crate::abi::c_signature(&*self.module, &types, ty);
         let sig = self.b.import_signature(sig);
-        let inst = self.b.ins().call_indirect(sig, address, &values);
-        self.b.inst_results(inst).first().copied()
+        self.call_at(sig, address, &values).first().copied()
     }
 
     /// A C variable's address (`RtOp::CVariable`, spec 10.7). On Windows
@@ -229,8 +227,7 @@ impl FnGen<'_, '_> {
             ),
         }
         let sig = self.b.import_signature(sig);
-        let inst = self.b.ins().call_indirect(sig, target, &values);
-        let results = self.b.inst_results(inst).to_vec();
+        let results = self.call_at(sig, target, &values);
         match (result, out) {
             ("n", _) => results.first().copied(),
             (_, Some(out)) => {

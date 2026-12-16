@@ -230,7 +230,7 @@ fn main() {
 }
 ```
 
-Not freed yet: the parts of a value being built when a later part panics (`[make(), f()]` with `f` panicking), and a collection a panic stops in the middle of changing (`list[i] = v` out of range). Code built with Cranelift (`kavach run --native`, and `kavach build` without LLVM's tools) frees nothing on a panic and runs no `drop`.
+Not freed yet: the parts of a value being built when a later part panics (`[make(), f()]` with `f` panicking), and a collection a panic stops in the middle of changing (`list[i] = v` out of range). On macOS, native code frees nothing on a panic yet, and runs no `drop`.
 
 **Where a panic points.** A panic shows `at` the line where it happened. When that line is in the standard library's own code, the panic shows the line of the program's code that called into the library instead: the call that passed the wrong value, which is the line a person can change. The library's own line comes under it, as `  inside <file>:<line>`, for whoever looks into the library. A `require` of a library function points at the call the same way, as the caller has the bug (7.1). A crash report (14.30) still lists the library's functions that were running.
 
@@ -245,7 +245,7 @@ fn main() {
                     //   inside std/tensor/ops.kav:<the library's line>
 ```
 
-**The calls that led to a panic.** Under its place, `kavach run` also prints each call of the program's code that led there, innermost first, in the error trace's form (5.8): one `  at <file>:<line>` line for each, where the call is ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
+**The calls that led to a panic.** Under its place, a panic also prints each call of the program's code that led there, innermost first, in the error trace's form (5.8): one `  at <file>:<line>` line for each, where the call is ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ```kavach
 fn price(of: [Int], at: Int) -> Int {
@@ -270,10 +270,11 @@ panic: index 3 is out of range: the list has 2 items
 
 - Only places are printed, never a value an argument had, as it may be a secret (8.7).
 - A call of a lambda counts too. Calls in a row on one line show it once, and a call in the standard library's own code adds no line.
-- Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them.
+- Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them. A native program that ran out of stack may be millions of calls deep: past 100,000, the list ends with `  … over <n> more calls`, and the outermost are not shown.
 - In a task, the list ends at the `spawn`; in an agent's handler, at the send.
-- The calls are gathered only while a panic leaves them, so a program that doesn't panic pays nothing.
-- Native code (`kavach run --native` and `kavach build`) prints the panic's own place only.
+- The calls are gathered only once there is a panic, so a program that doesn't panic runs as fast. A native program (`kavach run --native` and `kavach build`) holds a table of where each call is, 8 bytes a call, that nothing reads before.
+- The compiler puts small functions into their callers, and their calls are listed all the same.
+- A library made by `kavach build --lib`, a program for a board (10.19) and code swapped in by `kavach run --hot --native` print the panic's own place only.
 
 Integer overflow is **always checked**, in debug and release builds alike. A silent wrap-around is a security bug. When wrapping is intended, say so: `a.wrapping_add(b)`. When overflow is possible and should be handled, use `a.checked_add(b)`, which returns `none` on overflow (also `checked_sub`, `checked_mul`, `checked_div`; `checked_div` returns `none` for a division by zero too).
 
@@ -317,7 +318,7 @@ const size = load("") catch e => {
 |---|---|---|
 | `main` returned an error | `error: <message>` | `1` |
 | `main` returned the error of a task's panic, which was printed when it happened (9.1) | `error: the panic above ended the program` | `1` |
-| A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code, then under `kavach run` a `  at <file>:<line>` for each call that led there (5.6) | `101` |
+| A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code, then a `  at <file>:<line>` for each call that led there (5.6) | `101` |
 | Ctrl+C (`SIGINT`) | nothing | `130` |
 | The terminal or console closed (`SIGHUP`) | nothing | `129` |
 | `SIGTERM` (how Docker and systemd stop a program; on Windows, logging off or shutting down) | nothing | `143` |

@@ -86,12 +86,14 @@ fn keys(program: &Program) -> Vec<Option<Key>> {
 
 impl Generation {
     /// `program` compiled, its table pointing at its own code; and its
-    /// entry.
-    fn compile(program: &Program) -> Result<(Generation, cranelift_module::FuncId), String> {
+    /// entry, and its calls.
+    fn compile(
+        program: &Program,
+    ) -> Result<(Generation, cranelift_module::FuncId, crate::Calls), String> {
         let n = program.functions.len();
         let table: &'static [AtomicUsize] =
             Box::leak((0..n).map(|_| AtomicUsize::new(0)).collect());
-        let (module, entry) = jit(program, Some(table))?;
+        let (module, entry, calls) = jit(program, Some(table))?;
         let keys = keys(program);
         let mut code = HashMap::new();
         for (i, key) in keys.iter().enumerate() {
@@ -110,7 +112,7 @@ impl Generation {
             keys,
             code,
         };
-        Ok((generation, entry))
+        Ok((generation, entry, calls))
     }
 }
 
@@ -176,7 +178,7 @@ impl Hot {
     /// Compiles `new` and points every generation's calls at its code.
     fn swap(&mut self, new: &Program) -> Result<(), String> {
         self.swappable(new)?;
-        let (newest, _) = Generation::compile(new)?;
+        let (newest, ..) = Generation::compile(new)?;
         for g in &self.gens {
             for (i, key) in g.keys.iter().enumerate() {
                 if let Some(&at) = key.as_ref().and_then(|k| newest.code.get(k)) {
@@ -216,8 +218,8 @@ fn hot_here(program: &Program, changes: Receiver<Change>) -> Result<i32, String>
         runtime::rt::set_limit_slot(runtime::kv_thread_limit_slot);
     }
     runtime::start(&program.path, program.shapes.as_slice());
-    let (first, entry) = Generation::compile(program)?;
-    note_functions(&first._module, program);
+    let (first, entry, calls) = Generation::compile(program)?;
+    note_functions(&first._module, program, calls);
     let entry = Entry::of(&first._module, entry, program);
     let mut hot = Hot {
         gens: vec![first],
@@ -230,7 +232,10 @@ fn hot_here(program: &Program, changes: Receiver<Change>) -> Result<i32, String>
         .map_err(|e| e.to_string())?;
     while !runner.is_finished() {
         match changes.recv_timeout(Duration::from_millis(50)) {
-            Ok(change) => {
+            Ok(mut change) => {
+                // A panic's list names the calls in the first code only:
+                // each line of this one is its own (`kavach_kir::inlined`).
+                change.program.forget_inlined();
                 let _ = change.answer.send(hot.swap(&change.program));
             }
             Err(RecvTimeoutError::Timeout) => {}

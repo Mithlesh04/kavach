@@ -9,7 +9,7 @@
 
 use crate::abi::cl_type;
 use crate::codegen::FnGen;
-use cranelift_codegen::ir::{InstBuilder, TrapCode, Value};
+use cranelift_codegen::ir::{InstBuilder, Value};
 use kavach_kir::{Block, Type};
 
 impl FnGen<'_, '_> {
@@ -20,8 +20,7 @@ impl FnGen<'_, '_> {
             self.b.ins().jump(slow, &[]);
             return;
         }
-        self.call_rt(name, args);
-        self.b.ins().trap(TrapCode::user(1).expect("a trap code"));
+        self.fail_rt(name, args);
     }
 
     /// `fast`, whose failed checks go to `slow` (`kavach_passes::fuse`).

@@ -5,8 +5,8 @@
 //! The differential test of the optimization passes: a program built
 //! with the passes that only make it faster turned off
 //! (`KAVACH_PASSES=none`, spec 10.11) must print the same, exit with the
-//! same code and panic with the same message at the same line as built
-//! with every pass. A difference is a pass that changed what a program
+//! same code and panic with the same message at the same line, after the
+//! same calls, as built with every pass. A difference is a pass that changed what a program
 //! does. Out of stack, the line is ignored: inlining changes how big
 //! each frame is, so the stack can run out in another function.
 //!
@@ -30,7 +30,9 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, panic_line, remove_program, runnable, scratch, test_args};
+use programs::{
+    chosen, kav_files, panic_line, panics, part, remove_program, runnable, scratch, test_args,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -41,29 +43,6 @@ const FOCUS: [&str; 3] = [
     "tests/conformance/06-memory/",
     "benchmarks/loops/kavach/",
 ];
-
-/// Which part `KAVACH_PASSES_OFF_ALL` asks for: `1` is every program,
-/// `k/n` the `k`th of `n` parts; `None`, the default selection.
-fn part() -> Option<(u64, u64)> {
-    let v = std::env::var("KAVACH_PASSES_OFF_ALL").ok()?;
-    let (k, n) = v.split_once('/').unwrap_or((&v, "1"));
-    let (k, n) = (k.trim().parse().ok()?, n.trim().parse().ok()?);
-    (1..=n).contains(&k).then_some((k, n))
-}
-
-/// Whether the program named `name` (its path from the repository's
-/// root, with `/`) is checked: those in its part, or by default those
-/// in a focus folder and one in eight of the others.
-fn chosen(name: &str, part: Option<(u64, u64)>) -> bool {
-    // FNV-1a, so the sample is the same on every machine and run.
-    let hash = name.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-    });
-    match part {
-        Some((k, n)) => hash % n == k - 1,
-        None => FOCUS.iter().any(|f| name.starts_with(f)) || hash % 8 == 0,
-    }
-}
 
 /// What a program printed, with each time a benchmark measured
 /// (`12 ms`) read as `_ ms`, as it differs from run to run.
@@ -140,7 +119,7 @@ fn check(
 ) -> Option<(String, Vec<String>)> {
     let name = path.strip_prefix(root).unwrap_or(path);
     let name = name.display().to_string().replace('\\', "/");
-    if !chosen(&name, part) {
+    if !chosen(&name, part, &FOCUS) {
         return None;
     }
     let src = fs::read_to_string(path).unwrap();
@@ -181,6 +160,7 @@ fn check(
     if stdout(&on) != stdout(&off)
         || on.status.code() != off.status.code()
         || panic_line(&stderr(&on)) != panic_line(&stderr(&off))
+        || panics(&stderr(&on)) != panics(&stderr(&off))
     {
         found.push(format!(
             "{name}\n  {}\n  {}",
@@ -193,7 +173,7 @@ fn check(
 
 #[test]
 fn programs_do_the_same_with_the_passes_off() {
-    let part = part();
+    let part = part("KAVACH_PASSES_OFF_ALL");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut files: Vec<PathBuf> = Vec::new();
     kav_files(&root.join("tests/conformance"), &mut files);

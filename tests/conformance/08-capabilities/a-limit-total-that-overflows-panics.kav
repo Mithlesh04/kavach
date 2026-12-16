@@ -4,8 +4,9 @@
 // expect output: true
 // expect output: made 1
 // expect stderr: panic: overflow: the total of limit Payments.refund: sum(amount) <= 100 per day doesn't fit in its type
-// expect stderr:   at a-limit-total-that-overflows-panics.kav:30
-// expect stderr:   at a-limit-total-that-overflows-panics.kav:43
+// expect stderr:   at a-limit-total-that-overflows-panics.kav:31
+// expect stderr:   at a-limit-total-that-overflows-panics.kav:35
+// expect stderr:   at a-limit-total-that-overflows-panics.kav:44
 
 type Receipt { id: String }
 type PaymentError = Declined | Denied(reason: String)

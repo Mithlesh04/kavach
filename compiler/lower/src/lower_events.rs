@@ -73,7 +73,8 @@ impl Lowerer<'_> {
             expr(K::GetField(agent, 0), Type::I64, line),
             expr(K::Str(name.to_string()), text, line),
         ];
-        let call = rt(RtOp::AgentRun, args, ret, line);
+        // No line, nor in the thunk: a panic lists the send (5.6).
+        let call = rt(RtOp::AgentRun, args, ret, 0);
         let error_ty = self.error_type();
         let (value, error) = (self.new_local(ret), self.new_local(error_ty));
         let fail = expr(
@@ -121,7 +122,7 @@ impl Lowerer<'_> {
                 expr(K::GetField(base, i as u32 + 1), *t, line)
             })
             .collect();
-        let call = expr(K::Call(event, args), ret, line);
+        let call = expr(K::Call(event, args), ret, 0);
         let value = self.new_local(ret);
         let done = match ret {
             Type::Unit => expr(K::Int(0), Type::I64, line),

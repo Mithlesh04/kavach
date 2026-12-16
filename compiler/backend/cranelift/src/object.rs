@@ -8,7 +8,7 @@
 
 use crate::blobs::place_text;
 use crate::{compile, new_isa};
-use cranelift_codegen::ir::{AbiParam, InstBuilder, types};
+use cranelift_codegen::ir::{AbiParam, InstBuilder, MemFlags, types};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{
     DataDescription, DataId, FuncId, FuncOrDataId, Linkage, Module, default_libcall_names,
@@ -35,7 +35,8 @@ pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String
         false,
     )?;
     let main = &program.functions[program.entry as usize];
-    c_main(&mut module, program, entry, main.fails)?;
+    let calls = crate::call_table(program, std::mem::take(&mut unwinds.calls));
+    c_main(&mut module, program, entry, main.fails, &calls)?;
     let mut product = module.finish();
     crate::unwind::write(&mut product, &*isa, unwinds)?;
     let bytes = product.emit().map_err(|e| e.to_string())?;
@@ -60,7 +61,7 @@ pub fn build(program: &Program, out: &Path, exe: link::Exe) -> Result<(), String
         l
     };
     clock.lap("codegen");
-    let linked = link::link(&object, out, &libs, exe);
+    let linked = link::link(&[&object], out, &libs, exe);
     clock.lap("link");
     let _ = std::fs::remove_dir_all(&dir);
     linked
@@ -73,6 +74,7 @@ fn c_main(
     program: &Program,
     entry: FuncId,
     fails: bool,
+    calls: &[u32],
 ) -> Result<(), String> {
     let mut sig = module.make_signature();
     sig.params.push(AbiParam::new(types::I32));
@@ -105,6 +107,8 @@ fn c_main(
     let names_text = kavach_runtime_native::crash_stack::names_text(&program.functions);
     let names = place_text(module, &names_text);
     let starts = function_table(module, program)?;
+    let set_calls = crate::blobs::declare_calls(module)?;
+    let calls_at = crate::blobs::place_words(module, calls);
     let mut table_sig = module.make_signature();
     for _ in 0..4 {
         table_sig.params.push(AbiParam::new(types::I64));
@@ -135,6 +139,17 @@ fn c_main(
         b.ins().iconst(types::I64, 0)
     };
     let set = module.declare_func_in_func(set_functions, b.func);
+    // This code frees what a panicking task held (decision 0160), but on
+    // macOS: the leak check counts it.
+    if !cfg!(target_os = "macos") {
+        let flag = module
+            .declare_data("kv_frees_on_panic", Linkage::Import, true, false)
+            .map_err(|e| e.to_string())?;
+        let flag = module.declare_data_in_func(flag, b.func);
+        let at = b.ins().symbol_value(types::I64, flag);
+        let on = b.ins().iconst(types::I8, 1);
+        b.ins().store(MemFlags::trusted(), on, at, 0);
+    }
     // `--tracy`: Tracy's client starts first (decision 0123).
     if program.tracy {
         let tracy = module
@@ -155,6 +170,7 @@ fn c_main(
         let read = module.declare_func_in_func(read, b.func);
         b.ins().call(read, &[]);
     }
+    let set_calls = module.declare_func_in_func(set_calls, b.func);
     let text = |id: DataId, len: usize, b: &mut FunctionBuilder| {
         let gv = module.declare_data_in_func(id, b.func);
         let ptr = b.ins().symbol_value(types::I64, gv);
@@ -165,6 +181,8 @@ fn c_main(
     let (starts_ptr, count) = text(starts, program.functions.len(), &mut b);
     b.ins()
         .call(set, &[names_ptr, names_len, starts_ptr, count]);
+    let (calls_at, _) = text(calls_at, calls.len(), &mut b);
+    b.ins().call(set_calls, &[calls_at]);
     let (path_ptr, path_len) = text(path, program.path.len(), &mut b);
     let (shapes_ptr, shapes_len) = text(shapes, shapes_text.len(), &mut b);
     let start = module.declare_func_in_func(kv_main, b.func);

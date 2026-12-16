@@ -201,8 +201,10 @@ impl Module {
         };
         // This code frees what a panicking task held (decision 0160): the
         // leak check counts it.
+        self.declare("kv_set_call_places", "void", &["ptr"], false);
+        let calls = crate::call_places::SYMBOL;
         let main = format!(
-            "@kv_frees_on_panic = external global i8\n\ndefine i32 @main(i32 %argc, ptr %argv) {{\n{tracy}{approvals}  store i8 1, ptr @kv_frees_on_panic\n  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), ptr {main_error}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
+            "@{calls} = external constant i32\n@kv_frees_on_panic = external global i8\n\ndefine i32 @main(i32 %argc, ptr %argv) {{\n{tracy}{approvals}  store i8 1, ptr @kv_frees_on_panic\n  call void @kv_set_functions(i64 {names}, i64 {names_len}, i64 0, i64 0)\n  call void @kv_set_call_places(ptr @{calls})\n  %code = call i32 @kv_main(i64 ptrtoint (ptr @{entry} to i64), ptr {main_error}, i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)\n  ret i32 %code\n}}\n"
         );
         self.surround(&format!("{body}{main}"), "thread_local(localexec)")
     }

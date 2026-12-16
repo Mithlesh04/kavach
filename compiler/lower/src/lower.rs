@@ -209,6 +209,7 @@ fn lower_all(
     pipelines: bool,
 ) -> Result<Program, Unsupported> {
     let mut clock = kavach_times::Clock::start();
+    kavach_kir::inlined::begin(crate::passes::std_from(c));
     let decl = c
         .resolution
         .defs
@@ -425,8 +426,13 @@ fn lower_all(
     crate::collect::none_reached(&functions, &kept, failed)?;
     crate::lower_optional::flat(&mut functions);
     clock.lap("lowering");
-    let (functions, kept, quiet_from, notes) =
+    let (mut functions, kept, quiet_from, notes) =
         crate::passes::finish(&mut l, c, functions, &kept, &passes);
+    let written = kavach_kir::inlined::written;
+    let notes = (notes.into_iter())
+        .map(|(l, n)| (written(l), n.to_string()))
+        .collect();
+    let inlined = kavach_kir::inlined::finish(&mut functions);
     clock.lap("passes");
     let exports = kept[1..]
         .iter()
@@ -453,11 +459,12 @@ fn lower_all(
         entry: kept[0],
         exports: exports.collect(),
         shapes: l.shapes.list,
-        notes: notes.into_iter().map(|(l, n)| (l, n.to_string())).collect(),
+        notes,
         tracy: false,
         approvals: false,
         cores,
         blobs: std::mem::take(&mut l.blobs),
+        inlined,
     })
 }
 

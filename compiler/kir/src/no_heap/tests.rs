@@ -36,6 +36,7 @@ fn program(main: Vec<Stmt>, helper: Vec<Stmt>, path: &str) -> Program {
         approvals: false,
         cores: false,
         blobs: vec![],
+        inlined: Vec::new(),
     }
 }
 

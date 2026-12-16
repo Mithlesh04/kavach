@@ -241,7 +241,13 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let shown = self.shown_call(call, &named, decl);
         let starts = !self.dry_run;
-        let mut check = self.check_call(agent, (call, &shown, 0), None, &named, starts, span)?;
+        let checked = self.check_call(agent, (call, &shown, 0), None, &named, starts, span);
+        if let Err(Flow::Panic(..)) = &checked {
+            // A rule that panics, as a total that overflows, does so in
+            // this call (spec 5.6).
+            self.note_call(span);
+        }
+        let mut check = checked?;
         if let Some(why) = check.refused.clone() {
             agent
                 .guard

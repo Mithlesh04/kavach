@@ -460,6 +460,8 @@ impl<'a> FnEmit<'a> {
     /// rather than on entry, a path that makes no call (a recursion's
     /// leaf) needs no stack frame.
     pub(crate) fn stack_check(&mut self, line: u32) {
+        // A call the compiler made has no line of its own (`at_call`).
+        let line = if line == 0 { self.f.line } else { line };
         let sp = self.stack_pointer();
         let limit = self.val("load i64, ptr @kv_tls_limit".into());
         let low = self.val(format!("icmp ult i64 {sp}, {limit}"));

@@ -52,14 +52,16 @@ pub(crate) fn guarded() -> bool {
     guard != 0 && guard == CALLS.get()
 }
 
-/// Runs the body of an exported function that can fail (built through
-/// LLVM), catching a panic in it: 1 when it panicked, its text then kept
+/// Runs the body of an exported function that can fail, catching a panic in it: 1 when it panicked, its text then kept
 /// for `<package>_last_error` (spec 10.10, decision 0221); 0 when it
 /// returned.
 #[unsafe(no_mangle)]
 pub extern "C-unwind" fn kv_lib_guard(body: extern "C-unwind" fn(*mut u8), env: *mut u8) -> i32 {
     let outer = GUARD.replace(CALLS.get());
+    let here = 0u8;
+    let began = crate::call_places::start_at(&here, false);
     let ran = std::panic::catch_unwind(|| body(env));
+    crate::call_places::swap_start(began);
     GUARD.set(outer);
     match ran {
         Ok(()) => 0,

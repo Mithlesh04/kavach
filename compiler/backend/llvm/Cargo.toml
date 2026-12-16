@@ -12,6 +12,10 @@ kavach-kir = { path = "../../kir" }
 kavach-runtime-native = { path = "../../../runtime/native", package = "kavach-runtime-native" }
 kavach-link = { path = "../../link" }
 kavach-times = { path = "../../times" }
+# Read LLVM's object file for the calls a panic lists (decision 0293): the
+# versions Cranelift itself uses.
+gimli = { version = "0.32", default-features = false, features = ["read"] }
+object = { version = "0.37", default-features = false, features = ["read_core", "elf", "coff", "write"] }
 
 [dev-dependencies]
 kavach-driver = { path = "../../driver" }

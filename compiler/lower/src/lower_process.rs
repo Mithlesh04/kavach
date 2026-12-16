@@ -248,7 +248,8 @@ impl<'a> Lowerer<'a> {
                 );
                 let run = Block {
                     stmts: vec![
-                        Stmt::Expr(at(K::Call(entry, Vec::new()), Type::Unit, line)),
+                        // No line: a panic lists the calls written (5.6).
+                        Stmt::Expr(at(K::Call(entry, Vec::new()), Type::Unit, 0)),
                         Stmt::Return(None),
                     ],
                     value: None,

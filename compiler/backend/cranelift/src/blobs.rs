@@ -7,14 +7,35 @@
 //! (`kv_bytes_embedded`).
 
 use crate::codegen::FnGen;
-use cranelift_codegen::ir::{InstBuilder, Value, types};
-use cranelift_module::{DataDescription, DataId, Module};
+use cranelift_codegen::ir::{AbiParam, InstBuilder, Value, types};
+use cranelift_module::{DataDescription, DataId, FuncId, Linkage, Module};
 use kavach_kir::{Expr, ExprKind, Type};
 use std::sync::Arc;
+
+/// Puts `words` in the module's read-only data, each where a 32-bit word
+/// goes.
+pub(crate) fn place_words(module: &mut dyn Module, words: &[u32]) -> DataId {
+    let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+    place_at(module, &bytes, 4)
+}
+
+/// The runtime's `kv_set_call_places`, which takes the table of calls
+/// (`call_table`).
+pub(crate) fn declare_calls(module: &mut dyn Module) -> Result<FuncId, String> {
+    let mut sig = module.make_signature();
+    sig.params.push(AbiParam::new(types::I64));
+    module
+        .declare_function("kv_set_call_places", Linkage::Import, &sig)
+        .map_err(|e| e.to_string())
+}
 
 /// Puts `bytes` in the module's read-only data. A zero byte follows them,
 /// so even no bytes have an address.
 fn place(module: &mut dyn Module, bytes: &[u8]) -> DataId {
+    place_at(module, bytes, 1)
+}
+
+fn place_at(module: &mut dyn Module, bytes: &[u8], align: u64) -> DataId {
     let id = module
         .declare_anonymous_data(false, false)
         .expect("declare constant data");
@@ -23,6 +44,7 @@ fn place(module: &mut dyn Module, bytes: &[u8]) -> DataId {
     all.extend_from_slice(bytes);
     all.push(0);
     data.define(all.into_boxed_slice());
+    data.set_align(align);
     module.define_data(id, &data).expect("define constant data");
     id
 }

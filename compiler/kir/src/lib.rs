@@ -12,6 +12,7 @@ pub mod by_value;
 pub mod c_abi;
 pub mod catalog;
 mod encode;
+pub mod inlined;
 pub mod ir;
 mod list_layout;
 pub mod no_heap;
@@ -78,7 +79,7 @@ pub const SECRET_LINE: u32 = 1 << 30;
 impl Program {
     /// The file, and the line in it, of line `line` of the whole program.
     pub fn location(&self, line: u32) -> (&str, u32) {
-        let line = line & !SECRET_LINE;
+        let line = self.written(line);
         let mut files = self.path.lines().filter_map(|l| {
             let mut parts = l.split('\t');
             Some((parts.next()?.parse::<u32>().ok()?, parts.next()?))
@@ -92,7 +93,7 @@ impl Program {
     /// Whether line `line` of the whole program is in a standard library
     /// module (marked `std` in `path`).
     pub fn in_std(&self, line: u32) -> bool {
-        let line = line & !SECRET_LINE;
+        let line = self.written(line);
         let mut files = self.path.lines().filter_map(|l| {
             let mut parts = l.split('\t');
             Some((

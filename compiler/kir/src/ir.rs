@@ -164,6 +164,8 @@ pub struct Program {
     /// The bytes of the embedded files (spec 10.16), which native code
     /// puts in read-only data: `RtOp::BytesData`'s operand is an index.
     pub blobs: Vec<std::sync::Arc<[u8]>>,
+    /// What each line of inlined code stands for (`inlined.rs`).
+    pub inlined: Vec<crate::inlined::Inlined>,
 }
 
 pub struct Function {
@@ -245,8 +247,20 @@ pub enum PrintPart {
 pub struct Expr {
     pub kind: ExprKind,
     pub ty: Type,
-    /// For run-time messages ("at file.kav:12").
+    /// For run-time messages ("at file.kav:12"). 0 for a call the
+    /// compiler made, as around a function used as a value: the list of
+    /// the calls that led to a panic leaves it out (spec 5.6).
     pub line: u32,
+}
+
+impl Expr {
+    /// Whether this calls a function or the runtime.
+    pub fn is_call(&self) -> bool {
+        matches!(
+            self.kind,
+            ExprKind::Call(..) | ExprKind::CallValue(..) | ExprKind::Rt(..)
+        )
+    }
 }
 
 #[derive(Clone, Debug)]

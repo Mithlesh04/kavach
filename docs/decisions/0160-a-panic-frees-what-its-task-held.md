@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choice, 2026-12-02)
 - **Date:** 2026-12-02
+- **Note (2026-12-16):** Cranelift's code frees on a panic too, on Windows and Linux, without exception edges: each function keeps the heap values it holds in its frame as well as in registers, and its unwind tables name a handler that lets go of them (`compiler/backend/cranelift/src/cleanup.rs`, `runtime/native/src/unwind_cleanup.rs`). No stack walker of our own is needed: the system's unwinder calls the handler for each frame, as it does for C++'s. Not on macOS yet, whose linker wants the handler named another way. Where this record says Cranelift doesn't free, that was before.
 - **Changes:** [decision 0065](0065-a-panic-stops-only-its-task.md) (what a panic leaves); spec 5.6, 6.1, 9.6; the interpreter, the LLVM backend, `runtime/native`
 
 ## Context
