@@ -9,7 +9,7 @@
 // Stages: check, run
 // expect exit: 1
 // expect stderr: error: starting: no file x.toml
-// expect stderr:   at fails-ends-main-with-the-context.kav:21
+// expect stderr:   at fails-ends-main-with-the-context.kav:22
 
 fn read_settings(path: String) -> String ! Error {
     if path != "app.toml" {
