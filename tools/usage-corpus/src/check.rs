@@ -148,6 +148,13 @@ fn fixture_problems(corpus: &Corpus, names: &[String], out: &mut Vec<String>) {
     }
 }
 
+/// A text without its `use` lines: `use swarm.{World}` takes one name, and
+/// looks like a placeholder for it.
+fn without_imports(text: &str) -> String {
+    let lines = text.lines().filter(|l| !l.trim_start().starts_with("use "));
+    lines.collect::<Vec<_>>().join("\n")
+}
+
 /// The problems of a table or a matrix.
 fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     let table = match case::parse(text) {
@@ -249,7 +256,7 @@ fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     }
     let unknown: BTreeSet<String> = texts
         .iter()
-        .flat_map(|t| case::placeholders(t))
+        .flat_map(|t| case::placeholders(&without_imports(t)))
         .filter(|n| !names.contains(n) && (corpus.own || n != "repo"))
         .collect();
     if !unknown.is_empty() && !names.is_empty() {
@@ -344,6 +351,12 @@ mod tests {
                     "the first column isn't unique",
                     "puts in what is no column or axis: size",
                 ],
+            ),
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\ntemplate = '''\nuse cars.{Car}\n{type}'''\n\
+                 columns = [\"type\"]\nrows = [[\"Int8\"]]",
+                vec![],
             ),
             (
                 "limits.cases.toml",
