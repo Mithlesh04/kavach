@@ -14,6 +14,25 @@ pub type Header {
     pub value: String
 }
 
+/// The value of a header named `name` that came as `old` before and now
+/// as `value`: both, joined with `, `, but a `cookie`'s parts with `; `
+/// (RFC 9113 8.2.3), and `set-cookie`s with a line end, which no value
+/// holds, as a date in one has a comma of its own.
+pub fn joined(name: String, old: String?, value: String) -> String
+    example joined("accept", none, "a/b") == "a/b"
+    example joined("accept", "a/b", "c/d") == "a/b, c/d"
+    example joined("cookie", "a=1", "b=2") == "a=1; b=2"
+    example joined("set-cookie", "a=1", "b=2") == `a=1\nb=2`
+{
+    const before = old ?? return value
+    const between = match name {
+        "cookie" => "; ",
+        "set-cookie" => `\n`,
+        _ => ", ",
+    }
+    before + between + value
+}
+
 /// Why a header block can't be read.
 pub type HpackError = Malformed(reason: String)
 

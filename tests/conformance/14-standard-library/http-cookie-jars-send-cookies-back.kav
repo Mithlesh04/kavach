@@ -1,0 +1,54 @@
+// Rule: a client or a session with a `jar` sends back the cookies a server set, over every redirect, longest path first; a cookie's `Path`, `Max-Age`, `Expires` and a new value hold, a request's own `cookie` header takes the jar's place, and clients without a jar send none.
+// Spec: 14.11.12
+// expect output: after login: user=anna
+// expect output: /shop/cart: cart=7; user=anna
+// expect output: /shopping: user=anna
+// expect output: own header: mine=1
+// expect output: jar: {"cart": "7", "user": "anna"}
+// expect output: changed: user=liam
+// expect output: logged out:
+// expect output: a session shares the jar: lang=en
+// expect output: no jar:
+
+use std.http
+
+fn handle(r: Request) -> Response {
+    const set = match r.path {
+        "/login" => ["user=anna; Path=/; Max-Age=60; HttpOnly"],
+        "/shop/add" => ["cart=7", "old=1; Expires=Wed, 04 Nov 2020 09:05:30 GMT"],
+        "/rename" => ["user=liam; Path=/"],
+        "/logout" => ["user=x; Path=/; Max-Age=0"],
+        "/lang" => ["lang=en; Path=/; Expires=Fri, 04-Nov-50 09:05:30 GMT"],
+        _ => [],
+    }
+    let headers = set.map(v => Header(name: "set-cookie", value: v))
+    if r.path == "/login" {
+        headers.push(Header(name: "location", value: "/home"))
+        return Response(status: 302, headers: headers, body: Bytes([]))
+    }
+    Response(status: 200, headers: headers, body: (r.header("cookie") ?? "").bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        const jar = http.cookie_jar()
+        const web = http.new_client(jar: jar)
+        const seen = (path: String) => ((try web.get(s.url + path)).body.text() ?? "").trim()
+        print(`after login: {try seen("/login")}`)
+        const _ = try seen("/shop/add")
+        print(`/shop/cart: {try seen("/shop/cart")}`)
+        print(`/shopping: {try seen("/shopping")}`)
+        const own = try web.request("GET", `{s.url}/shop/cart`, headers: [Header(name: "Cookie", value: "mine=1")])
+        print(`own header: {own.body.text() ?? ""}`)
+        print(`jar: {try jar.cookies(`{s.url}/shop/cart`)}`)
+        const _ = try seen("/rename")
+        print(`changed: {try seen("/")}`)
+        const _ = try seen("/logout")
+        print(`logged out: {try seen("/")}`.trim())
+        const session = try http.open(s.url, jar: jar)
+        const _ = try session.get("/lang")
+        print(`a session shares the jar: {(try session.get("/")).body.text() ?? ""}`)
+        session.close()
+        print(`no jar: {(try http.get(s.url)).body.text() ?? ""}`.trim())
+    })
+}

@@ -155,11 +155,16 @@ pub fn query_of(target: String) -> String
     target[at + 1:]
 }
 
-/// HTTP/2 headers without the pseudo-headers (`:status`, `:path`, …).
+/// HTTP/2 headers without the pseudo-headers (`:status`, `:path`, …),
+/// each `set-cookie` a header of its own again (`hpack.joined`).
 pub fn plain(headers: {String: String}) -> [Header] {
     let out: [Header] = []
     for (name, value) in headers {
-        if not name.starts_with(":") {
+        if name == "set-cookie" {
+            for one in value.split(`\n`) {
+                out.push(Header(name: name, value: one))
+            }
+        } else if not name.starts_with(":") {
             out.push(Header(name: name, value: value))
         }
     }

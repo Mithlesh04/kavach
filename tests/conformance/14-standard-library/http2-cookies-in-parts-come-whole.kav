@@ -1,0 +1,28 @@
+// Rule: over HTTP/2 a request's cookies may come in several `cookie` headers (RFC 9113 8.2.3): they are joined with `; `, so `http.cookies` reads every one; an answer's `set-cookie`s are joined with a line end.
+// Spec: 14.11.4
+// expect output: {"a": "1", "b": "2", "c": "3"}
+// expect output: ["x=1; Path=/", "y=2; Path=/"]
+
+use std.http
+use std.http.h2
+use std.net
+
+fn handle(r: Request) -> Response {
+    const headers = [Header(name: "set-cookie", value: "x=1; Path=/"), Header(name: "set-cookie", value: "y=2; Path=/")]
+    Response(status: 200, headers: headers, body: `{http.cookies(r)}`.bytes())
+}
+
+fn main() ! Error {
+    try http.test_server(handle, s => {
+        const reply = try h2.request(try net.connect(s.url.remove_prefix("http://")), [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/"),
+            Header(name: "cookie", value: "a=1; b=2"),
+            Header(name: "cookie", value: "c=3"),
+        ], Bytes([]))
+        print(reply.body.text() ?? "?")
+        print((reply.headers.get("set-cookie") ?? "?").lines())
+    })
+}

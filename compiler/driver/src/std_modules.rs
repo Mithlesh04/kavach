@@ -368,6 +368,7 @@ mod tests {
                     "std.http.cors",
                     "std.http.files",
                     "std.http.streaming",
+                    "std.http.jar",
                     "std.http.testing",
                     "std.http.eventsource",
                     "std.http.policy",

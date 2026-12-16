@@ -1,0 +1,402 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.jar (spec 14.11.12, decision 0301): the cookies servers set,
+// kept by a program's client and sent back only where RFC 6265bis says
+// (the draft that replaces RFC 6265), and never to another site: a cookie
+// is shared with a domain's other hosts only when the program listed the
+// domain. `std.http` shows `CookieJar` and `cookie_jar` as its own.
+
+use std.http
+use std.http.client
+use std.http.client.{Target}
+use std.http.policy.{Hop}
+use std.time
+
+/// A cookie as it is kept: whose it is, and where it goes.
+type KeptCookie {
+    name: String
+    value: String
+    /// The host that set it, or with `shared` a domain all of whose hosts
+    /// get it.
+    domain: String
+    shared: Bool
+    path: String
+    secure: Bool
+    /// When it ends (milliseconds since 1970); `none`: with the jar.
+    ends: Int?
+}
+
+/// The cookies servers set, for a `Client` or a `Session` (spec 14.11.12),
+/// from `http.cookie_jar`. Copies share them.
+pub type CookieJar {
+    share: [String]
+    kept: Shared<[KeptCookie]>
+
+    /// The cookies a request to `url` would carry now, by name; of a name
+    /// kept for several paths, the one for the longest.
+    pub fn cookies(self, url: String) -> {String: String} ! HttpError {
+        let out: {String: String} = {:}
+        for c in self.sent_to(try client.split_url(url)) {
+            if not out.contains_key(c.name) {
+                out[c.name] = c.value
+            }
+        }
+        out
+    }
+
+    /// `hop` with the jar's cookies for where it goes, unless it names a
+    /// `cookie` header of its own.
+    pub fn on(self, hop: Hop) -> Hop {
+        if hop.headers.any(h => h.name.lower() == "cookie") {
+            return hop
+        }
+        const pairs = self.sent_to(hop.target).map(c => `{c.name}={c.value}`)
+        if pairs.is_empty() {
+            return hop
+        }
+        hop with { headers: hop.headers + [Header(name: "cookie", value: pairs.join("; "))] }
+    }
+
+    /// Keeps what `r`, the answer of `from`, sets in its `set-cookie`s.
+    pub fn learn(self, from: Target, r: Response) {
+        const now = time.now_ms()
+        for line in r.headers_named("set-cookie") {
+            const c = read(line, from, self.share, now) ?? continue
+            const _ = self.kept.update(all => kept_with(all, c, secure(from), now))
+        }
+    }
+
+    /// The cookies `to` gets now: longest path first, then oldest first.
+    fn sent_to(self, to: Target) -> [KeptCookie] {
+        const now = time.now_ms()
+        const host = to.name.lower()
+        const path = path_of(to)
+        const safe = secure(to)
+        self.kept.get()
+            .filter(c => live(c.ends, now) and (safe or not c.secure) and
+                (if c.shared { within(host, c.domain) } else { host == c.domain }) and under(path, c.path))
+            .sort_by(c => -c.path.len())
+    }
+}
+
+/// An empty jar; `share` names the domains whose hosts may share the
+/// cookies they set for the whole domain (spec 14.11.12).
+pub fn cookie_jar(share: [String] = []) -> CookieJar
+    require share.all(d => d.contains(".") and not d.starts_with(".") and not d.ends_with("."))
+{
+    const empty: [KeptCookie] = []
+    CookieJar(share: share.map(d => d.lower()), kept: Shared(empty))
+}
+
+/// Whether a cookie that ends at `ends` is still kept at `now`.
+fn live(ends: Int?, now: Int) -> Bool {
+    if let at = ends { at > now } else { true }
+}
+
+/// Whether what goes to `t` is safe from others on the way: TLS, or this
+/// machine, as browsers count it.
+fn secure(t: Target) -> Bool {
+    t.secure or ["localhost", "127.0.0.1", "[::1]"].contains(t.name.lower())
+}
+
+/// The path a cookie's path is compared with: `t`'s, without its query.
+fn path_of(t: Target) -> String {
+    t.path[:t.path.index_of("?") ?? t.path.len()]
+}
+
+/// Whether `host` is `domain` or a name under it (RFC 6265bis 5.1.3). An
+/// IP address is only itself.
+fn within(host: String, domain: String) -> Bool
+    example within("a.example.com", "example.com")
+    example within("example.com", "example.com")
+    example not within("badexample.com", "example.com")
+    example not within("1.2.3.4", "3.4")
+{
+    const ip = host.starts_with("[") or host.chars().all(c => c.is_digit() or c == '.')
+    host == domain or (not ip and host.ends_with("." + domain))
+}
+
+/// Whether a request for `path` is under a cookie's path `of` (5.1.4).
+fn under(path: String, of: String) -> Bool
+    example under("/a/b", "/a")
+    example under("/a", "/a")
+    example not under("/ab", "/a")
+    example under("/ab", "/")
+{
+    path == of or (path.starts_with(of) and (of.ends_with("/") or path[of.len():].starts_with("/")))
+}
+
+/// The path of a cookie that names none: its request's folder (5.1.4).
+fn default_path(path: String) -> String
+    example default_path("/shop/cart") == "/shop"
+    example default_path("/cart") == "/"
+{
+    const at = path.last_index_of("/") ?? 0
+    if at == 0 { "/" } else { path[:at] }
+}
+
+/// The cookie `line` sets, from an answer of `from`, or `none` when it may
+/// not (RFC 6265bis 5.6, 5.7): one that isn't well formed, is too large,
+/// is for another site, or breaks a promise its name or attributes make.
+fn read(line: String, from: Target, share: [String], now: Int) -> KeptCookie?
+    require now <= 1_000_000_000_000_000
+{
+    if line.chars().any(c => (Int(c) < 32 and Int(c) != 9) or Int(c) == 127) {
+        return none
+    }
+    const parts = line.split(";")
+    const eq = parts[0].index_of("=") ?? return none
+    const name = parts[0][:eq].trim()
+    const value = parts[0][eq + 1:].trim()
+    if name.is_empty() or name.bytes().len() + value.bytes().len() > 4_096 {
+        return none
+    }
+    let expires: Int? = none
+    let age: Int? = none
+    let domain = ""
+    let path = ""
+    let safe = false
+    let unsafe_none = false
+    for part in parts[1:] {
+        const at = part.index_of("=") ?? part.len()
+        const key = part[:at].trim().lower()
+        const said = part[(at + 1).min(part.len()):].trim()
+        if said.bytes().len() > 1_024 {
+            continue
+        }
+        match key {
+            "expires" => {
+                expires = cookie_date(said) ?? expires
+            }
+            "max-age" => {
+                age = seconds(said) ?? age
+            }
+            "domain" => {
+                domain = said.remove_prefix(".").lower()
+            }
+            "path" => {
+                path = said
+            }
+            "secure" => {
+                safe = true
+            }
+            "samesite" => {
+                unsafe_none = said.lower() == "none"
+            }
+            _ => {}
+        }
+    }
+    const host = from.name.lower()
+    if not domain.is_empty() and not within(host, domain) {
+        return none
+    }
+    if (safe and not secure(from)) or (unsafe_none and not safe) {
+        return none
+    }
+    const promised = name.lower()
+    if promised.starts_with("__secure-") and not safe {
+        return none
+    }
+    if promised.starts_with("__host-") and (not safe or not domain.is_empty() or path != "/") {
+        return none
+    }
+    if not path.starts_with("/") {
+        path = default_path(path_of(from))
+    }
+    // At most 400 days, as browsers keep one (5.5).
+    const most = now + 400 * 86_400_000
+    let ends: Int? = none
+    if let s = age {
+        ends = if s <= 0 { 0 } else { now + s * 1_000 }
+    } else if let at = expires {
+        ends = at.min(most)
+    }
+    const shared = not domain.is_empty() and share.any(d => within(domain, d))
+    KeptCookie(name: name, value: value, domain: if shared { domain } else { host }, shared: shared, path: path, secure: safe, ends: ends)
+}
+
+/// `all` with `c` in it: in the place of the one it replaces, taken out
+/// when it ended already, and left out when it came unsafely and would
+/// stand in for a secure one (5.7). Those ended go; past 50 of one domain
+/// or 3,000 in all, the oldest go.
+fn kept_with(all: [KeptCookie], c: KeptCookie, safe: Bool, now: Int) -> [KeptCookie] {
+    const hides = all.any(k => k.secure and k.name == c.name and under(c.path, k.path) and
+        (within(k.domain, c.domain) or within(c.domain, k.domain)))
+    if not safe and hides {
+        return all
+    }
+    let out = all.filter(k => live(k.ends, now))
+    const at = out.find_index(k => k.name == c.name and k.domain == c.domain and k.shared == c.shared and k.path == c.path)
+    const ended = not live(c.ends, now)
+    if let i = at {
+        if ended {
+            const _ = out.remove(i)
+        } else {
+            out[i] = c
+        }
+        return out
+    }
+    if ended {
+        return out
+    }
+    out.push(c)
+    if out.count(k => k.domain == c.domain) > 50 {
+        const _ = out.remove(out.find_index(k => k.domain == c.domain) ?? 0)
+    }
+    if out.len() > 3_000 { out[1:] } else { out }
+}
+
+/// A `max-age`'s seconds, at most 400 days; `none` when it isn't a number.
+fn seconds(text: String) -> Int?
+    example seconds("60") == 60
+    example seconds("-1") == 0
+    example seconds("99999999999999999999") == 34_560_000
+    example seconds("1h") == none
+{
+    const digits = text.remove_prefix("-")
+    if digits.is_empty() or not digits.chars().all(c => c >= '0' and c <= '9') {
+        return none
+    }
+    if text.starts_with("-") {
+        return 0
+    }
+    const n = Int(digits) catch _ => 34_560_000
+    n.min(34_560_000)
+}
+
+/// The moment an `expires` names, read as loosely as servers write it
+/// (RFC 6265bis 5.1.1): a time, a day, a month and a year, in any order.
+fn cookie_date(text: String) -> Int?
+    example cookie_date("Wed, 04 Nov 2026 09:05:30 GMT") == 1_793_783_130_000
+    example cookie_date("Wednesday, 04-Nov-26 09:05:30 GMT") == 1_793_783_130_000
+    example cookie_date("Wed Nov  4 9:05:30 2026") == 1_793_783_130_000
+    example cookie_date("30 Feb 2026 00:00:00") == none
+    example cookie_date("tomorrow") == none
+{
+    let time_of: String? = none
+    let day: Int? = none
+    let month: Int? = none
+    let year: Int? = none
+    const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    for word in text.replace(",", " ").replace("-", " ").replace("/", " ").words() {
+        if time_of == none and word.contains(":") {
+            time_of = clock_time(word)
+            continue
+        }
+        const n = leading(word)
+        if day == none and (n.len() == 1 or n.len() == 2) {
+            day = Int(n) catch _ => none
+            continue
+        }
+        if month == none {
+            month = months.index_of(word.lower()[:3])
+            if month != none {
+                continue
+            }
+        }
+        if year == none and n.len() >= 2 and n.len() <= 4 {
+            year = Int(n) catch _ => none
+        }
+    }
+    const y = year ?? return none
+    const full = if y < 70 { y + 2_000 } else if y < 100 { y + 1_900 } else { y }
+    const two = (n: Int) => `{n}`.pad_left(2, '0')
+    if full < 1_601 {
+        return none
+    }
+    time.parse_moment(`{full}-{two((month ?? return none) + 1)}-{two(day ?? return none)}T{time_of ?? return none}Z`) catch _ => none
+}
+
+/// `9:5:30` as `09:05:30`, or `none` when `word` is no time of day.
+fn clock_time(word: String) -> String?
+    example clock_time("9:05:30") == "09:05:30"
+    example clock_time("9:05") == none
+{
+    const parts = word.split(":").map(p => leading(p))
+    if parts.len() != 3 or parts.any(p => p.is_empty() or p.len() > 2) {
+        return none
+    }
+    parts.map(p => p.pad_left(2, '0')).join(":")
+}
+
+/// The digits `word` starts with.
+fn leading(word: String) -> String
+    example leading("26x") == "26"
+{
+    word[:word.chars().find_index(c => c < '0' or c > '9') ?? word.len()]
+}
+
+/// What a jar sharing `example.org` sends to `to` after `from` set `line`.
+fn sent_after(from: String, line: String, to: String) -> String ! HttpError {
+    const jar = cookie_jar(share: ["example.org"])
+    const answer = Response(status: 200, headers: [Header(name: "set-cookie", value: line)], body: Bytes([]))
+    jar.learn(try client.split_url(from), answer)
+    const hop = jar.on(Hop(method: "GET", target: try client.split_url(to), headers: [], body: Bytes([])))
+    hop.headers.map(h => h.value).join("|")
+}
+
+test "a cookie goes back only where it may" {
+    const a = "https://shop.example.com/"
+    const cases = [
+        // Host only, whatever `Domain` says, unless the domain is listed.
+        (a, "c=1", a, true),
+        (a, "c=1", "https://example.com/", false),
+        (a, "c=1", "https://www.shop.example.com/", false),
+        (a, "c=1; Domain=example.com", a, true),
+        (a, "c=1; Domain=example.com", "https://pay.example.com/", false),
+        ("https://mall.example.org/", "c=1; Domain=example.org", "https://pay.example.org/", true),
+        ("https://mall.example.org/", "c=1; Domain=.Example.ORG", "https://EXAMPLE.org/", true),
+        ("https://mall.example.org/", "c=1; Domain=org", "https://other.org/", false),
+        ("https://mall.example.org/", "c=1; Domain=org", "https://mall.example.org/", true),
+        ("https://mall.example.org/", "c=1", "https://pay.example.org/", false),
+        // Never for a domain the server isn't in.
+        ("https://example.net/", "c=1; Domain=example.org", "https://example.org/", false),
+        ("https://badexample.org/", "c=1; Domain=example.org", "https://example.org/", false),
+        ("https://example.org/", "c=1; Domain=mall.example.org", "https://mall.example.org/", false),
+        // `Secure` needs TLS, but on this machine; another port is the same host.
+        (a, "c=1; Secure", "http://shop.example.com/", false),
+        ("http://shop.example.com/", "c=1; Secure", a, false),
+        ("http://127.0.0.1:81/", "c=1; Secure", "http://127.0.0.1:82/", true),
+        (a, "c=1; SameSite=None", a, false),
+        (a, "c=1; SameSite=None; Secure", a, true),
+        // What a name promises.
+        (a, "__Secure-c=1", a, false),
+        (a, "__Secure-c=1; Secure", a, true),
+        (a, "__Host-c=1; Secure; Path=/", a, true),
+        (a, "__Host-c=1; Secure; Path=/; Domain=shop.example.com", a, false),
+        (a, "__host-c=1; Secure; Path=/x", "https://shop.example.com/x", false),
+        // Not well formed, or too large.
+        (a, "c", a, false),
+        (a, "=1", a, false),
+        (a, `c={"x".repeat(5_000)}`, a, false),
+        (a, "c=1; Path=/in", a, false),
+        (a, "c=1; Path=in", a, true),
+        (a, "c=1; Max-Age=0", a, false),
+        (a, "c=1; Max-Age=60; Expires=Wed, 04 Nov 2020 09:05:30 GMT", a, true),
+    ]
+    for (from, line, to, sent) in cases {
+        const got = try sent_after(from, line, to)
+        assert (from, line[:60], to, not got.is_empty()) == (from, line[:60], to, sent)
+    }
+}
+
+test "a jar replaces a cookie, keeps a secure one from plain HTTP, and holds 50 of a host" {
+    const jar = cookie_jar()
+    const safe = try client.split_url("https://example.com/")
+    const plain = try client.split_url("http://example.com/")
+    const answer = (line: String) => Response(status: 200, headers: [Header(name: "set-cookie", value: line)], body: Bytes([]))
+    jar.learn(safe, answer("id=1; Secure"))
+    jar.learn(plain, answer("id=evil"))
+    jar.learn(plain, answer("theme=dark"))
+    jar.learn(plain, answer("theme=light"))
+    assert (try jar.cookies("https://example.com/")) == {"id": "1", "theme": "light"}
+    assert (try jar.cookies("http://example.com/")) == {"theme": "light"}
+    for i in 0..60 {
+        jar.learn(plain, answer(`n{i}=1`))
+    }
+    const held = try jar.cookies("https://example.com/")
+    assert held.len() == 50
+    assert held.contains_key("n59") and not held.contains_key("id")
+}

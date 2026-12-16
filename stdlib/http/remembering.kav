@@ -30,6 +30,7 @@ pub type Client {
     roots: String
     proxy: Proxy?
     pool: Pool
+    jar: CookieJar?
     /// Each `https://` origin's (`host:port`) HTTP/3 address.
     alternatives: Shared<{String: String}>
 
@@ -48,7 +49,12 @@ pub type Client {
     /// sends it, on a connection the client kept when it may (14.11.11).
     pub fn request(self, method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError uses Net {
         const w = sending.way(self.limits, self.roots, self.proxy, self.pool)
-        try policy.follow(method, url, headers, body, self.limits, hop => try self.once(hop, w))
+        try policy.follow(method, url, headers, body, self.limits, hop => {
+            const jar = self.jar ?? return try self.once(hop, w)
+            const r = try self.once(jar.on(hop), w)
+            jar.learn(hop.target, r)
+            r
+        })
     }
 
     /// One request of a call: over HTTP/3 when its origin said where,
@@ -141,10 +147,11 @@ pub type Client {
 
 /// A client that has learned nothing yet, each response held to
 /// `limits`, each server's certificate checked with `roots`, its
-/// requests through `proxy` when one is given (spec 14.11.11).
-pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Client {
+/// requests through `proxy` when one is given (spec 14.11.11), the
+/// cookies servers set kept in `jar` and sent back (14.11.12).
+pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none, jar: CookieJar? = none) -> Client {
     const known: {String: String} = {:}
-    Client(limits: limits, roots: roots, proxy: proxy, pool: sending.new_pool(), alternatives: Shared(known))
+    Client(limits: limits, roots: roots, proxy: proxy, pool: sending.new_pool(), jar: jar, alternatives: Shared(known))
 }
 
 /// The port of the first `h3` alternative on host `name` among the

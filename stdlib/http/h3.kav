@@ -217,7 +217,7 @@ pub fn read_message(data: Bytes) -> H3Message ! H3Error {
         if kind.value == 1 and not final {
             headers = {:}
             for h in try decode(payload) {
-                headers[h.name] = h.value
+                headers[h.name] = hpack.joined(h.name, headers.get(h.name), h.value)
             }
             final = not (headers.get(":status") ?? "").starts_with("1")
         } else if kind.value == 0 {

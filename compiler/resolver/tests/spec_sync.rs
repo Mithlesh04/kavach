@@ -253,6 +253,10 @@ const BUILTIN: [(&str, &str); 96] = [
         include_str!("../../../stdlib/http/streaming.kav"),
     ),
     (
+        "std.http.jar",
+        include_str!("../../../stdlib/http/jar.kav"),
+    ),
+    (
         "std.http.testing",
         include_str!("../../../stdlib/http/testing.kav"),
     ),

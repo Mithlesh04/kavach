@@ -61,11 +61,11 @@ match http.get("http://127.0.0.1:8080/slow").timeout(2.seconds) {
 }
 ```
 
-**A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
+**A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none, jar: CookieJar? = none) -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
 
 | Written | Gives |
 |---|---|
-| `http.new_client(limits:, roots:, proxy:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike |
+| `http.new_client(limits:, roots:, proxy:, jar:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike, and keeping cookies in `jar` ([14.11.12](12-kept-cookies.md)) when given one |
 | `c.get(url)`, `c.post(url, body) -> Response ! HttpError` | `GET url`, or `POST url` with `body`, through `c` |
 | `c.request(method, url, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | Any method, as `http.request` sends it, through `c` |
 

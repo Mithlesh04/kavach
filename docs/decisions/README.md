@@ -255,6 +255,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0296](0296-unknown-fields-are-skipped.md) | Decoding skips fields the type doesn't have; `unknown: JsonUnknown.Refuse` refuses them | Accepted |
 | [0297](0297-today-is-the-local-date.md) | `time.today()` is the local date; `time.now()` stays in UTC, and a test gives its clock a zone | Accepted |
 | [0300](0300-http-bodies-in-pieces.md) | HTTP bodies in pieces: a response's made over time by a function (`http.pieces`), a large request's read one piece ahead of its handler by a task | Proposed |
+| [0301](0301-a-cookie-jar-without-a-suffix-list.md) | A cookie jar for clients and sessions, by RFC 6265bis: a cookie is shared with a domain's other hosts only when the program lists the domain | Proposed |
 
 ## Open decisions
 

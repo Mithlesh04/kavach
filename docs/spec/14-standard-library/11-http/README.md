@@ -37,7 +37,7 @@ fn login(r: Request) -> Response {
 | `http.post(url, body) -> Response ! HttpError` | `POST url` with `body` (`Bytes`) |
 | `http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Response ! HttpError` | Any method, with the headers given and a body: a form post with basic auth, a bearer token, `PUT`, `PATCH`, `DELETE`, `if-none-match`. HTTP/2 when the server offers it with TLS, else HTTP/1.1; `host`, `content-length` and `connection` are the client's own, so ones given are left out. The response is held to `limits` ([14.11.7](07-limits-and-safety.md)). An `https://` server's certificate is checked as `net.connect_tls` checks it with `roots` (a private authority's PEM certificates, or `"system"`, 14.10) |
 | `http.get3(url, roots: String = "") -> Response ! HttpError` | `GET url` over HTTP/3, the server's certificate checked as `net.connect_quic` checks it with `roots` |
-| `http.open(url, limits: FetchLimits = FetchLimits(), roots: String = "") -> Session ! HttpError` | A session: one HTTP/1.1 connection to the server of `url` (`http://` or `https://`; the path is not used), kept open for several requests, each response held to `limits`, an `https://` server's certificate checked with `roots` as `http.request` checks it |
+| `http.open(url, limits: FetchLimits = FetchLimits(), roots: String = "", jar: CookieJar? = none) -> Session ! HttpError` | A session: one HTTP/1.1 connection to the server of `url` (`http://` or `https://`; the path is not used), kept open for several requests, each response held to `limits`, an `https://` server's certificate checked with `roots` as `http.request` checks it, and its cookies kept in `jar` when given one ([14.11.12](12-kept-cookies.md)) |
 | `s.get(path)`, `s.post(path, body) -> Response ! HttpError` | A request on session `s`'s connection, waiting for its response |
 | `s.request(method, path, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | The same as `http.request`, on session `s`'s connection |
 | `s.close()` | Closes the session's connection |
@@ -81,6 +81,7 @@ fn main() ! Error {
 | 14.11.9 Testing handlers | [09-testing.md](09-testing.md) |
 | 14.11.10 A client for server-sent events | [10-event-source.md](10-event-source.md) |
 | 14.11.11 What a client does around a request | [11-around-a-request.md](11-around-a-request.md) |
+| 14.11.12 Cookies a client keeps | [12-kept-cookies.md](12-kept-cookies.md) |
 
 ## Open questions
 

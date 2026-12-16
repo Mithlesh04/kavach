@@ -343,7 +343,7 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
                 l.past_on = f.stream
                 return l
             }
-            all[h.name] = if let old = all.get(h.name) { `{old}, {h.value}` } else { h.value }
+            all[h.name] = hpack.joined(h.name, all.get(h.name), h.value)
         }
         if after_body { p.trailers = all } else { p.headers = all }
         p.has_headers = true

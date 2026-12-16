@@ -20,6 +20,7 @@
 
 use std.fs
 use std.http.client
+use std.http.client.{Target}
 use std.http.h2
 use std.http.h3
 pub use std.http.hpack.{Header}
@@ -35,7 +36,10 @@ pub use std.http.cors.{Cors, preflight, with_cors}
 pub use std.http.files.{from_dir, send_file}
 pub use std.http.remembering.{Client, new_client}
 pub use std.http.streaming.{BodyStream, pieces}
+pub use std.http.testing.{TestServer, call, test_server}
+pub use std.http.jar.{CookieJar, cookie_jar}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
+use std.http.policy.{Hop}
 pub use std.http.policy.{basic, bearer, retrying, retry_after}
 pub use std.http.proxying.{Proxy, proxy_from_env}
 use std.http.sending
@@ -373,8 +377,9 @@ pub fn get3(url: String, roots: String = "") -> Response ! HttpError uses Net {
 /// (spec 14.11). For one task at a time.
 pub type Session {
     conn: Connection
-    host: String
+    to: Target
     limits: FetchLimits
+    jar: CookieJar?
 
     /// `GET path` on the session's connection.
     pub fn get(self, path: String) -> Response ! HttpError uses Net {
@@ -401,9 +406,11 @@ pub type Session {
     fn send(self, method: String, path: String, given: [Header], body: Bytes) -> Response ! HttpError uses Net {
         const crlf = message.crlf()
         const sent = try client.request_path(path)
-        const headers = client.traced(given)
+        const target = self.to with { path: sent }
+        const asked = Hop(method: method, target: target, headers: client.traced(given), body: body)
+        const headers = if let jar = self.jar { jar.on(asked).headers } else { asked.headers }
         try client.check_request(method, headers)
-        let head = `{method} {sent} HTTP/1.1{crlf}host: {self.host}{crlf}`
+        let head = `{method} {sent} HTTP/1.1{crlf}host: {target.name}{crlf}`
         for h in headers {
             if not client.own_header(h.name) {
                 head = head + `{h.name}: {h.value}{crlf}`
@@ -413,21 +420,26 @@ pub type Session {
         self.conn.write(head.bytes() + body) catch e => {
             fail HttpError.Network(error: e)
         }
-        try client.read_response(self.conn, method, self.host, self.limits)
+        const r = try client.read_response(self.conn, method, target.name, self.limits)
+        if let jar = self.jar {
+            jar.learn(target, r)
+        }
+        r
     }
 }
 
 /// A session with the server of `url`: one connection, kept open, each
 /// response held to `limits`, a TLS server's certificate checked with
-/// `roots` (spec 14.10).
-pub fn open(url: String, limits: FetchLimits = FetchLimits(), roots: String = "") -> Session ! HttpError uses Net {
+/// `roots` (spec 14.10), the cookies it sets kept in `jar` and sent back
+/// (14.11.12).
+pub fn open(url: String, limits: FetchLimits = FetchLimits(), roots: String = "", jar: CookieJar? = none) -> Session ! HttpError uses Net {
     const target = try client.split_url(url)
     const conn = if target.secure {
         net.connect_tls(target.host, protocols: ["http/1.1"], roots: roots) catch e => fail HttpError.Network(error: e)
     } else {
         net.connect(target.host) catch e => fail HttpError.Network(error: e)
     }
-    Session(conn: conn, host: target.name, limits: limits)
+    Session(conn: conn, to: target, limits: limits, jar: jar)
 }
 
 /// Serves HTTP on `listener`: each connection in a task of its own, on
