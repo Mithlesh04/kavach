@@ -79,7 +79,7 @@ fn sign_well(data: Bytes) -> Bytes ! Error uses Env {
 }
 ```
 
-- **Where:** the `secret` parameters `key`, `password` and `token` of the standard library's functions: `std.crypto`'s (14.19), the private key of TLS and `http.serve` (14.10, 14.11), `http.basic` and `http.bearer` (14.11.11), and `system.add_user` (14.25).
+- **Where:** the `secret` parameters `key`, `password` and `token` of the standard library's functions: `std.crypto`'s (14.19), the private key of TLS and `http.serve` (14.10, 14.11), `http.basic` and `http.bearer` (14.11.11), `http.sign_cookie` and `http.signed_cookie` (14.11.8), and `system.add_user` (14.25).
 - **What counts as written:** a value made of nothing but literals: text, a list of numbers as `Bytes`, a template or a sum of such parts, their `.bytes()`, `.repeat(n)`, `.trim()`, `.lower()` or `.upper()`, what `base64.decode` or a `crypto.sha…` hash makes of them, and a `const` set to one, in the function or in a module. A value with any other part, such as a parameter or what `env` gave, gets no warning. Nor does empty text, or a TLS `key` that isn't a private key's PEM text.
 - **Not in tests:** a `test` block, an `example` clause and a `name.test.kav` file use made-up keys, so they get no warning.
 - Data, public keys, hashes and signatures never get one.

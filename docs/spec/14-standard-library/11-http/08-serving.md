@@ -145,7 +145,7 @@ fn logo(r: Request) -> Response uses Fs.read {
 - A request with none of these headers goes on. To insist on one, answer `428` when `r.header("if-match")` is `none`.
 
 ```kavach
-fn save(r: Request) -> Response uses Db {
+fn save(r: Request) -> Response ! Error uses Db {
     const order = try order_of(r)
     if let stop = http.changed(r, `"{order.version}"`) {
         return stop        // 412: someone saved it after this client read it

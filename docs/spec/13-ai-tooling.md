@@ -170,7 +170,7 @@ kavach check --format json
 | A `Shared`, or a value that holds one, as a module constant | `wrong-place` | `const m = memo.new(f)` (1.13) |
 | An `extend` of a list, dict, set or ring of one written item type | `wrong-place` | `extend [Int] { … }`: write `extend<T> [T]` (2.5) |
 | `deprecated` before anything but a `fn` | `wrong-place` | `deprecated "…"` before a `const` (12.6) |
-| `with X = real` on a capability other than `Ai` | `arguments` | `with Window = real` (11.8) |
+| `with X = real` on a capability other than `Ai` and `Env` | `arguments` | `with Window = real` (11.8) |
 | `try` in a function whose error type doesn't hold the call's error | `can-fail` | `try load()` of a `LoadError` in `fn f() ! SaveError` (5.2) |
 | A variant the value's union doesn't have, or of another union, in a `catch` or `match` | `unknown-name`, `type-mismatch` | `Status.Late`; `SaveError.Full` on a `LoadError` (2.6) |
 | A method used as a value, without its `()` | `no-field` | `id.version`: write `id.version()` |

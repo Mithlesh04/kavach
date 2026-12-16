@@ -256,10 +256,10 @@ const big = try json.items<Order>(try fs.chunks("orders.json", 65_536)).count(o 
 const big = try json.parse(body, max_depth: 1_000)
 const flat = try json.parse(body, max_depth: 2)     // a lower limit for a flat document
 
-const doc = try json.parse(`{\`id": 12345678901234567890, "price": 0.1}`)
+const doc = try json.parse(`\{"id": 12345678901234567890, "price": 0.1}`)
 print(doc["id"].bigint())       // 12345678901234567890
 print(doc["id"].int())          // none: too big for Int
-print(doc["price"].decimal())   // 0.1, exactly}`
+print(doc["price"].decimal())   // 0.1, exactly
 ```
 
 **Fields read from text.** `json.decode_texts<T>(names, texts)` makes a record `T` from one text for each field, as a CSV row, a form or a query string has them, with no `Json` in between: `names` and `texts` are two lists of the same length (a panic otherwise). Each text is read as its field's type reads text (2.1): `Int(s)`, `Float(s)` or `Decimal(s)` for a number, with no spaces around it; `true` or `false` for a `Bool`; and as a JSON string is read for a `String`, a `Char`, a date or a category (a union whose variants have no fields), by its variant's name. A float takes `NaN`, `inf` and `-inf`, as `print` writes them, and a `Float32` is read straight to single precision. A `none` text is `null`: `none` for an optional field. A field not named takes its default, as in `decode`, and the invariants are checked. A text that doesn't fit is a problem at the field's path, expecting `a whole number`, `a number` or `` `true` or `false` ``; anything else is as `decode` says it. A name `T` has no field for is a problem too. `std.table` reads each CSV row this way (14.34) (for a maintainer's review).
