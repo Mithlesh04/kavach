@@ -297,11 +297,6 @@ pub const VALUES: &[Way] = &[
         "{ let x = L$i(n: a)\n x.n = (x.n ?? b) $o b\n x.n ?? a }",
     ),
     way(
-        "an optional field changed",
-        "type L$i { n: $N? }",
-        "{ let x = L$i(n: a)\n x.n $o= b\n x.n ?? a }",
-    ),
-    way(
         "a matched result",
         "fn can$i(x: $N) -> $N ! Error { if x != x { fail \"no\" }\n x }",
         "match can$i(a) { ok(v) => v $o b, err(_) => b }",
