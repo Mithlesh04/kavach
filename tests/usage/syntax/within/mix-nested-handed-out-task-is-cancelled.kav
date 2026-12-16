@@ -8,7 +8,7 @@
 // Uses: spawn, task.wait, try, catch, drop, record, std.time.sleep, std.time.Duration
 // Needs: clock
 // expect output: helper let go
-// expect output: the task was cancelled
+// expect output: the task was cancelled: the function or lambda that spawned it returned first
 // expect output: 0
 
 use std.time
