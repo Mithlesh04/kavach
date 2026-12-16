@@ -177,6 +177,12 @@ impl Checker<'_> {
             // A `Decimal<digits: …, places: …>` has a `Decimal`'s (2.1).
             t if number(t) || matches!(t, Ty::Prim(Prim::Places(..))) => match name {
                 "abs" => sig(vec![], t.clone()),
+                // Its text for people: `price.text(places: 2)` (14.2).
+                "text" => Some(MethodSig {
+                    params: vec![],
+                    ret: string.clone(),
+                    named: vec![("places", int), ("thousands", string)],
+                }),
                 // The operator interfaces' methods (spec 2.16): `a.add(b)` is `a + b`.
                 "add" | "sub" | "mul" | "div" | "rem" => sig(vec![t.clone()], t.clone()),
                 "neg" => sig(vec![], t.clone()),

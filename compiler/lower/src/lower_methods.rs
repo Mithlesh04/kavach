@@ -342,6 +342,9 @@ impl<'a> Lowerer<'a> {
             }
             return self.shared_update(receiver, &f.value, with, ty, line);
         }
+        if name.name == "text" && self.is_number(receiver.ty) {
+            return self.number_text(receiver, args, line);
+        }
         // A regex's `text` and `new` given by name (spec 14.8), or a
         // connection's `stream` (14.10).
         let names = match self.shapes.shape(receiver.ty) {

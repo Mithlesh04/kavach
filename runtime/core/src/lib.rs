@@ -38,6 +38,7 @@ pub mod log;
 pub mod math;
 mod messages;
 pub mod normalize;
+pub mod number_text;
 mod numbers;
 mod place;
 mod print;

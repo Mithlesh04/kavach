@@ -86,6 +86,7 @@ mod lower_match;
 mod lower_members;
 mod lower_methods;
 mod lower_names;
+mod lower_number_text;
 mod lower_numbers;
 mod lower_ops;
 mod lower_optional;

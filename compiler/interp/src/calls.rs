@@ -448,33 +448,7 @@ impl<'a> Interp<'a> {
         if let (Value::Bytes(b), "read", [item]) = (&receiver, name.name.as_str(), generics) {
             return self.bytes_read(b, item, &args, span);
         }
-        let args = match (&receiver, name.name.as_str()) {
-            (Value::Socket(_), "start_tls" | "accept_tls") => self.tls_args(&name.name, args),
-            // `xs.map(f, on: device)` (spec 15.6).
-            (Value::List(_), "map") => self
-                .map_on(args, span)?
-                .into_iter()
-                .map(|(_, v)| v)
-                .collect(),
-            // A regex's `text` and `new`, by position or by name (14.8).
-            (Value::Regex(_), m) if !kavach_checker::regex_params(m).is_empty() => {
-                crate::json::in_order(args, kavach_checker::regex_params(m))
-            }
-            // A connection's, such as `stream` and `done` (14.10).
-            (Value::Socket(_) | Value::FakeConn(_), m)
-                if !kavach_checker::net_params(m).is_empty() =>
-            {
-                crate::json::in_order(args, kavach_checker::net_params(m))
-            }
-            // `b.text(start, end)`, by position or by name (spec 2.13).
-            (Value::Bytes(_), "text") if !args.is_empty() => {
-                let int = |n: i128| Value::Int(n, kavach_checker::Prim::Int);
-                let mut a = crate::json::arrange(args, &["start", "end"]).into_iter();
-                let start = a.next().flatten().unwrap_or(int(0));
-                vec![start, a.next().flatten().unwrap_or(int(i128::MAX))]
-            }
-            _ => args.into_iter().map(|(_, v)| v).collect(),
-        };
+        let args = self.method_args(&receiver, &name.name, args, span)?;
         self.builtin_method(receiver, &name.name, args, span)
     }
 }

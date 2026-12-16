@@ -314,6 +314,14 @@ StrIsFull,
 /// handles the error in `a` (owned), which ends its trace.
 ErrorTried,
 ErrorCaught,
+/// `x.text(places:, thousands:)` on a number (spec 14.2,
+/// `kavach_runtime_core::number_text`), each step making text: a whole
+/// number's or `Decimal`'s text `a` (owned) with `b` places, a `Float`
+/// `a` with `b` places, and a number's text `a` (owned) with `b` (owned)
+/// between its thousands.
+DecPlaces,
+FloatPlaces,
+DecThousands,
 // A `TextBuilder`'s other methods (spec 2.18), lowered by name
 // (`compiler/lower/src/lower_views.rs`): `push` and `push_char` join text
 // on, `clear` is `remove(0, len)`. The checker takes a `StrView` where

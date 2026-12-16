@@ -1,0 +1,11 @@
+// Rule: `x.text(places: n)` with `n` below 0 breaks its `require`: a panic.
+// Spec: 14.2
+// expect panic: `text` takes places from 0 to 1000000
+
+fn places(name: String) -> Int {
+    name.len() - 4
+}
+
+fn main() {
+    print(4.5.text(places: places("abc")))
+}

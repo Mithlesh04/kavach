@@ -148,6 +148,9 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [number-clamp-keeps-both-ends.kav](number-clamp-keeps-both-ends.kav) | `x.clamp(lo, hi)` limits `x` to `lo..=hi`, both ends included, for sized whole numbers and `Decimal` too. | runs |
 | 14.2 | [number-div-floor-and-mod-fit-together.kav](number-div-floor-and-mod-fit-together.kav) | For whole numbers, `x.div_floor(n) * n + x.mod(n)` is `x`, and `x.mod(n)` is 0 or has the sign of `n` and is smaller than `n`, sized types included. | runs |
 | 14.2 | [number-div-floor-is-only-for-whole-numbers.kav](number-div-floor-is-only-for-whole-numbers.kav) | `div_floor` is for whole numbers; on a `Float` it is a compile error. | compile error |
+| 14.2 | [number-text-for-people.kav](number-text-for-people.kav) | `x.text(places:, thousands:)` writes a number of any type with that many digits after the point, rounded as `round` rounds, and a mark between its thousands; a zero has no minus sign. | runs |
+| 14.2 | [number-text-places-below-zero-panic.kav](number-text-places-below-zero-panic.kav) | `x.text(places: n)` with `n` below 0 breaks its `require`. | panic |
+| 14.2 | [number-text-known-bad-places-is-an-error.kav](number-text-known-bad-places-is-an-error.kav) | A known `places` out of range is a compile error, and `toFixed` and `toLocaleString` name `text`. | compile error |
 | 14.2 | [number-near-is-only-for-floats.kav](number-near-is-only-for-floats.kav) | `near` is for floats; on a whole number it is a compile error. | compile error |
 | 14.2 | [ring-empty-and-out-of-range-give-none.kav](ring-empty-and-out-of-range-give-none.kav) | An empty ring is empty: `first`, `last` and `get` give `none`, `contains` is false and `to_list` is `[]`; `get` past either end gives `none`. | runs |
 | 14.2 | [set-add-needs-the-item-type.kav](set-add-needs-the-item-type.kav) | A set holds values of one type: `add` with a value of another type is a compile error. | compile error |

@@ -7,6 +7,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/lib.rs` | The crate's modules, and what it gives at its root |
 | `src/print.rs` | How values print (spec 1.11): a `Float` or `Float32` in its shortest exact form, text between quotes |
 | `src/numbers.rs` | Whole-number powers (spec 1.8), and whether two floats are near (spec 14.2) |
+| `src/number_text.rs` | `x.text(places:, thousands:)` (spec 14.2): a number as text for people, the same in both engines |
 | `src/messages.rs` | The texts of panics and warnings both engines show: full collections (spec 2.2, 2.9), indexes past the end, leaks a cycle kept (spec 6.2) |
 | `src/place.rs` | Where work runs (spec 4.9, decision 0126): how many cores a program may use, where GPU work goes, how many `on threads` rounds run at once |
 | `src/decimal.rs` | `Decimal`: exact base-10 numbers (spec 2.1) |

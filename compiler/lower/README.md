@@ -84,6 +84,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_whole_generic.rs` | A generic function given such a number: a copy of its own, whose operators on `T` check `T`'s limits |
 | `src/lower_sizes.rs` | Numbers in types (spec 2.9): limits from a type, `try List<Int, max: 2>(xs)`, `Ring<T, max: n>(…)`, number parameters |
 | `src/lower_numbers.rs` | Methods of numbers: `abs`, `min`, `max`, `clamp`, `div_floor`, `mod` (spec 14.2) |
+| `src/lower_number_text.rs` | `x.text(places:, thousands:)` on a number (spec 14.2): its text with the places asked for, then its thousands parted |
 | `src/lower_std.rs` | The standard library: `std` modules, more methods, sets (spec 14) |
 | `src/lower_base64.rs` | `std.base64` (spec 14.20): its two ops, flags in place |
 | `src/lower_bytes.rs` | `b.read<T>(at, big_endian)` and `Bytes.of<T>(n, big_endian)` (spec 2.13): their ops, the flag given in place |

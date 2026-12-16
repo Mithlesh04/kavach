@@ -13,11 +13,39 @@ Numbers (`Int`, the sized integers, `Float`, `Decimal`):
 | `x.count_ones()`, `x.leading_zeros()`, `x.trailing_zeros()` | For whole numbers of a fixed size, and `Int<bits: n>` and `UInt<bits: n>`, whose width is `n`, as an `Int`: how many of `x`'s bits are 1, and how many 0 bits come before its highest 1 and after its lowest 1, counting the type's width of bits, in two's complement for a negative `x`. For 0 the last two are the width: `UInt8(12).count_ones()` is `2`, `UInt8(12).leading_zeros()` is `4`, `UInt8(12).trailing_zeros()` is `2`, `(-1).count_ones()` is `64` |
 | `x.div_floor(n)`, `x.mod(n)` | For whole numbers: division rounded down, and the remainder that goes with it, which has the sign of `n`: `(-7).div_floor(2)` is `-4`, `(-7).mod(3)` is `2`, where `-7 / 2` is `-3` and `-7 % 3` is `-1` (1.8). `n` of 0 panics, as for `/`; the smallest `Int`'s `mod(-1)` is 0, as its `% -1` is ([decision 0051](../../decisions/0051-number-and-text-defaults-keep-their-speed.md)) |
 | `d.round(places)`, `d.round_even(places)` | For a `Decimal`: rounded to `places` digits after the point. `round` rounds a half away from zero, as `math.round` does (14.5): `2.345.round(2)` is `2.35`, `-2.345.round(2)` is `-2.35`. `round_even` rounds a half to the even digit, the accountants' rule, as `math.round(x, even: true)` rounds a float (14.5): `2.345.round_even(2)` is `2.34`, `2.355.round_even(2)` is `2.36`. A `Decimal` with fewer places is given back as it is. `places` below 0 breaks their `require places >= 0`: a panic, and a compile error when `places` is known while compiling (7.7): `price.round(-1)` |
+| `x.text(places: n, thousands: mark)` | For every number type: `x` as text for people, with `n` digits after the point and `mark` between each three digits before it (below). Either may be left out: `4.5.text(places: 2)` is `"4.50"`, `1234567.text(thousands: ",")` is `"1,234,567"` |
 | `x.near(y)` | For floats: whether `x` and `y` are equal but for rounding: close by the one rule of close floats ([14.7](07-test.md#close-floats)) with its default tolerances: the same, within one billionth of the larger, or within `1e-12` of each other near zero. For `Float32`, with room for single precision: within one hundred-thousandth, or `1e-6` near zero. `NaN` is near nothing, and an infinity only itself. Other tolerances: `test.is_close(x, y, rel:, abs:, ulps:)` |
 | `x.is_nan()`, `x.is_finite()`, `x.is_infinite()` | For floats: whether `x` is `NaN`; whether it is a number that is neither `NaN` nor an infinity; whether it is `inf` or `-inf`. `NaN` is the one value `==` never holds for, so `x == x` is `false` for it: `xs.filter(x => not x.is_nan())` leaves it out |
 | `x.fract()` | For floats: `x - math.floor(x)`, the part above the whole number at or below `x`, as WGSL's `fract`, on the CPU and in `gpu fn`s alike: `2.75.fract()` is `0.75`, `(-0.25).fract()` is `0.75` |
 | `x.bits()` | For a `Float`: its 64 bits in IEEE 754 form, as a `UInt64`, for binary formats (14.14) |
 | `Float.from_bits(n)` | The `Float` with the IEEE 754 bits `n` (a `UInt64`) |
+
+**Numbers as text for people** (a maintainer, 2026-12-16). `x.text(places:, thousands:)` writes a number the way a price or a report shows it. `String(x)` and `` `{x}` `` stay as 1.11 says: the form a program reads back. There is no form for this inside a template: write the call there, `` `{price.text(places: 2)}` ``.
+
+```kavach
+const price = 4.5
+const users = 1234567
+const total: Decimal = -1234567.895
+print(price.text(places: 2))                       // 4.50
+print(users.text(thousands: ","))                  // 1,234,567
+print(total.text(places: 2, thousands: ","))       // -1,234,567.90
+print(total.text(thousands: " "))                  // -1 234 567.895
+print(users.text(places: 2))                       // 1234567.00
+```
+
+- **`places`** is how many digits come after the point, always that many: zeros are added, and a number with more is rounded a half away from zero, as `round` rounds it: `d.round(places)` a `Decimal`, `math.round(x, places)` (14.5) a float. A float is rounded from the exact value it holds, so `2.675.text(places: 2)` is `"2.67"` for a `Float` and `"2.68"` for a `Decimal`. With `places: 0` there is no point: `2.5.text(places: 0)` is `"3"`.
+- **No `places`** keeps the digits `String(x)` gives. With `places`, a float is never written with an exponent: `1e21.text(places: 0)` is `"1000000000000000000000"`. Without it, one that `String(x)` writes with an exponent stays so, and has no thousands to part: `1e21.text(thousands: ",")` is `"1e21"`.
+- **`thousands`** is any text, put between each three digits before the point, never after it. `""`, the default, puts nothing. The point is always `.`.
+- **The minus sign** comes first. A number that comes out as zero has none: `(-0.001).text(places: 2)` is `"0.00"`, and `(-0.0).text()` is `"0.0"`.
+- **`NaN` and the infinities** are `"NaN"`, `"inf"` and `"-inf"`, whatever the arguments.
+- The result is a `String`, so a type's own limits don't apply: an `Int<range: 0..=100>` of 5 gives `"5.00"`, and a `Decimal<digits: 4, places: 2>` may be given more places, or be rounded up past its digits.
+- `places` below 0 or above 1,000,000 breaks `require places >= 0 and places <= 1000000`: a panic, and a compile error when `places` is known while compiling (7.7).
+
+```kavach
+print(4.5.text(places: -1))     // error: always-fails
+```
+
+Other languages' `toFixed` and `toLocaleString` are `not-kavach` errors that name `text`.
 
 Text (`String`):
 

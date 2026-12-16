@@ -26,16 +26,7 @@ impl<'a> Interp<'a> {
             crate::ops::compare(a, b).unwrap_or(std::cmp::Ordering::Equal)
         };
         // The operator interfaces' methods (spec 2.16): `a.add(b)` is `a + b`.
-        let number = matches!(
-            recv,
-            Value::Int(..)
-                | Value::Float(_)
-                | Value::Float32(_)
-                | Value::Decimal(_)
-                | Value::BigDecimal(_)
-                | Value::BigInt(_)
-                | Value::Wide(..)
-        );
+        let number = is_number(recv);
         use kavach_ast::{BinaryOp, UnaryOp};
         let op = match name {
             "add" => Some(BinaryOp::Add),
@@ -66,6 +57,7 @@ impl<'a> Interp<'a> {
             (true, None, "bit_not") => {
                 return self.unary(UnaryOp::BitNot, recv.clone(), span).map(Some);
             }
+            (true, None, "text") => return self.number_text(recv, args, span).map(Some),
             (true, None, "compare") => {
                 let n = order(recv, &arg(0)) as i8;
                 return Ok(Some(Value::Int(i128::from(n), Prim::Int)));
@@ -206,6 +198,25 @@ impl<'a> Interp<'a> {
         }))
     }
 
+    /// `x.text(places:, thousands:)` (spec 14.2), `args` both or `Unit`.
+    fn number_text(&mut self, x: &Value<'a>, args: &[Value<'a>], span: Span) -> Eval<'a> {
+        use kavach_runtime_core::number_text as nt;
+        let text = match (x, args.first()) {
+            (Value::Float(f), Some(Value::Int(p, _))) => nt::float_places(*f, *p as i64),
+            (Value::Float32(f), Some(Value::Int(p, _))) => {
+                nt::float_places(f64::from(*f), *p as i64)
+            }
+            (_, Some(Value::Int(p, _))) => nt::decimal_places(&x.display(), *p as i64),
+            _ => Ok(x.display()),
+        };
+        let text = text.map_err(|message| self.panic(message, span))?;
+        let mark = match args.get(1) {
+            Some(Value::Str(m)) => m.to_string(),
+            _ => String::new(),
+        };
+        Ok(self.str_value(&nt::thousands(&text, &mark)))
+    }
+
     /// A number's method the catalog gives op `op` (spec 14.2).
     pub(crate) fn number_op(
         &mut self,
@@ -244,6 +255,20 @@ impl<'a> Interp<'a> {
             _ => return Err(self.panic(format!("{} has no method `{name}`", recv.display()), span)),
         })
     }
+}
+
+/// Whether `v` is a number of any type.
+pub(crate) fn is_number(v: &Value<'_>) -> bool {
+    matches!(
+        v,
+        Value::Int(..)
+            | Value::Float(_)
+            | Value::Float32(_)
+            | Value::Decimal(_)
+            | Value::BigDecimal(_)
+            | Value::BigInt(_)
+            | Value::Wide(..)
+    )
 }
 
 /// The exact sum of `values`, floats, rounded once to `p`, `Float` or

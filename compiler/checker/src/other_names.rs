@@ -12,6 +12,7 @@ use crate::ty::{Prim, Ty};
 /// is `len`, `append` is `push`. For "has no method" and "has no field".
 pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
     let text = matches!(recv, Ty::Prim(Prim::String));
+    let number = matches!(recv, Ty::Prim(p) if p.is_numeric());
     let list = matches!(recv, Ty::List(_));
     let builder = matches!(recv, Ty::Builtin("TextBuilder", _));
     let sized = text || list || builder || matches!(recv, Ty::Map(..) | Ty::Set(_));
@@ -45,6 +46,8 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "strip" if text => "trim()",
         "isEmpty" | "empty" if sized => "is_empty()",
         "equals" | "Equals" => "==",
+        "toFixed" | "to_fixed" if number => "text(places: 2)",
+        "toLocaleString" if number => "text(thousands: \",\")",
         "toString" | "ToString" | "to_s" | "to_str" => "String(x)",
         "padStart" | "rjust" | "zfill" if text => "pad_left(width, '0')",
         "padEnd" | "ljust" if text => "pad_right(width, ' ')",

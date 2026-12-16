@@ -1,0 +1,12 @@
+// Rule: `x.text(places: n)` with `n` known while compiling and below 0 or above 1,000,000 is a compile error, and so are `toFixed` and `toLocaleString`, which name `text`.
+// Spec: 14.2
+// expect compile error
+
+fn main() {
+    const n = 5
+    print(4.5.text(places: -1))                 // error: this call always breaks `require places >= 0 and places <= 1000000` of `text`
+    print(n.text(places: 1_000_001))            // error: this call always breaks `require places >= 0 and places <= 1000000` of `text`
+    print(n.text(thousands: ','))               // error: expected `String`
+    print(n.toFixed(2))                         // error: Kavach's is `text(places: 2)`
+    print(n.toLocaleString())                   // error: Kavach's is `text(thousands: ",")`
+}

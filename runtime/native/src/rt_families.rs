@@ -14,6 +14,7 @@ use crate::heap::{
 use crate::rt::{panic_with, type_of};
 use crate::rt_data::{kv_item_raw, optional_item};
 use kavach_kir::{RtOp, Shape, Type};
+use kavach_runtime_core::number_text;
 
 /// Reads the text in `p` without copying it, then releases `p`.
 fn read<R>(p: i64, f: impl FnOnce(&str) -> R) -> R {
@@ -221,6 +222,19 @@ crate::rt_data::entry!(kv_rt_numbers, |op, a, b, c, code, line| {
             let rounded = crate::rt_big_decimal::round(a, b, c != 0, code, line);
             release(a);
             rounded
+        }
+        // `x.text(places:, thousands:)` (spec 14.2).
+        RtOp::DecPlaces => match read(a, |s| number_text::decimal_places(s, b)) {
+            Ok(text) => new_str(text, result),
+            Err(message) => panic_with(&message, line),
+        },
+        RtOp::FloatPlaces => match number_text::float_places(f64::from_bits(a as u64), b) {
+            Ok(text) => new_str(text, result),
+            Err(message) => panic_with(&message, line),
+        },
+        RtOp::DecThousands => {
+            let text = read(a, |s| read(b, |mark| number_text::thousands(s, mark)));
+            new_str(text, result)
         }
         _ => elsewhere(op, line),
     }

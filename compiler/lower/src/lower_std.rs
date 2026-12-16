@@ -234,9 +234,7 @@ impl<'a> Lowerer<'a> {
         {
             return Some(Ok(e));
         }
-        let numeric = recv.is_int()
-            || recv.is_float()
-            || matches!(shape, Some(Shape::Decimal | Shape::BigInt));
+        let numeric = self.is_number(recv);
         // The operator interfaces' methods (spec 2.16).
         if (numeric || matches!(shape, Some(Shape::Str)))
             && let Some(e) = self.op_method(name, values.clone(), ty, line)

@@ -7,15 +7,16 @@
 //! `require` is a compile error, from a table (spec 7.7).
 
 use super::Known;
-use crate::ty::{Prim, Ty};
+use crate::ty::Ty;
 use kavach_ast::*;
 use num_bigint::BigInt;
 
 /// Where a built-in's checked argument is: a module's function, or a
-/// method of a `Decimal`.
+/// method of a `Decimal` or of any number.
 enum Of {
     Module(&'static str),
     Decimal,
+    Number,
 }
 
 /// One built-in's `require` on a whole-number argument: what it is
@@ -96,6 +97,15 @@ const REQUIRES: &[Require] = &[
         hi: None,
         text: "places >= 0",
     },
+    Require {
+        of: Of::Number,
+        name: "text",
+        param: "places",
+        place: 0,
+        lo: 0,
+        hi: Some(1_000_000),
+        text: "places >= 0 and places <= 1000000",
+    },
 ];
 
 impl Known<'_, '_> {
@@ -110,15 +120,16 @@ impl Known<'_, '_> {
                 .and_then(|d| self.checker.std_modules.get(d)),
             _ => None,
         };
-        let decimal = matches!(
-            self.types.get(&(base.span.start, base.span.end)),
-            Some(Ty::Prim(Prim::Decimal | Prim::Places(..)))
-        );
+        let on = match self.types.get(&(base.span.start, base.span.end)) {
+            Some(Ty::Prim(p)) => Some(*p),
+            _ => None,
+        };
         let Some(r) = REQUIRES.iter().find(|r| {
             r.name == name.name
                 && match r.of {
                     Of::Module(m) => module.is_some_and(|got| got == m),
-                    Of::Decimal => module.is_none() && decimal,
+                    Of::Decimal => module.is_none() && on.is_some_and(|p| p.is_decimal()),
+                    Of::Number => module.is_none() && on.is_some_and(|p| p.is_numeric()),
                 }
         }) else {
             return;
@@ -137,6 +148,7 @@ impl Known<'_, '_> {
         let shown = match r.of {
             Of::Module(m) => format!("{m}.{}", r.name),
             Of::Decimal => format!("Decimal.{}", r.name),
+            Of::Number => r.name.to_string(),
         };
         self.errors.push((
             e.span,

@@ -1,0 +1,49 @@
+// Rule: `x.text(places:, thousands:)` writes a number of any type with that many digits after the point, rounded as `round` rounds, and a mark between its thousands; a zero has no minus sign, and NaN and the infinities are as printed.
+// Spec: 14.2
+// expect output: 4.50 2.67 2.68 0.13 3
+// expect output: 1,234,567 -1,234,567.90 -1 234 567.895 999 1000000
+// expect output: 1234567.00 5 5.00 18,446,744,073,709,551,615 -128
+// expect output: 1,000,000,000,000,000,000,000 12,345,678,901,234,567,890.5
+// expect output: 0.00 0.0 0.0 -0.01
+// expect output: NaN inf -inf
+// expect output: 1000000000000000000000 1e21 1.50
+// expect output: 5.00 100.0 99.9500 7 1,024
+// expect output: 1'234.50 1.234.567
+
+const name = "total"
+
+fn main() {
+    const price = 4.5
+    const held: Decimal = 2.675
+    print(`{price.text(places: 2)} {2.675.text(places: 2)} {held.text(places: 2)} {0.125.text(places: 2)} {2.5.text(places: 0)}`)
+
+    const users = 1234567
+    const total: Decimal = -1234567.895
+    print(users.text(thousands: ","), total.text(places: 2, thousands: ","), total.text(thousands: " "), 999.text(thousands: ","), 1000000.text(thousands: ""))
+
+    const most: UInt64 = 18446744073709551615
+    const low: Int8 = -128
+    print(users.text(places: 2), 5.text(places: 0), 5.text(2), most.text(thousands: ","), low.text(thousands: ","))
+
+    const big = BigInt(10) ** BigInt(21)
+    const long: Decimal = 12345678901234567890.5
+    print(big.text(thousands: ","), long.text(thousands: ","))
+
+    const tiny: Decimal = -0.001
+    print((-0.001).text(places: 2), (-0.0).text(), tiny.text(places: 1), (-0.005).text(places: 2))
+
+    const none_of_it = infinity - infinity
+    print(none_of_it.text(places: 2), infinity.text(thousands: ","), (-infinity).text(places: 1, thousands: ","))
+
+    const narrow: Float32 = 1.5
+    print(1e21.text(places: 0), 1e21.text(thousands: ","), narrow.text(places: 2))
+
+    // Its type's limits don't apply to the text.
+    const part: Int<range: 0..=100> = 5
+    const fixed: Decimal<digits: 4, places: 2> = 99.95
+    const wide: UInt<bits: 12> = 1024
+    print(part.text(places: 2), fixed.text(places: 1), fixed.text(places: 4), part.text(places: 0).len() + 6, wide.text(thousands: ","))
+
+    const places = name.len() - 4
+    print(1234.5.text(thousands: "'", places: places + 1), users.text(thousands: "."))
+}
