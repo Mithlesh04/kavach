@@ -1,0 +1,35 @@
+// Rule: A `break` in an inner `while`'s test or an inner `for`'s range leaves the loop around it, also one over a stream's `flat_map`.
+// Spec: 4.6, 2.22
+// expect output: 1 2
+// expect output: 10 2
+// expect output: middle
+// expect output: 1 0
+// expect output: 10 0
+// expect output: end
+// expect output: 1 2
+
+fn main() {
+    const items: Stream<Int> = [1, 2, 3]
+    for x in items.flat_map(n => [n, n * 10]) {
+        let n = 0
+        while (if x == 2 { break } else { n < 2 }) {
+            n += 1
+        }
+        print(x, n)
+    }
+    print("middle")
+    const more: Stream<Int> = [1, 2, 3]
+    for x in more.flat_map(n => [n, n * 10]) {
+        for j in (if x == 2 { break } else { 0 })..1 {
+            print(x, j)
+        }
+    }
+    print("end")
+    for x in 1..4 {
+        let n = 0
+        while (if x == 2 { break } else { n < 2 }) {
+            n += 1
+        }
+        print(x, n)
+    }
+}

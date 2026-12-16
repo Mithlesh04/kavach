@@ -300,7 +300,14 @@ fn breaks_set(b: &mut Block, done: Local, line: u32) {
                     line,
                 });
             }
-            Stmt::While { .. } | Stmt::ForRange { .. } | Stmt::ForEach { .. } => {}
+            // A loop's own `break`s leave it; one in its condition or
+            // bounds leaves the loop `b` is in.
+            Stmt::While { cond, .. } => part_breaks_set(Part::Expr(cond), done, line),
+            Stmt::ForRange { start, end, .. } => {
+                part_breaks_set(Part::Expr(start), done, line);
+                part_breaks_set(Part::Expr(end), done, line);
+            }
+            Stmt::ForEach { .. } => {}
             _ => walk::stmt_parts(s, &mut |p| part_breaks_set(p, done, line)),
         }
     }
