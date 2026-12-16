@@ -71,7 +71,7 @@ impl<'p> Body<'p> {
                 let code = 99 + w.panics.len();
                 format!(
                     "{f}({add}({t} >> 16u), {add}({t} & {mask}), {code}u, {}u)",
-                    e.line
+                    self.program.written(e.line)
                 )
             }
             (2, Type::I32 | Type::U32) => format!("subgroupMin({v})"),

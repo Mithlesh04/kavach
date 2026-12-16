@@ -271,6 +271,7 @@ impl<'p> Body<'p> {
                 let c = self.expr(w, cond)?;
                 w.panics.push(message.clone());
                 let code = 99 + w.panics.len();
+                let line = self.program.written(*line);
                 self.line(&format!(
                     "if (!({c})) {{ halt({code}u, 0u, 0u, {line}u); }}"
                 ));
@@ -364,7 +365,9 @@ impl<'p> Body<'p> {
             K::Unary(op, x) => {
                 let v = self.expr(w, x)?;
                 match (op, x.ty) {
-                    (UnOp::Neg, Type::I32) => format!("neg_i({v}, {}u)", e.line),
+                    (UnOp::Neg, Type::I32) => {
+                        format!("neg_i({v}, {}u)", self.program.written(e.line))
+                    }
                     (UnOp::Neg, Type::F32) => format!("(-{v})"),
                     (UnOp::Not, Type::Bool) => format!("(!{v})"),
                     (UnOp::BitNot, Type::I32 | Type::U32) => format!("(~{v})"),
@@ -381,7 +384,7 @@ impl<'p> Body<'p> {
                     (BinOp::Div | BinOp::Rem, Type::U32) if safe => {
                         format!("({x} {} {y})", op.symbol())
                     }
-                    _ => binary(*op, a.ty, &x, &y, e.line)?,
+                    _ => binary(*op, a.ty, &x, &y, self.program.written(e.line))?,
                 }
             }
             K::Fast(op, a, b) => {
@@ -402,7 +405,7 @@ impl<'p> Body<'p> {
                 r
             }
             K::Call(fid, args) if crate::texture::is_store(self.program, *fid) => {
-                self.store(w, args, e.line)?
+                self.store(w, args, self.program.written(e.line))?
             }
             K::Call(fid, args) if args.first().is_some_and(|a| self.texture_ty(a.ty)) => {
                 self.sample(w, *fid, args, t)?
@@ -457,7 +460,8 @@ impl<'p> Body<'p> {
             K::Panic(message) => {
                 w.panics.push(message.clone());
                 let code = 99 + w.panics.len();
-                self.line(&format!("halt({code}u, 0u, 0u, {}u);", e.line));
+                let line = self.program.written(e.line);
+                self.line(&format!("halt({code}u, 0u, 0u, {line}u);"));
                 if t == Type::Unit {
                     String::new()
                 } else {

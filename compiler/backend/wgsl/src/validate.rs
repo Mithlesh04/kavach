@@ -54,7 +54,7 @@ pub fn check(program: &Program) -> Vec<Refused> {
             };
             if let Some(reason) = reason {
                 out.push(Refused {
-                    line: e.line,
+                    line: program.written(e.line),
                     what,
                     reason,
                 });

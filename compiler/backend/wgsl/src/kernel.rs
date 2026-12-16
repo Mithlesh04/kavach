@@ -395,9 +395,8 @@ impl<'p> Body<'p> {
         }
         Some(match &e.kind {
             K::Index(base, key) | K::InRange(base, key) => {
-                let k = self.list_at(base)?;
-                self.key(w, key)
-                    .map(|j| format!("get{k}({j}, {}u)", e.line))
+                let (k, line) = (self.list_at(base)?, self.program.written(e.line));
+                self.key(w, key).map(|j| format!("get{k}({j}, {line}u)"))
             }
             // `xs.len()`: an `Int32` in a kernel.
             K::Convert(x, _) if e.ty == Type::I32 => match &x.kind {
