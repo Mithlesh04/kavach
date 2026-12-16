@@ -1,0 +1,37 @@
+// Rule: a task cancelled at the start of a loop's round lets go of each value once: what earlier rounds added to a `Shared` list stays whole.
+// Spec: 9.6, 6.2
+// expect output: ["the first of some long texts, 1", "the first of some long texts, 2"]
+// expect output: ["the first of some long texts, 1", "the first of some long texts, 2"]
+
+fn note(saw: Shared<[String]>, numbers: Receiver<Int>, done: Sender<Int>) {
+    while true {
+        match numbers.take() {
+            Taken.Closed => break
+            Taken.Item(value: n) => {
+                const said = ["the first of some long texts", `{n}`].join(", ")
+                const _s = saw.update(all => all + [said])
+                done.put(n)
+            }
+        }
+    }
+}
+
+fn run(saw: Shared<[String]>) {
+    const (numbers, given) = Channel<Int>(capacity: 1)
+    const (done, noted) = Channel<Int>(capacity: 1)
+    const _t = spawn note(saw, given, done)
+    for n in 1..=2 {
+        numbers.put(n)
+        const _n = noted.take()
+    }
+}
+
+fn main() {
+    const none_yet: [String] = []
+    const saw = Shared(none_yet)
+    run(saw)
+    print(saw.get())
+    const more = ["a text made after the task ended".upper(), "and one more text after it".upper()]
+    print(saw.get())
+    assert more.len() == 2
+}

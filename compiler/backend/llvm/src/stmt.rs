@@ -374,6 +374,12 @@ impl FnEmit<'_> {
         self.cond_br(&more, &body_label, &exit);
         self.start(&exit);
         self.col_local(var, None);
+        // A borrowed variable holds no reference. An exit written before
+        // this loop, in a loop around it, was made when the variable still
+        // counted as owned, and lets go of it: it is emptied here.
+        if self.borrowed[var as usize] {
+            self.store_local(var, "0");
+        }
     }
 
     /// The lists that the body of an innermost `for var in …` loop indexes

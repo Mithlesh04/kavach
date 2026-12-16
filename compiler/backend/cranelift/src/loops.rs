@@ -301,5 +301,12 @@ impl FnGen<'_, '_> {
         self.b.ins().brif(go, body_block, &[], exit, &[]);
         self.b.switch_to_block(exit);
         self.col_locals[var as usize] = None;
+        // A borrowed variable holds no reference. An exit written before
+        // this loop, in a loop around it, was made when the variable still
+        // counted as owned, and lets go of it: it is emptied here.
+        if self.borrowed[var as usize] {
+            let none = self.int(types::I64, 0);
+            self.b.def_var(self.vars[var as usize], none);
+        }
     }
 }

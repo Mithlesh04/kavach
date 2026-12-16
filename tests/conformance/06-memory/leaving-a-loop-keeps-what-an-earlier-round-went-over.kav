@@ -1,0 +1,53 @@
+// Rule: `return` from a loop lets go only of what the function holds: the items a `for` loop of an earlier round went over stay their list's.
+// Spec: 6.1, 4.5
+// expect output: 7650
+// expect output: [Named(name: "FIRST OF TWO", n: 1), Named(name: "A MUCH LONGER NAME", n: 2)]
+// expect output: ["a text longer than fifteen", "another long text here"]
+// expect output: [["a row with a long text"], ["another row like it"]]
+
+type Named {
+    name: String
+    n: Int
+}
+
+fn total(xs: [Named], words: [String], rows: [[String]], stop: Int) -> Int {
+    let round = 0
+    let sum = 0
+    while true {
+        if round == stop {
+            return sum
+        }
+        round += 1
+        for x in xs {
+            if x.name.len() > 13 {
+                sum += x.n + 1
+            }
+        }
+        for w in words {
+            sum += w.len()
+        }
+        for row in rows {
+            if row.len() > 5 {
+                print("never")
+            }
+        }
+    }
+    sum
+}
+
+fn main() {
+    const xs = [
+        Named(name: "first of two".upper(), n: 1),
+        Named(name: "a much longer name".upper(), n: 2),
+    ]
+    const words = ["a text longer than fifteen".lower(), "another long text here".lower()]
+    const rows = [["a row with a long text".lower()], ["another row like it".lower()]]
+    let sum = 0
+    for _ in 0..50 {
+        sum += total(xs, words, rows, 3)
+    }
+    print(sum)
+    print(xs)
+    print(words)
+    print(rows)
+}
