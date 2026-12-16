@@ -8,6 +8,8 @@ Helpers a handler of `http.serve` ([14.11.2](02-server.md)) calls to answer as b
 | `http.decoded_body(r, most: Int = 10_000_000) -> Bytes ! HttpError` | `r`'s body, decoded by its `content-encoding`, at most `most` bytes |
 | `http.cookies(r) -> {String: String}` | The cookies `r` sent, by name (*Cookies*) |
 | `http.set_cookie(cookie) -> Header ! HttpError` | A `set-cookie` header for a `Cookie` |
+| `http.sign_cookie(cookie, key) -> Cookie` | `cookie`, its value signed with `key`, for `http.set_cookie` (*Signed cookies*) |
+| `http.signed_cookie(r, name, key) -> String?` | The value of the signed cookie `name` that `r` sent, or `none` when there is none or it was changed |
 | `http.date(ms) -> String` | The moment `ms` (14.4) as an HTTP date: `Wed, 04 Nov 2026 09:05:30 GMT` |
 | `http.cache_control(c) -> Header` | A `cache-control` header for a `CacheControl` (*Caching*) |
 | `http.not_modified(r, response) -> Response` | `304 Not Modified` in place of `response` when `r` already holds it, else `response` |
@@ -89,6 +91,22 @@ print(http.cookies(Request(method: "GET", path: "/", headers: [Header(name: "coo
 // {"a": "1", "b": "two"}
 ```
 
+**Signed cookies.** A client can send any cookie it likes, so a value that says who it is must be proved. `http.sign_cookie(cookie, key)` adds a signature to the value, HMAC-SHA-256 (14.19) of the cookie's name and value with `key`, as `value.signature`; `http.signed_cookie(r, name, key)` gives the value back without it, and `none` for a cookie that isn't there, was changed, was signed with another key, or was signed under another name. `key` is secret text (8.7) of at least 32 bytes, a `require`: keep one that `crypto.token()` made.
+
+```kavach
+fn login(r: Request) -> Response ! Error uses Env {
+    const key = try env("COOKIE_KEY")
+    const cookie = http.sign_cookie(Cookie(name: "user", value: "anna", max_age: 3600), key)
+    Response(status: 200, headers: [try http.set_cookie(cookie)], body: Bytes([]))
+}
+
+fn who(r: Request) -> String? ! Error uses Env {
+    http.signed_cookie(r, "user", try env("COOKIE_KEY"))     // anna, or none
+}
+```
+
+A signed value can still be read by the client, so keep secrets out of it, and it can be sent again after the cookie's `max_age`: a value that must end says when itself. To change keys, sign with the new one, and read with it first and then the old one: `http.signed_cookie(r, "user", new) ?? http.signed_cookie(r, "user", old)`.
+
 **Caching.** A response carries what a cache needs to keep it and to ask again: `etag`, a tag for this version of its body (RFC 9110 8.8.3), and `last-modified`, an HTTP date (`http.date`). `http.not_modified(r, response)` answers a request that already holds the version: for `GET` and `HEAD` and a `200` response, when `r`'s `if-none-match` names `response`'s `etag` (compared weakly, `W/` left out; `*` names any), or, when `r` has no `if-none-match`, when its `if-modified-since` is not before `response`'s `last-modified`. It then gives `304 Not Modified` with `response`'s headers, but not its body or its `content-type`, `content-length` and `content-encoding`. Otherwise it gives `response`. A date it can't read is left out, as RFC 9110 13.1.3 asks.
 
 `http.cache_control(c)` writes a `CacheControl`, its fields in this order, each when set; with none set it says `no-cache` (keep, but ask the server each time):
@@ -139,6 +157,16 @@ fn video(r: Request) -> Response uses Fs.read {
     http.send_file(r, "./clip.mp4") catch e => http.text(404, "no such file")
 }
 // range: bytes=1000-1999 -> 206, content-range: bytes 1000-1999/48213, 1000 bytes
+// range: bytes=0-99, -100 -> 206, content-type: multipart/byteranges; boundary=…, two parts
+```
+
+**Files compressed ahead.** Compressing a file once, when a site is built, is smaller and cheaper than compressing it for each answer. With `precompressed: true`, `http.send_file` and `http.from_dir` look beside the file for the same name with `.br`, `.zst` or `.gz` after it (`app.js.br`), and send that one in its place when the request's `accept-encoding` takes it: the one it weighs highest, as `http.compressed` chooses. The answer has the file's own `content-type`, the `content-encoding`, and `vary: accept-encoding`, which it has when no such file is sent too. Its `etag`, dates and ranges are those of the compressed file. One older than the file itself is left out, as it was made from what the file was before, and so is one that is a link or a folder. It is off by default: looking for the files costs a little, and a `.gz` may lie beside a file for another reason.
+
+```kavach
+fn assets(r: Request) -> Response uses Fs.read {
+    http.from_dir(r, "./public", precompressed: true)
+}
+// GET /app.js, accept-encoding: gzip, br -> public/app.js.br, content-encoding: br
 ```
 
 **A folder of files.** `http.from_dir(r, root, strip:)` answers with the file under the folder `root` that `r.path` names, `strip` taken off its start first (`strip: "/static"` serves `/static/app.css` from `root/app.css`; a path that doesn't start with `strip` gets 404). The path is percent-decoded (14.11) and split at `/`, and nothing outside `root` is ever sent: a part that starts with `.` (so `..`, `.`, and hidden files such as `.env` and `.git`), or that holds a `\`, a `:` or a control character, gets 404, as does any path that doesn't decode. A folder sends its `index.html`, and a folder's path without a final `/` gets `301` to the path with one, so the page's relative links work. A method other than `GET` and `HEAD` gets `405` with `allow: GET, HEAD`. A file is sent with `http.send_file`, so `304` and ranges work; a file that isn't there, or can't be read, gets 404. There is no listing of a folder's files. A link inside `root`, to a file or a folder, is never followed: it gets 404, so a link can't reach outside the folder (for a maintainer's review; Go's and nginx's file servers follow links).
@@ -157,16 +185,6 @@ pub type Cors {
     pub origins: [String]                     // as browsers send them, `https://app.example.com`; or ["*"]: any
     pub methods: [String] = ["GET", "HEAD", "POST"]
     pub headers: [String] = []                // request headers a page may send
-// range: bytes=0-99, -100 -> 206, content-type: multipart/byteranges; boundary=…, two parts
-```
-
-**Files compressed ahead.** Compressing a file once, when a site is built, is smaller and cheaper than compressing it for each answer. With `precompressed: true`, `http.send_file` and `http.from_dir` look beside the file for the same name with `.br`, `.zst` or `.gz` after it (`app.js.br`), and send that one in its place when the request's `accept-encoding` takes it: the one it weighs highest, as `http.compressed` chooses. The answer has the file's own `content-type`, the `content-encoding`, and `vary: accept-encoding`, which it has when no such file is sent too. Its `etag`, dates and ranges are those of the compressed file. One older than the file itself is left out, as it was made from what the file was before, and so is one that is a link or a folder. It is off by default: looking for the files costs a little, and a `.gz` may lie beside a file for another reason.
-
-```kavach
-fn assets(r: Request) -> Response uses Fs.read {
-    http.from_dir(r, "./public", precompressed: true)
-}
-// GET /app.js, accept-encoding: gzip, br -> public/app.js.br, content-encoding: br
     pub expose: [String] = []                 // response headers a page may read
     pub credentials: Bool = false             // cookies may come along
     pub max_age: Int = 600                    // seconds a browser keeps a preflight's answer

@@ -1,0 +1,10 @@
+// Rule: `http.sign_cookie` and `http.signed_cookie` take a key of at least 32 bytes; a shorter one breaks their `require` and panics.
+// Spec: 14.11.8
+// expect panic: contract failed: require key.bytes().len() >= 32
+
+use std.http
+
+fn main() {
+    const key = "secret".repeat(2)
+    print(http.sign_cookie(Cookie(name: "session", value: "anna"), key).name)
+}

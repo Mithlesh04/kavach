@@ -1,0 +1,27 @@
+// Rule: `http.sign_cookie` signs a cookie's value with a key, and `http.signed_cookie` gives the value back only when that key signed it for that name: not a changed one, one signed with another key, one moved to another name, or one not signed.
+// Spec: 14.11.8
+// expect output: session = anna.7
+// expect output: changed: none
+// expect output: another key: none
+// expect output: another name: none
+// expect output: not signed: none
+// expect output: not sent: none
+
+use std.http
+
+fn back(name: String, value: String) -> Request {
+    Request(method: "GET", path: "/", headers: [Header(name: "cookie", value: `{name}={value}`)], body: Bytes([]))
+}
+
+fn main() ! Error {
+    const key = "a made-up key of thirty-two chars"
+    const cookie = http.sign_cookie(Cookie(name: "session", value: "anna.7"), key)
+    const _header = try http.set_cookie(cookie)
+    print(`session = {http.signed_cookie(back("session", cookie.value), "session", key)}`)
+    const changed = cookie.value.replace("anna", "liam")
+    print(`changed: {http.signed_cookie(back("session", changed), "session", key)}`)
+    print(`another key: {http.signed_cookie(back("session", cookie.value), "session", key + "!")}`)
+    print(`another name: {http.signed_cookie(back("admin", cookie.value), "admin", key)}`)
+    print(`not signed: {http.signed_cookie(back("session", "anna"), "session", key)}`)
+    print(`not sent: {http.signed_cookie(back("other", "anna"), "session", key)}`)
+}

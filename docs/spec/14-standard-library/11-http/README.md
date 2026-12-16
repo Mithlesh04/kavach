@@ -87,5 +87,5 @@ fn main() ! Error {
 
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
 - A `Client`'s rest: keeping its HTTP/2 and QUIC connections open for its next requests (HTTP/1.1 ones are kept, 14.11.11; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
-- Answering well (14.11.8), left: precompressed files next to the original (`app.js.br`, `app.js.gz`), sent by `from_dir` in place of compressing each time; several ranges in one answer (`multipart/byteranges`); signed or encrypted cookie values (with `std.crypto`); a framework can add them; compressing a streamed response (a `stream` or a `file`) as it is sent.
+- Answering well (14.11.8), left: encrypted cookie values (with `std.crypto`), which a framework can add; compressing a streamed response (a `stream` or a `file`) as it is sent.
 - Server-sent events and WebSockets over HTTP/2 and HTTP/3 (14.11.6, 14.11.10).

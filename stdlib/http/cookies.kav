@@ -4,9 +4,12 @@
 
 // std.http.cookies (spec 14.11.8): the cookies a request sent (RFC 6265
 // 5.4), and a `set-cookie` header written with safe defaults: `Secure`,
-// `HttpOnly` and `SameSite=Lax`. `std.http` shows these as its own
+// `HttpOnly` and `SameSite=Lax`; and cookies signed, so a changed one is
+// found out. `std.http` shows these as its own
 // (decision 0246).
 
+use std.base64
+use std.crypto
 use std.http
 use std.http.message
 
@@ -118,4 +121,31 @@ pub fn set_cookie(cookie: Cookie) -> Header ! HttpError
         parts.push("Partitioned")
     }
     Header(name: "set-cookie", value: parts.join("; "))
+}
+
+/// `cookie` with its value signed with `key` (spec 14.11.8), so that a
+/// value the server didn't set is found out when it comes back: read it
+/// with `signed_cookie`. The value stays readable.
+pub fn sign_cookie(cookie: Cookie, secret key: String) -> Cookie
+    require key.bytes().len() >= 32
+{
+    cookie with { value: `{cookie.value}.{signature(cookie.name, cookie.value, key)}` }
+}
+
+/// The value of the cookie `name` that `r` sent, when `sign_cookie` made
+/// it with `key` for that name; `none` for none, or one changed since.
+pub fn signed_cookie(r: Request, name: String, secret key: String) -> String?
+    require key.bytes().len() >= 32
+{
+    const sent = cookies(r).get(name) ?? return none
+    const dot = sent.last_index_of(".") ?? return none
+    const value = sent[:dot]
+    if crypto.equal(sent[dot + 1:].bytes(), signature(name, value, key).bytes()) { value } else { none }
+}
+
+/// What `key` signs the cookie `name` of `value` with: HMAC-SHA-256 of
+/// both, so a signed value can't be moved to another cookie. Made from a
+/// secret, but meant to be seen.
+fn signature(name: String, value: String, secret key: String) -> String {
+    reveal(base64.encode(crypto.hmac_sha256(key.bytes(), `{name}={value}`.bytes()), url: true, pad: false))
 }
