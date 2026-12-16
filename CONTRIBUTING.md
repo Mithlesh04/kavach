@@ -1,6 +1,6 @@
 # Contributing to Kavach
 
-Kavach is in **Phase 1** (see the [roadmap](docs/vision/roadmap.md)). Each language rule is written in [docs/spec](docs/spec/README.md) first, and the code follows it.
+Kavach is at version 1.0: stable features keep working, and [spec 12.8](docs/spec/12-maintainability.md#128-stable-and-experimental-features) lists the ones that may still change. Each language rule is written in [docs/spec](docs/spec/README.md) first, and the code follows it.
 
 **Read [AGENTS.md](AGENTS.md) first.** It has the rules every change must follow (people and AI alike): 500-line file limit, spec first, testing, and the repo check to run before finishing.
 
