@@ -53,7 +53,7 @@ fn main() ! CryptoError {
 }
 ```
 
-**Keys are secrets** (decided by a maintainer, 2026-12-16). The parameters `key` and `password` are `secret` (8.7), and so is the data hashed, signed, sealed or compared, as a program signs and seals secrets too. A public key, a signature, a password's hash and sealed data are for others to see, so their parameters take no secret. The result of `ed25519_secret()`, `p256_secret()` and `aes_key()` is a secret, as if they were `-> secret Bytes`: it can't be printed or logged, and a field, a parameter or a result that holds one is marked `secret`. The compile error says so.
+**Keys are secrets** (decided by a maintainer, 2026-12-16). The parameters `key` and `password` are `secret` (8.7), and so is the data hashed, signed, sealed or compared, as a program signs and seals secrets too. A public key, a signature and sealed data are for others to see, so their parameters take no secret. The hash `hash_password` gives is not a secret, and `check_password` takes it plain or secret (decided by a maintainer, 2026-12-16): a stolen hash can be guessed at for as long as a thief likes, so a program may keep it in a `secret` field. The result of `ed25519_secret()`, `p256_secret()` and `aes_key()` is a secret, as if they were `-> secret Bytes`: it can't be printed or logged, and a field, a parameter or a result that holds one is marked `secret`. The compile error says so.
 
 ```kavach
 type Signer {

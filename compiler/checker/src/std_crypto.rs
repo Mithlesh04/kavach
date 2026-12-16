@@ -13,11 +13,12 @@ use crate::ty::{Prim, SizeKind, Ty};
 type Signature = (Vec<(String, Ty, bool)>, Ty);
 
 /// Whether parameter `name` of a function of `std.crypto` takes a secret
-/// (spec 8.7): its keys and passwords, and the data it hashes, signs,
-/// seals or compares. A public key, a signature, a password's hash and
+/// (spec 8.7): its keys and passwords, the data it hashes, signs, seals
+/// or compares, and the stored hash `check_password` reads, which a
+/// program may keep in a `secret` field. A public key, a signature and
 /// sealed data are no secrets.
 pub(crate) fn takes_secret(name: &str) -> bool {
-    matches!(name, "key" | "password" | "data" | "a" | "b")
+    matches!(name, "key" | "password" | "hash" | "data" | "a" | "b")
 }
 
 /// Whether `crypto.<name>()` makes a private key, which is a secret.
