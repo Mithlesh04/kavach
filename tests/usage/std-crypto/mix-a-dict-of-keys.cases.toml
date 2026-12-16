@@ -12,7 +12,7 @@ use std.crypto
 fn main() {
     const keys = {"north": crypto.{func}(), "south": crypto.{func}()}
     for (region, key) in keys {
-        print(`{{region}} {{key.len()}}`)
+        print(`{{reveal(region)}} {{reveal(key.len())}}`)
     }
 }
 '''

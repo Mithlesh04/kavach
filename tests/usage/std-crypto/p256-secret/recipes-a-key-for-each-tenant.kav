@@ -14,7 +14,7 @@ use std.crypto
 
 type Tenant {
     name: String
-    key: Bytes
+    secret key: Bytes
 }
 
 fn main() ! CryptoError {

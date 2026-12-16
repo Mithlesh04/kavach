@@ -10,7 +10,7 @@
 
 use std.crypto
 
-fn open(keys: [Bytes], sealed: Bytes) -> String {
+fn open(secret keys: [Bytes], sealed: Bytes) -> String {
     for key in keys {
         const data = crypto.decrypt(key, sealed) catch _ => continue
         return data.text() ?? ""

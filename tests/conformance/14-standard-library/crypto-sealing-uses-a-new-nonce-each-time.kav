@@ -8,7 +8,7 @@ use std.crypto
 
 fn main() ! CryptoError {
     const key = crypto.aes_key()
-    print(key.len())
+    print(reveal(key.len()))
     const data = "card 4242".bytes()
     const a = try crypto.encrypt(key, data)
     const b = try crypto.encrypt(key, data)

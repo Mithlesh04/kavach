@@ -13,5 +13,5 @@ use std.crypto
 
 fn main() {
     const key = crypto.ed25519_secret("my seed".bytes())     // error: arguments
-    print(key.len() > 0)
+    print(reveal(key.len() > 0))
 }

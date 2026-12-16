@@ -15,10 +15,10 @@ fn main() {
     const store = {"web": crypto.p256_secret(), "ssh": crypto.ed25519_secret()}
     for (name, key) in store.to_list() {
         match crypto.p256_public(key) {
-            ok(public) => print(`{name}: {public.len()} bytes`),
+            ok(public) => print(`{reveal(name)}: {public.len()} bytes`),
             err(e) => match e {
-                CryptoError.BadKey(_) => print(`{name}: BadKey`),
-                CryptoError.Tampered => print(`{name}: Tampered`),
+                CryptoError.BadKey(_) => print(`{reveal(name)}: BadKey`),
+                CryptoError.Tampered => print(`{reveal(name)}: Tampered`),
             },
         }
     }

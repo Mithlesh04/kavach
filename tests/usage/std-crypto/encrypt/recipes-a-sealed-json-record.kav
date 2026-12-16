@@ -18,11 +18,11 @@ type Patient {
     allergies: [String]
 }
 
-fn store(key: Bytes, p: Patient) -> String ! CryptoError {
+fn store(secret key: Bytes, p: Patient) -> String ! CryptoError {
     base64.encode(try crypto.encrypt(key, json.stringify(p).bytes()))
 }
 
-fn load(key: Bytes, stored: String) -> Patient ! Error {
+fn load(secret key: Bytes, stored: String) -> Patient ! Error {
     const sealed = try base64.decode(stored)
     const plain = try crypto.decrypt(key, sealed)
     try json.decode<Patient>(plain.text() ?? "")

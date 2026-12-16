@@ -12,7 +12,7 @@
 
 use std.crypto
 
-fn describe(key: Bytes) -> String {
+fn describe(secret key: Bytes) -> String {
     match crypto.ed25519_public(key) {
         ok(public) => `{public.len()}-byte public key`,
         err(e) => match e {
@@ -25,6 +25,6 @@ fn describe(key: Bytes) -> String {
 fn main() {
     const store = [("deploy", crypto.ed25519_secret()), ("legacy", crypto.p256_secret()), ("blank", "".bytes())]
     for (name, key) in store {
-        print(`{name}: {describe(key)}`)
+        print(`{reveal(name)}: {describe(key)}`)
     }
 }

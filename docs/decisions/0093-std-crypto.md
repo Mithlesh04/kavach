@@ -19,7 +19,7 @@ A maintainer chose (2026-11-12), from the options put to them, the libraries and
 ## Consequences
 
 - A service stores passwords, signs JWTs (`ES256`, `EdDSA`) and seals data with no other library.
-- Keys are plain `Bytes` for now; making them secrets that can't be printed (8.7) is left open.
+- Keys are plain `Bytes` for now; making them secrets that can't be printed (8.7) is left open. Closed 2026-12-16 (a maintainer): keys and passwords are `secret` parameters, and a new private key is a secret (14.19).
 
 ## Alternatives considered
 

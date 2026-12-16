@@ -10,5 +10,5 @@
 use std.crypto
 
 fn main() {
-    print(crypto.p256_secret() == crypto.p256_secret())
+    print(reveal(crypto.p256_secret() == crypto.p256_secret()))
 }

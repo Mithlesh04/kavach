@@ -14,7 +14,7 @@ use std.crypto
 
 fn main() ! Error {
     const key = crypto.ed25519_secret()
-    const settings = {"signing_key": base64.encode(key)}
+    const settings = {"signing_key": base64.encode(reveal(key))}
     const loaded = try base64.decode(settings.get("signing_key") ?? "")
     print(`saved key: {loaded.len()} bytes`)
     const message = "deploy v42".bytes()

@@ -13,7 +13,7 @@ use std.crypto
 
 type Stored = Plain(text: String) | Sealed(data: Bytes)
 
-fn read(key: Bytes, value: Stored) -> String ! CryptoError {
+fn read(secret key: Bytes, value: Stored) -> String ! CryptoError {
     match value {
         Stored.Plain(text) => text,
         Stored.Sealed(data) => (try crypto.decrypt(key, data)).text() ?? "",

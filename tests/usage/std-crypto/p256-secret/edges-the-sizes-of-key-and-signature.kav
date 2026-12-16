@@ -14,5 +14,5 @@ fn main() ! CryptoError {
     const key = crypto.p256_secret()
     const public = try crypto.p256_public(key)
     const signature = try crypto.p256_sign(key, "order 7".bytes())
-    print(`{key.len()} {public.len()} {signature.len()}`)
+    print(`{reveal(key.len())} {public.len()} {signature.len()}`)
 }

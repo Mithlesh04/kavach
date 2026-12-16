@@ -13,7 +13,7 @@ use std.crypto
 
 type Signer {
     name: String
-    key: Bytes
+    secret key: Bytes
 
     fn sign(self, message: String) -> Bytes ! CryptoError {
         try crypto.ed25519_sign(self.key, message.bytes())

@@ -10,7 +10,7 @@
 
 use std.crypto
 
-fn session_key() -> Bytes {
+fn session_key() -> secret Bytes {
     crypto.aes_key()
 }
 

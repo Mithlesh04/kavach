@@ -327,12 +327,12 @@ impl Checker<'_> {
         };
         self.std_hook_place(&module, name, span);
         self.std_capability(&module, name, span);
-        // Keys and passwords are often secrets: std.crypto takes them, and
-        // so does a TLS private `key` (8.7).
+        // Keys and passwords are secrets (8.7): std.crypto takes them, and
+        // a TLS private `key`.
         let secret: Vec<bool> = params
             .iter()
             .map(|(n, ..)| {
-                module == "crypto"
+                (module == "crypto" && crate::std_crypto::takes_secret(n))
                     || (module == "net" && n == "key")
                     // A new user's password (spec 14.25).
                     || (module == "system" && n == "text")
@@ -348,6 +348,10 @@ impl Checker<'_> {
             &format!("`{module}.{name}`"),
             "argument",
         );
+        // A private key made is a secret, as if it were `-> secret Bytes`.
+        if module == "crypto" && crate::std_crypto::gives_secret(name) {
+            self.secret.insert((span.start, span.end));
+        }
         // `math.sqrt` and friends take a `Float` or a `Float32` and give
         // the same (spec 14.5): `F` in the catalog, a float literal's
         // variable, settled by the argument.

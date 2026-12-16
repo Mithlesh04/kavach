@@ -34,6 +34,6 @@ fn main() ! CryptoError {
     for (name, key) in [("alice", alice_key), ("mallory", mallory_key)] {
         const kid = key_id(try crypto.ed25519_public(key))
         const signature = try crypto.ed25519_sign(key, message)
-        print(`{name}: {check(trusted, kid, message, signature)}`)
+        print(`{reveal(name)}: {check(trusted, kid, message, signature)}`)
     }
 }

@@ -17,7 +17,7 @@ type Entry {
     signature: Bytes
 }
 
-fn append(log: [Entry], key: Bytes, text: String) -> [Entry] ! CryptoError {
+fn append(log: [Entry], secret key: Bytes, text: String) -> [Entry] ! CryptoError {
     const previous = log.last()?.signature ?? "".bytes()
     const signature = try crypto.ed25519_sign(key, previous + text.bytes())
     log + [Entry(text: text, signature: signature)]

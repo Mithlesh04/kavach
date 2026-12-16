@@ -27,7 +27,7 @@ fn part(text: String) -> String {
     base64.encode(text.bytes(), url: true, pad: false)
 }
 
-fn sign_jwt(key: Bytes, claims: Claims) -> String ! CryptoError {
+fn sign_jwt(secret key: Bytes, claims: Claims) -> String ! CryptoError {
     const signed = `{part(json.stringify(Header(alg: "ES256", typ: "JWT")))}.{part(json.stringify(claims))}`
     const signature = try crypto.p256_sign(key, signed.bytes())
     `{signed}.{base64.encode(signature, url: true, pad: false)}`

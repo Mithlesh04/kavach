@@ -18,20 +18,20 @@ type Sealed {
     data: Bytes
 }
 
-fn seal(master: Bytes, name: String, text: String) -> Sealed ! CryptoError {
+fn seal(secret master: Bytes, name: String, text: String) -> Sealed ! CryptoError {
     const data_key = crypto.aes_key()
     const wrapped = try crypto.encrypt(master, data_key)
     Sealed(name: name, wrapped_key: wrapped, data: try crypto.encrypt(data_key, text.bytes()))
 }
 
-fn open(master: Bytes, s: Sealed) -> String ! CryptoError {
+fn open(secret master: Bytes, s: Sealed) -> String ! CryptoError {
     const data_key = try crypto.decrypt(master, s.wrapped_key)
     (try crypto.decrypt(data_key, s.data)).text() ?? ""
 }
 
 fn main() ! CryptoError {
     const master = crypto.aes_key()
-    print(`master key: {master.len()} bytes`)
+    print(`master key: {reveal(master.len())} bytes`)
     const files = [try seal(master, "payroll.csv", "anna,52000"), try seal(master, "leave.csv", "liam,3 days")]
     for f in files {
         print(`{f.name}: {try open(master, f)}`)

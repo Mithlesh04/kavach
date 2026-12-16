@@ -14,7 +14,7 @@ fn receipt(order: Int) -> Bytes {
     `receipt for order {order}`.bytes()
 }
 
-fn signed(key: Bytes, order: Int) -> Bytes ! CryptoError {
+fn signed(secret key: Bytes, order: Int) -> Bytes ! CryptoError {
     try crypto.ed25519_sign(key, receipt(order))
 }
 

@@ -12,7 +12,7 @@
 
 use std.crypto
 
-fn rotate(notes: [Bytes], old_key: Bytes, new_key: Bytes) -> [Bytes] ! CryptoError {
+fn rotate(notes: [Bytes], secret old_key: Bytes, secret new_key: Bytes) -> [Bytes] ! CryptoError {
     let out: [Bytes] = []
     for sealed in notes {
         out.push(try crypto.encrypt(new_key, try crypto.decrypt(old_key, sealed)))

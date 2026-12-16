@@ -13,7 +13,7 @@
 use std.base64
 use std.crypto
 
-fn read_cookie(key: Bytes, cookie: String) -> String {
+fn read_cookie(secret key: Bytes, cookie: String) -> String {
     const sealed = base64.decode(cookie, url: true) catch _ => return "not base64"
     match crypto.decrypt(key, sealed) {
         ok(data) => data.text() ?? "not text",

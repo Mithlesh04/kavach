@@ -12,11 +12,11 @@
 use std.compress
 use std.crypto
 
-fn seal(key: Bytes, data: Bytes, format: Format) -> Bytes ! CryptoError {
+fn seal(secret key: Bytes, data: Bytes, format: Format) -> Bytes ! CryptoError {
     try crypto.encrypt(key, compress.encode(data, format))
 }
 
-fn open(key: Bytes, sealed: Bytes, format: Format) -> Bytes ! Error {
+fn open(secret key: Bytes, sealed: Bytes, format: Format) -> Bytes ! Error {
     try compress.decode(try crypto.decrypt(key, sealed), format, most: 10_000_000)
 }
 

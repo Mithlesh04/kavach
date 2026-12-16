@@ -10,5 +10,5 @@
 use std.crypto
 
 fn main() {
-    print(`{crypto.aes_key().len() * 8} bits`)
+    print(`{reveal(crypto.aes_key().len()) * 8} bits`)
 }

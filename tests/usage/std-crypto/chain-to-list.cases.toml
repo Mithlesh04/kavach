@@ -9,7 +9,7 @@ template = '''
 use std.crypto
 
 fn main() {
-    print({expr})
+    print(reveal({expr}))
 }
 '''
 expect_output = ["{out}"]

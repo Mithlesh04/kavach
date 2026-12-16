@@ -24,7 +24,7 @@ type Envelope {
     signature: String
 }
 
-fn publish(key: Bytes, m: Manifest) -> String ! CryptoError {
+fn publish(secret key: Bytes, m: Manifest) -> String ! CryptoError {
     const text = json.stringify(m)
     const signature = try crypto.ed25519_sign(key, text.bytes())
     json.stringify(Envelope(manifest: text, signature: base64.encode(signature)))

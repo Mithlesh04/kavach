@@ -11,7 +11,7 @@
 
 use std.crypto
 
-fn open(key: Bytes, sealed: Bytes) -> String {
+fn open(secret key: Bytes, sealed: Bytes) -> String {
     const data = crypto.decrypt(key, sealed) catch e => match e {
         CryptoError.Tampered => return "tampered",
         CryptoError.BadKey(_) => return "bad key",

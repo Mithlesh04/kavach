@@ -11,7 +11,7 @@ use std.crypto
 
 fn main() {
     const task = spawn crypto.{func}()
-    print((task.wait() catch Bytes([])).len())
+    print(reveal((task.wait() catch Bytes([])).len()))
 }
 '''
 expect_output = ["{out}"]

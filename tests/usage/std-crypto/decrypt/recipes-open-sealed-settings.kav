@@ -13,7 +13,7 @@
 use std.base64
 use std.crypto
 
-fn open_all(key: Bytes, lines: [String]) -> {String: String} {
+fn open_all(secret key: Bytes, lines: [String]) -> {String: String} {
     let out: {String: String} = {:}
     for line in lines {
         const parts = line.split(":")

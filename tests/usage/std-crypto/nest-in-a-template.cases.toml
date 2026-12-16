@@ -15,7 +15,7 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["func", "expr", "out"]
 rows = [
-  ["aes_key", "`a {crypto.aes_key().len()}-byte key`", "a 32-byte key"],
-  ["ed25519_secret", "`a {crypto.ed25519_secret().len()}-byte key`", "a 83-byte key"],
-  ["p256_secret", "`a {crypto.p256_secret().len()}-byte key`", "a 138-byte key"],
+  ["aes_key", "`a {reveal(crypto.aes_key().len())}-byte key`", "a 32-byte key"],
+  ["ed25519_secret", "`a {reveal(crypto.ed25519_secret().len())}-byte key`", "a 83-byte key"],
+  ["p256_secret", "`a {reveal(crypto.p256_secret().len())}-byte key`", "a 138-byte key"],
 ]

@@ -13,5 +13,5 @@ use std.crypto
 
 fn main() {
     const key = crypto.aes_key(128)     // error: arguments
-    print(key.len())
+    print(reveal(key.len()))
 }

@@ -53,4 +53,24 @@ fn main() ! CryptoError {
 }
 ```
 
-Secret keys are `Bytes` to keep out of logs and prompts; store them as a program stores any secret (8.7).
+**Keys are secrets** (decided by a maintainer, 2026-12-16). The parameters `key` and `password` are `secret` (8.7), and so is the data hashed, signed, sealed or compared, as a program signs and seals secrets too. A public key, a signature, a password's hash and sealed data are for others to see, so their parameters take no secret. The result of `ed25519_secret()`, `p256_secret()` and `aes_key()` is a secret, as if they were `-> secret Bytes`: it can't be printed or logged, and a field, a parameter or a result that holds one is marked `secret`. The compile error says so.
+
+```kavach
+type Signer {
+    secret key: Bytes
+}
+
+fn new_key() -> secret Bytes {
+    crypto.aes_key()
+}
+
+fn seal(secret key: Bytes, text: String) -> Bytes ! CryptoError {
+    try crypto.encrypt(key, text.bytes())
+}
+
+const signer = Signer(key: crypto.ed25519_secret())
+print(signer.key)                            // compile error: a secret
+try fs.write_bytes("signer.key", reveal(signer.key))   // saved on purpose, and visible in review
+```
+
+A key the program reads itself, with `env` (10.13) or from a file, is given to these functions as it is: a plain value fits a `secret` parameter.

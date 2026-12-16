@@ -18,7 +18,7 @@ use std.crypto
 fn main() ! CryptoError {
     const key = crypto.aes_key()
     const sealed = try crypto.encrypt(key, "forty bytes of text, to make the key bad".bytes())
-    const opened = crypto.decrypt(sealed, key) catch e => match e {
+    const opened = crypto.decrypt(sealed, reveal(key)) catch e => match e {
         CryptoError.Tampered => "tampered".bytes(),
         CryptoError.BadKey(_) => "bad key".bytes(),
     }
