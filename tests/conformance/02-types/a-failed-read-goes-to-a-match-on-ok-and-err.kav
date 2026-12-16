@@ -1,0 +1,28 @@
+// Rule: A failed read of a stream opened and read in the value a `match` takes apart with `ok` and `err` goes to its `err` arm, as it goes to a `catch`.
+// Spec: 2.22, 4.3
+// expect output: broken JSON: line 1
+// expect output: a wrong item: a whole number that fits `Int`
+// expect output: no file: true
+// expect output: read: [1, 2]
+
+use std.fs
+use std.json
+
+fn numbers(name: String, text: String) {
+    match json.items<Int>([text.bytes()]).to_list() {
+        ok(all) => print(`{name}: {all}`)
+        err(JsonError.Syntax(line)) => print(`{name}: line {line}`)
+        err(JsonError.Invalid(problems)) => print(`{name}: {problems[0].expected}`)
+        err(e) => print(`{name}: {e}`)
+    }
+}
+
+fn main() {
+    numbers("broken JSON", "[1, 2")
+    numbers("a wrong item", `[1, "two"]`)
+    match fs.lines("kavach-t-no-such-file.txt").map(l => l.len()).to_list() {
+        ok(all) => print(all)
+        err(e) => print(`no file: {e == FsError.NotFound(path: "kavach-t-no-such-file.txt")}`)
+    }
+    numbers("read", "[1, 2]")
+}

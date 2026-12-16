@@ -97,7 +97,7 @@ A stream can be held by a variable, a parameter, a function's result and a recor
 
 ## When a read fails
 
-A source that can fail (a file, a network body, JSON text) sends a failed read to the `try` or `catch` written on the call that opened it, when the stream is read in that same statement: in a `for` header (14.3), or by a chain that ends in a method that reads it. The items before the failure have been worked on.
+A source that can fail (a file, a network body, JSON text) sends a failed read to the `try` or `catch` written on the call that opened it, or to the `ok` and `err` arms of a `match` on it (4.3), when the stream is read in that same statement: in a `for` header (14.3), or by a chain that ends in a method that reads it. The items before the failure have been worked on.
 
 ```kavach
 const errors = try fs.lines("server.log").count(l => l.contains("ERROR"))   // a failed read returns its FsError

@@ -157,7 +157,12 @@ impl<'a> Interp<'a> {
         let can_fail = arms
             .iter()
             .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
-        let value = match self.eval(scrutinee) {
+        // `ok` and `err` take a failed read too, as `catch` does (2.22).
+        let given = match can_fail {
+            true => self.in_read_place(span, |me| me.eval(scrutinee)),
+            false => self.eval(scrutinee),
+        };
+        let value = match given {
             Ok(v) if can_fail => Value::Ok(Box::new(v)),
             Err(Flow::Fail(e)) if can_fail => Value::Err(Box::new(e)),
             other => other?,
