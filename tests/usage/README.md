@@ -2,7 +2,7 @@
 
 Every way to use every item of Kavach: keywords, operators, types, methods and standard library functions, one at a time and together. Each case is a small program, written from the [spec](../../docs/spec/README.md), with the result the spec says it must give ([decision 0189](../../docs/decisions/0189-usage-test-corpus.md)).
 
-**Status: written, not yet run.** No runner reads these files yet. The whole set runs before the 1.0 release, on both engines, and every case must pass then. A case that fails then is a bug in the compiler, or in the case: the spec decides which.
+**Status: run before 1.0.0** (16 December 2026) on Linux, in `kavach run` and `kavach build`. A case marked `Known-bug:` fails until its bug is fixed. Any other case that fails is a bug in the compiler, or in the case: the spec decides which.
 
 | File | Contents |
 |---|---|
@@ -95,7 +95,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 
 ## Not covered yet
 
-- **Run results**: nothing has run. `Known-bug:` lines will be added when the release run finds bugs.
+`kavach-usage-corpus gaps` lists it: the items with a category missing, and, with `gaps spec`, the spec sections no case cites.
 
 ## Spec items with no cases
 

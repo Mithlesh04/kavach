@@ -17,7 +17,7 @@ fn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {
 
 fn main() ! ImageError {
     // 1.0, then 255, 240 and 200 times 2 to the 4, then 0.5.
-    const sky = try image.decode_float(radiance(3, 1, [1, 1, 1, 136, 255, 240, 200, 140, 64, 64, 64, 129]))
+    const sky = try image.decode_float(radiance(3, 1, [128, 128, 128, 129, 255, 240, 200, 140, 64, 64, 64, 129]))
     let sun = 0
     for x in 0..sky.width {
         const (r, g, b, _) = sky.pixel(x, 0)

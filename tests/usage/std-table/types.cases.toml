@@ -39,3 +39,4 @@ rows = [
   ["describe", "std.table.Table.describe", "type Row {\n    a: Float32\n    b: Int8\n}", "[Row(a: 1.0, b: 2), Row(a: 3.0, b: 4)]", "data.describe().map_values(s => s.mean)", "{\"a\": 2.0, \"b\": 3.0}", "`Float32` and `Int8` columns, summed up as `Float`s"],
   ["print", "std.table.Table.print", "type Row {\n    name: String\n    ok: Bool\n    note: String?\n}", "[Row(name: \"pen\", ok: true, note: none)]", "data", "name  ok    note\npen   true\n[1 row × 3 columns]", "`Bool` to the left, `none` an empty cell"],
 ]
+known_bug = { "left-join" = "refused: \"`6` is a whole number, not a `Float`, where the call works the type out\", though `code` is an Int; `x => x.code == 6` works" }
