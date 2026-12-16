@@ -105,7 +105,7 @@ Patterns:
 | `Shape.Rect(width: w, height: _)` | Binding a field under another name, ignoring one |
 | `Customer(name, age)` | A record of that type, binding its fields as a variant pattern does |
 | `s: String`, `_: Int`, `v: Int \| String` | A member of an inline union, or several, by its type (2.6); the type an interface value (2.15) or an `Unknown` (2.23) holds |
-| `1..=9`, `'a'..='z'` | A value in a range of whole numbers or of characters, which count by their code points |
+| `1..=9`, `0.5..2.5`, `'a'..='z'` | A value in a range of numbers, of any number type (2.1), or of characters, which count by their code points. `0..10` matches 9.5 of a `Decimal` |
 | `(0, y)` | A tuple |
 | `none` | A missing optional |
 | `ok(value)` / `err(e)` | Success or failure of a call that can fail (chapter 5) |
@@ -284,11 +284,11 @@ outer: for row in grid {
 
 Code that can never run is almost always a mistake, made under pressure and found much later. The compiler warns about three kinds, each with what to change:
 
-- **A `match` arm that can't match**: it comes after an arm that matches everything (`_`, or a name), or its pattern is the same as an earlier arm's, or a value or a range that lies inside an earlier arm's range (`5` after `1..=9`). The earlier arm always wins.
+- **A `match` arm that can't match**: it comes after an arm that matches everything (`_`, or a name), or its pattern is the same as an earlier arm's, or a value or a range that lies inside an earlier arm's range (`5` after `1..=9`; but not `9..10` of a `Decimal`, which holds 9.5). The earlier arm always wins.
 - **An `else if` that can't be true** when the branches before it are false: its condition compares the same variable with a number in a way an earlier condition already covers (`x > 20` after `x > 10`), or repeats an earlier condition.
 - **A `while` loop that never ends**: its condition reads only variables the loop never changes, and nothing inside leaves it (`break`, `return`, `fail` or `try`). `while true { … }` says an endless loop is meant, so it gets no warning.
 
-The arm and the branch have one right fix: take them out. The editor's quick fix does it for one, and `kavach fix <files or folders>` for all of them (10.4).
+The arm and the branch have one right fix: take them out. The editor's quick fix does it for one, and `kavach fix <files or folders>` for all of them (10.4). Only the arm or the branch goes: what else is on its line stays (12.7).
 
 ```kavach
 if score > 10 {

@@ -221,6 +221,20 @@ const now = counter.get()
 ```
 
 - `Shared<T>` is the only way to get shared, mutable state. Seeing `Shared` in code tells readers "this is shared".
+- A `Shared` is given only where its value's type is the same. Every copy sees one value, so one that may change through a wider type could stop fitting the narrower one: a `Shared<String<max: 4>>` given as a `Shared<String>` is a compile error, though a `String<max: 4>` fits a `String` (2.1). So is a `Shared<[Int]<max: 2>>` given as a `Shared<[Int]>`, and a `Weak` or a `Sender` (9.4) of a narrower type. A new one takes the type written: `const s: Shared<String> = Shared(code)`.
+
+  ```kavach
+  fn sign(note: Shared<String>) {
+      note.update(n => n + ", Anna")
+  }
+
+  fn main() {
+      const code: String<max: 4> = "soda"
+      const kept: Shared<String<max: 4>> = Shared(code)
+      sign(kept)                 // error: `sign` may put a longer text in it
+  }
+  ```
+
 - A module constant can't hold a `Shared` (1.13): create it in `main` and pass it to the functions that use it.
 - `update` holds the value's lock while its function runs, so updates from many tasks, on any number of cores, never lose one ([decision 0052](../decisions/0052-shared-update-holds-its-lock-and-never-waits.md)). The function may not wait: no channel `put` or `take`, no `.wait()`, no `sleep`, no network or file call, no `ask`. A wait in the function itself is a compile error. One reached through another function panics: ``can't wait inside `update`: the `Shared` value stays locked until its function returns. Get what the update needs first, then update``. A file call reached that way is the exception: it runs at once and keeps the turn (9.7). Get what the update needs first:
 

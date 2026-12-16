@@ -100,9 +100,26 @@ length(Float32(3.0), Float32(4.0))        // 5.0, a Float32
 ```
 
 - A literal in such code is of type `T`: `x * 2` doubles a `T`. A literal with a fraction, as `x * 0.5`, needs `T: Floating`.
+- A literal must fit each type the code is called with, as any literal must fit its type, and a float must hold a whole one exactly (2.1). The call is the error, also one that gets there through another generic function. So is a call with a `Decimal` of code that uses `**`, which a `Decimal` doesn't have (1.8).
+
+  ```kavach
+  fn is_300<T: Number>(a: T) -> Bool { a == 300 }
+
+  fn check(wide: Int16, small: Int8) {
+      print(is_300(wide))
+      print(is_300(small))            // error: 300 doesn't fit in `Int8`
+  }
+
+  fn next<T: Number>(a: T) -> T { a + 16_777_217 }
+
+  fn float(x: Float, y: Float32) {
+      print(next(x))
+      print(next(y))                  // error: a `Float32` can't hold 16777217 exactly
+  }
+  ```
 - Each generic function is compiled once for each type it is called with, so `total` of `Float32`s runs as a loop written for `Float32` would.
 - The bound is `Floating`, not `Float`, as `Float` is a type.
-- So `x < 0` is allowed on a `T: Number` even when `T` is a `Float`: the `0` is a `T`, not a whole number. `T(0)` says the same.
+- So `x < 0` is allowed on a `T: Number` even when `T` is a `Float`: the `0` is a `T`, not a whole number. `T(0)` says the same. It is one however the code is reached: by a call, as a function value (`prices.count(is_free)`), through an interface, or as the default of a field (`rate: T = 19 / 100` is 0.19 for a `Decimal`).
 - A generic type's bounds hold wherever the type is written, not only where a value is made. With `type Sorted<T: Number>`, a `Sorted<String>` in a signature, a field's type or a variable's type is a compile error, as is `Sorted<U>` with a `U` that has no `Number` bound. Interface and operator bounds work the same way.
 - Whole-number overflow and division by zero panic in generic code as elsewhere (5.6).
 
@@ -126,7 +143,7 @@ counts.mean()                       // error: `mean` needs `T: Floating`, and `T
 ```
 
 - In the method's body the parameter has the bound, so a literal with a fraction and `std.math` may be used on a `T`.
-- A float literal with no type of its own becomes a `Float` there, as for a function's bound: `Pair(a: 0.5, b: 2.5).mean()` is `1.5`. A whole literal is not a float (2.1): `Pair(a: 1, b: 2).mean()` is a compile error that says to write `1.0`.
+- A float literal with no type of its own becomes a `Float` there, as for a function's bound: `Pair(a: 0.5, b: 2.5).mean()` is `1.5`. A whole number given for a `T` is an `Int` (2.1): `Pair(a: 1, b: 2).mean()` is a compile error that says to write `1.0`.
 - With an operator's interface, the method may use that operator on a `T`, and a call needs a `T` that meets it: `where T: BitAnd` takes the whole-number types and `Bool` (2.16).
 - `where` is written on the signature's line, and names the type's own parameters; a function writes its bounds in `<T: …>`. `where` is a word only there: elsewhere it may be a name.
 
@@ -213,7 +230,7 @@ const d: [Int, max: 2] = []                             // compile error: write 
 | An index written as a number past a `len`: `v[3]` of a `[Float]<len: 3>` | An index worked out while running, as for any list |
 | `a @ b` of two tensors whose shapes are in their types | Tensor shapes the types leave out (14.33) (not built yet) |
 
-**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1); nor is a range given where an `Int` is (`Int<range: 1..=6>`, 2.1): write `Int(p)` (a maintainer, 2026-12-08). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
+**Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1). A range is given where an `Int` is (`Int<range: 1..=6>`, 2.1, [decision 0269](../../decisions/0269-a-range-fits-its-base-type.md)). None of them is given to an `inout` parameter, which gives any value of its type back (3.9), nor is a `Shared` of one given as a `Shared` of the other (6.2). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
 
 ```kavach
 fn pair(xs: [Int]) -> [Int]<max: 2> ! SizeError {

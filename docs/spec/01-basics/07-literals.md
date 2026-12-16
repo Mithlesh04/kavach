@@ -11,19 +11,53 @@
 | Empty optional | `none` |
 | Infinity | `infinity`, `-infinity` (below) |
 
-Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`.
+Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`. A whole number is also taken as a float where one is expected or beside one, as in `1 + 1.50` (2.1).
 
-A `const` with no written type is such a place without context: it keeps its literal's own type, and a later use doesn't decide it (in a `gpu fn`, `Int32` and `Float32`, 15.1). A `let` may still take its type from how it is used. To make a `const` another number type, write the type:
+A variable with no written type is such a place without context: a `let`, as a `const`, keeps its literal's own type, and a later use doesn't decide it (in a `gpu fn`, `Int32` and `Float32`, 15.1) ([decision 0268](../../decisions/0268-written-numbers-and-typed-variables.md)). To make it another number type, write the type:
 
 ```kavach
 fn total(price: Decimal) -> Decimal {
     const rate = 1.5
-    price * rate                  // error: `rate` is a `Float`, and `price` a `Decimal`
+    price * rate                  // error: `rate` is a `Float`: write `const rate: Decimal = 1.5`
 }
 
 fn total_fixed(price: Decimal) -> Decimal {
     const rate: Decimal = 1.5     // fine: the literal is a `Decimal`
     price * rate
+}
+
+fn sum(prices: [Decimal]) -> Decimal {
+    let total: Decimal = 0        // `let total = 0` would be an `Int`
+    for p in prices {
+        total += p
+    }
+    total
+}
+```
+
+So a line added later never changes what an earlier one gives. If `price * rate` could make `rate` a `Decimal`, the line before it would print `0.3`:
+
+```kavach
+fn main() {
+    let rate = 0.1                // a `Float`
+    print(rate + 0.2)             // 0.30000000000000004, whatever comes after
+    let exact: Decimal = 0.1
+    let price: Decimal = 2.50
+    print(price * exact)          // 0.250
+}
+```
+
+The same holds for every name that gets a written number. A number takes a type from the statement it is in, and what is still open at its end is an `Int` or a `Float`. A name bound inside a statement is settled before the lines that use it: a loop's variable, a name in a pattern, a lambda's parameter.
+
+```kavach
+fn split(owed: Decimal) {
+    for amount in [100, 50] {     // `amount` is an `Int`
+        print(amount / 3)         // 33, then 16, whatever comes after
+        print(owed + amount)      // error: write `owed + Decimal(amount)`, or `const amounts: [Decimal] = [100, 50]` above
+    }
+    let found = []                // an empty list takes its type from how it is used
+    found.push(7)                 // the first number settles it: a `[Int]`
+    found.push(owed)              // error: a `Decimal` in a list of `Int`s
 }
 ```
 

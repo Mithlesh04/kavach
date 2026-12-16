@@ -27,7 +27,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 1 | `Never` → anything | Always: `return`, `fail`, `break` and `panic(…)` never give a value | 3.1, 5 | `Infer::unify` |
 | 2 | `Error` → anything, anything → `Error` | Always: the type is unknown because of an error already reported, so one mistake gives one message | — | `Infer::unify` |
 | 3 | anything → a type not known yet | Always: the unknown type becomes A | 2.10 | `Infer::unify` |
-| 4 | number literal → number type | `1` becomes any number type; `0.1` only `Float`, `Float32` or `Decimal`; either becomes a `T: Number` (`0.1` a `T: Floating`) | 1.7, 2.9 | `infer::fits` |
+| 4 | number literal → number type | `1` becomes any number type but a float; `0.1` only `Float`, `Float32` or `Decimal`; either becomes a `T: Number` (`0.1` a `T: Floating`) | 1.7, 2.9 | `infer::fits` |
 | 5 | `[T]<max: n>` → `[T]` (a type with numbers → the same without) | Always | 2.9 | `coerce_sized` (`size_checks.rs`) |
 | 6 | `[T]` → `[T]<max: n>` | Never: only through `try List<T, max: n>(…)`, or a literal checked while compiling | 2.9 | `coerce_sized`, `size_checks.rs` |
 | 7 | `[T]<len: 3>` → `[T]<len: n>` | The same kind of number, and the same number | 2.9 | `coerce_sized` |
@@ -45,7 +45,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 19 | generic type → the same type | Each type argument the same, functions in them with the same `uses` limits (below) | 2.9 | `same`, `limits_fit` |
 | 20 | `Pair` (no arguments) → `Pair<Int>`, and back | Fits any instance. Refused in a signature (`type_args.rs`); in a field's or variable's type it is an open question of 2.9 | 2.9 | `Infer::unify_args` |
 | 21 | distinct type ↔ the type it holds | Never: `NetId(7)` makes one, `.value` reads it | 2.21 | `Infer::unify` (two types) |
-| 22 | number type → another number type, `Int<bits: n>` or `Int<range: …>` ↔ `Int` | Never: there are no implicit number conversions; convert with `Int8(x)` | 2.1 | `Infer::unify` (two types) |
+| 22 | number type → another number type, `Int<bits: n>` ↔ `Int`, `Int` → `Int<range: …>` | Never (but rows 35 and 36): there are no implicit number conversions; convert with `Int8(x)` | 2.1 | `Infer::unify` (two types) |
 | 23 | anonymous record → anonymous record | The same field names, each field the same type. A record literal where one is expected checks each field with `fits`, so a `T` fills a `T?` field | 2.14 | `same`, `collection_literals.rs` |
 | 24 | list, set, dict, optional, tuple, range → the same form | Each part the same type, but for the `uses` limits of functions in them (below). A literal where its type is expected checks each part with `fits`, so a `T` fills a `T?` part | 2.2, 2.3, 2.7 | `same`, `limits_fit`, `collection_literals.rs` |
 | 25 | error type → a function's error type | The same type, the `Error` catch-all, or an inline union the type is a member of | 5.2 | `error_fits` (`failures.rs`), `error_joins` (`inline_unions.rs`) |
@@ -58,6 +58,10 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 32 | list, range, receiver → `Stream<T>` | Its items are `T`; a range that never ends doesn't (1.8, `endless.rs`). A `Stream<T>` where a list is expected never fits: the message says to write `.to_list()`. A stream is read once (`streams_once.rs`). A method on a stream that a call opens and can fail with `E` gives a result that fails with `E` (`stream_base`, `opened_error`) | 2.22 | `fits_ty`, `source_item` (`streams.rs`) |
 | 33 | record → a shape made from it (`User only id`) | Never: the help line names `u.only(…)` or `u.without(…)`. The shape is an anonymous record (row 23); what it was made from is ignored by equality, but for its `secret` fields (0292) and its JSON names (0290) | 2.24 | `whole_record` (`made_types.rs`) |
 | 34 | string literal → `Char`, `Char?` | It is written out and holds exactly one character; it is then the `Char`. A value of type `String` never fits | 2.1 | `char_text` (`char_texts.rs`) |
+| 35 | whole number written alone → `Float`, `Float32`, or an optional of one | The place itself is one, as a declaration or the receiver says it, the number is beside one in an operator, or it is given to one of `std.math`'s functions of floats; and the float holds it exactly. Beside a written fraction it may be a `Decimal` too, where the place makes them one. Never through a type variable. A whole number in generic code is checked the same way for each type the code is called with (`written_generic.rs`) | 2.1, 2.9 | `whole_given`, `whole_as_float` (`written_whole.rs`) |
+| 36 | `Int<range: …>` → `Int`, `Int?` | The place itself is an `Int` or an `Int?`, as a declaration or the receiver says it; never in an operator, nor through a type variable. Noted by span, for the interpreter (`Settled::widened`) | 2.1 | `range_given` (`range_values.rs`) |
+| 37 | a value given to an `inout` parameter | It fits by the rows above, and any value of the parameter's type fits it back: a `String<max: 4>` fits a `String`, but not an `inout` one | 3.9 | `check_comes_back` (`inout_types.rs`) |
+| 38 | `Shared<A>` → `Shared<B>`, `Weak`, `Sender`, or a generic type that holds one | `A` fits `B` by the rows above, and any `B` fits `A` back, as every copy sees one value: a `Shared<String<max: 4>>` is no `Shared<String>` | 6.2 | `shared_fits` (`inout_types.rs`) |
 
 ### Function limits inside other types
 

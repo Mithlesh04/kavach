@@ -2,7 +2,7 @@
 
 | Group | Operators | Notes |
 |---|---|---|
-| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float: on `Decimal` it is a compile error that says to multiply instead. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul`. Unary `-` on an unsigned type (`UInt8`, `UInt`…) is a compile error |
+| Arithmetic | `+ - * / % ** @` | `Int / Int` is an `Int` (truncated). Overflow is checked (see 5.6). `a ** b` is `a` to the power `b`, both the same number type, a whole number or a float (which number types go together: 2.1): on `Decimal` it is a compile error that says to multiply instead, also where its numbers are `Decimal`s only because of where they go: `const r: Decimal = 2 ** 10`. For whole numbers it panics when `b` is negative or the result doesn't fit. `+` also joins two `String`s, two `Bytes` (2.13), and two lists of the same type (2.2). A program's own types get operators through interfaces (2.16). `a @ b` is the matrix product (14.33), for a type with `MatMul`. Unary `-` on an unsigned type (`UInt8`, `UInt`…) is a compile error |
 | Comparison | `== != < <= > >=` | `===` and `!==` are compile errors (`not-kavach`) that say to write `==` and `!=` |
 | Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write. `and` and `or` short-circuit: the right side is worked out only when the left one doesn't decide |
 | Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign. The shift amount `n` is always an `Int`, whatever the type of `a`: `bits << n` with `bits: UInt8` and `n: Int`. A `gpu fn` has no `Int` (15.1), so there `n` has `a`'s type |
@@ -117,11 +117,28 @@ print(low < mid > (high))              // error: `mid` is a value, not a type
 print(low < mid > high)                // two comparisons: low < mid and mid > high
 ```
 
-**Three things that work but rarely mean what they say** give a warning:
+**Five things that work but rarely mean what they say** give a warning:
 
 - `==` or `!=` on floats worked out while the program runs. Rounding makes most such values differ in their last bits, so `a + 0.2 == 0.3` is `false` for `a = 0.1`. Use `a.near(b)` (14.2), or `Decimal` for exact amounts. Comparing with a whole number (`x == 0.0`), comparing two constants (2.1), and `example` lines give no warning. Only two `Float` or `Float32` operands get it: comparing lists, records, tuples, tensors or optionals that hold floats gives none.
 - `x % 2 == 1` on a signed number. `%` keeps the sign of `x`, so `-3 % 2` is `-1` and the test misses negative odd numbers. Write `x % 2 != 0`.
 - `/` between two whole-number literals that don't divide evenly. `1 / 2` is `0`, since whole numbers divide to a whole number. Write `1.0 / 2.0` for `0.5`, or `1.div_floor(2)` when the whole part is meant.
+- `Float(a / b)`, `Float32(a / b)` or `Decimal(a / b)` with whole numbers `a` and `b`: the division loses the fraction before the conversion. Write `Float(a) / Float(b)`, or `Float(a.div_floor(b))` when the whole part is meant.
+- `net * (vat / 100)` in a `Decimal<digits: d, places: p>`: the rate is rounded to `p` places before it multiplies (2.1). Write `net * vat / 100`, which rounds once, at the end. A rate that is known and fits its places gives no warning.
+
+**Beside a `Decimal`, or where one is expected, and in generic code, an uneven division is a compile error** ([decision 0268](../../decisions/0268-written-numbers-and-typed-variables.md)). There the same text could be either number: `18 / 100` is `0` on a line of its own, and would be `0.18` in a `Decimal`. The error shows the exact number to write, or a division that says what it divides when the number has no end. A division that comes out even, as `100 / 4`, and one with a point in it, as `18.0 / 100`, have one meaning and are allowed.
+
+```kavach
+fn bill(price: Decimal) -> Decimal {
+    const half: Decimal = 7 / 2            // error: write `3.5`
+    const third: Decimal = 1 / 3           // error: write `Decimal(1) / 3`
+    price * (18 / 100)                     // error: write `0.18`
+}
+
+fn tax<T: Number>(price: T) -> T {
+    price * (18 / 100)                     // error: 0 for an `Int`, 0.18 for a `Decimal`:
+                                           // write `price * 18 / 100`
+}
+```
 
 **Arithmetic that always panics** is a compile error (`always-fails`, 13.6), when the compiler knows the values: a whole-number division or remainder by `0`, `+`, `-` or `*` of known values whose result doesn't fit the type, an index outside a list whose length is known (a list literal, or a variable set to one, counting its pushes and removals), and `.unwrap()` on a value known to be `none` (2.7). So is every other operation on known values that always panics: a unary `-`, `**` or a shift (`1 << 64`); a method such as `add`, `neg`, `abs` or `pow`; a conversion to a type the value doesn't fit (`Int8(300)`, 2.1); and a call whose standard-library contract the values break (7.7). The message is the one the run would give. A known value is a literal (`none` too), a `const` set to one, a known whole number converted to a whole-number type it fits (`Int8(i)`), or a `let` set to one with nothing in between that may change it (an item read out of a list, as `[7][0]`, is not a known value): a branch, a loop or a lambda may or may not run, so a `let` it sets is known no more, nor is a `let` an `if`, `while` or `match` tests, since the test may be what keeps the arithmetic safe. A `const` such a test names is not known in the code the test decides about (7.7).
 
@@ -168,6 +185,14 @@ for _ in 0..200 {
 for i in 0..100 {
     print(Int8(i) * 2)  // error: this always panics: integer overflow: 64 * 2 doesn't fit in Int8
 }
+```
+
+**A range counts whole numbers**, whatever they are used for. One whose numbers are used as another type is a compile error: convert them where they are used.
+
+```kavach
+const price: Decimal = 5
+for n in 1..3 { print(price * n) }           // error: `n` is an `Int`: write `price * Decimal(n)`
+for n in 1..3 { print(price * Decimal(n)) }  // 5, then 10
 ```
 
 **A range that never ends.** A range always has an end: `0..` is a compile error that says to write `0..infinity`. `a..infinity` counts on from `a`, with no end. It is a range of `Int`s, and only a `for` counts it (4.4). A slice with an end cuts it: `(a..infinity)[k:n]` is the list of its numbers at positions `k` up to, not including, `n`, as if it were the list `[a, a + 1, …]`, and no endless list is made. The slice follows 2.19, counted from the start: a slice without an end, `#k`, a written negative number and a negative step are compile errors, as there is no end to count from, and a step worked out below 1 panics. Any other use would build an endless list, so it is a compile error: give the range an end (`0..n`), or number a list's items with `enumerate()` (2.2). `a..=infinity` is a compile error too, as it has no last number to include.

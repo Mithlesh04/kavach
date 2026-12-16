@@ -196,7 +196,7 @@ print((m / 2.0).items)                                         // [0.5, 1.0, 1.5
 print((m ** 2.0).sum())                                        // 91.0
 ```
 
-- An item type has no range: `Tensor<Int<range: 1..=5>>` is a compile error (`type-mismatch`, 13.6), as arithmetic on items would leave the range.
+- An item type has no range: `Tensor<Int<range: 1..=5>>` is a compile error (`type-mismatch`, 13.6), as arithmetic on items would leave the range. *Not built yet:* items of fixed places, `Tensor<Decimal<digits: 10, places: 2>>` (2.1), a compile error too, as they would not be rounded: use `Tensor<Decimal>`.
 - Both operands have one item type: a `Tensor<Int>` and a `Tensor<Float>` don't mix, as `Int` and `Float` don't (1.8). Convert one first: `Tensor<Float>(counts) / total`.
 - `Tensor<T>` implements each operator twice (2.16): once for a tensor on the right (`Add<Tensor<T>>`) and once for a number (`Add<T>`). So `m + u` and `m + 1.0` are both `+`.
 - The number goes on the right, as for any operator of a program's own type (2.16): `m * 2.0`. `2.0 * m` is a compile error that says to write `m * 2.0`.

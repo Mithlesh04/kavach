@@ -137,7 +137,9 @@ kavach check --format json
 | A value that isn't a `Bool` in a condition or for `and`, `or`, `not` | `type-mismatch` | `if queue`, `not queue` (4.1) |
 | An optional where its value is needed | `type-mismatch` | `xs.first() + 1` (13.12) |
 | A conversion the type doesn't have | `type-mismatch` | `Int(true)` (2.1) |
-| A whole-number literal where a `Float` is needed | `type-mismatch` | `const ratio: Float = 2`: write `2.0` (2.1) |
+| A whole number a float can't hold exactly, where a float goes | `type-mismatch` | `const big: Float = 9007199254740993` (2.1) |
+| Two number types that don't mix: a variable, or what arithmetic gives, beside another type or given as one | `type-mismatch` | `cents * 1.1` for an `Int` `cents`, `const half: Float = 7 / 2`, a `Decimal` beside a `Float` (2.1) |
+| A `let` or `const` set to a number with no type, used as another number type | `type-mismatch` | `let total = 0`, then `total += price` for a `Decimal` `price`: write `let total: Decimal = 0` (1.7) |
 | A `Char` given to `push` on a `TextBuilder` | `type-mismatch` | `b.push('a')`: write `b.push_char('a')` (2.18) |
 | An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts, `==` on a stream (2.22); `2.0 * m` on a matrix (2.16) |
 | Items or a key with no order, where one is asked for | `operators` | `max_by(p => p)` on records, `<` on optionals (1.8, 14.2) |
@@ -333,6 +335,7 @@ fn work() {
 ```
 
 - **Quick fixes.** Where the message names one change, the editor offers it. A fix with one right answer, such as adding `Fs` to `uses`, is also what `kavach fix` applies. A fix that changes what the code does, or leaves something to write, is offered only: naming a `_` value `_guard` changes when it drops, `?? panic("…")` waits for its reason, and a mixed list given its type (2.6) may have been a typo.
+- **Offers with no message.** On the first line of a function declared `-> Int` whose every value has one range type (2.1), the editor offers to write it: `-> Int<range: 1..=5>`. Callers then know the limit. Nothing is reported, and `kavach fix` leaves it: what a function promises is its author's choice ([decision 0269](../decisions/0269-a-range-fits-its-base-type.md)).
 - **Checked file by file.** Opening a file checks the whole program. After that, an edit that changes only what is inside the bodies of functions, methods and tests checks that file alone: the other files are read for their declarations, and for the bodies the file can reach through its calls or that name what it declares. So in a big project, a change inside a function doesn't check every other function again. The other files keep the messages they had.
 - An edit that changes a declaration (a signature, a type, a `use`, a constant, or the lines between items), a file opened, or a file saved checks the whole program again, and every file's messages are shown anew. Until then, a file that only another file's body change affects (a `pub` function no longer used anywhere) shows its old messages.
 - A program whose tags' checkers or models' providers run while it is checked (10.15, 8.4) is checked whole, as their code may be anywhere.
