@@ -14,7 +14,7 @@
 //! writes of items and runs before it.
 
 use crate::device::Pending;
-use crate::{Gpu, GpuError, Items, Resident, devices, entry, late};
+use crate::{Gpu, GpuError, Items, ReadBack, Resident, devices, entry, late};
 use std::sync::Arc;
 
 /// What a kernel does with each of its lists, from its header: whether
@@ -127,12 +127,7 @@ fn run_on(
         &[0u8; 20],
         wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
     );
-    let staging = gpu.device.create_buffer(&wgpu::BufferDescriptor {
-        label: None,
-        size: 20,
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
+    let staging = ReadBack::new(&gpu.device, 20);
     let mut entries: Vec<wgpu::BindGroupEntry> = (held.iter().enumerate())
         .map(|(k, r)| entry(k as u32, &r.buffer))
         .collect();
@@ -158,7 +153,7 @@ fn run_on(
         pass.set_bind_group(0, &group, &[]);
         pass.dispatch_workgroups(x, y, 1);
     }
-    encoder.copy_buffer_to_buffer(&stop, 0, &staging, 0, 20);
+    staging.copy(&mut encoder, &stop, 0, 20);
     if let Some(t) = &timer {
         crate::timers::stop(&mut encoder, t);
     }

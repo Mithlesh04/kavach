@@ -6,7 +6,7 @@
 //! whose list stays on the GPU goes on at once, and whether one of its
 //! items stopped is read later, at `finish`, oldest first.
 
-use crate::Pending;
+use crate::{Pending, ReadBack};
 use std::sync::Mutex;
 
 /// What stopped an item: the code, its two operands, the line, and the
@@ -15,7 +15,7 @@ pub type Stop = (u32, u32, u32, u32, String);
 
 /// A stop flag not read yet, its kernel, its work in the GPU's queue, and
 /// the device it runs on, which counts it as work until it is read.
-type Flag = (wgpu::Buffer, String, wgpu::SubmissionIndex, Pending);
+type Flag = (ReadBack, String, wgpu::SubmissionIndex, Pending);
 
 /// What is known of the flags.
 struct Late {
@@ -40,7 +40,7 @@ const MOST: usize = 64;
 /// Keeps `staging`, the stop flag of a `map` of `kernel` that didn't
 /// wait, on the device `pending` counts it on.
 pub(crate) fn keep(
-    staging: wgpu::Buffer,
+    staging: ReadBack,
     kernel: &str,
     index: wgpu::SubmissionIndex,
     pending: Pending,
@@ -88,19 +88,16 @@ pub fn finish_before(count: u64) -> Option<Stop> {
 fn read(flags: Vec<Flag>) -> Option<Stop> {
     let mut first = None;
     for (staging, kernel, index, pending) in flags {
-        if pending.gpu().wait_mapped(&staging, Some(index)).is_err() {
+        if staging.wait(pending.gpu(), Some(index)).is_err() {
             continue;
         }
-        let words: Vec<u32> = match staging.slice(..).get_mapped_range() {
-            Ok(view) => view[..20]
-                .as_chunks::<4>()
-                .0
-                .iter()
-                .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-                .collect(),
-            Err(_) => continue,
+        let words = staging.read(|bytes| -> Vec<u32> {
+            let stop = bytes[..20].as_chunks::<4>().0.iter();
+            stop.map(|b| u32::from_le_bytes(*b)).collect()
+        });
+        let Ok(words) = words else {
+            continue;
         };
-        staging.unmap();
         if first.is_none() && words[0] != 0 {
             first = Some((words[1], words[2], words[3], words[4], kernel));
         }

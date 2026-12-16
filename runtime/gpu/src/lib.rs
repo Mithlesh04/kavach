@@ -161,18 +161,9 @@ impl Gpu {
         buffer
     }
 
-    /// Maps `staging` to read, waiting for submission `index`, or for all
-    /// the GPU's work so far.
-    fn wait_mapped(
-        &self,
-        staging: &wgpu::Buffer,
-        index: Option<wgpu::SubmissionIndex>,
-    ) -> Result<(), GpuError> {
-        self.wait_mapped_for(staging, wgpu::MapMode::Read, index)
-    }
-
-    /// Maps `staging` to read or write (`mode`), as `wait_mapped`.
-    pub(crate) fn wait_mapped_for(
+    /// Maps `staging` to write, or a `ReadBack`'s buffer to read (`mode`),
+    /// waiting for submission `index`, or for all the GPU's work so far.
+    pub(crate) fn wait_mapped(
         &self,
         staging: &wgpu::Buffer,
         mode: wgpu::MapMode,
@@ -261,12 +252,7 @@ impl Gpu {
         );
         // Only the stop words come back when the results stay.
         let back = if back { out_size } else { 0 };
-        let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
-            label: None,
-            size: back + 20,
-            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
+        let staging = ReadBack::new(&self.device, back + 20);
         let group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: None,
             layout: if into.is_some() {
@@ -292,9 +278,9 @@ impl Gpu {
             pass.dispatch_workgroups(x, y, 1);
         }
         if back > 0 {
-            encoder.copy_buffer_to_buffer(&output, 0, &staging, 0, out_size);
+            staging.copy(&mut encoder, &output, 0, out_size);
         }
-        encoder.copy_buffer_to_buffer(&stop, 0, &staging, back, 20);
+        staging.copy(&mut encoder, &stop, back, 20);
         if let Some(t) = &timer {
             timers::stop(&mut encoder, t);
         }
@@ -314,29 +300,21 @@ impl Gpu {
     /// stop flag.
     fn read_back(
         &self,
-        staging: &wgpu::Buffer,
+        staging: &ReadBack,
         back: u64,
         out: Option<&mut [u8]>,
         index: Option<wgpu::SubmissionIndex>,
     ) -> Result<(), GpuError> {
-        self.wait_mapped(staging, index)?;
-        let view = staging
-            .slice(..)
-            .get_mapped_range()
-            .map_err(|_| GpuError::Unavailable)?;
+        staging.wait(self, index)?;
         let at = back as usize;
-        let stopped: Vec<u32> = view[at..at + 20]
-            .as_chunks::<4>()
-            .0
-            .iter()
-            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-            .collect();
-        if let Some(out) = out {
-            let len = out.len().min(back as usize);
-            out[..len].copy_from_slice(&view[..len]);
-        }
-        drop(view);
-        staging.unmap();
+        let stopped: Vec<u32> = staging.read(|bytes| {
+            if let Some(out) = out {
+                let len = out.len().min(at);
+                out[..len].copy_from_slice(&bytes[..len]);
+            }
+            let stop = bytes[at..at + 20].as_chunks::<4>().0.iter();
+            stop.map(|b| u32::from_le_bytes(*b)).collect()
+        })?;
         if stopped[0] != 0 {
             return Err(GpuError::Stopped {
                 code: stopped[1],
@@ -352,7 +330,7 @@ impl Gpu {
 /// A dispatch in the GPU's queue.
 struct Submitted {
     output: wgpu::Buffer,
-    staging: wgpu::Buffer,
+    staging: ReadBack,
     /// The bytes of results copied to `staging`, ahead of the stop flag.
     back: u64,
     index: wgpu::SubmissionIndex,
@@ -411,6 +389,8 @@ mod mips;
 pub use kept::{on_full, send, write};
 mod later;
 mod pipeline;
+mod read_back;
+use read_back::ReadBack;
 mod run;
 pub use pipeline::wgsl_errors;
 pub use run::{run, run_lists, run_textures, run_varies};

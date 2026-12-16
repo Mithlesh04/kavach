@@ -8,7 +8,7 @@
 //! on a device that is lost meanwhile moves on to the next.
 
 use crate::slice::ITEM_AT;
-use crate::{Gpu, ITEMS};
+use crate::{Gpu, ITEMS, ReadBack};
 use crate::{GpuError, Items, Kept, Resident, devices, split};
 use std::ops::Range;
 use std::sync::Arc;
@@ -371,23 +371,11 @@ pub fn out_width(wgsl: &str) -> usize {
 pub fn read(items: &Resident, out: &mut [u8]) -> Result<(), GpuError> {
     let gpu = items.gpu;
     let size = (items.bytes().max(4)) as u64;
-    let staging = gpu.device.create_buffer(&wgpu::BufferDescriptor {
-        label: None,
-        size,
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
+    let staging = ReadBack::new(&gpu.device, size);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
-    encoder.copy_buffer_to_buffer(&items.buffer, 0, &staging, 0, size);
+    staging.copy(&mut encoder, &items.buffer, 0, size);
     gpu.queue.submit([encoder.finish()]);
-    gpu.wait_mapped(&staging, None)?;
-    let view = staging
-        .slice(..)
-        .get_mapped_range()
-        .map_err(|_| GpuError::Unavailable)?;
+    staging.wait(gpu, None)?;
     let n = out.len().min(items.bytes());
-    out[..n].copy_from_slice(&view[..n]);
-    drop(view);
-    staging.unmap();
-    Ok(())
+    staging.read(|bytes| out[..n].copy_from_slice(&bytes[..n]))
 }

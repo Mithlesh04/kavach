@@ -5,6 +5,7 @@ GPU compute for `gpu fn` (spec [chapter 15](../../docs/spec/15-gpu/README.md), [
 | File | Job |
 |---|---|
 | [src/lib.rs](src/lib.rs) | Running a dispatch and reading its results back, leaving results in GPU memory |
+| [src/read_back.rs](src/read_back.rs) | `ReadBack`, the only buffer mapped for reading: each copy into it is followed by the barrier that shows its bytes to the CPU, which `wgpu` leaves out |
 | [src/later.rs](src/later.rs) | `reduce`: a `sum`, `min` or `max` in the GPU's queue, whose partials are read when they are needed |
 | [src/device.rs](src/device.rs) | Opening one device, keeping its instance and adapter for surfaces; its count of work not finished, and a watch for its loss or running out of memory |
 | [src/devices.rs](src/devices.rs) | The program's devices (spec 15.6): one table listed once, each opened when work first goes to it, opened again when it is lost, skipped once it fails; `pick` for each piece of work, the program's GPU for drawing (a software one when no other opens, spec 14.24.3), and the start's check |

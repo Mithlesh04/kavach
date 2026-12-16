@@ -59,8 +59,7 @@ impl Gpu {
         };
         let staging = match old {
             Some(old) => {
-                let written =
-                    self.wait_mapped_for(&old.buffer, wgpu::MapMode::Write, Some(old.used));
+                let written = self.wait_mapped(&old.buffer, wgpu::MapMode::Write, Some(old.used));
                 if written.is_err() {
                     self.queue.write_buffer(buffer, at, items);
                     return;

@@ -5,6 +5,7 @@
 //! Drawing into a picture off the screen (decision 0106), for tests, and
 //! reading a texture's pixels back, as a canvas's are (spec 14.24.1).
 
+use crate::ReadBack;
 use crate::devices::gpu;
 use crate::render::{Draw, State, Target, draw_into, needs_depth};
 
@@ -96,42 +97,18 @@ pub(crate) fn read_back(
     let (w, h) = (texture.width(), texture.height());
     // Rows are copied 256 bytes apart.
     let row = (channels * w).div_ceil(256) * 256;
-    let out = g.device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("kavach read back"),
-        size: u64::from(row * h),
-        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-        mapped_at_creation: false,
-    });
+    let out = ReadBack::new(&g.device, u64::from(row * h));
     let mut encoder = g
         .device
         .create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("kavach read back"),
         });
-    encoder.copy_texture_to_buffer(
-        texture.as_image_copy(),
-        wgpu::TexelCopyBufferInfo {
-            buffer: &out,
-            layout: wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(row),
-                rows_per_image: Some(h),
-            },
-        },
-        wgpu::Extent3d {
-            width: w,
-            height: h,
-            depth_or_array_layers: 1,
-        },
-    );
+    out.copy_texture(&mut encoder, texture, row);
     let index = g.queue.submit([encoder.finish()]);
-    g.wait_mapped_for(&out, wgpu::MapMode::Read, Some(index))
-        .map_err(|_| "the GPU stopped")?;
-    let bytes = out
-        .slice(..)
-        .get_mapped_range()
-        .map_err(|e| e.to_string())?
-        .to_vec();
-    out.unmap();
+    let bytes = (out
+        .wait(g, Some(index))
+        .and_then(|()| out.read(<[u8]>::to_vec)))
+    .map_err(|_| "the GPU stopped")?;
     let line = (channels * w) as usize;
     let mut pixels = Vec::with_capacity(line * h as usize);
     for y in 0..h as usize {

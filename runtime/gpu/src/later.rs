@@ -7,11 +7,11 @@
 //! copied over while the GPU works (spec 15.2, decision 0067); its
 //! [`Later::wait`] gives the partials when they are needed.
 
-use crate::{Gpu, GpuError, Items, Pending, dispatch};
+use crate::{Gpu, GpuError, Items, Pending, ReadBack, dispatch};
 
 /// A reduction in the GPU's queue.
 pub struct Later {
-    staging: wgpu::Buffer,
+    staging: ReadBack,
     index: wgpu::SubmissionIndex,
     words: usize,
     /// The device it runs on, which counts it as work until it is read.

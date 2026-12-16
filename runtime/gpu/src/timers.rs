@@ -8,6 +8,7 @@
 //! between goes into the Chrome trace on its own row. Read back without
 //! waiting: each submission looks for timers whose results are in.
 
+use crate::ReadBack;
 use kavach_runtime_core::chrome_trace;
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -28,7 +29,7 @@ pub(crate) struct Timer {
     name: &'static str,
     set: wgpu::QuerySet,
     resolved: wgpu::Buffer,
-    read: Arc<wgpu::Buffer>,
+    read: ReadBack,
     sent: u128,
 }
 
@@ -61,18 +62,13 @@ pub(crate) fn start(
         ty: wgpu::QueryType::Timestamp,
         count: 2,
     });
-    let buffer = |usage| {
-        device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("kavach timer"),
-            size: 16,
-            usage,
-            mapped_at_creation: false,
-        })
-    };
-    let resolved = buffer(wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC);
-    let read = Arc::new(buffer(
-        wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-    ));
+    let resolved = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("kavach timer"),
+        size: 16,
+        usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read = ReadBack::new(device, 16);
     encoder.write_timestamp(&set, 0);
     Some(Timer {
         name,
@@ -87,7 +83,7 @@ pub(crate) fn start(
 pub(crate) fn stop(encoder: &mut wgpu::CommandEncoder, timer: &Timer) {
     encoder.write_timestamp(&timer.set, 1);
     encoder.resolve_query_set(&timer.set, 0..2, &timer.resolved, 0);
-    encoder.copy_buffer_to_buffer(&timer.resolved, 0, &timer.read, 0, 16);
+    timer.read.copy(encoder, &timer.resolved, 0, 16);
 }
 
 /// After the work's submission: asks for `timer`'s results, and writes
@@ -97,12 +93,9 @@ pub(crate) fn sent(device: &wgpu::Device, queue: &wgpu::Queue, timer: Option<Tim
         timer.sent = kavach_runtime_core::trace::now_nanos();
         let ready = Arc::new(Mutex::new(None));
         let done = ready.clone();
-        timer
-            .read
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, move |r| {
-                *done.lock().unwrap_or_else(|e| e.into_inner()) = Some(r.is_ok());
-            });
+        timer.read.when_done(move |ok| {
+            *done.lock().unwrap_or_else(|e| e.into_inner()) = Some(ok);
+        });
         waiting().push((timer, ready));
     }
     let _ = device.poll(wgpu::PollType::Poll);
@@ -113,16 +106,15 @@ pub(crate) fn sent(device: &wgpu::Device, queue: &wgpu::Queue, timer: Option<Tim
             None => true,
             Some(false) => false,
             Some(true) => {
-                let (start, end) = match timer.read.slice(..).get_mapped_range() {
-                    Ok(bytes) => {
-                        let at = |i: usize| {
-                            u64::from_le_bytes(bytes[i * 8..i * 8 + 8].try_into().unwrap_or([0; 8]))
-                        };
-                        (at(0), at(1))
-                    }
-                    Err(_) => return false,
+                let times = timer.read.read(|bytes| {
+                    let at = |i: usize| {
+                        u64::from_le_bytes(bytes[i * 8..i * 8 + 8].try_into().unwrap_or([0; 8]))
+                    };
+                    (at(0), at(1))
+                });
+                let Ok((start, end)) = times else {
+                    return false;
                 };
-                timer.read.unmap();
                 kavach_runtime_core::profiler::gpu(timer.name, start, end, period as f32);
                 let nanos = (end.saturating_sub(start) as f64 * period) as u128;
                 chrome_trace::write_gpu(timer.name, timer.sent, nanos);
