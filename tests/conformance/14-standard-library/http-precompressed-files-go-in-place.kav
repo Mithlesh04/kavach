@@ -1,0 +1,44 @@
+// Rule: with `precompressed: true`, `http.from_dir` and `http.send_file` send the `.br`, `.zst` or `.gz` beside a file in its place, the one the client weighs highest, with the file's own type, `content-encoding`, an `etag` of its own and `vary: accept-encoding`; one older than the file, or one not asked for, is left alone.
+// Spec: 14.11.8
+// expect output: br, gzip: 200 br packed br, text/javascript; charset=utf-8, accept-encoding
+// expect output: gzip: 200 gzip packed gz, text/javascript; charset=utf-8, accept-encoding
+// expect output: zstd: 200 none the script, text/javascript; charset=utf-8, accept-encoding
+// expect output: : 200 none the script, text/javascript; charset=utf-8, accept-encoding
+// expect output: tags differ: true
+// expect output: held already: 304
+// expect output: older: none
+// expect output: not asked: none
+
+use std.fs
+use std.http
+use std.time
+
+fn get(accept: String, precompressed: Bool = true, tag: String = "") -> Response uses Fs {
+    const headers = [Header(name: "accept-encoding", value: accept), Header(name: "if-none-match", value: tag)]
+    const site = (r: Request) => http.from_dir(r, "kavach-packed", precompressed: precompressed)
+    http.call(site, "GET", "/app.js", headers: headers)
+}
+
+fn coding(r: Response) -> String {
+    r.header("content-encoding") ?? "none"
+}
+
+fn main() ! Error {
+    try fs.create_dir("kavach-packed")
+    try fs.write_text("kavach-packed/app.js", "the script")
+    time.sleep(20.ms)
+    try fs.write_text("kavach-packed/app.js.br", "packed br")
+    try fs.write_text("kavach-packed/app.js.gz", "packed gz")
+    for accept in ["br, gzip", "gzip", "zstd", ""] {
+        const r = get(accept)
+        print(`{accept}: {r.status} {coding(r)} {r.body.text() ?? ""}, {r.header("content-type") ?? ""}, {r.header("vary") ?? ""}`)
+    }
+    const tag = get("br").header("etag") ?? ""
+    print(`tags differ: {tag != (get("").header("etag") ?? "")}`)
+    print(`held already: {get("br", tag: tag).status}`)
+    time.sleep(20.ms)
+    try fs.write_text("kavach-packed/app.js", "the new script")
+    print(`older: {coding(get("br, gzip"))}`)
+    print(`not asked: {coding(get("br", precompressed: false))}`)
+    try fs.remove_all("kavach-packed")
+}

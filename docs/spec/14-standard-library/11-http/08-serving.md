@@ -12,8 +12,8 @@ Helpers a handler of `http.serve` ([14.11.2](02-server.md)) calls to answer as b
 | `http.cache_control(c) -> Header` | A `cache-control` header for a `CacheControl` (*Caching*) |
 | `http.not_modified(r, response) -> Response` | `304 Not Modified` in place of `response` when `r` already holds it, else `response` |
 | `http.changed(r, etag: String?, modified_ms: Int? = none) -> Response?` | `412 Precondition Failed` when `r` was made for another version than `etag`'s, or `none` to go on (*Writing only what was read*) |
-| `http.send_file(r, path) -> Response ! FsError` | The file at `path`, as `http.file` sends it, with `etag` and `last-modified`, answering `304` and ranges (*Files*) |
-| `http.from_dir(r, root, strip: String = "") -> Response` | The file under the folder `root` that `r`'s path names, never one outside it (*A folder of files*) |
+| `http.send_file(r, path, precompressed: Bool = false) -> Response ! FsError` | The file at `path`, as `http.file` sends it, with `etag` and `last-modified`, answering `304` and ranges (*Files*) |
+| `http.from_dir(r, root, strip: String = "", precompressed: Bool = false) -> Response` | The file under the folder `root` that `r`'s path names, never one outside it (*A folder of files*) |
 | `http.preflight(r, cors) -> Response?` | The answer to a CORS preflight, or `none` for any other request (*CORS*) |
 | `http.with_cors(r, cors, response) -> Response` | `response` with the CORS headers `r`'s origin may have |
 
@@ -157,6 +157,16 @@ pub type Cors {
     pub origins: [String]                     // as browsers send them, `https://app.example.com`; or ["*"]: any
     pub methods: [String] = ["GET", "HEAD", "POST"]
     pub headers: [String] = []                // request headers a page may send
+// range: bytes=0-99, -100 -> 206, content-type: multipart/byteranges; boundary=…, two parts
+```
+
+**Files compressed ahead.** Compressing a file once, when a site is built, is smaller and cheaper than compressing it for each answer. With `precompressed: true`, `http.send_file` and `http.from_dir` look beside the file for the same name with `.br`, `.zst` or `.gz` after it (`app.js.br`), and send that one in its place when the request's `accept-encoding` takes it: the one it weighs highest, as `http.compressed` chooses. The answer has the file's own `content-type`, the `content-encoding`, and `vary: accept-encoding`, which it has when no such file is sent too. Its `etag`, dates and ranges are those of the compressed file. One older than the file itself is left out, as it was made from what the file was before, and so is one that is a link or a folder. It is off by default: looking for the files costs a little, and a `.gz` may lie beside a file for another reason.
+
+```kavach
+fn assets(r: Request) -> Response uses Fs.read {
+    http.from_dir(r, "./public", precompressed: true)
+}
+// GET /app.js, accept-encoding: gzip, br -> public/app.js.br, content-encoding: br
     pub expose: [String] = []                 // response headers a page may read
     pub credentials: Bool = false             // cookies may come along
     pub max_age: Int = 600                    // seconds a browser keeps a preflight's answer

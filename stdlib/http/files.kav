@@ -11,6 +11,7 @@ use std.crypto
 use std.fs
 use std.http
 use std.http.caching
+use std.http.compressing
 use std.http.message
 
 /// The bytes a `range` asks for, first and last, both within the file.
@@ -125,18 +126,47 @@ fn same_version(value: String, etag: String, modified: String) -> Bool {
 /// The file at `path` for `r` (spec 14.11.8): sent as `http.file` sends
 /// it, with `etag`, `last-modified` and `accept-ranges`; `304` when `r`
 /// holds it already, `412` when it asks for another version, `206` for a
-/// range, `416` for one past the end.
-pub fn send_file(r: Request, path: String) -> Response ! FsError uses Fs.read {
+/// range, `416` for one past the end. With `precompressed`, a `.br`,
+/// `.zst` or `.gz` beside it goes in its place when `r` takes it.
+pub fn send_file(r: Request, path: String, precompressed: Bool = false) -> Response ! FsError uses Fs.read {
     const info = try fs.info(path)
     if info.kind == FileKind.Folder {
         fail FsError.IsFolder(path: path)
     }
-    let whole = try http.file(path)
+    if precompressed {
+        for format in compressing.taken(r.header("accept-encoding") ?? "") {
+            const name = format.name()
+            const beside = `{path}.{if name == "gzip" { "gz" } else if name == "zstd" { "zst" } else { name }}`
+            const packed = fs.info(beside) catch _ => continue
+            // One older than the file was made from what it was before.
+            if packed.kind == FileKind.File and packed.modified_ms >= info.modified_ms {
+                return try sent(r, beside, packed, path, [Header(name: "content-encoding", value: name), vary()])
+            }
+        }
+        return try sent(r, path, info, path, [vary()])
+    }
+    try sent(r, path, info, path, [])
+}
+
+/// The answer to `r` may differ by what it accepts.
+fn vary() -> Header {
+    Header(name: "vary", value: "accept-encoding")
+}
+
+/// The file at `path`, `info` about it, for `r`, with the `content-type`
+/// of one named `named`, and the headers `extra`.
+fn sent(r: Request, path: String, info: FileInfo, named: String, extra: [Header]) -> Response ! FsError uses Fs.read {
     const etag = caching.file_tag(info.modified_ms, info.size)
     const modified = caching.date(info.modified_ms)
-    whole.headers.push(Header(name: "etag", value: etag))
-    whole.headers.push(Header(name: "last-modified", value: modified))
-    whole.headers.push(Header(name: "accept-ranges", value: "bytes"))
+    const file = try http.file(path)
+    const own = [
+        Header(name: "content-type", value: message.content_type(named)),
+        Header(name: "content-length", value: `{info.size}`),
+        Header(name: "etag", value: etag),
+        Header(name: "last-modified", value: modified),
+        Header(name: "accept-ranges", value: "bytes"),
+    ]
+    const whole = file with { headers: own + extra }
     if let stop = caching.changed(r, etag, modified_ms: info.modified_ms) {
         return stop
     }
@@ -237,8 +267,8 @@ fn safe_parts(rest: String) -> [String]?
 /// off its start (spec 14.11.8): never one outside `root`, a folder's
 /// `index.html`, `301` to a folder's path with its final `/`, `405` for
 /// a method but `GET` and `HEAD`, and 404 for anything else, a link
-/// inside `root` too.
-pub fn from_dir(r: Request, root: String, strip: String = "") -> Response uses Fs.read {
+/// inside `root` too. `precompressed` as `send_file`'s.
+pub fn from_dir(r: Request, root: String, strip: String = "", precompressed: Bool = false) -> Response uses Fs.read {
     const missing = http.text(404, "not found")
     if r.method != "GET" and r.method != "HEAD" {
         let refused = http.text(405, "method not allowed")
@@ -269,5 +299,5 @@ pub fn from_dir(r: Request, root: String, strip: String = "") -> Response uses F
         }
         path = `{path}/index.html`
     }
-    send_file(r, path) catch e => missing
+    send_file(r, path, precompressed: precompressed) catch e => missing
 }

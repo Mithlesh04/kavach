@@ -66,6 +66,17 @@ fn weight(accepted: String, name: String) -> Float
     own ?? any ?? 0.0
 }
 
+/// `br`, `zstd` and `gzip`, those of them `accept-encoding`'s value
+/// `accepted` takes, the one it weighs highest first.
+pub fn taken(accepted: String) -> [Format]
+    example taken("gzip, br;q=0.5") == [Format.Gzip, Format.Brotli]
+    example taken("identity") == []
+{
+    [Format.Brotli, Format.Zstd, Format.Gzip]
+        .filter(f => weight(accepted, f.name()) > 0.0)
+        .sort_by(f => -weight(accepted, f.name()))
+}
+
 /// The format `accept-encoding`'s value `accepted` weighs highest of
 /// `br`, `zstd` and `gzip`, the first of them on equal weights; none
 /// when it accepts none of them.
@@ -75,16 +86,7 @@ pub fn chosen(accepted: String) -> Format?
     example chosen("identity") == none
     example chosen("*") == Format.Brotli
 {
-    let best: Format? = none
-    let top = 0.0
-    for f in [Format.Brotli, Format.Zstd, Format.Gzip] {
-        const w = weight(accepted, f.name())
-        if w > top {
-            best = f
-            top = w
-        }
-    }
-    best
+    taken(accepted).first()
 }
 
 /// Whether `response` may be compressed at all, whoever asks: a plain
