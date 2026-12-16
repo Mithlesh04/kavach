@@ -186,6 +186,11 @@ fn project_toml_is_the_base_project_and_fixtures_are_copied() {
         assert!(shared(&case, "kavach.toml").contains(&format!("{repo}/packages/url")));
     }
     assert_eq!(files[1].get(&corpus, 0).files[0].1, format!("{repo} 1\n"));
+    // `Main:` places a case in a corpus where every case is a project.
+    let text = "// Main: app/start.kav\n\nfn main() {}\n";
+    let mut placed = crate::runcase::parse("a/b/basic-x", "x", text, true);
+    corpus.prepare(&mut placed);
+    assert_eq!(placed.main, "app/start.kav");
     // What a case leaves unused of a fixture stops no release build.
     let allows = |text: &str| {
         let mut case = crate::runcase::parse("a/b/basic-x", "x", text, true);

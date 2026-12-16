@@ -84,7 +84,8 @@ impl Corpus {
         // A case's own file wins over a shared one.
         shared.retain(|path, _| case.files.iter().all(|(own, _)| own != path));
         case.shared = shared.into_iter().collect();
-        if !case.shared.is_empty() || self.is_project() {
+        let in_src = !case.shared.is_empty() || self.is_project();
+        if in_src && case.get("Main").is_empty() {
             case.main = "src/main.kav".into();
         }
     }

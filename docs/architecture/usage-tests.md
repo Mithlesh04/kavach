@@ -25,6 +25,7 @@ The usage tests check every way of using every item of the language and the stan
 ## Reading and expanding
 
 - **A `.kav` file** is one case. Its header is read as in [format.md](../../tests/usage/format.md#a-hand-written-case-kav).
+- **`Main: app/start.kav`** (tables and matrices: `main = "app/start.kav"`) puts the case's code at that path of its project instead of `src/main.kav`, for a case whose `File: kavach.toml` sets `[layout]`. Every stage runs that file, and its lines count without the headers. `check` refuses a path that leaves the project.
 - **A table** gives one case per row: the template with the row's values put in. `rows_from = "values"` reads the rows from `tests/usage/values.toml`.
 - **A matrix** gives the combinations its `strength` asks for. The covering array is built by a fixed, seeded algorithm (in-parameter-order), so the same file always gives the same combinations on every machine. Bad values are placed one per combination, each with good values for every other axis.
 - **A `range` axis**, `seed = { range = [0, 1000] }`, is the whole numbers 0 to 999, and the template takes the number as `{seed}`. It is made in full whatever the strength: the strength covers the other axes, and each combination of them, a bad value's too, is made once per number, named in its ID (`shape=box,seed=417`). So a matrix's size is the combinations its strength gives times the numbers. A combination is made when it is needed, never all of them at once.

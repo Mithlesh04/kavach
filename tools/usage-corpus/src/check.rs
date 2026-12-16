@@ -134,9 +134,25 @@ fn kav_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
             since.trim()
         ));
     }
-    let fixtures = runcase::parse("", "", text, true).fixtures;
-    fixture_problems(corpus, &fixtures, &mut out);
+    let case = runcase::parse("", "", text, true);
+    fixture_problems(corpus, &case.fixtures, &mut out);
+    main_problems(header.get("Main"), &mut out);
     out
+}
+
+/// A `Main:` that is no Kavach file inside the case's project.
+fn main_problems(path: Option<&String>, out: &mut Vec<String>) {
+    let Some(path) = path.map(|p| p.trim()) else {
+        return;
+    };
+    let inside = path.split('/').all(|part| !["", ".", ".."].contains(&part));
+    // A table's path may end in a column, `app/{file}`.
+    let named = path.ends_with(".kav") || path.ends_with('}');
+    if !inside || !named || path.contains(['\\', ':']) {
+        out.push(format!(
+            "`Main: {path}`: the path of a .kav file inside the case's project"
+        ));
+    }
 }
 
 /// A fixture the corpus doesn't have.
@@ -169,6 +185,7 @@ fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     let category = table.get("category").map(case::text).unwrap_or_default();
     category_problems(corpus, &category, name, &mut out);
     fixture_problems(corpus, &case::texts(table.get("fixtures")), &mut out);
+    main_problems(table.get("main").map(case::text).as_ref(), &mut out);
     let mut names: BTreeSet<String> = BTreeSet::new();
     if name.ends_with(".cases.toml") {
         let columns = case::texts(table.get("columns"));
@@ -237,10 +254,18 @@ fn table_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
             out.push(format!("unknown check `{name}`"));
         }
     }
-    let mut texts: Vec<String> = ["template", "about", "item", "budget_ms", "trace", "ticks"]
-        .iter()
-        .map(|k| table.get(*k).map(case::text).unwrap_or_default())
-        .collect();
+    let mut texts: Vec<String> = [
+        "template",
+        "about",
+        "item",
+        "budget_ms",
+        "trace",
+        "ticks",
+        "main",
+    ]
+    .iter()
+    .map(|k| table.get(*k).map(case::text).unwrap_or_default())
+    .collect();
     if let Some(lines) = table.get("expect_output").and_then(Value::as_array) {
         texts.extend(lines.iter().map(case::text));
     }
@@ -315,6 +340,13 @@ mod tests {
                 vec!["unknown category `tricks`"],
             ),
             ("limits", "limits-past.kav", "", vec![]),
+            ("forms", "forms-x.kav", "// Main: app/start.kav\n", vec![]),
+            (
+                "forms",
+                "forms-x.kav",
+                "// Main: ../start.kav\n",
+                vec!["`Main: ../start.kav`: the path of a .kav file inside the case's project"],
+            ),
         ] {
             let text = format!("{HEAD}// Category: {category}\n{extra}\nfn main() {{}}\n");
             assert_eq!(kav_problems(&text, name), want, "{name}");
@@ -357,6 +389,21 @@ mod tests {
                 "category = \"limits\"\ntemplate = '''\nuse cars.{Car}\n{type}'''\n\
                  columns = [\"type\"]\nrows = [[\"Int8\"]]",
                 vec![],
+            ),
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\nmain = \"app/{type}\"\ntemplate = ''\n\
+                 columns = [\"type\"]\nrows = [[\"a.kav\"]]",
+                vec![],
+            ),
+            (
+                "limits.cases.toml",
+                "category = \"limits\"\nmain = \"/{file}\"\ntemplate = ''\n\
+                 columns = [\"type\"]\nrows = [[\"a.kav\"]]",
+                vec![
+                    "`Main: /{file}`: the path of a .kav file inside the case's project",
+                    "puts in what is no column or axis: file",
+                ],
             ),
             (
                 "limits.cases.toml",

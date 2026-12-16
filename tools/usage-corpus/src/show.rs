@@ -16,7 +16,7 @@ use std::process::ExitCode;
 use toml::{Table, Value};
 
 /// A table's keys that become one header line each, in format.md's order.
-const HEADERS: [(&str, &str); 16] = [
+const HEADERS: [(&str, &str); 17] = [
     ("item", "Item"),
     ("category", "Category"),
     ("about", "About"),
@@ -33,6 +33,7 @@ const HEADERS: [(&str, &str); 16] = [
     ("budget_ms", "Budget-ms"),
     ("trace", "Trace"),
     ("ticks", "Ticks"),
+    ("main", "Main"),
 ];
 
 /// How many IDs the answer to a wrong one lists.

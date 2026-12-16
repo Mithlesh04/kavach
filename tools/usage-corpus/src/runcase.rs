@@ -61,7 +61,8 @@ pub(super) struct RunCase {
     pub(super) text: String,
     /// The main file's path in the case's folder: a lone case is named
     /// after its file, as its `expect stderr` lines name it; a case with
-    /// files is a project, with the case as `src/main.kav`.
+    /// files is a project, with the case as `src/main.kav`, or where its
+    /// `Main:` says.
     pub(super) main: String,
     pub(super) headers: BTreeMap<String, String>,
     pub(super) files: Vec<(String, String)>,
@@ -174,13 +175,16 @@ enum Block {
 /// Reads a `.kav` case; `generated` when a table or matrix made it.
 pub(super) fn parse(id: &str, file: &str, text: &str, generated: bool) -> RunCase {
     let mut case = read(id, file, text);
-    if generated || !case.files.is_empty() {
+    let placed = case.headers.get("Main").cloned();
+    if generated || placed.is_some() || !case.files.is_empty() {
         let lines: Vec<&str> = text.lines().skip_while(|l| l.starts_with("//")).collect();
         let lines = lines.iter().skip_while(|l| l.trim().is_empty());
         case.text = lines.map(|l| format!("{l}\n")).collect();
         case.main = "src/main.kav".into();
     }
-    if case.files.is_empty() {
+    if let Some(path) = placed {
+        case.main = path;
+    } else if case.files.is_empty() {
         let base = id.split('#').next().unwrap_or(id);
         let name = base.rsplit('/').next().unwrap_or("main");
         case.main = format!("{name}.kav");
@@ -432,6 +436,17 @@ fn main() {
             (row.main_path(), row.text.as_str()),
             ("edges.kav", "fn main() {}\n")
         );
+        // `Main:` puts the case where the project's `[layout]` looks for it.
+        for generated in [false, true] {
+            let text = "// Main: app/start.kav\n\nfn main() {} // error: syntax\n";
+            let placed = parse("a/b/forms-x", "x", text, generated);
+            assert_eq!(
+                (placed.main_path(), placed.text.as_str()),
+                ("app/start.kav", "fn main() {} // error: syntax\n")
+            );
+            let mark = &placed.marks()[0];
+            assert_eq!((mark.file.as_str(), mark.line), ("app/start.kav", 1));
+        }
         let marks: Vec<(String, usize, String)> = (case.marks().into_iter())
             .map(|m| (m.file, m.line, m.code))
             .collect();

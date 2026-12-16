@@ -83,6 +83,7 @@ fn line(corpus: &Corpus, case: &RunCase) -> String {
         ("source", "Source"),
         ("needs", "Needs"),
         ("known_bug", "Known-bug"),
+        ("main", "Main"),
     ] {
         if !case.get(header).is_empty() {
             add(name, quote(case.get(header)));
