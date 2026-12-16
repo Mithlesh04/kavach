@@ -36,7 +36,12 @@ impl Checker<'_> {
                 }
                 // `Door.Ajar`: a variant the union doesn't have.
                 if name.name.starts_with(char::is_uppercase) {
-                    let message = format!("`{}` has no variant `{}`", id.name, name.name);
+                    let message = format!(
+                        "`{}` has no variant `{}`{}",
+                        id.name,
+                        name.name,
+                        self.res.refusal_note(def)
+                    );
                     self.error(name.span, Code::UnknownName, message);
                     return Ty::Error;
                 }

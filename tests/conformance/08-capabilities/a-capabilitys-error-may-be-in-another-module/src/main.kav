@@ -1,0 +1,24 @@
+// Rule: A capability's error may be a union of another module of the package, shared by several capabilities: it has the refusal everywhere.
+// Spec: 8.2
+// expect output: refund: no implementation of Payments
+// expect output: payout: no implementation of Bank
+// expect output: checked: too much
+
+use bank.{Bank}
+use checks
+use payments
+use trouble.{PaymentError}
+
+fn text(e: PaymentError) -> String {
+    match e {
+        PaymentError.Declined => "declined"
+        PaymentError.Denied(reason) => reason
+        PaymentError.Unavailable => "unavailable"
+    }
+}
+
+fn main() {
+    payments.Payments.refund(1) catch e => print(`refund: {text(e)}`)
+    Bank.payout(2) catch e => print(`payout: {text(e)}`)
+    checks.check(200) catch e => print(`checked: {text(e)}`)
+}

@@ -16,6 +16,10 @@ pub struct File {
     /// Each `7 // 2`, where the `//` may be meant to divide: the resolver
     /// warns (spec 1.2).
     pub floor_divisions: Vec<crate::FloorDivision>,
+    /// The unions given the variant `Denied(reason: String)` as a
+    /// capability's methods fail with them (spec 8.2): where each one's
+    /// name starts, and that capability. Filled by the resolver.
+    pub refusals: Vec<(u32, String)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

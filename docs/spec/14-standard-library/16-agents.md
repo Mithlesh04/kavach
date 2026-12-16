@@ -22,6 +22,14 @@ type Bank: Payments {
 
 Like reading the clock, `call_key` needs no capability.
 
+## The error of a method that declares none
+
+```kavach
+pub type CapabilityError = Denied(reason: String)
+```
+
+A call of a capability's method that declares no error fails with it when the call is refused (8.2). It needs no `use`.
+
 ## Answering approvals in code
 
 `waiting` and `answer` let a program take a person's answer from a web page, a chat or an email, and pass it on ([decision 0072](../../decisions/0072-approvals-that-wait-across-restarts.md)). The program that answers may be another program than the one that waits: both look in the same project's agents folder.

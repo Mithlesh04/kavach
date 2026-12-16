@@ -1,0 +1,42 @@
+// Rule: A capability method with no error can be refused too: its call then fails with `CapabilityError.Denied`.
+// Spec: 8.2
+// expect output: sent to anna
+// expect output: ok
+// expect output: not sent: limit broken: count <= 1 per hour
+// expect output: not sent: no implementation of Email
+
+capability Email {
+    fn send(to: String)
+}
+
+type Outbox: Email {
+    fn send(self, to: String) {
+        print(`sent to {to}`)
+    }
+}
+
+fn send(to: String) -> String {
+    Email.send(to) catch e => match e {
+        CapabilityError.Denied(reason) => return `not sent: {reason}`
+    }
+    "ok"
+}
+
+agent Bot {
+    can Email.send
+
+    limit Email.send {
+        count <= 1 per hour
+    }
+
+    on welcome(to: String) -> String {
+        send(to)
+    }
+}
+
+fn main() ! Error {
+    const bot = Bot.start(Email: Outbox())
+    print(try bot.welcome("anna"))
+    print(try bot.welcome("liam"))
+    print(send("maria"))
+}

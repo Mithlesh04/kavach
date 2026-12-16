@@ -1,0 +1,15 @@
+// Rule: The error of a capability's method is a union of its own package, with no `Denied` of another form: only then can it have the refusal.
+// Spec: 8.2
+// expect compile error
+
+type Code = Busy = 1 | Gone = 2
+type Refused = Late | Denied(code: Int)
+
+capability Store {
+    fn text() ! String         // error: declare a union, as `type StoreError
+    fn any() ! Error           // error: declare a union, as `type StoreError
+    fn file() ! FsError        // error: declare a union of your own
+    fn copied() ! ClipboardError  // error: declare a union of your own
+    fn code() ! Code           // error: `Code`'s variants have values
+    fn refused() ! Refused     // error: give `Refused`'s own `Denied` one field
+}

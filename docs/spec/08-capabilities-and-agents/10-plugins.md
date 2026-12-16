@@ -70,7 +70,7 @@ pub fn on_alarm(guards: Int) -> Int ! JobError {
 
 Rules:
 
-1. **`T` is an interface of the program whose every method can be refused:** its error is a union with the variant `Denied(reason: String)`, as a capability method's is (8.2). Anything else is a compile error at `plugin.load<T>`. Its methods have no `inout` parameters, and `T` isn't generic (not built yet).
+1. **`T` is an interface of the program whose every method can be refused:** its error is a union with the variant `Denied(reason: String)`, written in it (a capability's error has it without, 8.2). Anything else is a compile error at `plugin.load<T>`. Its methods have no `inout` parameters, and `T` isn't generic (not built yet).
 2. **Only plain data crosses.** The parameters and results of `T`'s methods and of every granted capability's methods are copied between the program and the plugin as JSON (2.12), so they hold only numbers, `Bool`, `String`, `Bytes`, lists, dicts, sets, optionals, tuples, and records and unions made of these. A float's `NaN` and infinities arrive as `none`, as JSON writes them.
 3. **Only the program's own capabilities can be granted:** those declared with `capability` (8.2), each with its implementation. A built-in capability (`Fs`, `Net`, `Console`, …) can't be: declare a capability whose implementation does what the plugin may. So everything a plugin can do to the outside world goes through code the program wrote. As naming a function value does (8.1), `plugin.load` uses what it grants: `load_job` above writes `uses Jobs`.
 4. **A plugin has no default capabilities** (8.1, rule 7): its functions may use only what `plugin.load` grants, written in their `uses`.

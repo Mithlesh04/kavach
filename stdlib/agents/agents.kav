@@ -26,6 +26,11 @@ pub type ApprovalRequest {
     pub until: String
 }
 
+/// Why a call of a capability's method that declares no error failed: it
+/// was refused, by a limit, a person, or as nothing implements the
+/// capability here (spec 8.2).
+pub type CapabilityError = Denied(reason: String)
+
 /// Why an answer wasn't given.
 pub type ApprovalError = NotWaiting(id: String) | Failed(id: String, reason: String)
 

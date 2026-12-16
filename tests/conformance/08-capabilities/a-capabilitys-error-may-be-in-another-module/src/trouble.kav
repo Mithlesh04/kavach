@@ -1,0 +1,1 @@
+pub type PaymentError = Declined | Unavailable

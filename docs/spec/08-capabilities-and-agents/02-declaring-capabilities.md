@@ -38,10 +38,10 @@ type FixedPayments: Payments {   // error: it needs the method `charge`
 
 Capabilities can be granted whole (`Payments`) or per method (`Payments.refund`).
 
-Every capability call can be refused (by a `limit`, an approval, or because nothing implements the capability here). So every capability method declares an error type, and that type is a union with the variant `Denied(reason: String)`; the compiler checks it. Writing it out keeps the refusal visible to anyone reading the code:
+**Every capability call can be refused**: by a `limit`, by a person, or because nothing implements the capability here. So the error of a capability's method always has the variant `Denied(reason: String)`, and Kavach adds it when you don't write it ([decision 0310](../../decisions/0310-denied-without-writing-it.md)):
 
 ```kavach
-type PaymentError = Declined | Unavailable | Denied(reason: String)
+type PaymentError = Declined | Unavailable      // and `Denied(reason: String)`
 
 const receipt = Payments.refund(order.id, order.amount) catch e => match e {
     PaymentError.Denied(reason) => fail RefundError.Blocked(reason),
@@ -49,6 +49,25 @@ const receipt = Payments.refund(order.id, order.amount) catch e => match e {
     PaymentError.Unavailable => fail RefundError.TryLater,
 }
 ```
+
+A `match` that leaves the refusal out is a compile error, as for any variant (4.3). The variant belongs to the union, so it is there everywhere the union is used, not only at the call. Writing `Denied(reason: String)` in the union yourself means the same.
+
+**A method with no error can be refused too.** Its call fails with the built-in `CapabilityError`, whose only variant is `Denied(reason: String)` (14.16), so it needs `try`, `catch` or `match` as any call that can fail (5.2):
+
+```kavach
+capability Email {
+    fn send(to: String, body: String)           // no error of its own
+}
+
+Email.send("anna@example.com", "Hi") catch e => match e {
+    CapabilityError.Denied(reason) => print(`not sent: {reason}`),
+}
+Email.send("anna@example.com", "Hi")            // error: the call can fail
+```
+
+- Kavach adds the variant to a union of the capability's own package, in any of its files. A union of the standard library or of another package gets nothing added, as its own code can't know of the refusal: one without the variant is a compile error there, and so is an error that is no union, such as `String` or `Error`. Declare a union of your own, such as `type EmailError = Failed(message: String)`.
+- A `Denied` with other fields, and an enum whose variants have values (2.6), are compile errors there too.
+- A type of your own named `Denied`, or a `Denied` in another union, is not touched.
 
 A call is answered by the implementation the running agent was started with (8.8), or the one a test provides (11.8). Anywhere else nothing implements the capability, and the call fails with `Denied("no implementation of Payments")`.
 

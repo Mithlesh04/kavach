@@ -9,7 +9,7 @@
 //! sees (spec 14), or uses a built-in that gives one (`ask`, `5.seconds`).
 
 use crate::Source;
-use kavach_ast::{ItemKind, TypeBody};
+use kavach_ast::{Item, ItemKind, TypeBody};
 use kavach_lexer::{Keyword, TokenKind};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -74,7 +74,10 @@ fn names() -> &'static Vec<HashSet<String>> {
                         continue;
                     }
                     if let TypeBody::Union(vs) = &t.body {
-                        out.extend(vs.iter().map(|v| v.name.name.clone()));
+                        // `CapabilityError`'s `Denied` is a common word too:
+                        // it goes with a capability (spec 8.2).
+                        let named = vs.iter().map(|v| v.name.name.clone());
+                        out.extend(named.filter(|n| *module != "std.agents" || n != "Denied"));
                     }
                 }
                 out
@@ -153,6 +156,13 @@ fn code_words(text: &str, into: &mut HashSet<String>) {
             }
             ItemKind::Interface(i) => {
                 used.remove(&i.name.name);
+            }
+            // A method with no error fails with `CapabilityError` (8.2).
+            ItemKind::Capability(c) => {
+                let bare = |m: &Item| matches!(&m.kind, ItemKind::Fn(f) if f.errors.is_none());
+                if c.methods.iter().any(bare) {
+                    used.insert("std.agents".to_string());
+                }
             }
             _ => {}
         }

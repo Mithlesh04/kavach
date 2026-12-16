@@ -23,7 +23,13 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.1 | [network-narrowing-takes-host-and-port.kav](network-narrowing-takes-host-and-port.kav) | `uses Net(…)` takes only `host:` and `port:`. | compile error |
 | 8.1 | [network-narrowing-needs-host-or-port.kav](network-narrowing-needs-host-or-port.kav) | `uses Net(…)` names a host, a port or both: `Net()` is not allowed. | compile error |
 | 8.1 | [methods-need-their-capabilities.kav](methods-need-their-capabilities.kav) | Calling a method needs the capabilities the method uses, as calling a function does. | compile error |
-| 8.2 | [capability-errors-have-denied.kav](capability-errors-have-denied.kav) | Every capability method declares an error type with `Denied(reason: String)`. | compile error |
+| 8.2 | [capability-errors-have-denied.kav](capability-errors-have-denied.kav) | The error union of a capability's method has the variant `Denied(reason: String)` without writing it. | runs |
+| 8.2, 4.3 | [a-refusal-nobody-wrote-must-be-matched.kav](a-refusal-nobody-wrote-must-be-matched.kav) | A `match` on a capability's error covers the refusal too, also when the union doesn't write it. | compile error |
+| 8.2 | [a-capability-method-may-declare-no-error.kav](a-capability-method-may-declare-no-error.kav) | A capability method with no error fails with `CapabilityError.Denied` when its call is refused. | runs |
+| 8.2, 5.2 | [a-call-with-no-error-of-its-own-is-handled.kav](a-call-with-no-error-of-its-own-is-handled.kav) | A call of a capability method that declares no error still needs `try`, `catch` or `match`. | compile error |
+| 8.2 | [own-types-named-denied-stay.kav](own-types-named-denied-stay.kav) | A program's own type named `Denied` or `CapabilityError` is not touched by the refusal. | runs |
+| 8.2 | [capability-errors-are-own-unions.kav](capability-errors-are-own-unions.kav) | The error of a capability's method is a union of its own package, with no `Denied` of another form. | compile error |
+| 8.2 | [a-capabilitys-error-may-be-in-another-module/](a-capabilitys-error-may-be-in-another-module/src/main.kav) | A capability's error may be a union of another module, shared by several capabilities. | runs |
 | 8.2, 2.8 | [implementations-have-every-method.kav](implementations-have-every-method.kav) | A type that says it implements a capability has each of the capability's methods. | compile error |
 | 8.2, 2.8 | [implementations-match-the-capabilitys-methods.kav](implementations-match-the-capabilitys-methods.kav) | An implementation's methods take the capability's parameters, give its value and fail as it does; only their `uses` is their own, and one that never fails may leave out the error. | compile error |
 | 8.2 | [capability-calls-outside-agents-are-denied.kav](capability-calls-outside-agents-are-denied.kav) | Outside a running agent, a declared capability call fails with `Denied`. | runs |

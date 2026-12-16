@@ -381,11 +381,11 @@ impl Checker<'_> {
                                 self.types.get(&def).map(|t| &t.shape),
                                 Some(Shape::Union(_))
                             );
-                        let (code, what) = match variant {
-                            true => (Code::UnknownName, "variant"),
-                            false => (Code::NoMethod, "function"),
+                        let (code, what, why) = match variant {
+                            true => (Code::UnknownName, "variant", self.res.refusal_note(def)),
+                            false => (Code::NoMethod, "function", String::new()),
                         };
-                        let message = format!("`{type_name}` has no {what} `{}`", name.name);
+                        let message = format!("`{type_name}` has no {what} `{}`{why}", name.name);
                         self.error(name.span, code, message);
                         for a in args {
                             self.value(&a.value, None);

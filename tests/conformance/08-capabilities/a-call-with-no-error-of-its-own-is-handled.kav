@@ -1,0 +1,14 @@
+// Rule: A call of a capability method that declares no error still needs `try`, `catch` or `match`, as it can be refused.
+// Spec: 8.2, 5.2
+// expect compile error
+
+capability Email {
+    fn send(to: String)
+    fn unread() -> Int
+}
+
+fn main() {
+    Email.send("anna")            // error: can fail
+    const n = Email.unread()      // error: can fail
+    print(n)
+}

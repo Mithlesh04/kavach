@@ -121,7 +121,10 @@ impl Resolver {
         let known = (self.union_variants.get(&ty)).is_some_and(|vs| vs.contains_key(&variant.name));
         let name = &variant.name;
         if !known {
-            let message = format!("`{shown}` has no variant `{name}`");
+            let message = format!(
+                "`{shown}` has no variant `{name}`{}",
+                self.res.refusal_note(ty)
+            );
             self.error(variant.span, Code::UnknownName, message);
         } else if !self.testing {
             let message = format!(

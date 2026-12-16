@@ -32,6 +32,7 @@ fn parse_age(text: String) -> Int ! AgeError {
       fail problem                     // error: `problem` may be `none`
   }
   ```
+- A union that a capability's method fails with also has the variant `Denied(reason: String)`, written or not, as any capability call can be refused (8.2).
 - Error types are ordinary types, so `fail` in a `! Error` function takes a value of any type (5.5). In any other, a value that isn't of its error type is a `type-mismatch`. An error's message is the text `print` shows for it (1.11), its name and fields: `AgeError.TooLarge(value: 200)` ending `main` prints `error: TooLarge(value: 200)`.
 
 ## 5.2 try: pass the error on

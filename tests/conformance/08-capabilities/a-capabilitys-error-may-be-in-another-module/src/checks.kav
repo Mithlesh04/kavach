@@ -1,0 +1,7 @@
+use trouble.{PaymentError}
+
+pub fn check(amount: Int) ! PaymentError {
+    if amount > 100 {
+        fail PaymentError.Denied(reason: "too much")
+    }
+}

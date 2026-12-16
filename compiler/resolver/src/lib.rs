@@ -25,6 +25,8 @@ mod patterns;
 mod plain_strings;
 mod prelude;
 pub use prelude::{APART, cap_covers};
+mod refusals;
+pub use refusals::resolve_program;
 mod resolver;
 mod select;
 mod set_names;
@@ -124,6 +126,9 @@ pub struct Resolution {
     pub own_types: std::collections::HashSet<String>,
     /// The names marked `pub` (spec 10.1), for `m.members()` (14.32).
     pub public: std::collections::HashSet<DefId>,
+    /// The unions given `Denied` as a capability's errors, as
+    /// `File::refusals` (spec 8.2).
+    pub refusals: Vec<(u32, String)>,
     /// The types and functions of each name, in order, made on the first
     /// lookup: a standard library type is looked up for nearly every
     /// expression checked, and walking every definition each time made
@@ -144,6 +149,19 @@ impl Resolution {
         self.def_at(name.span.start)
             .is_none_or(|d| d.kind == DefKind::Builtin)
             .then_some(name.name.as_str())
+    }
+
+    /// The line that says why `union` has a variant `Denied` nobody wrote
+    /// (spec 8.2), for a message about its variants; empty for others.
+    pub fn refusal_note(&self, union: DefId) -> String {
+        let name = &self.defs[union].name;
+        let at = self.defs[union].span.map(|s| s.start);
+        match self.refusals.iter().find(|(start, _)| Some(*start) == at) {
+            Some((_, cap)) => format!(
+                "\nhelp: `{name}` is the error of the capability `{cap}`, whose calls can be refused by a limit or a person, so it also has the variant `Denied(reason: String)` (spec 8.2)"
+            ),
+            None => String::new(),
+        }
     }
 
     /// The module the source at `offset` belongs to.

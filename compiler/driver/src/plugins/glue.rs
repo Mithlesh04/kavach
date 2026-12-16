@@ -223,8 +223,9 @@ fn template(s: &str) -> String {
 }
 
 /// A call's parameters as a record's fields, its arguments by name, and
-/// the error type, which must have `Denied` (rule 1).
-fn parts(f: &FnDecl, src: &str) -> Result<(String, String, String), String> {
+/// the error type, which must have `Denied` (rule 1). A capability's
+/// method with none (`of_cap`) fails with `CapabilityError` (spec 8.2).
+fn parts(f: &FnDecl, src: &str, of_cap: bool) -> Result<(String, String, String), String> {
     let params: Vec<_> = f.params.iter().filter(|p| p.name.name != "self").collect();
     let fields = (params.iter())
         .map(|p| {
@@ -239,13 +240,17 @@ fn parts(f: &FnDecl, src: &str) -> Result<(String, String, String), String> {
         .map(|p| format!("{0}: {0}", p.name.name))
         .collect::<Vec<_>>()
         .join(", ");
-    let Some(e) = &f.errors else {
-        return Err(format!(
-            "`{}` must be able to fail with an error that has `Denied(reason: String)`: a plugin's call can always be refused (spec 8.10)",
-            f.name.name
-        ));
+    let error = match &f.errors {
+        Some(e) => text(e, src).to_string(),
+        None if of_cap => "CapabilityError".to_string(),
+        None => {
+            return Err(format!(
+                "`{}` must be able to fail with an error that has `Denied(reason: String)`: a plugin's call can always be refused (spec 8.10)",
+                f.name.name
+            ));
+        }
     };
-    Ok((fields, given, text(e, src).to_string()))
+    Ok((fields, given, error))
 }
 
 /// The code for call number `n`; `FUNCTION_NAME` is the load function's.
@@ -269,7 +274,7 @@ pub(super) fn write(n: usize, d: &Decls<'_>) -> Result<String, String> {
         _ => format!(" uses ({})", grants.join(", ")),
     };
     for (m, (f, src)) in d.methods.iter().enumerate() {
-        let (fields, given, error) = parts(f, src)?;
+        let (fields, given, error) = parts(f, src, false)?;
         let value = f.ret.as_ref().map_or("Int", |t| text(t, src));
         let (args, reply) = (
             format!("KvPlugin{n}Args{m}"),
@@ -315,7 +320,7 @@ pub(super) fn write(n: usize, d: &Decls<'_>) -> Result<String, String> {
     let mut serve = String::new();
     for (c, (_, cap, src)) in d.caps.iter().enumerate() {
         for (m, f) in fns_of(&cap.methods).enumerate() {
-            let (fields, _, error) = parts(f, src)?;
+            let (fields, _, error) = parts(f, src, true)?;
             let value = f.ret.as_ref().map_or("Int", |t| text(t, src));
             let (ask, answer) = (
                 format!("KvPlugin{n}Ask{c}M{m}"),

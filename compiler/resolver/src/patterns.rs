@@ -82,19 +82,22 @@ impl Resolver {
                     let def = self.type_member(m, union);
                     let id =
                         def.and_then(|u| self.union_variants.get(&u)?.get(&variant.name).copied());
-                    match id {
-                        Some(id) => {
+                    match (id, def) {
+                        (Some(id), _) => {
                             self.res.uses.insert(variant.span.start, id);
                         }
-                        None if def.is_some() => self.error(
-                            variant.span,
-                            Code::UnknownName,
-                            format!(
-                                "`{}.{}` has no variant `{}`",
-                                first.name, union.name, variant.name
-                            ),
-                        ),
-                        None => {}
+                        (None, Some(u)) => {
+                            let why = self.res.refusal_note(u);
+                            self.error(
+                                variant.span,
+                                Code::UnknownName,
+                                format!(
+                                    "`{}.{}` has no variant `{}`{why}",
+                                    first.name, union.name, variant.name
+                                ),
+                            );
+                        }
+                        _ => {}
                     }
                     return;
                 }
@@ -125,12 +128,16 @@ impl Resolver {
                 Some(id) => {
                     self.res.uses.insert(name.span.start, id);
                 }
-                None if union.is_some() => self.error(
-                    name.span,
-                    Code::UnknownName,
-                    format!("`{}` has no variant `{}`", first.name, name.name),
-                ),
-                None => {}
+                None => {
+                    if let Some(u) = union {
+                        let why = self.res.refusal_note(u);
+                        self.error(
+                            name.span,
+                            Code::UnknownName,
+                            format!("`{}` has no variant `{}`{why}", first.name, name.name),
+                        );
+                    }
+                }
             }
         } else if self.variants.contains_key(&first.name) {
             self.use_name(first);

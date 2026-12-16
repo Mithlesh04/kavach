@@ -3,12 +3,12 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Agents and declared capabilities (spec 8.2, 8.3, 8.8): what `start`
-//! takes, and the `Denied` variant every capability method's error type
+//! takes, and the `Denied` variant each capability method's error type
 //! must have, since any capability call can be refused.
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{AgentMember, Arg, Code, File, ItemKind, Span, TypeKind};
+use kavach_ast::{AgentMember, Arg, CapabilityDecl, Code, File, ItemKind, Span, TypeKind};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -97,7 +97,8 @@ impl Checker<'_> {
     }
 
     /// Every capability method's error type is a union with a variant
-    /// `Denied(reason: String)` (spec 8.2).
+    /// `Denied(reason: String)` (spec 8.2): the resolver added it to those
+    /// it could (`refusals.rs`), and the others are errors.
     pub(crate) fn check_capability_errors(&mut self, file: &File) {
         for item in &file.items {
             let ItemKind::Capability(c) = &item.kind else {
@@ -108,11 +109,8 @@ impl Checker<'_> {
                     continue;
                 };
                 let what = format!("`{}.{}`", c.name.name, f.name.name);
+                // One without an error has `CapabilityError` by now.
                 let Some(errors) = &f.errors else {
-                    self.error(
-                        f.name.span,
-                        Code::TypeMismatch, format!("{what} can be refused, so it needs an error type with a variant `Denied(reason: String)` (spec 8.2)"),
-                    );
                     continue;
                 };
                 let def = match &errors.kind {
@@ -134,12 +132,42 @@ impl Checker<'_> {
                             _ => false,
                         });
                 if !has_denied {
+                    let help = self.no_refusal_help(def, c);
                     self.error(
                         errors.span,
-                        Code::TypeMismatch, format!("{what} can be refused, so its error type needs a variant `Denied(reason: String)` (spec 8.2)"),
+                        Code::TypeMismatch, format!("{what} can be refused, so its error must be a union with the variant `Denied(reason: String)` (spec 8.2)\nhelp: {help}"),
                     );
                 }
             }
+        }
+    }
+
+    /// What to write where the error `def` of a method of `c` can't have
+    /// the refusal (spec 8.2).
+    fn no_refusal_help(&self, def: Option<DefId>, c: &CapabilityDecl) -> String {
+        let own = format!("`type {}Error = Failed(message: String)`", c.name.name);
+        let union = def.and_then(|d| match &self.types.get(&d)?.shape {
+            Shape::Union(vs) => Some((&self.res.defs[d], vs)),
+            _ => None,
+        });
+        let Some((d, vs)) = union else {
+            return format!("declare a union, as {own}: Kavach adds `Denied` to it");
+        };
+        let name = &d.name;
+        let home = |at| {
+            let m = &self.res.modules[self.res.module_at(at)];
+            (m.name.starts_with("std."), &m.package)
+        };
+        if d.span.map(|s| home(s.start)) != Some(home(c.name.span.start)) {
+            format!(
+                "`{name}` belongs to another package, whose code can't know of a refusal: declare a union of your own, as {own}, and Kavach adds `Denied` to it"
+            )
+        } else if vs.iter().any(|v| v.name == "Denied") {
+            format!("give `{name}`'s own `Denied` one field, `reason: String`, or another name")
+        } else {
+            format!(
+                "`{name}`'s variants have values, so none can have a field: declare a union without values (spec 2.6)"
+            )
         }
     }
 

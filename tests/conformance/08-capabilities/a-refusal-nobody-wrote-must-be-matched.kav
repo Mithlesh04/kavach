@@ -1,0 +1,20 @@
+// Rule: A `match` on a capability's error covers the refusal too, also when the union doesn't write it.
+// Spec: 8.2, 4.3
+// expect compile error
+
+type PaymentError = Declined | Unavailable
+
+capability Payments {
+    fn refund(order_id: Int) -> String ! PaymentError
+}
+
+fn refund(order_id: Int) -> String {
+    Payments.refund(order_id) catch e => match e {   // error: `PaymentError` is the error of the capability `Payments`
+        PaymentError.Declined => "declined"
+        PaymentError.Unavailable => "later"
+    }
+}
+
+fn main() {
+    print(refund(1))
+}

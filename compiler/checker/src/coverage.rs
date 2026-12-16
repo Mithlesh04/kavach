@@ -94,10 +94,19 @@ impl Checker<'_> {
             true => ": add `_ => …`",
             false => "",
         };
+        // A refusal nobody wrote in the union (spec 8.2).
+        let mut of = self.inf.resolve(ty);
+        if let Ty::Result(_, e) = of {
+            of = *e;
+        }
+        let why = match of {
+            Ty::Adt(d, _) if list.contains("Denied") => self.res.refusal_note(d),
+            _ => String::new(),
+        };
         self.error(
             span,
             Code::NotCovered,
-            format!("this `match` does not cover {list}{add}"),
+            format!("this `match` does not cover {list}{add}{why}"),
         );
     }
 

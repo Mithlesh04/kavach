@@ -1,0 +1,5 @@
+use trouble.{PaymentError}
+
+pub capability Payments {
+    fn refund(order_id: Int) ! PaymentError
+}

@@ -22,7 +22,9 @@ fn target(c: &Compiled, path: &str, text: &str, at: &Value) -> Option<(DefId, u3
         d.kind,
         DefKind::Builtin | DefKind::Module | DefKind::Import | DefKind::Result
     );
-    (!fixed && c.is_own(d.span?.start)).then_some((def, start))
+    // A refusal nobody wrote (spec 8.2) has no place of its own to rename.
+    let span = d.span?;
+    (!fixed && span.start < span.end && c.is_own(span.start)).then_some((def, start))
 }
 
 /// `textDocument/prepareRename`: the name under the cursor, or `null`

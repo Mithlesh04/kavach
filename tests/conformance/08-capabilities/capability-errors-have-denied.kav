@@ -1,10 +1,55 @@
-// Rule: Every capability method declares an error type with the variant `Denied(reason: String)`, since any call can be refused.
+// Rule: The error union of a capability's method has the variant `Denied(reason: String)` without writing it.
 // Spec: 8.2
-// expect compile error
+// expect output: 1: refunded r1
+// expect output: 2: declined
+// expect output: 3: denied, limit broken: amount <= 100
+// expect output: outside: denied, no implementation of Payments
 
 type Receipt { id: String }
 type PaymentError = Declined | Unavailable
 
 capability Payments {
-    fn refund(order_id: Int) -> Receipt ! PaymentError   // error: `Payments.refund` can be refused, so its error type needs a variant `Denied(reason
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        if amount == 0 {
+            fail PaymentError.Declined
+        }
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+fn text(e: PaymentError) -> String {
+    match e {
+        PaymentError.Declined => "declined"
+        PaymentError.Unavailable => "unavailable"
+        PaymentError.Denied(reason) => `denied, {reason}`
+    }
+}
+
+agent Bot {
+    can Payments.refund
+
+    limit Payments.refund {
+        amount <= 100
+    }
+
+    on refund(order_id: Int, amount: Int) -> String {
+        const r = Payments.refund(order_id, amount) catch e => return text(e)
+        `refunded {r.id}`
+    }
+}
+
+fn main() ! Error {
+    const bot = Bot.start(Payments: FakePayments())
+    print(`1: {try bot.refund(1, 50)}`)
+    print(`2: {try bot.refund(2, 0)}`)
+    print(`3: {try bot.refund(3, 150)}`)
+    const r = Payments.refund(4, 1) catch e => {
+        print(`outside: {text(e)}`)
+        return
+    }
+    print(r.id)
 }

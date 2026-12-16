@@ -39,6 +39,7 @@ impl Parser<'_> {
             items,
             plain_strings: Vec::new(),
             floor_divisions: Vec::new(),
+            refusals: Vec::new(),
         }
     }
 

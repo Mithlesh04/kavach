@@ -1,0 +1,33 @@
+// Rule: A type of the program's own named `Denied`, or `CapabilityError`, is not touched by the refusal a capability's error has.
+// Spec: 8.2
+// expect output: Denied(reason: "mine", code: 7)
+// expect output: Mine(text: "own")
+// expect output: no implementation of Payments
+// expect output: Denied(reason: "no implementation of Email")
+
+type Denied {
+    reason: String
+    code: Int
+}
+
+type CapabilityError = Mine(text: String) | Other
+
+type PaymentError = Declined | Unavailable
+
+capability Payments {
+    fn refund(order_id: Int) ! PaymentError
+}
+
+capability Email {
+    fn send(to: String)
+}
+
+fn main() {
+    print(Denied(reason: "mine", code: 7))
+    print(CapabilityError.Mine(text: "own"))
+    Payments.refund(1) catch e => match e {
+        PaymentError.Denied(reason) => print(reason)
+        _ => print("other")
+    }
+    Email.send("anna") catch e => print(e)
+}

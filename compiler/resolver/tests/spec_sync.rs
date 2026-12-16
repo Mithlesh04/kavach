@@ -4,7 +4,7 @@
 
 //! Every conformance test and example must resolve as the spec says.
 
-use kavach_resolver::resolve_modules;
+use kavach_resolver::resolve_program;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -381,7 +381,7 @@ fn conformance_tests_and_examples_resolve() {
     let results = in_parallel(&files, |path| {
         let src = fs::read_to_string(path).unwrap();
         let (all, modules) = with_builtins(&src);
-        let parsed = kavach_parser::parse(&all);
+        let mut parsed = kavach_parser::parse(&all);
         if !parsed.errors.is_empty() {
             return None; // syntax-error tests belong to the parser
         }
@@ -390,7 +390,7 @@ fn conformance_tests_and_examples_resolve() {
             .filter(|(_, l)| l.contains("// error:"))
             .map(|(i, _)| i + 1)
             .collect();
-        let errors: Vec<(usize, String)> = resolve_modules(&parsed.file, &modules)
+        let errors: Vec<(usize, String)> = resolve_program(&mut parsed.file, &modules)
             .errors
             .iter()
             .filter(|e| e.span.start < modules[0].end)

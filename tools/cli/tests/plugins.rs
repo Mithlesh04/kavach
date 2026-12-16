@@ -31,6 +31,7 @@ type JobError = NoRoom | Denied(reason: String)
 
 capability Jobs {
     fn place_target(at: Spot) -> Int ! JobError
+    fn nowhere() -> Int         // no error of its own (spec 8.2)
 }
 
 interface JobScript {
@@ -46,6 +47,10 @@ type GameJobs: Jobs {
             fail JobError.NoRoom
         }
         at.x * 10 + at.y
+    }
+
+    fn nowhere(self) -> Int {
+        -1
     }
 }
 
@@ -88,7 +93,7 @@ const GOOD: &str = r#"use host.{Jobs, JobError, Layout, Spot}
 
 pub fn on_start(seed: Int) -> Layout ! JobError uses Jobs {
     const t = try Jobs.place_target(Spot(x: 4, y: seed))
-    const far = Jobs.place_target(Spot(x: 99, y: 0)) catch e => -1
+    const far = Jobs.place_target(Spot(x: 99, y: 0)) catch e => (Jobs.nowhere() catch _ => -2)
     Layout(name: `vault {t} {far}`, minutes: 8)
 }
 
