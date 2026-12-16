@@ -1,0 +1,37 @@
+// Rule: The path of an invariant's problem has the name the data uses, when a field has several.
+// Spec: 2.12, 7.3
+// expect output: order.item: invariant `qty > 0`
+// expect output: mainOrder.mainItem: invariant `qty > 0`
+
+use std.json
+
+type Item {
+    qty: Int
+
+    invariant qty > 0
+}
+
+type Order {
+    main_item: Item as "mainItem" | "item"
+}
+
+type Cart {
+    main_order: Order as "mainOrder" | "order"
+}
+
+fn show(text: String) {
+    const _c = json.decode<Cart>(text) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                print(`{problems[0].path}: {problems[0].expected}`)
+            }
+            _ => print(e),
+        }
+        return
+    }
+}
+
+fn main() {
+    show(`\{"order": \{"item": \{"qty": 0}}}`)
+    show(`\{"mainOrder": \{"mainItem": \{"qty": 0}}}`)
+}

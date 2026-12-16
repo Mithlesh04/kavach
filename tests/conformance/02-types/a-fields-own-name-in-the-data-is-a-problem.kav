@@ -1,22 +1,36 @@
-// Rule: A field with a JSON name is read by that name only: its own name in the data is a field the type doesn't have, so it is skipped and the field takes its default or `none`; `JsonUnknown.Refuse` refuses it.
+// Rule: A field's own name in the data in place of its JSON name is one problem, whether the field is optional, has a default or is required; with the JSON name there too, it is skipped.
 // Spec: 2.12
-// expect output: User(user_id: 1, nick_name: none, shirt_size: "small")
-// expect output: User(user_id: 1, nick_name: "Anna", shirt_size: "large")
-// expect output: Invalid(problems: [JsonProblem(path: "nick_name", expected: "no field of this name; for `nick_name`, write `nick_name: … as \"nick_name\"`")])
+// expect output: a field `nickName` (`nick_name`); the data has `nick_name`: write `nick_name: … as "nickName" | "nick_name"` to read both, or decode with `unknown: JsonUnknown.Ignore` to skip it
+// expect output: a field `size` (`shirt_size`); the data has `shirt_size`: write `shirt_size: … as "size" | "shirt_size"` to read both, or decode with `unknown: JsonUnknown.Ignore` to skip it
+// expect output: a field `userId` (`user_id`); the data has `user_id`: write `user_id: … as "userId" | "user_id"` to read both
+// expect output: User(user_id: 1, nick_name: "Anna", shirt_size: "small")
 
 use std.json
 
 type User json camel {
     user_id: Int
     nick_name?: String
-    shirt_size: String = "small"
+    shirt_size: String as "size" = "medium"
 }
 
-fn main() ! JsonError {
-    print(try json.decode<User>(`\{"userId": 1, "nick_name": "Anna", "shirt_size": "large"}`))
-    print(try json.decode<User>(`\{"userId": 1, "nickName": "Anna", "shirtSize": "large"}`))
-    const _refused = json.decode<User>(`\{"userId": 1, "nick_name": "Anna"}`, unknown: JsonUnknown.Refuse) catch e => {
-        print(e)
-        User(user_id: 0)
+fn show(text: String) {
+    const user = json.decode<User>(text) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(p.expected)
+                }
+            }
+            _ => print(e),
+        }
+        return
     }
+    print(user)
+}
+
+fn main() {
+    show(`\{"userId": 1, "nick_name": "Anna"}`)
+    show(`\{"userId": 1, "shirt_size": null}`)
+    show(`\{"user_id": 1}`)
+    show(`\{"userId": 1, "nickName": "Anna", "nick_name": "Ann", "size": "small", "shoe_size": 40}`)
 }

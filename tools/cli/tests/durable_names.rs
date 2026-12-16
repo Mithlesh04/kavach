@@ -89,6 +89,7 @@ fn a_journal_goes_on_after_a_type_gets_json_names() {
     let changes = [
         (("", ""), ("json camel ", "")),
         (("json camel ", ""), ("", r#" as "id""#)),
+        (("", r#" as "id""#), ("", r#" as "id" | "receiptId""#)),
     ];
     for (n, (before, after)) in changes.into_iter().enumerate() {
         for (first, then) in [(false, false), (true, true), (false, true), (true, false)] {

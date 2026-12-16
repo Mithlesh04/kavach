@@ -4,7 +4,7 @@
 // expect output: `userId`: a whole number that fits `Int` (`user_id`)
 // expect output: `home`: an object (`home_place`)
 // expect output: `home`: a field `zipCode` (`zip_code`)
-// expect output: `user_id`: no field of this name; for `user_id`, write `user_id: … as "user_id"`
+// expect output: `user_id`: no field of this name; for `user_id`, write `user_id: … as "userId" | "user_id"`
 // expect output: ``: a field `userId` (`user_id`)
 // expect output: `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type
 // expect output: ``: a field `user_id`

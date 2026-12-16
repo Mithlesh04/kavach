@@ -1,0 +1,17 @@
+// Rule: Two fields that share any of their JSON names are a compile error, and so is one name written twice for a field.
+// Spec: 2.12
+// expect compile error
+
+use std.json
+
+type Item {
+    item_id: Int as "itemId" | "id"
+    other: Int as "other_id" | "id"     // error: `item_id` and `other` have the same JSON name, `id`
+    kind: String
+    sort: String as "sort" | "kind"     // error: `kind` and `sort` have the same JSON name, `kind`
+    size: Int as "size" | "size"        // error: `size` has the JSON name `size` twice: write it once
+}
+
+fn main() {
+    print(json.schema<Item>())
+}

@@ -1,0 +1,21 @@
+// Rule: `unknown: JsonUnknown.Ignore`, written out, skips a field's own name too; `JsonUnknown.CheckNames`, the default, can be written as well.
+// Spec: 2.12
+// expect output: User(user_id: none)
+// expect output: User(user_id: none)
+// expect output: refused
+
+use std.json
+
+type User json camel {
+    user_id?: Int
+}
+
+fn main() ! JsonError {
+    const old = `\{"user_id": 1, "more": true}`
+    print(try json.decode<User>(old, unknown: JsonUnknown.Ignore))
+    print(try json.decode_fields<User>(["user_id"], [json.of(1)], unknown: JsonUnknown.Ignore))
+    const _u = json.decode<User>(old, unknown: JsonUnknown.CheckNames) catch _ => {
+        print("refused")
+        return
+    }
+}

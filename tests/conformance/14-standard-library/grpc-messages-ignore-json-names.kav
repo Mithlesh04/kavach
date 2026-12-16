@@ -7,7 +7,7 @@ use std.grpc
 
 type Event json camel {
     user_id: Int
-    kind: String as "type"
+    kind: String as "type" | "kind"
 }
 
 type Plain {

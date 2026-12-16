@@ -147,6 +147,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/durable_overlap.rs` | Events of one durable agent under way at once, each journaled under its own event (spec 8.5) |
 | `tests/durable_restarts.rs` | Durable agents across bad restarts: an event that keeps stopping the program is set aside (decision 0073) |
 | `tests/durable_names.rs` | Durable agents and JSON names: giving a type JSON names doesn't break a run that waits to go on (spec 2.12) |
+| `tests/json_unknown.rs` | What each reader of JSON does with a field's own name, an unknown field and a second name, for each `JsonUnknown` and kind of field (spec 2.12) |
 | `tests/durable_time.rs` | Durable agents and time: a run after a crash sees the time the first run saw (decision 0062) |
 | `tests/limits_parallel.rs` | A limit's total holds when 30 handlers pay at once: exactly 10 refunds of 100 under `sum(amount) <= 1000 per day` |
 | `tests/token_budget.rs` | Ten `ask`s at once under `tokens <= 200 per day`: each `asks_under_way` setting lets through what it promises (spec 8.3) |

@@ -18,14 +18,14 @@ const GAME: &str = r#"use std.cli
 use std.fs
 use std.plugin
 
-type Spot {
+type Spot json camel {
     x: Int
-    y: Int
+    y: Int as "down" | "y"
 }
 
 type Layout {
     name: String
-    minutes: Int
+    minutes: Int as "playMinutes" | "minutes"
 }
 type JobError = NoRoom | Denied(reason: String)
 

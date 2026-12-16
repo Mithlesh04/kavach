@@ -1,0 +1,29 @@
+// Rule: A CSV's header may use any of a field's JSON names; the first heads the column that is written, and two of them in one header are an error.
+// Spec: 2.12, 14.34
+// expect output: ["orderId"]
+// expect output: [7, 8]
+// expect output: orderId
+// expect output: Value(line: 2, column: "Order ID", expected: "a whole number (`order_id`)", found: "x")
+// expect output: Syntax(line: 1, message: "the columns `Order ID` and `orderId` are one field, `orderId`")
+
+use std.table
+
+type Sale {
+    order_id: Int as "orderId" | "Order ID"
+}
+
+fn show(text: String) {
+    const _t = table.parse_csv<Sale>(text) catch e => {
+        print(e)
+        return
+    }
+}
+
+fn main() ! CsvError {
+    const t = try table.parse_csv<Sale>(`Order ID\n7\n8\n`)
+    print(t.columns())
+    print(t["order_id"])
+    print(t.to_csv().lines()[0])
+    show(`Order ID\nx\n`)
+    show(`Order ID,orderId\n7,8\n`)
+}

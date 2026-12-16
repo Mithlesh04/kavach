@@ -1,0 +1,39 @@
+// Rule: A member of an inline union that would fit but for a field's own name in place of its JSON name is that problem; no other member is taken in its place, unless `JsonUnknown.Ignore` is given.
+// Spec: 2.6, 2.12
+// expect output: a field `userId` (`user_id`)
+// expect output: a field `userId` (`user_id`)
+// expect output: Note(text: none)
+// expect output: User(user_id: 1)
+// expect output: Note(text: "hi")
+
+use std.json
+
+type Note {
+    text?: String
+}
+
+type User json camel {
+    user_id?: Int
+}
+
+fn show(text: String) {
+    const _n = json.decode<[Note | User]>(text) catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                for p in problems {
+                    print(p.expected.split(";")[0])
+                }
+            }
+            _ => print(e),
+        }
+        return
+    }
+}
+
+fn main() ! JsonError {
+    show(`[\{"user_id": 1}, \{"text": "hi"}]`)
+    show(`[\{"more": 2}, \{"user_id": 1, "more": 2}]`)
+    print(try json.decode<Note | User>(`\{"user_id": 1}`, unknown: JsonUnknown.Ignore))
+    print(try json.decode<Note | User>(`\{"userId": 1}`))
+    print(try json.decode<Note | User>(`\{"text": "hi", "more": 2}`))
+}

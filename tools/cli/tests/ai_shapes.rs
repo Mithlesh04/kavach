@@ -173,3 +173,38 @@ fn main() {
         assert!(sent[1].contains(schema), "native: {native}: {}", sent[1]);
     }
 }
+
+/// An answer with a field's own name in place of its JSON name is asked
+/// again, though the field may be missing; with several names, the model
+/// is told the first and may answer with any (spec 2.12, 8.4).
+#[test]
+fn an_answer_with_a_fields_own_name_is_asked_again() {
+    let program = "type Verdict {
+    is_spam: Bool as \"spam\" | \"junk\"
+    why: String? as \"reason\"
+}
+
+fn main() {
+    const v = ask<Verdict>(\"Is it spam?\") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(v)
+}
+";
+    let answers = [
+        r#"{"spam":true,"why":"an ad"}"#,
+        r#"{"junk":true,"reason":"an ad"}"#,
+    ];
+    for native in MODES {
+        let (out, sent) = asked(program, &answers, native);
+        assert_eq!(
+            out, "Verdict(is_spam: true, why: \"an ad\")\n",
+            "native: {native}"
+        );
+        assert_eq!(sent.len(), 2, "native: {native}");
+        let sent = &sent[1];
+        assert!(sent.contains(r#""spam":{"type":"boolean"}"#), "{sent}");
+        assert!(!sent.contains("x-names"), "{sent}");
+    }
+}

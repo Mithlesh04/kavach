@@ -1,0 +1,41 @@
+// Rule: `as "userId" | "user_id"` gives a field several JSON names: reading takes any of them, writing and the schema use the first.
+// Spec: 2.12, 2.24
+// expect output: [User(user_id: 1), User(user_id: 2), User(user_id: 3)]
+// expect output: {"userId":7}
+// expect output: {"userId":{"type":"integer","x-names":["userId","user_id","id"]}}
+// expect output: ["userId"]
+// expect output: User(user_id: 4)
+// expect output: User(user_id: 5)
+// expect output: (user_id: 6)
+// expect output: a field `userId` or `user_id` or `id`
+// expect output: Paid(order_id: 8)
+
+use std.json
+
+type User json camel {
+    user_id: Int as "userId" | "user_id" |
+        "id"
+}
+
+type Event = Paid(order_id: Int as "orderId" | "order") | Closed
+
+fn main() ! JsonError {
+    print(try json.decode<[User]>(`[\{"userId": 1}, \{"user_id": 2}, \{"id": 3}]`))
+    print(json.stringify(User(user_id: 7)))
+    const schema = json.schema<User>()
+    print(schema["properties"])
+    print(schema["required"])
+    print(try json.decode_fields<User>(["user_id"], [json.of(4)]))
+    print(try json.decode_texts<User>(["id"], ["5"]))
+    print(try json.decode<User only user_id>(`\{"id": 6}`))
+    const _none = json.decode<User>("{}") catch e => {
+        match e {
+            JsonError.Invalid(problems) => {
+                print(problems[0].expected)
+            }
+            _ => print(e),
+        }
+        User(user_id: 0)
+    }
+    print(try json.decode<Event>(`\{"Paid": \{"order": 8}}`))
+}
