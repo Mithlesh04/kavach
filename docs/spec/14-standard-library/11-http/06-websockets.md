@@ -36,6 +36,8 @@ fn chat(r: Request) -> Response {
 }
 ```
 
+**A session or a feed that panics** ends alone: its connection closes, so the client isn't left waiting, and the server goes on. So does a response's `stream` that panics while it is sent.
+
 **Line breaks in an event.** An event is made of lines, so a line break in its name or its id would let text from outside add lines, and whole events, to the stream. `out.send` requires that `event` and `id` hold no LF and no CR: one that does is a panic, and a compile error when the text is known (7.7). `data` may hold any: a CR LF, an LF and a CR alone each end a line of it, as a browser reads them, and the browser joins the lines with `\n`.
 
 ```kavach

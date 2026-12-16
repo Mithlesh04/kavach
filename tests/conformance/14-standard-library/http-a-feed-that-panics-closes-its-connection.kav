@@ -1,0 +1,48 @@
+// Rule: an event feed or a response's `stream` that panics closes its connection, and the server goes on answering.
+// Spec: 14.11
+// expect output: /feed: closed
+// expect output: /stream: closed
+// expect output: /feed: closed
+// expect output: /stream: closed
+// expect output: /fine: 200
+
+use std.http
+use std.net
+
+fn handle(r: Request) -> Response {
+    if r.path == "/feed" {
+        return http.events(r, out => {
+            try out.send("one")
+            panic("the feed broke")
+        })
+    }
+    if r.path == "/stream" {
+        const numbers: Stream<Int> = [1, 0]
+        return Response(status: 200, headers: [], body: Bytes([]), stream: numbers.map(n => `{10 % n}`.bytes()))
+    }
+    http.text(200, "fine")
+}
+
+/// Whether the server closes the connection after its answer to `path`.
+fn after(address: String, path: String) -> String uses Net {
+    const conn = net.connect(address) catch e => return `{e}`
+    conn.write(`GET {path} HTTP/1.1\r\nhost: localhost\r\n\r\n`.bytes()) catch e => return `{e}`
+    while true {
+        const got = conn.read().timeout(5.seconds) catch _ => return "left open"
+        if got == none {
+            return "closed"
+        }
+    }
+    "never"
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    // A connection not counted out would leave no place for the next.
+    const _server = spawn http.serve(listener, handle, limits: ServeLimits(max_connections: 2))
+    const address = listener.address()
+    for path in ["/feed", "/stream", "/feed", "/stream"] {
+        print(`{path}: {after(address, path)}`)
+    }
+    print(`/fine: {(try http.get(`http://{address}/fine`)).status}`)
+}

@@ -294,18 +294,21 @@ fn respond(conn: Connection, m: Message, handler: fn(Request) -> Response, limit
     load.in_flight.update(n => n - 1)
     const answer = message.checked(response ?? return none)
     // A WebSocket or an event stream: the head, then the connection is
-    // theirs, and closes after (spec 14.11).
+    // theirs, and closes after (spec 14.11). In a task of its own, so a
+    // panic in it ends it alone, and the connection still closes.
     if let take = answer.take_over {
         try send_head(conn, answer)
-        take.run(conn, extra, limits.max_body_bytes) catch e => {}
+        const work = spawn take.run(conn, extra, limits.max_body_bytes)
+        work.wait() catch e => {}
         return none
     }
     const head_only = (parts.get(0) ?? "") == "HEAD"
-    if answer.stream == none or head_only {
+    if answer.stream == none or answer.file != none or head_only {
         try send(conn, answer, keep, head_only: head_only)
     } else {
-        // Pieces that fail stop the sending, not the server: the body is
-        // cut off, as the connection closes before its end.
+        // The program's code runs while its stream is sent, so in a task of
+        // its own too: pieces that fail or panic stop the sending, not the
+        // server, and the connection closes before the body's end.
         const sending = spawn send(conn, answer, keep)
         sending.wait() catch e => return none
     }
