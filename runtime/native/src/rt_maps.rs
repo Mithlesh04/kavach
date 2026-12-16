@@ -13,7 +13,7 @@ use crate::heap::{
     unique,
 };
 use crate::rt::{panic_with, type_of};
-use crate::rt_data::optional;
+use crate::rt_data::optional_item;
 use kavach_kir::{RtOp, Shape, Type};
 
 mod item_keys;
@@ -335,7 +335,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
                 found.is_some() as i64
             } else {
                 let value = found.map(|e| owned(slot_at(a, e * 2 + 1).0 as u64, vt) as i64);
-                optional(value, code)
+                optional_item(value, vt, code)
             }
         }
         RtOp::MapGetOr => {

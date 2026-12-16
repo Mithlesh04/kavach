@@ -174,6 +174,16 @@ pub fn optional(slot: Option<i64>, code: i64) -> i64 {
     }
 }
 
+/// An optional of type `code` holding `slot`, an item of type `item`
+/// (already owned), or `none`. Optionals don't nest (spec 2.7): an item
+/// that is itself optional is already the optional to give.
+pub fn optional_item(slot: Option<i64>, item: Type, code: i64) -> i64 {
+    match slot {
+        Some(s) if item.is_ref() && matches!(shape(item), Shape::Optional(_)) => s,
+        slot => optional(slot, code),
+    }
+}
+
 /// The core's built-in operations, on up to three operands: `code` is
 /// the result type. Lists, maps, text and numbers have entries of their
 /// own (`rt_families.rs`), as each feature group does.

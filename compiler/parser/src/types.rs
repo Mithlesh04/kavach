@@ -183,7 +183,12 @@ impl Parser<'_> {
         if self.brackets_follow() {
             ty = self.other_brackets(ty);
         }
-        while self.eat(&TokenKind::Question) {
+        // `T??` is a `T?`: optionals don't nest (spec 2.7).
+        let mut optional = false;
+        while self.eat(&TokenKind::Question) || self.eat(&TokenKind::QuestionQuestion) {
+            optional = true;
+        }
+        if optional {
             ty = TypeExpr {
                 kind: TypeKind::Optional(Box::new(ty)),
                 span: self.span_from(start),
@@ -386,6 +391,7 @@ impl Parser<'_> {
                 | Comma
                 | Dot
                 | Question
+                | QuestionQuestion
                 | LBracket
                 | RBracket
                 | LBrace

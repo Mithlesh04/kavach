@@ -446,3 +446,4 @@ The tests are listed in nine files, by section:
 | 2.2 | [braces-alone-are-not-a-dict.kav](braces-alone-are-not-a-dict.kav) | An empty dict is written `{:}`: `{}`, an empty block, kept in a variable is a compile error that says so. | compile error |
 | 2.1, 2.2 | [other-languages-type-names-say-kavachs.kav](other-languages-type-names-say-kavachs.kav) | A type named as another language names it is a compile error that says what Kavach writes. | compile error |
 | 2.5 | [added-methods-need-their-module/](added-methods-need-their-module/src/main.kav) | A method an `extend` adds in another module is there only in files that `use` that module, or wherever the type is when the type's own file does. | compile error |
+| 2.7 | [an-optional-of-an-optional-is-one.kav](an-optional-of-an-optional-is-one.kav) | Optionals don't nest: `T??` is `T?`, and so is what `get`, `first`, `find` and a generic `T?` give for an item that is itself optional. | runs |

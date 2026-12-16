@@ -347,6 +347,10 @@ impl Lowerer<'_> {
             this.local_ids.get(def).copied()
         };
         let (list, slot) = (local_of(self, list)?, local_of(self, slot)?);
+        // A `none` written to an optional item reads as a slot not written.
+        if matches!(self.shapes.shape(item_ty), Some(Shape::Optional(_))) {
+            return None;
+        }
         let opt = self.optional_type(item_ty);
         let local = self.new_local(opt);
         let mut tried = body.clone();

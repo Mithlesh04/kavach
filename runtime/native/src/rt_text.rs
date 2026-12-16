@@ -10,7 +10,7 @@ use crate::heap::{
     alloc_slots, items_of, new_str, new_text, obj, release, retain, shape, str_of, with_str,
 };
 use crate::rt::type_of;
-use crate::rt_data::optional;
+use crate::rt_data::{optional, optional_item};
 use kavach_kir::{RtOp, Shape, Type};
 use std::cmp::Ordering;
 
@@ -36,7 +36,7 @@ pub fn order(a: i64, b: i64, ty: Type) -> Ordering {
     }
 }
 
-fn item_type(list: i64) -> Type {
+pub(crate) fn item_type(list: i64) -> Type {
     match shape(obj(list).ty()) {
         Shape::List(t) => *t,
         _ => Type::I64,
@@ -285,7 +285,7 @@ pub fn list_op(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
                 }
                 slots[i] as i64
             });
-            optional(pick, code)
+            optional_item(pick, item, code)
         }
         RtOp::ListSkip => {
             let n = (b.max(0) as usize).min(slots.len());
@@ -315,7 +315,7 @@ pub fn list_op(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
                 }
                 s as i64
             });
-            optional(pick, code)
+            optional_item(pick, item, code)
         }
     };
     release(a);

@@ -12,7 +12,7 @@ use crate::heap::{
     items_of, len_of, new_str, new_text, obj, release, release_slot, shape, unique, with_str,
 };
 use crate::rt::{panic_with, type_of};
-use crate::rt_data::{kv_item_raw, optional};
+use crate::rt_data::{kv_item_raw, optional_item};
 use kavach_kir::{RtOp, Shape, Type};
 
 /// Reads the text in `p` without copying it, then releases `p`.
@@ -62,8 +62,9 @@ crate::rt_data::entry!(kv_rt_lists, |op, a, b, c, code, line| {
                 _ => n - 1,
             };
             let item = (0..n).contains(&index).then(|| kv_item_raw(a, index));
+            let ty = crate::rt_text::item_type(a);
             release(a);
-            optional(item, code)
+            optional_item(item, ty, code)
         }
         RtOp::ListSet => crate::rt_maps::list_set(a, b, c, line),
         RtOp::ListSwap => crate::lists::swap_checked(a, b, c, line),

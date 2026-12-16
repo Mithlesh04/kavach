@@ -34,7 +34,14 @@ impl<'a> Lowerer<'a> {
         }
         let fallback = self.expr(r)?;
         // `KAVACH_PASSES=-get_or` keeps the optional (spec 10.11).
-        let value = if self.passes.on("get_or") {
+        // A dict of optionals holds what `get` gives, not its value.
+        let holds = match &value.kind {
+            K::Rt(RtOp::MapGet, args) => {
+                matches!(self.shapes.shape(args[0].ty), Some(Shape::Map(_, v)) if *v == inner)
+            }
+            _ => true,
+        };
+        let value = if holds && self.passes.on("get_or") {
             match map_get_or(value, &fallback, inner, ty, line) {
                 Ok(one_lookup) => return Ok(one_lookup),
                 Err(value) => value,
@@ -232,5 +239,21 @@ impl Lowerer<'_> {
             }),
             ty,
         )
+    }
+}
+
+/// Optionals don't nest (spec 2.7), so where an optional's value is an
+/// optional itself, the two are one: code that makes one of the other, or
+/// reads it out, uses it as it is.
+pub(crate) fn flat(functions: &mut [ir::Function]) {
+    for f in functions {
+        kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
+            let (K::Some(x) | K::Unwrap(x)) = &mut e.kind else {
+                return;
+            };
+            if x.ty == e.ty {
+                e.kind = std::mem::replace(&mut x.kind, K::None);
+            }
+        });
     }
 }

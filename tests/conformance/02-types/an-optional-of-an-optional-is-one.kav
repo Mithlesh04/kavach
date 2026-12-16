@@ -1,0 +1,45 @@
+// Rule: Optionals don't nest: `T??` is `T?`, and so is what `get`, `first`, `find` and a generic `T?` give for an item that is itself optional.
+// Spec: 2.7
+// expect output: 5
+// expect output: none
+// expect output: 3 none none
+// expect output: 4
+// expect output: 4 8 9
+// expect output: 4 none
+// expect output: 7
+// expect output: anna none
+// expect output: none 2
+// expect output: 3 2
+
+type Customer {
+    name: String
+}
+
+fn first_of<T>(xs: [T]) -> T? {
+    xs.first()
+}
+
+fn main() {
+    const deep: Int?? = 5
+    const once: Int? = deep
+    print(once ?? 0)
+    const gone: Int??? = none
+    print(gone)
+
+    const xs: [Int?] = [3, none]
+    print(xs.first(), xs.get(1), xs.get(9))
+    const ages: {String: Int?} = {"anna": 4, "liam": none}
+    const age: Int? = ages.get("anna")
+    if let a = age {
+        print(a)
+    }
+    print(ages["anna"] ?? 0, ages.get("liam") ?? 8, ages["none"] ?? 9)
+    print(ages["anna"], ages["liam"])
+    print((first_of([7, none]) ?? 0))
+
+    const buyers: {String: Customer?} = {"a": Customer(name: "anna"), "b": none}
+    print(buyers.get("a")?.name, buyers.get("b")?.name)
+    const found: Int? = [none, 2].find(x => x == none)
+    print(found, [none, 2].last())
+    print([3, none, 2].filter(x => x != none).max_by(x => x ?? 0), [3, 2].min())
+}

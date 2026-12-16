@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: `T??` doesn't parse, and an optional inside an optional isn't made one (spec 2.7)
 // expect output: 8080
 // expect output: none
 

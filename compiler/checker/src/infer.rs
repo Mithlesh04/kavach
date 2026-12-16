@@ -53,16 +53,26 @@ impl Infer {
     }
 
     /// Follows bound variables at the top level, keeping a collection's
-    /// number (spec 2.9).
+    /// number (spec 2.9). Optionals don't nest: an optional of an
+    /// optional `T` is a `T?` (spec 2.7).
     pub(crate) fn shallow_keep(&self, ty: &Ty) -> Ty {
         let mut ty = ty.clone();
-        while let Ty::Var(v) = ty {
-            match &self.vars[v as usize].0 {
-                Some(bound) => ty = bound.clone(),
-                None => break,
+        loop {
+            match &ty {
+                Ty::Var(v) => match &self.vars[*v as usize].0 {
+                    Some(bound) => ty = bound.clone(),
+                    None => return ty,
+                },
+                Ty::Optional(inner) => match &**inner {
+                    Ty::Var(_) | Ty::Optional(_) => match self.shallow_keep(inner) {
+                        held @ Ty::Optional(_) => return held,
+                        _ => return ty,
+                    },
+                    _ => return ty,
+                },
+                _ => return ty,
             }
         }
-        ty
     }
 
     /// Replaces every bound variable, all the way down, without the
@@ -153,7 +163,10 @@ impl Infer {
         match ty {
             Ty::List(t) => Ty::List(b(t)),
             Ty::Set(t) => Ty::Set(b(t)),
-            Ty::Optional(t) => Ty::Optional(b(t)),
+            Ty::Optional(t) => match g(t) {
+                held @ Ty::Optional(_) => held,
+                t => Ty::Optional(Box::new(t)),
+            },
             Ty::Range(t) => Ty::Range(b(t)),
             Ty::Map(k, v) => Ty::Map(b(k), b(v)),
             Ty::Result(o, e) => Ty::Result(b(o), b(e)),

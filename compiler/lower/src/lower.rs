@@ -408,6 +408,7 @@ fn lower_all(
         kept.push(maker);
     }
     crate::collect::none_reached(&functions, &kept, failed)?;
+    crate::lower_optional::flat(&mut functions);
     clock.lap("lowering");
     let (functions, kept, quiet_from, notes) =
         crate::passes::finish(&mut l, c, functions, &kept, &passes);

@@ -104,8 +104,13 @@ impl Lowerer<'_> {
         self.shapes.intern(Shape::List(item))
     }
 
+    /// `inner?`, or `inner` when it is optional already: optionals don't
+    /// nest (spec 2.7).
     pub(crate) fn optional_type(&mut self, inner: Type) -> Type {
-        self.shapes.intern(Shape::Optional(inner))
+        match self.shapes.shape(inner) {
+            Some(Shape::Optional(_)) => inner,
+            _ => self.shapes.intern(Shape::Optional(inner)),
+        }
     }
 
     pub(crate) fn shapes_intern(&mut self, shape: Shape) -> Type {
