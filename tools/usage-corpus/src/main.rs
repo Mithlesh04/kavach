@@ -40,12 +40,14 @@ mod compare;
 mod corpus;
 mod count;
 mod covering;
+mod export;
 mod find;
 mod gaps;
 mod index;
 mod known;
 mod layout;
 mod layout_lines;
+mod machines;
 mod map;
 mod matrix;
 mod output;
@@ -73,7 +75,7 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach-usage-corpus [--root <folder> [--map FROM=TO]… [--output <folder>]] check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | count [<id or folder>…] | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--seeds N] [--sample N] [--stages check,…] [--container-ok] [--reference] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
+const USAGE: &str = "usage: kavach-usage-corpus [--root <folder> [--map FROM=TO]… [--output <folder>]] check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | count [<id or folder>…] | export [<id or folder>…] | machines <output folder>… | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--seeds N] [--sample N] [--stages check,…] [--container-ok] [--reference] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
 
 /// `kavach-usage-corpus <command> …`, from inside the Kavach repository,
 /// or with `--root <folder>` for another repository's corpus.
@@ -87,6 +89,11 @@ fn main() -> ExitCode {
         Err(why) => return fail(why),
     };
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    if let ["machines", folders @ ..] = args.as_slice()
+        && folders.len() > 1
+    {
+        return machines::machines(folders);
+    }
     let corpus = match (&place.root, corpus_root()) {
         (Some(root), _) => match Corpus::open(root, &place) {
             Ok(corpus) => corpus,
@@ -107,6 +114,10 @@ fn main() -> ExitCode {
         ["run", rest @ ..] => run::run(&corpus, rest),
         ["count", rest @ ..] => match run::options(rest) {
             Ok(o) => count::count(&corpus, &o),
+            Err(why) => fail(why),
+        },
+        ["export", rest @ ..] if !corpus.own => match run::options(rest) {
+            Ok(o) => export::export(&corpus, &o),
             Err(why) => fail(why),
         },
         // These read Kavach's own spec, or write into the corpus.
