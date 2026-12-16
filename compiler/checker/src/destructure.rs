@@ -6,20 +6,31 @@
 //! by position, maps by key, records by field name, patterns nested in
 //! each other. A part that may be missing (a list item past the end, a
 //! map value, a `T?` field) makes every name in it optional, unless the
-//! name has a default; a list literal shows how many items it has.
+//! name has a default; a list literal shows how many items it has. A
+//! tuple pattern among them takes its parts as `bind` does.
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
+use kavach_resolver::DefKind;
+
+/// What the pattern being bound may be; by default a `match` arm's.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Binding {
+    /// In a `const`, `let` or `for` (spec 1.12): it must match every
+    /// value, so one that may not is refused, once.
+    sure: bool,
+    /// In a `const` or `let`: a list, dict or record pattern may stand
+    /// in it.
+    pub(crate) takes_apart: bool,
+}
 
 impl Checker<'_> {
-    /// Gives the names of list or record pattern `p` their types, `ty`
-    /// being the type of `value`. False when `p` is neither.
-    pub(crate) fn destructure(&mut self, p: &Pattern, ty: &Ty, value: &Expr) -> bool {
-        if !matches!(p.kind, PatternKind::List { .. } | PatternKind::Record(_)) {
-            return false;
-        }
+    /// Gives the names of `const` or `let` pattern `p` their types, `ty`
+    /// being the type of `value`. A list, dict or record pattern may
+    /// stand anywhere in it.
+    pub(crate) fn destructure(&mut self, p: &Pattern, ty: &Ty, value: &Expr) {
         // A list literal, or a `const` set to one, shows its items.
         let known = match &value.kind {
             ExprKind::List(xs) => xs.len(),
@@ -32,26 +43,35 @@ impl Checker<'_> {
                 .unwrap_or(0),
             _ => 0,
         };
-        self.take_apart(p, ty, false, known);
-        true
+        self.binding = Binding {
+            sure: true,
+            takes_apart: true,
+        };
+        match p.kind {
+            PatternKind::List { .. } | PatternKind::Record(_) => {
+                self.take_apart(p, ty, false, known);
+            }
+            _ => self.bind(p, ty),
+        }
+        self.binding = Binding::default();
     }
 
-    /// Binds `const`, `let` or `for` pattern `p` to a value of type
+    /// Binds `for` pattern `p` to a value of type
     /// `ty`. It must match every value: a variant, a literal, a range,
     /// `none` or `ok(…)` may not, so it is refused (`unsure`).
     pub(crate) fn bind_sure(&mut self, p: &Pattern, ty: &Ty) {
-        self.sure_pattern = true;
+        self.binding.sure = true;
         self.bind(p, ty);
-        self.sure_pattern = false;
+        self.binding.sure = false;
     }
 
     /// Refuses pattern `p`, which may not match, when it is bound by
     /// `bind_sure`: once for the whole pattern. True when it refused it.
     pub(crate) fn unsure(&mut self, p: &Pattern) -> bool {
-        if !self.sure_pattern {
+        if !self.binding.sure {
             return false;
         }
-        self.sure_pattern = false;
+        self.binding.sure = false;
         self.error(
             p.span,
             Code::WrongPlace,
@@ -62,8 +82,17 @@ impl Checker<'_> {
 
     /// Takes a value of type `ty` apart with list or record pattern `p`;
     /// `missing` says the value itself may not be there.
-    fn take_apart(&mut self, p: &Pattern, ty: &Ty, missing: bool, known: usize) {
+    pub(crate) fn take_apart(&mut self, p: &Pattern, ty: &Ty, missing: bool, known: usize) {
         match &p.kind {
+            PatternKind::Tuple(items) => {
+                let parts = self.tuple_parts(p, items, ty);
+                for (item, t) in items.iter().zip(&parts) {
+                    match item.kind {
+                        PatternKind::Variant { .. } if !missing => self.bind(item, t),
+                        _ => self.take_part(item, t, None, missing, false),
+                    }
+                }
+            }
             PatternKind::List { items, rest } => match self.inf.resolve(ty) {
                 Ty::Map(k, v) => {
                     // `[port]`, a list's pattern, on a dict (spec 1.12).
@@ -94,7 +123,10 @@ impl Checker<'_> {
         missing: bool,
         secret: bool,
     ) {
-        let nested = matches!(pat.kind, PatternKind::List { .. } | PatternKind::Record(_));
+        let nested = matches!(
+            pat.kind,
+            PatternKind::List { .. } | PatternKind::Record(_) | PatternKind::Tuple(_)
+        );
         // A `T?` part with a default or a nested pattern: its `T`, which
         // may be missing.
         let (ty, missing) = match self.inf.resolve(ty) {
@@ -102,7 +134,16 @@ impl Checker<'_> {
             t => (t, missing),
         };
         if let Some(d) = default {
+            // A `match` or a `for` in it has patterns of its own.
+            let outer = std::mem::take(&mut self.binding);
             self.check_expect(d, &ty);
+            self.binding = outer;
+        }
+        // Taken from a secret field, every name in it holds a secret (8.7).
+        if secret {
+            for def in self.bound(pat) {
+                self.secret_defs.insert(def);
+            }
         }
         match &pat.kind {
             PatternKind::Binding(id) => {
@@ -114,21 +155,32 @@ impl Checker<'_> {
                 if let Some(&def) = self.decl.get(&id.span.start) {
                     let t = self.frozen_bound(t);
                     self.locals.insert(def, t);
-                    // Taken from a secret field, it is a secret (spec 8.7).
-                    if secret {
-                        self.secret_defs.insert(def);
-                    }
                 }
             }
             PatternKind::Wildcard => {}
             // A default gives the whole part, so then nothing inside is missing.
             _ if nested => self.take_apart(pat, &ty, missing && default.is_none(), 0),
-            _ => self.error(
-                pat.span,
-                Code::WrongPlace,
-                "a part is taken by a name, `_`, or a list, dict or record pattern (spec 1.12)",
-            ),
+            PatternKind::Variant { path, .. } if self.names_a_record(path) => {
+                if self.binding.sure {
+                    self.binding.sure = false;
+                    self.error(
+                        pat.span,
+                        Code::WrongPlace,
+                        "a record pattern with its type's name can't go in a list, dict or `{ … }` pattern: take the record's fields with `{ … }` (spec 1.12)",
+                    );
+                }
+                self.bind(pat, &ty);
+            }
+            // A literal, a range, a variant: it may not match.
+            _ => self.bind(pat, &ty),
         }
+    }
+
+    /// Whether the pattern `path(…)` names a record type, not a variant.
+    fn names_a_record(&self, path: &Path) -> bool {
+        (path.segments.last())
+            .and_then(|last| self.res.uses.get(&last.span.start))
+            .is_some_and(|d| !matches!(self.res.defs[*d].kind, DefKind::Variant { .. }))
     }
 
     fn list_pattern(

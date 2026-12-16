@@ -44,15 +44,7 @@ impl Checker<'_> {
                     _ => None,
                 };
                 let ty = present.as_ref().unwrap_or(ty);
-                let parts: Vec<Ty> = items.iter().map(|_| self.fresh()).collect();
-                if !self.inf.unify(ty, &Ty::Tuple(parts.clone())) {
-                    let shown = self.show(ty);
-                    self.error(
-                        p.span,
-                        Code::TypeMismatch,
-                        format!("this tuple pattern can't match `{shown}`"),
-                    );
-                }
+                let parts = self.tuple_parts(p, items, ty);
                 for (item, t) in items.iter().zip(&parts) {
                     self.bind(item, t);
                 }
@@ -72,6 +64,9 @@ impl Checker<'_> {
             }
             // Only `const` and `let` take lists and records apart
             // (`destructure.rs`); `match` doesn't yet (spec 1.12).
+            PatternKind::List { .. } | PatternKind::Record(_) if self.binding.takes_apart => {
+                self.take_apart(p, ty, false, 0)
+            }
             PatternKind::List { .. } | PatternKind::Record(_) => {
                 self.error(
                     p.span,
@@ -105,6 +100,21 @@ impl Checker<'_> {
                 self.bind_typed(p, name, t, ty)
             }
         }
+    }
+
+    /// The types of the parts of tuple pattern `p`, whose patterns are
+    /// `items`, on a value of type `ty`.
+    pub(crate) fn tuple_parts(&mut self, p: &Pattern, items: &[Pattern], ty: &Ty) -> Vec<Ty> {
+        let parts: Vec<Ty> = items.iter().map(|_| self.fresh()).collect();
+        if !self.inf.unify(ty, &Ty::Tuple(parts.clone())) {
+            let shown = self.show(ty);
+            self.error(
+                p.span,
+                Code::TypeMismatch,
+                format!("this tuple pattern can't match `{shown}`"),
+            );
+        }
+        parts
     }
 
     /// The variant named `name` of the union `ty` is, when the bare name

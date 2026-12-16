@@ -5,7 +5,6 @@ about = "{bind} takes {form.what} apart in one statement."
 spec = "1.12, 1.4, 2.2, 2.3, 2.4, 2.7, 2.14, 4.3, 1.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "bind=const,form=nested" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "bind=let,form=nested" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)" }
 uses = "const, let, tuple, record, list, dict, optional"
 strength = "full"
 template = '''

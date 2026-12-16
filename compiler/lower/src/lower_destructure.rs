@@ -16,9 +16,9 @@ use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
-    /// Binds the names of list or record pattern `p` to parts of local
-    /// `whole` (of type `ty`); `known` is how many items a list literal
-    /// showed. False when `p` is neither kind.
+    /// Binds the names of list, dict or record pattern `p` to parts of
+    /// local `whole` (of type `ty`); `known` is how many items a list
+    /// literal showed. False when `p` is another kind.
     pub(crate) fn destructure_parts(
         &mut self,
         p: &'a ast::Pattern,
@@ -27,7 +27,11 @@ impl<'a> Lowerer<'a> {
         known: usize,
         out: &mut Vec<Stmt>,
     ) -> Lowered<bool> {
-        if !nested(p) {
+        let apart = matches!(
+            p.kind,
+            PatternKind::List { .. } | PatternKind::Record(_) | PatternKind::Variant { .. }
+        );
+        if !apart {
             return Ok(false);
         }
         self.take_apart(p, whole, ty, known, out)?;
@@ -47,7 +51,7 @@ impl<'a> Lowerer<'a> {
         let it = |l: &Self| l.local_expr(whole, line);
         match (&p.kind, self.shapes.shape(ty).cloned()) {
             (PatternKind::List { items, .. }, Some(Shape::Map(key_ty, value_ty))) => {
-                let opt = self.optional_of(value_ty);
+                let opt = self.optional_type(value_ty);
                 for item in items {
                     let Some(key) = self.key_of(item, key_ty, line)? else {
                         continue;
@@ -74,7 +78,7 @@ impl<'a> Lowerer<'a> {
                             Type::Bool,
                             line,
                         );
-                        let opt = self.optional_of(item_ty);
+                        let opt = self.optional_type(item_ty);
                         let some = if opt == item_ty {
                             read
                         } else {
@@ -95,6 +99,29 @@ impl<'a> Lowerer<'a> {
                     let (index, field_ty) = self.field_index(ty, &f.field.name, f.field.span)?;
                     let part = at(K::GetField(Box::new(it(self)), index), field_ty, line);
                     self.take_part(&f.pattern, part, f.default.as_ref(), out)?;
+                }
+            }
+            (PatternKind::Tuple(items), Some(Shape::Tuple(types))) => {
+                for (i, (item, t)) in items.iter().zip(types).enumerate() {
+                    let index = at(K::Int(i as i128), Type::I64, line);
+                    let part = at(K::Index(Box::new(it(self)), Box::new(index)), t, line);
+                    self.take_part(item, part, None, out)?;
+                }
+            }
+            // `Point(x, y)`: each field by its name, or at its place.
+            (PatternKind::Variant { fields, .. }, Some(Shape::Record { fields: shape, .. })) => {
+                for (i, f) in fields.iter().flatten().enumerate() {
+                    let place = |name: &str| shape.iter().position(|s| s.name == name);
+                    let index = match (&f.name, &f.pattern.kind) {
+                        (Some(n), _) => place(&n.name),
+                        (None, PatternKind::Binding(b)) => place(&b.name).or(Some(i)),
+                        (None, _) => Some(i),
+                    };
+                    let Some(index) = index.filter(|i| *i < shape.len()) else {
+                        return Err(self.unsupported("this pattern", p.span));
+                    };
+                    let read = K::GetField(Box::new(it(self)), index as u32);
+                    self.take_part(&f.pattern, at(read, shape[index].ty, line), None, out)?;
                 }
             }
             _ => return Err(self.unsupported("this pattern", p.span)),
@@ -165,17 +192,29 @@ impl<'a> Lowerer<'a> {
         };
         let held = self.new_local(part.ty);
         out.push(Stmt::Let(held, part));
-        // Each name's final local, holding a placeholder until the `if`.
+        // Each name's final local, holding a placeholder until the `if`: a
+        // type with none is held as an optional, read out after the `if`.
+        // A pattern around this one may have made it already.
         let mut names = Vec::new();
         names_in(pat, &mut names);
-        let mut defs = Vec::new();
+        let (mut defs, mut held_names) = (Vec::new(), Vec::new());
         for id in names {
             let Some(&def) = self.decl.get(&id.span.start) else {
                 continue;
             };
+            if self.dest_finals.contains_key(&def) {
+                continue;
+            }
             let ty = self.final_type(id)?;
-            let local = self.new_local(ty);
-            let start = self.placeholder(ty, id.span)?;
+            let (local, start) = match self.placeholder(ty, line) {
+                Some(start) => (self.new_local(ty), start),
+                None => {
+                    let opt = self.optional_type(ty);
+                    let local = self.new_local(opt);
+                    held_names.push((id, local, ty));
+                    (local, at(K::None, opt, line))
+                }
+            };
             out.push(Stmt::Let(local, start));
             self.bind(id, local);
             self.dest_finals.insert(def, local);
@@ -208,6 +247,12 @@ impl<'a> Lowerer<'a> {
             Type::Unit,
             line,
         )));
+        for (id, local, ty) in held_names {
+            let value = K::Unwrap(Box::new(self.local_expr(local, line)));
+            let own = self.new_local(ty);
+            self.bind(id, own);
+            out.push(Stmt::Let(own, at(value, ty, line)));
+        }
         Ok(())
     }
 
@@ -221,7 +266,7 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<()> {
         let line = self.line(pat.span);
         let none = |l: &mut Self, t: Type| {
-            let opt = l.optional_of(t);
+            let opt = l.optional_type(t);
             at(K::None, opt, line)
         };
         match (&pat.kind, self.shapes.shape(ty).cloned()) {
@@ -238,6 +283,12 @@ impl<'a> Lowerer<'a> {
                 }
                 if let Some(r) = rest {
                     self.put(r, at(K::List(Vec::new()), ty, line), out)?;
+                }
+            }
+            (PatternKind::Tuple(items), Some(Shape::Tuple(types))) => {
+                for (item, t) in items.iter().zip(types) {
+                    let part = none(self, t);
+                    self.take_part(item, part, None, out)?;
                 }
             }
             (PatternKind::Record(fields), _) => {
@@ -289,9 +340,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// A value of type `ty` a name holds until the `if` of `take_maybe`
-    /// gives it its own.
-    fn placeholder(&mut self, ty: Type, span: ast::Span) -> Lowered<ir::Expr> {
-        let line = self.line(span);
+    /// gives it its own; `None` for a type with no simple one.
+    fn placeholder(&self, ty: Type, line: u32) -> Option<ir::Expr> {
         let kind = match (self.shapes.shape(ty), ty) {
             (Some(Shape::Optional(_)), _) => K::None,
             (Some(Shape::List(_)), _) => K::List(Vec::new()),
@@ -299,13 +349,9 @@ impl<'a> Lowerer<'a> {
             (None, Type::F64 | Type::F32) => K::Float(0.0),
             (None, Type::Bool) => K::Bool(false),
             (None, t) if t != Type::Unit && !t.is_ref() => K::Int(0),
-            _ => {
-                return Err(
-                    self.unsupported("a name of this type in a part that may be missing", span)
-                );
-            }
+            _ => return None,
         };
-        Ok(at(kind, ty, line))
+        Some(at(kind, ty, line))
     }
 
     /// The key a map pattern's item reads, of type `key_ty`.
@@ -327,18 +373,13 @@ impl<'a> Lowerer<'a> {
             },
         }))
     }
-
-    /// `t?`, or `t` when it already is optional.
-    fn optional_of(&mut self, t: Type) -> Type {
-        match self.shapes.shape(t) {
-            Some(Shape::Optional(_)) => t,
-            _ => self.shapes_intern(Shape::Optional(t)),
-        }
-    }
 }
 
 fn nested(p: &ast::Pattern) -> bool {
-    matches!(p.kind, PatternKind::List { .. } | PatternKind::Record(_))
+    matches!(
+        p.kind,
+        PatternKind::List { .. } | PatternKind::Record(_) | PatternKind::Tuple(_)
+    )
 }
 
 /// The names pattern `p` binds, at any depth.
@@ -350,6 +391,10 @@ fn names_in<'p>(p: &'p ast::Pattern, out: &mut Vec<&'p ast::Ident>) {
             out.extend(rest.iter());
         }
         PatternKind::Record(fields) => fields.iter().for_each(|f| names_in(&f.pattern, out)),
+        PatternKind::Tuple(items) => items.iter().for_each(|p| names_in(p, out)),
+        PatternKind::Variant { fields, .. } => {
+            (fields.iter().flatten()).for_each(|f| names_in(&f.pattern, out));
+        }
         _ => {}
     }
 }

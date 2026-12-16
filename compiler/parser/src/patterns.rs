@@ -103,7 +103,10 @@ impl Parser<'_> {
                 }
                 break;
             }
-            let key = self.map_key();
+            let key = match self.key_follows() {
+                true => self.map_key(),
+                false => None,
+            };
             if key.is_some() {
                 self.error(
                     open,
@@ -124,6 +127,20 @@ impl Parser<'_> {
         }
         self.expect(&TokenKind::RBracket, "`]`");
         PatternKind::List { items, rest }
+    }
+
+    /// Whether a key and its `:` come next: `"anna":`, `7:`, `-1:`, not a
+    /// literal in a key's place, `[0, y]`, which may not match.
+    fn key_follows(&self) -> bool {
+        let mut end = 0;
+        if *self.kind() == TokenKind::StrStart {
+            while !matches!(self.nth(end), TokenKind::StrEnd | TokenKind::Eof) {
+                end += 1;
+            }
+        } else if *self.kind() == TokenKind::Minus {
+            end = 1;
+        }
+        *self.nth(end + 1) == TokenKind::Colon
     }
 
     /// The key before an item of a map pattern: `host:`, `"anna":`, `7:`.

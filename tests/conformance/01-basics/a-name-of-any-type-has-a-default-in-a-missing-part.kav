@@ -1,0 +1,21 @@
+// Rule: A name with a default inside a part that may be missing takes it, whatever its type: a `Decimal`, a record, a function.
+// Spec: 1.12
+// expect output: 1.5 2.5
+// expect output: Item(name: "soda") Item(name: "tea")
+// expect output: 20 10
+
+type Item {
+    name: String
+}
+
+fn main() {
+    const prices: {String: [Decimal]} = {"main": [1.5]}
+    const {main: [a = 0.0], side: [b = 2.5]} = prices
+    print(a, b)
+    const items: {String: [Item]} = {"hot": [Item(name: "soda")]}
+    const {hot: [c = Item(name: "?")], cold: [d = Item(name: "tea")]} = items
+    print(c, d)
+    const steps: {String: [fn(Int) -> Int]} = {"double": [(n: Int) => n * 2]}
+    const {double: [f = (n: Int) => n], keep: [g = (n: Int) => n]} = steps
+    print(f(10), g(10))
+}

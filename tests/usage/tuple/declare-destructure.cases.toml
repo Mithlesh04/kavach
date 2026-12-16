@@ -5,7 +5,6 @@ about = "The pattern {pattern}, bound with {bind}, takes (404, \"Not Found\", [1
 spec = "1.12, 2.3"
 since = "1.0.0"
 source = "ai"
-known_bug = { "list-default" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "list-inside" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "list-rest" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)" }
 template = '''
 fn main() {{
     const response = (404, "Not Found", [1, 2])

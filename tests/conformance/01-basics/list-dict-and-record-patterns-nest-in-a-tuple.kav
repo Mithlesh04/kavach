@@ -1,0 +1,50 @@
+// Rule: A list, dict or record pattern takes a part of a tuple apart, and a tuple pattern an item, a dict value or a field; inside a part that may be missing, names are `none` unless the part has a default.
+// Spec: 1.12, 2.3
+// expect output: soda 4 none
+// expect output: only [] 1
+// expect output: eu web1 8080 443
+// expect output: Berlin 3
+// expect output: a 1 [("b", 2)]
+// expect output: 9 12 none none
+// expect output: 0 0
+// expect output: 2 7
+// expect output: 1 5 [6]
+
+type Server {
+    name: String
+    ports: {String: Int}
+    at: (Int, Int)
+}
+
+type City {
+    name: String
+    rank: Int
+}
+
+fn main() {
+    const row = ("soda", [4])
+    const (drink, [count, extra]) = row
+    print(drink, count, extra)
+    const ([head, ...tail], n) = (["only"], 1)
+    print(head, tail, n)
+    const web = Server(name: "web1", ports: {"http": 8080}, at: (2, 7))
+    const (region, Server(name, ports: {http = 80, https = 443})) = ("eu", web)
+    print(region, name, http, https)
+    let (_, { name: city, rank }) = (1, City(name: "Berlin", rank: 2))
+    rank += 1
+    print(city, rank)
+
+    const pairs = [("a", 1), ("b", 2)]
+    const [(key, value), ...others] = pairs
+    print(key, value, others)
+    const hours: {String: (Int, Int)} = {"mon": (9, 12)}
+    const {mon: (opens, closes), sun: (late, later)} = hours
+    print(opens, closes, late, later)
+    const {sat: (from, to) = (0, 0)} = hours
+    print(from, to)
+    const { at: (x, y) } = web
+    print(x, y)
+    const deep = {"a": [[(1, [5, 6])]]}
+    const {a: [[(first, [second, ...rest])]]} = deep
+    print(first, second, rest)
+}

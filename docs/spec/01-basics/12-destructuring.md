@@ -24,13 +24,15 @@ const {"anna": a, "liam": r} = ages       // a: Int?, r: Int?
 const {host: server, port = 8080} = settings   // server: String?, port: Int
 ```
 
-- Patterns nest: an item, a dict value or a field can be taken apart in turn, by a list, dict or record pattern in its place.
+- Patterns nest: an item, a dict value, a field or a tuple's part can be taken apart in turn, by a list, dict, record or tuple pattern in its place.
 
 ```kavach
 const [first, [x, y]] = pairs             // pairs: [[Int]]; x and y are Int?
 const [_, [low = 0, high = 0]] = pairs    // low and high are Int
 const { home: { city } } = user           // home: Address, so city: String
 const {config: {port = 8080}} = settings  // settings: {String: {String: Int}}
+const (id, [low = 0, high = 0]) = row     // row: (Int, [Int])
+const [(key, count) = ("", 0)] = entries  // entries: [(String, Int)]; key is a String
 ```
 
 - When the part a nested pattern takes apart may be missing (a list item, a dict value, a `T?` field), every name inside it is `none` when it is, so their types are optional, unless they have defaults. A part with a default of its own (`[x, y] = [0, 0]`) is never missing.

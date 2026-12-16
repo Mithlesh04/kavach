@@ -1,0 +1,19 @@
+// Rule: A record pattern with its type's name can't go in a list or dict pattern, whose parts may be missing, and neither can a pattern that may not match.
+// Spec: 1.12
+// expect compile error
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+fn main() {
+    const [Point(x, y)] = [Point(x: 1, y: 2)]           // error: take the record's fields with `{ … }`
+    const {a: Point(x: u)} = {"a": Point(x: 1, y: 2)}   // error: take the record's fields with `{ … }`
+    const [(Point(x: v), 1)] = [(Point(x: 1, y: 2), 1)] // error: pattern
+    const [Shape.Circle(radius)] = [Shape.Circle(radius: 1)]    // error: this pattern may not match
+    const (n, [_, 5]) = (1, [4, 5])                     // error: this pattern may not match
+    print(x, y, u, v, radius, n)
+}

@@ -312,9 +312,7 @@ impl Checker<'_> {
                 let ty = declared.unwrap_or_else(|| self.let_type(actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);
                 self.with_frozen_parts(self.deep_frozen(&ty), |c| {
-                    if !c.destructure(pattern, &ty, value) {
-                        c.bind_sure(pattern, &ty);
-                    }
+                    c.destructure(pattern, &ty, value);
                 });
                 self.flow_pattern(pattern, value);
             }

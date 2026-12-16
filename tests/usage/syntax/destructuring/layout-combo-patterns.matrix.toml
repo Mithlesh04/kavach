@@ -140,11 +140,3 @@ close = "\n    "
 bopen = " // parts\n        "
 bsep = ", // next\n        "
 bclose = ",\n    "
-
-[known_bug]
-"form=nested,lay=block-comments" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
-"form=nested,lay=crlf" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
-"form=nested,lay=line-comments" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
-"form=nested,lay=one-line" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
-"form=nested,lay=one-part-a-line" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
-"form=nested,lay=tabs" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"

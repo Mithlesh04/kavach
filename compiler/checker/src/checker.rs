@@ -159,9 +159,8 @@ pub(crate) struct Checker<'a> {
     /// pattern names, by the span start of its last name: settled from
     /// the matched value's type (`patterns.rs`).
     pub(crate) pattern_variants: HashMap<u32, DefId>,
-    /// Set while a `const`, `let` or `for` pattern is bound: it must
-    /// match every value, so one that may not is refused (spec 1.12).
-    pub(crate) sure_pattern: bool,
+    /// What the pattern being bound may be (spec 1.12).
+    pub(crate) binding: crate::destructure::Binding,
     /// Interfaces built-in types implement with `extend`, by type name.
     pub(crate) ext_implements: HashMap<String, HashSet<DefId>>,
     /// The declared capabilities each agent `can` use, by name: what its
@@ -385,7 +384,7 @@ impl<'a> Checker<'a> {
             user_index: HashMap::new(),
             table_columns: HashMap::new(),
             pattern_variants: HashMap::new(),
-            sure_pattern: false,
+            binding: Default::default(),
             ext_implements: HashMap::new(),
             agent_needs: HashMap::new(),
             bounds: HashMap::new(),

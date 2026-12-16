@@ -52,7 +52,7 @@ fn mistakes_of_the_core_language_have_the_codes_the_spec_names() {
         ),
         (
             "type P {\n    x: Int\n}\n\nfn main() {\n    const [P(x)] = [P(x: 1)]\n    print(x)\n}\n",
-            "a part is taken by a name",
+            "a record pattern with its type's name can't go in a list",
             "wrong-place",
         ),
         (

@@ -23,7 +23,10 @@ impl<'a> Interp<'a> {
         default: Option<&'a Expr>,
         out: &mut Bound<'a>,
     ) -> Result<(), Flow<'a>> {
-        let nested = matches!(pat.kind, PatternKind::List { .. } | PatternKind::Record(_));
+        let nested = matches!(
+            pat.kind,
+            PatternKind::List { .. } | PatternKind::Record(_) | PatternKind::Tuple(_)
+        );
         let part = match part {
             Some(Value::None) if default.is_some() || nested => None,
             other => other,
@@ -52,6 +55,11 @@ impl<'a> Interp<'a> {
                 }
                 if let Some(def) = rest.as_ref().and_then(|r| self.decl.get(&r.span.start)) {
                     out.push((*def, Value::List(Rc::new(Vec::new().into()))));
+                }
+            }
+            PatternKind::Tuple(items) => {
+                for p in items {
+                    self.take_part(p, None, None, out)?;
                 }
             }
             PatternKind::Record(fields) => {
