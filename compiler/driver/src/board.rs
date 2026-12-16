@@ -61,22 +61,46 @@ pub fn of_file(file: &Path) -> Result<Option<Board>, String> {
         config.build.tasks.unwrap_or(4),
         config.build.task_stack.unwrap_or(2048),
     );
-    if !(1..=16).contains(&tasks.0) || tasks.1 < 512 {
-        return Err(
-            "`[build] tasks` is from 1 to 16, and `task_stack` at least 512 bytes (spec 10.19)"
-                .into(),
-        );
+    let many = !(1..=16).contains(&tasks.0);
+    if many || tasks.1 < 512 {
+        let key = if many { "tasks" } else { "task_stack" };
+        return Err(format!(
+            "`[build] tasks` is from 1 to 16, and `task_stack` at least 512 bytes (spec 10.19){}",
+            at(&root, "build", key)
+        ));
     }
     let mut board = of_project(&root, &name)?;
     board.tasks = tasks;
     Ok(Some(board))
 }
 
+/// Where `key` of `[section]` is written, for a message's last line.
+fn at(root: &Path, section: &str, key: &str) -> String {
+    crate::toml_places::place(root, section, key).unwrap_or_default()
+}
+
+/// The key of a board's `[board]` a mistake is about: the first one that
+/// is unknown or of the wrong type, or the table's first when one is
+/// missing.
+fn wrong_key(section: &toml::Value) -> Option<&str> {
+    let table = section.as_table()?;
+    let fits = |key: &str, v: &toml::Value| match key {
+        "target" | "cpu" | "linker_script" => v.is_str(),
+        "run" => (v.as_array()).is_some_and(|xs| xs.iter().all(toml::Value::is_str)),
+        _ => false,
+    };
+    let wrong = table.iter().find(|(k, v)| !fits(k, v));
+    wrong
+        .or_else(|| table.iter().next())
+        .map(|(k, _)| k.as_str())
+}
+
 fn of_project(root: &Path, name: &str) -> Result<Board, String> {
     let packages = crate::deps::resolve(root, false)?;
     let Some(package) = packages.iter().find(|p| p.name == name) else {
         return Err(format!(
-            "`[build] board` names `{name}`, which isn't a dependency: add it under `[dependencies]` (spec 10.19)"
+            "`[build] board` names `{name}`, which isn't a dependency: add it under `[dependencies]` (spec 10.19){}",
+            at(root, "build", "board")
         ));
     };
     let file = package.root.join("kavach.toml");
@@ -87,19 +111,24 @@ fn of_project(root: &Path, name: &str) -> Result<Board, String> {
         .map_err(|e| format!("{}: {e}", file.display()))?;
     let Some(section) = table.get("board") else {
         return Err(format!(
-            "`{name}` is not a board package: its kavach.toml has no `[board]` (spec 10.19)"
+            "`{name}` is not a board package: its kavach.toml has no `[board]` (spec 10.19){}",
+            at(root, "build", "board")
         ));
     };
-    let board: BoardTable = section
-        .clone()
-        .try_into()
-        .map_err(|e| format!("`[board]` in {}: {e} (spec 10.19)", file.display()))?;
+    let board: BoardTable = section.clone().try_into().map_err(|e: toml::de::Error| {
+        let key = wrong_key(section).unwrap_or_default();
+        format!(
+            "`{key}` in `[board]`: {} (spec 10.19){}",
+            e.message(),
+            at(&package.root, "board", key)
+        )
+    })?;
     let linker_script = package.root.join(&board.linker_script);
     if !linker_script.is_file() {
         return Err(format!(
-            "`[board]` in {}: the linker script {} isn't there (spec 10.19)",
-            file.display(),
-            linker_script.display()
+            "`linker_script` in `[board]`: {} isn't there (spec 10.19){}",
+            linker_script.display(),
+            at(&package.root, "board", "linker_script")
         ));
     }
     Ok(Board {
@@ -139,6 +168,19 @@ mod tests {
             ..board
         };
         assert!(none.run_command(Path::new("out.elf")).is_none());
+    }
+
+    #[test]
+    fn a_board_mistake_names_its_key() {
+        let key = |extra: &str| {
+            let text = format!("cpu = \"c\"\nlinker_script = \"l\"\n{extra}");
+            let table = toml::Value::Table(text.parse().expect("toml"));
+            wrong_key(&table).map(String::from)
+        };
+        assert_eq!(key("ram = 3\n").as_deref(), Some("ram"));
+        assert_eq!(key("run = \"qemu\"\n").as_deref(), Some("run"));
+        // `target` is missing: the table's first key.
+        assert_eq!(key("").as_deref(), Some("cpu"));
     }
 
     #[test]

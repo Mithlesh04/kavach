@@ -120,9 +120,15 @@ pub(crate) fn check(path: &str) -> ExitCode {
 /// JSON line each with the code `board` (spec 10.19, 13.6). Whether there
 /// was one.
 pub(crate) fn refused_json(path: &str, compiled: &kavach_driver::Compiled) -> bool {
-    let Ok(Some(_)) = board_of(path) else {
-        return false;
-    };
+    match kavach_driver::board::of_file(std::path::Path::new(path)) {
+        Ok(Some(_)) => {}
+        Ok(None) => return false,
+        // A mistake in the board's settings, at its line in `kavach.toml`.
+        Err(e) => {
+            print!("{}", kavach_ai::unchecked_json(&e));
+            return true;
+        }
+    }
     let Err(BoardError::NoHeap(lines)) = kavach_pipeline::board_program(compiled) else {
         return false;
     };
