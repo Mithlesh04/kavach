@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record
-// expect panic: walk
+// expect panic: stack overflow: calls are nested too deeply
 
 type Walker {
     steps: Int

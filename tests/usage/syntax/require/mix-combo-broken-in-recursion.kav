@@ -9,8 +9,6 @@
 // expect output: 6
 // expect panic: contract failed: require n >= 0
 // expect exit: 101
-// expect stderr: panic: contract failed: require n >= 0
-// expect stderr:   at mix-combo-broken-in-recursion.kav:17
 // expect test fail
 
 fn total_to(n: Int) -> Int

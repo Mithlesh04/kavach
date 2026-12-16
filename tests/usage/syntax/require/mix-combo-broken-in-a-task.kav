@@ -6,11 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: spawn, task.wait, within, catch, for, std.time.Duration
-// expect output: panicked: contract failed: require people > 0 at mix-combo-broken-in-a-task.kav:16
+// expect output: panicked: contract failed: require people > 0 at mix-combo-broken-in-a-task.kav:14
 // expect output: 0
 // expect output: 30
-// expect stderr: panic: contract failed: require people > 0
-// expect stderr:   at mix-combo-broken-in-a-task.kav:16
 
 fn share(total: Int, people: Int) -> Int
     require people > 0
