@@ -70,6 +70,10 @@ fn names() -> &'static Vec<HashSet<String>> {
                         || *module == "std.uuid"
                         || *module == "std.window.menus"
                         || module.starts_with("std.table")
+                        // `Status`, `Failed`, `Message`: theirs come only
+                        // from code that names `http` or `grpc`.
+                        || module.starts_with("std.http")
+                        || module.starts_with("std.grpc")
                     {
                         continue;
                     }
@@ -80,6 +84,9 @@ fn names() -> &'static Vec<HashSet<String>> {
                         out.extend(named.filter(|n| *module != "std.agents" || n != "Denied"));
                     }
                 }
+                // A built-in type's name is that type, not the variant
+                // `GrpcReply.Stream` or `Json.Number`.
+                out.retain(|n| !kavach_resolver::PRELUDE_TYPES.contains(&n.as_str()));
                 out
             })
             .collect()
