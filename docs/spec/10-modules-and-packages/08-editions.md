@@ -8,9 +8,9 @@ A change that would break the promise comes only in a new **edition**. Each pack
 edition = "2026"
 ```
 
-- A package that names no edition gets the newest one. So write it down, as `kavach new` does.
+- A package that names no edition counts as edition `2026`, the first, so a later edition never changes it. `kavach new` writes the edition down.
 - Packages on different editions work together in one program.
-- The editions are `2026`, the first; no edition is the newest. An edition Kavach doesn't have (`"2062"`) is an error that names the ones it has.
+- `2026` is the first edition and the only one so far. An edition Kavach doesn't have (`"2062"`) is an error that names the ones it has.
 - `kavach fix --edition 2029` upgrades code automatically.
 - Editions come out rarely (every few years) and only with a migration tool.
 
@@ -22,6 +22,7 @@ edition = "2026"
 | A method on a built-in type, such as `String` | The same `duplicate` error for an `extend String` | Rename or remove your method |
 | A variant of a public union or error type of the standard library | A `match` on it with no `_` arm misses a case (`not-covered`) | End such a `match` with `_` (below) |
 | A parameter with a default | An error, when you give the function as a value: its type has one more parameter | Give a lambda: `xs.map(x => scale(x))`, not `xs.map(scale)` |
+| A field with a default in a public record of the standard library, such as `ServeLimits` | Nothing, as records are made with named fields and a pattern may leave fields out (1.12); printed, it shows one more field | Compare fields, not the printed text |
 | A compiler warning | `kavach build --release` stops on it (12.7) | Fix it, or set `warnings = "allow"` |
 | Other words in a message, a panic or an error | A test that compares the text fails | Compare the message's code (13.6) or the error's variant |
 
