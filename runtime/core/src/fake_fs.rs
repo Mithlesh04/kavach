@@ -13,12 +13,12 @@
 //! apart from real ones (`opened.rs`). A dry run's disk (8.5) is the real
 //! one with its changes over it (`layer.rs`).
 
-use crate::copy_all::{over_a_file, same};
-use crate::fs_error::in_the_way;
+use crate::fs_error::caused_by;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
 
 mod layer;
+mod moves;
 mod opened;
 
 pub use layer::{How, Layer};
@@ -335,124 +335,17 @@ impl Disk {
         }
     }
 
-    /// `rename`, `copy`, `copy_all` or `remove_all` (`how`) of `path` and
-    /// everything under it, to `to`.
-    pub fn move_tree(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
-        let moved = match &mut self.layer {
-            Some(l) => l.move_tree(how, path, to),
-            None => self.move_here(how, path, to),
-        };
-        moved.map_err(|e| in_the_way(to, e))
-    }
-
-    fn move_here(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
-        let shown = to;
-        let (mut path, mut to) = (clean(path), clean(to));
-        // A copy copies what a link points to, as a real one does.
-        if how == "copy" {
-            path = self.followed(&path);
-        }
-        let entry = self.entry(&path);
-        if let Entry::Missing = entry {
-            return Err(not_found());
-        }
-        let folder = matches!(entry, Entry::Folder);
-        // The copy of a file changes the file a link at `to` points to.
-        if how.starts_with("copy") && matches!(entry, Entry::File(_)) {
-            let end = self.followed(&to);
-            if !matches!(self.entry(&end), Entry::Missing) {
-                to = end;
-            }
-        }
-        // Onto itself, or a link over what it points to.
-        if how != "remove_all"
-            && !(how == "copy_all" && folder)
-            && (path == to || self.followed(&path) == to)
-        {
-            return Err(same(if folder { "folder" } else { "file" }));
-        }
-        if how != "remove_all" && !folder && matches!(self.entry(&to), Entry::Folder) {
-            return Err(is_dir());
-        }
-        let under: Vec<(String, Entry)> = (self.paths.iter())
-            .filter(|(k, _)| *k == &path || k.starts_with(&format!("{path}/")))
-            .map(|(k, e)| (k.clone(), e.clone()))
-            .collect();
-        if how == "copy" && folder {
-            return Err(Error::other("a folder: copy its files one by one"));
-        }
-        let into_itself = to == path || to.starts_with(&format!("{path}/"));
-        if how == "copy_all" && into_itself && folder {
-            return Err(Error::other(
-                "the copy would be inside the folder it copies",
-            ));
-        }
-        if how == "rename" && into_itself {
-            return Err(Error::other("the folder would be inside itself"));
-        }
-        if how == "rename" && folder && matches!(self.entry(&to), Entry::File(_) | Entry::Link(_)) {
-            return Err(over_a_file());
-        }
-        if how == "rename" && folder && self.list(&to).is_ok_and(|l| !l.is_empty()) {
-            return Err(Error::from(ErrorKind::DirectoryNotEmpty));
-        }
-        // `outer/b` to `outer`: a folder `b` in it would be copied over it.
-        if how == "copy_all"
-            && let Some(rest) = path.strip_prefix(&format!("{to}/"))
-            && under
-                .iter()
-                .any(|(k, _)| k.starts_with(&format!("{path}/{rest}/")))
-        {
-            return Err(Error::other(
-                "the copy would write into the folder it copies",
-            ));
-        }
-        // A folder never takes a file's place, nor a file a folder's. Only
-        // `to` itself is decided here, not what may be in it.
-        if how == "copy_all" && folder {
-            let end = self.followed(&to);
-            let mut meets = matches!(self.entry(&end), Entry::File(_));
-            for (k, e) in &under[1..] {
-                match (e, self.paths.get(&format!("{to}{}", &k[path.len()..]))) {
-                    (Entry::Folder, Some(Entry::File(_))) => meets = true,
-                    (Entry::File(_), Some(Entry::Folder)) => {
-                        return Err(in_the_way(
-                            &format!("{shown}{}", &k[path.len()..]),
-                            is_dir(),
-                        ));
-                    }
-                    _ => {}
-                }
-            }
-            if meets {
-                return Err(Error::from(ErrorKind::AlreadyExists));
-            }
-        }
-        for (k, e) in under {
-            // Each file keeps its permissions (spec 14.3).
-            let mode = self.modes.get(&k).copied();
-            if how == "rename" || how == "remove_all" {
-                self.paths.insert(k.clone(), Entry::Missing);
-                self.modes.remove(&k);
-            }
-            if how != "remove_all" {
-                let new = format!("{to}{}", &k[path.len()..]);
-                match mode {
-                    Some(m) => self.modes.insert(new.clone(), m),
-                    None => self.modes.remove(&new),
-                };
-                self.paths.insert(new, e);
-            }
-        }
-        Ok(())
-    }
-
     /// A link at `link` to `target`, relative to the link's folder: it
     /// reads what the target holds then, and the target need not exist.
     pub fn symlink(&mut self, target: &str, link: &str) -> Result<()> {
-        if let Some(l) = &mut self.layer {
-            return l.symlink(target, link);
-        }
+        let made = match &mut self.layer {
+            Some(l) => l.symlink(target, link),
+            None => self.link_here(target, link),
+        };
+        made.map_err(|e| caused_by(link, e))
+    }
+
+    fn link_here(&mut self, target: &str, link: &str) -> Result<()> {
         let link = clean(link);
         let target = match link.rsplit_once('/') {
             Some((folder, _)) if !target.starts_with('/') => format!("{folder}/{target}"),

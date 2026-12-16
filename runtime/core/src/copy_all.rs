@@ -7,9 +7,9 @@
 //! A file is copied beside its target and renamed over it, so a copy that
 //! fails leaves the target as it was, and the source is never written.
 
-use crate::file_info::symlink;
+use crate::file_info::make_link;
 use crate::files::replace_with;
-use crate::fs_error::in_the_way;
+use crate::fs_error::at_fault;
 use crate::fs_scope::resolve;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 /// a link is copied as a link. A `to` inside `from` is refused, as the
 /// copy would never end, and so is one that would write into `from`.
 pub fn copy_all(from: &str, to: &str) -> io::Result<()> {
-    copy_all_to(from, to).map_err(|e| in_the_way(to, e))
+    copy_all_to(from, to).map_err(|e| at_fault(from, to, e, || can_read(Path::new(from), false)))
 }
 
 fn copy_all_to(from: &str, to: &str) -> io::Result<()> {
@@ -47,7 +47,7 @@ fn copy_all_to(from: &str, to: &str) -> io::Result<()> {
             "the copy would write into the folder it copies",
         ));
     }
-    copy_folder(&folder, target, to)
+    copy_folder((&folder, from), (target, to))
 }
 
 /// Copies the file `from` to `to`, with its permissions. A link at `to` is
@@ -60,22 +60,26 @@ pub(crate) fn copy_file(from: &Path, to: &Path) -> io::Result<()> {
     replace_file(from, end.as_deref().unwrap_or(to))
 }
 
-/// `shown` is `to` as the program wrote it, for an error's path.
-fn copy_folder(from: &Path, to: &Path, shown: &str) -> io::Result<()> {
-    std::fs::create_dir_all(to)?;
+/// Each path comes with how the program wrote it, for an error's path.
+fn copy_folder((from, from_shown): (&Path, &str), (to, to_shown): (&Path, &str)) -> io::Result<()> {
+    std::fs::create_dir_all(to).map_err(|e| match e.kind() {
+        io::ErrorKind::AlreadyExists => over_a_file(),
+        _ => e,
+    })?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
         let (from, to) = (entry.path(), to.join(entry.file_name()));
-        let shown = format!("{shown}/{}", entry.file_name().to_string_lossy());
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let shown = (format!("{from_shown}/{name}"), format!("{to_shown}/{name}"));
         let m = std::fs::symlink_metadata(&from)?;
         if m.is_dir() {
-            unlink(&to)?;
-            copy_folder(&from, &to, &shown)?;
+            unlink(&to).and_then(|()| copy_folder((&from, &shown.0), (&to, &shown.1)))
         } else if m.is_symlink() {
-            copy_link(&from, &to).map_err(|e| in_the_way(&shown, e))?;
+            copy_link(&from, &to)
         } else {
-            replace_file(&from, &to).map_err(|e| in_the_way(&shown, e))?;
+            replace_file(&from, &to)
         }
+        .map_err(|e| at_fault(&shown.0, &shown.1, e, || can_read(&from, false)))?;
     }
     Ok(())
 }
@@ -119,7 +123,7 @@ fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
     }
     let target = std::fs::read_link(from)?;
     replace_with(to, |temp| {
-        symlink(&target.to_string_lossy(), &temp.to_string_lossy())?;
+        make_link(&target.to_string_lossy(), &temp.to_string_lossy())?;
         make_way(temp, to)
     })
 }
@@ -163,10 +167,28 @@ pub(crate) fn same(what: &str) -> io::Error {
     io::Error::other(format!("the two paths name the same {what}"))
 }
 
-/// The error of a folder renamed onto a file or a link, which Windows
-/// alone would replace, and lose (spec 14.3).
+/// The error of a folder renamed or copied onto a file, which a rename on
+/// Windows alone would replace, and lose (spec 14.3).
 pub(crate) fn over_a_file() -> io::Error {
-    io::Error::other("a folder can't replace a file")
+    io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "a folder can't replace a file",
+    )
+}
+
+/// Whether the file or folder `from` can be read: a link itself, or with
+/// `follow` what it leads to. Asked only after a copy of it failed.
+pub(crate) fn can_read(from: &Path, follow: bool) -> bool {
+    let m = match follow {
+        true => std::fs::metadata(from),
+        false => std::fs::symlink_metadata(from),
+    };
+    match m {
+        Ok(m) if m.is_dir() => std::fs::read_dir(from).is_ok(),
+        // Not a pipe, which would wait to be opened.
+        Ok(m) if m.is_file() => std::fs::File::open(from).is_ok(),
+        found => found.is_ok(),
+    }
 }
 
 /// Whether two paths lead to one place, through links and in any
@@ -218,6 +240,7 @@ mod meeting_paths;
 mod tests {
     use super::*;
     use crate::file_info::remove_all;
+    use crate::file_info::symlink;
     use crate::file_info::tests::scratch;
 
     #[test]

@@ -9,7 +9,7 @@
 
 use super::{DryDisk, What, denied, is_folder, not_found};
 use crate::copy_all::{over_a_file, same};
-use crate::fs_error::in_the_way;
+use crate::fs_error::at_fault;
 use std::io::{Error, ErrorKind, Result};
 use std::path::{Path, PathBuf};
 
@@ -79,6 +79,12 @@ impl DryDisk {
             }
             Some(What::Folder(_)) | None => {}
             Some(_) if folder => return Err(over_a_file()),
+            // Windows keeps a read-only file; elsewhere a rename replaces it.
+            Some(What::Data(_) | What::Real(_))
+                if cfg!(windows) && self.node(&to)?.is_some_and(|n| n.read_only()) =>
+            {
+                return Err(denied());
+            }
             Some(_) => {}
         }
         self.drop_tree(&from);
@@ -122,6 +128,7 @@ impl DryDisk {
     /// `fs.copy_all`, as `copy_all.rs` does it: links are copied as links,
     /// and folders are merged.
     pub(super) fn copy_all(&mut self, from: &Path, to: &Path) -> Result<()> {
+        let shown = from;
         let from = self.at(from, false)?;
         match self.what(&from)?.ok_or_else(not_found)? {
             What::Folder(_) => {
@@ -141,35 +148,53 @@ impl DryDisk {
                         "the copy would write into the folder it copies",
                     ));
                 }
-                self.copy_folder(&from, to, &to.to_string_lossy())
+                let shown = (&*shown.to_string_lossy(), &*to.to_string_lossy());
+                self.copy_folder(&from, to, shown)
             }
             What::Link(target) => self.copy_link(&from, target, to),
             _ => self.copy(&from, to),
         }
     }
 
-    /// `shown` is `to` as the program wrote it, for an error's path.
-    fn copy_folder(&mut self, from: &Path, to: &Path, shown: &str) -> Result<()> {
-        let to = self.make_folder(to)?;
+    /// `shown`: `from` and `to` as the program wrote them, for an error's
+    /// path.
+    fn copy_folder(&mut self, from: &Path, to: &Path, shown: (&str, &str)) -> Result<()> {
+        let to = self.make_folder(to).map_err(|e| match e.kind() {
+            ErrorKind::AlreadyExists => over_a_file(),
+            _ => e,
+        })?;
         for name in self.names(from)? {
             let (from, new) = (from.join(&name), to.join(&name));
-            let shown = format!("{shown}/{name}");
-            let what = self.what(&from)?.ok_or_else(not_found)?;
-            if let What::Link(target) = what {
-                self.copy_link(&from, target, &new)
-                    .map_err(|e| in_the_way(&shown, e))?;
-                continue;
-            }
-            // A link where the copy writes is replaced.
-            if let Some(What::Link(_)) = self.what(&new)? {
-                self.put(new.clone(), What::Gone);
-            }
-            match what {
-                What::Folder(_) => self.copy_folder(&from, &new, &shown)?,
-                _ => (self.copy(&from, &new)).map_err(|e| in_the_way(&shown, e))?,
-            }
+            let shown = (format!("{}/{name}", shown.0), format!("{}/{name}", shown.1));
+            let copied = self.copy_entry(&from, &new, (&shown.0, &shown.1));
+            copied.map_err(|e| at_fault(&shown.0, &shown.1, e, || self.can_read(&from)))?;
         }
         Ok(())
+    }
+
+    /// What is at `from`, a file, a folder or a link, copied to `to`.
+    fn copy_entry(&mut self, from: &Path, to: &Path, shown: (&str, &str)) -> Result<()> {
+        let what = self.what(from)?.ok_or_else(not_found)?;
+        if let What::Link(target) = what {
+            return self.copy_link(from, target, to);
+        }
+        // A link where the copy writes is replaced.
+        if let Some(What::Link(_)) = self.what(to)? {
+            self.put(to.to_path_buf(), What::Gone);
+        }
+        match what {
+            What::Folder(_) => self.copy_folder(from, to, shown),
+            _ => self.copy(from, to),
+        }
+    }
+
+    /// `copy_all::can_read`, of a path with no links before its last part.
+    fn can_read(&self, from: &Path) -> bool {
+        match self.what(from) {
+            Ok(Some(What::Folder(_))) => self.names(from).is_ok(),
+            Ok(Some(What::Real(p))) => std::fs::File::open(p).is_ok(),
+            found => matches!(found, Ok(Some(_))),
+        }
     }
 
     /// The link `from`, to `target`, in place of a file or link at `to`.

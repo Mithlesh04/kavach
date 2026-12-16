@@ -1,0 +1,58 @@
+// Rule: the `path` of an `FsError` is the one that caused it. Of `fs.rename`, `fs.copy`, `fs.copy_all` and `fs.symlink`, which take two, it is the new one when its folder is missing, when it is read-only, or when a file or a link is there; the old one only when that is the cause.
+// Spec: 14.3
+// expect output: no source: sub/gone.txt, sub/gone.txt, sub/gone.txt
+// expect output: no folder for it: no/b.txt, no/b.txt, no/b.txt
+// expect output: read-only: fixed.txt, fixed.txt
+// expect output: a folder over a file: a.txt, a.txt
+// expect output: a link there already: a.txt
+
+use std.fs
+
+/// The path `e` names, in the test's folder.
+fn at_fault(e: FsError) -> String {
+    const path = match e {
+        fs.NotFound(p) => p,
+        fs.Denied(p) => p,
+        fs.Failed(p, _) => p,
+        _ => `{e}`,
+    }
+    path.replace("kavach-t-fs-fault/", "")
+}
+
+fn rename(from: String, to: String) -> String uses Fs {
+    fs.rename(from, to) catch e => return at_fault(e)
+    "done"
+}
+
+fn copy(from: String, to: String) -> String uses Fs {
+    fs.copy(from, to) catch e => return at_fault(e)
+    "done"
+}
+
+fn copy_all(from: String, to: String) -> String uses Fs {
+    fs.copy_all(from, to) catch e => return at_fault(e)
+    "done"
+}
+
+fn link(target: String, at: String) -> String uses Fs {
+    fs.symlink(target, at) catch e => return at_fault(e)
+    "done"
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-fault"
+    const (a, b) = (`{dir}/a.txt`, `{dir}/b.txt`)
+    const (sub, gone, fixed) = (`{dir}/sub`, `{dir}/sub/gone.txt`, `{dir}/fixed.txt`)
+    try fs.create_dir(sub)
+    try fs.write_text(a, "a")
+    try fs.write_text(fixed, "fixed")
+    try fs.set_read_only(fixed, true)
+    print(`no source: {rename(gone, b)}, {copy(gone, b)}, {copy_all(gone, b)}`)
+    const new = `{dir}/no/b.txt`
+    print(`no folder for it: {rename(a, new)}, {copy(a, new)}, {copy_all(a, new)}`)
+    print(`read-only: {copy(a, fixed)}, {copy_all(a, fixed)}`)
+    print(`a folder over a file: {rename(sub, a)}, {copy_all(sub, a)}`)
+    print(`a link there already: {link("b.txt", a)}`)
+    try fs.set_read_only(fixed, false)
+    try fs.remove_all(dir)
+}

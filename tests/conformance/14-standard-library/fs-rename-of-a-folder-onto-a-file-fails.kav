@@ -1,6 +1,6 @@
-// Rule: `fs.rename` of a folder onto a file fails with `Failed(from, …)` on every system, and both stay as they were.
+// Rule: `fs.rename` of a folder onto a file fails with `Failed(to, …)` on every system, and both stay as they were.
 // Spec: 14.3
-// expect output: Failed(path: "kavach-t-fs-move-over/sub", reason: "a folder can't replace a file")
+// expect output: Failed(path: "kavach-t-fs-move-over/a.txt", reason: "a folder can't replace a file")
 // expect output: precious
 // expect output: ["in.txt"]
 

@@ -7,8 +7,8 @@
 //! and native code alike; the copying itself is `copy_all.rs`. Errors are
 //! `io::Error`s; each caller turns them into an `FsError`.
 
-use crate::copy_all::{copy_file, is_inside, leads_to, over_a_file, same, same_entry};
-use crate::fs_error::in_the_way;
+use crate::copy_all::{can_read, copy_file, is_inside, leads_to, over_a_file, same, same_entry};
+use crate::fs_error::{at_fault, caused_by};
 use std::io;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
@@ -146,7 +146,18 @@ pub fn set_owner(path: &str, owner: i64, group: i64) -> io::Result<()> {
 /// itself, a link over the file it leads to (which would be lost), a
 /// folder into itself and a folder onto a file or link are refused.
 pub fn rename(from: &str, to: &str) -> io::Result<()> {
-    rename_to(from, to).map_err(|e| in_the_way(to, e))
+    rename_to(from, to).map_err(|e| at_fault(from, to, e, || can_move(Path::new(from))))
+}
+
+/// Whether `from` is there, in a folder it may leave.
+fn can_move(from: &Path) -> bool {
+    let folder = match from.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
+    // On Windows a folder's read-only bit doesn't keep its files.
+    let kept = cfg!(unix) && std::fs::metadata(folder).is_ok_and(|m| m.permissions().readonly());
+    !kept && std::fs::symlink_metadata(from).is_ok()
 }
 
 fn rename_to(from: &str, to: &str) -> io::Result<()> {
@@ -174,15 +185,23 @@ fn rename_to(from: &str, to: &str) -> io::Result<()> {
 /// Copies the file `from` to `to`, with its permissions, replacing a file
 /// there once the copy is complete.
 pub fn copy(from: &str, to: &str) -> io::Result<()> {
-    if std::fs::metadata(from)?.is_dir() {
-        return Err(io::Error::other("a folder: copy its files one by one"));
-    }
-    copy_file(Path::new(from), Path::new(to)).map_err(|e| in_the_way(to, e))
+    let source = Path::new(from);
+    let copied = match std::fs::metadata(source) {
+        Ok(m) if m.is_dir() => Err(io::Error::other("a folder: copy its files one by one")),
+        Ok(_) => copy_file(source, Path::new(to)),
+        Err(e) => Err(e),
+    };
+    copied.map_err(|e| at_fault(from, to, e, || can_read(source, true)))
 }
 
 /// A symbolic link at `link` to `target`, kept as written. Windows makes
 /// one only in Developer Mode or with administrator rights.
 pub fn symlink(target: &str, link: &str) -> io::Result<()> {
+    make_link(target, link).map_err(|e| caused_by(link, e))
+}
+
+/// `symlink`, whose error names no path.
+pub(crate) fn make_link(target: &str, link: &str) -> io::Result<()> {
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(target, link)

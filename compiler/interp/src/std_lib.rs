@@ -71,8 +71,8 @@ impl<'a> Interp<'a> {
 
     /// A failed file operation as an `FsError` from `std.fs` (spec 14.3).
     pub(crate) fn fs_error(&self, path: &str, e: std::io::Error) -> Flow<'a> {
-        let variant = kavach_runtime_core::files::error_variant(path, &e);
         let path = kavach_runtime_core::fs_error::error_path(path, &e);
+        let variant = kavach_runtime_core::files::error_variant(path, &e);
         self.fs_error_named(path, variant, &e.to_string())
     }
 

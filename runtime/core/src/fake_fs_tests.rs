@@ -4,7 +4,7 @@
 
 use super::Disk;
 use crate::dry_disk::DryDisk;
-use crate::file_info::tests::scratch;
+use crate::file_info::{set_read_only, tests::scratch};
 use crate::files::error_variant;
 use crate::fs_error::error_path;
 
@@ -122,10 +122,12 @@ fn meeting_paths_keep_the_source() {
     assert_eq!(d.read_text("outer/b/x.txt").unwrap(), "kept");
 }
 
-/// Every file the matrix below starts with; `empty` is a folder too.
-const FILES: [&str; 7] = [
+/// Every file the matrix below starts with; `empty` is a folder too, and
+/// `fixed` is read-only.
+const FILES: [&str; 8] = [
     "file",
     "other",
+    "fixed",
     "dir/in",
     "deep/sub/x",
     "full/x",
@@ -133,16 +135,20 @@ const FILES: [&str; 7] = [
     "clash/sub",
 ];
 
-/// Files and folders moved and copied onto a file, an empty folder, a full
-/// one and one whose names meet theirs: the real disk, a dry run's and the
-/// fake one give the same `FsError`, if any, naming the same path, and hold
-/// the same files after. A folder in the way is the one named.
+/// Files and folders moved and copied onto a file, a read-only one, an
+/// empty folder, a full one, one whose names meet theirs, and into a folder
+/// that isn't there: the real disk, a dry run's and the fake one give the
+/// same `FsError`, if any, and hold the same files after. Its path is the
+/// one that caused it. The fake disk makes folders as needed and only
+/// notes the read-only bit (spec 11.5), so there it does more.
 #[test]
 fn every_disk_refuses_the_same_moves() {
-    let (mut refused, mut in_the_way) = (0, 0);
+    let mut refused = 0;
     for how in ["rename", "copy", "copy_all"] {
-        for from in ["file", "dir", "deep"] {
-            for to in ["other", "empty", "full", "clash", "new"] {
+        for from in ["file", "dir", "deep", "nowhere"] {
+            for to in [
+                "other", "fixed", "empty", "full", "clash", "new", "gone/new",
+            ] {
                 let dir = scratch("disks");
                 let at = |p: &str| format!("{}/{p}", dir.to_string_lossy());
                 let mut fake = Disk::new(7, true);
@@ -156,11 +162,12 @@ fn every_disk_refuses_the_same_moves() {
                 }
                 fake.create_dir("empty").unwrap();
                 std::fs::create_dir(at("empty")).unwrap();
+                set_read_only(&at("fixed"), true).unwrap();
                 // The `FsError` and the path it names, in the folder.
                 let said = |r: std::io::Result<()>| {
                     r.map_err(|e| {
                         let path = error_path(from, &e).replace(&at(""), "");
-                        (error_variant(&at(from), &e), path)
+                        (error_variant(&at(&path), &e), path)
                     })
                 };
                 // The dry run first: it changes nothing on the real disk.
@@ -180,21 +187,52 @@ fn every_disk_refuses_the_same_moves() {
                     "copy" => crate::file_info::copy(&at(from), &at(to)),
                     _ => crate::copy_all::copy_all(&at(from), &at(to)),
                 });
-                refused += usize::from(real.is_err());
-                assert_eq!(of_dry, real, "dry: {how} {from} {to}");
-                assert_eq!(of_fake, real, "fake: {how} {from} {to}");
-                if let Err(("IsFolder" | "NotEmpty", path)) = &real {
-                    assert!(std::path::Path::new(&at(path)).is_dir(), "{path}");
-                    in_the_way += 1;
+                let what = format!("{how} {from} {to}");
+                assert_eq!(of_dry, real, "dry: {what}");
+                let does_more = matches!(&real, Err(("NotFound" | "Denied", p)) if p == to);
+                assert!(of_fake == real || does_more, "fake: {what}: {of_fake:?}");
+                if let Err((_, path)) = &real {
+                    let is_from = from == "nowhere" || how == "copy" && from != "file";
+                    let cause = if is_from { from } else { to };
+                    let further_in = path.starts_with(&format!("{cause}/"));
+                    assert!(path == cause || further_in, "{what} names {path}");
+                    refused += 1;
                 }
                 for (name, in_dry, in_fake) in held {
                     let there = std::fs::read(at(&name)).ok();
-                    assert_eq!(in_dry, there, "dry: {how} {from} {to}: {name}");
-                    assert_eq!(in_fake, there, "fake: {how} {from} {to}: {name}");
+                    assert_eq!(in_dry, there, "dry: {what}: {name}");
+                    assert!(does_more || in_fake == there, "fake: {what}: {name}");
+                }
+                if std::path::Path::new(&at("fixed")).exists() {
+                    set_read_only(&at("fixed"), false).unwrap();
                 }
                 std::fs::remove_dir_all(&dir).unwrap();
             }
         }
     }
-    assert!(refused >= 20 && in_the_way >= 10, "{refused} {in_the_way}");
+    assert!(refused >= 40, "{refused}");
+}
+
+/// A link that can't be made is at fault itself, not what it leads to: on
+/// a name already there, and in a folder that isn't (which the fake disk
+/// makes).
+#[test]
+fn a_link_that_fails_names_the_link() {
+    let dir = scratch("disk-links");
+    let at = |p: &str| format!("{}/{p}", dir.to_string_lossy());
+    std::fs::write(at("there"), "there").unwrap();
+    let mut dry = Disk::over(Box::new(DryDisk::default()));
+    let mut fake = Disk::new(7, true);
+    fake.write(&at("there"), b"there".to_vec(), false).unwrap();
+    for link in [at("there"), at("gone/link")] {
+        let real = crate::file_info::symlink("a.txt", &link).unwrap_err();
+        assert_eq!(error_path("a.txt", &real), link);
+        let of_dry = dry.symlink("a.txt", &link).unwrap_err();
+        assert_eq!(error_path("a.txt", &of_dry), link);
+        if let Err(e) = fake.symlink("a.txt", &link) {
+            assert_eq!(error_path("a.txt", &e), link);
+        }
+    }
+    assert!(fake.symlink("a.txt", &at("there")).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
 }
