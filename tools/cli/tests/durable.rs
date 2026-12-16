@@ -454,7 +454,7 @@ test \"starts in native code\" {
         let out = out.unwrap();
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr)
     };
-    assert_eq!(run("run", &["crash"]), "[pay] refund 7\n");
+    assert_eq!(run("run", &["crash"]), format!("[pay] refund 7\n{LEFT}"));
     let tested = run("test", &[]);
     assert!(tested.contains("2 passed, 0 failed"), "{tested}");
     assert!(!tested.contains("[email]"), "{tested}");
