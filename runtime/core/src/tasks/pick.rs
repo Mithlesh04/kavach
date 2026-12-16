@@ -138,6 +138,9 @@ impl Scheduler {
                 continue;
             }
             let Some(at) = next else {
+                if self.stopping() && wake_all(&mut st) {
+                    continue;
+                }
                 return (st, None);
             };
             // Only this thread runs, so sleeping here holds up no one.
@@ -147,6 +150,23 @@ impl Scheduler {
                 .0;
         }
     }
+}
+
+/// The program is ending, and nothing is ready: the tasks that still wait,
+/// for a file call, a socket or another task, all become ready, to see
+/// that it ends (`Stop::Stopped`). What they wait for may come only after
+/// the main task has ended, when no one is left to hand them a turn. The
+/// main task is last: what the others still print counts. `false` when
+/// none waits.
+fn wake_all(st: &mut State) -> bool {
+    let all: Vec<_> = (st.tasks.iter().enumerate().rev())
+        .filter(|(_, t)| t.waiting)
+        .map(|(slot, t)| (super::id(slot, st.worker, t.generation), t.wait))
+        .collect();
+    for &(t, wait) in &all {
+        wake(st, t, wait, None);
+    }
+    !all.is_empty()
 }
 
 /// Task `t` became ready at `at`: it joins the ready tasks in the order

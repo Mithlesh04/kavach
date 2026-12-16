@@ -28,6 +28,13 @@ pub fn any_stop_now() -> bool {
 }
 
 impl Scheduler {
+    /// The program is ending (a task panicked): from now on every task
+    /// that waits, or is waiting, stops instead.
+    pub fn stop(&self) {
+        self.stopping.store(true, Ordering::Release);
+        self.wake_everyone();
+    }
+
     /// `task.cancel()`: cancels `task` so that it stops at once. A task
     /// that has ended is left as it is (decision 0075). Whether `task`
     /// had not ended yet, so it now counts as cancelled.

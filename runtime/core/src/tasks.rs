@@ -305,7 +305,7 @@ impl Scheduler {
             generation,
             ..Task::default()
         };
-        let id = slot | worker << SLOT_BITS | generation.checked_shl(ID_BITS as u32).unwrap_or(0);
+        let id = id(slot, worker, generation);
         let mut sleep = Sleep::Awake;
         if st.running == IDLE {
             // A worker's first task gets its turn at once.
@@ -405,13 +405,6 @@ impl Scheduler {
         self.woke(w);
     }
 
-    /// The program is ending (a task panicked): from now on every task
-    /// that waits, or is waiting, stops instead.
-    pub fn stop(&self) {
-        self.stopping.store(true, Ordering::Release);
-        self.wake_everyone();
-    }
-
     /// Wakes every sleeping worker, to look at `stopping` or `deadlocked`.
     fn wake_everyone(&self) {
         for (w, shard) in self.shards.iter().enumerate() {
@@ -433,6 +426,11 @@ const SLOT_MASK: usize = (1 << SLOT_BITS) - 1;
 const WORKER_BITS: usize = 8;
 /// The bits of the slot and worker; the generation is above them.
 const ID_BITS: usize = SLOT_BITS + WORKER_BITS;
+
+/// The id of the `generation`th task in `slot` of `worker`.
+fn id(slot: usize, worker: usize, generation: usize) -> TaskId {
+    slot | worker << SLOT_BITS | generation.checked_shl(ID_BITS as u32).unwrap_or(0)
+}
 
 /// The worker of task `t`.
 fn worker(t: TaskId) -> usize {

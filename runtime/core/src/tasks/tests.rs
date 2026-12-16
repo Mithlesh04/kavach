@@ -93,6 +93,32 @@ fn stopping_ends_every_waiting_task() {
     h.join().unwrap();
 }
 
+/// A task still in a file call, and one no one wakes, when the program
+/// ends: both see it, though the call returns only after the main task
+/// has ended.
+#[test]
+fn stopping_ends_tasks_that_wait_for_something_else() {
+    let s = Scheduler::new();
+    let (returns, call) = std::sync::mpsc::channel::<()>();
+    let (ended, all) = std::sync::mpsc::channel();
+    let (ended2, s2) = (ended.clone(), Arc::clone(&s));
+    start(&s, move |_, me| {
+        let got = s2.off_worker(me, move || call.recv().is_ok());
+        ended.send(got.map(|_| ())).unwrap();
+    });
+    start(&s, move |s, me| ended2.send(s.park(me)).unwrap());
+    // Both start waiting, then the program ends.
+    s.sleep_until(0, Instant::now() + Duration::from_millis(20))
+        .unwrap();
+    s.stop();
+    s.end(0);
+    returns.send(()).unwrap();
+    for _ in 0..2 {
+        let got = all.recv_timeout(Duration::from_secs(20));
+        assert_eq!(got, Ok(Err(Stop::Stopped)), "a task never ended");
+    }
+}
+
 #[test]
 fn a_parked_task_runs_again_when_unparked() {
     let s = Scheduler::new();
