@@ -1477,8 +1477,16 @@
 <priority>0.8</priority>
 </url>
 <url>
+<loc>https://kavachlang.com/docs/agents/running-an-agent/agents-and-tasks-cores-programs/</loc>
+<priority>0.6</priority>
+</url>
+<url>
 <loc>https://kavachlang.com/docs/agents/ask/</loc>
 <priority>0.8</priority>
+</url>
+<url>
+<loc>https://kavachlang.com/docs/agents/ask/system-user-and-roles/</loc>
+<priority>0.6</priority>
 </url>
 <url>
 <loc>https://kavachlang.com/docs/agents/ask/typed-answers/</loc>
