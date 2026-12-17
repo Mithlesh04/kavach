@@ -1,0 +1,16 @@
+agent Counter {
+    on count_to(n: Int) -> Int {
+        let total = 0
+        for i in 0..n {
+            total += i % 7
+        }
+        total
+    }
+}
+
+fn main() ! Error {
+    const counter = Counter.start()
+    const a = spawn cores counter.count_to(1_000_000)
+    const b = spawn cores counter.count_to(2_000_000)
+    print(try a.wait(), try b.wait())
+}

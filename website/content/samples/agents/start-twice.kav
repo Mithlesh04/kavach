@@ -1,0 +1,20 @@
+capability Payments {
+    fn refund(amount: Int) uses Console {
+        print(`refunded {amount}`)
+    }
+}
+
+agent Clerk {
+    can Payments.refund { sum(amount) <= 100 per day }
+
+    on refund(amount: Int) ! Error {
+        try Payments.refund(amount)
+    }
+}
+
+fn main() {
+    const first = Clerk.start()
+    const second = Clerk.start()
+    first.refund(60) catch e => print(`refused: {e}`)
+    second.refund(60) catch e => print(`refused: {e}`)
+}

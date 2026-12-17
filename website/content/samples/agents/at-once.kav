@@ -1,0 +1,29 @@
+use std.time
+
+capability Shop {
+    fn price(item: String) -> Int uses Clock {
+        time.sleep(100.ms)          // a slow shop
+        item.len()
+    }
+}
+
+agent Buyer {
+    can Shop.price { count <= 2 per day }
+
+    on look(item: String) -> Int ! Error {
+        try Shop.price(item)
+    }
+}
+
+fn main() {
+    const buyer = Buyer.start()
+    const soda = spawn buyer.look("soda")
+    const muffin = spawn buyer.look("muffin")
+    const tea = spawn buyer.look("tea")
+    let found = 0
+    for look in [soda, muffin, tea] {
+        const _price = look.wait() catch _ => continue
+        found += 1
+    }
+    print(`{found} prices found, {3 - found} refused by the limit`)
+}

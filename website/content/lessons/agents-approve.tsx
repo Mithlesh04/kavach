@@ -43,7 +43,7 @@ export const approveDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each call has a request of its own, also when a handler makes several at once with the same values. An answer lets through only the call the person saw.</li>
         <li>Each role after the first gets a request of its own: if the first is <C>Refunder-1-2</C>, the second is <C>Refunder-1-2.2</C>.</li>
-        <li>Limits are checked before any approval, so no one is asked to approve a call that would be refused anyway.</li>
+        <li>Limits are checked before any approval, so no one is asked to approve a call that would be refused anyway. They are checked again when the call starts: if other calls used up the limit while it waited, it is refused although it was approved.</li>
         <li>In a <C>test</C> block, <Link href="/docs/errors/testing/test-blocks/#answering-approvals"><C>approvals: [yes, no]</C></Link> answers the requests in order.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

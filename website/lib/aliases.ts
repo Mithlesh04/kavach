@@ -140,6 +140,8 @@ export const aliases: Record<string, string> = {
   "agents/your-own-capabilities/methods-with-their-own-code": "default implementation body method start without argument built in code capability",
   "guides/an-agent-that-asks-a-person": "human in the loop approval workflow invoice manager sign off wait restart web page chat bot slack approve deny",
   "guides/an-agent-that-calls-an-http-api": "agent rest api key retry timeout idempotency webhook external service integration fake server",
+  "agents/ask/system-user-and-roles": "system prompt user prompt assistant role roles messages chat completion instructions persona output format json schema prompt engineering",
+  "agents/running-an-agent/agents-and-tasks-cores-programs": "parallel agents concurrent async multiple agents threads cores multi process scale start twice singleton spawn agent",
   "agents/your-own-capabilities": "interface port adapter dependency injection mock fake external service plugin provider",
   "agents/running-an-agent": "start instantiate wire up dependency injection provide implementation event handler call send fail panic in handler crash keep serving",
   "agents/agents-in-practice": "benchmark tokens cost langchain agentexecutor tool calling structured output prompt injection refund triage insurance health devops legal contract logistics shipment real world comparison python",

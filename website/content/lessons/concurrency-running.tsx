@@ -55,7 +55,7 @@ export const turnsDoc: LessonDoc = {
         A machine that stalls can&apos;t be written in Kavach, so this rule is tested in the runtime&apos;s own Rust
         tests, where a turn can be made to start late:
       </P>
-      <SrcRef file="runtime/core/src/tasks/tests.rs" line={270} symbol="a_late_turn_does_not_reorder_sleepers" label="a late turn, tested" />
+      <SrcRef file="runtime/core/src/tasks/tests.rs" symbol="a_late_turn_does_not_reorder_sleepers" label="a late turn, tested" />
       <P>
         The same holds for a sleep that is already over when its task first runs. The task became ready when the sleep
         ended, so it runs before tasks that became ready later, even ones spawned before it. Tasks that became ready at
@@ -114,7 +114,7 @@ export const turnsDoc: LessonDoc = {
         <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={71} label="spec 9.7 · file calls are waits" />
         <SrcRef file="docs/spec/14-standard-library/03-fs.md" line={31} label="spec 14.3 · which calls wait" />
         <SrcRef file="runtime/core/src/tasks/blocking.rs" line={101} symbol="pub fn off_worker" label="the pool" />
-        <SrcRef file="runtime/core/src/tasks/tests.rs" line={361} symbol="ready_tasks_go_before_a_quick_call_returns" label="ready tasks first, tested" />
+        <SrcRef file="runtime/core/src/tasks/tests.rs" symbol="ready_tasks_go_before_a_quick_call_returns" label="ready tasks first, tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-file-call-lets-ready-tasks-run-first.kav" label="a whole file, tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-file-details-call-lets-ready-tasks-run-first.kav" label="a file's details, tested" />
       </div>

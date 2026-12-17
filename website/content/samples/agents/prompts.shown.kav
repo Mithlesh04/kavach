@@ -1,0 +1,18 @@
+/// What the AI must answer. Its fields are the answer's format.
+type Reply {
+    /// one friendly sentence for the customer
+    text: String
+    refund: Bool
+}
+
+/// The system prompt: who the AI is, the same for every question.
+fn support() -> Model {
+    Model(name: "claude-haiku-5-5", instructions: "You answer for a small bakery. Be brief and kind.")
+}
+
+fn main() ! Error {
+    const message = "My muffins arrived crushed."
+    // The user prompt: this one question.
+    const reply = try ask<Reply>(`A customer wrote: {message}`, model: support())
+    print(reply.text)
+}

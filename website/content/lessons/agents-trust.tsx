@@ -228,7 +228,7 @@ export const auditDoc: LessonDoc = {
         <li>Each entry starts with the time (left out here, so the output is the same on every run), the agent and the event.</li>
         <li><C>verdict</C> says what the checks decided, and why; <C>result</C> says what happened.</li>
         <li>Refused calls are written too. The log only grows: nothing is ever taken out.</li>
-        <li>A <Link href="/docs/agents/agent-modes/dry-runs/">dry run</Link> doesn&apos;t write the log: it prints the entries to the error output.</li>
+        <li>A <Link href="/docs/agents/agent-modes/dry-runs/">dry run</Link> doesn&apos;t write the log: it prints the entries to the error output. <C>kavach test</C> writes none either, so a test&apos;s calls never stand among real ones.</li>
         <li>
           Each record ends with <C>prev:</C>, the hash of the record before it (below). The program prints{" "}
           <C>…</C> in place of a hash that changes with the time.

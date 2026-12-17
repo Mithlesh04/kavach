@@ -35,7 +35,10 @@ fn main() ! Error {
     }
     print("started")
     for line in try fs.lines("agents/Bot/set-aside") {
-        print(`set-aside: {line}`)
+        // Its salt is random, so it isn't shown here.
+        const shown = line.split(`,"salt"`)[0]
+        const rest = if shown == line { "" } else { ", …" }
+        print(`set-aside: {shown}{rest}`)
     }
     for line in try fs.lines("agents/Bot/audit.log") {
         print(line.split("Z ").last() ?? line)

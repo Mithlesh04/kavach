@@ -38,7 +38,7 @@ export const guideApiAgentDoc: LessonDoc = {
         <li><strong className="text-ink">The key is a <C>secret</C> field.</strong> It can&apos;t be printed or logged by mistake, and the agent never sees it.</li>
         <li><strong className="text-ink">A time limit.</strong> <C>.timeout(3.seconds)</C> gives up on an answer that is too slow.</li>
         <li><strong className="text-ink">Retries, only where they help.</strong> A busy or broken carrier is asked up to 3 times, with a longer pause each time. An answer that makes no sense isn&apos;t asked again.</li>
-        <li><strong className="text-ink">Nothing is booked twice.</strong> <C>agents.call_key()</C> is the same when a call runs again after a crash, so a carrier that knows the <C>idempotency-key</C> header drops the repeat. Book one parcel after another: <Link href="/docs/agents/durable-agents/#calls-made-at-the-same-time">calls made at the same time</Link> can share a key.</li>
+        <li><strong className="text-ink">Nothing is booked twice.</strong> <C>agents.call_key()</C> is the same when a call runs again after a crash, so a carrier that knows the <C>idempotency-key</C> header drops the repeat. No other call has that key.</li>
         <li><strong className="text-ink">The answer is checked.</strong> <C>{"json.decode<Label>"}</C> fails when the carrier sends something else.</li>
       </ul>
       <H2>3. The key comes from outside</H2>

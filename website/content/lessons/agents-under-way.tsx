@@ -42,7 +42,7 @@ export function AsksUnderWay() {
   const t = fromTest();
   const program = rustConst(TEST, "PROGRAM");
   const budget = program.match(/tokens <= (\d+) per day/)?.[1];
-  const asks = program.match(/for _ in 0\.\.(\d+)/)?.[1];
+  const asks = program.match(/for (?:_|i) in 0\.\.(\d+)/)?.[1];
   if (!budget || !asks) throw new Error(`${TEST}: PROGRAM no longer has its budget and its count of asks`);
   const head = "py-2 pr-4 font-bold";
   return (
@@ -75,7 +75,7 @@ export function AsksUnderWay() {
         Here {asks} <C>ask</C>s start together under a budget of {budget} tokens a day, and each answer takes {t.answer} tokens.
         The test runs it once with each setting, in the interpreter and in native code:
       </P>
-      <CodeBlock code={program.replace("UnderWay.WAY", "UnderWay.Average")} file="main.kav, run against a test model" />
+      <CodeBlock code={program.replace("UnderWay.WAY", "UnderWay.Average").replace("HANDLES", "2")} file="main.kav, run against a test model" />
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[15px]">
           <thead>

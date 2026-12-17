@@ -9,6 +9,8 @@ import {
   agentsDoc, canDoc, checksOrderDoc, declareAgentDoc, limitDoc, onDoc, runningDoc,
 } from "./agents-core";
 import { approveDoc } from "./agents-approve";
+import { agentTasksDoc } from "./agents-at-once";
+import { promptsDoc } from "./agents-prompts";
 import { durableDoc, stateDoc } from "./agents-durable";
 import { aiFailsDoc, askDoc, modelDoc, typedAnswersDoc } from "./agents-ai";
 import { providersDoc } from "./agents-providers";
@@ -45,7 +47,9 @@ export const agentLessons: Record<string, LessonDoc> = {
   "agents/agents/the-order-of-checks": checksOrderDoc,
   "agents/agents/on-events": onDoc,
   "agents/running-an-agent": runningDoc,
+  "agents/running-an-agent/agents-and-tasks-cores-programs": agentTasksDoc,
   "agents/ask": askDoc,
+  "agents/ask/system-user-and-roles": promptsDoc,
   "agents/ask/typed-answers": typedAnswersDoc,
   "agents/ask/when-the-ai-fails": aiFailsDoc,
   "agents/ask/choosing-the-model": modelDoc,

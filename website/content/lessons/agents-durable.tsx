@@ -156,21 +156,26 @@ export const durableDoc: LessonDoc = {
       </ul>
       <H2>Calls made at the same time</H2>
       <P>
-        A handler can make several calls at once, each in a task of its own with <C>spawn</C>. While the program runs,
-        nothing changes. But if it stops before that event ends, the event can&apos;t go on by itself: the calls may have
-        ended in another order, so Kavach couldn&apos;t tell which call got which answer. At the next start the event is
-        set aside at once, with a message on standard error and in the audit log, for a person to check what was done.
+        A handler can make several calls at once, each in a task of its own with <C>spawn</C>. After a stop, the event goes
+        on: a call that finished gives its kept answer, and one that was cut off is made again under the same key. So each
+        call gets the answer to its own request, also when the tasks finish in another order.
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>If an event must go on after a restart, make its calls one after another.</li>
         <li>
-          Calls under way at the same time in one event can have the same <C>agents.call_key()</C>, and a service that drops
-          repeated keys could then drop a real call. So there too, make them one after another.
+          <strong>Ask for the same things again.</strong> Kavach knows a call in a task by what it asks for. If a task uses a
+          random number or a file that changed, the event stops with a message and no call is made, so nothing is paid
+          twice. Make random values and read files before the first task.
+        </li>
+        <li>If the event does something else after the stop, the answers nobody asked for are reported, for a person to check.</li>
+        <li>
+          One case to avoid for now: a handler that sends an event to <em>another</em> agent can send it again after a stop.
+          Make the payment in the first agent, or send the event inside a capability&apos;s code.
         </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" label="spec 8.5 · an event whose tasks made calls" />
-        <SrcRef file="docs/vision/version-1.md" label="a limit of version 1.0" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" label="spec 8.5 · calls in tasks" />
+        <SrcRef file="docs/decisions/0312-an-events-calls-have-numbers.md" label="decision 0312 · why" />
+        <SrcRef file="docs/vision/version-1.md" label="the limits of version 1.0" />
       </div>
       <H2>One program per agent</H2>
       <P>
