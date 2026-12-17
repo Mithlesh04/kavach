@@ -27,8 +27,8 @@ export const approveDoc: LessonDoc = {
         terminal, or in the agent&apos;s folder (below).
       </P>
       <P>
-        The line may also go in the permission&apos;s <C>can</C>, as <C>approve when amount &gt; 100 by &quot;finance&quot;</C>:
-        see <Link href="/docs/agents/agents/can/#its-rules-in-the-same-place">its rules, in the same place</Link>.
+        The line stands in the block after the permission. It can also stand apart, as{" "}
+        <C>approve Payments.refund when amount &gt; 100 by &quot;finance&quot;</C>, which means the same.
       </P>
       <P>The condition can test any parameter, text included:</P>
       <Ex name="agents/uc-deploy" />

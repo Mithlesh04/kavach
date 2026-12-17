@@ -21,14 +21,11 @@ type TestBank: Payments {
 /// a large one.
 agent Refunder {
     settings AgentSettings(audit: Audit())
-    can Payments.refund
-
-    limit Payments.refund {
+    can Payments.refund {
         amount <= 500
         sum(amount) <= 1_000 per day
+        approve when amount > 100 by "finance" within 2.days
     }
-
-    approve Payments.refund when amount > 100 by "finance" within 2.days
 
     on refund(order: Int, amount: Int) ! PayError
         require amount > 0

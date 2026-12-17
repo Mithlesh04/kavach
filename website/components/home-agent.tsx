@@ -69,6 +69,9 @@ export function HomeAgent() {
           <Link href="/docs/guides/an-agent-that-asks-a-person/" className="inline-block rounded-[10px] border border-line px-6 py-[13px] text-[15.5px] font-bold text-ink no-underline">
             An agent that asks a person
           </Link>
+          <Link href="/docs/start/why-build-your-agent-in-kavach/" className="text-[14.5px] font-semibold">
+            How it compares
+          </Link>
           <a href={`${versions.repo}/tree/main/website/content/samples/${NAME}.project`} className="text-[14.5px] font-semibold">
             The project on GitHub
           </a>

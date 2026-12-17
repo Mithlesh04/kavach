@@ -20,15 +20,8 @@ type TestDesk: Desk {
 }
 
 agent Support {
-    can Ai, Desk.assign
-
-    limit Desk.assign {
-        count <= 200 per hour
-    }
-
-    limit Ai {
-        count <= 1_000 per day
-    }
+    can Ai { count <= 1_000 per day }
+    can Desk.assign { count <= 200 per hour }
 
     on message(text: String) ! Error {
         const t = try ask<Triage>(`Which team should answer this message? {text}`)

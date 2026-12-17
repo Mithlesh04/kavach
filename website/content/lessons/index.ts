@@ -31,6 +31,7 @@ import { bridgeDoc, cppDoc, goDoc, javascriptDoc, pythonDoc, rustDoc } from "./s
 import { buildDoc, whoDoc } from "./start-who";
 import { faqDoc } from "./start-faq";
 import { whyDoc } from "./start-why";
+import { whyAgentsDoc } from "./start-why-agents";
 import { arenasDoc, automaticDoc, fastDoc, unsafeDoc, valuesDoc } from "./memory";
 import { sharedDoc } from "./memory-shared";
 import { registersDoc } from "./memory-registers";
@@ -148,6 +149,7 @@ export const lessons: Record<string, LessonDoc> = {
   "start/kavach-home": homeDoc,
   "start/learning-paths": pathsDoc,
   "start/why-kavach": whyDoc,
+  "start/why-build-your-agent-in-kavach": whyAgentsDoc,
   "start/what-kavach-does-for-you": smartDoc,
   "start/classic-mistakes-fixed": classicDoc,
   "start/mistakes-caught-before-a-run": mistakesDoc,

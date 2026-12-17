@@ -11,8 +11,8 @@ type FakePayments: Payments {
 }
 
 agent Refunder {
-    can Payments.refund
-    approve Payments.refund when amount > 50 by "finance"
+    can Payments.refund { approve when amount > 50 by "finance" }
+
     on refund(order: Int, amount: Int<range: 1..=1_000>) -> String ! Error {
         try Payments.refund(order, amount)
     }

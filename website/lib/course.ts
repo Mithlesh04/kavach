@@ -23,6 +23,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
   ["start", "Start here", "beginner", [
     ["Kavach Home", "—"],
     ["Why Kavach?", "—"],
+    ["Why Build Your Agent in Kavach", "—"],
     ["What Kavach Does for You", "—"],
     ["Classic Mistakes, Fixed", "—"],
     ["Mistakes Caught Before a Run", "—"],

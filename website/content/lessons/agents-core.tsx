@@ -230,7 +230,7 @@ export const canDoc: LessonDoc = {
       </ul>
       <P>
         The same rules can be written apart, as <C>{"limit Payments.refund { … }"}</C> and{" "}
-        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and many pages here use the longer one. When
+        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and you may see the longer one in older code. When
         an agent has both for one permission, every rule holds.
       </P>
       <P>A block belongs to one permission, so a list of them can&apos;t have one:</P>
@@ -246,15 +246,15 @@ export const canDoc: LessonDoc = {
 };
 
 export const limitDoc: LessonDoc = {
-  lead: "limit sets hard boundaries on a capability method: on each call, on totals, and on the number of calls in a window.",
+  lead: "The limits of a permission are hard boundaries: on each call, on totals, and on the number of calls in a window.",
   simple: <>A limit works like the caps on a bank card: a cap for each purchase, a cap on the total, and how many purchases are allowed in a period of time. A call past a cap is turned down and never runs.</>,
   minutes: 4,
   body: (
     <>
       <Ex name="agents/sub-limit" />
       <P>
-        The same rules may go in the permission&apos;s <C>can</C>:{" "}
-        <Link href="/docs/agents/agents/can/#its-rules-in-the-same-place">its rules, in the same place</Link>.
+        The limits stand in the block after the permission. They can also stand apart, in{" "}
+        <C>{"limit Payments.refund { … }"}</C>, which means the same.
       </P>
       <P>The kinds of rule, as spec 8.3 lists them:</P>
       <LimitRules />

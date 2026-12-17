@@ -17,10 +17,8 @@ fn standard() -> AgentSettings {
 
 agent Refunder {
     settings standard()
-    can Payments.refund
-    limit Payments.refund {
-        amount <= 500
-    }
+    can Payments.refund { amount <= 500 }
+
     on refund(order: Int, amount: Int) ! PayError {
         try Payments.refund(order, amount)
     }
@@ -28,10 +26,8 @@ agent Refunder {
 
 agent Trainee {
     settings standard() with { mode: AgentMode.Observe }
-    can Payments.refund
-    limit Payments.refund {
-        amount <= 500
-    }
+    can Payments.refund { amount <= 500 }
+
     on refund(order: Int, amount: Int) ! PayError {
         try Payments.refund(order, amount)
     }

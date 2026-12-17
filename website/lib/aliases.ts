@@ -59,6 +59,7 @@ export const aliases: Record<string, string> = {
   "tools/project-layout": "project structure folder layout directory tree src main.kav lib.kav gitignore where files go new project scaffold",
   "tools/limits-and-sizes": "limits sizes maximum minimum range max int overflow stack size depth timeout capacity bytes how big how many",
   "tools/settings": "settings configuration config kavach.toml toml options defaults environment variables env vars dotenv KAVACH_GPU ANTHROPIC_API_KEY NO_COLOR log level",
+  "start/why-build-your-agent-in-kavach": "compare comparison versus vs langchain langgraph openai agents sdk claude agent sdk pydantic ai vercel crewai mastra google adk microsoft corvid baml deno alternative",
   "start/why-kavach": "why another language motivation reason purpose compare python javascript go rust advantages benefits meaning name armour",
   "start/who-kavach-is-for": "who is it for audience use cases why use kavach ai agents backend systems beginners production ready",
   "start/what-you-can-build": "project ideas what can i build examples beginner projects practice exercises portfolio",

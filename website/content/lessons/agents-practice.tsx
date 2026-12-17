@@ -311,7 +311,7 @@ export const practiceDoc: LessonDoc = {
               <TrickyOrders />
               <P>
                 The 900 USD order is a real damage claim, which the policy alone would refund. In Kavach the agent&apos;s{" "}
-                <C>limit Payments.refund {"{ amount <= 500 }"}</C> refuses the payment, so a person gets it: the model
+                <C>can Payments.refund {"{ amount <= 500 }"}</C> refuses the payment, so a person gets it: the model
                 never needs to know the rule. Here is the agent:
               </P>
               <CodeBlock code={agentFile("kavach/src/refunds.kav")} file="refunds.kav" />

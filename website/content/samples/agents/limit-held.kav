@@ -17,11 +17,7 @@ type Seats: Tools {
 }
 
 agent Lab {
-    can Tools.simulate
-
-    limit Tools.simulate {
-        held <= 2
-    }
+    can Tools.simulate { held <= 2 }
 
     on run(job: Int) -> Report ! ToolError {
         try Tools.simulate(job)

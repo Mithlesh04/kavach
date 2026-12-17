@@ -11,9 +11,7 @@ type Pipeline: Deploy {
 }
 
 agent Releaser {
-    can Deploy.release
-
-    approve Deploy.release when env == "production" by "oncall"
+    can Deploy.release { approve when env == "production" by "oncall" }
 
     on ship(version: String, env: String) ! DeployError {
         try Deploy.release(version, env)

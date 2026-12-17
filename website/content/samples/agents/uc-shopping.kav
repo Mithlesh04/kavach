@@ -11,9 +11,7 @@ type TestStore: Store {
 }
 
 agent Shopper {
-    can Store.buy
-
-    limit Store.buy {
+    can Store.buy {
         price <= 2_000
         sum(price) <= 3_000 per day
         count <= 3 per hour

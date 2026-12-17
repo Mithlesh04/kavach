@@ -14,11 +14,7 @@ type Bank: Payments {
 
 agent Support {
     settings AgentSettings(audit: Audit(format: AuditFormat.JsonLines))
-    can Payments.refund
-
-    limit Payments.refund {
-        amount <= 500
-    }
+    can Payments.refund { amount <= 500 }
 
     on handle(order: Int, amount: Int) ! Error {
         try Payments.refund(order, amount)

@@ -11,10 +11,8 @@ type Bank: Payments {
 }
 
 agent Shop {
-    can Payments.refund
-    limit Payments.refund {
-        sum(amount) <= 50_000 per day
-    }
+    can Payments.refund { sum(amount) <= 50_000 per day }
+
     on refund(order: Int, amount: Int) ! Error {
         try Payments.refund(order, amount)
     }

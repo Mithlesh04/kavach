@@ -16,11 +16,8 @@ type Bank: Payments {
 }
 
 agent Refunder {
-    can Payments.refund, Console
-
-    limit Payments.refund {
-        amount <= 500
-    }
+    can Console
+    can Payments.refund { amount <= 500 }
 
     on refund(order: Int, amount: Int) ! PayError {
         const receipt = try Payments.refund(order, amount)

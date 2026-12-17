@@ -11,10 +11,8 @@ type TestBank: Payments {
 }
 
 agent Shop {
-    can Payments.refund
-    limit Payments.refund {
-        amount <= 500
-    }
+    can Payments.refund { amount <= 500 }
+
     on cancel(order: Int, amount: Int) ! PayError {
         try Payments.refund(order, amount)
     }

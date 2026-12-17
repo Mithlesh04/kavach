@@ -11,11 +11,7 @@ type Outbox: Email {
 }
 
 agent Greeter {
-    can Email.send
-
-    limit Email.send {
-        count <= 3 per day
-    }
+    can Email.send { count <= 3 per day }
 
     on welcome(to: String) ! EmailError {
         try Email.send(to)

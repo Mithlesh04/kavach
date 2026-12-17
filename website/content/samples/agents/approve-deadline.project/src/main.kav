@@ -11,9 +11,9 @@ type Bank: Payments {
 }
 
 agent Refunder {
-    can Payments.refund
-
-    approve Payments.refund when amount > 100 by "finance" within 1.seconds
+    can Payments.refund {
+        approve when amount > 100 by "finance" within 1.seconds
+    }
 
     on refund(order: Int, amount: Int) ! PayError {
         try Payments.refund(order, amount)

@@ -11,9 +11,7 @@ type Bank: Payments {
 }
 
 agent Refunder {
-    can Payments.refund
-
-    limit Payments.refund {
+    can Payments.refund {
         amount <= 500
         sum(amount) <= 700 per day
     }
