@@ -32,15 +32,15 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           <div className="max-[359px]:hidden">
             <VersionPicker />
           </div>
-          <nav aria-label="Main" className="flex gap-[18px] text-sm font-semibold max-md:hidden">
+          <nav aria-label="Main" className="flex gap-[18px] text-sm font-semibold max-lg:hidden">
             <Link href="/docs/start/kavach-home/" className="font-bold text-ink no-underline">
               Learn
             </Link>
-            <Link href="/docs/benchmarks/" className="text-muted no-underline">
-              Benchmarks
-            </Link>
             <Link href="/docs/start/faq/" className="text-muted no-underline">
               FAQ
+            </Link>
+            <Link href="/docs/benchmarks/" className="text-muted no-underline">
+              Benchmarks
             </Link>
             <a href={versions.repo} className="text-muted no-underline">
               GitHub
@@ -49,7 +49,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           <div className="flex-1" />
           <Link
             href="/docs/start/install/#download"
-            className="shrink-0 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-bold text-bg no-underline max-[419px]:hidden"
+            className="shrink-0 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-bold text-bg no-underline max-[449px]:hidden"
           >
             Download
           </Link>
@@ -63,8 +63,8 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           tree={sidebarTree()}
           links={[
             { title: "Learn", href: "/docs/start/kavach-home/" },
-            { title: "Benchmarks", href: "/docs/benchmarks/" },
             { title: "FAQ", href: "/docs/start/faq/" },
+            { title: "Benchmarks", href: "/docs/benchmarks/" },
             { title: "Download", href: "/docs/start/install/#download" },
             { title: "GitHub", href: versions.repo },
           ]}
