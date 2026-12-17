@@ -1,6 +1,6 @@
 # 0313. An agent started twice in a program is one agent
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-17)
 - **Date:** 2026-12-17
 - **Changes:** [0072](0072-approvals-that-wait-across-restarts.md), [0073](0073-durable-agents-across-restarts.md), spec [8.3](../spec/08-capabilities-and-agents/03-agents.md), [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md), [8.8](../spec/08-capabilities-and-agents/08-running-an-agent.md)
 

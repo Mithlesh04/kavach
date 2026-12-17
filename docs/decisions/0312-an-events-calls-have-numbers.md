@@ -1,6 +1,6 @@
 # 0312. The calls of an agent's event have numbers
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-17)
 - **Date:** 2026-12-17
 - **Changes:** [0025](0025-agents-resume-by-replaying-a-journal.md), [0062](0062-crashes-restarts-and-clocks.md), [0072](0072-approvals-that-wait-across-restarts.md), spec [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md), [14.16](../spec/14-standard-library/16-agents.md)
 
