@@ -228,6 +228,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 
 - [Kavach Home](https://kavachlang.com/docs/start/kavach-home/): Kavach (कवच) is a compiled, statically typed, general-purpose programming language: as quick to try as a script, and checked and fast like a systems language.
 - [Why Kavach?](https://kavachlang.com/docs/start/why-kavach/): There are already hundreds of languages, and many make life easier. Kavach exists for something they weren't built for: AI writes much of today's code, and AI agents now take real actions.
+- [Why Build Your Agent in Kavach](https://kavachlang.com/docs/start/why-build-your-agent-in-kavach/): Your AI can be talked into a mistake. In Kavach, what an agent may touch, how much it may spend and who must approve are part of the code. The compiler checks what it may touch, and Kavach checks the limits and approvals on every call.
 - [What Kavach Does for You](https://kavachlang.com/docs/start/what-kavach-does-for-you/): The things Kavach does without being asked: fewer mistakes, exact numbers, clear messages, speed and safety. Each one links to its proof.
 - [Classic Mistakes, Fixed](https://kavachlang.com/docs/start/classic-mistakes-fixed/): 0.1 + 0.2 is 0.3, a NaN can't break a sort, "😀" is one character long: the everyday traps of other languages, fixed.
 - [Mistakes Caught Before a Run](https://kavachlang.com/docs/start/mistakes-caught-before-a-run/): Everyday mistakes, each one a small program, and the step that catches it before the program runs, with the message it gives.
@@ -618,7 +619,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Agents: model](https://kavachlang.com/docs/agents/agents/model/): model names the AI model, and its settings, for every ask in the agent's handlers.
 - [Agents: settings](https://kavachlang.com/docs/agents/agents/settings/): settings says how an agent runs: its mode, its audit log, and what it keeps across restarts. Agents can share one, and change a field each.
 - [Agents: can](https://kavachlang.com/docs/agents/agents/can/): can lists what the agent's handlers may touch. A handler that needs anything else is a compile error.
-- [Agents: limit](https://kavachlang.com/docs/agents/agents/limit/): limit sets hard boundaries on a capability method: on each call, on totals, and on the number of calls in a window.
+- [Agents: limit](https://kavachlang.com/docs/agents/agents/limit/): The limits of a permission are hard boundaries: on each call, on totals, and on the number of calls in a window.
 - [Agents: approve](https://kavachlang.com/docs/agents/agents/approve/): approve … when … by "role" makes the handler wait for a person in that role to say yes.
 - [Agents: The order of checks](https://kavachlang.com/docs/agents/agents/the-order-of-checks/): Every capability call goes through the same checks, in the same order: can, dry run, limits, approval, then the call.
 - [Agents: on: events](https://kavachlang.com/docs/agents/agents/on-events/): on name(params) { … } is an event the agent handles. An agent can have as many as it needs.
