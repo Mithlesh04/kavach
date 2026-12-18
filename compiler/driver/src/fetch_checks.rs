@@ -39,6 +39,16 @@ pub(crate) fn unsafe_url(url: &str) -> Option<&'static str> {
     None
 }
 
+/// Whether the source `url`, one `unsafe_url` lets through, is a folder of
+/// this computer: no `https://`, `ssh://` or `user@host:path`.
+pub(crate) fn is_folder(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    let scp = url
+        .split_once(':')
+        .is_some_and(|(host, _)| host.contains('@') && !host.contains(['/', '\\']));
+    !(lower.starts_with("https://") || lower.starts_with("ssh://") || scp)
+}
+
 /// Whether `text` can be a commit id: hex digits only, so it is never
 /// read as an option.
 pub(crate) fn is_commit(text: &str) -> bool {
@@ -71,7 +81,11 @@ mod tests {
         ];
         for url in fetched {
             assert_eq!(unsafe_url(url), None, "{url}");
+            let folder = url == "../money" || url == "C:/work/money";
+            assert_eq!(is_folder(url), folder, "{url}");
         }
+        assert!(is_folder("file:///work/money"));
+        assert!(is_folder("money") && is_folder("host:money"));
         let refused = [
             "--upload-pack=touch x",
             "-u x",

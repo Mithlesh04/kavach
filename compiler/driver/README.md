@@ -22,6 +22,7 @@ It also reads `kavach.toml` (spec 10.4; every key in 10.11), found in the file's
 | `src/options.rs` | `Options`: what the compiler is told about a file, from `kavach.toml` |
 | `src/agent_config.rs` | Agents' and `ask` calls' settings as a run uses them: `agent_config`, `agents_folder`, `ask_model`, the default model (spec 8.4, 8.5) |
 | `src/project.rs` | Projects: every file of `src/`, parsed as one source; `orders.total` rewritten to the name it links to |
+| `src/dep_asked.rs` | Which entry named a dependency first: a package that several others name is used once |
 | `src/deps.rs` | Dependencies (spec 10.12): `[dependencies]` by path or git, and each dependency's files as modules of its package |
 | `src/git_fetch.rs` | A git dependency's commit, fetched into `kavach_modules/` (spec 10.12) |
 | `src/json_names.rs` | The fields' names in JSON, settled after parsing: `json camel` gives each field the camelCase one (spec 2.12, decision 0290) |

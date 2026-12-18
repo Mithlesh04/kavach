@@ -11,22 +11,15 @@
 //! workspace (spec 10.14). Only fetching (`resolve` with `fetch`) uses the
 //! network; compiling reads the lock and the folders.
 
+use crate::dep_asked::{Above, Asked, From};
 use crate::dep_sums;
-use crate::fetch_checks::{is_commit, is_device_name, unsafe_url};
+use crate::fetch_checks::{is_commit, is_device_name, is_folder, unsafe_url};
 use crate::git_fetch::{checkout, commit_of};
 use crate::lock_file::{Locked, lock_text, plain, read_lock};
 use crate::project::Source;
 use crate::toml_places::{dependency, place as toml_place};
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
-
-/// Where a dependency comes from.
-#[derive(Clone, Debug, PartialEq)]
-enum From {
-    Path(PathBuf),
-    /// The repository, the tag, branch or commit asked for, and the
-    /// package's folder in it (`dir`).
-    Git(String, Option<(String, String)>, Option<String>),
-}
 
 /// A dependency as `kavach.toml` declares it.
 struct Dep {
@@ -240,21 +233,42 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
     let home = &crate::workspace::home(top);
     let locked = read_lock(home);
     let mut found: Vec<Package> = Vec::new();
+    let mut asked: Vec<Asked> = Vec::new();
     // Each with the folder that names it, and what that one was granted
-    // (`None` for the project itself, which may use anything).
-    let mut queue: Vec<(PathBuf, Dep, Option<Vec<String>>)> = declared(top)?
+    // (`None` for the project itself, which may use anything). The
+    // project's own come first: its entry decides for a package that a
+    // dependency names too.
+    let mut queue: VecDeque<(PathBuf, Dep, Option<Above>)> = declared(top)?
         .into_iter()
         .map(|d| (top.to_path_buf(), d, None))
         .collect();
-    while let Some((from_root, dep, above)) = queue.pop() {
+    while let Some((from_root, dep, above)) = queue.pop_front() {
         let granted: Vec<String> = match &above {
             None => dep.can.clone(),
             Some(a) => dep
                 .can
                 .iter()
-                .flat_map(|c| crate::grants::meet(c, a))
+                .flat_map(|c| crate::grants::meet(c, &a.granted))
                 .collect(),
         };
+        let fetched = from_root.starts_with(home.join("kavach_modules"));
+        if let From::Git(url, ..) = &dep.from {
+            if fetched && is_folder(url) {
+                return Err(format!(
+                    "dependency `{}` of {} comes from a folder ({url}): a fetched package can't name one (spec 10.12)",
+                    dep.name,
+                    from_root.display()
+                ));
+            }
+            if let Some(first) = asked.iter().find(|a| a.name == dep.name) {
+                let by = above.as_ref().map_or("", |a| a.name.as_str());
+                first.again(&dep.from, by).map_err(|why| {
+                    let place = toml_place(top, "dependencies", &dep.name);
+                    format!("{why}{}", place.unwrap_or_default())
+                })?;
+                continue;
+            }
+        }
         let (root, git) = match &dep.from {
             From::Path(p) => (
                 plain(&std::fs::canonicalize(p).map_err(|_| {
@@ -298,9 +312,9 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             }
         };
         // A fetched package reads nothing outside its own folder.
-        if from_root.starts_with(home.join("kavach_modules")) && !root.starts_with(&from_root) {
+        if fetched && git.is_none() && !root.starts_with(&from_root) {
             return Err(format!(
-                "dependency `{}` of {} is a folder outside it ({}): a fetched package can't name one (spec 10.12)",
+                "dependency `{}` of {} is a folder outside it ({}): a fetched package can't name one. Name a package of the same repository with `git` and `dir` (spec 10.12)",
                 dep.name,
                 from_root.display(),
                 root.display()
@@ -353,11 +367,34 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 toml_place(&from_root, "dependencies", &dep.name).unwrap_or_default()
             ));
         }
+        // No `unsafe` code comes in through a fetched package that the
+        // project didn't allow it.
+        if let Some(a) = &above
+            && own_unsafe
+            && fetched
+            && !a.allow_unsafe
+        {
+            return Err(format!(
+                "dependency `{}` of `{}` uses `unsafe` code, which `{1}` isn't allowed: write `unsafe = true` in the entry of `{1}` to allow it (spec 10.12)",
+                dep.name, a.name
+            ));
+        }
+        let this = Above {
+            name: dep.name.clone(),
+            granted: granted.clone(),
+            allow_unsafe: dep.allow_unsafe
+                && (!fetched || above.as_ref().is_some_and(|a| a.allow_unsafe)),
+        };
         queue.extend(
             declared(&root)?
                 .into_iter()
-                .map(|d| (root.clone(), d, Some(granted.clone()))),
+                .map(|d| (root.clone(), d, Some(this.clone()))),
         );
+        asked.push(Asked {
+            name: dep.name.clone(),
+            from: dep.from,
+            by: above.map(|a| a.name),
+        });
         found.push(Package {
             name: dep.name,
             root,
