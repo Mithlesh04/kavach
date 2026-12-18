@@ -14,7 +14,7 @@ use std::collections::HashMap;
 impl Checker<'_> {
     /// ": its numbers are `width` and `height`", for messages, with the
     /// code of the message it ends.
-    fn numbers_named(&self, generics: &[DefId]) -> (Code, String) {
+    pub(crate) fn numbers_named(&self, generics: &[DefId]) -> (Code, String) {
         let names: Vec<String> = (generics.iter())
             .filter(|g| self.is_num_param(**g))
             .map(|g| format!("`{}`", self.def_name(*g)))
