@@ -18,6 +18,8 @@ type Rect {
 }
 ```
 
+**Only a method has `self`.** Reading `self` in a function that doesn't take it as its first parameter is a compile error: `` `area` has no `self` ``.
+
 **`self` can't change.** It is the caller's value, as a parameter is (3.1), so a method that assigns `self.count`, calls `self.items.push(x)` or another method that changes its value in place (2.2), or passes a part of `self` as `inout` (3.9) is a compile error. A method that makes a changed value returns it: with `with` (2.4), or from a copy in a `let`.
 
 ```kavach

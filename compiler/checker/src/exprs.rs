@@ -87,10 +87,7 @@ impl Checker<'_> {
                 t
             }
             ExprKind::Is(x, t) => self.is_check(x, t, e.span),
-            ExprKind::SelfValue => (self.ctx.as_ref())
-                .and_then(|c| c.self_ty.clone())
-                .or_else(|| self.invariant_self())
-                .unwrap_or(Ty::Error),
+            ExprKind::SelfValue => self.self_value(e.span),
             ExprKind::It => self.its.last().cloned().unwrap_or(Ty::Error),
             ExprKind::List(items) | ExprKind::ListOf(items) => self.list_literal(items, expected),
             ExprKind::ItemsFor { .. } => self.items_for(e, expected),

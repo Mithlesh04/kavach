@@ -4,7 +4,7 @@
 
 //! Declarations, function bodies, blocks and statements.
 
-use crate::checker::{Checker, Ctx, Shape};
+use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -85,27 +85,6 @@ impl Checker<'_> {
         });
     }
 
-    pub(crate) fn with_ctx(
-        &mut self,
-        name: &str,
-        ret: Ty,
-        errors: Option<Ty>,
-        self_ty: Option<Ty>,
-        f: impl FnOnce(&mut Self),
-    ) {
-        let outer = self.ctx.replace(Ctx {
-            name: name.to_string(),
-            result: ret.clone(),
-            ret,
-            ret_secret: false,
-            errors,
-            self_ty,
-        });
-        f(self);
-        self.check_deferred(None);
-        self.ctx = outer;
-    }
-
     fn type_decl(&mut self, t: &TypeDecl) {
         let Some(&def) = self.decl.get(&t.name.span.start) else {
             return;
@@ -166,6 +145,7 @@ impl Checker<'_> {
             }
         }
         let name = f.name.name.clone();
+        let self_ty = self_ty.filter(|_| sig.has_self);
         self.with_ctx(&name, sig.ret.clone(), sig.errors.clone(), self_ty, |c| {
             if let Some(ctx) = c.ctx.as_mut() {
                 ctx.ret_secret = f.ret_secret;

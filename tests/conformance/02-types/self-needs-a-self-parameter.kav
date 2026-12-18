@@ -1,0 +1,20 @@
+// Rule: `self` is read only in a method that takes it as its first parameter: a function of a type without it, or any other function, has none.
+// Spec: 2.5
+// expect compile error
+
+type Rect {
+    width: Int
+    height: Int
+
+    fn area() -> Int {
+        self.width * self.height             // error: `area` has no `self`
+    }
+}
+
+fn half(n: Int) -> Int {
+    self.width + n                           // error: `half` has no `self`
+}
+
+fn main() {
+    print(Rect(width: 2, height: 3).area(), half(2))
+}

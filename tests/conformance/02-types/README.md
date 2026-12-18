@@ -98,6 +98,7 @@ The tests are listed in nine files, by section:
 | 2.5 | [added-methods-keep-grouping-names.kav](added-methods-keep-grouping-names.kav) | A method added to a list can't take the name of a grouping or statistics method (14.2), as it can't take `len`. | compile error |
 | 2.5 | [methods.kav](methods.kav) | Methods take self; functions without self are called on the type. | runs |
 | 2.5 | [a-method-cannot-change-self.kav](a-method-cannot-change-self.kav) | `self` can't change: a method can't assign a part of it, call a method that changes a part of it in place, or pass a part of it as `inout`. | compile error |
+| 2.5 | [self-needs-a-self-parameter.kav](self-needs-a-self-parameter.kav) | `self` is read only in a method that takes it as its first parameter: a function of a type without it, or any other function, has none. | compile error |
 | 2.5 | [a-method-gives-back-a-changed-copy.kav](a-method-gives-back-a-changed-copy.kav) | A method that makes a changed value changes a copy of `self` in a `let` and returns it; the value it was called on stays as it was. | runs |
 | 2.5, 14.2 | [methods-may-share-collection-names.kav](methods-may-share-collection-names.kav) | A type's own `add`, `push` or `remove` is its method, not the built-in one of lists, maps and sets. | runs |
 | 2.6 | [variants-are-written-with-their-type.kav](variants-are-written-with-their-type.kav) | A variant is always written with its union's name; a bare name is a compile error. | compile error |

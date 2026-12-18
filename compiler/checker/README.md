@@ -92,6 +92,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/iface_bounds.rs` | Interface bounds (spec 2.9) at a call, where a generic type is made, and where it is written with its arguments: met by a type that implements the interface, or by a type parameter bounded by it; a type not known yet is checked once it is |
 | `src/type_args.rs` | Type arguments that must be known (spec 2.9): written in a signature (`Pair<Int>`, not `Pair`), and worked out or written at each call of a generic function |
 | `src/construct.rs` | Making records and variants: named arguments, type arguments, number bounds (spec 2.4) |
+| `src/context.rs` | What the code being checked is inside: its name, result and errors, and its `self`, refused in a function that takes none (spec 2.5) |
 | `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2), so never a part of `self` (2.5) or a value nothing keeps |
 | `src/numbers.rs` | Number bounds: `T: Number` and `T: Floating`, `T(x)`, literals of type `T`, and the check that each call and value gives a number type (spec 2.9) |
 | `src/written_whole.rs` | A whole number written alone taken as a float where one goes, and the check that the float holds it exactly (spec 2.1, decision 0268) |
