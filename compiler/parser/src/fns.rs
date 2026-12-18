@@ -14,6 +14,26 @@ use kavach_lexer::{Keyword, TokenKind};
 const CLAUSES: [&str; 6] = ["->", "!", "uses", "require", "ensure", "example"];
 
 impl Parser<'_> {
+    /// Whether `inout` is here as a word before a parameter's name
+    /// (spec 3.9), and not as the name itself.
+    fn at_inout(&self) -> bool {
+        let next = self.nth(1);
+        let name = *next == TokenKind::Ident || *next == TokenKind::Keyword(Keyword::Secret);
+        self.at_word("inout") && name
+    }
+
+    /// `token: secret String`: the words go before the name (spec 3.9).
+    fn word_after_colon(&mut self, name: &str) {
+        while self.at_kw(Keyword::Secret) || self.at_inout() {
+            let word = self.text().to_string();
+            self.error_here(
+                Code::Syntax,
+                format!("`{word}` goes before the name: `{word} {name}: …` (spec 3.9)"),
+            );
+            self.bump();
+        }
+    }
+
     pub(crate) fn fn_decl(&mut self, body_required: bool) -> FnDecl {
         self.bump();
         let name = self.method_ident("a function name");
@@ -104,13 +124,22 @@ impl Parser<'_> {
                 });
             } else {
                 // `inout` is a keyword only here, before a name (spec 3.9).
-                let is_inout = self.at_word("inout") && *self.nth(1) == TokenKind::Ident;
+                let mut is_inout = self.at_inout();
                 if is_inout {
                     self.bump();
                 }
                 let is_secret = self.eat_kw(Keyword::Secret);
+                if is_secret && self.at_inout() {
+                    self.error_here(
+                        Code::Syntax,
+                        "`inout` comes before `secret`: `inout secret name: Type` (spec 3.9)",
+                    );
+                    self.bump();
+                    is_inout = true;
+                }
                 let name = self.ident("a parameter name");
                 let ty = if self.eat(&TokenKind::Colon) {
+                    self.word_after_colon(&name.name);
                     Some(self.type_in(true))
                 } else {
                     self.error(

@@ -68,6 +68,9 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.7 | [secrets-go-only-to-secret-parameters.kav](secrets-go-only-to-secret-parameters.kav) | A secret can only be passed to a parameter or field marked `secret`. | compile error |
 | 8.7 | [secret-parameters-and-copies-are-secret.kav](secret-parameters-and-copies-are-secret.kav) | A `secret` parameter is a secret, and so is a variable set from one. | compile error |
 | 8.7 | [secrets-pass-to-secret-parameters.kav](secrets-pass-to-secret-parameters.kav) | A secret may go to a `secret` parameter; `reveal(…)` lets one through. | runs |
+| 8.7, 3.9 | [inout-secret-parameters-give-secrets-back.kav](inout-secret-parameters-give-secrets-back.kav) | A parameter may be `inout secret`: it can be given a secret inside the function, and what comes back to the caller is one. | runs |
+| 8.7, 3.9 | [inout-parameters-let-no-secret-out.kav](inout-parameters-let-no-secret-out.kav) | A secret can't go to the caller through an `inout` parameter that isn't `secret`, and what an `inout secret` one gives back is a secret. | compile error |
+| 8.7 | [implementations-agree-on-inout-secret-parameters.kav](implementations-agree-on-inout-secret-parameters.kav) | An interface's method and the one that implements it mark the same `inout` parameters `secret`: what comes back through the interface would be a secret unseen. | compile error |
 | 8.7 | [returning-a-secret-says-so.kav](returning-a-secret-says-so.kav) | A function that returns a secret says `-> secret T`; returning one without it is refused. | compile error |
 | 8.7 | [secret-results-stay-secret.kav](secret-results-stay-secret.kav) | The result of a `-> secret T` function is a secret where it is called. | compile error |
 | 8.7 | [secret-results-pass-where-secrets-may-go.kav](secret-results-pass-where-secrets-may-go.kav) | A secret result goes on to `secret` parameters, other `-> secret` functions and `reveal`. | runs |

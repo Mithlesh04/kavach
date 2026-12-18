@@ -258,6 +258,15 @@ impl Checker<'_> {
                     format!("`{name}` of {what} isn't `secret`, and in {theirs} it is: write `secret {name}` (spec 8.7)"),
                 );
             }
+            // What comes back through the interface isn't known as one.
+            if h.inout && h.secret && !w.secret {
+                let name = &h.name;
+                self.error(
+                    span,
+                    Code::Secret,
+                    format!("`{name}` of {what} is `inout secret`, and in {theirs} it isn't `secret`: they must match (spec 8.7)"),
+                );
+            }
             let mine = format!("`{}` of {what} is", h.name);
             pairs.push((
                 Code::Check,

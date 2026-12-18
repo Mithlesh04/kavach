@@ -32,7 +32,8 @@ pub(crate) struct Flow {
     pub(crate) own: Vec<Vec<DefId>>,
     /// Each function's parameters, but `self`.
     pub(crate) params: Vec<(DefId, DefId)>,
-    /// `inout` parameters: what they are given goes back to the caller.
+    /// `inout` parameters that aren't `secret`: what they are given goes
+    /// back to the caller.
     pub(crate) inout: HashSet<DefId>,
     /// The secrets the value of each dot lambda being checked holds,
     /// innermost last: those of the receiver it was given to.
@@ -127,11 +128,7 @@ impl Checker<'_> {
     fn flow_assign_one(&mut self, target: &Expr, value: &Expr) {
         let here = (target.span.start, target.span.end);
         match &target.kind {
-            ExprKind::Name(id) => {
-                if let Some(&def) = self.res.uses.get(&id.span.start) {
-                    self.flow_into(def, value);
-                }
-            }
+            ExprKind::Name(_) => self.flow_into_root(target, &[value]),
             // As when the record is made: only a `secret` field takes one.
             ExprKind::Field { name, .. } if !self.secret.contains(&here) => {
                 for hit in self.not_own(target, self.secrets_in(value)) {
@@ -207,7 +204,7 @@ impl Checker<'_> {
                 for x in values {
                     for hit in self.not_own(root, self.secrets_in(x)) {
                         let message = format!(
-                            "`{}` is secret, so it can't be stored here: only a variable of this function or a `secret` field holds one; use `reveal(…)` if you really mean to",
+                            "`{}` is secret, so it can't be stored here: only a variable of this function, a `secret` field or an `inout secret` parameter holds one; use `reveal(…)` if you really mean to",
                             hit.name
                         );
                         self.report_secret(hit, message);
@@ -215,6 +212,36 @@ impl Checker<'_> {
                 }
             }
         }
+    }
+
+    /// Place `e` is given to the `inout secret` parameter `param`: what
+    /// comes back may be a secret, so only a place for one may take it.
+    pub(crate) fn flow_back(&mut self, e: &Expr, param: &str) {
+        let mut root = e;
+        while let ExprKind::Index { base, .. } | ExprKind::Field { base, .. } = &root.kind {
+            if self.secret.contains(&(root.span.start, root.span.end)) {
+                return;
+            }
+            root = base;
+        }
+        let def = match &root.kind {
+            ExprKind::Name(id) => self.res.uses.get(&id.span.start).copied(),
+            _ => None,
+        };
+        let place = match (&e.kind, def) {
+            (ExprKind::Field { name, .. }, _) => format!("the field `{}`", name.name),
+            (_, Some(def)) if !self.secret_flow.inout.contains(&def) => {
+                self.secret_flow.gets.push((def, true, Vec::new()));
+                return;
+            }
+            (_, Some(def)) => format!("the `inout` parameter `{}`", self.def_name(def)),
+            _ => "this place".to_string(),
+        };
+        self.error(
+            e.span,
+            Code::Secret,
+            format!("`{param}` is `inout secret`, so what it gives back can't go into {place}, which isn't `secret`: mark it `secret` (spec 8.7)"),
+        );
     }
 
     /// `hits` without `self`, when `place` is a part of `self`: what

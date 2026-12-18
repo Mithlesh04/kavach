@@ -43,6 +43,9 @@ impl Checker<'_> {
                         false,
                     );
                     roots.push((i, def));
+                    if p.secret {
+                        self.flow_back(&a.value, &p.name);
+                    }
                 }
                 Err((_, why)) if why.is_empty() => {}
                 Err((code, why)) => self.error(

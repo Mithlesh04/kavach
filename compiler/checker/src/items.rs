@@ -136,7 +136,7 @@ impl Checker<'_> {
                 if p.is_secret {
                     self.secret_defs.insert(def);
                 }
-                if info.inout {
+                if info.inout && !p.is_secret {
                     self.secret_flow.inout.insert(def);
                 }
                 if let Some(of) = self.current_fn {

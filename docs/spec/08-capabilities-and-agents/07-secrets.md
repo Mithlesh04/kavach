@@ -26,7 +26,19 @@ print(reveal(customer.card.len()))           // allowed, and visible in review
 A few cases follow from these rules (for a maintainer's review):
 
 - **Calls.** A call gives a secret only when its result is `-> secret` (below), or when it is a method of a secret: a secret argument is refused unless its parameter is `secret`, so it can't come back another way. The parameters of built-in methods aren't, so `name.contains(card)` and `cards.push(card)` are refused too.
-- **Parts.** Storing a secret in a part of a variable makes the variable secret: after `xs[0] = card`, `xs` is. A field that isn't `secret` can't take one, later as when the record is made. A copy made with `with` (2.4) follows the same rule as the record made with its type's name: `s with { key: key }` puts the secret in the `secret` field `key`, and the copy isn't secret, as `Server(cert: c, key: key)` isn't; `s with { cert: key }` is refused. Nor can a part of `self` or of an `inout` parameter (3.9): the caller would get the secret unseen.
+- **Parts.** Storing a secret in a part of a variable makes the variable secret: after `xs[0] = card`, `xs` is. A field that isn't `secret` can't take one, later as when the record is made. A copy made with `with` (2.4) follows the same rule as the record made with its type's name: `s with { key: key }` puts the secret in the `secret` field `key`, and the copy isn't secret, as `Server(cert: c, key: key)` isn't; `s with { cert: key }` is refused. Nor can a part of `self`, or an `inout` parameter (3.9) or a part of one: the caller would get the secret unseen.
+- **`inout secret`.** A parameter marked with both (3.9) may be given a secret inside the function, so what comes back is one: after `renew(token)`, the variable `token` is secret. A field given to it must be `secret`. An interface's method and the one that implements it mark the same `inout` parameters `secret`.
+
+  ```kavach
+  fn renew(inout secret token: String) {
+      token = token + "-2"
+  }
+
+  let key = "abc"
+  renew(key)
+  print(key)                                 // compile error: `key` is secret
+  ```
+
 - **Lambdas.** A lambda given to a method of a secret takes secrets as its parameters, and may return what they hold: in `cards.map(c => c.upper())` the result is secret anyway. A dot lambda (3.3) is a lambda too: in `cards.map(.upper())` the value it takes is a secret, so `` cards.map(.len() + `{.upper()}`.len()) `` is refused, and `customers.map(.card)` is refused as `customers.map(c => c.card)` is.
 - **Conditions.** The condition of an `if`, or the value a `match` looks at, doesn't make the result secret: `if card == "" { "none" } else { "some" }` is not.
 
