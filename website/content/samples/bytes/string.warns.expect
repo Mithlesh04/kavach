@@ -1,0 +1,4 @@
+warning: this is the printed form of the `Bytes`, such as `Bytes(6869)`, not their text: write `b.text()` for the text, or `` `{b}` `` for the printed form (spec 2.13)
+Bytes(6869)
+hi
+Bytes(6869)

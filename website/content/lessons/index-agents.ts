@@ -20,6 +20,7 @@ import {
   auditDoc, dryRunDoc, enforceDoc, modesDoc, observeDoc, suggestDoc,
 } from "./agents-trust";
 import { revealDoc, secretErrorsDoc, secretFieldsDoc, secretKeysDoc, secretParamsDoc, secretResultsDoc, secretsDoc } from "./agents-secrets";
+import { secretTypesDoc } from "./agents-secrets-types";
 import { pluginsDoc } from "./agents-plugins";
 import { useCasesDoc } from "./agents-uses";
 
@@ -67,6 +68,7 @@ export const agentLessons: Record<string, LessonDoc> = {
   "agents/durable-agents/limits-across-restarts": stateDoc,
   "agents/secrets": secretsDoc,
   "agents/secrets/secret-fields": secretFieldsDoc,
+  "agents/secrets/secret-of-any-type": secretTypesDoc,
   "agents/secrets/secret-parameters": secretParamsDoc,
   "agents/secrets/secret-results": secretResultsDoc,
   "agents/secrets/reveal": revealDoc,

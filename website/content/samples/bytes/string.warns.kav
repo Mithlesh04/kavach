@@ -1,0 +1,6 @@
+fn main() {
+    const b = "hi".bytes()
+    print(String(b))
+    print(b.text() ?? "not text")
+    print(`{b}`)
+}

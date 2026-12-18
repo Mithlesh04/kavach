@@ -19,6 +19,18 @@ export const inoutDoc: LessonDoc = {
         new value goes back into <C>count</C>. The variable must be a <C>let</C>:
       </P>
       <Ex name="functions/inout-const.fails" />
+      <P><C>inout</C> goes before the name, not before the type:</P>
+      <Ex name="functions/inout-type.fails" />
+      <H2>With secret</H2>
+      <P>
+        A parameter can be <C>secret</C> too. Then <C>inout</C> comes first, and what the caller gets back is a
+        secret:
+      </P>
+      <Ex name="functions/inout-secret" />
+      <P>
+        <Link href="/docs/agents/secrets/secret-parameters/#secret-inout-and-both">secret, inout, and both</Link>{" "}
+        shows what each one allows, and the errors.
+      </P>
       <H2>The variable must hold what comes back</H2>
       <P>
         The function may put any value of the parameter&apos;s type in it. So a variable of a narrower type is

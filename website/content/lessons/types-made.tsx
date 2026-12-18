@@ -70,6 +70,10 @@ export const madeTypesDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The other way is refused too: a value whose <C>password</C> is plain doesn&apos;t fit <C>User only password</C>. A literal written there does, as <C>l</C> in the first example.</li>
         <li><C>x with changes</C> can&apos;t put a secret field of the changes in a field of <C>x</C> that isn&apos;t secret.</li>
+        <li>
+          A field of any type can be <C>secret</C>, a number, a list or a function too:{" "}
+          <Link href="/docs/agents/secrets/secret-of-any-type/">Secret of Any Type</Link>.
+        </li>
         <li>Messages show the mark, as <C>(secret password: String)</C>. You can&apos;t write it in a type yourself.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

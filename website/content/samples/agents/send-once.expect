@@ -1,0 +1,6 @@
+$ kavach run src/main.kav crash
+[pay] refund 7
+Desk stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
+$ kavach run src/main.kav
+[email] receipt-7
+started

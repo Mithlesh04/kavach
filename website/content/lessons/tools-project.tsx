@@ -308,6 +308,12 @@ export const workspacesDoc: LessonDoc = {
   ),
 };
 
+/** A project that decides the version of a package its own package uses (spec 10.12). */
+const OWN_DEPS = `[dependencies]
+shop = { git = "https://github.com/example/shop", tag = "v1" }      # uses money at v1
+money = { git = "https://github.com/example/money", tag = "v2" }    # your entry decides: v2
+`;
+
 export const packagesDoc: LessonDoc = {
   lead: "A package is a library another project uses: name it in [dependencies], from a folder or a git repository, and use it like any module.",
   simple: <>A package is like a toolbox a friend built: you say where it is, once, in your project&apos;s settings, and from then on you use its tools as if they were your own — without copying them into your box.</>,
@@ -334,6 +340,23 @@ export const packagesDoc: LessonDoc = {
         </li>
         <li>Warnings in a dependency are its authors&apos; to fix, so they are not shown. Errors are.</li>
       </ul>
+      <H2>A package&apos;s own packages</H2>
+      <P>
+        A package you use may use packages itself, from a folder or from git. They are fetched for you, into the same{" "}
+        <C>kavach_modules/</C> and <C>kavach.lock</C>, and you don&apos;t have to name them. When your project names
+        the same repository with another <C>tag</C>, <C>branch</C> or <C>rev</C>, your entry decides. Here{" "}
+        <C>shop</C> asks for <C>money</C> at <C>v1</C>, and gets <C>v2</C>:
+      </P>
+      <CodeBlock code={OWN_DEPS} file="kavach.toml" lang="toml" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>When only packages name it, and they ask for different versions, building stops and says so. Name the one to use in your own <C>[dependencies]</C>.</li>
+        <li>Two different packages with one name are an error: rename one in its <C>[dependencies]</C>.</li>
+        <li>A package can allow <C>unsafe</C> for one of its own only when your entry allows it <C>unsafe</C> too, so no such code comes in unseen.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/10-modules-and-packages/12-dependencies.md" label="spec 10.12 · dependencies of dependencies" />
+        <SrcRef file="tools/cli/tests/packages_of_packages.rs" label="tested" />
+      </div>
       <Note>
         There is no package registry yet, so a version number such as <C>{"stripe = \"1.2\""}</C> is an error that
         says so. The registry, with versions and signing, is an open question in the spec.
@@ -366,7 +389,7 @@ ${specBlockWith(DEPS, "10.12", "no longer matches its sum")}`} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A git source must be <C>https://</C>, <C>ssh://</C>, <C>user@host:path</C> or a folder. <C>http://</C>, <C>git://</C> and other transports are refused: they are unencrypted or run commands.</li>
         <li>A URL holding a password or token is refused, because <C>kavach.toml</C> and <C>kavach.lock</C> are committed. git finds the credentials for a private repository itself, from a credential helper or an SSH key.</li>
-        <li>A fetched package can&apos;t name a <C>path</C> outside its own folder, and a name Windows keeps for a device (<C>con</C>, <C>nul</C>, <C>com1</C>…) is refused, so every project builds on every system.</li>
+        <li>A fetched package can&apos;t name a <C>path</C> outside its own folder, nor a folder as its <C>git</C> source, and a name Windows keeps for a device (<C>con</C>, <C>nul</C>, <C>com1</C>…) is refused, so every project builds on every system.</li>
       </ul>
       <H2>Each package gets only the capabilities you grant</H2>
       <P>

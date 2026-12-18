@@ -1,0 +1,8 @@
+fn bump(count: inout Int) {
+    count += 1
+}
+
+fn main() {
+    let n = 1
+    bump(n)
+}

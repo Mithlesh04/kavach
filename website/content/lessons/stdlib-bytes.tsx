@@ -169,6 +169,12 @@ export const bytesDoc: LessonDoc = {
         <li><C>b[start:end].text()</C> does the same, also copying the text once.</li>
       </ul>
       <SrcRef file="tests/conformance/02-types/bytes-text-of-a-range.kav" label="text of a range, tested" />
+      <P>
+        <C>String(b)</C> isn&apos;t the text: it is the printed form, with the bytes in hexadecimal. That is rarely
+        what was meant, so it gets a warning:
+      </P>
+      <Ex name="bytes/string.warns" />
+      <SrcRef file="tests/conformance/02-types/the-printed-form-of-bytes-warns.kav" label="the warning, tested" />
       <H2>A fixed length</H2>
       <P>
         <C>Bytes&lt;len: 32&gt;</C> is exactly 32 bytes: a hash, a key, a field of a file format.{" "}

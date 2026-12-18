@@ -69,6 +69,10 @@ export const orderDoc: LessonDoc = {
       </P>
       <Ex name="functions/order-places" />
       <P>
+        The place itself is read last. So when a key is out of range, the value and the arguments have run before
+        the program stops.
+      </P>
+      <P>
         An <Link href="/docs/functions/inout-parameters/">inout</Link> argument is a place like any other. Its keys
         are worked out once, with the call&apos;s other arguments, in the order written. After the call, its new value
         goes back to the place those keys named, and they are not worked out again:

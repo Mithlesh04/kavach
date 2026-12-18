@@ -1,0 +1,1 @@
+error: `inout` goes before the name: `inout count: …` (spec 3.9)

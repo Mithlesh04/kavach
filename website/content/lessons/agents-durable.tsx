@@ -6,10 +6,12 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { H2, Note, P, Syntax } from "./parts";
+import { Table } from "./spec-table";
 
 const durable = loadProject("agents/durable", ["src/main.kav"]);
 const state = loadProject("agents/state", ["src/main.kav"]);
 const keyed = loadProject("agents/call-key", ["src/main.kav"]);
+const sendOnce = loadProject("agents/send-once", ["src/main.kav"]);
 const setAside = loadProject("agents/set-aside", ["src/main.kav"]);
 const changed = loadProject("agents/journal-changed", ["src/main.kav"]);
 
@@ -167,14 +169,48 @@ export const durableDoc: LessonDoc = {
           twice. Make random values and read files before the first task.
         </li>
         <li>If the event does something else after the stop, the answers nobody asked for are reported, for a person to check.</li>
-        <li>
-          One case to avoid for now: a handler that sends an event to <em>another</em> agent can send it again after a stop.
-          Make the payment in the first agent, or send the event inside a capability&apos;s code.
-        </li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" label="spec 8.5 · calls in tasks" />
         <SrcRef file="docs/decisions/0312-an-events-calls-have-numbers.md" label="decision 0312 · why" />
+      </div>
+      <H2>An event sent to another agent</H2>
+      <P>
+        A handler can send an event to another agent. The send has a number, as a call has, and the other
+        agent&apos;s journal keeps it with the event. So after a restart the same send finds its event, and the work
+        isn&apos;t done a second time. Here a desk asks a clerk to pay a refund, and the program stops before the desk
+        sends its email:
+      </P>
+      <CodeBlock code={sendOnce.files[0].code} file="src/main.kav" />
+      <Terminal session={sendOnce.output ?? ""} />
+      <P>
+        The second run sends again, finds the clerk&apos;s event and gets the same receipt. There is no second{" "}
+        <C>[pay]</C> line. What happens depends on how far the other agent came:
+      </P>
+      <Table
+        header={["The other agent's event", "After the restart"]}
+        rows={[
+          ["had ended", "the send gives the same value, or the same error"],
+          ["was under way", "it goes on from where it stopped, and the send waits for it"],
+          ["was set aside, or its journal was deleted", "the sender's event stops with a message, for a person to check"],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>
+          <strong>Both agents need a journal,</strong> the default in a project. An agent with{" "}
+          <C>journal: false</C> can&apos;t find its event: a send the stop cut off is made again, and one that had ended
+          stops the sender&apos;s event.
+        </li>
+        <li>
+          <strong>Between two programs</strong> there is no such send, only a call such as an HTTP request. It runs at
+          least once, so pass <C>agents.call_key()</C> with it, and let the other program drop a key it has seen.
+        </li>
+        <li>New in version 1.0.2. An event that version 1.0.1 left unfinished, and that sends an event, stops with a message.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" label="spec 8.5 · events sent to another agent" />
+        <SrcRef file="docs/decisions/0314-an-agents-send-finds-its-event-again.md" label="decision 0314 · why" />
+        <SrcRef file="tools/cli/tests/durable_sends.rs" label="stopped at each point, tested" />
         <SrcRef file="docs/vision/version-1.md" label="the limits of version 1.0" />
       </div>
       <H2>One program per agent</H2>

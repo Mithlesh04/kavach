@@ -1,0 +1,56 @@
+use std.cli
+
+type PaymentError = Declined | Denied(reason: String)
+type EmailError = NotSent | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> String ! PaymentError
+}
+
+capability Email {
+    fn send(text: String) ! EmailError
+}
+
+type Bank: Payments {
+    fn refund(self, order_id: Int) -> String ! PaymentError uses Console {
+        print(`[pay] refund {order_id}`)
+        `receipt-{order_id}`
+    }
+}
+
+type Mail: Email {
+    crash: Bool
+
+    fn send(self, text: String) ! EmailError uses Console, Env {
+        if self.crash {
+            cli.exit(3)
+        }
+        print(`[email] {text}`)
+    }
+}
+
+agent Clerk {
+    can Payments.refund
+
+    on refund(order_id: Int) -> String ! Error {
+        try Payments.refund(order_id)
+    }
+}
+
+agent Desk {
+    can Email.send, Payments.refund
+
+    on close(order_id: Int) ! Error {
+        const receipt = try Clerk.start(Payments: Bank()).refund(order_id)
+        try Email.send(receipt)
+    }
+}
+
+fn main() ! Error {
+    const crash = cli.args().contains("crash")
+    const desk = Desk.start(Payments: Bank(), Email: Mail(crash: crash))
+    if crash {
+        try desk.close(7)
+    }
+    print("started")
+}

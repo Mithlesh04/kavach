@@ -5,6 +5,7 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { Ex, Files, H2, Note, P } from "./parts";
+import { Table } from "./spec-table";
 
 const audited = loadProject("agents/audit-cmd", ["src/main.kav"]);
 
@@ -38,6 +39,10 @@ export const secretsDoc: LessonDoc = {
         <Link href="/docs/agents/secrets/keys-in-the-program/">Keys in the program</Link>.
       </P>
       <P>
+        It isn&apos;t only for text. A number, a list, a dict, a record of your own or a function can be secret too:
+        see <Link href="/docs/agents/secrets/secret-of-any-type/">Secret of Any Type</Link>.
+      </P>
+      <P>
         The error of a conversion and the message of a panic are covered too: see{" "}
         <Link href="/docs/agents/secrets/errors-and-panics/">Errors and panics</Link>.
       </P>
@@ -62,6 +67,10 @@ export const secretFieldsDoc: LessonDoc = {
     <>
       <Ex name="agents/sub-log" />
       <P>The rest of the record is logged as usual, so the entry is still useful. Only the card is hidden.</P>
+      <P>
+        The card is a <C>String</C> here, but a field of any type can be <C>secret</C>:{" "}
+        <Link href="/docs/agents/secrets/secret-of-any-type/">a table of them all</Link>.
+      </P>
       <P>JSON hides it the same way:</P>
       <Ex name="json/sub-secret" />
       <H2>In a union&apos;s variant</H2>
@@ -107,6 +116,46 @@ export const secretParamsDoc: LessonDoc = {
         secret: here <C>c</C> is, and an ordinary parameter can&apos;t take it:
       </P>
       <Ex name="agents/secret-remember.fails" />
+      <H2>secret, inout, and both</H2>
+      <P>
+        Two words can stand before a parameter&apos;s name. <C>secret</C> keeps the value in, and{" "}
+        <Link href="/docs/functions/inout-parameters/"><C>inout</C></Link> gives the parameter&apos;s last value back
+        to the caller&apos;s variable. A function that puts a new secret in that variable needs both:
+      </P>
+      <Ex name="functions/inout-secret" />
+      <Table
+        header={["Parameter", "The function may", "After the call, the caller's variable"]}
+        rows={[
+          ["`secret token: String`", "use the value, but not print it or pass it to a plain parameter", "is as it was"],
+          ["`inout count: Int`", "change the value", "holds the new value"],
+          ["`inout secret token: String`", "change the value, and put a secret in it", "holds the new value, and is a secret"],
+        ]}
+      />
+      <P>
+        The call is written the same way each time, with no extra word: <C>renew(key)</C>. Afterwards <C>key</C> is
+        a secret, even when it was ordinary text before:
+      </P>
+      <Ex name="functions/inout-secret-print.fails" />
+      <P>With <C>inout</C> alone, a secret can&apos;t get out to the caller, who would not know that it is one:</P>
+      <Ex name="functions/inout-secret-leak.fails" />
+      <P>
+        The words have one order, <C>inout</C> first, and both go before the name. The error for another order, or
+        for a word after the colon, shows the right form:
+      </P>
+      <Ex name="functions/inout-secret-order.fails" />
+      <Ex name="functions/inout-secret-type.fails" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A field given to an <C>inout secret</C> parameter must be <C>secret</C>: <C>renew(login.key)</C>, not <C>renew(login.name)</C>.</li>
+        <li>Given one item of a list, as in <C>renew(names[0])</C>, the whole list is a secret afterwards.</li>
+        <li>An interface&apos;s method and the one that implements it mark the same <C>inout</C> parameters <C>secret</C>.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/07-secrets.md" label="spec 8.7 · inout secret" />
+        <SrcRef file="docs/spec/03-functions.md" label="spec 3.9 · the order of the words" />
+        <SrcRef file="tests/conformance/08-capabilities/inout-secret-parameters-give-secrets-back.kav" label="both, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/inout-parameters-let-no-secret-out.kav" label="no way out, tested" />
+        <SrcRef file="tests/conformance/08-capabilities/implementations-agree-on-inout-secret-parameters.kav" label="interfaces, tested" />
+      </div>
       <H2>Anything made from a secret</H2>
       <P>
         A value made from a secret is a secret too, whatever it computes. A method&apos;s result is, even the
