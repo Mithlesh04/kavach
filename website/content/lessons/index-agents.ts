@@ -20,6 +20,7 @@ import {
   auditDoc, dryRunDoc, enforceDoc, modesDoc, observeDoc, suggestDoc,
 } from "./agents-trust";
 import { revealDoc, secretErrorsDoc, secretFieldsDoc, secretKeysDoc, secretParamsDoc, secretResultsDoc, secretsDoc } from "./agents-secrets";
+import { secretTasksDoc } from "./agents-secrets-tasks";
 import { secretTypesDoc } from "./agents-secrets-types";
 import { pluginsDoc } from "./agents-plugins";
 import { useCasesDoc } from "./agents-uses";
@@ -71,6 +72,7 @@ export const agentLessons: Record<string, LessonDoc> = {
   "agents/secrets/secret-of-any-type": secretTypesDoc,
   "agents/secrets/secret-parameters": secretParamsDoc,
   "agents/secrets/secret-results": secretResultsDoc,
+  "agents/secrets/secrets-and-tasks": secretTasksDoc,
   "agents/secrets/reveal": revealDoc,
   "agents/secrets/keys-in-the-program": secretKeysDoc,
   "agents/secrets/errors-and-panics": secretErrorsDoc,

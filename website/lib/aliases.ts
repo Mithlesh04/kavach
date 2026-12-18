@@ -137,6 +137,7 @@ export const aliases: Record<string, string> = {
   "agents/plugins": "plugin mod mods modding scripting sandbox lua untrusted code load at runtime extension addon hot reload user scripts wasm",
   "agents/secrets": "secret password token api key pii redact leak data loss prevention sensitive credentials",
   "agents/secrets/secret-of-any-type": "secret int secret number secret list secret dict secret json secret function secret bool secret bytes secret tuple secret optional hide any type",
+  "agents/secrets/secrets-and-tasks": "secret spawn secret thread secret core secret process secret channel secret shared secret parallel_map secret wait",
   "agents/secrets/keys-in-the-program": "hardcoded key hard-coded password hardcoded secret api key in source code credential leak git secret scanning token in code",
   "agents/secrets/errors-and-panics": "secret in error message secret in stack trace leak exception message redact panic hide value",
   "agents/your-own-capabilities/methods-with-their-own-code": "default implementation body method start without argument built in code capability",

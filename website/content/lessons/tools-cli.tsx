@@ -124,7 +124,7 @@ export const commandDoc: LessonDoc = {
       </P>
       <Explainer id="compiler" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/driver/src/lib.rs" line={188} symbol="compile" />
+        <SrcRef file="compiler/driver/src/lib.rs" line={225} symbol="compile" />
         <SrcRef file="compiler/pipeline/src/native.rs" line={34} symbol="build" label="LLVM, else Cranelift" />
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={297} symbol="attach" />
         <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />

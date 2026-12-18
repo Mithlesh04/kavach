@@ -201,7 +201,7 @@ export const dryRunDoc: LessonDoc = {
         <li>Only <C>kavach run</C> has it: <C>--native</C> can&apos;t be given with it, and a built program has none.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" line={90} symbol="Built-in capabilities in a dry run" label="spec 8.5 · dry runs" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/05-agent-modes.md" line={123} symbol="Built-in capabilities in a dry run" label="spec 8.5 · dry runs" />
         <SrcRef file="docs/decisions/0276-a-dry-run-touches-nothing.md" label="decision 0276" />
         <SrcRef file="tools/cli/tests/dry_run.rs" label="tested" />
       </div>

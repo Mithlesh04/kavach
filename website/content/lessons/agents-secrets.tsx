@@ -40,7 +40,8 @@ export const secretsDoc: LessonDoc = {
       </P>
       <P>
         It isn&apos;t only for text. A number, a list, a dict, a record of your own or a function can be secret too:
-        see <Link href="/docs/agents/secrets/secret-of-any-type/">Secret of Any Type</Link>.
+        see <Link href="/docs/agents/secrets/secret-of-any-type/">Secret of Any Type</Link>. And it stays secret in another task, thread or process: see{" "}
+        <Link href="/docs/agents/secrets/secrets-and-tasks/">Secrets and Tasks</Link>.
       </P>
       <P>
         The error of a conversion and the message of a panic are covered too: see{" "}

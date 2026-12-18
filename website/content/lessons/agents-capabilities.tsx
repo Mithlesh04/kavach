@@ -268,7 +268,7 @@ export const fsNarrowDoc: LessonDoc = {
       <Ex name="agents/cap-folder-value.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={82} label="spec 8.1 · narrower file access" />
-        <SrcRef file="compiler/parser/src/fns.rs" line={280} symbol="fn uses_clause" label="where the folder is read" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={309} symbol="fn uses_clause" label="where the folder is read" />
         <SrcRef file="tests/conformance/08-capabilities/file-folders-are-written-in-the-code.kav" label="written in the code, tested" />
       </div>
     </>
@@ -306,7 +306,7 @@ export const netNarrowDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={113} label="spec 8.1 · narrower network access" />
         <SrcRef file="stdlib/net/net.kav" line={13} symbol="pub type NetError" label="std.net: NetError.Denied" />
-        <SrcRef file="compiler/parser/src/fns.rs" line={360} symbol="fn net_scope" label="where host and port are read" />
+        <SrcRef file="compiler/parser/src/fns.rs" line={389} symbol="fn net_scope" label="where host and port are read" />
         <SrcRef file="runtime/core/src/fs_scope.rs" line={232} symbol="pub fn may_reach" label="the check" />
         <SrcRef file="runtime/native/src/rt_scopes.rs" line={88} symbol="fn may_reach" label="in native code" />
       </div>

@@ -355,7 +355,7 @@ export const moduleConstDoc: LessonDoc = {
       </P>
       <Ex name="variables/module-const-order.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/module_consts.rs" line={119} symbol="isn't defined yet" label="the check" />
+        <SrcRef file="compiler/checker/src/module_consts.rs" line={156} symbol="isn't defined yet" label="the check" />
         <SrcRef file="tests/conformance/01-basics/a-module-constant-reads-only-constants-above-it.kav" label="tested" />
       </div>
       <H2>A const that uses a capability</H2>
