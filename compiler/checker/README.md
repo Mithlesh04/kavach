@@ -56,6 +56,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/is_checks.rs` | `s: String` arms and `x is T` (spec 2.6, 2.15), and the narrowing `is` gives an `if` and `and` |
 | `src/type_of.rs` | `reflect.type_of(x)` (spec 14.32): a type's kind and name, or the types a value may hold; a `Type` compared with a type's name |
 | `src/sizes.rs` | Numbers in types (spec 2.9): number parameters, number arguments, `[T]<max: n>` and the other built-in types with numbers |
+| `src/explicit_generics.rs` | The generic arguments written in a call: types in order, numbers by name (spec 2.9) |
 | `src/size_checks.rs` | What is checked about numbers in types: literals that don't fit, values given for other numbers, indexes past a `len`, changing a fixed-length list |
 | `src/size_calls.rs` | `try List<Int, max: 2>(xs)` and the other conversions, `Ring<T, max: n>(…)`, and the numbers code generation needs (`Settled`) |
 | `src/int_numbers.rs` | Whole numbers with numbers in their types (spec 2.1, 2.9, decision 0137): `Int<bits: 24>`, `UInt<bits: 12>`, `Int<range: 1..=65535>` |

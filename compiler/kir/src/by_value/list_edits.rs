@@ -6,8 +6,8 @@
 //! (`lists.rs`): its items move within its own room. What `remove_many`
 //! gives back has a room as large as the list's, as it can't hold more.
 
-use super::list_checks::full_check;
-use super::lists::{cmp, if_then, int, op, panic, text};
+use super::list_checks::{full_check, panic};
+use super::lists::{cmp, if_then, int, op, text};
 use super::{Rewriter, local};
 use crate::{BinOp, Block, Expr, ExprKind as K, FastOp, Local, RtOp, Stmt, Type};
 

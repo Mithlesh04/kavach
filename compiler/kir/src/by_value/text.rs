@@ -12,7 +12,8 @@
 //! (`RtOp::BoardCapture`), so no text is made. `s += part` writes on
 //! after what is there.
 
-use super::lists::{cmp, if_then, int, panic, rt, text};
+use super::list_checks::panic;
+use super::lists::{cmp, if_then, int, rt, text};
 use super::{Rewriter, local};
 use crate::{BinOp, Expr, ExprKind as K, Function, Local, PrintPart, RtOp, Shape, Stmt, Type};
 

@@ -8,9 +8,9 @@
 
 use crate::lower::{Lowered, Lowerer, Owner};
 use crate::types::prim_type;
-use kavach_ast::{self as ast, TypeKind};
+use kavach_ast::{self as ast, ItemKind, TypeKind};
 use kavach_checker::Ty;
-use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
+use kavach_kir::ir::{self, ExprKind as K, FuncId, Shape, Type};
 use kavach_resolver::DefKind;
 use std::collections::HashMap;
 
@@ -186,5 +186,42 @@ impl<'a> Lowerer<'a> {
             line,
         };
         self.write_back(fid, call, args, 1, ty)
+    }
+}
+
+impl<'a> Lowerer<'a> {
+    /// Records `owner`'s methods among the functions to lower.
+    pub(crate) fn add_methods(&mut self, methods: &'a [ast::Item], owner: Owner) {
+        for m in methods {
+            if let ItemKind::Fn(f) = &m.kind {
+                // A generic type's methods, and methods with type parameters
+                // of their own, are made per set of type arguments, when
+                // called (`lower_generic.rs`).
+                if let Owner::Adt(def) = &owner
+                    && (!self.type_generics(*def).is_empty() || !f.generics.is_empty())
+                {
+                    self.generic_methods.insert((*def, f.name.name.clone()), f);
+                    continue;
+                }
+                self.method_ids.insert(
+                    (owner.clone(), f.name.name.clone()),
+                    self.fns.len() as FuncId,
+                );
+                self.fns.push((Some(f), Some(owner.clone())));
+            }
+        }
+    }
+
+    /// The function declared at the top level of the program's own files
+    /// as `name`.
+    pub(crate) fn top_level_fn(&self, name: &str) -> Option<FuncId> {
+        let res = &self.c.resolution;
+        self.fn_ids
+            .iter()
+            .find(|(d, _)| {
+                let def = &res.defs[**d];
+                def.name == name && def.span.is_some_and(|s| self.c.is_own(s.start))
+            })
+            .map(|(_, f)| *f)
     }
 }
