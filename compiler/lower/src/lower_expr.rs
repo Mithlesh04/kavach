@@ -19,6 +19,10 @@ impl<'a> Lowerer<'a> {
     /// stops the build at its line instead of becoming `()` unnoticed.
     pub(crate) fn ty_of(&mut self, e: &ast::Expr) -> Lowered<Type> {
         match self.c.expr_types.get(&e.type_key()).cloned() {
+            // `f(1)` with `f = (n: Int) => panic("…")`: it gives nothing.
+            Some(kavach_checker::Ty::Error) if matches!(e.kind, ExprKind::Call { .. }) => {
+                Ok(Type::Unit)
+            }
             Some(ty) => self.kir_type(&ty, e.span),
             None => Err(self.unsupported(NO_TYPE, e.span)),
         }

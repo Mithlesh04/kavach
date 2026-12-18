@@ -1,0 +1,15 @@
+// Rule: A lambda whose body always panics is a function like any other, kept in a name or written in another lambda.
+// Spec: 3.3, 5.6
+// expect output: 1
+// expect panic: no item 2
+
+fn main() {
+    let refuse = (n: Int) => panic(`no item {n}`)
+    [1, 2].for_each(a => {
+        if a == 2 {
+            refuse(a)
+        }
+        print(a)
+        [a].filter(b => b > 1).for_each(b => panic("not here"))
+    })
+}

@@ -263,7 +263,11 @@ impl Lowerer<'_> {
                     Ty::Result(_, e) => Some(self.kir_type(e, span)?),
                     _ => None,
                 };
-                let ret = self.kir_type(ret, span)?;
+                // `x => panic("…")` gives nothing, so nothing tells its type.
+                let ret = match &**ret {
+                    Ty::Var(_) | Ty::Error => Type::Unit,
+                    t => self.kir_type(t, span)?,
+                };
                 self.shapes.intern(Shape::Func(params, ret, err))
             }
             // `String | Int` (spec 2.6).

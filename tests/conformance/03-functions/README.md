@@ -55,6 +55,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.4 | [a-function-that-can-fail-needs-a-type-that-says-so.kav](a-function-that-can-fail-needs-a-type-that-says-so.kav) | A function that can fail doesn't fit a function type without `!`. | compile error |
 | 3.3 | [a-lambdas-try-is-its-own.kav](a-lambdas-try-is-its-own.kav) | A `try` inside a lambda ends the lambda's call with the error, so the lambda can fail, stored or passed on. | runs |
 | 3.3 | [a-lambdas-return-is-its-own.kav](a-lambdas-return-is-its-own.kav) | A `return` inside a lambda ends that call of the lambda with its value; the function around it goes on. | runs |
+| 3.3, 5.6 | [a-lambda-may-only-panic.kav](a-lambda-may-only-panic.kav) | A lambda whose body always panics is a function like any other, kept in a name or written in another lambda. | panic |
 | 3.3 | [a-lambdas-return-matches-its-value.kav](a-lambdas-return-matches-its-value.kav) | A lambda's `return` must give the same type as the lambda's last value. | compile error |
 | 1.4, 3.3 | [lambda-cannot-change-a-captured-const.kav](lambda-cannot-change-a-captured-const.kav) | Inside a lambda, a captured `const` still never changes: a changing method on it is a compile error, not a warning about a copy. | compile error |
 | 1.4, 3.3 | [lambda-parameter-hides-an-outside-name.kav](lambda-parameter-hides-an-outside-name.kav) | A lambda's parameter, or a name declared in its body, may reuse an outside name: inside the lambda it hides the outside one, which stays as it was. | runs |
