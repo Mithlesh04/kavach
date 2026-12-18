@@ -26,17 +26,14 @@ struct Replay {
     event: i64,
     handler: String,
     args: Vec<Tree>,
+    /// Whether another durable agent sent it.
+    sent: bool,
 }
 
 /// Replayed events: the ones being started, then those left waiting.
 static REPLAYS: Mutex<Vec<Replay>> = Mutex::new(Vec::new());
 /// The tasks waiting for a person's answer now (`rt_agents.rs`).
 static ASKING: Mutex<Vec<TaskId>> = Mutex::new(Vec::new());
-
-thread_local! {
-    /// The task a send joins, between `AgentJoining` and `AgentJoined`.
-    static JOINED: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
-}
 
 /// This task starts (`true`) or stops waiting for a person's answer.
 pub(crate) fn asking(on: bool) {
@@ -62,17 +59,34 @@ pub(crate) fn handler_panicked() {
     }
 }
 
-/// The items of tuple `t` (owned) as JSON, as the journal keeps them.
-fn trees(t: i64) -> Vec<Tree> {
-    let types = match crate::shapes::shape(obj(t).ty()) {
-        Shape::Tuple(ts) => ts.clone(),
-        _ => Vec::new(),
-    };
-    let out = (types.iter().zip(slots(t)))
-        .map(|(ty, s)| crate::rt_json::encode(*s as i64, *ty))
-        .collect();
-    release(t);
-    out
+/// Whether this task is the one of an event that agent `agent` starts
+/// again now: no send of anything.
+pub(crate) fn starting(agent: i64) -> bool {
+    let me = ME.get();
+    replays().iter().any(|r| r.task == me && r.agent == agent)
+        && crate::rt_journal::replaying(agent).is_some()
+}
+
+/// The task (a reference) of event `event` of agent `agent`, which runs
+/// again and was left waiting for a person.
+pub(crate) fn of_event(agent: i64, event: i64) -> Option<i64> {
+    waiting(agent, |r| r.event == event)
+}
+
+/// The same for handler `handler` with arguments equal to `args`. An event
+/// that another durable agent sent is only for that agent.
+pub(crate) fn equal_to(agent: i64, handler: &str, args: &[Tree]) -> Option<i64> {
+    waiting(agent, |r| !r.sent && r.handler == handler && r.args == args)
+}
+
+fn waiting(agent: i64, is: impl Fn(&Replay) -> bool) -> Option<i64> {
+    let all = replays();
+    let mut found = all.iter().filter(|r| r.object != 0 && is(r)).peekable();
+    found.peek()?;
+    let journal = crate::rt_journal::file_of(agent);
+    let task = found.find(|r| crate::rt_journal::file_of(r.agent) == journal)?;
+    retain(task.object);
+    Some(task.object)
 }
 
 /// The ops (operands owned). `code` is the result type.
@@ -80,7 +94,7 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
     match op {
         // The event's task, from closure `a`, of agent `b`.
         RtOp::AgentReplay => {
-            let (event, handler, args) = crate::rt_journal::replaying(b).unwrap_or_default();
+            let (event, handler, args, sent) = crate::rt_journal::replaying(b).unwrap_or_default();
             // Started in another agent's handler, it is no task of that
             // event: what the handler does next has the same place.
             let place = crate::rt_inside::top(|t| t.place.clone());
@@ -97,6 +111,7 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 event,
                 handler,
                 args,
+                sent,
             });
             task
         }
@@ -157,32 +172,6 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             }
             0
         }
-        // A send of handler `b` with the arguments in tuple `c`: whether a
-        // replayed event of it still waits for a person.
-        RtOp::AgentJoining => {
-            let handler = crate::shapes::with_str(b, str::to_string);
-            release(b);
-            let args = trees(c);
-            let all = replays();
-            let journal = crate::rt_journal::file_of(a);
-            // A replayed event runs for itself, even when an equal one waits.
-            let me = ME.get();
-            let found = (!all.iter().any(|r| r.task == me))
-                .then(|| {
-                    all.iter().find(|r| {
-                        let same = r.handler == handler && r.args == args;
-                        same && r.object != 0 && crate::rt_journal::file_of(r.agent) == journal
-                    })
-                })
-                .flatten()
-                .map(|r| r.object);
-            drop(all);
-            if let Some(task) = found {
-                retain(task);
-                JOINED.set(task);
-            }
-            i64::from(found.is_some())
-        }
-        _ => JOINED.replace(0),
+        _ => 0,
     }
 }

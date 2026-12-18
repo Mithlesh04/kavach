@@ -21,6 +21,18 @@ use crate::rt_tasks::{EVENTS, MARKS};
 pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     let handler = crate::shapes::with_str(name, str::to_string);
     release(name);
+    let sending = match crate::rt_sends::begin(line) {
+        crate::rt_sends::Begins::Event(sending) => sending,
+        crate::rt_sends::Begins::Outcome(value) => {
+            release(closure);
+            return value;
+        }
+    };
+    let ended = |panicked: Option<&str>| {
+        if let Some(s) = &sending {
+            s.ended(panicked, line);
+        }
+    };
     let marks = MARKS.with(|m| m.borrow().len());
     let running = running_depth();
     let queues = crate::rt_task_errors::gpu_queues();
@@ -46,12 +58,17 @@ pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
             let why = crate::rt_task_errors::panic_text(payload);
             crate::rt_agents::note(agent, &format!("{handler} {why}"));
             crate::rt_replays::handler_panicked();
+            ended(Some(&why));
             let text = crate::heap::first_of(&kavach_kir::Shape::Str);
             crate::rt_errors::set_error(crate::shapes::new_text(&why, text));
             0
         }
-        (Ok(()), Some((value, 0))) => value as i64,
+        (Ok(()), Some((value, 0))) => {
+            ended(None);
+            value as i64
+        }
         (Ok(()), Some((_, error))) => {
+            ended(None);
             crate::rt_errors::set_error(error);
             0
         }

@@ -5,7 +5,8 @@
 //! Durable agents stopped anywhere (spec 8.5, decision 0312): random
 //! handlers, whose calls run one after another, in tasks, on other cores,
 //! in `parallel_map`, under time limits, inside other calls and in workers
-//! that share a channel, are stopped before and after each payment, and
+//! that share a channel, or in other durable agents that the handler sends
+//! events to (decision 0314), are stopped before and after each payment, and
 //! go on in either engine. In the end the result and the payments are
 //! those of a run without a stop: the bank drops a repeated key, and no
 //! key stands for two payments.
@@ -48,6 +49,41 @@ capability Shop {
         const c = a.wait() catch _ => \"?\"
         `{b}+{c}`
     }
+
+    fn sent(n: Int) -> String ! PayError uses Pay {
+        Clerk.start().refund(n) catch _ => fail PayError.Declined
+    }
+}
+
+agent Bank {
+    can Pay
+
+    on pay(n: Int) -> String ! Error {
+        const a = spawn Pay.refund(n + 30, 1)
+        const b = try Pay.refund(n + 30, 0)
+        `{b}&{try a.wait()}`
+    }
+}
+
+agent Clerk {
+    can Pay
+
+    on refund(n: Int) -> String ! PayError {
+        const a = try Pay.refund(n + 20, 1)
+        const b = Bank.start().pay(n) catch _ => \"?\"
+        if n == 3 {
+            fail PayError.Denied(reason: `{a}|{b}`)
+        }
+        `{a}|{b}`
+    }
+}
+
+// A `match` can ask which error the other agent's handler gave.
+fn _send(n: Int) -> String uses Pay {
+    Clerk.start().refund(n) catch e => match e {
+        PayError.Denied(reason) => `no {reason}`,
+        _ => `{e}`,
+    }
 }
 
 fn _two(n: Int, m: Int) -> String ! Error uses Pay {
@@ -83,7 +119,7 @@ STEPS        try Result.put(out.join(\" \"))
 }
 
 fn main() ! Error {
-    const bot = Desk.start()
+CLERK    const bot = Desk.start()
     if cli.args().contains(\"go\") {
         const _r = try bot.go()
     }
@@ -109,7 +145,7 @@ fn steps(rng: &mut Rng) -> String {
     for k in 0..4 + rng.below(4) {
         let (n, m) = (1 + rng.below(3), 1 + rng.below(3));
         let wait = rng.below(6);
-        let line = match rng.below(8) {
+        let line = match rng.below(11) {
             0 => format!("out.push(try Pay.refund({n}, {wait}))"),
             kind @ 1..=3 => {
                 tasks.push(k);
@@ -124,6 +160,12 @@ fn steps(rng: &mut Rng) -> String {
             ),
             5 => format!("out.push(Pay.refund({n}, 3_000).timeout(150.ms) catch _ => \"late\")"),
             6 => format!("out.push(try Shop.order({n}))"),
+            7 => format!("out.push(_send({n}))"),
+            8 => {
+                tasks.push(k);
+                format!("const t{k} = spawn _send({n})")
+            }
+            9 => format!("out.push(Shop.sent({n}) catch e => `{{e}}`)"),
             _ => format!(
                 "const (send{k}, jobs{k}) = Channel<Int>(capacity: 4)
         const a{k} = spawn _worker(jobs{k})
@@ -154,7 +196,13 @@ impl Desk {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"desk\"\n").unwrap();
-        std::fs::write(dir.join("src/main.kav"), PROGRAM.replace("STEPS", steps)).unwrap();
+        // The other agent starts first, or only where an event is sent to it.
+        let clerk = match seed % 2 {
+            0 => "    const _clerk = Clerk.start()\n",
+            _ => "",
+        };
+        let program = PROGRAM.replace("STEPS", steps).replace("CLERK", clerk);
+        std::fs::write(dir.join("src/main.kav"), program).unwrap();
         let exe = dir.join(format!("desk{}", std::env::consts::EXE_SUFFIX));
         let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
             .current_dir(&dir)
@@ -242,7 +290,9 @@ fn stopped_everywhere(seed: u64) {
             let _ = desk.run(engines[1], stop + 3, "on");
         }
         let (code, said) = desk.run(engines[1], 0, "on");
-        assert_eq!((code, said.as_str()), (Some(0), ""), "{case}");
+        // `Clerk.refund(3)` fails, and an event run again has nobody to tell.
+        let more = (said.lines()).find(|l| !l.starts_with("error in an event run again"));
+        assert_eq!((code, more), (Some(0), None), "{case}");
         assert_eq!(desk.outcome(&case), want, "{case}");
     }
     let _ = std::fs::remove_dir_all(&desk.dir);
@@ -255,7 +305,7 @@ fn a_stop_anywhere_changes_nothing() {
     let bounds: Vec<u64> = given.split("..").filter_map(|n| n.parse().ok()).collect();
     let seeds = match bounds.as_slice() {
         [a, b] => *a..*b,
-        _ => 1..9,
+        _ => 1..13,
     };
     let next = std::sync::atomic::AtomicU64::new(seeds.start);
     std::thread::scope(|s| {

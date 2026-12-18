@@ -19,7 +19,12 @@ fn all() -> std::sync::MutexGuard<'static, Vec<Event>> {
 }
 
 pub(super) fn started(agent: &str, journal: &Path, event: i64) {
-    all().push((agent.to_string(), journal.to_path_buf(), event));
+    // One that a panic stopped may start again in this program.
+    let started = (agent.to_string(), journal.to_path_buf(), event);
+    let mut all = all();
+    if !all.contains(&started) {
+        all.push(started);
+    }
 }
 
 pub(super) fn ended(journal: &Path, event: i64) {

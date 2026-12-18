@@ -113,7 +113,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_durable.rs` | Durable agents (spec 8.5, decision 0025): the journal opened at `start`, events and guarded calls written to it, unfinished events run again |
 | `src/std_ops.rs` | The op of each standard library function that is one op, its arguments as they are; `lower_std.rs` checks it first |
 | `src/lower_scoped.rs` | Blocks given to a call (spec 4.8): the scope ops around the block, a leave before a `break` or `continue` out of it, and the functions holding one, which go back to their starting depth however they end |
-| `src/lower_replay.rs` | Events run again after a restart: each a task that `start` waits for until it ends or waits for a person, and a send of the same event joining it (decision 0072) |
+| `src/lower_replay.rs` | Events run again after a restart: each a task that `start` waits for until it ends or waits for a person (decision 0072) |
 | `src/lower_ai.rs` | `ask<T>` (spec 8.4): through the running agent's guard or straight to the model; the request with its schema, written when compiling |
 | `src/lower_tagged.rs` | Tagged templates whose tag takes parameters (spec 10.15, decision 0142) |
 | `src/lower_gpu.rs` | `list.map(f)` that may run on the GPU (spec 15.2): the runtime's `GpuMap`, or the same `map` on the CPU |

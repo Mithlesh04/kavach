@@ -195,11 +195,9 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // `within d` of the `approve` whose condition holds: `b` is `d` in
         // milliseconds.
         RtOp::AgentApprovals | RtOp::AgentAnswer => crate::rt_approvals::run(op, a, b, code),
-        RtOp::AgentReplay
-        | RtOp::AgentReplayWait
-        | RtOp::AgentReplayEnd
-        | RtOp::AgentJoining
-        | RtOp::AgentJoined => crate::rt_replays::run(op, a, b, c, code, line),
+        RtOp::AgentReplay | RtOp::AgentReplayWait | RtOp::AgentReplayEnd => {
+            crate::rt_replays::run(op, a, b, c, code, line)
+        }
         RtOp::AgentWithin => with_pending(a, |p, _| {
             p.within = Some(b);
             0
@@ -421,6 +419,10 @@ fn start(description: &str, line: i32) -> Started {
 // The group's runtime entry (`RtOp::entry`, decision 0024).
 crate::rt_data::entry!(kv_rt_agents, |op, a, b, c, code, line| {
     match op {
+        RtOp::AgentSend => {
+            crate::rt_sends::note(a, b, c, line);
+            0
+        }
         RtOp::AgentRun => crate::rt_events::run(a, b, c, line),
         _ => agent_op(op, a, b, c, code, line),
     }

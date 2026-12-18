@@ -5,13 +5,14 @@
 //! Events run again after a restart, in native code (spec 8.3, decision
 //! 0072). `start` runs each in a task of its own and waits for it until
 //! it ends or waits for a person; then `start` returns and the event goes
-//! on, as a task of `start`'s caller. A send of the same event joins it.
+//! on, as a task of `start`'s caller. A send of the same event joins it
+//! (`runtime/native/src/rt_sends.rs`).
 //! The runtime half is `runtime/native/src/rt_replays.rs`.
 
 use crate::lower::Lowerer;
 use crate::lower_agents::{expr, int, rt, when};
 use kavach_kir::RtOp;
-use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Local, Shape, Stmt, Type};
+use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// Runs event function `event` again, with `values` (the agent first,
@@ -124,45 +125,5 @@ impl<'a> Lowerer<'a> {
             expr(K::Tuple(vec![outcome]), tuple, line),
         ];
         Stmt::Expr(rt(RtOp::AgentReplayEnd, ops, Type::Unit, line))
-    }
-
-    /// At the start of a send of a durable agent's handler `name`: a
-    /// replayed event of it with equal arguments that still waits for a
-    /// person is joined: the send waits for its task and gives its outcome.
-    pub(crate) fn join_replay(
-        &mut self,
-        a: Local,
-        name: &str,
-        values: Vec<ir::Expr>,
-        ret: Type,
-        line: u32,
-    ) -> Stmt {
-        let text = self.str_type();
-        let tuple = self.tuple_type(values.iter().map(|v| v.ty).collect());
-        let handle = expr(
-            K::GetField(Box::new(self.local_expr(a, line)), 0),
-            Type::I64,
-            line,
-        );
-        let ask = vec![
-            handle,
-            expr(K::Str(name.into()), text, line),
-            expr(K::Tuple(values), tuple, line),
-        ];
-        let joining = rt(RtOp::AgentJoining, ask, Type::Bool, line);
-        let task_ty = self.shapes_intern(Shape::Task(ret));
-        let task = rt(RtOp::AgentJoined, vec![int(0, line)], task_ty, line);
-        let error_ty = self.error_type();
-        let (value, error) = (self.new_local(ret), self.new_local(error_ty));
-        let call = rt(RtOp::TaskWait, vec![task], ret, line);
-        let mut then = vec![Stmt::LetResult { value, error, call }];
-        // The task's error is the send's: its own, a panic, or that it was
-        // cancelled.
-        let fail = K::Fail(Box::new(self.local_expr(error, line)));
-        let fail = vec![Stmt::Expr(expr(fail, Type::Unit, line))];
-        then.push(when(self.failed(error, line), fail, line));
-        let back = (ret != Type::Unit).then(|| self.local_expr(value, line));
-        then.push(Stmt::Return(back));
-        when(joining, then, line)
     }
 }

@@ -65,10 +65,9 @@ AgentReplayWait,
 /// The replayed event ended: its value (`b` is 1) or error (2), in
 /// tuple `c`, to the audit log when `start` no longer waits for it.
 AgentReplayEnd,
-/// Whether a replayed event of handler `b` with arguments in tuple `c`
-/// still waits for a person; then its task, for the send to join.
-AgentJoining,
-AgentJoined,
+/// Handler `b` of agent `a` is about to be sent the arguments in tuple
+/// `c` by `AgentRun` (decision 0314): the sender's journal notes it.
+AgentSend,
 /// An `ask`'s check (spec 8.3): `b` is its model's `max_tokens`; with
 /// the prompt's length, the most the `ask` can take.
 AgentBound,

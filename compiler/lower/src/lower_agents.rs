@@ -156,7 +156,7 @@ impl<'a> Lowerer<'a> {
                 let (ret, fails, line) = (inner.ret, inner.fails, inner.line);
                 let name = self.decl_of(handler).name.name.clone();
                 let inner = self.add_function(inner);
-                self.event_send(inner, agent, &types, (ret, fails), &name, line)
+                self.event_send(inner, &types, (ret, fails), &name, line)
             }
             Synth::Dispatch { cap, method } => self.dispatch_fn(cap, &method),
             Synth::Guarded { agent, called } => self.guarded_fn(agent, called),

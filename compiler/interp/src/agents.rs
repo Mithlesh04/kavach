@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Agents (spec 8.2, 8.3, 8.8): `Agent.start(…)`, its handlers, and the
-//! capability calls they make. A handler runs with its agent on a stack,
+//! capability calls they make (a send: `sends.rs`). A handler runs with its agent on a stack,
 //! so every function it calls reaches the same implementations; a call
 //! with no running agent, or none for that capability, is refused. Every
 //! call goes through the agent's guard (`guard.rs`) first.
@@ -13,7 +13,7 @@ use crate::guard::{Approval, RuleCode};
 use crate::interp::Interp;
 use crate::json_encode::request_tree;
 use crate::value::{Eval, Field, Flow, Value};
-use kavach_ast::{AgentDecl, AgentMember, CapabilityDecl, FnDecl, ItemKind, Span, TypeKind};
+use kavach_ast::{AgentDecl, CapabilityDecl, FnDecl, ItemKind, Span, TypeKind};
 use kavach_driver::AgentMode;
 use kavach_runtime_core::agents::{Guard, Mode, Program, Settings};
 use kavach_runtime_core::journal::Journal;
@@ -34,8 +34,6 @@ pub(crate) struct Running<'a> {
     pub(crate) approvals: Vec<Approval<'a>>,
     /// The journal of a durable agent (spec 8.5).
     pub(crate) journal: Option<RefCell<Journal>>,
-    /// The tasks of this agent that wait for a person's answer now.
-    pub(crate) asking: RefCell<Vec<kavach_runtime_core::tasks::TaskId>>,
 }
 
 /// What the handles of each agent of the program share (decision 0313): an
@@ -46,7 +44,9 @@ pub(crate) struct Handles<'a> {
     /// Events run again after a restart that went on inside their agent
     /// while they wait for a person (decision 0072): a send of the same
     /// event joins one.
-    pub(crate) replays: Rc<RefCell<Vec<crate::journal::Replay<'a>>>>,
+    pub(crate) replays: Rc<RefCell<Vec<crate::sends::Replay<'a>>>>,
+    /// The tasks that wait for a person's answer now.
+    pub(crate) asking: Rc<RefCell<Vec<kavach_runtime_core::tasks::TaskId>>>,
 }
 
 impl<'a> Interp<'a> {
@@ -109,7 +109,6 @@ impl<'a> Interp<'a> {
             rules: code,
             approvals,
             journal,
-            asking: RefCell::default(),
         });
         if let Some(j) = &agent.journal {
             agent.guard.borrow().set_aside(&j.borrow().set_aside);
@@ -117,57 +116,6 @@ impl<'a> Interp<'a> {
         // A durable agent first finishes what a crash left (spec 8.5).
         self.resume(&agent, unfinished, span)?;
         Ok(Value::Agent(agent))
-    }
-
-    /// `bot.request(order)`: the handler, run with the agent's
-    /// implementations.
-    pub(crate) fn agent_event(
-        &mut self,
-        agent: Rc<Running<'a>>,
-        name: &str,
-        args: Args<'a>,
-        span: Span,
-    ) -> Eval<'a> {
-        let handler = agent.decl.members.iter().find_map(|m| match m {
-            AgentMember::On(f) if f.name.name == name => Some(f),
-            _ => None,
-        });
-        let Some(f) = handler else {
-            let agent_name = &agent.decl.name.name;
-            return Err(self.panic(
-                format!("agent `{agent_name}` has no handler `{name}`"),
-                span,
-            ));
-        };
-        // The same event, run again after a restart, waits for a person:
-        // this send waits for it, and no second request is made.
-        if let Some(waiting) = self.waiting_replay(&agent, name, &args) {
-            return self.wait_task(&waiting, None, span);
-        }
-        agent.guard.borrow_mut().next_request();
-        self.running.push(Rc::clone(&agent));
-        let result = self.journaled_event(&agent, f, args, None, span);
-        self.running.pop();
-        // A handler that panics is stopped; the agent goes on serving, and
-        // the send fails (5.6, decision 0076).
-        match result {
-            Err(Flow::Panic(message, at)) => {
-                let (path, line) = self.c.shown_location(at.start);
-                let shown = self.panic_lines(&message, at);
-                self.err.push_str(&shown);
-                // The `drop`s of what the handler held run now (5.6); one
-                // that panics ends the program (decision 0160).
-                if let Err(f @ (Flow::Panic(..) | Flow::Exit(_))) = self.run_drops(span) {
-                    return Err(f);
-                }
-                let why = format!("panicked: {message} at {path}:{line}");
-                kavach_runtime_core::tasks::panic_shown(&why);
-                let _ = agent.guard.borrow().note(&format!("{name} {why}"));
-                self.show_audit(&agent);
-                Err(Flow::Fail(Value::BuiltinError(why.into())))
-            }
-            other => other,
-        }
     }
 
     /// `Payments.refund(…)`: through the guard, then the running agent's

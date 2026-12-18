@@ -359,18 +359,18 @@ impl<'a> Interp<'a> {
         while agent.guard.borrow().step(c, key.as_deref()) == Step::Wait {
             // A replayed event that gets here lets `start` return (0072).
             if !asked {
-                agent.asking.borrow_mut().push(self.task);
+                self.handles.asking.borrow_mut().push(self.task);
                 asked = true;
             }
             let next = std::time::Instant::now() + std::time::Duration::from_secs(1);
             let slept = self.sleep_until(next, span);
             if slept.is_err() {
-                agent.asking.borrow_mut().retain(|t| *t != self.task);
+                self.handles.asking.borrow_mut().retain(|t| *t != self.task);
             }
             slept?;
         }
         if asked {
-            agent.asking.borrow_mut().retain(|t| *t != self.task);
+            self.handles.asking.borrow_mut().retain(|t| *t != self.task);
         }
         Ok(())
     }

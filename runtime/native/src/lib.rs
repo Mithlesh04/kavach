@@ -99,6 +99,7 @@ mod rt_readers;
 pub mod rt_regex;
 mod rt_replays;
 pub mod rt_scopes;
+mod rt_sends;
 mod rt_serial;
 pub mod rt_slices;
 pub mod rt_std;

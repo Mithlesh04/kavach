@@ -7,6 +7,7 @@
 
 use super::*;
 
+mod sends;
 mod stops;
 
 /// A call of `name` that a handler makes while it runs alone, ended.

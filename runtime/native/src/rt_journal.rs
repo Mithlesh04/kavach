@@ -14,7 +14,7 @@ use crate::rt::{panic_with, type_of};
 use crate::rt_inside::top;
 use crate::shapes::{shape, with_str};
 use kavach_kir::{RtOp, Shape, Type};
-use kavach_runtime_core::journal::{Journal, Outcome, Place, Unfinished};
+use kavach_runtime_core::journal::{Journal, Outcome, Place, Send, Start, Unfinished};
 use kavach_runtime_core::json::Tree;
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -43,8 +43,15 @@ fn text(p: i64) -> String {
     s
 }
 
+/// `f` on the journal of agent `handle`, if it has one.
+pub(crate) fn journal<R>(handle: i64, f: impl FnOnce(&mut Journal) -> R) -> Option<R> {
+    let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
+    let d = all.iter_mut().find(|d| d.handle == handle)?;
+    Some(f(&mut d.journal))
+}
+
 /// The items of tuple `t` (owned) as JSON.
-fn items(t: i64) -> Vec<Tree> {
+pub(crate) fn items(t: i64) -> Vec<Tree> {
     if t == 0 {
         return Vec::new();
     }
@@ -151,12 +158,15 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             value(&arg.unwrap_or(Tree::Null), type_of(code), c, plan, line)
         }
         // Handler `b` starts with the arguments in tuple `c`: a new event,
-        // or the one starting again.
+        // or the one starting again, here or for a send.
         RtOp::JournalBegin => {
             let (handler, args) = (text(b), items(c));
-            let begun = with(a, |d| match d.again.take() {
-                Some(u) => d.journal.again(u),
-                None => d.journal.begin(&handler, args),
+            let sent = crate::rt_sends::start();
+            let begun = with(a, |d| match (sent, d.again.take()) {
+                (Some(Start::Again(u)), _) => d.journal.again(*u),
+                (None, Some(u)) => d.journal.again(u),
+                (Some(Start::New(by)), _) => d.journal.begin_by(&handler, args, by.as_ref()),
+                (None, None) => d.journal.begin(&handler, args),
             });
             match begun {
                 Ok(event) => {
@@ -249,7 +259,7 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
 
 /// 0 when the journal was written; a panic when it couldn't be, as a
 /// journal that can't be written can't keep its promise (spec 8.5).
-fn stopped(written: Result<(), String>, line: i32) -> i64 {
+pub(crate) fn stopped(written: Result<(), String>, line: i32) -> i64 {
     match written {
         Ok(()) => 0,
         Err(why) => panic_with(&why, line),
@@ -265,6 +275,17 @@ fn here<R>(f: impl FnOnce(&mut Journal, i64, &mut Place) -> R) -> Option<R> {
         let mut all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
         let d = all.iter_mut().find(|d| d.handle == handle)?;
         (t.event != 0).then(|| f(&mut d.journal, t.event, &mut t.place))
+    })
+    .flatten()
+}
+
+/// The durable agent whose handler sends `name` here with `args`, and the
+/// send, numbered in its journal (decision 0314).
+pub(crate) fn sending(name: &str, args: &Tree) -> Option<Result<(i64, Send), String>> {
+    top(|t| {
+        let (handle, outer) = (slots(t.agent)[0] as i64, t.journaled.last());
+        let sent = journal(handle, |j| j.send(t.event, &mut t.place, outer, name, args))?;
+        Some(sent.transpose()?.map(|send| (handle, send)))
     })
     .flatten()
 }
@@ -330,9 +351,9 @@ crate::rt_data::entry!(kv_rt_journal, |op, a, b, c, code, line| {
 });
 
 /// The event agent `handle` is about to run again: its number, handler
-/// and arguments (`rt_replays.rs`).
-pub(crate) fn replaying(handle: i64) -> Option<(i64, String, Vec<Tree>)> {
+/// and arguments (`rt_replays.rs`), and whether another durable agent sent it.
+pub(crate) fn replaying(handle: i64) -> Option<(i64, String, Vec<Tree>, bool)> {
     let all = DURABLE.lock().unwrap_or_else(|e| e.into_inner());
     let u = all.iter().find(|d| d.handle == handle)?.again.as_ref()?;
-    Some((u.number(), u.handler.clone(), u.args.clone()))
+    Some((u.number(), u.handler.clone(), u.args.clone(), u.is_sent()))
 }

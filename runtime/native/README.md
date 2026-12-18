@@ -57,6 +57,7 @@ Features built on other libraries (the network, the GPU, windows, sound, …) ar
 | `src/rt_inside.rs` | What runs inside an agent: the stack of running agents of each task, the calls under way and where in its event a task is |
 | `src/rt_approvals.rs` | Approval requests answered in code (spec 14.16): `agents.waiting` and `answer`, in the project's agents folder, through `runtime/core` |
 | `src/rt_replays.rs` | Events run again after a restart (decision 0072): each a task `start` waits for until it ends or asks a person; one left waiting is joined by a send of the same event, and its outcome goes to the audit log |
+| `src/rt_sends.rs` | Sends of a durable agent's handler (decision 0314): noted in its journal, and after a restart the same send finds its event in the receiver's journal again |
 | `src/opaque.rs` | A feature's own values (sockets, regexes) in heap objects, freed through the feature's functions so other programs don't link its code (decision 0024) |
 | `src/rt_channels.rs` | Channels (spec 9.4), as in the interpreter |
 | `src/rt_channels/try_ops.rs` | `send.try_put(v)` and `receive.try_take()` (spec 9.4), which never wait |

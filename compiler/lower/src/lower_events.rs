@@ -14,18 +14,15 @@ use crate::lower::{Lowered, Lowerer};
 use crate::lower_agents::{expr, rt, when};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
-use kavach_resolver::DefId;
 
 impl Lowerer<'_> {
     /// The function a send of handler `name` calls: the same parameters
     /// as the event's function `event` of agent `agent` (the agent, then
     /// the handler's), giving `ret`, through `AgentRun`. It can always
-    /// fail. In a durable agent, it first joins the same event run again
-    /// after a restart, if that waits for a person.
+    /// fail.
     pub(crate) fn event_send(
         &mut self,
         event: FuncId,
-        agent: DefId,
         types: &[Type],
         (ret, event_fails): (Type, bool),
         name: &str,
@@ -37,10 +34,26 @@ impl Lowerer<'_> {
         self.start_function(ret);
         let params: Vec<ir::Local> = types.iter().map(|t| self.new_local(*t)).collect();
         let captures = params.iter().map(|p| self.local_expr(*p, line)).collect();
-        let joins = self.journal_of(agent).is_some().then(|| {
-            let values = params[1..].iter().map(|p| self.local_expr(*p, line));
-            let values = values.collect();
-            self.join_replay(params[0], name, values, ret, line)
+        // A durable agent may send it, or it may be one that a durable agent
+        // left waiting (spec 8.5): the runtime gets the arguments too.
+        let agents = self.agents.list.iter();
+        let durable = agents.map(|(def, _)| *def).collect::<Vec<_>>();
+        let noted = (durable
+            .into_iter()
+            .any(|def| self.journal_of(def).is_some()))
+        .then(|| {
+            let values: Vec<ir::Expr> = (params[1..].iter())
+                .map(|p| self.local_expr(*p, line))
+                .collect();
+            let tuple = self.tuple_type(values.iter().map(|v| v.ty).collect());
+            let agent = Box::new(self.local_expr(params[0], line));
+            let text = self.str_type();
+            let args = vec![
+                expr(K::GetField(agent, 0), Type::I64, line),
+                expr(K::Str(name.to_string()), text, line),
+                expr(K::Tuple(values), tuple, line),
+            ];
+            Stmt::Expr(rt(RtOp::AgentSend, args, Type::Unit, line))
         });
         let func_ty = self.shapes_intern(Shape::Func(Vec::new(), Type::Unit, None));
         let closure = expr(
@@ -68,7 +81,7 @@ impl Lowerer<'_> {
             Type::Unit,
             line,
         );
-        let mut stmts: Vec<Stmt> = joins.into_iter().collect();
+        let mut stmts: Vec<Stmt> = noted.into_iter().collect();
         stmts.push(Stmt::LetResult { value, error, call });
         stmts.push(when(self.failed(error, line), vec![Stmt::Expr(fail)], line));
         let body = Block {

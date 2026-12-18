@@ -76,6 +76,12 @@ pub struct Call {
     inside: bool,
 }
 
+impl Call {
+    pub(super) fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 /// A call made when the order wasn't certain: its outcome, or `None` when
 /// it began and nothing says how it ended.
 #[derive(Clone, Debug)]
@@ -142,7 +148,7 @@ impl Salt {
 
 /// `n` as 13 letters and digits, with no `x`, which goes before a count,
 /// and none of `l`, `o` and `0`.
-fn letters(n: u64) -> String {
+pub(super) fn letters(n: u64) -> String {
     const LETTERS: &[u8; 32] = b"abcdefghijkmnpqrstuvwyz123456789";
     (0..13)
         .map(|i| LETTERS[(n >> (5 * i)) as usize & 31] as char)
@@ -292,6 +298,13 @@ impl Journal {
                 .map(|o| (number, Some(at), o))
         };
         match found {
+            Ok((number, _, None)) if c.ended => {
+                let why = format!(
+                    "event #{event} ended before the stop, but its journal doesn't say how `{name}` (call {number}) ended"
+                );
+                c.stopped = Some(why.clone());
+                Err(why)
+            }
             Ok((number, at, outcome)) => {
                 let call = call(number, at);
                 if outcome.is_none() {
@@ -454,6 +467,10 @@ impl Journal {
         outcome: Outcome,
         more: Option<Vec<(String, Tree)>>,
     ) -> Result<(), String> {
+        // Of one that ended, everything is written.
+        if self.of(event).is_some_and(|c| c.ended) {
+            return Ok(());
+        }
         let (key, value) = match outcome {
             Outcome::Ok(v) => ("ok", v),
             Outcome::Err(e) => ("error", e),

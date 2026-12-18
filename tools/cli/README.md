@@ -159,6 +159,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/durable_nested.rs` | Durable agents whose capabilities use other capabilities: only the handler's own calls are journaled (spec 8.5) |
 | `tests/durable_tasks.rs` | Durable agents whose handlers make calls in tasks: the event goes on after a crash, other arguments stop it, and a journal of 1.0.0 is set aside (spec 8.5) |
 | `tests/durable_stops.rs` | Random durable handlers stopped before and after every payment, in either engine: the result and the payments are those of a run without a stop (spec 8.5, decision 0312); `KAVACH_STOP_SEEDS=100..200` runs others |
+| `tests/durable_sends.rs` | A durable agent that sends an event to another, stopped before, during and after the send: the same send finds its event, and one that can't be found stops the sender's event (spec 8.5, decision 0314) |
 | `tests/json_unknown.rs` | What each reader of JSON does with a field's own name, an unknown field and a second name, for each `JsonUnknown` and kind of field (spec 2.12) |
 | `tests/durable_time.rs` | Durable agents and time: a run after a crash sees the time the first run saw (decision 0062) |
 | `tests/limits_parallel.rs` | A limit's total holds when 30 handlers pay at once: exactly 10 refunds of 100 under `sum(amount) <= 1000 per day` |
