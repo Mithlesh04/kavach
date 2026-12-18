@@ -36,8 +36,18 @@ pub(crate) fn may_act(e: &ir::Expr) -> bool {
     })
 }
 
+/// Whether setting place `e` reads an item on the way: `rows[k].n` and
+/// `grid[r][c]` do. `xs[k]` doesn't, and its value stays in the write,
+/// where the passes look for it (a loop `on cores`, `kavach-passes`).
+fn reads_item(e: &ast::Expr) -> bool {
+    match &e.kind {
+        ExprKind::Index { base, .. } => has_key(base),
+        _ => has_key(e),
+    }
+}
+
 /// Whether place `e` is inside an item: `rows[k].n`, not `point.x`.
-fn has_key(mut e: &ast::Expr) -> bool {
+pub(crate) fn has_key(mut e: &ast::Expr) -> bool {
     while let ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } = &e.kind {
         e = base;
     }
@@ -322,7 +332,7 @@ impl<'a> Lowerer<'a> {
                 let local = self.new_local(value.ty);
                 let read = self.local_expr(local, line);
                 out.push(Stmt::Let(local, std::mem::replace(&mut value, read)));
-            } else if op.binary().is_none() && has_key(target) {
+            } else if op.binary().is_none() && reads_item(target) {
                 self.value_first(&mut value, out);
             }
         }

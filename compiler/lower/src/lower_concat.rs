@@ -122,7 +122,7 @@ impl<'a> Lowerer<'a> {
             || !self.simple_path(base)
             || args.is_empty()
         {
-            if !matches!(base.kind, ast::ExprKind::Name(_)) {
+            if crate::lower_order::has_key(base) {
                 for a in args.iter_mut().skip(1) {
                     self.value_first(a, out);
                 }

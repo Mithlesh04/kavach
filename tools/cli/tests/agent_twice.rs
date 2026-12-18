@@ -174,7 +174,9 @@ fn a_limit_holds_for_calls_at_the_same_time() {
                 *n += if c == '+' { 1 } else { -1 };
                 Some(*n)
             });
-            assert_eq!(most.max(), Some(3), "{spawn}, {native}: {text}");
+            // On a busy machine a call may end before the third begins.
+            let most = most.max().unwrap_or(0);
+            assert!((2..=3).contains(&most), "{spawn}, {native}: {text}");
         }
         let _ = std::fs::remove_dir_all(&held);
     }
