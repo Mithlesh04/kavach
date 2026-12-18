@@ -31,7 +31,8 @@ mod common;
 mod programs;
 
 use programs::{
-    chosen, kav_files, panic_line, panics, part, remove_program, runnable, scratch, test_args,
+    calls_vary, chosen, kav_files, panic_line, panics, part, remove_program, runnable, scratch,
+    test_args,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -159,8 +160,9 @@ fn check(
     };
     if stdout(&on) != stdout(&off)
         || on.status.code() != off.status.code()
-        || panic_line(&stderr(&on)) != panic_line(&stderr(&off))
-        || panics(&stderr(&on)) != panics(&stderr(&off))
+        || !calls_vary(&name)
+            && (panic_line(&stderr(&on)) != panic_line(&stderr(&off))
+                || panics(&stderr(&on)) != panics(&stderr(&off)))
     {
         found.push(format!(
             "{name}\n  {}\n  {}",

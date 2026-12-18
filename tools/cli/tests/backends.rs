@@ -22,7 +22,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{chosen, kav_files, part, remove_program, runnable, scratch, test_args};
+use programs::{calls_vary, chosen, kav_files, part, remove_program, runnable, scratch, test_args};
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
@@ -125,7 +125,7 @@ fn check(
     };
     let same = llvm.stdout == cranelift.stdout
         && llvm.status.code() == cranelift.status.code()
-        && said(&llvm) == said(&cranelift);
+        && (calls_vary(&name) || said(&llvm) == said(&cranelift));
     let show = |how: &str, o: &Output| {
         format!(
             "  {how}: exit {:?} stdout {:?} stderr {:?}",

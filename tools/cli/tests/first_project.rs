@@ -113,7 +113,8 @@ fn a_workspaces_members_get_the_whole_command() {
     for (args, code) in [
         (&["test"][..], 1),
         (&["test", "--env", "PORT=80"], 0),
-        (&["test", "--env-file", "docs/notes.env"], 0),
+        // A test sees `--env`, never a file's values (spec 10.13).
+        (&["test", "--env-file", "docs/notes.env"], 1),
         (&["test", "--no-env-file"], 1),
     ] {
         let (got, out, err) = kavach(&dir, args);

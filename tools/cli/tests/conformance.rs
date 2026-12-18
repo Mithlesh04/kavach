@@ -154,8 +154,20 @@ fn check_file(path: &Path, agents: &Path) -> Option<String> {
             out.stderr
         ));
     }
-    let stderr = named(&out.stderr);
-    let got: Vec<&str> = stderr.lines().collect();
+    // So does one in another file of the test's project.
+    let folder = shown.strip_suffix(&*name).unwrap_or(&shown);
+    let stderr: Vec<String> = (named(&out.stderr).lines())
+        .map(|l| {
+            match l
+                .strip_prefix("  at ")
+                .and_then(|at| at.strip_prefix(folder))
+            {
+                Some(at) => format!("  at {}", at.rsplit(['/', '\\']).next().unwrap_or(at)),
+                None => l.to_string(),
+            }
+        })
+        .collect();
+    let got: Vec<&str> = stderr.iter().map(String::as_str).collect();
     if (e.no_stderr || !e.stderr.is_empty()) && got != e.stderr {
         problems.push(format!("stderr\n  want: {:?}\n   got: {:?}", e.stderr, got));
     }

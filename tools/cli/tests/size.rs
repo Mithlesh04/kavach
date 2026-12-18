@@ -59,8 +59,10 @@ const BUDGET: u64 = if cfg!(windows) { 816 } else { 600 } * 1024;
 /// test build the list's ops add 179 KB on Windows (2026-12-02). Since
 /// "hello world" no longer links the code that prints values, a list
 /// brings it: 313 KB on Windows, where the whole program went from 688 KB
-/// to 546 KB in a release build (2026-12-16).
-const PUSH_EXTRA: u64 = if cfg!(windows) { 340 } else { 300 } * 1024;
+/// to 546 KB in a release build (2026-12-16). A list can panic, which
+/// brings the code that lists the calls that led there (spec 5.6): 312 KB
+/// on Linux (2026-12-18).
+const PUSH_EXTRA: u64 = if cfg!(windows) { 340 } else { 330 } * 1024;
 
 const HELLO: &str = "print(\"hi\")\n";
 

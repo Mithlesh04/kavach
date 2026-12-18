@@ -281,7 +281,13 @@ mod tests {
         let why = Output::open(&corpus(&t, "out")).unwrap_err();
         assert!(why.contains("another run"), "{why}");
         drop(held);
-        assert!(Output::open(&corpus(&t, "out")).is_ok(), "its own, again");
+        // A test on another thread may be starting a program, which holds
+        // every open file, and its lock, until it runs.
+        let again = (0..100).any(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            Output::open(&corpus(&t, "out")).is_ok()
+        });
+        assert!(again, "its own, again");
         let other = Corpus {
             name: "other".into(),
             ..corpus(&t, "out")

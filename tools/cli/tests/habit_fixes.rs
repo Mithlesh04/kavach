@@ -222,8 +222,8 @@ const CASES: &[Case] = &[
     case(
         "fn main() {\n    function twice(n) { return n * 2 }\n}\n",
         "a function inside another is a lambda",
-        "const twice = (n) =>",
-        "fn main() {\n    const twice = (n) => n * 2\n    print(twice(4))\n}\n",
+        "`const twice = (n: …) => …`",
+        "fn main() {\n    const twice = (n: Int) => n * 2\n    print(twice(4))\n}\n",
         "8\n",
     ),
     case(

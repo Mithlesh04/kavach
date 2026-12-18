@@ -80,6 +80,23 @@ pub fn panic_line(stderr: &str) -> Option<(&str, Option<&str>)> {
     Some((first, at))
 }
 
+/// Programs whose panics aren't compared, only their output and exit
+/// code. Crossed `update`s panic natively only when two tasks' `update`s
+/// overlap, which the interpreter's turns never do, and either task's may
+/// (spec 6.2, decision 0153). The program writes no call of a `drop`, so
+/// what led to one that panics is listed differently (spec 5.6).
+const CALLS_VARY: &[&str] = &[
+    "06-memory/crossed-updates-never-wait-for-ever.kav",
+    "06-memory/a-shared-shown-inside-a-crossed-update-never-waits-for-ever.kav",
+    "06-memory/a-drop-that-panics-leaves-the-others-to-run.kav",
+];
+
+/// Whether the program named `name` is one of those.
+pub fn calls_vary(name: &str) -> bool {
+    let name = name.replace('\\', "/");
+    CALLS_VARY.iter().any(|n| name.ends_with(n))
+}
+
 /// Whether a native run stopped as the interpreter did: the same panic
 /// or error line (`panic_line`), the same panics with the same calls
 /// (`panics`), and the same error trace, which an executable from

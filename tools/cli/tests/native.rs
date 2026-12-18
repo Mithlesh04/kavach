@@ -14,19 +14,10 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, remove_program, runnable, scratch, stops_alike, test_args};
+use programs::{calls_vary, kav_files, remove_program, runnable, scratch, stops_alike, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-
-/// Programs whose panics depend on timing, so only their output and exit
-/// code are compared: crossed `update`s panic natively only when two
-/// tasks' `update`s overlap, which the interpreter's turns never do
-/// (spec 6.2, decision 0153).
-const TIMED: &[&str] = &[
-    "06-memory/crossed-updates-never-wait-for-ever.kav",
-    "06-memory/a-shared-shown-inside-a-crossed-update-never-waits-for-ever.kav",
-];
 
 /// What checking one program found: `None` when the native compiler
 /// doesn't support it, else its name and how its native runs differ
@@ -99,10 +90,10 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
         if stderr.contains("leak: ") && !expected.stderr.contains("leak: ") {
             mismatches.push(format!("{name} ({how}): a `Shared` value leaked: {stderr}"));
         }
-        let timed = TIMED.iter().any(|t| name.replace('\\', "/").ends_with(t));
+        let varies = calls_vary(&name);
         if stdout != expected.stdout
             || code != expected.exit_code
-            || (!timed && !stops_alike(&stderr, &expected.stderr, how == "build"))
+            || (!varies && !stops_alike(&stderr, &expected.stderr, how == "build"))
         {
             mismatches.push(format!(
                 "{name} ({how})\n  interpreter: exit {} stdout {:?} stderr {:?}\n  native:      exit {code} stdout {stdout:?} stderr {stderr:?}",

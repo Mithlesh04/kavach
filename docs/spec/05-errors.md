@@ -280,6 +280,7 @@ panic: index 3 is out of range: the list has 2 items
 - The `…` line doesn't end such a row. When a function calls itself on line 2, the trace is `at main.kav:2`, then `… 11 more calls`, then the line that called it first: line 2 isn't shown again for the outer calls.
 - Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them. A native program that ran out of stack may be millions of calls deep: past 100,000, the list ends with `  … over <n> more calls`, and the outermost are not shown.
 - In a task, the list ends at the `spawn`; in an agent's handler, at the send.
+- The program writes no call of a `drop` (6.1). When one panics, `kavach run` also lists the line of the statement or the function whose end ran it; a native program may leave that line out.
 - The calls are gathered only once there is a panic, so a program that doesn't panic runs as fast. A native program (`kavach run --native` and `kavach build`) holds a table of where each call is, 8 bytes a call, that nothing reads before.
 - The compiler puts small functions into their callers, and their calls are listed all the same.
 - A library made by `kavach build --lib`, a program for a board (10.19) and code swapped in by `kavach run --hot --native` print the panic's own place only.
