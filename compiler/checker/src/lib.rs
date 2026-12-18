@@ -39,6 +39,7 @@ mod collection_literals;
 mod columns;
 mod common_type;
 mod conform;
+mod const_state;
 mod constants;
 mod construct;
 mod context;
@@ -295,6 +296,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.advise_later(file);
     checker.check_generic_json();
     checker.check_table_rows();
+    checker.check_const_state(file);
     checker.check_capabilities(file);
     checker.check_operator_methods();
     checker.check_indexer_methods();

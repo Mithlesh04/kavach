@@ -1,0 +1,60 @@
+// Rule: A module constant may hold a function that keeps no state, also one that makes a `Shared` each time it is called, or that is made with the help of one.
+// Spec: 1.13
+// expect output: 12 2 105
+// expect output: 1 1
+// expect output: 60
+// expect output: Anna
+
+interface Named {
+    fn name(self) -> String
+}
+
+type Person: Named {
+    first: String
+
+    fn name(self) -> String {
+        self.first
+    }
+}
+
+type Step {
+    name: String
+    run: fn(Int) -> Int
+}
+
+fn adder(by: Int) -> fn(Int) -> Int {
+    n => n + by
+}
+
+fn fresh() -> Int {
+    const n = Shared(0)
+    const count = () => n.update_with(x => (x + 1, x + 1))
+    count()
+}
+
+/// Adds up with a `Shared`, and keeps only the sum.
+fn plus_all(xs: [Int]) -> fn(Int) -> Int {
+    const sum = Shared(0)
+    xs.for_each(x => sum.update(s => s + x))
+    const total = sum.get()
+    n => n + total
+}
+
+fn person() -> Named {
+    Person(first: "Anna")
+}
+
+const add_ten = adder(10)
+const steps = [Step(name: "double", run: n => n * 2)]
+const add_all = plus_all([1, 2, 3].map(x => x * 10))
+const make = () => Shared(0)
+const count_once = fresh
+const count_later = () => fresh()
+const anna = person()
+
+fn main() {
+    print(`{add_ten(2)} {(steps[0].run)(1)} {adder(100)(5)}`)
+    print(`{count_once()} {count_later()}`)
+    print(add_all(make().get()))
+    print(anna.name())
+}

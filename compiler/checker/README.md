@@ -45,6 +45,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/number_mismatch.rs` | Two number types that don't mix: which is which, why, and the line to write; a `let` or `const` whose number type is missing (spec 1.7, 2.1, decision 0268) |
 | `src/text_views.rs` | `StrView` methods, a `StrView` given to a `TextBuilder` (whose methods are in the catalog), `s.view()`, and text compared with views (spec 2.18) |
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |
+| `src/const_state.rs` | State a module constant's type hides (spec 1.13): a function or a value behind an interface that keeps a `Shared` |
 | `src/reflect.rs` | `T.members()`, `m.members()` and `x.has_member(name)` (spec 14.32), worked out while compiling |
 | `src/collect.rs` | Signatures of functions, types and methods |
 | `src/columns.rs` | `Columns` records: only plain fields, on the declaration, not with `Drop` (spec 2.26) |

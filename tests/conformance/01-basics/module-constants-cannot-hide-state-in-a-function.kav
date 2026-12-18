@@ -1,0 +1,52 @@
+// Rule: A module constant can't hold a function, or a value behind an interface, that keeps a `Shared`, a task, a channel or a `Drop` value: the type doesn't show it, so the compiler follows how the value is made.
+// Spec: 1.13
+// expect compile error
+
+type Hooks {
+    name: String
+    next: fn() -> Int
+}
+
+interface Counts {
+    fn count(self) -> Int
+}
+
+type Counter: Counts {
+    hits: Shared<Int>
+
+    fn count(self) -> Int {
+        self.hits.update_with(n => (n + 1, n + 1))
+    }
+
+    fn counting(self) -> fn() -> Int {
+        () => self.count()
+    }
+}
+
+fn counter() -> fn() -> Int {
+    const n = Shared(0)
+    () => n.update_with(x => (x + 1, x + 1))
+}
+
+fn twice() -> [fn() -> Int] {
+    [counter(), counter()]
+}
+
+fn keep<T>(value: T) -> fn() -> T {
+    () => value
+}
+
+fn counts() -> Counts {
+    Counter(hits: Shared(0))
+}
+
+const next = counter()                       // error: so it can't hold a function that keeps a `Shared`
+const hooks = Hooks(name: "a", next: counter())   // error: so it can't hold a function that keeps a `Shared`
+const both = twice()                         // error: so it can't hold a function that keeps a `Shared`
+const kept = keep(Shared(0))                 // error: so it can't hold a function that keeps a `Shared`
+const hidden: Counts = counts()              // error: so it can't hold a value that may keep a `Shared`
+const method = Counter(hits: Shared(0)).counting()   // error: so it can't hold a function that keeps a `Shared`
+
+fn main() {
+    print(next(), (hooks.next)(), both.len(), kept().get(), hidden.count(), method())
+}

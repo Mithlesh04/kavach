@@ -165,7 +165,7 @@ impl Checker<'_> {
     /// A module constant is one value for the whole program, so it can't
     /// hold state that lives or changes: a `Shared`, a task, a channel, a
     /// stream or a value of a type that implements `Drop` (spec 1.13). A function is
-    /// fine: one made again at each read behaves the same.
+    /// fine when it keeps none (`const_state.rs`).
     fn refuse_held_state(&mut self, def: DefId, in_script: bool) {
         let Some(ty) = self.locals.get(&def).map(|t| self.inf.resolve(t)) else {
             return;
@@ -193,7 +193,7 @@ impl Checker<'_> {
     }
 
     /// What in a value of type `t` a module constant can't hold, if any.
-    fn held_state(&self, t: &Ty, seen: &mut HashSet<DefId>) -> Option<String> {
+    pub(crate) fn held_state(&self, t: &Ty, seen: &mut HashSet<DefId>) -> Option<String> {
         match self.inf.shallow(t) {
             Ty::Builtin("Shared", _) => Some("a `Shared`".into()),
             Ty::Builtin("Task", _) => Some("a task".into()),
