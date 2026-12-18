@@ -31,8 +31,9 @@ impl VisitMut for FindsTry {
 }
 
 /// Finds the module constants a constant's value reads as it is worked
-/// out.
+/// out, and with `lambdas` those its lambdas read too.
 struct ReadsConsts<'r> {
+    lambdas: bool,
     consts: &'r HashSet<DefId>,
     uses: &'r HashMap<u32, DefId>,
     at: Vec<(Ident, DefId)>,
@@ -41,7 +42,7 @@ struct ReadsConsts<'r> {
 impl VisitMut for ReadsConsts<'_> {
     fn expr(&mut self, e: &mut Expr) {
         match &e.kind {
-            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) => return,
+            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) if !self.lambdas => return,
             ExprKind::Name(id) => {
                 if let Some(d) = (self.uses.get(&id.span.start)).filter(|d| self.consts.contains(d))
                 {
@@ -55,19 +56,13 @@ impl VisitMut for ReadsConsts<'_> {
 }
 
 impl Checker<'_> {
-    /// Checks each module constant of `file`, in order.
+    /// Checks each module constant of `file`, after those it names.
     pub(crate) fn check_module_consts(&mut self, file: &File) {
         let script = !file.items.iter().any(|i| {
             matches!(&i.kind, ItemKind::Fn(f) if f.name.name == "main"
                 && self.res.module_at(f.name.span.start) == 0)
         });
-        for item in &file.items {
-            let ItemKind::Stmt(s) = &item.kind else {
-                continue;
-            };
-            let Some(def) = self.module_const_def(s) else {
-                continue;
-            };
+        for (def, s) in self.named_first(file) {
             // A script's constant is checked as `main`'s code is: it may
             // pass errors on with `try`.
             let in_script = script && self.res.module_at(s.span.start) == 0;
@@ -92,20 +87,62 @@ impl Checker<'_> {
         }
     }
 
-    /// A constant's value reads only constants written before it, as they
-    /// are worked out in that order (spec 1.13). A lambda in it reads
-    /// them when it is called, so it may name any.
-    fn refuse_later_consts(&mut self, def: DefId, value: &Expr) {
+    /// The module constants of `file`, each after those its value names.
+    /// A lambda may name one written below it (spec 1.13), whose type must
+    /// be known to check the lambda: `const f = (n: Int) => n + fee`.
+    fn named_first<'f>(&self, file: &'f File) -> Vec<(DefId, &'f Stmt)> {
+        let consts: Vec<(DefId, &Stmt)> = (file.items.iter())
+            .filter_map(|i| match &i.kind {
+                ItemKind::Stmt(s) => self.module_const_def(s).map(|d| (d, s)),
+                _ => None,
+            })
+            .collect();
+        let at: HashMap<DefId, usize> = (consts.iter().enumerate())
+            .map(|(i, (d, _))| (*d, i))
+            .collect();
+        let mut order = Vec::new();
+        let mut seen = HashSet::new();
+        // The last first, as each is taken off the end.
+        let mut todo: Vec<(usize, bool)> = (0..consts.len()).rev().map(|i| (i, false)).collect();
+        while let Some((i, named)) = todo.pop() {
+            if named {
+                order.push(i);
+                continue;
+            }
+            if !seen.insert(i) {
+                continue;
+            }
+            todo.push((i, true));
+            if let StmtKind::Let { value, .. } = &consts[i].1.kind {
+                let found = self.consts_read(value, true);
+                let below = found.iter().filter_map(|(_, d)| at.get(d));
+                todo.extend(below.rev().map(|&b| (b, false)));
+            }
+        }
+        order.into_iter().map(|i| consts[i]).collect()
+    }
+
+    /// The module constants `value` names; those only its lambdas name
+    /// with `lambdas`.
+    fn consts_read(&self, value: &Expr, lambdas: bool) -> Vec<(Ident, DefId)> {
         let mut found = ReadsConsts {
+            lambdas,
             consts: &self.res.module_consts,
             uses: &self.res.uses,
             at: Vec::new(),
         };
         found.expr(&mut value.clone());
+        found.at
+    }
+
+    /// A constant's value reads only constants written before it, as they
+    /// are worked out in that order (spec 1.13). A lambda in it reads
+    /// them when it is called, so it may name any.
+    fn refuse_later_consts(&mut self, def: DefId, value: &Expr) {
         let Some(own) = self.res.defs[def].span else {
             return;
         };
-        for (id, read) in found.at {
+        for (id, read) in self.consts_read(value, false) {
             let later = (self.res.defs[read].span).is_some_and(|s| {
                 s.start >= own.start && self.res.module_at(s.start) == self.res.module_at(own.start)
             });

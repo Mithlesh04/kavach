@@ -1,0 +1,14 @@
+// Rule: A lambda in a module constant may name a constant written below it, and has the types it would have above it.
+// Spec: 1.13
+// expect output: 120
+// expect output: [21, 22] 145
+
+const with_fee = (cents: Int) => cents + fee
+const twice = (cents: Int) => with_fee(with_fee(cents)) + rates[0]
+const rates = [5, 10]
+const fee = 20
+
+fn main() {
+    print(with_fee(100))
+    print([1, 2].map(with_fee), twice(100))
+}
