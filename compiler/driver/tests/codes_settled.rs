@@ -119,6 +119,11 @@ fn patterns_branches_and_known_text_have_their_kinds() {
         ),
         (
             assigned,
+            "expected `Int`, but this returns nothing",
+            "no-value",
+        ),
+        (
+            &assigned.replace("n = k", "print(k)"),
             "one branch gives `Int` and another gives no value",
             "no-value",
         ),

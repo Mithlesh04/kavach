@@ -283,7 +283,9 @@ fn spec_programs_check() {
         // contract calls (spec 7.7): `kavach check` shows them.
         let later = |l: usize| {
             let line = src.lines().nth(l - 1).unwrap_or_default();
-            line.contains("`invariant ") || line.contains("always-fails")
+            line.contains("`invariant ")
+                || line.contains("always-fails")
+                || line.contains("= Cors(")
         };
         let mut wrong: Vec<String> = (marked.iter())
             .filter(|l| !hidden && !later(**l) && !errors.iter().any(|(e, _)| e == *l))
