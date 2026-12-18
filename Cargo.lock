@@ -1927,7 +1927,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-ai"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-driver",
@@ -1942,14 +1942,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-ast"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-lexer",
 ]
 
 [[package]]
 name = "kavach-backend-cranelift"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-backend-llvm"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
  "kavach-kir",
@@ -1979,7 +1979,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-backend-wgsl"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
  "kavach-kir",
@@ -1990,14 +1990,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-bind"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-lower",
 ]
 
 [[package]]
 name = "kavach-checker"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-driver",
@@ -2009,7 +2009,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-cli"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ai",
  "kavach-ast",
@@ -2032,7 +2032,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-driver"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-checker",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-fmt"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-lexer",
  "kavach-parser",
@@ -2056,14 +2056,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-fuzz"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
 ]
 
 [[package]]
 name = "kavach-interp"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-checker",
@@ -2087,22 +2087,22 @@ dependencies = [
 
 [[package]]
 name = "kavach-kir"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "kavach-lexer"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "kavach-link"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "kavach-lower"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-checker",
@@ -2116,7 +2116,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-lsp"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-checker",
@@ -2131,7 +2131,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-parser"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-lexer",
@@ -2139,7 +2139,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-passes"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
  "kavach-kir",
@@ -2148,7 +2148,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-pipeline"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-backend-cranelift",
@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-playground"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
  "kavach-interp",
@@ -2172,7 +2172,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-plugin-host"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
  "kavach-interp",
@@ -2182,7 +2182,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-resolver"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-ast",
  "kavach-parser",
@@ -2190,7 +2190,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-audio"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cpal",
  "libloading",
@@ -2200,7 +2200,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-bare"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-kir",
  "kavach-runtime-core",
@@ -2208,7 +2208,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "arboard",
  "brotli",
@@ -2228,14 +2228,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-dialog"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "rfd",
 ]
 
 [[package]]
 name = "kavach-runtime-features"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "corosensei",
  "kavach-kir",
@@ -2258,14 +2258,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-font"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "rustybuzz",
 ]
 
 [[package]]
 name = "kavach-runtime-gpu"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-runtime-core",
  "kavach-runtime-window",
@@ -2274,7 +2274,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-image"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "exr",
  "gif",
@@ -2285,7 +2285,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-input"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-runtime-core",
  "kavach-runtime-window",
@@ -2295,14 +2295,14 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-matrix"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "gemm",
 ]
 
 [[package]]
 name = "kavach-runtime-native"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "corosensei",
  "kavach-kir",
@@ -2313,7 +2313,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-net"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "argon2",
  "bytes",
@@ -2332,7 +2332,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-process"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-runtime-core",
  "libc",
@@ -2342,7 +2342,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-tracy"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-runtime-core",
  "tracy-client",
@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-unpack"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "cc",
  "lzma-rust2",
@@ -2359,21 +2359,21 @@ dependencies = [
 
 [[package]]
 name = "kavach-runtime-video"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "kavach-runtime-watch"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "notify",
 ]
 
 [[package]]
 name = "kavach-runtime-window"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -2386,22 +2386,22 @@ dependencies = [
 
 [[package]]
 name = "kavach-speedkit"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "kavach-svd"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "kavach-driver",
 ]
 
 [[package]]
 name = "kavach-times"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "kavach-usage-corpus"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "toml",
 ]
