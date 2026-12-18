@@ -20,7 +20,7 @@ pub const WATCHED: [BinOp; 5] = [BinOp::Add, BinOp::Sub, BinOp::Mul, BinOp::Div,
 /// line of the standard library, whose code makes `NaN` on purpose.
 pub fn watch_nan(f: &mut Function, std_from: u32) {
     kavach_kir::walk::exprs_mut(&mut f.body, &mut |e| {
-        if e.line & !kavach_kir::SECRET_LINE < std_from {
+        if kavach_kir::inlined::written(e.line) < std_from {
             watch(e);
         }
     });

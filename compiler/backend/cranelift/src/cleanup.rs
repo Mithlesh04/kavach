@@ -73,7 +73,7 @@ impl FnGen<'_, '_> {
     /// Gives heap local `l` the value `v` (owned), in its variable and in
     /// its home; `None` empties it. Other locals only have a variable.
     pub(crate) fn put(&mut self, l: Local, v: Value) {
-        self.b.def_var(self.vars[l as usize], v);
+        self.def_var(self.vars[l as usize], v);
         self.put_home(l, v);
     }
 
@@ -185,7 +185,8 @@ pub(crate) fn calls(code: &CompiledCode) -> Vec<(u32, u32)> {
         .filter_map(|c| {
             let last = lines.partition_point(|l| l.start < c.ret_addr);
             let at = lines[..last].last().filter(|l| c.ret_addr <= l.end)?;
-            (!at.loc.is_default() && at.loc.bits() != 0).then(|| (c.ret_addr, at.loc.bits()))
+            let line = at.loc.bits() & !kavach_kir::SECRET_LINE;
+            (!at.loc.is_default() && line != 0).then_some((c.ret_addr, line))
         })
         .collect()
 }

@@ -141,7 +141,6 @@ impl Meta<'_> {
 
     /// The file and the line in it of combined line `line`.
     fn place(&self, line: u32) -> (usize, u32) {
-        let line = line & !kavach_kir::SECRET_LINE;
         let i = (self.files)
             .partition_point(|f| f.first <= line)
             .saturating_sub(1);
@@ -182,6 +181,7 @@ impl Meta<'_> {
 
     /// The location of `s`'s line `at`.
     fn location(&mut self, s: &mut Scope, at: u32) -> usize {
+        let at = at & !kavach_kir::SECRET_LINE;
         if let Some(&id) = s.at.get(&at) {
             return id;
         }

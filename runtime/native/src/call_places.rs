@@ -92,8 +92,10 @@ fn inlined(line: u32) -> Option<(u32, u32)> {
     Some((*t.get(at)?, *t.get(at + 1)?))
 }
 
-/// The line `line` of the program was written on.
+/// The line `line` of the program was written on, without the mark of a
+/// panic about a secret.
 pub(crate) fn written(line: i32) -> i32 {
+    let line = line & !(kavach_kir::SECRET_LINE as i32);
     match inlined(line as u32) {
         Some((written, _)) => written as i32,
         None => line,

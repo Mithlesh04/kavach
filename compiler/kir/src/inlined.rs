@@ -15,13 +15,16 @@
 //! empties it and `finish` gives it, with only the lines left in the
 //! program.
 
+use crate::SECRET_LINE;
 use crate::ir::{Block, Expr, ExprKind, Function, Program, Stmt};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 /// The first line that stands for inlined code: no program is this long.
-pub const FIRST: u32 = 1 << 30;
+/// Below `SECRET_LINE`, the mark any of these lines may have too, which
+/// stays on the line itself and is not in the table.
+pub const FIRST: u32 = 1 << 29;
 
 /// What one such line stands for.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -57,7 +60,9 @@ pub fn begin(std_from: u32) {
 }
 
 /// The line inlined line `line` was written on; any other line as it is.
+/// Neither has the mark of a panic about a secret.
 pub fn written(line: u32) -> u32 {
+    let line = line & !SECRET_LINE;
     match line.checked_sub(FIRST) {
         Some(i) => TABLE.with_borrow(|t| t.lines.get(i as usize).map_or(line, |l| l.line)),
         None => line,
@@ -88,6 +93,7 @@ pub fn lambda(body: &mut Expr, call: u32) {
 }
 
 fn note(block: &mut Block, of: &str, call: u32, once: bool) {
+    let call = call & !SECRET_LINE;
     TABLE.with_borrow_mut(|t| {
         // Nor for one the compiler made, which has no line.
         if call == 0 || (t.std_from != 0 && t.line(call) >= t.std_from) {
@@ -96,8 +102,9 @@ fn note(block: &mut Block, of: &str, call: u32, once: bool) {
         let of: Arc<str> = of.into();
         let mut known = HashMap::new();
         lines_mut(block, &mut |l| {
-            if *l != 0 && !(once && *l == call) {
-                *l = t.called(*l, call, &of, &mut known);
+            let (line, secret) = (*l & !SECRET_LINE, *l & SECRET_LINE);
+            if line != 0 && !(once && line == call) {
+                *l = t.called(line, call, &of, &mut known) | secret;
             }
         });
     });
@@ -155,7 +162,8 @@ pub fn finish(functions: &mut [Function]) -> Vec<Inlined> {
     let mut kept = Vec::new();
     for f in functions {
         lines_mut(&mut f.body, &mut |l| {
-            *l = keep(*l, &all, &mut numbers, &mut kept)
+            let (line, secret) = (*l & !SECRET_LINE, *l & SECRET_LINE);
+            *l = keep(line, &all, &mut numbers, &mut kept) | secret;
         });
     }
     kept
@@ -194,8 +202,10 @@ fn lines_mut(block: &mut Block, f: &mut impl FnMut(&mut u32)) {
 }
 
 impl Program {
-    /// The line `line` was written on (`inlined`).
+    /// The line `line` was written on (`inlined`), without the mark of a
+    /// panic about a secret.
     pub fn written(&self, line: u32) -> u32 {
+        let line = line & !SECRET_LINE;
         match line.checked_sub(FIRST) {
             Some(i) => self.inlined.get(i as usize).map_or(line, |l| l.line),
             None => line,
@@ -208,8 +218,9 @@ impl Program {
         let table = std::mem::take(&mut self.inlined);
         for f in &mut self.functions {
             lines_mut(&mut f.body, &mut |l| {
-                if let Some(i) = l.checked_sub(FIRST) {
-                    *l = table.get(i as usize).map_or(*l, |t| t.line);
+                let (line, secret) = (*l & !SECRET_LINE, *l & SECRET_LINE);
+                if let Some(i) = line.checked_sub(FIRST) {
+                    *l = table.get(i as usize).map_or(line, |t| t.line) | secret;
                 }
             });
         }
@@ -240,6 +251,18 @@ mod tests {
         let mut out = Vec::new();
         lines_mut(b, &mut |l| out.push(*l));
         out
+    }
+
+    /// A line marked as being about a secret stays marked, and the table
+    /// holds it without the mark.
+    #[test]
+    fn a_secret_lines_mark_stays_on_the_line() {
+        begin(1000);
+        let mut b = block(&[3 | SECRET_LINE]);
+        copied(&mut b, "c", 12 | SECRET_LINE);
+        let l = lines(&mut b)[0];
+        assert_eq!((l & SECRET_LINE, written(l)), (SECRET_LINE, 3));
+        TABLE.with_borrow(|t| assert_eq!((t.lines[0].line, t.lines[0].call), (3, 12)));
     }
 
     /// `c`'s line 3 copied into `b` at 12, then into `a` at 20: written on

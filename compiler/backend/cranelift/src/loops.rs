@@ -306,7 +306,7 @@ impl FnGen<'_, '_> {
         // counted as owned, and lets go of it: it is emptied here.
         if self.borrowed[var as usize] {
             let none = self.int(types::I64, 0);
-            self.b.def_var(self.vars[var as usize], none);
+            self.def_var(self.vars[var as usize], none);
         }
     }
 }
