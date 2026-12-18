@@ -1,6 +1,6 @@
 # 0314. An agent's send finds its event again
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-18)
 - **Date:** 2026-12-18
 - **Changes:** [0025](0025-agents-resume-by-replaying-a-journal.md), [0072](0072-approvals-that-wait-across-restarts.md), [0073](0073-durable-agents-across-restarts.md), [0312](0312-an-events-calls-have-numbers.md), spec [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md)
 
