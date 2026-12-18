@@ -1,0 +1,11 @@
+// Rule: `String(b)` of `Bytes` is their printed form, not their text, so it is a warning; `b.text()` gives the text.
+// Spec: 2.13
+// expect warning
+// expect output: Bytes(6869)
+// expect output: hi
+
+fn main() {
+    const b = "hi".bytes()
+    print(String(b))                         // warning: this is the printed form
+    print(b.text() ?? "?")
+}

@@ -96,6 +96,13 @@ impl Checker<'_> {
             self.inf.unify(&t, &Ty::Prim(Prim::Decimal));
         }
         let from = self.inf.resolve(&t);
+        if p == Prim::String && matches!(from, Ty::Prim(Prim::Bytes)) {
+            let b = match &arg.value.kind {
+                ExprKind::Name(id) => id.name.as_str(),
+                _ => "b",
+            };
+            self.warn(span, Code::Check, &format!("this is the printed form of the `Bytes`, such as `Bytes(6869)`, not their text: write `{b}.text()` for the text, or `` `{{{b}}}` `` for the printed form (spec 2.13)"));
+        }
         let whole = |q: Prim| q.is_int() || q == Prim::BigInt;
         let ok = match (&from, p) {
             (_, Prim::String) => true,

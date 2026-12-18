@@ -39,7 +39,7 @@ print(greeting.text() ?? "?")          // hi
 | `a + b` | `a` followed by `b` |
 | `a == b` | Whether they hold the same bytes |
 
-`Bytes` prints as its bytes in hexadecimal: `Bytes(6869)`.
+`Bytes` prints as its bytes in hexadecimal: `Bytes(6869)`. `String(b)` gives this printed form too, which is rarely what was meant, so it is a warning: write `b.text()` for the text, or `` `{b}` `` for the printed form.
 
 `b.as_list<T>()` reads data that holds numbers, such as a chunk of a file (`fs.chunks`, 14.3), without going through it byte by byte. `T` is a number of fixed size: `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`. The bytes are little-endian, the order nearly all files and processors use, so data reads the same on every machine.
 

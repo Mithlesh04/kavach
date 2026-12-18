@@ -35,3 +35,4 @@ Conformance tests for spec section [2.13 Bytes](../../../docs/spec/02-types/13-b
 | 2.13 | [bytes-push-signed-varints.kav](bytes-push-signed-varints.kav) | `b.push_svarint(n)` adds an `Int` in signed LEB128 to the end of a `let`'s bytes, in as few bytes as it needs; `read_svarint` reads it back. | runs |
 | 2.13 | [bytes-push-varint-needs-a-let.kav](bytes-push-varint-needs-a-let.kav) | `b.push_varint(n)` and `b.push_svarint(n)` change `b` in place, so `b` must be a `let`. | compile error |
 | 2.13, 6.1 | [each-length-of-bytes-is-its-own.kav](each-length-of-bytes-is-its-own.kav) | `len()` gives the length of the `Bytes` it is called on, also when they end with the same expression. | runs |
+| 2.13 | [the-printed-form-of-bytes-warns.kav](the-printed-form-of-bytes-warns.kav) | `String(b)` of `Bytes` is their printed form, not their text, so it is a warning; `b.text()` gives the text. | warning |
