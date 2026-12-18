@@ -278,6 +278,38 @@ mod tests {
         assert_eq!(super::callee("%v9 = notail call i64 %v8(i64 %v1)"), None);
     }
 
+    /// A function with no heap local lets go of an argument it made when
+    /// the next one panics.
+    #[test]
+    fn a_value_on_its_way_is_freed_with_no_heap_local() {
+        let src = "fn count(xs: [Int], n: Int) -> Int {
+    xs.len() + n
+}
+
+fn twice(n: Int) -> [Int] {
+    [n, n]
+}
+
+fn both(a: Int, b: Int) -> Int {
+    count(twice(a), a / b)
+}
+
+fn main() {
+    const t = spawn both(1, 0)
+    print(t.wait() catch _ => 0)
+}
+";
+        let c = kavach_driver::compile(src, "main.kav", Default::default());
+        // `both` isn't inlined, and has only its numbers as locals.
+        let program = kavach_lower::lower_without_passes(&c).expect("lowers");
+        let i = (program.functions.iter().position(|f| f.name == "both")).expect("both");
+        assert!(program.functions[i].locals.iter().all(|t| !t.is_ref()));
+        let ir = crate::emit(&program);
+        let both = &ir[ir.find(&format!("@kv_fn_{i}(")).expect("its code")..];
+        let pad = both.find("kv_pad0:").expect("a block for the list");
+        assert!(both[pad..].contains("call void @kv_release(i64"), "{both}");
+    }
+
     /// A function holding a list frees it when an index panics there: the
     /// check's call unwinds to the block that releases the function's
     /// heap locals (decision 0160).

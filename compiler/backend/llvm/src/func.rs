@@ -57,7 +57,7 @@ pub(crate) struct FnEmit<'a> {
     pub(crate) fallbacks: Vec<String>,
     /// Its calls unwind to a block that frees its heap locals, so a panic
     /// lets go of what it held (decision 0160): every function but `main`
-    /// and quiet chunks that has a heap local.
+    /// and quiet chunks that has a heap local or a heap value on its way.
     unwind: bool,
     /// Whether some call became an `invoke`, so the block is needed.
     invoked: bool,
@@ -112,7 +112,7 @@ impl<'a> FnEmit<'a> {
             col_views: Default::default(),
             col_locals: vec![None; f.locals.len()],
             fallbacks: Vec::new(),
-            unwind: !is_main && !quiet && f.locals.iter().any(|t| t.is_ref()),
+            unwind: !is_main && !quiet && kavach_kir::walk::holds_heap(f),
             invoked: false,
             moving: Vec::new(),
             in_flight: Vec::new(),

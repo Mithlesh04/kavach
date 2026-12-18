@@ -355,7 +355,7 @@ pub(crate) fn compile(
         unwinding
             && i != program.entry as usize
             && i < program.quiet_from as usize
-            && f.locals.iter().any(|t| t.is_ref())
+            && kavach_kir::walk::holds_heap(f)
     };
     let mut fctx = FunctionBuilderContext::new();
     for (i, f) in program.functions.iter().enumerate() {

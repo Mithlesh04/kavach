@@ -6,6 +6,13 @@
 
 use crate::ir::*;
 
+/// Whether a panic passing `f` may have something of its own to let go of:
+/// a heap local, or a heap value on its way, as an argument made before
+/// the next one panics (decision 0160).
+pub fn holds_heap(f: &Function) -> bool {
+    f.locals.iter().any(|t| t.is_ref()) || any_in_block(&f.body, &mut |e| e.ty.is_ref())
+}
+
 /// Whether `test` holds for any expression in `block`, at any depth.
 pub fn any_in_block(block: &Block, test: &mut impl FnMut(&Expr) -> bool) -> bool {
     block.stmts.iter().any(|s| any_in_stmt(s, test))
