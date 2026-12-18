@@ -40,6 +40,8 @@ A few cases follow from these rules (for a maintainer's review):
   ```
 
 - **Lambdas.** A lambda given to a method of a secret takes secrets as its parameters, and may return what they hold: in `cards.map(c => c.upper())` the result is secret anyway. A dot lambda (3.3) is a lambda too: in `cards.map(.upper())` the value it takes is a secret, so `` cards.map(.len() + `{.upper()}`.len()) `` is refused, and `customers.map(.card)` is refused as `customers.map(c => c.card)` is.
+- **Tasks.** A task of any kind (`spawn`, `spawn thread`, `spawn cores`, `spawn process`, 9.8) takes a secret for a `secret` parameter only. A task whose call gives a secret is one, and so is what its `wait` gives. `spawn process` hands the new process its arguments through a pipe: they are never in its command line or its environment variables, where other programs can read them.
+- **Between tasks.** A channel (9.4) takes no secret by itself: send a record with a `secret` field, which stays secret at the other end. `Shared(key)` is a secret, and a `Shared` that isn't one takes none (9.5). What a loop `on cores` or `parallel_map` makes from secrets is a secret.
 - **Conditions.** The condition of an `if`, or the value a `match` looks at, doesn't make the result secret: `if card == "" { "none" } else { "some" }` is not.
 
 **No change of type makes a secret plain** ([decision 0292](../../decisions/0292-a-secret-field-is-part-of-the-type.md), for a maintainer's review):
