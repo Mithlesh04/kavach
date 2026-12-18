@@ -122,17 +122,24 @@ impl<'a> Lowerer<'a> {
             || !self.simple_path(base)
             || args.is_empty()
         {
+            if !matches!(base.kind, ast::ExprKind::Name(_)) {
+                for a in args.iter_mut().skip(1) {
+                    self.value_first(a, out);
+                }
+            }
             let changed = self.at(K::Rt(op, args), ty, line);
             out.push(self.assign_path(base, changed)?);
             return Ok(());
         }
-        // The receiver, then the other operands, as they were worked out.
-        let mut held = Vec::new();
-        for a in args.drain(..) {
-            let l = self.new_local(a.ty);
-            out.push(Stmt::Let(l, a));
-            held.push(l);
-        }
+        // The other operands, then the receiver: the place is read once
+        // they are worked out, so `rows[9].push(say(1))` prints before it
+        // panics (spec 3.10).
+        let held: Vec<_> = args.iter().map(|a| self.new_local(a.ty)).collect();
+        let mut lets: Vec<_> = (held.iter().zip(args))
+            .map(|(&l, a)| Stmt::Let(l, a))
+            .collect();
+        lets.rotate_left(1);
+        out.extend(lets);
         let empty = self.at(K::Int(0), self.locals[held[0] as usize], line);
         // No invariant sees the empty place: the list is put back below.
         self.emptying = true;

@@ -36,6 +36,14 @@ pub(crate) fn may_act(e: &ir::Expr) -> bool {
     })
 }
 
+/// Whether place `e` is inside an item: `rows[k].n`, not `point.x`.
+fn has_key(mut e: &ast::Expr) -> bool {
+    while let ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } = &e.kind {
+        e = base;
+    }
+    matches!(e.kind, ExprKind::Index { .. })
+}
+
 /// The `k` of `#k`, or the key itself.
 fn from_end(key: &ast::Expr) -> &ast::Expr {
     match &key.kind {
@@ -309,13 +317,32 @@ impl<'a> Lowerer<'a> {
             value = self.appended_text(value, target.span)?;
         }
         // The place is read once the value is worked out.
-        if changed && !matches!(target.kind, ExprKind::Name(_)) {
-            let local = self.new_local(value.ty);
-            let read = self.local_expr(local, line);
-            out.push(Stmt::Let(local, std::mem::replace(&mut value, read)));
+        if !matches!(target.kind, ExprKind::Name(_)) {
+            if changed {
+                let local = self.new_local(value.ty);
+                let read = self.local_expr(local, line);
+                out.push(Stmt::Let(local, std::mem::replace(&mut value, read)));
+            } else if op.binary().is_none() && has_key(target) {
+                self.value_first(&mut value, out);
+            }
         }
         out.push(self.assign_path(target, value)?);
         Ok(())
+    }
+
+    /// `rows[9].n = say(1)`: the value, worked out before the place it
+    /// goes to is read, which panics for a key out of range (spec 3.10).
+    pub(crate) fn value_first(&mut self, value: &mut ir::Expr, out: &mut Vec<Stmt>) {
+        let seen = any_expr(value, &mut |x| {
+            matches!(x.kind, K::Index(..) | K::Binary(..)) || may_act(x)
+        });
+        if seen {
+            let (ty, line) = (value.ty, value.line);
+            let local = self.new_local(ty);
+            let kind = K::Move(local);
+            let read = ir::Expr { kind, ty, line };
+            out.push(Stmt::Let(local, std::mem::replace(value, read)));
+        }
     }
 
     /// Lets go of the keys `hold_keys` held.

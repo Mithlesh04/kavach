@@ -1,0 +1,25 @@
+// Rule: `place = value` works the value out before the place is read, so a key out of range on the way to a field panics after it.
+// Spec: 3.10, 5.6
+// expect output: pick
+// expect output: say 7
+// expect panic: index 5 is out of range: the list has 1 item
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn pick() -> Int uses Console {
+    print("pick")
+    5
+}
+
+fn say(n: Int) -> Int uses Console {
+    print(`say {n}`)
+    n
+}
+
+fn main() uses Console {
+    let points = [Point(x: 1, y: 2)]
+    points[pick()].x = say(7)
+}
