@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Files in the source folder that no file can `use`, as their names can't
-//! be a module's (spec 10.1): `my-orders.kav`, `2nd.kav`, `agent.kav`.
+//! be a module's (spec 10.1): `my-orders.kav`, `2nd.kav`, `agent.kav`; and
+//! test files with no module beside them (spec 11.8).
 
 use crate::project::Source;
 use crate::{Layout, Message, Severity, SourceFile, is_name, root_of};
@@ -89,6 +90,32 @@ fn better(name: &str) -> String {
         true => text,
         false => format!("my_{text}"),
     }
+}
+
+/// An error for each test file with no module beside it (spec 11.8).
+pub(crate) fn lone_tests(files: &[SourceFile], sources: &[Source]) -> Vec<Message> {
+    let mut out = Vec::new();
+    for (f, s) in files.iter().zip(sources) {
+        let Some(stem) = s.path.strip_suffix(".test.kav") else {
+            continue;
+        };
+        if sources
+            .iter()
+            .any(|o| o.module == s.module && !o.path.ends_with(".test.kav"))
+        {
+            continue;
+        }
+        let name = stem.rsplit(['/', '\\']).next().unwrap_or(stem);
+        out.push(Message {
+            severity: Severity::Error,
+            code: Code::Check.as_str(),
+            text: format!(
+                "`{name}.test.kav` holds the tests of `{name}.kav`, but there is no `{name}.kav` beside it: name it after the module it tests (spec 11.8)"
+            ),
+            span: Span::new(f.start as usize, f.start as usize),
+        });
+    }
+    out
 }
 
 #[cfg(test)]

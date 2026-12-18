@@ -332,24 +332,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         .collect();
     let syntax_errors = messages.len();
     messages.extend((resolution.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
-    // A test file with no module beside it (spec 11.8).
-    for (f, s) in files.iter().zip(&sources) {
-        let Some(stem) = s.path.strip_suffix(".test.kav") else {
-            continue;
-        };
-        if sources
-            .iter()
-            .any(|o| o.module == s.module && !o.path.ends_with(".test.kav"))
-        {
-            continue;
-        }
-        let name = stem.rsplit(['/', '\\']).next().unwrap_or(stem);
-        messages.push(error(
-            Code::Check,
-            &format!("`{name}.test.kav` holds the tests of `{name}.kav`, but there is no `{name}.kav` beside it: name it after the module it tests (spec 11.8)"),
-            Span::new(f.start as usize, f.start as usize),
-        ));
-    }
+    messages.extend(file_names::lone_tests(&files, &sources));
     messages.extend((checked.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
     // A literal pattern that doesn't compile (spec 14.8).
     for (span, why) in regex_literals::problems(&mut parsed.file, &resolution) {

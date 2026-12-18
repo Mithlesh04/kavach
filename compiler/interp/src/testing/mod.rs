@@ -15,8 +15,8 @@ mod fixes;
 mod found;
 mod keep;
 pub(crate) mod native;
-mod printed;
 mod options;
+mod printed;
 mod rng;
 
 pub use keep::Kept;
