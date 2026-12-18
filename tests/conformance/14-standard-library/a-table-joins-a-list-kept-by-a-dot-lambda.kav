@@ -1,0 +1,17 @@
+// Rule: In the list a table joins, `.code == 6` compares a `Float` with a whole number written alone, as `x => x.code == 6` does.
+// Spec: 14.34, 2.1, 3.3
+// expect output: [(code: 6.0, found: true), (code: 2.0, found: false)]
+
+use std.table
+
+type Row {
+    code: Float
+    name: String
+}
+
+fn main() {
+    const rows = [Row(code: 6.0, name: "soda"), Row(code: 2.0, name: "muffin")]
+    const data = table.of(rows)
+    const joined = data.left_join(rows.filter(.code == 6), .code, .code, (a, b) => (code: a.code, found: b != none))
+    print(joined.rows())
+}

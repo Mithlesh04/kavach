@@ -220,12 +220,20 @@ impl Checker<'_> {
             self.warnings.len(),
             self.expr_types.len(),
         );
+        let (literals, floats, whole) = (
+            self.literals.len(),
+            self.float_texts.len(),
+            self.sizes.written.floats.len(),
+        );
         let t = self.value(&first.value, None);
         let list = matches!(self.inf.resolve(&t), Ty::List(_));
         self.inf = inf;
         self.errors.truncate(errors);
         self.warnings.truncate(warnings);
         self.expr_types.truncate(types);
+        self.literals.truncate(literals);
+        self.float_texts.truncate(floats);
+        self.sizes.written.floats.truncate(whole);
         list.then(|| format!("{}#2", name.name))
     }
 }
