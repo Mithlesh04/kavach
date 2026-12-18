@@ -82,6 +82,21 @@ on pay_both(a: Int, b: Int) -> (String, String) ! Error {
 - **A time limit** (`.timeout(d)`, `within d`, 9.6) that passed has passed in the second run too, and one that didn't hasn't: what was stopped isn't run again. Limits and clock reads are read back by the task and the place in it. So when tasks share work through a channel and also use time limits, a limit's result can be read at another piece of work. No call is doubled or mixed up by it.
 - A journal of Kavach 1.0.0 has no such numbers: an unfinished event whose tasks made calls is set aside at the next start, and Kavach says so. The same happens when an event's line in the journal was damaged.
 
+**Events sent to another agent** ([decision 0314](../../decisions/0314-an-agents-send-finds-its-event-again.md)). A handler can send an event to another agent. The send has a number, as a call has, and the other agent's journal keeps it with the event. So after a restart the same send finds its event, and the other agent doesn't handle a second one:
+
+```kavach
+on close(order_id: Int) ! Error {
+    const receipt = try clerk().refund(order_id)   // the program stops after this
+    try Email.send("anna@example.com", receipt)    // after the restart: the same receipt, refunded once
+}
+```
+
+- **The event ended:** its handler runs again from its own journal, so each call gives its recorded outcome and nothing is done twice. The send gives the same value, or the same error. When the handler had panicked, the send fails with the same text.
+- **It didn't end:** it goes on from where it stopped, and the send waits for it. It may wait for a person.
+- **It was set aside, has other arguments or another handler, or its journal was deleted:** the sender's event stops with a panic that says so, as nobody can tell how the send ended. It stays unfinished. So does an event that began with Kavach 1.0.1 or older and sends an event, as that version didn't note its sends.
+- **An agent with no journal** (`journal: false`) can't find its event. A send to it that ended stops the sender's event after a restart, and one that the stop cut off is made again. A send between two programs is a call of a capability, such as an HTTP request: it runs at least once, so pass `agents.call_key()` with it.
+- The other agent keeps an event that ended until the sender's event has ended too, and drops it at a later start.
+
 **One program per agent.** An agent with a state file or a journal keeps them in its own folder, and the program that starts it locks the folder (the file `lock` in it) for as long as the program runs. A second program that starts the same agent waits up to 5 seconds for the folder (a program that is just ending, as in a restart, lets go of it), then stops with a panic, `the agent RefundBot already runs in another program: its folder agents/RefundBot is locked`, as a second database server refuses a data folder in use. The lock is the operating system's, so a program that crashed holds none. The same program may start the agent again: that is another handle of the same agent (8.8).
 
 | Mode | Capability calls | Limits and approvals |
