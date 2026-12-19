@@ -40,7 +40,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
   ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, a tag checker's fix for its literal, and what is gone from Kavach written the new way, among them"],
-  ["kavach audit [--fail-on-unsafe]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities, and each dependency allowed unsafe, which may do anything; --fail-on-unsafe fails when there is unsafe code"],
+  ["kavach audit [--fail-on-unsafe] [--format json]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities, and each dependency allowed unsafe, which may do anything; --fail-on-unsafe fails when there is unsafe code"],
   ["kavach audit verify <log> [--key <public key>]", "check an agent's audit log: each record holds the hash of the one before, and with --key, each is signed by that key"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
@@ -124,15 +124,15 @@ export const commandDoc: LessonDoc = {
       </P>
       <Explainer id="compiler" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/driver/src/lib.rs" line={225} symbol="compile" />
-        <SrcRef file="compiler/pipeline/src/native.rs" line={34} symbol="build" label="LLVM, else Cranelift" />
+        <SrcRef file="compiler/driver/src/lib.rs" line={229} symbol="compile" />
+        <SrcRef file="compiler/pipeline/src/native.rs" line={38} symbol="build" label="LLVM, else Cranelift" />
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={297} symbol="attach" />
-        <SrcRef file="compiler/backend/llvm/src/lib.rs" line={165} symbol="opt" />
+        <SrcRef file="compiler/backend/llvm/src/lib.rs" line={178} symbol="opt" />
       </div>
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each is refused with exit code 2.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={54} label="spec 10.5 · exit codes" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={72} label="spec 10.5 · exit codes" />
         <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={34} label="unknown commands, tested" />
       </div>
     </>
@@ -162,6 +162,8 @@ const run = loadProject("tools/run", ["src/main.kav"]);
 const runFn = loadProject("tools/run-fn", ["src/main.kav"]);
 const testFn = loadProject("tools/test-fn", ["src/main.kav"]);
 const ONE_FN = "docs/spec/10-modules-and-packages/09-running-code-quickly.md";
+const unread = loadProject("tools/args-unread", ["hello.kav"]);
+const oneModule = loadProject("tools/check-module", ["src/main.kav"]);
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
@@ -202,6 +204,11 @@ export const runDoc: LessonDoc = {
         run&apos;s answers from outside and run it again with them: see{" "}
         <Link href="/docs/tools/the-kavach-command/record-and-replay/">record and replay</Link>.
       </P>
+      <P>
+        Kavach&apos;s own options come before the file, and the program&apos;s arguments after it. When nothing in the
+        program reads its arguments, one after the file is a mistake, so it is an error and nothing runs:
+      </P>
+      <Terminal session={unread.output ?? ""} />
       <H2>Running one function</H2>
       <P>
         <C>--fn name</C> runs that function instead of <C>main</C>, after the module&apos;s constants, and prints what
@@ -221,7 +228,7 @@ export const runDoc: LessonDoc = {
       <Terminal session={specBlockWith("10-modules-and-packages/09-running-code-quickly.md", "10.9", "$ kavach eval")} />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={ONE_FN} label="spec 10.9 · --fn and eval" />
-        <SrcRef file="tools/cli/src/eval.rs" line={14} symbol="eval" label="kavach eval" />
+        <SrcRef file="tools/cli/src/eval.rs" line={13} symbol="eval" label="kavach eval" />
         <SrcRef file="tools/cli/tests/one_fn.rs" line={36} symbol="run_fn_runs_one_function_and_prints_its_result" label="tested" />
       </div>
     </>
@@ -239,6 +246,18 @@ export const testDoc: LessonDoc = {
         <C>--seed</C> repeats a run exactly. How tests come from types and contracts:{" "}
         <Link href="/docs/errors/testing/">Testing</Link>.
       </P>
+      <H2>Which tests run</H2>
+      <P>With no file, the whole project is tested. A file narrows it down:</P>
+      <Table
+        header={["Command", "Runs"]}
+        rows={[
+          ["`kavach test`", "every module of `src/` with its `name.test.kav`, and every file of `tests/`"],
+          ["`kavach test src/main.kav`", "the same: the file a program starts at stands for the whole"],
+          ["`kavach test src/orders.kav`", "the module `orders` alone, with the tests in `orders.test.kav`"],
+          ["`kavach test tests/refund.kav`", "that file alone"],
+          ["`kavach test` at a workspace's root", "each member in turn"],
+        ]}
+      />
       <H2>One function or one test</H2>
       <P>
         <C>--fn name</C> runs that function&apos;s <C>example</C> lines, its found cases and its generated tests, and
@@ -269,6 +288,11 @@ export const checkDoc: LessonDoc = {
   body: (
     <>
       <Terminal session={checked.output ?? ""} />
+      <P>
+        Give it one module of a project, and it checks the project with that module in it. <C>kavach test</C> takes
+        one the same way:
+      </P>
+      <Terminal session={oneModule.output ?? ""} />
       <P>
         A file with mistakes lists each one with its line, as on every page of this course. They are the same errors
         <C>kavach run</C> stops on. <C>--format json</C> gives one compact line per message, for editors, scripts and AI tools. Every message
@@ -359,10 +383,10 @@ export const fixDoc: LessonDoc = {
         <li><C>std.matrix</C> and <C>Matrix</C> need a person&apos;s choice, so <C>kavach fix</C> leaves them, with their message.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/12-maintainability.md" line={188} label="spec 12.7 · what is gone, fixed in one command" />
+        <SrcRef file="docs/spec/12-maintainability.md" line={204} label="spec 12.7 · what is gone, fixed in one command" />
         <SrcRef file="tools/cli/src/fix.rs" line={13} symbol="pub(crate) fn fix" label="kavach fix" />
         <SrcRef file="tools/lsp/src/gone.rs" line={17} symbol="pub(crate) fn fix" label="the fixes for what is gone" />
-        <SrcRef file="tools/cli/tests/fix.rs" line={63} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />
+        <SrcRef file="tools/cli/tests/fix.rs" line={64} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />
       </div>
     </>
   ),

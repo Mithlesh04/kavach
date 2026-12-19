@@ -84,8 +84,8 @@ export const embedDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/checker/src/embeds.rs" line={35} symbol="embed_call" label="the path must be text" />
-        <SrcRef file="compiler/driver/src/embeds.rs" line={85} symbol="parts" label="paths stay inside" />
-        <SrcRef file="compiler/driver/src/embeds.rs" line={126} symbol="read_one" label="reading each file" />
+        <SrcRef file="compiler/driver/src/embeds.rs" line={153} symbol="parts" label="paths stay inside" />
+        <SrcRef file="compiler/driver/src/embeds.rs" line={202} symbol="read_one" label="reading each file" />
         <SrcRef file="tests/conformance/10-modules/embedded-paths-are-written-as-text.kav" label="written as text, tested" />
         <SrcRef file="tests/conformance/10-modules/embedded-paths-stay-inside-the-package.kav" label="inside the package, tested" />
         <SrcRef file="tests/conformance/10-modules/a-missing-embedded-file-is-a-compile-error.kav" label="a missing file, tested" />

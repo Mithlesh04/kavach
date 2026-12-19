@@ -421,7 +421,7 @@ export const unsafeDoc: LessonDoc = {
         <C>same</C> has no <C>unsafe</C>, as it only compares two addresses and reads no memory:
       </P>
       <CodeBlock code={held.files[0].code} file="src/main.kav" output={held.output} />
-      <SrcRef file="docs/spec/06-memory.md" line={336} symbol="itself is written anywhere" label="spec 6.4 · Ptr outside unsafe" />
+      <SrcRef file="docs/spec/06-memory.md" line={350} symbol="itself is written anywhere" label="spec 6.4 · Ptr outside unsafe" />
       <H2>Every operation</H2>
       <Table header={pointerOps().header} rows={pointerOps().rows} />
       <P>Two methods work on the address itself, for memory laid out in bytes:</P>

@@ -159,7 +159,7 @@ export const readMapDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/table.rs" line={164} symbol="pub fn find" />
-        <SrcRef file="runtime/native/src/rt_maps.rs" line={106} symbol="text_hash" />
+        <SrcRef file="runtime/native/src/rt_maps.rs" line={132} symbol="text_hash" />
         <SrcRef file="runtime/native/src/hashing.rs" line={13} symbol="fn seed" />
         <SrcRef file="runtime/native/src/table.rs" line={136} symbol="with_room" />
       </div>

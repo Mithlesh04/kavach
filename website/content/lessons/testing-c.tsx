@@ -98,7 +98,7 @@ export const testsReachingCDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · tests that reach C" />
         <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" label="spec 11.2 · the fakes native code has" />
-        <SrcRef file="compiler/interp/src/testing/mod.rs" line={102} symbol="fn reached_native" label="set aside for native code" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={64} symbol="fn reached_native" label="set aside for native code" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={47} symbol="fn run" label="the native runner" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={26} symbol="NATIVE_FAKES" label="the fakes native code has" />
         <SrcRef file="tools/cli/src/native_tests.rs" line={269} symbol="fn no_fake" />

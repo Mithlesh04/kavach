@@ -356,7 +356,7 @@ export const auditDoc: LessonDoc = {
       <P>Without unsafe code, the same command lists the rest and ends with exit code 0.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach audit" />
-        <SrcRef file="tools/cli/tests/audit.rs" symbol="audit_lists_what_the_program_has_and_can_fail_on_unsafe" line={101} label="tested" />
+        <SrcRef file="tools/cli/tests/audit.rs" symbol="audit_lists_what_the_program_has_and_can_fail_on_unsafe" line={136} label="tested" />
       </div>
     </>
   ),

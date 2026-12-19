@@ -293,7 +293,7 @@ export const pipelineDoc: LessonDoc = {
         <SrcRef file="compiler/lower/src/lower_lambda/range_loops.rs" line={21} symbol="fn range_loop" label="over a range" />
         <SrcRef file="compiler/passes/src/fuse.rs" line={26} symbol="fuse_loops" />
         <SrcRef file="compiler/backend/llvm/src/branches.rs" line={40} symbol="fn fallback" label="LLVM" />
-        <SrcRef file="compiler/backend/cranelift/src/fallback.rs" line={28} symbol="fn fallback" label="Cranelift" />
+        <SrcRef file="compiler/backend/cranelift/src/fallback.rs" line={27} symbol="fn fallback" label="Cranelift" />
         <SrcRef file="tests/conformance/06-memory/a-chain-over-a-huge-range-builds-no-list.kav" label="a huge range, tested" />
         <SrcRef file="tests/conformance/06-memory/a-chain-with-one-loud-step-prints-in-order.kav" label="a loud step, tested" />
         <SrcRef file="tests/conformance/06-memory/a-joined-chain-fails-where-the-steps-in-turn-would.kav" label="where it fails, tested" />

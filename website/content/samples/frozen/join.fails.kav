@@ -1,0 +1,5 @@
+fn main() {
+    const base = Set.of("read").freeze()
+    let both = base.union(Set.of("write"))
+    both.add("admin")
+}

@@ -88,7 +88,7 @@ export const libraryDoc: LessonDoc = {
         Here <C>pick</C> reads past the end of the list:
       </P>
       <SpecCode file={LIB} number="10.10" text="SHOP_PANICKED" lang="c" />
-      <P>In a function that can&apos;t fail, and in a library built with Cranelift, a panic still ends the whole process.</P>
+      <P>In a function that can&apos;t fail, a panic still ends the whole process.</P>
       <H2>Capabilities</H2>
       <P>
         An exported function may use what its <C>uses</C> clause lists. The program that loads the library is its
@@ -100,7 +100,7 @@ export const libraryDoc: LessonDoc = {
         <SrcRef file="compiler/lower/src/library.rs" line={225} symbol="library" label="the header" />
         <SrcRef file="compiler/lower/src/library_json.rs" line={74} symbol="wrappers" label="values as JSON" />
         <SrcRef file="compiler/backend/llvm/src/library_guard.rs" label="a panic stops the call" />
-        <SrcRef file="tools/cli/tests/library.rs" line={100} symbol="other_languages_call_a_kavach_library" label="tested" />
+        <SrcRef file="tools/cli/tests/library.rs" line={117} symbol="other_languages_call_a_kavach_library" label="tested" />
       </div>
       <H2>Bindings for each language</H2>
       <P>
@@ -130,11 +130,11 @@ export const libraryDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${LIB}`} label="spec 10.10 · bindings" />
         <SrcRef file="interop/bind/src/lib.rs" line={54} symbol="bindings" label="what --bind writes" />
         <SrcRef file="tools/cli/tests/bindings.rs" line={210} symbol="python_calls_a_library_through_its_bindings" label="Python, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={370} symbol="csharp_calls_a_library_through_its_bindings" label="C#, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={431} symbol="java_calls_a_library_through_its_bindings" label="Java, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={325} symbol="go_calls_a_library_through_its_bindings" label="Go, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={265} symbol="node_calls_a_library_through_its_bindings" label="Node.js, tested" />
-        <SrcRef file="tools/cli/tests/bindings.rs" line={475} symbol="rust_calls_a_library_through_its_bindings" label="Rust, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={365} symbol="csharp_calls_a_library_through_its_bindings" label="C#, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={426} symbol="java_calls_a_library_through_its_bindings" label="Java, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={320} symbol="go_calls_a_library_through_its_bindings" label="Go, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={260} symbol="node_calls_a_library_through_its_bindings" label="Node.js, tested" />
+        <SrcRef file="tools/cli/tests/bindings.rs" line={470} symbol="rust_calls_a_library_through_its_bindings" label="Rust, tested" />
       </div>
       <H2>Kavach calling other languages</H2>
       <P>The other way round, Kavach reaches code in another language in one of three ways:</P>

@@ -3,3 +3,8 @@ panic: index 3 is out of range: the list has 2 items
   at src/main.kav:2
   at src/main.kav:6
   at src/main.kav:10
+$ kavach run --native src/main.kav
+panic: index 3 is out of range: the list has 2 items
+  at src/main.kav:2
+  at src/main.kav:6
+  at src/main.kav:10

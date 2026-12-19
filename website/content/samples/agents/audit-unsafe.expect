@@ -10,4 +10,6 @@ capability use:
   src/main.kav:9  fn main: Console
 default capabilities:
   geometry: Console (used by main)
+length limits:
+  nothing
 error: the program has unsafe code (`--fail-on-unsafe`)

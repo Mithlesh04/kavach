@@ -183,10 +183,10 @@ export const forRangeDoc: LessonDoc = {
       <SrcRef file="tests/conformance/01-basics/a-range-counts-whole-numbers-whatever-they-are-used-for.kav" label="tested" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/02-collections.md" line={227} symbol="A range's type" label="spec 2.2 · a range's type" />
-        <SrcRef file="docs/spec/02-types/12-json.md" line={86} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
-        <SrcRef file="compiler/resolver/src/prelude.rs" line={34} symbol="Range" label="Range, in the prelude" />
-        <SrcRef file="compiler/checker/src/written.rs" line={180} symbol="fn written_range" label="Range<T> checked" />
-        <SrcRef file="runtime/native/src/rt_json_write.rs" line={325} symbol="kavach_kir::RANGE" label="its JSON, in native code" />
+        <SrcRef file="docs/spec/02-types/12-json.md" line={87} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
+        <SrcRef file="compiler/resolver/src/prelude.rs" line={35} symbol="Range" label="Range, in the prelude" />
+        <SrcRef file="compiler/checker/src/written.rs" line={4} symbol="fn written_range" label="Range<T> checked" />
+        <SrcRef file="runtime/native/src/rt_json_write.rs" line={408} symbol="kavach_kir::RANGE" label="its JSON, in native code" />
         <SrcRef file="tests/conformance/02-types/a-range-type-is-written-range-of-its-numbers.kav" label="Range<T>, tested" />
         <SrcRef file="tests/conformance/02-types/a-range-of-floats-is-not-a-type.kav" label="Range<Float>, tested" />
         <SrcRef file="tests/conformance/02-types/json-of-a-range-is-its-printed-form.kav" label="JSON, tested" />

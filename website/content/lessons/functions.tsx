@@ -159,7 +159,7 @@ export const returningDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/backend/cranelift/src/abi.rs" line={46} symbol="make_signature" />
         <SrcRef file="compiler/backend/cranelift/src/stack.rs" line={28} symbol="check_stack" />
-        <SrcRef file="compiler/passes/src/inline.rs" line={369} symbol="has_return" />
+        <SrcRef file="compiler/passes/src/inline.rs" line={419} symbol="has_return" />
       </div>
     </>
   ),
@@ -377,7 +377,7 @@ export const recursionDoc: LessonDoc = {
       </P>
       <Explainer id="factorial" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/passes/src/inline.rs" line={41} symbol="RECURSION_LEVELS" />
+        <SrcRef file="compiler/passes/src/inline.rs" line={47} symbol="RECURSION_LEVELS" />
         <SrcRef file="compiler/backend/cranelift/src/stack.rs" line={28} symbol="check_stack" />
         <SrcRef file="compiler/backend/cranelift/src/abi.rs" line={46} symbol="make_signature" />
         <SrcRef file="compiler/backend/llvm/src/calls.rs" line={62} symbol="notail" />
@@ -421,9 +421,9 @@ export const recursionDoc: LessonDoc = {
       </P>
       <Note>For a long repetition, a <Link href="/docs/basics/for-loop/">for</Link> or <Link href="/docs/basics/while-loop/">while</Link> loop is the right tool.</Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/interp/src/stack.rs" line={14} symbol="STACK_USE" />
-        <SrcRef file="compiler/interp/src/lib.rs" line={191} symbol="STACK_SIZE" />
-        <SrcRef file="runtime/native/src/lib.rs" line={158} symbol="STACK_SIZE" />
+        <SrcRef file="compiler/interp/src/stack.rs" line={20} symbol="STACK_USE" />
+        <SrcRef file="compiler/interp/src/lib.rs" line={194} symbol="STACK_SIZE" />
+        <SrcRef file="runtime/native/src/lib.rs" line={161} symbol="STACK_SIZE" />
         <SrcRef file="runtime/native/src/lib_calls.rs" line={25} symbol="LIB_STACK" />
       </div>
     </>

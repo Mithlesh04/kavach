@@ -1,0 +1,5 @@
+use orders
+
+test "the dearer of three" {
+    assert orders.dearer(orders.dearer(4, 9), 5) == 9
+}

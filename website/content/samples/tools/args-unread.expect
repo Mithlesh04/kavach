@@ -1,0 +1,4 @@
+$ kavach run --native hello.kav
+hello
+$ kavach run hello.kav --native
+error: nothing in hello.kav reads the argument `--native`: Kavach's own options come before the file: `kavach run --native …` (spec 10.5)

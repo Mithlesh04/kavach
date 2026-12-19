@@ -42,9 +42,9 @@ export const buildDoc: LessonDoc = {
         <C>.kavach/tmp/</C>, so the build stays on the project&apos;s drive. Each build has a folder of its own there,
         removed when it ends; one a stopped build left behind is removed by a later build once it is a day old. A
         file in no project uses the system&apos;s temporary folder, and <C>kavach run --native</C> writes no files.{" "}
-        <SrcRef file="docs/spec/10-modules-and-packages/03-project-layout.md" line={25} label="spec 10.3" />{" "}
+        <SrcRef file="docs/spec/10-modules-and-packages/03-project-layout.md" line={27} label="spec 10.3" />{" "}
         <SrcRef file="compiler/link/src/link.rs" line={80} symbol="pub fn build_folder" />{" "}
-        <SrcRef file="tools/cli/tests/project.rs" line={303} symbol="a_build_works_in_the_project_folder" label="tested" />
+        <SrcRef file="tools/cli/tests/project.rs" line={314} symbol="a_build_works_in_the_project_folder" label="tested" />
       </P>
       <H2>Debug and release builds</H2>
       <P>Each command makes one kind of build:</P>

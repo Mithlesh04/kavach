@@ -1,0 +1,1 @@
+error: `both` is frozen, so it can't be changed with `add`: call `both.unfreeze()` for a copy that can change (spec 2.20)

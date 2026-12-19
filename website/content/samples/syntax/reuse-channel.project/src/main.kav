@@ -1,0 +1,12 @@
+use tv
+
+fn main() {
+    // This file has no `Channel` of its own, so this one is Kavach's.
+    const (put, take) = Channel<String>(capacity: 2)
+    put.put("News")
+    put.close()
+    tv.show_all(take)
+
+    const own = tv.Channel(name: "Sport")
+    print(own.name)
+}

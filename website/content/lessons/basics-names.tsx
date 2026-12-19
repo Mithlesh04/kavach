@@ -42,7 +42,7 @@ export const reuseNamesDoc: LessonDoc = {
           ["", "Yes, for a variable that isn't a function, a field or a method", "`const env = \"test\"`", "`test` below"],
           ["A basic type, such as `String`, `Int`, `Bytes`", "No", "`type String { … }`", "An error"],
           ["A built-in capability, such as `Fs`, `Net`, `Window`", "No", "`type Window { … }`", "An error, below"],
-          ["Any other built-in type, such as `Task`, `Range`", "Yes: your type is meant in that file", "`type Task { … }`", "`buy soda` below"],
+          ["Any other built-in type, such as `Task`, `Range`, `Channel`", "Yes: your type is meant in that file", "`type Task { … }`", "`buy soda` below"],
           ["A word from another language: `switch`, `class`", "Yes", "`fn switch(lamp: Int)`", "`lamp 2 is on` below"],
           ["A name from an outer block, a module you `use`, or a function of yours", "Yes, in an inner block", "`for select in [\"inner\"]`", "`inner` below"],
           ["A name already in the same block or file", "No", "`fn total()` twice", "An error, below"],
@@ -71,6 +71,13 @@ export const reuseNamesDoc: LessonDoc = {
         Other files aren&apos;t touched. In a file that needs both, put your own type in a{" "}
         <Link href="/docs/tools/modules/">module</Link> of its own, and write it as <C>todo.Task</C>.
       </P>
+      <P>
+        <C>Channel</C> and <C>Shared</C> can be yours too, as in a TV guide. Kavach&apos;s are made by their name,{" "}
+        <C>{"Channel<String>(capacity: 2)"}</C>, so a file with its own <C>Channel</C> can&apos;t make one of
+        Kavach&apos;s. It can use the ends of one that another file made, as <C>show_all</C> does:
+      </P>
+      <Files name="syntax/reuse-channel" first={["src/main.kav", "src/tv.kav"]} />
+      <SrcRef file="docs/decisions/0308-own-shared-and-channel-types.md" label="decision 0308" />
       <H2>When a name hides another</H2>
       <P>
         An inner block may reuse an outer name. If that leads to a mistake, the help line says which of the two is

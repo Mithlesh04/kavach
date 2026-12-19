@@ -1,0 +1,8 @@
+$ kavach check src/orders.kav
+src/orders.kav: no errors
+$ kavach test src/orders.kav --seed 7
+✓ dearer: example dearer(4, 5) == 5
+1 passed, 0 failed
+seed 7
+✓ dearer  200 cases
+1 function   1 ✓   0 ✗   0 weakly tested

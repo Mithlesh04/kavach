@@ -175,7 +175,7 @@ export const unknownDoc: LessonDoc = {
         <SrcRef file={SPEC} line={1} symbol="2.23 Unknown" label="spec 2.23 · Unknown" />
         <SrcRef file="docs/decisions/0179-the-unknown-type.md" label="decision 0179" />
         <SrcRef file="compiler/checker/src/unknown.rs" line={24} symbol="fn fits_unknown" label="what goes in" />
-        <SrcRef file="compiler/resolver/src/prelude.rs" line={80} symbol="Unknown" label="a built-in name" />
+        <SrcRef file="compiler/resolver/src/prelude.rs" line={81} symbol="Unknown" label="a built-in name" />
         <SrcRef file="compiler/checker/src/ty.rs" line={372} symbol="pub const UNKNOWN" label="the type" />
       </div>
       <WhatIsTested number="2.23" />

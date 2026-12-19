@@ -116,7 +116,7 @@ export const usesDoc: LessonDoc = {
       </P>
       <CodeBlock code={capWhere.files[0].code} file="src/main.kav" />
       <Terminal session={capWhere.output ?? ""} />
-      <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={41} label="spec 8.1 · rule 3" />
+      <SrcRef file="docs/spec/08-capabilities-and-agents/01-capabilities.md" line={40} label="spec 8.1 · rule 3" />
       <P>
         A private function may leave <C>uses</C> out. The compiler works out what it touches, and that still counts
         for whoever calls it:
@@ -177,7 +177,7 @@ export const defaultCapsDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 8.1 · rule 7" />
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · kavach audit" />
         <SrcRef file="tools/cli/src/audit.rs" label="where audit lists them" />
-        <SrcRef file="tools/cli/tests/audit.rs" line={155} symbol="audit_lists_each_packages_default_capabilities" label="audit's defaults, tested" />
+        <SrcRef file="tools/cli/tests/audit.rs" line={192} symbol="audit_lists_each_packages_default_capabilities" label="audit's defaults, tested" />
       </div>
     </>
   ),

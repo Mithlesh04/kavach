@@ -141,7 +141,7 @@ export const monitorDoc: LessonDoc = {
         <SrcRef file="docs/spec/08-capabilities-and-agents/06-audit-log.md" label="spec 8.6 · audit log" />
         <SrcRef file="docs/spec/14-standard-library/12-log.md" label="spec 14.12 · std.log" />
         <SrcRef file="docs/decisions/0186-audit-records-in-a-hash-chain.md" label="decision 0186 · the hash chain" />
-        <SrcRef file="tools/cli/tests/log.rs" line={234} symbol="audit_entries_go_to_the_collector_too" label="the collector's test" />
+        <SrcRef file="tools/cli/tests/log.rs" line={265} symbol="audit_entries_go_to_the_collector_too" label="the collector's test" />
       </div>
     </>
   ),

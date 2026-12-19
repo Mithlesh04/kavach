@@ -104,8 +104,8 @@ export const tasksDoc: LessonDoc = {
       <P>A plain <C>spawn</C> starts no thread. In native code the task runs on the thread that spawned it, with a stack of its own:</P>
       <Explainer id="spawn" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/native/src/rt_tasks.rs" line={246} symbol="fn spawn" />
-        <SrcRef file="runtime/native/src/rt_coroutines.rs" line={194} symbol="pub(crate) fn start" />
+        <SrcRef file="runtime/native/src/rt_tasks.rs" line={269} symbol="fn spawn" />
+        <SrcRef file="runtime/native/src/rt_coroutines.rs" line={222} symbol="pub(crate) fn start" />
         <SrcRef file="runtime/core/src/tasks/pick.rs" line={35} symbol="fn pick" />
       </div>
     </>
@@ -169,7 +169,7 @@ export const taskFailsDoc: LessonDoc = {
           still print these errors, on a stop in the order their tasks failed, in their plain form, without the <Link href="/docs/basics/output/how-values-print/#your-own-form">Display</Link>{" "}
           the error&apos;s type gives: that code may need state the stop has already let go of. Each shows the text it had
           when its task failed, kept then, as another thread may be letting go of the task as the program ends.{" "}
-          <SrcRef file="compiler/interp/src/task_errors.rs" line={55} symbol="pub(crate) fn show_on_stop" label="kavach run" />{" "}
+          <SrcRef file="compiler/interp/src/task_errors.rs" line={66} symbol="pub(crate) fn show_on_stop" label="kavach run" />{" "}
           <SrcRef file="runtime/native/src/rt_task_errors.rs" line={42} symbol="fn keep_text" />{" "}
           <SrcRef file="runtime/native/src/rt_task_errors.rs" line={56} symbol="unread_at_exit" />{" "}
           <SrcRef file="tests/conformance/09-concurrency/an-unread-error-is-printed-when-the-program-ends-early.kav" label="tested" />
@@ -232,7 +232,7 @@ export const leakDoc: LessonDoc = {
       <Explainer id="ticker" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/lower/src/lower_every.rs" line={76} symbol="Stmt::Let(next, clock)" label="every_ms: the first tick" />
-        <SrcRef file="compiler/lower/src/lower_tasks.rs" line={272} symbol="join_tasks" label="the wait at return" />
+        <SrcRef file="compiler/lower/src/lower_tasks.rs" line={307} symbol="join_tasks" label="the wait at return" />
         <SrcRef file="runtime/core/src/tasks.rs" line={369} symbol="pub fn cancel" />
         <SrcRef file="runtime/core/src/tasks/pick.rs" line={144} symbol="wait_timeout" label="the thread waits" />
       </div>

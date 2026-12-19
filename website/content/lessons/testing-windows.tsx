@@ -63,7 +63,7 @@ export const windowsInTestsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={FAKE} line={257} symbol="fn set" />
         <SrcRef file={FAKE} line={28} symbol="MONITORS" label="the fake monitors" />
-        <SrcRef file="compiler/interp/src/std_app.rs" line={105} symbol="dialog_id" label="dialogs cancel" />
+        <SrcRef file="compiler/interp/src/std_app.rs" line={106} symbol="dialog_id" label="dialogs cancel" />
         <SrcRef file={`${TESTS}/window-fake-reads-back-settings.kav`} label="settings, tested" />
         <SrcRef file="tests/conformance/14-standard-library/window-title-and-cursor-read-what-was-set.kav" label="title and cursor, tested" />
         <SrcRef file={`${TESTS}/window-fake-shows-nothing.kav`} label="no window, tested" />

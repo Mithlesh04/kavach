@@ -140,7 +140,7 @@ export const streamsDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0177-streams.md" label="decision 0177" />
         <SrcRef file="compiler/checker/src/streams.rs" line={68} symbol="fn stream_method" label="a stream's methods" />
         <SrcRef file="compiler/checker/src/streams_once.rs" line={19} symbol="fn check_streams_once" label="read once" />
-        <SrcRef file="compiler/interp/src/streams.rs" line={64} symbol="fn pull" label="one item at a time" />
+        <SrcRef file="compiler/interp/src/streams.rs" line={71} symbol="fn pull" label="one item at a time" />
         <SrcRef file={`${TESTS}/a-list-a-range-or-a-receiver-is-a-stream.kav`} label="a list, a range, a receiver, tested" />
         <SrcRef file={`${TESTS}/a-stream-reads-each-item-through-every-step.kav`} label="one item at a time, tested" />
         <SrcRef file={`${TESTS}/a-stream-is-read-once.kav`} label="read once, tested" />

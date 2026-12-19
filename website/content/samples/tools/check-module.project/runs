@@ -1,0 +1,2 @@
+check src/orders.kav
+test src/orders.kav --seed 7

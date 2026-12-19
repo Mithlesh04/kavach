@@ -1,0 +1,2 @@
+run --native hello.kav
+run hello.kav --native

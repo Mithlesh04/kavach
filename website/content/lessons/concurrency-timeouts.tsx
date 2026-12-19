@@ -34,7 +34,7 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="tasks/timeout-inout.fails" />
       <P>A type with a <C>timeout</C> method of its own keeps it: <C>.timeout</C> on its value calls that method.</P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={114} label="spec 9.6 · a time limit on any call" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={122} label="spec 9.6 · a time limit on any call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={120} symbol="pub(crate) fn timed_call" />
         <SrcRef file="compiler/checker/src/spawn_parts.rs" line={172} symbol="fn refuse_timed_change" />
         <SrcRef file="tests/conformance/09-concurrency/a-time-limit-on-any-call-stops-its-work.kav" label="tested" />
@@ -90,7 +90,7 @@ export const timeoutsDoc: LessonDoc = {
         <C>.wait()</C> already got inside the function stays: waiting again gives it.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={89} symbol="handed out of the function that spawned it" label="spec 9.6 · handed out" />
+        <SrcRef file="docs/spec/09-concurrency/06-timeouts-and-cancellation.md" line={89} symbol="result stays in the function that spawned it" label="spec 9.6 · handed out" />
         <SrcRef file="tests/conformance/09-concurrency/a-handed-out-task-that-ended-first-is-still-cancelled.kav" label="ended first, tested" />
         <SrcRef file="tests/conformance/09-concurrency/a-result-waited-for-inside-stays-after-return.kav" label="waited for inside, tested" />
       </div>

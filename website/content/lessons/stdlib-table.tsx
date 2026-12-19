@@ -70,6 +70,8 @@ export const tableDoc: LessonDoc = {
         list to a table with no change. Where a list&apos;s method gives a list of records, a table&apos;s gives a table:
       </P>
       <Ex name="table/methods" />
+      <P><C>fold</C> goes through the rows in order and keeps one value, such as a total or a line of text:</P>
+      <Ex name="table/fold" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>filter</C>, <C>sort_by</C>, <C>unique</C> and <C>unique_by</C> give a table; <C>group_by</C> gives a dict of tables.</li>
         <li><C>pivot</C> gives a dict of dicts, as on a list, since its columns come from the data, and a table&apos;s columns must be known when the program is compiled. Its <C>cell</C> gets the table of the rows with both keys.</li>

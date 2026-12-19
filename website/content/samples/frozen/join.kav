@@ -1,0 +1,16 @@
+fn main() {
+    const base = Set.of("read").freeze()
+    const extra = Set.of("write")
+
+    const both = base.union(extra)
+    print(both.len())
+
+    let mine = extra.union(base)
+    mine.add("admin")
+    print(mine.len())
+
+    const prices = {"soda": 2}.freeze()
+    let today = {"muffin": 3}.merge(prices)
+    today["tea"] = 1
+    print(today.len())
+}

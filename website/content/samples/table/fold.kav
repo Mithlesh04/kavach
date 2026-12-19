@@ -1,0 +1,12 @@
+use std.table
+
+type Sale {
+    city: String
+    cents: Int
+}
+
+fn main() {
+    const sales = table.of([Sale(city: "Berlin", cents: 250), Sale(city: "Lisbon", cents: 400)])
+    print(sales.fold(0, (so_far, s) => so_far + s.cents))
+    print(sales.fold("", (so_far, s) => `{so_far} {s.city}`).trim())
+}

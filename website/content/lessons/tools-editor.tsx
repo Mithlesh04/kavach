@@ -112,14 +112,14 @@ export const editorDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="editors/vscode/README.md" label="the extension's README" />
         <SrcRef file="editors/vscode/extension.js" line={105} symbol="restart" label="extension.js · restarts" />
-        <SrcRef file="editors/vscode/tests/client.test.js" line={102} symbol="fixesAndColors" label="quick fixes and colors, tested" />
+        <SrcRef file="editors/vscode/tests/client.test.js" line={106} symbol="fixesAndColors" label="quick fixes and colors, tested" />
         <SrcRef file="tools/lsp/src/hover.rs" line={22} symbol="hover" label="hover" />
         <SrcRef file="tools/lsp/src/builtins.rs" line={42} symbol="signature" label="built-ins, from the catalog" />
         <SrcRef file="tools/lsp/src/mixed_fix.rs" line={19} symbol="write_type" label="the type of a mixed list" />
         <SrcRef file="tools/lsp/src/rename.rs" line={42} symbol="rename" label="rename" />
         <SrcRef file="tools/lsp/src/calls.rs" line={90} symbol="calls" label="the call hierarchy" />
         <SrcRef file="tools/lsp/src/imports.rs" line={140} symbol="auto" label="completion that adds use" />
-        <SrcRef file="tools/lsp/src/editor_tests.rs" line={152} symbol="hover_shows_the_declaration_docs_and_facts" label="tested" />
+        <SrcRef file="tools/lsp/src/editor_tests.rs" line={153} symbol="hover_shows_the_declaration_docs_and_facts" label="tested" />
         <SrcRef file="docs/decisions/0168-one-built-in-catalog.md" label="decision 0168" />
         <SrcRef file="docs/spec/13-ai-tooling.md" label="spec 13.12 · the language server" />
       </div>

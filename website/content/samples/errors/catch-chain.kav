@@ -1,0 +1,22 @@
+type Down { place: String }
+
+fn read_from(place: String, works: Bool) -> Int ! Down {
+    if not works { fail Down(place: place) }
+    21
+}
+
+fn degrees(main_works: Bool, spare_works: Bool) -> Int {
+    read_from("main", main_works) catch read_from("spare", spare_works) catch 0
+}
+
+fn main() {
+    print(degrees(true, true))
+    print(degrees(false, true))
+    print(degrees(false, false))
+
+    const n = read_from("main", false) catch e => read_from("spare", false) catch e2 => {
+        print(`{e.place}, then {e2.place}`)
+        -1
+    }
+    print(n)
+}

@@ -81,7 +81,7 @@ function FirstWeek({ language, name }: { language: string; name: string }) {
         <Link href="/docs/reference/compiler-messages/not-kavach/">not-kavach</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/13-ai-tooling.md" line={203} label="spec 13.6 · habits from other languages" />
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={214} label="spec 13.6 · habits from other languages" />
         <SrcRef file="compiler/resolver/src/known_names.rs" line={109} symbol="fn function" label="the functions it knows" />
       </div>
     </>

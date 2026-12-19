@@ -1,0 +1,9 @@
+use tables
+
+fn main() {
+    const name = "soda"
+    print(`{name}: {tables.price(name)} euros`)
+
+    const other = "muffin"
+    print(`{other}: {tables.price(other)} euros`)
+}

@@ -27,6 +27,7 @@ const layoutRows: [string, string, string][] = [
 ];
 
 const created = loadProject("tools/settings", ["kavach.toml", "src/main.kav"]);
+const ownLayout = loadProject("projects/layout", ["kavach.toml", "app/start.kav", "app/orders.kav", "checks/two-orders.kav"]);
 const typo = loadProject("tools/settings-typo.fails", ["kavach.toml"]);
 
 export const layoutDoc: LessonDoc = {
@@ -43,6 +44,32 @@ export const layoutDoc: LessonDoc = {
       <P><C>kavach new</C> makes the folder, a first <C>kavach.toml</C>, a <C>src/main.kav</C>, and a <C>.gitignore</C> that leaves <C>.kavach/</C> out:</P>
       <Terminal commands session={"kavach new my-app\ncd my-app\nkavach run"} />
       <P>Inside a project, <C>kavach run</C>, <C>build</C>, <C>test</C> and <C>check</C> need no file name: they use <C>src/main.kav</C>.</P>
+      <H2>A layout of your own</H2>
+      <P>
+        This is the layout <C>kavach new</C> makes, and most projects keep it. If yours has other folders, say so
+        under <C>[layout]</C> in <C>kavach.toml</C>. Leave out a key and it has the usual value:
+      </P>
+      <CodeBlock code={ownLayout.files[0].code} file="kavach.toml" lang="toml" also={ownLayout.files.slice(1)} />
+      <Terminal session={ownLayout.output ?? ""} />
+      <Table
+        header={["Key", "What it says", "Default"]}
+        rows={[
+          ["`source`", "the folder of the program's modules; `\".\"` for a small project with its files beside `kavach.toml`", "`\"src\"`"],
+          ["`main`", "the file a program starts at, in the source folder", "`\"main.kav\"`"],
+          ["`lib`", "the root file of a library, in the source folder", "`\"lib.kav\"`"],
+          ["`tests`", "the folder of tests across modules, and of `found/`", "`\"tests\"`"],
+        ]}
+      />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Every command follows it, and so do the editor and the tools for AI.</li>
+        <li>The names of modules stay short: <C>app/orders.kav</C> is the module <C>orders</C>.</li>
+        <li>A path is written with <C>/</C> and stays inside the project. What a key names must be there, so a misspelled folder is an error. Only <C>tests</C> may be missing.</li>
+        <li>A package you use has its own layout, so you write nothing about it.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${SPEC("03-project-layout.md")}`} label="spec 10.3 · a layout of your own" />
+        <SrcRef file="docs/decisions/0305-a-project-sets-its-own-layout.md" label="decision 0305" />
+      </div>
       <div><SrcRef file={`docs/spec/${SPEC("03-project-layout.md")}`} label="spec 10.3 · project layout" /></div>
     </>
   ),

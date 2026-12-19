@@ -1,0 +1,12 @@
+[package]
+name = "shop"
+version = "0.1.0"
+
+# Tiny numbers, so this sample stays short; the default is 500.
+[limits]
+file_lines = 8
+include = ["**/*.kav", "docs/*.md"]
+exclude = ["src/tables.kav"]
+
+[limits.files]
+"src/main.kav" = 12

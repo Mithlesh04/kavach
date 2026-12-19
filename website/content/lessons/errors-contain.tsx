@@ -51,9 +51,8 @@ export const containDoc: LessonDoc = {
       </ul>
       <Note>
         Not freed yet: the parts of a value being built when a later part panics (<C>[make(), f()]</C> with{" "}
-        <C>f</C> panicking), and a collection a panic stops in the middle of changing. Code built with Cranelift
-        (<C>kavach run --native</C>, and <C>kavach build</C> without LLVM&apos;s tools) frees nothing on a panic and
-        runs no <C>drop</C>.
+        <C>f</C> panicking), and a collection a panic stops in the middle of changing. On
+        macOS, machine code frees nothing on a panic yet, and runs no <C>drop</C>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 5.6 · containing a panic" />

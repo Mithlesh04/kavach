@@ -1,0 +1,10 @@
+type Down { place: String }
+
+fn read_from(place: String) -> Int ! Down {
+    fail Down(place: place)
+}
+
+fn main() {
+    const n = read_from("main") catch read_from("spare")
+    print(n)
+}

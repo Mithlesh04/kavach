@@ -93,7 +93,7 @@ export const methodsDoc: LessonDoc = {
       <P>For one or two fields, <Link href="/docs/types/records/updating-with-with/">with</Link> makes the changed copy in one line.</P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/05-methods.md" label="spec 2.5 · self can't change" />
-        <SrcRef file="compiler/checker/src/changes.rs" line={74} symbol="can't change" label="the check" />
+        <SrcRef file="compiler/checker/src/changes.rs" line={80} symbol="can't change" label="the check" />
         <SrcRef file="tests/conformance/02-types/a-method-cannot-change-self.kav" label="refused, tested" />
         <SrcRef file="tests/conformance/02-types/a-method-gives-back-a-changed-copy.kav" label="a copy, tested" />
       </div>
@@ -332,7 +332,7 @@ export const interfaceValuesDoc: LessonDoc = {
         <li>The arguments are the ones the value was made with, even when its fields don&apos;t show them, such as an empty list or <C>none</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/15-interface-values.md" line={43} label="spec 2.15 · is on a generic type" />
+        <SrcRef file="docs/spec/02-types/15-interface-values.md" line={44} label="spec 2.15 · is on a generic type" />
         <SrcRef file="compiler/interp/src/type_args.rs" line={51} symbol="args_fit" label="the check, interpreter" />
         <SrcRef file="tests/conformance/02-types/is-checks-a-generic-types-arguments.kav" label="tested" />
       </div>

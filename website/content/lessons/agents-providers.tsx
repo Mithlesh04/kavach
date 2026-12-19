@@ -168,7 +168,7 @@ export const providersDoc: LessonDoc = {
       <P>An empty scope fails the call before any variable or file is read:</P>
       <Ex name="agents/google-scope" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={254} label="spec 8.4 · Google access tokens" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={262} label="spec 8.4 · Google access tokens" />
         <SrcRef file="runtime/net/src/ai/google_creds.rs" line={95} symbol="pub(crate) fn find" label="where the credentials are found" />
         <SrcRef file="runtime/net/src/ai/google.rs" line={112} symbol="pub(crate) fn forget" label="a refused token dropped" />
         <SrcRef file="runtime/net/src/ai/aws_creds.rs" line={16} symbol="pub(crate) fn find" label="where AWS credentials are found" />
@@ -199,7 +199,7 @@ export const providersDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" label="spec 8.4 · Providers" />
-        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={476} label="spec 8.4 · the other providers" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md" line={484} label="spec 8.4 · the other providers" />
         <SrcRef file="docs/decisions/0140-ai-providers.md" label="decision 0140" />
         <SrcRef file="stdlib/ai/ai.kav" line={115} symbol="pub interface Provider" label="std.ai: Provider, as declared" />
         <SrcRef file="stdlib/ai/anthropic.kav" line={13} symbol="pub type Anthropic" label="std.ai: Anthropic" />

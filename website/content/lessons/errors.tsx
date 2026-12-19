@@ -96,7 +96,7 @@ export const tryDoc: LessonDoc = {
         own <C>try</C> or <C>catch</C>.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/05-errors.md" line={62} symbol="always needs `try` or `catch`" label="spec 5.2 · the type decides" />
+        <SrcRef file="docs/spec/05-errors.md" line={63} symbol="Which calls need `try` or `catch`?" label="spec 5.2 · the type decides" />
         <SrcRef file="tests/conformance/05-errors/a-call-checked-while-compiling-needs-try.kav" label="tested" />
       </div>
       <H2>Methods that take a function that can fail</H2>
@@ -144,17 +144,25 @@ export const catchDoc: LessonDoc = {
       <Ex name="errors/catch-none" />
       <H2>A second try</H2>
       <P>
-        When the handler itself can fail, give it a <C>catch</C> of its own after <C>=&gt;</C>. Here both reads fail,
-        so the age is 18:
+        Try one thing, then the next, then a value that always works. Write them in a row: each <C>catch</C> handles
+        the error of the call just before it. <C>a() catch b() catch c</C> tries <C>a</C>; if it fails, <C>b</C>; if
+        that fails too, the value is <C>c</C>:
       </P>
+      <Ex name="errors/catch-chain" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The spare is read only when the main one fails.</li>
+        <li>Each error can have a name of its own, as <C>e</C> and <C>e2</C> here.</li>
+        <li>The row may be as long as you like, and every part gives a value of the same type, or leaves with <C>return</C>, <C>fail</C> or <C>continue</C>.</li>
+      </ul>
+      <P>A last part that can fail needs a <C>catch</C> too, or the error would go nowhere:</P>
+      <Ex name="errors/catch-chain.fails" />
+      <P>A row also works after <C>_ =&gt;</C>. Here both reads fail, so the age is 18:</P>
       <Ex name="errors/catch-again" />
-      <P>
-        Without the <C>_ =&gt;</C>, <C>a catch b catch c</C> means <C>(a catch b) catch c</C>: the last{" "}
-        <C>catch</C> doesn&apos;t handle an error of <C>b</C>.
-      </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/05-errors.md" line={82} symbol="More about handlers" label="spec 5.3 · more about handlers" />
+        <SrcRef file="docs/spec/05-errors.md" line={85} symbol="More about handlers" label="spec 5.3 · more about handlers" />
         <SrcRef file="tests/conformance/05-errors/a-catch-that-gives-none-is-an-optional.kav" label="none, tested" />
+        <SrcRef file="tests/conformance/05-errors/catch-groups-to-the-right.kav" label="catch in a row, tested" />
+        <SrcRef file="docs/decisions/0307-catch-groups-to-the-right.md" label="decision 0307 · why" />
       </div>
       <H2>Only the call&apos;s own error</H2>
       <P>
@@ -247,7 +255,7 @@ export const contextDoc: LessonDoc = {
         It is worked out only when the call fails. A <C>try</C> takes one <C>context</C>; a caller that passes the error on
         can add its own.
       </P>
-      <SrcRef file="docs/spec/05-errors.md" line={273} symbol="5.7 Adding context" label="spec 5.7 · adding context" />
+      <SrcRef file="docs/spec/05-errors.md" line={291} symbol="5.7 Adding context" label="spec 5.7 · adding context" />
     </>
   ),
 };

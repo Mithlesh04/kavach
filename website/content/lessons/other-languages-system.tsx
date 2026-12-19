@@ -243,7 +243,7 @@ export const cVariablesDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0154-c-for-system-apis.md" line={79} label="decision 0154" />
         <SrcRef file="compiler/checker/src/c_functions.rs" line={45} symbol="check_c_variable" />
         <SrcRef file="compiler/lower/src/lower_c.rs" line={127} symbol="c_variable" />
-        <SrcRef file="compiler/backend/cranelift/src/c_calls.rs" line={139} symbol="c_variable" />
+        <SrcRef file="compiler/backend/cranelift/src/c_calls.rs" line={144} symbol="c_variable" />
         <SrcRef file="tools/cli/tests/c_system.rs" line={218} symbol="c_variables_are_read_through_their_addresses" label="tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-are-pointers/src/main.kav" label="a Ptr, tested" />
         <SrcRef file="tests/conformance/10-modules/c-variables-are-not-called/src/main.kav" label="not called, tested" />

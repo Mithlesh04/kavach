@@ -98,7 +98,7 @@ export const sharedDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/06-memory.md" label="spec 6.2 · an update inside its own update" />
         <SrcRef file="compiler/interp/src/shared_update.rs" line={33} label="the check, interpreter" />
-        <SrcRef file="runtime/native/src/send.rs" line={285} label="the check, built programs" />
+        <SrcRef file="runtime/native/src/send/update.rs" line={37} label="the check, built programs" />
         <SrcRef file="tests/conformance/06-memory/update-inside-its-own-update-panics.kav" label="tested" />
         <SrcRef file="tests/conformance/06-memory/update-inside-update-reads-and-changes-others.kav" label="others, tested" />
         <SrcRef file="tests/conformance/06-memory/update-with-inside-its-own-update-panics.kav" label="update_with, tested" />

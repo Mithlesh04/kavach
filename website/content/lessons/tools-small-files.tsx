@@ -2,16 +2,18 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
+import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { Limits } from "./limits";
-import { Note, P } from "./parts";
+import { H2, Note, P } from "./parts";
 
 // ---------- Small Files ----------
 //
 // Spec 12.1: the file limit, and the function limit, which is a warning.
 
 const limits = loadProject("projects/limits.fails", ["kavach.toml", "src/main.kav"]);
+const perFile = loadProject("projects/limits-files", ["kavach.toml", "src/main.kav", "src/tables.kav"]);
 const fnLines = loadProject("projects/fn-lines.warns", ["kavach.toml", "src/main.kav"]);
 
 export const smallFilesDoc: LessonDoc = {
@@ -39,12 +41,29 @@ export const smallFilesDoc: LessonDoc = {
         decide. <C>level</C> (<C>&quot;error&quot;</C>, <C>&quot;warn&quot;</C> or <C>&quot;off&quot;</C>) sets the
         file limit, and only <C>&quot;off&quot;</C> turns the function warning off too.
       </P>
+      <H2>Which files are counted</H2>
+      <P>
+        These numbers are defaults, and a project sets its own. <C>include</C> and <C>exclude</C> say which files are
+        counted, and <C>[limits.files]</C> gives one file a limit of its own. <C>kavach audit</C> lists each such
+        file with how long it is now, so you see when the exception is no longer needed:
+      </P>
+      <CodeBlock code={perFile.files[0].code} file="kavach.toml" lang="toml" also={perFile.files.slice(1)} />
+      <Terminal session={perFile.output ?? ""} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A pattern is a path from the project&apos;s folder. <C>*</C> stands for any text in one name, and <C>**</C> for any number of folders.</li>
+        <li><C>include</C> replaces the default, <C>**/*.kav</C>, so write that too when you add docs or other text files, as here.</li>
+        <li>An excluded file has no limit at all, and its long functions get no warning either.</li>
+        <li>A file in no project has the same limits, but a long one is only a warning, as it has no <C>kavach.toml</C> to allow it.</li>
+      </ul>
       <Note>
         Every line counts, comments and blank lines too: a rule that skipped comments would push people to delete
         useful ones. Generated files are never counted. See <Link href="/docs/tools/settings/">Settings</Link> for the{" "}
         <C>[limits]</C> keys.
       </Note>
-      <div><SrcRef file="docs/spec/12-maintainability.md" line={19} label="spec 12.1 · file and function length" /></div>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/12-maintainability.md" label="spec 12.1 · file and function length" />
+        <SrcRef file="docs/decisions/0305-a-project-sets-its-own-layout.md" label="decision 0305" />
+      </div>
     </>
   ),
 };

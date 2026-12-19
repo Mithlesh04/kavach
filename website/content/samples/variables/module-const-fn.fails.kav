@@ -1,0 +1,11 @@
+fn counter() -> fn() -> Int {
+    const count = Shared(0)
+    () => count.update_with(n => (n + 1, n + 1))
+}
+
+const next = counter()
+
+fn main() {
+    print(next())
+    print(next())
+}

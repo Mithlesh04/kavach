@@ -26,6 +26,10 @@ export const modulesDoc: LessonDoc = {
         <li>Everything is private until marked <C>pub</C>, fields included.</li>
         <li><C>pub</C> shares a name with the package&apos;s other modules; <C>pub(out)</C> offers it to other packages too. See <Link href="/docs/tools/modules/pub/">pub</Link>.</li>
       </ul>
+      <P>
+        A file name that can&apos;t be a module&apos;s name, such as <C>my-orders.kav</C> or <C>2nd.kav</C>, gets a
+        warning that says the name to give it, <C>my_orders.kav</C>: no file could <C>use</C> it.
+      </P>
       <H2>A file in no project</H2>
       <P>
         Your own modules need a project, a folder with a <C>kavach.toml</C>. A file outside one can use only the
@@ -37,8 +41,8 @@ export const modulesDoc: LessonDoc = {
         doesn&apos;t make <C>pub</C>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/10-modules-and-packages/01-modules.md" line={5} label="spec 10.1 · a file in no project" />
-        <SrcRef file="compiler/driver/src/project.rs" line={130} symbol="missing_modules" label="the message" />
+        <SrcRef file="docs/spec/10-modules-and-packages/01-modules.md" line={11} label="spec 10.1 · a file in no project" />
+        <SrcRef file="compiler/driver/src/project.rs" line={176} symbol="missing_modules" label="the message" />
       </div>
     </>
   ),
@@ -197,7 +201,7 @@ export const pubDoc: LessonDoc = {
         <li>A private name is unused when nothing in its module uses it; a <C>pub</C> one when nothing in its package does. In a library the warning adds &quot;or make it <C>pub(out)</C> if other packages use it&quot;.</li>
         <li>A <C>pub(out)</C> name is never unused: it is there for other packages.</li>
         <li><C>main</C> and names that start with <C>_</C> get no warning, nor do the functions and methods of an application&apos;s first file when it has no <C>main</C>: they are there to be tested.</li>
-        <li>A method counts as used when the package writes its name after a <C>.</C> anywhere, whatever the type. One that an interface asks for never warns, nor does any method in a program that looks at its types&apos; members with <C>members()</C> or <C>has_member</C>.</li>
+        <li>A method is unused when no call in the package reaches it. With a <C>total</C> on both <C>Order</C> and <C>Invoice</C>, <C>order.total()</C> uses only the one of <C>Order</C>. A call in a test, a contract or an <C>example</C> counts. One that an interface asks for never warns, nor does any method in a program that looks at its types&apos; members with <C>members()</C> or <C>has_member</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/01-modules.md" label="spec 10.1 · modules" />
@@ -300,7 +304,7 @@ export const workspacesDoc: LessonDoc = {
       <CodeBlock code={specBlockWith(WORKSPACES, "10.14", "# one for the whole workspace")} file="my-repo/" lang="text" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${WORKSPACES}`} label="spec 10.14 · workspaces" />
-        <SrcRef file="compiler/driver/src/workspace.rs" line={89} symbol="is in `members` twice" label="what a workspace may not be" />
+        <SrcRef file="compiler/driver/src/workspace.rs" line={92} symbol="is in `members` twice" label="what a workspace may not be" />
         <SrcRef file="tools/cli/tests/workspaces.rs" label="tested" />
         <SrcRef file="docs/decisions/0091-workspaces.md" label="decision 0091" />
       </div>

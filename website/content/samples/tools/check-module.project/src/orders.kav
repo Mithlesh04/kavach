@@ -1,0 +1,7 @@
+/// The price of the dearer item.
+pub fn dearer(a: Int, b: Int) -> Int
+    ensure result >= a and result >= b
+    example dearer(4, 5) == 5
+{
+    if a > b { a } else { b }
+}

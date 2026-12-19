@@ -46,7 +46,7 @@ export const gpuChooseDoc: LessonDoc = {
           hooks have run, it ends at once.{" "}
           <SrcRef file="runtime/gpu/src/listing.rs" line={173} symbol="LIST_LIMIT" />{" "}
           <SrcRef file="runtime/gpu/src/listing.rs" line={266} symbol="a_listing_that_never_ends_is_given_up_at_its_limit" label="tested" />{" "}
-          <SrcRef file="runtime/native/src/lib.rs" line={270} symbol="end_past_the_driver" />
+          <SrcRef file="runtime/native/src/lib.rs" line={273} symbol="end_past_the_driver" />
         </li>
       </ul>
       <P>The results are the same on any device, so only the time shows where a <C>map</C> ran.</P>

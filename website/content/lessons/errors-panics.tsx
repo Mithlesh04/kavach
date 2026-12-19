@@ -61,8 +61,9 @@ export const panicsDoc: LessonDoc = {
       </P>
       <H2>The calls that led to it</H2>
       <P>
-        Under its place, <C>kavach run</C> also prints each call of your code that led to the panic, the innermost
-        first. Here line 2 panicked, called from line 6, called from line 10:
+        Under its place, a panic also prints each call of your code that led to it, the innermost first. Here line 2
+        panicked, called from line 6, called from line 10. A program in machine code lists the same calls, as the
+        second run shows:
       </P>
       <CodeBlock code={panicCalls.files[0].code} file="src/main.kav" />
       <Terminal session={panicCalls.output ?? ""} />
@@ -70,14 +71,15 @@ export const panicsDoc: LessonDoc = {
         <li>Only places are printed, never the values given to a call, as one may be a secret.</li>
         <li>Calls in a row on one line show it once. Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown.</li>
         <li>In a task, the list ends at its <C>spawn</C>; in an agent&apos;s handler, at the send.</li>
-        <li>Built programs and <C>kavach run --native</C> print only the panic&apos;s own place. Find the calls with <C>kavach run</C>.</li>
-        <li>A program that doesn&apos;t panic pays nothing for this.</li>
+        <li>The calls are gathered only once there is a panic, so a program that doesn&apos;t panic runs as fast. A built program holds a table of where each call is, 8 bytes a call.</li>
+        <li>Only the panic&apos;s own place is printed by a library made with <C>kavach build --lib</C>, by a program for a board, and by code that <C>kavach run --hot --native</C> swapped in.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/05-errors.md" line={241} symbol="The calls that led to a panic" label="spec 5.6 · the calls" />
+        <SrcRef file="docs/spec/05-errors.md" line={256} symbol="The calls that led to a panic" label="spec 5.6 · the calls" />
         <SrcRef file="compiler/interp/src/panic_places.rs" line={120} symbol="fn panic_lines" label="what is printed" />
         <SrcRef file="docs/decisions/0293-calls-that-led-to-a-panic.md" label="decision 0293" />
         <SrcRef file="tests/conformance/05-errors/a-panic-lists-the-calls-that-led-to-it.kav" label="tested" />
+        <SrcRef file="tests/conformance/05-errors/a-panic-lists-calls-the-compiler-joined.kav" label="small functions, tested" />
         <SrcRef file="tests/conformance/05-errors/a-deep-recursions-panic-leaves-out-the-middle.kav" label="a deep recursion, tested" />
       </div>
       <H2>A panic in a task</H2>
@@ -132,7 +134,7 @@ export const panicsWhatDoc: LessonDoc = {
       <Ex name="errors/panic-as-value.panics" />
       <P>So a <C>catch</C> handler may hold it too, for an error that means a bug:</P>
       <Ex name="errors/panic-in-catch.panics" />
-      <SrcRef file="docs/spec/05-errors.md" line={167} label="spec 5.6 · panic gives no value" />
+      <SrcRef file="docs/spec/05-errors.md" line={174} label="spec 5.6 · panic gives no value" />
       <H2>When overflow is possible</H2>
       <P>
         <C>checked_add</C> gives <C>none</C> instead of panicking, and <C>wrapping_add</C> wraps around on purpose,
@@ -200,7 +202,7 @@ export const stopsDoc: LessonDoc = {
         <li>A program from <C>kavach build</C> prints only the message.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/05-errors.md" line={359} symbol="error trace" label="spec 5.8 · the error trace" />
+        <SrcRef file="docs/spec/05-errors.md" line={377} symbol="error trace" label="spec 5.8 · the error trace" />
         <SrcRef file="tests/conformance/05-errors/an-error-trace-keeps-its-context.kav" label="context, tested" />
         <SrcRef file="tests/conformance/05-errors/a-catch-ends-an-error-trace.kav" label="catch, tested" />
       </div>

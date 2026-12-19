@@ -1,0 +1,9 @@
+pub fn price(name: String) -> Int {
+    match name {
+        "soda" => 2,
+        "muffin" => 3,
+        "tea" => 1,
+        "cake" => 4,
+        _ => 0,
+    }
+}

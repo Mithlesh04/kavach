@@ -11,3 +11,5 @@ capability use:
 default capabilities:
   shop: Console (used by main), Fs.read (used by notes, main), Random (unused)
   quiet: none
+length limits:
+  nothing

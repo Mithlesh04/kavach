@@ -71,7 +71,7 @@ export const requireDoc: LessonDoc = {
       <Ex name="contracts/known-guarded" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={200} symbol="7.7 A call that always breaks a contract" label="spec 7.7 · a call that always breaks a contract" />
-        <SrcRef file="compiler/checker/src/always_panics/contracts.rs" line={237} symbol="fn call" label="the check" />
+        <SrcRef file="compiler/checker/src/always_panics/contracts.rs" line={273} symbol="fn call" label="the check" />
         <SrcRef file="docs/decisions/0282-certain-failures-are-compile-errors.md" label="decision 0282" />
         <SrcRef file={`${TESTS}/a-known-call-breaks-a-require-of-two-parameters.kav`} label="two parameters, tested" />
         <SrcRef file={`${TESTS}/a-known-call-breaks-a-require-of-any-kind.kav`} label="any require, tested" />

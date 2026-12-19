@@ -140,7 +140,7 @@ export const boardsDoc: LessonDoc = {
         over them, such as <C>led.on()</C>.
       </P>
       <Note>
-        Not built yet: <C>insert</C>, <C>remove</C>, <C>remove_many</C> and <C>swap</C> of a list, a list of text, a
+        Not built yet: <C>remove_many</C> given a range, a list of text, a
         list inside a record or given back by a function, text&apos;s other methods, the
         check that a channel&apos;s ends stay in their function, interrupt handlers, a heap on a
         board, and boards other than the Cortex-M3 in QEMU. Writing a program to a real chip and debugging it there

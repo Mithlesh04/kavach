@@ -138,8 +138,8 @@ export const groupingDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.2 · grouping and statistics" />
         <SrcRef file="docs/decisions/0135-tables-and-grouping.md" label="decision 0135" />
-        <SrcRef file="stdlib/collections/grouping.kav" line={14} symbol="fn group_by" />
-        <SrcRef file="stdlib/collections/grouping.kav" line={76} symbol="fn inner_join" />
+        <SrcRef file="stdlib/collections/grouping.kav" line={15} symbol="fn group_by" />
+        <SrcRef file="stdlib/collections/grouping.kav" line={77} symbol="fn inner_join" />
         <SrcRef file="stdlib/collections/stats.kav" line={19} symbol="fn mean" />
         <SrcRef file="stdlib/collections/stats.kav" line={77} symbol="fn describe" />
         <SrcRef file={`${TESTS}/group-by-keeps-the-order-first-seen.kav`} label="group_by, tested" />

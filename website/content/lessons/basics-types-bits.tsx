@@ -90,7 +90,7 @@ export const bitsDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0137-numbers-in-types.md" label="decision 0137" />
         <SrcRef file={`${CHECK}/int_numbers.rs`} line={44} symbol="fn bits_type" />
         <SrcRef file="compiler/interp/src/ops.rs" line={215} label="overflow at the width (interpreter)" />
-        <SrcRef file="runtime/native/src/rt.rs" line={305} label="overflow at the width (native)" />
+        <SrcRef file="runtime/native/src/rt.rs" line={311} label="overflow at the width (native)" />
         <SrcRef file="compiler/interp/src/conversions.rs" line={66} label="conversions" />
         <SrcRef file={`${TESTS}/int8-is-int-of-8-bits.kav`} label="Int8 is Int<bits: 8>, tested" />
         <SrcRef file={`${TESTS}/a-uint-of-12-bits-panics-past-4095.kav`} label="overflow, tested" />

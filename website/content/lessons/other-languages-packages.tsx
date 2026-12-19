@@ -87,7 +87,7 @@ export const cSourcesDoc: LessonDoc = {
         <SrcRef file="tools/cli/tests/c_sources.rs" line={121} symbol="fn a_packages_c_file_is_compiled_and_linked" label="build and test, tested" />
         <SrcRef file="tools/cli/tests/c_sources.rs" line={167} symbol="fn run_native_loads_a_packages_c_files" label="run --native, tested" />
         <SrcRef file="tools/cli/tests/c_sources.rs" line={207} symbol="fn c_files_need_unsafe" label="unsafe, tested" />
-        <SrcRef file="tools/cli/tests/c_sources.rs" line={274} symbol="fn a_packages_cpp_files_are_compiled_and_linked" label="C++, tested" />
+        <SrcRef file="tools/cli/tests/c_sources.rs" line={276} symbol="fn a_packages_cpp_files_are_compiled_and_linked" label="C++, tested" />
       </div>
     </>
   ),
@@ -128,10 +128,10 @@ export const cPrebuiltDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={289} symbol="Prebuilt libraries" label="spec 10.7 · prebuilt libraries" />
         <SrcRef file="docs/decisions/0208-prebuilt-and-cpp-c-files.md" label="decision 0208" />
-        <SrcRef file="compiler/driver/src/c_sources.rs" line={135} symbol="for (system, file) in &c.libraries" label="reading libraries" />
+        <SrcRef file="compiler/driver/src/c_sources.rs" line={148} symbol="for (system, file) in &c.libraries" label="reading libraries" />
         <SrcRef file="compiler/link/src/c_files.rs" line={60} symbol="for package in c_files()" label="the library for this system" />
         <SrcRef file="compiler/link/src/c_files.rs" line={76} symbol="pub(crate) fn cpp_runtime" label="cpp = true" />
-        <SrcRef file="compiler/link/src/link.rs" line={228} symbol="const WINDOWS_LIBS" label="Windows' C runtime" />
+        <SrcRef file="compiler/link/src/link.rs" line={231} symbol="const WINDOWS_LIBS" label="Windows' C runtime" />
         <SrcRef file="tools/cli/tests/c_prebuilt.rs" line={173} symbol="fn a_packages_prebuilt_library_is_linked" label="linked, tested" />
         <SrcRef file="tools/cli/tests/c_prebuilt.rs" line={241} symbol="fn no_library_for_this_system_is_an_error" label="missing system, tested" />
       </div>

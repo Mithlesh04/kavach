@@ -405,6 +405,12 @@ export const moduleConstDoc: LessonDoc = {
       <Ex name="variables/module-const-shared.fails" />
       <P>Create it in <C>main</C> instead, and pass it to the functions that use it:</P>
       <Ex name="variables/module-const-shared" />
+      <P>
+        A module constant may hold a function, but not one that keeps a <C>Shared</C>: the state would only be better
+        hidden. Here <C>next</C> would count up, though it is a <C>const</C>:
+      </P>
+      <Ex name="variables/module-const-fn.fails" />
+      <P>The same goes for a value behind an <Link href="/docs/types/interfaces/">interface</Link> that holds one.</P>
       <H2>Names</H2>
       <P>
         A constant is named in <C>snake_case</C>, like any value. Some languages write constants in capitals; in Kavach a
@@ -419,6 +425,7 @@ export const moduleConstDoc: LessonDoc = {
         <SrcRef file="docs/spec/01-basics/13-module-constants.md" label="spec 1.13 · module constants" />
         <SrcRef file="tests/conformance/01-basics/module-constants-are-read-by-functions.kav" label="read by functions, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-use-no-capability.kav" label="no capability, tested" />
+        <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hide-state-in-a-function.kav" label="no hidden state, tested" />
         <SrcRef file="tests/conformance/01-basics/script-constants-may-use-capabilities.kav" label="in a script, tested" />
         <SrcRef file="tests/conformance/01-basics/functions-read-no-script-statement.kav" label="not read by functions, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constant-panics-before-main.kav" label="a panic first, tested" />

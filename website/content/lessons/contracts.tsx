@@ -237,7 +237,7 @@ export const testingDoc: LessonDoc = {
         <SrcRef file="docs/spec/11-testing/04-shrinking-and-found-cases.md" label="spec 11.4 · found cases" />
         <SrcRef file="tools/cli/tests/keep.rs" label="--keep, tested" />
         <SrcRef file="tools/cli/tests/keep.rs" line={122} symbol="a_lone_files_found_cases_are_shown_not_saved" label="a lone file saves nothing, tested" />
-        <SrcRef file="compiler/interp/src/testing/mod.rs" line={331} symbol="not saved (no kavach.toml)" label="where the case is printed" />
+        <SrcRef file="compiler/interp/src/testing/mod.rs" line={323} symbol="not saved (no kavach.toml)" label="where the case is printed" />
       </div>
       <H2>A case that can&apos;t happen any more</H2>
       <P>
@@ -251,7 +251,7 @@ export const testingDoc: LessonDoc = {
         <C>Run(events: [], passed: false)</C> breaks <C>passed == events.is_empty()</C>, so the case was dropped and
         the run went on with the rest.
       </P>
-      <SrcRef file="tools/cli/tests/project.rs" line={175} symbol="found_cases_that_break_an_invariant_are_dropped" label="dropped cases, tested" />
+      <SrcRef file="tools/cli/tests/project.rs" line={189} symbol="found_cases_that_break_an_invariant_are_dropped" label="dropped cases, tested" />
       <H2>What you write, what gets tested</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Types and invariants: valid values of every type, edge cases first.</li>

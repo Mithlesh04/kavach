@@ -84,7 +84,7 @@ export const memoryStepsDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/passes/src/sroa.rs" line={5} label="sroa.rs · when a record is split" />
         <SrcRef file="compiler/passes/src/sroa.rs" line={58} symbol="plain" label="sroa.rs · which fields can be split" />
-        <SrcRef file="compiler/lower/src/passes.rs" line={108} label="passes.rs · after inlining" />
+        <SrcRef file="compiler/lower/src/passes.rs" line={112} label="passes.rs · after inlining" />
       </div>
       <H2>A change while shared: copied then</H2>
       <P>

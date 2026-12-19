@@ -109,7 +109,7 @@ export const contextDoc: LessonDoc = {
       </P>
       <Terminal session={small.output ?? ""} outputLang="kavach" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/13-ai-tooling.md" line={71} label="spec 13.4 · kavach context" />
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={72} label="spec 13.4 · kavach context" />
         <SrcRef file="tools/cli/tests/context.rs" label="tested" />
       </div>
     </>

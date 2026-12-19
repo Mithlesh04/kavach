@@ -125,7 +125,7 @@ export const ifLetDoc: LessonDoc = {
       </P>
       <Ex name="if/iflet-variant.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/04-control-flow.md" line={61} symbol="A pattern that fits every value of the type" label="spec 4.2 · if let" />
+        <SrcRef file="docs/spec/04-control-flow.md" line={73} symbol="A pattern that fits every value of the type" label="spec 4.2 · if let" />
         <SrcRef file="tests/conformance/04-control-flow/if-let-takes-a-value-apart.kav" label="tested" />
         <SrcRef file="tests/conformance/04-control-flow/if-let-refuses-a-pattern-that-may-not-match.kav" label="refused patterns, tested" />
       </div>
@@ -233,7 +233,7 @@ export const patternsDoc: LessonDoc = {
       </P>
       <Ex name="match/optional-tuple" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/04-control-flow.md" line={146} symbol="Every other pattern on an optional" label="spec 4.3 · patterns on an optional" />
+        <SrcRef file="docs/spec/04-control-flow.md" line={168} symbol="Every other pattern on an optional" label="spec 4.3 · patterns on an optional" />
         <SrcRef file="tests/conformance/04-control-flow/a-pattern-on-an-optional-matches-a-present-value.kav" label="tested" />
         <SrcRef file="tests/conformance/04-control-flow/a-tuple-pattern-leaves-none-uncovered.kav" label="none needs its arm, tested" />
       </div>
@@ -277,7 +277,7 @@ export const patternsDoc: LessonDoc = {
         <C>Shape.Rect(width, _)</C> is fine:
       </P>
       <Ex name="match/field-mix.fails" />
-      <SrcRef file="docs/spec/04-control-flow.md" line={157} label="spec 4.3 · one way per pattern" />
+      <SrcRef file="docs/spec/04-control-flow.md" line={169} label="spec 4.3 · one way per pattern" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the

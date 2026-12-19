@@ -1,0 +1,10 @@
+pub type Channel {
+    pub name: String
+}
+
+// `Receiver` is still Kavach's: the end a built-in channel is read from.
+pub fn show_all(names: Receiver<String>) {
+    for name in names {
+        print(Channel(name: name).name)
+    }
+}

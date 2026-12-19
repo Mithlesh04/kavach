@@ -184,7 +184,7 @@ export const slicingDoc: LessonDoc = {
         <SrcRef file="docs/spec/02-types/19-indexing-and-slicing.md" label="spec 2.19 · indexing and slicing" />
         <SrcRef file="docs/decisions/0134-slicing-and-indexing.md" label="decision 0134" />
         <SrcRef file="compiler/parser/src/index.rs" line={15} symbol="fn index_inside" />
-        <SrcRef file="compiler/checker/src/slicing.rs" line={52} symbol="fn sliced" />
+        <SrcRef file="compiler/checker/src/slicing.rs" line={53} symbol="fn sliced" />
         <SrcRef file="runtime/core/src/slices.rs" line={87} symbol="fn bounds" />
         <SrcRef file={`${TESTS}/slices-take-every-step-th-item.kav`} label="slices, tested" />
       </div>

@@ -99,8 +99,8 @@ export const watchDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${CLI}`} label="spec 10.5 · --watch and --hot" />
         <SrcRef file="docs/decisions/0158-watching-the-files-a-program-reads.md" label="decision 0158" />
-        <SrcRef file="tools/cli/src/watch.rs" line={23} symbol="watch" label="--watch" />
-        <SrcRef file="tools/cli/src/watch.rs" line={102} symbol="hot" label="--hot" />
+        <SrcRef file="tools/cli/src/watch.rs" line={24} symbol="watch" label="--watch" />
+        <SrcRef file="tools/cli/src/watch.rs" line={112} symbol="hot" label="--hot" />
         <SrcRef file="tools/cli/tests/watch_files.rs" line={106} symbol="a_file_the_program_read_runs_it_again_and_says_so" label="a file read, tested" />
         <SrcRef file="tools/cli/tests/watch_files.rs" line={111} symbol="a_file_a_native_program_read_runs_it_again_and_says_so" label="in native code, tested" />
         <SrcRef file="runtime/core/src/reads.rs" line={54} symbol="noted" label="both engines note their reads" />
@@ -110,7 +110,7 @@ export const watchDoc: LessonDoc = {
         <SrcRef file="tools/cli/src/hot_native.rs" line={31} symbol="hot_native" label="--hot --native" />
         <SrcRef file="tools/cli/tests/hot.rs" line={216} symbol="a_packages_c_keeps_its_state_across_a_swap" label="C keeps its state, tested" />
         <SrcRef file="docs/decisions/0212-hot-reload-when-fields-change.md" label="decision 0212 · fields" />
-        <SrcRef file="compiler/interp/src/hot_fields.rs" line={23} symbol="pub(crate) struct Fields" label="fields that change" />
+        <SrcRef file="compiler/interp/src/hot_fields.rs" line={24} symbol="pub(crate) struct Fields" label="fields that change" />
         <SrcRef file="tools/cli/tests/hot.rs" line={338} symbol="a_records_fields_change_keeping_its_values" label="fields, tested" />
         <SrcRef file="tools/cli/tests/hot.rs" line={256} symbol="a_changed_gpu_fn_rebuilds_its_pipeline_and_nothing_else" label="a gpu fn, tested" />
       </div>

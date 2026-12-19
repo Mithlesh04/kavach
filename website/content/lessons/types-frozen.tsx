@@ -122,12 +122,21 @@ export const frozenDoc: LessonDoc = {
       </P>
       <Ex name="frozen/made-results" />
       <Ex name="frozen/made-results.fails" />
+      <P>
+        A method that puts two collections together follows the one it is called on: <C>union</C>,{" "}
+        <C>intersection</C> and <C>difference</C> of a set, and <C>merge</C> of a dict. Called on a plain value it
+        gives a plain one, whatever the other is:
+      </P>
+      <Ex name="frozen/join" />
+      <P>Called on a frozen value it gives a frozen one:</P>
+      <Ex name="frozen/join.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} line={75} symbol="The same holds for what a method gives" label="spec 2.20 · what a method gives" />
         <SrcRef file="compiler/checker/src/frozen_parts.rs" line={43} symbol="fn method_part" label="which results stay frozen" />
         <SrcRef file="compiler/checker/src/catalog.rs" line={54} symbol="fn gives_items" label="a method that gives items" />
         <SrcRef file={`${TESTS}/items-a-method-gives-stay-frozen.kav`} label="method items stay frozen, tested" />
         <SrcRef file={`${TESTS}/a-result-a-method-makes-is-plain.kav`} label="made results are plain, tested" />
+        <SrcRef file={`${TESTS}/joining-sets-and-dicts-follows-the-one-called-on.kav`} label="two together, tested" />
       </div>
       <H2>Functions given to a method</H2>
       <P>

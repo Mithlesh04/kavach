@@ -1,0 +1,16 @@
+$ kavach run
+soda: 2 euros
+muffin: 3 euros
+$ kavach audit
+unsafe code:
+  nothing
+revealed secrets:
+  nothing
+audited calls:
+  nothing
+capability use:
+  src/main.kav:3  fn main: Console
+default capabilities:
+  shop: Console (used by main)
+length limits:
+  src/main.kav: limit 12, not 8 (has 9 lines)
