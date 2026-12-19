@@ -16,7 +16,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `break` | [break/](break/README.md) | 38 | `break` leaves the innermost loop; `break name` leaves the loop with that label. |
 | `can` | [can/](can/README.md) | 14 | `can` lists what an agent's handlers may touch: built-in capabilities and declared ones, whole (`Payments`) or per method… |
 | `capability` | [capability/](capability/README.md) | 131 + 1 matrix | `capability Name { fn method(…) -> T ! E }` names an outside system the code depends on. |
-| `catch` | [catch/](catch/README.md) | 97 + 4 matrices | `call catch value` or `call catch e => handler` handles the call's own error here: it gives a value, or leaves with `return`, `break` or… |
+| `catch` | [catch/](catch/README.md) | 98 + 4 matrices | `call catch value` or `call catch e => handler` handles the call's own error here: it gives a value, or leaves with `return`, `break` or… |
 | `comments` | [comments/](comments/README.md) | 29 | Comments: `// a line`, `/* a block */` (block comments nest and may sit between any two tokens), and `/// a doc comment` for the… |
 | `const` | [const/](const/README.md) | 72 + 1 matrix | `const` names a value that never changes: `const limit = 10`. |
 | `context` | [context/](context/README.md) | 37 | `try call context "text"` puts a short explanation in front of the message of an error that `try` passes on. |

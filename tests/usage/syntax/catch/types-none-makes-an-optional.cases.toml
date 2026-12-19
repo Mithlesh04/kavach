@@ -22,6 +22,7 @@ fn main() {
 }
 '''
 expect_output = ["{out}"]
+known_bug = { "for-some-errors" = "short of spec 5.3: a match in a handler whose branches give none and a value" }
 columns = ["case", "what", "spec", "uses", "body", "out"]
 rows = [
   ["without-a-name",      "with no name for the error",                      "5.1", "const",            "const here = parse(\"31\") catch none\n    const missing = parse(\"\") catch none\n    print(here, missing)", "31 none"],

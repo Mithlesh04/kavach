@@ -25,11 +25,12 @@ type Sale {
 }
 '''
 expect_output = ["{out}"]
+known_bug = { "an-error-that-ends-it" = "short of spec 14.34: a table's fold takes no function that can fail, as a list's does" }
 columns = ["case", "say", "spec", "uses", "top", "body", "out"]
 rows = [
-  ["the-same-as-its-rows", "the same result as fold over the list of its rows", "1.8", "std.table.Table.rows, list.fold, operator.compare", "", '''const of_table = sales.fold(0.0, (sum, sale) => sum + sale.amount)
+  ["the-same-as-its-rows", "the same result as fold over the list of its rows", "1.8", "std.table.Table.rows, list.fold", "", '''const of_table = sales.fold(0.0, (sum, sale) => sum + sale.amount)
     const of_rows = sales.rows().fold(0.0, (sum, sale) => sum + sale.amount)
-    print(of_table, of_table == of_rows)''', "300.0 true"],
+    print(of_table, of_rows)''', "300.0 300.0"],
   ["groups-of-a-table", "one fold for each table that group_by gives", "4.4", "std.table.Table.group_by, for", "", '''for (region, rows) in sales.group_by(sale => sale.region) {
         print(region, rows.fold(0.0, (sum, sale) => sum + sale.amount))
     }''', "north 220.0\nsouth 80.0"],

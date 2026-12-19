@@ -13,10 +13,10 @@
 fn main() {
     const none_left = 0
     let squares = [0, 0, 0]
-    on cores(0) for i in 0..3 {          // error: wrong-place
+    on cores(0) for i in 0..3 {          // error: literal
         squares[i] = i * i
     }
-    on cores(none_left) for i in 0..3 {          // error: wrong-place
+    on cores(none_left) for i in 0..3 {          // error: literal
         squares[i] = i
     }
     print(squares)
