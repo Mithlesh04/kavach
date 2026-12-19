@@ -54,7 +54,7 @@ static FAILED: Mutex<Vec<Weak<Unread>>> = Mutex::new(Vec::new());
 /// Task `u` failed with error `e`, its result for good: its text is kept
 /// for a stop's hooks (`show_on_stop`).
 pub(crate) fn note_failed(u: &Arc<Unread>, e: &crate::value::Value<'_>) {
-    let _ = u.text.set(e.display());
+    let _ = u.text.set(e.reported());
     let mut failed = FAILED.lock().unwrap_or_else(|e| e.into_inner());
     failed.retain(|w| w.strong_count() > 0);
     failed.push(Arc::downgrade(u));
@@ -107,7 +107,7 @@ impl Drop for TaskHandle<'_> {
         let Some(Baton(Err(Flow::Fail(e)))) = result.as_ref() else {
             return;
         };
-        let line = line(u, &e.display());
+        let line = line(u, &e.reported());
         match &u.sink {
             Some((err, false)) => err
                 .lock()

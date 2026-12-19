@@ -14,6 +14,18 @@ use kavach_ast::{FnDecl, Span};
 /// Texts `display()` gave, by the address of the value they show.
 pub(crate) type Shown = std::collections::HashMap<usize, String>;
 
+impl Value<'_> {
+    /// An error's text for a report outside the program's own steps: one
+    /// nested too deeply is shown as far as it went, with no panic.
+    pub(crate) fn reported(&self) -> String {
+        let text = self.display();
+        match kavach_runtime_core::walks::take_stopped() {
+            Some(_) => text + "…",
+            None => text,
+        }
+    }
+}
+
 impl<'a> Interp<'a> {
     /// `print(a, b, …, sep: s, end: e)`, to standard output, and
     /// `debug(…)`, to standard error after its file and line (spec 1.10).

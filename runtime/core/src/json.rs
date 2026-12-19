@@ -350,7 +350,7 @@ mod texts;
 pub use texts::{TextKind, text_tree};
 
 mod write;
-pub use write::{write, write_int, write_text};
+pub use write::{write, write_int, write_text, write_text_within};
 
 #[cfg(test)]
 mod tests;

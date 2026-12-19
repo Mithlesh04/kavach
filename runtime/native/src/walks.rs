@@ -7,21 +7,60 @@
 //! deeply for the stack. Freeing a value never panics: past the limit its
 //! parts wait in a list instead.
 
-use kavach_runtime_core::walks::{Stopped, take_stopped};
-pub use kavach_runtime_core::walks::{past_limit, too_deep};
+pub use kavach_runtime_core::walks::past_limit;
+use kavach_runtime_core::walks::{self, Stopped};
 use std::cell::RefCell;
+use std::sync::OnceLock;
+
+/// How `check` panics, set by what may stop a walk (`stop`, `arm`): a
+/// program that walks no value doesn't link the panic's code (decision
+/// 0024).
+static PANIC: OnceLock<fn(Stopped, i32) -> !> = OnceLock::new();
+
+/// Whether a walk must go no deeper: then why is noted, for `check`.
+#[inline]
+pub fn too_deep() -> bool {
+    let past = past_limit();
+    if past {
+        stop(Stopped::TooDeep);
+    }
+    past
+}
+
+/// The walk under way stops; `check` panics with `why`.
+#[cold]
+pub(crate) fn stop(why: Stopped) {
+    arm();
+    walks::stop(why);
+}
+
+/// What follows may stop a walk in the runtime's core (`json::write`).
+pub(crate) fn arm() {
+    PANIC.get_or_init(|| panic_at);
+}
 
 /// After a walk: panics at `line` when it stopped. With 0 for `line`, at
 /// the line of the program's call that runs now.
 #[inline]
 pub fn check(line: i32) {
-    if let Some(why) = take_stopped() {
-        stopped(why, line);
+    if let Some(why) = walks::take_stopped() {
+        fail(why, line);
     }
 }
 
+/// A panic ends the walk under way, if any: it leaves no note.
+pub(crate) fn forget() {
+    let _ = walks::take_stopped();
+}
+
 #[cold]
-fn stopped(why: Stopped, line: i32) -> ! {
+fn fail(why: Stopped, line: i32) {
+    if let Some(panic) = PANIC.get() {
+        panic(why, line);
+    }
+}
+
+fn panic_at(why: Stopped, line: i32) -> ! {
     let line = match line {
         0 => crate::call_places::here(),
         n => n,

@@ -14,8 +14,8 @@ use crate::heap::{slots, tag_of};
 use crate::rt_big_decimal::any_decimal_of;
 use crate::shapes::{innermost, shape, with_str};
 use kavach_kir::{FieldShape, Shape, Type, VariantValue};
-use kavach_runtime_core::json::{self, write_int, write_text};
-use kavach_runtime_core::walks::{MAX_JSON_TEXT, Stopped, stop};
+use kavach_runtime_core::json::{self, write_int, write_text_within};
+use kavach_runtime_core::walks::{MAX_JSON_TEXT, Stopped};
 use kavach_runtime_core::{AnyDecimal, push_float};
 
 /// How a value is written: `json.of` and `json.stringify` hide secrets,
@@ -37,6 +37,8 @@ pub(crate) fn text_of(slot: i64, ty: Type, indent: usize, o: Encode) -> String {
         most: MAX_JSON_TEXT,
     };
     w.value(slot, ty, 0);
+    // The last part may have gone past the most too.
+    w.full();
     w.out
 }
 
@@ -99,10 +101,18 @@ impl Writer {
     fn ends(&mut self) -> bool {
         // 0 once the walk stopped for another reason.
         if self.most > 0 {
-            stop(Stopped::LongJson);
+            crate::walks::stop(Stopped::LongJson);
             self.most = 0;
         }
         true
+    }
+
+    /// `s` as JSON text, when it fits.
+    fn text(&mut self, s: &str) {
+        if self.most > 0 && !write_text_within(&mut self.out, s, self.most) {
+            crate::walks::arm();
+            self.most = 0;
+        }
     }
 
     /// Whether the value is nested too deeply for the stack: then what
@@ -182,7 +192,7 @@ impl Writer {
     }
 
     fn key(&mut self, name: &str) {
-        write_text(&mut self.out, name);
+        self.text(name);
         self.out.push_str(if self.indent > 0 { ": " } else { ":" });
     }
 
@@ -213,7 +223,7 @@ impl Writer {
             let width = flat::width(ty);
             self.array(words.len() / width, level, |w, i| {
                 let word = &words[i * width..(i + 1) * width];
-                crate::text_items::with_item(word, |s| write_text(&mut w.out, s));
+                crate::text_items::with_item(word, |s| w.text(s));
             });
         } else if flat::packed(ty) {
             let n = crate::heap::list_len_items_pub(p);
@@ -235,7 +245,7 @@ impl Writer {
                     }
                     Shape::Record { fields: named, .. } => {
                         match crate::rt_json::date_text(item, fields) {
-                            Some(text) => write_text(&mut w.out, &text),
+                            Some(text) => w.text(&text),
                             None => w.fields(named, fields, level + 1),
                         }
                     }
@@ -273,7 +283,7 @@ impl Writer {
             1 => self.out.push_str("false"),
             2 => self.out.push_str("true"),
             NUMBER => self.out.push_str(doc.str(w)),
-            TEXT => write_text(&mut self.out, doc.str(w)),
+            TEXT => self.text(doc.str(w)),
             ARRAY => {
                 let items = doc.run(w);
                 self.array(items.len(), level, |o, i| o.tape(doc, items[i], level + 1));
@@ -306,7 +316,7 @@ impl Writer {
                 self.out
                     .push_str(if json::is_number(d) { d } else { "null" });
             }),
-            "Text" => with_str(slot, |s| write_text(&mut self.out, s)),
+            "Text" => with_str(slot, |s| self.text(s)),
             "Array" => {
                 let items = slots(slot);
                 self.array(items.len(), level, |w, i| {
@@ -335,7 +345,7 @@ impl Writer {
             }
             Type::Char => {
                 let c = char::from_u32(slot as u32).unwrap_or('?');
-                write_text(&mut self.out, c.encode_utf8(&mut [0; 4]));
+                self.text(c.encode_utf8(&mut [0; 4]));
                 return;
             }
             Type::Unit => return self.out.push_str("null"),
@@ -351,10 +361,10 @@ impl Writer {
             Shape::Optional(_) if p == 0 => self.out.push_str("null"),
             Shape::Optional(inner) if inner.is_ref() => self.value(p, *inner, level),
             Shape::Optional(inner) => self.value(boxed(p), *inner, level),
-            Shape::Str => with_str(p, |s| write_text(&mut self.out, s)),
+            Shape::Str => with_str(p, |s| self.text(s)),
             Shape::Bytes => {
                 let text = crate::rt_bytes::with_bytes(p, kavach_runtime_core::base64::to_json);
-                write_text(&mut self.out, &text);
+                self.text(&text);
             }
             // With all their digits (decision 0071).
             Shape::Decimal => self.big(match any_decimal_of(p) {
@@ -390,7 +400,7 @@ impl Writer {
             }
             // A range as its printed form, `"0..5"`, one way only (spec 2.2).
             Shape::Record { name, .. } if name == kavach_kir::RANGE => {
-                write_text(&mut self.out, &crate::display::display(p, ty, true));
+                self.text(&crate::display::display(p, ty, true));
             }
             // A `partial` value: the fields given or cleared (spec 2.24).
             Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
@@ -405,7 +415,7 @@ impl Writer {
                 });
             }
             Shape::Record { fields, .. } => match crate::rt_json::date_text(ty, slots(p)) {
-                Some(text) => write_text(&mut self.out, &text),
+                Some(text) => self.text(&text),
                 None => self.fields(fields, slots(p), level),
             },
             Shape::Union { .. } if crate::rt_json::is_json(ty) => self.json(p, ty, level),
@@ -421,8 +431,8 @@ impl Writer {
                     // Its value when it carries one (spec 2.6).
                     return match &variant.value {
                         Some(VariantValue::Int(n)) => self.out.push_str(&n.to_string()),
-                        Some(VariantValue::Text(t)) => write_text(&mut self.out, t),
-                        None => write_text(&mut self.out, &variant.name),
+                        Some(VariantValue::Text(t)) => self.text(t),
+                        None => self.text(&variant.name),
                     };
                 }
                 self.object(1, level, |w, _| {
@@ -446,14 +456,14 @@ impl Writer {
                 }
             }
             // No JSON meaning: the printed form, one way only (0132).
-            _ => write_text(&mut self.out, &crate::display::display(p, ty, true)),
+            _ => self.text(&crate::display::display(p, ty, true)),
         }
     }
 
     /// A `BigInt`'s or `Decimal`'s digits: a number, or text when asked.
     fn big(&mut self, digits: String) {
         match self.o.big_as_text {
-            true => write_text(&mut self.out, &digits),
+            true => self.text(&digits),
             false => self.out.push_str(&digits),
         }
     }

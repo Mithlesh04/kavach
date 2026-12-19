@@ -189,7 +189,7 @@ impl<'a> Interp<'a> {
             let journal = agent.journal.as_ref().expect("a journal");
             let ended = || journal.borrow().has_ended(running);
             let panicked = match &result {
-                Err(Flow::Fail(e)) if !ended() => Some(e.display()),
+                Err(Flow::Fail(e)) if !ended() => Some(e.reported()),
                 Ok(_) | Err(Flow::Fail(_)) => None,
                 Err(_) => return Ok(Begins::Outcome(result)),
             };

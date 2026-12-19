@@ -6,12 +6,16 @@
 //! field per line.
 
 use super::Tree;
+use crate::walks::MAX_JSON_TEXT;
 
 /// JSON text for `tree`: compact when `indent` is 0, otherwise one item
 /// or field per line, indented by `indent` spaces a level.
 pub fn write(tree: &Tree, indent: usize) -> String {
     let mut out = String::new();
     write_into(&mut out, tree, indent, 0);
+    if out.len() > MAX_JSON_TEXT {
+        crate::walks::stop(crate::walks::Stopped::LongJson);
+    }
     out
 }
 
@@ -20,7 +24,7 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
     if crate::walks::too_deep() || crate::walks::stopped() {
         return;
     }
-    if out.len() > crate::walks::MAX_JSON_TEXT {
+    if out.len() > MAX_JSON_TEXT {
         return crate::walks::stop(crate::walks::Stopped::LongJson);
     }
     let new_line = |out: &mut String, level: usize| {
@@ -37,7 +41,9 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
         Tree::Float(f) if f.is_finite() => out.push_str(&crate::format_float(*f)),
         // As JavaScript does: JSON has no NaN or infinity.
         Tree::Float(_) => out.push_str("null"),
-        Tree::Text(s) => write_text(out, s),
+        Tree::Text(s) => {
+            write_text_within(out, s, MAX_JSON_TEXT);
+        }
         Tree::Array(items) if items.is_empty() => out.push_str("[]"),
         Tree::Object(fields) if fields.is_empty() => out.push_str("{}"),
         Tree::Array(items) => {
@@ -59,7 +65,7 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
                     out.push(',');
                 }
                 new_line(out, level + 1);
-                write_text(out, key);
+                write_text_within(out, key, MAX_JSON_TEXT);
                 out.push_str(if indent > 0 { ": " } else { ":" });
                 write_into(out, value, indent, level + 1);
             }
@@ -71,6 +77,17 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
 
 /// `s` in quotes, with `"`, `\` and control characters escaped.
 pub fn write_text(out: &mut String, s: &str) {
+    write_text_within(out, s, usize::MAX);
+}
+
+/// `write_text`, but stopping the walk under way (`walks.rs`) where `out`
+/// would pass `most` bytes: escapes can make a text six times as long.
+/// Whether it was written whole.
+pub fn write_text_within(out: &mut String, s: &str, most: usize) -> bool {
+    if out.len().saturating_add(s.len() + 2) > most {
+        crate::walks::stop(crate::walks::Stopped::LongJson);
+        return false;
+    }
     out.reserve(s.len() + 2);
     out.push('"');
     // What needs escaping is ASCII, so a plain run ends on a character's
@@ -81,6 +98,10 @@ pub fn write_text(out: &mut String, s: &str) {
             continue;
         }
         out.push_str(&s[run..at]);
+        if out.len() > most {
+            crate::walks::stop(crate::walks::Stopped::LongJson);
+            return false;
+        }
         run = at + 1;
         match b {
             b'"' => out.push_str("\\\""),
@@ -93,6 +114,7 @@ pub fn write_text(out: &mut String, s: &str) {
     }
     out.push_str(&s[run..]);
     out.push('"');
+    true
 }
 
 /// `n`, as `n.to_string()` writes it, with no text of its own.

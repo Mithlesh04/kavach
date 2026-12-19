@@ -110,7 +110,12 @@ pub(crate) fn int_text(buf: &mut [u8; 21], mut n: u64, negative: bool) -> &str {
 
 /// How `print` and `main`'s error report show an error (spec 5.5).
 pub fn show_error(p: i64) -> String {
-    display(p, obj(p).ty(), true)
+    let text = display(p, obj(p).ty(), true);
+    // It is shown as far as it went: no panic over an error's report.
+    match kavach_runtime_core::walks::take_stopped() {
+        Some(_) => text + "…",
+        None => text,
+    }
 }
 
 pub fn decimal_of(p: i64) -> Decimal {

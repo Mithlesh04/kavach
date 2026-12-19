@@ -246,6 +246,7 @@ pub(crate) fn value(t: &Tree, ty: Type) -> i64 {
 /// Any value `slot` (borrowed) of type `ty` as JSON, whole: secrets kept,
 /// as the agent journal and other processes hold values (8.5, 9.8).
 pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
+    crate::walks::arm();
     let made = encode_part(slot, ty);
     // Before anyone keeps or sends a tree with holes.
     crate::walks::check(0);

@@ -252,7 +252,8 @@ fn main() {
     // `run --native` has one thread at a time: nothing is copied.
     Program::new(
         "shared",
-        r#"fn main() {
+        r#"fn main() ! Error {
+    assert (try (spawn cores nodes(2)).wait()).id == 1
     const a = nodes(LEVELS)
     tried("shared", () => Shared(a).get().id)
     print(a.id)
@@ -271,9 +272,32 @@ fn a_deep_value_prints_in_time_for_its_size() {
     .prints(NATIVE, 8_000, "10288890\n");
 }
 
+/// A walk that stopped leaves nothing behind: the same task, and the
+/// others on its thread, go on to print and compare as ever.
+#[test]
+fn walks_after_one_that_stopped_are_as_ever() {
+    let one = format!("deep: {STACK}\n1 {{\"a\":[1,2]}} [Node(id: 1, kids: [])] true false 2\n");
+    Program::new(
+        "after",
+        r#"fn main() ! Error {
+    const (a, b) = (wrap(LEVELS), wrap(2))
+    for _ in 0..3 {
+        tried("deep", () => `{a}`.len())
+        const j = try json.parse(`\{"a": [1, 2]}`)
+        const list = [Node(id: 1, kids: [])]
+        print(json.of(1), j, list, b == wrap(2), b == wrap(3), Set.of([1], [2], [1]).len())
+    }
+}
+"#,
+    )
+    .prints(ALL, 8_000, &one.repeat(3));
+}
+
 #[test]
 fn json_text_past_1_gb_is_a_panic() {
-    let want = format!("parts: {LONG}\nshared: {LONG}\nprinted: {LONG}\n{{\"goes\":\"on\"}}\n");
+    let whats = ["parts", "shared", "printed", "one text"];
+    let want: String = whats.iter().map(|w| format!("{w}: {LONG}\n")).collect();
+    let want = format!("{want}{{\"goes\":\"on\"}}\n");
     Program::new(
         "long",
         r#"fn main() {
@@ -285,11 +309,30 @@ fn json_text_past_1_gb_is_a_panic() {
     tried("parts", () => json.stringify(parts).len())
     tried("shared", () => json.stringify(doc).len())
     tried("printed", () => `{doc}`.len())
+    tried("one text", () => json.stringify("y".repeat((1 << 30) - 1)).len())
     print(json.stringify((goes: "on")))
 }
 "#,
     )
     .prints(ALL, 6_000, &want);
+}
+
+/// Escapes make a text six times as long: 200 MB of it is past 1 GB, as a
+/// value and as a dict's key. (The interpreter would take 4 GB for it.)
+#[test]
+fn one_text_that_escapes_make_too_long_is_a_panic() {
+    Program::new(
+        "escapes",
+        r#"fn main() {
+    const text = "\u{1}".repeat(200_000_000)
+    let keys: {String: Int} = {:}
+    keys[text] = 1
+    tried("text", () => json.stringify(text).len())
+    tried("key", () => json.stringify(keys).len())
+}
+"#,
+    )
+    .prints(NATIVE, 6_000, &format!("text: {LONG}\nkey: {LONG}\n"));
 }
 
 /// A process gives back a value deeper than `json.parse` reads.

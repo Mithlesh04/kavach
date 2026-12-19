@@ -372,7 +372,10 @@ impl<'a> Interp<'a> {
                 match self.replay(replayed) {
                     Err(e @ (Flow::Panic(..) | Flow::Exit(_))) => return Err(e),
                     Err(Flow::Fail(e)) => {
-                        eprint!("{}", crate::task_errors::replay_error(&event, &e.display()));
+                        eprint!(
+                            "{}",
+                            crate::task_errors::replay_error(&event, &e.reported())
+                        );
                     }
                     _ => {}
                 }

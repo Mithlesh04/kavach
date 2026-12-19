@@ -237,6 +237,7 @@ pub(crate) struct TaskPanic(pub(crate) String);
 /// unwinds to the function's C entry (`kv_lib_guard`). Anywhere else it
 /// ends the program with exit code 101 (spec 5.8).
 pub fn panic_with(message: &str, line: i32) -> ! {
+    crate::walks::forget();
     crate::rt_tasks::turn();
     let _ = std::io::stdout().flush();
     let (path, line, inside, secret) = panic_location(line);

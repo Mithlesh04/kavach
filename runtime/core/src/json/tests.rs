@@ -346,3 +346,18 @@ fn a_path_too_long_is_cut_once() {
     assert!(long.starts_with("kids[0].kids[1].") && long.ends_with('…'));
     assert!(long.len() < 2_100 && long.matches('…').count() == 1);
 }
+
+#[test]
+fn one_text_past_the_most_is_not_written() {
+    use crate::walks::{Stopped, take_stopped};
+    let within = |s: &str, most| {
+        let mut out = String::new();
+        (write_text_within(&mut out, s, most), take_stopped(), out)
+    };
+    let long = Some(Stopped::LongJson);
+    assert_eq!(within("abc", 5), (true, None, "\"abc\"".into()));
+    assert_eq!(within("abc", 4), (false, long, String::new()));
+    // Escapes make it longer: it ends on the way.
+    let (whole, why, out) = within(&"\u{1}".repeat(100), 300);
+    assert!(!whole && why == long && out.len() < 310);
+}

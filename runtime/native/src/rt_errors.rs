@@ -200,6 +200,7 @@ fn wrapped_as(from: i64, error: i64) -> i64 {
 pub extern "C-unwind" fn kv_context(text: i64, error: i64, code: i64) -> i64 {
     let message = display(text, crate::heap::obj(text).ty(), true);
     release(text);
+    crate::walks::check(0);
     alloc(
         type_of(code),
         Data::Context(Box::new((message, error as u64))),

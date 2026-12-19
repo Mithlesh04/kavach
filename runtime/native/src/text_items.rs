@@ -356,6 +356,7 @@ pub extern "C-unwind" fn kv_item_format(addr: i64, slot: i64, code: i64, str_cod
     let mut shown = crate::text::Text::with_capacity(0);
     crate::display::append_display(&mut shown, slot, ty);
     crate::heap::release_slot(slot, ty);
+    crate::walks::check(0);
     item_append(addr, shown.as_str(), str_code);
 }
 
