@@ -1,0 +1,41 @@
+// Rule: A type that holds itself is decoded from text as deep as `max_depth` allows, and gives the same text back.
+// Spec: 2.12
+// Checks: edge
+// expect output: 4999 levels, the same: true
+// expect output: too deep: 10000
+// expect output: 9999 links, the same: true
+
+use std.json
+
+type Node {
+    id: Int
+    kids: [Node]
+}
+
+type Link {
+    next: Link? = none
+}
+
+fn node_text(n: Int) -> String {
+    `\{"id":1,"kids":[`.repeat(n) + `\{"id":2,"kids":[]}` + "]}".repeat(n)
+}
+
+fn main() ! Error {
+    const text = node_text(4_999)
+    const node = try json.decode<Node>(text, max_depth: 10_000)
+    let levels = 0
+    let at = node.kids
+    while at.len() > 0 {
+        levels += 1
+        at = at[0].kids
+    }
+    print(`{levels} levels, the same: {json.stringify(node) == text}`)
+    match json.decode<Node>(node_text(5_000), max_depth: 10_000) {
+        ok(_) => print("read"),
+        err(JsonError.TooDeep(n)) => print(`too deep: {n}`),
+        err(e) => print(e),
+    }
+    const links = `\{"next":`.repeat(9_999) + `\{"next":null}` + "}".repeat(9_999)
+    const link = try json.decode<Link>(links, max_depth: 10_000)
+    print(`9999 links, the same: {json.stringify(link) == links}`)
+}

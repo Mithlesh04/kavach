@@ -10,6 +10,8 @@
 use crate::enums::{Unions, carried, carried_tree};
 use crate::value::{Field, Value};
 use kavach_runtime_core::json::{self, Tree};
+use kavach_runtime_core::walks;
+use std::cell::Cell;
 
 /// How a value is written.
 #[derive(Clone, Copy, Default)]
@@ -65,6 +67,43 @@ fn carried_by(o: Encode<'_>, union: usize, name: &str) -> Option<Tree> {
 
 /// `v` as `json.of` and `json.stringify` write it.
 pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
+    SIZE.set(0);
+    part(v, o)
+}
+
+thread_local! {
+    /// How long the text of the tree being made is so far, nearly: less
+    /// than that, never more.
+    static SIZE: Cell<usize> = const { Cell::new(0) };
+}
+
+/// The tree of one part, `made` when the walk goes on. One nested too
+/// deeply, or whose text would be too long, ends the walk: what asked for
+/// the tree panics (`stack.rs`).
+#[inline(always)]
+fn counted(made: impl FnOnce() -> Tree) -> Tree {
+    if walks::too_deep() || walks::stopped() {
+        return Tree::Null;
+    }
+    let tree = made();
+    let size = match &tree {
+        Tree::Text(s) | Tree::Number(s) => s.len(),
+        Tree::Object(fields) => fields.iter().map(|(k, _)| k.len() + 4).sum(),
+        Tree::Array(items) => items.len(),
+        _ => 1,
+    };
+    SIZE.set(SIZE.get() + size);
+    if SIZE.get() > walks::MAX_JSON_TEXT {
+        walks::stop(walks::Stopped::LongJson);
+    }
+    tree
+}
+
+fn part(v: &Value<'_>, o: Encode) -> Tree {
+    counted(|| part_of(v, o))
+}
+
+fn part_of(v: &Value<'_>, o: Encode) -> Tree {
     let object = |fields: &[Field<'_>]| {
         Tree::Object(
             fields
@@ -73,7 +112,7 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
                     let value = if f.secret && o.hide_secrets {
                         Tree::Text("<secret>".into())
                     } else {
-                        encode(&f.value, o)
+                        part(&f.value, o)
                     };
                     let name = match o.json_names {
                         true => f.json_name(),
@@ -94,7 +133,7 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
     // A sealed value as its value: never its key (decision 0169).
     let v = v.unsealed();
     match v {
-        Value::Variant { union, .. } if crate::json::is_json(*union) => json_tree(v),
+        Value::Variant { union, .. } if crate::json::is_json(*union) => json_part(v),
         Value::Int(n, _) => i64::try_from(*n).map_or(Tree::Number(n.to_string()), Tree::Int),
         // Negative zero is `0.0`, as JavaScript writes it (2.12); JSON
         // text read in keeps its own.
@@ -109,13 +148,13 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
         Value::Str(s) => Tree::Text(s.to_string()),
         // Base64 text (spec 2.12).
         Value::Bytes(b) => Tree::Text(kavach_runtime_core::base64::to_json(b)),
-        Value::List(items) => Tree::Array(items.iter().map(|x| encode(x, o)).collect()),
-        Value::Tuple(items) => Tree::Array(items.iter().map(|x| encode(x, o)).collect()),
-        Value::Set(set) => Tree::Array(set.entries.iter().map(|(k, _)| encode(k, o)).collect()),
+        Value::List(items) => Tree::Array(items.iter().map(|x| part(x, o)).collect()),
+        Value::Tuple(items) => Tree::Array(items.iter().map(|x| part(x, o)).collect()),
+        Value::Set(set) => Tree::Array(set.entries.iter().map(|(k, _)| part(k, o)).collect()),
         Value::Map(map) => Tree::Object(
             map.entries
                 .iter()
-                .map(|(k, v)| (key_text(k, o), encode(v, o)))
+                .map(|(k, v)| (key_text(k, o), part(v, o)))
                 .collect(),
         ),
         // A `std.table` table as its rows (spec 14.34).
@@ -125,7 +164,7 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
                 && &*fields[0].name == "kept"
                 && &*fields[1].name == "plan" =>
         {
-            encode(&fields[0].value, o)
+            part(&fields[0].value, o)
         }
         // A `partial` value: the fields given or cleared (spec 2.24).
         Value::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
@@ -152,12 +191,12 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
         }
         Value::None | Value::Unit => Tree::Null,
         // An inline union's value as it is (spec 2.6).
-        Value::Member(_, x) => encode(x, o),
+        Value::Member(_, x) => part(x, o),
         Value::Shared(_) | Value::Weak(_) if o.meaning_only => Tree::Null,
-        Value::Shared(inner) => encode(&inner.borrow(), o),
+        Value::Shared(inner) => part(&inner.borrow(), o),
         Value::Weak(w) => w
             .upgrade()
-            .map_or(Tree::Null, |inner| encode(&inner.borrow(), o)),
+            .map_or(Tree::Null, |inner| part(&inner.borrow(), o)),
         // No JSON meaning: the printed form, one way only (decision 0132).
         Value::Closure(_) | Value::Task(_) | Value::Channel(..) if o.meaning_only => Tree::Null,
         other => Tree::Text(other.display()),
@@ -193,7 +232,7 @@ pub(crate) fn key_text(k: &Value<'_>, o: Encode) -> String {
         | Value::Wide(..)
         | Value::Bool(_)
         | Value::Char(_) => k.display(),
-        _ => json::write(&encode(k, o), 0),
+        _ => json::write(&part(k, o), 0),
     }
 }
 
@@ -223,6 +262,15 @@ fn numbers(fields: &[Field<'_>], n: &mut Vec<i64>) -> Option<()> {
 
 /// A `Json` value as a tree for the writer.
 pub(crate) fn json_tree(v: &Value<'_>) -> Tree {
+    SIZE.set(0);
+    json_part(v)
+}
+
+fn json_part(v: &Value<'_>) -> Tree {
+    counted(|| json_part_of(v))
+}
+
+fn json_part_of(v: &Value<'_>) -> Tree {
     let Value::Variant { name, fields, .. } = v else {
         return Tree::Null;
     };
@@ -232,7 +280,7 @@ pub(crate) fn json_tree(v: &Value<'_>) -> Tree {
         // Digits that aren't a JSON number are written `null`, as `NaN` is.
         ("Number", Some(Value::Str(s))) if json::is_number(s) => Tree::Number(s.to_string()),
         ("Text", Some(Value::Str(s))) => Tree::Text(s.to_string()),
-        ("Array", Some(Value::List(items))) => Tree::Array(items.iter().map(json_tree).collect()),
+        ("Array", Some(Value::List(items))) => Tree::Array(items.iter().map(json_part).collect()),
         ("Object", Some(Value::Map(map))) => Tree::Object(
             map.entries
                 .iter()
@@ -241,7 +289,7 @@ pub(crate) fn json_tree(v: &Value<'_>) -> Tree {
                         Value::Str(s) => s.to_string(),
                         _ => String::new(),
                     };
-                    (key, json_tree(v))
+                    (key, json_part(v))
                 })
                 .collect(),
         ),

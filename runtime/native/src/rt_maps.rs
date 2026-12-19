@@ -222,7 +222,7 @@ pub extern "C-unwind" fn kv_map_set_int(map: i64, key: i64, value: i64, line: i3
 }
 
 /// Sets `key` to `value` in `map` (all three owned); returns the map.
-fn insert(map: i64, key: i64, value: i64, line: i32) -> i64 {
+pub(crate) fn insert(map: i64, key: i64, value: i64, line: i32) -> i64 {
     let (kt, vt) = key_value_types(map);
     crate::capacity::check_insert(map, || find(map, key, kt).is_some(), line);
     let q = unique(map);
@@ -243,7 +243,10 @@ fn insert(map: i64, key: i64, value: i64, line: i32) -> i64 {
     let hash = if text {
         crate::heap::with_str(key, text_hash)
     } else {
-        hash_slot(key, kt)
+        let hash = hash_slot(key, kt);
+        // A key nested too deeply has no hash (`walks.rs`).
+        crate::walks::check(line);
+        hash
     };
     let found = if text {
         crate::heap::with_str(key, |k| {

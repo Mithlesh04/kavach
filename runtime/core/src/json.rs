@@ -57,7 +57,9 @@ pub fn is_hidden(t: &Tree) -> bool {
 
 /// Where a part of a document is: `items[2].price` (`""` for the whole).
 pub fn path_field(path: &str, name: &str) -> String {
-    if path.is_empty() {
+    if path.len() > MAX_PATH {
+        cut(path)
+    } else if path.is_empty() {
         name.to_string()
     } else {
         format!("{path}.{name}")
@@ -65,7 +67,23 @@ pub fn path_field(path: &str, name: &str) -> String {
 }
 
 pub fn path_item(path: &str, i: usize) -> String {
-    format!("{path}[{i}]")
+    match path.len() > MAX_PATH {
+        true => cut(path),
+        false => format!("{path}[{i}]"),
+    }
+}
+
+/// The longest path that is still added to. Each level of a decode holds
+/// its own, so whole paths would take gigabytes for a document of a few
+/// hundred kilobytes, nested tens of thousands of levels deep.
+const MAX_PATH: usize = 2_000;
+
+/// A path too long to add to, with `…` for the rest.
+fn cut(path: &str) -> String {
+    match path.ends_with('…') {
+        true => path.to_string(),
+        false => format!("{path}…"),
+    }
 }
 
 /// A parsed JSON value.
@@ -196,6 +214,18 @@ impl Build for TreeBuild {
 /// The deepest nesting accepted whatever `max_depth` says: freeing,
 /// printing and converting values recurse, and must not run out of stack.
 pub const MAX_DEPTH: usize = 10_000;
+
+/// Lets go of `tree`, however deep, with no call for each level.
+pub fn discard(tree: Tree) {
+    let mut waiting = vec![tree];
+    while let Some(t) = waiting.pop() {
+        match t {
+            Tree::Array(items) => waiting.extend(items),
+            Tree::Object(fields) => waiting.extend(fields.into_iter().map(|(_, v)| v)),
+            _ => {}
+        }
+    }
+}
 
 /// Objects with more fields than this check duplicates with a set.
 const SCAN: usize = 16;

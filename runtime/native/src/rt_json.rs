@@ -145,6 +145,7 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
         };
         let text = crate::rt_json_write::text_of(slots(a)[0] as i64, item, indent, o);
         drop(held);
+        crate::walks::check(0);
         if op == RtOp::JsonStringify {
             return crate::shapes::new_str(text, type_of(code));
         }
@@ -155,7 +156,9 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
             comments: false,
         };
         let t = json::parse(&text, &all).unwrap_or(Tree::Null);
-        return value(&t, type_of(code));
+        let made = value(&t, type_of(code));
+        json::discard(t);
+        return made;
     }
     let d = Limits::default();
     let limit = |i: usize, default: usize| {
@@ -203,6 +206,10 @@ pub fn new_variant(ty: Type, name: &str, fields: &[u64]) -> i64 {
 
 /// `t` as a `Json` value of type `ty`.
 pub(crate) fn value(t: &Tree, ty: Type) -> i64 {
+    // Nested too deeply: what asked for it panics (`walks.rs`).
+    if crate::walks::too_deep() {
+        return new_variant(ty, "Null", &[]);
+    }
     let field = |name: &str| variant(ty, name).1.unwrap_or(Type::I64);
     let (name, slot) = match t {
         Tree::Null => return new_variant(ty, "Null", &[]),
@@ -228,7 +235,7 @@ pub(crate) fn value(t: &Tree, ty: Type) -> i64 {
             };
             let mut map = crate::rt_maps::kv_map_new(crate::rt::type_code(map_ty));
             for (k, v) in fields {
-                map = crate::rt_maps::kv_map_insert(map, new_text(k, key_ty), value(v, ty), 0);
+                map = crate::rt_maps::insert(map, new_text(k, key_ty), value(v, ty), 0);
             }
             ("Object", map as u64)
         }
@@ -239,13 +246,24 @@ pub(crate) fn value(t: &Tree, ty: Type) -> i64 {
 /// Any value `slot` (borrowed) of type `ty` as JSON, whole: secrets kept,
 /// as the agent journal and other processes hold values (8.5, 9.8).
 pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
+    let made = encode_part(slot, ty);
+    // Before anyone keeps or sends a tree with holes.
+    crate::walks::check(0);
+    made
+}
+
+fn encode_part(slot: i64, ty: Type) -> Tree {
+    // Nested too deeply: what asked for it panics (`walks.rs`).
+    if crate::walks::too_deep() {
+        return Tree::Null;
+    }
     let object = |names: Vec<&str>, types: Vec<Type>, p: i64| {
         let items = items_of(p);
         Tree::Object(
             names
                 .iter()
                 .zip(types.iter().zip(items.iter()))
-                .map(|(n, (t, s))| (n.to_string(), encode(*s as i64, *t)))
+                .map(|(n, (t, s))| (n.to_string(), encode_part(*s as i64, *t)))
                 .collect(),
         )
     };
@@ -255,7 +273,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
             items
                 .iter()
                 .step_by(step)
-                .map(|s| encode(*s as i64, t))
+                .map(|s| encode_part(*s as i64, t))
                 .collect(),
         )
     };
@@ -272,8 +290,8 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
     let p = slot;
     match shape(ty) {
         Shape::Optional(_) if p == 0 => Tree::Null,
-        Shape::Optional(inner) if inner.is_ref() => encode(p, *inner),
-        Shape::Optional(inner) => encode(crate::display::boxed(p), *inner),
+        Shape::Optional(inner) if inner.is_ref() => encode_part(p, *inner),
+        Shape::Optional(inner) => encode_part(crate::display::boxed(p), *inner),
         Shape::Str => Tree::Text(with_str(p, str::to_string)),
         // Base64 text (spec 2.12).
         Shape::Bytes => Tree::Text(crate::rt_bytes::with_bytes(
@@ -295,7 +313,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
             Tree::Array(
                 ts.iter()
                     .zip(items.iter())
-                    .map(|(t, s)| encode(*s as i64, *t))
+                    .map(|(t, s)| encode_part(*s as i64, *t))
                     .collect(),
             )
         }
@@ -308,7 +326,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
                     .map(|e| {
                         (
                             crate::rt_json_write::key_text(e[0] as i64, *k, whole),
-                            encode(e[1] as i64, *v),
+                            encode_part(e[1] as i64, *v),
                         )
                     })
                     .collect(),
@@ -316,7 +334,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
         }
         // A sealed value as its value, never its key (decision 0169).
         Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
-            encode(slots(p)[0] as i64, fields[0].ty)
+            encode_part(slots(p)[0] as i64, fields[0].ty)
         }
         // A range as its printed form, `"0..5"`, one way only (spec 2.2).
         Shape::Record { name, .. } if name == kavach_kir::RANGE => {
@@ -325,7 +343,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
         // A `partial` value: the fields given or cleared (spec 2.24).
         Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => Tree::Object(
             (crate::rt_partial::given(fields, &items_of(p)).into_iter())
-                .map(|(f, s)| (f.name.clone(), encode(s as i64, f.ty)))
+                .map(|(f, s)| (f.name.clone(), encode_part(s as i64, f.ty)))
                 .collect(),
         ),
         Shape::Record { fields, .. } => match date_text(ty, &items_of(p)) {
@@ -338,7 +356,7 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
         },
         Shape::Union { .. } if is_json(ty) => tree(p),
         // An inline union is its member (spec 2.6).
-        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => encode(
+        Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => encode_part(
             items_of(p)[0] as i64,
             variants[tag_of(p) as usize].fields[0].ty,
         ),
@@ -360,6 +378,9 @@ pub(crate) fn encode(slot: i64, ty: Type) -> Tree {
 
 /// The `Json` value `p` (borrowed) as a tree for the writer.
 pub fn tree(p: i64) -> Tree {
+    if crate::walks::too_deep() {
+        return Tree::Null;
+    }
     if let Some((doc, w)) = crate::rt_json_tape::on_tape(p) {
         return doc.tree(w);
     }
@@ -469,27 +490,3 @@ crate::rt_data::entry!(kv_rt_json, |op, a, b, c, code, line| {
         _ => crate::rt_json_read::read_op(op, a, b, code),
     }
 });
-
-/// Whether `Json` values `a` and `b` hold the same JSON: an object's keys
-/// in any order, numbers by their digits (spec 2.12).
-pub fn same(a: i64, b: i64) -> bool {
-    fn eq(x: &Tree, y: &Tree) -> bool {
-        use kavach_runtime_core::json::digits;
-        match (x, y) {
-            (Tree::Array(xs), Tree::Array(ys)) => {
-                xs.len() == ys.len() && xs.iter().zip(ys).all(|(p, q)| eq(p, q))
-            }
-            (Tree::Object(xs), Tree::Object(ys)) => {
-                xs.len() == ys.len()
-                    && xs
-                        .iter()
-                        .all(|(k, v)| ys.iter().any(|(j, w)| k == j && eq(v, w)))
-            }
-            (Tree::Int(_) | Tree::Float(_) | Tree::Number(_), _) => {
-                digits(x).is_some() && digits(x) == digits(y)
-            }
-            _ => x == y,
-        }
-    }
-    eq(&tree(a), &tree(b))
-}

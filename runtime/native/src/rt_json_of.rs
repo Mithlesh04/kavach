@@ -47,6 +47,10 @@ pub(crate) fn of_map(map: i64, item: Type, ty: Type) -> Option<i64> {
 /// `null`), its lists and dicts have no limit, and at most `room` arrays
 /// and objects are open inside each other (`json::MAX_DEPTH`).
 fn reads_back(p: i64, room: usize) -> bool {
+    // The general path says so (`walks.rs`).
+    if crate::walks::past_limit() {
+        return false;
+    }
     if let Some((doc, w)) = on_tape(p) {
         return tape_fits(&doc, w, room);
     }

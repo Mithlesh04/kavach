@@ -1,0 +1,51 @@
+// Rule: Broken text at depth, cut off, with a key twice, a bad number, escape or surrogate, gives a `JsonError`, never a panic, read as `Json` or into a type.
+// Spec: 2.12
+// Checks: misuse
+// expect output: 15 texts, 30 errors
+
+use std.json
+
+type Node {
+    id: Int = 0
+    kids: [Node] = []
+}
+
+fn refused(text: String) -> Int {
+    let n = 0
+    match json.parse(text, max_depth: 10_000) {
+        ok(_) => {},
+        err(_) => n += 1,
+    }
+    match json.decode<Node>(text, max_depth: 10_000) {
+        ok(_) => {},
+        err(_) => n += 1,
+    }
+    n
+}
+
+fn main() {
+    const open = `\{"kids":[`.repeat(4_000)
+    const close = "]}".repeat(4_000)
+    let texts = [
+        "[".repeat(1_000_000),
+        `\{"kids":[`.repeat(1_000_000),
+        open,
+        open + close[0:7_999],
+        open + close + "]",
+        open + "]}".repeat(3_999) + "}]",
+    ]
+    for inner in [
+        `\{"id":1,"id":1}`,
+        `\{"id":1e}`,
+        `\{"id":--1}`,
+        `\{"id":{"9".repeat(100_000)}`,
+        `\{"id":"\\x41"}`,
+        `\{"id":"\\ud800"}`,
+        `\{"id":"\\udc00\\ud800"}`,
+        `\{"id":"\\u12"}`,
+        `\{"id":"`,
+    ] {
+        texts.push(open + inner + close)
+    }
+    print(`{texts.len()} texts, {texts.sum(refused)} errors`)
+}

@@ -10,7 +10,7 @@
 
 use crate::interp::Interp;
 use crate::map::MapValue;
-use crate::value::{Eval, Value};
+use crate::value::{Eval, Field, Value};
 use kavach_ast::{BinaryOp, Expr, Span};
 use kavach_checker::{Prim, Ty};
 use kavach_runtime_core::math::exact::ExactSum;
@@ -45,7 +45,7 @@ impl<'a> Interp<'a> {
         let items = match items {
             Value::Record { fields, .. } => (fields.into_iter())
                 .find(|f| &*f.name == "kept")
-                .map_or(Value::Unit, |f| f.value),
+                .map_or(Value::Unit, Field::into_value),
             v => v,
         };
         let Value::List(items) = items else {

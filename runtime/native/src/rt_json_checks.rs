@@ -72,7 +72,7 @@ pub(crate) fn broken(slot: u64, ty: Type) -> Vec<(String, String)> {
 
 fn walk(slot: u64, ty: Type, path: &str, out: &mut Vec<(String, String)>) {
     let Type::Ref(id) = ty else { return };
-    if slot == 0 {
+    if slot == 0 || crate::walks::too_deep() {
         return;
     }
     let p = slot as i64;

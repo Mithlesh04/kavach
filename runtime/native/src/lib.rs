@@ -155,6 +155,7 @@ pub mod text;
 pub mod text_items;
 pub mod unwind_cleanup;
 pub mod unwind_tables;
+pub mod walks;
 
 /// Native code runs on a thread with a large stack for deep recursion.
 pub const STACK_SIZE: usize = 512 * 1024 * 1024;

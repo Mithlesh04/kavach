@@ -16,6 +16,13 @@ pub fn write(tree: &Tree, indent: usize) -> String {
 }
 
 fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
+    // Nothing is added once the walk stopped (`walks.rs`).
+    if crate::walks::too_deep() || crate::walks::stopped() {
+        return;
+    }
+    if out.len() > crate::walks::MAX_JSON_TEXT {
+        return crate::walks::stop(crate::walks::Stopped::LongJson);
+    }
     let new_line = |out: &mut String, level: usize| {
         if indent > 0 {
             out.push('\n');

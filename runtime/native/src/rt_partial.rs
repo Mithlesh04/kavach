@@ -22,21 +22,6 @@ pub(crate) fn given<'f>(fields: &'f [FieldShape], items: &[u64]) -> Vec<(&'f Fie
         .collect()
 }
 
-/// How `print` shows a `partial` record: `(email: "anna@new.eu")`.
-pub(crate) fn text(fields: &[FieldShape], items: &[u64]) -> String {
-    let parts: Vec<String> = (given(fields, items).into_iter())
-        .map(|(f, s)| match f.secret {
-            true => format!("{}: <secret>", f.name),
-            false => format!(
-                "{}: {}",
-                f.name,
-                crate::display::display(s as i64, f.ty, false)
-            ),
-        })
-        .collect();
-    format!("({})", parts.join(", "))
-}
-
 /// Whether field `i` of a `partial` record named `name` can be cleared.
 pub(crate) fn can_clear(name: &str, i: usize) -> bool {
     i < 64 && kavach_kir::clearable(name) >> i & 1 == 1

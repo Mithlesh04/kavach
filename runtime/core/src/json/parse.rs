@@ -89,7 +89,12 @@ fn run<'a, B: Build>(
     b: &mut B,
     st: &mut Stacks<'a, B>,
 ) -> Result<B::Value, Error> {
-    let max_depth = limits.max_depth.min(MAX_DEPTH);
+    // `usize::MAX`, which no program can ask for, is no limit at all: for
+    // text the runtime wrote itself.
+    let max_depth = match limits.max_depth {
+        usize::MAX => usize::MAX,
+        n => n.min(MAX_DEPTH),
+    };
     loop {
         // A value: a scalar, or the start of a container.
         let value = match p.peek() {

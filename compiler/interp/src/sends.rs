@@ -128,6 +128,7 @@ impl<'a> Interp<'a> {
         let call = format!("{}.{name}", agent.decl.name.name);
         let request = (args.iter()).map(|(_, v)| request_tree(v, &self.unions));
         let request = Tree::Array(request.collect());
+        self.walked(span)?;
         let (journal, outer) = (from.journal.as_ref().expect("a journal"), self.calls.last());
         let sent = journal
             .borrow_mut()
@@ -154,6 +155,7 @@ impl<'a> Interp<'a> {
         let args: Vec<Tree> = (args.iter())
             .map(|(_, v)| json_encode(v, &self.unions))
             .collect();
+        self.walked(span)?;
         loop {
             let sent = match &agent.journal {
                 Some(journal) => journal.borrow_mut().sent(send, name, &args),

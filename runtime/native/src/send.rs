@@ -103,8 +103,16 @@ pub fn free_cell(p: i64) {
 /// by the caller. Every value can be copied: a cell is shared through its
 /// atomic count, a regular expression as it is (see the top of this file).
 pub fn copy(slot: u64, ty: Type) -> u64 {
-    if !ty.is_ref() || slot == 0 {
-        return slot;
+    let made = copy_part(slot, ty);
+    // Before anyone reads the copy: one nested too deeply has holes.
+    crate::walks::check(0);
+    made
+}
+
+/// `copy`, for a value inside the one being copied.
+fn copy_part(slot: u64, ty: Type) -> u64 {
+    if !ty.is_ref() || slot == 0 || crate::walks::too_deep() {
+        return if ty.is_ref() { 0 } else { slot };
     }
     let p = slot as i64;
     let (own, tag) = (obj(p).ty(), obj(p).tag);
@@ -122,10 +130,10 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
         match &mut d {
             Data::Map(t) => {
                 for (i, s) in t.slots.iter_mut().enumerate() {
-                    *s = copy(*s, slot_type(p, i));
+                    *s = copy_part(*s, slot_type(p, i));
                 }
             }
-            Data::Context(c) => c.1 = copy(c.1, own),
+            Data::Context(c) => c.1 = copy_part(c.1, own),
             // The document is shared as it is: it never changes. Its list
             // or map is made again on the other side.
             Data::Json(_, _, made) => *made = 0,
@@ -170,7 +178,7 @@ pub fn copy(slot: u64, ty: Type) -> u64 {
         // Long text items are objects; short ones are in the words.
         for item in words.chunks_mut(WIDTH) {
             if (item[1] >> 56) as u8 & INLINE == 0 {
-                item[0] = copy(item[0], own);
+                item[0] = copy_part(item[0], own);
             }
         }
     } else if holds_refs(own) {
@@ -194,7 +202,8 @@ pub fn sole(slot: u64, ty: Type) -> bool {
         return true;
     }
     let p = slot as i64;
-    if obj(p).rc != 1 {
+    // Nested too deeply to look at: `copy` says so.
+    if obj(p).rc != 1 || crate::walks::past_limit() {
         return false;
     }
     let (own, tag) = (obj(p).ty(), obj(p).tag);
@@ -238,20 +247,20 @@ pub fn sole(slot: u64, ty: Type) -> bool {
 fn copy_held(p: i64, own: Type, tag: u32, words: &mut [u64]) {
     match shape(own) {
         // Not flat (`holds_refs`): one item a word.
-        Shape::List(t) => words.iter_mut().for_each(|w| *w = copy(*w, *t)),
+        Shape::List(t) => words.iter_mut().for_each(|w| *w = copy_part(*w, *t)),
         Shape::Record { fields, .. } => {
             for (w, f) in words.iter_mut().zip(fields) {
-                *w = copy(*w, f.ty);
+                *w = copy_part(*w, f.ty);
             }
         }
         Shape::Union { variants, .. } => {
             for (w, f) in words.iter_mut().zip(&variants[tag as usize].fields) {
-                *w = copy(*w, f.ty);
+                *w = copy_part(*w, f.ty);
             }
         }
         _ => {
             for (i, w) in words.iter_mut().enumerate() {
-                *w = copy(*w, slot_type(p, i));
+                *w = copy_part(*w, slot_type(p, i));
             }
         }
     }

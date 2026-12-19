@@ -205,6 +205,17 @@ fn lines(visit: &mut dyn FnMut(u32)) -> bool {
     left > 0
 }
 
+/// The line of the program's innermost call that runs now, or 0.
+pub(crate) fn here() -> i32 {
+    let mut first = 0;
+    lines(&mut |line| {
+        if first == 0 {
+            first = line as i32;
+        }
+    });
+    first
+}
+
 /// The lines a panic shown at `above` prints under its place: one
 /// `  at <file>:<line>` for each call that led there, calls on one line
 /// once, and of more than 20 only the 10 at each end.

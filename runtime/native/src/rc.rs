@@ -11,6 +11,7 @@ use crate::heap::{
 };
 use crate::live::count_live;
 use crate::shapes::{holds_refs, shape};
+use crate::walks::{free_flat, past_limit};
 use kavach_kir::{Shape, Type};
 
 pub(crate) fn free(p: i64) {
@@ -120,6 +121,15 @@ pub extern "C-unwind" fn kv_free(p: i64) {
     if waits_for_drop(p) {
         return;
     }
+    free_held::<false>(p);
+}
+
+/// Releases what `p` holds, then frees it. `FLAT`: called by `free_flat`,
+/// which takes what is nested too deeply for the stack one part after
+/// another: a value that holds others of its own type holds them through
+/// a record, variant, list, lambda or `context`.
+#[inline]
+fn free_held<const FLAT: bool>(p: i64) {
     let o = obj(p);
     match o.kind {
         LIST | FIXED if !holds_refs(o.ty()) => {}
@@ -139,6 +149,7 @@ pub extern "C-unwind" fn kv_free(p: i64) {
                 }
             }
         }
+        DATA if !FLAT && too_deep_context(p) => return free_flat(p, free_held::<true>),
         DATA => match &*data(p).borrow() {
             Data::Context(c) => release(c.1 as i64),
             Data::View(of, ..) => release(*of as i64),
@@ -156,6 +167,7 @@ pub extern "C-unwind" fn kv_free(p: i64) {
             }
             _ => {}
         },
+        _ if !FLAT && past_limit() => return free_flat(p, free_held::<true>),
         // A list of objects: every item has the list's item type.
         LIST if crate::flat::width(o.ty()) == 0
             && let Shape::List(t) = shape(o.ty()) =>
@@ -178,6 +190,12 @@ pub extern "C-unwind" fn kv_free(p: i64) {
         }
     }
     free(p);
+}
+
+/// Whether `p` is an error with a `context`, too deep in the stack to go
+/// on to the error in it.
+fn too_deep_context(p: i64) -> bool {
+    matches!(&*data(p).borrow(), Data::Context(_)) && past_limit()
 }
 
 pub fn release(p: i64) {

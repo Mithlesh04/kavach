@@ -96,9 +96,9 @@ impl<'a> Interp<'a> {
             fields: fs, life, ..
         } = &mut v
         {
-            for change in given.into_iter().filter(|f| !f.value.left_out()) {
+            for mut change in given.into_iter().filter(|f| !f.value.left_out()) {
                 if let Some(f) = fs.iter_mut().find(|f| f.name == change.name) {
-                    f.value = change.value;
+                    std::mem::swap(&mut f.value, &mut change.value);
                 }
             }
             // A new value, with an identity of its own (spec 6.1).

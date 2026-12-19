@@ -133,7 +133,9 @@ impl<'a> Interp<'a> {
             "of" => {
                 let a = arrange(args, &["value", "big_as_text"]);
                 let o = written(&a[1], &self.unions);
-                Ok(self.json_value(a[0].as_ref().map_or(Tree::Null, |v| encode(v, o))))
+                let tree = a[0].as_ref().map_or(Tree::Null, |v| encode(v, o));
+                self.walked(span)?;
+                Ok(self.json_value(tree))
             }
             // The type's shape (spec 2.12); inside a generic function,
             // `T` is the running call's.
@@ -192,6 +194,7 @@ impl<'a> Interp<'a> {
                 let a = arrange(args, &["value", "indent", "big_as_text"]);
                 let o = written(&a[2], &self.unions);
                 let tree = a[0].as_ref().map_or(Tree::Null, |v| encode(v, o));
+                self.walked(span)?;
                 Ok(self.str_value(&json::write(&tree, int_or(&a[1], 0))))
             }
             _ => Err(self.panic(format!("std.json has no function `{name}`"), span)),
@@ -314,6 +317,11 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn json_value(&self, tree: Tree) -> Value<'a> {
+        // Nested too deeply: what asked for it panics (`stack.rs`).
+        if kavach_runtime_core::walks::too_deep() {
+            json::discard(tree);
+            return self.builtin_variant("Json", "Null", vec![]);
+        }
         let (name, fields) = match tree {
             Tree::Null => ("Null", vec![]),
             Tree::Bool(b) => ("Boolean", vec![("value", Value::Bool(b))]),

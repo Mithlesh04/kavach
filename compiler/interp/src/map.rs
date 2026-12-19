@@ -102,6 +102,10 @@ pub(crate) fn key_hash(v: &Value<'_>) -> u64 {
 }
 
 fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
+    // Nested too deeply: what asks for the hash panics (`stack.rs`).
+    if kavach_runtime_core::walks::too_deep() {
+        return;
+    }
     match v {
         Value::Int(n, _) => n.hash(h),
         // 0.0 and -0.0 are equal, so they hash the same; and every NaN,

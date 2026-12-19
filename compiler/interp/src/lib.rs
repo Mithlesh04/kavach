@@ -33,6 +33,7 @@ mod fake_net;
 mod fake_script;
 use kavach_runtime_core::fake_window;
 mod fakes;
+mod fields;
 mod files;
 mod frozen;
 mod generics;
@@ -397,6 +398,7 @@ pub fn keep(program: &Compiled, opts: &TestOptions) -> Kept {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)
             .spawn_scoped(scope, || {
+                stack::start();
                 let mut i = interp::Interp::new(program);
                 i.no_changes = true;
                 i.keep_found(opts)
@@ -425,6 +427,7 @@ fn on_big_stack(
     let for_main = std::sync::Arc::clone(&made);
     let mut output = std::thread::scope(|scope| {
         let run = move || {
+            stack::start();
             baton::start_turn();
             let mut i = interp::Interp::new(program);
             let mut shared = tasks::Tasks::new(spawner);
@@ -461,7 +464,10 @@ fn on_big_stack(
         for job in jobs {
             std::thread::Builder::new()
                 .stack_size(STACK_SIZE)
-                .spawn_scoped(scope, job)
+                .spawn_scoped(scope, || {
+                    stack::start();
+                    job();
+                })
                 .expect("start a task thread");
         }
         main.join().expect("the interpreter thread finished")

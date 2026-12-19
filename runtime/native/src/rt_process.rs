@@ -22,7 +22,7 @@ use std::io::Write;
 /// Limits wide enough for any arguments or outcome a program sends itself.
 fn no_limits() -> Limits {
     Limits {
-        max_depth: 10_000,
+        max_depth: usize::MAX,
         max_bytes: usize::MAX,
         max_fields: usize::MAX,
         comments: false,
@@ -89,6 +89,7 @@ fn give_back(key: &str, value: Tree) {
 fn give_back_all(fields: Vec<(String, Tree)>) {
     let outcome = Tree::Object(fields);
     let line = procs::outcome_line(&json::write(&outcome, 0));
+    crate::walks::check(0);
     crate::rt::print_piece(line.trim_end_matches('\n'));
     crate::rt::kv_print_end();
 }
@@ -99,6 +100,7 @@ fn give_back_all(fields: Vec<(String, Tree)>) {
 fn run(site: i64, args: i64, code: i64, line: i32) -> i64 {
     let arguments = json::write(&crate::rt_json::encode(args, obj(args).ty()), 0);
     release(args);
+    crate::walks::check(line);
     let running = procs::start(&procs::this_command(), site, &arguments)
         .unwrap_or_else(|e| crate::rt::panic_with(&format!("can't start a process: {e}"), line));
     loop {

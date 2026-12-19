@@ -48,6 +48,10 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
             if a == 0 || b == 0 {
                 return false;
             }
+            // Nested too deeply: what compares them panics (`walks.rs`).
+            if crate::walks::too_deep() {
+                return false;
+            }
             match shape(ty) {
                 // Interface values: the same concrete type, equal values.
                 Shape::Iface { .. } => {
@@ -117,7 +121,7 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
                     })
                 }),
                 // A `Json`, maybe read lazily from its text (2.12).
-                Shape::Union { .. } if crate::rt_json::is_json(ty) => crate::rt_json::same(a, b),
+                Shape::Union { .. } if crate::rt_json::is_json(ty) => same_json(a, b),
                 Shape::Union { variants, .. } => {
                     let (va, vb) = (crate::heap::tag_of(a), crate::heap::tag_of(b));
                     va == vb
@@ -134,6 +138,33 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
         }
         _ => a == b,
     }
+}
+
+/// Whether `Json` values `a` and `b` hold the same JSON: an object's keys
+/// in any order, numbers by their digits (spec 2.12).
+fn same_json(a: i64, b: i64) -> bool {
+    use kavach_runtime_core::json::{Tree, digits};
+    fn eq(x: &Tree, y: &Tree) -> bool {
+        if crate::walks::too_deep() {
+            return false;
+        }
+        match (x, y) {
+            (Tree::Array(xs), Tree::Array(ys)) => {
+                xs.len() == ys.len() && xs.iter().zip(ys).all(|(p, q)| eq(p, q))
+            }
+            (Tree::Object(xs), Tree::Object(ys)) => {
+                xs.len() == ys.len()
+                    && xs
+                        .iter()
+                        .all(|(k, v)| ys.iter().any(|(j, w)| k == j && eq(v, w)))
+            }
+            (Tree::Int(_) | Tree::Float(_) | Tree::Number(_), _) => {
+                digits(x).is_some() && digits(x) == digits(y)
+            }
+            _ => x == y,
+        }
+    }
+    eq(&crate::rt_json::tree(a), &crate::rt_json::tree(b))
 }
 
 /// Two function values, which only `std.memo` compares (decision 0197):
@@ -189,6 +220,9 @@ fn same_entries(a: i64, b: i64, kt: Type, same: impl Fn(i64, i64) -> bool) -> bo
 
 /// Ordering of text, decimals, tuples, lists, rings and `Bytes` (spec 1.8).
 pub fn compare(a: i64, b: i64) -> Ordering {
+    if crate::walks::too_deep() {
+        return Ordering::Equal;
+    }
     // A sealed value orders as its value (decision 0169).
     if let Some(t) = kavach_kir::sealed_value(shape(obj(a).ty())) {
         let value = |p: i64| crate::heap::slots(p)[0] as i64;
@@ -254,6 +288,8 @@ fn hash_into(slot: i64, ty: Type, h: &mut FastHasher) {
         Type::F64 => float_bits(f64::from_bits(slot as u64)).hash(h),
         Type::F32 => float_bits(f64::from(f32_of(slot))).hash(h),
         Type::Ref(_) if slot == 0 => 0u8.hash(h),
+        // Nested too deeply: what asks for the hash panics (`walks.rs`).
+        Type::Ref(_) if crate::walks::too_deep() => {}
         Type::Ref(_) => match shape(ty) {
             Shape::Iface { .. } => {
                 let s = items_of(slot);

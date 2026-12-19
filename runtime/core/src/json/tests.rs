@@ -339,3 +339,10 @@ fn the_quick_write_back_test_agrees_with_writing() {
     }
     assert!(checked > 10_000, "only {checked} took the quick way");
 }
+
+#[test]
+fn a_path_too_long_is_cut_once() {
+    let long = (0..10_000).fold(String::new(), |p, i| path_item(&path_field(&p, "kids"), i));
+    assert!(long.starts_with("kids[0].kids[1].") && long.ends_with('…'));
+    assert!(long.len() < 2_100 && long.matches('…').count() == 1);
+}

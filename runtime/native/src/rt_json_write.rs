@@ -15,6 +15,7 @@ use crate::rt_big_decimal::any_decimal_of;
 use crate::shapes::{innermost, shape, with_str};
 use kavach_kir::{FieldShape, Shape, Type, VariantValue};
 use kavach_runtime_core::json::{self, write_int, write_text};
+use kavach_runtime_core::walks::{MAX_JSON_TEXT, Stopped, stop};
 use kavach_runtime_core::{AnyDecimal, push_float};
 
 /// How a value is written: `json.of` and `json.stringify` hide secrets,
@@ -33,9 +34,22 @@ pub(crate) fn text_of(slot: i64, ty: Type, indent: usize, o: Encode) -> String {
         out: String::new(),
         indent,
         o,
+        most: MAX_JSON_TEXT,
     };
     w.value(slot, ty, 0);
     w.out
+}
+
+/// Appends `Json` value `p` (borrowed) of type `ty` as compact text.
+pub(crate) fn append(out: &mut String, p: i64, ty: Type) {
+    let mut w = Writer {
+        out: std::mem::take(out),
+        indent: 0,
+        o: Encode::default(),
+        most: MAX_JSON_TEXT,
+    };
+    w.json(p, ty, 0);
+    *out = w.out;
 }
 
 /// A dict key as JSON text (decision 0132): text as itself, numbers,
@@ -68,9 +82,39 @@ struct Writer {
     out: String,
     indent: usize,
     o: Encode,
+    /// The most bytes `out` may have: past it, nothing more is written.
+    most: usize,
 }
 
 impl Writer {
+    /// Whether nothing more is written, as the text is past the most it
+    /// may have. Asked for each part, so a small value that holds one part
+    /// many times over ends soon too.
+    #[inline]
+    fn full(&mut self) -> bool {
+        self.out.len() > self.most && self.ends()
+    }
+
+    #[cold]
+    fn ends(&mut self) -> bool {
+        // 0 once the walk stopped for another reason.
+        if self.most > 0 {
+            stop(Stopped::LongJson);
+            self.most = 0;
+        }
+        true
+    }
+
+    /// Whether the value is nested too deeply for the stack: then what
+    /// started the walk panics (`walks.rs`).
+    fn too_deep(&mut self) -> bool {
+        let deep = crate::walks::too_deep();
+        if deep {
+            self.most = 0;
+        }
+        deep
+    }
+
     fn new_line(&mut self, level: usize) {
         if self.indent > 0 {
             self.out.push('\n');
@@ -95,8 +139,14 @@ impl Writer {
             self.out.push_str("[]");
             return;
         }
+        if self.too_deep() {
+            return;
+        }
         self.out.push('[');
         for i in 0..n {
+            if self.full() {
+                return;
+            }
             if i > 0 {
                 self.out.push(',');
             }
@@ -113,8 +163,14 @@ impl Writer {
             self.out.push_str("{}");
             return;
         }
+        if self.too_deep() {
+            return;
+        }
         self.out.push('{');
         for i in 0..n {
+            if self.full() {
+                return;
+            }
             if i > 0 {
                 self.out.push(',');
             }

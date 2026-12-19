@@ -125,7 +125,9 @@ impl<'a> Fields<'a> {
                     Some(i) => std::mem::replace(&mut old[i].value, Value::Unit),
                     None => (defaults.and_then(|d| d.get(&**name)).cloned()).unwrap_or(Value::Unit),
                 };
-                Field { value, ..f.clone() }
+                let mut made = f.clone();
+                made.value = value;
+                made
             })
             .collect()
     }

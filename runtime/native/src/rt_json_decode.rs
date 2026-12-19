@@ -161,6 +161,10 @@ pub fn decode_at(
     node: usize,
 ) -> Result<u64, Failed> {
     let wrong = |want: &str| Err((path.to_string(), want.to_string()));
+    // Called too deep in the stack: the decode panics (`walks.rs`).
+    if crate::walks::too_deep() {
+        return wrong("");
+    }
     match (ty, t) {
         (Type::Bool, Tree::Bool(b)) => return Ok(*b as u64),
         (Type::Bool, _) => return wrong(expected::BOOL),

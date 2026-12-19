@@ -41,6 +41,9 @@ pub extern "C-unwind" fn kv_format(
     let add = |s: &mut crate::text::Text| shown_at(line, || append_display(s, slot, ty));
     let acc = format_into(acc, str_code, add);
     drop(held);
+    if ty.is_ref() {
+        crate::walks::check(line);
+    }
     acc
 }
 
@@ -104,8 +107,10 @@ pub(crate) fn format_into(
 pub extern "C-unwind" fn kv_print_value(slot: i64, code: i64, line: i32) {
     let ty = type_of(code);
     let held = crate::rc::Owned(slot, ty);
-    crate::rt::print_piece(&shown_at(line, || display(slot, ty, true)));
+    let shown = shown_at(line, || display(slot, ty, true));
     drop(held);
+    crate::walks::check(line);
+    crate::rt::print_piece(&shown);
 }
 
 /// -1, 0 or 1, comparing two texts.
@@ -114,6 +119,7 @@ pub extern "C-unwind" fn kv_cmp(a: i64, b: i64) -> i64 {
     let order = compare(a, b) as i64;
     release(a);
     release(b);
+    crate::walks::check(0);
     order
 }
 

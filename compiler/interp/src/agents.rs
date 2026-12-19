@@ -194,6 +194,7 @@ impl<'a> Interp<'a> {
         };
         let request = (named.iter()).map(|(_, v)| request_tree(v, &self.unions));
         let request = Tree::Array(request.collect());
+        self.walked(span)?;
         if let Some(recorded) = self.journal_call(&call, request, (ok_ty, err_ty), span)? {
             return recorded;
         }

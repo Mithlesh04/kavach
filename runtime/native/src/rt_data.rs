@@ -31,6 +31,7 @@ pub extern "C-unwind" fn kv_eq(a: i64, b: i64, code: i64) -> i8 {
     let same = equal(a, b, ty);
     release_slot(a, ty);
     release_slot(b, ty);
+    crate::walks::check(0);
     same as i8
 }
 
@@ -333,7 +334,10 @@ macro_rules! entry {
             $line: i32,
         ) -> i64 {
             let $op = kavach_kir::RtOp::ALL[$op as usize];
-            $body
+            let made = $body;
+            // It may have walked a value nested too deeply (spec 3.8).
+            $crate::walks::check($line);
+            made
         }
     };
 }

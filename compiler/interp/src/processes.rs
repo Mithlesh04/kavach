@@ -42,7 +42,7 @@ pub(crate) struct Process {
 /// Limits wide enough for any arguments or outcome a program sends itself.
 fn no_limits() -> Limits {
     Limits {
-        max_depth: 10_000,
+        max_depth: usize::MAX,
         max_bytes: usize::MAX,
         max_fields: usize::MAX,
         comments: false,
@@ -60,9 +60,11 @@ impl<'a> Interp<'a> {
         for a in args {
             values.push(json_encode(&self.eval(&a.value)?, &self.unions));
         }
+        let arguments = json::write(&Tree::Array(values), 0);
+        self.walked(x.span)?;
         let process = Process {
             span: x.span,
-            arguments: json::write(&Tree::Array(values), 0),
+            arguments,
             ty: self.c.expr_types.get(&x.type_key()).cloned(),
         };
         self.spawn_work(Work::Process(process), x.span)
@@ -229,8 +231,9 @@ impl<'a> Interp<'a> {
             }
             Err(other) => return Err(other),
         };
-        self.out
-            .push_str(&procs::outcome_line(&json::write(&outcome, 0)));
+        let line = procs::outcome_line(&json::write(&outcome, 0));
+        self.walked(call.span)?;
+        self.out.push_str(&line);
         self.show_live();
         Ok(())
     }

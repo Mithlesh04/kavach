@@ -80,7 +80,9 @@ impl<'a> Interp<'a> {
                     def: SEALED,
                     mut fields,
                     ..
-                } if fields.len() == 2 && fields[1].value == key => Ok(fields.swap_remove(0).value),
+                } if fields.len() == 2 && fields[1].value == key => {
+                    Ok(fields.swap_remove(0).into_value())
+                }
                 // A wrong key fails with an `Error` (spec 2.20).
                 _ => Err(Flow::Fail(Value::BuiltinError(
                     kavach_checker::WRONG_KEY.into(),

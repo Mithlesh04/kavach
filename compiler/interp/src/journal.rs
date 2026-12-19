@@ -171,11 +171,13 @@ impl<'a> Interp<'a> {
             return Ok(());
         };
         let mut journal = agent.journal.as_ref().expect("a journal").borrow_mut();
-        let written = match result {
-            Ok(v) => journal.record(&call, Outcome::Ok(json_encode(v, &self.unions))),
-            Err(Flow::Fail(e)) => journal.record(&call, Outcome::Err(json_encode(e, &self.unions))),
-            Err(_) => Ok(()),
+        let outcome = match result {
+            Ok(v) => Outcome::Ok(json_encode(v, &self.unions)),
+            Err(Flow::Fail(e)) => Outcome::Err(json_encode(e, &self.unions)),
+            Err(_) => return Ok(()),
         };
+        self.walked(span)?;
+        let written = journal.record(&call, outcome);
         written.map_err(|why| self.panic(why, span))
     }
 
@@ -292,6 +294,7 @@ impl<'a> Interp<'a> {
                     .iter()
                     .map(|(_, v)| json_encode(v, &self.unions))
                     .collect();
+                self.walked(span)?;
                 (journal.borrow_mut()).begin_by(&f.name.name, trees, by.as_ref())
             }
         };

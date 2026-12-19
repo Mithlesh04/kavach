@@ -1,0 +1,22 @@
+// Rule: JSON text held as text in JSON, ten times over, comes back the same, level by level.
+// Spec: 2.12
+// Checks: edge
+// expect output: 10 levels down and back: true
+// expect output: {"say":"“\"hi\\” 日本語","n":[1,null,0.1]}
+
+use std.json
+
+fn main() ! Error {
+    const start = json.stringify(try json.parse(`\{"say": "“\\"hi\\\\” 日本語", "n": [1, null, 0.1]}`))
+    let text = start
+    for i in 0..10 {
+        text = json.stringify((level: i, inner: text))
+    }
+    for i in 0..10 {
+        const doc = try json.parse(text)
+        assert doc["level"].int() == 9 - i
+        text = doc["inner"].text() ?? ""
+    }
+    print(`10 levels down and back: {text == start}`)
+    print(text)
+}

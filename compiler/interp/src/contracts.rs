@@ -108,6 +108,10 @@ impl<'a> Interp<'a> {
         let Some(TypeBody::Record(r)) = self.records.get(def).map(|t| &t.body) else {
             return Ok(Vec::new());
         };
+        // Nothing to check: no copy of the value, which may be deep.
+        if r.invariants.is_empty() {
+            return Ok(Vec::new());
+        }
         let mut broken = Vec::new();
         let params = self.params_of(value);
         let outer = self.enter_invariant(value);

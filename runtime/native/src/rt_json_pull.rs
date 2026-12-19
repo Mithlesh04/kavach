@@ -40,6 +40,10 @@ type Read = Result<u64, Wrong>;
 /// With node `node` of the plan of whole numbers with their own limits
 /// (`rt_json_wholes.rs`).
 fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
+    // Called too deep in the stack: the decode panics (`walks.rs`).
+    if crate::walks::too_deep() {
+        return Err(Wrong);
+    }
     // A number's text; each type below reads it as it needs, with no
     // `Tree` in between.
     fn number<'t>(r: &mut Pull<'t>) -> Result<(&'t str, bool), Wrong> {

@@ -37,7 +37,7 @@ impl<'a> Interp<'a> {
         // without `?`: each call adds this frame several times, so the
         // locals of the other forms, in `eval_other`, would make deep
         // recursion run out of stack (spec 3.8).
-        match &e.kind {
+        let made = match &e.kind {
             ExprKind::Name(id) => self.name(id, e.span),
             ExprKind::Binary(op, l, r) => self.binary(*op, l, r, e.span),
             ExprKind::Compare(first, links) => self.chain(first, links, e.span),
@@ -66,6 +66,11 @@ impl<'a> Interp<'a> {
             },
             ExprKind::Return(None) => Err(Flow::Return(Value::Unit)),
             _ => self.eval_other(e),
+        };
+        // A value nested too deeply for the stack (`stack.rs`).
+        match self.walked(e.span) {
+            Ok(()) => made,
+            Err(stop) => Err(stop),
         }
     }
 

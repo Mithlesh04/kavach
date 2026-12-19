@@ -201,6 +201,11 @@ fn last_made_first(vars: &mut HashMap<DefId, Value<'_>>) {
 /// A lambda let go of: what it kept goes the last made first too.
 impl Drop for crate::value::Closure<'_> {
     fn drop(&mut self) {
+        // Lambdas in lambdas, too many levels for the stack.
+        if kavach_runtime_core::walks::past_limit() {
+            let captured = std::mem::take(&mut self.captured).into_values();
+            return captured.for_each(crate::fields::drop_flat);
+        }
         last_made_first(&mut self.captured);
     }
 }

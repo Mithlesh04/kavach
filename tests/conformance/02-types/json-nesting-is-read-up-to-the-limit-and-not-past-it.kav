@@ -1,0 +1,39 @@
+// Rule: Nesting is read up to `max_depth` and not one level past it, for arrays, objects and both in turn.
+// Spec: 2.12
+// Checks: edge
+// expect output: arrays 127 read, 128 read, 129 too deep: 128
+// expect output: objects 127 read, 128 read, 129 too deep: 128
+// expect output: mixed 127 read, 128 read, 129 too deep: 128
+// expect output: arrays 9999 read, 10000 read, 10001 too deep: 10000
+// expect output: objects 9999 read, 10000 read, 10001 too deep: 10000
+// expect output: mixed 9999 read, 10000 read, 10001 too deep: 10000
+
+use std.json
+
+fn text(kind: String, n: Int) -> String {
+    const pair = `\{"a":[`
+    match kind {
+        "arrays" => "[".repeat(n) + "]".repeat(n),
+        "objects" => `\{"a":`.repeat(n) + "1" + "}".repeat(n),
+        _ => pair.repeat(n / 2) + "[".repeat(n % 2) + "]".repeat(n % 2) + "]}".repeat(n / 2),
+    }
+}
+
+fn read(text: String, limit: Int) -> String {
+    const doc = json.parse(text, max_depth: limit) catch e => {
+        return match e {
+            JsonError.TooDeep(n) => `too deep: {n}`,
+            _ => `{e}`,
+        }
+    }
+    if json.stringify(doc) == text { "read" } else { "changed" }
+}
+
+fn main() {
+    for limit in [128, 10_000] {
+        for kind in ["arrays", "objects", "mixed"] {
+            const said = [limit - 1, limit, limit + 1].map(n => `{n} {read(text(kind, n), limit)}`)
+            print(`{kind} {said.join(", ")}`)
+        }
+    }
+}

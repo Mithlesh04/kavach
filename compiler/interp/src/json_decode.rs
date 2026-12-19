@@ -112,28 +112,28 @@ impl<'a> Interp<'a> {
                 for text in self.broken_invariants(value)? {
                     out.push((path.to_string(), format!("invariant `{text}`")));
                 }
-                for f in fields.clone() {
+                for f in fields {
                     self.invariants_broken(&f.value, &path_read(path, f.json_name()), out)?;
                 }
             }
             Value::Variant { name, fields, .. } => {
                 let at = path_field(path, name);
-                for f in fields.clone() {
+                for f in fields {
                     self.invariants_broken(&f.value, &path_read(&at, f.json_name()), out)?;
                 }
             }
             Value::List(items) => {
-                for (i, v) in items.clone().iter().enumerate() {
+                for (i, v) in items.iter().enumerate() {
                     self.invariants_broken(v, &path_item(path, i), out)?;
                 }
             }
             Value::Tuple(items) => {
-                for (i, v) in items.clone().iter().enumerate() {
+                for (i, v) in items.iter().enumerate() {
                     self.invariants_broken(v, &path_item(path, i), out)?;
                 }
             }
             Value::Map(m) => {
-                for (k, v) in m.entries.clone().iter() {
+                for (k, v) in m.entries.iter() {
                     let key = match k {
                         Value::Str(s) => s.to_string(),
                         _ => String::new(),
@@ -148,6 +148,10 @@ impl<'a> Interp<'a> {
 
     pub(crate) fn decode(&mut self, t: &Tree, ty: &Ty, path: &str) -> Decoded<'a> {
         let wrong = |want: &str| self.problem(path, want);
+        // Called too deep in the stack: the decode panics (`stack.rs`).
+        if kavach_runtime_core::walks::too_deep() {
+            return wrong("");
+        }
         match (ty, t) {
             (Ty::Prim(Prim::Bool), Tree::Bool(b)) => Ok(Value::Bool(*b)),
             (Ty::Prim(Prim::Bool), _) => wrong(expected::BOOL),
@@ -335,15 +339,15 @@ impl<'a> Interp<'a> {
             _ if carry => variants
                 .iter()
                 .find(|x| x.value.as_ref().is_some_and(|v| is_carried(t, v)))
-                .map(|x| (x, Vec::new())),
+                .map(|x| (x, &[][..])),
             Tree::Text(v) => variants
                 .iter()
                 .find(|x| x.name.name == *v && x.fields.is_empty())
-                .map(|x| (x, Vec::new())),
+                .map(|x| (x, &[][..])),
             Tree::Object(one) if one.len() == 1 => {
                 let (v, inner) = &one[0];
                 match (variants.iter().find(|x| x.name.name == *v), inner) {
-                    (Some(x), Tree::Object(given)) => Some((x, given.clone())),
+                    (Some(x), Tree::Object(given)) => Some((x, given.as_slice())),
                     _ => None,
                 }
             }
@@ -358,7 +362,7 @@ impl<'a> Interp<'a> {
             .get(&variant.name.span.start)
             .copied()
             .unwrap_or(def);
-        let fields = self.decode_fields(&given, &variant.fields, owner, &params, &at)?;
+        let fields = self.decode_fields(given, &variant.fields, owner, &params, &at)?;
         let name = Rc::from(variant.name.name.as_str());
         let args = self.type_args_of(args);
         let life = self.variant_life(def, &name, &fields, &args);

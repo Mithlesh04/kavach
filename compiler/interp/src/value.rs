@@ -159,14 +159,7 @@ impl Drop for Life<'_> {
     }
 }
 
-#[derive(Clone, Debug)]
-pub struct Field<'a> {
-    pub name: Rc<str>,
-    pub value: Value<'a>,
-    pub secret: bool,
-    /// Its name in JSON when that isn't `name` (`json/names.rs`).
-    pub json: Option<Rc<str>>,
-}
+pub use crate::fields::Field;
 
 #[derive(Debug)]
 pub struct Closure<'a> {
@@ -254,7 +247,9 @@ impl PartialEq for Value<'_> {
                     fields: f2,
                     ..
                 },
-            ) => d1 == d2 && fields_eq(compared_fields(*d1, f1), compared_fields(*d2, f2)),
+            ) => {
+                d1 == d2 && crate::fields::same(compared_fields(*d1, f1), compared_fields(*d2, f2))
+            }
             (
                 Variant {
                     union: u1,
@@ -268,7 +263,7 @@ impl PartialEq for Value<'_> {
                     fields: f2,
                     ..
                 },
-            ) => u1 == u2 && n1 == n2 && fields_eq(f1, f2),
+            ) => u1 == u2 && n1 == n2 && crate::fields::same(f1, f2),
             (Shared(a), Shared(b)) => Rc::ptr_eq(a, b),
             (Weak(a), Weak(b)) => a.ptr_eq(b),
             (Range(a, b, _), Range(c, d, _)) => a == c && b == d,
@@ -287,13 +282,6 @@ impl PartialEq for Value<'_> {
             _ => false,
         }
     }
-}
-
-fn fields_eq<'a>(a: &[Field<'a>], b: &[Field<'a>]) -> bool {
-    a.len() == b.len()
-        && a.iter()
-            .zip(b)
-            .all(|(x, y)| x.name == y.name && x.value == y.value)
 }
 
 impl Value<'_> {
@@ -342,6 +330,10 @@ impl Value<'_> {
     ) {
         if let Some(text) = shown.and_then(|m| m.get(&(std::ptr::from_ref(self) as usize))) {
             out.push_str(text);
+            return;
+        }
+        // Nested too deeply: what shows it panics (`stack.rs`).
+        if kavach_runtime_core::walks::too_deep() {
             return;
         }
         let list = |out: &mut String, items: &[Value<'_>]| {

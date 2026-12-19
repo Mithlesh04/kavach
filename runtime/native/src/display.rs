@@ -24,24 +24,35 @@ pub fn f32_slot(f: f32) -> i64 {
 /// How `print` shows a value: text as is at the top, everything else (and
 /// text inside collections) the way it is written in code.
 pub fn display(slot: i64, ty: Type, top: bool) -> String {
+    let mut out = String::new();
+    show(&mut out, slot, ty, top);
+    out
+}
+
+/// Appends `display(slot, ty, top)` to `out`: one text for all levels of a
+/// value, so a deep one takes time in proportion to its size.
+pub(crate) fn show(out: &mut String, slot: i64, ty: Type, top: bool) {
     match ty {
-        Type::F64 => format_float(f64::from_bits(slot as u64)),
-        Type::F32 => kavach_runtime_core::format_float32(f32_of(slot)),
-        Type::Bool => (slot != 0).to_string(),
+        Type::F64 => out.push_str(&format_float(f64::from_bits(slot as u64))),
+        Type::F32 => out.push_str(&kavach_runtime_core::format_float32(f32_of(slot))),
+        Type::Bool => out.push_str(if slot != 0 { "true" } else { "false" }),
         Type::Char => {
             let c = char::from_u32(slot as u32).unwrap_or('?');
             if top {
-                c.to_string()
+                out.push(c);
             } else {
-                kavach_runtime_core::quoted(&c.to_string(), '\'')
+                out.push_str(&kavach_runtime_core::quoted(&c.to_string(), '\''));
             }
         }
-        Type::Unit => "()".to_string(),
-        Type::Ref(id) => {
-            crate::rt_display::own_form(slot, id).unwrap_or_else(|| display_ref(slot, ty, top))
-        }
-        t if t.is_signed() => slot.to_string(),
-        _ => (slot as u64).to_string(),
+        Type::Unit => out.push_str("()"),
+        // Nested too deeply: what shows it panics (`walks.rs`).
+        Type::Ref(_) if crate::walks::too_deep() => {}
+        Type::Ref(id) => match crate::rt_display::own_form(slot, id) {
+            Some(text) => out.push_str(&text),
+            None => show_ref(out, slot, ty, top),
+        },
+        t if t.is_signed() => out.push_str(int_text(&mut [0; 21], slot.unsigned_abs(), slot < 0)),
+        _ => out.push_str(int_text(&mut [0; 21], slot as u64, false)),
     }
 }
 
@@ -117,91 +128,103 @@ pub fn boxed(p: i64) -> i64 {
     }
 }
 
-fn display_ref(p: i64, ty: Type, top: bool) -> String {
-    let join = |items: &[u64], types: &[Type]| {
-        items
-            .iter()
-            .zip(types)
-            .map(|(s, t)| display(*s as i64, *t, false))
-            .collect::<Vec<_>>()
-            .join(", ")
-    };
+/// Appends the `n` parts `part` writes, with `, ` between them.
+fn joined(out: &mut String, n: usize, mut part: impl FnMut(&mut String, usize)) {
+    for i in 0..n {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        part(out, i);
+    }
+}
+
+fn show_ref(out: &mut String, p: i64, ty: Type, top: bool) {
     if p != 0
         && let Data::Context(c) = &*crate::heap::data(p).borrow()
     {
-        let error = show_error(c.1 as i64);
         // An empty `context` adds nothing (spec 5.7).
-        return match c.0.is_empty() {
-            true => error,
-            false => format!("{}: {error}", c.0),
-        };
+        if !c.0.is_empty() {
+            out.push_str(&c.0);
+            out.push_str(": ");
+        }
+        let error = c.1 as i64;
+        return show(out, error, obj(error).ty(), true);
     }
     match shape(ty) {
         // An interface value prints as its concrete value (spec 2.15).
         Shape::Iface { .. } => {
             let s = items_of(p);
-            display(s[0] as i64, crate::rt::type_of(s[1] as i64), top)
+            show(out, s[0] as i64, crate::rt::type_of(s[1] as i64), top);
         }
-        Shape::Optional(_) if p == 0 => "none".to_string(),
-        Shape::Optional(inner) if inner.is_ref() => display(p, *inner, top),
-        Shape::Optional(inner) => display(boxed(p), *inner, top),
-        Shape::Decimal => crate::rt_big_decimal::show(p),
-        Shape::BigInt => crate::rt_bigint::show(p),
-        Shape::Regex => format!("Regex({:?})", crate::opaque::describe(p)),
+        Shape::Optional(_) if p == 0 => out.push_str("none"),
+        Shape::Optional(inner) if inner.is_ref() => show(out, p, *inner, top),
+        Shape::Optional(inner) => show(out, boxed(p), *inner, top),
+        Shape::Decimal => out.push_str(&crate::rt_big_decimal::show(p)),
+        Shape::BigInt => out.push_str(&crate::rt_bigint::show(p)),
+        Shape::Regex => out.push_str(&format!("Regex({:?})", crate::opaque::describe(p))),
         // A number in a type (spec 2.9) is no value's type.
-        Shape::Num(n) => n.to_string(),
-        Shape::Whole { .. } => "?".to_string(),
+        Shape::Num(n) => out.push_str(&n.to_string()),
+        Shape::Whole { .. } => out.push('?'),
         // Any error: the object knows its own type.
-        Shape::Error => display(p, obj(p).ty(), top),
-        Shape::Str if top => str_of(p),
+        Shape::Error => show(out, p, obj(p).ty(), top),
+        Shape::Str if top => with_str(p, |s| out.push_str(s)),
         Shape::Bytes => crate::rt_bytes::with_bytes(p, |b| {
             let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
-            format!("Bytes({hex})")
+            out.push_str(&format!("Bytes({hex})"));
         }),
-        Shape::Str => kavach_runtime_core::quoted(&str_of(p), '"'),
+        Shape::Str => out.push_str(&kavach_runtime_core::quoted(&str_of(p), '"')),
         Shape::List(t) => {
             let items = items_of(p);
-            format!("[{}]", join(&items, &vec![*t; items.len()]))
+            out.push('[');
+            joined(out, items.len(), |out, i| {
+                show(out, items[i] as i64, *t, false);
+            });
+            out.push(']');
         }
-        Shape::Tuple(ts) => format!("({})", join(&items_of(p), ts)),
+        Shape::Tuple(ts) => {
+            let items = items_of(p);
+            out.push('(');
+            joined(out, items.len().min(ts.len()), |out, i| {
+                show(out, items[i] as i64, ts[i], false);
+            });
+            out.push(')');
+        }
         Shape::Map(k, v) => {
             let items = items_of(p);
             // As a map is written (spec 2.2, decision 0129).
             if items.is_empty() {
-                return "{:}".to_string();
+                return out.push_str("{:}");
             }
-            let pairs: Vec<String> = items
-                .chunks(2)
-                .map(|e| {
-                    let key = display(e[0] as i64, *k, false);
-                    format!("{key}: {}", display(e[1] as i64, *v, false))
-                })
-                .collect();
-            format!("{{{}}}", pairs.join(", "))
+            out.push('{');
+            joined(out, items.len() / 2, |out, i| {
+                show(out, items[i * 2] as i64, *k, false);
+                out.push_str(": ");
+                show(out, items[i * 2 + 1] as i64, *v, false);
+            });
+            out.push('}');
         }
         // As `<function>` is: not values to read (spec 1.11).
-        Shape::Shared(_) if crate::send::is_weak(p) => "<Weak>".to_string(),
-        Shape::Shared(_) => "<Shared>".to_string(),
-        Shape::Func(..) | Shape::Closure(_) => "<function>".to_string(),
-        Shape::Task(_) => "<Task>".to_string(),
-        Shape::Reader(_) => "Reader".to_string(),
-        Shape::Socket => "Socket".to_string(),
+        Shape::Shared(_) if crate::send::is_weak(p) => out.push_str("<Weak>"),
+        Shape::Shared(_) => out.push_str("<Shared>"),
+        Shape::Func(..) | Shape::Closure(_) => out.push_str("<function>"),
+        Shape::Task(_) => out.push_str("<Task>"),
+        Shape::Reader(_) => out.push_str("Reader"),
+        Shape::Socket => out.push_str("Socket"),
         Shape::Channel(_) if matches!(&*crate::heap::data(p).borrow(), Data::Receiver(_)) => {
-            "<Receiver>".to_string()
+            out.push_str("<Receiver>");
         }
-        Shape::Channel(_) => "<Sender>".to_string(),
+        Shape::Channel(_) => out.push_str("<Sender>"),
         Shape::Set(t) => {
             let items = items_of(p);
-            let shown: Vec<String> = items
-                .iter()
-                .step_by(2)
-                .map(|s| display(*s as i64, *t, false))
-                .collect();
-            format!("Set.of({})", shown.join(", "))
+            out.push_str("Set.of(");
+            joined(out, items.len().div_ceil(2), |out, i| {
+                show(out, items[i * 2] as i64, *t, false);
+            });
+            out.push(')');
         }
         // A sealed value prints as its value, never its key (decision 0169).
         Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
-            display(crate::heap::slots(p)[0] as i64, fields[0].ty, top)
+            show(out, crate::heap::slots(p)[0] as i64, fields[0].ty, top);
         }
         // A range held in a value, as the interpreter shows it (spec 2.2).
         Shape::Record { name, fields, .. } if name == kavach_kir::RANGE => {
@@ -210,32 +233,38 @@ fn display_ref(p: i64, ty: Type, top: bool) -> String {
             let bits = item.bits() - u32::from(item.is_signed());
             // Its end left out, unless that end wouldn't fit the type.
             if end > (1i128 << bits) - 1 {
-                format!("{start}..={}", end - 1)
+                out.push_str(&format!("{start}..={}", end - 1));
             } else {
-                format!("{start}..{end}")
+                out.push_str(&format!("{start}..{end}"));
             }
         }
         // A `partial` value: the fields given or cleared (spec 2.24).
         Shape::Record { name, fields, .. } if kavach_kir::is_partial(name) => {
-            crate::rt_partial::text(fields, &items_of(p))
+            let given = crate::rt_partial::given(fields, &items_of(p));
+            out.push('(');
+            joined(out, given.len(), |out, i| {
+                show_field(out, given[i].0, given[i].1);
+            });
+            out.push(')');
         }
-        Shape::Record { name, fields, .. } => fields_text(name, fields, &items_of(p)),
+        Shape::Record { name, fields, .. } => show_fields(out, name, fields, &items_of(p)),
         // A `Json` prints as compact JSON text (spec 2.12).
         Shape::Union { .. } if crate::rt_json::is_json(ty) => {
-            kavach_runtime_core::json::write(&crate::rt_json::tree(p), 0)
+            crate::rt_json_write::append(out, p, ty);
         }
         // An inline union prints as its member (spec 2.6).
         Shape::Union { name, variants } if kavach_kir::is_inline_union(name) => {
             let variant = crate::heap::tag_of(p) as usize;
-            display(items_of(p)[0] as i64, variants[variant].fields[0].ty, top)
+            show(
+                out,
+                items_of(p)[0] as i64,
+                variants[variant].fields[0].ty,
+                top,
+            );
         }
         Shape::Union { variants, .. } => {
-            let variant = crate::heap::tag_of(p) as usize;
-            fields_text(
-                &variants[variant].name,
-                &variants[variant].fields,
-                &items_of(p),
-            )
+            let variant = &variants[crate::heap::tag_of(p) as usize];
+            show_fields(out, &variant.name, &variant.fields, &items_of(p));
         }
     }
 }
@@ -256,20 +285,24 @@ pub(crate) fn range_ends(p: i64, item: Type) -> (i128, i128) {
     (wide(s[0]), wide(s[1]) + i128::from(s[2] != 0))
 }
 
-fn fields_text(name: &str, fields: &[FieldShape], items: &[u64]) -> String {
+fn show_fields(out: &mut String, name: &str, fields: &[FieldShape], items: &[u64]) {
+    out.push_str(name);
     if fields.is_empty() {
-        return name.to_string();
+        return;
     }
-    let parts: Vec<String> = fields
-        .iter()
-        .zip(items)
-        .map(|(f, s)| {
-            if f.secret {
-                format!("{}: <secret>", f.name)
-            } else {
-                format!("{}: {}", f.name, display(*s as i64, f.ty, false))
-            }
-        })
-        .collect();
-    format!("{name}({})", parts.join(", "))
+    out.push('(');
+    joined(out, fields.len().min(items.len()), |out, i| {
+        show_field(out, &fields[i], items[i]);
+    });
+    out.push(')');
+}
+
+/// Appends `name: value`, a `secret` field's value hidden.
+fn show_field(out: &mut String, f: &FieldShape, slot: u64) {
+    out.push_str(&f.name);
+    out.push_str(": ");
+    match f.secret {
+        true => out.push_str("<secret>"),
+        false => show(out, slot as i64, f.ty, false),
+    }
 }

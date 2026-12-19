@@ -63,11 +63,15 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Result<String, Flow<'a>> {
         if self.c.display_types.is_empty() {
-            return Ok(if top { v.display() } else { v.display_code() });
+            let text = if top { v.display() } else { v.display_code() };
+            self.walked(span)?;
+            return Ok(text);
         }
         let mut texts = Shown::new();
         self.display_each(v, &mut texts, span)?;
-        Ok(v.write_shown(top, &texts))
+        let text = v.write_shown(top, &texts);
+        self.walked(span)?;
+        Ok(text)
     }
 
     /// `v` as `shown` gives it, for a line about the program: the audit
@@ -116,6 +120,9 @@ impl<'a> Interp<'a> {
         texts: &mut Shown,
         span: Span,
     ) -> Result<(), Flow<'a>> {
+        if kavach_runtime_core::walks::too_deep() {
+            return self.walked(span);
+        }
         // A sealed value shows its value alone (decision 0169).
         let v = v.unsealed();
         let def = match v {

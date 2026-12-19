@@ -153,7 +153,7 @@ impl<'a> Interp<'a> {
                 Read::Missing if made.has_default(name) => {
                     let mut one = Vec::new();
                     self.made_default(&mut one, made, name)?;
-                    one.pop().map_or(Value::None, |f| f.value)
+                    one.pop().map_or(Value::None, Field::into_value)
                 }
                 Read::Missing if matches!(ty, Ty::Optional(_)) => Value::None,
                 Read::Missing => self.missing_in(&this, given, path)?,

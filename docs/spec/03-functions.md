@@ -221,7 +221,7 @@ names.filter(n => n != "Liam")   // error: the result is unused, and `names` did
 
 ## 3.8 Recursion
 
-Functions may call themselves. Tail calls are **not** guaranteed to be optimized, so very deep recursion can run out of stack. That is a panic (5.6) with a clear message, never memory corruption. For long loops, use `for` or `while`.
+Functions may call themselves. Tail calls are **not** guaranteed to be optimized, so very deep recursion can run out of stack. That is a panic (5.6) with a clear message, never memory corruption. For long loops, use `for` or `while`. The same panic ends work on a value nested too deeply for the stack: printing, comparing, hashing or copying it, and writing it as JSON (2.12).
 
 ## 3.9 inout parameters
 

@@ -38,6 +38,8 @@ use std::time::Instant;
 pub use crate::rt_waits::{cancelling, me, note_cancel, refuse_if_held, sleep_until, wait_outside};
 use crate::rt_waits::{limited, wait};
 pub(crate) use crate::rt_waits::{park, resumed, unpark};
+/// This thread's stack limit, also for `kv_stack_limit` at its turn.
+pub use kavach_runtime_core::walks::LIMIT;
 
 /// What a `Task` object holds: the task, and once it has ended, its
 /// value and its error (one of them 0).
@@ -90,8 +92,6 @@ thread_local! {
     pub static ME: Cell<TaskId> = const { Cell::new(0) };
     /// The `Task` object of this thread's task (0 for `main`).
     pub(crate) static TASK: Cell<i64> = const { Cell::new(0) };
-    /// This thread's stack limit, for `kv_stack_limit` when its turn comes.
-    pub static LIMIT: Cell<usize> = const { Cell::new(0) };
     /// The task is cancelled and on its way out (spec 9.6): a wait ended
     /// because of it, and generated code returns from each function
     /// until the task's thunk (`compiler/passes/src/cancel.rs`).
