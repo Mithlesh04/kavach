@@ -83,8 +83,12 @@ impl Module {
         // `head(b).len()` read the length after the free, as 0. Not
         // speculatable either: LLVM could then call them where the `Bytes`
         // may be gone. They still take 0 (`rt_bytes.rs`).
+        //
+        // `nomerge`: LLVM joins the ends of two panics that look alike,
+        // and the joined code has neither's calls for the panic's list
+        // (`call_places.rs`).
         let attrs = match (never_returns, name) {
-            (true, _) => " noreturn cold",
+            (true, _) => " noreturn cold nomerge",
             (_, "kv_bytes_data" | "kv_bytes_count") => {
                 " memory(inaccessiblemem: read) nounwind willreturn"
             }

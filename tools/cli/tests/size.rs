@@ -61,8 +61,9 @@ const BUDGET: u64 = if cfg!(windows) { 816 } else { 600 } * 1024;
 /// brings it: 313 KB on Windows, where the whole program went from 688 KB
 /// to 546 KB in a release build (2026-12-16). A list can panic, which
 /// brings the code that lists the calls that led there (spec 5.6): 312 KB
-/// on Linux (2026-12-18).
-const PUSH_EXTRA: u64 = if cfg!(windows) { 340 } else { 330 } * 1024;
+/// on Linux (2026-12-18), 343 KB on Windows, where the whole program went
+/// from 546 KB to 571 KB in a release build (2026-12-19).
+const PUSH_EXTRA: u64 = if cfg!(windows) { 360 } else { 330 } * 1024;
 
 const HELLO: &str = "print(\"hi\")\n";
 
