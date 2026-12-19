@@ -144,6 +144,7 @@ pub fn equal(a: i64, b: i64, ty: Type) -> bool {
 /// in any order, numbers by their digits (spec 2.12).
 fn same_json(a: i64, b: i64) -> bool {
     use kavach_runtime_core::json::{Tree, digits};
+    use std::collections::HashMap;
     fn eq(x: &Tree, y: &Tree) -> bool {
         if crate::walks::too_deep() {
             return false;
@@ -153,10 +154,19 @@ fn same_json(a: i64, b: i64) -> bool {
                 xs.len() == ys.len() && xs.iter().zip(ys).all(|(p, q)| eq(p, q))
             }
             (Tree::Object(xs), Tree::Object(ys)) => {
+                // Looked up by key once the orders differ: an object from
+                // outside may have 100,000 keys.
+                let mut by_key: Option<HashMap<&str, &Tree>> = None;
                 xs.len() == ys.len()
-                    && xs
-                        .iter()
-                        .all(|(k, v)| ys.iter().any(|(j, w)| k == j && eq(v, w)))
+                    && xs.iter().zip(ys).all(|((k, v), (j, w))| {
+                        let other = if k == j {
+                            Some(w)
+                        } else {
+                            let all = || ys.iter().map(|(j, w)| (&**j, w)).collect();
+                            by_key.get_or_insert_with(all).get(&**k).copied()
+                        };
+                        other.is_some_and(|w| eq(v, w))
+                    })
             }
             (Tree::Int(_) | Tree::Float(_) | Tree::Number(_), _) => {
                 digits(x).is_some() && digits(x) == digits(y)

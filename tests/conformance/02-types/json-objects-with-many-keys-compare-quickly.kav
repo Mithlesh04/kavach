@@ -1,0 +1,33 @@
+// Rule: Two JSON objects are equal when they hold the same keys and values in any order, and comparing objects of many keys takes time in step with their size.
+// Spec: 2.12
+// expect output: true false
+// expect output: true true false
+
+use std.json
+use std.time
+
+/// An object of `n` keys, from the first to the last or the other way.
+fn wide(n: Int, backwards: Bool, last: Int) -> Json ! JsonError {
+    const fields = (0..n).map(i => {
+        const k = if backwards { n - 1 - i } else { i }
+        const value = if k == n - 1 { last } else { k }
+        `"key{k}":{value}`
+    })
+    const body = fields.join(",")
+    try json.parse(`\{{body}}`)
+}
+
+fn main() ! Error {
+    const a = try wide(50_000, false, 1)
+    const b = try wide(50_000, true, 1)
+    const c = try wide(50_000, true, 2)
+    const start = time.monotonic_ms()
+    const same = a == b
+    const other = a == c
+    print(same, other)
+    const quick = time.monotonic_ms() - start < 5_000
+    const x = try json.parse(`\{"a": 1, "b": \{"c": [1, 2], "d": 2.0}}`)
+    const y = try json.parse(`\{"b": \{"d": 2.0, "c": [1, 2]}, "a": 1}`)
+    const z = try json.parse(`\{"b": \{"d": 2.0, "c": [2, 1]}, "a": 1}`)
+    print(quick, x == y, x == z)
+}
