@@ -77,19 +77,15 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
 
 /// `s` in quotes, with `"`, `\` and control characters escaped.
 pub fn write_text(out: &mut String, s: &str) {
-    write_text_within(out, s, usize::MAX);
-}
-
-/// `write_text`, but stopping the walk under way (`walks.rs`) where `out`
-/// would pass `most` bytes: escapes can make a text six times as long.
-/// Whether it was written whole.
-pub fn write_text_within(out: &mut String, s: &str, most: usize) -> bool {
-    if out.len().saturating_add(s.len() + 2) > most {
-        crate::walks::stop(crate::walks::Stopped::LongJson);
-        return false;
-    }
     out.reserve(s.len() + 2);
     out.push('"');
+    escape(out, s);
+    out.push('"');
+}
+
+/// `s` with what JSON escapes escaped.
+#[inline]
+fn escape(out: &mut String, s: &str) {
     // What needs escaping is ASCII, so a plain run ends on a character's
     // edge whatever else the text holds.
     let mut run = 0;
@@ -98,10 +94,6 @@ pub fn write_text_within(out: &mut String, s: &str, most: usize) -> bool {
             continue;
         }
         out.push_str(&s[run..at]);
-        if out.len() > most {
-            crate::walks::stop(crate::walks::Stopped::LongJson);
-            return false;
-        }
         run = at + 1;
         match b {
             b'"' => out.push_str("\\\""),
@@ -113,8 +105,42 @@ pub fn write_text_within(out: &mut String, s: &str, most: usize) -> bool {
         }
     }
     out.push_str(&s[run..]);
-    out.push('"');
-    true
+}
+
+/// The most bytes an escape takes: `\u0001`.
+const ESCAPED: usize = 6;
+
+/// `write_text`, but stopping the walk under way (`walks.rs`) where `out`
+/// would pass `most` bytes. Whether it was written whole.
+#[inline]
+pub fn write_text_within(out: &mut String, s: &str, most: usize) -> bool {
+    if out.len() + s.len() * ESCAPED + 2 <= most {
+        write_text(out, s);
+        return true;
+    }
+    write_near(out, s, most)
+}
+
+/// `write_text_within` for a text that may not fit: piece by piece.
+#[cold]
+fn write_near(out: &mut String, s: &str, most: usize) -> bool {
+    const PIECE: usize = 4096;
+    let fits = out.len() + s.len() + 2 <= most;
+    if fits {
+        out.push('"');
+        let mut rest = s;
+        while !rest.is_empty() && out.len() < most {
+            let (piece, after) = rest.split_at(rest.floor_char_boundary(PIECE));
+            escape(out, piece);
+            rest = after;
+        }
+        out.push('"');
+        if rest.is_empty() && out.len() <= most {
+            return true;
+        }
+    }
+    crate::walks::stop(crate::walks::Stopped::LongJson);
+    false
 }
 
 /// `n`, as `n.to_string()` writes it, with no text of its own.

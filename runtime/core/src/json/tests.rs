@@ -357,7 +357,8 @@ fn one_text_past_the_most_is_not_written() {
     let long = Some(Stopped::LongJson);
     assert_eq!(within("abc", 5), (true, None, "\"abc\"".into()));
     assert_eq!(within("abc", 4), (false, long, String::new()));
+    assert_eq!(within("a\"é", 8), (true, None, "\"a\\\"é\"".into()));
     // Escapes make it longer: it ends on the way.
-    let (whole, why, out) = within(&"\u{1}".repeat(100), 300);
-    assert!(!whole && why == long && out.len() < 310);
+    let (whole, why, out) = within(&"\u{1}".repeat(10_000), 30_000);
+    assert!(!whole && why == long && out.len() < 60_000);
 }

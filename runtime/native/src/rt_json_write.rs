@@ -14,7 +14,7 @@ use crate::heap::{slots, tag_of};
 use crate::rt_big_decimal::any_decimal_of;
 use crate::shapes::{innermost, shape, with_str};
 use kavach_kir::{FieldShape, Shape, Type, VariantValue};
-use kavach_runtime_core::json::{self, write_int, write_text_within};
+use kavach_runtime_core::json::{self, write_int, write_text, write_text_within};
 use kavach_runtime_core::walks::{MAX_JSON_TEXT, Stopped};
 use kavach_runtime_core::{AnyDecimal, push_float};
 
@@ -90,8 +90,8 @@ struct Writer {
 
 impl Writer {
     /// Whether nothing more is written, as the text is past the most it
-    /// may have. Asked for each part, so a small value that holds one part
-    /// many times over ends soon too.
+    /// may have. Asked for each list, record and text, so a small value that
+    /// holds one part many times over ends soon too.
     #[inline]
     fn full(&mut self) -> bool {
         self.out.len() > self.most && self.ends()
@@ -150,12 +150,13 @@ impl Writer {
             self.out.push_str("[]");
             return;
         }
-        if self.too_deep() {
+        if self.full() || self.too_deep() {
             return;
         }
         self.out.push('[');
         for i in 0..n {
-            if self.full() {
+            // Parts with parts of their own, and texts, ask themselves.
+            if i % 256 == 255 && self.full() {
                 return;
             }
             if i > 0 {
@@ -174,12 +175,13 @@ impl Writer {
             self.out.push_str("{}");
             return;
         }
-        if self.too_deep() {
+        if self.full() || self.too_deep() {
             return;
         }
         self.out.push('{');
         for i in 0..n {
-            if self.full() {
+            // Parts with parts of their own, and texts, ask themselves.
+            if i % 256 == 255 && self.full() {
                 return;
             }
             if i > 0 {
@@ -197,11 +199,14 @@ impl Writer {
         self.out.push_str(if self.indent > 0 { ": " } else { ":" });
     }
 
+    /// A declared name is short: no need to ask whether it fits.
     fn field_key(&mut self, f: &FieldShape) {
-        self.key(match self.o.json_names {
+        let name = match self.o.json_names {
             true => f.json_name(),
             false => &f.name,
-        });
+        };
+        write_text(&mut self.out, name);
+        self.out.push_str(if self.indent > 0 { ": " } else { ":" });
     }
 
     /// Declared fields, in order, from their slots.
