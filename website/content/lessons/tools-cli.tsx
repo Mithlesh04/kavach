@@ -7,7 +7,7 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { fileFigure, specBlockWith } from "@/lib/spec-tables";
-import { H2, Note, P } from "./parts";
+import { Files, H2, Note, P } from "./parts";
 import { Table } from "./spec-table";
 
 // The commands `kavach --help` lists today; spec 10.5 has the rest, which
@@ -163,7 +163,6 @@ const runFn = loadProject("tools/run-fn", ["src/main.kav"]);
 const testFn = loadProject("tools/test-fn", ["src/main.kav"]);
 const ONE_FN = "docs/spec/10-modules-and-packages/09-running-code-quickly.md";
 const unread = loadProject("tools/args-unread", ["hello.kav"]);
-const oneModule = loadProject("tools/check-module", ["src/main.kav"]);
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
@@ -292,7 +291,7 @@ export const checkDoc: LessonDoc = {
         Give it one module of a project, and it checks the project with that module in it. <C>kavach test</C> takes
         one the same way:
       </P>
-      <Terminal session={oneModule.output ?? ""} />
+      <Files name="tools/check-module" first={["src/orders.kav", "src/main.kav"]} />
       <P>
         A file with mistakes lists each one with its line, as on every page of this course. They are the same errors
         <C>kavach run</C> stops on. <C>--format json</C> gives one compact line per message, for editors, scripts and AI tools. Every message
