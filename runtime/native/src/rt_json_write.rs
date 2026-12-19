@@ -108,8 +108,9 @@ impl Writer {
     }
 
     /// `s` as JSON text, when it fits.
+    #[inline]
     fn text(&mut self, s: &str) {
-        if self.most > 0 && !write_text_within(&mut self.out, s, self.most) {
+        if !write_text_within(&mut self.out, s, self.most) {
             crate::walks::arm();
             self.most = 0;
         }
