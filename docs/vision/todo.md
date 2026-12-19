@@ -12,9 +12,11 @@ Kavach 1.0.2 is out (2026-12-20). What a version may hold is in [version-1.md](v
 
 ### 1.0.3: speed and small faults
 
-1. **Reading a `Shared` in a program with `spawn cores`** copies the whole value in native code, also when the only `spawn cores` is in code that never runs (`spawns_on_cores`, `compiler/lower/src/lower_drops.rs`).
-2. **An `inout` argument that may hold a function** is copied at each call under `kavach run` (`may_hold_drop`, `compiler/interp/src/inout.rs`).
-3. **A slow `kavach build`:** a small program that uses a library of 9,000 lines takes 183 s, and one of 190 lines over 100 s.
+1. **An `inout` argument that may hold a function** is copied at each call under `kavach run` (`may_hold_drop`, `compiler/interp/src/inout.rs`).
+2. **A slow `kavach build`:** a small program that uses a library of 9,000 lines takes 183 s, and one of 190 lines over 100 s.
+
+3. **A name of the project's own loads standard modules it doesn't use** (`used` in `compiler/driver/src/std_modules.rs`): a type `Way` or a variant `Kind.Number` declared in another file loads `std.http` or `std.json`, 44 files in a small test. It costs compile time and size only. Idea: leave out the names a file brings in with `use` from a module that isn't the standard library's. That file is at 480 lines: split it first.
+4. **`Shared` in programs that do use cores** copies more than it needs: `state.get().count` beside 1,000 texts takes 39 µs and an `update` of one field 117 µs, as it copies three times. In this order: no copy of the result when nobody uses it; a field read under the lock, copying only that field; no copy of the new value when nothing else holds it ([tasks on all cores](../architecture/tasks-on-all-cores.md)).
 
 ### 1.0.x: faults still to look at
 
