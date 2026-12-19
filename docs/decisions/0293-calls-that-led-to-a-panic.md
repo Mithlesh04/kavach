@@ -1,6 +1,6 @@
 # 0293. A panic prints the calls that led to it
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-20)
 - **Date:** 2026-12-16
 - **Note (2026-12-16):** point 5 is built: native code lists the calls too, in both backends, always. How, and what it costs, is below.
 - **Changes:** spec [5.6 and 5.8](../spec/05-errors.md#56-panics)
