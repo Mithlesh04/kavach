@@ -185,7 +185,7 @@ const SPEC_84 = "08-capabilities-and-agents/04-typed-ai-calls.md";
 /** AiError's variants, each with its comment, as spec 8.4 declares them. */
 function aiErrors(): [string, string][] {
   const lines = specBlockWith(SPEC_84, "8.4", "type AiError").split("\n");
-  const found = lines.map((l) => l.match(/^(?:type AiError =|\s*\|)\s*(\w+(?:\([^)]*\))?)\s*\/\/\s*(.+)$/));
+  const found = lines.map((l) => l.match(/^(?:type AiError =)?\s*(\w+(?:\([^)]*\))?)\s*\|?\s*\/\/\s*(.+)$/));
   if (found.some((m) => !m)) throw new Error("spec 8.4: an AiError line this page can't read");
   return found.map((m) => [m![1], m![2]]);
 }
