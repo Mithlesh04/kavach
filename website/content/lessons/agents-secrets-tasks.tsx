@@ -22,6 +22,7 @@ export const secretTasksDoc: LessonDoc = {
       <Ex name="agents/secret-tasks" />
       <P>Secrets and tasks, at a glance:</P>
       <Table
+        wrapFirst
         header={["Way to another task", "How a secret goes in", "What comes out"]}
         rows={[
           ["`spawn`, a task on this core", "through a `secret` parameter", "a secret, from a function with `-> secret T`"],

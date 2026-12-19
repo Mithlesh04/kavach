@@ -51,8 +51,8 @@ export const secretTypesDoc: LessonDoc = {
       </P>
       <H2>A part is secret too</H2>
       <P>
-        One item of a secret list is a secret, and so is anything worked out from one. Both lines that print are
-        refused, <C>a.codes[0]</C> and <C>next</C>. The first error is shown:
+        One item of a secret list is a secret, and so is anything worked out from one. So both
+        prints are refused, <C>a.codes[0]</C> and <C>next</C>:
       </P>
       <Ex name="agents/secret-any-part.fails" />
       <H2>What you can do with one</H2>
