@@ -1,0 +1,21 @@
+// Rule: A variant may have a built-in type's name; every other file, the standard library's too, still means the built-in type by it.
+// Spec: 1.15, 2.6
+// expect output: Decimal Float Int BigInt
+// expect output: [1,2.5,3]
+// expect output: 2.50
+// expect output: Error List
+
+use std.json
+
+type Mark = Disc | Decimal | Float | Int | BigInt | String
+
+type Shape = Error | List | Bytes
+
+fn main() ! Error {
+    print(Mark.Decimal, Mark.Float, Mark.Int, Mark.BigInt)
+    const j = try json.parse("[1, 2.5, 3]")
+    print(json.stringify(j))
+    const xs = try json.decode<[Decimal]>("[2.50]")
+    print(xs[0])
+    print(Shape.Error, Shape.List)
+}

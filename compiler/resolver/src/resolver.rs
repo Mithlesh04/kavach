@@ -256,11 +256,17 @@ impl Resolver {
         if ident.name.is_empty() || self.two_meanings(ident) {
             return;
         }
-        // A program's own variant named like a built-in type (`List`,
-        // `Error`) is what the program means by that name.
+        // A file's own variant named like a built-in type (`List`,
+        // `Error`) is what the file means by that name. In every other
+        // file, the standard library's too, it is the built-in one.
         let variants = self.variants.get(&ident.name).map(Vec::as_slice);
+        let here = self.res.module_at(ident.span.start);
+        let own = variants.into_iter().flatten().any(|&v| {
+            let at = self.res.defs[v].span;
+            at.is_some_and(|s| self.res.module_at(s.start) == here)
+        });
         if let Some(id) = self.lookup(&ident.name)
-            && (self.res.defs[id].kind != DefKind::Builtin || variants.is_none_or(<[_]>::is_empty))
+            && (self.res.defs[id].kind != DefKind::Builtin || !own)
         {
             self.res.uses.insert(ident.span.start, id);
             return;
