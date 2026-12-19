@@ -13,3 +13,5 @@ capability use:
 default capabilities:
   shop: Console (used by main)
   pg: Console (unused)
+length limits:
+  nothing

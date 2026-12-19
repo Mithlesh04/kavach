@@ -1,7 +1,9 @@
 $ KAVACH_GPU=off kavach run --native src/main.kav
 panic: integer overflow: 100000 * 100000 doesn't fit in Int32
   at src/main.kav:2
+  at src/main.kav:12
 $ KAVACH_GPU=on kavach run --native src/main.kav
 looped
 panic: integer overflow: 100000 * 100000 doesn't fit in Int32
   at src/main.kav:2
+  at src/main.kav:15

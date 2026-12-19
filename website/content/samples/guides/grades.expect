@@ -21,6 +21,8 @@ capability use:
   src/main.kav:27  fn main: Console
 default capabilities:
   grades: Console (used by main)
+length limits:
+  nothing
 $ kavach test --seed 7
 ✓ below: example below(0.0) == 0.5
 ✓ percent: example percent(0.84134) == 84.1
