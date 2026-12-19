@@ -178,8 +178,8 @@ export const jsonDoc: LessonDoc = {
       <P>A call may lower a limit too, for a document that should be flat:</P>
       <Ex name="json/flat" />
       <P>
-        Writing JSON has limits too, for a value your own program made. One nested hundreds of thousands of levels
-        deep is a panic, <C>stack overflow</C>, and so is JSON text of more than 1 GB,{" "}
+        Writing JSON has limits too, for a value your own program made. It can be nested hundreds of thousands of
+        levels deep; one nested deeper is a panic, <C>stack overflow</C>. JSON text of more than 1 GB is a panic too,{" "}
         <C>out of memory: JSON text of more than 1 GB</C>. Do such work in a{" "}
         <Link href="/docs/concurrency/tasks/">task</Link>: <C>.wait()</C> gives the panic as an error, and the program
         goes on.
