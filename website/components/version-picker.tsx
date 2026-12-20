@@ -8,6 +8,12 @@ import versions from "@/data/versions.json";
 const current = process.env.NEXT_PUBLIC_DOCS_VERSION || versions.latest;
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+type Version = (typeof versions.versions)[number] & { releases?: string[] };
+const all: Version[] = versions.versions;
+
+/** The newest release a version's docs describe: v1.0.3 for v1.0. */
+const nameOf = (id: string) => all.find((v) => v.id === id)?.releases?.[0] ?? id;
+
 /** Where version `id` is served: latest at the root, the others under /<id>/. */
 const rootOf = (id: string) => (id === versions.latest ? "" : `/${id}`);
 
@@ -69,7 +75,7 @@ export function VersionPicker() {
         aria-expanded={open}
         className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-face px-[11px] py-1.5 font-mono text-[12.5px] font-bold text-ink max-lg:h-10"
       >
-        {current}{" "}
+        {nameOf(current)}{" "}
         <span className={`font-medium max-sm:hidden ${old ? "text-accent" : "text-soft"}`}>{old ? "older" : "latest"}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
           <path d="m1 1 4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" />
@@ -81,22 +87,31 @@ export function VersionPicker() {
           aria-label="Documentation versions"
           className="absolute left-0 top-[46px] z-40 w-80 rounded-[10px] border border-line bg-panel p-2 shadow-[0_10px_28px_rgba(0,0,0,0.14)] max-sm:fixed max-sm:inset-x-3 max-sm:top-[64px] max-sm:w-auto"
         >
-          {versions.versions.map((v) => (
-            <button
-              key={v.id}
-              role="option"
-              aria-selected={v.id === current}
-              onClick={() => (v.id === current ? setOpen(false) : go(v.id))}
-              className={`block w-full cursor-pointer rounded-lg px-[11px] py-[9px] text-left hover:bg-active ${v.id === current ? "bg-active" : ""}`}
-            >
-              <span className="block text-[13.5px] font-extrabold text-ink">
-                {v.id}
-                {v.id === versions.latest && <span className="font-semibold text-muted"> · latest</span>}
-              </span>
-              <span className="mt-0.5 block text-xs text-soft">
-                {v.tag === "main" ? "the newest source, from main" : `as released, from tag ${v.tag}`}
-              </span>
-            </button>
+          {all.map((v) => (
+            <div key={v.id}>
+              <button
+                role="option"
+                aria-selected={v.id === current}
+                onClick={() => (v.id === current ? setOpen(false) : go(v.id))}
+                className={`block w-full cursor-pointer rounded-lg px-[11px] py-[9px] text-left hover:bg-active ${v.id === current ? "bg-active" : ""}`}
+              >
+                <span className="block text-[13.5px] font-extrabold text-ink">
+                  {nameOf(v.id)}
+                  {v.id === versions.latest && <span className="font-semibold text-muted"> · latest</span>}
+                </span>
+                <span className="mt-0.5 block text-xs text-soft">
+                  {v.releases ? `these docs cover every ${v.id} release` : `as released, from tag ${v.tag}`}
+                </span>
+              </button>
+              {v.releases && (
+                <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 px-[11px] pb-2 pt-1 text-xs text-soft">
+                  What changed:
+                  {v.releases.map((r) => (
+                    <a key={r} href={`${versions.repo}/releases/tag/${r}`} className="font-semibold">{r}</a>
+                  ))}
+                </p>
+              )}
+            </div>
           ))}
           <div className="mx-1 mb-0.5 mt-1.5 border-t border-line-2 px-[7px] pt-2">
             <p className="m-0 text-[11.5px] leading-normal text-soft">

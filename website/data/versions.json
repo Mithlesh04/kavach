@@ -1,11 +1,12 @@
 {
-  "_how": "One entry per published docs version. 'latest' builds from main; every other entry needs a real git tag whose tree contains website/. scripts/build-versions.mjs builds each into out/<id>/ with its links pinned to that tag, gives it this file and today's version picker so it links to the others, marks its pages noindex with a banner naming the version, and writes a redirect stub for entries marked retired. Deleting a version: mark it retired (old links redirect to latest with a notice) or remove the entry entirely.",
+  "_how": "One entry per published docs version. A fix release (v1.0.3) updates its version's docs and gets no copy of its own, as GitHub Pages holds 1 GB and one copy is about 470 MB: add it first in `releases`, newest first, and the picker shows it and links to its release notes. 'latest' builds from main; every other entry needs a real git tag whose tree contains website/. scripts/build-versions.mjs builds each into out/<id>/ with its links pinned to that tag, gives it this file and today's version picker so it links to the others, marks its pages noindex with a banner naming the version, and writes a redirect stub for entries marked retired. Deleting a version: mark it retired (old links redirect to latest with a notice) or remove the entry entirely.",
   "latest": "v1.0",
   "versions": [
     {
       "id": "v1.0",
       "tag": "main",
-      "label": "v1.0 · latest"
+      "label": "v1.0 · latest",
+      "releases": ["v1.0.3", "v1.0.2", "v1.0.1", "v1.0.0"]
     },
     {
       "id": "v0.1",
