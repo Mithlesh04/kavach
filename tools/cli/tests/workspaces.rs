@@ -172,6 +172,67 @@ fn members_share_one_lock_and_run_together() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// The shared lock holds every member's git dependencies and no folder, so
+/// it is the same whichever member was checked last, the root too when it
+/// is a package itself (spec 10.14).
+#[test]
+fn the_lock_doesnt_change_with_the_member_checked() {
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-workspace-lock-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let library = |at: &Path, name: &str| {
+        write(
+            &at.join("kavach.toml"),
+            &format!("[package]\nname = \"{name}\"\n"),
+        );
+        write(&at.join("src/lib.kav"), "pub(out) const one = 1\n");
+    };
+    let ws = dir.join("ws");
+    // Each member, the root the first, uses a folder and a repository.
+    for (member, folder, repo) in [("", "red", "tea"), ("apps/two", "blue", "soda")] {
+        library(&ws.join("packages").join(folder), folder);
+        let at = dir.join(repo);
+        library(&at, repo);
+        git(&at, &["init", "-q"]);
+        git(&at, &["add", "-A"]);
+        git(&at, &["commit", "-qm", "one"]);
+        let up = if member.is_empty() { "" } else { "../../" };
+        let members = match member {
+            "" => "\n[workspace]\nmembers = [\"apps/*\"]\n",
+            _ => "",
+        };
+        let url = at.to_string_lossy().replace('\\', "/");
+        write(
+            &ws.join(member).join("kavach.toml"),
+            &format!(
+                "[package]\nname = \"app\"\n\n[dependencies]\n{folder} = {{ path = \"{up}packages/{folder}\" }}\n{repo} = {{ git = \"{url}\" }}\n{members}"
+            ),
+        );
+        write(
+            &ws.join(member).join("src/main.kav"),
+            &format!("use {folder}\nuse {repo}\n\nprint({folder}.one + {repo}.one)\n"),
+        );
+    }
+    let (main, two) = ("src/main.kav", "apps/two/src/main.kav");
+    let mut locks = Vec::new();
+    for file in [main, two, main, two] {
+        let checked = kavach(&ws, &["check", file]);
+        assert!(checked.status.success(), "{}", text(&checked));
+        locks.push(fs::read_to_string(ws.join("kavach.lock")).unwrap());
+    }
+    let both = &locks[1];
+    assert!(
+        both.contains("\"tea\"") && both.contains("\"soda\""),
+        "{both}"
+    );
+    assert!(!both.contains("path ="), "{both}");
+    assert!(locks[2..].iter().all(|l| l == both), "{locks:?}");
+    let _ = fs::remove_dir_all(&dir);
+}
+
 /// What a workspace may not be (spec 10.14), each a mistake in the root's
 /// `kavach.toml` that names where.
 #[test]

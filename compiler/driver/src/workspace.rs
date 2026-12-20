@@ -23,6 +23,11 @@ fn listed(root: &Path) -> Option<Vec<String>> {
     )
 }
 
+/// Whether `dir` is a workspace's root, whose lock its members share.
+pub(crate) fn is_root(dir: &Path) -> bool {
+    listed(dir).is_some()
+}
+
 /// Whether folder `name` matches `pattern`, where `*` stands for any text.
 pub(crate) fn matches(pattern: &str, name: &str) -> bool {
     let Some((before, after)) = pattern.split_once('*') else {

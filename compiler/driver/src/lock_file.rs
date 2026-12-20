@@ -45,7 +45,9 @@ pub(crate) fn read_lock(root: &Path) -> BTreeMap<String, Locked> {
 }
 
 /// `kavach.lock` for `packages`: one entry per dependency, in name order.
-/// In a workspace, the git entries of other members (`kept`) stay.
+/// In a workspace, the git entries of other members (`kept`) stay, and no
+/// folder is recorded: those of one member would change with the member a
+/// command runs on, and two may name different folders alike.
 pub(crate) fn lock_text(
     root: &Path,
     packages: &[Package],
@@ -54,7 +56,10 @@ pub(crate) fn lock_text(
     let mut out = String::from(
         "# The exact source of each dependency (spec 10.12). Written by kavach: commit it, don't edit it.\n",
     );
-    let mut sorted: Vec<Package> = packages.to_vec();
+    let mut sorted: Vec<Package> = (packages.iter())
+        .filter(|p| p.git.is_some() || kept.is_none())
+        .cloned()
+        .collect();
     for (name, locked) in kept.into_iter().flatten() {
         if !sorted.iter().any(|p| &p.name == name) {
             sorted.push(Package {

@@ -419,9 +419,11 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
     }
     own_module(&layout)?;
     if fetch && !found.is_empty() {
-        let text = lock_text(home, &found, (home != top).then_some(&locked));
+        let shared = crate::workspace::is_root(home);
+        let text = lock_text(home, &found, shared.then_some(&locked));
         let lock = home.join("kavach.lock");
-        if std::fs::read_to_string(&lock).ok().as_deref() != Some(text.as_str()) {
+        let empty = !text.contains("[[package]]") && !lock.exists();
+        if !empty && std::fs::read_to_string(&lock).ok().as_deref() != Some(text.as_str()) {
             std::fs::write(&lock, text)
                 .map_err(|e| format!("can't write {}: {e}", lock.display()))?;
         }
