@@ -4,15 +4,20 @@
 // source, never committed.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 
 const root = path.join(process.cwd(), "..");
+// Panic messages hold the path of the source they are in. This file is
+// public, so the folders of the machine that builds it get short names.
+const cargoHome = process.env.CARGO_HOME ?? path.join(os.homedir(), ".cargo");
+const flags = [[os.homedir(), "home"], [cargoHome, "cargo"], [root, "kavach"]].map(([from, to]) => `--remap-path-prefix=${from}=${to}`);
 try {
   execFileSync(
     "cargo",
     ["build", "-p", "kavach-playground", "--release", "--target", "wasm32-wasip1"],
-    { cwd: root, stdio: "inherit" },
+    { cwd: root, stdio: "inherit", env: { ...process.env, CARGO_ENCODED_RUSTFLAGS: flags.join("\x1f") } },
   );
 } catch {
   console.error(
@@ -27,6 +32,10 @@ const target = process.env.CARGO_TARGET_DIR ? path.resolve(root, process.env.CAR
 const from = path.join(target, "wasm32-wasip1", "release", "kavach-playground.wasm");
 const to = path.join(process.cwd(), "public", "playground", "engine.wasm");
 fs.mkdirSync(path.dirname(to), { recursive: true });
+if (fs.readFileSync(from).includes(os.homedir())) {
+  console.error(`the playground engine holds paths of this machine (${os.homedir()}), and the site is public`);
+  process.exit(1);
+}
 fs.copyFileSync(from, to);
 // Brotli at its best, so the engine that runs programs stays within
 // decision 0170's 4 MB as sent; the page falls back to engine.wasm, which
