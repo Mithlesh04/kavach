@@ -20,6 +20,8 @@ export const recordsDoc: LessonDoc = {
     <>
       <H2>Syntax</H2>
       <Syntax code={"type Name {\n    field: Type\n    other: Type = default\n}"} />
+      <P>Each field goes on a line of its own, with no comma after it. Two on one line are an error that says so:</P>
+      <Ex name="records/one-line.fails" />
       <H2>Example</H2>
       <Ex name="records/sub-record" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
@@ -33,7 +35,7 @@ export const recordsDoc: LessonDoc = {
   ),
   tryIt: {
     task: <>Declare a <C>Book</C> with a <C>title</C> and a number of <C>pages</C>, make one, and print its title.</>,
-    answer: <P><C>type Book {"{"} title: String  pages: Int {"}"}</C> (one field per line), then <C>const b = Book(title: &quot;Night Trains&quot;, pages: 103)</C> and <C>print(b.title)</C>.</P>,
+    answer: <Syntax code={'type Book {\n    title: String\n    pages: Int\n}\n\nfn main() {\n    const b = Book(title: "Night Trains", pages: 103)\n    print(b.title)\n}'} />,
   },
 };
 

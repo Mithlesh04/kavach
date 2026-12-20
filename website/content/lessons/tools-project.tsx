@@ -290,7 +290,7 @@ export const workspacesDoc: LessonDoc = {
         <li><C>kavach run</C> at the root runs the root&apos;s own package, and checks only the members it uses: an error in a member it doesn&apos;t use doesn&apos;t stop it.</li>
         <li>Members use each other by <C>path</C>, as any package does: <C>{"prices = { path = \"../prices\" }"}</C>.</li>
         <li><C>kavach test</C> runs a package&apos;s own tests only: <C>shop</C> uses <C>prices</C>, but doesn&apos;t test <C>pens</C> again.</li>
-        <li>Every member&apos;s git dependencies are fetched once, into the root&apos;s <C>kavach_modules/</C>, and recorded in the root&apos;s <C>kavach.lock</C>, so all members use the same commit of each.</li>
+        <li>Every member&apos;s git dependencies are fetched once, into the root&apos;s <C>kavach_modules/</C>, and recorded in the root&apos;s <C>kavach.lock</C>, so all members use the same commit of each. The lock holds no <C>path</C> dependencies, so it is the same whichever member a command runs on.</li>
         <li>A member&apos;s settings (<C>[build]</C>, <C>[test]</C>, <C>[env]</C>) are its own. The root may be a package too, with a <C>[package]</C> of its own, and use its members by their folders inside it: <C>{"router = { path = \"packages/router\" }"}</C>.</li>
         <li>A package in a folder of a git repository is named with <C>dir</C>: <C>{"router = { git = \"https://…\", dir = \"packages/router\" }"}</C>.</li>
       </ul>
@@ -304,7 +304,7 @@ export const workspacesDoc: LessonDoc = {
       <CodeBlock code={specBlockWith(WORKSPACES, "10.14", "# one for the whole workspace")} file="my-repo/" lang="text" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${WORKSPACES}`} label="spec 10.14 · workspaces" />
-        <SrcRef file="compiler/driver/src/workspace.rs" line={92} symbol="is in `members` twice" label="what a workspace may not be" />
+        <SrcRef file="compiler/driver/src/workspace.rs" line={97} symbol="is in `members` twice" label="what a workspace may not be" />
         <SrcRef file="tools/cli/tests/workspaces.rs" label="tested" />
         <SrcRef file="docs/decisions/0091-workspaces.md" label="decision 0091" />
       </div>
@@ -334,7 +334,7 @@ export const packagesDoc: LessonDoc = {
         <li>From a git repository: <C>{"money = { git = \"https://…\", tag = \"v1.0.0\" }"}</C>, or <C>branch</C> or <C>rev</C> instead of <C>tag</C>. <C>kavach add geometry --path ../geometry</C> and <C>kavach add money --git &lt;url&gt;</C> write these lines for you.</li>
         <li>A fetched repository lands in <C>kavach_modules/money/</C> in your project, as npm keeps <C>node_modules/</C>. Never commit that folder — <C>kavach new</C> puts it in <C>.gitignore</C>. A path dependency is read where it is, not copied.</li>
         <li>An entry with two of <C>tag</C>, <C>branch</C> and <C>rev</C> is an error that names it, and so is a name that isn&apos;t lowercase, such as <C>Money</C>.</li>
-        <li><C>kavach.lock</C> records the exact commit of each git dependency, with a SHA-256 sum of its files. Commit it: every build then uses the same code, and the lock is enough to fetch <C>kavach_modules/</C> again. <C>kavach update</C> fetches again and rewrites it, with new sums.</li>
+        <li><C>kavach.lock</C> records the exact commit of each git dependency, with a SHA-256 sum of its files, and, outside a workspace, the folder of each path one. Commit it: every build then uses the same code, and the lock is enough to fetch <C>kavach_modules/</C> again. <C>kavach update</C> fetches again and rewrites it, with new sums.</li>
         <li>
           A package whose code uses <C>unsafe</C> is refused until your entry allows it: <C>{"unsafe = true"}</C> in its
           line. Allowing it grants every capability: its unsafe code and its C can do anything the program can, and

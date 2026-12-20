@@ -67,6 +67,7 @@ export const watchDoc: LessonDoc = {
         <li>Each changed function is compiled again, and each call made after the change runs its new code. A lambda made before the change goes on as it was; a call it makes runs the newest code.</li>
         <li>The C libraries the program loaded stay loaded, with their state: a physics world made in C is the same world after the change. A change that uses a package&apos;s C function or variable the program didn&apos;t use before runs it again: <C>-- running again: game.kav uses C it didn&apos;t use before</C>.</li>
         <li>A change whose bodies make a kind of value the program didn&apos;t make before, such as its first <C>[Point]</C>, runs it again too: <C>-- running again: game.kav changed the kinds of values it makes</C>.</li>
+        <li>A change with the first <Link href="/docs/concurrency/how-tasks-run/"><C>spawn cores</C></Link> the program can reach runs it again, as only a program&apos;s start can make the workers ready: <C>-- running again: game.kav spawns its first task on every core</C>.</li>
         <li>A record type&apos;s fields changing runs it again from its start, naming the type: native code places each field where it was compiled to find it.</li>
         <li>Functions are called through a table, with no inlining between them, so it runs a little slower than <C>kavach run --native</C>.</li>
       </ul>

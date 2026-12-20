@@ -124,10 +124,10 @@ export const commandDoc: LessonDoc = {
       </P>
       <Explainer id="compiler" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/driver/src/lib.rs" line={229} symbol="compile" />
+        <SrcRef file="compiler/driver/src/lib.rs" line={233} symbol="compile" />
         <SrcRef file="compiler/pipeline/src/native.rs" line={38} symbol="build" label="LLVM, else Cranelift" />
         <SrcRef file="compiler/backend/wgsl/src/lib.rs" line={297} symbol="attach" />
-        <SrcRef file="compiler/backend/llvm/src/lib.rs" line={178} symbol="opt" />
+        <SrcRef file="compiler/backend/llvm/src/lib.rs" line={179} symbol="opt" />
       </div>
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each is refused with exit code 2.</Note>
       <div className="flex flex-wrap gap-2.5">

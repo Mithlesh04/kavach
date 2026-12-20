@@ -156,6 +156,7 @@ export const howTasksRunDoc: LessonDoc = {
           it prints before it sends a value, spawns a task or ends comes before what the receiver prints after that.
         </li>
         <li>Native code runs <C>spawn cores</C> tasks on every core the program may use (all of them, or fewer with <C>[run] cores</C> or <C>KAVACH_CORES</C>): <C>run --native</C> and every <C>kavach build</C>, with LLVM or with Cranelift (<C>KAVACH_BACKEND=cranelift</C>, or a program LLVM doesn&apos;t build yet). The interpreter (<C>kavach run</C>) runs them on one core, in turn, and prints the same.{" "}<SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={23} label="spec 9.8 · every core" /></li>
+        <li>A program makes these workers only when code it can reach has a <C>spawn cores</C>. One in a function that nothing calls costs nothing, also when it is in a module you use for something else: reading a <Link href="/docs/memory/shared-state/"><C>Shared</C></Link> value stays free of the copy that tasks on several cores need.</li>
       </ul>
       <H2>A task that waits gives its core away</H2>
       <P>
@@ -169,7 +170,7 @@ export const howTasksRunDoc: LessonDoc = {
         <li>A task that waits inside a C call holds its worker. That is what <C>spawn thread</C> is for.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={24} label="spec 9.8 · waiting gives the worker away" />
+        <SrcRef file="docs/spec/09-concurrency/08-how-tasks-run.md" line={25} label="spec 9.8 · waiting gives the worker away" />
         <SrcRef file="tests/conformance/09-concurrency/a-waiting-cores-task-gives-its-worker-to-others.kav" label="tested" />
       </div>
       <H2>What the machine does</H2>
@@ -178,7 +179,7 @@ export const howTasksRunDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_tasks.rs" line={269} symbol="fn spawn" />
         <SrcRef file="runtime/native/src/rt_workers.rs" line={22} symbol="fn count" label="a worker per core" />
-        <SrcRef file="compiler/lower/src/lower_drops.rs" line={140} symbol="fn spawns_on_cores" label="workers made ready at the top" />
+        <SrcRef file="compiler/lower/src/lower_drops.rs" line={133} symbol="fn start_workers" label="workers made ready at the top" />
       </div>
       <H2>Waiting for the network</H2>
       <P>

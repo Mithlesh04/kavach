@@ -1,0 +1,5 @@
+type Order { id: Int, item: String }
+
+fn main() {
+    print(Order(id: 7, item: "soda"))
+}
