@@ -50,6 +50,12 @@ if [ ! -f "$lib" ]; then
     lib=$(ls -t "$target"/release/deps/libkavach_runtime_native-*.a | head -1)
 fi
 cp "$lib" "$dist/lib/libkavach_runtime_native.a"
+# Messages of panics and of C code hold the path of their source, also in
+# the programs users build: no folder of this machine's user goes out.
+if grep -rlF "$HOME/" "$dist/bin" "$dist/lib"; then
+    echo "error: these hold paths in $HOME: set CARGO_HOME to a folder outside it" >&2
+    exit 1
+fi
 cp "$tools/opt" "$tools/llc" "$dist/llvm/"
 # On Linux and macOS the tools link LLVM as a shared library, and their
 # run path is `$ORIGIN/../lib`: the install's `lib/` folder.

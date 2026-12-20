@@ -139,6 +139,14 @@ function Write-Zip($from, $to) {
     }
     $zip.Dispose()
 }
+# Messages of panics and of C code hold the path of their source, also in
+# the programs users build: no folder of this machine's user goes out.
+foreach ($f in Get-ChildItem -Recurse -File "$dist\bin", "$dist\lib") {
+    $text = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($f.FullName))
+    if ($text.Contains($HOME) -or $text.Contains($HOME.Replace("\", "/"))) {
+        Write-Error "$($f.Name) holds paths in ${HOME}: set CARGO_HOME to a folder outside it"
+    }
+}
 # What users build with this package stays small (decision 0024).
 Write-Host "checking the size of hello world"
 $env:KAVACH_PACKAGED = Join-Path (Get-Location) "$dist\bin\kavach.exe"
