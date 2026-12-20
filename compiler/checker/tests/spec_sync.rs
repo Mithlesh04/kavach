@@ -202,11 +202,12 @@ const PIECE: [&str; 5] = [
 
 /// The same for a block without `fn main`, which shows a few lines of a
 /// program.
-const LINES: [&str; 10] = [
+const LINES: [&str; 11] = [
     // A value on a line of its own: `total([1, 2])   // 3`.
     "is unused",
     // A signature, a clause of an agent or a contract, alone.
     "expected the end of the statement",
+    "each field goes on a line of its own",
     "expected `{`",
     "goes in the function's signature",
     // A type shown without all its methods.
