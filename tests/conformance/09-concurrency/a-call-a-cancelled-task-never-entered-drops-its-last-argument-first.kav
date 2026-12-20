@@ -1,0 +1,43 @@
+// Rule: when a task is cancelled just as a call begins, the call's arguments drop as its parameters would: the last one first.
+// Spec: 9.6, 6.1
+// expect output: drop second
+// expect output: drop first
+// expect output: drop outer
+// expect output: the time was up
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+type Slow: Drop {
+    n: Int
+
+    fn drop(self) uses Clock {
+        time.sleep(2.seconds)
+    }
+}
+
+/// Takes longer than the time limit: it is over when the call would begin.
+fn second() -> Noted uses Clock {
+    const _s = Slow(n: 1)
+    Noted(name: "second")
+}
+
+fn inner(_a: Noted, _b: Noted) uses Clock {
+    time.sleep(1.hours)
+}
+
+fn outer() uses Clock {
+    const _x = Noted(name: "outer")
+    inner(Noted(name: "first"), second())
+}
+
+fn main() uses Console, Clock {
+    outer().timeout(1.seconds) catch _ => print("the time was up")
+}

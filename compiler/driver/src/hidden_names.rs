@@ -110,8 +110,9 @@ pub(crate) fn explain(
         }
     }
     // Each use of a name that hides another: where, and what it names.
+    // Not the one the parser makes for a `?.`, which nobody wrote.
     let mut uses: Vec<(usize, DefId)> = (res.uses.iter())
-        .filter(|(_, d)| res.hides.contains_key(d))
+        .filter(|(_, d)| res.hides.contains_key(d) && res.defs[**d].name != "?")
         .map(|(at, d)| (*at as usize, *d))
         .collect();
     // The program's own types named like a built-in one.

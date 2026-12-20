@@ -25,6 +25,8 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         if let Some(stop) = self.cannot_call(f, span) {
+            // As parameters do: the last one first (spec 6.1).
+            while args.pop().is_some() {}
             return Err(stop);
         }
         let site = self.hook_site(f, span, &mut args);

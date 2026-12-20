@@ -391,7 +391,14 @@ impl Parser<'_> {
                         p.error(at, Code::Contract, "`invariant` goes after the type's fields: move it below the last one (spec 7.8)");
                     }
                     let field = p.field(docs, (is_pub, is_read), is_secret);
-                    body.fields.push(field)
+                    body.fields.push(field);
+                    if p.at(&TokenKind::Comma) {
+                        p.error_here(
+                            Code::Syntax,
+                            "each field goes on a line of its own, with no `,` between them (spec 2.4)",
+                        );
+                        p.recover_line();
+                    }
                 }
                 _ => {
                     let at = p.position();

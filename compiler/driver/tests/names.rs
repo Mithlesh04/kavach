@@ -408,8 +408,10 @@ fn an_error_says_what_a_hiding_name_is() {
         assert!(!found.is_empty(), "{src}");
         assert!(found.iter().any(|m| m.text.contains(words)), "{found:?}");
     }
-    // No line where nothing is hidden.
-    let found = errors("fn main() {\n    const x = 1\n    print(x.upper())\n}\n");
+    // No line where nothing is hidden; nor for the names `?.` stands for.
+    let found = errors(
+        "fn main() {\n    const x = 1\n    print(x.upper())\n    const w: String? = \"soda\"\n    print(w?.trim()?.upper())\n}\n",
+    );
     assert!(
         found.iter().all(|m| !m.text.contains("here is")),
         "{found:?}"

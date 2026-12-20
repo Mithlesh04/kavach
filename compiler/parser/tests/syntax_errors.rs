@@ -121,6 +121,14 @@ fn messages_point_at_the_problem() {
             &["1: expected the end of the statement: start a new line"],
         ),
         (
+            "type Order { id: Int, item: String }",
+            &["1: each field goes on a line of its own, with no `,` between them (spec 2.4)"],
+        ),
+        (
+            "type Order {\n    id: Int,\n    item: String\n}",
+            &["2: each field goes on a line of its own, with no `,` between them (spec 2.4)"],
+        ),
+        (
             "pub let x = 1",
             &["1: `pub` only goes before a declaration such as `fn`, `type` or `const`"],
         ),
