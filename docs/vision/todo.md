@@ -8,20 +8,18 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 ## Next releases
 
-Kavach 1.0.2 is out (2026-12-20). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
+Kavach 1.0.2 is out (2026-12-20), and 1.0.3 is being tested. What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
-### 1.0.3: speed and small faults
+### 1.0.x: speed still to gain
 
-1. **An `inout` argument that may hold a function** is copied at each call under `kavach run` (`may_hold_drop`, `compiler/interp/src/inout.rs`).
-2. **A slow `kavach build`:** a small program that uses a library of 9,000 lines takes 183 s, and one of 190 lines over 100 s.
-
-3. **A name of the project's own loads standard modules it doesn't use** (`used` in `compiler/driver/src/std_modules.rs`): a type `Way` or a variant `Kind.Number` declared in another file loads `std.http` or `std.json`, 44 files in a small test. It costs compile time and size only. Idea: leave out the names a file brings in with `use` from a module that isn't the standard library's. That file is at 480 lines: split it first.
-4. **`Shared` in programs that do use cores** copies more than it needs: `state.get().count` beside 1,000 texts takes 39 µs and an `update` of one field 117 µs, as it copies three times. In this order: no copy of the result when nobody uses it; a field read under the lock, copying only that field; no copy of the new value when nothing else holds it ([tasks on all cores](../architecture/tasks-on-all-cores.md)).
+1. **A name of the project's own loads standard modules it doesn't use** (`used` in `compiler/driver/src/std_modules.rs`): a type `Way` or a variant `Kind.Number` declared in another file loads `std.http` or `std.json`, 44 files in a small test. It costs compile time and size only. Idea: leave out the names a file brings in with `use` from a module that isn't the standard library's. That file is at 480 lines: split it first.
+2. **`Shared` in programs that do use cores** copies more than it needs: `state.get().count` beside 1,000 texts takes 39 µs and an `update` of one field 117 µs, as it copies three times. In this order: no copy of the result when nobody uses it; a field read under the lock, copying only that field; no copy of the new value when nothing else holds it ([tasks on all cores](../architecture/tasks-on-all-cores.md)).
 
 ### 1.0.x: faults still to look at
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
+- Native code mishandles a `Drop` value held in an `Error`: it drops in the wrong order, or never (spec 6.1). `kavach run` is right.
 - `kavach build`: says nothing when LLVM's tools are missing and Cranelift builds the program.
 - `kavach build`: a temporary `Drop` value in a call's arguments drops before the call, in every engine for `pay(lock("account").name, 500)`, though spec 6.1 says at the end of its statement.
 - `on cores` loops stay on one core when the range's end is an expression (`0..n * 2`), and no message says so (spec 4.9).
