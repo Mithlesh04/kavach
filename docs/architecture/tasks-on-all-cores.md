@@ -106,6 +106,8 @@ It also showed a lost wake-up in the scheduler. The last worker to go idle lets 
 
 **Connecting, empty reads and workers** (2026-12-10, same server). `net.connect` to an address given as numbers connects on the readiness queue instead of a helper thread; a read after one that found less than it could take waits for the socket's next event instead of asking the system (unless an event said the other side closed); and a worker's thread starts with its first task. `clients_cores` on 64 cores 41–61 → 37–51 ms (C++ 25–32), a program with one `spawn cores` task 7–8 → 2 ms ([benchmarks/net](../../benchmarks/net/README.md#linux-build-server-connecting-empty-reads-and-workers-2026-12-10)).
 
+**Workers only for a program that reaches a `spawn cores`** (2026-12-20, same server). With several workers every `Shared` read copies its value, and any `spawn cores` in the compiled files asked for them, also one in a module loaded and never run (`std.http`'s server). Now the start asks for workers only when a function the program reaches has one (`start_workers` in `compiler/lower/src/lower_drops.rs`): 10,000 reads of a field beside 1,000 texts, in a program that never calls its `spawn cores`, 385 ms → under 1 ms. A program that does use cores still copies the whole value for each `get`, and three times for each `update`: 39 µs and 117 µs with the same value.
+
 **Left before all cores become the default:** the test suite run with `tasks = "parallel"`.
 
 ## Risks

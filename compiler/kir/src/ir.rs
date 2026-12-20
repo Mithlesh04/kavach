@@ -159,7 +159,7 @@ pub struct Program {
     /// answers fails even when no request came. Other programs don't link
     /// that code.
     pub approvals: bool,
-    /// Has a `spawn cores` (9.8): native code keeps a pool and stack limit per thread.
+    /// Reaches a `spawn cores` (9.8): native code keeps a pool and stack limit per thread.
     pub cores: bool,
     /// The bytes of the embedded files (spec 10.16), which native code
     /// puts in read-only data: `RtOp::BytesData`'s operand is an index.

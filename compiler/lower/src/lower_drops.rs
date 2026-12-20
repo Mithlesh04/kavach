@@ -15,8 +15,8 @@ use kavach_kir::ir::{self, ExprKind as K, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// What the start of the entry function sets up, before the
-    /// program's own code: a worker per core when the program has a
-    /// `spawn cores` (spec 9.8), and each `Drop` type's `drop`.
+    /// program's own code: how many cores it may use, its GPUs, and each
+    /// `Drop` type's `drop`. Its workers come later (`start_workers`).
     pub(crate) fn program_start(&mut self) -> Lowered<Vec<Stmt>> {
         let at = |kind, ty| ir::Expr { kind, ty, line: 1 };
         let mut out = Vec::new();
@@ -33,13 +33,6 @@ impl<'a> Lowerer<'a> {
         }
         // Every GPU the code names by number, and `[run] gpu`'s (15.6).
         out.extend(self.gpu_start(run.gpu.as_deref()));
-        if spawns_on_cores(&self.c.file) {
-            out.push(Stmt::Expr(ir::Expr {
-                kind: K::Rt(RtOp::TaskParallel, Vec::new()),
-                ty: Type::Unit,
-                line: 1,
-            }));
-        }
         out.extend(self.drop_registrations()?);
         out.extend(self.display_registrations()?);
         Ok(out)
@@ -131,17 +124,195 @@ impl<'a> Lowerer<'a> {
     }
 }
 
-/// Whether `file` has a `spawn cores` anywhere.
-fn spawns_on_cores(file: &kavach_ast::File) -> bool {
-    struct Find(bool);
-    impl kavach_ast::visit::VisitMut for Find {
-        fn expr(&mut self, e: &mut kavach_ast::Expr) {
-            let cores = kavach_ast::SpawnKind::Cores;
-            self.0 |= matches!(e.kind, kavach_ast::ExprKind::Spawn(k, ..) if k == cores);
-            kavach_ast::visit::walk_expr(self, e);
+/// Gives the program a worker per core (`TaskParallel`, spec 9.8) when a
+/// function it reaches from `roots`, its entry first, has a `spawn cores`;
+/// gives whether one has. With several workers every `Shared` read copies
+/// its value (decision 0052), so a module that is loaded and never run
+/// mustn't ask for them. Only once the program has all its functions:
+/// what a `drop`, a handler or a function value calls counts too.
+pub(crate) fn start_workers(functions: &mut [ir::Function], roots: &[ir::FuncId]) -> bool {
+    let reached = kavach_passes::prune::reached(functions, roots);
+    let cores = (functions.iter().zip(reached))
+        .any(|(f, reached)| reached && kavach_kir::walk::any_in_block(&f.body, &mut on_cores));
+    if cores && let Some(entry) = functions.get_mut(roots[0] as usize) {
+        let first = entry.body.stmts.first();
+        // After `[run] cores`, which says how many, and before all else:
+        // the first op that takes a turn makes the scheduler.
+        let at = first.is_some_and(
+            |s| matches!(s, Stmt::Expr(e) if matches!(e.kind, K::Rt(RtOp::RunCores, _))),
+        );
+        let start = ir::Expr {
+            kind: K::Rt(RtOp::TaskParallel, Vec::new()),
+            ty: Type::Unit,
+            line: 1,
+        };
+        entry.body.stmts.insert(usize::from(at), Stmt::Expr(start));
+    }
+    cores
+}
+
+/// Whether `e` spawns a task that may run on another core: any kind but a
+/// coroutine (0, or none said) and a thread (1) (`lower_tasks.rs`).
+fn on_cores(e: &ir::Expr) -> bool {
+    matches!(&e.kind, K::Rt(RtOp::TaskSpawn, args)
+        if args.get(1).is_some_and(|kind| !matches!(kind.kind, K::Int(0 | 1))))
+}
+
+#[cfg(test)]
+mod tests {
+    use kavach_kir::ir::{ExprKind, Program, Stmt};
+    use kavach_kir::{RtOp, walk};
+    use kavach_passes::PassSet;
+
+    const HEAVY: &str = "fn heavy() -> Int {
+    const t = spawn cores { 41 }
+    (t.wait() catch 0) + 1
+}
+
+";
+
+    /// Whether `rest`, which has `heavy` too, starts workers on every core.
+    fn workers(rest: &str, exports: &[&str], passes: &str) -> bool {
+        let src = format!("{HEAVY}{rest}");
+        let c = kavach_driver::compile(&src, "main.kav", Default::default());
+        assert!(!c.has_errors(), "{rest}: {:?}", c.messages);
+        let set = PassSet::parse(passes).expect(passes);
+        let p = crate::lower::lower_passes(&c, exports, set).expect("lowers");
+        assert_eq!(starts(&p), p.cores, "{rest}");
+        p.cores
+    }
+
+    fn starts(p: &Program) -> bool {
+        p.functions.iter().any(|f| {
+            walk::any_in_block(&f.body, &mut |e| {
+                matches!(e.kind, ExprKind::Rt(RtOp::TaskParallel, _))
+            })
+        })
+    }
+
+    #[test]
+    fn workers_start_only_when_the_program_reaches_a_spawn_cores() {
+        let drop = "type Held: Drop {
+    n: Int
+
+    fn drop(self) {
+        print(heavy())
+    }
+}
+
+fn main() {
+    const h = Held(n: 1)
+    print(h.n)
+}
+";
+        let table = [
+            ("never called", "fn main() {\n    print(1)\n}\n", false),
+            (
+                "called only by a function nothing calls",
+                "fn unused() -> Int {\n    heavy()\n}\n\nfn main() {\n    print(1)\n}\n",
+                false,
+            ),
+            (
+                "another kind of task",
+                "fn main() {\n    const t = spawn { 1 }\n    const u = spawn thread { 2 }\n    print((t.wait() catch 0) + (u.wait() catch 0))\n}\n",
+                false,
+            ),
+            ("direct", "fn main() {\n    print(heavy())\n}\n", true),
+            ("top-level code", "print(heavy())\n", true),
+            (
+                "a constant",
+                "const start = heavy()\n\nfn main() {\n    print(start)\n}\n",
+                true,
+            ),
+            (
+                "a function value",
+                "fn run(f: fn() -> Int) -> Int {\n    f()\n}\n\nfn main() {\n    const jobs = [heavy]\n    print(run(jobs[0]))\n}\n",
+                true,
+            ),
+            (
+                "a lambda in a record",
+                "type Job {\n    run: fn(Int) -> Int\n}\n\nfn main() {\n    const job = Job(run: n => n + heavy())\n    print(job.run(1))\n}\n",
+                true,
+            ),
+            (
+                "an interface's method",
+                "interface Work {\n    fn go(self) -> Int\n}\n\ntype Big: Work {\n    n: Int\n\n    fn go(self) -> Int {\n        self.n + heavy()\n    }\n}\n\nfn all(w: [Work]) -> Int {\n    w[0].go()\n}\n\nfn main() {\n    print(all([Big(n: 1)]))\n}\n",
+                true,
+            ),
+            ("a `drop`", drop, true),
+            (
+                "a generic type's `drop`",
+                "type Held<T>: Drop {\n    item: T\n\n    fn drop(self) {\n        print(heavy())\n    }\n}\n\nfn main() {\n    const h = Held(item: 1)\n    print(h.item)\n}\n",
+                true,
+            ),
+            (
+                "a generic function",
+                "fn twice<T>(x: T) -> (T, Int) {\n    (x, heavy())\n}\n\nfn main() {\n    print(twice(\"a\"))\n}\n",
+                true,
+            ),
+            (
+                "an agent's handler",
+                "capability Pay {\n    fn refund(n: Int) -> Int {\n        n\n    }\n}\n\nagent Desk {\n    can Pay\n\n    on all(n: Int) -> Int ! Error {\n        n + heavy()\n    }\n}\n\nfn main() ! Error {\n    const desk = Desk.start()\n    print(try desk.all(1))\n}\n",
+                true,
+            ),
+            (
+                "a capability's method",
+                "capability Pay {\n    fn refund(n: Int) -> Int {\n        n + heavy()\n    }\n}\n\nagent Desk {\n    can Pay\n\n    on all(n: Int) -> Int ! Error {\n        try Pay.refund(n)\n    }\n}\n\nfn main() ! Error {\n    const desk = Desk.start()\n    print(try desk.all(1))\n}\n",
+                true,
+            ),
+            (
+                "a task of another kind",
+                "fn main() {\n    const t = spawn heavy()\n    print(t.wait() catch 0)\n}\n",
+                true,
+            ),
+        ];
+        for (name, src, want) in table {
+            for passes in ["", "none"] {
+                assert_eq!(workers(src, &[], passes), want, "{name}, passes {passes:?}");
+            }
         }
     }
-    let mut find = Find(false);
-    kavach_ast::visit::walk_file(&mut find, &mut file.clone());
-    find.0
+
+    #[test]
+    fn a_librarys_export_counts_as_reached() {
+        let src = "pub fn sum() -> Int {\n    heavy()\n}\n";
+        assert!(workers(src, &["sum"], ""));
+        assert!(!workers(src, &[], ""));
+    }
+
+    /// `std.http`'s server spawns on cores; a program that only asks, or
+    /// only names one of its types, has no server (spec 9.8).
+    #[test]
+    fn a_module_loaded_for_something_else_starts_no_workers() {
+        let quiet = "use std.http\n\nfn main() {\n    print(http.percent_encode(\"a b\"))\n}\n";
+        assert!(!workers(quiet, &[], ""));
+        let serving = "use std.http\nuse std.net\n\nfn main() ! Error {\n    const l = try net.listen(\"127.0.0.1:0\")\n    try http.serve(l, _req => http.text(200, \"ok\"))\n}\n";
+        assert!(workers(serving, &[], ""));
+    }
+
+    /// `[run] cores` says how many, so it comes before the workers start.
+    #[test]
+    fn workers_start_before_the_programs_own_code() {
+        let src = format!("{HEAVY}fn main() {{\n    print(heavy())\n}}\n");
+        let mut c = kavach_driver::compile(&src, "main.kav", Default::default());
+        c.config.run.cores = Some(4);
+        let set = PassSet::parse("none").expect("passes");
+        let p = crate::lower::lower_passes(&c, &[], set).expect("lowers");
+        let ops = |f: &kavach_kir::ir::Function| -> Vec<RtOp> {
+            (f.body.stmts.iter())
+                .filter_map(|s| match s {
+                    Stmt::Expr(e) => match &e.kind {
+                        ExprKind::Rt(op, _) => Some(*op),
+                        _ => None,
+                    },
+                    _ => None,
+                })
+                .collect()
+        };
+        let started = (p.functions.iter().map(ops)).find(|o| o.contains(&RtOp::TaskParallel));
+        let started = started.expect("starts workers");
+        let at = |op| started.iter().position(|o| *o == op);
+        assert!(at(RtOp::RunCores) < at(RtOp::TaskParallel), "{started:?}");
+        assert!(at(RtOp::RunCores).is_some(), "{started:?}");
+    }
 }

@@ -4,6 +4,7 @@
 
 use super::{Change, Hot, const_slots, run_hot};
 use kavach_kir::{BinOp, Block, Expr, ExprKind, Function, Program, RtOp, Shape, Stmt, Type};
+use std::collections::HashMap;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -109,6 +110,7 @@ fn a_kept_constant_keeps_its_slot() {
         gens: Vec::new(),
         shapes: vec![Shape::Str],
         slots: const_slots(&program(1, consts)),
+        cores: false,
     };
     let moved = Err("changed the constants it keeps (`b`)".to_string());
     // (kept before, kept by the change, swapped or why not)
@@ -120,5 +122,30 @@ fn a_kept_constant_keeps_its_slot() {
     ];
     for (before, after, want) in table {
         assert_eq!(hot(before).swappable(&program(1, after)), want, "{after:?}");
+    }
+}
+
+/// Only a program's start gives it a worker per core, so a change with
+/// its first `spawn cores` runs it again.
+#[test]
+fn the_first_task_on_every_core_runs_the_program_again() {
+    let new = Program {
+        cores: true,
+        ..program(1, &[])
+    };
+    for (cores, want) in [
+        (true, Ok(())),
+        (
+            false,
+            Err("spawns its first task on every core".to_string()),
+        ),
+    ] {
+        let hot = Hot {
+            gens: Vec::new(),
+            shapes: vec![Shape::Str],
+            slots: HashMap::new(),
+            cores,
+        };
+        assert_eq!(hot.swappable(&new), want);
     }
 }

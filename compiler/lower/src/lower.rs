@@ -386,7 +386,7 @@ fn lower_all(
             id
         }
     };
-    // How tasks run, and each `Drop` type's `drop`, first (9.8, 6.1).
+    // `[run]`'s cores and GPU, and each `Drop` type's `drop`, first (4.9, 6.1).
     let mut registers = l.program_start()?;
     registers.extend(l.const_starts()?);
     // A child of `spawn process` runs its call instead (9.8).
@@ -403,10 +403,6 @@ fn lower_all(
         collect_functions(&mut l, &mut functions, &mut failed)?;
     }
     l.check_served(&functions)?;
-    // Workers on every core start where `main` asks (`lower_drops.rs`).
-    let cores = registers.iter().any(|s| {
-        matches!(s, ir::Stmt::Expr(e) if matches!(e.kind, ir::ExprKind::Rt(kavach_kir::RtOp::TaskParallel, _)))
-    });
     if let Some(f) = functions.get_mut(entry as usize) {
         f.body.stmts.splice(0..0, registers);
     }
@@ -424,6 +420,7 @@ fn lower_all(
         kept.push(maker);
     }
     crate::collect::none_reached(&functions, &kept, failed)?;
+    let cores = crate::lower_drops::start_workers(&mut functions, &kept);
     crate::lower_optional::flat(&mut functions);
     clock.lap("lowering");
     let (mut functions, kept, quiet_from, notes) =

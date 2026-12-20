@@ -125,6 +125,8 @@ struct Hot {
     /// `lower_consts.rs`), by its function's name and how many before it
     /// had the name.
     slots: HashMap<(String, usize), i128>,
+    /// Whether the program started workers on every core (`Program::cores`).
+    cores: bool,
 }
 
 /// The slot of each constant of `program` kept once per thread.
@@ -157,8 +159,12 @@ fn const_slots(program: &Program) -> HashMap<(String, usize), i128> {
 impl Hot {
     /// Why `new` can't be swapped in: compiled code knows each kind of
     /// value by its number, and each kept constant by its slot, so a
-    /// generation must keep both as they are.
+    /// generation must keep both as they are. And only a program's start
+    /// gives it a worker per core (spec 9.8).
     fn swappable(&self, new: &Program) -> Result<(), String> {
+        if new.cores && !self.cores {
+            return Err("spawns its first task on every core".into());
+        }
         if new.shapes != self.shapes {
             return Err("changed the kinds of values it makes".into());
         }
@@ -225,6 +231,7 @@ fn hot_here(program: &Program, changes: Receiver<Change>) -> Result<i32, String>
         gens: vec![first],
         shapes: program.shapes.clone(),
         slots: const_slots(program),
+        cores: program.cores,
     };
     let runner = std::thread::Builder::new()
         .stack_size(runtime::STACK_SIZE)
@@ -236,6 +243,10 @@ fn hot_here(program: &Program, changes: Receiver<Change>) -> Result<i32, String>
                 // A panic's list names the calls in the first code only:
                 // each line of this one is its own (`kavach_kir::inlined`).
                 change.program.forget_inlined();
+                // Tasks on other cores may run on after a change that took
+                // out the last `spawn cores`: its code keeps a pool and
+                // stack limit per thread, as theirs does.
+                change.program.cores |= program.cores;
                 let _ = change.answer.send(hot.swap(&change.program));
             }
             Err(RecvTimeoutError::Timeout) => {}
