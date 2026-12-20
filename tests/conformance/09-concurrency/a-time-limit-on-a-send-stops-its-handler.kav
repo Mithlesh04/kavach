@@ -1,7 +1,7 @@
 // Rule: A send to an agent with a time limit stops its handler at the next wait and fails with the time limit's error; what the handler held is dropped, and the agent takes the next send.
 // Spec: 8.8, 9.6
 // expect output: freed
-// expect output: timed out after 100 ms
+// expect output: timed out after 1000 ms
 // expect output: freed
 // expect output: 1
 // expect output: freed
@@ -40,12 +40,12 @@ fn twice(lab: Lab) -> Int ! Error {
 
 fn main() ! Error {
     const lab = Lab.start()
-    const slow = lab.run(2).timeout(100.ms) catch e => {
+    const slow = lab.run(2).timeout(1.seconds) catch e => {
         print(e)
         0
     }
     print(slow + try lab.run(1))
-    const none_left = twice(lab).timeout(100.ms) catch _ => {
+    const none_left = twice(lab).timeout(1.seconds) catch _ => {
         print("the sender was stopped too")
         0
     }

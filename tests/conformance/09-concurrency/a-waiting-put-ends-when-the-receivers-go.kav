@@ -8,7 +8,7 @@ use std.time
 fn member(joins: Sender<Sender<String>>) uses Clock {
     const (send, receive) = Channel<String>(capacity: 1)
     joins.put(send)
-    time.sleep(30.ms)
+    time.sleep(500.ms)
     const _r = receive
 }
 

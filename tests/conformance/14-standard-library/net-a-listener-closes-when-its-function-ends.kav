@@ -17,12 +17,11 @@ fn answers(address: String) -> Bool uses Net {
     true
 }
 
+/// An address that a listener had, which took connections there.
 fn listen_a_while() -> String ! NetError uses Net {
     const listener = try net.listen("127.0.0.1:0")
     const address = listener.address()
-    if answers(address) {
-        print("the listener takes connections after its last use")
-    }
+    assert answers(address)
     address
 }
 
@@ -33,7 +32,14 @@ fn say(address: String, heard: Receiver<Bool>) ! NetError uses Net {
 }
 
 fn main() ! Error {
-    const address = try listen_a_while()
+    // Another program may take the closed port at once: another port then.
+    let address = try listen_a_while()
+    print("the listener takes connections after its last use")
+    let tries = 1
+    while answers(address) and tries < 5 {
+        address = try listen_a_while()
+        tries += 1
+    }
     if not answers(address) {
         print("closed once its function ended")
     }
