@@ -8,7 +8,7 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 ## Next releases
 
-Kavach 1.0.2 is out (2026-12-20), and 1.0.3 is being tested. What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
+Kavach 1.0.3 is out (2026-12-20). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
 ### 1.0.x: speed still to gain
 
