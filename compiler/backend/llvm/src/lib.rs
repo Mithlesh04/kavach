@@ -28,6 +28,7 @@ mod inout;
 #[cfg(test)]
 mod ir_checks;
 mod json;
+mod leave;
 pub mod library;
 mod library_guard;
 mod lists;

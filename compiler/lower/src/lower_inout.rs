@@ -417,18 +417,17 @@ impl<'a> Lowerer<'a> {
                 .c
                 .expr_types
                 .get(&arg.value.type_key())
-                .is_none_or(|t| self.holds_drop(t, 0))
+                .is_none_or(|t| self.may_hold_drop(t))
             {
                 continue;
             }
             let Some(&def) = self.c.resolution.uses.get(&id.span.start) else {
                 continue;
             };
+            let uses = &self.c.resolution.uses;
             let elsewhere = args.iter().any(|other| {
-                !std::ptr::eq(other, arg)
-                    && (self.c.resolution.uses.iter()).any(|(at, d)| {
-                        *d == def && *at >= other.value.span.start && *at < other.value.span.end
-                    })
+                let mut text = other.value.span.start..other.value.span.end;
+                !std::ptr::eq(other, arg) && text.any(|at| uses.get(&at) == Some(&def))
             });
             if let (false, Some(v)) = (elsewhere, values.get_mut(pos + offset))
                 && let K::Local(l) = v.kind
@@ -436,26 +435,6 @@ impl<'a> Lowerer<'a> {
             {
                 v.kind = K::Move(l);
             }
-        }
-    }
-
-    /// Whether a value of type `t` is or holds a `Drop` value.
-    fn holds_drop(&self, t: &kavach_checker::Ty, depth: u32) -> bool {
-        use kavach_checker::Ty;
-        if depth > 8 {
-            return true;
-        }
-        match t {
-            Ty::Adt(def, args) => {
-                self.c.drop_types.contains(def)
-                    || args.iter().any(|a| self.holds_drop(a, depth + 1))
-                    || (self.c.field_types.iter())
-                        .any(|((d, _), f)| d == def && self.holds_drop(f, depth + 1))
-            }
-            Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.holds_drop(x, depth + 1),
-            Ty::Map(k, v) => self.holds_drop(k, depth + 1) || self.holds_drop(v, depth + 1),
-            Ty::Tuple(xs) | Ty::Builtin(_, xs) => xs.iter().any(|x| self.holds_drop(x, depth + 1)),
-            _ => false,
         }
     }
 }

@@ -12,7 +12,7 @@
 use crate::func::FnEmit;
 use crate::module::llvm_type;
 use kavach_kir::walk::keeps_base;
-use kavach_kir::{Expr, ExprKind, Local, Shape, Type};
+use kavach_kir::{Expr, ExprKind, Shape, Type};
 use kavach_runtime_native::heap::RC;
 
 /// The alias tags of header words and item words (`module.rs`).
@@ -326,20 +326,6 @@ impl FnEmit<'_> {
         match shape(t) {
             Some(Shape::Map(k, v)) => matches!(shape(*k), Some(Shape::Str)) && !v.is_ref(),
             _ => false,
-        }
-    }
-
-    /// Releases every heap local (the function is returning), the last
-    /// made first, as a cancelled one returns from the middle of its blocks
-    /// (spec 6.1).
-    pub(crate) fn release_locals(&mut self) {
-        let refs: Vec<Local> = (0..self.f.locals.len() as Local)
-            .rev()
-            .filter(|l| self.f.locals[*l as usize].is_ref() && !self.borrowed[*l as usize])
-            .collect();
-        for l in refs {
-            let v = self.load_local(l).expect("a heap value");
-            self.release(&v);
         }
     }
 }

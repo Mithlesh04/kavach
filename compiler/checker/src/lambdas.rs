@@ -145,7 +145,7 @@ impl Checker<'_> {
         self.secret_flow.own.push(own.copied().collect());
         self.copies.push((body.span.start, "lambda"));
         self.own_thread.push(false);
-        self.lambdas.push(body.span);
+        self.note_lambda(params, body.span);
         let outer_loops = std::mem::take(&mut self.loops);
         // A body checked against the wanted result gives that type: a
         // `Node` body is a `Node?` lambda where one is wanted (spec 2.7).

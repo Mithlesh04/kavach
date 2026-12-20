@@ -165,7 +165,7 @@ impl Checker<'_> {
                     _ => r,
                 });
                 self.its.push(param.clone());
-                self.lambdas.push(body.span);
+                self.note_lambda(&[], body.span);
                 self.dot_lambda_secrets(e.span, true);
                 // As any lambda's (`lambdas.rs`): the type wanted.
                 let t = match ret {

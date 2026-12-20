@@ -95,6 +95,7 @@ pub(crate) struct Checker<'a> {
     pub(crate) implements: HashMap<DefId, HashSet<DefId>>,
     /// The record types that implement `Drop` (`drops.rs`).
     pub(crate) drop_types: HashSet<DefId>,
+    pub(crate) drop_notes: crate::drop_holders::Noted,
     /// The distinct types (spec 2.21, `distinct.rs`).
     pub(crate) distinct: HashSet<DefId>,
     pub(crate) display_types: HashSet<DefId>,
@@ -360,6 +361,7 @@ impl<'a> Checker<'a> {
             extended_methods: HashSet::new(),
             implements: HashMap::new(),
             drop_types: HashSet::new(),
+            drop_notes: Default::default(),
             distinct: HashSet::new(),
             display_types: HashSet::new(),
             operators: HashMap::new(),

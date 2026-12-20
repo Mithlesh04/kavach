@@ -127,7 +127,7 @@ impl<'a> Interp<'a> {
                 .c
                 .expr_types
                 .get(&a.value.type_key())
-                .is_none_or(|t| self.may_hold_drop(t, &mut Vec::new()))
+                .is_none_or(|t| self.may_hold_drop(t))
             {
                 continue;
             }
@@ -142,48 +142,15 @@ impl<'a> Interp<'a> {
         Ok(())
     }
 
-    /// Whether a value of type `t` may be or hold a `Drop` value: a record
-    /// or union through its fields, an interface or function value always.
-    fn may_hold_drop(
-        &self,
-        t: &kavach_checker::Ty,
-        seen: &mut Vec<kavach_resolver::DefId>,
-    ) -> bool {
-        use kavach_checker::Ty;
-        use kavach_resolver::DefKind;
-        match t {
-            Ty::Adt(d, args) => {
-                if self.c.drop_types.contains(d) || args.iter().any(|a| self.may_hold_drop(a, seen))
-                {
-                    return true;
-                }
-                if !matches!(self.c.resolution.defs[*d].kind, DefKind::Type) {
-                    return true;
-                }
-                if seen.contains(d) {
-                    return false;
-                }
-                seen.push(*d);
-                let defs = &self.c.resolution.defs;
-                let part = |o: &kavach_resolver::DefId| {
-                    *o == *d || matches!(defs[*o].kind, DefKind::Variant { of } if of == *d)
-                };
-                let fields: Vec<&Ty> = (self.c.field_types.iter())
-                    .filter(|((o, _), _)| part(o))
-                    .map(|(_, t)| t)
-                    .collect();
-                fields.into_iter().any(|f| self.may_hold_drop(f, seen))
-            }
-            Ty::List(x) | Ty::Optional(x) | Ty::Set(x) | Ty::Range(x) => {
-                self.may_hold_drop(x, seen)
-            }
-            Ty::Map(k, v) => self.may_hold_drop(k, seen) || self.may_hold_drop(v, seen),
-            Ty::Tuple(ts) => ts.iter().any(|x| self.may_hold_drop(x, seen)),
-            Ty::Anon(fs, _) => fs.iter().any(|(_, x)| self.may_hold_drop(x, seen)),
-            Ty::Builtin(_, args) => args.iter().any(|a| self.may_hold_drop(a, seen)),
-            Ty::Prim(_) | Ty::Unit | Ty::Never | Ty::Error => false,
-            _ => true,
-        }
+    /// Whether a value of type `t`, as the running call has it, may be or
+    /// hold a `Drop` value.
+    fn may_hold_drop(&self, t: &kavach_checker::Ty) -> bool {
+        let holders = &self.c.drop_holders;
+        let generics = self.frames.last().map(|f| &f.generics);
+        holders.may_hold(t, &|d| {
+            let given = generics.and_then(|g| g.get(&d));
+            given.is_none_or(|t| holders.may_hold(t, &|_| true))
+        })
     }
 
     /// After a call that returned: each `inout` parameter's last value

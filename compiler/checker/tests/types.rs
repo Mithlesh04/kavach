@@ -11,7 +11,7 @@ use kavach_checker::{Options, check};
 fn errors(src: &str) -> Vec<String> {
     let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, src, Options::default());
     let line = |start: u32| src[..start as usize].matches('\n').count() + 1;
     let syntax = parsed.errors.iter().map(|e| (e.span.start, &e.message));
     let later = resolved
@@ -285,7 +285,7 @@ fn unsafe_is_allowed_when_the_package_opts_in() {
     let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
     assert_eq!(
-        check(&mut parsed.file, &resolved, Options::default())
+        check(&mut parsed.file, &resolved, src, Options::default())
             .errors
             .len(),
         1
@@ -294,6 +294,7 @@ fn unsafe_is_allowed_when_the_package_opts_in() {
         check(
             &mut parsed.file,
             &resolved,
+            src,
             Options {
                 allow_unsafe: true,
                 ..Options::default()

@@ -53,6 +53,7 @@ mod deprecated;
 mod destructure;
 mod dict_patterns;
 mod distinct;
+mod drop_holders;
 mod drops;
 mod embeds;
 mod endless;
@@ -205,6 +206,7 @@ pub use always_panics::{
 };
 pub use catalog::{changes_in_place, is_function, net_params, takes_out, timed_wait};
 pub use checked::Checked;
+pub use drop_holders::{DropHolders, mentions_self};
 pub use embeds::{EmbedKind, EmbedUse};
 pub use failures::catch_operands;
 pub use frozen::{FrozenCall, WRONG_KEY};
@@ -266,9 +268,9 @@ pub fn builtin_methods(t: &Ty, resolution: &Resolution) -> Vec<&'static str> {
         .collect()
 }
 
-/// Type-checks one parsed and resolved file, and marks each function
-/// found to be a hook because it calls one (spec 3.11).
-pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Checked {
+/// Type-checks one parsed and resolved file, whose text is `src`, and marks
+/// each function found to be a hook because it calls one (spec 3.11).
+pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Options) -> Checked {
     let mut checker = checker::Checker::new(resolution, options);
     checker.collect(file);
     checker.written_bounds_now();
@@ -392,6 +394,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     let numbers = checker.settle_numbers();
     checker.settle_iface_values();
     let drop_types = checker.drop_types.clone();
+    let drop_holders = checker.drop_holders(src, &field_types);
     let display_types = checker.display_types.clone();
     let drop_locals = (checker.locals.iter())
         .filter(|(_, t)| checker.holds_drop(&checker.defaulted(t)))
@@ -429,6 +432,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         local_types,
         fn_results,
         drop_types,
+        drop_holders,
         display_types,
         user_ops: std::mem::take(&mut checker.user_ops),
         user_negs: std::mem::take(&mut checker.user_negs),

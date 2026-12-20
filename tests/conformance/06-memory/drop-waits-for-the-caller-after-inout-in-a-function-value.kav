@@ -1,0 +1,34 @@
+// Rule: An `inout` parameter whose function value keeps a `Drop` value, given a new value: the old one drops when the call returns.
+// Spec: 6.1, 3.9, 3.3
+// expect output: renew: new value given
+// expect output: freed first
+// expect output: back in main: second
+// expect output: freed second
+
+type Note: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`freed {self.name}`)
+    }
+}
+
+type Button {
+    on_click: fn() -> String
+}
+
+fn button(n: Note) -> Button {
+    Button(on_click: () => n.name)
+}
+
+fn renew(inout b: Button) {
+    b = button(Note(name: "second"))
+    print("renew: new value given")
+}
+
+fn main() {
+    let b = button(Note(name: "first"))
+    renew(b)
+    const click = b.on_click
+    print(`back in main: {click()}`)
+}

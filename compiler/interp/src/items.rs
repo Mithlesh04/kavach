@@ -14,7 +14,7 @@ use kavach_ast::Span;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Debug, Default)]
 pub struct Items<'a> {
     /// The items, after the first `dropped`.
     items: Vec<Value<'a>>,
@@ -26,6 +26,24 @@ pub struct Items<'a> {
     pub limit: Option<usize>,
     /// A ring (`Ring<T>`): when full, a push drops the oldest item.
     pub ring: bool,
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many items this thread's lists have copied, for tests of what
+    /// changes in place.
+    pub(crate) static COPIED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+impl Clone for Items<'_> {
+    fn clone(&self) -> Self {
+        #[cfg(test)]
+        COPIED.set(COPIED.get() + self.len());
+        Items {
+            items: self.items.clone(),
+            ..*self
+        }
+    }
 }
 
 impl<'a> Items<'a> {

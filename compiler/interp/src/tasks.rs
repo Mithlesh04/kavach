@@ -310,7 +310,7 @@ impl<'a> Interp<'a> {
         };
         let before: Vec<(u32, u32)> = held.iter().map(|(at, _)| *at).collect();
         let used = self.uses_in(x, &before);
-        let uses_self = crate::eval::mentions_self(self.text(x.span));
+        let uses_self = kavach_checker::mentions_self(self.text(x.span));
         let top = self.frames.last().expect("a frame");
         let vars = (used.iter())
             .filter_map(|d| Some((*d, top.vars.get(d)?.clone())))

@@ -185,3 +185,58 @@ fn cranelift_and_llvm_builds_do_the_same() {
     };
     assert!(built >= least, "only {built} programs built");
 }
+
+/// A function of 60 lists, `return`s and calls that may panic keeps its
+/// heap locals in memory (`backend/llvm/src/leave.rs`): it still frees
+/// each once, wherever it returns, fails or panics, and drops the last
+/// made first. LLVM took minutes on such functions.
+#[test]
+fn a_function_of_many_values_frees_each_once() {
+    let mut steps = String::new();
+    for i in 0..60 {
+        steps += &format!(
+            "    let xs{i} = [n, {i}, n / (stop - {i})]
+    if xs{i}[n % 3] == stop * 1000 {{ return xs{i} }}
+    if n == 1000 + {i} {{ fail `no {{xs{i}.len()}}` }}
+    const g{i} = Guard(n: {i})
+    if n == {i} {{ return [g{i}.n, xs{i}.len()] }}
+"
+        );
+    }
+    let src = format!(
+        "type Guard: Drop {{
+    n: Int
+
+    fn drop(self) uses Console {{
+        if self.n % 20 < 2 {{ print(`freed {{self.n}}`) }}
+    }}
+}}
+
+fn big(n: Int, stop: Int) -> [Int] ! String uses Console {{
+{steps}    [n]
+}}
+
+fn main() {{
+    for n in [0, 40, 59, 500, 1000, 1043] {{
+        print(big(n, 900) catch e => [e.len()])
+    }}
+    const t = spawn big(400, 35)
+    print(t.wait() catch _ => [0])
+}}
+"
+    );
+    let dir = scratch().join(format!("kavach-many-values-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("many.kav");
+    fs::write(&path, src).unwrap();
+    let exe = |how: &str| dir.join(format!("{how}{}", std::env::consts::EXE_SUFFIX));
+    let llvm = build_and_run(&path, false, &exe("llvm"), &[]).unwrap();
+    let cranelift = build_and_run(&path, true, &exe("cranelift"), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let out = String::from_utf8_lossy(&llvm.stdout);
+    assert!(out.contains("[40, 3]\nfreed"), "{out}");
+    assert!(out.ends_with("freed 1\nfreed 0\n[0]\n"), "{out}");
+    assert_eq!(out, String::from_utf8_lossy(&cranelift.stdout));
+    assert_eq!(said(&llvm), said(&cranelift));
+    assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
+}

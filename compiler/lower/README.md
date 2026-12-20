@@ -49,6 +49,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_enums.rs` | Enums (spec 2.6): `Type.all()`, `Type.parse`, `Type.from`, `v.name()` and `v.value()` as plain code |
 | `src/lower_display.rs` | `Display` (spec 1.11): each type's `display` registered with the runtime at the program's start |
 | `src/lower_drops.rs` | Registers each `Drop` type's `drop` at the program's start (spec 6.1) |
+| `src/drop_holders.rs` | Whether a value may hold a `Drop` value, in the copy of a generic function being made |
 | `src/lower_match.rs` | `match` and patterns, including `ok`/`err` |
 | `src/lower_error_values.rs` | The error a `catch` or a `match` names, without its `context` where it is read as its own type (spec 5.7), and an error made a union's member by `try` and `fail` (5.2) |
 | `src/lower_errors.rs` | Calls that can fail, `try`, `catch`, `fail`, `context`, and an unhandled `MemoryError` as a panic (spec 5.10) |

@@ -11,6 +11,7 @@
 
 mod collect;
 mod distinct;
+mod drop_holders;
 mod grouped_sums;
 mod invariant_checks;
 mod library;

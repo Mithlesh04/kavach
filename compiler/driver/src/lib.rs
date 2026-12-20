@@ -100,6 +100,8 @@ pub struct Message {
 /// warnings from every stage.
 pub struct Compiled {
     pub src: String,
+    /// Where each line of `src` ends, for `line_of`.
+    line_ends: Vec<u32>,
     /// The entry file.
     pub path: String,
     pub files: Vec<SourceFile>,
@@ -154,6 +156,8 @@ pub struct Compiled {
     pub fn_results: HashMap<kavach_resolver::DefId, (Ty, Option<Ty>)>,
     /// The record types that implement `Drop` (spec 6.1).
     pub drop_types: std::collections::HashSet<kavach_resolver::DefId>,
+    /// The types whose values may be or hold a `Drop` value.
+    pub drop_holders: kavach_checker::DropHolders,
     /// The types that implement `Display`, shown by their `display` (1.11).
     pub display_types: std::collections::HashSet<kavach_resolver::DefId>,
     /// Each agent's `model`, by the agent's name (decision 0056).
@@ -308,7 +312,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     resolution.errors.extend(twice);
     project::unqualify(&mut parsed.file, &resolution);
     clock.lap("resolve");
-    let mut checked = kavach_checker::check(&mut parsed.file, &resolution, options.checker());
+    let mut checked = kavach_checker::check(&mut parsed.file, &resolution, src, options.checker());
     clock.lap("check");
     // A script's constants that use a capability are its statements (1.13).
     resolution
@@ -430,6 +434,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     let path = sources.first().map(|s| s.path.clone()).unwrap_or_default();
     let config = Config::for_file(std::path::Path::new(&path)).unwrap_or_default();
     Compiled {
+        line_ends: src.match_indices('\n').map(|(at, _)| at as u32).collect(),
         src,
         path,
         files,
@@ -456,6 +461,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         chain_steps: checked.chain_steps,
         field_types: checked.field_types,
         drop_types: checked.drop_types.clone(),
+        drop_holders: checked.drop_holders,
         display_types: checked.display_types.clone(),
         local_types: checked.local_types,
         fn_results: checked.fn_results,

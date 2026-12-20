@@ -140,6 +140,6 @@ impl Compiled {
 
     /// The 1-based line of a byte offset.
     pub fn line_of(&self, offset: u32) -> usize {
-        self.src[..offset as usize].matches('\n').count() + 1
+        self.line_ends.partition_point(|end| *end < offset) + 1
     }
 }

@@ -71,9 +71,11 @@ impl Checker<'_> {
                 self.lambda_failed = true;
                 if matches!(err, Ty::Builtin("Error", _)) {
                     let t = self.value(x, None);
+                    self.note_failed(&t);
                     self.fails_with(x, &t);
                 } else {
                     self.check_expect(x, &err);
+                    self.note_failed(&err);
                     let own = self.inf.resolve(&err);
                     if matches!(own, Ty::Union(_)) {
                         let at = (x.span.start, x.span.end);

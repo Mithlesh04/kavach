@@ -99,7 +99,8 @@ impl<'a> Lowerer<'a> {
             .filter_map(|d| self.local_of(*d))
             .collect();
         // `self` inside a lambda in a method is captured last.
-        let uses_self = self.self_local.is_some() && mentions_self(self.text(f.span));
+        let uses_self =
+            self.self_local.is_some() && kavach_checker::mentions_self(self.text(f.span));
         if let (true, Some(s)) = (uses_self, self.self_local) {
             outer.push(s);
         }
@@ -305,14 +306,4 @@ impl<'a> Lowerer<'a> {
             line,
         })
     }
-}
-
-/// Whether lambda text uses `self` (as a word, not inside a longer name).
-fn mentions_self(text: &str) -> bool {
-    text.match_indices("self").any(|(i, _)| {
-        let before = text[..i].chars().next_back();
-        let after = text[i + 4..].chars().next();
-        let word = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '_');
-        !word(before) && !word(after)
-    })
 }

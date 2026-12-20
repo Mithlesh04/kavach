@@ -16,7 +16,7 @@ pub(crate) struct FnEmit<'a> {
     pub(crate) f: &'a Function,
     /// The program's heap types, and whether this is `main`.
     pub(crate) shapes: &'a [Shape],
-    is_main: bool,
+    pub(crate) is_main: bool,
     /// The instructions after the entry block's stack slots.
     out: String,
     /// The stack slots, all in the entry block, as LLVM wants them.
@@ -71,6 +71,8 @@ pub(crate) struct FnEmit<'a> {
     pub(crate) pads: Vec<(String, Vec<String>)>,
     /// The next call carries out an op that never panics (`rt_op`).
     pub(crate) never_panics: bool,
+    /// Its heap locals are kept in memory, side by side (`leave.rs`).
+    pub(crate) in_memory: bool,
     /// Retains not written yet (`heap.rs`): a release of the same value
     /// before anything that could see or change a count cancels both.
     pub(crate) retains: Vec<String>,
@@ -92,6 +94,9 @@ impl<'a> FnEmit<'a> {
         is_main: bool,
         quiet: bool,
     ) -> Self {
+        // A board's runtime has no `kv_release`.
+        let plain = !is_main && !quiet && m.board.is_none();
+        let in_memory = plain && crate::leave::keeps_in_memory(f);
         FnEmit {
             m,
             f,
@@ -118,6 +123,7 @@ impl<'a> FnEmit<'a> {
             in_flight: Vec::new(),
             pads: Vec::new(),
             never_panics: false,
+            in_memory,
             retains: Vec::new(),
             line: f.line,
         }
@@ -137,16 +143,6 @@ impl<'a> FnEmit<'a> {
     /// The whole function, `define … { … }`, named `name`.
     pub(crate) fn emit(mut self, name: &str) -> String {
         let f = self.f;
-        for (l, t) in f.locals.iter().enumerate() {
-            if *t != Type::Unit {
-                let _ = writeln!(self.slots, "  %l{l} = alloca {}", llvm_type(*t));
-            }
-            // Heap locals start as null, so storing into them can release
-            // the old value.
-            if t.is_ref() && !f.params.contains(&(l as Local)) {
-                let _ = writeln!(self.slots, "  store i64 0, ptr %l{l}");
-            }
-        }
         let mut params = Vec::new();
         for p in &f.params {
             let t = f.locals[*p as usize];
@@ -159,6 +155,25 @@ impl<'a> FnEmit<'a> {
         self.ret(value);
         if self.open {
             self.ins("unreachable".into());
+        }
+        // After the body, which says which locals borrow.
+        let (mut slots, mut n) = (String::new(), 0);
+        for (l, t) in f.locals.iter().enumerate() {
+            if self.in_memory && self.holds(l as Local) {
+                let _ = writeln!(slots, "  %l{l} = getelementptr i64, ptr %held, i64 {n}");
+                n += 1;
+            } else if *t != Type::Unit {
+                let _ = writeln!(slots, "  %l{l} = alloca {}", llvm_type(*t));
+            }
+            // Heap locals start as null, so storing into them can release
+            // the old value.
+            if t.is_ref() && !f.params.contains(&(l as Local)) {
+                let _ = writeln!(slots, "  store i64 0, ptr %l{l}");
+            }
+        }
+        if self.in_memory {
+            let held = format!("  %held = alloca [{n} x i64]\n  %held_n = add i64 {n}, 0\n");
+            slots.insert_str(0, &held);
         }
         let personality = if self.invoked {
             self.unwind = false;
@@ -183,7 +198,7 @@ impl<'a> FnEmit<'a> {
             _ => String::new(),
         };
         format!(
-            "define internal {} @{name}({}) uwtable{mark}{personality} {{\nentry:\n{}{}}}\n\n",
+            "define internal {} @{name}({}) uwtable{mark}{personality} {{\nentry:\n{slots}{}{}}}\n\n",
             ret_type(f.ret, f.fails),
             params.join(", "),
             self.slots,
@@ -425,47 +440,6 @@ impl<'a> FnEmit<'a> {
         let outer = self.at_line(line);
         self.call_rt("kv_panic", "void", &args, true);
         self.at_line(outer);
-    }
-
-    /// Releases the heap locals, then returns `value` (or the zero of the
-    /// return type after a panic). `main` frees its locals only when leaks
-    /// are checked: the program ends right after it, and the system takes
-    /// back all memory (as in the Cranelift backend).
-    pub(crate) fn ret(&mut self, value: Option<String>) {
-        self.leave(value, None);
-    }
-
-    /// Returns `value` and, from a function that can fail, `error` (an
-    /// owned error, or 0 for none).
-    pub(crate) fn leave(&mut self, value: Option<String>, error: Option<String>) {
-        if self.is_main {
-            let (free, done) = (self.label(), self.label());
-            let flag = self.val("load i64, ptr @kv_free_at_exit".into());
-            let set = self.val(format!("icmp ne i64 {flag}, 0"));
-            self.cond_br(&set, &free, &done);
-            self.start(&free);
-            self.release_locals();
-            self.br(&done);
-            self.start(&done);
-        } else if !self.quiet {
-            // A quiet chunk (decision 0031) only borrows its captures:
-            // releasing them here would race with the other chunks.
-            self.release_locals();
-        }
-        let t = self.f.ret;
-        let error = error.unwrap_or_else(|| "0".into());
-        match (value.or_else(|| Self::zero(t)), self.f.fails) {
-            (_, true) if t == Type::Unit => self.ins(format!("ret i64 {error}")),
-            (Some(v), true) => {
-                let ty = ret_type(t, true);
-                let one = self.val(format!("insertvalue {ty} poison, {} {v}, 0", llvm_type(t)));
-                let both = self.val(format!("insertvalue {ty} {one}, i64 {error}, 1"));
-                self.ins(format!("ret {ty} {both}"));
-            }
-            (Some(v), false) if t != Type::Unit => self.ins(format!("ret {} {v}", llvm_type(t))),
-            _ => self.ins("ret void".into()),
-        }
-        self.dead();
     }
 
     /// Before a call at `line`: a panic there when the stack is nearly

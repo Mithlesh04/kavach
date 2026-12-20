@@ -106,13 +106,13 @@ impl FnEmit<'_> {
             ));
             ""
         };
-        let held: Vec<Local> = (0..self.f.locals.len() as Local)
-            .rev()
-            .filter(|l| self.f.locals[*l as usize].is_ref() && !self.borrowed[*l as usize])
-            .collect();
-        for l in held {
-            let v = self.load_local(l).expect("a heap value");
-            self.write(&format!("  call void @kv_release(i64 {v}){bundle}"));
+        if self.in_memory {
+            self.release_held(bundle);
+        } else {
+            for l in self.held() {
+                let v = self.load_local(l).expect("a heap value");
+                self.write(&format!("  call void @kv_release(i64 {v}){bundle}"));
+            }
         }
         if windows {
             self.write("  cleanupret from %kv_pad unwind to caller");

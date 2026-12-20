@@ -425,3 +425,64 @@ fn a_test_block_with_no_with_fakes_the_devices() {
     let now = i.audio_call("now_id", &[]);
     assert!(matches!(now, Ok(crate::value::Value::Int(0, _))));
 }
+
+/// A list in a value given as an `inout` argument changes in place,
+/// though the value has a callback and an interface value beside it and
+/// the program has a `Drop` type, which neither of them holds (spec 6.1).
+/// It used to be copied at each call.
+#[test]
+fn an_inout_list_beside_a_callback_is_not_copied() {
+    let src = "type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+    }
+}
+
+interface Shown {
+    fn text(self) -> String
+}
+
+type Note: Shown {
+    words: String
+
+    fn text(self) -> String {
+        self.words
+    }
+}
+
+type Page {
+    rows: [Int]
+    on_click: fn() -> Int
+    title: Shown
+}
+
+fn add(inout page: Page, n: Int) {
+    page.rows.push(n)
+}
+
+fn append<T>(inout xs: [T], x: T) {
+    xs.push(x)
+}
+
+fn main() {
+    const one = 1
+    let page = Page(rows: [], on_click: () => one, title: Note(words: \"a\"))
+    let names = [\"a\"]
+    for i in 0..100 {
+        add(page, i)
+        append(names, \"b\")
+    }
+    const guard = Guard(name: \"c\")
+    print(page.rows.len(), names.len(), guard.name)
+}
+";
+    let compiled = kavach_driver::compile(src, "page.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let mut i = crate::interp::Interp::new(&compiled);
+    crate::items::COPIED.set(0);
+    assert!(i.run_main().is_ok());
+    assert_eq!(i.out.as_str(), "100 101 c\n");
+    // Not once, where each call copied every row: 4,950 in all.
+    assert_eq!(crate::items::COPIED.get(), 0);
+}

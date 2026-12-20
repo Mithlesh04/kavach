@@ -11,7 +11,7 @@ use kavach_checker::{Options, check};
 fn warnings(src: &str) -> Vec<String> {
     let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, src, Options::default());
     assert!(checked.errors.is_empty(), "{:?}", checked.errors);
     let line = |start: u32| src[..start as usize].matches('\n').count() + 1;
     checked
@@ -69,7 +69,7 @@ fn float_equality_warns_with_the_operators_code() {
     let src = "fn main() {\nlet a = 0.1\nprint(a == 0.3)\nlet n = -3\nprint(n % 2 == 1)\n}";
     let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, src, Options::default());
     let codes: Vec<&str> = checked.warnings.iter().map(|w| w.code.as_str()).collect();
     assert_eq!(codes, ["operators", "operators"], "{:?}", checked.warnings);
 }
@@ -210,7 +210,7 @@ fn a_repeated_record_arm_is_named_as_a_record() {
     let src = "type P {\n  x: Int\n}\nfn f(p: P) -> Int {\n  match p {\n    P(x) => x\n    P(x) => x + 1\n  }\n}";
     let mut parsed = kavach_parser::parse(src);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, src, Options::default());
     let messages: Vec<&str> = checked
         .warnings
         .iter()
@@ -244,7 +244,7 @@ fn an_is_check_known_while_compiling_names_the_value() {
     for (src, want) in cases {
         let mut parsed = kavach_parser::parse(src);
         let resolved = kavach_resolver::resolve(&parsed.file);
-        let checked = check(&mut parsed.file, &resolved, Options::default());
+        let checked = check(&mut parsed.file, &resolved, src, Options::default());
         let messages: Vec<&str> = (checked.warnings.iter())
             .map(|w| w.message.as_str())
             .collect();

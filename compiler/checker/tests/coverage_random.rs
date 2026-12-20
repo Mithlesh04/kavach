@@ -273,7 +273,7 @@ fn check_matches(seed: u64, count: usize) -> (usize, usize) {
     let mut parsed = kavach_parser::parse(&src);
     assert!(parsed.errors.is_empty(), "{:?}\n{src}", parsed.errors);
     let resolved = kavach_resolver::resolve(&parsed.file);
-    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let checked = check(&mut parsed.file, &resolved, &src, Options::default());
     let line = |start: u32| src[..start as usize].matches('\n').count() + 1;
     let mut missed = std::collections::HashMap::new();
     for e in resolved.errors.iter().chain(&checked.errors) {

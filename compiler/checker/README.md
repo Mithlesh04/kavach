@@ -71,6 +71,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/constants.rs` | Whole-number constants worked out exactly (spec 2.1, decision 0041): one that doesn't fit `Int` is a `BigInt` when no type is written |
 | `src/where_bounds.rs` | `where T: Floating` on a method (spec 2.9): a bound the method adds to its type's parameter |
 | `src/drops.rs` | `Drop` (spec 6.1): which types implement it, which values hold one, and that making one needs what its `drop` uses |
+| `src/drop_holders.rs` | Which values may hold a `Drop` value, through fields, interfaces, functions and errors: an `inout` argument that can't is lent to its call |
 | `src/items.rs` | Declarations, function bodies, blocks, statements, unused values |
 | `src/exprs.rs` | Expressions: names, operators, lambdas |
 | `src/names.rs` | The type of a name used as a value: a local, a function, a type through which a variant is reached, a field inside an `invariant` |
