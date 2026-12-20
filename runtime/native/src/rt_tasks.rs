@@ -167,10 +167,9 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
     }
     match op {
         RtOp::TaskSpawn => spawn(a, b, code, line),
-        // First of all, in a program that reaches a `spawn cores`
-        // (`lower_drops.rs`): the scheduler gets a worker per core. Here,
-        // not in `sched`, so a program without it doesn't link the workers
-        // (decision 0024).
+        // First, where a `spawn cores` is reached (`lower_drops.rs`): a
+        // worker per core. Not in `sched`, so a program without it
+        // doesn't link the workers (decision 0024).
         RtOp::TaskParallel => {
             let workers = crate::rt_workers::count();
             if workers > 1 && SCHED.set(Scheduler::with_workers(workers)).is_ok() {

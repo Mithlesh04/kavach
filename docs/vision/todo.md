@@ -36,6 +36,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - A program with 70 generic calls in `main` takes about 50 s and 2.2 GB in `run --native`.
 - HTTP/2 programs take about 20 s in `run --native`: find out why.
 - A long chain of `context` errors, when dropped under `kavach run`; printing a huge value that isn't JSON has no limit (spec 5.6).
+- Tests that serve HTTP/3 (`tls.rs`, `http3_limits.rs`) take a free TCP port and need the same number for UDP, which Windows may have reserved (`netsh int ipv4 show excludedportrange udp`). `http.serve` then fails at once, the test doesn't look, and its client waits 30 s. Take another port then.
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
 ### 1.1: new features, each with its choice of form first
