@@ -53,6 +53,7 @@ What comes next is in the [roadmap](roadmap.md).
 |---|---|
 | 1.0.1 | Fixes only |
 | 1.0.2 | Fixes, and the finished work that missed 1.0: a project's own layout, the calls that led to a panic in native code, `catch` chains and your own `Channel` and `Shared` |
+| 1.0.3 | Fixes, most of them for speed |
 | 1.1 | New features, changes to experimental ones, and features that become stable |
 | A new edition | Changes that break old code. A package stays on its edition until you move it |
 

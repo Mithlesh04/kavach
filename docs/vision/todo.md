@@ -6,6 +6,58 @@ Since 2026-11-26 the work is one queue, grouped by goal: the foundations audit a
 
 The phases are explained in the [roadmap](roadmap.md), the platform areas in [platform.md](platform.md).
 
+## Next releases
+
+Kavach 1.0.2 is out (2026-12-20). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
+
+### 1.0.3: speed and small faults
+
+1. **Reading a `Shared` in a program with `spawn cores`** copies the whole value in native code, also when the only `spawn cores` is in code that never runs (`spawns_on_cores`, `compiler/lower/src/lower_drops.rs`).
+2. **An `inout` argument that may hold a function** is copied at each call under `kavach run` (`may_hold_drop`, `compiler/interp/src/inout.rs`).
+3. **A slow `kavach build`:** a small program that uses a library of 9,000 lines takes 183 s, and one of 190 lines over 100 s.
+
+### 1.0.x: faults still to look at
+
+Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
+
+- `kavach build`: says nothing when LLVM's tools are missing and Cranelift builds the program.
+- `kavach build`: a temporary `Drop` value in a call's arguments drops before the call, in every engine for `pay(lock("account").name, 500)`, though spec 6.1 says at the end of its statement.
+- `on cores` loops stay on one core when the range's end is an expression (`0..n * 2`), and no message says so (spec 4.9).
+- The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
+- `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
+- A false warning "this loop never ends" when the `while` test itself changes a variable.
+- A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
+- `Decimal(10.00)` prints `10`, where `const a: Decimal = 10.00` prints `10.00` (spec 2.1).
+- `pub fn maker() -> fn(Int) -> Int uses Clock {`: the message should say that the `uses` went to the returned function's type.
+- `cli.parse`'s usage says `main <command>` in a project, not the program's name.
+- `kavach fmt` lays out a variant's fields over lines, and a lambda's block in a `.map(` chain, at the wrong level.
+- `time.sleep_ms(15)` in a spawned task can end up to 1 ms early under `kavach run` (spec 14.4).
+- A failed `assert` shows no file or line; `fmt` at a workspace's root formats no member.
+- A program with 70 generic calls in `main` takes about 50 s and 2.2 GB in `run --native`.
+- HTTP/2 programs take about 20 s in `run --native`: find out why.
+- A long chain of `context` errors, when dropped under `kavach run`; printing a huge value that isn't JSON has no limit (spec 5.6).
+- The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
+
+### 1.1: new features, each with its choice of form first
+
+- A way to wait for an agent's unfinished events, so that a program with `resume` doesn't end before an approved call is made (spec 8.3, 8.5).
+- A short form for a test's fake of one capability method (8.2, 11.8).
+- A warning for a `limit` or an `approve` of a permission that no `can` line gives.
+- One number for a request in the audit log and for the person who approves it (8.6).
+- `cli.parse`: a `Bool` field with no default is `false` when its flag isn't given; a `Bool?` field is a flag (14.6).
+- A fetched package that names another package of the same repository with `path` (10.12).
+- `op=` on a dict entry of a program's own type, `Duration`, `Tensor` or a vector (1.8).
+- `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7).
+- The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
+
+### 2.0.0: larger language changes
+
+- HTML-shaped tags, experimental at first. First a decision record and the spec.
+- A value that owns tasks, so that a package's `open()` can keep work running past its own return (9.2). Its form is a maintainer's choice.
+- Windows: the place of `FileHovered` and `FileDropped`, and what 14.22.3 says about moves outside the window and keys while an input method composes.
+- Pictures and media: a picture's size from its header, single AAC packets, `std.video` on Linux and macOS, a font's outlines, a hidden window on Wayland, `present` on X11 without a GPU.
+- A wrong name that differs only in capitals or `_` offers the right one: `onClick` gives `on_click`.
+
 ## Now: one queue, in this order
 
 The order, approved by a maintainer on 2026-11-26 and changed on 2026-12-04 (speed moved after step 9): the foundations audit and reliability first, then the foundation rewrites the audit chooses, then the feature groups. The steps keep their numbers as names, so links and decision records that cite them stay right: the order is 1, 3, 4, 5, 6, 7, 8, 9, 10 (step 10, before Phase 2, added by a maintainer 2026-12-06), then version 1.0. Step 2, speed, and what is left of Phase 2 moved to [version 2.0](#for-version-20-phase-2-speed-then-phases-3-and-4) (a maintainer, 2026-12-16). Release 0.3 ships after step 1, without waiting for speed (a maintainer, 2026-12-04; see [Releases and installing](#parallel-track-releases-and-installing); then, 2026-12-06: no release for now, keep working; a maintainer says when). The *to measure* cells of the benchmark tables are filled early, as measuring only: at low load, one timing run at a time, after the other project's sessions on this machine confirm there is room.
@@ -84,7 +136,7 @@ Chosen by a maintainer (2026-12-06) from "Noted for later" and the items that wa
 
 ## Parallel track: releases and installing
 
-Kavach stays below 1.0 for now: 1.0 is where reliability and backward support are promised (a maintainer, 2026-11-25). It comes after the queue ([roadmap](roadmap.md#v10-stability-promise)). Release 0.3 follows a green round of queue step 1 (a maintainer, 2026-12-04: it no longer waits for speed, step 2).
+The next releases are at [the top of this list](#next-releases). A maintainer says yes to each release.
 
 1. **Kavach installed the way each system installs software** (Mithlesh, 2026-11-10): ready-built Kavach (the compiler, the runtime library `kavach build` links, the language server and the other tools) for Windows, Linux and macOS, each installed its own way: on Windows an installer and `winget`; on Linux an install script, `.deb` and `.rpm` packages and a plain archive; on macOS Homebrew and a `.pkg`. Built by CI for x86-64 and ARM, with checksums and signatures. Settled in [decision 0080](../decisions/0080-installing-kavach.md) (2026-11-10): an install holds `kavach`, the runtime library and LLVM's `opt` and `llc`; the linker is checked and named, not bundled; archives and install scripts come first, the package managers after. Publishing a release is outward-facing: a maintainer gives the go each time. Done 2026-11-10: `kavach` finds the runtime library and `opt`/`llc` in an install's `lib/` and `llvm/` folders; `scripts/package-kavach.sh` and `.ps1` make the archive (Windows zip 141 MB, Linux tar.gz 145 MB: on Linux the tools need LLVM's shared library too) with a `.sha256`; `scripts/install-kavach.sh` and `.ps1` install it, from a release or a local file; a missing linker is named with what to install. Checked on Windows and Linux: an archive unpacked on a machine path with no Rust builds a program with LLVM. Done 2026-11-12 (a maintainer's go): release `v0.1.0`, Windows x86-64 only, built from `5ce34d3`; `install-kavach.ps1` installs it. Done 2026-11-26: version 0.2.0; the Linux x86-64 archive built in a throwaway Ubuntu 22.04 container (glibc 2.34 or newer) and checked on fresh Ubuntu 22.04 and 24.04 with no Rust: install, `kavach run`, `kavach build` through LLVM. Starting without ALSA is queue step 1, item 8. Done 2026-11-26 (a maintainer's go): release `v0.2.0`, Windows and Linux x86-64, built from `369e1dbb8`; zips now have `/` paths and checksums without a byte order mark. Left: macOS (written, not tested: no Mac here), ARM64 archives, the CI job that builds the archives (waits for `.github/` to come back, left out for now, a maintainer's call), then `winget`, Homebrew, `.deb`, `.rpm`, a Windows installer, a macOS `.pkg`, and signing.
 2. **A speed comparison anyone can run** (Mithlesh, 2026-11-11): a small download per system (Windows, Linux, macOS) holding the benchmark programs already built, in Kavach and in C++ (`g++ -O2`, as the benchmark READMEs measure), and one runner program. Unpacked and started, it runs each pair in turns and prints a table: each benchmark, Kavach's time, C++'s time, how many times faster, and the machine it ran on. Nothing else to install: no Rust, no C++ compiler, no Kavach. The source of every program it runs comes with it (Mithlesh, 2026-11-11), the Kavach and the C++ side by side in a `source/` folder, with a link to where each lives in the repository, so anyone can read what was timed and build it themselves. Built by the same packaging as item 2 (decision 0080), with the C++ programs linked statically so they run on a fresh machine; the runner and the programs check that their results match before any time counts. Published with the release archives, so it waits for a maintainer's go like them. Done 2026-11-11: the runner `compare` ([tools/speedkit](../../tools/speedkit/README.md)) and `scripts/package-speed-kit.sh` and `.ps1`; 29 benchmarks from 8 suites (those that run alone: no GPU, network or arguments), each pair's results checked to match. Kits built and run on Windows (12.6 MB; C++ by MSVC) and Linux (23.4 MB; `g++ -static`) with nothing on the path but the system's own folders. Left: macOS (written, not tested), ARM64, and publishing with the first release.
@@ -212,11 +264,10 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 ## Noted for later
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
-- **The calls that led to a panic, in native code** (2026-12-16, [decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)): the interpreter prints them; native code would need about 8 bytes for each call.
-- **`insert`, `remove` and `remove_many` on a board** (2026-12-16, spec 2.2 and 10.19): not built there yet.
 - **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.
 - **A fast hasher for maps keyed by ids** in the compiler (2026-12-10, from making the tensor tests faster).
-- **A panicking task frees what it held, in Cranelift** (2026-12-01, was step 1 item 21; [decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): LLVM frees what a panicking task held, Cranelift still leaks it. A maintainer chose (2026-12-10) to keep 0160 as it is until Cranelift has exception edges on Windows.
+- **`remove_many` with a range, and lists of text, on a board** (spec 2.2 and 10.19): not built there yet.
+- **A panicking task frees what it held, on macOS** ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): built for Windows and Linux with both backends.
 - **A released hello world over 300 KB** (2026-12-16, [decision 0024](../decisions/0024-pay-only-for-what-you-use.md), [0294](../decisions/0294-runtime-features-crate.md)): 534 KB on Linux, from 653; `tools/cli/tests/size.rs` and the package scripts hold it there. What each next cut costs is in the [optimizer review](../architecture/optimizer-review.md). Left: the size on Windows, where `ring` and Tracy's client should be gone too.
 - **Two warnings in `cargo build -p kavach-plugin-host`** (2026-12-16): `kavach-interp` gives them only when built with the plugin host's few features.
 - **Methods that change `self`** (a maintainer, 2026-12-16: an item of its own; spec 2.5): `self.items.push(x)` in a method is refused today. Write a decision record with the choices (`inout self` or another form) first.
