@@ -8,8 +8,10 @@ import versions from "@/data/versions.json";
 const current = process.env.NEXT_PUBLIC_DOCS_VERSION || versions.latest;
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-type Version = (typeof versions.versions)[number] & { releases?: string[] };
+type Version = (typeof versions.versions)[number] & { releases?: string[]; retired?: boolean };
 const all: Version[] = versions.versions;
+/** The versions whose docs are still served. */
+const served = all.filter((v) => !v.retired);
 
 /** The newest release a version's docs describe: v1.0.3 for v1.0. */
 const nameOf = (id: string) => all.find((v) => v.id === id)?.releases?.[0] ?? id;
@@ -87,7 +89,7 @@ export function VersionPicker() {
           aria-label="Documentation versions"
           className="absolute left-0 top-[46px] z-40 w-80 rounded-[10px] border border-line bg-panel p-2 shadow-[0_10px_28px_rgba(0,0,0,0.14)] max-sm:fixed max-sm:inset-x-3 max-sm:top-[64px] max-sm:w-auto"
         >
-          {all.map((v) => (
+          {served.map((v) => (
             <div key={v.id}>
               <button
                 role="option"
@@ -113,12 +115,14 @@ export function VersionPicker() {
               )}
             </div>
           ))}
-          <div className="mx-1 mb-0.5 mt-1.5 border-t border-line-2 px-[7px] pt-2">
-            <p className="m-0 text-[11.5px] leading-normal text-soft">
-              Each version&apos;s pages and file links show the code of that version. A page that a version
-              doesn&apos;t have opens that version&apos;s home.
-            </p>
-          </div>
+          {served.length > 1 && (
+            <div className="mx-1 mb-0.5 mt-1.5 border-t border-line-2 px-[7px] pt-2">
+              <p className="m-0 text-[11.5px] leading-normal text-soft">
+                Each version&apos;s pages and file links show the code of that version. A page that a version
+                doesn&apos;t have opens that version&apos;s home.
+              </p>
+            </div>
+          )}
         </div>
       )}
     </div>
