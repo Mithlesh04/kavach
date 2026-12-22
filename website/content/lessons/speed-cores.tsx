@@ -63,15 +63,16 @@ export const coresDoc: LessonDoc = {
         rows={[
           ["How it is built", "`kavach build`, through LLVM", "`kavach run`, and a build through Cranelift"],
           ["How long it is", "65,536 rounds or more", "Anything shorter, such as a small example"],
-          ["Where its range ends", "At a number or a name: `0..n`", "At something to work out: `0..n * 2`, `0..xs.len()`. Put it in a name first: `const n = xs.len()`"],
-          ["What a round does", "Adds to a total, in simple steps: `total += i * i % 7`", "Fills a list (many such loops), chooses with `if`, calls a function that has a loop, or may leave early"],
+          ["What a round does", "Adds to a total, in simple steps: `total += i * i % 7`, or fills the slots of a list the same function made", "Chooses with `if`, calls a function that has a loop, or may leave early"],
         ]}
         wrapFirst
       />
       <P>
-        Later versions may spread more loops, with no change to your code. Set <C>KAVACH_PAR_LOG=1</C> when the
-        program starts, and it names some of the loops that stayed on one core. To know for sure, time the program once with{" "}
-        <C>KAVACH_CORES=1</C> and once without.
+        Where the range ends doesn&apos;t matter: its ends are worked out once, before the loop, so <C>0..n</C>,{" "}
+        <C>0..n * 2</C> and <C>0..xs.len()</C> spread alike. Later versions may spread more loops, with no change to your
+        code. Build with <C>KAVACH_PAR_LOG=1</C>, and it names each loop it spread, and each long loop it left on one
+        core: <C>[par] main: the loop on line 12 runs on one core</C>. To know how much faster it is, time the program
+        once with <C>KAVACH_CORES=1</C> and once without.
       </P>
       <P>
         For rounds that each do a lot of work in a function of yours, use{" "}

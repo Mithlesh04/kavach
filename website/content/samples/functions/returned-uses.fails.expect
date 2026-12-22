@@ -1,0 +1,1 @@
+error: `adder` is `pub`, so it must say what it uses: add `uses Clock`. The `uses` after `-> fn(Int) -> Int` went to that type, the function `adder` returns, not to `adder`: brackets put it on `adder`, as in `-> (fn(Int) -> Int) uses Clock` (spec 3.4, 8.1)

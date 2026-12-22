@@ -86,7 +86,11 @@ export const freedDoc: LessonDoc = {
         <SrcRef file="tests/conformance/06-memory/drop-programs-return-from-catch.kav" label="return from catch, tested" />
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>A value made without a name drops at the end of its statement.</li>
+        <li>A value made without a name drops at the end of its statement, after every call in it. In <C>pay(lock(&quot;savings&quot;).name, 500)</C>, the lock is let go of after <C>pay</C> has returned:</li>
+      </ul>
+      <Ex name="memory/drop-argument" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An error made from such a value holds it as long as the error lives, as any value does.</li>
         <li>Giving a variable a new value drops the old one there.</li>
         <li>Copies are one value: <C>drop</C> runs once, when the last holder&apos;s block ends.</li>
         <li>A function&apos;s parameters drop when its call ends, after the values of its block, the last parameter first. What only a lambda or a task still holds also drops the last made first.</li>

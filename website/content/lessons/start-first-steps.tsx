@@ -238,7 +238,7 @@ export const installDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The first line installs Apple&apos;s command-line tools: the C compiler and linker <C>kavach build</C> needs. The second installs CMake through <a href="https://brew.sh">Homebrew</a>, which builds the gamepad library, as on every system. The third installs Rust.</li>
         <li>The program lands at <C>target/release/kavach</C>, as on the other systems.</li>
-        <li>Without <C>llvm-tools</C>, Kavach still builds programs, through Cranelift, but they run slower.</li>
+        <li>Without <C>llvm-tools</C>, Kavach still builds programs, through Cranelift, but they run slower. <C>kavach build</C> then says so in a note: <C>note: LLVM&apos;s tools aren&apos;t installed (`rustup component add llvm-tools`), so Cranelift builds this, less optimized</C>.</li>
         <li>Windows (<C>std.window</C>) and drawing on the GPU aren&apos;t available on macOS yet.</li>
       </ul>
       <Note>

@@ -150,7 +150,7 @@ export const bytesDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="stdlib/bytes/bytes.kav" line={47} symbol="fn read_svarint" label="read_svarint, in std.bytes" />
-        <SrcRef file="compiler/kir/src/rt_op/ops/collections.ops" line={249} symbol="Bytes.push_varint" label="push_varint, push_svarint" />
+        <SrcRef file="compiler/kir/src/rt_op/ops/collections.ops" line={268} symbol="Bytes.push_varint" label="push_varint, push_svarint" />
         <SrcRef file="runtime/core/src/numbers.rs" line={78} symbol="pub fn push_varint" label="the encoding" />
         <SrcRef file="tests/conformance/02-types/bytes-read-signed-varints.kav" label="read_svarint, tested" />
         <SrcRef file="tests/conformance/02-types/bytes-push-varints.kav" label="push_varint, tested" />

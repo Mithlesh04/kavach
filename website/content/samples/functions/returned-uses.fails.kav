@@ -1,0 +1,10 @@
+use std.time
+
+pub fn adder() -> fn(Int) -> Int uses Clock {
+    time.sleep_ms(1)
+    n => n + 1
+}
+
+fn main() {
+    print(adder()(1))
+}

@@ -49,6 +49,10 @@ export const testBlocksDoc: LessonDoc = {
         <C>&lt;secret&gt;</C>:
       </P>
       <Ex name="testing/assert-sides.test" />
+      <P>
+        Under it is the line that failed, <C>at assert-sides.kav:7</C>, then each call of your program that led there,
+        innermost first, as for a panic.
+      </P>
       <SrcRef file="tests/conformance/11-testing/a-failing-assert-shows-both-sides.kav" label="both sides, tested" />
       <Ex name="testing/sub-random.test" />
       <H2>Comparing floats</H2>

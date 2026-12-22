@@ -244,7 +244,7 @@ export const resultsDoc: LessonDoc = {
       <P>A method such as <C>filter</C> changes nothing: it gives a new list. So leaving its result unused is always a mistake:</P>
       <Ex name="functions/unused-copy.fails" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/03-functions.md" line={214} symbol="The exceptions are methods called for the change they make" label="spec 3.7 · the exceptions" />
+        <SrcRef file="docs/spec/03-functions.md" line={215} symbol="The exceptions are methods called for the change they make" label="spec 3.7 · the exceptions" />
         <SrcRef file="tests/conformance/03-functions/what-a-list-method-takes-out-may-be-left-unused.kav" label="tested" />
       </div>
     </>
@@ -324,6 +324,14 @@ export const fnValuesDoc: LessonDoc = {
         <li>A function that can&apos;t fail fits any function type, with <C>!</C> or without.</li>
         <li>With <C>uses</C>, a function value may use only what its type lists; without it, the type sets no limit. See <Link href="/docs/agents/capabilities/pure-functions/">Pure Functions</Link>.</li>
       </ul>
+      <P>
+        In a return type, the <C>!</C> and <C>uses</C> after a function type belong to that type, as it is read first.
+        So <C>-&gt; fn(Int) -&gt; Int uses Clock</C> returns a function that may use <C>Clock</C>, and says nothing about
+        the function that returns it. The message says so:
+      </P>
+      <Ex name="functions/returned-uses.fails" />
+      <P>Brackets put them on the function itself:</P>
+      <Ex name="functions/returned-uses" />
       <P>A function that can fail doesn&apos;t fit a type without <C>!</C>, since its error would be lost:</P>
       <Ex name="functions/fn-errors.fails" />
       <P>

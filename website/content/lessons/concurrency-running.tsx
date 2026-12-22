@@ -179,7 +179,7 @@ export const howTasksRunDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_tasks.rs" line={269} symbol="fn spawn" />
         <SrcRef file="runtime/native/src/rt_workers.rs" line={22} symbol="fn count" label="a worker per core" />
-        <SrcRef file="compiler/lower/src/lower_drops.rs" line={133} symbol="fn start_workers" label="workers made ready at the top" />
+        <SrcRef file="compiler/lower/src/lower_drops.rs" line={146} symbol="fn start_workers" label="workers made ready at the top" />
       </div>
       <H2>Waiting for the network</H2>
       <P>

@@ -1,6 +1,7 @@
 ✓ test "a big refund needs finance"
 ✗ test "an answer too many"
     panic: the test used 1 of its 2 scripted approvals
+      at approvals.kav:29
 1 passed, 1 failed
 seed 7
 ✓ FakePayments.refund  200 cases

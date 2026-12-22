@@ -1,0 +1,21 @@
+type Lock: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`unlocked {self.name}`)
+    }
+}
+
+fn lock(name: String) -> Lock {
+    print(`locked {name}`)
+    Lock(name: name)
+}
+
+fn pay(account: String, cents: Int) {
+    print(`paid {cents} cents from {account}`)
+}
+
+fn main() {
+    pay(lock("savings").name, 500)
+    print("done")
+}

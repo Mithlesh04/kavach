@@ -7,6 +7,7 @@
       "tag": "main",
       "label": "v1.0 · latest",
       "releases": [
+        { "tag": "v1.0.4", "date": "2026-12-22", "what": "Faster builds and Shared values on many cores, and a drop runs when the spec says" },
         { "tag": "v1.0.3", "date": "2026-12-20", "what": "Mostly speed: programs that use a large library build much faster" },
         { "tag": "v1.0.2", "date": "2026-12-19", "what": "Work one agent hands to another is done once, secrets stay in, and a project can have its own layout" },
         { "tag": "v1.0.1", "date": "2026-12-17", "what": "One set of limits for an agent, however often a program starts it" },
