@@ -83,6 +83,11 @@ fn habits_from_other_languages_get_clear_errors() {
             main("const recent = Ring<Int, max: 2>([1, 2])\nprint(recent.includes(2))"),
             "3: `Ring<Int>` has no method `includes`: Kavach's is `contains(x)`",
         ),
+        // A dict's key check (14.2).
+        (
+            main("const ages = {\"anna\": 31}\nprint(ages.has_key(\"anna\"))"),
+            "3: `{String: Int}` has no method `has_key`: Kavach's is `contains_key(key)`",
+        ),
         // NumPy's and PyTorch's function names (14.33).
         (
             "use std.tensor\n\nfn main() {\n    const a = tensor.of([1, 2])\n    print(tensor.concat([a, a]))\n}\n".into(),

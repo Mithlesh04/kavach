@@ -23,6 +23,7 @@ use std.json
 const doc = try json.parse(body)
 const name = doc["user"]["name"].text() ?? "guest"
 const first_tag = doc["tags"][0].text()            // String?
+const noted = doc["order"].contains_key("note")    // true also for "note": null
 for item in doc["items"].list() ?? [] {
     print(item["price"].float() ?? 0.0)
 }
@@ -39,6 +40,7 @@ for item in doc["items"].list() ?? [] {
 | `list()` | `[Json]?`: the items of an `Array` |
 | `object()` | `{String: Json}?`: the fields of an `Object` |
 | `is_null()` | `Bool`: whether it is `Null` |
+| `contains_key(key)` | `Bool`: whether an `Object` has the field `key`, also when its value is `Null`; `false` on any other value. `j["key"]` is `Null` both when the field is missing and when it is `null`; `contains_key` tells them apart, as a dict's does (2.2) |
 | `len()` | `Int`: the items of an `Array` or fields of an `Object`, otherwise 0 |
 
 ### Building
@@ -475,26 +477,4 @@ print(json.decode<User>(`\{"userId": 7, "user_id": 7}`) catch e => e)
 - `json.schema` lists the first as the property, with all of them in `"x-names"`, a note for a program that reads the schema; `ask<T>` sends a model the first alone.
 - Types made from a record (2.24) keep all of a field's names, and are the same type only when those are the same, in the same order.
 
-### Deep and large values
-
-No JSON, read or written, crashes a program (3.8, 5.6).
-
-- **Reading** text past a limit gives a `JsonError`: `TooDeep` for nesting, `TooLarge` for size. So does text cut off in the middle, however deep. A problem deeper than 2,000 bytes of path shows the start of its path, then `…`.
-- **JSON text inside JSON text** is only text to the outer document. Each level is read by a call of its own, with that call's limits.
-- **Writing** has no nesting limit of its own: `json.stringify` and `json.of` take any value the stack has room for, which is hundreds of thousands of levels. A value nested deeper is a panic, `stack overflow`, as it is to print, compare, hash or copy one. Letting go of a value works at any depth.
-- **JSON text has at most 1 GB**, as other text made in one go (5.6). A longer one is a panic, `out of memory: JSON text of more than 1 GB`, before the text takes more memory, also for a small value that uses one part many times over. `json.of` has the same limit, on the text its `Json` would have. Write such a value in parts, one at a time, to a file or a response, and read it back with `json.items`.
-
-Work on a value that may be too deep or too large goes in a task: `wait` gives the panic as an error (9.1), and the program goes on.
-
-```kavach
-fn text_of(doc: Json) -> String {
-    json.stringify(doc)
-}
-
-const text = (spawn text_of(doc)).wait() catch e => {
-    print(e)    // panicked: out of memory: JSON text of more than 1 GB: …
-    "null"
-}
-```
-
-When the machine itself has no memory left, the whole program ends, task or not (5.6). A program that reads data from outside keeps far from that with `max_bytes` and `json.items`.
+How deep and large JSON may be, read or written: [2.25](25-limits.md#deep-and-large-json-values).

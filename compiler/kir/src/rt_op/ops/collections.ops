@@ -370,5 +370,6 @@ _,
     T?.unwrap() -> T
     T?.is_none() -> Bool
     T?.is_some() -> Bool
+    T?.any(fn(T) -> Bool) -> Bool
     Shared<T>.update(fn(T) -> T) -> T
     Shared<T>.update_with(fn(T) -> (T, U)) -> U

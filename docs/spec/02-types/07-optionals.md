@@ -78,6 +78,17 @@ for p in prices {
 ```
 
   Each means what the statement means where it stands: in a lambda or a spawned block, `return` leaves that lambda or block (3.3, 9.1), and `break` and `continue` need a loop around them in the same function, and may name it (4.6). What `return` gives must be what the function returns, as anywhere; a mistake there is reported at that value. A `catch` handler may leave in the same ways (5.3).
+- `x.any(test)` is `true` when `x` holds a value and `test` gives `true` for it, and `false` when `x` is `none`, as a list's `any` is `true` when an item passes (2.2). It gives a `Bool`, so a check needs no `if let`. `test` runs only when there is a value; a `test` that can fail makes the call fail, as for a list (5.2). On a `[T]?`, `any` is the optional's, given the whole list; `xs?.any(x => …)` tests the list's items:
+
+```kavach
+const prices = {"soda": 2, "muffin": 0}
+print(prices.get("soda").any(p => p > 0))      // true
+print(prices.get("muffin").any(p => p > 0))    // false: there, but not above 0
+print(prices.get("tea").any(p => p > 0))       // false: no tea
+const owner: String? = "Anna"
+print(owner.any(o => o.starts_with("A")))      // true
+```
+
 - `.unwrap()` returns the value or panics. Outside `test` blocks and `example` clauses it gets a warning, as the panic says nothing of why: handle `none` with `if let`, `match` or `?? default`, or say why it can't happen with `?? panic("…")`. On a value the compiler knows is `none`, it is a compile error (1.8).
 
 ```kavach

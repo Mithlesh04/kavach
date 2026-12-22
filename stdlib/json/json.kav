@@ -166,6 +166,15 @@ extend Json {
         }
     }
 
+    /// Whether an `Object` has the field `key`, also when its value is
+    /// `Null`; `false` on any other value.
+    pub fn contains_key(self, key: String) -> Bool {
+        match self {
+            Json.Object(fields) => fields.contains_key(key),
+            _ => false,
+        }
+    }
+
     /// `j["key"]`: the field, or `Null` when there is none.
     pub fn get(self, key: String) -> Json {
         match self {

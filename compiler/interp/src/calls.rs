@@ -324,6 +324,21 @@ impl<'a> Interp<'a> {
             let args = args.into_iter().map(|(_, v)| v).collect();
             return self.stream_method(receiver, &name.name, args, span);
         }
+        // An optional's `any` (spec 2.7): a value it holds is the value
+        // itself, so the type tells it from a list's `any`.
+        if name.name == "any"
+            && let Some(kavach_checker::Ty::Optional(_)) = self.c.expr_types.get(&base.type_key())
+        {
+            let Some((_, test)) = args.into_iter().next() else {
+                return Err(self.panic("`any` takes a test", span));
+            };
+            return match receiver {
+                Value::None => Ok(Value::Bool(false)),
+                v => Ok(Value::Bool(
+                    self.call_value(test, vec![v], span)? == Value::Bool(true),
+                )),
+            };
+        }
         if let Value::Agent(agent) = &receiver {
             return self.agent_event(agent.clone(), &name.name, args, span);
         }

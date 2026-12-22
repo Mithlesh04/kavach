@@ -1,7 +1,7 @@
 // Item: dict.contains_key
 // Category: misuse
 // About: A dict asks for a key with contains_key: contains is not one of a dict's methods.
-// Spec: 2.2, 13.6
+// Spec: 2.2, 13.6, 14.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
@@ -12,5 +12,5 @@
 
 fn main() {
     const stock = {"tea": 4}
-    print(stock.contains("tea"))     // error: no-method
+    print(stock.contains("tea"))     // error: not-kavach
 }

@@ -42,6 +42,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [every-on-a-set-names-all.kav](every-on-a-set-names-all.kav) | `every` on a set is a compile error that names `all(test)`. | compile error |
 | 14.2 | [each-names-for-each.kav](each-names-for-each.kav) | `each` on a list is a compile error that names `for_each(f)`. | compile error |
 | 14.2 | [includes-names-contains.kav](includes-names-contains.kav) | `includes` is a compile error that names `contains(x)`. | compile error |
+| 14.2 | [a-dicts-contains-names-contains-key.kav](a-dicts-contains-names-contains-key.kav) | `contains`, `has` and `has_key` on a dict are compile errors that name Kavach's `contains_key(key)`. | compile error |
 | 14.2, 1.5 | [camel-case-method-names-name-snake-case.kav](camel-case-method-names-name-snake-case.kav) | A camelCase method name is a compile error that names Kavach's `snake_case` method. | compile error |
 | 14.2 | [lists-and-sets-walk-with-for-each-and-find-index.kav](lists-and-sets-walk-with-for-each-and-find-index.kav) | `for_each`, `find_index` and `find_last_index` on lists of any values, and `for_each` on sets. | runs |
 | 14.2 | [set-changes-need-a-var.kav](set-changes-need-a-var.kav) | Changing a set with `add` or `remove` needs a `let`. | compile error |

@@ -1,0 +1,10 @@
+// Rule: `contains_key` is whether a dict has the key, also when its value is `none`, where `get` gives `none` for both.
+// Spec: 2.2
+// expect output: true true false
+// expect output: none none
+
+fn main() {
+    const ages = {"anna": 31, "liam": none}
+    print(`{ages.contains_key("anna")} {ages.contains_key("liam")} {ages.contains_key("maria")}`)
+    print(`{ages.get("liam")} {ages.get("maria")}`)
+}

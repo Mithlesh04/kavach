@@ -116,3 +116,4 @@ Conformance tests for spec section [2.12 Json](../../../docs/spec/02-types/12-js
 | 2.12 | [two-fields-with-one-json-name-are-an-error.kav](two-fields-with-one-json-name-are-an-error.kav) | Two fields of one record or variant with the same JSON name are a compile error. | compile error |
 | 2.12, 2.24 | [types-made-from-a-record-keep-its-json-names.kav](types-made-from-a-record-keep-its-json-names.kav) | `without`, `only` and `partial` keep a record's JSON names, in the type, its values and its literals. | runs |
 | 2.1, 2.12 | [json-reads-a-uint64-of-any-size.kav](json-reads-a-uint64-of-any-size.kav) | A `UInt64` is read from JSON up to its largest value, 18,446,744,073,709,551,615. | runs |
+| 2.12 | [json-contains-key-tells-a-missing-field-from-null.kav](json-contains-key-tells-a-missing-field-from-null.kav) | A `Json`'s `contains_key(key)` is whether an object has the field, also when its value is `null`, and `false` on any other value. | runs |

@@ -213,6 +213,56 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
+    /// `x.any(test)` on optional `opt` of `item`s (spec 2.7): `test` of
+    /// the value it holds, or `false` for `none`. A `test` that can fail
+    /// is a list's `any` over a list of the one value or none, whose loop
+    /// lets its error out (spec 5.2).
+    pub(crate) fn optional_any(
+        &mut self,
+        opt: ir::Expr,
+        item: Type,
+        f: &'a ast::Expr,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let line = self.line(span);
+        let at = |kind, ty| ir::Expr { kind, ty, line };
+        let held = self.new_local(opt.ty);
+        let present = at(K::IsSome(Box::new(self.local_expr(held, line))), Type::Bool);
+        let value = at(K::Unwrap(Box::new(self.local_expr(held, line))), item);
+        let fn_ty = self.ty_of(f)?;
+        let answer = if self.fn_error(fn_ty).is_some() {
+            let list_ty = self.list_type(item);
+            let one = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(at(K::List(vec![value]), list_ty))),
+            };
+            let none = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(at(K::List(Vec::new()), list_ty))),
+            };
+            let items = at(K::If(Box::new(present), one, none), list_ty);
+            self.list_loop("any", items, f, Type::Bool, span)?
+        } else {
+            let test = self.inline_lambda(f, vec![value], line)?;
+            let passed = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(self.coerce(test, Type::Bool)?)),
+            };
+            let missing = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(at(K::Bool(false), Type::Bool))),
+            };
+            at(K::If(Box::new(present), passed, missing), Type::Bool)
+        };
+        Ok(at(
+            K::Block(Block {
+                stmts: vec![Stmt::Let(held, opt)],
+                value: Some(Box::new(answer)),
+            }),
+            Type::Bool,
+        ))
+    }
+
     /// For a loop that gives lambda `f`, which can fail, `given`, as
     /// `failing_rounds` gives, but with `f` inlined: each `try` and `fail`
     /// of its own keeps the error as the loop's and leaves the loop. The

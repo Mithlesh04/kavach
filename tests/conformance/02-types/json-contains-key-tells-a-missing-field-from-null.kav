@@ -1,0 +1,18 @@
+// Rule: A `Json`'s `contains_key(key)` is whether an object has the field, also when its value is `null`, and `false` on any other value.
+// Spec: 2.12
+// expect output: true true false
+// expect output: false false
+// expect output: true true false
+
+use std.json
+
+fn main() {
+    const doc = json.parse(`\{"name": "Anna", "note": null}`) catch _ => Json.Null
+    print(`{doc.contains_key("name")} {doc.contains_key("note")} {doc.contains_key("age")}`)
+    const list = json.parse("[1, 2]") catch _ => Json.Null
+    const text: Json = "name"
+    print(`{list.contains_key("name")} {text.contains_key("name")}`)
+    // A value the program built reads the same way.
+    const built: Json = {"name": "Liam", "note": none}
+    print(`{built.contains_key("name")} {built.contains_key("note")} {built["note"].contains_key("x")}`)
+}

@@ -123,6 +123,13 @@ Dicts and sets keep **insertion order**: iterating visits items in the order the
 - `keys()` and `values()` give lists, in that order: `ages.keys()` is a `[String]`.
 - `is_full()` on a list, dict or set with no limit is `false`.
 - `ages.remove(name)` with a key that isn't there, or a set's `remove` of a value it doesn't hold, changes nothing: no error, no panic.
+- `ages.contains_key(name)` is whether the key is there, also when its value is `none`. `ages.get(name)` is `none` both when the key is missing and when its value is `none`; `contains_key` tells them apart, and looks up the one key, as `get` does:
+
+```kavach
+const ages = {"anna": 31, "liam": none}  // {String: Int?}
+print(ages.contains_key("liam"))         // true: there, with the value none
+print(ages.contains_key("maria"))        // false
+```
 
 Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contains`, `enumerate`, `push`, `insert`, `pop`, `remove`, `remove_many`, `swap`, and `filter`, `map`, `flat_map`, `any`, `all`, `sum` with a lambda (an empty list's `sum` is the zero of the lambda's result: `0`, or `0.0` for a `Float`). Methods of dicts: `len`, `is_empty`, `is_full`, `get`, `contains_key`, `keys`, `values`, `remove`. Sets have `any`, `all`, `count`, `sum`, `fold`, `find`, `for_each`, `map` and `filter` too, over their values in insertion order. More methods, and sets', are in [14.2](../14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types).
 

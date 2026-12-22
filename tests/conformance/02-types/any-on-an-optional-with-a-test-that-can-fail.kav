@@ -1,0 +1,27 @@
+// Rule: `x.any(test)` with a `test` that can fail fails with its error, as a list's `any` does, and never calls it on `none`.
+// Spec: 2.7, 5.2
+// expect output: true
+// expect output: false
+// expect output: error: Big(n: 9)
+
+type SizeError = Big(n: Int)
+
+fn small(n: Int) -> Bool ! SizeError {
+    if n > 5 {
+        fail SizeError.Big(n: n)
+    }
+    n > 0
+}
+
+fn check(x: Int?) -> String {
+    const passed = x.any(n => try small(n)) catch e => {
+        return `error: {e}`
+    }
+    `{passed}`
+}
+
+fn main() {
+    print(check(3))
+    print(check(none))
+    print(check(9))
+}

@@ -1,0 +1,26 @@
+// Rule: `x.any(test)` on an optional is `true` when `x` holds a value that passes `test`, and `false` when it fails it or `x` is `none`; `test` runs only on a value.
+// Spec: 2.7
+// expect output: true false false
+// expect output: true false
+// expect output: false true
+// expect output: false
+// expect output: tested Anna
+// expect output: false
+
+fn seen(name: String) -> Bool {
+    print(`tested {name}`)
+    name == "Liam"
+}
+
+fn main() {
+    const prices = {"soda": 2, "muffin": 0}
+    print(`{prices.get("soda").any(p => p > 0)} {prices.get("muffin").any(p => p > 0)} {prices.get("tea").any(p => p > 0)}`)
+    const owner: String? = "Anna"
+    const nobody: String? = none
+    print(`{owner.any(o => o.starts_with("A"))} {nobody.any(o => o.starts_with("A"))}`)
+    // On a list that may be missing, `any` is the optional's: it is given the whole list.
+    const xs: [Int]? = [1, 5]
+    print(`{xs.any(l => l.len() > 2)} {xs?.any(x => x > 4) ?? false}`)
+    print(nobody.any(seen))
+    print(owner.any(o => seen(o)))
+}

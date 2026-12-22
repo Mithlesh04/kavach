@@ -313,6 +313,13 @@ impl<'a> Lowerer<'a> {
         {
             return self.list_loop(&name.name, receiver, f, ty, span);
         }
+        if let (Some(Shape::Optional(item)), "any", [f]) = (
+            self.shapes.shape(receiver.ty).cloned(),
+            name.name.as_str(),
+            args,
+        ) {
+            return self.optional_any(receiver, item, &f.value, span);
+        }
         if let Some(Shape::Set(item)) = self.shapes.shape(receiver.ty).cloned()
             && crate::lower_set_loops::SET_LOOPS.contains(&name.name.as_str())
             && let Some(f) = self.loop_fn(&name.name, args)
