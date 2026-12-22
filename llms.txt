@@ -15,7 +15,7 @@
 
 ## Basics
 ```kavach
-const name = "Asha"                 // String
+const name = "Anna"                 // String
 let count = 0
 count += 1
 const price: Decimal = 499.00       // exact; literals take their type from context
@@ -219,6 +219,13 @@ function says what it may touch (files, network, AI, payments), and the
 compiler checks it, so AI agents written in it stay within their limits.
 Open source under the MIT and Apache 2.0 licenses.
 
+The newest version is 1.0.3. Every release:
+
+- Kavach 1.0.3 (2026-12-20): Mostly speed: programs that use a large library build much faster. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.3
+- Kavach 1.0.2 (2026-12-19): Work one agent hands to another is done once, secrets stay in, and a project can have its own layout. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.2
+- Kavach 1.0.1 (2026-12-17): One set of limits for an agent, however often a program starts it. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.1
+- Kavach 1.0.0 (2026-12-16): The first stable version. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.0
+
 The course teaches one idea per page, in 18 parts. A page with several
 forms has sub-pages under it. Source references are pinned to the docs
 version's git tag; benchmarks carry one command to reproduce them.
@@ -244,7 +251,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [What You Can Build](https://kavachlang.com/docs/start/what-you-can-build/): Project ideas from your first afternoon to expert work, each with the pages that teach what it needs.
 - [What a Program Is](https://kavachlang.com/docs/start/what-a-program-is/): A program is a list of steps for the computer, written in a language both you and the computer can read.
 - [The Terminal](https://kavachlang.com/docs/start/the-terminal/): The terminal is a window where you type commands. You need four of them to run Kavach programs.
-- [Install](https://kavachlang.com/docs/start/install/): Download a ready-made Kavach from its latest release, or build it from source in a few minutes.
+- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.0.3 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
 - [Your First Program](https://kavachlang.com/docs/start/your-first-program/): Write a file, run it, and turn it into a program anyone can start.
 - [Reading Errors](https://kavachlang.com/docs/start/reading-errors/): Error messages are help: each one says what is wrong, where, and usually what to write instead.
 
