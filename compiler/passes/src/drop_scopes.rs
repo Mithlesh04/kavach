@@ -22,6 +22,11 @@ mod temps;
 
 pub use temps::hold as hold_temps;
 
+/// Whether `f` has locals that keep temporaries (`temps.rs`).
+pub fn has_temps(f: &Function) -> bool {
+    kavach_kir::walk::any_in_block(&f.body, &mut |e| temps::holder(e).is_some())
+}
+
 /// The types whose values are, or hold, a value of one of the `records`
 /// (the record types that implement `Drop`).
 ///

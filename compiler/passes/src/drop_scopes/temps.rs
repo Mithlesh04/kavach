@@ -53,19 +53,27 @@ pub fn hold(
 }
 
 /// The local that keeps a temporary, when `e` is the block `hold` makes
-/// for it: `{ let t = value; t }`.
+/// for it: `{ let t = value; { t } }`. The inner block tells it from the
+/// `{ let h = value; h }` of a defaulted argument (`lower_calls.rs`),
+/// which a backend reads through (the WGSL one's `peel`).
 pub(super) fn holder(e: &Expr) -> Option<Local> {
     let ExprKind::Block(b) = &e.kind else {
         return None;
     };
-    match (b.stmts.as_slice(), b.value.as_deref()) {
+    let ([Stmt::Let(t, _)], Some(read)) = (b.stmts.as_slice(), b.value.as_deref()) else {
+        return None;
+    };
+    let ExprKind::Block(inner) = &read.kind else {
+        return None;
+    };
+    match (inner.stmts.as_slice(), inner.value.as_deref()) {
         (
-            [Stmt::Let(t, _)],
+            [],
             Some(Expr {
-                kind: ExprKind::Local(read),
+                kind: ExprKind::Local(l),
                 ..
             }),
-        ) if t == read => Some(*t),
+        ) if l == t => Some(*t),
         _ => None,
     }
 }
@@ -171,10 +179,18 @@ impl Hold<'_> {
         // What it is made of first: it is made first.
         self.expr(&mut value);
         let read = std::mem::replace(&mut x.kind, ExprKind::Int(0));
+        let read = Expr {
+            kind: read,
+            ty,
+            line,
+        };
         x.kind = ExprKind::Block(Block {
             stmts: vec![Stmt::Let(t, value)],
             value: Some(Box::new(Expr {
-                kind: read,
+                kind: ExprKind::Block(Block {
+                    stmts: Vec::new(),
+                    value: Some(Box::new(read)),
+                }),
                 ty,
                 line,
             })),

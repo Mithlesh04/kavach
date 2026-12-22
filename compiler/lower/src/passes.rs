@@ -137,11 +137,11 @@ pub(crate) fn finish(
     let closes = |i: &u32| matches!(l.shapes.list[*i as usize], Shape::Socket | Shape::Reader(_));
     kept.extend((0..l.shapes.list.len() as u32).filter(closes));
     let holders = kavach_passes::drop_scopes::holders(&l.shapes.list, &kept);
-    // A program with `Drop` types has locals that keep temporaries too
+    // A function may have locals that keep temporaries too
     // (`lower_drops.rs`), whatever their types.
-    if !holders.is_empty() || !c.drop_types.is_empty() {
-        let runs = !l.drop_records.is_empty();
-        for f in &mut functions {
+    let runs = !l.drop_records.is_empty();
+    for f in &mut functions {
+        if !holders.is_empty() || kavach_passes::drop_scopes::has_temps(f) {
             kavach_passes::drop_scopes::scope_drops(f, &holders, runs);
         }
     }
