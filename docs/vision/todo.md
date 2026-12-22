@@ -14,22 +14,16 @@ Kavach 1.0.3 is out (2026-12-20). What a version may hold is in [version-1.md](v
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
-- `kavach build`: says nothing when LLVM's tools are missing and Cranelift builds the program.
-- `on cores` loops stay on one core when the range's end is an expression (`0..n * 2`), and no message says so (spec 4.9).
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
-- A false warning "this loop never ends" when the `while` test itself changes a variable.
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
-- `Decimal(10.00)` prints `10`, where `const a: Decimal = 10.00` prints `10.00` (spec 2.1).
-- `pub fn maker() -> fn(Int) -> Int uses Clock {`: the message should say that the `uses` went to the returned function's type.
+- **For a maintainer:** `Decimal(10.00)` prints `10`, where `const a: Decimal = 10.00` prints `10.00`: is a number written in `Decimal(…)` a `Decimal` literal that keeps its places (recommended), or a float made a `Decimal` through its shortest text (today)? Spec 1.7 and 2.1 don't settle it.
 - `cli.parse`'s usage says `main <command>` in a project, not the program's name.
 - `kavach fmt` lays out a variant's fields over lines, and a lambda's block in a `.map(` chain, at the wrong level.
 - `time.sleep_ms(15)` in a spawned task can end up to 1 ms early under `kavach run` (spec 14.4).
-- A failed `assert` shows no file or line; `fmt` at a workspace's root formats no member.
 - A program with 70 generic calls in `main` takes about 50 s and 2.2 GB in `run --native`.
 - HTTP/2 programs take about 20 s in `run --native`: find out why.
 - A long chain of `context` errors, when dropped under `kavach run`; printing a huge value that isn't JSON has no limit (spec 5.6).
-- Tests that serve HTTP/3 (`tls.rs`, `http3_limits.rs`) take a free TCP port and need the same number for UDP, which Windows may have reserved (`netsh int ipv4 show excludedportrange udp`). `http.serve` then fails at once, the test doesn't look, and its client waits 30 s. Take another port then.
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
 ### 1.1: new features, each with its choice of form first
