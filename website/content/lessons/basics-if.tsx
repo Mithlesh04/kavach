@@ -277,7 +277,7 @@ export const patternsDoc: LessonDoc = {
         <C>Shape.Rect(width, _)</C> is fine:
       </P>
       <Ex name="match/field-mix.fails" />
-      <SrcRef file="docs/spec/04-control-flow.md" line={169} label="spec 4.3 · one way per pattern" />
+      <SrcRef file="docs/spec/04-control-flow.md" line={168} label="spec 4.3 · one way per pattern" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the
