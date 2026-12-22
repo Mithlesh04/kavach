@@ -308,6 +308,11 @@ export const limitDoc: LessonDoc = {
         a fourth, made after they returned, runs:
       </P>
       <Ex name="agents/limit-held" />
+      <P>
+        <C>Seats.simulate</C> sleeps, and neither <C>Tools</C> nor <C>Lab</C> names <C>Clock</C>. An implementation&apos;s{" "}
+        <C>uses</C> is its own, not the agent&apos;s: the agent&apos;s <C>can</C> lists the capability it calls,{" "}
+        <C>Tools.simulate</C> (<Link href="/docs/agents/your-own-capabilities/implementing-one/">implementing one</Link>).
+      </P>
       <P>It counts what is happening now, so it takes no window:</P>
       <Ex name="agents/limit-held-window.fails" />
       <P>

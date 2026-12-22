@@ -43,10 +43,13 @@ type Suite = { title: string; environment: string; measured: string | null; benc
 const suites = benchmarks.suites as Record<string, Suite>;
 
 export default function BenchmarksPage() {
-  const { wins, total, left, waiting } = winsAgainstCpp();
+  const { wins, total, left, waiting, noCpp } = winsAgainstCpp();
   const missing = Object.keys(suites).filter((s) => !order.some(([o]) => o === s));
   if (missing.length) throw new Error(`benchmarks page: suites not in its order: ${missing.join(", ")}`);
   const count = Object.values(suites).reduce((n, s) => n + Object.keys(s.benchmarks).length, 0);
+  const gpu = Object.keys(suites.gpu?.benchmarks ?? {}).length;
+  // The sentences below account for every benchmark, so the numbers must add up.
+  if (total + waiting + left + gpu + noCpp !== count) throw new Error("benchmarks page: the counts don't add up to every benchmark");
 
   return (
     <div className="px-10 pb-12 pt-[30px] max-md:px-5 max-sm:px-4 max-sm:pt-5" data-pagefind-meta="title:Benchmarks">
@@ -59,7 +62,8 @@ export default function BenchmarksPage() {
         {waiting + left} more are not counted. In {waiting}, a side is still to measure: most used to compare Kavach on all
         cores with C++ on one, so they are being run again with both sides on one core, and both on all cores. In {left},
         the two sides don&apos;t do the same work. Their charts say so and name no winner. The GPU races aren&apos;t
-        counted either, as a GPU against a processor isn&apos;t the same cores.
+        counted either ({gpu}), as a GPU against a processor isn&apos;t the same cores, nor are the {noCpp} that have no C++
+        version, such as the JSON races against Python.
       </p>
       <p className="m-0 mb-6 max-w-[64ch] text-[15px] leading-relaxed text-muted">
         A Linux server has run almost every race against C++ since then, though not the GPU&apos;s, with both sides on one core or

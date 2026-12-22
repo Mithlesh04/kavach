@@ -35,6 +35,11 @@ export const turnsDoc: LessonDoc = {
   body: (
     <>
       <CodeBlock code={turns.code} file="turns.kav" output={turns.output} />
+      <P>
+        <C>report</C> waits with <C>time.sleep_ms</C>, which needs <C>Clock</C>, and writes no <C>uses</C>. It
+        doesn&apos;t need to: a function that isn&apos;t <C>pub</C> gets its capabilities worked out by the compiler (
+        <Link href="/docs/agents/capabilities/uses/">uses</Link>).
+      </P>
       <P>Step through it, with what the machine does between the turns:</P>
       <Explainer id="turns" />
       <div className="flex flex-wrap gap-2.5">

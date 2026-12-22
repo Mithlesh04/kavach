@@ -101,7 +101,7 @@ export const homeDoc: LessonDoc = {
       <H2>What kind of language is Kavach?</H2>
       <KindOfLanguage />
       <H2>A whole program</H2>
-      <P>This file is a complete Kavach program. Save it as <C>hello.kav</C> and run <C>kavach run hello.kav</C>:</P>
+      <P>This file is a complete Kavach program. Save it as <C>script.kav</C> and run <C>kavach run script.kav</C>:</P>
       <Ex name="start/script" />
       <H2>How this tutorial works</H2>
       <P>

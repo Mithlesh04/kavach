@@ -103,7 +103,7 @@ export const printDoc: LessonDoc = {
 };
 
 export const valuesPrintDoc: LessonDoc = {
-  lead: "print shows a value the way you would write it in code, so the output is never ambiguous.",
+  lead: "print shows a value the way you would write it in code: a Float keeps its point, and text in a list keeps its quotes.",
   simple: <>Printed values never leave you guessing: a number with a fraction always shows its point, as in <C>7.0</C>, and text inside a list keeps its quotes. What you see is what you would type in code.</>,
   minutes: 3,
   body: (
@@ -119,6 +119,11 @@ export const valuesPrintDoc: LessonDoc = {
         is escaped: a quote, a backslash, a tab, a line break, and invisible characters such as a zero-width space:
       </P>
       <Ex name="output/as-written" />
+      <P>
+        Text shows as it is, so two texts can look alike. <C>&quot;é&quot;</C> written as one character and{" "}
+        <C>`e\u{"{301}"}`</C>, an <C>e</C> followed by an accent of its own, both print <C>é</C>, but they aren&apos;t
+        equal. Compare them with <C>==</C>, or count them with <C>.chars().len()</C>.
+      </P>
       <SrcRef file="tests/conformance/01-basics/text-in-collections-shows-as-written.kav" label="as written, tested" />
       <H2>Every kind of value</H2>
       <P>A few more kinds, each printed by the sample below:</P>
