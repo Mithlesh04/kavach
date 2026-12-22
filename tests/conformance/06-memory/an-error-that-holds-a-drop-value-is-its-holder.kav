@@ -1,0 +1,50 @@
+// Rule: An error made from a `Drop` value holds it: the value drops when the error's last holder ends, as with any holder.
+// Spec: 6.1, 5.3
+// expect output: caught Note(name: "only")
+// expect output: released only
+// expect output: after catch
+// expect output: renewing
+// expect output: released first
+// expect output: back in main: Note(name: "second")
+// expect output: released second
+
+type Note: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+type Log {
+    last: Error
+}
+
+fn bad(name: String) -> Int ! Error {
+    fail Note(name: name)
+}
+
+fn log(name: String) -> Log {
+    let l = Log(last: Error("none"))
+    const _n = bad(name) catch e => {
+        l = Log(last: e)
+        0
+    }
+    l
+}
+
+fn renew(inout l: Log) {
+    l = log("second")
+    print("renewing")
+}
+
+fn main() {
+    const _n = bad("only") catch e => {
+        print(`caught {e}`)
+        0
+    }
+    print("after catch")
+    let l = log("first")
+    renew(l)
+    print(`back in main: {l.last}`)
+}

@@ -16,7 +16,7 @@
 use crate::interp::Interp;
 use crate::type_args::TypeArgs;
 use crate::value::{Eval, Field, Flow, Life, Value};
-use kavach_ast::Span;
+use kavach_ast::{Block, Expr, Span};
 use kavach_resolver::DefId;
 use kavach_runtime_core::tasks::TaskId;
 use std::cell::{Cell, RefCell};
@@ -53,6 +53,9 @@ impl<'a> Waiting<'a> {
 
     /// How many wait for this thread's task.
     fn len(&self) -> usize {
+        if self.count.get() == 0 {
+            return 0;
+        }
         let by_task = self.by_task.borrow();
         by_task.get(&HERE.get()).map_or(0, Vec::len)
     }
@@ -135,6 +138,37 @@ impl<'a> Interp<'a> {
             _ => self.run_drops(span)?,
         }
         result
+    }
+
+    /// A call starts. What waits now ended in its caller's statement, and
+    /// waits for that statement's end (spec 6.1), so the call's own
+    /// statements run only what ends in it. Gives the floor to put back
+    /// when the call ends.
+    pub(crate) fn hold_waiting(&mut self) -> usize {
+        std::mem::replace(&mut self.drop_floor, self.drops.len())
+    }
+
+    /// `if cond { then } else { otherwise }`. What its statement made
+    /// before it waits for the statement's end, as in a call; what the
+    /// condition made drops as the block starts.
+    #[inline(never)]
+    pub(crate) fn if_expr(
+        &mut self,
+        cond: &'a Expr,
+        then: &'a Block,
+        otherwise: Option<&'a Expr>,
+    ) -> Eval<'a> {
+        let floor = self.hold_waiting();
+        let made = match self.eval(cond) {
+            Ok(Value::Bool(true)) => self.block(then),
+            Ok(_) => match otherwise {
+                Some(o) => self.eval(o),
+                None => Ok(Value::Unit),
+            },
+            Err(stop) => Err(stop),
+        };
+        self.drop_floor = floor;
+        made
     }
 
     /// This stopped task runs its `drop`s now, or goes on ending.

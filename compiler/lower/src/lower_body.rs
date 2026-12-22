@@ -188,7 +188,11 @@ impl<'a> Lowerer<'a> {
                 (StmtKind::Expr(e), true) if !leaves(e) => {
                     out.value = Some(Box::new(self.expr(e)?))
                 }
-                _ => self.stmt(s, &mut out.stmts)?,
+                _ => {
+                    let from = out.stmts.len();
+                    self.stmt(s, &mut out.stmts)?;
+                    self.hold_temps(&mut out.stmts, from);
+                }
             }
         }
         Ok(())

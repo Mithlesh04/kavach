@@ -115,9 +115,15 @@ impl<'a> Lowerer<'a> {
             let changes = later.pop().unwrap_or(false);
             done.push(match p {
                 PrintPart::Value(v) if changes || !plain(&v.kind) => {
-                    let local = self.new_local(v.ty);
+                    let (local, ty) = (self.new_local(v.ty), v.ty);
                     out.push(Stmt::Let(local, v));
-                    PrintPart::Value(self.local_expr(local, line))
+                    // Handed over: a `Drop` value printed drops with the
+                    // statement, not with its block (spec 6.1).
+                    PrintPart::Value(ir::Expr {
+                        kind: K::Move(local),
+                        ty,
+                        line,
+                    })
                 }
                 p => p,
             });

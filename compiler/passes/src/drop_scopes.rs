@@ -18,21 +18,24 @@ use kavach_kir::walk::{Part, parts};
 use std::collections::HashSet;
 
 mod depths;
+mod temps;
+
+pub use temps::hold as hold_temps;
 
 /// The types whose values are, or hold, a value of one of the `records`
 /// (the record types that implement `Drop`).
 ///
 /// A function value's type doesn't say what it captured, nor an interface
-/// value's which type it holds: so when any closure holds a `Drop` value,
-/// every function value counts, and when the program has `Drop` types,
-/// every interface value does.
+/// value's which type it holds, nor an error's (`! Error`, 5.2): so when
+/// any closure holds a `Drop` value, every function value counts, and when
+/// the program has `Drop` types, every interface value and error does.
 pub fn holders(shapes: &[Shape], records: &[u32]) -> HashSet<Type> {
     let ids = 0..shapes.len() as u32;
     let mut roots: Vec<u32> = records.to_vec();
     if !records.is_empty() {
         roots.extend(
             ids.clone()
-                .filter(|i| matches!(shapes[*i as usize], Shape::Iface { .. })),
+                .filter(|i| matches!(shapes[*i as usize], Shape::Iface { .. } | Shape::Error)),
         );
     }
     let funcs: Vec<u32> = (ids.clone())
@@ -85,6 +88,12 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
     let params: Vec<Local> = (f.params.iter().copied())
         .filter(|p| holders.contains(&f.locals[*p as usize]))
         .collect();
+    // The locals that keep a statement's temporaries end like variables
+    // where it leaves, whatever their type.
+    let temps = temps::holders_in(&f.body);
+    let found = depths::of(&mut f.body, &|l| {
+        temps.contains(&l) || holders.contains(&f.locals[l as usize])
+    });
     let mut named = HashSet::new();
     kavach_kir::walk::any_in_block(&f.body, &mut |e| {
         if let ExprKind::Local(l) | ExprKind::Move(l) | ExprKind::Assign(l, _) = e.kind {
@@ -94,8 +103,9 @@ pub fn scope_drops(f: &mut Function, holders: &HashSet<Type>, runs: bool) {
     });
     let mut pass = Pass {
         holders,
-        found: depths::of(&mut f.body, &|l| holders.contains(&f.locals[l as usize])),
+        found,
         named,
+        temps,
         locals: std::mem::take(&mut f.locals),
         scopes: vec![params],
         loops: Vec::new(),
@@ -117,6 +127,8 @@ struct Pass<'h> {
     /// The locals an expression mentions. A `for` loop's list that none
     /// does is the temporary its head made.
     named: HashSet<Local>,
+    /// The locals that keep temporaries (`temps.rs`).
+    temps: HashSet<Local>,
     locals: Vec<Type>,
     /// The variables holding `Drop` values of each enclosing block,
     /// outermost first; the first is the function's parameters.
@@ -152,7 +164,7 @@ fn run() -> Stmt {
 
 impl Pass<'_> {
     fn holds(&self, l: Local) -> bool {
-        self.holders.contains(&self.locals[l as usize])
+        self.temps.contains(&l) || self.holders.contains(&self.locals[l as usize])
     }
 
     /// Variable `l` was given its value here. The compiler may wrap what
@@ -331,6 +343,9 @@ impl Pass<'_> {
                 self.expr(&mut call);
                 out.push(Stmt::LetResult { value, error, call });
                 self.held(value);
+                // An error may hold a `Drop` value (5.3): it ends as a
+                // variable does, unless something takes it first.
+                self.held(error);
             }
             Stmt::Break | Stmt::Continue => {
                 if let Some(&depth) = self.loops.last() {

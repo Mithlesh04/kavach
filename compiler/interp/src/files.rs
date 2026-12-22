@@ -198,13 +198,18 @@ impl<'a> Interp<'a> {
             ExprKind::Catch {
                 binding, handler, ..
             } => {
-                if let Some(def) = binding
+                let def = binding
                     .as_ref()
-                    .and_then(|b| self.decl.get(&b.span.start).copied())
-                {
+                    .and_then(|b| self.decl.get(&b.span.start).copied());
+                if let Some(def) = def {
                     self.frame().vars.insert(def, err);
                 }
-                match self.eval(handler) {
+                let handled = self.eval(handler);
+                // The name ends with its handler (spec 6.1).
+                if let Some(def) = def {
+                    self.frame().vars.remove(&def);
+                }
+                match handled {
                     Ok(_) | Err(Flow::Break(None) | Flow::Continue(None)) => Ok(()),
                     Err(other) => Err(other),
                 }

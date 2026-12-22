@@ -203,11 +203,13 @@ impl<'a> Interp<'a> {
                     }
                 }
                 self.frames.push(frame);
+                let floor = self.hold_waiting();
                 let result = self.in_generation(c.generation, |i| i.eval(c.body));
                 let result = self.join_spawned(result, span);
                 // A lambda's `try` and `fail` are its own (spec 3.3).
                 self.leaving = false;
                 self.end_frame();
+                self.drop_floor = floor;
                 match result {
                     Err(Flow::Return(v)) => Ok(v),
                     Err(Flow::Panic(..)) => {

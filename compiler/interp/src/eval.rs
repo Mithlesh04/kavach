@@ -50,14 +50,7 @@ impl<'a> Interp<'a> {
                 cond,
                 then,
                 otherwise,
-            } => match self.eval(cond) {
-                Ok(Value::Bool(true)) => self.block(then),
-                Ok(_) => match otherwise {
-                    Some(o) => self.eval(o),
-                    None => Ok(Value::Unit),
-                },
-                Err(stop) => Err(stop),
-            },
+            } => self.if_expr(cond, then, otherwise.as_deref()),
             ExprKind::Match { scrutinee, arms } => self.match_expr(scrutinee, arms, e.span),
             ExprKind::Block(b) | ExprKind::Unsafe(b) => self.block(b),
             ExprKind::Return(Some(x)) => match self.eval(x) {
@@ -347,13 +340,18 @@ impl<'a> Interp<'a> {
                     // function instead (spec 5.3).
                     Err(Flow::Fail(err)) if !self.leaving => {
                         self.caught(&err);
-                        if let Some(def) = binding
+                        let def = binding
                             .as_ref()
-                            .and_then(|b| self.decl.get(&b.span.start).copied())
-                        {
+                            .and_then(|b| self.decl.get(&b.span.start).copied());
+                        if let Some(def) = def {
                             self.frame().vars.insert(def, err);
                         }
-                        self.eval(handler)
+                        let handled = self.eval(handler);
+                        // The name ends with its handler (spec 6.1).
+                        if let Some(def) = def {
+                            self.frame().vars.remove(&def);
+                        }
+                        handled
                     }
                     other => other,
                 }

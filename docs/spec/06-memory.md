@@ -156,7 +156,7 @@ type TempFile: Drop {
 
 `drop` may need capabilities, like any function. They count as needed wherever a value of the type is **created**, so `TempFile(path: p)` requires `Fs`. Code that only receives a `TempFile` needs nothing extra.
 
-**When `drop` runs.** A value of a type that implements `Drop`, or that holds one (a record, tuple or list with such a value inside), lives until the end of the block that holds it, even after its last use. So a guard works as written:
+**When `drop` runs.** A value of a type that implements `Drop`, or that holds one (a record, tuple or list with such a value inside, or an error made from one, 5.3), lives until the end of the block that holds it, even after its last use. So a guard works as written:
 
 ```kavach
 type Guard: Drop {
@@ -177,7 +177,7 @@ fn work() uses Console {
 - `return`, `break`, `continue` and `fail` end the blocks they leave: those blocks' values drop right then, in the same order.
 - A function's parameters drop when its call ends, after the values of its block, the last parameter first. What only a lambda or a task still holds drops the last made first too, when the lambda is let go of or the task ends.
 - A generic type can implement `Drop` too (`type Box<T>: Drop`): every instance (`Box<Int>`, `Box<String>`) runs the same `drop`. So can a union (`type Lock: Drop = Held(name: String) | Free`), with `drop` in an `extend`: it runs for every variant.
-- A value made without a name (a temporary, as in `print(Door(name: "x").name)`) drops at the end of its statement. So does one given to `_` (`const _ = Guard(…)`), since `_` names nothing; a warning says so, as this is almost always meant to keep the value: name it `_guard` instead.
+- A value made without a name (a temporary, as in `print(Door(name: "x").name)`) drops at the end of its statement, after every call in it: in `pay(lock("account").name, 500)`, the lock is released when `pay` has returned. So does one given to `_` (`const _ = Guard(…)`), since `_` names nothing; a warning says so, as this is almost always meant to keep the value: name it `_guard` instead.
 - Giving a variable a new value drops the old one there, unless something else still holds it.
 - Copies are the same value (6.1): `drop` runs once, when the last holder's block ends. A value returned from a function is held by the caller. Changing a copy makes it a value of its own, which drops on its own.
 - A lambda that uses a `Drop` value holds a copy (3.3), and so does an interface value made from one (2.15): each lives, like any holder, to the end of the block that holds it.

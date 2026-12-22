@@ -72,22 +72,32 @@ impl Depths<'_> {
         shared.truncate(n.count());
     }
 
+    /// Local `l` is given a value here, by a `Let` when `plain`.
+    fn given(&mut self, l: Local, plain: bool) {
+        if !(self.holds)(l) {
+            return;
+        }
+        if self.common.contains_key(&l) {
+            self.mention(l);
+        } else {
+            self.common.insert(l, self.path.clone());
+            if plain {
+                self.lets.insert(l, self.path.len());
+            }
+        }
+    }
+
     /// Walks blocks as `Pass` does, so that depths match its `scopes`.
     fn block(&mut self, b: &mut Block) {
         self.next += 1;
         self.path.push(self.next);
         for s in &mut b.stmts {
-            let plain = matches!(s, Stmt::Let(..));
             match s {
-                Stmt::LetResult { value, .. } | Stmt::Let(value, _) if (self.holds)(*value) => {
-                    if self.common.contains_key(value) {
-                        self.mention(*value);
-                    } else {
-                        self.common.insert(*value, self.path.clone());
-                        if plain {
-                            self.lets.insert(*value, self.path.len());
-                        }
-                    }
+                Stmt::Let(value, _) => self.given(*value, true),
+                // A call that can fail gives its error a local too (5.3).
+                Stmt::LetResult { value, error, .. } => {
+                    self.given(*value, false);
+                    self.given(*error, false);
                 }
                 Stmt::ForEach { list, .. } => self.mention(*list),
                 _ => {}

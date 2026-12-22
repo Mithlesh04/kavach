@@ -1,0 +1,71 @@
+// Rule: A `Drop` value made without a name and read in a statement's arguments drops at the end of the statement, after the call that reads it.
+// Spec: 6.1
+// expect output: pay Anna 500
+// expect output: released Anna
+// expect output: note Liam
+// expect output: released Liam
+// expect output: held Lock(name: "Sofia")
+// expect output: released Sofia
+// expect output: next
+// expect output: counting Kenji
+// expect output: counting Kenji
+// expect output: pay Kenji 5
+// expect output: released Kenji
+// expect output: amount checked
+// expect output: pay Maria 500
+// expect output: released Maria
+// expect output: released Omar
+// expect output: caught no amount
+// expect output: pay room 0 0
+// expect output: released room 0
+// expect output: pay room 1 1
+// expect output: released room 1
+// expect output: end
+
+type Lock: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn lock(name: String) -> Lock {
+    Lock(name: name)
+}
+
+fn pay(who: String, amount: Int) {
+    print(`pay {who} {amount}`)
+}
+
+fn count(name: String) -> Int {
+    print(`counting {name}`)
+    name.len()
+}
+
+fn amount(ok: Bool) -> Int ! Error {
+    if not ok {
+        fail Error("no amount")
+    }
+    print("amount checked")
+    500
+}
+
+fn settle() ! Error {
+    pay(lock("Maria").name, try amount(true))
+    pay(lock("Omar").name, try amount(false))
+    print("never")
+}
+
+fn main() {
+    pay(lock("Anna").name, 500)
+    print("note", lock("Liam").name)
+    print("held", lock("Sofia"))
+    print("next")
+    pay(lock("Kenji").name, if count("Kenji") > 3 { count("Kenji") } else { 0 })
+    settle() catch e => print(`caught {e}`)
+    for i in 0..2 {
+        pay(lock(`room {i}`).name, i)
+    }
+    print("end")
+}

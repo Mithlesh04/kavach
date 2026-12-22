@@ -30,9 +30,12 @@ impl<'a> Interp<'a> {
             return Err(stop);
         }
         let site = self.hook_site(f, span, &mut args);
+        let floor = self.hold_waiting();
         let scopes = self.enter_call(f, self_value, site);
         let result = self.call_in_frame(f, args, span);
-        self.leave_call(f, result, scopes, span)
+        let result = self.leave_call(f, result, scopes, span);
+        self.drop_floor = floor;
+        result
     }
 
     /// Why `f` can't be called here, if it can't.

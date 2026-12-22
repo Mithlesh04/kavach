@@ -18,7 +18,7 @@ impl Lowerer<'_> {
     }
 
     /// The same for a value kept as `t`, a type parameter's here.
-    fn kept_may_hold_drop(&self, t: Type) -> bool {
+    pub(crate) fn kept_may_hold_drop(&self, t: Type) -> bool {
         let Type::Ref(id) = t else { return false };
         let any = |ts: &[Type]| ts.iter().any(|t| self.kept_may_hold_drop(*t));
         match &self.shapes.list[id as usize] {

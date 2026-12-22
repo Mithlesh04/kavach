@@ -56,6 +56,19 @@ impl<'a> Lowerer<'a> {
         ))
     }
 
+    /// Keeps the `Drop` values that `stmts[from..]`, one statement of the
+    /// program, makes without a name to its end (spec 6.1,
+    /// `kavach_passes::drop_scopes::hold_temps`).
+    pub(crate) fn hold_temps(&mut self, stmts: &mut Vec<Stmt>, from: usize) {
+        if self.c.drop_types.is_empty() {
+            return;
+        }
+        let mut locals = std::mem::take(&mut self.locals);
+        let holds = |t: Type| self.kept_may_hold_drop(t);
+        kavach_passes::drop_scopes::hold_temps(stmts, from, &mut locals, &holds);
+        self.locals = locals;
+    }
+
     /// The statements that register each `Drop` type's `drop`, for the
     /// start of the entry function; notes the types (`drop_records`).
     pub(crate) fn drop_registrations(&mut self) -> Lowered<Vec<Stmt>> {
