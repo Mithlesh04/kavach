@@ -11,7 +11,7 @@
 | Empty optional | `none` |
 | Infinity | `infinity`, `-infinity` (below) |
 
-Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`. A whole number is also taken as a float where one is expected or beside one, as in `1 + 1.50` (2.1).
+Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float, and so is `Decimal(499.99)`, a number written straight inside the conversion (2.1). Without context, integers are `Int` and decimals are `Float`. A whole number is also taken as a float where one is expected or beside one, as in `1 + 1.50` (2.1).
 
 A variable with no written type is such a place without context: a `let`, as a `const`, keeps its literal's own type, and a later use doesn't decide it (in a `gpu fn`, `Int32` and `Float32`, 15.1) ([decision 0268](../../decisions/0268-written-numbers-and-typed-variables.md)). To make it another number type, write the type:
 

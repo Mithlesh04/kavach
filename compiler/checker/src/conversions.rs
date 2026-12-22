@@ -50,21 +50,6 @@ fn is_decimal(s: &str) -> bool {
         })
 }
 
-/// Whether `e` is a number written with a point whose nearest float is
-/// another number.
-fn float_loses(e: &Expr) -> bool {
-    use crate::always_panics::{compare_exact, exact};
-    let Some(text) = crate::number_advice::written_number(e).filter(|t| t.contains('.')) else {
-        return false;
-    };
-    let text = text.trim_start_matches('-');
-    let near = (text.replace('_', "").parse::<f64>().ok()).map(|f| format!("{f}"));
-    match (exact(text), near.as_deref().and_then(exact)) {
-        (Some(a), Some(b)) => compare_exact(&a, &b).is_ne(),
-        _ => false,
-    }
-}
-
 /// The text of a string literal with no `{…}` in it.
 fn literal_text(e: &Expr) -> Option<String> {
     let ExprKind::Str(parts) = &e.kind else {
@@ -93,10 +78,10 @@ impl Checker<'_> {
         let Some(arg) = args.first() else {
             return Ty::Error;
         };
-        // `Decimal(1234567890123456789.12)`: a written number that a float
-        // can't hold is read as the `Decimal` it is, never rounded (2.1).
+        // `Decimal(10.00)`: a number written there takes the type of its
+        // place, so it keeps its places and every digit (2.1).
         let t = self.value(&arg.value, None);
-        if p.is_decimal() && float_loses(&arg.value) {
+        if p.is_decimal() && crate::number_advice::written_number(&arg.value).is_some() {
             self.inf.unify(&t, &Ty::Prim(Prim::Decimal));
         }
         let from = self.inf.resolve(&t);

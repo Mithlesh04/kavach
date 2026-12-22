@@ -68,10 +68,13 @@ fn each(small: Int8) {
 
 A value worked out while the program runs that passes a float's largest is `inf`, as IEEE 754 says: `Float32(1e300)` of a `Float` variable is `inf`.
 
-`NaN` and the infinities fit no whole-number type and no `Decimal`, so converting one panics: `NaN doesn't fit in Int`. Into a whole-number type under `try` or `catch`, it fails with a `SizeError` instead (below). A float becomes a `Decimal` through its shortest text (1.11), so `Decimal(0.1)` is exactly `0.1`, not the float's binary value. A number written there with more digits than a float holds is taken as written (for a maintainer's review):
+`NaN` and the infinities fit no whole-number type and no `Decimal`, so converting one panics: `NaN doesn't fit in Int`. Into a whole-number type under `try` or `catch`, it fails with a `SizeError` instead (below). A float becomes a `Decimal` through its shortest text (1.11), so a `Float` `price` of `0.1` gives `Decimal(price)` of exactly `0.1`, not the float's binary value. A number written straight inside `Decimal(…)` is no float at all: it takes the type of its place (1.7), as in `const a: Decimal = 10.00`. So `Decimal(10.00)` is the `Decimal` `10.00`, with its places and every digit as written. This holds for a whole number, a minus before the number, parentheses around it, and an exponent as a `Decimal` literal has it (`Decimal(2.5e-3)` is `0.0025`). In `Decimal<digits: d, places: p>(…)` the number is read as a `Decimal` too, then rounded. Only the number itself counts: in `Decimal(10.00 * 2)` the floats are multiplied first (a maintainer, 2026-12-22):
 
 ```kavach
-print(Decimal(0.1))                // 0.1, exactly
+print(Decimal(10.00))              // 10.00, as written
+print(Decimal(-0.50))              // -0.50
+let price = 10.00                  // a `Float`
+print(Decimal(price))              // 10: the float's shortest text
 let nan = 0.0 / 0.0
 print(Int(nan))                    // panics: NaN doesn't fit in Int
 ```

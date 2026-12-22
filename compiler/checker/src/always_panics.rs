@@ -168,7 +168,6 @@ mod walk;
 
 use help::Written;
 pub use makes::{KnownCheck, KnownMake};
-pub(crate) use numbers::{compare as compare_exact, parse as exact};
 pub use reads::{KnownArg, Part, parts_of};
 pub use std_contracts::KnownCall;
 pub use {contracts::results, help::widened};
