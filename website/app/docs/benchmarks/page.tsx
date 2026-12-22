@@ -11,6 +11,7 @@ export const metadata = pageMeta(
   "Benchmarks",
   "Every Kavach benchmark in one place: whole programs on one machine against C++, Python, Go and C#, wins and losses, each with one command to reproduce it.",
   "/docs/benchmarks/",
+  "benchmarks",
 );
 
 // Suites in reading order, each with the course page that explains how Kavach gets there.

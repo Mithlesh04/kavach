@@ -13,6 +13,7 @@ export const metadata = pageMeta(
   "Playground",
   "Write a Kavach program: the real compiler checks it as you type, and Run runs it, right in your browser.",
   "/playground/",
+  "playground",
 );
 
 // Starters are checked samples (content/samples/), never strings here.

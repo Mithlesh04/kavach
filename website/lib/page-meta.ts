@@ -11,9 +11,13 @@ export const SITE_NAME = "Kavach (कवच)";
 /** After a page's title: "Kavach" alone also names other things. */
 export const TITLE_END = "Kavach language";
 
-export function pageMeta(title: string, description: string, href: string): Metadata {
+/** Page `key`'s own card (app/cards): its part, title and lead. */
+const cardOf = (key: string) => `/cards/${key}.png`;
+
+export function pageMeta(title: string, description: string, href: string, key: string): Metadata {
   const url = `${SITE_URL}${href}`;
-  const images = [{ url: CARD.path, width: CARD.width, height: CARD.height, type: "image/png", alt: CARD.alt }];
+  const alt = `${title}: ${description}`;
+  const images = [{ url: cardOf(key), width: CARD.width, height: CARD.height, type: "image/png", alt }];
   const preview = { title: `${title} · ${TITLE_END}`, description };
   return {
     title,
@@ -39,5 +43,5 @@ export function lessonMeta(key: string): Metadata {
   if (!node) return { title: "Docs" };
   const name = node.sub ? `${node.page.title}: ${node.title}` : node.title;
   const title = !node.sub && isRepeated(name) ? `${name} (${node.part.title})` : name;
-  return pageMeta(title, lessons[key]?.lead ?? "", node.href);
+  return pageMeta(title, lessons[key]?.lead ?? "", node.href, key);
 }
