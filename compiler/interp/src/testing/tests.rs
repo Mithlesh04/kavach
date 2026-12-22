@@ -128,6 +128,24 @@ fn generic_code_is_filled_with_built_in_types() {
     }
 }
 
+/// A hook, and a function that calls one, get no generated calls: they
+/// may need what their caller provides, as a UI component its app (spec
+/// 11.2, 3.11).
+#[test]
+fn a_hook_is_not_generated() {
+    let src = "hook fn use_label(text: String) -> String {\n    panic(\"no app around it\")\n}\n\n\
+        fn header(title: String) -> String {\n    use_label(title)\n}\n";
+    let compiled = kavach_driver::compile(src, "hooks.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default());
+    for name in ["use_label", "header"] {
+        let line =
+            format!("not generated: {name}: a hook, whose meaning depends on where it is called");
+        assert!(out.stdout.contains(&line), "{}", out.stdout);
+    }
+    assert_eq!(out.exit_code, 0, "{}", out.stdout);
+}
+
 /// A case past the time budget that doesn't panic is listed as too slow,
 /// not shrunk and not a failure (spec 11.9).
 #[test]

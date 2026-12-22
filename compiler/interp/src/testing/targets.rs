@@ -103,6 +103,11 @@ impl<'a> Interp<'a> {
         let real = uses.into_iter().chain(written).find(|c| !self.faked(c));
         let cant = String::from("takes values that can't be generated yet");
         match gens {
+            // What it keeps belongs to the place it is called from, so a
+            // generated call alone checks nothing (3.11).
+            _ if f.is_hook => {
+                return Err("a hook, whose meaning depends on where it is called (3.11): its `test` blocks check it".to_string());
+            }
             _ if f.c_library.is_some() || f.c_loaded.is_some() => {
                 return Err("a C function, which runs only in native code (10.7)".to_string());
             }
