@@ -10,14 +10,11 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 Kavach 1.0.3 is out (2026-12-20). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
-
 ### 1.0.x: faults still to look at
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
-- Native code mishandles a `Drop` value held in an `Error`: it drops in the wrong order, or never (spec 6.1). `kavach run` is right.
 - `kavach build`: says nothing when LLVM's tools are missing and Cranelift builds the program.
-- `kavach build`: a temporary `Drop` value in a call's arguments drops before the call, in every engine for `pay(lock("account").name, 500)`, though spec 6.1 says at the end of its statement.
 - `on cores` loops stay on one core when the range's end is an expression (`0..n * 2`), and no message says so (spec 4.9).
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
