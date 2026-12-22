@@ -329,3 +329,20 @@ test \"tasks\" {
     let twice = out.lines().filter(|l| *l == "twice");
     assert_eq!(twice.count(), 1, "{out}");
 }
+
+/// A failed `assert` in a `test` block shows where it failed, and the
+/// call that led there (spec 11.8).
+#[test]
+fn a_failed_test_shows_where() {
+    let src = "fn check(n: Int) {\n    assert n > 2\n}\n\ntest \"small\" {\n    assert 1 + 1 == 3\n}\n\ntest \"deep\" {\n    check(1)\n}\n";
+    let out = tested(src);
+    let want = "✗ test \"small\"
+    panic: assertion failed: 1 + 1 == 3 (left: 2, right: 3)
+      at tasks.kav:6
+✗ test \"deep\"
+    panic: assertion failed: n > 2 (left: 1, right: 2)
+      at tasks.kav:2
+      at tasks.kav:10
+";
+    assert!(out.starts_with(want), "{out}");
+}

@@ -4,7 +4,8 @@
 
 //! What built a program (spec 10.5): `kavach --version`, `kavach version
 //! <program>` with how it was built, and `--version` answered by the
-//! program only when `[build] version_flag` says, however it runs.
+//! program only when `[build] version_flag` says, however it runs; and
+//! the note a build without LLVM's tools gives.
 
 use std::path::Path;
 use std::process::Command;
@@ -103,5 +104,35 @@ fn a_program_says_what_built_it_and_answers_version_only_when_asked_to() {
     build(&dir, &["--compress"]);
     let compressed = format!("{says}built 1970-01-02T00:00:00Z for {system} with --compress\n");
     assert_eq!(kavach(&dir, &["version", &exe]), compressed);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Without LLVM's tools, Cranelift builds the program, and one note line
+/// says so (spec 10.5).
+#[test]
+fn a_build_without_llvms_tools_says_cranelift_built_it() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-no-llvm-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    // An empty folder for `KAVACH_LLVM_BIN`: no `opt` or `llc` in it.
+    std::fs::create_dir_all(dir.join("no-tools")).unwrap();
+    std::fs::write(dir.join("hello.kav"), "fn main() {\n    print(1)\n}\n").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .args(["build", "hello.kav"])
+        .current_dir(&dir)
+        .env("KAVACH_LLVM_BIN", dir.join("no-tools"))
+        .env_remove("KAVACH_BACKEND")
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(out.status.success(), "{said}");
+    let notes: Vec<&str> = said.lines().filter(|l| l.starts_with("note: ")).collect();
+    assert_eq!(
+        notes,
+        [
+            "note: LLVM's tools aren't installed (`rustup component add llvm-tools`), so Cranelift builds this, less optimized"
+        ],
+        "{said}"
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }

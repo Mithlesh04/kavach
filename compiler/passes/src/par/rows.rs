@@ -110,3 +110,36 @@ fn row_index(index: &Expr, i: Local, j: Local, w: &Expr) -> bool {
         _ => false,
     }
 }
+
+/// A loop of rows (`for j in 0..w` inside) with enough items in all to be
+/// worth chunking; a width not written in the code is checked when it runs.
+pub(super) fn rows_big_enough(start: &Expr, end: &Expr, body: &Block) -> bool {
+    let width = body.stmts.iter().find_map(|s| match s {
+        Stmt::ForRange { end, .. } => Some(end),
+        Stmt::Expr(Expr {
+            kind: ExprKind::If(_, a, _),
+            ..
+        }) => a.stmts.iter().find_map(|s| match s {
+            Stmt::ForRange { end, .. } => Some(end),
+            _ => None,
+        }),
+        _ => None,
+    });
+    match (width.map(|w| &w.kind), &start.kind, &end.kind) {
+        (Some(ExprKind::Int(w)), ExprKind::Int(a), ExprKind::Int(b)) => {
+            (b - a).saturating_mul(*w) >= super::MIN_ROUNDS
+        }
+        (Some(_), _, _) => true,
+        (None, _, _) => false,
+    }
+}
+
+/// Both bounds constant and far enough apart to be worth chunking?
+/// Non-constant bounds are fine too: the runtime checks again.
+pub(super) fn big_enough(start: &Expr, end: &Expr) -> bool {
+    match (&start.kind, &end.kind) {
+        (ExprKind::Int(a), ExprKind::Int(b)) => b - a >= super::MIN_ROUNDS,
+        (_, ExprKind::Int(b)) => *b >= super::MIN_ROUNDS,
+        _ => matches!(end.kind, ExprKind::Local(_)),
+    }
+}

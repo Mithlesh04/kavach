@@ -29,6 +29,13 @@ src/
 - A `test` block is a function of its own for its tasks: those it spawned and left running are cancelled when it ends (9.2), so a server it started doesn't keep the run going.
 - `return` ends a test early, and the test has passed: every `assert` before it held (a maintainer's choice, 2026-12-01, as in Go). So a test that can't run on this machine ends there: `const canvas = gpu.canvas(2, 2) catch _ => return` passes where there is no GPU. A `fail`, a failing `try` or a panic still fails it.
 - `assert` shows both sides of a failed comparison (`==`, `!=`, `<`, `>`, `<=`, `>=`), each worked out once: `assertion failed: total == 10 (left: 9, right: 10)`. A side made from a secret (8.7) shows as `<secret>`. Other conditions show their text.
+- A failed test shows where it failed, as a panic under `kavach run` does (5.6): the line that panicked, then each call in the program that led there, innermost first:
+
+  ```
+  ✗ test "totals"
+      panic: assertion failed: total == 10 (left: 9, right: 10)
+        at shop.kav:42
+  ```
 - Computed floats are compared with `try test.assert_close(got, want)` (`use std.test`), not `==`: it fails with a `NotClose` naming both values and their difference, by the one rule of close floats (14.7). `assert_all_close` compares lists of floats, and `tensor.assert_close` tensors (14.33).
 - Tests run with no capabilities unless given some: `test "fetch" uses Net { … }`. Reaching a capability without it, directly or through a function, is a compile error. The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock (14.4) and seeds the numbers.
 - A test can provide its own capability implementations: `test "refund flow" with Payments = FakePayments() { … }`. The value implements the capability (8.2), and answers its calls in the test and in the tasks it spawns, outside an agent: an agent has the implementations it was started with. A capability's own body (8.2) never runs in a test: an agent started without an implementation has that call refused. An agent a test starts keeps no state and no journal (8.5), and writes no audit log (8.6). It is for a capability the program declares; a built-in one takes `fake`, next. Several are worked out in the order written, before the test's body. A test that runs in native code (11.2) gives them too.

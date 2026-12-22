@@ -56,7 +56,7 @@ fn main() ! Error {
     try story("HTTP/2", over_two, at)
     print(`HTTP/2: {match over_two.get(`{at}/broken`) { ok(_) => "whole", err(_) => "cut off" }}, then {(try over_two.get(at)).status}`)
     // The first answer says where HTTP/3 is, and the client moves there.
-    const three = try net.listen("127.0.0.1:0")
+    const three = try listen_both()
     const _three = spawn http.serve(three, answers, cert: cert, key: key, http3: true)
     const port = three.address().split(":")[1]
     const said = Header(name: "alt-svc", value: `h3=":{port}"`)

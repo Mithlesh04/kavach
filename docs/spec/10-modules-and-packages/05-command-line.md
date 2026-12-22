@@ -239,6 +239,14 @@ $ kavach build --release
 built .kavach/bin/shop
 ```
 
+**Without LLVM's tools.** `kavach build` optimizes with LLVM, whose tools an installed Kavach carries, or rustup's `llvm-tools` gives, or `KAVACH_LLVM_BIN` points at (10.11). When they are missing, Cranelift builds the program, which runs slower, and one note line says so, so the slower program is no surprise:
+
+```
+$ kavach build
+note: LLVM's tools aren't installed (`rustup component add llvm-tools`), so Cranelift builds this, less optimized
+built .kavach/bin/shop
+```
+
 **Symbols for profilers and debuggers.** Every program and library `kavach build` writes has a symbol file beside it, with no flag: `game.pdb` beside `game.exe` on Windows, which Visual Studio, WinDbg, PIX, RenderDoc and Superluminal read, and `game.debug` beside `game` on Linux, which perf, gdb and `addr2line` read. With it, a profiler or a debugger names each of the program's functions and the line each machine instruction came from. The executable holds only the symbol file's name and a value that ties the two together, so it is as small as before, runs the same, and is shipped without the symbol file. A choice for a maintainer's review: always, rather than only with a `--debug` flag ([decision 0213](../../decisions/0213-symbols-beside-the-program.md)).
 
 ```

@@ -1,0 +1,15 @@
+// Rule: A function type written as a return type takes the `uses` after it; the error for a `pub` function says so and shows the brackets.
+// Spec: 3.4
+// expect compile error
+// expect stderr: The `uses` after `-> fn(Int) -> Int` went to that type, the function `maker` returns, not to `maker`: brackets put it on `maker`, as in `-> (fn(Int) -> Int) uses Clock`
+
+use std.time
+
+pub fn maker() -> fn(Int) -> Int uses Clock {    // error: `maker` is `pub`, so it must say what it uses
+    time.sleep_ms(1)
+    return x => x + 1
+}
+
+fn main() {
+    print(maker()(1))
+}

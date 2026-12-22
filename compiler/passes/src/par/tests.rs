@@ -127,6 +127,23 @@ fn an_enumerate_loop_writing_its_slot_is_spread_when_written_on_cores() {
     assert!(!spreads(""));
 }
 
+/// `on cores` loops whose range ends at an expression (`0..n * 2`,
+/// `0..xs.len()`) are spread as `0..n` is, a fill and a sum alike: the
+/// end is worked out once, before the loop (spec 4.9).
+#[test]
+fn a_loop_ending_at_an_expression_is_spread() {
+    let functions = |end: &str, place: &str| {
+        let src = format!(
+            "fn fill(n: Int, xs: [Int]) -> Int {{\n    let out: [Int] = []\n    for _ in 0..n * 2 {{\n        out.push(0)\n    }}\n    {place}for i in 0..{end} {{\n        out[i] = i * 3 % 7\n    }}\n    let total = 0\n    {place}for i in 0..{end} {{\n        total += i * 3 % 7\n    }}\n    return out[0] + total\n}}\n\nfn main() {{\n    const xs = [1, 2, 3]\n    print(fill(xs.len(), xs))\n}}\n"
+        );
+        let c = kavach_driver::compile(&src, "t.kav", Default::default());
+        kavach_lower::lower(&c).expect("lowers").functions.len()
+    };
+    for end in ["n", "n * 2", "xs.len()"] {
+        assert_eq!(functions(end, "on cores ") - functions(end, ""), 2, "{end}");
+    }
+}
+
 /// Whether lowering `src` spreads a list's exact float sum (`exact.rs`):
 /// a chunk with an exact sum of its own, merged at the call site.
 fn spreads_exact(src: &str) -> bool {

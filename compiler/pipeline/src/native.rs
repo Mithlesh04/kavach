@@ -41,6 +41,7 @@ pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(),
             Ok(()) => return Ok(()),
             Err(kavach_backend_llvm::NotBuilt::Failed(e)) => return Err(e),
             Err(kavach_backend_llvm::NotBuilt::Unsupported(_)) => {}
+            Err(kavach_backend_llvm::NotBuilt::NoTools) => no_tools(),
         }
     }
     kavach_backend_cranelift::build(program, out, exe)
@@ -64,7 +65,19 @@ pub fn build_library(
         Err(kavach_backend_llvm::NotBuilt::Unsupported(_)) => {
             kavach_backend_cranelift::build_library(program, out, free, last_error)
         }
+        Err(kavach_backend_llvm::NotBuilt::NoTools) => {
+            no_tools();
+            kavach_backend_cranelift::build_library(program, out, free, last_error)
+        }
     }
+}
+
+/// The note `kavach build` gives when LLVM's tools are missing, before
+/// Cranelift builds the program (spec 10.5).
+fn no_tools() {
+    eprintln!(
+        "note: LLVM's tools aren't installed (`rustup component add llvm-tools`), so Cranelift builds this, less optimized"
+    );
 }
 
 /// `program` compiled by Cranelift into memory and run with `args`

@@ -183,7 +183,7 @@ fn main() ! Error {
     const ca = try fs.read_text(`{dir}/ca.pem`)
     const cert = try fs.read_text(`{dir}/server.pem`)
     const key = try fs.read_text(`{dir}/server.key`)
-    const listener = try net.listen("127.0.0.1:0")
+    const listener = try listen_both()
     const address = listener.address()
     const port = address.split(":")[1]
     const server = spawn http.serve(listener, hello, cert: cert, key: key, http3: true)
@@ -260,7 +260,7 @@ fn main() ! Error {
     const ca = try fs.read_text(`{dir}/ca.pem`)
     const cert = try fs.read_text(`{dir}/server.pem`)
     const key = try fs.read_text(`{dir}/server.key`)
-    const listener = try net.listen("127.0.0.1:0")
+    const listener = try listen_both()
     const address = listener.address()
     const server = spawn http.serve(listener, hello, cert: cert, key: key, http3: true, clients: ca)
     const mine = try fs.read_text(`{dir}/client.pem`)

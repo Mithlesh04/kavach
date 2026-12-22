@@ -403,16 +403,7 @@ impl Checker<'_> {
                 }
             }
             if !unlisted.is_empty() {
-                let caps: Vec<&str> = unlisted.iter().map(|(c, _)| c.as_str()).collect();
-                // Through what, when there is one capability to name.
-                let via = match unlisted.as_slice() {
-                    [(_, via)] => via.as_str(),
-                    _ => "",
-                };
-                let text = format!(
-                    "`{name}` is `pub`, so it must say what it uses: add `uses {}`{via} (spec 8.1)",
-                    caps.join(", ")
-                );
+                let text = self.must_list(name, *d, &unlisted);
                 errors.push((info.decl.name.span, Code::Capability, text));
             }
         }

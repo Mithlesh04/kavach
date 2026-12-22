@@ -80,7 +80,7 @@ fn main() ! Error {
     const ca = try fs.read_text(`{dir}/ca.pem`)
     const cert = try fs.read_text(`{dir}/server.pem`)
     const key = try fs.read_text(`{dir}/server.key`)
-    const listener = try net.listen("127.0.0.1:0")
+    const listener = try listen_both()
     const limits = ServeLimits(buffered_body: 100, max_body_bytes: 5_000)
     const _server = spawn http.serve(listener, answers, limits: limits, cert: cert, key: key, http3: true)
     const at = listener.address()
@@ -119,7 +119,7 @@ fn main() ! Error {
 
     // A client that leaves: its handler is cancelled, and no longer
     // counts toward `max_in_flight`.
-    const lone = try net.listen("127.0.0.1:0")
+    const lone = try listen_both()
     const _lone = spawn http.serve(lone, answers, limits: ServeLimits(max_in_flight: 1), cert: cert, key: key, http3: true)
     const by = lone.address()
     const leaving = try net.connect_quic(by, ["h3"], roots: ca)

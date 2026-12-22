@@ -57,10 +57,10 @@ fn main() ! Error {
     // C proves itself with a certificate not made for 127.0.0.1.
     const wrong = try fs.read_text(`{dir}/client.pem`)
     const wrong_key = try fs.read_text(`{dir}/client.key`)
-    const b_listener = try net.listen("127.0.0.1:0")
+    const b_listener = try listen_both()
     const b = b_listener.address().split(":")[1]
     const _b = spawn http.serve(b_listener, from_b, cert: cert, key: key, http3: true)
-    const c_listener = try net.listen("127.0.0.1:0")
+    const c_listener = try listen_both()
     const c = c_listener.address().split(":")[1]
     const _c = spawn http.serve(c_listener, r => http.text(200, `C {r.path}`), cert: wrong, key: wrong_key, http3: true)
     const a_listener = try net.listen_tls("127.0.0.1:0", cert, key, protocols: ["h2", "http/1.1"])
@@ -185,7 +185,7 @@ fn main() ! Error {
     // HTTP/2 alone on TLS; HTTP/1.1 beside HTTP/3 on another port.
     const h2 = try net.listen_tls("127.0.0.1:0", cert, key, protocols: ["h2"])
     const _h2 = spawn http.serve(h2, r => answer(r, big))
-    const h3 = try net.listen("127.0.0.1:0")
+    const h3 = try listen_both()
     const _h3 = spawn http.serve(h3, r => answer(r, big), cert: cert, key: key, http3: true)
     const ws = try net.listen("127.0.0.1:0")
     const _ws = spawn http.serve(ws, r => http.websocket(r, s => try s.send_bytes(whole)))

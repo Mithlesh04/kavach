@@ -321,7 +321,10 @@ impl<'a> Interp<'a> {
                         counts.failed += 1;
                         counts.failed_labels.push(label.clone());
                         let why = match flow {
-                            Flow::Panic(m, _) => format!("panic: {m}"),
+                            // Where, as `kavach run` shows it (spec 11.8).
+                            Flow::Panic(m, at) => {
+                                self.panic_lines(&m, at).trim_end().replace('\n', "\n    ")
+                            }
                             Flow::Fail(e) => {
                                 format!("failed with error {}", self.shown_in_line(&e, true))
                             }

@@ -6,8 +6,9 @@
 //! implementation may use only what its interface's method lists
 //! (decision 0147); each package's default capabilities (decision 0148);
 //! a field's default, paid for where a value is made without it; an
-//! invariant, which must be pure; and a function value called in a
-//! contract, which must be typed `uses ()`.
+//! invariant, which must be pure; a function value called in a
+//! contract, which must be typed `uses ()`; and what a `pub` function
+//! with no `uses` must list.
 
 use crate::capabilities::{Need, NeedAt};
 use crate::checker::{Checker, FieldInfo};
@@ -203,5 +204,42 @@ impl Checker<'_> {
             )));
         }
         errors
+    }
+}
+
+impl Checker<'_> {
+    /// The error for `pub` function `name` (`def`), with no `uses`, that
+    /// must list `unlisted` (each with what it is needed through). A
+    /// `uses` its return type took, as in `-> fn(Int) -> Int uses Clock`,
+    /// is pointed out, with the brackets that put it on `name` (spec 3.4).
+    pub(crate) fn must_list(
+        &self,
+        name: &str,
+        def: DefId,
+        unlisted: &[(String, String)],
+    ) -> String {
+        let caps: Vec<&str> = unlisted.iter().map(|(c, _)| c.as_str()).collect();
+        let caps = caps.join(", ");
+        // Through what, when there is one capability to name.
+        let via = match unlisted {
+            [(_, via)] => via.as_str(),
+            _ => "",
+        };
+        let text =
+            format!("`{name}` is `pub`, so it must say what it uses: add `uses {caps}`{via}");
+        let ret = self.fns.get(&def).map(|sig| self.inf.resolve(&sig.ret));
+        match ret {
+            Some(Ty::Fn(ps, r, Some(took)))
+                if unlisted
+                    .iter()
+                    .any(|(c, _)| took.iter().any(|t| kavach_resolver::cap_covers(t, c))) =>
+            {
+                let shown = self.show(&Ty::Fn(ps, r, None));
+                format!(
+                    "{text}. The `uses` after `-> {shown}` went to that type, the function `{name}` returns, not to `{name}`: brackets put it on `{name}`, as in `-> ({shown}) uses {caps}` (spec 3.4, 8.1)"
+                )
+            }
+            _ => format!("{text} (spec 8.1)"),
+        }
     }
 }

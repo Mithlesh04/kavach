@@ -96,6 +96,27 @@ pub fn certificates(dir: &Path) {
     }
 }
 
+/// What a program that serves HTTP/3 gets, when it calls `listen_both()`:
+/// HTTP/3 serves on UDP at the TCP listener's port number, and Windows
+/// keeps some UDP port ranges for itself (`netsh int ipv4 show
+/// excludedportrange protocol=udp`). There `http.serve` fails at once
+/// with Denied, unseen in its task, and the client waits 30 s.
+const LISTEN_BOTH: &str = r#"
+/// A TCP listener whose port number is free for UDP too.
+fn listen_both() -> Listener ! NetError uses Net {
+    for _ in 0..50 {
+        const listener = try net.listen("127.0.0.1:0")
+        const probe = net.bind(listener.address()) catch _ => {
+            listener.close()
+            continue
+        }
+        probe.close()
+        return listener
+    }
+    try net.listen("127.0.0.1:0")
+}
+"#;
+
 /// Runs `program` with the test's certificates, in the interpreter and
 /// natively, and checks what it prints.
 pub fn run_with_certificates(name: &str, program: &str, expected: &str) {
@@ -105,6 +126,11 @@ pub fn run_with_certificates(name: &str, program: &str, expected: &str) {
     std::fs::create_dir_all(&dir).unwrap();
     certificates(&dir);
     let file = dir.join(format!("{name}.kav"));
+    let program = if program.contains("listen_both()") {
+        format!("{program}{LISTEN_BOTH}")
+    } else {
+        program.to_string()
+    };
     std::fs::write(&file, program).unwrap();
     // The native program is built first, so the time below is only the
     // run's: compiling takes 20 seconds or more on a busy machine.

@@ -28,9 +28,7 @@ pub fn build_library(
     if let Some(what) = crate::check::unsupported(program) {
         return Err(NotBuilt::Unsupported(what));
     }
-    let bin = tools().ok_or_else(|| {
-        NotBuilt::Unsupported("LLVM's tools (`rustup component add llvm-tools`)".into())
-    })?;
+    let bin = tools().ok_or(NotBuilt::NoTools)?;
     let (mut m, body) = crate::emit_body(program, None);
     let (path, path_len) = m.text(&program.path);
     let shapes_text = encode_shapes(&program.shapes);

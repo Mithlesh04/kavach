@@ -17,6 +17,7 @@
 use crate::par::analyze::{eligible, reduction, unshare, unshare_stmt};
 use crate::par::chunk::{call_site, fields_only, fixed_item, make_chunk};
 use crate::par::reduce::{make_red_chunk, red_call_site, stmt_line};
+use crate::par::rows::{big_enough, rows_big_enough};
 use kavach_kir::RtOp;
 use kavach_kir::inlined::written;
 use kavach_kir::ir::{Block, Expr, ExprKind, FuncId, Function, Local, Shape, Stmt, Type};
@@ -187,24 +188,34 @@ fn rewrite(
                 for inner in &body.stmts {
                     unshare_stmt(inner, fresh);
                 }
-                // The chunks' call and the plain loop both read the start:
+                // The chunks' call and the plain loop both read the bounds:
                 // one that isn't a constant or a local is worked out once,
-                // before them.
-                if let Stmt::ForRange { start, .. } = &mut s
+                // before them, the start first (`0..n * 2` and
+                // `0..xs.len()` spread too, spec 4.9).
+                if let Stmt::ForRange { start, end, .. } = &mut s
                     && start.ty == Type::I64
-                    && !matches!(start.kind, ExprKind::Int(_) | ExprKind::Local(_))
-                    && ON_CORES.with(|m| m.borrow().contains(&start.line))
+                    && ON_CORES.with(|m| m.borrow().contains(&written(start.line)))
                 {
-                    nested(start, locals, name, fresh, next, chunks, shapes, scratch);
-                    unshare(start, fresh);
-                    let l = locals.len() as Local;
-                    locals.push(Type::I64);
-                    let read = Expr {
-                        kind: ExprKind::Local(l),
-                        ty: Type::I64,
-                        line: start.line,
+                    let end_too = !matches!(end.kind, ExprKind::Int(_) | ExprKind::Local(_));
+                    let start_too = match start.kind {
+                        ExprKind::Int(_) => false,
+                        ExprKind::Local(_) => end_too,
+                        _ => true,
                     };
-                    b.stmts.push(Stmt::Let(l, std::mem::replace(start, read)));
+                    for (e, hoist) in [(start, start_too), (end, end_too)] {
+                        if hoist {
+                            nested(e, locals, name, fresh, next, chunks, shapes, scratch);
+                            unshare(e, fresh);
+                            let l = locals.len() as Local;
+                            locals.push(Type::I64);
+                            let read = Expr {
+                                kind: ExprKind::Local(l),
+                                ty: Type::I64,
+                                line: e.line,
+                            };
+                            b.stmts.push(Stmt::Let(l, std::mem::replace(e, read)));
+                        }
+                    }
                 }
                 if let Stmt::ForRange {
                     var,
@@ -224,6 +235,7 @@ fn rewrite(
                         chunks.push(make_chunk(&s, &plan, locals, name));
                         b.stmts.push(flag_stmt);
                         b.stmts.push(guard);
+                        spread(log, name, start.line);
                         continue;
                     }
                     if let Some(plan) = reduction(body, &[*var], locals) {
@@ -246,10 +258,12 @@ fn rewrite(
                             name,
                         ));
                         b.stmts.extend(stmts);
+                        spread(log, name, start.line);
                         continue;
                     }
                     if log {
-                        eprintln!("[par] {name}: loop over l{var} not eligible");
+                        let line = written(start.line);
+                        eprintln!("[par] {name}: the loop on line {line} runs on one core");
                     }
                 }
                 if let Stmt::ForRange { body, .. } | Stmt::While { body, .. } = &mut s {
@@ -451,35 +465,11 @@ fn counted(
     }
 }
 
-/// A loop of rows (`for j in 0..w` inside) with enough items in all to be
-/// worth chunking; a width not written in the code is checked when it runs.
-fn rows_big_enough(start: &Expr, end: &Expr, body: &Block) -> bool {
-    let width = body.stmts.iter().find_map(|s| match s {
-        Stmt::ForRange { end, .. } => Some(end),
-        Stmt::Expr(Expr {
-            kind: ExprKind::If(_, a, _),
-            ..
-        }) => a.stmts.iter().find_map(|s| match s {
-            Stmt::ForRange { end, .. } => Some(end),
-            _ => None,
-        }),
-        _ => None,
-    });
-    match (width.map(|w| &w.kind), &start.kind, &end.kind) {
-        (Some(ExprKind::Int(w)), ExprKind::Int(a), ExprKind::Int(b)) => {
-            (b - a).saturating_mul(*w) >= MIN_ROUNDS
-        }
-        (Some(_), _, _) => true,
-        (None, _, _) => false,
-    }
-}
-
-/// Both bounds constant and far enough apart to be worth chunking?
-/// Non-constant bounds are fine too: the runtime checks again.
-fn big_enough(start: &Expr, end: &Expr) -> bool {
-    match (&start.kind, &end.kind) {
-        (ExprKind::Int(a), ExprKind::Int(b)) => b - a >= MIN_ROUNDS,
-        (_, ExprKind::Int(b)) => *b >= MIN_ROUNDS,
-        _ => matches!(end.kind, ExprKind::Local(_)),
+/// With `KAVACH_PAR_LOG`, names the loop on `line`, spread over the
+/// cores (spec 10.11).
+fn spread(log: bool, name: &str, line: u32) {
+    if log {
+        let line = written(line);
+        eprintln!("[par] {name}: the loop on line {line} spread over the cores");
     }
 }

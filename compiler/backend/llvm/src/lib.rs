@@ -48,9 +48,11 @@ use std::process::Command;
 
 /// Why `build` didn't make an executable.
 pub enum NotBuilt {
-    /// The program uses something this backend doesn't support yet, or
-    /// LLVM's tools aren't installed: build it another way.
+    /// The program uses something this backend doesn't support yet:
+    /// build it another way.
     Unsupported(String),
+    /// LLVM's tools aren't installed: build it another way, and say so.
+    NoTools,
     /// Building failed.
     Failed(String),
 }
@@ -64,9 +66,7 @@ pub fn build(program: &Program, out: &Path, exe: kavach_link::Exe) -> Result<(),
         }
         return Err(NotBuilt::Unsupported(what));
     }
-    let bin = tools().ok_or_else(|| {
-        NotBuilt::Unsupported("LLVM's tools (`rustup component add llvm-tools`)".into())
-    })?;
+    let bin = tools().ok_or(NotBuilt::NoTools)?;
     let mut clock = kavach_times::Clock::start();
     let ir = emit(program);
     // For work on the compiler: `KAVACH_LLVM_IR=1` prints the IR before
