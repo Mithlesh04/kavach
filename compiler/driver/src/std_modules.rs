@@ -7,14 +7,17 @@
 //! used when the program, or a module already in, writes `std.<name>`, or
 //! names one of the module's public types, variants or interfaces, which every file
 //! sees (spec 14), or uses a built-in that gives one (`ask`, `5.seconds`).
+//! A name that is the program's own brings in none (`used_words`).
 
 use crate::Source;
-use kavach_ast::{Item, ItemKind, TypeBody};
-use kavach_lexer::{Keyword, TokenKind};
-use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, OnceLock};
+use kavach_ast::{ItemKind, TypeBody};
+use std::collections::HashSet;
+use std::sync::OnceLock;
+use words::words;
 
 pub(crate) use crate::std_table::BUILTIN;
+
+mod words;
 
 /// Whether `path` is one of the standard library's files.
 pub(crate) fn is_builtin(path: &str) -> bool {
@@ -93,147 +96,12 @@ fn names() -> &'static Vec<HashSet<String>> {
     })
 }
 
-/// What `find` gives for `text`, found once for each text: an editor
-/// checks the same files again and again, changing one at a time (spec
-/// 13.12). What is kept is cleared when the texts it is for pass 64 MB.
-fn once(find: fn(&str, &mut HashSet<String>), text: &str, into: &mut HashSet<String>) {
-    type Found = HashMap<(usize, String), Arc<HashSet<String>>>;
-    static FOUND: OnceLock<Mutex<(Found, usize)>> = OnceLock::new();
-    let found = FOUND.get_or_init(Mutex::default);
-    let key = (find as usize, text.to_string());
-    let hit = found.lock().ok().and_then(|f| f.0.get(&key).cloned());
-    let words = hit.unwrap_or_else(|| {
-        let mut words = HashSet::new();
-        find(text, &mut words);
-        let words = Arc::new(words);
-        if let Ok(mut f) = found.lock() {
-            if f.1 > 64 << 20 {
-                *f = Default::default();
-            }
-            f.1 += text.len();
-            f.0.insert(key, words.clone());
-        }
-        words
-    });
-    into.extend(words.iter().cloned());
-}
-
-/// The names a program's `text` uses as code: identifiers and dotted
-/// paths, not words in comments or in a string's own text, less the
-/// types, variants and interfaces it declares itself. So `// Event`, or a
-/// program's own `type Event`, brings in no module.
-fn code_words(text: &str, into: &mut HashSet<String>) {
-    let mut used = HashSet::new();
-    let mut path = String::new();
-    let mut after_dot = false;
-    let flush = |path: &mut String, used: &mut HashSet<String>| {
-        if !path.is_empty() {
-            used.extend(path.split('.').map(str::to_string));
-            used.insert(std::mem::take(path));
-        }
-    };
-    for t in &kavach_lexer::lex(text).tokens {
-        match t.kind {
-            TokenKind::Ident => {
-                if !(after_dot && !path.is_empty()) {
-                    flush(&mut path, &mut used);
-                } else {
-                    path.push('.');
-                }
-                path.push_str(&text[t.span.start as usize..t.span.end as usize]);
-                after_dot = false;
-            }
-            TokenKind::Dot if !path.is_empty() => after_dot = true,
-            _ => {
-                flush(&mut path, &mut used);
-                after_dot = false;
-            }
-        }
-    }
-    flush(&mut path, &mut used);
-    for item in kavach_parser::parse(text).file.items {
-        match &item.kind {
-            ItemKind::Type(t) => {
-                used.remove(&t.name.name);
-                if let TypeBody::Union(vs) = &t.body {
-                    for v in vs {
-                        used.remove(&v.name.name);
-                    }
-                }
-            }
-            ItemKind::Interface(i) => {
-                used.remove(&i.name.name);
-            }
-            // A method with no error fails with `CapabilityError` (8.2).
-            ItemKind::Capability(c) => {
-                let bare = |m: &Item| matches!(&m.kind, ItemKind::Fn(f) if f.errors.is_none());
-                if c.methods.iter().any(bare) {
-                    used.insert("std.agents".to_string());
-                }
-            }
-            _ => {}
-        }
-    }
-    into.extend(used);
-}
-
-/// The list and dict methods of spec 14.2, and those of `Bytes` (2.13),
-/// written in Kavach, by module.
-const TABLE_METHODS: [(&str, &[&str]); 3] = [
-    (
-        "std.collections.grouping",
-        &[
-            "group_by",
-            "count_by",
-            "unique",
-            "unique_by",
-            "inner_join",
-            "left_join",
-            "pivot",
-            "map_values",
-            "to_list",
-            "merge",
-            "union",
-            "intersection",
-            "difference",
-        ],
-    ),
-    (
-        "std.collections.stats",
-        &["mean", "median", "var", "std", "describe"],
-    ),
-    ("std.bytes", &["read_varint", "read_svarint"]),
-];
-
-/// The modules of the methods `text` calls: `.mean(` brings in
-/// `std.collections.stats`.
-fn table_methods(text: &str, into: &mut HashSet<String>) {
-    let tokens = kavach_lexer::lex(text).tokens;
-    for w in tokens.windows(3) {
-        let called = matches!(w[0].kind, TokenKind::Dot | TokenKind::QuestionDot)
-            // `var` is a keyword, and a list's method (spec 14.2).
-            && matches!(w[1].kind, TokenKind::Ident | TokenKind::Keyword(Keyword::Var))
-            && matches!(w[2].kind, TokenKind::LParen);
-        if !called {
-            continue;
-        }
-        let name = &text[w[1].span.start as usize..w[1].span.end as usize];
-        for (module, methods) in TABLE_METHODS {
-            if methods.contains(&name) {
-                into.insert(module.to_string());
-            }
-        }
-    }
-}
-
 /// The modules `sources` use, directly or through each other, as sources
 /// to add after them. A file given as the program that is itself a
 /// standard library module counts as that module.
 pub(crate) fn used(sources: &[Source]) -> Vec<Source> {
-    let mut seen = HashSet::new();
-    for s in sources {
-        once(code_words, &s.text, &mut seen);
-    }
+    let files: Vec<_> = sources.iter().map(|s| words(&s.text)).collect();
+    let mut seen = used_words(&files);
     // Built-ins whose values are the modules' types: `ask` fails with
     // `AiError`; `5.seconds` and `.timeout(d)` are `Duration`s.
     if ["ask", "Model", "AgentSettings"]
@@ -255,8 +123,8 @@ pub(crate) fn used(sources: &[Source]) -> Vec<Source> {
         seen.insert("std.reflect".to_string());
     }
     // Grouping and statistics are list methods written in Kavach (14.2).
-    for s in sources {
-        once(table_methods, &s.text, &mut seen);
+    for w in &files {
+        seen.extend(w.methods.iter().cloned());
     }
     let mut taken = vec![false; BUILTIN.len()];
     for (i, (_, module, _)) in BUILTIN.iter().enumerate() {
@@ -274,8 +142,7 @@ pub(crate) fn used(sources: &[Source]) -> Vec<Source> {
         let (path, module, text) = BUILTIN[i];
         // A module brings in only the modules it names (`use std.net`):
         // its own words would match common variant names (`Denied`).
-        let mut own = HashSet::new();
-        once(code_words, text, &mut own);
+        let own = &words(text).used;
         // Its durations are `std.time`'s, as a program's are.
         let mut units = kavach_checker::DURATION_UNITS.iter().map(|(u, _)| *u);
         if units.any(|u| own.contains(u)) || own.contains("timeout") {
@@ -289,7 +156,7 @@ pub(crate) fn used(sources: &[Source]) -> Vec<Source> {
         if module.starts_with("std.ai.") {
             seen.insert("std.ai".to_string());
         }
-        seen.extend(own.into_iter().filter(|w| w.starts_with("std.")));
+        seen.extend(own.iter().filter(|w| w.starts_with("std.")).cloned());
         out.push(Source {
             path: path.to_string(),
             module: module.to_string(),
@@ -300,6 +167,27 @@ pub(crate) fn used(sources: &[Source]) -> Vec<Source> {
     // In the order of `BUILTIN`, as before.
     out.sort_by_key(|s| BUILTIN.iter().position(|(p, ..)| *p == s.path));
     out
+}
+
+/// The names the files use as code, less those that are the program's
+/// own, which bring in no module: a name a file declares or brings in with
+/// `use` from a module of the project or a package (`use shapes.{Way}`),
+/// and one declared in any file that a file writes only after a dot
+/// (`shapes.Way`, `Kind.Number`). Written bare in a file that neither
+/// declares nor brings it in, a name is the standard library's (spec 14.1),
+/// so it still counts.
+fn used_words(files: &[std::sync::Arc<words::Words>]) -> HashSet<String> {
+    let project: HashSet<&String> = files.iter().flat_map(|w| &w.declared).collect();
+    let mut seen = HashSet::new();
+    for w in files {
+        let mine = |n: &String| {
+            w.declared.contains(n)
+                || w.imported.contains(n)
+                || (project.contains(n) && !w.bare.contains(n))
+        };
+        seen.extend(w.used.iter().filter(|n| !mine(n)).cloned());
+    }
+    seen
 }
 
 #[cfg(test)]
@@ -476,5 +364,43 @@ fn f(e: Event) {}",
         ] {
             assert_eq!(modules_for(text), want, "{text}");
         }
+    }
+
+    /// A project's own `Way` and `Kind.Number`, declared in another file,
+    /// bring in neither std.http's `Way` nor std.json's `Number`; a
+    /// standard type the project doesn't have still brings its module.
+    #[test]
+    fn a_name_declared_in_another_file_brings_no_module() {
+        let shapes = "pub type Way {\n    pub steps: Int\n}\npub type Kind = Number | Word\n";
+        let source = |path: &str, text: &str| Source {
+            path: path.into(),
+            module: path.trim_end_matches(".kav").into(),
+            text: text.into(),
+            package: String::new(),
+        };
+        let modules_with_shapes = |main: &str| -> Vec<String> {
+            let files = [source("main.kav", main), source("shapes.kav", shapes)];
+            used(&files).into_iter().map(|s| s.module).collect()
+        };
+        for (main, want) in [
+            // Brought in by name, or written through its module.
+            (
+                "use shapes.{Way, Kind}\nfn f(w: Way) -> Kind { Kind.Number }",
+                vec![],
+            ),
+            (
+                "use shapes\nfn f(w: shapes.Way) -> shapes.Kind { shapes.Kind.Number }",
+                vec![],
+            ),
+            (
+                "use shapes\nfn f(e: FsError, w: shapes.Way) {}",
+                vec!["std.fs"],
+            ),
+        ] {
+            assert_eq!(modules_with_shapes(main), want, "{main}");
+        }
+        // Written bare with no `use`, `Way` is std.http's (spec 14.1).
+        let bare = modules_with_shapes("fn f(w: Way) {}");
+        assert!(bare.contains(&"std.http".to_string()), "{bare:?}");
     }
 }

@@ -65,7 +65,7 @@ Cargo forbids cycles, so there are none. Four edges are surprising:
 - **Lexer, parser, resolver.** Each has one job. Parser recovery is simple and clear (section 3). The resolver names `std.` only to treat the standard library's modules specially (5 places). These stages are fine.
 - **Checker.** The checker decides a lot, but records only part of it: the types, by span (`expr_types: HashMap<(u32, u32), Ty>`), plus about 25 other tables. It does not record which method a call resolves to, where a value is wrapped in an optional or boxed into an interface, or the order operands run in. Later stages work these out again (section 2).
 - **Driver.** The driver does three jobs in one crate:
-  - **pipeline:** `lib.rs`, `std_modules.rs`, `std_table.rs`, `limits.rs`;
+  - **pipeline:** `lib.rs`, `std_modules.rs`, `std_modules/words.rs`, `std_table.rs`, `limits.rs`;
   - **packages and config:** `deps`, `git_fetch`, `lock_file`, `workspace`, `grants`, `fetch_checks`, `config`, `run_config`, `agent_config` (about 1,800 lines);
   - **rewriting the tree.** `variants::name_variants` runs before the resolver. `project::unqualify` runs between the resolver and the checker. After the checker, `operators`, `indexing`, `tensors`, `tables` and `frozen` change both the tree and the checker's tables (`lib.rs:293-311`).
 
@@ -161,7 +161,7 @@ So "one mistake, one message" is followed in the code, but no test holds it in p
 
 **What is cached today.** Nothing between runs. Within one process:
 
-- `std_modules.rs` remembers which standard library modules a text names (capped at 64 MB), for the language server.
+- `std_modules/words.rs` remembers which standard library modules a text names (capped at 64 MB), for the language server.
 - The language server's quick check drops other files' bodies (spec 13.12).
 - The LLVM backend remembers where LLVM's tools are, in a temp file.
 
