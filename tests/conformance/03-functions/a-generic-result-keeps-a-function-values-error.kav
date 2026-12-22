@@ -1,0 +1,50 @@
+// Rule: A generic function's result may hold the error type `E` of the function value it is given, as `Load<T, E>` does; a named function and a lambda that can fail both fit, and the caller matches the error it gets.
+// Spec: 3.4
+// expect output: done 42
+// expect output: failed: too big 99
+// expect output: done 8
+// expect output: failed: too big 60
+// expect output: 14
+// expect output: caught 70
+
+type Load<T, E> = Loading | Done(value: T) | Failed(error: E)
+
+type PriceError = TooBig(n: Int)
+
+fn total(n: Int) -> Int ! PriceError {
+    if n > 50 {
+        fail PriceError.TooBig(n: n)
+    }
+    n * 2
+}
+
+fn outcome<I, T, E>(input: I, work: fn(I) -> T ! E) -> Load<T, E> {
+    const value = work(input) catch e => return Load.Failed(error: e)
+    Load.Done(value: value)
+}
+
+fn route<I, T, E>(input: I, work: fn(I) -> T ! E) -> T ! E {
+    try work(input)
+}
+
+fn show(l: Load<Int, PriceError>) -> String {
+    match l {
+        Load.Loading => "loading",
+        Load.Done(value) => `done {value}`,
+        Load.Failed(error) => match error {
+            PriceError.TooBig(n) => `failed: too big {n}`,
+        },
+    }
+}
+
+fn main() {
+    print(show(outcome(21, total)))
+    print(show(outcome(99, total)))
+    print(show(outcome(4, n => try total(n))))
+    print(show(outcome(30, n => try total(n + 30))))
+    print(route(7, n => try total(n)) catch _ => -1)
+    const big = route(70, n => try total(n)) catch e => match e {
+        PriceError.TooBig(n) => n,
+    }
+    print(`caught {big}`)
+}

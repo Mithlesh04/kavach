@@ -1,0 +1,30 @@
+// Rule: A function value that can't fail fits `fn(I) -> T ! E` even when the result holds `E`, as `Load<T, E>` does: nothing tells `E`, and its variant is never made.
+// Spec: 3.4
+// expect output: done 42
+// expect output: done 10
+// expect output: done Anna
+
+type Load<T, E> = Loading | Done(value: T) | Failed(error: E)
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn outcome<I, T, E>(input: I, work: fn(I) -> T ! E) -> Load<T, E> {
+    const value = work(input) catch e => return Load.Failed(error: e)
+    Load.Done(value: value)
+}
+
+fn main() {
+    const loads = [outcome(21, double), outcome(5, n => n * 2)]
+    for l in loads {
+        match l {
+            Load.Done(value) => print(`done {value}`),
+            _ => print("not done"),
+        }
+    }
+    match outcome("Anna", name => name) {
+        Load.Done(value) => print(`done {value}`),
+        _ => print("not done"),
+    }
+}

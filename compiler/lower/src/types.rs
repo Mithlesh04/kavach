@@ -301,6 +301,11 @@ impl Lowerer<'_> {
             // An address (spec 6.4), never a reference Kavach counts; a
             // pipeline's number (15.3).
             Ty::Builtin("Ptr" | "Pipeline", _) => Type::I64,
+            // The `E` of `! E` when no function given can fail (spec 3.4),
+            // as in `Load<Int, E>`: the checker leaves it unknown. No
+            // error is ever made, so `Int` stands in, as `generic_call`
+            // gives the instance.
+            Ty::Error => Type::I64,
             _ => {
                 return Err(
                     self.unsupported("dicts, generic types, functions and errors as values", span)
