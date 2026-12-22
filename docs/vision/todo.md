@@ -47,6 +47,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - One number for a request in the audit log and for the person who approves it (8.6).
 - `cli.parse`: a `Bool` field with no default is `false` when its flag isn't given; a `Bool?` field is a flag (14.6).
 - A fetched package that names another package of the same repository with `path` (10.12).
+- **Whether a key is there** (asked 2026-12-22): a dict has no method for it. `d.get(k) == none` can't tell a missing key from one whose value is `none` (`{String: Int?}`), and `d.keys().contains(k)` reads every key. A `Json` object can't tell a missing field from one that is `null` without `j.object()`. Proposed: `contains(key)` on dicts and on `Json`, as lists and sets have `contains` (2.2, 2.12).
 - `op=` on a dict entry of a program's own type, `Duration`, `Tensor` or a vector (1.8).
 - `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7).
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
