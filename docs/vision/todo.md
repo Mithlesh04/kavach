@@ -17,7 +17,6 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
-- **For a maintainer:** `Decimal(10.00)` prints `10`, where `const a: Decimal = 10.00` prints `10.00`: is a number written in `Decimal(…)` a `Decimal` literal that keeps its places (recommended), or a float made a `Decimal` through its shortest text (today)? Spec 1.7 and 2.1 don't settle it.
 - `cli.parse`'s usage says `main <command>` in a project, not the program's name.
 - `kavach fmt` lays out a variant's fields over lines, and a lambda's block in a `.map(` chain, at the wrong level.
 - `time.sleep_ms(15)` in a spawned task can end up to 1 ms early under `kavach run` (spec 14.4).
@@ -34,6 +33,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - One number for a request in the audit log and for the person who approves it (8.6).
 - `cli.parse`: a `Bool` field with no default is `false` when its flag isn't given; a `Bool?` field is a flag (14.6).
 - A fetched package that names another package of the same repository with `path` (10.12).
+- **A number written in `Decimal(…)` keeps its places** (decided by a maintainer, 2026-12-22): `Decimal(10.00)` is the `Decimal` `10.00`, as `const a: Decimal = 10.00` is, since a written number takes the type of its place (1.7, 2.1). Today it goes through a float and prints `10`. A `Float` held in a variable still becomes a `Decimal` through its shortest text. Spec first, with conformance tests in every way of running; the release notes say what prints differently.
 - **Yes-or-no checks of keys and optional values** (decided by a maintainer, 2026-12-22): two methods that give a `Bool`, so a check needs no block. (1) `contains(key)` on dicts and on `Json`: whether the key is there, also when its value is `none` or `null`, as lists and sets have `contains` (2.2, 2.12). (2) `any(test)` on an optional: `true` when there is a value and it passes, as lists have `any` (2.7): `prices.get("muffin").any(p => p > 0)`, `data["age"].int().any(a => a >= 18)`. Today `d.get(k) == none` can't tell a missing key from a `none` value, and `d.keys().contains(k)` reads every key. Spec first, with conformance tests in every way of running. `if let x = … and …` was weighed and left out: these two cover the checks.
 - `op=` on a dict entry of a program's own type, `Duration`, `Tensor` or a vector (1.8).
 - `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7).
