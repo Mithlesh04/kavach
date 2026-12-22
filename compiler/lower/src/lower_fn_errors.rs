@@ -245,8 +245,8 @@ impl<'a> Lowerer<'a> {
             let new = self.tuple_item(value, ret, 0, parts[0], line);
             (new, self.tuple_item(value, ret, 1, parts[1], line))
         } else {
-            let now = rt(self, RtOp::SharedGet, Vec::new(), inner);
-            (self.local_expr(value, line), now)
+            // The new value is the result, with no `get` to copy it.
+            (self.local_expr(value, line), self.local_expr(value, line))
         };
         let new = self.coerce(new, inner)?;
         let set = rt(self, RtOp::SharedSet, vec![new], Type::Unit);

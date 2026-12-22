@@ -13,6 +13,23 @@ use kavach_kir::ir::*;
 use kavach_kir::walk::{any_in_block, blocks_mut};
 
 pub fn drop_unused(f: &mut Function) {
+    // A block used as a statement gives no value: one that only reads a
+    // local (`s.update(f)`'s result) reads nothing, and the `let` of that
+    // local can go too, so `update` hands its new value over whole.
+    blocks_mut(&mut f.body, &mut |b| {
+        for s in &mut b.stmts {
+            if let Stmt::Expr(e) = s
+                && let ExprKind::Block(inner) = &mut e.kind
+                && inner
+                    .value
+                    .as_ref()
+                    .is_some_and(|v| matches!(v.kind, ExprKind::Local(_)))
+            {
+                inner.value = None;
+                e.ty = Type::Unit;
+            }
+        }
+    });
     loop {
         let read = reads(&f.body, f.locals.len());
         let mut dropped = false;
@@ -114,6 +131,21 @@ mod tests {
 
     fn skip(e: &Expr) -> bool {
         matches!(e.kind, ExprKind::Rt(RtOp::ListSkip, _))
+    }
+
+    /// `s.update(f)` as a statement keeps no result: its new value is
+    /// handed to the `Shared` value whole (spec 6.2).
+    #[test]
+    fn an_update_whose_result_is_unused_keeps_none() {
+        let src = "fn main() {\n    const s = Shared([1])\n    s.update(xs => xs + [2])\n    print(s.get())\n}\n";
+        let c = kavach_driver::compile(src, "main.kav", Default::default());
+        let p = kavach_lower::lower(&c).expect("lowers");
+        let body = &p.functions[p.entry as usize].body;
+        let set = |e: &Expr| matches!(&e.kind, ExprKind::Rt(RtOp::SharedSet, args) if matches!(args[1].kind, ExprKind::Move(_)));
+        assert!(
+            any_in_block(body, &mut |e| set(e)),
+            "the new value moves in"
+        );
     }
 
     #[test]

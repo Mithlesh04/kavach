@@ -334,17 +334,22 @@ impl<'a> Lowerer<'a> {
             )));
             stmts.push(Stmt::Let(result, self.coerce(out, ty)?));
         } else {
-            let new = self.coerce(given, inner)?;
+            let new = self.new_local(inner);
+            stmts.push(Stmt::Let(new, self.coerce(given, inner)?));
             stmts.push(Stmt::Expr(at(
-                K::Rt(RtOp::SharedSet, vec![self.local_expr(local, line), new]),
+                K::Rt(
+                    RtOp::SharedSet,
+                    vec![self.local_expr(local, line), self.local_expr(new, line)],
+                ),
                 Type::Unit,
             )));
-            // The new value, read while the lock is still held.
-            let now = at(
-                K::Rt(RtOp::SharedGet, vec![self.local_expr(local, line)]),
-                inner,
-            );
-            stmts.push(Stmt::Let(result, self.coerce(now, ty)?));
+            // The new value is the result: no `get`, so no copy of it
+            // when tasks run on several cores (the cell keeps a copy of
+            // its own, `send::set_shared`).
+            stmts.push(Stmt::Let(
+                result,
+                self.coerce(self.local_expr(new, line), ty)?,
+            ));
         }
         stmts.push(Stmt::Expr(let_go));
         Ok(at(

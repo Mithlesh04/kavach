@@ -142,3 +142,35 @@ fn the_version_check_comes_before_any_other_op() {
         );
     }
 }
+
+#[test]
+fn a_field_of_a_shared_value_is_read_whole_when_off() {
+    let src = "type Pos {\n    x: Int\n}\n\ntype State {\n    pos: Pos\n    names: [String]\n}\n\nfn main() {\n    const s = Shared(State(pos: Pos(x: 4), names: [\"Anna\"]))\n    print(s.get().pos.x)\n}\n";
+    // On, one op reads `pos.x` under the lock: path 1 then 1, plus one.
+    let path = 1 | (1 << 16);
+    switches("shared_fields", src, |p| {
+        in_main(p, |e| {
+            matches!(&e.kind, ExprKind::Rt(RtOp::SharedField, args)
+                if matches!(args[1].kind, ExprKind::Int(n) if n == path))
+        }) && !in_main(p, |e| matches!(e.kind, ExprKind::Rt(RtOp::SharedGet, _)))
+    });
+}
+
+/// `update` gives the value it stored, with no `get` after it: with tasks
+/// on several cores, a `get` copies the whole value once more (spec 6.2).
+#[test]
+fn update_reads_no_value_back_after_storing_it() {
+    let src = main_of(
+        "    const s = Shared([1])\n    s.update(xs => xs + [2])\n    print(s.update(xs => xs + [3]))",
+    );
+    for passes in ["", "none"] {
+        let p = lowered(&src, passes);
+        let gets = |e: &Expr| matches!(e.kind, ExprKind::Rt(RtOp::SharedGet, _));
+        let mut n = 0;
+        kavach_kir::walk::any_in_block(&p.functions[p.entry as usize].body, &mut |e| {
+            n += usize::from(gets(e));
+            false
+        });
+        assert_eq!(n, 2, "{passes:?}: one `get` for each `update`'s function");
+    }
+}

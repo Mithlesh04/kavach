@@ -114,6 +114,7 @@ crate::rt_data::entry!(kv_rt_maps, |op, a, b, c, code, line| {
         | RtOp::MapEntries
         | RtOp::SharedNew
         | RtOp::SharedGet
+        | RtOp::SharedField
         | RtOp::SharedSet
         | RtOp::SharedLock
         | RtOp::SharedUnlock => crate::rt_maps::map_or_shared(op, a, b, c, code, line),

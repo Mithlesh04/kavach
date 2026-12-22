@@ -230,3 +230,21 @@ fn a_copy_keeps_its_limit_and_stays_a_ring() {
         release(copied);
     }
 }
+
+/// `s.get().line` and `s.get().name` (`RtOp::SharedField`): the field the
+/// path names, read under the lock, with nothing else of the value
+/// touched. On one core, as here, a text field is shared, as `get` shares
+/// the whole value.
+#[test]
+fn a_field_of_a_shared_value_is_read_by_its_path() {
+    set_shapes();
+    let shared = super::shared::new_shared_on(false, cmd(7, "Lisbon"), SHARED_CMD, 0);
+    assert_eq!(super::shared_field(shared, 3, 0), 7, "field 2, `line`");
+    let name = super::shared_field(shared, 1, 0) as i64;
+    assert_eq!(str_of(name), "set_load");
+    let held = super::with_shared_value(shared, |v| crate::heap::slots(v as i64)[0]);
+    assert_eq!(held, Some(name as u64), "the text in the cell");
+    assert_eq!(obj(name).rc, 2, "held by the cell and by the reader");
+    release(name);
+    release(shared);
+}

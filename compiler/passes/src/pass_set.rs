@@ -20,7 +20,8 @@
 //! changing `ps` in place; `group_sums`: `group_by(k).map_values(g =>
 //! g.sum(f))` as one loop; `get_or`: `m[k] ?? d` as one lookup;
 //! `task_fields`: a task given only the fields it reads; `extend`: `xs
-//! += ys` pushing onto `xs` itself.
+//! += ys` pushing onto `xs` itself; `shared_fields`: `s.get().a` reading
+//! and copying only the field.
 //!
 //! `moves` is on even with `none`: without it the program behaves the
 //! same, but copies a list each time a variable passes it on, so a loop
@@ -28,13 +29,14 @@
 
 /// The passes that only make a program faster, in the order they run:
 /// the speedups made while lowering first.
-pub const OPTIONAL: [&str; 27] = [
+pub const OPTIONAL: [&str; 28] = [
     "lambdas",
     "map_in_place",
     "group_sums",
     "get_or",
     "task_fields",
     "extend",
+    "shared_fields",
     "unrecurse",
     "inline",
     "inout_stash",

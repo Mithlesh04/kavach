@@ -30,8 +30,8 @@ use kavach_kir::{Shape, Type};
 use std::sync::Arc;
 
 pub use shared::{
-    SharedCell, is_weak, kv_rt_weak, leaked_shared, new_shared, set_shared, shared_value,
-    with_shared_value, with_weak_value,
+    SharedCell, is_weak, kv_rt_weak, leaked_shared, new_shared, set_shared, shared_field,
+    shared_value, with_shared_value, with_weak_value,
 };
 pub(crate) use update::let_go_after_panic;
 pub use update::shared_lock;

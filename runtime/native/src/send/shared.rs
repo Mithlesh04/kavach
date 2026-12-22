@@ -197,10 +197,43 @@ pub fn shared_value(p: i64, ty: Type, line: i32) -> u64 {
     .unwrap_or(0)
 }
 
+/// `s.get().a.b` (`RtOp::SharedField`): the field at `path` of the value
+/// in `Shared` object `p` (borrowed), as a value of its own (owned). The
+/// path gives each field's number plus one, 16 bits each, the first in
+/// the lowest. The records on the way are read under the lock, with no
+/// count changed; only the field is copied, as `shared_value` copies the
+/// whole value, so no object in the cell reaches another task.
+pub fn shared_field(p: i64, path: u64, line: i32) -> u64 {
+    with_cell(p, line, |c| {
+        let (mut slot, mut ty, mut rest) = (c.value.get() as i64, Type::Unit, path);
+        while rest != 0 {
+            let at = (rest & 0xFFFF) as usize - 1;
+            (slot, ty) = crate::shapes::slot_at(crate::shapes::innermost(slot), at);
+            rest >>= 16;
+        }
+        let v = slot as u64;
+        if kavach_runtime_core::tasks::many_workers() {
+            return crossing(v, ty);
+        }
+        if ty.is_ref() && v != 0 {
+            crate::heap::retain(v as i64);
+        }
+        v
+    })
+    .unwrap_or(0)
+}
+
 /// Puts `v` (owned), of type `ty`, in `Shared` object `p`; gives the old
-/// value (owned).
+/// value (owned). With several workers, a `v` nothing else holds goes in
+/// as it is (`send::sole`, as for one-sender channels): no object of it
+/// stays with this task, so only the cell reaches them, under its lock.
 pub fn set_shared(p: i64, v: u64, ty: Type, line: i32) -> u64 {
-    let given = crossing(v, ty);
+    let many = kavach_runtime_core::tasks::many_workers();
+    let given = if many && !super::sole(v, ty) {
+        crossing(v, ty)
+    } else {
+        v
+    };
     if given != v {
         release_slot(v as i64, ty);
     }

@@ -320,7 +320,10 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
     // panics (spec 6.2).
     let held = crate::rc::Owned(a, obj(a).ty());
     // A `Shared` value is seen by other tasks: its turn first.
-    if matches!(op, RtOp::SharedGet | RtOp::SharedSet | RtOp::SharedLock) {
+    if matches!(
+        op,
+        RtOp::SharedGet | RtOp::SharedField | RtOp::SharedSet | RtOp::SharedLock
+    ) {
         crate::rt_tasks::turn();
     }
     let (kt, vt) = key_value_types(a);
@@ -387,6 +390,7 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
             };
             crate::send::shared_value(a, inner, line) as i64
         }
+        RtOp::SharedField => crate::send::shared_field(a, b as u64, line) as i64,
         RtOp::SharedLock | RtOp::SharedUnlock => {
             crate::send::shared_lock(a, op == RtOp::SharedLock, line);
             0

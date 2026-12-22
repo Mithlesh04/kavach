@@ -284,11 +284,7 @@ impl<'a> Lowerer<'a> {
         }
         if !optional {
             let (index, _) = self.field_index(value.ty, &name.name, name.span)?;
-            return Ok(ir::Expr {
-                kind: K::GetField(Box::new(value), index),
-                ty,
-                line,
-            });
+            return Ok(self.read_field(value, index, ty, line));
         }
         // `a?.b`: `none` stays `none`; otherwise the field, as an optional.
         let Some(Shape::Optional(inner)) = self.shapes.shape(value.ty).cloned() else {
@@ -331,6 +327,51 @@ impl<'a> Lowerer<'a> {
             line,
         })
     }
+    /// Field `index` of record `value`. Read straight from a `Shared`
+    /// value's `get()` (`s.get().a.b`), it is read under the lock, and
+    /// only the field is copied for this task (`RtOp::SharedField`), not
+    /// the whole value (spec 6.2): up to four fields deep, of records
+    /// with fewer than 65,535 fields and no `drop`.
+    fn read_field(&self, value: ir::Expr, index: u32, ty: Type, line: u32) -> ir::Expr {
+        let record = matches!(
+            self.shapes.shape(value.ty),
+            Some(Shape::Record { drop: false, .. })
+        );
+        let path = match &value.kind {
+            _ if !record || index >= 0xFFFF || !self.passes.on("shared_fields") => None,
+            K::Rt(kavach_kir::RtOp::SharedGet, args) if args.len() == 1 => Some(0),
+            K::Rt(kavach_kir::RtOp::SharedField, args) => match args[1].kind {
+                K::Int(p) if (p as u64) >> 48 == 0 => Some(p as u64),
+                _ => None,
+            },
+            _ => None,
+        };
+        let Some(path) = path else {
+            return ir::Expr {
+                kind: K::GetField(Box::new(value), index),
+                ty,
+                line,
+            };
+        };
+        let K::Rt(_, mut args) = value.kind else {
+            unreachable!("a `Shared` value's read")
+        };
+        let depth = (64 - path.leading_zeros()).div_ceil(16);
+        let path = path | (u64::from(index) + 1) << (16 * depth);
+        let path = ir::Expr {
+            kind: K::Int(path as i128),
+            ty: Type::I64,
+            line,
+        };
+        args.truncate(1);
+        args.push(path);
+        ir::Expr {
+            kind: K::Rt(kavach_kir::RtOp::SharedField, args),
+            ty,
+            line,
+        }
+    }
+
     /// The index and type of a record field.
     pub(crate) fn field_index(
         &self,

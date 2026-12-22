@@ -1,0 +1,52 @@
+// Rule: A field read from a `Shared` value's `get()`, and the value an `update` gives, are the reader's own, also on other cores: changing them changes neither the `Shared` value nor what other tasks read.
+// Spec: 6.2
+// expect output: 800 updates, 8 tags seen, 8 counts seen
+// expect output: 800
+// expect output: ["Berlin"]
+// expect output: 7
+
+type Place {
+    x: Int
+    tags: [String]
+}
+
+type State {
+    count: Int
+    place: Place
+}
+
+fn work(state: Shared<State>) -> (Int, Int, Int) {
+    let tags = state.get().place.tags
+    tags.push("Paris")
+    let counted = 0
+    for _ in 0..100 {
+        state.update(s => State(count: s.count + 1, place: s.place))
+        counted += 1
+    }
+    // Nothing else holds `mine`: it may go in as it is.
+    const mine = Place(x: 7, tags: ["Berlin"])
+    state.update(s => State(count: s.count, place: mine))
+    let now = state.update(s => s)
+    now.place.tags.push("Lisbon")
+    const seen = if state.get().place.tags.len() == 1 { 1 } else { 0 }
+    (counted, tags.len() - 1, seen * (now.count / now.count))
+}
+
+fn main() {
+    const state = Shared(State(count: 0, place: Place(x: 7, tags: ["Berlin"])))
+    let tasks: [Task<(Int, Int, Int)>] = []
+    for _ in 0..8 {
+        tasks.push(spawn cores work(state))
+    }
+    let (updates, tags, counts) = (0, 0, 0)
+    for t in tasks {
+        const (u, g, c) = t.wait() catch _ => (0, 0, 0)
+        updates += u
+        tags += g
+        counts += c
+    }
+    print(`{updates} updates, {tags} tags seen, {counts} counts seen`)
+    print(state.get().count)
+    print(state.get().place.tags)
+    print(state.get().place.x)
+}

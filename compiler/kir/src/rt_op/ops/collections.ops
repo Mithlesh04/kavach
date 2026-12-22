@@ -75,6 +75,10 @@ SharedSet,
 /// (decision 0052).
 SharedLock,
 SharedUnlock,
+/// `s.get().a.b`: a field of the value, read under its lock, with only
+/// the field copied. The second operand is the path: each field's number
+/// plus one, 16 bits each, the first in the lowest.
+SharedField,
 ListJoin,
 ListSort,
 /// Sorts the list (first operand) by the keys in the second list.
