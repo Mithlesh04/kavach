@@ -8,13 +8,13 @@ import versions from "@/data/versions.json";
 const current = process.env.NEXT_PUBLIC_DOCS_VERSION || versions.latest;
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-type Version = (typeof versions.versions)[number] & { releases?: string[]; retired?: boolean };
+type Version = (typeof versions.versions)[number] & { releases?: { tag: string }[]; retired?: boolean };
 const all: Version[] = versions.versions;
 /** The versions whose docs are still served. */
 const served = all.filter((v) => !v.retired);
 
 /** The newest release a version's docs describe: v1.0.3 for v1.0. */
-const nameOf = (id: string) => all.find((v) => v.id === id)?.releases?.[0] ?? id;
+const nameOf = (id: string) => all.find((v) => v.id === id)?.releases?.[0].tag ?? id;
 
 /** Where version `id` is served: latest at the root, the others under /<id>/. */
 const rootOf = (id: string) => (id === versions.latest ? "" : `/${id}`);
@@ -108,7 +108,7 @@ export function VersionPicker() {
               {v.releases && (
                 <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 px-[11px] pb-2 pt-1 text-xs text-soft">
                   What changed:
-                  {v.releases.map((r) => (
+                  {v.releases.map(({ tag: r }) => (
                     <a key={r} href={`${versions.repo}/releases/tag/${r}`} className="font-semibold">{r}</a>
                   ))}
                 </p>

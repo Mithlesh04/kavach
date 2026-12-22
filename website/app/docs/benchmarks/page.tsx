@@ -4,12 +4,14 @@ import { winsAgainstCpp } from "@/components/ratio";
 import { SrcRef } from "@/components/src-ref";
 import { VerifyBlock } from "@/components/verify-block";
 import benchmarks from "@/data/benchmarks.json";
+import { pageMeta } from "@/lib/page-meta";
 import { fileFigure, fileTables } from "@/lib/spec-tables";
 
-export const metadata = {
-  title: "Benchmarks",
-  description: "Every Kavach benchmark in one place: whole programs on one machine against C++, Python, Go and C#, wins and losses, each with one command to reproduce it.",
-};
+export const metadata = pageMeta(
+  "Benchmarks",
+  "Every Kavach benchmark in one place: whole programs on one machine against C++, Python, Go and C#, wins and losses, each with one command to reproduce it.",
+  "/docs/benchmarks/",
+);
 
 // Suites in reading order, each with the course page that explains how Kavach gets there.
 const order: [suite: string, explained: string, href: string][] = [

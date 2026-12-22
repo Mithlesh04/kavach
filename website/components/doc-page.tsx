@@ -11,7 +11,7 @@ import { aliases } from "@/lib/aliases";
 import { isExperimental } from "@/lib/experimental";
 import { findNode } from "@/lib/nav";
 import { quizStructured } from "@/lib/quiz-text";
-import { CARD, PUBLISHER, SITE_URL, neighbors } from "@/lib/site";
+import { VERSION, CARD, PUBLISHER, SITE_URL, neighbors } from "@/lib/site";
 
 /** One course page or sub-page: a one-idea lesson (decision 0047). */
 export function DocPage({ nodeKey }: { nodeKey: string }) {
@@ -32,6 +32,7 @@ export function DocPage({ nodeKey }: { nodeKey: string }) {
       description: lesson.lead,
       url: `${site}${node.href}`,
       inLanguage: "en",
+      version: VERSION,
       timeRequired: `PT${lesson.minutes}M`,
       author: { "@type": "Person", name: project.lead.name, url: project.lead.url, sameAs: [project.lead.linkedin] },
       publisher: PUBLISHER,

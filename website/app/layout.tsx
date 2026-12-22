@@ -3,7 +3,8 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { TipLayer } from "@/components/tip-layer";
 import project from "@/data/project.json";
-import { CARD, DESCRIPTION, GTM_ID, SITE_URL } from "@/lib/site";
+import { SITE_NAME, TITLE_END } from "@/lib/page-meta";
+import { CARD, DESCRIPTION, GTM_ID, SITE_URL, VERSION } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -11,14 +12,14 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Kavach (कवच): a compiled programming language, safe for AI agents", template: "%s · Kavach" },
+  title: { default: "Kavach (कवच): a compiled programming language, safe for AI agents", template: `%s · ${TITLE_END}` },
   authors: [{ name: project.lead.name, url: project.lead.url }],
   creator: project.lead.name,
   description: DESCRIPTION,
-  keywords: ["Kavach", "KavachLang", "Kavach programming language", "programming language", "compiled language", "AI agents", "capabilities"],
+  keywords: ["Kavach", "KavachLang", "Kavach programming language", `Kavach ${VERSION}`, "programming language", "compiled language", "AI agents", "capabilities"],
   openGraph: {
     type: "website",
-    siteName: "Kavach (कवच)",
+    siteName: SITE_NAME,
     locale: "en",
     description: DESCRIPTION,
     images: [{ url: CARD.path, width: CARD.width, height: CARD.height, type: "image/png", alt: CARD.alt }],

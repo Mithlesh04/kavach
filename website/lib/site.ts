@@ -7,11 +7,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { lessons } from "@/content/lessons";
 import { smart } from "@/content/smart";
+import versions from "@/data/versions.json";
 import { allNodes, findNode, type CourseNode } from "./nav";
 
 // Where the site is served, for canonical links, the sitemap and llms.txt:
 // kavachlang.com by default, or the address another host gives it (README).
 export const SITE_URL = process.env.SITE_URL ?? "https://kavachlang.com";
+
+/** The releases of the version these docs describe, newest first (data/versions.json). */
+export const RELEASES = versions.versions.find((v) => v.id === versions.latest)!.releases!;
+/** The newest one's number: 1.0.3. */
+export const VERSION = RELEASES[0].tag.slice(1);
 
 /** What Kavach is, in one sentence: the words search results and AI tools quote. */
 export const DESCRIPTION =

@@ -6,6 +6,9 @@ import versions from "@/data/versions.json";
 import type { LessonDoc } from "@/lib/chapter";
 import { Ex, H2, Note, P } from "./parts";
 
+/** The releases of the version these docs describe, newest first. */
+const RELEASES = versions.versions.find((v) => v.id === versions.latest)!.releases!;
+
 // ---------- What a Program Is ----------
 
 export const programDoc: LessonDoc = {
@@ -110,7 +113,7 @@ const requirements: [string, React.ReactNode][] = [
 const rawScripts = `${versions.repo.replace("github.com", "raw.githubusercontent.com")}/main/scripts`;
 
 export const installDoc: LessonDoc = {
-  lead: "Download a ready-made Kavach from its latest release, or build it from source in a few minutes.",
+  lead: `Kavach ${RELEASES[0].tag.slice(1)} is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.`,
   simple: <>Installing puts Kavach on your computer so you can use it. The quickest way is to download a ready-made copy and unpack it. If there isn&apos;t one for your computer yet, you build it from its source code instead, a bit like putting together a flat-pack table. You do it once.</>,
   minutes: 5,
   before: ["start/the-terminal"],
@@ -141,6 +144,28 @@ export const installDoc: LessonDoc = {
         Do you use VS Code? <Link href="/docs/tools/editor-setup/#install-it">Install the Kavach extension</Link> too, with
         two commands.
       </P>
+      <H2>Versions</H2>
+      <P>Every release, newest first. Each links to its notes, with what changed and its files:</P>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-[15px]">
+          <thead>
+            <tr className="border-b border-line text-left text-soft">
+              <th className="py-2 pr-4 font-bold">Version</th>
+              <th className="py-2 pr-4 font-bold">Released</th>
+              <th className="py-2 font-bold">What it brought</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RELEASES.map((r) => (
+              <tr key={r.tag} className="border-b border-line align-top">
+                <td className="whitespace-nowrap py-2 pr-4"><a href={`${versions.repo}/releases/tag/${r.tag}`}>Kavach {r.tag.slice(1)}</a></td>
+                <td className="whitespace-nowrap py-2 pr-4"><time dateTime={r.date}>{r.date}</time></td>
+                <td className="py-2 text-muted">{r.what}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <H2>Or install with a script</H2>
       <P>
         An install script downloads the newest release, unpacks it, puts <C>kavach</C> on your PATH, and checks for

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { lessons } from "@/content/lessons";
 import { winsAgainstCpp } from "@/components/ratio";
-import { SITE_URL, visibleNodes } from "@/lib/site";
+import { RELEASES, SITE_URL, VERSION, visibleNodes } from "@/lib/site";
 import { course } from "@/lib/course";
 import project from "@/data/project.json";
 
@@ -38,6 +38,10 @@ export function GET() {
     "function says what it may touch (files, network, AI, payments), and the",
     "compiler checks it, so AI agents written in it stay within their limits.",
     "Open source under the MIT and Apache 2.0 licenses.",
+    "",
+    `The newest version is ${VERSION}. Every release:`,
+    "",
+    ...RELEASES.map((r) => `- Kavach ${r.tag.slice(1)} (${r.date}): ${r.what}. Notes: https://github.com/Mithlesh04/kavach/releases/tag/${r.tag}`),
     "",
     `The course teaches one idea per page, in ${course.length} parts. A page with several`,
     "forms has sub-pages under it. Source references are pinned to the docs",

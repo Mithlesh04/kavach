@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
@@ -8,12 +7,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { PlaygroundEditor, type Starter } from "@/components/playground-editor";
 import project from "@/data/project.json";
 import versions from "@/data/versions.json";
+import { pageMeta } from "@/lib/page-meta";
 
-export const metadata: Metadata = {
-  title: "Playground",
-  description:
-    "Write a Kavach program: the real compiler checks it as you type, and Run runs it, right in your browser.",
-};
+export const metadata = pageMeta(
+  "Playground",
+  "Write a Kavach program: the real compiler checks it as you type, and Run runs it, right in your browser.",
+  "/playground/",
+);
 
 // Starters are checked samples (content/samples/), never strings here.
 const sample = (...parts: string[]) =>

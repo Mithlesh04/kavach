@@ -8,7 +8,8 @@ import { SiteFooter } from "@/components/site-footer";
 import project from "@/data/project.json";
 import { ThemeToggle } from "@/components/theme-toggle";
 import versions from "@/data/versions.json";
-import { CARD, DESCRIPTION, LOGO, PUBLISHER, SITE_URL } from "@/lib/site";
+import { SITE_NAME } from "@/lib/page-meta";
+import { CARD, DESCRIPTION, LOGO, PUBLISHER, RELEASES, SITE_URL, VERSION } from "@/lib/site";
 
 // The home page's own address, as every docs page has one.
 // Its link preview asks the page's own question.
@@ -19,8 +20,9 @@ const PREVIEW = {
 };
 
 export const metadata: Metadata = {
+  description: `Kavach is a compiled, statically typed programming language with limits for AI agents built in. Newest version: ${VERSION}, for Windows and Linux.`,
   alternates: { canonical: `${SITE_URL}/` },
-  openGraph: { type: "website", siteName: "Kavach (कवच)", locale: "en", url: `${SITE_URL}/`, ...PREVIEW },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en", url: `${SITE_URL}/`, ...PREVIEW },
   twitter: { card: "summary_large_image", ...PREVIEW },
 };
 
@@ -42,6 +44,22 @@ export default function Home() {
       image: [`${SITE_URL}${LOGO.path}`, `${SITE_URL}${CARD.path}`],
       license: ["https://opensource.org/licenses/MIT", "https://www.apache.org/licenses/LICENSE-2.0"],
       creator: { "@type": "Person", name: project.lead.name, url: project.lead.url, sameAs: [project.lead.linkedin] },
+    },
+    // The program people install, with its newest release (data/versions.json).
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "Kavach",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Windows, Linux",
+      softwareVersion: VERSION,
+      datePublished: RELEASES.at(-1)!.date,
+      dateModified: RELEASES[0].date,
+      releaseNotes: `${versions.repo}/releases/tag/${RELEASES[0].tag}`,
+      downloadUrl: `${SITE_URL}/docs/start/install/`,
+      offers: { "@type": "Offer", price: 0, priceCurrency: "EUR" },
+      description: DESCRIPTION,
+      url: `${SITE_URL}/`,
     },
   ];
   return (

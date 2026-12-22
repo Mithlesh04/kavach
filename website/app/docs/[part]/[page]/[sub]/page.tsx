@@ -1,7 +1,6 @@
 import { DocPage } from "@/components/doc-page";
-import { lessons } from "@/content/lessons";
-import { findNode } from "@/lib/nav";
-import { SITE_URL, visibleNodes } from "@/lib/site";
+import { lessonMeta } from "@/lib/page-meta";
+import { visibleNodes } from "@/lib/site";
 
 type Params = { params: Promise<{ part: string; page: string; sub: string }> };
 
@@ -13,13 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params) {
   const { part, page, sub } = await params;
-  const key = `${part}/${page}/${sub}`;
-  const node = findNode(key);
-  return {
-    title: node ? `${node.page.title}: ${node.title}` : "Docs",
-    description: lessons[key]?.lead,
-    alternates: { canonical: `${SITE_URL}/docs/${key}/` },
-  };
+  return lessonMeta(`${part}/${page}/${sub}`);
 }
 
 export default async function Page({ params }: Params) {
