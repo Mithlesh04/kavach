@@ -64,11 +64,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <Logo size={48} color="#E6A23C" />
-          <div style={{ fontSize: 36, fontWeight: 800 }}>Kavach</div>
+          <div style={{ fontSize: 36 }}>Kavach</div>
           <div style={{ fontSize: 26, color: "#a39a8b", marginLeft: 8 }}>{trail}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-          <div style={{ fontSize: big, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em" }}>{cut(title, 70)}</div>
+          <div style={{ fontSize: big, lineHeight: 1.08, letterSpacing: "-0.02em" }}>{cut(title, 70)}</div>
           <div style={{ fontSize: 33, lineHeight: 1.35, color: "#d8d1c4" }}>{cut(lead, 150)}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#e6a23c" }}>
