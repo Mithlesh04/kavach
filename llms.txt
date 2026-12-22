@@ -15,7 +15,7 @@
 
 ## Basics
 ```kavach
-const name = "Asha"                 // String
+const name = "Anna"                 // String
 let count = 0
 count += 1
 const price: Decimal = 499.00       // exact; literals take their type from context
