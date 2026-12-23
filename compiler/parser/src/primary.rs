@@ -82,6 +82,7 @@ impl Parser<'_> {
                 }
             }
             TokenKind::StrStart => self.string(),
+            TokenKind::TagOpen => self.tag(),
             TokenKind::Ident if *self.nth(1) == TokenKind::FatArrow && !self.arrow_ends_guard() => {
                 let name = self.ident("a parameter name");
                 self.bump();

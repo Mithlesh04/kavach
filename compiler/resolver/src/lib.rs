@@ -23,6 +23,7 @@ pub use naming::{pascal_case_fix, snake_case_fix};
 mod offered;
 mod patterns;
 mod plain_strings;
+mod tag_names;
 mod prelude;
 pub use prelude::{APART, cap_covers};
 mod refusals;

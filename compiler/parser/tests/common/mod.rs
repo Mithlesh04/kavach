@@ -289,6 +289,13 @@ pub fn expr(e: &Expr) -> String {
             body,
         } => format!("(items-for {} {} {})", pattern(p), expr(iter), block(body)),
         ExprKind::NoItem => "no-item".to_string(),
+        ExprKind::Content(parts) => format!(
+            "(content {})",
+            list(parts, |p| match p {
+                StrPart::Text(t) => format!("{t:?}"),
+                StrPart::Expr(e) => expr(e),
+            })
+        ),
         ExprKind::AnonRecord(fs) => format!(
             "(anon {})",
             list(fs, |(n, x)| format!("{}: {}", n.name, expr(x)))

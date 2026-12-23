@@ -50,6 +50,12 @@ pub(crate) enum Delim {
     Bracket,
     Brace,
     Interp(StrKind),
+    /// A `{` in a tag: an attribute's value or a hole (spec 1.16).
+    Hole,
+    /// A tag's start, from `<` to `>`, with where its name is.
+    TagHead(u32, u32),
+    /// A tag's content, up to its closing tag, with where its name is.
+    TagBody(u32, u32),
 }
 
 pub(crate) struct Lexer<'a> {
@@ -91,12 +97,17 @@ impl<'a> Lexer<'a> {
         loop {
             if let Some(kind) = self.in_string {
                 self.string_body(kind);
+            } else if let Some((Delim::TagHead(..), _)) = self.delims.last() {
+                self.tag_head();
+            } else if let Some((Delim::TagBody(..), _)) = self.delims.last() {
+                self.tag_content();
             } else if self.skip_trivia() {
                 self.token();
             } else {
                 break;
             }
         }
+        self.tags_left_at_end();
         let open_strings: Vec<usize> = self
             .delims
             .iter()
@@ -188,7 +199,7 @@ impl<'a> Lexer<'a> {
 
     /// Skips spaces, comments and line breaks, adding `Newline` tokens where a
     /// statement ends. Returns false at the end of the input.
-    fn skip_trivia(&mut self) -> bool {
+    pub(crate) fn skip_trivia(&mut self) -> bool {
         loop {
             match self.peek() {
                 None => return false,
@@ -218,7 +229,7 @@ impl<'a> Lexer<'a> {
     fn statement_continues(&self) -> bool {
         if matches!(
             self.delims.last(),
-            Some((Delim::Paren | Delim::Bracket | Delim::Interp(_), _))
+            Some((Delim::Paren | Delim::Bracket | Delim::Interp(_) | Delim::Hole | Delim::TagHead(..), _))
         ) {
             return true;
         }
@@ -240,7 +251,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    fn token(&mut self) {
+    pub(crate) fn token(&mut self) {
         let start = self.pos;
         let rest = self.rest();
         let Some(c) = self.peek() else { return };
@@ -332,6 +343,8 @@ impl<'a> Lexer<'a> {
                 format!("Kavach has no `{op}`: write `{word}` (spec 1.8)"),
             );
             self.punctuation(TokenKind::Keyword(kind), start);
+        } else if c == '<' && (self.at_tag() || rest.starts_with("<>") && self.value_may_start()) {
+            self.tag_open();
         } else if let Some((text, kind)) = PUNCTUATION.iter().find(|(t, _)| rest.starts_with(t)) {
             self.pos += text.len();
             self.punctuation(kind.clone(), start);
@@ -397,7 +410,7 @@ impl<'a> Lexer<'a> {
         let found = self
             .delims
             .iter()
-            .rposition(|(d, _)| matches!(d, Delim::Brace | Delim::Interp(_)));
+            .rposition(|(d, _)| matches!(d, Delim::Brace | Delim::Interp(_) | Delim::Hole));
         let Some(index) = found else {
             self.error(
                 start,
@@ -415,6 +428,10 @@ impl<'a> Lexer<'a> {
             Some((Delim::Interp(kind), _)) => {
                 self.push(TokenKind::InterpEnd, start);
                 self.in_string = Some(kind);
+                true
+            }
+            Some((Delim::Hole, _)) => {
+                self.push(TokenKind::RBrace, start);
                 true
             }
             _ => false,

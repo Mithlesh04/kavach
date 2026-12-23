@@ -20,6 +20,9 @@ pub struct File {
     /// capability's methods fail with them (spec 8.2): where each one's
     /// name starts, and that capability. Filled by the resolver.
     pub refusals: Vec<(u32, String)>,
+    /// Where the name of each tag's function starts, in order: a tag
+    /// names a function, never a variable or a module (spec 1.16).
+    pub tag_names: Vec<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

@@ -11,6 +11,7 @@ mod code;
 mod comments;
 mod lexer;
 mod literals;
+mod markup;
 mod names;
 mod quotes;
 mod steps;

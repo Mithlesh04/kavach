@@ -116,6 +116,19 @@ pub enum TokenKind {
     /// `#k` in brackets: `k` from the end (spec 2.19).
     Hash,
 
+    // A tag (spec 1.16) is: TagOpen, its name, its attributes, then
+    // TagSelfClose, or TagEnd, its content and TagClose.
+    /// The `<` that starts a tag.
+    TagOpen,
+    /// The `>` that ends a tag's start: its content follows.
+    TagEnd,
+    /// `/>`: a tag with no content.
+    TagSelfClose,
+    /// `</name>`; empty where the lexer closes a tag left open.
+    TagClose,
+    /// Text in a tag's content, with its spaces as JSX's rules leave them.
+    TagText(String),
+
     /// The end of a statement (spec 1.1).
     Newline,
     /// Text that is not valid Kavach. A matching [`crate::LexError`] explains it.

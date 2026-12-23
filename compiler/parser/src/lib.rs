@@ -32,6 +32,7 @@ mod places;
 mod primary;
 mod select;
 mod stmts;
+mod tags;
 mod test_decls;
 mod type_decls;
 mod types;
@@ -102,6 +103,7 @@ pub fn parse_program(src: &str, own_end: usize, ends: &[usize]) -> Parsed {
         let after = parse_program(&rest, own_end, &later);
         parsed.file.items.extend(after.file.items);
         parsed.file.plain_strings.extend(after.file.plain_strings);
+        parsed.file.tag_names.extend(after.file.tag_names);
         (parsed.file.floor_divisions).extend(after.file.floor_divisions);
         parsed.errors.extend(after.errors);
         return parsed;

@@ -124,6 +124,7 @@ pub(crate) fn expand(sources: &mut [Source]) -> Expanded {
             plain_strings: Vec::new(),
             floor_divisions: Vec::new(),
             refusals: Vec::new(),
+            tag_names: Vec::new(),
         };
         kavach_ast::visit::walk_file(&mut finder, &mut file);
         let mut added = String::new();

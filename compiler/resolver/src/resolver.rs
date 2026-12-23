@@ -25,7 +25,7 @@ pub(crate) struct Resolver {
     /// `x is T` or `s: T` in a `match`, where a variant may be written.
     pub(crate) testing: bool,
     /// Innermost last. Scope 0 is the prelude, scope 1 the module.
-    scopes: Vec<HashMap<String, DefId>>,
+    pub(crate) scopes: Vec<HashMap<String, DefId>>,
     /// Names declared by `const`/`const` later in each open block, to explain
     /// "used before its `const`" instead of just "not defined".
     pub(crate) later: Vec<Vec<String>>,
@@ -53,6 +53,8 @@ pub(crate) struct Resolver {
     pub(crate) const_spans: std::collections::HashSet<u32>,
     /// Where each untagged string in quotes starts (spec 1.7).
     pub(crate) plain_strings: Vec<u32>,
+    /// Where each tag's name starts (spec 1.16).
+    pub(crate) tag_names: Vec<u32>,
     /// The file's `7 // 2`s, those not yet met (spec 1.2).
     pub(crate) floor_divisions: Vec<FloorDivision>,
     /// Names a `for` or a `match` arm takes (spec 4.4): `const`, but not
@@ -89,6 +91,7 @@ impl Resolver {
             extend_params: Vec::new(),
             const_spans: Default::default(),
             plain_strings: Vec::new(),
+            tag_names: Vec::new(),
             floor_divisions: Vec::new(),
             values: Default::default(),
             members: Default::default(),

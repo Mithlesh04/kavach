@@ -40,6 +40,7 @@ impl Parser<'_> {
             plain_strings: Vec::new(),
             floor_divisions: Vec::new(),
             refusals: Vec::new(),
+            tag_names: std::mem::take(&mut self.tag_names),
         }
     }
 

@@ -89,6 +89,7 @@ impl Resolver {
         self.res.modules = modules.to_vec();
         self.res.refusals = file.refusals.clone();
         self.plain_strings = file.plain_strings.clone();
+        self.tag_names = file.tag_names.clone();
         self.floor_divisions = file.floor_divisions.clone();
         // 1. Every module's own names, so any module can use any other.
         let mut scopes = Vec::new();

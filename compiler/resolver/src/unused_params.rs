@@ -55,6 +55,7 @@ impl Resolver {
     /// `f` or `total` as a value.
     pub(crate) fn callee(&mut self, callee: &Expr) {
         match &callee.kind {
+            ExprKind::Name(ident) if self.is_tag_name(ident) => self.use_tag(ident),
             ExprKind::Name(ident) => self.use_name(ident),
             ExprKind::Field { base, name, .. } if self.module_of(base).is_some() => {
                 let m = self.module_of(base).unwrap_or(0);

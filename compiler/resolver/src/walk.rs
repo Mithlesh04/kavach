@@ -97,6 +97,13 @@ impl Resolver {
                     }
                 }
             }
+            ExprKind::Content(parts) => {
+                for part in parts {
+                    if let StrPart::Expr(x) = part {
+                        self.expr(x);
+                    }
+                }
+            }
             ExprKind::AnonRecord(fields) => {
                 for (_, x) in fields {
                     self.expr(x);

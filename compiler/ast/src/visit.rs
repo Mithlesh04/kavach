@@ -253,7 +253,7 @@ pub fn walk_type<V: VisitMut + ?Sized>(v: &mut V, t: &mut TypeExpr) {
 
 pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
     match &mut e.kind {
-        ExprKind::Str(parts) => {
+        ExprKind::Str(parts) | ExprKind::Content(parts) => {
             for p in parts {
                 if let StrPart::Expr(x) = p {
                     v.expr(x);

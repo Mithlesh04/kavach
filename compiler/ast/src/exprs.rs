@@ -126,6 +126,11 @@ impl Expr {
                 start: !self.span.start,
                 end: self.span.end,
             },
+            // Its one hole has its span.
+            ExprKind::Content(_) => Span {
+                start: self.span.start,
+                end: !self.span.end,
+            },
             _ => self.span,
         }
     }
@@ -224,6 +229,10 @@ pub enum ExprKind {
     },
     /// The `else` of an item `if` written without one: no item.
     NoItem,
+    /// Text and holes side by side in a tag's content, an item of its
+    /// `children` list (spec 1.16): the checker decides what items each
+    /// part gives, by its type (`Checked::content`).
+    Content(Vec<StrPart>),
     Map(Vec<(Expr, Expr)>),
     Tuple(Vec<Expr>),
     /// `(on: f, retries: 3)`: an anonymous record (spec 2.14).

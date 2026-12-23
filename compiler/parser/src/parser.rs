@@ -25,6 +25,8 @@ pub(crate) struct Parser<'a> {
     /// Set where a `,` ends a type (a parameter list, type arguments, a
     /// tuple), so `User without a, b` there names only `a` (spec 2.24).
     pub(crate) comma_ends_type: bool,
+    /// Where each tag's function name starts (spec 1.16).
+    pub(crate) tag_names: Vec<u32>,
 }
 
 impl<'a> Parser<'a> {
@@ -44,6 +46,7 @@ impl<'a> Parser<'a> {
             dot_lambda: 0,
             guard_from: None,
             comma_ends_type: false,
+            tag_names: Vec::new(),
         }
     }
 
