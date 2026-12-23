@@ -1,0 +1,51 @@
+// Rule: `f.outline(id, size)` gives a glyph's outline in pixels at `size`, from its origin with `y` downwards: each contour a `MoveTo`, then lines and curves, then a `Close`; a glyph with nothing to draw gives `[]`.
+// Spec: 14.31
+// expect output: M50 0 L50 -350 L300 -350 L300 0 L50 0 Z
+// expect output: 2 contours
+// expect output: 0 steps
+
+use std.base64
+use std.font
+
+/// runtime/font/src/sample.ttf: 1,000 units to the em; glyph 1 is a
+/// square for `A`, from (100, 0) to (600, 700), 2 a space, 3 a square
+/// with a hole for `B`.
+fn sample() -> Font ! Error {
+    const file = "AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA" +
+        "AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA" +
+        "AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//" +
+        "8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA" +
+        "AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA" +
+        "AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA" +
+        "AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA" +
+        "QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA=="
+    try font.load(try base64.decode(file))
+}
+
+/// The steps as an SVG path, in whole pixels.
+fn path(steps: [OutlineStep]) -> String {
+    let d: [String] = []
+    for s in steps {
+        d.push(match s {
+            OutlineStep.MoveTo(x, y) => `M{Int(x)} {Int(y)}`,
+            OutlineStep.LineTo(x, y) => `L{Int(x)} {Int(y)}`,
+            OutlineStep.QuadTo(_, _, x, y) => `Q{Int(x)} {Int(y)}`,
+            OutlineStep.CubicTo(_, _, _, _, x, y) => `C{Int(x)} {Int(y)}`,
+            OutlineStep.Close => "Z",
+        })
+    }
+    d.join(" ")
+}
+
+fn main() ! Error {
+    const f = try sample()
+    const line = f.shape("AB ", 500.0)
+    print(path(f.outline(line.glyphs[0].id, 500.0)))
+    const b = f.outline(line.glyphs[1].id, 500.0)
+    const closes = b.filter(s => match s {
+        OutlineStep.Close => true,
+        _ => false,
+    })
+    print(`{closes.len()} contours`)
+    print(`{f.outline(line.glyphs[2].id, 500.0).len()} steps`)
+}

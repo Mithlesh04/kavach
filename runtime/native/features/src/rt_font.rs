@@ -41,7 +41,7 @@ fn texts(all: Vec<String>, code: i64) -> i64 {
 }
 
 // `a` is the font's bytes (owned), an atlas's number, or a text (owned);
-// `b` the text (owned); `c` the size (a `Float`'s bits) to shape at, or
+// `b` the text (owned), or for `FontOutline` the glyph's number; `c` the size (a `Float`'s bits) to shape at, or
 // for `FontAtlas` the list (owned) of the size, 1 when exact, and the
 // atlas to add to (-1 for none).
 crate::rt_data::entry!(kv_rt_font, |op, a, b, c, code, line| {
@@ -60,6 +60,15 @@ crate::rt_data::entry!(kv_rt_font, |op, a, b, c, code, line| {
             let made = crate::rt_bytes::with_bytes(a, |data| {
                 let parts = font::shape_flat(data, &text, size);
                 numbers(parts.iter().map(|v| v.to_bits()).collect(), code)
+            });
+            release(a);
+            made
+        }
+        RtOp::FontOutline => {
+            let size = f64::from_bits(c as u64);
+            let made = crate::rt_bytes::with_bytes(a, |data| {
+                let steps = font::outline_flat(data, b, size);
+                numbers(steps.iter().map(|v| v.to_bits()).collect(), code)
             });
             release(a);
             made

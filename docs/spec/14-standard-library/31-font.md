@@ -20,6 +20,7 @@ const letters = try gpu.texture(atlas.image.width, atlas.image.height, atlas.ima
 | `f.shape(text, size) -> Line` | `text` shaped at `size` pixels to the em: its glyphs, each with its place, and its width |
 | `f.atlas(text, size) -> Atlas` | An image holding each glyph that shaping `text` uses, drawn at `size` pixels to the em as distances (below) |
 | `f.atlas(text, size, exact: true) -> Atlas` | The same, each glyph drawn for `size` only, as how much of each pixel it covers (below) |
+| `f.outline(id, size) -> [OutlineStep]` | Glyph `id`'s outline at `size` pixels to the em: the font's own lines and curves, for text drawn as shapes (below) |
 | `atlas.add(f, text) -> Atlas` | The atlas with each glyph of `text` it lacks, drawn as its own were, below them: its own glyphs stay where they are |
 
 - A `Font` has `ascent`, `descent` and `line_gap`, each a `Float` in ems: multiplied by a size they give pixels. `ascent` is how far its letters reach above the baseline, `descent` how far below it (negative), and `line_gap` the space between lines, so lines are `(ascent - descent + line_gap) * size` pixels apart.
@@ -38,6 +39,26 @@ for g in line.glyphs {
 - **Exact atlases.** Distances blur at 10 to 14 pixels, where most of a user interface's text is. `f.atlas(text, size, exact: true)` draws each glyph for `size` only: each pixel holds how much of it the glyph covers, from 0 (none) to 255 (all), in all four parts, from 64 points in the pixel. Drawn at that size on whole pixels (`left` and `top` from a rounded origin), its glyphs stay sharp. `spread` means nothing in it.
 - **Colour glyphs.** In an exact atlas, a glyph the font gives in colour (an emoji of a font with a `COLR` table, as Segoe UI Emoji has) is drawn in its colours. Its box's `color` is true, and its pixels are red, green, blue and opacity, the opacity how much it covers. A shader draws such a box's pixels as they are, and another box's in the text's colour. In a distance atlas, every glyph is its outline.
 - **Adding glyphs.** `atlas.add(f, text)` draws each glyph of `text` that `atlas` has no box for, as `atlas` was drawn (its `size`, and `exact` or not), in new rows below its image. The image grows taller, and stays as wide, or grows as wide as the widest new glyph; every old box stays where it was. So a text field's atlas grows as letters are typed, and a texture made from it (14.24) needs only the new rows sent again. An atlas holds one font's glyphs: their numbers are that font's. An atlas taller than 4,096 pixels is a panic, as a new one is: make a new atlas then.
+- **Outlines.** `f.outline(id, size)` gives a glyph as the font draws it, for text larger than an atlas holds, text with an outline of its own, and SVG: each step an `OutlineStep`, `MoveTo(x, y)`, `LineTo(x, y)`, `QuadTo(cx, cy, x, y)` (a curve with one control point), `CubicTo(c1x, c1y, c2x, c2y, x, y)` (with two) or `Close`, all `Float`s in pixels. A contour starts with a `MoveTo` and ends with a `Close`, which goes straight back to its start. Points are from the glyph's origin, `y` downwards, as `shape` places glyphs: a glyph's points plus its `x` and `y` are its place on the line. TrueType fonts give lines and quadratic curves, OpenType fonts with CFF outlines lines and cubic ones. Contours are filled by the non-zero rule: a hole runs the other way round. A glyph with nothing to draw (a space), and a number the font has no glyph for, give `[]`.
+
+  ```kavach
+  // The text as an SVG path, for a heading drawn at any size.
+  fn path(f: Font, text: String, size: Float) -> String {
+      let d = ""
+      for g in f.shape(text, size).glyphs {
+          for s in f.outline(g.id, size) {
+              d += match s {
+                  OutlineStep.MoveTo(x, y) => `M{g.x + x} {g.y + y}`,
+                  OutlineStep.LineTo(x, y) => `L{g.x + x} {g.y + y}`,
+                  OutlineStep.QuadTo(cx, cy, x, y) => `Q{g.x + cx} {g.y + cy} {g.x + x} {g.y + y}`,
+                  OutlineStep.CubicTo(c1x, c1y, c2x, c2y, x, y) => `C{g.x + c1x} {g.y + c1y} {g.x + c2x} {g.y + c2y} {g.x + x} {g.y + y}`,
+                  OutlineStep.Close => "Z",
+              }
+          }
+      }
+      d
+  }
+  ```
 - `FontError` is `BadFont(reason: String)`: the bytes aren't a font file, or the file is cut or damaged.
 - A `size` outside 1 to 1,000 is a panic (a contract), and so is an atlas that would be wider or taller than 4,096 pixels.
 

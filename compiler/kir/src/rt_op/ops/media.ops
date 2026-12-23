@@ -128,6 +128,11 @@ FontAtlasBase,
 FontInstalled,
 FontFallback,
 FontFile,
+/// `f.outline(id, size)` (spec 14.31): glyph `b`'s outline in font `a`
+/// (owned) at `c` pixels (a `Float`'s bits): each step's kind, then its
+/// points (`runtime/native/features/src/rt_font.rs`).
+FontOutline,
+    std font.outline_id(data: Bytes, glyph: Int, size: Float) -> [Float]
 /// `std.window`'s settings (spec 14.22.3): a change to window `a`, `b`
 /// saying which and `c` the list (owned) of its numbers; and what window
 /// `a` says of `b`, as a list of whole numbers

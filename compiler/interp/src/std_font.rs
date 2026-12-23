@@ -13,7 +13,7 @@ use kavach_runtime_font as font;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
-    /// `font.metrics_id`, `shape_id`, `atlas_id`, `atlas_base_id`,
+    /// `font.metrics_id`, `shape_id`, `outline_id`, `atlas_id`, `atlas_base_id`,
     /// `atlas_boxes_id`, `atlas_pixels_id`, the installed fonts':
     /// `installed_id`, `fallback_id` and `file_id`, and the system's own,
     /// `machine_text_id`.
@@ -75,6 +75,13 @@ impl<'a> Interp<'a> {
                 }
             },
             "shape_id" => floats(font::shape_flat(&bytes, &text, size)),
+            "outline_id" => {
+                let glyph = match args.get(1) {
+                    Some(Value::Int(n, _)) => *n as i64,
+                    _ => -1,
+                };
+                floats(font::outline_flat(&bytes, glyph, size))
+            }
             "atlas_id" => {
                 let s: Vec<f64> = numbers(2);
                 let part = |k: usize| s.get(k).copied().unwrap_or(-1.0);
