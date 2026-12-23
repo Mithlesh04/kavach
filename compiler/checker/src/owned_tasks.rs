@@ -5,11 +5,12 @@
 //! A `Tasks` stays in the task that made it (spec 9.2, decision 0320): a
 //! value that is or holds one can't go into another task, so a task can
 //! never keep its own owner alive. Refused: such a value used inside a
-//! spawned expression, or a lambda given to `parallel_map` or
-//! `time.after`, when it comes from outside it; one given to a task as a
-//! part of its call worked out at the spawn (9.1); a task that gives one;
-//! and a `Shared` or a channel made to hold one. A module constant can't
-//! hold one either (`module_consts.rs`).
+//! spawned expression, a call given a time limit (9.6), or a lambda
+//! given to `parallel_map` or `time.after`, when it comes from outside
+//! it; one given to a task as a part of its call worked out at the spawn
+//! (9.1); a task or a timed call that gives one; an agent's event that
+//! takes or gives one (8.8); and a `Shared` or a channel made to hold
+//! one. A module constant can't hold one either (`module_consts.rs`).
 
 use crate::checker::{Checker, Shape};
 use crate::ty::Ty;
@@ -66,6 +67,7 @@ impl Checker<'_> {
     }
 
     pub(crate) fn check_owned_tasks(&mut self, file: &File) {
+        self.events_hold_no_tasks(file);
         let made = (self.expr_types.iter())
             .any(|(_, t)| matches!(self.inf.resolve(t), Ty::Builtin("Tasks", _)));
         if !made {
@@ -79,6 +81,45 @@ impl Checker<'_> {
         walk_file(&mut walk, &mut file.clone());
         for (span, message) in std::mem::take(&mut walk.found) {
             self.error(span, Code::WrongPlace, message);
+        }
+    }
+}
+
+impl Checker<'_> {
+    /// An agent's event runs in the agent's own task (spec 8.8), so what
+    /// it is sent and what it gives back can't hold a `Tasks`.
+    fn events_hold_no_tasks(&mut self, file: &File) {
+        let mut found = Vec::new();
+        for item in &file.items {
+            let ItemKind::Agent(a) = &item.kind else {
+                continue;
+            };
+            let Some(sigs) = (self.decl.get(&a.name.span.start)).and_then(|d| self.methods.get(d))
+            else {
+                continue;
+            };
+            for m in &a.members {
+                let AgentMember::On(f) = m else {
+                    continue;
+                };
+                let Some(sig) = sigs.get(&f.name.name) else {
+                    continue;
+                };
+                let params = f.params.iter().zip(&sig.params);
+                let mut held: Vec<Span> = (params.filter(|(_, p)| self.holds_tasks(&p.ty)))
+                    .map(|(p, _)| p.ty.as_ref().map_or(p.name.span, |t| t.span))
+                    .collect();
+                if let Some(ret) = f.ret.as_ref().filter(|_| self.holds_tasks(&sig.ret)) {
+                    held.push(ret.span);
+                }
+                found.extend(held);
+            }
+        }
+        for span in found {
+            let text = format!(
+                "an agent's event can't carry a value that holds a `Tasks`, {WHY}: the agent runs its events in a task of its own"
+            );
+            self.error(span, Code::WrongPlace, text);
         }
     }
 }
@@ -205,6 +246,31 @@ impl Walk<'_, '_> {
         };
         self.made(span, callee);
         let lambdas = self.runs_lambdas(callee);
+        // `x.timeout(d)` runs the call `x` as a spawned task (9.6).
+        if let ExprKind::Field { base, .. } = &mut callee.kind
+            && (self.c.spawns.timed).contains(&(base.span.start, base.span.end))
+        {
+            let gives = self
+                .c
+                .type_at(base.span)
+                .map(|t| match self.c.inf.resolve(&t) {
+                    Ty::Result(ok, _) => *ok,
+                    t => t,
+                });
+            if gives.is_some_and(|t| self.c.holds_tasks(&t)) {
+                self.found.push((
+                    base.span,
+                    format!("this call gives a value that holds a `Tasks`, {WHY}, so it can't be given a time limit, which runs it as a task"),
+                ));
+            }
+            self.bodies.push(base.span);
+            self.expr(base);
+            self.bodies.pop();
+            for a in args {
+                self.expr(&mut a.value);
+            }
+            return;
+        }
         match &mut callee.kind {
             ExprKind::Field { base, .. } => {
                 if !self.path(base) {

@@ -28,6 +28,9 @@ pub(crate) struct SpawnParts {
     pub(crate) inout_args: HashSet<(u32, u32)>,
     /// The parts worked out at the spawn, by span.
     pub(crate) parts: HashSet<(u32, u32)>,
+    /// The calls given a time limit, `x` in `x.timeout(d)`, which run as
+    /// spawned tasks (9.6), by span.
+    pub(crate) timed: HashSet<(u32, u32)>,
 }
 
 impl Checker<'_> {
@@ -153,6 +156,7 @@ impl Checker<'_> {
         if self.has_own_timeout(&ok) {
             return None;
         }
+        self.spawns.timed.insert((x.span.start, x.span.end));
         self.timeout_arg(args, span);
         // It waits for its task (spec 6.2).
         self.no_wait_in_update(span, "`.timeout` on a call");
