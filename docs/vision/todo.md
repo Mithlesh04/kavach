@@ -19,20 +19,12 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 - A warning on `debug(…)` whose argument changes things (uses a capability, changes an `inout`, sends): native code drops the argument, so `debug(save_order())` saves under `kavach run` only (spec 1.10; a maintainer chose a warning, 2026-12-23).
 - `tools/cli/tests/deep_values.rs` grows slower: 67–71 s on 1.0.3, 81 s on 1.0.4, 148 s alone on line-1.1 (2026-12-23); under a full gate's load two of its tests pass their time limit. Find what made deep values slower under `kavach run`, and fix the cost.
-- The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
-- `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
-- A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
-- `cli.parse`'s usage says `main <command>` in a project, not the program's name.
-- `kavach fmt` lays out a variant's fields over lines, and a lambda's block in a `.map(` chain, at the wrong level.
+- Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
 - Printing a huge value that isn't JSON has no limit (spec 5.6).
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
 ### 1.1: new features, each with its choice of form first
 
-- A way to wait for an agent's unfinished events, so that a program with `resume` doesn't end before an approved call is made (spec 8.3, 8.5).
-- A short form for a test's fake of one capability method (8.2, 11.8).
-- A warning for a `limit` or an `approve` of a permission that no `can` line gives.
-- One number for a request in the audit log and for the person who approves it (8.6).
 - `cli.parse`: a `Bool` field with no default is `false` when its flag isn't given; a `Bool?` field is a flag (14.6).
 - A fetched package that names another package of the same repository with `path` (10.12).
 - `op=` on a dict entry of a program's own type, `Duration`, `Tensor` or a vector (1.8).
