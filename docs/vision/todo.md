@@ -27,10 +27,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
 - `cli.parse`'s usage says `main <command>` in a project, not the program's name.
 - `kavach fmt` lays out a variant's fields over lines, and a lambda's block in a `.map(` chain, at the wrong level.
-- `time.sleep_ms(15)` in a spawned task can end up to 1 ms early under `kavach run` (spec 14.4).
-- A program with 70 generic calls in `main` takes about 50 s and 2.2 GB in `run --native`.
-- HTTP/2 programs take about 20 s in `run --native`: find out why.
-- A long chain of `context` errors, when dropped under `kavach run`; printing a huge value that isn't JSON has no limit (spec 5.6).
+- Printing a huge value that isn't JSON has no limit (spec 5.6).
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
 ### 1.1: new features, each with its choice of form first
