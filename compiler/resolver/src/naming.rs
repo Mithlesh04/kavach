@@ -4,7 +4,8 @@
 
 //! Naming styles (spec 1.5): `snake_case` for values, `PascalCase` for
 //! types, and a warning for names that mix look-alike scripts. Also the
-//! names fields have in JSON (spec 2.12), which must differ.
+//! names fields have in JSON (spec 2.12), which must differ, and the near
+//! name offered for a wrong one.
 
 use kavach_ast::{Code, Field, Ident};
 
@@ -168,4 +169,50 @@ pub(crate) fn capability_of(with: &Ident) -> Ident {
         name: name.to_string(),
         span: with.span,
     }
+}
+
+/// The one of `names` closest to `name`, if it is close enough to be a
+/// typo: one edit in a name of up to 5 letters, two in a longer one, so
+/// `last` isn't offered `ask`.
+pub(crate) fn closest<'n>(name: &str, names: impl Iterator<Item = &'n String>) -> Option<String> {
+    let most = (name.chars().count() / 3).clamp(1, 2);
+    let names: Vec<&String> = names.collect();
+    // `handleClickNow` is `handle_click_now`, however many edits apart.
+    let same = names.iter().map(|n| n.as_str());
+    let same = same.filter(|c| starts_upper(c) == starts_upper(name));
+    if let Some(c) = same_but_case(name, same) {
+        return Some(c);
+    }
+    names
+        .into_iter()
+        .map(|c| (edit_distance(name, c), c))
+        .filter(|(d, c)| *d <= most && c.as_str() != name)
+        // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.
+        .filter(|(_, c)| starts_upper(c) == starts_upper(name))
+        .min()
+        .map(|(_, c)| c.clone())
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut prev = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let cur = row[j + 1];
+            row[j + 1] = if ca == *cb {
+                prev
+            } else {
+                1 + prev.min(row[j]).min(cur)
+            };
+            prev = cur;
+        }
+    }
+    row[b.len()]
+}
+
+/// Whether `name` starts with a capital letter, as types and variants do.
+fn starts_upper(name: &str) -> bool {
+    name.chars().next().is_some_and(char::is_uppercase)
 }

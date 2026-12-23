@@ -89,7 +89,7 @@ impl Resolver {
                 .is_some_and(|d| self.res.defs[d].kind == DefKind::Builtin)
         };
         let close =
-            crate::resolver::closest(name, public).or_else(|| self.suggest(name).filter(builtin));
+            crate::naming::closest(name, public).or_else(|| self.suggest(name).filter(builtin));
         match close {
             Some(s) => format!("{message}; did you mean `{s}`?"),
             None => message,

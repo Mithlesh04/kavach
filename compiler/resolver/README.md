@@ -19,7 +19,7 @@ Field and method names (`order.total`) need types, so the type checker resolves 
 | `src/modules.rs` | Modules (spec 10.1–10.2): a scope per file, `use` between modules, `pub` checks; the built-in types of `std.*` modules (`Json`) visible everywhere |
 | `src/known_names.rs` | Names everyone knows from JavaScript and Python (`parseInt(s)`, `Math.round(x)`, `process.env`): what to write instead (spec 13.6) |
 | `src/refusals.rs` | The variant `Denied` of a capability's error union, added where the union doesn't write it, and `CapabilityError` for a method with no error (spec 8.2) |
-| `src/resolver.rs` | Scopes, definitions, lookups, error messages and suggestions |
+| `src/resolver.rs` | Scopes, definitions, lookups, error messages |
 | `src/decls.rs` | Pass 1 collects top-level names (usable before they appear); pass 2 resolves each declaration |
 | `src/std_names.rs` | The standard library's public types in every module, and `use std.time.{Date, utc}` |
 | `src/walk.rs` | Statements, expressions |
@@ -33,7 +33,7 @@ Field and method names (`order.total`) need types, so the type checker resolves 
 | `src/unused_params.rs` | Parameters a function never reads (spec 1.4): a warning, except where something else fixes the signature (an interface or capability method, a function used as a value) |
 | `src/plain_strings.rs` | A string in quotes that looks like it wanted a template, `"Hello, {name}"`, `"$name"`, `"\(name)"`: a warning to write it in backticks; `` `${name}` `` in a template warns that the `$` is written too (spec 1.7, decision 0131) |
 | `src/tag_names.rs` | A tag's name (spec 1.16): the nearest function of that name, skipping variables and modules |
-| `src/naming.rs` | `snake_case`, `PascalCase` and mixed-script checks; two fields with one JSON name (spec 2.12) |
+| `src/naming.rs` | `snake_case`, `PascalCase` and mixed-script checks; two fields with one JSON name (spec 2.12); the near name offered for a wrong one |
 | `src/prelude.rs` | Built-in names: types, capabilities, prelude functions |
 | `tests/names.rs` | What names refer to, and every error message |
 | `tests/spec_sync.rs` | Every conformance test and example resolves as expected |
