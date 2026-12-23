@@ -173,6 +173,10 @@ impl Checker<'_> {
                     ),
                     None => {
                         let help = self.dict_field(&inner, base, &name.name);
+                        let help = match help.is_empty() {
+                            true => self.field_spelled(&inner, &name.name),
+                            false => help,
+                        };
                         format!("`{shown}` has no field `{}`{help}", name.name)
                     }
                 };

@@ -78,17 +78,25 @@ impl Checker<'_> {
                 Some(n) => match params.iter().position(|p| p.0 == n.name) {
                     Some(i) => i,
                     None => {
+                        // `onClick` for `on_click` (spec 1.5).
+                        let names = params.iter().map(|p| p.0.as_str());
+                        let meant = kavach_resolver::same_but_case(&n.name, names)
+                            .map_or(String::new(), |m| format!("; did you mean `{m}`?"));
                         let (code, message) = match crate::fields::gone_field(owner, &n.name) {
                             Some(gone) => (Code::AgentSetting, gone.to_string()),
-                            None if what == "field" => {
-                                (Code::NoField, format!("{owner} has no {what} `{}`", n.name))
-                            }
+                            None if what == "field" => (
+                                Code::NoField,
+                                format!("{owner} has no {what} `{}`{meant}", n.name),
+                            ),
                             None => (
                                 Code::Arguments,
                                 format!(
                                     "{owner} has no {what} `{}`{}",
                                     n.name,
-                                    self.request_help(callee, &n.name)
+                                    match meant.is_empty() {
+                                        true => self.request_help(callee, &n.name),
+                                        false => meant,
+                                    }
                                 ),
                             ),
                         };

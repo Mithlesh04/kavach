@@ -49,6 +49,21 @@ pub fn pascal_case_fix(name: &str) -> Option<String> {
     Some(fixed)
 }
 
+/// The one of `names` that is `name` but for capitals and `_`, however
+/// long: `onClick` gives `on_click` (spec 1.5).
+pub fn same_but_case<'n>(name: &str, names: impl IntoIterator<Item = &'n str>) -> Option<String> {
+    let key = |s: &str| -> String {
+        (s.chars().filter(|c| *c != '_'))
+            .flat_map(char::to_lowercase)
+            .collect()
+    };
+    let want = key(name);
+    names
+        .into_iter()
+        .find(|n| *n != name && key(n) == want)
+        .map(str::to_string)
+}
+
 /// The scripts of the letters in `name`, if it mixes more than one.
 pub(crate) fn mixed_scripts(name: &str) -> Option<(&'static str, &'static str)> {
     let mut first: Option<&'static str> = None;
