@@ -190,6 +190,12 @@ impl<'a> Interp<'a> {
         };
         let current = self.read_place(&place, target)?;
         let v = self.eval(value)?;
+        // `m[k] += v` on a dict's entry of a program's own type (spec 2.2).
+        let own = self.c.chain_ops.get(&(target.span.start, value.span.end));
+        if let Some(f) = own.and_then(|m| self.operator_of(&current, m)) {
+            let v = self.call_fn(f, Some(current), vec![(None, v)], span)?;
+            return self.store(&place, v, span);
+        }
         // `xs += ys`, `s += part` and `data += piece`: the place lets go of
         // its list, text or bytes first, so it grows in place, not in a
         // copy (spec 2.2, 6.1).

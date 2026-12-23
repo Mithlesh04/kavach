@@ -23,7 +23,9 @@ struct Calls<'c> {
 /// The method each pair of a chain, `a < b` in `a < b <= c`, calls on a
 /// program's own type (spec 1.8, 2.16): by where its left side starts and
 /// its right side ends. A chain works each side out once, so it stays a
-/// chain, and the interpreter and native code make the calls.
+/// chain, and the interpreter and native code make the calls. So does
+/// `m[k] += v` on a dict's entry, by where `m` starts and `v` ends: the
+/// entry is read once, and a missing key panics (spec 2.2).
 pub type ChainOps = HashMap<(u32, u32), String>;
 
 /// `base.method(args)`, at `span`.
@@ -126,6 +128,16 @@ impl VisitMut for Calls<'_> {
         let Some(method) = self.checked.user_assigns.get(&at) else {
             return;
         };
+        let method = self.checked.chosen.get(&at).map_or(*method, |n| n.as_str());
+        let entry = matches!(target.kind, ExprKind::Index { .. })
+            && matches!(
+                self.checked.expr_types.get(&key(target.span)),
+                Some(Ty::Optional(_))
+            );
+        if entry {
+            self.chains.insert(at, method.to_string());
+            return;
+        }
         // `c += a` is `c = c.add(a)`.
         let span = Span::new(at.0 as usize, at.1 as usize);
         if let Some(t) = self.checked.expr_types.get(&key(target.span)) {
@@ -138,7 +150,6 @@ impl VisitMut for Calls<'_> {
                 span,
             },
         );
-        let method = self.checked.chosen.get(&at).map_or(*method, |n| n.as_str());
         *value = method_call(target.clone(), method, vec![v], span);
         *op = AssignOp::Set;
     }

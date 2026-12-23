@@ -9,7 +9,7 @@
 | Optional | `??` `?.` | See 2.7 |
 | Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range whose end comes before its start, as `3..1`, holds nothing. A range always has an end; `0..infinity` never ends (below) |
 | Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
-| Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. So `n += 1` on an `Int?` is an error, as `n + 1` is (2.7). On a dict's entry, `ages[name] += 1` changes the value under the key, and a missing key panics (2.2). `(a, b) = (b, a)` sets several places at once (1.14) |
+| Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. So `n += 1` on an `Int?` is an error, as `n + 1` is (2.7). On a dict's entry, `ages[name] += 1` changes the value under the key, and a missing key panics (2.2), whatever the value's type: `waits[name] += 5.seconds` on a `Duration`, a vector, a `Tensor` or a program's own type with the operator (2.16) too. `(a, b) = (b, a)` sets several places at once (1.14) |
 
 Precedence, from highest to lowest:
 

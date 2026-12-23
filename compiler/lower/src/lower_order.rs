@@ -281,6 +281,9 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
+        // `m[k] += v` on a dict's entry of a program's own type (spec 2.2).
+        let own = self.c.chain_ops.get(&(target.span.start, value.span.end));
+        let own = own.cloned();
         let value = self.expr(value)?;
         // `xs[i] = f(xs, i)` with `inout` parameters: the keys are what
         // they were before the call, and the place is changed after it.
@@ -289,7 +292,10 @@ impl<'a> Lowerer<'a> {
             true => Vec::new(),
             false => self.hold_some_keys(target, out, |_, key| reads(key, &set))?,
         };
-        let done = self.assign_value(target, op, (value, &set), line, span, out);
+        let done = match own {
+            Some(m) => self.own_entry(target, (&m, value), line, out),
+            None => self.assign_value(target, op, (value, &set), line, span, out),
+        };
         self.release(held);
         done
     }

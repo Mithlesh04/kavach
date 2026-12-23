@@ -1,0 +1,44 @@
+// Rule: `m[k] op= v` changes the value under the key whatever its type: a `Duration`, a vector, a `Tensor` or a program's own type with the operator.
+// Spec: 1.8, 2.2, 2.16
+// expect output: Duration(ms: 5000)
+// expect output: Vec2(x: 1.5, y: 2.5)
+// expect output: Tensor(shape: [2], items: [2.0, 3.0])
+// expect output: {"Maria": Money(cents: 200), "Kenji": Money(cents: 10)}
+// expect output: 1
+// expect output: Money(cents: 250)
+// expect output: Money(cents: 150)
+
+use std.vec
+use std.tensor
+
+type Money: Add {
+    cents: Int
+
+    fn add(self, other: Money) -> Money {
+        Money(cents: self.cents + other.cents)
+    }
+}
+
+fn pick() -> String {
+    print(1)
+    "Maria"
+}
+
+fn main() {
+    let waits = {"Anna": 2.seconds}
+    waits["Anna"] += 3.seconds
+    print(waits["Anna"] ?? 0.seconds)
+    let places = {"Liam": Vec2(x: 1.0, y: 2.0)}
+    places["Liam"] += Vec2(x: 0.5, y: 0.5)
+    print(places["Liam"] ?? Vec2(x: 0.0, y: 0.0))
+    let weights = {"a": tensor.of([1.0, 2.0])}
+    weights["a"] += tensor.of([1.0, 1.0])
+    print(weights["a"] ?? tensor.of([0.0]))
+    let wallet = {"Maria": Money(cents: 150), "Kenji": Money(cents: 10)}
+    const before = wallet
+    wallet["Maria"] += Money(cents: 50)
+    print(wallet)
+    wallet[pick()] += Money(cents: 50)
+    print(wallet["Maria"] ?? Money(cents: 0))
+    print(before["Maria"] ?? Money(cents: 0))
+}

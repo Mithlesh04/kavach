@@ -19,7 +19,7 @@ impl<'a> Interp<'a> {
     }
 
     /// Method `name` of the program's own type `v` is of.
-    fn operator_of(&self, v: &Value<'a>, name: &str) -> Option<&'a FnDecl> {
+    pub(crate) fn operator_of(&self, v: &Value<'a>, name: &str) -> Option<&'a FnDecl> {
         let def = match v.unsealed() {
             Value::Record { def, .. } => def,
             Value::Variant { union, .. } => union,
