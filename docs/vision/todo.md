@@ -17,10 +17,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - **Roop's faults (first, a maintainer, 2026-12-23):**
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (cheap copies, `Value` 80 → 48 bytes, about 10–20% on record-heavy code); then function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
-- A warning on `debug(…)` whose argument changes things (uses a capability, changes an `inout`, sends): native code drops the argument, so `debug(save_order())` saves under `kavach run` only (spec 1.10; a maintainer chose a warning, 2026-12-23).
-- `tools/cli/tests/deep_values.rs` grows slower: 67–71 s on 1.0.3, 81 s on 1.0.4, 148 s alone on line-1.1 (2026-12-23); under a full gate's load two of its tests pass their time limit. Find what made deep values slower under `kavach run`, and fix the cost.
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
-- Printing a huge value that isn't JSON has no limit (spec 5.6).
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
 ### 1.1: new features, each with its choice of form first
