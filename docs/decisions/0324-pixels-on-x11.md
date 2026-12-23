@@ -1,6 +1,6 @@
 # 0324. Pixels on X11
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-24)
 - **Date:** 2026-12-24
 - **Changes:** [0157](0157-drawing-without-a-usable-gpu.md), spec [14.22.5](../spec/14-standard-library/22-window/05-pixels.md)
 
