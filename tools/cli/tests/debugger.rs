@@ -164,7 +164,12 @@ type Point {
 fn a_build_for_a_debugger_shows_objects_as_their_text() {
     let (source, exe) = built("objects", OBJECTS, &["--debug"]);
     let at = format!("break {}:19", source.display());
-    let out = gdb(&source, 17, &exe, &["info locals", &at, "continue", "print found"]);
+    let out = gdb(
+        &source,
+        17,
+        &exe,
+        &["info locals", &at, "continue", "print found"],
+    );
     let long = "bonjour ".repeat(20);
     for want in [
         "basket = 0x",
