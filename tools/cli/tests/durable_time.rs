@@ -236,7 +236,7 @@ type Mail: Email {
 agent Bot {
     can Email.send, Clock
 
-    on wait() ! Error uses Clock {
+    on hold() ! Error uses Clock {
         const (_send, receive) = Channel<Int>(capacity: 1)
         const got = receive.take().timeout(6.seconds) catch _ => Taken.Closed
         try Email.send(`got {got}`)
@@ -246,7 +246,7 @@ agent Bot {
 fn main() ! Error {
     const bot = Bot.start(Email: Mail())
     if cli.args().contains(\"first\") {
-        try bot.wait()
+        try bot.hold()
     }
 }
 ";
