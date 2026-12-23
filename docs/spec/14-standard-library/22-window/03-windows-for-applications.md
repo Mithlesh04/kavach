@@ -144,8 +144,8 @@ A person can drag files from a file manager onto a window. Three events tell the
 
 | `Event` | When |
 |---|---|
-| `FileHovered(path: String)` | A file being dragged is over the window: one event for each file dragged |
-| `FileDropped(path: String)` | The file was dropped on the window: one event for each file |
+| `FileHovered(path: String, x: Float = 0.0, y: Float = 0.0)` | A file being dragged is over the window at `x`, `y`: one event for each file dragged |
+| `FileDropped(path: String, x: Float = 0.0, y: Float = 0.0)` | The file was dropped on the window at `x`, `y`: one event for each file |
 | `FileHoverEnded` | The files dragged left the window, or the drag was given up, without a drop |
 
 ```kavach
@@ -153,9 +153,9 @@ for e in win.events() {
     match e {
         Event.FileHovered(_) => { highlight = true },
         Event.FileHoverEnded => { highlight = false },
-        Event.FileDropped(path) => {
+        Event.FileDropped(path, x, y) => {
             highlight = false
-            open_file(path)            // reading it needs `Fs.read`
+            open_file(path, x, y)      // reading it needs `Fs.read`
         },
         _ => {}
     }
@@ -164,6 +164,7 @@ for e in win.events() {
 
 - They come without `listen_input()`: a person who drops a file gives it to the program, so they aren't the keystrokes `Input` guards. Reading the file needs `Fs.read`, as any file does.
 - `path` is the file's full path, as the system gives it.
+- `x` and `y` are where the pointer is, in pixels from the window's top left, as `MouseMoved` gives them: so a program can tell which part of the window a file is over, or was dropped on. Every file of one drag has the same place. `FileHovered` comes when the files come over the window, not at each move over it.
 - No `FileHoverEnded` comes after a drop.
 - **Wayland** gives no dropped files: none of these events come there.
 
@@ -231,3 +232,24 @@ const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: tru
 - When a modal window closes, its owner takes input again (on Windows, the one system that blocks it).
 - `modal: true` without an `owner` is a contract failure.
 - **Windows** keeps an owned window above its owner and hides it while its owner is minimized, and blocks the owner of a modal window. **X11** places a popup where it is asked, above other windows; an owned window that is not a popup is a separate window there, and its owner is not blocked. On **Wayland** and **macOS**, each opens as a separate window, and Wayland places it where it chooses.
+
+## Held buttons and input methods
+
+While a mouse button is held, the window keeps the pointer: `MouseMoved` still comes when the pointer goes past the window's edge, with places outside it (below 0, or past its size), and `MouseButton` with `down: false` comes when the button is let go, even out there. So a slider or a selection the person drags doesn't stop at the edge.
+
+```kavach
+match e {
+    Event.MouseMoved(x, _) if dragging => { value = x / width },   // below 0, or past 1, outside
+    Event.MouseButton(0, false) => { dragging = false },
+    _ => {}
+}
+```
+
+- `MouseLeft` still comes when the pointer leaves, and `MouseEntered` when it comes back.
+- This is so on **Windows** and **X11**. **Wayland** leaves it to the compositor (Open questions).
+
+While an input method composes (14.22.2), the keys it takes are its own:
+
+- On **Windows**, `Key` still comes for each of them, with `name` `"Process"`: a program shouldn't act on keys while `Composing` shows text.
+- On **X11**, no `Key` comes for them.
+- **Wayland** leaves it to the compositor (Open questions).
