@@ -50,8 +50,8 @@ usage:
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
   kavach eval \"<expression>\"   work out one expression and print its value (spec 10.9)
-  kavach fmt [files or folders] [--check]   set the layout of these, or of every
-                            file of the project; --check only lists what isn't (spec 12.7)
+  kavach fmt [files or folders] [--check]   set the layout of these, or of every file
+                            of the project and its workspace members; --check only lists what isn't (spec 12.7)
   kavach add <name> --path <folder>   add a dependency from a folder (spec 10.12)
   kavach add <name> --git <url> [--tag T | --branch B | --rev C] [--unsafe]
                             add one from git; both fetch it and write kavach.lock

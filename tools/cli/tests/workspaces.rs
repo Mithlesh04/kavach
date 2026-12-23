@@ -313,3 +313,30 @@ fn a_librarys_module_is_not_named_as_the_package() {
     );
     fs::remove_dir_all(&dir).unwrap();
 }
+
+/// `kavach fmt` with no file at a workspace's root formats each member's
+/// files too (spec 10.5, 10.14).
+#[test]
+fn fmt_at_the_root_formats_the_members() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-workspaces-fmt-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    write(
+        &dir.join("kavach.toml"),
+        "[workspace]\nmembers = [\"shop\"]\n",
+    );
+    write(
+        &dir.join("shop/kavach.toml"),
+        "[package]\nname = \"shop\"\n",
+    );
+    let main = dir.join("shop/src/main.kav");
+    write(&main, "fn main() {\nprint(1)\n}\n");
+    let out = kavach(&dir, &["fmt", "--check"]);
+    let said = text(&out).replace('\\', "/");
+    assert_eq!(out.status.code(), Some(1), "{said}");
+    assert!(said.contains("not formatted: shop/src/main.kav"), "{said}");
+    assert_eq!(kavach(&dir, &["fmt"]).status.code(), Some(0));
+    let tidy = fs::read_to_string(&main).unwrap();
+    assert_eq!(tidy, "fn main() {\n    print(1)\n}\n");
+    fs::remove_dir_all(&dir).unwrap();
+}

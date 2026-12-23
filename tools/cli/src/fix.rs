@@ -13,7 +13,7 @@ use std::process::ExitCode;
 pub(crate) fn fix(args: &[&str]) -> ExitCode {
     let mut files = Vec::new();
     if args.is_empty() {
-        match crate::project::files(true) {
+        match crate::project::files() {
             // Named with `/`, as given paths are.
             Some(Ok(all)) => {
                 files.extend((all.iter()).map(|f| f.display().to_string().replace('\\', "/")))

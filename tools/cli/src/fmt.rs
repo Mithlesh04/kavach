@@ -4,7 +4,7 @@
 
 //! `kavach fmt [files or folders] [--check]` (spec 10.5, 12.7): one
 //! style, no options. Without a path, it formats every `.kav` file of the
-//! project.
+//! project and of its workspace's members.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -54,7 +54,7 @@ pub(crate) fn fmt(args: &[&str]) -> ExitCode {
         }
     }
     if paths == 0 {
-        match crate::project::files(false) {
+        match crate::project::files() {
             Some(Ok(all)) => files = all,
             Some(Err(e)) => return crate::problem(&e),
             None => {

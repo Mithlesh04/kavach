@@ -23,17 +23,15 @@ pub(crate) fn layout(root: &Path) -> Layout {
     Layout::of(root).unwrap_or_else(|_| Layout::usual(root))
 }
 
-/// Every `.kav` file of the project at or above the current folder, and
-/// with `members` of its workspace's members, named from the current
-/// folder (`fmt` and `fix`, spec 10.5); `None` in no project.
-pub(crate) fn files(members: bool) -> Option<Result<Vec<PathBuf>, String>> {
+/// Every `.kav` file of the project at or above the current folder and of
+/// its workspace's members, named from the current folder (`fmt` and
+/// `fix`, spec 10.5); `None` in no project.
+pub(crate) fn files() -> Option<Result<Vec<PathBuf>, String>> {
     let root = root()?;
     let here = std::env::current_dir().unwrap_or_default();
     let all = || {
         let mut roots = vec![root.clone()];
-        if members {
-            roots.extend(kavach_driver::workspace::members(&root)?);
-        }
+        roots.extend(kavach_driver::workspace::members(&root)?);
         let mut out = Vec::new();
         for root in roots {
             let files = Layout::of(&root)?.files().into_iter();
