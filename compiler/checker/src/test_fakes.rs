@@ -180,3 +180,14 @@ impl Checker<'_> {
         }
     }
 }
+
+/// Whether a `with`'s value is `fake`, `fake(…)` or `real`, not an
+/// implementation of the program's own capability.
+pub(crate) fn is_fake_word(value: &Expr) -> bool {
+    let word =
+        |e: &Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake" || n.name == "real");
+    match &value.kind {
+        ExprKind::Call { callee, .. } => word(callee),
+        _ => word(value),
+    }
+}

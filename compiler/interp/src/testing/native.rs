@@ -41,7 +41,10 @@ pub enum NativeKind {
         with: Vec<String>,
         /// `with Ai = real`, under `--real-ai` (11.8).
         real_ai: bool,
-        gives: Vec<(String, Span)>,
+        /// Each value as native code writes it: its text, or for a fake
+        /// of methods (`with Payments.refund = …`) the call that makes
+        /// the implementation written for it (decision 0317).
+        gives: Vec<(String, String)>,
         approvals: Option<Vec<bool>>,
     },
 }

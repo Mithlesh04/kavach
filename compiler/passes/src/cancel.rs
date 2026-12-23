@@ -45,6 +45,7 @@ fn waits(op: RtOp) -> bool {
             | RtOp::AiCount
             | RtOp::AgentDecide
             | RtOp::AgentReplayWait
+            | RtOp::AgentWaitAll
             | RtOp::NetConnectQuic
             | RtOp::NetOpenStream
             | RtOp::NetWriteStream

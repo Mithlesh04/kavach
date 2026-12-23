@@ -384,9 +384,28 @@ pub struct UseDecl {
 pub struct TestDecl {
     pub name: Expr,
     pub uses: Vec<Path>,
+    /// Each capability and its implementation. `with Payments.refund =
+    /// (order_id, amount) => …`, a fake of one method, comes from the
+    /// parser as the name `Payments.refund`; before names are resolved,
+    /// the driver writes a type for it (decision 0317).
     pub with: Vec<(Ident, Expr)>,
     /// `approvals: [yes, no]`: the answers to the agents' approval
     /// requests, in order (`true` for `yes`); `None` without the clause.
     pub approvals: Option<Vec<bool>>,
     pub body: Block,
+}
+
+/// What the name of a type the driver writes for a test's fakes of
+/// methods starts with (decision 0317): `KavachFakePayments0`.
+pub const METHOD_FAKE: &str = "KavachFake";
+
+/// Whether `name` is that of such a type.
+pub fn is_method_fake(name: &str) -> bool {
+    name.starts_with(METHOD_FAKE)
+}
+
+/// Why a call of `call` (`Payments.charge`) panics in a test that fakes
+/// other methods of its capability but not this one (decision 0317).
+pub fn not_faked(call: &str) -> String {
+    format!("`{call}` has no fake in this test: give it one, `with {call} = …` (spec 11.8)")
 }

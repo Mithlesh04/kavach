@@ -66,8 +66,13 @@ impl Checker<'_> {
             given.insert(name.name.clone());
             self.check_implements(&t, cap, &name.name, a.value.span);
         }
+        // In a test's body, one the test gives (spec 11.8, decision 0317).
+        let test = self.current_test.map(|t| &self.test_needs[t].gives);
         let missing = needs.iter().filter(|(name, cap)| {
-            !given.contains(*name) && !unnamed && !self.caps.with_bodies.contains(cap)
+            !given.contains(*name)
+                && !unnamed
+                && !self.caps.with_bodies.contains(cap)
+                && !test.is_some_and(|g| g.contains(*name))
         });
         for name in missing.map(|(name, _)| name).collect::<Vec<_>>() {
             self.error(
@@ -225,6 +230,14 @@ impl Checker<'_> {
                             "an agent can't answer approvals: `Approvals` can't be in `can` (8.3)",
                         );
                     }
+                }
+                // `bot.wait()` is the running agent's own (decision 0318).
+                AgentMember::On(f) if f.name.name == "wait" => {
+                    self.error(
+                        f.name.span,
+                        Code::Duplicate,
+                        "`wait` is a running agent's own method, `bot.wait()`, which waits for the events `start` went on with (spec 8.5): give the handler another name",
+                    );
                 }
                 _ => {}
             }

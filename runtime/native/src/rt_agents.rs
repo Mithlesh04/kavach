@@ -195,7 +195,7 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // `within d` of the `approve` whose condition holds: `b` is `d` in
         // milliseconds.
         RtOp::AgentApprovals | RtOp::AgentAnswer => crate::rt_approvals::run(op, a, b, code),
-        RtOp::AgentReplay | RtOp::AgentReplayWait | RtOp::AgentReplayEnd => {
+        RtOp::AgentReplay | RtOp::AgentReplayWait | RtOp::AgentReplayEnd | RtOp::AgentWaitAll => {
             crate::rt_replays::run(op, a, b, c, code, line)
         }
         RtOp::AgentWithin => with_pending(a, |p, _| {

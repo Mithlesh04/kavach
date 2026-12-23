@@ -64,6 +64,19 @@ The state file holds each limit's calls inside its window, so totals such as `su
 
 **A program that ends with events unfinished says so** on standard error, one line for each agent: `RefundBot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)`. Such an event may wait for a person, or have its answer but not have made the approved call yet. So a program whose agent should finish its work keeps running: it waits for the send, or for a server's loop. A program that is killed or crashes can't say it.
 
+**`bot.wait()` waits for those events** ([decision 0318](../../decisions/0318-waiting-for-an-agents-events.md)). It gives back once every event that `start` went on with after a restart has ended: its handler returned, failed or panicked. Their outcomes are in the audit log (8.6). It gives nothing and can't fail. Events the program sends aren't counted, as their senders wait for them, and with none left it gives back at once:
+
+```kavach
+fn main() ! Error {
+    const bot = RefundBot.start()       // goes on with the events of the last run
+    bot.wait()                          // until each has made its approved call or been refused
+}
+```
+
+- It waits as long as the events do, up to each request's deadline (8.3). `bot.wait().timeout(1.hours)` gives it less (9.6).
+- Called in a handler of the same agent, it waits for the other events, not its own.
+- `wait` is the running agent's own method, so a handler named `wait` is a compile error.
+
 **An event that never finishes is set aside** ([decision 0073](../../decisions/0073-durable-agents-across-restarts.md)). Each start of an unfinished event is written to the journal. An event that started 3 times without returning (each time the program panicked or crashed in it) would only stop the agent again, so the next start moves it out: its lines go from the journal to `set-aside` in the agent's folder, the audit log says `set aside: event #17 of request (started 3 times without finishing)`, and the agent starts with the rest. A person can read the event there, fix the program and send it again. It is what message queues call a dead-letter queue.
 
 **Calls in tasks** ([decision 0312](../../decisions/0312-an-events-calls-have-numbers.md)). Until a handler starts its first task, its calls are numbered 1, 2, 3 and made again in that order. Tasks can run in another order the next time, so from the first task on a call's number is its content: the method, its arguments, and a count among equal calls of the event. So a call gets the outcome of the same request, or none, and one the crash cut off is made again under the same number.

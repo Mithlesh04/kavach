@@ -1,0 +1,42 @@
+// Rule: A test fakes one capability method with a lambda that takes the method's types; an agent the test starts without that capability gets the fake, whether the capability has bodies or not.
+// Spec: 11.8, 8.2, 8.8
+// expect test pass
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+    fn charge(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String, body: String) ! EmailError uses Console {
+        print(`[email to {to}] {body}`)
+    }
+}
+
+const prefix = "r"
+
+agent Bot {
+    can Payments.refund { approve when amount > 50 by "finance" }
+    can Email.send
+
+    on refund(order_id: Int, amount: Int) -> String ! Error {
+        const receipt = try Payments.refund(order_id, amount)
+        try Email.send("anna@example.com", receipt.id)
+        receipt.id
+    }
+}
+
+test "a refund with fakes" with Payments.refund = (order_id, amount) => Receipt(id: `{prefix}{order_id}-{amount}`), Email.send = (to, body) => print(`to {to}: {body}`) approvals: [yes] {
+    const bot = Bot.start()
+    assert (try bot.refund(7, 80)) == "r7-80"
+    assert (try bot.refund(8, 10)) == "r8-10"
+}
+
+test "the fake answers outside an agent too" with Payments.refund = (order_id, amount) => Receipt(id: "outside") {
+    assert (try Payments.refund(1, 2)).id == "outside"
+}

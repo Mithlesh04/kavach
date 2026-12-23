@@ -207,7 +207,7 @@ impl<'a> Interp<'a> {
                     // `with Payments = FakePayments()` (spec 11.8).
                     let impls = crate::fake_script::implementations(&t.with);
                     let gives: Vec<_> = (impls.iter())
-                        .map(|(name, value)| (name.to_string(), value.span))
+                        .map(|(name, value)| (name.to_string(), self.given_text(value)))
                         .collect();
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         // Each `ask` gives a generated answer, unless the

@@ -133,17 +133,12 @@ pub(crate) fn body(c: &Compiled, i: usize, t: &NativeTest) -> String {
             text(c, *want)
         ),
         NativeKind::Block { body, gives, .. } => {
-            given_body(i, &gives_text(c, gives), text(c, *body))
+            let gives: Vec<(&str, &str)> = (gives.iter())
+                .map(|(cap, value)| (cap.as_str(), value.as_str()))
+                .collect();
+            given_body(i, &gives, text(c, *body))
         }
     }
-}
-
-/// Each implementation a `test` block gives: the capability, and the
-/// value as written.
-fn gives_text<'c>(c: &'c Compiled, gives: &'c [(String, Span)]) -> Vec<(&'c str, &'c str)> {
-    (gives.iter())
-        .map(|(cap, value)| (cap.as_str(), text(c, *value)))
-        .collect()
 }
 
 /// The body of `test` block `i`. Each implementation it gives (spec 11.8)

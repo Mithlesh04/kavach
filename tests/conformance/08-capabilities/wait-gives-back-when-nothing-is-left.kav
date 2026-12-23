@@ -1,0 +1,15 @@
+// Rule: `bot.wait()` waits for the events `start` went on with after a restart; with none left, as in a program without a journal, it gives back at once, and it can't fail.
+// Spec: 8.5
+// expect output: 3
+// expect output: waited
+
+agent Counter {
+    on add(a: Int, b: Int) -> Int { a + b }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    print(try bot.add(1, 2))
+    bot.wait()
+    print("waited")
+}

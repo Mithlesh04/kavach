@@ -149,6 +149,23 @@ impl Checker<'_> {
                         continue;
                     };
                     self.collect_agent(def, &a.members);
+                    // `bot.wait()`: until the events `start` went on with
+                    // after a restart have ended (8.5, decision 0318).
+                    let wait = FnSig {
+                        generics: Vec::new(),
+                        params: Vec::new(),
+                        ret: Ty::Unit,
+                        ret_secret: false,
+                        errors: None,
+                        uses: Vec::new(),
+                        has_self: true,
+                        self_inout: false,
+                        def: None,
+                    };
+                    self.methods
+                        .entry(def)
+                        .or_default()
+                        .insert("wait".into(), wait);
                     for member in &a.members {
                         if let AgentMember::On(f) = member {
                             let mut sig = self.sig_of(f, None);

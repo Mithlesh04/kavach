@@ -1,0 +1,32 @@
+// Rule: A test's fake of a method is a lambda with the method's number of parameters, for a capability the test doesn't also give whole.
+// Spec: 11.8
+// expect compile error
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: "r")
+    }
+}
+
+test "not a lambda" with Payments.refund = FakePayments() {    // error: a fake of `Payments.refund` is a lambda
+    assert true
+}
+
+test "one parameter" with Payments.refund = (order_id) => Receipt(id: "r") {    // error: `Payments.refund` takes 2 parameters
+    assert true
+}
+
+test "both" with Payments = FakePayments(), Payments.refund = (order_id, amount) => Receipt(id: "r") {    // error: gives `Payments` whole and fakes its methods too
+    assert true
+}
+
+fn main() {
+    print("never")
+}

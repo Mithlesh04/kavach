@@ -125,6 +125,46 @@ impl<'a> Lowerer<'a> {
         Ok(made)
     }
 
+    /// The implementation the running test gives `cap`, for an agent
+    /// whose `start` leaves it out (spec 11.8, decision 0317); when it
+    /// gives none, the capability's own bodies.
+    pub(crate) fn given_or_own(&mut self, cap: DefId, union: Type, line: u32) -> ir::Expr {
+        let some = self.optional_type(union);
+        let found = self.new_local(some);
+        let get = rt(RtOp::ScopeProvided, vec![key(cap, line)], some, line);
+        let present = expr(
+            K::IsSome(Box::new(self.local_expr(found, line))),
+            Type::Bool,
+            line,
+        );
+        let unwrapped = expr(
+            K::Unwrap(Box::new(self.local_expr(found, line))),
+            union,
+            line,
+        );
+        let otherwise = match self.has_bodies(cap) {
+            true => self.own_impl(cap, union, line),
+            false => unwrapped.clone(),
+        };
+        let block = |value: ir::Expr| Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(value)),
+        };
+        let chosen = expr(
+            K::If(Box::new(present), block(unwrapped), block(otherwise)),
+            union,
+            line,
+        );
+        expr(
+            K::Block(Block {
+                stmts: vec![Stmt::Let(found, get)],
+                value: Some(Box::new(chosen)),
+            }),
+            union,
+            line,
+        )
+    }
+
     /// The function that calls `method` on the implementation a test
     /// gives `cap`.
     pub(crate) fn given_id(&mut self, cap: DefId, method: &str) -> FuncId {

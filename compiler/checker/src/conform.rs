@@ -142,6 +142,11 @@ impl Checker<'_> {
             for (method, want) in wanted {
                 let what = format!("`{name}.{method}`");
                 let Some(have) = methods.get(&method) else {
+                    // A test's fake of some methods: a call of another
+                    // panics (decision 0317).
+                    if kavach_ast::is_method_fake(name) {
+                        continue;
+                    }
                     self.error(
                         i.span,
                         Code::TypeMismatch, format!("`{name}` says it implements `{iface_name}`, so it needs the method `{method}`"),
