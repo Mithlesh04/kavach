@@ -30,7 +30,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
-- Pictures and media: a picture's size from its header, single AAC packets, `std.video` on Linux, a font's outlines, a hidden window on Wayland, `present` on X11 without a GPU.
+- Pictures and media: `std.video` on Linux, a hidden window on Wayland, `present` on X11 without a GPU.
 - A wrong name that differs only in capitals or `_` offers the right one: `onClick` gives `on_click`.
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
 
