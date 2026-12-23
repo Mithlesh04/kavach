@@ -22,16 +22,12 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1: new features, each with its choice of form first
 
-- `cli.parse`: a `Bool` field with no default is `false` when its flag isn't given; a `Bool?` field is a flag (14.6).
-- A fetched package that names another package of the same repository with `path` (10.12).
-- `op=` on a dict entry of a program's own type, `Duration`, `Tensor` or a vector (1.8).
 - `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7).
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
 - Pictures and media: `std.video` on Linux, a hidden window on Wayland, `present` on X11 without a GPU.
-- A wrong name that differs only in capitals or `_` offers the right one: `onClick` gives `on_click`.
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
 
 ## Now: one queue, in this order
@@ -238,8 +234,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
-- **A missing `uses Agents` names a hidden function** (2026-12-23, decision 0321): the error says `through agent_unfinished` instead of `RefundBot.unfinished()`. The usage corpus wasn't run over the controls.
-- **`Tasks` gaps** (2026-12-23, decision 0320): an agent's message that carries a `Tasks`, and `.timeout(d)` on such a value, are not refused yet; in native code a `Tasks` and a `Drop` value ending in the same block may end in another order than in the interpreter (open question in chapter 9, no test).
+- **`Tasks` order on drop** (2026-12-23, decision 0320): in native code a `Tasks` and a `Drop` value ending in the same block may end in another order than in the interpreter (open question in chapter 9, no test).
 - **A `Tasks` task and folder or address rights** (2026-12-23): `Fs(…)` and `Net(…)` are checked "while a function with them runs" (8.1); say in 9.2 and 8.1 what a task that outlives its function through a `Tasks` may reach, and test it.
 - **A test's fake of a capability from another module** (2026-12-23, decision 0317): the generated type copies that module's type names, which may not resolve in the test's module. Untested.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
@@ -250,7 +245,6 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **A panicking task frees what it held, on macOS** ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): built for Windows and Linux with both backends.
 - **A released hello world over 300 KB** (2026-12-16, [decision 0024](../decisions/0024-pay-only-for-what-you-use.md), [0294](../decisions/0294-runtime-features-crate.md)): 534 KB on Linux, from 653; `tools/cli/tests/size.rs` and the package scripts hold it there. What each next cut costs is in the [optimizer review](../architecture/optimizer-review.md). Left: the size on Windows, where `ring` and Tracy's client should be gone too.
 - **Two warnings in `cargo build -p kavach-plugin-host`** (2026-12-16): `kavach-interp` gives them only when built with the plugin host's few features.
-- **`inout self` with a key that calls a function** (2026-12-23, decision 0316): in native code, `xs[pick()].add(1)` may not hold the key once; untested. Check it and add a test.
 - **`dict[k] += bytes` copies the whole value** in native code each time (2026-12-10, from the HTTP/2 body work, chapter 6).
 - **Approval answers in a native `test` block** (2026-12-10, spec 11.8): `approvals: [...]` is tested in the interpreter only, as no harness runs a native test block with an agent.
 - **`stdlib/tensor/tensor.kav` takes about 40 minutes under `kavach test`** (2026-12-10, debug build), slowing every gate: split it or speed up the interpreter's path.
