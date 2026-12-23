@@ -267,7 +267,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Syntax: Reusing names](https://kavachlang.com/docs/basics/syntax/reusing-names/): panic, String and Fs mean the same in every Kavach program, so you can't declare them again. Nearly every other name is free to use.
 - [Output](https://kavachlang.com/docs/basics/output/): print(value) writes a value to the screen, followed by a new line. print(a, b) writes several, a space between them.
 - [Output: print](https://kavachlang.com/docs/basics/output/print/): Each print call writes one line to standard output. sep: and end: change what goes between its values and after them.
-- [Output: How values print](https://kavachlang.com/docs/basics/output/how-values-print/): print shows a value the way you would write it in code, so the output is never ambiguous.
+- [Output: How values print](https://kavachlang.com/docs/basics/output/how-values-print/): print shows a value the way you would write it in code: a Float keeps its point, and text in a list keeps its quotes.
 - [Output: debug](https://kavachlang.com/docs/basics/output/debug/): debug(value) prints a value with its file and line while you develop, and disappears from release builds.
 - [Comments](https://kavachlang.com/docs/basics/comments/): Comments are notes for people: the compiler skips them.
 - [Variables](https://kavachlang.com/docs/basics/variables/): A variable is a name for a value. const names one that never changes; let names one that can.
