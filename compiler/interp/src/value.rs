@@ -111,7 +111,7 @@ pub enum Value<'a> {
     /// A built-in error, such as text `Int(text)` can't read.
     BuiltinError(Rc<str>),
     /// An error passed on with `context "…"` (spec 5.7).
-    Context(Rc<str>, Box<Value<'a>>),
+    Context(Rc<str>, crate::error_values::Wrapped<'a>),
     /// A value of an inline union (spec 2.6): its member's tag
     /// (`kavach_checker::UnionFacts::members`) and the value.
     Member(u32, Rc<Value<'a>>),

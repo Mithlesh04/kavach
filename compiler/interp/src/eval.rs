@@ -4,6 +4,7 @@
 
 //! Evaluating expressions.
 
+use crate::error_values::Wrapped;
 use crate::interp::Interp;
 use crate::map::MapValue;
 use crate::value::{Closure, Eval, Flow, Value};
@@ -317,7 +318,7 @@ impl<'a> Interp<'a> {
                         let err = match context {
                             Some(c) => {
                                 let text = self.eval(c)?.display();
-                                Value::Context(Rc::from(text), Box::new(err))
+                                Value::Context(Rc::from(text), Wrapped::new(err))
                             }
                             None => err,
                         };

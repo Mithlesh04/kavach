@@ -63,7 +63,8 @@ impl<'a> Fields<'a> {
                     && s.try_borrow().is_ok_and(|x| self.needs(&x, seen))
             }
             Value::Member(_, x) => self.needs(x, seen),
-            Value::Ok(x) | Value::Err(x) | Value::Context(_, x) => self.needs(x, seen),
+            Value::Ok(x) | Value::Err(x) => self.needs(x, seen),
+            Value::Context(_, x) => self.needs(x, seen),
             _ => false,
         }
     }
@@ -108,7 +109,8 @@ impl<'a> Fields<'a> {
                 }
             }
             Value::Member(_, x) => self.reshape(Rc::make_mut(x), seen),
-            Value::Ok(x) | Value::Err(x) | Value::Context(_, x) => self.reshape(x, seen),
+            Value::Ok(x) | Value::Err(x) => self.reshape(x, seen),
+            Value::Context(_, x) => self.reshape(x, seen),
             _ => {}
         }
     }

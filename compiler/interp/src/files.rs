@@ -6,6 +6,7 @@
 //! size)`, read as a `for` loop goes, so only the part being looked at
 //! is in memory. Native code does the same (`runtime/native/src/rt_files.rs`).
 
+use crate::error_values::Wrapped;
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, ExprKind, Span};
@@ -187,7 +188,7 @@ impl<'a> Interp<'a> {
                 let err = match context {
                     Some(c) => {
                         let text = self.eval(c)?.display();
-                        Value::Context(Rc::from(text), Box::new(err))
+                        Value::Context(Rc::from(text), Wrapped::new(err))
                     }
                     None => err,
                 };

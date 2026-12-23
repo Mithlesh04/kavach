@@ -15,6 +15,40 @@ use kavach_ast::{Expr, ExprKind, Span};
 use kavach_checker::Ty;
 use std::rc::Rc;
 
+/// The error a `context` wraps (spec 5.7). A program can wrap an error
+/// many times over, so letting go of the chain calls no function per
+/// level once the stack runs short, as other values' walks do
+/// (`runtime/core/src/walks.rs`, `fields::drop_flat`).
+#[derive(Clone, Debug)]
+pub(crate) struct Wrapped<'a>(pub(crate) Box<Value<'a>>);
+
+impl<'a> Wrapped<'a> {
+    pub(crate) fn new(error: Value<'a>) -> Self {
+        Wrapped(Box::new(error))
+    }
+}
+
+impl<'a> std::ops::Deref for Wrapped<'a> {
+    type Target = Value<'a>;
+    fn deref(&self) -> &Value<'a> {
+        &self.0
+    }
+}
+
+impl<'a> std::ops::DerefMut for Wrapped<'a> {
+    fn deref_mut(&mut self) -> &mut Value<'a> {
+        &mut self.0
+    }
+}
+
+impl Drop for Wrapped<'_> {
+    fn drop(&mut self) {
+        if kavach_runtime_core::walks::past_limit() {
+            crate::fields::drop_flat(std::mem::replace(&mut *self.0, Value::Unit));
+        }
+    }
+}
+
 /// `v` without the `context` around it.
 pub(crate) fn bare<'v, 'a>(mut v: &'v Value<'a>) -> &'v Value<'a> {
     while let Value::Context(_, inner) = v {
@@ -27,7 +61,7 @@ pub(crate) fn bare<'v, 'a>(mut v: &'v Value<'a>) -> &'v Value<'a> {
 fn with_context_of<'a>(from: &Value<'a>, error: &Value<'a>) -> Value<'a> {
     match from {
         Value::Context(text, inner) => {
-            Value::Context(text.clone(), Box::new(with_context_of(inner, error)))
+            Value::Context(text.clone(), Wrapped::new(with_context_of(inner, error)))
         }
         _ => bare(error).clone(),
     }
@@ -115,5 +149,30 @@ impl<'a> Interp<'a> {
             }
             _ => err,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Wrapped;
+    use crate::value::Value;
+    use kavach_runtime_core::walks::LIMIT;
+
+    /// A million `context`s around one error, let go of on a thread of
+    /// 4 MB: a call for each level would overflow its stack.
+    #[test]
+    fn a_long_chain_of_context_drops_without_a_call_for_each_level() {
+        let drop_chain = || {
+            let here = 0u8;
+            LIMIT.set(std::ptr::addr_of!(here) as usize - (3 << 20));
+            let text: std::rc::Rc<str> = "step".into();
+            let mut error = Value::Unit;
+            for _ in 0..1_000_000 {
+                error = Value::Context(text.clone(), Wrapped::new(error));
+            }
+            drop(error);
+        };
+        let thread = std::thread::Builder::new().stack_size(4 << 20);
+        thread.spawn(drop_chain).unwrap().join().unwrap();
     }
 }

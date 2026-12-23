@@ -32,11 +32,13 @@ impl FnGen<'_, '_> {
     pub(crate) fn retain(&mut self, p: Value) {
         let (count, done) = (self.b.create_block(), self.b.create_block());
         self.b.ins().brif(p, count, &[], done, &[]);
+        self.b.seal_block(count);
         self.b.switch_to_block(count);
         let rc = self.load(p, RC);
         let rc = self.b.ins().iadd_imm(rc, 1);
         self.store(rc, p, RC);
         self.b.ins().jump(done, &[]);
+        self.b.seal_block(done);
         self.b.switch_to_block(done);
     }
 
@@ -48,15 +50,20 @@ impl FnGen<'_, '_> {
             self.b.create_block(),
         );
         self.b.ins().brif(p, count, &[], done, &[]);
+        self.b.seal_block(count);
         self.b.switch_to_block(count);
         let rc = self.load(p, RC);
         let rc = self.b.ins().iadd_imm(rc, -1);
         self.store(rc, p, RC);
         self.b.ins().brif(rc, done, &[], free, &[]);
+        self.b.seal_block(free);
         self.b.switch_to_block(free);
         self.b.set_cold_block(free);
         self.call_rt("kv_free", &[p]);
         self.b.ins().jump(done, &[]);
+        // Each block is sealed once all its ways in are known, so a local
+        // read after it needs no parameter here (`locals.rs`).
+        self.b.seal_block(done);
         self.b.switch_to_block(done);
     }
 
