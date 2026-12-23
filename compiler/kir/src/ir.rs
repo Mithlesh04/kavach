@@ -154,6 +154,9 @@ pub struct Program {
     /// Built with `--tracy`: `main` starts Tracy's client first (spec
     /// 14.12, decision 0123).
     pub tracy: bool,
+    /// Built with `--debug`, for a debugger: not optimized, with copies
+    /// of text a debugger reads (spec 10.5, decision 0322).
+    pub debug: bool,
     /// A native test program that `kavach test` gives scripted approvals
     /// (spec 11.8): `main` reads them first, so a test that leaves
     /// answers fails even when no request came. Other programs don't link
@@ -174,6 +177,9 @@ pub struct Function {
     pub ret: Type,
     /// The type of every local, by index.
     pub locals: Vec<Type>,
+    /// The program's names of the locals that have one, for debuggers
+    /// (spec 10.5): a parameter or a variable, and its local.
+    pub names: Vec<(Local, String)>,
     pub body: Block,
     pub line: u32,
     /// The function can fail (`! E`, spec 5): it also returns an error

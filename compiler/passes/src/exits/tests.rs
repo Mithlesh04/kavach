@@ -31,6 +31,7 @@ fn function(locals: Vec<Type>, stmts: Vec<Stmt>) -> Function {
         params: Vec::new(),
         ret: Type::Unit,
         locals,
+        names: Vec::new(),
         body: Block { stmts, value: None },
         line: 1,
         fails: false,

@@ -123,6 +123,7 @@ fn cli() -> ExitCode {
     let args = native::take_watch_nan(args);
     // `build --release`: a release build (spec 10.5, decision 0258).
     let args = native::take_release(args);
+    let args = native::take_debug(args);
     // The `.env` file and `--env` values (spec 10.13).
     if let ([command, ..], Some(path)) = (&args[..], args.iter().find(|a| a.ends_with(".kav")))
         && matches!(command.as_str(), "run" | "test" | "build")

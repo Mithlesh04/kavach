@@ -106,6 +106,7 @@ impl<'a> Lowerer<'a> {
             params: vec![env],
             ret,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block {
                 stmts,
                 value: result,

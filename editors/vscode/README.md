@@ -20,7 +20,7 @@ And through the language server (`kavach lsp`, `tools/lsp`), started when a `.ka
 - quick fixes (`Ctrl+.`), the same ones `kavach fix` applies
 - colors for names the compiler knows: imported names and standard library methods
 - colors inside a tagged literal by the `language` its tag declares (`sql`, `json`, `css`), whatever the tag is called: `script"select 1"` is colored as SQL when `script` is declared with `language "sql"` (spec 10.15)
-- debugging (`F5`): breakpoints on Kavach lines, stepping and the call stack, through a native debugger ([Debug](#debug) below)
+- debugging (`F5`): breakpoints on Kavach lines, stepping, the call stack and the values of variables, through a native debugger ([Debug](#debug) below)
 - the server's own messages in the **Kavach** output channel, and **Kavach: Restart language server** in the command palette; a server that stops starts again once by itself
 
 ## Requirements
@@ -44,7 +44,7 @@ To build the extension from this repository instead, follow the steps in [Instal
 | File | Job |
 |---|---|
 | `package.json` | Extension manifest: registers the `kavach` language, the grammars, the restart command and the `kavach.path` setting |
-| `debug.js` | The `kavach` debug type: builds the program with `kavach build`, then starts the C/C++ extension's or CodeLLDB's debugger on it |
+| `debug.js` | The `kavach` debug type: builds the program with `kavach build --debug`, then starts the C/C++ extension's or CodeLLDB's debugger on it |
 | `extension.js` | Starts `kavach lsp` and connects it to VS Code: open and saved files, errors, hover, go to definition, references, uses, links, call hierarchy, rename, completion, quick fixes, colors, restarts |
 | [`client/`](client/README.md) | The messages to and from the server (JSON-RPC as LSP frames it), in plain Node: no npm packages |
 | `syntaxes/kavach.tmLanguage.json` | The grammar: which text is a keyword, string, type, comment… |
@@ -61,7 +61,7 @@ To build the extension from this repository instead, follow the steps in [Instal
 
 ## Debug
 
-Press `F5` in a `.kav` file. The extension builds the program with `kavach build` into `.kavach/debug/` and starts a debugger on it. Set a breakpoint by clicking left of a line number; when the program stops there, step with `F10` (over) and `F11` (into), and see the call stack by Kavach's functions and lines.
+Press `F5` in a `.kav` file. The extension builds the program with `kavach build --debug` into `.kavach/debug/` and starts a debugger on it. Set a breakpoint by clicking left of a line number; when the program stops there, step with `F10` (over) and `F11` (into), see the call stack by Kavach's functions and lines, and the values of the variables and parameters.
 
 Kavach brings no debugger of its own. It uses one of these extensions, so install one:
 
@@ -86,10 +86,9 @@ To give the program arguments or another folder to run in, add a `launch.json` (
 
 What to expect ([spec 10.5](../../docs/spec/10-modules-and-packages/05-command-line.md)):
 
-- The program is optimized, as every `kavach build` is. A breakpoint on a line the optimizer removed moves to the next line that has code, and stepping can jump between lines.
-- Values of variables aren't shown yet: the symbol file holds line tables only. Use `print` or `debug` for now.
+- `--debug` builds the program without optimizing it, so every line and every value is there; it runs slower than `kavach build` makes it.
+- Numbers, `Bool` and `Char` show as they are, and text as C text (its first 127 bytes). Lists, maps and records don't show yet.
 - macOS: not yet, as `kavach build` writes no symbol file there yet.
-- A function the optimizer inlined still shows in the call stack, at its line, above its caller.
 
 ## Install
 

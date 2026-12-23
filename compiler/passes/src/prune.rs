@@ -80,6 +80,7 @@ mod tests {
             params: Vec::new(),
             ret: Type::Unit,
             locals: Vec::new(),
+            names: Vec::new(),
             body: Block { stmts, value: None },
             line: 1,
             fails: false,

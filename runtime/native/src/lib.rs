@@ -56,6 +56,7 @@ mod rt_consts;
 mod rt_controls;
 mod rt_coroutines;
 pub mod rt_data;
+mod rt_debug_text;
 mod rt_display;
 mod rt_drops;
 pub mod rt_end;

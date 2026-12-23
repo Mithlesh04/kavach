@@ -198,6 +198,7 @@ mod tests {
             params: vec![0],
             ret: Type::I64,
             locals: vec![Type::Bool, OPT],
+            names: Vec::new(),
             body: value(e(body, Type::I64)),
             line: 1,
             fails: false,

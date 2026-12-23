@@ -217,6 +217,7 @@ impl<'a> Lowerer<'a> {
             params: vec![env],
             ret: value_ty,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body,
             line,
             fails: true,
@@ -284,6 +285,7 @@ impl<'a> Lowerer<'a> {
             params: vec![env],
             ret: Type::Unit,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block {
                 stmts: vec![
                     Stmt::LetResult { value, error, call },
@@ -385,6 +387,7 @@ fn around(
         params: f.params.clone(),
         ret: f.ret,
         locals: f.locals.clone(),
+        names: f.names.clone(),
         body: std::mem::take(&mut f.body),
         line,
         fails: f.fails,
@@ -476,7 +479,13 @@ fn around(
         stmts.push(Stmt::Expr(leave));
     }
     let result = (f.ret != Type::Unit).then(|| Box::new(local(value, f.ret, line)));
-    f.params = params;
+    // The parameters keep their names, as numbered here.
+    let old = std::mem::replace(&mut f.params, params);
+    let named = |(l, n): &(Local, String)| {
+        let at = old.iter().position(|p| p == l)?;
+        Some((at as Local, n.clone()))
+    };
+    f.names = f.names.iter().filter_map(named).collect();
     f.locals = locals;
     f.body = Block {
         stmts,

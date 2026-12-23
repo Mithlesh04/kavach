@@ -43,10 +43,12 @@ impl<'a> Lowerer<'a> {
         if let Some(&def) = self.decl.get(&id.span.start) {
             self.local_ids.insert(def, local);
         }
+        self.local_names.push((local, id.name.clone()));
     }
 
     pub(crate) fn start_function(&mut self, ret: Type) {
         self.locals.clear();
+        self.local_names.clear();
         self.local_ids.clear();
         self.ret = ret;
         self.result = None;

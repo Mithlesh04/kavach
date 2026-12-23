@@ -48,6 +48,7 @@ fn sum() -> (Vec<Function>, Vec<Shape>) {
         params: vec![0],
         ret: Type::I64,
         locals: vec![list, Type::I64, list, Type::I64, Type::I64],
+        names: Vec::new(),
         body,
         line: 1,
         fails: false,

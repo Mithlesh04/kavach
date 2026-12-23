@@ -224,12 +224,12 @@ fn compile(
     });
     std::fs::write(&ll, ir).map_err(|e| e.to_string())?;
     run(Command::new(bin.join("opt"))
-        .arg("-O3")
+        .arg(crate::level(program))
         .arg(&ll)
         .arg("-o")
         .arg(&bc))?;
     let mut llc = Command::new(bin.join("llc"));
-    llc.args(["-O3", "-filetype=obj"]);
+    llc.args([crate::level(program), "-filetype=obj"]);
     if !cfg!(windows) {
         // A shared library on Linux and macOS is position-independent.
         llc.arg("-relocation-model=pic");

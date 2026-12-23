@@ -22,6 +22,7 @@ use std::collections::HashMap;
 /// own function is lowered.
 pub(crate) struct Saved {
     locals: Vec<Type>,
+    local_names: Vec<(Local, String)>,
     local_ids: HashMap<DefId, Local>,
     ret: Type,
     result: Option<Local>,
@@ -33,6 +34,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn save_function(&mut self, ret: Type) -> Saved {
         let saved = Saved {
             locals: std::mem::take(&mut self.locals),
+            local_names: std::mem::take(&mut self.local_names),
             local_ids: std::mem::take(&mut self.local_ids),
             ret: self.ret,
             result: self.result.take(),
@@ -45,6 +47,7 @@ impl<'a> Lowerer<'a> {
 
     pub(crate) fn restore_function(&mut self, s: Saved) {
         self.locals = s.locals;
+        self.local_names = s.local_names;
         self.local_ids = s.local_ids;
         self.ret = s.ret;
         self.result = s.result;
@@ -186,6 +189,7 @@ impl<'a> Lowerer<'a> {
             params,
             ret,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body,
             line,
             fails: false,
@@ -263,6 +267,7 @@ impl<'a> Lowerer<'a> {
                     params: all,
                     ret,
                     locals: self.locals.clone(),
+                    names: self.local_names.clone(),
                     body,
                     line,
                     fails: own.is_some(),

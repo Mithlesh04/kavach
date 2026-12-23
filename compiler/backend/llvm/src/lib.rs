@@ -42,6 +42,7 @@ mod stmt;
 mod text;
 mod text_views;
 mod unwind;
+mod variables;
 
 use kavach_kir::Program;
 use std::path::{Path, PathBuf};
@@ -94,6 +95,7 @@ pub fn emit(program: &Program) -> String {
 pub(crate) fn emit_body(program: &Program, board: Option<&str>) -> (module::Module, String) {
     let mut m = module::Module::default();
     m.board = board.map(String::from);
+    m.debug = program.debug;
     m.fails = program.functions.iter().map(|f| f.fails).collect();
     m.closures = kavach_kir::borrows::closure_functions(&program.functions);
     m.c_names = program
@@ -195,6 +197,7 @@ fn compile(
                     &dir.join(format!("program{k}")),
                     &parts[k],
                     &objects[k],
+                    level(program),
                 );
             }
         };
@@ -217,21 +220,30 @@ fn compile(
 }
 
 /// Writes `ir` at `stem.ll`, optimizes it and compiles it to `object`.
-fn optimize(bin: &Path, stem: &Path, ir: &str, object: &Path) -> Result<(), String> {
+fn optimize(bin: &Path, stem: &Path, ir: &str, object: &Path, level: &str) -> Result<(), String> {
     let (ll, bc) = (stem.with_extension("ll"), stem.with_extension("bc"));
     std::fs::write(&ll, ir).map_err(|e| e.to_string())?;
     run(Command::new(bin.join("opt"))
-        .arg("-O3")
+        .arg(level)
         .arg(&ll)
         .arg("-o")
         .arg(&bc))?;
     let mut llc = Command::new(bin.join("llc"));
-    llc.args(["-O3", "-filetype=obj"]);
+    llc.args([level, "-filetype=obj"]);
     if !cfg!(windows) {
         // Executables on Linux and macOS are position-independent.
         llc.arg("-relocation-model=pic");
     }
     run(llc.arg(&bc).arg("-o").arg(object))
+}
+
+/// How much LLVM optimizes: fully, but not at all in a build for a
+/// debugger (`kavach build --debug`, spec 10.5), where every value stays.
+pub(crate) fn level(program: &Program) -> &'static str {
+    match program.debug {
+        true => "-O0",
+        false => "-O3",
+    }
 }
 
 /// Writes the table of `program`'s calls beside its `objects`, as an

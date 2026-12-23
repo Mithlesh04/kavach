@@ -55,7 +55,8 @@ pub mod workspace;
 
 pub use agent_config::{AiPriceKey, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, model_settings, price_key};
 pub use build_config::{
-    Contracts, ReleaseConfig, Warnings, is_release, set_error_trace, set_release,
+    Contracts, ReleaseConfig, Warnings, is_debug_build, is_release, set_debug_build,
+    set_error_trace, set_release,
 };
 pub use compiled::Compiled;
 pub use config::{AgentConfig, AgentMode, AiConfig, Config, TestConfig, relative_path};

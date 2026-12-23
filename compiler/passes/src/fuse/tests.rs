@@ -79,6 +79,7 @@ fn pipeline_of(op: BinOp, sum_body: Stmt, extra: Vec<Stmt>) -> Function {
         params: vec![0],
         ret: Type::Unit,
         locals: vec![LIST, LIST, LIST, LIST, i, i, i, LIST, i, i, i],
+        names: Vec::new(),
         body: Block { stmts, value: None },
         line: 1,
         fails: false,
@@ -202,6 +203,7 @@ fn a_chain_written_as_one_expression_still_fuses() {
         params: vec![0],
         ret: Type::Unit,
         locals: vec![LIST, LIST, LIST, LIST, i, i, i, LIST, i, i, i],
+        names: Vec::new(),
         body: Block {
             stmts: vec![Stmt::Let(6, sum)],
             value: None,

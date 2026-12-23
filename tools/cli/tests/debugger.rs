@@ -5,12 +5,13 @@
 //! A debugger stops a built program at a Kavach line and shows the call
 //! stack by Kavach's functions and lines (spec 10.5): gdb, as the VS Code
 //! extension's `kavach` debug type starts it on Linux, given a breakpoint
-//! by the file's full path, as the editor gives it. Values aren't shown
-//! yet: the symbol file holds line tables only.
+//! by the file's full path, as the editor gives it. A build for a
+//! debugger (`--debug`, the one the editor makes) also shows the values of
+//! variables, and runs as the optimized build does.
 
 #![cfg(target_os = "linux")]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// `total` is inlined into `main`; the stack shows both, each at its line.
@@ -29,32 +30,46 @@ fn main() {
 }
 ";
 
-#[test]
-fn gdb_stops_at_a_kavach_line_and_shows_the_stack() {
+/// Builds `src` as `shop.kav` in a folder of its own, with `flags`
+/// before the file: the source file and the program.
+fn built(name: &str, src: &str, flags: &[&str]) -> (PathBuf, PathBuf) {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-debugger-{}", std::process::id()));
+        .join(format!("kavach-debugger-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("shop.kav");
-    std::fs::write(&source, PROGRAM).unwrap();
+    std::fs::write(&source, src).unwrap();
     // The extension makes the folder before it builds.
     let exe = dir.join(".kavach/debug/shop");
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
     let built = Command::new(env!("CARGO_BIN_EXE_kavach"))
-        .args(["build", "shop.kav", "-o"])
+        .arg("build")
+        .args(flags)
+        .args(["shop.kav", "-o"])
         .arg(&exe)
         .current_dir(&dir)
         .output()
         .unwrap();
     let said = String::from_utf8_lossy(&built.stderr);
     assert!(built.status.success(), "{said}");
-    let at = format!("break {}:4", source.display());
-    let ran = Command::new("gdb")
-        .args(["-batch", "-nx", "-ex", &at, "-ex", "run", "-ex", "bt"])
-        .arg(&exe)
-        .output()
-        .expect("gdb");
-    let out = String::from_utf8_lossy(&ran.stdout);
+    (source, exe)
+}
+
+/// gdb's output, stopped at `line` of `source`, after `then`.
+fn gdb(source: &Path, line: u32, exe: &Path, then: &[&str]) -> String {
+    let at = format!("break {}:{line}", source.display());
+    let mut args = vec!["-batch", "-nx", "-ex", &at, "-ex", "run"];
+    for c in then {
+        args.extend(["-ex", c]);
+    }
+    let ran = Command::new("gdb").args(&args).arg(exe).output();
+    String::from_utf8_lossy(&ran.expect("gdb").stdout).into_owned()
+}
+
+#[test]
+fn gdb_stops_at_a_kavach_line_and_shows_the_stack() {
+    let (source, exe) = built("stack", PROGRAM, &[]);
+    let out = gdb(&source, 4, &exe, &["bt"]);
     // The breakpoint is hit, at the line asked for, in `total`.
     assert!(
         out.contains("Breakpoint 1, total () at shop.kav:4"),
@@ -65,5 +80,46 @@ fn gdb_stops_at_a_kavach_line_and_shows_the_stack() {
     let frames: Vec<&str> = out.lines().filter(|l| l.starts_with('#')).collect();
     assert!(frames[0].contains("total () at shop.kav:4"), "{out}");
     assert!(frames[1].contains("main () at shop.kav:11"), "{out}");
-    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Numbers, `Bool` and text, as variables and as parameters.
+const VALUES: &str = "fn describe(name: String, price: Float) -> String {
+    let count = 0
+    for p in [3, 4, 5] {
+        count += p
+    }
+    const paid = count > 10
+    const total = price * 2.0
+    const label = `{name}: {count}`
+    print(label)
+    label
+}
+
+fn main() {
+    print(describe(\"Anna\", 1.25))
+}
+";
+
+/// `--debug` shows each variable's value, and the program prints what
+/// the optimized one prints.
+#[test]
+fn a_build_for_a_debugger_shows_values() {
+    let (source, exe) = built("values", VALUES, &["--debug"]);
+    let out = gdb(&source, 9, &exe, &["info locals", "info args"]);
+    assert!(out.contains("describe (name=0x"), "{out}");
+    for want in [
+        "count = 12",
+        "paid = true",
+        "total = 2.5",
+        "label = 0x",
+        "\"Anna: 12\"",
+        "price = 1.25",
+        "\"Anna\"",
+    ] {
+        assert!(out.contains(want), "no {want} in\n{out}");
+    }
+    let (_, optimized) = built("optimized", VALUES, &[]);
+    let run = |exe: &Path| Command::new(exe).output().unwrap().stdout;
+    assert_eq!(run(&exe), run(&optimized));
+    assert_eq!(run(&exe), b"Anna: 12\nAnna: 12\n");
 }

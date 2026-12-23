@@ -386,6 +386,7 @@ pub(super) fn make_red_chunk(
         params,
         ret: i64t,
         locals: chunk_locals,
+        names: Vec::new(),
         body: Block {
             stmts,
             value: Some(Box::new(int(0, line))),

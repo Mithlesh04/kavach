@@ -75,6 +75,7 @@ impl Lowerer<'_> {
             params,
             ret: made_ret,
             locals,
+            names: Vec::new(),
             body,
             line,
             fails,

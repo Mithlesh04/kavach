@@ -170,6 +170,7 @@ impl<'a> Lowerer<'a> {
             params: vec![a],
             ret: Type::Unit,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block { stmts, value: None },
             line,
             fails: false,

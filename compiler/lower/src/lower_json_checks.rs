@@ -155,6 +155,7 @@ impl<'a> Lowerer<'a> {
             params: vec![env, value],
             ret: Type::I64,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block {
                 stmts,
                 value: Some(Box::new(self.local_expr(bits, line))),

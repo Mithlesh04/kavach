@@ -159,6 +159,7 @@ mod tests {
             params: Vec::new(),
             ret: Type::Unit,
             locals: vec![Type::I64],
+            names: Vec::new(),
             body: Block { stmts, value: None },
             line: 1,
             fails: false,

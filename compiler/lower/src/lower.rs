@@ -72,6 +72,8 @@ pub(crate) struct Lowerer<'a> {
     pub(crate) shapes: Shapes,
     /// Locals of the function being lowered.
     pub(crate) locals: Vec<Type>,
+    /// The names of the function's locals, for debuggers (spec 10.5).
+    pub(crate) local_names: Vec<(Local, String)>,
     pub(crate) local_ids: HashMap<DefId, Local>,
     /// The return type of the function being lowered.
     pub(crate) ret: Type,
@@ -185,7 +187,13 @@ pub fn lower(c: &Compiled) -> Result<Program, Unsupported> {
 /// for a library (decision 0026).
 pub fn lower_with(c: &Compiled, exports: &[&str]) -> Result<Program, Unsupported> {
     // Read once, here: the passes don't read the environment (spec 10.11).
-    lower_passes(c, exports, kavach_passes::PassSet::from_env())
+    // A build for a debugger runs none of the optional ones, so each
+    // variable keeps its own local (spec 10.5).
+    let passes = match kavach_driver::is_debug_build() {
+        true => kavach_passes::PassSet::parse("none").unwrap_or_default(),
+        false => kavach_passes::PassSet::from_env(),
+    };
+    lower_passes(c, exports, passes)
 }
 
 /// `lower`, also keeping a function that makes every pipeline the
@@ -239,6 +247,7 @@ fn lower_all(
         fns: Vec::new(),
         shapes: Shapes::default(),
         locals: Vec::new(),
+        local_names: Vec::new(),
         local_ids: HashMap::new(),
         ret: Type::Unit,
         result: None,
@@ -379,6 +388,7 @@ fn lower_all(
                     params: Vec::new(),
                     ret: Type::Unit,
                     locals: l.locals.clone(),
+                    names: l.local_names.clone(),
                     body,
                     line: 1,
                     fails,
@@ -463,6 +473,7 @@ fn lower_all(
         shapes: l.shapes.list,
         notes,
         tracy: false,
+        debug: kavach_driver::is_debug_build(),
         approvals: false,
         cores,
         blobs: std::mem::take(&mut l.blobs),

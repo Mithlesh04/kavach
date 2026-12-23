@@ -60,6 +60,7 @@ impl<'a> Lowerer<'a> {
             params: Vec::new(),
             ret: Type::Unit,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body,
             line: 1,
             fails: false,

@@ -197,6 +197,7 @@ mod tests {
             params: Vec::new(),
             ret: Type::Unit,
             locals: vec![Type::I64; 2],
+            names: Vec::new(),
             body: Block {
                 stmts: vec![
                     Stmt::Let(0, e(ExprKind::Int(0))),

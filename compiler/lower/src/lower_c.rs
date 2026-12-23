@@ -47,6 +47,7 @@ impl<'a> Lowerer<'a> {
             params,
             ret,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block::default(),
             line: self.line(f.name.span),
             fails: false,

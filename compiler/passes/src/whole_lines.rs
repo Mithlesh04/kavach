@@ -147,6 +147,7 @@ mod tests {
             params: Vec::new(),
             ret: Type::Unit,
             locals: Vec::new(),
+            names: Vec::new(),
             body: Block {
                 stmts: vec![Stmt::Print(vec![
                     PrintPart::Text("result ".into()),

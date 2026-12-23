@@ -133,6 +133,7 @@ impl<'a> Lowerer<'a> {
             params: vec![env],
             ret: Type::Unit,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block {
                 stmts: vec![
                     Stmt::LetResult { value, error, call },
@@ -222,6 +223,7 @@ impl<'a> Lowerer<'a> {
             params: Vec::new(),
             ret: Type::Unit,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body: Block { stmts, value: None },
             line,
             fails: false,

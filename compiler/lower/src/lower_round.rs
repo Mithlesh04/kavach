@@ -112,6 +112,7 @@ impl<'a> Lowerer<'a> {
                 params: vec![env],
                 ret: value_ty,
                 locals: self.locals.clone(),
+                names: self.local_names.clone(),
                 body: b,
                 line,
                 fails: true,

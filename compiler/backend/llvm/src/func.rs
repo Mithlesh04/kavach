@@ -159,7 +159,7 @@ impl<'a> FnEmit<'a> {
             let t = f.locals[*p as usize];
             if t != Type::Unit {
                 params.push(format!("{} %p{p}", llvm_type(t)));
-                self.ins(format!("store {} %p{p}, ptr %l{p}", llvm_type(t)));
+                self.store_local(*p, &format!("%p{p}"));
             }
         }
         let value = self.block(&f.body);
@@ -187,6 +187,7 @@ impl<'a> FnEmit<'a> {
             let held = format!("  %held = alloca [{n} x i64]\n  %held_n = add i64 {n}, 0\n");
             slots.insert_str(0, &held);
         }
+        slots.push_str(&self.variables());
         let personality = if self.invoked {
             self.unwind = false;
             // The blocks a panic unwinds through: the function's own line.
@@ -365,6 +366,7 @@ impl<'a> FnEmit<'a> {
     pub(crate) fn store_local(&mut self, l: Local, v: &str) {
         let t = self.f.locals[l as usize];
         self.ins(format!("store {} {v}, ptr %l{l}", llvm_type(t)));
+        self.shown(l, v);
     }
 
     /// `local = v` (owned): a heap local releases its old value first.

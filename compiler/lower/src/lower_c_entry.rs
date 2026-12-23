@@ -53,6 +53,7 @@ impl Lowerer<'_> {
             params,
             ret,
             locals,
+            names: Vec::new(),
             body,
             line,
             fails: false,

@@ -139,6 +139,10 @@ struct Meta<'p> {
     subprograms: HashMap<(Arc<str>, usize), usize>,
     ty: usize,
     unit: usize,
+    /// The type of each kind of variable, once made (`variable`).
+    types: HashMap<String, usize>,
+    /// Not optimized: a build for a debugger (spec 10.5).
+    debug: bool,
 }
 
 impl Meta<'_> {
@@ -185,7 +189,68 @@ impl Meta<'_> {
         let (f, name) = (self.file(file), escape(name.as_bytes()));
         let (ty, unit) = (self.ty, self.unit);
         self.node(&format!(
-            "distinct !DISubprogram(name: \"{name}\", scope: !{f}, file: !{f}, line: {line}, type: !{ty}, scopeLine: {line}, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !{unit})"
+            "distinct !DISubprogram(name: \"{name}\", scope: !{f}, file: !{f}, line: {line}, type: !{ty}, scopeLine: {line}, spFlags: DISPFlagDefinition{}, unit: !{unit})",
+            if self.debug { "" } else { " | DISPFlagOptimized" }
+        ))
+    }
+
+    /// The type of variables of Kavach type `name` (`variables.rs`):
+    /// text as a pointer to C text, the rest as the number they are.
+    fn var_type(&mut self, name: &str) -> usize {
+        if let Some(&id) = self.types.get(name) {
+            return id;
+        }
+        let (size, encoding) = match name {
+            "Float" => (64, "DW_ATE_float"),
+            "Float32" => (32, "DW_ATE_float"),
+            "Bool" => (8, "DW_ATE_boolean"),
+            "Char" => (32, "DW_ATE_UTF"),
+            "String" => (8, "DW_ATE_signed_char"),
+            _ => {
+                let bits = name.trim_start_matches(|c: char| c.is_alphabetic());
+                let encoding = match name.starts_with('U') {
+                    true => "DW_ATE_unsigned",
+                    false => "DW_ATE_signed",
+                };
+                (bits.parse().unwrap_or(64), encoding)
+            }
+        };
+        let base = match name {
+            "String" => "char",
+            _ => name,
+        };
+        let mut id = self.node(&format!(
+            "!DIBasicType(name: \"{base}\", size: {size}, encoding: {encoding})"
+        ));
+        if name == "String" {
+            id = self.node(&format!(
+                "!DIDerivedType(tag: DW_TAG_pointer_type, name: \"String\", baseType: !{id}, size: 64)"
+            ));
+        }
+        self.types.insert(name.to_string(), id);
+        id
+    }
+
+    /// The `llvm.dbg.declare` of a variable marker (`variables.rs`) in
+    /// `s`: `<slot> <arg> <type> <name>`.
+    fn variable(&mut self, s: &mut Scope, marker: &str) -> Option<String> {
+        let mut parts = marker.splitn(4, ' ');
+        let (slot, arg) = (parts.next()?, parts.next()?.parse::<u32>().ok()?);
+        let (ty, name) = (self.var_type(parts.next()?), parts.next()?);
+        let (file, line) = self.place(s.line);
+        let f = self.file(file);
+        let arg = match arg {
+            0 => String::new(),
+            n => format!("arg: {n}, "),
+        };
+        let var = self.node(&format!(
+            "!DILocalVariable(name: \"{}\", {arg}scope: !{}, file: !{f}, line: {line}, type: !{ty})",
+            escape(name.as_bytes()),
+            s.sp
+        ));
+        let loc = self.location(s, s.line);
+        Some(format!(
+            "  call void @llvm.dbg.declare(metadata ptr {slot}, metadata !{var}, metadata !DIExpression()), !dbg !{loc}"
         ))
     }
 
@@ -336,21 +401,31 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
         subprograms: HashMap::new(),
         ty: 0,
         unit: 0,
+        types: HashMap::new(),
+        debug: program.debug,
     };
     let main_file = m.file(0);
     let cu = m.node(&format!(
-        "distinct !DICompileUnit(language: DW_LANG_C99, file: !{main_file}, producer: \"Kavach\", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)"
+        "distinct !DICompileUnit(language: DW_LANG_C99, file: !{main_file}, producer: \"Kavach\", isOptimized: {}, runtimeVersion: 0, emissionKind: FullDebug)",
+        !m.debug
     ));
     let none = m.node("!{}");
     m.ty = m.node(&format!("!DISubroutineType(types: !{none})"));
     m.unit = cu;
     let mut out = String::with_capacity(ir.len() + ir.len() / 4);
-    let mut scope: Option<Scope> = None;
+    let (mut scope, mut declared): (Option<Scope>, bool) = (None, false);
     for line in ir.lines() {
         let line = &*renamed(line, &symbols);
         if let Some(s) = scope.as_mut() {
             if let Some(n) = line.strip_prefix(MARK) {
                 s.line = n.parse().unwrap_or(s.line);
+                continue;
+            }
+            if let Some(marker) = line.strip_prefix(crate::variables::VAR) {
+                if let Some(call) = m.variable(s, marker) {
+                    let _ = writeln!(out, "{call}");
+                    declared = true;
+                }
                 continue;
             }
             if line.starts_with("  ") && !line.trim_start().starts_with(';') {
@@ -389,6 +464,9 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
         formats.push(m.node("!{i32 2, !\"CodeView\", i32 1}"));
     }
     let version = m.node("!{i32 2, !\"Debug Info Version\", i32 3}");
+    if declared {
+        out.push_str("declare void @llvm.dbg.declare(metadata, metadata, metadata)\n");
+    }
     out.push_str(&m.text);
     let _ = writeln!(out, "!llvm.dbg.cu = !{{!{cu}}}");
     formats.push(version);
@@ -398,78 +476,4 @@ pub(crate) fn attach(ir: &str, program: &Program) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn program(src: &str) -> Program {
-        let c = kavach_driver::compile(src, "lines.kav", Default::default());
-        assert!(!c.has_errors(), "{:?}", c.messages);
-        kavach_lower::lower(&c).expect("lowers")
-    }
-
-    /// Every instruction of every function gets a location, each function
-    /// a subprogram named as a crash report names it, and the locations
-    /// carry the program's lines.
-    #[test]
-    fn every_instruction_has_a_line() {
-        let src = "fn fib(n: Int) -> Int {\n    if n < 2 {\n        return n\n    }\n    fib(n - 1) + fib(n - 2)\n}\n\nfn main() {\n    print(fib(20))\n}\n";
-        let p = program(src);
-        let ir = attach(&crate::emit(&p), &p);
-        let mut inside = false;
-        for line in ir.lines() {
-            if line.starts_with("define ") {
-                assert!(line.contains(" !dbg !"), "{line}");
-                inside = true;
-            } else if line == "}" {
-                inside = false;
-            } else if inside && line.starts_with("  ") {
-                assert!(line.contains(", !dbg !"), "{line}");
-            }
-            assert!(!line.starts_with(MARK), "a marker is left: {line}");
-        }
-        assert!(ir.contains("!DISubprogram(name: \"fib\""), "{ir}");
-        assert!(ir.contains("define internal i64 @\"fib\"("), "{ir}");
-        assert!(!ir.contains("@kv_fn_"), "{ir}");
-        // Kavach's `main` can't take the C `main`'s name.
-        assert!(ir.contains("define i32 @main("), "{ir}");
-        assert!(!ir.contains("@\"main\""), "{ir}");
-        assert!(ir.contains("filename: \"lines.kav\""), "{ir}");
-        assert!(ir.contains("!DILocation(line: 2,"), "{ir}");
-        assert!(ir.contains("!llvm.dbg.cu = !{"), "{ir}");
-    }
-
-    /// The numbers already used (`!0` to `!6`, `!100`… for loops) are
-    /// left alone.
-    #[test]
-    fn the_metadata_numbers_follow_the_ones_used() {
-        assert_eq!(
-            first_free("!0 = !{}\n!5 = !{}\n!101 = distinct !{!101, !6}\n"),
-            102
-        );
-        assert_eq!(first_free("define void @f() {\n}\n"), 0);
-    }
-
-    /// A combined line maps to its file and its line there.
-    #[test]
-    fn a_line_maps_to_its_file() {
-        let file = |first, name: &str| File {
-            first,
-            dir: String::new(),
-            name: name.into(),
-            std: false,
-        };
-        let m = Meta {
-            files: vec![file(1, "main.kav"), file(40, "orders.kav")],
-            next: 0,
-            text: String::new(),
-            nodes: HashMap::new(),
-            inlined: &[],
-            subprograms: HashMap::new(),
-            ty: 0,
-            unit: 0,
-        };
-        assert_eq!(m.place(3), (0, 3));
-        assert_eq!(m.place(40), (1, 1));
-        assert_eq!(m.place(45), (1, 6));
-    }
-}
+mod tests;

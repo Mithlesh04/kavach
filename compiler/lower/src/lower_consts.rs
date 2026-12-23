@@ -182,6 +182,7 @@ impl<'a> Lowerer<'a> {
             params: Vec::new(),
             ret: ty,
             locals,
+            names: Vec::new(),
             body: Block {
                 stmts: Vec::new(),
                 value: Some(Box::new(lowered)),
