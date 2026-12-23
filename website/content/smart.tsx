@@ -94,14 +94,14 @@ export const smart: SmartThing[] = [
   {
     group: "Numbers and types",
     title: "Overflow is caught, never wrapped",
-    what: <>An integer that goes past its type&apos;s limit stops the program with a clear message, instead of quietly turning into a wrong number. When the compiler knows the values, even through a loop over known numbers, it is a compile error.</>,
+    what: <>An integer that goes past its type&apos;s limit stops the program with a clear message, instead of quietly turning into a wrong number. When the compiler knows the values of typed numbers, even through a loop over known numbers, it is a compile error. Arithmetic on number literals alone, with no type written, is the one exception: it becomes a <C>BigInt</C> (below).</>,
     where: "basics/operators/arithmetic",
     proof: spec("01-basics/08-operators.md", "spec 1.8"),
   },
   {
     group: "Numbers and types",
     title: "Constants are exact",
-    what: <><C>0.1 + 0.2 == 0.3</C> is <C>true</C> when both are constants: the compiler works constants out exactly, then rounds once.</>,
+    what: <><C>0.1 + 0.2 == 0.3</C> is <C>true</C> when written with number literals: the compiler works an expression of literals out exactly, then rounds once. Names don&apos;t count, even <C>const</C> ones: <C>const a = 0.1</C>, then <C>a + 0.2 == 0.3</C> is <C>false</C>.</>,
     where: "basics/math/exact-numbers",
     proof: decision("0043-constants-are-exact.md", "decision 0043"),
   },
@@ -129,7 +129,7 @@ export const smart: SmartThing[] = [
   {
     group: "Numbers and types",
     title: "Big numbers just work",
-    what: <>A constant too big for <C>Int</C>, like <C>2 ** 100</C>, becomes a <C>BigInt</C> with the exact value. No overflow, no library.</>,
+    what: <>Arithmetic on number literals that is too big for <C>Int</C>, like <C>2 ** 100</C>, becomes a <C>BigInt</C> with the exact value when no type is written. No overflow, no library. With a type written that it doesn&apos;t fit, as <C>const x: Int = 2 ** 100</C>, it is a compile error instead.</>,
     where: "basics/data-types/bigint",
     proof: decision("0041-bigint-is-built-in.md", "decision 0041"),
   },
@@ -200,14 +200,14 @@ export const smart: SmartThing[] = [
   {
     group: "Clear messages",
     title: "debug() shows where, and never ships",
-    what: <><C>debug(x)</C> prints the value with its file and line. Release builds leave it out, argument and all.</>,
+    what: <><C>debug(x)</C> prints the value with its file and line. Release builds leave it out, argument and all, so a call inside it doesn&apos;t run there either.</>,
     where: "basics/output/debug",
     proof: spec("01-basics/10-printing.md", "spec 1.10"),
   },
   {
     group: "Clear messages",
-    title: "One naming style, fixed by the formatter",
-    what: <><C>kavach fmt</C> renames a badly styled name and every use of it, so every codebase reads the same.</>,
+    title: "One naming style, fixed for you",
+    what: <>A name in the wrong style is a compile error that carries its fix. <C>kavach fix</C> renames it and every use of it, but leaves a <C>pub</C> name alone, as other files may use it. <C>kavach fmt</C> sets only the layout and never renames.</>,
     where: "basics/syntax/names",
     proof: spec("01-basics/05-names.md", "spec 1.5"),
   },
@@ -335,7 +335,7 @@ export const smart: SmartThing[] = [
   {
     group: "Safe by default",
     title: "Code can only touch what it declares",
-    what: <>A function that reads files or the network says so with <C>uses</C>; the compiler and the runtime hold it to that.</>,
+    what: <>A <C>pub</C> function that reads files or the network says so with <C>uses</C>; a private one&apos;s is worked out by the compiler, and counts for its callers. The compiler checks it, and the runtime keeps a narrowed <C>Net(host: …)</C> or folder to what it names.</>,
     where: "agents/capabilities",
     proof: decision("0008-capabilities-in-signatures.md", "decision 0008"),
   },

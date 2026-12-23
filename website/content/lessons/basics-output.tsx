@@ -155,6 +155,13 @@ export const valuesPrintDoc: LessonDoc = {
         <C>print</C>, <C>{"{…}"}</C> in text, <C>String(v)</C>, and inside lists, dicts and other records:
       </P>
       <Ex name="output/display" />
+      <P>
+        Its text goes in as it is, without quotes, in a list too. A <C>display</C> that gives a comma, as{" "}
+        <C>18.0°C, dry</C>, makes a list of one look like a list of two. Keep commas and brackets out of it, or quote
+        the text yourself. Text alone isn&apos;t quoted either: <C>print(&quot;k&quot;)</C> and{" "}
+        <C>print(&apos;k&apos;)</C> both print <C>k</C>. Inside a list they differ: <C>[&quot;k&quot;]</C> and{" "}
+        <C>[&apos;k&apos;]</C>.
+      </P>
       <SrcRef file="tests/conformance/01-basics/a-type-shows-as-its-display-gives.kav" label="Display everywhere, tested" />
     </>
   ),
@@ -177,6 +184,11 @@ export const debugDoc: LessonDoc = {
       <P>
         <C>debug</C> needs no capability, so you can drop it into any function. And <C>kavach build</C> leaves it
         out completely, argument and all: a forgotten <C>debug</C> never reaches your users.
+      </P>
+      <P>
+        Since the argument goes too, a call inside it doesn&apos;t run in a built program. If{" "}
+        <C>debug(save())</C> saves a file under <C>kavach run</C>, the built program saves nothing. Call it first, and
+        give <C>debug</C> only the result: <C>const r = save()</C>, then <C>debug(r)</C>.
       </P>
     </>
   ),

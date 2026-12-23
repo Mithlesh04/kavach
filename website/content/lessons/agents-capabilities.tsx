@@ -67,9 +67,11 @@ export const capabilitiesDoc: LessonDoc = {
         <SrcRef file={`docs/spec/${SPEC}`} label="spec 8.1 · capabilities" />
       </div>
       <Note>
-        Reading the first line of a function tells you everything it can reach. A library function that says no{" "}
-        <C>uses</C> can at most print: it can&apos;t read your files or send your data anywhere. The compiler
-        guarantees it, so you don&apos;t have to read its body.
+        Reading the first line of a <C>pub</C> function tells you everything it can reach. A library function that
+        says no <C>uses</C> can at most print: it can&apos;t read your files or send your data anywhere. The compiler
+        guarantees it, so you don&apos;t have to read its body. A private function may leave <C>uses</C> out, but
+        what it reaches is worked out and counts for every caller, so it can&apos;t carry anything past a{" "}
+        <C>pub</C> one or an agent&apos;s <C>can</C>.
       </Note>
     </>
   ),
@@ -80,9 +82,11 @@ export const capabilitiesDoc: LessonDoc = {
   deeper: (
     <>
       <P>
-        The check happens when the program is compiled, so there is no sandbox to escape while it runs: code that
-        would reach further than it says never compiles. A caller can pass on only what it has itself, so a
-        capability can&apos;t be picked up on the way down.
+        Which capabilities code has is checked when the program is compiled: code that would reach further than it
+        says never compiles. A caller can pass on only what it has itself, so a capability can&apos;t be picked up on
+        the way down. Only what the compiler can&apos;t know is checked while the program runs: the address under a{" "}
+        <C>Net(host: …)</C> and the path under a folder such as <C>Fs(&quot;./data&quot;)</C>. A call outside them
+        fails with <C>Denied</C>.
       </P>
       <div><SrcRef file={`docs/spec/${SPEC}`} label="spec 8.1 · capabilities" /></div>
     </>

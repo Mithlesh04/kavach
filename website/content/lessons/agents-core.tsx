@@ -230,7 +230,7 @@ export const canDoc: LessonDoc = {
       </ul>
       <P>
         The same rules can be written apart, as <C>{"limit Payments.refund { … }"}</C> and{" "}
-        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and you may see the longer one in older code. When
+        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and both stay: the block keeps a permission&apos;s rules together. When
         an agent has both for one permission, every rule holds.
       </P>
       <P>A block belongs to one permission, so a list of them can&apos;t have one:</P>

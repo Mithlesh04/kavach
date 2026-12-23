@@ -240,9 +240,10 @@ export const exactDoc: LessonDoc = {
     <>
       <Ex name="math/exact" />
       <P>
-        The compiler works out <C>0.1 + 0.2</C> exactly and rounds once. Values computed while the program runs
-        are rounded at each step, as on every computer: compare those with <C>near</C>, or use{" "}
-        <Link href="/docs/basics/data-types/decimal/">Decimal</Link>.
+        The compiler works out <C>0.1 + 0.2</C> exactly and rounds once. That holds for number literals written in
+        one expression. A name holds a value already rounded, even a <C>const</C> one: <C>b + 0.2</C> is worked out
+        as <C>a + 0.2</C> is. Values computed while the program runs are rounded at each step, as on every
+        computer: compare those with <C>near</C>, or use <Link href="/docs/basics/data-types/decimal/">Decimal</Link>.
       </P>
       <H2>One rounding: fma</H2>
       <P>
