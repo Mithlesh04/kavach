@@ -1,0 +1,23 @@
+// Rule: An unknown name, field or named argument that differs from one in scope only in capitals and `_` offers it, however long the name is.
+// Spec: 1.5
+// expect compile error
+
+type Button {
+    label: String
+    on_click: Int
+}
+
+fn press(on_click: Int) -> Int {
+    on_click + 1
+}
+
+fn handle_click_now(x: Int) -> Int {
+    x
+}
+
+fn main() {
+    const b = Button(label: "ok", onClick: 1)  // error: `Button` has no field `onClick`; did you mean `on_click`?
+    print(b.onClick)                           // error: `Button` has no field `onClick`; did you mean `on_click`?
+    print(press(onClick: 2))                   // error: has no argument `onClick`; did you mean `on_click`?
+    print(handleClickNow(2))                   // error: `handleClickNow` is not defined; did you mean `handle_click_now`?
+}

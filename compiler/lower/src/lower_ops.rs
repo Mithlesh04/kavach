@@ -143,6 +143,53 @@ impl<'a> Lowerer<'a> {
 
     /// The new value of `target op= value` (spec 1.8): `ages[name] += 1`
     /// changes the value under that key, and a list grows by another.
+    /// `target`'s value: `ages[name] += 1` changes the value under that
+    /// key, and a missing key panics, naming it.
+    fn entry_read(&mut self, target: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
+        let current = self.expr(target)?;
+        let Some(Shape::Optional(inner)) = self.shapes.shape(current.ty).cloned() else {
+            return Ok(current);
+        };
+        Ok(match current.kind {
+            ir::ExprKind::Rt(RtOp::MapGet, _) => self.dict_entry(ir::Expr {
+                ty: inner,
+                ..current
+            }),
+            _ => ir::Expr {
+                kind: ir::ExprKind::Unwrap(Box::new(current)),
+                ty: inner,
+                line,
+            },
+        })
+    }
+
+    /// `m[k] += v` on a dict's entry of a program's own type: the entry,
+    /// read once, given to the operator's `method` (spec 2.2, 2.16).
+    pub(crate) fn own_entry(
+        &mut self,
+        target: &'a ast::Expr,
+        (method, value): (&str, ir::Expr),
+        line: u32,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        // The entry first, then the value, as for a number (spec 3.10).
+        let current = self.entry_read(target, line)?;
+        let ty = current.ty;
+        let Some(f) = self.own_method(ty, method, line)? else {
+            return Err(crate::Unsupported {
+                feature: format!("`{method}` on this dict's values"),
+                line,
+            });
+        };
+        let made = ir::Expr {
+            kind: K::Call(f, vec![current, value]),
+            ty,
+            line,
+        };
+        out.push(self.assign_path(target, made)?);
+        Ok(())
+    }
+
     pub(crate) fn compound(
         &mut self,
         bin: ast::BinaryOp,
@@ -151,22 +198,7 @@ impl<'a> Lowerer<'a> {
         line: u32,
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
-        let mut current = self.expr(target)?;
-        if let Some(Shape::Optional(inner)) = self.shapes.shape(current.ty).cloned() {
-            // `ages[name] += 1` changes the value under that key;
-            // a missing key panics, naming it.
-            current = match current.kind {
-                ir::ExprKind::Rt(RtOp::MapGet, _) => self.dict_entry(ir::Expr {
-                    ty: inner,
-                    ..current
-                }),
-                _ => ir::Expr {
-                    kind: ir::ExprKind::Unwrap(Box::new(current)),
-                    ty: inner,
-                    line,
-                },
-            };
-        }
+        let current = self.entry_read(target, line)?;
         let ty = current.ty;
         let value = self.shift_amount(bin, value, ty);
         let whole = self.whole_changed(target);

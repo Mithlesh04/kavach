@@ -1,0 +1,21 @@
+// Rule: A `Bool` field with no default is `false` when its flag isn't given, and a `Bool?` field is a flag that is `none` when it isn't given.
+// Spec: 14.6
+// args: --loud
+// expect output: false false true none
+
+use std.cli
+
+type Args {
+    verbose: Bool = false
+    quiet: Bool
+    loud: Bool?
+    dry: Bool?
+}
+
+fn main() {
+    const args = cli.parse<Args>() catch e => {
+        print(e)
+        return
+    }
+    print(`{args.verbose} {args.quiet} {args.loud} {args.dry}`)
+}

@@ -1,0 +1,29 @@
+// Rule: A value that holds a `Tasks` can't go into a call given a time limit, nor come out of one, and an agent's event can't take or give one.
+// Spec: 9.2, 9.6, 8.8
+// expect compile error
+
+type App {
+    tasks: Tasks
+    title: String
+}
+
+agent Bot {
+    on take(app: App) -> Int { 1 }        // error: an agent's event can't carry a value that holds a `Tasks`
+    on make() -> App {                     // error: an agent's event can't carry a value that holds a `Tasks`
+        App(tasks: Tasks(), title: "x")
+    }
+}
+
+fn make() -> App {
+    App(tasks: Tasks(), title: "x")
+}
+
+fn show(app: App) -> Int {
+    app.title.len()
+}
+
+fn main() ! Error {
+    const a = try make().timeout(1.seconds)     // error: this call gives a value that holds a `Tasks`
+    print(try show(a).timeout(1.seconds))       // error: `a` holds a `Tasks`
+    print(show(a))
+}

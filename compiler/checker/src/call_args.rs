@@ -78,18 +78,25 @@ impl Checker<'_> {
                 Some(n) => match params.iter().position(|p| p.0 == n.name) {
                     Some(i) => i,
                     None => {
+                        // `onClick` for `on_click` (spec 1.5).
+                        let names = params.iter().map(|p| p.0.as_str());
+                        let meant = kavach_resolver::same_but_case(&n.name, names)
+                            .map_or(String::new(), |m| format!("; did you mean `{m}`?"));
                         let (code, message) = match crate::fields::gone_field(owner, &n.name) {
                             Some(gone) => (Code::AgentSetting, gone.to_string()),
-                            None if what == "field" => {
-                                (Code::NoField, format!("{owner} has no {what} `{}`", n.name))
-                            }
+                            None if what == "field" => (
+                                Code::NoField,
+                                format!("{owner} has no {what} `{}`{meant}", n.name),
+                            ),
                             None => (
                                 Code::Arguments,
                                 format!(
-                                    "{owner} has no {what} `{}`{}{}",
+                                    "{owner} has no {what} `{}`{}",
                                     n.name,
-                                    self.request_help(callee, &n.name),
-                                    near_name(params.iter().map(|p| p.0.as_str()), &n.name)
+                                    match meant.is_empty() {
+                                        true => self.request_help(callee, &n.name),
+                                        false => meant,
+                                    }
                                 ),
                             ),
                         };
@@ -203,15 +210,4 @@ impl Checker<'_> {
             self.value(x, None);
         }
     }
-}
-
-/// `: did you mean `on_click`?` for `onClick`: a name that differs only in
-/// capitals or `_` (spec 1.16, 3.2).
-fn near_name<'p>(names: impl Iterator<Item = &'p str>, given: &str) -> String {
-    let squash = |s: &str| s.replace('_', "").to_lowercase();
-    let mut names = names;
-    names
-        .find(|p| squash(p) == squash(given))
-        .map(|p| format!("; did you mean `{p}`?"))
-        .unwrap_or_default()
 }

@@ -283,6 +283,23 @@ impl Checker<'_> {
             _ => String::new(),
         }
     }
+
+    /// `b.onClick` of a record with `on_click`: the field meant, spelled
+    /// but for capitals and `_` as `name` is (spec 1.5).
+    pub(crate) fn field_spelled(&self, t: &Ty, name: &str) -> String {
+        let names: Vec<String> = match t {
+            Ty::Adt(def, _) => match self.types.get(def).map(|t| &t.shape) {
+                Some(crate::checker::Shape::Record(fields)) => {
+                    fields.iter().map(|f| f.name.clone()).collect()
+                }
+                _ => Vec::new(),
+            },
+            Ty::Anon(fields, _) => fields.iter().map(|(n, _)| n.clone()).collect(),
+            _ => Vec::new(),
+        };
+        kavach_resolver::same_but_case(name, names.iter().map(String::as_str))
+            .map_or(String::new(), |m| format!("; did you mean `{m}`?"))
+    }
 }
 
 /// `{name: "Ana", age: 3}` whose values have several

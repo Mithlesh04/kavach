@@ -323,10 +323,16 @@ impl Checker<'_> {
                 if self.own_index_set(target, *op, crate::user_index::Given::Expr(value)) {
                     return;
                 }
-                // `c += a` on a program's own type: `c = c.add(a)` (2.16).
+                // `c += a` on a program's own type: `c = c.add(a)` (2.16),
+                // on a dict's entry too, whose value is what it adds to.
+                let entry = match target.kind {
+                    ExprKind::Index { .. } => self.map_slot(target),
+                    _ => None,
+                };
+                let entry = entry.unwrap_or_else(|| t.clone());
                 let user = op
                     .binary()
-                    .is_some_and(|bin| self.user_assign(bin, target, value, &t));
+                    .is_some_and(|bin| self.user_assign(bin, target, value, &entry));
                 let applies =
                     user || (op.binary()).is_none_or(|bin| self.check_compound(bin, target, &t));
                 self.check_unsafe_index_target(target);

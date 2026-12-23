@@ -172,3 +172,41 @@ fn a_fetched_package_fetches_its_own() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// A fetched package names another of its repository with `path`: that
+/// package, at the same commit, as `git` and `dir` would name it.
+#[test]
+fn a_fetched_package_names_its_neighbour_by_path() {
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-neighbours-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let all = Repos(dir.clone());
+    let repo = dir.join("repos/rath");
+    let cents = "pub(out) fn cents(n: Int) -> Int {\n    n * 100\n}\n";
+    package(&repo.join("packages/coins"), "coins", "", "lib.kav", cents);
+    let price = "use coins\n\npub(out) fn price() -> Int {\n    coins.cents(3)\n}\n";
+    let near = needs("coins = { path = \"../coins\" }\n");
+    package(
+        &repo.join("packages/router"),
+        "router",
+        &near,
+        "lib.kav",
+        price,
+    );
+    git(&repo, &["init", "-q"]);
+    all.tag("rath", "v1");
+
+    let entry = "router = { git = \"https://example.invalid/rath\", tag = \"v1\", dir = \"packages/router\" }\n";
+    let main = "use router\n\nfn main() {\n    print(router.price())\n}\n";
+    assert_eq!(all.run("app", entry, main), Ok("300\n".to_string()));
+    let lock = fs::read_to_string(dir.join("app/kavach.lock")).unwrap();
+    assert_eq!(lock.matches("[[package]]").count(), 2, "{lock}");
+    assert!(
+        dir.join("app/kavach_modules/coins/packages/coins/src/lib.kav")
+            .is_file()
+    );
+    let _ = fs::remove_dir_all(&dir);
+}

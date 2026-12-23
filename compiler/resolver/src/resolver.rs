@@ -461,7 +461,15 @@ impl Resolver {
 /// `last` isn't offered `ask`.
 pub(crate) fn closest<'n>(name: &str, names: impl Iterator<Item = &'n String>) -> Option<String> {
     let most = (name.chars().count() / 3).clamp(1, 2);
+    let names: Vec<&String> = names.collect();
+    // `handleClickNow` is `handle_click_now`, however many edits apart.
+    let same = names.iter().map(|n| n.as_str());
+    let same = same.filter(|c| starts_upper(c) == starts_upper(name));
+    if let Some(c) = crate::naming::same_but_case(name, same) {
+        return Some(c);
+    }
     names
+        .into_iter()
         .map(|c| (edit_distance(name, c), c))
         .filter(|(d, c)| *d <= most && c.as_str() != name)
         // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.

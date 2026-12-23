@@ -256,8 +256,14 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 .collect(),
         };
         let fetched = from_root.starts_with(home.join("kavach_modules"));
+        // A `path` in a fetched package: a package of its repository.
+        let sibling = fetched && matches!(dep.from, From::Path(_));
+        let mut dep = dep;
+        if let (true, From::Path(p)) = (sibling, &dep.from) {
+            dep.from = crate::dep_asked::in_repository(home, &found, &from_root, p, &dep.name)?;
+        }
         if let From::Git(url, ..) = &dep.from {
-            if fetched && is_folder(url) {
+            if fetched && !sibling && is_folder(url) {
                 return Err(format!(
                     "dependency `{}` of {} comes from a folder ({url}): a fetched package can't name one (spec 10.12)",
                     dep.name,
@@ -315,15 +321,6 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 (root, Some(lock))
             }
         };
-        // A fetched package reads nothing outside its own folder.
-        if fetched && git.is_none() && !root.starts_with(&from_root) {
-            return Err(format!(
-                "dependency `{}` of {} is a folder outside it ({}): a fetched package can't name one. Name a package of the same repository with `git` and `dir` (spec 10.12)",
-                dep.name,
-                from_root.display(),
-                root.display()
-            ));
-        }
         let local = layout.source.join(&dep.name);
         let file = local.with_extension("kav");
         // A file in the folder stands for the folder: with `source = "."`,

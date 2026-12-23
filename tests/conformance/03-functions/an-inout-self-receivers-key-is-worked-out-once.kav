@@ -1,0 +1,29 @@
+// Rule: The receiver of an `inout self` method is a place whose keys are worked out once, before the arguments: `xs[pick()].add(1)` calls `pick` once.
+// Spec: 2.5, 3.10
+// expect output: pick
+// expect output: arg
+// expect output: [0, 2]
+
+type Counter {
+    n: Int = 0
+
+    fn add(inout self, k: Int) {
+        self.n += k
+    }
+}
+
+fn pick() -> Int {
+    print("pick")
+    1
+}
+
+fn two() -> Int {
+    print("arg")
+    2
+}
+
+fn main() {
+    let xs = [Counter(), Counter()]
+    xs[pick()].add(two())
+    print(xs.map(c => c.n))
+}

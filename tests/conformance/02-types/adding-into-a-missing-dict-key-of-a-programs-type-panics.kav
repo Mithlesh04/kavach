@@ -1,0 +1,17 @@
+// Rule: `d[k] += v` with the key missing panics, naming the key, when the values are of a program's own type too.
+// Spec: 2.2, 2.16
+// expect panic: the dict has no key `Omar`
+
+type Money: Add {
+    cents: Int
+
+    fn add(self, other: Money) -> Money {
+        Money(cents: self.cents + other.cents)
+    }
+}
+
+fn main() {
+    let wallet = {"Maria": Money(cents: 150)}
+    wallet["Omar"] += Money(cents: 50)
+    print(wallet)
+}

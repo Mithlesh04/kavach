@@ -243,3 +243,62 @@ impl Checker<'_> {
         }
     }
 }
+
+impl Checker<'_> {
+    /// `RefundBot.unfinished()`, which is a call of
+    /// `agents.agent_unfinished("RefundBot")` by the time it is checked
+    /// (decision 0321): how a message names the call of `f` at `span`,
+    /// when it is such a control.
+    pub(crate) fn agent_control(
+        &self,
+        file: &kavach_ast::File,
+        span: Span,
+        f: &kavach_ast::Ident,
+    ) -> Option<String> {
+        let module = &self.res.modules[self.res.module_at(f.span.start)];
+        if module.name != "std.agents" {
+            return None;
+        }
+        agent_control(file, span, &f.name)
+    }
+}
+
+fn agent_control(file: &kavach_ast::File, span: Span, f: &str) -> Option<String> {
+    use kavach_ast::visit::{VisitMut, walk_expr, walk_file};
+    use kavach_ast::{ExprKind, StrPart};
+    struct Find<'s> {
+        span: Span,
+        f: &'s str,
+        found: Option<String>,
+    }
+    impl VisitMut for Find<'_> {
+        fn expr(&mut self, e: &mut Expr) {
+            let inside = e.span.start <= self.span.start && self.span.end <= e.span.end;
+            // `agents.agent_unfinished`, a name once the module is resolved.
+            let called = |c: &Expr| match &c.kind {
+                ExprKind::Field { name, .. } | ExprKind::Name(name) => name.name == self.f,
+                _ => false,
+            };
+            if inside
+                && let ExprKind::Call { callee, args, .. } = &e.kind
+                && called(callee)
+                && let Some(ExprKind::Str(parts)) = args.first().map(|a| &a.value.kind)
+                && let [StrPart::Text(agent)] = parts.as_slice()
+            {
+                let control = &self.f["agent_".len()..];
+                self.found = Some(format!("{agent}.{control}()"));
+            }
+            walk_expr(self, e);
+        }
+    }
+    if !f.starts_with("agent_") {
+        return None;
+    }
+    let mut find = Find {
+        span,
+        f,
+        found: None,
+    };
+    walk_file(&mut find, &mut file.clone());
+    find.found
+}

@@ -19,7 +19,7 @@ mod known_names;
 mod module_types;
 mod modules;
 mod naming;
-pub use naming::{pascal_case_fix, snake_case_fix};
+pub use naming::{pascal_case_fix, same_but_case, snake_case_fix};
 mod offered;
 mod patterns;
 mod plain_strings;

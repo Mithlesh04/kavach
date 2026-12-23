@@ -38,6 +38,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.5 | [types-use-pascal-case.kav](types-use-pascal-case.kav) | Type names must be PascalCase. | compile error |
 | 1.5 | [unicode-names.kav](unicode-names.kav) | Names may use letters from any Unicode script. | runs |
 | 1.5 | [variables-use-snake-case.kav](variables-use-snake-case.kav) | Variable names must be snake_case. | compile error |
+| 1.5 | [a-name-in-another-style-offers-the-right-one.kav](a-name-in-another-style-offers-the-right-one.kav) | An unknown name, field or named argument that differs from one in scope only in capitals and `_` offers it, however long the name is. | compile error |
 | 1.5 | [capital-names-in-a-const-are-variants.kav](capital-names-in-a-const-are-variants.kav) | A capitalized name in a pattern is a variant: `const COUNT = 10` is an error saying to write `count`. | compile error |
 | 1.7 | [decimal-literal-from-context.kav](decimal-literal-from-context.kav) | A number literal takes its type from context, so a Decimal literal is exact. | runs |
 | 1.7 | [integer-literals.kav](integer-literals.kav) | Integer literals may use `_` separators, hex (0x), octal (0o) and binary (0b). | runs |
@@ -320,3 +321,4 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.16 | [text-beside-a-shown-value-is-one-item.kav](text-beside-a-shown-value-is-one-item.kav) | Text and the values beside it that are always shown make one text item; an optional value is an item of its own. | runs |
 | 1.16 | [text-needs-from-text.kav](text-needs-from-text.kav) | Text in a tag's content is an error when the items are neither `String` nor a type that implements `FromText`. | compile error |
 | 1.16 | [what-an-attribute-cant-be.kav](what-an-attribute-cant-be.kav) | An attribute is a named argument: a keyword can't name one, it has no `-`, and its value is text in quotes or a value in braces. | compile error |
+| 1.8, 2.2, 2.16 | [an-operator-assignment-changes-a-dict-entry-of-any-type.kav](an-operator-assignment-changes-a-dict-entry-of-any-type.kav) | `m[k] op= v` changes the value under the key whatever its type: a `Duration`, a vector, a `Tensor` or a program's own type with the operator. | runs |
