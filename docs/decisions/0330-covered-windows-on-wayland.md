@@ -1,6 +1,6 @@
 # 0330. Covered windows on Wayland
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-24)
 - **Date:** 2026-12-24
 - **Changes:** spec [14.22.10](../spec/14-standard-library/22-window/10-covered-windows.md) (`Event.Covered`); `runtime/window`; adds a vendored, patched `winit` under `runtime/window/vendor/winit/`
 

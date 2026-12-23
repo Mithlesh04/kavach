@@ -27,7 +27,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
-- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151); a hidden window on Wayland through a small `[patch]` of `winit` that sends `Occluded` from xdg-shell's `suspended`, as a new event `Covered(Bool)` other systems give too (both chosen by a maintainer, 2026-12-24).
+- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24).
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
 
 ## Now: one queue, in this order
