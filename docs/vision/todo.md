@@ -19,6 +19,12 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 - A warning on `debug(…)` whose argument changes things (uses a capability, changes an `inout`, sends): native code drops the argument, so `debug(save_order())` saves under `kavach run` only (spec 1.10; a maintainer chose a warning, 2026-12-23).
 - `tools/cli/tests/deep_values.rs` grows slower: 67–71 s on 1.0.3, 81 s on 1.0.4, 148 s alone on line-1.1 (2026-12-23); under a full gate's load two of its tests pass their time limit. Find what made deep values slower under `kavach run`, and fix the cost.
+- **Controls for running agents** (a maintainer, 2026-12-23, for 1.1.0; a decision record first): each from code and from the command line, written to the audit log, and kept across restarts (a paused agent stays paused):
+  - pause and resume: `bot.pause()`, `bot.resume()`, `kavach agents pause RefundBot`; no new events, running handlers wait before their next capability call;
+  - stop and cancel: `bot.stop()` cancels running events, which go on at the next start; `kavach agents cancel RefundBot-17` ends one event for good;
+  - list: `kavach agents list` and `agents.status()`: running or paused, unfinished events, approvals waiting, events set aside;
+  - retry or drop an event that was set aside: `kavach agents retry|drop RefundBot-17`;
+  - hooks: a handler the agent runs when it resumes its work after a crash or restart, and when it is paused, resumed, stopped, or sets an event aside (the form is a maintainer's choice, in the record).
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
