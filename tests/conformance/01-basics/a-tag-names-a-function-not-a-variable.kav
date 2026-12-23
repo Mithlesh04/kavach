@@ -1,0 +1,12 @@
+// Rule: A tag's name is looked up among functions only: a variable or a module of that name is skipped.
+// Spec: 1.16, 1.15
+// expect output: ["(5)", "(7)"]
+
+fn p(children: [String]) -> String {
+    `({children.join("")})`
+}
+
+fn main() {
+    const prices = [5, 7]
+    print([for p in prices { <p>{p}</p> }])
+}

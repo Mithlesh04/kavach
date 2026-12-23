@@ -1,0 +1,11 @@
+// Rule: A closing tag repeats its tag's name; another name is an error that shows where the tag was opened.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<p>Hello</span>)      // error: doesn't close `<p>`, opened on line 10
+}

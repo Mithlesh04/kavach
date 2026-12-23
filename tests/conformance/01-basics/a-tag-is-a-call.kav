@@ -1,0 +1,20 @@
+// Rule: A tag is a call of the function it names: each attribute is a named argument, a bare one is `true`, and the content is the list given to `children`.
+// Spec: 1.16
+// expect output: <p class="card" wide=true>Hello, Anna</p>
+// expect output: <hr>
+// expect output: true
+
+fn p(class: String = "", wide: Bool = false, children: [String] = []) -> String {
+    `<p class="{class}" wide={wide}>{children.join("")}</p>`
+}
+
+fn hr() -> String {
+    "<hr>"
+}
+
+fn main() {
+    const name = "Anna"
+    print(<p class="card" wide>Hello, {name}</p>)
+    print(<hr />)
+    print(<p class="card" wide>Hello, {name}</p> == p(class: "card", wide: true, children: ["Hello, Anna"]))
+}

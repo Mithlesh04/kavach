@@ -1,0 +1,14 @@
+// Rule: A comment in a tag's content is written `{/* … */}` and gives nothing; a line of text that starts with `//` is an error, as it would be shown.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String]) -> [String] {
+    children
+}
+
+fn main() {
+    print(<p>soda{/* a note */}muffin</p>)
+    print(<p>soda
+        // error: is text
+    </p>)
+}

@@ -1,0 +1,12 @@
+// Rule: `children` given both as an attribute and as content is an error; given as an attribute alone, it is the list.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<p children={["soda"]} />)
+    print(<p children={["soda"]}>muffin</p>)      // error: `children` is given twice
+}

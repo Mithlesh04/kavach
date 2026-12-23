@@ -1,0 +1,21 @@
+// Rule: A tag's attributes are worked out first, in the order written, then its content, and then its function runs, as for a call.
+// Spec: 1.16, 3.10
+// expect output: Anna
+// expect output: Liam
+// expect output: Maria
+// expect output: p
+// expect output: 9
+
+fn note(name: String) -> String {
+    print(name)
+    name
+}
+
+fn p(first: String, second: String, children: [String]) -> Int {
+    print("p")
+    first.len() + second.len() + children.len()
+}
+
+fn main() {
+    print(<p first={note("Anna")} second={note("Liam")}>{note("Maria")}</p>)
+}

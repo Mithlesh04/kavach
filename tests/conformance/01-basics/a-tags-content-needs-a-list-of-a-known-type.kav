@@ -1,0 +1,16 @@
+// Rule: A tag's content needs its function's `children` to be a list `[T]` whose `T` is known where the tag is written: not optional, and not a type parameter nothing else decides.
+// Spec: 1.16
+// expect compile error
+
+fn maybe(children: [String]? = none) -> Int {
+    children?.len() ?? 0
+}
+
+fn any<T>(children: [T]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<maybe>soda</maybe>)      // error: whose `T` is known here
+    print(<any>muffin</any>)        // error: whose `T` is known here
+}

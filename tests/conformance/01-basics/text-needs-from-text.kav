@@ -1,0 +1,15 @@
+// Rule: Text in a tag's content is an error when the items are neither `String` nor a type that implements `FromText`.
+// Spec: 1.16
+// expect compile error
+
+type Node {
+    value: String
+}
+
+fn row(children: [Node]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<row>Hello</row>)      // error: doesn't implement
+}

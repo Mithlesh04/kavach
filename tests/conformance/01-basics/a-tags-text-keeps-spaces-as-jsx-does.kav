@@ -1,0 +1,22 @@
+// Rule: Text in a tag's content keeps its spaces as JSX does: line breaks at the content's start and end go, lines are joined with one space, and spaces inside a line stay.
+// Spec: 1.16
+// expect output: ["Hello Anna", "!"]
+// expect output: ["Bonjour, ", "Liam", " and Maria"]
+
+fn p(children: [String]) -> [String] {
+    children
+}
+
+fn b(children: [String]) -> String {
+    children.join("")
+}
+
+fn main() {
+    print(<p>
+        Hello
+        Anna
+
+        <b>!</b>
+    </p>)
+    print(<p>Bonjour, <b>Liam</b> and Maria</p>)
+}

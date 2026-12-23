@@ -1,0 +1,25 @@
+// Rule: An `if`, `if let`, `match` or `for` in a hole gives items as in a list literal, and each value it gives follows the rules of a hole.
+// Spec: 1.16
+// expect output: ["Late", "Anna", "Kenji", "two"]
+// expect output: ["Anna", "Kenji", "two"]
+
+fn ul(children: [String]) -> [String] {
+    children
+}
+
+fn order(late: Bool, names: [String], n: Int) -> [String] {
+    <ul>
+        {if late { "Late" }}
+        {for name in names { name }}
+        {match n {
+            1 => "one",
+            2 => "two",
+            _ => "many",
+        }}
+    </ul>
+}
+
+fn main() {
+    print(order(true, ["Anna", "Kenji"], 2))
+    print(order(false, ["Anna", "Kenji"], 2))
+}

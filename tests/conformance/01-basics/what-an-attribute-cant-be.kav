@@ -1,0 +1,13 @@
+// Rule: An attribute is a named argument: a keyword can't name one, it has no `-`, and its value is text in quotes or a value in braces.
+// Spec: 1.16
+// expect compile error
+
+fn input(kind: String = "text", data_id: Int = 0, width: Int = 0) -> String {
+    kind
+}
+
+fn main() {
+    print(<input type="checkbox" />)      // error: `type` is a keyword
+    print(<input data-id={7} />)          // error: has no `-`
+    print(<input width=120 />)            // error: text in quotes or a value in braces
+}

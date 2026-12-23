@@ -1,0 +1,19 @@
+// Rule: Text and the values beside it that are always shown make one text item; an optional value is an item of its own.
+// Spec: 1.16
+// expect output: ["Items: 3 in Berlin"]
+// expect output: ["Items: ", "3"]
+// expect output: ["Items: "]
+
+fn p(children: [String]) -> [String] {
+    children
+}
+
+fn main() {
+    const count = 3
+    const city = "Berlin"
+    print(<p>Items: {count} in {city}</p>)
+    const some: Int? = 3
+    const nothing: Int? = none
+    print(<p>Items: {some}</p>)
+    print(<p>Items: {nothing}</p>)
+}

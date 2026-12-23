@@ -1,0 +1,27 @@
+// Rule: Text in a tag's content whose items aren't `String` becomes an item through the item type's `from_text`, from `std.markup`'s `FromText`.
+// Spec: 1.16, 14.39
+// expect output: text(Hello, Anna) line()
+
+use std.markup.{FromText}
+
+type Node: FromText {
+    kind: String
+    value: String = ""
+
+    fn from_text(value: String) -> Node {
+        Node(kind: "text", value: value)
+    }
+}
+
+fn line() -> Node {
+    Node(kind: "line")
+}
+
+fn row(children: [Node]) -> String {
+    children.map(n => `{n.kind}({n.value})`).join(" ")
+}
+
+fn main() {
+    const name = "Anna"
+    print(<row>Hello, {name}<line /></row>)
+}

@@ -1,0 +1,15 @@
+// Rule: Habits from JSX that Kavach doesn't take are errors that say what to write: `<>`, spreading, and `and` in a hole.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String] = []) -> Int {
+    children.len()
+}
+
+fn main() {
+    const ok = true
+    const rest = ["soda"]
+    print(<>soda</>)                  // error: Kavach has no `<>`
+    print(<p {...rest} />)            // error: no spreading
+    print(<p>{ok and "muffin"}</p>)   // error: write `{if ok { <p>Hi</p> }}`
+}

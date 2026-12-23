@@ -1,0 +1,15 @@
+// Rule: A tag with no content ends with `/>`: `<br>` with no closing tag is an error that says to write `<br />`.
+// Spec: 1.16
+// expect compile error
+
+fn br() -> String {
+    "br"
+}
+
+fn div(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<div>Anna<br>Liam</div>)      // error: write `<br />`
+}

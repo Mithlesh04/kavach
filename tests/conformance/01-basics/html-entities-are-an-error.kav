@@ -1,0 +1,11 @@
+// Rule: An HTML entity in a tag's content is an error that shows the character to write instead.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    print(<p>Anna&amp;Liam</p>)      // error: write `&`
+}

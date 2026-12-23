@@ -1,0 +1,25 @@
+// Rule: A hole in a tag's content gives items by its type: a `T` is an item, a `[T]` gives its items, a `T?` its item or nothing, and a number or text a text item.
+// Spec: 1.16
+// expect output: ["Anna", "Liam", "Maria", "Kenji", "3 muffins"]
+
+use std.markup.{FromText}
+
+type Node: FromText {
+    label: String
+
+    fn from_text(value: String) -> Node {
+        Node(label: value)
+    }
+}
+
+fn row(children: [Node]) -> [String] {
+    children.map(n => n.label)
+}
+
+fn main() {
+    const anna = Node(label: "Anna")
+    const more = [Node(label: "Liam"), Node(label: "Maria")]
+    const nobody: Node? = none
+    const kenji: Node? = Node(label: "Kenji")
+    print(<row>{anna}{more}{nobody}{kenji}{3} muffins</row>)
+}

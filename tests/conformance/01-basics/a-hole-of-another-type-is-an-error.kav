@@ -1,0 +1,16 @@
+// Rule: A hole whose type is neither an item, a list or optional of items, nor shown as text is a type mismatch.
+// Spec: 1.16
+// expect compile error
+
+type Price {
+    cents: Int
+}
+
+fn p(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    const muffin = Price(cents: 250)
+    print(<p>{muffin}</p>)      // error: expected `String`, found `Price`
+}

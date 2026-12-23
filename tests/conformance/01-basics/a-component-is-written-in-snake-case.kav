@@ -1,0 +1,11 @@
+// Rule: A tag names a function as it is declared, in `snake_case`: `<CartRow />` is an error that offers `<cart_row />`.
+// Spec: 1.16
+// expect compile error
+
+fn cart_row() -> String {
+    "soda"
+}
+
+fn main() {
+    print(<CartRow />)      // error: write `<cart_row />`
+}

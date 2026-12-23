@@ -1,0 +1,12 @@
+// Rule: A `Bool` in a tag's content is an error that says to write an `if`.
+// Spec: 1.16
+// expect compile error
+
+fn p(children: [String]) -> Int {
+    children.len()
+}
+
+fn main() {
+    const ok = true
+    print(<p>{ok}</p>)      // error: write `{if ok { … }}`
+}

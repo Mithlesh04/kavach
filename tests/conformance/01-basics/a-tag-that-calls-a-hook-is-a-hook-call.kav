@@ -1,0 +1,19 @@
+// Rule: A tag whose function is a hook is a hook's call in its place: inside a `for` in the content it needs a `key`, worked out last.
+// Spec: 1.16, 3.11
+// expect output: 3
+// expect output: true
+
+hook fn row(label: String) -> Int {
+    site_id() + label.len()
+}
+
+fn list(children: [Int]) -> [Int] {
+    children
+}
+
+fn main() {
+    const names = ["Anna", "Liam", "Maria"]
+    const ids = <list>{for name in names { <row key={name} label={name} /> }}</list>
+    print(ids.len())
+    print(ids[0] != ids[1] and ids[1] != ids[2])
+}

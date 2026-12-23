@@ -1,0 +1,11 @@
+// Rule: An attribute is a named argument, so a wrong one is the error it is for a call; a name that differs only in capitals or `_` is offered.
+// Spec: 1.16, 3.2
+// expect compile error
+
+fn button(on_click: fn() -> Int, children: [String] = []) -> Int {
+    on_click() + children.len()
+}
+
+fn main() {
+    print(<button onClick={() => 1}>Save</button>)      // error: did you mean `on_click`?
+}
