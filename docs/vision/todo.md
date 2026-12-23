@@ -259,6 +259,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **A test's fake of a capability from another module** (2026-12-23, decision 0317): the generated type copies that module's type names, which may not resolve in the test's module. Untested.
 - **Building a program that uses Roop is slow** (2026-12-23): Roop's `a11y-outline` test takes 35 s to build on 1.0.4, 86% of it in LLVM (`opt` 17 s, `llc` 21 s), for 1.27 million lines of IR. Most of it is inline reference counting (about 38,000 release sequences). Ideas: make releases calls in very large functions, or run `llc` on parts of the program in parallel.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
