@@ -135,7 +135,8 @@ fn main() {
 ";
     let program = lowered(src);
     let [linux, mut windows] = objects(&bin, &program, "read");
-    let found = [&linux, &windows].map(|o| chains(&table_object(o, &program).unwrap()));
+    let found =
+        [&linux, &windows].map(|o| chains(&table_object(&[o.as_slice()], &program).unwrap()));
     hide_dwarf(&mut windows);
     for s in Object::parse(&*windows).unwrap().sections() {
         let object::SectionFlags::Coff { characteristics } = s.flags() else {
@@ -179,7 +180,7 @@ fn main() {
 ";
     let program = lowered(src);
     for object in objects(&bin, &program, "two") {
-        let found = chains(&table_object(&object, &program).unwrap());
+        let found = chains(&table_object(&[object.as_slice()], &program).unwrap());
         for call in [16, 17] {
             assert!(found.contains(&vec![12, call]), "{found:?}");
         }
@@ -195,7 +196,7 @@ fn a_broken_object_file_gives_an_empty_table() {
     let table = write_table(&[0, 0, 0]).unwrap();
     let cuts = (0..table.len()).step_by(7).map(|n| &table[..n]);
     for object in cuts.chain([&b"not an object file"[..]]) {
-        let made = table_object(object, &program).expect("a table");
+        let made = table_object(&[object], &program).expect("a table");
         assert!(chains(&made).is_empty());
     }
 }

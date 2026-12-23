@@ -306,3 +306,40 @@ fn main() {{
     assert_eq!(said(&llvm), said(&cranelift));
     assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
 }
+
+/// A large program is compiled in parts, all at the same time
+/// (`backend/llvm/src/parts.rs`): its calls between the parts, a small
+/// function copied into each part, and the list of calls a panic prints
+/// across the parts, are the same as Cranelift's.
+#[test]
+fn a_program_in_parts_does_the_same() {
+    let mut src = String::from(
+        "fn tiny(n: Int) -> Int {\n    n % 7\n}\n\nfn last(n: Int) -> Int {\n    const xs = [1, 2]\n    xs[n]\n}\n",
+    );
+    for j in 0..60 {
+        src += &format!("\nfn f{j}(n: Int) -> Int {{\n    let total = 0\n");
+        for i in 0..80 {
+            src += &format!("    let x{i} = [n, {i}, tiny(n + {i})]\n    total += x{i}[{i} % 3]\n");
+        }
+        let next = if j == 59 {
+            "last(n)".to_string()
+        } else {
+            format!("f{}(n)", j + 1)
+        };
+        src += &format!("    total + {next}\n}}\n");
+    }
+    src += "\nfn main() {\n    print(f0(1))\n    print(f0(5))\n}\n";
+    let dir = scratch().join(format!("kavach-in-parts-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("parts.kav");
+    fs::write(&path, src).unwrap();
+    let exe = |how: &str| dir.join(format!("{how}{}", std::env::consts::EXE_SUFFIX));
+    let llvm = build_and_run(&path, false, &exe("llvm"), &[]).unwrap();
+    let cranelift = build_and_run(&path, true, &exe("cranelift"), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let out = String::from_utf8_lossy(&llvm.stdout);
+    assert_eq!(out.lines().count(), 1, "{out}");
+    assert_eq!(out, String::from_utf8_lossy(&cranelift.stdout));
+    assert_eq!(said(&llvm), said(&cranelift));
+    assert_ne!(llvm.status.code(), Some(0));
+}

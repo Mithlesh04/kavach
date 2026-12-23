@@ -40,11 +40,12 @@ fn base(section: SectionIndex) -> u64 {
 /// table is made of (`kavach_runtime_native::call_places::table`).
 type Found = (Vec<Vec<(u32, u32)>>, Vec<(u32, u32)>);
 
-/// The object file with the table, for `program`, whose code is `object`.
-/// An `object` that can't be read never stops a build: the table then has
-/// no calls, and a panic shows its own place only.
-pub(crate) fn table_object(object: &[u8], program: &Program) -> Result<Vec<u8>, String> {
-    let found = std::panic::catch_unwind(|| found(object, program));
+/// The object file with the table, for `program`, whose code is in
+/// `objects` (one for each part, `parts.rs`). An object that can't be read
+/// never stops a build: the table then has no calls, and a panic shows its
+/// own place only.
+pub(crate) fn table_object(objects: &[&[u8]], program: &Program) -> Result<Vec<u8>, String> {
+    let found = std::panic::catch_unwind(|| found(objects, program));
     let (calls, lines) = match found {
         Ok(Ok(found)) => found,
         Ok(Err(why)) => without_calls(program, &why),
@@ -64,27 +65,11 @@ fn without_calls(program: &Program, why: &str) -> Found {
     (calls, Interned::of(program).lines)
 }
 
-fn found(object: &[u8], program: &Program) -> Result<Found, String> {
-    let file = Object::parse(object).map_err(|e| format!("LLVM's object file: {e}"))?;
-    let functions = functions(&file);
-    let starts: HashSet<(usize, u64)> = functions.iter().map(|f| (f.section.0, f.start)).collect();
-    let mut names = HashMap::new();
-    let mut sites: Vec<(u64, usize, u32)> = Vec::new();
-    for f in &functions {
-        let names = (names.entry(f.section.0)).or_insert_with(|| relocated(&file, f.section));
-        for offset in returns(f, names, &starts) {
-            let at = base(f.section) + f.start + u64::from(offset);
-            sites.push((at, f.number, offset));
-        }
-    }
-    sites.sort_unstable();
-    let lines = Lines::read(&file, program)?;
+fn found(objects: &[&[u8]], program: &Program) -> Result<Found, String> {
     let mut interned = Interned::of(program);
     let mut calls = vec![Vec::new(); program.functions.len()];
-    for ((_, number, offset), chain) in sites.iter().zip(lines.of(&sites)) {
-        if let (Some(line), Some(calls)) = (interned.line(&chain), calls.get_mut(*number)) {
-            calls.push((*offset, line));
-        }
+    for object in objects {
+        found_in(object, program, &mut interned, &mut calls)?;
     }
     for c in &mut calls {
         // A function LLVM made a second copy of has both copies' calls:
@@ -99,6 +84,35 @@ fn found(object: &[u8], program: &Program) -> Result<Found, String> {
             .collect();
     }
     Ok((calls, interned.lines))
+}
+
+/// Adds the calls in `object` to `calls`, by function number.
+fn found_in(
+    object: &[u8],
+    program: &Program,
+    interned: &mut Interned,
+    calls: &mut [Vec<(u32, u32)>],
+) -> Result<(), String> {
+    let file = Object::parse(object).map_err(|e| format!("LLVM's object file: {e}"))?;
+    let functions = functions(&file);
+    let starts: HashSet<(usize, u64)> = functions.iter().map(|f| (f.section.0, f.start)).collect();
+    let mut names = HashMap::new();
+    let mut sites: Vec<(u64, usize, u32)> = Vec::new();
+    for f in &functions {
+        let names = (names.entry(f.section.0)).or_insert_with(|| relocated(&file, f.section));
+        for offset in returns(f, names, &starts) {
+            let at = base(f.section) + f.start + u64::from(offset);
+            sites.push((at, f.number, offset));
+        }
+    }
+    sites.sort_unstable();
+    let lines = Lines::read(&file, program)?;
+    for ((_, number, offset), chain) in sites.iter().zip(lines.of(&sites)) {
+        if let (Some(line), Some(calls)) = (interned.line(&chain), calls.get_mut(*number)) {
+            calls.push((*offset, line));
+        }
+    }
+    Ok(())
 }
 
 /// The table `words` as an object file for the system this builds on.
