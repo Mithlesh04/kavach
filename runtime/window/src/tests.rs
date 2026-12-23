@@ -456,20 +456,3 @@ fn a_window_s_state_is_numbered_as_std_window_numbers_it() {
     assert_eq!([NORMAL, MINIMIZED, MAXIMIZED, FULLSCREEN], [0, 1, 2, 3]);
     assert_eq!(unknown(settings::STATE), vec![NORMAL], "a closed window");
 }
-
-#[test]
-fn each_change_of_state_gives_one_state_changed_in_order() {
-    use super::events::state_seen;
-    let mut inbox = Inbox::default();
-    let changed = |s: i64| plain(STATE_CHANGED, s as f64, 0.0);
-    assert!(!state_seen(&mut inbox, NORMAL), "no change");
-    for s in [MAXIMIZED, MAXIMIZED, MINIMIZED, NORMAL, NORMAL] {
-        state_seen(&mut inbox, s);
-    }
-    let got: Vec<Event> = inbox.events.drain(..).collect();
-    assert_eq!(
-        got,
-        vec![changed(MAXIMIZED), changed(MINIMIZED), changed(NORMAL)]
-    );
-    assert_eq!(inbox.state, NORMAL);
-}

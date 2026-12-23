@@ -357,6 +357,7 @@ fn raw_event(e: &Value<'_>) -> Option<crate::fake_window::Raw> {
         "Rotate" => (27, num("degrees"), 0.0, [0.0, 0.0], text("phase")),
         "AccessAction" => (28, num("id"), 0.0, [0.0, 0.0], text("action")),
         "MenuChosen" => (29, 0.0, 0.0, [0.0, 0.0], text("id")),
+        "Covered" => (30, num("on"), 0.0, [0.0, 0.0], String::new()),
         _ => (23, 0.0, 0.0, [0.0, 0.0], String::new()),
     };
     Some(crate::fake_window::Raw::new(kind, a, b, more, &t))

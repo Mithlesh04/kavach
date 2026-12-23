@@ -99,6 +99,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(27, -15.0, 0.0, [0.0, 0.0], "Ended") == Event.Rotate(degrees: -15.0, phase: "Ended")
     example event_of(28, 4.0, 0.0, [0.0, 0.0], "Click") == Event.AccessAction(id: 4, action: "Click")
     example event_of(29, 0.0, 0.0, [0.0, 0.0], "save") == Event.MenuChosen(id: "save")
+    example event_of(30, 1.0, 0.0, [0.0, 0.0], "") == Event.Covered(on: true)
 {
     match kind {
         0 => Event.Closed,
@@ -130,6 +131,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         27 => Event.Rotate(degrees: a, phase: text),
         28 => Event.AccessAction(id: Int(a), action: text),
         29 => Event.MenuChosen(id: text),
+        30 => Event.Covered(on: a > 0.0),
         _ => touch_of(a, b, text),
     }
 }
