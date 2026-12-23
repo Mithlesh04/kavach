@@ -47,7 +47,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-app/](std-app/README.md) | Usage tests for `std.app` (spec 14.30): a program's own folders, the system's dialogs, keeping the screen awake, opening links, the… | 13 | 147 |
 | [std-audio/](std-audio/README.md) | Usage tests for `std.audio` (spec 14.27). | 14 | 182 |
 | [std-base64/](std-base64/README.md) | The `std.base64` module (14.20): bytes written as text and read back, in the standard or the URL-safe alphabet. | 2 | 39 |
-| [std-cli/](std-cli/README.md) | Usage cases for `std.cli`: the program's arguments, parsing them into types, ending the program and holding its stop (spec 14.6). | 6 | 100 |
+| [std-cli/](std-cli/README.md) | Usage cases for `std.cli`: the program's arguments, parsing them into types, ending the program and holding its stop (spec 14.6). | 6 | 101 |
 | [std-clipboard/](std-clipboard/README.md) | Usage tests for `std.clipboard` (spec 14.17). | 6 | 58 |
 | [std-collections/](std-collections/README.md) | Usage cases for `std.collections`: `chunks`, `zip` and `flatten`, written in Kavach. | 3 | 84 |
 | [std-compress/](std-compress/README.md) | Usage cases for `std.compress`: gzip, deflate, zstd, brotli and lz4. | 7 | 160 + 3 matrices |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 173 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **28501** (8365 hand-written, 20136 table rows) + 309 matrices |
+| **All** | | | **28502** (8366 hand-written, 20136 table rows) + 309 matrices |
 
 ## Not covered yet
 

@@ -67,7 +67,13 @@ impl<'a> Lowerer<'a> {
         })
     }
 
+    /// The program's name in its usage: its package's in a project, as its
+    /// executable is named, or its file's (spec 14.6).
     fn program(&self) -> String {
+        let package = &self.c.config.package.name;
+        if !package.is_empty() {
+            return package.clone();
+        }
         std::path::Path::new(&self.c.path)
             .file_stem()
             .map_or("program".into(), |s| s.to_string_lossy().to_string())

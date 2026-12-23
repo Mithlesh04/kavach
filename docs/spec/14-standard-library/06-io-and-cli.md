@@ -43,6 +43,7 @@ fn main() {
 - An option given twice keeps the last value: `--limit 5 --limit 7` gives 7.
 - Every argument is an option: one that doesn't start with `--` is an error, ``unexpected argument `data.csv`: options start with `--` ``. There are no positional arguments.
 - `--help`, or `-h`, gives an error whose text is the usage, listing every option with its type and default. A `Bool` flag shows only its default, `--verbose  (default false)`: it takes no value, so it has no type to write.
+- The usage names the program as `kavach build` names its executable: by the package's `name` in a project (10.3), and by the file's name without `.kav` for a lone file. A project named `resizer` says `usage: resizer [options]`, not `usage: main [options]`.
 - A `secret` field (2.11) is read like any other, and stays secret: the usage shows its default as `<secret>`, and a value that doesn't fit is not shown, `--pin needs Int, not <secret>`.
 
 ### Commands

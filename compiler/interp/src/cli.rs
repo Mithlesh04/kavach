@@ -34,7 +34,13 @@ fn is_flag(t: &TypeExpr) -> bool {
     matches!(&t.kind, TypeKind::Named { path, .. } if path.segments[0].name == "Bool")
 }
 
+/// The program's name in its usage: its package's in a project, as its
+/// executable is named, or its file's (spec 14.6).
 fn program(i: &Interp<'_>) -> String {
+    let package = &i.c.config.package.name;
+    if !package.is_empty() {
+        return package.clone();
+    }
     std::path::Path::new(&i.c.path)
         .file_stem()
         .map_or("program".into(), |s| s.to_string_lossy().to_string())

@@ -1,0 +1,28 @@
+// Item: std.cli.parse
+// Category: places
+// About: In a project the usage names the program by its package, as its executable is named, not by src/main.kav.
+// Spec: 14.6, 10.3
+// Since: 1.1.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "resizer"
+//     version = "0.1.0"
+// args: --help
+// expect output: usage: resizer [options]
+// expect output:   --width <Int>            (default 800)
+
+use std.cli
+
+type Options {
+    width: Int = 800
+}
+
+fn main() {
+    const options = cli.parse<Options>() catch e => {
+        print(e)
+        return
+    }
+    print(options.width)
+}
