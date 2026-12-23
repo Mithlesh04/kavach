@@ -263,7 +263,7 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let n = items.len();
         let at = match at {
-            Some(Value::Range(a, b, k)) => self.range_list(a, b, k, span)?,
+            Some(Value::Range(r)) => self.range_list(r.0, r.1, r.2, span)?,
             Some(at) => at,
             None => Value::Unit,
         };

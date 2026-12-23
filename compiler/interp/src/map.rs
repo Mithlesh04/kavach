@@ -154,7 +154,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
         // A `context` error equals the error it wraps.
         Value::Context(_, inner) => hash_into(inner, h),
         Value::Ok(inner) | Value::Err(inner) => hash_into(inner, h),
-        Value::Range(a, b, _) => (a, b).hash(h),
+        Value::Range(r) => (r.0, r.1).hash(h),
         Value::Regex(r) => r.source().hash(h),
         Value::Ticker(ms) => ms.hash(h),
         Value::Task(t) => t.id.hash(h),

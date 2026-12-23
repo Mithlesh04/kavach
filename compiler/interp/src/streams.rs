@@ -59,7 +59,7 @@ impl<'a> Interp<'a> {
         let node = match v {
             Value::Stream(s) => return Ok(s),
             Value::List(xs) => Node::List(xs, 0),
-            Value::Range(a, b, k) => Node::Range(a, b, k),
+            Value::Range(r) => Node::Range(r.0, r.1, r.2),
             Value::Channel(c, Some(_)) => Node::Receiver(c),
             Value::Reader(r) => Node::Reader(r),
             other => return Err(self.panic(format!("{} is not a stream", other.display()), span)),

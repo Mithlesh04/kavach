@@ -99,8 +99,9 @@ pub enum Value<'a> {
     Shared(Rc<RefCell<Value<'a>>>),
     /// Points to a `Shared` without keeping it alive (spec 6.2).
     Weak(std::rc::Weak<RefCell<Value<'a>>>),
-    /// `start..end`, end excluded.
-    Range(i128, i128, Prim),
+    /// `start..end`, end excluded, and its numbers' type: behind an `Rc`,
+    /// as a `Prim` is 24 bytes and every value is as large as this one.
+    Range(Rc<(i128, i128, Prim)>),
     /// A built-in error, such as text `Int(text)` can't read.
     BuiltinError(Rc<str>),
     /// An error passed on with `context "…"` (spec 5.7).
@@ -251,7 +252,7 @@ impl PartialEq for Value<'_> {
             ) => u1 == u2 && n1 == n2 && (Rc::ptr_eq(f1, f2) || crate::fields::same(f1, f2)),
             (Shared(a), Shared(b)) => Rc::ptr_eq(a, b),
             (Weak(a), Weak(b)) => a.ptr_eq(b),
-            (Range(a, b, _), Range(c, d, _)) => a == c && b == d,
+            (Range(a), Range(b)) => a.0 == b.0 && a.1 == b.1,
             (Context(_, a), b) | (b, Context(_, a)) => **a == *b,
             (Ok(a), Ok(b)) | (Err(a), Err(b)) => a == b,
             (Func(a, _), Func(b, _)) => a == b,

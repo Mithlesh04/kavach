@@ -203,11 +203,11 @@ impl Value<'_> {
             Value::Weak(_) => out.push_str("<Weak>"),
             // Its end left out, unless that end wouldn't fit the type:
             // `250..=255` of `UInt8`s prints so (spec 2.2).
-            Value::Range(a, b, p) if p.is_int() && crate::ops::fits(*b, *p).is_none() => {
-                let _ = write!(out, "{a}..={}", b - 1);
+            Value::Range(r) if r.2.is_int() && crate::ops::fits(r.1, r.2).is_none() => {
+                let _ = write!(out, "{}..={}", r.0, r.1 - 1);
             }
-            Value::Range(a, b, _) => {
-                let _ = write!(out, "{a}..{b}");
+            Value::Range(r) => {
+                let _ = write!(out, "{}..{}", r.0, r.1);
             }
             Value::BuiltinError(e) => out.push_str(e),
             Value::Context(text, inner) => {
