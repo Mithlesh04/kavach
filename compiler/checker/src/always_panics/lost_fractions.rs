@@ -58,6 +58,7 @@ impl Known<'_, '_> {
     /// `l * r`, with a side that is a rate divided in a `Decimal` with
     /// places: `net * (vat / 100)`, `net * (1 + vat / 100)`.
     pub(super) fn rounded_rate(&mut self, l: &Expr, r: &Expr) {
+        let (l, r) = (&divided(l), &divided(r));
         for (x, rate, first) in [(l, r, false), (r, l, true)] {
             if let Some(rounded) = self.rate(rate) {
                 let amount = match (first, rounded.whole) {
@@ -66,7 +67,7 @@ impl Known<'_, '_> {
                     (false, _) => multiplied(&exactly(x), &exactly(rate)),
                     (true, _) => multiplied(&exactly(rate), &exactly(x)),
                 };
-                let fix = text(&cast(&amount, rounded.kind.name()));
+                let fix = written_out(&cast(&amount, rounded.kind.name()));
                 return self.warn_rounded(&rounded, &fix);
             }
         }
@@ -77,6 +78,7 @@ impl Known<'_, '_> {
 
     /// `x *= vat / 100`.
     pub(super) fn rounded_rate_assigned(&mut self, x: &Expr, value: &Expr) {
+        let value = &divided(value);
         let Some(rounded) = self.rate(value) else {
             return self.rate_used(value);
         };
@@ -84,13 +86,14 @@ impl Known<'_, '_> {
             true => after(&exactly(x), &exactly(value)),
             false => multiplied(&exactly(x), &exactly(value)),
         };
-        let fix = text(&cast(&amount, rounded.kind.name()));
+        let fix = written_out(&cast(&amount, rounded.kind.name()));
         self.warn_rounded(&rounded, &format!("{} = {fix}", text(x)));
     }
 
     /// The rounded rate `e` is: a division, or one with a written number
     /// added or taken away (`1 + vat / 100`, `1 - off / 100`): 1, or any
-    /// beside a percentage.
+    /// beside a percentage. Its callers write `vat.div(100)` as
+    /// `vat / 100` first (`divided`).
     fn rate(&self, e: &Expr) -> Option<Rate> {
         if let Some(kind) = self.rounded_division(e) {
             return Some(Rate {
@@ -119,10 +122,12 @@ impl Known<'_, '_> {
         })
     }
 
-    /// `const rate = vat / 100`: a rate, if each use of it multiplies. A
-    /// plain division is one only by 100, 1000, …: `total / 3` is an
-    /// amount, rounded on purpose.
-    pub(super) fn rate_named(&mut self, name: &Ident, def: DefId, value: &Expr) {
+    /// `const rate = vat / 100`, or `let`: a rate, if each use of it
+    /// multiplies; a `let` set again has a use that doesn't. A plain
+    /// division is one only by 100, 1000, …: `total / 3` is an amount,
+    /// rounded on purpose.
+    pub(super) fn rate_named(&mut self, name: &Ident, def: DefId, value: &Expr, mutable: bool) {
+        let value = &divided(value);
         let Some(rounded) = self.rate(value) else {
             return;
         };
@@ -130,7 +135,8 @@ impl Known<'_, '_> {
             return;
         }
         let uses = self.checker.res.uses.iter().filter(|(_, d)| **d == def);
-        let fix = format!("const {} = {}", name.name, text(&exactly(value)));
+        let keyword = if mutable { "let" } else { "const" };
+        let fix = format!("{keyword} {} = {}", name.name, written_out(&exactly(value)));
         let left = uses.map(|(at, _)| *at).collect();
         self.rates.insert(def, NamedRate { rounded, fix, left });
     }
@@ -206,6 +212,36 @@ pub(super) struct NamedRate {
     rounded: Rate,
     fix: String,
     left: std::collections::HashSet<u32>,
+}
+
+/// The code to write, whole: each part of it is short already (`cast`),
+/// so only one that can't be written at all is `…`.
+fn written_out(e: &Expr) -> String {
+    super::help::code(e).unwrap_or_else(|| text(e))
+}
+
+/// `e` with each `a.div(b)` written `a / b` (2.16), in the arithmetic
+/// around it.
+fn divided(e: &Expr) -> Expr {
+    let kind = match &e.kind {
+        ExprKind::Call { callee, args, .. } => match (&callee.kind, &args[..]) {
+            (ExprKind::Field { base, name, .. }, [by])
+                if name.name == "div" && by.name.is_none() =>
+            {
+                ExprKind::Binary(
+                    BinaryOp::Div,
+                    Box::new(divided(base)),
+                    Box::new(divided(&by.value)),
+                )
+            }
+            _ => return e.clone(),
+        },
+        ExprKind::Binary(op @ (BinaryOp::Add | BinaryOp::Sub | BinaryOp::Div), l, r) => {
+            ExprKind::Binary(*op, Box::new(divided(l)), Box::new(divided(r)))
+        }
+        _ => return e.clone(),
+    };
+    Expr { span: e.span, kind }
 }
 
 /// Whether `division` is by 100, 1000 or 10000, as a rate's is.

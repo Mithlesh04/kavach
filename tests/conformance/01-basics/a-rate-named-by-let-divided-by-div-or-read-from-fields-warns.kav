@@ -1,0 +1,32 @@
+// Rule: A rate that a `Decimal` with places rounds before it multiplies warns also when a `let` that only multiplies names it, when `.div` divides it, and when it is read from fields; a `let` set again doesn't.
+// Spec: 1.8, 2.1
+// expect warning
+// expect output: 80.00
+// expect output: 80.00
+// expect output: 1080.00
+// expect output: 80.00
+
+type Money = Decimal<digits: 10, places: 2>
+
+type Order {
+    net: Money
+    vat: Money
+
+    fn total(self) -> Money {
+        self.net * (1 + self.vat / 100)  // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(self.net) * (1 + Decimal(self.vat) / 100))`
+    }
+}
+
+fn main() {
+    const net: Money = 1000
+    const vat: Money = 8.25
+    let rate = vat / 100                 // warning: then round once: `let rate = Decimal(vat) / 100`
+    print(net * rate)
+    print(net * vat.div(100))            // warning: then round once: `Decimal<digits: 10, places: 2>(Decimal(net) * Decimal(vat) / 100)`
+    print(Order(net: net, vat: vat).total())
+    let share = vat / 100
+    if vat > 100 {
+        share = 0.09
+    }
+    print(net * share)
+}

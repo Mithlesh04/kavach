@@ -81,6 +81,9 @@ impl VisitMut for Known<'_, '_> {
                 };
                 let known = self.holds(value);
                 let def = self.checker.decl.get(&id.span.start).copied();
+                if let Some(d) = def {
+                    self.rate_named(id, d, value, *mutable);
+                }
                 if *mutable {
                     if let (Some(v), Some(d)) = (known, def)
                         && !self.frozen.contains(&d)
@@ -91,9 +94,6 @@ impl VisitMut for Known<'_, '_> {
                 }
                 if let (Some(v), Some(d)) = (known, def) {
                     self.consts.insert(d, v);
-                }
-                if let Some(d) = def {
-                    self.rate_named(id, d, value);
                 }
             }
             StmtKind::Assign { target, op, value } => {
