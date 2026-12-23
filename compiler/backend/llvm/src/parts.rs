@@ -15,6 +15,14 @@
 //! in the others; a constant, and a helper only the program sees, are in
 //! every part, where LLVM drops them if unused. A program smaller than two
 //! parts is one, as before.
+//!
+//! A function in more than one part can't stay private to a part, so the
+//! linker sees its name: each is named `kv.<name>`, which no C function can
+//! be. Named `connect`, a program's function took the place of the C
+//! library's, and the program crashed (2026-12-23).
+
+use std::borrow::Cow;
+use std::collections::HashSet;
 
 /// The lines of IR in a part.
 const LINES_PER_PART: usize = 50_000;
@@ -53,13 +61,51 @@ pub(crate) fn split(ir: &str) -> Vec<String> {
         }
     }
     let owners = owners(&items, n);
+    let names: HashSet<&str> = (items.iter())
+        .filter_map(|item| match item {
+            Item::Function(lines) => program_function(lines[0]).map(|(_, name, _)| name),
+            Item::Line(_) => None,
+        })
+        .collect();
     let mut parts = vec![String::with_capacity(ir.len() / n); n];
     for (k, part) in parts.iter_mut().enumerate() {
         for (item, owner) in items.iter().zip(&owners) {
-            write_item(part, item, *owner, k);
+            write_item(&mut Out(part, &names), item, *owner, k);
         }
     }
     parts
+}
+
+/// A part being written, and the program's function names (`"fib"`),
+/// which each line it gets names `"kv.fib"`.
+struct Out<'a>(&'a mut String, &'a HashSet<&'a str>);
+
+impl Out<'_> {
+    fn line(&mut self, line: &str) {
+        self.0.push_str(&renamed(line, self.1));
+        self.0.push('\n');
+    }
+}
+
+/// `line` with each program function's name `@"fib"` as `@"kv.fib"`.
+fn renamed<'a>(line: &'a str, names: &HashSet<&str>) -> Cow<'a, str> {
+    if !line.contains("@\"") {
+        return Cow::Borrowed(line);
+    }
+    let mut out = String::with_capacity(line.len() + 16);
+    let mut rest = line;
+    while let Some(at) = rest.find("@\"") {
+        out.push_str(&rest[..=at]);
+        let tail = &rest[at + 1..];
+        let end = tail[1..].find('"').map_or(tail.len(), |e| e + 2);
+        match names.contains(&tail[..end]) {
+            true => out.push_str(&format!("\"kv.{}", &tail[1..end])),
+            false => out.push_str(&tail[..end]),
+        }
+        rest = &tail[end..];
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
 }
 
 /// The part each program function is in, the largest placed first, each
@@ -110,22 +156,18 @@ fn balanced(s: &str) -> Option<&str> {
 }
 
 /// Writes `item`, whose function is in part `owner`, as part `k` has it.
-fn write_item(out: &mut String, item: &Item, owner: Option<usize>, k: usize) {
+fn write_item(out: &mut Out, item: &Item, owner: Option<usize>, k: usize) {
     let lines = match item {
         Item::Line(line) => {
-            out.push_str(&variable(line, k).unwrap_or_else(|| line.to_string()));
-            out.push('\n');
-            return;
+            return out.line(&variable(line, k).unwrap_or_else(|| line.to_string()));
         }
         Item::Function(lines) => lines,
     };
     let head = lines[0];
-    let copy = |out: &mut String, head: &str| {
-        out.push_str(head);
-        out.push('\n');
+    let copy = |out: &mut Out, head: &str| {
+        out.line(head);
         for line in &lines[1..] {
-            out.push_str(line);
-            out.push('\n');
+            out.line(line);
         }
     };
     match (owner, program_function(head)) {
@@ -137,7 +179,7 @@ fn write_item(out: &mut String, item: &Item, owner: Option<usize>, k: usize) {
             );
         }
         (_, Some((ret, name, params))) => {
-            out.push_str(&format!("declare hidden {ret} @{name}{params}\n"));
+            out.line(&format!("declare hidden {ret} @{name}{params}"));
         }
         // The C `main`: in the first part only.
         _ if !head.starts_with("define internal ") => {
@@ -195,7 +237,7 @@ define internal i64 @kv_helper(i64 %a) {
             ir += &"  %v = add i64 %p0, 1\n".repeat(*size);
             ir += "  ret i64 %p0\n}\n";
         }
-        ir + "define i32 @main(i32 %argc, ptr %argv) {\n  ret i32 0\n}\n!0 = !{!\"rsp\"}\n"
+        ir + "define i32 @main(i32 %argc, ptr %argv) {\n  %x = call i64 @\"f.0\"(i64 0, double 0.0)\n  ret i32 0\n}\n!0 = !{!\"rsp\"}\n"
     }
 
     #[test]
@@ -214,11 +256,11 @@ define internal i64 @kv_helper(i64 %a) {
         let parts = split(&program(&sizes));
         assert_eq!(parts.len(), 4);
         for (k, part) in parts.iter().enumerate() {
-            let small = part.contains("define hidden i64 @\"f.40\"(");
-            let defined = part.matches("define hidden i64 @\"f.").count();
+            let small = part.contains("define hidden i64 @\"kv.f.40\"(");
+            let defined = part.matches("define hidden i64 @\"kv.f.").count();
             assert_eq!(defined, 10 + usize::from(small), "part {k}");
-            assert_eq!(part.matches("declare hidden i64 @\"f.").count(), 30);
-            let copied = "define available_externally hidden i64 @\"f.40\"(";
+            assert_eq!(part.matches("declare hidden i64 @\"kv.f.").count(), 30);
+            let copied = "define available_externally hidden i64 @\"kv.f.40\"(";
             assert_eq!(part.contains(copied), !small);
             let variable = part.lines().next().unwrap();
             let want = match k {
@@ -231,9 +273,10 @@ define internal i64 @kv_helper(i64 %a) {
             assert!(part.contains("@.text0 = private unnamed_addr constant"));
             assert!(part.contains("define internal i64 @kv_helper(i64 %a)"));
             assert_eq!(part.contains("define i32 @main("), k == 0);
+            assert_eq!(part.contains("call i64 @\"kv.f.0\"(i64 0"), k == 0);
             assert!(part.ends_with("!0 = !{!\"rsp\"}\n"));
         }
-        let declared = "declare hidden i64 @\"f.0\"(i64 %p0, double %p1)\n";
+        let declared = "declare hidden i64 @\"kv.f.0\"(i64 %p0, double %p1)\n";
         assert_eq!(parts.iter().filter(|p| p.contains(declared)).count(), 3);
     }
 }

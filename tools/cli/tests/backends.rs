@@ -310,16 +310,19 @@ fn main() {{
 /// A large program is compiled in parts, all at the same time
 /// (`backend/llvm/src/parts.rs`): its calls between the parts, a small
 /// function copied into each part, and the list of calls a panic prints
-/// across the parts, are the same as Cranelift's.
+/// across the parts, are the same as Cranelift's. The small function is
+/// named as a C library function the runtime calls, `write`, which must
+/// not take its place.
 #[test]
 fn a_program_in_parts_does_the_same() {
     let mut src = String::from(
-        "fn tiny(n: Int) -> Int {\n    n % 7\n}\n\nfn last(n: Int) -> Int {\n    const xs = [1, 2]\n    xs[n]\n}\n",
+        "fn write(n: Int) -> Int {\n    n % 7\n}\n\nfn last(n: Int) -> Int {\n    const xs = [1, 2]\n    xs[n]\n}\n",
     );
     for j in 0..60 {
         src += &format!("\nfn f{j}(n: Int) -> Int {{\n    let total = 0\n");
         for i in 0..80 {
-            src += &format!("    let x{i} = [n, {i}, tiny(n + {i})]\n    total += x{i}[{i} % 3]\n");
+            src +=
+                &format!("    let x{i} = [n, {i}, write(n + {i})]\n    total += x{i}[{i} % 3]\n");
         }
         let next = if j == 59 {
             "last(n)".to_string()
