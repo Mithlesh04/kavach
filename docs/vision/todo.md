@@ -259,6 +259,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 
 ## Noted for later
 - **`Tasks` gaps** (2026-12-23, decision 0320): an agent's message that carries a `Tasks`, and `.timeout(d)` on such a value, are not refused yet; in native code a `Tasks` and a `Drop` value ending in the same block may end in another order than in the interpreter (open question in chapter 9, no test).
+- **A `Tasks` task and folder or address rights** (2026-12-23): `Fs(…)` and `Net(…)` are checked "while a function with them runs" (8.1); say in 9.2 and 8.1 what a task that outlives its function through a `Tasks` may reach, and test it.
 - **A test's fake of a capability from another module** (2026-12-23, decision 0317): the generated type copies that module's type names, which may not resolve in the test's module. Untested.
 - **Building a program that uses Roop is slow** (2026-12-23): Roop's `a11y-outline` test takes 35 s to build on 1.0.4, 86% of it in LLVM (`opt` 17 s, `llc` 21 s), for 1.27 million lines of IR. Most of it is inline reference counting (about 38,000 release sequences). Ideas: make releases calls in very large functions, or run `llc` on parts of the program in parallel.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
