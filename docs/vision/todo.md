@@ -15,7 +15,6 @@ Kavach 1.0.4 is out (2026-12-22). What a version may hold is in [version-1.md](v
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
 - **Roop's faults (first, a maintainer, 2026-12-23):**
-  - `FileHovered` and `FileDropped` give no place, so Roop can't tell which element a file was dropped on. Add `x` and `y` in `MouseMoved`'s pixels to both (spec 14.22.3), on Windows and Linux. Moved from 2.0.0 to 1.1.0 by a maintainer, 2026-12-23.
   - `kavach run` draws one 480×300 frame on the CPU in about 1.5 s (Roop's `surface.kav` and `light.kav` through `roop.open`); a build is fast. Roop's 5,000-row recipes test takes 12 m 57 s under `run` and 26 s built. A measure for the faster `kavach run` in 1.1.
 
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
