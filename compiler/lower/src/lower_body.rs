@@ -40,10 +40,12 @@ impl<'a> Lowerer<'a> {
     }
 
     pub(crate) fn bind(&mut self, id: &ast::Ident, local: Local) {
-        if let Some(&def) = self.decl.get(&id.span.start) {
+        let def = self.decl.get(&id.span.start).copied();
+        if let Some(def) = def {
             self.local_ids.insert(def, local);
         }
-        self.local_names.push((local, id.name.clone()));
+        let secret = def.is_some_and(|d| self.c.made.secret_vars.contains(&d));
+        self.local_names.push((local, id.name.clone(), secret));
     }
 
     pub(crate) fn start_function(&mut self, ret: Type) {
