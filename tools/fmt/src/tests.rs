@@ -113,6 +113,13 @@ const big = a >>
         "const xs = [\nheader,\nif signed_in {\navatar\n} else {\nguest\n},\nfor item in items {\nrow(item)\n},\n]\nconst ys = [for r in rows {\nfor n in r { n }\n}]\n",
         "const xs = [\n    header,\n    if signed_in {\n        avatar\n    } else {\n        guest\n    },\n    for item in items {\n        row(item)\n    },\n]\nconst ys = [for r in rows {\n    for n in r { n }\n}]\n",
     ),
+    // What a continued line opens indents from that line: a variant's
+    // fields over lines, a lambda's block in a `.map(` chain, a call after
+    // an operator, and a block in a body.
+    (
+        "type Shape =\n| Dot\n| Box(\nwidth: Float,\nheight: Float,\n)\n\nconst ys = xs\n.map(x => {\nconst y = x * 2\ny + 1\n})\n.filter(x => x > 2)\nconst total = 1 +\nsum([\n2,\n])\nfn a() {\nconst t = b and\nc(x => {\nx\n})\n}\n",
+        "type Shape =\n    | Dot\n    | Box(\n        width: Float,\n        height: Float,\n    )\n\nconst ys = xs\n    .map(x => {\n        const y = x * 2\n        y + 1\n    })\n    .filter(x => x > 2)\nconst total = 1 +\n    sum([\n        2,\n    ])\nfn a() {\n    const t = b and\n        c(x => {\n            x\n        })\n}\n",
+    ),
     // Text over lines is left exactly as it is.
     (
         "fn a() {\nconst s = `\n   keep   \n  this\n   `\n}\n",

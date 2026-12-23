@@ -115,6 +115,9 @@ fn layout(src: &str) -> Result<String, String> {
     // A line that starts by closing a delimiter (`} else {`) belongs to the
     // line that opened it: what it opens counts as opened there.
     let mut belongs: std::collections::HashMap<usize, usize> = Default::default();
+    // Each code line's level: what a delimiter opened on it indents from,
+    // so a continued line's block goes one level further in.
+    let mut line_levels: std::collections::HashMap<usize, i64> = Default::default();
     for line in src.split('\n') {
         let start = offset;
         offset += line.len() + 1;
@@ -132,7 +135,7 @@ fn layout(src: &str) -> Result<String, String> {
             }
             next += 1;
         }
-        let depth = levels(&stack);
+        let depth = levels(&stack, &line_levels);
         // Lines inside text over lines, and the one with its closing
         // backtick, are part of the string: that line's indentation decides
         // how much is removed from the text.
@@ -186,10 +189,14 @@ fn layout(src: &str) -> Result<String, String> {
                 belongs.insert(out.len(), opener);
                 let before: Vec<(bool, usize)> =
                     stack.iter().copied().filter(|(_, l)| *l < opener).collect();
-                levels(&before)
+                line_levels
+                    .get(&opener)
+                    .copied()
+                    .unwrap_or_else(|| levels(&before, &line_levels))
             }
-            _ => levels(kept) + i64::from(continuation && leading_closers == 0),
+            _ => levels(kept, &line_levels) + i64::from(continuation && leading_closers == 0),
         };
+        line_levels.insert(out.len(), level);
         for (at, comment_depth) in comments.drain(..) {
             let l = if leading_closers > 0 {
                 comment_depth
@@ -235,9 +242,16 @@ fn variant_line(tokens: &[&Token]) -> bool {
     code.is_some_and(|t| matches!(t.kind, T::Pipe))
 }
 
-/// Indentation levels for these open delimiters: one per line that
-/// opened any.
-fn levels(stack: &[(bool, usize)]) -> i64 {
+/// The indentation level inside these open delimiters: one more than the
+/// line that opened the innermost, or one per line that opened any when
+/// that line's level isn't known.
+fn levels(stack: &[(bool, usize)], line_levels: &std::collections::HashMap<usize, i64>) -> i64 {
+    let Some((_, innermost)) = stack.last() else {
+        return 0;
+    };
+    if let Some(level) = line_levels.get(innermost) {
+        return level + 1;
+    }
     let mut lines: Vec<usize> = stack.iter().map(|(_, l)| *l).collect();
     lines.dedup();
     lines.len() as i64
