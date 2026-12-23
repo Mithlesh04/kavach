@@ -14,6 +14,13 @@ Kavach 1.0.4 is out (2026-12-22). What a version may hold is in [version-1.md](v
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
+- **Roop's faults (first, a maintainer, 2026-12-23):**
+  - A module constant holding a function that keeps a `Shared` (`const next = counter()`): `run` counts 1 2 3, built code 1 1 1. Spec 1.13 refuses a `Shared` in a constant as hidden state; a function that keeps one should be refused too.
+  - `kavach build` of a small program using Roop (9,000 lines) took 183 s. Measure it again on 1.0.4.
+  - A 190-line program takes over 100 s in `kavach build`, mostly in LLVM's `opt` and `llc`. Idea: cap how much is inlined into one function.
+  - `v is T` on an `Unknown` in a generic function: "not built (2.23)".
+  - Anything else the Roop session still finds broken (asked 2026-12-23).
+
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
