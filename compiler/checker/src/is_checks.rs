@@ -275,7 +275,7 @@ impl Checker<'_> {
                         let taken = tags.iter().map(|t| members[*t as usize].clone()).collect();
                         self.union_of(taken)
                     }
-                    Some(TypeTest::Type(t)) => t,
+                    Some(TypeTest::Type(t) | TypeTest::Generic(t)) => t,
                     // `x is DbError.NotFound`: `else` holds the other
                     // variants (spec 2.24).
                     Some(TypeTest::Variant(name)) if !changed(&id.name) => {

@@ -31,6 +31,9 @@ pub enum TypeTest {
     Variant(String),
     /// Known while compiling (a warning says so).
     Always(bool),
+    /// An `Unknown` holds this type, which has a type parameter, as the
+    /// running call gives it (spec 2.23): `UnionFacts::generic_test`.
+    Generic(Ty),
 }
 
 /// What running code needs to know about inline unions and `is`.
@@ -104,6 +107,21 @@ impl UnionFacts {
     /// The tag of member type `ty`, if any value has it.
     pub fn tag_of(&self, ty: &Ty) -> Option<u32> {
         self.members.iter().position(|m| m == ty).map(|i| i as u32)
+    }
+
+    /// What `TypeTest::Generic` is in a call that makes its type `ty`
+    /// (spec 2.23): false when no value of that type goes in.
+    pub fn generic_test(&self, ty: &Ty) -> TypeTest {
+        let tags: Vec<u32> = match ty {
+            Ty::Union(ws) => ws.iter().filter_map(|w| self.tag_of(w)).collect(),
+            t => self.tag_of(t).into_iter().collect(),
+        };
+        match ty {
+            Ty::Union(_) if !tags.is_empty() => TypeTest::Members(tags),
+            _ => tags
+                .first()
+                .map_or(TypeTest::Always(false), |t| TypeTest::Member(*t)),
+        }
     }
 
     /// What `reflect.type_of` gives for a member with `tag` (spec 14.32).

@@ -114,6 +114,21 @@ fn total(x: Unknown) -> Int {
   print(u is fn() -> Int uses ())      // false: its type sets no limit
   ```
 
+- **A type parameter:** inside a generic function or a generic type's method, `x is T`, `x is [T]` and an arm `v: T =>` check for the type the running call gives `T`, through calls from other generic code too, as a value going in gets it (above).
+
+  ```kavach
+  fn first<T>(items: [Unknown], fallback: T) -> T {
+      for item in items {
+          if item is T { return item }
+      }
+      fallback
+  }
+
+  const items: [Unknown] = ["Anna", 3]
+  first(items, 0)                      // 3
+  first(items, "")                     // "Anna"
+  ```
+
 - **Names the code can't write can't be checked.** A type private to another module (10.1) can't be named there, so the value stays an `Unknown`. A sealed value (2.20) comes out sealed.
 - **`else` doesn't narrow:** the value is still an `Unknown` there. Narrowing holds for a name the block doesn't assign to, as in 2.15.
 - **Not yet:** an interface as `T` (`x is Describe`) is a compile error (Open questions). So is a variant (`x is Shape.Circle`): check `x is Shape` first.

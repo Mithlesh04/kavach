@@ -158,8 +158,16 @@ impl Checker<'_> {
                 None
             }
             _ if !self.inf.params(&want).is_empty() => {
-                self.error(t.span, Code::TypeMismatch, "an `Unknown` can't be checked against a type parameter's type yet: that is not built (spec 2.23)");
-                None
+                // The type each call gives it (`unknown_finds.rs`): each
+                // is noted, and native code makes a copy for each call.
+                let at = (t.span.start, t.span.end);
+                let source = (self.current_fn, want.clone(), at);
+                self.unions.generic_unknowns.push(source);
+                self.unions
+                    .facts
+                    .unknown_finds
+                    .insert(at, (want.clone(), Vec::new()));
+                Some(TypeTest::Generic(want))
             }
             Ty::Union(ws) => {
                 let tags = (ws.iter())

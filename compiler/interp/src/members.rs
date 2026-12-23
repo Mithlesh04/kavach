@@ -18,6 +18,7 @@ use kavach_checker::{Prim, Ty, TypeTest};
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::Tree;
 use kavach_runtime_core::json::names::{Unknown, met_mistake};
+use std::borrow::Cow;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -99,7 +100,8 @@ impl<'a> Interp<'a> {
         out: &mut Vec<(DefId, Value<'a>)>,
     ) -> bool {
         let at = (p.span.start, p.span.end);
-        let bound = match (self.c.unions.tests.get(&at), bare(v)) {
+        let test = self.c.unions.tests.get(&at).map(|t| self.running_test(t));
+        let bound = match (test.as_deref(), bare(v)) {
             (Some(TypeTest::Member(tag)), Value::Member(t, inner)) if t == tag => (**inner).clone(),
             (Some(TypeTest::Members(tags)), Value::Member(t, _)) if tags.contains(t) => v.clone(),
             (Some(TypeTest::Type(ty)), _) => {
@@ -196,6 +198,15 @@ impl<'a> Interp<'a> {
         Ok(None)
     }
 
+    /// `test` as the running call makes it: one with a type parameter
+    /// checks for the type the call gives it (spec 2.23).
+    fn running_test<'t>(&self, test: &'t TypeTest) -> Cow<'t, TypeTest> {
+        match test {
+            TypeTest::Generic(ty) => Cow::Owned(self.c.unions.generic_test(&self.concrete(ty))),
+            t => Cow::Borrowed(t),
+        }
+    }
+
     /// `x is T` (spec 2.15).
     pub(crate) fn is_check(&mut self, x: &'a Expr, span: Span) -> Eval<'a> {
         let v = self.eval(x)?;
@@ -203,7 +214,7 @@ impl<'a> Interp<'a> {
             return Err(self.panic("this type check has a compile error", span));
         };
         let v = bare(&v);
-        Ok(Value::Bool(match test {
+        Ok(Value::Bool(match &*self.running_test(test) {
             TypeTest::Member(tag) => matches!(v, Value::Member(t, _) if t == tag),
             TypeTest::Members(tags) => matches!(v, Value::Member(t, _) if tags.contains(t)),
             TypeTest::Type(ty) => {
@@ -215,6 +226,7 @@ impl<'a> Interp<'a> {
                 matches!(v, Value::Variant { name: n, .. } if **n == **name)
             }
             TypeTest::Always(b) => *b,
+            TypeTest::Generic(_) => false,
         }))
     }
 }
