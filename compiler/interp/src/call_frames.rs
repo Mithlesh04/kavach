@@ -260,6 +260,12 @@ impl<'a> Interp<'a> {
                 out.push((p.name.name.as_str(), i, v));
             }
         }
+        // So does `self`, in an `inout self` method (spec 2.5).
+        if f.self_inout()
+            && let Some(v) = self.frame().self_value.take()
+        {
+            out.push(("self", usize::MAX, v));
+        }
         self.inout_out = out;
         Ok(value)
     }

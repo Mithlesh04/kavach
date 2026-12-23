@@ -18,6 +18,8 @@ use kavach_kir::walk::blocks_mut;
 /// A call with `inout` parameters: their positions and names, the call's
 /// arguments, the `inout` values' types and the call's own type.
 pub(crate) struct Pending<'a> {
+    /// The value an `inout self` method was called on (spec 2.5).
+    receiver: Option<&'a ast::Expr>,
     inout: Vec<(usize, &'a str)>,
     args: &'a [ast::Arg],
     types: Vec<Type>,
@@ -115,20 +117,27 @@ impl<'a> Lowerer<'a> {
         ty: Type,
     ) -> Lowered<ir::Expr> {
         let inout = Self::inout_params(decl);
-        if inout.is_empty() {
+        // `self` first, when the method changes it (spec 2.5).
+        let receiver = match decl.self_inout() && offset == 1 {
+            true => self.inout_receivers.pop(),
+            false => None,
+        };
+        if inout.is_empty() && receiver.is_none() {
             return Ok(call);
         }
         let line = call.line;
         let (K::Call(_, values) | K::CallValue(_, values)) = &call.kind else {
             return Ok(call);
         };
-        let types: Vec<Type> = inout.iter().map(|(i, _)| values[i + offset].ty).collect();
+        let mut types: Vec<Type> = receiver.iter().map(|_| values[0].ty).collect();
+        types.extend(inout.iter().map(|(i, _)| values[i + offset].ty));
         let tuple = self.inout_tuple(ty, &types, decl.errors.is_some());
         let mut call = ir::Expr { ty: tuple, ..call };
         if decl.errors.is_none() {
             self.hand_over_inout(&mut call, &inout, args, offset);
         }
         let p = Pending {
+            receiver,
             inout,
             args,
             types,
@@ -162,6 +171,12 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<Vec<Stmt>> {
         let (_, parts) = self.inout_parts(held, tuple, p.ty, &p.types, line);
         let mut stmts = Vec::new();
+        let mut parts = parts.into_iter();
+        if let Some(receiver) = p.receiver
+            && let Some(part) = parts.next()
+        {
+            stmts.push(self.assign_inout(receiver, part)?);
+        }
         for ((pos, name), part) in p.inout.iter().zip(parts) {
             let named = p
                 .args
@@ -232,7 +247,7 @@ impl<'a> Lowerer<'a> {
         ty: Type,
     ) -> Lowered<ir::Expr> {
         let line = call.line;
-        let pending = match Self::inout_params(decl).is_empty() {
+        let pending = match Self::inout_params(decl).is_empty() && !decl.self_inout() {
             true => None,
             false => self.inout_pending.take(),
         };

@@ -25,6 +25,7 @@ impl Checker<'_> {
             ret_secret: false,
             errors,
             self_ty,
+            self_inout: false,
         });
         f(self);
         self.check_deferred(None);

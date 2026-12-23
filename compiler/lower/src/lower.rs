@@ -153,6 +153,9 @@ pub(crate) struct Lowerer<'a> {
     /// The type numbers whose `display` is registered (1.11).
     pub(crate) display_records: Vec<u32>,
     pub(crate) inout_pending: Option<crate::lower_inout::Pending<'a>>,
+    /// The values of the `inout self` calls being lowered, innermost
+    /// last: where each changed value goes back (spec 2.5).
+    pub(crate) inout_receivers: Vec<&'a ast::Expr>,
     /// Views of an `Error` being matched as each type its arms name
     /// (`lower_match.rs`): matched local, union, view local, union type.
     pub(crate) error_views: Vec<(Local, DefId, Local, Type)>,
@@ -279,6 +282,7 @@ fn lower_all(
         agents: Default::default(),
         dest_finals: HashMap::new(),
         inout_pending: None,
+        inout_receivers: Vec::new(),
         drop_records: Vec::new(),
         display_records: Vec::new(),
     };

@@ -1,0 +1,25 @@
+// Rule: An `inout self` method called on a list's item changes that item only.
+// Spec: 2.5
+// expect output: 0
+// expect output: 2
+// expect output: 1
+
+type Counter {
+    n: Int = 0
+
+    fn bump(inout self) {
+        self.n += 1
+    }
+}
+
+fn main() {
+    let counters = [Counter(), Counter(), Counter()]
+    counters[1].bump()
+    counters[1].bump()
+    for i in 2..3 {
+        counters[i].bump()
+    }
+    print(counters[0].n)
+    print(counters[1].n)
+    print(counters[2].n)
+}

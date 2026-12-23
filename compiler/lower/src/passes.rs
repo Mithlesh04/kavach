@@ -94,7 +94,7 @@ pub(crate) fn finish(
     let inout = (l.fns.iter().enumerate())
         .filter_map(|(i, (f, _))| {
             let f = (*f)?;
-            let n = Lowerer::inout_params(f).len();
+            let n = Lowerer::inout_params(f).len() + usize::from(f.self_inout());
             (n > 0 && f.errors.is_none()).then_some((i as FuncId, n))
         })
         .collect();

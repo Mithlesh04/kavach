@@ -27,6 +27,8 @@ pub(crate) struct Ctx {
     pub(crate) ret_secret: bool,
     pub(crate) errors: Option<Ty>,
     pub(crate) self_ty: Option<Ty>,
+    /// In an `inout self` method, `self` is a variable (spec 2.5).
+    pub(crate) self_inout: bool,
     /// The type of `result` in an `ensure`, a lambda in it too (7.2).
     pub(crate) result: Ty,
 }
@@ -111,6 +113,8 @@ pub(crate) struct Checker<'a> {
     /// The declared method each method call reached, by where the call's
     /// method name starts (`order.label()`, `Order.new()`).
     pub(crate) method_calls: HashMap<u32, DefId>,
+    /// The values `inout self` methods are called on (spec 2.5).
+    pub(crate) inout_receivers: std::collections::HashSet<(u32, u32)>,
     /// `Tensor<U>(t)` calls, and numbers given as tensors, by span
     /// (`std_tensor.rs`).
     pub(crate) tensor_casts: HashSet<(u32, u32)>,
@@ -368,6 +372,7 @@ impl<'a> Checker<'a> {
             more_impls: HashMap::new(),
             chosen: HashMap::new(),
             method_calls: HashMap::new(),
+            inout_receivers: Default::default(),
             tensor_casts: HashSet::new(),
             full_asks: HashSet::new(),
             as_tensors: HashMap::new(),

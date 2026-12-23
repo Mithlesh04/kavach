@@ -355,7 +355,9 @@ impl Resolver {
             }
         }
         if let Some(body) = &f.body {
+            let outer = std::mem::replace(&mut self.self_inout, f.self_inout());
             self.block(body);
+            self.self_inout = outer;
         }
         self.pop();
     }

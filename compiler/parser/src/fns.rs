@@ -108,7 +108,14 @@ impl Parser<'_> {
                     self.error_here(Code::Syntax, "`...` comes after the last parameter");
                 }
                 break;
-            } else if self.at_kw(Keyword::SelfValue) {
+            } else if self.at_kw(Keyword::SelfValue)
+                || (self.at_word("inout") && *self.nth(1) == TokenKind::Keyword(Keyword::SelfValue))
+            {
+                // `inout self`: a method that changes its value (spec 2.5).
+                let is_inout = !self.at_kw(Keyword::SelfValue);
+                if is_inout {
+                    self.bump();
+                }
                 let span = self.span();
                 self.bump();
                 let name = Ident {
@@ -120,7 +127,7 @@ impl Parser<'_> {
                     ty: None,
                     default: None,
                     is_secret: false,
-                    is_inout: false,
+                    is_inout,
                 });
             } else {
                 // `inout` is a keyword only here, before a name (spec 3.9).

@@ -139,7 +139,7 @@ impl<'a> Interp<'a> {
 
     /// Whether a value of type `t`, as the running call has it, may be or
     /// hold a `Drop` value.
-    fn may_hold_drop(&self, t: &kavach_checker::Ty) -> bool {
+    pub(crate) fn may_hold_drop(&self, t: &kavach_checker::Ty) -> bool {
         let holders = &self.c.drop_holders;
         let generics = self.frames.last().map(|f| &f.generics);
         holders.may_hold(t, &|d| {

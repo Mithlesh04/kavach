@@ -47,6 +47,7 @@ mod hooks;
 mod hot;
 mod hot_fields;
 mod inout;
+mod inout_self;
 mod interp;
 mod items;
 mod joined;

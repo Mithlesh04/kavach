@@ -214,6 +214,7 @@ impl Checker<'_> {
             }
             self.note_frozen_self(base, &held, sig.def);
             self.note_self_call(&sig, base, e.span, &name.name);
+            self.check_inout_receiver(&sig, base, args, &name.name);
             let args = match sig.def {
                 Some(d) => self.hook_key(d, Some(&sig), args, e.span),
                 None => args,

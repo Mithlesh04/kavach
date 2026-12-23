@@ -9,7 +9,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
-use kavach_kir::ir::{self, Block, ExprKind as K, Local, Stmt};
+use kavach_kir::ir::{self, Block, ExprKind as K, Local, Stmt, Type};
 use kavach_kir::walk::any_expr;
 
 /// The keys of a place worked out into locals: each key's span, and
@@ -416,6 +416,21 @@ impl<'a> Lowerer<'a> {
 
     /// Puts `value` into the place `inout` argument `target` names, with
     /// the keys `inout_arg` worked out for it, not worked out again.
+    /// `self = value`, as an `inout self` method sets it or a call it
+    /// makes gives it back: there, `self` is a variable (spec 2.5).
+    pub(crate) fn assign_self(&mut self, value: ir::Expr, span: ast::Span) -> Lowered<Stmt> {
+        let Some(local) = self.self_local else {
+            return Err(self.unsupported("`self` here", span));
+        };
+        let line = value.line;
+        let value = self.coerce(value, self.locals[local as usize])?;
+        Ok(Stmt::Expr(ir::Expr {
+            kind: K::Assign(local, Box::new(value)),
+            ty: Type::Unit,
+            line,
+        }))
+    }
+
     pub(crate) fn assign_inout(&mut self, target: &'a ast::Expr, value: ir::Expr) -> Lowered<Stmt> {
         let at = (target.span.start, target.span.end);
         let keys = self.inout_keys.remove(&at).unwrap_or_default();

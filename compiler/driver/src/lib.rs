@@ -131,6 +131,9 @@ pub struct Compiled {
     /// The declared method each method call reached, by where the call's
     /// method name starts (`kavach_checker::Checked::method_calls`).
     pub method_calls: HashMap<u32, kavach_resolver::DefId>,
+    /// The values `inout self` methods are called on, by span
+    /// (`kavach_checker::Checked::inout_receivers`, spec 2.5).
+    pub inout_receivers: std::collections::HashSet<(u32, u32)>,
     /// `std.reflect`'s lists as JSON, and `has_member`'s answers, by call
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
@@ -451,6 +454,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         expr_types: checked.expr_types,
         chain_ops,
         method_calls: checked.method_calls,
+        inout_receivers: checked.inout_receivers,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,
         embedded: embeds.embedded,

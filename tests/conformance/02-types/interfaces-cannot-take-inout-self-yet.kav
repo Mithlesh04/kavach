@@ -1,0 +1,24 @@
+// Rule: An interface method can't take `inout self` yet, and an `inout self` method can't fulfil an interface's method.
+// Spec: 2.5, 2.8
+// expect compile error
+
+interface Grows {
+    fn grow(inout self)              // error: `Grows.grow` can't take `inout self` yet
+}
+
+interface Counts {
+    fn bump(self)
+}
+
+type Counter: Counts {
+    n: Int = 0
+
+    fn bump(inout self) {            // error: `Counter.bump` takes `inout self`, so it can't be `Counts.bump`
+        self.n += 1
+    }
+}
+
+fn main() {
+    let c = Counter()
+    c.bump()
+}

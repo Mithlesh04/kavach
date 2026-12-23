@@ -94,6 +94,7 @@ mod infer;
 mod infinity;
 mod inline_unions;
 mod inout;
+mod inout_self;
 mod inout_types;
 mod instances;
 mod int_numbers;
@@ -441,6 +442,7 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
         table_columns,
         chosen: std::mem::take(&mut checker.chosen),
         method_calls: std::mem::take(&mut checker.method_calls),
+        inout_receivers: std::mem::take(&mut checker.inout_receivers),
         tensor_casts: std::mem::take(&mut checker.tensor_casts),
         as_tensors,
         drop_locals,

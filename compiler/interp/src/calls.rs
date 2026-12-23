@@ -314,6 +314,10 @@ impl<'a> Interp<'a> {
             first => first,
         };
         if let Receiver::Place(place) = first {
+            let at = (base.span.start, base.span.end);
+            if self.c.inout_receivers.contains(&at) {
+                return self.call_inout_self(call, base, name, args, place);
+            }
             return self.change_in_place(base, (name, generics), args, place, span);
         }
         let receiver = match first {

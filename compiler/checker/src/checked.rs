@@ -105,6 +105,9 @@ pub struct Checked {
     /// `Order.new()`), by where the call's method name starts: as the
     /// resolver's uses, for an editor. Built-in methods aren't here.
     pub method_calls: HashMap<u32, DefId>,
+    /// The values `inout self` methods are called on, by span: places
+    /// the changed value goes back to (spec 2.5).
+    pub inout_receivers: HashSet<(u32, u32)>,
     /// `Tensor<U>(t)` calls, and the numbers given where a tensor is asked
     /// for, with the tensor type each becomes (spec 14.33).
     pub tensor_casts: HashSet<(u32, u32)>,

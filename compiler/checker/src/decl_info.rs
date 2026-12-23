@@ -42,6 +42,8 @@ pub(crate) struct FnSig {
     pub(crate) errors: Option<Ty>,
     pub(crate) uses: Vec<String>,
     pub(crate) has_self: bool,
+    /// `inout self`: it changes the value it is called on (spec 2.5).
+    pub(crate) self_inout: bool,
     /// The function's own definition, for following calls (spec 8.1).
     pub(crate) def: Option<DefId>,
 }

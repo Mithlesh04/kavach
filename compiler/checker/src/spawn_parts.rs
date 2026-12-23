@@ -47,6 +47,7 @@ impl Checker<'_> {
             ret_secret: self.ctx.as_ref().is_some_and(|c| c.ret_secret),
             errors: Some(Ty::Builtin("Error", Vec::new())),
             self_ty: self.ctx.as_ref().and_then(|c| c.self_ty.clone()),
+            self_inout: false,
         });
         let failed = self.lambda_failed;
         let last = match self.infer(x, None) {
@@ -96,7 +97,12 @@ impl Checker<'_> {
             if *optional || wait {
                 return;
             }
-            if !same_anywhere(base) && !field_path(base) && !self.changes_receiver(base, &name.name)
+            // A place a method changes, `inout self`'s too (2.5).
+            let place = (self.spawns.inout_args).contains(&(base.span.start, base.span.end));
+            if !same_anywhere(base)
+                && !field_path(base)
+                && !place
+                && !self.changes_receiver(base, &name.name)
             {
                 parts.push(base);
             }
@@ -181,7 +187,10 @@ impl Checker<'_> {
             .find(|a| (self.spawns.inout_args).contains(&(a.value.span.start, a.value.span.end)))
             .map(|a| a.value.span);
         let changed = inout.or(match &callee.kind {
-            ExprKind::Field { base, name, .. } if self.changes_receiver(base, &name.name) => {
+            ExprKind::Field { base, name, .. }
+                if self.changes_receiver(base, &name.name)
+                    || (self.spawns.inout_args).contains(&(base.span.start, base.span.end)) =>
+            {
                 Some(base.span)
             }
             _ => None,

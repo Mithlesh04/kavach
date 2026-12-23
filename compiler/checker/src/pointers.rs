@@ -103,11 +103,11 @@ impl Checker<'_> {
             return;
         }
         let root = base.whole();
-        if matches!(root.kind, ExprKind::SelfValue) {
+        if matches!(root.kind, ExprKind::SelfValue) && !self.self_is_var() {
             self.error(
                 root.span,
                 Code::CannotChange,
-                "`self` can't change: return an updated copy with `with` instead",
+                "`self` can't change: mark the method `inout self`, or return an updated copy with `with` (spec 2.5)",
             );
         }
         let ExprKind::Name(id) = &root.kind else {

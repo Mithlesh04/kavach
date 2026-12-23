@@ -145,6 +145,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn assign_path(&mut self, target: &'a ast::Expr, value: ir::Expr) -> Lowered<Stmt> {
         let line = value.line;
         match &target.kind {
+            ExprKind::SelfValue => self.assign_self(value, target.span),
             ExprKind::Name(id) => {
                 let local = self.local(id)?;
                 let value = self.coerce(value, self.locals[local as usize])?;

@@ -1,0 +1,36 @@
+// Rule: An `inout self` method is called on a place, as an `inout` argument is: not on a `const`, a parameter, a value a call gives, a dict's entry or through `?.`, and the place can't be an argument of the call too.
+// Spec: 2.5, 3.9
+// expect compile error
+
+type Cart {
+    items: [Int] = []
+
+    fn add(inout self, x: Int) {
+        self.items.push(x)
+    }
+
+    fn take(inout self, other: Cart) {
+        self.items.push(other.items.len())
+    }
+}
+
+fn new_cart() -> Cart {
+    Cart()
+}
+
+fn look(c: Cart) {
+    c.add(1)                         // error: `add` takes `inout self`, so the value it is called on must be a `let` variable, and `c` is not one
+}
+
+fn main() {
+    const fixed = Cart()
+    fixed.add(1)                     // error: `add` takes `inout self`, so `fixed` must be able to change: declare it with `let`, not `const`
+    new_cart().add(2)                // error: `add` takes `inout self`, so the value it is called on must be a `let` variable, or a field or item of one
+    let carts = {"anna": Cart()}
+    carts["anna"].add(3)             // error: `Cart?` has no method `add`
+    let maybe: Cart? = Cart()
+    maybe?.add(4)                    // error: `?.add(…)` would change a copy of the value inside
+    let mine = Cart()
+    mine.take(mine)                  // error: `take` changes `mine`, the value it is called on, so `mine` can't be an argument of the call too
+    look(mine)
+}
