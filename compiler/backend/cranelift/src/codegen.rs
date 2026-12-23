@@ -91,6 +91,10 @@ pub(crate) struct FnGen<'a, 'b> {
     pub(crate) line: u32,
     /// The line the function starts on.
     pub(crate) fn_line: u32,
+    /// The one block every return of the function goes to, once made, and
+    /// the locals that borrow for the whole function (`locals.rs`).
+    pub(crate) exit: Option<CBlock>,
+    pub(crate) always_borrowed: Vec<bool>,
 }
 
 impl FnGen<'_, '_> {
@@ -151,40 +155,6 @@ impl FnGen<'_, '_> {
         } else {
             self.int(ty, 0)
         })
-    }
-
-    /// Releases every heap local, then returns `value`, and `error` (0 when
-    /// `None`) if the function can fail. The last made goes first, as a
-    /// cancelled function returns from the middle of its blocks (6.1).
-    pub(crate) fn leave_and_return(&mut self, value: Option<Value>, error: Option<Value>) {
-        // `main` frees its locals only when leaks are checked: the program
-        // ends right after it, and the system takes back all memory.
-        let done = self.free_at_exit.map(|flag| {
-            let gv = self.module.declare_data_in_func(flag, self.b.func);
-            let addr = self.b.ins().symbol_value(types::I64, gv);
-            let flags = cranelift_codegen::ir::MemFlags::trusted();
-            let free = self.b.ins().load(types::I64, flags, addr, 0);
-            let (release, done) = (self.b.create_block(), self.b.create_block());
-            self.b.ins().brif(free, release, &[], done, &[]);
-            self.b.switch_to_block(release);
-            done
-        });
-        for i in (0..self.vars.len()).rev() {
-            if self.types[i].is_ref() && !self.borrowed[i] {
-                let v = self.use_var(self.vars[i]);
-                self.release(v);
-            }
-        }
-        if let Some(done) = done {
-            self.b.ins().jump(done, &[]);
-            self.b.switch_to_block(done);
-        }
-        let mut results: Vec<Value> = value.into_iter().collect();
-        if self.this_fails {
-            results.push(error.unwrap_or_else(|| self.int(types::I64, 0)));
-        }
-        self.b.ins().return_(&results);
-        self.after_terminator();
     }
 
     /// Stores an owned value into a local, releasing what it held.

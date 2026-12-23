@@ -410,6 +410,8 @@ pub(crate) fn compile(
             changing: None,
             line: 0,
             fn_line: f.line,
+            exit: None,
+            always_borrowed: Vec::new(),
         };
         g.at_line(f.line);
         // A closure's function borrows its closure and the captures it
@@ -419,6 +421,7 @@ pub(crate) fn compile(
                 g.borrowed[l as usize] = true;
             }
         }
+        g.always_borrowed = g.borrowed.clone();
         g.locals_on_stack();
         // Heap locals start as null, so storing into them can release the old value.
         for (i, t) in f.locals.iter().enumerate() {
@@ -445,6 +448,7 @@ pub(crate) fn compile(
         // The block left open after the final return is unreachable.
         g.b.ins()
             .trap(cranelift_codegen::ir::TrapCode::user(1).expect("a trap code"));
+        g.finish_exit();
         let homes = g.start_homes(entry);
         g.b.seal_all_blocks();
         g.b.finalize();
