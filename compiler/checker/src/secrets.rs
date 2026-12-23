@@ -166,6 +166,19 @@ impl Checker<'_> {
                 if let ExprKind::Field { base, .. } = &callee.kind {
                     self.find_secrets(base, out);
                 }
+                // And a list's `map` from what its lambda gives
+                // (`secret_flow.rs`); its value is a part of the receiver.
+                if self.secret_flow.item_calls.contains(&here) {
+                    for a in args {
+                        if let ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body) =
+                            &a.value.kind
+                        {
+                            let mut given = Vec::new();
+                            self.find_secrets(body, &mut given);
+                            out.extend(given.into_iter().filter(|h| !h.it));
+                        }
+                    }
+                }
                 // Arguments checked against parameters were refused there
                 // when they hold a secret, or went to a `secret` one: the
                 // result is secret only when the function's is.
@@ -291,6 +304,11 @@ impl Checker<'_> {
             "this lambda" => self.secret_flow.own.last().cloned().unwrap_or_default(),
             _ => Vec::new(),
         };
+        // A lambda written in a list's `map` may give one (`secret_flow.rs`).
+        let at = (e.span.start, e.span.end);
+        if name == "this lambda" && self.secret_flow.item_lambdas.contains(&at) {
+            return;
+        }
         for hit in self.secrets_in(e) {
             if hit.var.is_some_and(|d| own.contains(&d)) || (hit.it && name == "this lambda") {
                 continue;

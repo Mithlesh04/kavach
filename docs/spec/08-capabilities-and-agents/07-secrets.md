@@ -39,7 +39,7 @@ A few cases follow from these rules (for a maintainer's review):
   print(key)                                 // compile error: `key` is secret
   ```
 
-- **Lambdas.** A lambda given to a method of a secret takes secrets as its parameters, and may return what they hold: in `cards.map(c => c.upper())` the result is secret anyway. A dot lambda (3.3) is a lambda too: in `cards.map(.upper())` the value it takes is a secret, so `` cards.map(.len() + `{.upper()}`.len()) `` is refused, and `customers.map(.card)` is refused as `customers.map(c => c.card)` is.
+- **Lambdas.** A lambda given to a method of a secret takes secrets as its parameters, and may return what they hold: in `cards.map(c => c.upper())` the result is secret anyway. A dot lambda (3.3) is a lambda too: in `cards.map(.upper())` the value it takes is a secret, so `` cards.map(.len() + `{.upper()}`.len()) `` is refused, and `customers.sort_by(.card)` is refused as `customers.sort_by(c => c.card)` is.
 - **Tasks.** A task of any kind (`spawn`, `spawn thread`, `spawn cores`, `spawn process`, 9.8) takes a secret for a `secret` parameter only. A task whose call gives a secret is one, and so is what its `wait` gives. `spawn process` hands the new process its arguments through a pipe: they are never in its command line or its environment variables, where other programs can read them.
 - **Between tasks.** A channel (9.4) takes no secret by itself: send a record with a `secret` field, which stays secret at the other end. `Shared(key)` is a secret, and a `Shared` that isn't one takes none (9.5). What a loop `on cores` or `parallel_map` makes from secrets is a secret.
 - **Conditions.** The condition of an `if`, or the value a `match` looks at, doesn't make the result secret: `if card == "" { "none" } else { "some" }` is not.
@@ -116,7 +116,17 @@ fn main() ! Error uses Env {
 }
 ```
 
-A lambda can't return a secret: a function type has no way to say so, so a named function with `-> secret T` does it.
+A lambda can't return a secret: a function type has no way to say so, so a named function with `-> secret T` does it. The one exception is a lambda written in the call of a list's `map`, `flat_map` or `parallel_map`, the methods whose result holds what the lambda gives (14.2, 9.3). Its last value may be a secret, and the list the call makes is a secret then, as what `parallel_map` makes from secrets is (decided by a maintainer, 2026-12-24). A dot lambda there may too: `customers.map(.card)` is a secret `[String]`. A lambda kept in a variable, given to a function of the program or to any other method, or a `return` of a secret inside one, is still refused:
+
+```kavach
+fn renew(key: String) -> secret String { … }
+
+const renewed = keys.parallel_map(k => renew(k))   // a secret `[String]`
+print(renewed)                                     // compile error: `renewed` is secret
+print(reveal(renewed.len()))                       // allowed, and visible in review
+
+const again = k => renew(k)                        // compile error: a lambda can't return a secret
+```
 
 **Panics about a secret.** A panic shows the values it is about, so one made from a secret would get out. Where an expression is made from a secret, a panic there shows `<secret>` for each of its values: the other values too, as the sum or the limit beside a number may give it away. The message keeps its kind and its place, in the interpreter, in native code and on a board (decided by a maintainer, 2026-12-16).
 

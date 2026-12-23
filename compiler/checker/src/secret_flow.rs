@@ -9,6 +9,7 @@
 //! the places a variable went that a secret may not are reported then.
 
 use crate::checker::Checker;
+use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -43,7 +44,15 @@ pub(crate) struct Flow {
     /// What the standard library is given for its keys, passwords and
     /// tokens (`written_keys.rs`).
     pub(crate) keys: Vec<crate::written_keys::Given>,
+    /// The bodies of the lambdas written in the call of a list's `map`,
+    /// `flat_map` or `parallel_map`, which may give a secret, and those
+    /// calls, whose list holds what the lambda gives.
+    pub(crate) item_lambdas: HashSet<(u32, u32)>,
+    pub(crate) item_calls: HashSet<(u32, u32)>,
 }
+
+/// The list methods whose result holds what their lambda gives (spec 8.7).
+const SECRET_ITEMS: [&str; 3] = ["map", "flat_map", "parallel_map"];
 
 /// A place a variable went that a secret may not, and the message if it
 /// holds one. `gives_back`: it is the result of the function itself.
@@ -157,6 +166,23 @@ impl Checker<'_> {
                 self.secret_flow
                     .dot_receivers
                     .insert(span, (**base).clone());
+            }
+        }
+    }
+
+    /// `keys.map(k => renew(k))`: a lambda written in the call of a
+    /// list's `map`, `flat_map` or `parallel_map` may give a secret, and
+    /// the list is one then (spec 8.7). One kept in a variable, or given
+    /// to a function of the program, may not.
+    pub(crate) fn note_secret_items(&mut self, call: Span, recv: &Ty, name: &str, args: &[Arg]) {
+        if !matches!(recv, Ty::List(_)) || !SECRET_ITEMS.contains(&name) {
+            return;
+        }
+        for a in args {
+            if let ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body) = &a.value.kind {
+                let flow = &mut self.secret_flow;
+                flow.item_lambdas.insert((body.span.start, body.span.end));
+                flow.item_calls.insert((call.start, call.end));
             }
         }
     }
