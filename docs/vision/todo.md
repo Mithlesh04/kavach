@@ -19,13 +19,6 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 - A warning on `debug(…)` whose argument changes things (uses a capability, changes an `inout`, sends): native code drops the argument, so `debug(save_order())` saves under `kavach run` only (spec 1.10; a maintainer chose a warning, 2026-12-23).
 - `tools/cli/tests/deep_values.rs` grows slower: 67–71 s on 1.0.3, 81 s on 1.0.4, 148 s alone on line-1.1 (2026-12-23); under a full gate's load two of its tests pass their time limit. Find what made deep values slower under `kavach run`, and fix the cost.
-- **Controls for running agents** (a maintainer, 2026-12-23, for 1.1.0; a decision record first): each from code and from the command line, written to the audit log, and kept across restarts (a paused agent stays paused):
-  - pause and resume: `bot.pause()`, `bot.resume()`, `kavach agents pause RefundBot`; no new events, running handlers wait before their next capability call;
-  - stop and cancel: `bot.stop()` cancels running events, which go on at the next start; `kavach agents cancel RefundBot-17` ends one event for good;
-  - list: `kavach agents list` and `agents.status()`: running or paused, unfinished events, approvals waiting, events set aside;
-  - retry or drop an event that was set aside: `kavach agents retry|drop RefundBot-17`;
-  - all of these in code too, also BEFORE the agent starts and reruns its unfinished events (a maintainer, 2026-12-23): through the agent's own type, not its name in a string (a maintainer, 2026-12-23): `RefundBot.unfinished()` lists them, then `RefundBot.cancel(e.id, by:, reason:)`, `RefundBot.drop(e.id)` or `RefundBot.retry(e.id)` decide each one; `RefundBot.status()` likewise, so `RefundBot.start()` reruns only what is left;
-  - hooks: a handler the agent runs when it resumes its work after a crash or restart, and when it is paused, resumed, stopped, or sets an event aside (the form is a maintainer's choice, in the record).
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
 - A message says "this machine has no GPU" when the GPU is only busy. Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
@@ -258,6 +251,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **A missing `uses Agents` names a hidden function** (2026-12-23, decision 0321): the error says `through agent_unfinished` instead of `RefundBot.unfinished()`. The usage corpus wasn't run over the controls.
 - **`Tasks` gaps** (2026-12-23, decision 0320): an agent's message that carries a `Tasks`, and `.timeout(d)` on such a value, are not refused yet; in native code a `Tasks` and a `Drop` value ending in the same block may end in another order than in the interpreter (open question in chapter 9, no test).
 - **A `Tasks` task and folder or address rights** (2026-12-23): `Fs(…)` and `Net(…)` are checked "while a function with them runs" (8.1); say in 9.2 and 8.1 what a task that outlives its function through a `Tasks` may reach, and test it.
 - **A test's fake of a capability from another module** (2026-12-23, decision 0317): the generated type copies that module's type names, which may not resolve in the test's module. Untested.
