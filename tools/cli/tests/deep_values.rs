@@ -196,19 +196,21 @@ fn every_walk_over_a_deep_record_panics() {
 }
 
 /// Dropped, a deep value gives all its memory back, again and again; the
-/// depths between are where a walk and what it made just fit the stack.
+/// depths up to `LEVELS`, past which no walk fits the stack, are where a
+/// walk and what it made just fit it.
 #[test]
 fn values_of_any_depth_are_let_go_of() {
     Program::new(
         "drop",
         r#"fn main() {
     for i in 1..=8 {
-        const j = wrap(i * i * 45_000)
+        const depth = i * i * (LEVELS / 64)
+        const j = wrap(depth)
         const text = (spawn json.stringify(j)).wait() catch _ => "deep"
         const same = (spawn json.of(j)).wait() catch _ => Json.Null
         const shown = (spawn shown_of(j)).wait() catch _ => "deep"
         assert text == shown or text == "deep" or shown == "deep"
-        assert text == "deep" or text.len() == i * i * 90_000 + 1
+        assert text == "deep" or text.len() == 2 * depth + 1
         assert i > 1 or not same.is_null()
     }
     for _ in 0..4 {
