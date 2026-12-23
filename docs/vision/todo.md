@@ -19,7 +19,8 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
   - `kavach build` of a small program using Roop (9,000 lines) took 183 s. Measure it again on 1.0.4.
   - A 190-line program takes over 100 s in `kavach build`, mostly in LLVM's `opt` and `llc`. Idea: cap how much is inlined into one function.
   - `v is T` on an `Unknown` in a generic function: "not built (2.23)".
-  - Anything else the Roop session still finds broken (asked 2026-12-23).
+  - `FileHovered` and `FileDropped` give no place, so Roop can't tell which element a file was dropped on. Add `x` and `y` in `MouseMoved`'s pixels to both (spec 14.22.3), on Windows and Linux. Moved from 2.0.0 to 1.1.0 by a maintainer, 2026-12-23.
+  - `kavach run` draws one 480×300 frame on the CPU in about 1.5 s (Roop's `surface.kav` and `light.kav` through `roop.open`); a build is fast. Roop's 5,000-row recipes test takes 12 m 57 s under `run` and 26 s built. A measure for the faster `kavach run` in 1.1.
 
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
