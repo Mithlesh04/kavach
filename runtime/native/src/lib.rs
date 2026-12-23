@@ -109,6 +109,8 @@ mod rt_streams;
 mod rt_strings;
 pub mod rt_task_errors;
 mod rt_task_joins;
+mod rt_task_obj;
+mod rt_task_owners;
 pub mod rt_tasks;
 mod rt_under_way;
 mod rt_views;

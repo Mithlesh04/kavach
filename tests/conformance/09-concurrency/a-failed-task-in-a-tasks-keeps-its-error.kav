@@ -1,0 +1,35 @@
+// Rule: a task in a `Tasks` that fails keeps its error in its `Task`, where `.wait()` reads it after the function that started it returned; it doesn't cancel the owner's other tasks, and an error nobody read is printed when the `Tasks` drops.
+// Spec: 9.2, 9.1
+// expect output: disk full
+// expect output: 42
+// expect stderr: error in a task nobody waited for: no room (spawned at a-failed-task-in-a-tasks-keeps-its-error.kav:23)
+
+type Jobs {
+    tasks: Tasks
+    failed: Task<Int>
+    other: Task<Int>
+}
+
+fn risky(why: String) -> Int ! Error {
+    fail Error(why)
+}
+
+fn answer() -> Int {
+    42
+}
+
+fn start(tasks: Tasks) -> Jobs {
+    const failed = tasks.spawn(risky("disk full"))
+    tasks.spawn(risky("no room"))
+    const other = tasks.spawn(answer())
+    Jobs(tasks: tasks, failed: failed, other: other)
+}
+
+fn main() {
+    const jobs = start(Tasks())
+    const n = jobs.failed.wait() catch e => {
+        print(e)
+        0
+    }
+    print(jobs.other.wait() catch n)
+}

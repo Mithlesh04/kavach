@@ -1,0 +1,40 @@
+// Rule: a value that is or holds a `Tasks` can't go into another task: it can't be used inside a spawned expression or a `parallel_map` lambda from outside it, given to a task, or given back by one, and a `Shared`, a channel or a module constant can't hold one.
+// Spec: 9.2
+// expect compile error
+
+const owner = Tasks()                                   // error: can't hold a `Tasks`
+
+type Panel {
+    title: String
+}
+type App {
+    tasks: Tasks
+    panel: Panel
+}
+
+fn work(w: Panel) {
+    print(w.title)
+}
+
+fn run(app: App) {
+    print(app.panel.title)
+}
+
+fn make() -> App {
+    App(tasks: Tasks(), panel: Panel(title: "x"))
+}
+
+fn main() {
+    const app = make()
+    app.tasks.spawn(work(app.panel))
+    app.tasks.spawn(run(app))                           // error: holds a `Tasks`
+    const _t = spawn {
+        work(app.panel)
+        app.tasks.spawn(work(app.panel))               // error: holds a `Tasks`
+    }
+    const _u = spawn make()                             // error: this task gives a value that holds a `Tasks`
+    const _v = spawn run(make())                        // error: can't be given to a task
+    const _s = Shared(app)                              // error: a `Shared` can't hold a `Tasks`
+    const (_send, _take) = Channel<App>(capacity: 1)    // error: a channel can't hold a `Tasks`
+    const _n = [1, 2].parallel_map(n => app.tasks.spawn(work(Panel(title: `{n}`))))   // error: holds a `Tasks`
+}

@@ -118,7 +118,12 @@ pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     // `.wait()` already got its result (9.1): its value is not given (9.6).
     let off = crate::rt_tasks::with_task(task, |t| {
         t.read.store(true, Ordering::Relaxed);
-        let returned = || (t.returned.as_ref()).is_some_and(|r| r.load(Ordering::Relaxed));
+        // A `Tasks` took it over (spec 9.2): its function returning
+        // cancelled nothing.
+        let returned = || {
+            !t.adopted.load(Ordering::Relaxed)
+                && (t.returned.as_ref()).is_some_and(|r| r.load(Ordering::Relaxed))
+        };
         let refused = *t.refused.get_or_init(returned);
         if t.called_off.load(Ordering::Relaxed) {
             return Some("the task was cancelled");
@@ -345,6 +350,7 @@ mod tests {
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: None,
             refused: std::sync::OnceLock::new(),
+            adopted: AtomicBool::new(false),
         })
     }
 

@@ -1,0 +1,33 @@
+// Rule: when a `Tasks` drops, at the end of its holder's block, its tasks still running are cancelled and then waited for, in the order they were spawned, before the code after the block goes on.
+// Spec: 9.2, 9.6
+// expect output: end of the block
+// expect output: drop a
+// expect output: drop b
+// expect output: after the block
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn nap(name: String) {
+    const _own = Noted(name: name)
+    time.sleep(1.hours)
+}
+
+fn main() {
+    const yes = true
+    if yes {
+        const tasks = Tasks()
+        tasks.spawn(nap("a"))
+        tasks.spawn(nap("b"))
+        time.sleep(10.ms)
+        print("end of the block")
+    }
+    print("after the block")
+}

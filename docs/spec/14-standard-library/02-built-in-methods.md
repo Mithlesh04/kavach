@@ -98,6 +98,7 @@ Lists, in addition to 2.2:
 |---|---|---|
 | A list's `pop()`, `remove(at)`, `remove_many(places)` | What was taken out | Yes: the list is shorter, as asked |
 | `Shared.update(f)` (6.2) | The new value | Yes |
+| `tasks.spawn(x)` (9.2) | The task's `Task<T>` | Yes: the task runs in its `Tasks`, as a `spawn` on a line of its own runs |
 | `Shared.update_with(f)` (6.2) | What `f` chose to give | No: `update` is the one with nothing to say |
 | `send.try_put(v)` (9.4) | Whether `v` was put | No: `false` means it wasn't |
 | `receive.take()`, `receive.try_take()` (9.4) | A value, or that there is none | No: a value sent would be lost, and the end of the channel missed |

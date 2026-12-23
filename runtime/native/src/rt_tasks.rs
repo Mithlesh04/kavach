@@ -41,41 +41,7 @@ pub(crate) use crate::rt_waits::{park, resumed, unpark};
 /// This thread's stack limit, also for `kv_stack_limit` at its turn.
 pub use kavach_runtime_core::walks::LIMIT;
 
-/// What a `Task` object holds: the task, and once it has ended, its
-/// value and its error (one of them 0).
-pub struct TaskObj {
-    pub(crate) id: TaskId,
-    /// What shows its error, if it fails: held here, so that freeing
-    /// objects links no printing into a program that makes no task.
-    pub(crate) show: fn(i64) -> String,
-    pub(crate) result: Cell<Option<(u64, i64)>>,
-    /// A `.wait()` read the result (atomic: waiters on several cores may
-    /// set it at once); the task was cancelled (so its error is none);
-    /// `cancel()` was called before it ended (so `.wait()` fails, spec
-    /// 9.6); the line it was spawned at: for an error nobody reads.
-    pub(crate) read: std::sync::atomic::AtomicBool,
-    pub(crate) quiet: Cell<bool>,
-    pub(crate) called_off: std::sync::atomic::AtomicBool,
-    pub(crate) line: i32,
-    /// The event it runs again after a restart: `event #17 of request`.
-    pub(crate) event: std::cell::RefCell<Option<String>>,
-    /// Its error's text in plain form, kept on its thread when it failed:
-    /// a stop's hooks show it without the error, which another thread may
-    /// free meanwhile (`rt_task_errors::show_ended`).
-    pub(crate) text: OnceLock<String>,
-    /// How many of the program's objects share this cell: one, and one
-    /// more for each copy sent to another thread. The runtime's own
-    /// (tagged [`RUNTIME`]) aren't counted. When the last goes, the value
-    /// the task gave goes with it (`rt_task_errors::let_go`).
-    pub(crate) handles: std::sync::atomic::AtomicUsize,
-    /// Set when the function that spawned it returns (spec 9.2): a
-    /// `Task` handed out of it was cancelled then, so `.wait()` fails
-    /// (9.6), unless a `.wait()` had already got its result.
-    pub(crate) returned: Option<Arc<std::sync::atomic::AtomicBool>>,
-    /// Whether the first `.wait()` after it ended failed for that reason:
-    /// every later one, on any thread, does as the first did.
-    pub(crate) refused: OnceLock<bool>,
-}
+pub use crate::rt_task_obj::TaskObj;
 
 /// The tag of the runtime's own objects around a task's cell: the one
 /// the join of the function that spawned it and the task itself hold.
@@ -326,6 +292,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: returned.clone(),
             refused: OnceLock::new(),
+            adopted: std::sync::atomic::AtomicBool::new(false),
         });
         let task = alloc(ty, Data::Task(Arc::clone(&cell)));
         let ours = crate::heap::new_obj(ty, RUNTIME, Vec::new(), Data::Task(cell));
@@ -494,6 +461,8 @@ pub(crate) fn data_of(task: i64) -> Option<(u64, i64)> {
 crate::rt_data::entry!(kv_rt_tasks, |op, a, b, c, code, line| {
     if crate::rt_channels::is_chan_op(op) {
         crate::rt_channels::chan_op(op, a, b, c, code, line)
+    } else if matches!(op, RtOp::TasksNew | RtOp::TasksAdopt) {
+        crate::rt_task_owners::owner_op(op, a, b, code)
     } else {
         task_op(op, a, b, code, line)
     }

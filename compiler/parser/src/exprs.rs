@@ -314,6 +314,8 @@ impl Parser<'_> {
                             base: Box::new(expr),
                             index,
                         }
+                    } else if !optional && self.at_owned_spawn() {
+                        self.owned_spawn(expr, start)
                     } else {
                         let name = self.method_ident("a field or method name after `.`");
                         // `x?.m(a)` (spec 2.7): `if let v = x { v.m(a) } else { none }`.

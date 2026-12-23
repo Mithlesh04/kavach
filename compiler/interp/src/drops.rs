@@ -202,6 +202,11 @@ impl<'a> Interp<'a> {
             let def = match &next {
                 Value::Record { def, .. } => def,
                 Value::Variant { union, .. } => union,
+                // A `Tasks` let go of: its tasks end (spec 9.2).
+                Value::Tasks(owner) => {
+                    self.end_owned(owner, span)?;
+                    continue;
+                }
                 _ => continue,
             };
             let drop = self.methods.get(def).and_then(|m| m.get("drop")).copied();

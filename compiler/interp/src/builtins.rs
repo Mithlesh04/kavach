@@ -40,6 +40,9 @@ impl<'a> Interp<'a> {
         if name == "site_id" {
             return Ok(self.site_id());
         }
+        if name == "Tasks" {
+            return Ok(self.new_owner());
+        }
         if name == "random_bits" || name == "random_ints" {
             self.refuse_random(span)?;
         }

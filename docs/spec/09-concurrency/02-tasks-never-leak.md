@@ -30,3 +30,69 @@ fn main() {
     print("done")                       // "sent to Anna" is never printed
 }
 ```
+
+## A value that owns tasks
+
+**`Tasks`** ([decision 0320](../../decisions/0320-a-value-that-owns-tasks.md)) is the long-lived owner for work that must go on after a function returns, such as a window's worker. `Tasks()` makes one with no tasks. `tasks.spawn(x)` takes what `spawn` takes, worked out as 9.1 says, starts it as a task and gives its `Task<T>`. The task belongs to `tasks`, not to the function that called `.spawn`, so it is not cancelled when that function returns. A record's field is the usual place for a `Tasks`:
+
+```kavach
+use std.time
+
+type App {
+    tasks: Tasks
+    title: String
+}
+
+fn tick(title: String) {
+    for i in 1..=2 {
+        time.sleep(10.ms)
+        print(`{title} {i}`)
+    }
+}
+
+fn open(title: String) -> App {
+    const app = App(tasks: Tasks(), title: title)
+    app.tasks.spawn(tick(title))     // lives as long as `app`
+    app
+}
+
+fn main() {
+    const _app = open("clock")
+    time.sleep(50.ms)
+    print("closing")
+}                                    // `_app` drops: its tasks are cancelled, then waited for
+// clock 1
+// clock 2
+// closing
+```
+
+- **When a `Tasks` drops, its tasks still running are cancelled (9.6) and then waited for**, in the order they were spawned, as a function's are when it returns. A `Tasks` drops when its last holder's block ends (6.1), not at its last use. Copies are one owner, as copies of a `Shared` are one value (6.2).
+- **A task that fails** keeps its error in its `Task`, where `.wait()` reads it. It doesn't cancel the owner's other tasks: the sibling cancellation above comes from a function passing an error on, and these tasks are not the function's. An error nobody read is printed when the `Tasks` drops (9.1).
+- A task that has ended is let go of while the `Tasks` lives, so an owner that starts a task for each request doesn't grow without end. A handle the program kept still gives the result.
+- The `Task` that `.spawn` gives may be left unused (14.2), and the two warnings above don't apply to it.
+- **A `Tasks` stays in the task that made it.** A value that is or holds one can't go into another task, so a task can never keep its own owner alive. These are compile errors: using such a value inside a spawned expression, or inside a lambda given to `parallel_map` or `time.after`, when it comes from outside it, or giving one to them; a task that gives one (`Task<T>`); and a channel, a `Shared` or a module constant (1.13) that holds one. Give the task what it works on instead:
+
+```kavach
+type Panel {
+    title: String
+}
+type App {
+    tasks: Tasks
+    panel: Panel
+}
+
+fn work(p: Panel) {
+    print(p.title)
+}
+
+fn show(app: App) {
+    print(app.panel.title)
+}
+
+fn start(app: App) {
+    app.tasks.spawn(work(app.panel))    // fine: `app.panel` holds no `Tasks`
+    app.tasks.spawn(show(app))          // error: `app` holds a `Tasks`, which can't go into a task
+}
+```
+
+`.spawn` is only a method of `Tasks`; `spawn` stays a keyword. `spawn thread`, `cores`, `process` and `within` aren't offered on it; a task it starts can use them.

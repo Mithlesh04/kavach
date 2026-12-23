@@ -1,0 +1,41 @@
+// Rule: a task started with `tasks.spawn(x)` is not cancelled when the function that started it returns: it runs as long as its `Tasks` lives, and `.wait()` on it gives its value.
+// Spec: 9.2
+// expect output: opened
+// expect output: 5
+// expect output: tick 1
+// expect output: tick 2
+// expect output: tick done
+
+use std.time
+
+type App {
+    tasks: Tasks
+    title: String
+    sum: Task<Int>
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn tick(title: String) {
+    for i in 1..=2 {
+        time.sleep(10.ms)
+        print(`{title} {i}`)
+    }
+}
+
+fn open(title: String) -> App {
+    const tasks = Tasks()
+    const sum = tasks.spawn(add(2, 3))
+    tasks.spawn(tick(title))
+    App(tasks: tasks, title: title, sum: sum)
+}
+
+fn main() {
+    const app = open("tick")
+    print("opened")
+    print(app.sum.wait() catch 0)
+    time.sleep(50.ms)
+    print(`{app.title} done`)
+}

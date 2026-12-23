@@ -137,6 +137,7 @@ mod operators;
 mod order;
 mod other_names;
 mod own_numbers;
+mod owned_tasks;
 mod patterns;
 mod places_advice;
 mod pointers;
@@ -308,6 +309,7 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
     checker.check_lost_tasks(file);
     checker.check_always_panics(file);
     checker.check_streams_once(file);
+    checker.check_owned_tasks(file);
     checker.check_deprecated(file);
     checker.check_callable_names();
     checker.check_unwraps(file);

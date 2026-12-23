@@ -108,7 +108,7 @@ impl Lowerer<'_> {
                     Some(DefKind::Builtin)
                         if matches!(
                             first.name.as_str(),
-                            "Listener" | "Connection" | "UdpSocket"
+                            "Listener" | "Connection" | "UdpSocket" | "Tasks"
                         ) =>
                     {
                         self.shapes.intern(Shape::Socket)

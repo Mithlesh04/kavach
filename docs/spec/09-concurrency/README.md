@@ -22,3 +22,4 @@ Each section is a file of its own: new sections go at the end, with the next num
 - `select` over waits other than a channel's, such as a task's `.wait()` or a socket's read (9.10 takes only channels).
 - `spawn process` of a generic function: refused for now, since the arguments and the result go between the processes as JSON. (`Bytes` go as base64 text, 2.12.)
 - Closing a channel when its last `Sender` is gone, instead of with `close()`: when that happens differs between the interpreter and native code, which frees a variable after its last use.
+- A `Tasks` and a value with `Drop` that end in the same block (9.2): native code ends the `Tasks` as its last holder lets go, and runs `drop` at the next statement's start, so when the `Drop` value ends first, native code may wait for the tasks before that `drop` runs, where the interpreter runs it first.

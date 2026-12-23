@@ -197,6 +197,7 @@ impl Checker<'_> {
         match self.inf.shallow(t) {
             Ty::Builtin("Shared", _) => Some("a `Shared`".into()),
             Ty::Builtin("Task", _) => Some("a task".into()),
+            Ty::Builtin("Tasks", _) => Some("a `Tasks`".into()),
             Ty::Builtin("Sender" | "Receiver", _) => Some("a channel".into()),
             Ty::Builtin("Stream", _) => Some(STREAM.into()),
             Ty::Adt(def, _) if self.implements_drop(def) => Some(format!(

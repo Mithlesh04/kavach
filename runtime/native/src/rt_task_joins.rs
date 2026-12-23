@@ -60,12 +60,19 @@ pub(crate) fn let_go_of_finished() {
 /// Waits for the tasks spawned since `mark`; a function's end cancels them
 /// first (9.2), an arena's end (`cancel` false) lets them finish (6.3),
 /// until this task is itself cancelled (9.6).
-pub(crate) fn join(mark: usize, mut cancel: bool, line: i32) {
+pub(crate) fn join(mark: usize, cancel: bool, line: i32) {
     let tasks = SPAWNED.with(|s| {
         let mut s = s.borrow_mut();
         let from = mark.min(s.len());
         s.split_off(from)
     });
+    join_all(tasks, cancel, line);
+}
+
+/// Waits for `tasks`, the runtime's own objects around them (owned), in
+/// order: cancelled first when `cancel`, or as soon as this task is. A
+/// function's join, and a `Tasks` dropping (`rt_task_owners.rs`).
+pub(crate) fn join_all(tasks: Vec<i64>, mut cancel: bool, line: i32) {
     let s = sched();
     // A task cancelled with `cancel()` stops its tasks at once too.
     let cancel_all = || {
