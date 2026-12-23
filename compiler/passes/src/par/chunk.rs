@@ -119,6 +119,7 @@ pub(super) fn make_chunk(loop_stmt: &Stmt, plan: &Plan, locals: &[Type], name: &
         params: (0..2 + plan.caps.len() as Local).collect(),
         ret: Type::I64,
         locals: chunk_locals,
+        names: Vec::new(),
         body: Block {
             stmts: vec![run],
             value: Some(Box::new(at(ExprKind::Int(0), Type::I64))),

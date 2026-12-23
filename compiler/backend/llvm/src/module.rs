@@ -63,6 +63,8 @@ pub(crate) struct Module {
     pub(crate) board: Option<String>,
     /// A board program's task stacks: how many, and the bytes of each.
     pub(crate) tasks: (u32, u32),
+    /// A build for a debugger (`Program::debug`).
+    pub(crate) debug: bool,
 }
 
 impl Module {
@@ -98,6 +100,8 @@ impl Module {
             (_, "kv_map_int_view") => " memory(none) nounwind willreturn",
             // A number fixed for the whole run: asked once per function.
             (_, "kv_map_table_at") => " memory(none) nounwind willreturn speculatable",
+            // The copy of text a debugger reads (`variables.rs`).
+            (_, "kv_debug_text") => " nounwind",
             _ => "",
         };
         self.decls

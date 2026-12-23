@@ -39,6 +39,7 @@ pub(super) fn function(params: Vec<Local>, locals: usize, stmts: Vec<Stmt>) -> F
         params,
         ret: Type::Unit,
         locals: vec![Type::I64; locals],
+        names: Vec::new(),
         body: Block { stmts, value: None },
         line: 1,
         fails: false,

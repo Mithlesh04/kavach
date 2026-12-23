@@ -114,6 +114,21 @@ pub fn is_release() -> bool {
     RELEASE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `kavach build --debug`, which an editor asks for to debug a program
+/// (spec 10.5, decision 0322): not optimized, so a debugger shows every
+/// value.
+static DEBUG_BUILD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Makes this run of the compiler a build for debugging (`--debug`).
+pub fn set_debug_build() {
+    DEBUG_BUILD.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether this run of the compiler builds for debugging.
+pub fn is_debug_build() -> bool {
+    DEBUG_BUILD.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// `kavach run --native` asked for the native code: a debug kind, whose
 /// code records the error trace (spec 5.8, decision 0258).
 static ERROR_TRACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

@@ -288,6 +288,7 @@ mod tests {
             params: vec![],
             ret: Type::Unit,
             locals: vec![],
+            names: Vec::new(),
             body: b,
             line: 19,
             fails: false,

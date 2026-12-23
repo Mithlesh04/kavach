@@ -35,6 +35,8 @@ usage:
   kavach build [--compress[=max]] <file.kav> [-o <out>]   write an executable (named after the file), packed smaller if asked
   kavach build --release <file.kav> [-o <out>]   a release build: only `pub` functions' contracts
                             (spec 7.4), warnings stop it (spec 12.7); [build.release] sets both
+  kavach build --debug <file.kav> [-o <out>]   for a debugger: not optimized, so it shows every
+                            value; editors pass it (spec 10.5)
   kavach build --bundle <file.kav> [-o <dir>]   write it as an app for this system:
                             a .desktop file on Linux, an .app folder on macOS (spec 10.17)
   kavach build --lib <lib.kav> [-o <dir>]   write a shared library and a C header

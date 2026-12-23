@@ -138,6 +138,7 @@ mod tests {
                 params: Vec::new(),
                 ret: Type::Unit,
                 locals: Vec::new(),
+                names: Vec::new(),
                 body: kavach_kir::ir::Block {
                     stmts: vec![kavach_kir::ir::Stmt::Expr(e)],
                     value: None,

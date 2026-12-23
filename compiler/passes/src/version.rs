@@ -271,6 +271,7 @@ fn copy(f: &Function) -> Function {
         params: f.params.clone(),
         ret: f.ret,
         locals: f.locals.clone(),
+        names: f.names.clone(),
         body: f.body.clone(),
         line: f.line,
         fails: f.fails,

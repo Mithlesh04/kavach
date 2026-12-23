@@ -105,6 +105,7 @@ mod tests {
             params: vec![],
             ret: Type::Unit,
             locals: vec![rec],
+            names: Vec::new(),
             body: Block {
                 stmts: vec![
                     Stmt::Let(

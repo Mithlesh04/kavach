@@ -112,6 +112,7 @@ mod tests {
             params: vec![0],
             ret: Type::Ref(0),
             locals: vec![param],
+            names: Vec::new(),
             body: Block {
                 stmts: Vec::new(),
                 value: Some(Box::new(body)),

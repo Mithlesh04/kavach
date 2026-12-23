@@ -4,7 +4,7 @@ What changed in each published version of the Kavach extension.
 
 ## Not yet published
 
-- Debugging: `F5` in a `.kav` file builds the program and starts the C/C++ extension's or CodeLLDB's debugger on it, with breakpoints on Kavach lines, stepping and the call stack.
+- Debugging: `F5` in a `.kav` file builds the program for a debugger and starts the C/C++ extension's or CodeLLDB's debugger on it, with breakpoints on Kavach lines, stepping, the call stack and the values of variables.
 
 ## 1.0.0
 

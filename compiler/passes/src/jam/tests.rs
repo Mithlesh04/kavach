@@ -63,6 +63,7 @@ fn matrix(inner: Stmt) -> Function {
             rows,
             Type::I64,
         ],
+        names: Vec::new(),
         body: Block {
             stmts: vec![Stmt::ForRange {
                 var: 0,

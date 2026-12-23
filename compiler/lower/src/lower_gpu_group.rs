@@ -328,6 +328,7 @@ impl<'a> Lowerer<'a> {
             params: vec![i, local, size],
             ret: Type::I64,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body,
             line,
             fails: false,

@@ -369,6 +369,7 @@ pub(super) fn starter(thunk: u32, types: &[Type], line: u32) -> crate::Function 
         params: Vec::new(),
         ret: Type::Unit,
         locals: types.to_vec(),
+        names: Vec::new(),
         body: Block { stmts, value: None },
         line,
         fails: false,

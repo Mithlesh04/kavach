@@ -45,6 +45,7 @@ fn fib() -> Function {
         params: vec![0],
         ret: Type::I64,
         locals: vec![Type::I64],
+        names: Vec::new(),
         body: Block {
             stmts: vec![Stmt::Expr(early)],
             value: Some(Box::new(e(
@@ -155,6 +156,7 @@ fn twice_of(arg: Expr) -> Vec<Function> {
         params: vec![0],
         ret: ty,
         locals: vec![ty],
+        names: Vec::new(),
         body: Block {
             stmts: Vec::new(),
             value: Some(Box::new(e(
@@ -172,6 +174,7 @@ fn twice_of(arg: Expr) -> Vec<Function> {
         params: Vec::new(),
         ret: ty,
         locals: Vec::new(),
+        names: Vec::new(),
         body: Block {
             stmts: Vec::new(),
             value: Some(Box::new(e(ExprKind::Call(0, vec![arg]), ty))),
@@ -236,6 +239,7 @@ fn down_and_main() -> Vec<Function> {
         params,
         ret: Type::I64,
         locals,
+        names: Vec::new(),
         body: Block {
             stmts: vec![],
             value: Some(Box::new(value)),
@@ -291,6 +295,7 @@ fn unary(name: &str, value: Expr) -> Function {
         params: vec![0],
         ret: Type::I64,
         locals: vec![Type::I64],
+        names: Vec::new(),
         body: Block {
             stmts: Vec::new(),
             value: Some(Box::new(value)),

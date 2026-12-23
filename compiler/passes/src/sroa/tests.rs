@@ -87,6 +87,7 @@ fn unshared_records_become_locals() {
         params: Vec::new(),
         ret: Type::Unit,
         locals: vec![rec, rec, Type::I64],
+        names: Vec::new(),
         body,
         line: 1,
         fails: false,
@@ -146,6 +147,7 @@ fn a_shared_record_stays_whole() {
         params: Vec::new(),
         ret: Type::Unit,
         locals: vec![rec],
+        names: Vec::new(),
         body,
         line: 1,
         fails: false,
@@ -195,6 +197,7 @@ fn a_fixed_list_read_at_constant_indexes_becomes_locals() {
         params: vec![],
         ret: Type::Unit,
         locals: vec![Type::I64, lst],
+        names: Vec::new(),
         body: Block {
             stmts: vec![
                 Stmt::Let(
@@ -272,6 +275,7 @@ fn function(locals: Vec<Type>, stmts: Vec<Stmt>) -> Function {
         params: Vec::new(),
         ret: Type::Unit,
         locals,
+        names: Vec::new(),
         body: Block { stmts, value: None },
         line: 1,
         fails: false,

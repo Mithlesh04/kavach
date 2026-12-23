@@ -47,7 +47,7 @@ const shop = path.join('w', 'src', 'shop.kav');
 assert.strictEqual(debug.builtPath(shop, 'w', 'linux'), path.join('w', '.kavach', 'debug', 'shop'));
 assert.strictEqual(debug.builtPath(shop, undefined, 'win32'), path.join('w', 'src', '.kavach', 'debug', 'shop.exe'));
 
-// F5: saves the Kavach files, builds with `kavach build <file> -o <exe>`,
+// F5: saves the Kavach files, builds with `kavach build --debug <file> -o <exe>`,
 // then starts the native debugger, and ends the `kavach` session itself.
 async function f5(builds) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-debug-'));
@@ -96,7 +96,7 @@ async function f5(builds) {
 (async () => {
   const { calls, file, folder } = await f5(true);
   const exe = debug.builtPath(file, folder, process.platform);
-  assert.deepStrictEqual(calls.spawned, [['/opt/kavach', 'build', file, '-o', exe]]);
+  assert.deepStrictEqual(calls.spawned, [['/opt/kavach', 'build', '--debug', file, '-o', exe]]);
   assert.strictEqual(calls.saved, 1);
   assert.strictEqual(calls.started.length, 1);
   assert.strictEqual(calls.started[0].program, exe);

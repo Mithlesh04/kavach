@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // Debugging a Kavach program (spec 10.5): the `kavach` debug type builds
-// the program with `kavach build`, whose symbol file holds its lines, then
+// the program with `kavach build --debug`, not optimized, whose symbol
+// file holds its lines and variables, then
 // starts a native debugger on it, one VS Code already has: the C/C++
 // extension (`cppvsdbg` on Windows, `cppdbg` with gdb elsewhere) or
 // CodeLLDB (`lldb`). Kavach brings no debugger of its own.
@@ -59,9 +60,9 @@ function nativeConfig(platform, installed, name, exe, args, cwd) {
   return null;
 }
 
-/** Runs `kavach build`, its output in `panel`; resolves to whether it built. */
+/** Runs `kavach build --debug`, its output in `panel`; resolves to whether it built. */
 function build(spawn, command, file, exe, panel) {
-  const args = ['build', file, '-o', exe];
+  const args = ['build', '--debug', file, '-o', exe];
   panel.clear();
   panel.appendLine(`$ kavach ${args.join(' ')}`);
   return new Promise((resolve) => {

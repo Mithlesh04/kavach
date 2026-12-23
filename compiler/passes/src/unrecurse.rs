@@ -338,6 +338,7 @@ mod tests {
             params: vec![0],
             ret: Type::I64,
             locals: vec![Type::I64],
+            names: Vec::new(),
             body: Block {
                 stmts: vec![],
                 value: Some(Box::new(e(

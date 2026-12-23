@@ -129,6 +129,7 @@ mod tests {
             params: Vec::new(),
             ret,
             locals: Vec::new(),
+            names: Vec::new(),
             body,
             line: 1,
             fails: false,

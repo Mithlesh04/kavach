@@ -35,6 +35,7 @@ fn program(main: Vec<Stmt>) -> Program {
             params: vec![],
             ret: Type::Unit,
             locals: vec![Type::Ref(0)],
+            names: Vec::new(),
             body: Block {
                 stmts: main,
                 value: None,
@@ -50,6 +51,7 @@ fn program(main: Vec<Stmt>) -> Program {
         quiet_from: 1,
         notes: vec![],
         tracy: false,
+        debug: false,
         approvals: false,
         cores: false,
         blobs: vec![],

@@ -140,6 +140,7 @@ mod tests {
             params: vec![0, 1],
             ret: Type::I64,
             locals: vec![env, Type::I64, func, func],
+            names: Vec::new(),
             body: Block {
                 stmts: vec![
                     Stmt::Let(2, read(1)),

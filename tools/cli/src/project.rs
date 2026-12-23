@@ -67,6 +67,7 @@ fn own_flags(command: &str) -> &'static [&'static str] {
             "--tracy",
             "--watch-nan",
             "--release",
+            "--debug",
         ],
         "check" => &["--format", "json"],
         "audit" => &["--fail-on-unsafe", "--format", "json"],

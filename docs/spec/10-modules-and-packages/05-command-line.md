@@ -232,6 +232,7 @@ A built program also carries which runtime operations its compiler knew, and whi
 | `kavach run --native` | debug, machine code in memory | every one | printed | printed | the program's line table, for panics and the error trace; none for debuggers yet |
 | `kavach build` | optimized | every one | no | printed | the symbol file (below) |
 | `kavach build --release` | release, optimized | `[build.release] contracts`: `pub` functions' and invariants by default | no | stop the build | the symbol file (below) |
+| `kavach build --debug` | for a debugger, not optimized | every one | no | printed | the symbol file, with every variable's value (below) |
 
 `--release` comes before the file, as `--compress` does, and goes with the other `build` options: `kavach build --release --bundle`. `kavach version` lists it among the program's options.
 
@@ -259,8 +260,19 @@ $ perf record ./game && perf report    # Kavach's functions, by name and line
 ```
 
 - A function is named as a crash report names it (14.30): `fib`, a method without its type, in the symbol table (which perf reads) as in the line tables. Where two functions have one name, or a function has a name the system's code has (`main`), the symbol adds the function's number after a dot (`main.0`). Each instruction keeps its line through LLVM's optimizations; code a call was inlined into shows both the call's line and the inlined function's.
-- Line tables only: a debugger shows where the program is, steps through its lines and stops at a line, but doesn't show values yet.
-- In VS Code, `F5` in a `.kav` file builds the program with `kavach build` and starts the system's debugger on it, through the C/C++ extension or CodeLLDB; breakpoints go on Kavach lines ([the extension's guide](../../../editors/vscode/README.md#debug)). Kavach adds no debugger and no build option for it.
+- Variables: the symbol file names each parameter and variable of a function and says where its value is. An optimized program keeps few of them, so a debugger often says "optimized out"; and it describes numbers, `Bool` and `Char` only.
+- `kavach build --debug` makes a program for a debugger ([decision 0322](../../decisions/0322-a-build-for-a-debugger.md)): LLVM doesn't optimize it and the optional passes (10.11) don't run, so each line and each value is there. Text shows as C text, its first 127 bytes, from a copy the program keeps beside each text variable. It runs slower, and is meant for editors, not for shipping; `kavach.toml` has no setting for it. Lists, maps and records don't show yet.
+- In VS Code, `F5` in a `.kav` file builds the program with `kavach build --debug` and starts the system's debugger on it, through the C/C++ extension or CodeLLDB; breakpoints go on Kavach lines ([the extension's guide](../../../editors/vscode/README.md#debug)). Kavach adds no debugger of its own.
+
+```
+$ kavach build --debug shop.kav -o .kavach/debug/shop
+$ gdb -batch -ex 'break shop.kav:9' -ex run -ex 'info locals' .kavach/debug/shop
+count = 12
+p = 5
+paid = true
+total = 2.5
+label = 0x7ffd5c2e1a40 "Anna: 12"
+```
 - A program built with Cranelift (one LLVM can't build yet, or `KAVACH_BACKEND=cranelift`, 10.11) gets a symbol file with symbol names but no lines yet.
 - On Windows the program names its PDB by its full path, so a tool finds it wherever the program runs; on Linux a tool looks beside the program, so a program packed with `--compress`, which runs from the cache folder, needs the tool pointed at `game.debug` (gdb's `symbol-file`). A bundle (10.17) has the symbol file beside the program inside it.
 - macOS: not written yet (it needs `dsymutil`'s `.dSYM` folder).

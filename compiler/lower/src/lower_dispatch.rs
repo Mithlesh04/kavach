@@ -162,6 +162,7 @@ impl<'a> Lowerer<'a> {
             params,
             ret,
             locals: self.locals.clone(),
+            names: self.local_names.clone(),
             body,
             line,
             fails: true,
