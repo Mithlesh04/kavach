@@ -15,7 +15,7 @@ Kavach 1.0.4 is out (2026-12-22). What a version may hold is in [version-1.md](v
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
 - **Roop's faults (first, a maintainer, 2026-12-23):**
-  - `kavach run` draws one 480×300 frame on the CPU in about 1.5 s (Roop's `surface.kav` and `light.kav` through `roop.open`); a build is fast. Roop's 5,000-row recipes test takes 12 m 57 s under `run` and 26 s built. A measure for the faster `kavach run` in 1.1.
+  - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (cheap copies, `Value` 80 → 48 bytes, about 10–20% on record-heavy code); then function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
