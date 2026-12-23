@@ -52,3 +52,95 @@ pub fn answer(id: String, approved: Bool, by: String, reason: String? = none) ! 
     const word = if approved { "yes" } else { "no" }
     try agents.answer_request([id, word, by, reason ?? ""])
 }
+
+/// An event of a durable agent (spec 8.11): its id, `RefundBot-17`, its
+/// handler, where it stands, and how many times it started without
+/// finishing.
+pub type AgentEvent {
+    pub id: String
+    pub handler: String
+    pub state: EventState
+    pub starts: Int
+}
+
+/// Where an event stands.
+pub type EventState = Unfinished | WaitingForPerson(requests: [String]) | SetAside(why: String)
+
+/// An agent as its controls see it (spec 8.11).
+pub type AgentStatus {
+    pub paused: Bool
+    /// Who paused it, empty when it isn't paused.
+    pub paused_by: String
+    pub unfinished: [AgentEvent]
+    /// The requests that wait for a person.
+    pub waiting: [String]
+    pub set_aside: [AgentEvent]
+}
+
+/// Why a control wasn't given.
+pub type AgentError = NotFound(id: String) | Failed(message: String)
+
+/// The events the runtime gives as five texts each: id, handler, state,
+/// its detail and its starts.
+pub fn events_from(f: [String]) -> [AgentEvent] {
+    let found: [AgentEvent] = []
+    let i = 0
+    while i + 5 <= f.len() {
+        const state = match f[i + 2] {
+            "waiting" => EventState.WaitingForPerson(requests: f[i + 3].split(`\n`)),
+            "set aside" => EventState.SetAside(why: f[i + 3]),
+            _ => EventState.Unfinished,
+        }
+        found.push(AgentEvent(id: f[i], handler: f[i + 1], state: state, starts: Int(f[i + 4]) catch _ => 1))
+        i += 5
+    }
+    found
+}
+
+/// `RefundBot.unfinished()` (spec 8.11).
+pub fn agent_unfinished(name: String) -> [AgentEvent] ! AgentError uses Agents {
+    events_from(try agents.control([name, "unfinished"]))
+}
+
+/// `RefundBot.status()` (spec 8.11).
+pub fn agent_status(name: String) -> AgentStatus ! AgentError uses Agents {
+    const paused = try agents.control([name, "paused"])
+    let unfinished: [AgentEvent] = []
+    let waiting: [String] = []
+    let set_aside: [AgentEvent] = []
+    for e in events_from(try agents.control([name, "unfinished"])) {
+        match e.state {
+            EventState.SetAside(_) => set_aside.push(e),
+            EventState.WaitingForPerson(requests) => {
+                for r in requests {
+                    waiting.push(r)
+                }
+                unfinished.push(e)
+            }
+            EventState.Unfinished => unfinished.push(e),
+        }
+    }
+    const by = if paused.len() > 0 { paused[0] } else { "" }
+    AgentStatus(paused: paused.len() > 0, paused_by: by, unfinished: unfinished, waiting: waiting, set_aside: set_aside)
+}
+
+/// `RefundBot.cancel(id, by:, reason:)` (spec 8.11).
+pub fn agent_cancel(name: String, id: String, by: String, reason: String = "") ! AgentError uses Agents {
+    const _ = try agents.control([name, "cancel", id, by, reason])
+}
+
+/// `RefundBot.retry(id, by:)` (spec 8.11).
+pub fn agent_retry(name: String, id: String, by: String) ! AgentError uses Agents {
+    const _ = try agents.control([name, "retry", id, by])
+}
+
+/// `RefundBot.drop(id, by:)` (spec 8.11).
+pub fn agent_drop(name: String, id: String, by: String) ! AgentError uses Agents {
+    const _ = try agents.control([name, "drop", id, by])
+}
+
+/// The events the agent's last start found going on (`kind` is
+/// `restarted`) or set aside (`set_aside`), for its lifecycle events.
+pub fn lifecycle_events(name: String, kind: String) -> [AgentEvent] uses Agents {
+    events_from(agents.control([name, kind]) catch _ => [])
+}

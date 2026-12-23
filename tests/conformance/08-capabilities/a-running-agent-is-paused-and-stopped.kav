@@ -1,0 +1,39 @@
+// Rule: A running agent's `pause()`, `resume()` and `stop()` run its lifecycle events, `on agent.paused(by, reason)` and the others, with `by` the text `the program`; after `stop()`, a send on the handle fails.
+// Spec: 8.11
+// expect output: 3
+// expect output: paused by the program
+// expect output: resumed by the program
+// expect output: stopped by the program
+// expect output: Counter was stopped
+// expect output: 0
+
+agent Counter {
+    can Console
+
+    on add(a: Int, b: Int) -> Int { a + b }
+
+    on agent.paused(by: String, reason: String) {
+        print(`paused by {by}`)
+    }
+
+    on agent.resumed(by: String) {
+        print(`resumed by {by}`)
+    }
+
+    on agent.stopped(by: String) {
+        print(`stopped by {by}`)
+    }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    print(try bot.add(1, 2))
+    bot.pause()
+    bot.resume()
+    bot.stop()
+    const after = bot.add(1, 2) catch e => {
+        print(`{e}`)
+        0
+    }
+    print(after)
+}

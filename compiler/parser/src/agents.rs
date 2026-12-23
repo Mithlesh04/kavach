@@ -8,7 +8,7 @@
 
 use crate::parser::Parser;
 use kavach_ast::*;
-use kavach_lexer::TokenKind;
+use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
     pub(crate) fn agent(&mut self) -> AgentDecl {
@@ -41,7 +41,23 @@ impl Parser<'_> {
                 }
                 "on" => {
                     p.bump();
-                    let name = p.ident("an event name");
+                    // `on agent.restarted(…)`: one of Kavach's own lifecycle
+                    // events (spec 8.11), named with its prefix.
+                    let name = if p.at_kw(Keyword::Agent) && *p.nth(1) == TokenKind::Dot {
+                        let start = p.span().start;
+                        p.bump();
+                        p.bump();
+                        let rest = p.ident("a lifecycle event's name");
+                        Ident {
+                            name: format!("agent.{}", rest.name),
+                            span: Span {
+                                start,
+                                end: rest.span.end,
+                            },
+                        }
+                    } else {
+                        p.ident("an event name")
+                    };
                     members.push(AgentMember::On(p.fn_rest(name, true)));
                 }
                 "model" => {

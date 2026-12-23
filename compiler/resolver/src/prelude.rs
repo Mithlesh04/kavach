@@ -125,6 +125,7 @@ pub const CAPABILITIES: &[&str] = &[
     "Clipboard",
     "Serial",
     "Approvals",
+    "Agents",
     "Window",
     "Input",
     "Process",

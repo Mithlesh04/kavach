@@ -56,7 +56,7 @@ Every program uses the first two groups in its signatures, so `String` and `uses
 
 **The basic types,** which no file may declare again: `Int`, `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `UInt`, `Float`, `Float32`, `Decimal`, `BigInt`, `Bool`, `Char`, `String`, `Bytes`, `Unknown`, `Self`.
 
-**The capabilities,** which no file may declare again: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`, `Clipboard`, `Serial`, `Approvals`, `Window`, `Input`, `Process`, `System`, `Audio`, `Microphone`, `Keychain`, `Gpu`.
+**The capabilities,** which no file may declare again: `Console`, `Fs`, `Net`, `Env`, `Clock`, `Random`, `Ai`, `Foreign`, `Clipboard`, `Serial`, `Approvals`, `Agents`, `Window`, `Input`, `Process`, `System`, `Audio`, `Microphone`, `Keychain`, `Gpu`.
 
 **The types a file may have its own of:** `List`, `Dict`, `Set`, `Shared`, `Weak`, `Frozen`, `Ring`, `Range`, `Stream`, `StrView`, `TextBuilder`, `Task`, `Channel`, `Sender`, `Receiver`, `Listener`, `Connection`, `UdpSocket`, `Ptr`, `Error`, `ParseError`, `InvariantError`, `SizeError`, `MemoryError`, `CliError`, `LibraryError`, `Regex`, `Display`, `Drop`, `Columns`, `Pipeline`, `Add`, `Sub`, `Mul`, `Div`, `Rem`, `MatMul`, `Neg`, `Pow`, `Comparable`, `Compare`, `BitAnd`, `BitOr`, `BitNot`, `BitXor`, `Shl`, `Shr`, `Index`, `IndexSet`, `Slice`, `Number`, `Floating`.
 

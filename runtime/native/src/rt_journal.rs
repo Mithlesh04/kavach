@@ -188,6 +188,15 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             left();
             0
         }
+        // An event of a stopped handle stays unfinished too (spec 8.11).
+        RtOp::JournalEnd
+            if crate::rt_inside::running().is_some_and(|(_, h)| {
+                crate::rt_agents::with_agent(h as usize, |s| s.guard.is_stopped())
+            }) =>
+        {
+            left();
+            0
+        }
         RtOp::JournalEnd => {
             let event = top(|t| t.event).unwrap_or(0);
             match with(a, |d| d.journal.end(event)) {

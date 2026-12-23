@@ -12,6 +12,9 @@ use kavach_ast::{AgentMember, Arg, CapabilityDecl, Code, File, ItemKind, Span, T
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The methods every running agent has (spec 8.5, 8.11).
+pub(crate) const OWN_METHODS: [&str; 4] = ["wait", "pause", "resume", "stop"];
+
 impl Checker<'_> {
     /// The declared capabilities an agent `can` use, by name: these are what
     /// its `start` takes (built-in ones like `Ai` need no implementation).
@@ -221,7 +224,8 @@ impl Checker<'_> {
                         c.check_expect(e, &settings);
                     });
                 }
-                // An agent can't approve its own requests (spec 14.16).
+                // An agent can't approve its own requests (spec 14.16), nor
+                // control agents (8.11).
                 AgentMember::Can(paths) => {
                     for p in paths.iter().filter(|p| p.segments[0].name == "Approvals") {
                         self.error(
@@ -230,13 +234,22 @@ impl Checker<'_> {
                             "an agent can't answer approvals: `Approvals` can't be in `can` (8.3)",
                         );
                     }
+                    for p in paths.iter().filter(|p| p.segments[0].name == "Agents") {
+                        self.error(
+                            p.segments[0].span,
+                            Code::Capability,
+                            "an agent can't control agents: `Agents` can't be in `can` (8.11)",
+                        );
+                    }
                 }
-                // `bot.wait()` is the running agent's own (decision 0318).
-                AgentMember::On(f) if f.name.name == "wait" => {
+                AgentMember::On(f) if f.name.name.starts_with("agent.") => self.lifecycle_event(f),
+                // `bot.wait()` and the others are the running agent's own.
+                AgentMember::On(f) if OWN_METHODS.contains(&f.name.name.as_str()) => {
+                    let name = &f.name.name;
                     self.error(
                         f.name.span,
                         Code::Duplicate,
-                        "`wait` is a running agent's own method, `bot.wait()`, which waits for the events `start` went on with (spec 8.5): give the handler another name",
+                        format!("`{name}` is a running agent's own method, `bot.{name}()` (spec 8.5, 8.11): give the handler another name"),
                     );
                 }
                 _ => {}

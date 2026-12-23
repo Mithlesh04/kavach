@@ -15,7 +15,7 @@ use std::process::ExitCode;
 
 /// The folder holding the project's agents' folders: `[agents] folder` in
 /// the nearest `kavach.toml`, or `agents` beside it.
-fn agents_folder() -> Result<PathBuf, String> {
+pub(crate) fn agents_folder() -> Result<PathBuf, String> {
     let here = std::env::current_dir().map_err(|e| e.to_string())?;
     let config = kavach_driver::Config::for_file(&here.join("kavach.toml"))?;
     let root = config

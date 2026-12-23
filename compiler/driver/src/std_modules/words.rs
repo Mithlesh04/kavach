@@ -109,6 +109,10 @@ fn own_names(text: &str, w: &mut Words) {
                 let names = last.chain(&u.names).chain(&u.alias);
                 w.imported.extend(names.map(|n| n.name.clone()));
             }
+            // An agent's controls and lifecycle events use its types (8.11).
+            ItemKind::Agent(_) => {
+                w.used.insert("std.agents".to_string());
+            }
             ItemKind::Capability(c) => {
                 let bare = |m: &Item| matches!(&m.kind, ItemKind::Fn(f) if f.errors.is_none());
                 if c.methods.iter().any(bare) {

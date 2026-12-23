@@ -52,6 +52,11 @@ impl<'a> Interp<'a> {
         args: Args<'a>,
         span: Span,
     ) -> Eval<'a> {
+        // A send on a stopped handle fails (spec 8.11).
+        if agent.guard.borrow().is_stopped() {
+            let why = format!("{} was stopped", agent.decl.name.name);
+            return Err(Flow::Fail(Value::BuiltinError(why.into())));
+        }
         let handler = agent.decl.members.iter().find_map(|m| match m {
             AgentMember::On(f) if f.name.name == name => Some(f),
             _ => None,

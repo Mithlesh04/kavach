@@ -53,6 +53,7 @@ mod rt_clib;
 mod rt_compress;
 pub mod rt_console;
 mod rt_consts;
+mod rt_controls;
 mod rt_coroutines;
 pub mod rt_data;
 mod rt_display;

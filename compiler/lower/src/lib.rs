@@ -39,6 +39,7 @@ mod lower_cli;
 mod lower_closure;
 mod lower_concat;
 mod lower_consts;
+mod lower_controls;
 mod lower_convert;
 mod lower_data;
 mod lower_destructure;

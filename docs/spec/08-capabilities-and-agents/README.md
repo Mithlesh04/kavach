@@ -16,6 +16,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 8.8 Running an agent | [08-running-an-agent.md](08-running-an-agent.md) |
 | 8.9 Generated plans (Phase 4) | [09-generated-plans.md](09-generated-plans.md) |
 | 8.10 Plugins: code loaded while running (built on Linux and Windows) | [10-plugins.md](10-plugins.md) |
+| 8.11 Controlling a running agent | [11-controls.md](11-controls.md) |
 
 ## Open questions
 

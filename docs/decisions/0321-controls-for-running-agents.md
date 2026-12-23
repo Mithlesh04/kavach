@@ -1,13 +1,13 @@
 # 0321. Controls for running agents
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-23)
 - **Date:** 2026-12-23
 
 ## Context
 
 A durable agent keeps its unfinished events in a journal and goes on with them at the next start (spec 8.5). An event that never finishes is set aside after 3 starts. Today a person can't pause an agent, stop it, end one event for good, or decide what happens to an event that was set aside, except by editing files in the agent's folder. A program can't look at its agent's unfinished events before `start` reruns them.
 
-A maintainer chose the controls on 2026-12-23 ([to-do, 1.1](../vision/todo.md)): pause and resume, stop and cancel, list, and retry or drop an event set aside. Each works from code and from the command line, is written to the audit log, and holds after a restart. In code, the controls are reached through the agent's own type, not its name in a string, and also work before the agent starts. Hooks let an agent act when these things happen. Their form is open, below.
+A maintainer chose the controls on 2026-12-23 ([to-do, 1.1](../vision/todo.md)): pause and resume, stop and cancel, list, and retry or drop an event set aside. Each works from code and from the command line, is written to the audit log, and holds after a restart. In code, the controls are reached through the agent's own type, not its name in a string, and also work before the agent starts. Lifecycle events let an agent act when these things happen; a maintainer chose their form on 2026-12-23.
 
 ## Decision
 
@@ -19,11 +19,12 @@ Each event has an id: the agent's name and the event's number, `RefundBot-17`. I
 type AgentEvent {
     id: String              // "RefundBot-17"
     handler: String         // "request"
-    shown: String           // its arguments as the audit log shows them, secret ones as <secret>
     state: EventState       // Unfinished | WaitingForPerson(requests: [String]) | SetAside(why: String)
     starts: Int             // how many times it started without finishing
 }
 ```
+
+Its arguments aren't in it: the journal holds secret ones as they are.
 
 ### Before `start`: the agent's type
 
@@ -34,8 +35,8 @@ fn main() ! Error uses Agents {
             try RefundBot.cancel(e.id, by: "night-job", reason: "a person will look at it")
         }
     }
-    try RefundBot.retry("RefundBot-9")             // a set-aside event goes back into the journal
-    try RefundBot.drop("RefundBot-4")              // a set-aside event is deleted
+    try RefundBot.retry("RefundBot-9", by: "anna")           // a set-aside event goes back into the journal
+    try RefundBot.drop("RefundBot-4", by: "anna")            // a set-aside event is deleted
     const s = try RefundBot.status()
     print(`{s.unfinished.len()} left, paused: {s.paused}`)
     const bot = RefundBot.start()                  // reruns only what is left
@@ -43,43 +44,44 @@ fn main() ! Error uses Agents {
 }
 ```
 
-- `unfinished()`, `status()`, `cancel`, `retry` and `drop` read and change the agent's folder (8.5). Called before `start`, they take the folder's lock as `start` does, and keep it for `start`, so no other program reruns an event in between. Called while the agent runs, they act on the running agent at once.
-- They fail with `AgentError`: `NotFound(id)`, `Locked(by)` (another program runs the agent), `NoFolder` (the agent keeps no journal) and `Failed(message)`.
+- `unfinished()`, `status()`, `cancel`, `retry` and `drop` read and change the files of the agent's folder (8.5), so they work before `start` and while a program runs the agent, this one or another; a running program sees a cancel at the event's next call.
+- They fail with `AgentError`: `NotFound(id)` and `Failed(message)`. An agent that keeps nothing has no events: `unfinished()` is empty.
 - An agent with no journal has no unfinished events: `unfinished()` is empty.
 
 ### On the running agent
 
 ```kavach
 const bot = RefundBot.start()
-bot.pause()       // no new events; running handlers wait before their next capability call
+bot.pause()       // nothing reaches the world: each capability call and `ask` waits
 bot.resume()
-bot.stop()        // running events are cancelled and stay unfinished: they go on at the next start
+bot.stop()        // this handle's events stop at their next call and stay unfinished
 ```
 
-- **Pause.** A send while the agent is paused waits until it is resumed, as for a slow call (`bot.request(o).timeout(5.seconds)` bounds it, 9.6). A handler that is running waits before its next capability call or `ask`, so nothing reaches the world while paused. An approval request keeps its deadline: a request that runs out while paused is refused as before.
-- **Stop.** Each running event is cancelled where it waits (9.6) and stays unfinished in the journal. Later sends on the handle fail with `stopped by <who>`. A new `start` makes a new handle.
-- **Cancel** (by id) ends one event for good. Its journal entry ends with the outcome `cancelled by anna: duplicate`; a request it waits on is withdrawn; a sender still waiting gets that error. A cancelled event never runs again.
-- **Retry** puts a set-aside event back into the journal with its count of starts at 0. It runs at the next start, or at once when the agent runs.
+- **Pause.** While the agent is paused, each capability call and `ask` of its handlers waits before it is made, checked each second, as a call waits for a person (8.3). So nothing reaches the world, whether the event was running or sent after the pause. A request's deadline keeps running. An event that waits this way lets `start` return, as one that waits for a person does.
+- **Stop.** Each later call of an event sent through this handle is refused with `Denied("RefundBot was stopped")`, and the event stays unfinished in the journal: it goes on at the next start. A send on the handle after the stop fails with the same reason. A new `start` makes a new handle.
+- **Cancel** (by id) ends one event for good. A request it waits on is withdrawn, and each of its calls from then on is refused with `Denied("cancelled by anna: duplicate")`; the event ends when its handler returns. One that isn't running ends at the next start without running.
+- **Retry** takes an event out of the set-aside file. It goes back into the journal at the next start, with its count of starts at 0.
 - **Drop** deletes a set-aside event. Only set-aside events can be retried or dropped; an unfinished one is cancelled.
+- `retry` and `drop` take `by:` too, for the audit log: `RefundBot.retry("RefundBot-9", by: "anna")`.
 
 ### The command line
 
 ```
-kavach agents list                                   # each agent: running or paused, unfinished, waiting, set aside
+kavach agents list                                   # each agent: paused or not, its unfinished, waiting and set-aside events
 kavach agents pause RefundBot --as anna [--reason "audit"]
 kavach agents resume RefundBot --as anna
-kavach agents cancel RefundBot-17 --as anna --reason "duplicate"
+kavach agents cancel RefundBot-17 --as anna [--reason "duplicate"]
 kavach agents retry RefundBot-9 --as anna
 kavach agents drop RefundBot-4 --as anna
 ```
 
-The command acts on the agent's folder. When a program runs the agent, the command leaves its order in the folder, as `kavach approve` leaves an answer, and the program carries it out within a second. `--as` is required, as for `kavach approve` (10.5).
+The command acts on the agent's folder, whether a program runs the agent or not: a running program sees a pause or a cancel at the agent's next call. `--as` is required, as for `kavach approve` (10.5).
 
 ### The audit log and restarts
 
-- Every control writes one line to the agent's audit log, with who gave it and why: `2026-12-23T08:00:00Z RefundBot control: paused by anna (audit)`, `control: event #17 of request cancelled by anna (duplicate)`, `control: event #9 of request retried by anna`.
-- **Pause is kept in the agent's folder.** A paused agent starts paused: `start` returns at once and reruns nothing until it is resumed. Stop is not kept: it ends a handle, not the agent.
-- Cancel, retry and drop change the journal and the set-aside file at once, so they hold across restarts by themselves.
+- Every control is written to the agent's audit log, with who gave it and why: `control: paused by anna (audit)`, `control: event #17 of request cancelled by anna (duplicate)`, `control: event #9 of request retried by anna`. The order is kept in the agent's folder, and the program that runs the agent writes the line, at the agent's next call or start, so the log stays one chain (8.6).
+- **Pause is kept in the agent's folder.** A paused agent starts paused: its unfinished events go on up to their first call, and wait there. Stop is not kept: it ends a handle, not the agent.
+- Cancel, retry and drop are kept in the folder too, so they hold across restarts.
 
 ### Who may control an agent
 
@@ -87,66 +89,37 @@ The command acts on the agent's folder. When a program runs the agent, the comma
 - The methods on a running agent (`pause`, `resume`, `stop`, `wait`) need nothing: the code that holds the handle started the agent.
 - On the command line, whoever can write the agent's folder, as for approvals.
 
-### Hooks: when the agent resumes after a crash, and on each control (a maintainer's choice)
+### Lifecycle events
 
-**Option A (recommended): handlers with set names, inside the agent.**
+Kavach's own events have names that start with `agent.`. A program's own event names can't hold a dot, so none is taken from it: an agent may have its own `on paused` too.
 
 ```kavach
 agent RefundBot {
     can Payments.refund, Email.send
 
-    on restarted(unfinished: [AgentEvent]) ! Error {     // after a crash or a restart, before the events rerun
+    on agent.restarted(unfinished: [AgentEvent]) ! Error {     // at start, before they go on
         try Email.send("ops@example.com", `{unfinished.len()} refunds go on`)
     }
-    on set_aside(event: AgentEvent) ! Error {
+    on agent.set_aside(event: AgentEvent) ! Error {
         try Email.send("ops@example.com", `set aside: {event.id}`)
     }
-    on paused(by: String, reason: String) {}
-    on resumed(by: String) {}
-    on stopped(by: String) {}
+    on agent.paused(by: String, reason: String) {}
+    on agent.resumed(by: String) {}
+    on agent.stopped(by: String) {}
 
     on request(order: Order) ! Error { … }
 }
 ```
 
-- Each is optional. A handler with one of these names must take the parameters shown (a compile error otherwise), and can't be sent from outside: `bot.restarted([])` is a compile error.
-- A hook is an event like any other: its calls go through `can`, limits, approvals and the audit log, and it is journaled. A hook that fails is written to the audit log; it doesn't stop the agent.
-- Good: the hook sits with the agent's other rules, is checked like them, and is the same at every start. Bad: five names become reserved for handlers, and what a hook does must be in the agent's `can`.
-
-**Option B: functions given to `start`.**
-
-```kavach
-const bot = RefundBot.start(
-    on_restarted: (unfinished) => log.info(`{unfinished.len()} events go on`),
-    on_set_aside: (event) => alert(event.id),
-)
-```
-
-- Good: plain program code (logs, metrics) outside the agent's guardrails; no reserved names. Bad: not guarded, not in the audit log, and every `start` must repeat them; `start` grows.
-
-**Option C: a stream of changes on the agent's type.**
-
-```kavach
-spawn {
-    for change in RefundBot.changes() {
-        match change {
-            AgentChange.Restarted(unfinished) => log.info(`{unfinished.len()} go on`),
-            AgentChange.SetAside(event) => alert(event.id),
-            _ => {},
-        }
-    }
-}
-```
-
-- Good: one form for every kind of change, fits a server's loop, and works for an agent another program runs. Bad: needs a task to read it, and changes before the reader starts are kept in a buffer of a set size or lost.
-
-A maintainer chooses one before the hooks are built; the controls above don't wait for it.
+- Each is optional, and takes exactly the parameters shown (a compile error otherwise); another name after `agent.` is a compile error.
+- `agent.restarted` runs when `start` finds unfinished events, before they go on; `agent.set_aside` once for each event `start` sets aside. `agent.paused`, `agent.resumed` and `agent.stopped` run when the running agent's `pause()`, `resume()` or `stop()` is called, with `by` the text `the program`. A control from the command line is in the audit log; it runs no lifecycle event.
+- A lifecycle event is an event like any other: its calls go through `can`, limits, approvals and the audit log, and it is journaled. One that fails is written to the audit log; it doesn't stop the agent. Code can't send one: `bot.agent` is no field.
 
 ## Consequences
 
 - An operator can pause an agent, end a stuck event, and deal with events set aside without touching files; each step is in the audit log.
 - A program can decide about unfinished events before they rerun, instead of after.
-- New names: `Agents` (a capability), `AgentEvent`, `EventState`, `AgentStatus`, `AgentError` and `AgentChange` (option C) in std.agents (14.16), and `kavach agents` (10.5). Spec 8.3, 8.5, 8.6, 10.5 and 14.16 change.
+- New names: `Agents` (a capability), `AgentEvent`, `EventState`, `AgentStatus` and `AgentError` in std.agents (14.16), and `kavach agents` (10.5). Spec 8.3, 8.5, 8.6, 10.5 and 14.16 change.
 - Both ways of running need a control file in the agent's folder, read when a program starts and while it runs.
 
 ## Alternatives considered
@@ -155,3 +128,6 @@ A maintainer chooses one before the hooks are built; the controls above don't wa
 - **Pause refuses new events with `Denied` instead of making them wait.** Simpler, but every sender must then retry; waiting keeps sends correct, and `.timeout(d)` gives a sender a limit.
 - **Stop kept across restarts.** Then a stopped agent would need a second command to start again; pause already does that job.
 - **Cancel for a set-aside event too.** Drop does that; one word for each state keeps the list short.
+- **Lifecycle events as functions given to `start`.** Plain program code, but not guarded or audited, and repeated at each `start`.
+- **A stream of changes on the agent's type** (`RefundBot.changes()`). Fits a server's loop, but needs a task to read it, and changes before the reader starts are lost.
+- **Lifecycle events with plain names** (`on restarted`). They would take names from the program's own events.

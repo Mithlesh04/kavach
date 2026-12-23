@@ -86,6 +86,8 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             {
                 crate::rt::panic_with(&why, line);
             }
+            // The controls given since its last run go to its audit log.
+            agent.guard.note_orders();
             let mut started = STARTED.lock().unwrap_or_else(|e| e.into_inner());
             started.push(agent);
             (started.len() - 1) as i64
@@ -195,6 +197,9 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // `within d` of the `approve` whose condition holds: `b` is `d` in
         // milliseconds.
         RtOp::AgentApprovals | RtOp::AgentAnswer => crate::rt_approvals::run(op, a, b, code),
+        RtOp::AgentControl | RtOp::AgentPause | RtOp::AgentResume | RtOp::AgentStop => {
+            crate::rt_controls::run(op, a, b, code)
+        }
         RtOp::AgentReplay | RtOp::AgentReplayWait | RtOp::AgentReplayEnd | RtOp::AgentWaitAll => {
             crate::rt_replays::run(op, a, b, c, code, line)
         }

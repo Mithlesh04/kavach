@@ -115,6 +115,12 @@ impl<'a> Interp<'a> {
         if let Some(j) = &agent.journal {
             agent.guard.borrow().set_aside(&j.borrow().set_aside);
         }
+        // The controls given since its last run go to its audit log, and
+        // its lifecycle events run before its events go on (spec 8.11).
+        agent.guard.borrow().note_orders();
+        if agent.journal.is_some() {
+            self.start_lifecycle(&agent, span)?;
+        }
         // A durable agent first finishes what a crash left (spec 8.5).
         self.resume(&agent, unfinished, span)?;
         Ok(Value::Agent(agent))

@@ -1,0 +1,18 @@
+// Rule: An agent's type lists, shows and cancels its events, with the capability `Agents`; an agent that keeps nothing, as outside a project, has no events to cancel.
+// Spec: 8.11
+// expect output: 0
+// expect output: false
+// expect output: not found: Bot-1
+
+agent Bot {
+    on ping() -> Int { 1 }
+}
+
+fn main() ! Error uses Agents {
+    print((try Bot.unfinished()).len())
+    print((try Bot.status()).paused)
+    Bot.cancel("Bot-1", by: "anna", reason: "duplicate") catch e => match e {
+        AgentError.NotFound(id) => print(`not found: {id}`),
+        AgentError.Failed(message) => print(message),
+    }
+}

@@ -21,6 +21,18 @@ use crate::rt_tasks::{EVENTS, MARKS};
 pub(crate) fn run(closure: i64, agent: i64, name: i64, line: i32) -> i64 {
     let handler = crate::shapes::with_str(name, str::to_string);
     release(name);
+    // A send on a stopped handle fails (spec 8.11).
+    let stopped = crate::rt_agents::with_agent(agent as usize, |s| {
+        s.guard
+            .is_stopped()
+            .then(|| format!("{} was stopped", s.guard.settings.name))
+    });
+    if let Some(why) = stopped {
+        release(closure);
+        let text = crate::heap::first_of(&kavach_kir::Shape::Str);
+        crate::rt_errors::set_error(crate::shapes::new_text(&why, text));
+        return 0;
+    }
     let sending = match crate::rt_sends::begin(line) {
         crate::rt_sends::Begins::Event(sending) => sending,
         crate::rt_sends::Begins::Outcome(value) => {
