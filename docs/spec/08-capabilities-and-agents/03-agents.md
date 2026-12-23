@@ -63,6 +63,17 @@ An agent without `model` uses the default of 8.4.
 
 Handlers have their capabilities inferred. The compiler rejects any handler that needs something not listed in `can`. **This is a compile error, not a runtime surprise.**
 
+A `limit` or an `approve` of a permission that no `can` line gives does nothing, as no call can reach it. It compiles with a warning. `can Payments` gives each method of `Payments`, and `limit Payments` counts the calls of each method a `can` gives:
+
+```kavach
+agent Clerk {
+    can Payments.refund
+    limit Payments.charge { count <= 5 per day }        // warning: no `can` line gives `Payments.charge`
+    approve Payments.charge when amount > 5 by "finance" // warning: no `can` line gives `Payments.charge`
+    on refund(order_id: Int) -> Receipt ! Error { try Payments.refund(order_id, 10) }
+}
+```
+
 ### `limit`: hard boundaries on capability calls
 
 Inside a `limit` block, the arguments of the limited method are in scope by name.
