@@ -20,22 +20,43 @@ type Rect {
 
 **Only a method has `self`.** Reading `self` in a function that doesn't take it as its first parameter is a compile error: `` `area` has no `self` ``.
 
-**`self` can't change.** It is the caller's value, as a parameter is (3.1), so a method that assigns `self.count`, calls `self.items.push(x)` or another method that changes its value in place (2.2), or passes a part of `self` as `inout` (3.9) is a compile error. A method that makes a changed value returns it: with `with` (2.4), or from a copy in a `let`.
+**`self` can't change, unless the method says so.** In a method that takes `self`, it is the caller's value, as a parameter is (3.1), so assigning `self.count`, calling `self.items.push(x)` or another method that changes its value in place (2.2), or passing a part of `self` as `inout` (3.9) is a compile error. Its message says how to change it: mark the method `inout self`, or return a changed copy, with `with` (2.4) or from a copy in a `let`.
 
 ```kavach
 type Stack {
     items: [Int] = []
 
-    fn push(self, x: Int) -> Stack {
+    fn pushed(self, x: Int) -> Stack {
         let out = self
-        out.items.push(x)          // `self.items.push(x)` is an error: `self` can't change
+        out.items.push(x)          // `self.items.push(x)` is an error here
         out
     }
 }
 
 let s = Stack()
-s = s.push(1)                      // [1]
+s = s.pushed(1)                    // [1]
 ```
+
+**A method marked `inout self` changes the value it is called on** ([decision 0316](../../decisions/0316-methods-that-change-self.md)). `self` comes in as an `inout` parameter does (3.9): inside, it is a variable, and when the method returns its last value goes back to the place the method was called on.
+
+```kavach
+type Cart {
+    items: [Int] = []
+
+    fn add(inout self, x: Int) {
+        self.items.push(x)
+    }
+}
+
+let cart = Cart()
+cart.add(3)                        // cart.items is [3]
+let copy = cart
+copy.add(4)                        // copy.items is [3, 4]; cart.items is still [3] (6.1)
+```
+
+- **It is called on a place**, as an `inout` argument is: a `let` variable, a field or list item of one (`shop.cart.add(3)`, `carts[0].add(3)`), an `inout` parameter, or `self` in another `inout self` method. A `const`, a parameter, a value a call gives, a dict's entry and a tuple's field are compile errors (`` `cart` is a `const`, so `add` can't change it: declare it with `let` ``).
+- **The rest of 3.9 holds:** when the method fails, the place keeps its old value; the place's variable can't also be an argument of the call (`a.merge(a)`); the method isn't a function value; an `ensure` sees the new `self` (7.2). A call through `?.` (`cart?.add(3)`) is a compile error, as `?.push` is (2.7). A spawned call (`spawn cart.add(3)`) changes the task's own copy (9.1).
+- **Not in interfaces yet.** An interface method can't take `inout self`, and an `inout self` method can't be the one that fulfils an interface's method (2.8): both are compile errors (Open questions).
 
 Use `extend` to add methods to a union, to a record, also in the module that declares it, or to a type from another module:
 

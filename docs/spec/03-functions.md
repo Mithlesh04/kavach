@@ -282,6 +282,7 @@ swap(x, y)                     // x is 2, y is 1
 - A lambda can't change an outside variable, an `inout` parameter included: it keeps a copy (3.3), so a change inside it doesn't reach the outside, and the compiler warns. Have the lambda give back a value (`total += items.sum(x => x)`), or use `Shared<T>` (6.2).
 - A function with `inout` parameters can't be used as a function value (3.4). So a lambda, which is one, can't have `inout` parameters: give the function a name.
 - An interface method can have `inout` parameters. Each type that implements it marks the same parameters `inout` (2.8), so a call through an interface value (2.15) changes the caller's variable too.
+- A method can take `self` as `inout`: `fn add(inout self, x: Int)`, called as `cart.add(3)`, changes the value it is called on, by these same rules (2.5).
 
 ## 3.10 The order things are worked out in
 
