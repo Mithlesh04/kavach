@@ -389,6 +389,24 @@ fn dropped_files_come_without_listening() {
 }
 
 #[test]
+fn a_dragged_file_is_where_the_pointer_is() {
+    let mut inbox = Inbox {
+        pointer: (120.0, 48.0),
+        ..Inbox::default()
+    };
+    for e in [
+        WindowEvent::HoveredFile("a.png".into()),
+        WindowEvent::DroppedFile("a.png".into()),
+    ] {
+        let got = translate(e, &mut inbox);
+        assert_eq!(
+            (got[0].a, got[0].b, got[0].text.as_str()),
+            (120.0, 48.0, "a.png")
+        );
+    }
+}
+
+#[test]
 fn an_owner_closes_the_windows_it_owns() {
     let owned_by = |owner: i64| Inbox {
         owner,

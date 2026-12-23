@@ -376,7 +376,18 @@ impl ApplicationHandler<Command> for App {
             pixels::again(&mut self.pixels, n, self.windows.get(&n));
         }
         let seen = inbox::shown(n);
+        // Where a file dragged in is: `winit` doesn't say (spec 14.22.3).
+        let dragged = matches!(
+            event,
+            WindowEvent::HoveredFile(_) | WindowEvent::DroppedFile(_)
+        );
+        let place = (self.windows.get(&n))
+            .filter(|_| dragged)
+            .and_then(|w| drag::drop_place(w));
         hub().change(n, |inbox| {
+            if let Some(at) = place {
+                inbox.pointer = at;
+            }
             let events = events::translate(event, inbox);
             let any = !events.is_empty();
             events.into_iter().for_each(|e| inbox.push(e));

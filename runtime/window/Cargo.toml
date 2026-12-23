@@ -20,6 +20,11 @@ kavach-runtime-process = { path = "../process" }
 # it (spec 14.22.8, decision 0204).
 accesskit = { version = "0.25", default-features = false }
 
+# Where a file dragged in is on X11 (spec 14.22.3, decision 0315): one
+# `QueryPointer`, in safe Rust. In the build already, through `winit`.
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+x11rb = "0.13"
+
 # Dragging files and text out of a window on Windows (spec 14.22.7,
 # decision 0203): OLE's `DoDragDrop`, called by hand. No new crate:
 # `windows` 0.62 is in the build already, through `gpu-allocator`.

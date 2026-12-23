@@ -52,8 +52,8 @@ pub const COMPOSING: i64 = 19;
 /// The window moved: its outer top-left corner is at `a`, `b` (spec
 /// 14.22.3).
 pub const MOVED: i64 = 20;
-/// A file dragged over the window, dropped on it (its path is the text),
-/// and files dragged out again without a drop.
+/// A file dragged over the window at `a`, `b`, dropped on it there (its
+/// path is the text), and files dragged out again without a drop.
 pub const FILE_HOVERED: i64 = 21;
 pub const FILE_DROPPED: i64 = 22;
 pub const FILE_HOVER_ENDED: i64 = 23;
@@ -257,10 +257,20 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
         }
         WindowEvent::Focused(on) => vec![plain(FOCUSED, flag(on), 0.0)],
         WindowEvent::HoveredFile(path) => {
-            vec![full(FILE_HOVERED, [0.0; 4], path.to_string_lossy().into())]
+            let (x, y) = inbox.pointer;
+            vec![full(
+                FILE_HOVERED,
+                [x, y, 0.0, 0.0],
+                path.to_string_lossy().into(),
+            )]
         }
         WindowEvent::DroppedFile(path) => {
-            vec![full(FILE_DROPPED, [0.0; 4], path.to_string_lossy().into())]
+            let (x, y) = inbox.pointer;
+            vec![full(
+                FILE_DROPPED,
+                [x, y, 0.0, 0.0],
+                path.to_string_lossy().into(),
+            )]
         }
         WindowEvent::HoveredFileCancelled => vec![plain(FILE_HOVER_ENDED, 0.0, 0.0)],
         WindowEvent::Moved(p) => vec![plain(MOVED, f64::from(p.x), f64::from(p.y))],

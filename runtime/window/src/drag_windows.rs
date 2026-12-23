@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The system's drag out on Windows (spec 14.22.7, decision 0203): OLE's
-//! `DoDragDrop`, with a data object and a drop source of our own.
+//! `DoDragDrop`, with a data object and a drop source of our own. And
+//! where a file dragged in is (spec 14.22.3, decision 0315).
 //!
 //! This file is one of the two places in `runtime/window` where
 //! `unsafe` is allowed, with `menus_windows.rs`. Every `unsafe` block
@@ -32,6 +33,9 @@ use windows::Win32::UI::Shell::SHCreateStdEnumFmtEtc;
 use windows::core::{BOOL, Error, HRESULT, Ref, Result, implement};
 
 use crate::drag::{file_list_bytes, outcome, utf16_bytes};
+use windows::Win32::Foundation::POINT;
+use windows::Win32::Graphics::Gdi::ScreenToClient;
+use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
 
 /// Drags `files` (full paths) and `text` until the person drops them or
 /// gives up: `DRAG_COPIED`, `DRAG_MOVED` or `DRAG_CANCELLED`. Runs on
@@ -201,4 +205,17 @@ impl IDropSource_Impl for Source_Impl {
     fn GiveFeedback(&self, _: DROPEFFECT) -> HRESULT {
         DRAGDROP_S_USEDEFAULTCURSORS
     }
+}
+
+/// Where the pointer is in window `w`, in pixels from its inside's top
+/// left: while a file is dragged over it, where the file is.
+pub(crate) fn pointer_in(w: &winit::window::Window) -> Option<(f64, f64)> {
+    let hwnd = crate::menus_windows::hwnd_of(w)?;
+    let mut at = POINT::default();
+    // SAFETY: `at` outlives the call, which only writes it.
+    unsafe { GetCursorPos(&mut at) }.ok()?;
+    // SAFETY: `hwnd` is a live window of this thread; `at` outlives the
+    // call, which changes it in place.
+    unsafe { ScreenToClient(hwnd, &mut at) }.ok().ok()?;
+    Some((f64::from(at.x), f64::from(at.y)))
 }

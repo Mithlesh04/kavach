@@ -1,0 +1,28 @@
+// Rule: `FileHovered` and `FileDropped` give where the file is, `x` and `y`, in pixels from the window's top left as `MouseMoved` gives them; made without them, both are `0.0`.
+// Spec: 14.22.3
+// expect test pass
+
+use std.window
+
+/// Which half of a 640-pixel-wide window each file was dropped on.
+fn dropped_on(win: AppWindow) -> [String] uses Window {
+    let out: [String] = []
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.FileHovered(path, x, y) => out.push(`{path} over {x}, {y}`),
+                Event.FileDropped(path, x, _) => out.push(if x < 320.0 { `{path} left` } else { `{path} right` }),
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    out
+}
+
+test "a dropped file says where it is" uses Window with Window = fake(events: [Event.FileHovered(path: "notes.txt", x: 480.5, y: 40.0), Event.FileDropped(path: "notes.txt", x: 480.5, y: 40.0), Event.FileDropped(path: "plan.md", x: 12.0, y: 300.0)]) {
+    const win = try window.open("Files", 640, 480)
+    assert dropped_on(win) == ["notes.txt over 480.5, 40.0", "notes.txt right", "plan.md left"]
+    assert Event.FileDropped(path: "a.png") == Event.FileDropped(path: "a.png", x: 0.0, y: 0.0)
+}

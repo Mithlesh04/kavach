@@ -4,7 +4,8 @@
 
 //! Dragging files and text out of a window to another program (spec
 //! 14.22.7): the checks made before the system is asked, what is handed
-//! to it, and the system's drag where it is built.
+//! to it, and the system's drag where it is built. And where a file
+//! dragged in is (spec 14.22.3, decision 0315).
 
 use std::path::Path;
 
@@ -58,6 +59,35 @@ fn system_drag(_n: i64, _files: &[String], _text: &str) -> i64 {
 }
 
 /// `text` in UTF-16 with a 0 after it, as `CF_UNICODETEXT` holds it.
+/// Where a file dragged over window `w` is, in pixels from its inside's
+/// top left, asked of the system, as `winit` doesn't say.
+#[cfg(windows)]
+pub(crate) fn drop_place(w: &winit::window::Window) -> Option<(f64, f64)> {
+    crate::drag_windows::pointer_in(w)
+}
+
+/// X11's answer, through a short connection of its own: drops are rare.
+/// `None` on Wayland, which gives no drops.
+#[cfg(all(unix, not(target_os = "macos")))]
+pub(crate) fn drop_place(w: &winit::window::Window) -> Option<(f64, f64)> {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use x11rb::protocol::xproto::ConnectionExt;
+    let id = match w.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Xlib(h) => u32::try_from(h.window).ok()?,
+        RawWindowHandle::Xcb(h) => h.window.get(),
+        _ => return None,
+    };
+    let (conn, _) = x11rb::connect(None).ok()?;
+    let at = conn.query_pointer(id).ok()?.reply().ok()?;
+    Some((f64::from(at.win_x), f64::from(at.win_y)))
+}
+
+/// macOS gives no place yet.
+#[cfg(target_os = "macos")]
+pub(crate) fn drop_place(_: &winit::window::Window) -> Option<(f64, f64)> {
+    None
+}
+
 #[cfg(any(windows, test))]
 pub(crate) fn utf16_bytes(text: &str) -> Vec<u8> {
     (text.encode_utf16().chain([0]))

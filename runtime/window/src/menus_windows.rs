@@ -52,7 +52,7 @@ thread_local! {
 }
 
 /// Window `w`'s handle.
-fn hwnd_of(w: &Window) -> Option<HWND> {
+pub(crate) fn hwnd_of(w: &Window) -> Option<HWND> {
     match w.window_handle().ok()?.as_raw() {
         RawWindowHandle::Win32(h) => Some(HWND(h.hwnd.get() as *mut _)),
         _ => None,

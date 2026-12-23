@@ -92,7 +92,7 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
     example event_of(16, 0.0, 0.0, [0.0, 0.0], "") == Event.Woken
     example event_of(19, 1.0, 2.0, [0.0, 0.0], "かな") == Event.Composing(text: "かな", from: 1, to: 2)
     example event_of(20, -1920.0, 40.0, [0.0, 0.0], "") == Event.Moved(x: -1920, y: 40)
-    example event_of(22, 0.0, 0.0, [0.0, 0.0], "notes.txt") == Event.FileDropped(path: "notes.txt")
+    example event_of(22, 120.0, 48.0, [0.0, 0.0], "notes.txt") == Event.FileDropped(path: "notes.txt", x: 120.0, y: 48.0)
     example event_of(24, 0.0, 0.0, [0.0, 0.0], "") == Event.PreferencesChanged
     example event_of(25, 2.0, 0.0, [0.0, 0.0], "") == Event.StateChanged(state: WindowState.Maximized)
     example event_of(26, 1.25, 0.0, [0.0, 0.0], "Moved") == Event.Pinch(scale: 1.25, phase: "Moved")
@@ -121,8 +121,8 @@ fn event_of(kind: Int, a: Float, b: Float, more: [Float], text: String) -> Event
         18 => Event.MouseLeft,
         19 => Event.Composing(text: text, from: Int(a), to: Int(b)),
         20 => Event.Moved(x: Int(a), y: Int(b)),
-        21 => Event.FileHovered(path: text),
-        22 => Event.FileDropped(path: text),
+        21 => Event.FileHovered(path: text, x: a, y: b),
+        22 => Event.FileDropped(path: text, x: a, y: b),
         23 => Event.FileHoverEnded,
         24 => Event.PreferencesChanged,
         25 => Event.StateChanged(state: state_of(Int(a))),
