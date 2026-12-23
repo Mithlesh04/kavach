@@ -134,7 +134,7 @@ impl FnEmit<'_> {
     fn jump_to_exit(&mut self, value: Option<String>, error: Option<String>) {
         for l in 0..self.f.locals.len() {
             if self.borrowed[l] && !self.borrowed_from_start[l] && self.f.locals[l].is_ref() {
-                self.store_local(l as Local, "0");
+                self.empty_local(l as Local);
             }
         }
         let t = self.f.ret;

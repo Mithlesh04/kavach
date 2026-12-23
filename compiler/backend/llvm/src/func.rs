@@ -369,6 +369,13 @@ impl<'a> FnEmit<'a> {
         self.shown(l, v);
     }
 
+    /// Empties local `l`, its value moved out: a debugger still shows its
+    /// last value (`variables.rs`).
+    pub(crate) fn empty_local(&mut self, l: Local) {
+        let t = self.f.locals[l as usize];
+        self.ins(format!("store {} 0, ptr %l{l}", llvm_type(t)));
+    }
+
     /// `local = v` (owned): a heap local releases its old value first.
     pub(crate) fn set_local(&mut self, l: Local, v: &str) {
         if self.f.locals[l as usize].is_ref() && !self.borrowed[l as usize] {

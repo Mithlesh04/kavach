@@ -129,7 +129,7 @@ impl FnEmit<'_> {
     pub(crate) fn take_local(&mut self, l: Local) -> String {
         let v = self.load_local(l).expect("a heap value");
         if self.f.locals[l as usize] != Type::Unit && self.unwinds() {
-            self.store_local(l, "0");
+            self.empty_local(l);
         }
         v
     }
@@ -163,7 +163,7 @@ impl FnEmit<'_> {
             .map(|(_, l)| *l)
             .collect();
         for l in held {
-            self.store_local(l, "0");
+            self.empty_local(l);
         }
     }
 
@@ -239,7 +239,7 @@ impl FnEmit<'_> {
     /// locals they were moved from, and they are no longer in flight.
     pub(crate) fn hand_over(&mut self, handed: Handed) {
         for l in handed.0 {
-            self.store_local(l, "0");
+            self.empty_local(l);
         }
         self.in_flight.truncate(handed.1);
     }

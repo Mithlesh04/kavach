@@ -7,7 +7,8 @@
 //! extension's `kavach` debug type starts it on Linux, given a breakpoint
 //! by the file's full path, as the editor gives it. A build for a
 //! debugger (`--debug`, the one the editor makes) also shows the values of
-//! variables, and runs as the optimized build does.
+//! variables, and runs as the optimized build does: numbers as numbers,
+//! and text, lists, maps, records, unions and optionals as their text.
 
 #![cfg(target_os = "linux")]
 
@@ -122,4 +123,65 @@ fn a_build_for_a_debugger_shows_values() {
     let run = |exe: &Path| Command::new(exe).output().unwrap().stdout;
     assert_eq!(run(&exe), run(&optimized));
     assert_eq!(run(&exe), b"Anna: 12\nAnna: 12\n");
+}
+
+/// The values that live in objects: each shows as its text.
+const OBJECTS: &str = "type Item {
+    name: String
+    price: Float
+}
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    let basket = [3, 4]
+    basket.push(5)
+    const prices = {\"soda\": 2, \"muffin\": 3}
+    const item = Item(name: \"muffin\", price: 2.5)
+    const shape = Shape.Circle(radius: 1.5)
+    let found: Int? = none
+    const near: Int? = 7
+    const long = \"bonjour \".repeat(20)
+    print(`{basket} {prices} {item.name} {shape} {found} {near} {long.len()}`)
+    found = 8
+    print(found)
+    const points = [Point(x: 1, y: 2), Point(x: 3, y: 4)]
+    for point in points {
+        print(point.x)
+    }
+}
+
+type Point {
+    x: Int
+    y: Int
+}
+";
+
+/// `--debug` shows a list, a map, a record and a union by its case,
+/// optionals as `none` or their value, and text past 127 bytes in full;
+/// a variable given another value shows it, and so does a view.
+#[test]
+fn a_build_for_a_debugger_shows_objects_as_their_text() {
+    let (source, exe) = built("objects", OBJECTS, &["--debug"]);
+    let at = format!("break {}:19", source.display());
+    let out = gdb(&source, 17, &exe, &["info locals", &at, "continue", "print found"]);
+    let long = "bonjour ".repeat(20);
+    for want in [
+        "basket = 0x",
+        "\"[3, 4, 5]\"",
+        "{\\\"soda\\\": 2, \\\"muffin\\\": 3}",
+        "Item(name: \\\"muffin\\\", price: 2.5)",
+        "Circle(radius: 1.5)",
+        "\"none\"",
+        "\"7\"",
+        &format!("\"{long}\""),
+        "\"8\"",
+    ] {
+        assert!(out.contains(want), "no {want} in\n{out}");
+    }
+    // A `for` variable over a list of numbers-only records is a view of
+    // each item, not an object of its own.
+    let out = gdb(&source, 22, &exe, &["info locals"]);
+    assert!(out.contains("point = 0x"), "{out}");
+    assert!(out.contains("\"Point(x: 1, y: 2)\""), "{out}");
 }

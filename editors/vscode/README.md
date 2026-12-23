@@ -61,7 +61,7 @@ To build the extension from this repository instead, follow the steps in [Instal
 
 ## Debug
 
-Press `F5` in a `.kav` file. The extension builds the program with `kavach build --debug` into `.kavach/debug/` and starts a debugger on it. Set a breakpoint by clicking left of a line number; when the program stops there, step with `F10` (over) and `F11` (into), see the call stack by Kavach's functions and lines, and the values of the variables and parameters.
+Press `F5` in a `.kav` file. The extension builds the program with `kavach build --debug` into `.kavach/debug/` and starts a debugger on it. Set a breakpoint by clicking left of a line number; when the program stops there, step with `F10` (over) and `F11` (into), see the call stack by Kavach's functions and lines, and the values of the variables and parameters: numbers as they are, and text, lists, maps, records, unions and optionals as one line of text, as `print` writes them.
 
 Kavach brings no debugger of its own. It uses one of these extensions, so install one:
 

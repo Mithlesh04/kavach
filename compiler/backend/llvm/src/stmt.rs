@@ -361,7 +361,10 @@ impl FnEmit<'_> {
             }
             item
         };
-        self.set_local(var, &item);
+        match width > 0 && !text && self.borrowed[var as usize] {
+            true => self.store_view(var, &item, width),
+            false => self.set_local(var, &item),
+        }
         self.loops.push((step.clone(), exit.clone()));
         self.block(body);
         self.loops.pop();
@@ -378,7 +381,7 @@ impl FnEmit<'_> {
         // this loop, in a loop around it, was made when the variable still
         // counted as owned, and lets go of it: it is emptied here.
         if self.borrowed[var as usize] {
-            self.store_local(var, "0");
+            self.empty_local(var);
         }
     }
 
