@@ -6,7 +6,8 @@
 // and 13.12): errors as you type, hover, go to definition, completion,
 // quick fixes, colors, references, "N uses" above declarations, "▶ Run"
 // above `fn main`, each `example` and `test` (spec 10.9), links on embedded
-// paths, the call hierarchy and rename for `.kav` files. The messages go through
+// paths, the call hierarchy and rename for `.kav` files, and debugging
+// (`debug.js`). The messages go through
 // `client/rpc.js`, and the ones a test also sends are built in
 // `client/protocol.js`; nothing else is needed, so the extension installs
 // without any npm packages.
@@ -18,6 +19,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const { Connection } = require('./client/rpc');
 const protocol = require('./client/protocol');
+const debug = require('./debug');
 
 let connection;
 let output;
@@ -178,6 +180,8 @@ async function activate(context) {
   const runs = vscode.window.createOutputChannel('Kavach: Run');
   diagnostics = vscode.languages.createDiagnosticCollection('kavach');
   context.subscriptions.push(output, runs, diagnostics);
+  // Before the server starts, so debugging works without it.
+  debug.register(vscode, context, runs, spawn);
   const capabilities = await start();
   const legend = capabilities.semanticTokensProvider.legend;
   context.subscriptions.push(

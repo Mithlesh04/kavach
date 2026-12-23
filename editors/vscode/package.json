@@ -1,7 +1,7 @@
 {
   "name": "kavach",
   "displayName": "Kavach",
-  "description": "Kavach for VS Code: syntax highlighting (.kav files and ```kavach blocks in Markdown), errors as you type, hover, go to definition, completion, quick fixes and colors through `kavach lsp`.",
+  "description": "Kavach for VS Code: syntax highlighting (.kav files and ```kavach blocks in Markdown), errors as you type, hover, go to definition, completion, quick fixes and colors through `kavach lsp`, and debugging with breakpoints on Kavach lines.",
   "version": "1.0.0",
   "publisher": "Kavach",
   "license": "Apache-2.0 OR MIT",
@@ -23,9 +23,9 @@
   "engines": {
     "vscode": "^1.75.0"
   },
-  "categories": ["Programming Languages"],
+  "categories": ["Programming Languages", "Debuggers"],
   "main": "./extension.js",
-  "activationEvents": ["onLanguage:kavach"],
+  "activationEvents": ["onLanguage:kavach", "onDebugResolve:kavach", "onDebugInitialConfigurations"],
   "contributes": {
     "languages": [
       {
@@ -129,6 +129,56 @@
         }
       }
     },
+    "breakpoints": [{ "language": "kavach" }],
+    "debuggers": [
+      {
+        "type": "kavach",
+        "label": "Kavach",
+        "languages": ["kavach"],
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The .kav file to build and debug.",
+                "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "The program's arguments.",
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "description": "The folder the program runs in: the workspace folder when left out."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "kavach",
+            "request": "launch",
+            "name": "Debug Kavach program",
+            "program": "${file}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Kavach: Debug a program",
+            "description": "Build a .kav file and debug it",
+            "body": {
+              "type": "kavach",
+              "request": "launch",
+              "name": "Debug Kavach program",
+              "program": "^\"\\${file}\""
+            }
+          }
+        ]
+      }
+    ],
     "commands": [
       {
         "command": "kavach.restartServer",
@@ -149,6 +199,7 @@
   "scripts": {
     "test": "npx --yes vscode-tmgrammar-test@0.1.3 -g syntaxes/kavach.tmLanguage.json \"tests/*.kav\"",
     "test:client": "node tests/client.test.js ../../target/debug/kavach",
+    "test:debug": "node tests/debug.test.js",
     "package": "npx --yes @vscode/vsce@3.2.1 package --baseContentUrl https://github.com/Mithlesh04/kavach/blob/HEAD/editors/vscode --baseImagesUrl https://github.com/Mithlesh04/kavach/raw/HEAD/editors/vscode"
   }
 }

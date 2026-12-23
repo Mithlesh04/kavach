@@ -20,6 +20,7 @@ And through the language server (`kavach lsp`, `tools/lsp`), started when a `.ka
 - quick fixes (`Ctrl+.`), the same ones `kavach fix` applies
 - colors for names the compiler knows: imported names and standard library methods
 - colors inside a tagged literal by the `language` its tag declares (`sql`, `json`, `css`), whatever the tag is called: `script"select 1"` is colored as SQL when `script` is declared with `language "sql"` (spec 10.15)
+- debugging (`F5`): breakpoints on Kavach lines, stepping and the call stack, through a native debugger ([Debug](#debug) below)
 - the server's own messages in the **Kavach** output channel, and **Kavach: Restart language server** in the command palette; a server that stops starts again once by itself
 
 ## Requirements
@@ -43,6 +44,7 @@ To build the extension from this repository instead, follow the steps in [Instal
 | File | Job |
 |---|---|
 | `package.json` | Extension manifest: registers the `kavach` language, the grammars, the restart command and the `kavach.path` setting |
+| `debug.js` | The `kavach` debug type: builds the program with `kavach build`, then starts the C/C++ extension's or CodeLLDB's debugger on it |
 | `extension.js` | Starts `kavach lsp` and connects it to VS Code: open and saved files, errors, hover, go to definition, references, uses, links, call hierarchy, rename, completion, quick fixes, colors, restarts |
 | [`client/`](client/README.md) | The messages to and from the server (JSON-RPC as LSP frames it), in plain Node: no npm packages |
 | `syntaxes/kavach.tmLanguage.json` | The grammar: which text is a keyword, string, type, comment… |
@@ -52,10 +54,42 @@ To build the extension from this repository instead, follow the steps in [Instal
 | `language-configuration.json` | Comments, brackets, auto-closing, indentation |
 | `icons/kavach.svg` | File icon for `.kav` files: a shield (*kavach* means armor) with a K |
 | `icons/kavach.png` | The extension's icon on the Marketplace, 128×128, made from the site's icon (`website/app/apple-icon.png`) |
-| `tests/` | Grammar tests (each `^` marks a token and the scope it must get), and `client.test.js`, which drives the real server through `client/` |
+| `tests/` | Grammar tests (each `^` marks a token and the scope it must get), `client.test.js`, which drives the real server through `client/`, and `debug.test.js`, which checks `debug.js` with stand-ins for VS Code |
 | `CHANGELOG.md` | What changed in each published version, shown on the Marketplace |
 | `LICENSE` | The licenses, shipped inside the package |
 | `.vscodeignore` | Files left out of the package: the tests and notes for developers |
+
+## Debug
+
+Press `F5` in a `.kav` file. The extension builds the program with `kavach build` into `.kavach/debug/` and starts a debugger on it. Set a breakpoint by clicking left of a line number; when the program stops there, step with `F10` (over) and `F11` (into), and see the call stack by Kavach's functions and lines.
+
+Kavach brings no debugger of its own. It uses one of these extensions, so install one:
+
+| System | Extension | Debugger it starts |
+|---|---|---|
+| Windows | C/C++ (`ms-vscode.cpptools`) | Visual Studio's (`cppvsdbg`), which reads the program's `.pdb` |
+| Linux | C/C++ (`ms-vscode.cpptools`), with `gdb` installed | gdb (`cppdbg`), which reads the program's `.debug` file |
+| Windows or Linux, without C/C++ | CodeLLDB (`vadimcn.vscode-lldb`) | LLDB |
+
+To give the program arguments or another folder to run in, add a `launch.json` (**Run → Add Configuration… → Kavach**):
+
+```json
+{
+  "type": "kavach",
+  "request": "launch",
+  "name": "Debug Kavach program",
+  "program": "${workspaceFolder}/src/main.kav",
+  "args": ["--fast"],
+  "cwd": "${workspaceFolder}"
+}
+```
+
+What to expect ([spec 10.5](../../docs/spec/10-modules-and-packages/05-command-line.md)):
+
+- The program is optimized, as every `kavach build` is. A breakpoint on a line the optimizer removed moves to the next line that has code, and stepping can jump between lines.
+- Values of variables aren't shown yet: the symbol file holds line tables only. Use `print` or `debug` for now.
+- macOS: not yet, as `kavach build` writes no symbol file there yet.
+- A function the optimizer inlined still shows in the call stack, at its line, above its caller.
 
 ## Install
 
@@ -137,7 +171,7 @@ Run them before committing a grammar change. The client test needs only Node and
 node tests/client.test.js ../../target/debug/kavach
 ```
 
-Run it after changing `extension.js`, `client/` or the language server. When you add a keyword or syntax to the spec, add it to the grammar **and** add a test line for it in `tests/`.
+Run it after changing `extension.js`, `client/` or the language server. After changing `debug.js`, run `node tests/debug.test.js`. When you add a keyword or syntax to the spec, add it to the grammar **and** add a test line for it in `tests/`.
 
 ## Scopes
 
