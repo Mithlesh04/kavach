@@ -30,8 +30,13 @@ pub(crate) fn command(name: &str) -> String {
     out
 }
 
+/// A `Bool` or a `Bool?`: a flag, which takes no value (spec 14.6).
 fn is_flag(t: &TypeExpr) -> bool {
-    matches!(&t.kind, TypeKind::Named { path, .. } if path.segments[0].name == "Bool")
+    match &t.kind {
+        TypeKind::Optional(inner) => is_flag(inner),
+        TypeKind::Named { path, .. } => path.segments[0].name == "Bool",
+        _ => false,
+    }
 }
 
 /// The program's name in its usage: its package's in a project, as its
@@ -62,8 +67,8 @@ fn option_lines(i: &Interp<'_>, fields: &[FieldDecl], indent: usize) -> Vec<Stri
             let note = match (&f.default, &f.ty.kind) {
                 (Some(_), _) if f.is_secret => "(default <secret>)".into(),
                 (Some(d), _) => format!("(default {})", i.text(d.span)),
-                (None, _) if is_flag(&f.ty) => "(default false)".into(),
                 (None, TypeKind::Optional(_)) => "(optional)".into(),
+                (None, _) if is_flag(&f.ty) => "(default false)".into(),
                 (None, _) => "(required)".into(),
             };
             format!("{:indent$}{shown:<width$} {note}", "")
@@ -256,6 +261,8 @@ impl<'a> Interp<'a> {
                 })?,
                 (None, Some(d), _) => self.eval(d)?,
                 (None, None, TypeKind::Optional(_)) => Value::None,
+                // A flag not given is off (spec 14.6).
+                (None, None, _) if is_flag(&f.ty) => Value::Bool(false),
                 (None, None, _) => return Err(fail(format!("missing --{name}"), usage)),
             };
             fields.push(Field::declared(f, value));

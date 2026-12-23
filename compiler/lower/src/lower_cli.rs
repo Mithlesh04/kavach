@@ -33,8 +33,13 @@ fn command(name: &str) -> String {
     out
 }
 
+/// A `Bool` or a `Bool?`: a flag, which takes no value (spec 14.6).
 fn is_flag(t: &ast::TypeExpr) -> bool {
-    matches!(&t.kind, TypeKind::Named { path, .. } if path.segments[0].name == "Bool")
+    match &t.kind {
+        TypeKind::Optional(inner) => is_flag(inner),
+        TypeKind::Named { path, .. } => path.segments[0].name == "Bool",
+        _ => false,
+    }
 }
 
 impl<'a> Lowerer<'a> {
@@ -94,8 +99,8 @@ impl<'a> Lowerer<'a> {
                 let note = match (&f.default, &f.ty.kind) {
                     (Some(_), _) if f.is_secret => "(default <secret>)".into(),
                     (Some(d), _) => format!("(default {})", self.text(d.span)),
-                    (None, _) if is_flag(&f.ty) => "(default false)".into(),
                     (None, TypeKind::Optional(_)) => "(optional)".into(),
+                    (None, _) if is_flag(&f.ty) => "(default false)".into(),
                     (None, _) => "(required)".into(),
                 };
                 format!("{:indent$}{shown:<width$} {note}", "")
@@ -150,7 +155,10 @@ impl<'a> Lowerer<'a> {
                 Some(Shape::Optional(inner)) => *inner,
                 _ => s.ty,
             };
-            let required = f.default.is_none() && !matches!(f.ty.kind, TypeKind::Optional(_));
+            // A flag not given is off (spec 14.6).
+            let required = f.default.is_none()
+                && !matches!(f.ty.kind, TypeKind::Optional(_))
+                && !is_flag(&f.ty);
             let kind = match is_flag(&f.ty) {
                 true => "flag".to_string(),
                 false => self.cli_limits(&f.ty).unwrap_or_else(|| "value".into()),
@@ -211,16 +219,18 @@ impl<'a> Lowerer<'a> {
                 Some(Shape::Optional(inner)) => *inner,
                 _ => slot,
             };
+            // A flag not given is off (spec 14.6).
+            let off = f.default.is_none() && s.ty != slot && is_flag(&f.ty);
             values.push(match &f.default {
                 // No default: an optional field takes what was given; a
                 // required one was checked by the runtime.
                 None if s.ty == slot => got,
-                None => ir::Expr {
+                None if !off => ir::Expr {
                     kind: K::Unwrap(Box::new(got)),
                     ty: plain,
                     line,
                 },
-                Some(d) => {
+                d => {
                     let tmp = self.new_local(slot);
                     let present = ir::Expr {
                         kind: K::IsSome(Box::new(self.local_expr(tmp, line))),
@@ -233,7 +243,14 @@ impl<'a> Lowerer<'a> {
                         line,
                     };
                     let inside = self.coerce(inside, s.ty)?;
-                    let fallback = self.expr(d)?;
+                    let fallback = match d {
+                        Some(d) => self.expr(d)?,
+                        None => ir::Expr {
+                            kind: K::Bool(false),
+                            ty: Type::Bool,
+                            line,
+                        },
+                    };
                     let fallback = self.coerce(fallback, s.ty)?;
                     let pick = ir::Expr {
                         kind: K::If(Box::new(present), wrap(inside), wrap(fallback)),

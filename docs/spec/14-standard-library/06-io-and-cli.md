@@ -37,7 +37,8 @@ fn main() {
 ```
 
 - A field `name` is the option `--name` (an `_` in the name is written `-`).
-- Fields may be `String`, numbers, `Bool` (a flag with no value) or optionals of these. A number must be one its type holds, as 1 to 6 for an `Int<range: 1..=6>`; another is a `CliError`. A field without a default and not optional is required.
+- Fields may be `String`, numbers, `Bool` (a flag with no value) or optionals of these. A number must be one its type holds, as 1 to 6 for an `Int<range: 1..=6>`; another is a `CliError`. A field without a default and not optional is required, but for a flag.
+- A `Bool` field is a flag: `--verbose` sets it to `true`, and one with no default is `false` when its flag isn't given. A `Bool?` field is a flag too, `none` when it isn't given, so a program can tell "not given" from "off" (`--verbose=false`). The usage shows it as `--verbose  (optional)`.
 - A value that doesn't read as its field's type, or is out of its range, fails with `CliError`, naming the option: `--limit many`, or `--level 300` for a `UInt8`, as ``--level needs UInt8, not `300` ``.
 - A value may follow the option or be joined to it with `=`: `--limit 5` and `--limit=5` are the same.
 - An option given twice keeps the last value: `--limit 5 --limit 7` gives 7.
