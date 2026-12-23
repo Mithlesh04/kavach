@@ -1,0 +1,48 @@
+// Rule: Inside a generic function, `x is T` on an `Unknown`, `x is [T]` and an arm `v: T =>` check for the type the running call gives `T`, through other generic functions too.
+// Spec: 2.23, 2.9
+// expect output: 3
+// expect output: Anna
+// expect output: 2.5
+// expect output: true
+// expect output: true
+// expect output: false
+// expect output: 3
+// expect output: 0
+
+type NetId = distinct Int
+
+fn first<T>(items: [Unknown], fallback: T) -> T {
+    for item in items {
+        if item is T {
+            return item
+        }
+    }
+    fallback
+}
+
+fn through<T>(items: [Unknown], fallback: T) -> T {
+    first(items, fallback)
+}
+
+fn holds_list_of<T>(u: Unknown) -> Bool {
+    u is [T]
+}
+
+fn named<T>(u: Unknown, fallback: T) -> T {
+    match u {
+        v: T => v,
+        _ => fallback,
+    }
+}
+
+fn main() {
+    const items: [Unknown] = ["Anna", 3, 2.5, [1, 2]]
+    print(first(items, 0))
+    print(first(items, ""))
+    print(through(items, 1.0))
+    print(first(items, NetId(0)) == NetId(0))
+    print(holds_list_of<Int>(items[3]))
+    print(holds_list_of<String>(items[3]))
+    print(named(items[1], 0))
+    print(named(items[0], 0))
+}

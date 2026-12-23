@@ -293,6 +293,10 @@ impl Lowerer<'_> {
                 )
             }
             TypeTest::Always(b) => expr(K::Bool(*b), Type::Bool, line),
+            TypeTest::Generic(t) => {
+                let test = self.c.unions.generic_test(&self.with_types(t));
+                return self.type_cond(value, &test, at);
+            }
         })
     }
 
@@ -322,6 +326,11 @@ impl Lowerer<'_> {
             TypeTest::Type(t) => {
                 let ty = self.kir_type(t, at)?;
                 Ok(self.read_member(value, ty))
+            }
+            // In this copy of a generic function (spec 2.23).
+            TypeTest::Generic(t) => {
+                let test = self.c.unions.generic_test(&self.with_types(t));
+                self.type_bound(value, &test, at)
             }
             _ => Err(self.unsupported("this pattern", at)),
         }
