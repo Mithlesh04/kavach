@@ -4,7 +4,8 @@
 
 //! A window's own pixels, shown with no GPU (spec 14.22.5, decision
 //! 0157), through `softbuffer`: GDI on Windows, Wayland shared
-//! memory on Linux (X11 gives `Unavailable`), CoreGraphics on macOS.
+//! memory on Linux, CoreGraphics on macOS. On X11, through `x11rb`
+//! (decision 0324, `pixels_x11.rs`).
 //!
 //! The pixels are turned into `softbuffer`'s form on the program's
 //! thread. Each window's surface lives on the event loop's thread, beside
@@ -121,12 +122,20 @@ pub fn drawn_with_gpu(n: i64) {
     });
 }
 
-/// A window's `softbuffer` surface and the last picture it was given,
-/// kept on the event loop's thread.
+/// A window's surface and the last picture it was given, kept on the
+/// event loop's thread.
 pub(crate) struct Surface {
-    surface: softbuffer::Surface<Arc<Window>, Arc<Window>>,
+    surface: Way,
     picture: Vec<u32>,
     size: (usize, usize),
+}
+
+/// How the pixels reach the window: `softbuffer`, or on X11 the
+/// runtime's own connection (decision 0324).
+enum Way {
+    Soft(softbuffer::Surface<Arc<Window>, Arc<Window>>),
+    #[cfg(all(unix, not(target_os = "macos")))]
+    X11(Box<crate::pixels_x11::X11Pixels>),
 }
 
 /// The surfaces of the windows given pixels, by number.
@@ -162,10 +171,8 @@ pub(crate) fn again(all: &mut Surfaces, n: i64, window: Option<&Arc<Window>>) {
 }
 
 fn surface_of(w: &Arc<Window>) -> Result<Surface, String> {
-    let context = softbuffer::Context::new(Arc::clone(w)).map_err(|e| e.to_string())?;
-    let surface = softbuffer::Surface::new(&context, Arc::clone(w)).map_err(|e| e.to_string())?;
     Ok(Surface {
-        surface,
+        surface: way_of(w)?,
         picture: Vec::new(),
         size: (0, 0),
     })
@@ -182,10 +189,31 @@ fn show(s: &mut Surface, w: &Window) -> Result<(), String> {
         return Ok(());
     };
     let to = (inside.width as usize, inside.height as usize);
-    s.surface.resize(width, height).map_err(|e| e.to_string())?;
-    let mut buffer = s.surface.buffer_mut().map_err(|e| e.to_string())?;
-    place(&s.picture, s.size, &mut buffer, to);
-    buffer.present().map_err(|e| e.to_string())
+    match &mut s.surface {
+        Way::Soft(surface) => {
+            surface.resize(width, height).map_err(|e| e.to_string())?;
+            let mut buffer = surface.buffer_mut().map_err(|e| e.to_string())?;
+            place(&s.picture, s.size, &mut buffer, to);
+            buffer.present().map_err(|e| e.to_string())
+        }
+        #[cfg(all(unix, not(target_os = "macos")))]
+        Way::X11(x) => {
+            let mut buffer = vec![0; to.0 * to.1];
+            place(&s.picture, s.size, &mut buffer, to);
+            x.show(&buffer, to)
+        }
+    }
+}
+
+/// The way to `w`: the runtime's own on X11, `softbuffer` elsewhere.
+fn way_of(w: &Arc<Window>) -> Result<Way, String> {
+    #[cfg(all(unix, not(target_os = "macos")))]
+    if let Some(x) = crate::pixels_x11::of(w) {
+        return x.map(|x| Way::X11(Box::new(x)));
+    }
+    let context = softbuffer::Context::new(Arc::clone(w)).map_err(|e| e.to_string())?;
+    let surface = softbuffer::Surface::new(&context, Arc::clone(w)).map_err(|e| e.to_string())?;
+    Ok(Way::Soft(surface))
 }
 
 #[cfg(test)]

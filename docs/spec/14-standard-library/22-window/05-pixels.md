@@ -1,6 +1,6 @@
 # 14.22.5 Pixels without a GPU
 
-`win.present(pixels, width, height)` shows a picture the program made itself, pixel by pixel, in the window. It needs no GPU at all: the system copies the pixels into the window (GDI on Windows, Wayland's shared memory on Linux, CoreGraphics on macOS), through the `softbuffer` crate ([decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)). So it works on remote desktops, in virtual machines, on CI machines with a display, and on machines with no GPU and no software one. On an X11 session `present` gives `Unavailable`: showing pixels there would load X11's library in every program at its start, so a maintainer left X11 out (2026-12-02); a `gpu.screen` still draws there.
+`win.present(pixels, width, height)` shows a picture the program made itself, pixel by pixel, in the window. It needs no GPU at all: the system copies the pixels into the window (GDI on Windows, Wayland's shared memory on Linux, CoreGraphics on macOS), through the `softbuffer` crate ([decision 0157](../../../decisions/0157-drawing-without-a-usable-gpu.md)). On X11 the runtime sends them to the X server itself, with `PutImage` through `x11rb`, which loads no library ([decision 0324](../../../decisions/0324-pixels-on-x11.md)). So it works on remote desktops, in virtual machines, on CI machines with a display, and on machines with no GPU and no software one.
 
 | Method | Gives |
 |---|---|
@@ -30,7 +30,7 @@ fn main() ! WindowError uses Window {
 - **Opacity is dropped.** The colors are taken as already multiplied by their opacity, as a transparent window's are (14.22.3), so dropping it shows the picture as it would look over black. The window is opaque, even one opened with `transparent: true`.
 - **The window keeps the last picture.** When the system asks for it again (the window is uncovered, or resized), the runtime shows the last pixels again by itself; the program still gets its `Redraw` and `Resized` events.
 - **A window is drawn one way.** A window shows either a GPU screen's frames (14.24) or `present`'s pixels, for as long as it is open. `present` on a window that has a `gpu.screen`, or `gpu.screen` on a window that was given pixels, is a panic (a contract).
-- **Errors.** `Unavailable(reason)` when the system can't show pixels in this window. On a closed window, or one with no area (minimized), `present` does nothing.
+- **Errors.** `Unavailable(reason)` when the system can't show pixels in this window: on X11, also a window whose colours aren't 8 bits each of red, green and blue (a screen of 16-bit colour). On a closed window, or one with no area (minimized), `present` does nothing.
 - **Waiting for a frame.** `present` doesn't take part in the 50 ms wait of a resize on Windows (14.22.1): the runtime shows the last pixels again itself.
 - It needs `Window`. `window.present_id` is what it is built on, by the window's number.
 - Under `kavach test`, the fake window (11.5) accepts the pixels and drops them. The size contract is still checked, and so is drawing one way.

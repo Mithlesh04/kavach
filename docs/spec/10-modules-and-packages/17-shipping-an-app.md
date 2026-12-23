@@ -281,4 +281,4 @@ The Linux numbers were read on 2026-12-09 from programs Kavach built on Ubuntu 2
 | A file dialog (14.30) | `libdbus-1.so.3`, for the desktop portal; without it or the portal, the dialog runs the `zenity` program |
 | Game controllers (14.26) | `libudev.so.1` |
 
-  The table lists the libraries each program opened itself, read with `LD_DEBUG=files` on Ubuntu 22.04 with an X server (Xvfb) and Mesa's software Vulkan; the libraries those load in turn are left out. A window's pixels (`win.present`, 14.22.5) need Wayland: on X11 they give `Unavailable` (decision 0157).
+  The table lists the libraries each program opened itself, read with `LD_DEBUG=files` on Ubuntu 22.04 with an X server (Xvfb) and Mesa's software Vulkan; the libraries those load in turn are left out. A window's pixels (`win.present`, 14.22.5) load no library on X11: they go to the X server through `x11rb`, in Rust (decision 0324).

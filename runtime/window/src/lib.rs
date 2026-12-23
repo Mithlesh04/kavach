@@ -35,6 +35,8 @@ mod menus;
 mod menus_windows;
 mod monitors;
 mod pixels;
+#[cfg(all(unix, not(target_os = "macos")))]
+mod pixels_x11;
 mod preferences;
 mod settings;
 pub use access::{AccessTree, access_numbers, access_texts, action_name, set_access};
