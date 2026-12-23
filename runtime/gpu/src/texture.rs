@@ -187,7 +187,7 @@ pub fn texture_of(
 ) -> Result<i64, String> {
     check(size, channels, pixels)?;
     let (width, height, layers) = size;
-    let g = gpu().ok_or("this machine has no GPU")?;
+    let g = gpu().ok_or_else(crate::devices::no_gpu)?;
     // Four channels a kernel may store into (spec 15.7): kept as their
     // bytes, read as sRGB.
     let written = channels == 4 && crate::store::can_write(g);
@@ -321,7 +321,7 @@ pub fn update(n: i64, at: (u32, u32), size: (u32, u32), pixels: &[u8]) -> Result
 /// read, `Unavailable` for a GPU that can't.
 pub fn compressed(bytes: &[u8], edges: Edges) -> Result<(i64, u32, u32), (&'static str, String)> {
     let t = crate::ktx2::read(bytes).map_err(|why| ("BadTexture", why))?;
-    let g = gpu().ok_or(("Unavailable", "this machine has no GPU".to_string()))?;
+    let g = gpu().ok_or_else(|| ("Unavailable", crate::devices::no_gpu()))?;
     if !g.device.features().contains(t.format.required_features()) {
         return Err((
             "Unavailable",

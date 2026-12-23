@@ -23,7 +23,7 @@ pub fn picture_with(
     draws: Vec<(Draw<'_>, State)>,
     size: (u32, u32),
 ) -> Result<Vec<[u8; 4]>, String> {
-    let g = gpu().ok_or("this machine has no GPU")?;
+    let g = gpu().ok_or_else(crate::devices::no_gpu)?;
     let (w, h) = (size.0.max(1), size.1.max(1));
     let format = wgpu::TextureFormat::Rgba8Unorm;
     crate::pipelines::ready_for(g, format, 1);

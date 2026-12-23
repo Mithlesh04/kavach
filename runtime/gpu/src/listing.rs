@@ -173,6 +173,15 @@ pub(crate) type Real = (Listed, wgpu::Instance, wgpu::Adapter);
 /// while a driver that hangs (once 17 minutes, 2026-12-06) costs 10 s.
 const LIST_LIMIT: Duration = Duration::from_secs(10);
 
+/// Whether a listing took longer than `LIST_LIMIT`: the program has no GPU
+/// then, though the machine may have one that is only busy.
+static TIMED_OUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether listing the GPUs ran out of time (`no_gpu`).
+pub(crate) fn timed_out() -> bool {
+    TIMED_OUT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Every GPU Vulkan lists, the first interface, listed once, with how
 /// long that took: drawing opens the best of them before the others are
 /// listed (`first.rs`). `None` when the driver didn't answer within
@@ -224,6 +233,7 @@ fn within<T: Send + 'static>(
         Ok(listed) => Some(listed),
         Err(e) => {
             if e == std::sync::mpsc::RecvTimeoutError::Timeout {
+                TIMED_OUT.store(true, std::sync::atomic::Ordering::Relaxed);
                 kavach_runtime_core::driver_threads::left_behind();
             }
             None

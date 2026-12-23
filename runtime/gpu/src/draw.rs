@@ -89,9 +89,6 @@ pub(crate) fn drawing() -> MutexGuard<'static, Drawing> {
         .unwrap_or_else(|e| e.into_inner())
 }
 
-/// Why nothing can be drawn (spec 14.24.3).
-pub(crate) const NO_GPU: &str = "this machine has no GPU, not even a software one";
-
 /// The samples a pixel a place may have: 1 or 4, which every GPU has.
 pub(crate) fn samples_ok(samples: u32) -> Result<u32, String> {
     match samples {
@@ -123,7 +120,7 @@ pub fn screen_on(n: i64, size: (u32, u32), options: i64) -> Result<i64, String> 
     let (samples, present, latency, hdr) = screen_options(options);
     let samples = samples_ok(samples)?;
     if gpu().is_none() {
-        return Err(NO_GPU.into());
+        return Err(crate::devices::no_gpu());
     }
     drawing().places.retain(|_, p| {
         // A screen on a lost GPU lets go of the window for the new one.
@@ -146,7 +143,7 @@ fn surface(
     size: (u32, u32),
     (present, latency, hdr): (Present, u32, bool),
 ) -> Result<Place, String> {
-    let g = gpu().ok_or(NO_GPU)?;
+    let g = gpu().ok_or_else(crate::devices::no_gpu)?;
     let surface = g
         .instance
         .create_surface(window)

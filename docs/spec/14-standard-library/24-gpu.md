@@ -324,7 +324,7 @@ fn main() ! GpuError uses Window, Console {
 - It is slower: the processor draws every pixel. That suits a user interface or a test, and is too slow for most games.
 - A screen on it shows in its window as any screen does, through the window system, so a remote desktop shows it too.
 - GPU `map`s don't go to it: they run on the CPU, which runs Kavach's own code faster (15.6).
-- With no software GPU either, drawing is `Unavailable`, saying `this machine has no GPU, not even a software one`.
+- With no software GPU either, drawing is `Unavailable`, saying `this machine has no GPU, not even a software one`. A machine that has GPUs, none of which can be used now, is told apart, as its GPUs may be only busy: when listing them takes over 10 seconds (15.6) it says `no GPU answered within 10 s: its driver may be busy or hung`, and when each listed one fails to open or is out of memory it names each with why: `no GPU could be opened now (NVIDIA GeForce RTX 4070: it ran out of memory)`.
 - `KAVACH_PAR_LOG=1` notes the fall back: `kavach: drawing on GPU 2 (Microsoft Basic Render Driver), a software GPU: no other GPU opened`.
 
 **Choosing it.** `KAVACH_GPU=software`, or `[run] gpu = "software"` in `kavach.toml` (15.6), makes the first software GPU the program's GPU even where a hardware one is there. Use it to see how a program runs on a machine without a GPU, or to draw the same pixels on every test machine. GPU `map`s go to it too, as to any device a setting names. On a machine with no software GPU, the program stops at its start, as for any device a setting names that isn't there.

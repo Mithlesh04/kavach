@@ -381,3 +381,36 @@ fn a_run_sets_its_list_where_it_is() {
     read(&after[0], &mut back).unwrap();
     assert_eq!(back, words(1000, |i| i + 5));
 }
+
+/// Why there is no GPU (spec 14.24.3): a machine with none is told apart
+/// from one whose driver didn't answer in time, or whose GPUs failed.
+#[test]
+fn no_gpu_says_why() {
+    use crate::devices::why_none;
+    let rtx = |why: Option<&str>| vec![("RTX 4070".to_string(), why.map(String::from))];
+    let cases = [
+        (
+            false,
+            vec![],
+            "this machine has no GPU, not even a software one",
+        ),
+        (
+            true,
+            vec![],
+            "no GPU answered within 10 s: its driver may be busy or hung",
+        ),
+        (
+            false,
+            rtx(Some("it ran out of memory")),
+            "no GPU could be opened now (RTX 4070: it ran out of memory)",
+        ),
+        (
+            false,
+            rtx(None),
+            "no GPU could be opened now (RTX 4070: it couldn't be opened)",
+        ),
+    ];
+    for (timed_out, devices, want) in cases {
+        assert_eq!(why_none(timed_out, &devices), want);
+    }
+}

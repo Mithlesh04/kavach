@@ -14,7 +14,7 @@ use crate::listing::Kind;
 /// The GPU that draws: its number, 1 when it is software, then its
 /// limits in `GpuLimits`' order; or why there is none.
 pub fn limits() -> Result<Vec<i64>, String> {
-    let g = gpu().ok_or(crate::draw::NO_GPU)?;
+    let g = gpu().ok_or_else(crate::devices::no_gpu)?;
     Ok(limits_of(g, table()))
 }
 

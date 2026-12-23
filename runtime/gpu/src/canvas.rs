@@ -5,8 +5,8 @@
 //! Canvases (spec 14.24.1): pictures off the screen, of bytes or of
 //! floats (decision 0215), read back or sampled as a texture.
 
-use crate::devices::gpu;
-use crate::draw::{Kind, NO_GPU, Place, add, drawing, samples_ok};
+use crate::devices::{gpu, no_gpu};
+use crate::draw::{Kind, Place, add, drawing, samples_ok};
 use crate::render::Picture;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -32,7 +32,7 @@ pub fn canvas(width: u32, height: u32, samples: u32, format: i64) -> Result<i64,
             "a canvas is 1 to {most} pixels wide and high, not {width} × {height}"
         ));
     }
-    let g = gpu().ok_or(NO_GPU)?;
+    let g = gpu().ok_or_else(no_gpu)?;
     let format = format_of(format);
     if format == wgpu::TextureFormat::Rg11b10Ufloat
         && !(g.device.features()).contains(wgpu::Features::RG11B10UFLOAT_RENDERABLE)
@@ -146,7 +146,7 @@ pub fn canvas_depths(n: i64) -> Result<i64, String> {
         place.depth = Some((view, size));
     }
     let Some((view, _)) = &place.depth else {
-        return Err(NO_GPU.into());
+        return Err(no_gpu());
     };
     let depths = view.texture().create_view(&wgpu::TextureViewDescriptor {
         aspect: wgpu::TextureAspect::DepthOnly,

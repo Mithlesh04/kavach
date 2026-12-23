@@ -373,9 +373,10 @@ fn drawing_first_keeps_every_gpus_number() {
 
 #[test]
 fn drawing_falls_back_to_a_software_gpu_or_says_there_is_none() {
-    // A fake AMD GPU can't be opened: with nothing else, nothing draws.
+    // A fake AMD GPU can't be opened: with nothing else, nothing draws,
+    // and the message names it, as a GPU that is there but busy (14.24.3).
     let amd = "AMD Radeon RX 7900:0x1002:discrete:vulkan";
-    let none = "unavailable: this machine has no GPU, not even a software one\n";
+    let none = "unavailable: no GPU could be opened now (AMD Radeon RX 7900: this machine has no GPU of that name)\n";
     for native in [false, true] {
         let (out, err, _) = run(CANVAS, None, native, &[("KAVACH_FAKE_GPUS", amd)]);
         assert_eq!(out, none, "native: {native}: {err}");
@@ -412,7 +413,7 @@ fn main() uses Window {
 fn gpu_limits_say_when_drawing_fell_back_to_a_software_gpu() {
     // A fake AMD GPU can't be opened: with nothing else, there are none.
     let amd = "AMD Radeon RX 7900:0x1002:discrete:vulkan";
-    let none = "unavailable: this machine has no GPU, not even a software one\n";
+    let none = "unavailable: no GPU could be opened now (AMD Radeon RX 7900: this machine has no GPU of that name)\n";
     for native in [false, true] {
         let (out, err, _) = run(LIMITS, None, native, &[("KAVACH_FAKE_GPUS", amd)]);
         assert_eq!(out, none, "native: {native}: {err}");

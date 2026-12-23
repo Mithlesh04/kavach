@@ -29,6 +29,8 @@ pub(crate) struct Device {
     again: Mutex<Option<&'static Gpu>>,
     /// Can't be opened, or out of memory: skipped.
     failed: AtomicBool,
+    /// Why it was first skipped, for `no_gpu`.
+    skipped: OnceLock<String>,
     /// Being opened in the background, for when its betters are busy.
     opening: AtomicBool,
     /// Its measured speed on parts of split maps, work per nanosecond
@@ -76,6 +78,7 @@ pub(crate) fn table() -> &'static [Device] {
                     opened,
                     again: Mutex::new(None),
                     failed: AtomicBool::new(false),
+                    skipped: OnceLock::new(),
                     opening: AtomicBool::new(false),
                     speed: AtomicU64::new(0),
                 }
@@ -189,8 +192,12 @@ pub(crate) fn note_work(i: usize, n: u64) {
     }
 }
 
-/// With `KAVACH_PAR_LOG`, notes device `i` opened, or skipped and why.
+/// Keeps why device `i` was skipped, for `no_gpu`, and with
+/// `KAVACH_PAR_LOG` notes it opened, or skipped and why.
 fn note(i: usize, why_not: Option<&str>) {
+    if let Some(why) = why_not {
+        let _ = table()[i].skipped.set(why.to_string());
+    }
     if std::env::var_os("KAVACH_PAR_LOG").is_none() {
         return;
     }
@@ -377,6 +384,35 @@ pub(crate) fn gpu() -> Option<&'static Gpu> {
         }
         Some(g)
     })
+}
+
+/// Why the program has no GPU to draw with (spec 14.24.3), telling a
+/// machine with none from one whose GPUs are busy or failing now.
+pub(crate) fn no_gpu() -> String {
+    let each: Vec<(String, Option<String>)> = (table().iter())
+        .map(|d| (d.listed.name.clone(), d.skipped.get().cloned()))
+        .collect();
+    why_none(listing::timed_out(), &each)
+}
+
+/// `no_gpu`'s text: `devices` are the listed GPUs, each with why it was
+/// skipped, if known.
+pub(crate) fn why_none(timed_out: bool, devices: &[(String, Option<String>)]) -> String {
+    if devices.is_empty() {
+        return match timed_out {
+            true => "no GPU answered within 10 s: its driver may be busy or hung".into(),
+            false => "this machine has no GPU, not even a software one".into(),
+        };
+    }
+    let each: Vec<String> = (devices.iter())
+        .map(|(name, why)| {
+            format!(
+                "{name}: {}",
+                why.as_deref().unwrap_or("it couldn't be opened")
+            )
+        })
+        .collect();
+    format!("no GPU could be opened now ({})", each.join("; "))
 }
 
 /// Whether this machine has a GPU `map` can use.
