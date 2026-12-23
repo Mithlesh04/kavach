@@ -22,7 +22,7 @@ Rath, a web framework written in Kavach, found this (2026-11-12) while writing a
 - A function whose result is a secret writes `-> secret T`, as a parameter writes `secret card: String`.
 - Returning a secret, with `return` or as the last line, from a function whose result isn't `secret` is a compile error.
 - A call to a `-> secret T` function gives a secret, which goes where any secret may go (8.7).
-- A lambda can't return a secret: a function type can't say so, so a named function does it.
+- A lambda can't return a secret: a function type can't say so, so a named function does it. 2026-12-24: except a lambda written directly as the argument of a list's `map`, `flat_map` or `parallel_map`, whose result is then a secret (spec 8.7).
 - An interface method and the methods that implement it agree on `secret` in the result.
 
 ## Consequences
