@@ -15,10 +15,6 @@ Kavach 1.0.4 is out (2026-12-22). What a version may hold is in [version-1.md](v
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
 - **Roop's faults (first, a maintainer, 2026-12-23):**
-  - A module constant holding a function that keeps a `Shared` (`const next = counter()`): `run` counts 1 2 3, built code 1 1 1. Spec 1.13 refuses a `Shared` in a constant as hidden state; a function that keeps one should be refused too.
-  - `kavach build` of a small program using Roop (9,000 lines) took 183 s. Measure it again on 1.0.4.
-  - A 190-line program takes over 100 s in `kavach build`, mostly in LLVM's `opt` and `llc`. Idea: cap how much is inlined into one function.
-  - `v is T` on an `Unknown` in a generic function: "not built (2.23)".
   - `FileHovered` and `FileDropped` give no place, so Roop can't tell which element a file was dropped on. Add `x` and `y` in `MouseMoved`'s pixels to both (spec 14.22.3), on Windows and Linux. Moved from 2.0.0 to 1.1.0 by a maintainer, 2026-12-23.
   - `kavach run` draws one 480×300 frame on the CPU in about 1.5 s (Roop's `surface.kav` and `light.kav` through `roop.open`); a build is fast. Roop's 5,000-row recipes test takes 12 m 57 s under `run` and 26 s built. A measure for the faster `kavach run` in 1.1.
 
@@ -255,6 +251,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **Building a program that uses Roop is slow** (2026-12-23): Roop's `a11y-outline` test takes 35 s to build on 1.0.4, 86% of it in LLVM (`opt` 17 s, `llc` 21 s), for 1.27 million lines of IR. Most of it is inline reference counting (about 38,000 release sequences). Ideas: make releases calls in very large functions, or run `llc` on parts of the program in parallel.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
 - **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.
