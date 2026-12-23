@@ -144,6 +144,7 @@ impl Checker<'_> {
         if matches!(recv, Ty::Builtin("Ptr", _)) && name.name == "cast" {
             return self.ptr_cast(generics, args, e.span);
         }
+        self.note_secret_items(e.span, &recv, &name.name, args);
         // `xs.map(f, on: device)`: the device, then the `map` (spec 15.6).
         let args = match (&recv, name.name.as_str()) {
             (Ty::List(_), "map") => self.map_device(args),
