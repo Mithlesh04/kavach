@@ -35,6 +35,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/frozen.rs` | `x.freeze(key: k)` and `f.unfreeze(key: k)` (spec 2.20): the sealed value made as the hidden record `Sealed<T, K>`, which prints, compares, hashes and encodes as its value; its key checked, its value given back |
 | `src/inout.rs` | `inout` arguments: lent to a call that can't fail, then written back (spec 3.9) |
 | `src/ops.rs` | Operators, with overflow checks per integer type |
+| `src/big_stack.rs` | Where a program runs: a thread with a big stack, and a thread for each task it spawns (spec 9) |
 | `src/bigint.rs` | `BigInt` (spec 2.1, decision 0041): the constants the checker worked out, arithmetic and conversions |
 | `src/wide.rs` | Whole numbers of a `bits` type wider than 64 (spec 2.1), worked through `kavach_runtime_core::wide` as native code does |
 | `src/conversions.rs` | `T(value)` between built-in types (spec 2.1): a number that doesn't fit panics, or under `try` fails with a `SizeError` |
