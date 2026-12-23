@@ -27,6 +27,33 @@ pub fn too_deep() -> bool {
     past
 }
 
+/// Whether showing a value, `len` bytes of text so far, goes no further:
+/// its text is past 1 GB (spec 5.6; then why is noted, for `check`), or
+/// was already.
+#[inline]
+pub fn too_long(len: usize) -> bool {
+    if len > walks::MAX_SHOWN_TEXT {
+        arm();
+    }
+    walks::too_long(len)
+}
+
+/// Appends `text` to a value's text `out`, unless that would pass 1 GB:
+/// then the walk stops, and `out` never takes more.
+pub(crate) fn push_shown(out: &mut String, text: &str) {
+    if !too_long(out.len() + text.len()) {
+        out.push_str(text);
+    }
+}
+
+/// After a value is shown as `out`: past 1 GB, what it made is let go of
+/// at once, as only a panic follows.
+pub(crate) fn end_shown(out: &mut String) {
+    if too_long(out.len()) {
+        *out = String::new();
+    }
+}
+
 /// The walk under way stops; `check` panics with `why`.
 #[cold]
 pub(crate) fn stop(why: Stopped) {

@@ -230,6 +230,7 @@ pub(crate) struct Checker<'a> {
     pub(crate) loud_fns: HashSet<DefId>,
     pub(crate) loud_lambdas: HashSet<(u32, u32)>,
     pub(crate) chain_steps: HashMap<(u32, u32), crate::joined_chains::Step>,
+    pub(crate) debug_args: crate::debug_args::DebugArgs,
     /// The loops around the code being checked, innermost last, with
     /// their labels (spec 4.6). A function's or lambda's body starts with
     /// none: a `break` can't leave it.
@@ -421,6 +422,7 @@ impl<'a> Checker<'a> {
             loud_fns: HashSet::new(),
             loud_lambdas: HashSet::new(),
             chain_steps: HashMap::new(),
+            debug_args: Default::default(),
             loops: Vec::new(),
             in_items: false,
             in_contract: false,

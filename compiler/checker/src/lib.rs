@@ -46,6 +46,7 @@ mod context;
 mod conversions;
 mod costly_invariants;
 mod coverage;
+mod debug_args;
 mod decimal_places;
 mod decl_info;
 mod decode_access;

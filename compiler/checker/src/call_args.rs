@@ -122,6 +122,12 @@ impl Checker<'_> {
                 );
             }
             filled[index] = true;
+            if two_way.get(index) == Some(&true) {
+                self.debug_change(|| {
+                    let given = crate::frozen::who(&crate::frozen::shown(&a.value));
+                    format!("gives {given} to an `inout` parameter")
+                });
+            }
             let want = &params[index].1;
             let whole = match takes_floats {
                 true => self.whole_as_float(&a.value, want),

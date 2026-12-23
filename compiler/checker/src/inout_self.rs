@@ -24,6 +24,10 @@ impl Checker<'_> {
         if !sig.self_inout {
             return;
         }
+        self.debug_change(|| {
+            let what = crate::frozen::who(&crate::frozen::shown(base));
+            format!("changes {what} with `{method}`")
+        });
         // `x?.add(3)` runs on `?`, a copy of what is inside (spec 2.7).
         if matches!(&base.whole().kind, ExprKind::Name(id) if id.name == "?") {
             let message = format!(

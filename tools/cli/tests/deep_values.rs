@@ -196,19 +196,21 @@ fn every_walk_over_a_deep_record_panics() {
 }
 
 /// Dropped, a deep value gives all its memory back, again and again; the
-/// depths between are where a walk and what it made just fit the stack.
+/// depths up to `LEVELS`, past which no walk fits the stack, are where a
+/// walk and what it made just fit it.
 #[test]
 fn values_of_any_depth_are_let_go_of() {
     Program::new(
         "drop",
         r#"fn main() {
     for i in 1..=8 {
-        const j = wrap(i * i * 45_000)
+        const depth = i * i * (LEVELS / 64)
+        const j = wrap(depth)
         const text = (spawn json.stringify(j)).wait() catch _ => "deep"
         const same = (spawn json.of(j)).wait() catch _ => Json.Null
         const shown = (spawn shown_of(j)).wait() catch _ => "deep"
         assert text == shown or text == "deep" or shown == "deep"
-        assert text == "deep" or text.len() == i * i * 90_000 + 1
+        assert text == "deep" or text.len() == 2 * depth + 1
         assert i > 1 or not same.is_null()
     }
     for _ in 0..4 {
@@ -315,6 +317,37 @@ fn json_text_past_1_gb_is_a_panic() {
 "#,
     )
     .prints(ALL, 6_000, &want);
+}
+
+/// Any other value shown as text past 1 GB: a panic too, and a quick one
+/// for a small value that holds one part many times over (spec 5.6).
+#[test]
+fn shown_text_past_1_gb_is_a_panic() {
+    const SHOWN: &str = "panicked: out of memory: a value shown as text of more than 1 GB: print it in parts, one at a time (spec 5.6)";
+    let want: String = ["list", "shared"]
+        .iter()
+        .map(|w| format!("{w}: {SHOWN}\n"))
+        .collect();
+    Program::new(
+        "shown",
+        r#"type Twice {
+    text: String
+    kids: [Twice]
+}
+
+fn main() {
+    const s = "x".repeat(1 << 26)
+    let parts: [String] = []
+    for _ in 0..17 { parts.push(s) }
+    let twice = Twice(text: s, kids: [])
+    for _ in 0..60 { twice = Twice(text: s, kids: [twice, twice]) }
+    tried("list", () => `{parts}`.len())
+    tried("shared", () => String(twice).len())
+    print(`{parts.len()} {twice.kids.len()}`)
+}
+"#,
+    )
+    .prints(ALL, 6_000, &format!("{want}17 2\n"));
 }
 
 /// Escapes make a text six times as long: 200 MB of it is past 1 GB, as a

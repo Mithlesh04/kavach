@@ -312,6 +312,7 @@ impl Checker<'_> {
             }
         }
         self.settle_chain_steps(&effective, &outside, &needs);
+        self.settle_debug_args(&effective, &outside);
         self.fn_uses = effective
             .iter()
             .map(|(d, caps)| (*d, caps.iter().cloned().collect()))

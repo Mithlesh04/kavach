@@ -352,6 +352,10 @@ impl Checker<'_> {
     fn print_args(&mut self, name: &str, args: &[Arg]) -> Ty {
         let mut given: Vec<&str> = Vec::new();
         for a in args {
+            // Native code leaves `debug`'s arguments out (spec 1.10).
+            if name == "debug" {
+                self.open_debug_arg(a.value.span);
+            }
             match &a.name {
                 // A value after `sep:` is the parser's error already.
                 None => {
@@ -380,6 +384,9 @@ impl Checker<'_> {
                     );
                     self.value(&a.value, None);
                 }
+            }
+            if name == "debug" {
+                self.close_debug_arg();
             }
             self.check_secret(&a.value, name);
         }

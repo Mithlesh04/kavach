@@ -275,6 +275,9 @@ impl Checker<'_> {
             {
                 self.note_loud();
             }
+            if matches!(recv, Ty::Builtin("Sender" | "Receiver", _)) {
+                self.debug_change(|| "uses a channel".into());
+            }
             if matches!(recv, Ty::Builtin("Ptr", _)) {
                 self.need_unsafe(&format!("`.{}` of a `Ptr`", name.name), e.span);
             }
