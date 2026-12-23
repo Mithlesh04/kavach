@@ -44,6 +44,9 @@ pub(crate) struct NeedAt {
 pub(crate) struct TestNeeds {
     pub(crate) allowed: BTreeSet<String>,
     pub(crate) needs: Vec<NeedAt>,
+    /// The capabilities its `with` gives an implementation: an agent's
+    /// `start` in its body may leave them out (spec 11.8).
+    pub(crate) gives: BTreeSet<String>,
 }
 
 /// What every `test` block may use.

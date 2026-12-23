@@ -65,6 +65,9 @@ AgentReplayWait,
 /// The replayed event ended: its value (`b` is 1) or error (2), in
 /// tuple `c`, to the audit log when `start` no longer waits for it.
 AgentReplayEnd,
+/// `bot.wait()` (spec 8.5, decision 0318): waits until every event that
+/// agent `a`'s `start` went on with after a restart has ended.
+AgentWaitAll,
 /// Handler `b` of agent `a` is about to be sent the arguments in tuple
 /// `c` by `AgentRun` (decision 0314): the sender's journal notes it.
 AgentSend,

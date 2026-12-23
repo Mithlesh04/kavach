@@ -1,6 +1,6 @@
 # 0317. A test's fake of one capability method
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-23)
 - **Date:** 2026-12-23
 
 ## Context
@@ -20,11 +20,11 @@ test "a refund gets a receipt" uses Payments {
 }
 ```
 
-A new user writing agents found this the longest part of a test (16 Dec). The form is a maintainer's choice, so this record waits for one. Nothing is built yet.
+A new user writing agents found this the longest part of a test (16 Dec). A maintainer chose option A on 2026-12-23.
 
-## Decision (recommended: option A)
+## Decision
 
-**A. A lambda for one method, in the test's `with`, which reaches the agents the test starts:**
+**A lambda for one method, in the test's `with`, which reaches the agents the test starts:**
 
 ```kavach
 test "a refund gets a receipt" with Payments.refund = (order_id, amount) => Receipt(id: `r{order_id}`) {

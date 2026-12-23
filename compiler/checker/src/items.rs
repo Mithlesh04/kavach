@@ -50,9 +50,14 @@ impl Checker<'_> {
                     let mut allowed: std::collections::BTreeSet<String> =
                         t.uses.iter().map(path).collect();
                     allowed.extend(t.with.iter().map(|(c, _)| c.name.clone()));
+                    let gives = (t.with.iter())
+                        .filter(|(_, v)| !crate::test_fakes::is_fake_word(v))
+                        .map(|(c, _)| c.name.clone())
+                        .collect();
                     self.test_needs.push(crate::capabilities::TestNeeds {
                         allowed,
                         needs: Vec::new(),
+                        gives,
                     });
                     self.current_test = Some(self.test_needs.len() - 1);
                     self.with_ctx("a test block", Ty::Unit, Some(error_ty()), None, |c| {

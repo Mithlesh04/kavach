@@ -199,6 +199,22 @@ impl<'a> Lowerer<'a> {
             Type::Unit => None,
             ty => self.method_owner(ty),
         };
+        // `bot.wait()` on a running agent, whose handle is its first field
+        // (spec 8.5, decision 0318).
+        if let (Some(Owner::Adt(def)), "wait", []) = (&owner, name.name.as_str(), args)
+            && self.c.resolution.defs[*def].kind == DefKind::Agent
+        {
+            let handle = ir::Expr {
+                kind: K::GetField(Box::new(receiver), 0),
+                ty: Type::I64,
+                line,
+            };
+            return Ok(ir::Expr {
+                kind: K::Rt(RtOp::AgentWaitAll, vec![handle]),
+                ty: Type::Unit,
+                line,
+            });
+        }
         if let Some(Owner::Adt(def)) = &owner
             && let Some(f) = self
                 .generic_methods

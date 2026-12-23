@@ -1,0 +1,11 @@
+// Rule: `wait` is a running agent's own method, so a handler can't take the name.
+// Spec: 8.5
+// expect compile error
+
+agent Counter {
+    on wait() -> Int { 1 }    // error: `wait` is a running agent's own method
+}
+
+fn main() {
+    print("never")
+}

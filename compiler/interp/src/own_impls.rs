@@ -40,6 +40,37 @@ impl<'a> Interp<'a> {
         out
     }
 
+    /// The implementations the running test gives (`with Payments = …`)
+    /// of capabilities agent `decl` can use: those its `start` leaves out
+    /// (spec 11.8, decision 0317).
+    pub(crate) fn test_impls_for(&self, decl: &AgentDecl) -> Vec<(String, Value<'a>)> {
+        let can: Vec<&str> = (decl.members.iter())
+            .filter_map(|m| match m {
+                AgentMember::Can(paths) => Some(paths.iter().map(|p| p.segments[0].name.as_str())),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        (self.test_impls.iter())
+            .filter(|(name, _)| can.contains(&name.as_str()))
+            .cloned()
+            .collect()
+    }
+
+    /// A test's implementation as a native test writes it: its text, or
+    /// for a fake of methods the call that makes the type the compiler
+    /// wrote for it (decision 0317).
+    pub(crate) fn given_text(&self, value: &kavach_ast::Expr) -> String {
+        use kavach_ast::ExprKind;
+        match &value.kind {
+            ExprKind::Call { callee, .. } => match &callee.kind {
+                ExprKind::Name(n) if kavach_ast::is_method_fake(&n.name) => format!("{}()", n.name),
+                _ => self.text(value.span).to_string(),
+            },
+            _ => self.text(value.span).to_string(),
+        }
+    }
+
     /// Whether `implementation` is the capability's own (`own_impls`).
     pub(crate) fn is_own_impl(&self, implementation: &Value<'a>) -> bool {
         matches!(implementation, Value::Record { def, .. } if self.capabilities.contains_key(def))

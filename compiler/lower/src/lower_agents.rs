@@ -282,6 +282,11 @@ impl<'a> Lowerer<'a> {
                 .iter()
                 .find(|a| a.name.as_ref().is_some_and(|n| n.name == f.name));
             let cap = needs[&f.name];
+            // In a test, one its `start` leaves out is the test's (11.8).
+            if arg.is_none() && self.given_in_a_test(cap) {
+                values.push(self.given_or_own(cap, f.ty, line));
+                continue;
+            }
             if arg.is_none() && self.has_bodies(cap) {
                 values.push(self.own_impl(cap, f.ty, line));
                 continue;

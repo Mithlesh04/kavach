@@ -1,15 +1,15 @@
 # 0318. Waiting for an agent's unfinished events
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-23)
 - **Date:** 2026-12-23
 
 ## Context
 
-After a restart, `start` goes on with each unfinished event until it waits for a person, then returns; the event goes on inside the agent like a task spawned where `start` was called (spec 8.3, 8.5). When that function returns, the event is cancelled and stays unfinished. So a program that only resumes (`RefundBot.start()` and nothing else) ends before an approved call is made, and says so on standard error. There is no way to wait for those events. The form is a maintainer's choice, so this record waits for one. Nothing is built yet.
+After a restart, `start` goes on with each unfinished event until it waits for a person, then returns; the event goes on inside the agent like a task spawned where `start` was called (spec 8.3, 8.5). When that function returns, the event is cancelled and stays unfinished. So a program that only resumes (`RefundBot.start()` and nothing else) ends before an approved call is made, and says so on standard error. There is no way to wait for those events. A maintainer chose option A on 2026-12-23.
 
-## Decision (recommended: option A)
+## Decision
 
-**A. `bot.wait()`, a method of the running agent:**
+**`bot.wait()`, a method of the running agent:**
 
 ```kavach
 fn main() ! Error {

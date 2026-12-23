@@ -137,6 +137,23 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 crate::rt_waits::sleep_until(soon, line);
             }
         }
+        // `bot.wait()`: until no event agent `a`'s `start` went on with is
+        // under way. One that ended, a panic too, is done (decision 0318).
+        RtOp::AgentWaitAll => {
+            let journal = crate::rt_journal::file_of(a);
+            loop {
+                let left = replays().iter().any(|r| {
+                    r.task != ME.get()
+                        && !sched().is_done(r.task)
+                        && crate::rt_journal::file_of(r.agent) == journal
+                });
+                if !left || crate::rt_tasks::CANCELLING.get() {
+                    return 0;
+                }
+                let soon = std::time::Instant::now() + std::time::Duration::from_millis(10);
+                crate::rt_waits::sleep_until(soon, line);
+            }
+        }
         // The event ended with value (`b` is 1) or error (2) in tuple `c`.
         RtOp::AgentReplayEnd => {
             let me = ME.get();

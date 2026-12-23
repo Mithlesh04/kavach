@@ -353,16 +353,25 @@ impl<'a> Lowerer<'a> {
                 true => self.agents.bodies.get(&(cap, method.to_string())),
                 false => (self.method_ids).get(&(Owner::Adt(*def), method.to_string())),
             };
-            let Some(&fid) = fid else {
-                return Err(self.unsupported("this implementation", span));
+            let fake = kavach_ast::is_method_fake(&self.c.resolution.defs[*def].name);
+            let this = match fid.copied() {
+                Some(fid) => {
+                    let mut values = Vec::new();
+                    if !own {
+                        let it_ty = self.adt_instance(*def, Vec::new(), span)?;
+                        values.push(expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line));
+                    }
+                    values.extend(named.iter().map(|(_, l)| self.local_expr(*l, line)));
+                    self.impl_call(fid, values, (ret, error), inout, line)
+                }
+                // A test's fake of other methods (decision 0317).
+                None if fake => {
+                    let call = format!("{}.{method}", self.c.resolution.defs[cap].name);
+                    let why = K::Panic(kavach_ast::not_faked(&call));
+                    gives(unit, Vec::new(), Some(expr(why, ret, line)))
+                }
+                None => return Err(self.unsupported("this implementation", span)),
             };
-            let mut values = Vec::new();
-            if !own {
-                let it_ty = self.adt_instance(*def, Vec::new(), span)?;
-                values.push(expr(K::GetField(Box::new(slot.clone()), 0), it_ty, line));
-            }
-            values.extend(named.iter().map(|(_, l)| self.local_expr(*l, line)));
-            let this = self.impl_call(fid, values, (ret, error), inout, line);
             chain = Some(match chain {
                 None => this,
                 Some(rest) => {

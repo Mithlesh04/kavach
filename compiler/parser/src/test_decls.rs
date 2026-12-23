@@ -49,7 +49,20 @@ impl Parser<'_> {
         let mut with = Vec::new();
         if self.eat_kw(Keyword::With) {
             loop {
-                let capability = self.ident("a capability name");
+                let mut capability = self.ident("a capability name");
+                // `with Payments.refund = (order_id, amount) => …`: one
+                // method's fake, kept as the name `Payments.refund`
+                // (decision 0317).
+                if self.eat(&TokenKind::Dot) {
+                    let method = self.ident("a method's name");
+                    capability = Ident {
+                        name: format!("{}.{}", capability.name, method.name),
+                        span: Span {
+                            start: capability.span.start,
+                            end: method.span.end,
+                        },
+                    };
+                }
                 self.expect(&TokenKind::Eq, "`=` and an implementation");
                 with.push((capability, self.expr()));
                 if !self.eat(&TokenKind::Comma) {

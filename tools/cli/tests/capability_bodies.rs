@@ -185,8 +185,9 @@ fn audit_lists_what_a_body_uses() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// A test that reaches C runs in native code (spec 11.2): its agent's
-/// calls are refused as they are in the interpreter, and no body runs.
+/// A test that reaches C runs in native code (spec 11.2): an agent it
+/// starts without an implementation gets the test's, given whole or as
+/// fakes of its methods (decision 0317), and no body runs.
 #[test]
 fn a_native_test_never_runs_a_body() {
     let tests = "
@@ -194,26 +195,27 @@ extern c \"c\" {
     fn llabs(n: Int) -> Int
 }
 
-test \"refused\" uses Email with Email = Silent() {
+test \"the test's\" uses Email with Email = Silent() {
     const n = unsafe { llabs(-3) }
     assert n == 3
-    const why = Bot.start().greet(\"kenji\", \"hello\") catch e => {
-        print(`{e}`)
-        return
-    }
-    assert why == -1
+    assert (try Bot.start().greet(\"kenji\", \"hello\")) == 0
 }
 
 test \"given\" uses Email with Email = Silent() {
     const n = unsafe { llabs(-1) }
     assert (try Bot.start(Email: Silent()).greet(\"kenji\", \"hello\")) == n - 1
 }
+
+test \"faked\" with Email.send = (to, body) => to.len(), Email.count = (total) => { total += 5 } {
+    const n = unsafe { llabs(-1) }
+    assert (try Bot.start().greet(\"kenji\", \"hello\")) == 10 * n
+}
 ";
     let source = BOT.replace(" with { MODE }", "") + tests;
     let dir = project("tested", &source);
     let out = kavach(&dir, &["test"]);
     assert!(
-        out.contains("Denied(reason: \"no implementation of Email: its own body never runs in a test, so give the agent one, `start(Email: …)`\")\n✓ test \"refused\"\n✓ test \"given\""),
+        out.contains("✓ test \"the test's\"\n✓ test \"given\"\n✓ test \"faked\""),
         "{out}"
     );
     assert_eq!(sent(&dir), Vec::<String>::new(), "{out}");

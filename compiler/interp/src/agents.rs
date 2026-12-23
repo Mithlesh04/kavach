@@ -60,6 +60,8 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         let mut impls = self.own_impls(decl);
+        // In a test, one its `start` leaves out is the test's (spec 11.8).
+        impls.extend(self.test_impls_for(decl));
         impls.extend((args.into_iter()).filter_map(|(name, v)| Some((name?.to_string(), v))));
         // Its settings in code, with the defaults worked out (decision
         // 0060): under `kavach test` or a dry run, no state or journal.
@@ -219,6 +221,12 @@ impl<'a> Interp<'a> {
             _ => return Err(self.denied(decl, &format!("no implementation of {cap_name}"))),
         };
         (self.methods.get(&def).and_then(|m| m.get(method)).copied()).ok_or_else(|| {
+            // A test's fake of other methods (decision 0317).
+            if (self.c.resolution.defs.get(def))
+                .is_some_and(|d| kavach_ast::is_method_fake(&d.name))
+            {
+                return self.panic(kavach_ast::not_faked(&format!("{cap_name}.{method}")), span);
+            }
             self.panic(
                 format!("the implementation of {cap_name} has no `{method}`"),
                 span,

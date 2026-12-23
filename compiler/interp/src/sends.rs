@@ -236,4 +236,24 @@ impl<'a> Interp<'a> {
             .find(|w| w.handler == name && w.args == trees)
             .map(|w| Arc::clone(&w.task))
     }
+
+    /// `bot.wait()`: until no event that the agent's `start` went on with
+    /// after a restart is under way. One that ended, a panic too, is done;
+    /// its outcome is in the audit log (spec 8.5, decision 0318).
+    pub(crate) fn agent_wait(&mut self, agent: &Running<'a>, span: Span) -> Eval<'a> {
+        let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
+            return Ok(Value::Unit);
+        };
+        let journal = agent.journal_file();
+        loop {
+            let left = (self.handles.replays.borrow().iter()).any(|r| {
+                r.journal == journal && r.task.id != self.task && !sched.is_done(r.task.id)
+            });
+            if !left {
+                return Ok(Value::Unit);
+            }
+            let soon = std::time::Instant::now() + std::time::Duration::from_millis(10);
+            self.sleep_until(soon, span)?;
+        }
+    }
 }

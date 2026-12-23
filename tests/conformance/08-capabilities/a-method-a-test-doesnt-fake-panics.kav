@@ -1,0 +1,23 @@
+// Rule: In a test that fakes some methods of a capability, a call of a method it doesn't fake panics, so the test fails.
+// Spec: 11.8
+// expect test fail
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+    fn charge(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent Till {
+    can Payments
+
+    on charge(order_id: Int) -> String ! Error {
+        (try Payments.charge(order_id, 5)).id
+    }
+}
+
+test "charge has no fake" with Payments.refund = (order_id, amount) => Receipt(id: "r") {
+    assert (try Till.start().charge(1)) == "c"
+}
