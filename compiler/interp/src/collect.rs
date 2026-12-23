@@ -10,11 +10,10 @@ use crate::interp::Interp;
 use crate::value::Value;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
-use std::collections::HashMap;
 
 impl<'a> Interp<'a> {
     pub(crate) fn collect(&mut self) {
-        let fn_items = |methods: &'a [Item]| -> HashMap<&'a str, &'a FnDecl> {
+        let fn_items = |methods: &'a [Item]| -> crate::fast_map::FastMap<&'a str, &'a FnDecl> {
             methods
                 .iter()
                 .filter_map(|m| match &m.kind {

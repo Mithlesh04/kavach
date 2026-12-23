@@ -102,7 +102,7 @@ impl<'a> Interp<'a> {
     /// The number type sum `span` gives; in generic code, the one its `T`
     /// is in the running call.
     pub(crate) fn sum_type(&self, span: Span) -> Option<Prim> {
-        let ty = self.c.expr_types.get(&(span.start, span.end))?;
+        let ty = self.type_at(&(span.start, span.end))?;
         match self.concrete(ty) {
             Ty::Prim(p) => Some(p),
             // A function that can fail passes its error on (spec 5.2).

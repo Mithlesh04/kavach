@@ -114,7 +114,7 @@ impl<'a> Interp<'a> {
             ) => {
                 let last = path.segments.last().expect("a name");
                 let res = &self.c.resolution;
-                let kind = res.uses.get(&last.span.start).map(|d| res.defs[*d].kind);
+                let kind = self.use_at(last.span.start).map(|d| res.defs[d].kind);
                 // An ambiguous bare name was settled by the checker from the
                 // value's type, so its name is enough here.
                 let is_variant = matches!(kind, Some(DefKind::Variant { .. }))
@@ -139,7 +139,7 @@ impl<'a> Interp<'a> {
                 },
             ) => {
                 let last = path.segments.last().expect("a name");
-                if self.c.resolution.uses.get(&last.span.start) != Some(def) {
+                if self.use_at(last.span.start).as_ref() != Some(def) {
                     return Ok(false);
                 }
                 self.match_fields(fields.as_deref(), values, out)?

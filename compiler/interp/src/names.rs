@@ -17,7 +17,7 @@ impl<'a> Interp<'a> {
     /// a variant, or what a `limit` rule counts.
     pub(crate) fn name(&mut self, id: &'a Ident, span: Span) -> Eval<'a> {
         let res = &self.c.resolution;
-        let Some(&def) = res.uses.get(&id.span.start) else {
+        let Some(def) = self.use_at(id.span.start) else {
             // An ambiguous bare variant the checker settled from context.
             return Ok(Value::Unit);
         };
@@ -111,7 +111,7 @@ impl<'a> Interp<'a> {
         let ExprKind::Name(id) = &base.kind else {
             return None;
         };
-        let def = *self.c.resolution.uses.get(&id.span.start)?;
+        let def = self.use_at(id.span.start)?;
         if self.c.resolution.defs[def].kind != DefKind::Type {
             return None;
         }
@@ -133,5 +133,49 @@ impl<'a> Interp<'a> {
                 life,
             }
         })
+    }
+
+    /// `base.name` where `base` is `self` or a variable holding a record
+    /// or a variant: the field read where the value is, not from a copy
+    /// of all its fields. `None` for every other `base`.
+    pub(crate) fn local_field(&self, base: &Expr, name: &Ident, span: Span) -> Option<Eval<'a>> {
+        if !self.held.is_empty() || self.tables.noted(base.span) {
+            return None;
+        }
+        let frame = self.frames.last()?;
+        let value = match &base.kind {
+            ExprKind::SelfValue => frame.self_value.as_ref()?,
+            ExprKind::Name(id) => {
+                let def = self.use_at(id.span.start)?;
+                let res = &self.c.resolution;
+                if !matches!(res.defs[def].kind, DefKind::Local { .. } | DefKind::Param) {
+                    return None;
+                }
+                frame.vars.get(&def)?
+            }
+            _ => return None,
+        };
+        match value {
+            v @ (Value::Record { .. } | Value::Variant { .. }) => {
+                Some(self.get_field(v, &name.name, span))
+            }
+            _ => None,
+        }
+    }
+
+    pub(crate) fn get_field(&self, v: &Value<'a>, name: &str, span: Span) -> Eval<'a> {
+        // A `partial` value's field left out reads `none` (spec 2.24).
+        let partial = matches!(v, Value::Record { name, .. } if kavach_kir::is_partial(name));
+        match v {
+            Value::Record { fields, .. } | Value::Variant { fields, .. } => fields
+                .iter()
+                .find(|f| *f.name == *name)
+                .map(|f| match partial && f.value.left_out() {
+                    true => Value::None,
+                    false => f.value.clone(),
+                })
+                .map_or_else(|| self.missing_field(v, name, span), Ok),
+            _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
+        }
     }
 }

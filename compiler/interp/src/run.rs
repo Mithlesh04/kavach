@@ -415,7 +415,7 @@ impl<'a> Interp<'a> {
     /// (spec 9.2), so a server it started doesn't keep the run going.
     fn test_body(&mut self, body: &'a kavach_ast::Block) -> crate::value::Eval<'a> {
         self.frames.push(crate::interp::Frame {
-            vars: std::collections::HashMap::new(),
+            vars: crate::fast_map::FastMap::default(),
             self_value: None,
             its: Vec::new(),
             spawned: Vec::new(),

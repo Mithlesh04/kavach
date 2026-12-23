@@ -213,7 +213,7 @@ impl<'a> Interp<'a> {
     /// The size in bytes of an item of the list that the call at `span`
     /// makes (`room_for`): a number's own size, 8 for any other item.
     fn item_size_at(&self, span: Span) -> usize {
-        let ty = match self.c.expr_types.get(&(span.start, span.end)) {
+        let ty = match self.type_at(&(span.start, span.end)) {
             Some(kavach_checker::Ty::Result(ok, _)) => self.concrete(ok),
             Some(ty) => self.concrete(ty),
             None => return 8,

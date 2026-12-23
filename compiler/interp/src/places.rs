@@ -137,7 +137,7 @@ impl<'a> Interp<'a> {
         let ExprKind::Name(id) = &root.kind else {
             return Err(self.panic("can't assign here", span));
         };
-        let def = self.c.resolution.uses.get(&id.span.start).copied();
+        let def = self.use_at(id.span.start);
         let mut steps = Vec::new();
         for part in chain.into_iter().rev() {
             // A distinct type's `value` is the value itself (spec 2.21).
@@ -337,7 +337,7 @@ impl<'a> Interp<'a> {
             return false;
         };
         matches!(
-            self.c.expr_types.get(&base.type_key()),
+            self.type_at(&base.type_key()),
             Some(kavach_checker::Ty::Map(..))
         )
     }

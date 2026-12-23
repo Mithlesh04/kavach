@@ -23,7 +23,7 @@ impl<'a> Interp<'a> {
     /// Whether `e`'s value is of a distinct type, so its `.value` is
     /// the value itself. An optional one's is too, through `?.`.
     pub(crate) fn distinct_expr(&self, e: &Expr) -> bool {
-        let ty = match self.c.expr_types.get(&e.type_key()) {
+        let ty = match self.type_at(&e.type_key()) {
             Some(Ty::Optional(inner)) => Some(&**inner),
             ty => ty,
         };

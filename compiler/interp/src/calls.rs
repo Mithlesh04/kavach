@@ -50,8 +50,8 @@ impl<'a> Interp<'a> {
         if let (ExprKind::Field { base, name, .. }, ExprKind::Call { generics, .. }) =
             (&callee.kind, &e.kind)
             && let ExprKind::Name(id) = &base.kind
-            && let Some(d) = self.c.resolution.uses.get(&id.span.start)
-            && let Some(module) = self.std_modules.get(d).cloned()
+            && let Some(d) = self.use_at(id.span.start)
+            && let Some(module) = self.std_modules.get(&d).cloned()
         {
             return self.module_call(&module, &name.name, generics, values, e);
         }
@@ -60,8 +60,8 @@ impl<'a> Interp<'a> {
         // so it is kept small (spec 3.8).
         let returned = match &callee.kind {
             ExprKind::Name(id) => {
-                let f = match self.c.resolution.uses.get(&id.span.start) {
-                    Some(&d) if matches!(self.c.resolution.defs[d].kind, DefKind::Fn) => {
+                let f = match self.use_at(id.span.start) {
+                    Some(d) if matches!(self.c.resolution.defs[d].kind, DefKind::Fn) => {
                         self.fns[&d]
                     }
                     _ => return self.call_other(e, callee, values, first),
@@ -95,6 +95,13 @@ impl<'a> Interp<'a> {
     /// a provided value, a sealed value made or opened, or sums per key.
     #[inline(never)]
     fn special_call(&mut self, e: &'a Expr, callee: &'a Expr, args: &'a [Arg]) -> Option<Eval<'a>> {
+        // Most calls are none of these: two cheap checks, not ten lookups.
+        if !self.tables.special(e.span) {
+            if let Some(ran) = self.gpu_run(e, callee, args) {
+                return Some(ran);
+            }
+            return self.grouped_sum(e);
+        }
         // `std.reflect`'s answers, worked out while compiling (14.32).
         if let Some(answer) = self.reflected(e) {
             return Some(answer);
@@ -125,7 +132,7 @@ impl<'a> Interp<'a> {
         first: Receiver<'a>,
     ) -> Eval<'a> {
         if let ExprKind::Name(id) = &callee.kind
-            && let Some(&def) = self.c.resolution.uses.get(&id.span.start)
+            && let Some(def) = self.use_at(id.span.start)
         {
             match self.c.resolution.defs[def].kind {
                 // `T(x)`: a conversion to the running call's `T` (2.9).
@@ -249,7 +256,7 @@ impl<'a> Interp<'a> {
             return r;
         }
         if let ExprKind::Name(id) = &base.kind
-            && let Some(&def) = self.c.resolution.uses.get(&id.span.start)
+            && let Some(def) = self.use_at(id.span.start)
         {
             let d = &self.c.resolution.defs[def];
             match d.kind {
@@ -315,7 +322,7 @@ impl<'a> Interp<'a> {
         };
         // A stream's methods read it item by item (spec 2.22).
         // A stream a call that can fail opened, too.
-        if let Some(t) = self.c.expr_types.get(&base.type_key())
+        if let Some(t) = self.type_at(&base.type_key())
             && match t {
                 kavach_checker::Ty::Result(ok, _) => kavach_checker::is_stream(ok),
                 t => kavach_checker::is_stream(t),
@@ -327,7 +334,7 @@ impl<'a> Interp<'a> {
         // An optional's `any` (spec 2.7): a value it holds is the value
         // itself, so the type tells it from a list's `any`.
         if name.name == "any"
-            && let Some(kavach_checker::Ty::Optional(_)) = self.c.expr_types.get(&base.type_key())
+            && let Some(kavach_checker::Ty::Optional(_)) = self.type_at(&base.type_key())
         {
             let Some((_, test)) = args.into_iter().next() else {
                 return Err(self.panic("`any` takes a test", span));

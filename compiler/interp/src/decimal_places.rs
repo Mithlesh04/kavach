@@ -18,7 +18,7 @@ impl<'a> Interp<'a> {
     /// The `Decimal<digits: d, places: p>` the checker gave `span`, if it
     /// gave one.
     pub(crate) fn places_at(&self, span: Span) -> Option<Prim> {
-        let p = match self.c.expr_types.get(&(span.start, span.end))? {
+        let p = match self.type_at(&(span.start, span.end))? {
             Ty::Prim(p) => *p,
             // Or the one `m[k] op= x` changes under its key.
             Ty::Result(ok, _) | Ty::Optional(ok) => match **ok {

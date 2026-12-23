@@ -45,7 +45,7 @@ impl<'a> Interp<'a> {
         // A generic type's parameters, its number parameters too, from the
         // checked type of the value made at `span` (spec 2.9, 7.3).
         let mut params = self.params_of(value);
-        if let Some(Ty::Adt(d, args)) = self.c.expr_types.get(&(span.start, span.end))
+        if let Some(Ty::Adt(d, args)) = self.type_at(&(span.start, span.end))
             && d == def
             && !args.is_empty()
         {
@@ -135,7 +135,7 @@ impl<'a> Interp<'a> {
     /// it as a call that can fail.
     pub(crate) fn eval_checked(&mut self, expr: &'a kavach_ast::Expr) -> Eval<'a> {
         let failing = matches!(
-            self.c.expr_types.get(&expr.type_key()),
+            self.type_at(&expr.type_key()),
             Some(kavach_checker::Ty::Result(..))
         );
         let ctor = matches!(&expr.kind, kavach_ast::ExprKind::Call { callee, .. }

@@ -29,7 +29,7 @@ impl<'a> Interp<'a> {
     /// from the checker's type of it.
     pub(crate) fn type_args_at(&self, span: Span) -> TypeArgs {
         // A type with an `invariant` is made by a call that can fail.
-        let ty = match self.c.expr_types.get(&(span.start, span.end))? {
+        let ty = match self.type_at(&(span.start, span.end))? {
             Ty::Result(ok, _) => ok,
             ty => ty,
         };

@@ -52,7 +52,7 @@ impl<'a> Interp<'a> {
     /// The function or method `callee(…)` calls, when it is one of the
     /// program's own, found as `call` and `method` find it.
     fn callee_decl(&self, callee: &'a Expr, first: &Receiver<'a>) -> Option<&'a FnDecl> {
-        let uses = &self.c.resolution.uses;
+        let uses = &self.tables.uses;
         match &callee.kind {
             ExprKind::Name(id) => self.fns.get(uses.get(&id.span.start)?).copied(),
             ExprKind::Field { base, name, .. } => {
@@ -123,12 +123,7 @@ impl<'a> Interp<'a> {
                 continue;
             };
             let at = (a.value.span.start, a.value.span.end);
-            if self
-                .c
-                .expr_types
-                .get(&a.value.type_key())
-                .is_none_or(|t| self.may_hold_drop(t))
-            {
+            if (self.type_at(&a.value.type_key())).is_none_or(|t| self.may_hold_drop(t)) {
                 continue;
             }
             // A place whose keys call something lets go through the

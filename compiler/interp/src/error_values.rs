@@ -86,11 +86,12 @@ pub(crate) fn taken_apart<'v, 'a>(mut v: &'v Value<'a>) -> (&'v Value<'a>, Vec<&
 
 impl<'a> Interp<'a> {
     /// What the name at `at` gives for its variable's value `v`.
+    #[inline]
     pub(crate) fn named_value(&self, v: Value<'a>, at: Span) -> Value<'a> {
         if !matches!(v, Value::Context(..)) {
             return v;
         }
-        let Some(ty) = self.c.expr_types.get(&(at.start, at.end)) else {
+        let Some(ty) = self.type_at(&(at.start, at.end)) else {
             return v;
         };
         let itself = match self.concrete(ty) {

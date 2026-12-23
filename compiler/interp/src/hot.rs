@@ -46,7 +46,9 @@ pub enum Reload {
 pub(crate) struct Hot<'a> {
     /// Each generation, with its map from where a name is defined to its
     /// definition; the running one's map is the interpreter's own.
-    gens: Vec<(&'a Compiled, Option<HashMap<u32, DefId>>)>,
+    gens: Vec<(&'a Compiled, Option<crate::fast_map::FastMap<u32, DefId>>)>,
+    /// Each generation's facts in fast maps (`tables.rs`).
+    tables: Vec<std::rc::Rc<crate::tables::Tables<'a>>>,
     /// Each function's generation, by its declaration's address.
     owners: HashMap<*const FnDecl, usize>,
     pub(crate) running: usize,
@@ -59,6 +61,7 @@ impl<'a> Hot<'a> {
     pub(crate) fn new(first: &'a Compiled, reloader: Reloader) -> Self {
         let mut hot = Hot {
             gens: vec![(first, None)],
+            tables: vec![std::rc::Rc::new(crate::tables::Tables::of(first))],
             owners: HashMap::new(),
             running: 0,
             reloader,
@@ -120,6 +123,7 @@ impl<'a> Interp<'a> {
             hot.gens[before].1 = Some(running);
             self.decl = hot.gens[g].1.take().unwrap_or_default();
             self.c = hot.gens[g].0;
+            self.tables = hot.tables[g].clone();
             hot.running = g;
         }
         before
@@ -157,6 +161,7 @@ impl<'a> Interp<'a> {
             .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
             .collect();
         hot.gens.push((new, Some(decl)));
+        (hot.tables).push(std::rc::Rc::new(crate::tables::Tables::of(new)));
         hot.own(new, g);
         // The new generation's functions, types and methods, by the
         // definitions they share with the old.

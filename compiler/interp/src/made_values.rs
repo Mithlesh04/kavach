@@ -43,7 +43,7 @@ impl<'a> Interp<'a> {
     /// the call's type keeps, each a copy, `secret` ones still secret.
     fn made_call(&mut self, base: &'a Expr, span: Span) -> Eval<'a> {
         let value = self.eval(base)?;
-        let Some(Ty::Anon(kept, made)) = self.c.expr_types.get(&(span.start, span.end)) else {
+        let Some(Ty::Anon(kept, made)) = self.type_at(&(span.start, span.end)) else {
             return Err(self.panic("this record's type isn't known here".to_string(), span));
         };
         let fields = match value {
@@ -75,7 +75,7 @@ impl<'a> Interp<'a> {
         fields: &mut Vec<Field<'a>>,
         span: Span,
     ) -> Result<Rc<str>, Flow<'a>> {
-        let Some(Ty::Anon(all, made)) = self.c.expr_types.get(&(span.start, span.end)) else {
+        let Some(Ty::Anon(all, made)) = self.type_at(&(span.start, span.end)) else {
             return Ok(Rc::from(""));
         };
         if made.0.is_none() {

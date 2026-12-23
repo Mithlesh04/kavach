@@ -40,7 +40,7 @@ impl<'a> Interp<'a> {
         if !matches!(name, "Int" | "UInt") {
             return None;
         }
-        match self.c.expr_types.get(&(span.start, span.end))? {
+        match self.type_at(&(span.start, span.end))? {
             kavach_checker::Ty::Prim(p) => Some(*p),
             kavach_checker::Ty::Result(ok, _) => match **ok {
                 kavach_checker::Ty::Prim(p) => Some(p),

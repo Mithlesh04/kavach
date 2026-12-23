@@ -25,7 +25,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn ask(&mut self, args: Args<'a>, e: &'a Expr) -> Eval<'a> {
         let span = e.span;
         self.refuse_if_held(span)?;
-        let Some(Ty::Result(t, _)) = self.c.expr_types.get(&(span.start, span.end)) else {
+        let Some(Ty::Result(t, _)) = self.type_at(&(span.start, span.end)) else {
             return Err(self.panic("`ask` needs the type of its answer: `ask<T>(prompt)`", span));
         };
         // In a generic function, what this call gives its `T`.

@@ -11,6 +11,8 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/lib.rs` | `run` and `test`, run on a thread with a large stack, or on the engine's own thread in WebAssembly |
 | `src/left_out.rs` | What a build without the `system` feature leaves out, for the browser playground (decision 0170): windows, input, sound, file watching, dialogs, GPUs, other programs, sockets and tasks, and without `crypto`, `std.random`'s and `std.crypto`'s generator. Each call fails with the spec's `Unavailable` where there is one, or stops the run saying so |
 | `src/interp.rs` | State: the interpreter's fields and each call's frame, the time budget's steps, panics and literals' types |
+| `src/tables.rs` | The checker's facts read at almost every step (what a name stands for, types, literals' types, whether anything is noted at an expression), put in fast maps once for each program and each generation running hot |
+| `src/fast_map.rs` | Maps keyed by the compiler's own numbers, with a fast hash in place of SipHash: their keys never come from a program's input |
 | `src/call_frames.rs` | A call of a program's function: its frame, arguments given to parameters, `require` and `ensure` checked (spec 7), `inout` values kept (3.9); C functions and too-deep calls refused |
 | `src/contracts.rs` | Contracts while the program runs (spec 7): `require`, `ensure` and record invariants |
 | `src/receivers.rs` | A method call's receiver, worked out before its arguments (spec 3.10), and the methods that change it in place |

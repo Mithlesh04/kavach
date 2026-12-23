@@ -270,13 +270,26 @@ impl<'a> Interp<'a> {
                 return Err(self.panic(message, iter.span));
             }
             self.step(span)?;
-            let bound = self.bind_all(pattern, &item)?.unwrap_or_default();
+            // `for x in xs`, the common pattern, binds with no lists made.
+            let (one, bound) = match &pattern.kind {
+                PatternKind::Binding(id) => {
+                    let def = self.decl.get(&id.span.start).copied();
+                    if let Some(def) = def {
+                        self.frame().vars.insert(def, item.clone());
+                    }
+                    (def, Vec::new())
+                }
+                _ => (None, self.bind_all(pattern, &item)?.unwrap_or_default()),
+            };
             let ran = match &mut body {
                 LoopBody::Run(b) => self.block(b),
                 LoopBody::Items(b, out) => self.block_items(b, out).map(|()| Value::Unit),
             };
             // The round's names end with its block (spec 6.1).
             self.unbind(&bound);
+            if let Some(def) = one {
+                self.frame().vars.remove(&def);
+            }
             match ran {
                 Ok(_) => {}
                 Err(Flow::Continue(l)) if aimed_at(&l, label) => {}

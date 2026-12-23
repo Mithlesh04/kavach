@@ -12,11 +12,10 @@ use kavach_ast::{TypeBody, VariantValue};
 use kavach_checker::Prim;
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::Tree;
-use std::collections::HashMap;
 use std::rc::Rc;
 
 /// The program's unions, by definition.
-pub(crate) type Unions<'u> = HashMap<DefId, &'u kavach_ast::TypeDecl>;
+pub(crate) type Unions<'u> = crate::fast_map::FastMap<DefId, &'u kavach_ast::TypeDecl>;
 
 /// The value variant `name` of union `def` carries, if any (spec 2.6).
 pub(crate) fn carried<'u>(unions: &Unions<'u>, def: DefId, name: &str) -> Option<&'u VariantValue> {

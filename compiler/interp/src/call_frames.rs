@@ -9,7 +9,6 @@
 use crate::interp::{Frame, Interp};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::*;
-use std::collections::HashMap;
 
 impl<'a> Interp<'a> {
     /// Calls a function or method. `args` are (name, value) in call order.
@@ -86,7 +85,7 @@ impl<'a> Interp<'a> {
             self.receiver_types(f, receiver, &mut generics);
         }
         self.frames.push(Frame {
-            vars: HashMap::new(),
+            vars: crate::fast_map::FastMap::default(),
             self_value,
             its: Vec::new(),
             spawned: Vec::new(),
@@ -178,35 +177,57 @@ impl<'a> Interp<'a> {
         args: Vec<(Option<&str>, Value<'a>)>,
         span: Span,
     ) -> Result<(), Flow<'a>> {
-        let params: Vec<&Param> = f.params.iter().filter(|p| p.name.name != "self").collect();
-        let mut values: Vec<Option<Value<'a>>> = vec![None; params.len()];
-        let mut next = 0;
-        for (name, value) in args {
-            let index = match name {
-                Some(n) => params.iter().position(|p| p.name.name == n),
-                None => {
-                    next += 1;
-                    Some(next - 1)
-                }
-            };
-            if let Some(slot) = index.and_then(|i| values.get_mut(i)) {
-                *slot = Some(value);
+        let params = f.params.iter().filter(|p| p.name.name != "self");
+        if args.iter().all(|(name, _)| name.is_none()) {
+            // Only positional arguments, as most calls are: each goes to
+            // its parameter in turn, with no lists made.
+            let mut args = args.into_iter();
+            for p in params {
+                let value = args.next().map(|(_, v)| v);
+                self.bind_param(p, value, span)?;
             }
-        }
-        for (p, value) in params.iter().zip(values) {
-            let value = match (value, &p.default) {
-                (Some(v), _) => v,
-                (None, Some(d)) => self.eval(d)?,
-                (None, None) => {
-                    return Err(self.panic(format!("missing argument `{}`", p.name.name), span));
+        } else {
+            let params: Vec<&Param> = params.collect();
+            let mut values: Vec<Option<Value<'a>>> = vec![None; params.len()];
+            let mut next = 0;
+            for (name, value) in args {
+                let index = match name {
+                    Some(n) => params.iter().position(|p| p.name.name == n),
+                    None => {
+                        next += 1;
+                        Some(next - 1)
+                    }
+                };
+                if let Some(slot) = index.and_then(|i| values.get_mut(i)) {
+                    *slot = Some(value);
                 }
-            };
-            if let Some(&def) = self.decl.get(&p.name.span.start) {
-                self.frame().vars.insert(def, value);
+            }
+            for (p, value) in params.into_iter().zip(values) {
+                self.bind_param(p, value, span)?;
             }
         }
         for r in &f.requires {
             self.contract("require", r)?;
+        }
+        Ok(())
+    }
+
+    /// Gives parameter `p` the argument `value`, or else its default.
+    fn bind_param(
+        &mut self,
+        p: &'a Param,
+        value: Option<Value<'a>>,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        let value = match (value, &p.default) {
+            (Some(v), _) => v,
+            (None, Some(d)) => self.eval(d)?,
+            (None, None) => {
+                return Err(self.panic(format!("missing argument `{}`", p.name.name), span));
+            }
+        };
+        if let Some(&def) = self.decl.get(&p.name.span.start) {
+            self.frame().vars.insert(def, value);
         }
         Ok(())
     }
@@ -225,6 +246,10 @@ impl<'a> Interp<'a> {
             checked?;
         }
         // What the `inout` parameters hold now goes back (spec 3.9).
+        if !f.params.iter().any(|p| p.is_inout) {
+            self.inout_out.clear();
+            return Ok(value);
+        }
         let params = f.params.iter().filter(|p| p.name.name != "self");
         let mut out = Vec::new();
         for (i, p) in params.enumerate().filter(|(_, p)| p.is_inout) {
