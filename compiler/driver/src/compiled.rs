@@ -3,12 +3,155 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Where things are in a compiled program: the file and line of a byte
-//! offset, the program's own items, and its messages rendered.
+//! offset, the program's own items, and its messages rendered; and
+//! `Compiled` itself, what the stages found.
 
+use crate::operators;
 use crate::render::{display_path, render_at};
 use crate::std_modules::is_builtin;
-use crate::{Compiled, Message, Severity, SourceFile};
-use kavach_ast::{Code, Item};
+use crate::{
+    AiPriceKey, Config, Constant, Contracts, Embedded, LiteralFix, Message, Prim, Severity,
+    SourceFile, Ty,
+};
+use kavach_ast::{Code, File, Item, Span};
+use kavach_resolver::Resolution;
+use std::collections::HashMap;
+
+/// A checked program: one file, or every file of a project parsed as one
+/// source (`files` says where each starts). `messages` holds errors and
+/// warnings from every stage.
+pub struct Compiled {
+    pub src: String,
+    /// Where each line of `src` ends, for `line_of`.
+    pub(crate) line_ends: Vec<u32>,
+    /// The entry file.
+    pub path: String,
+    pub files: Vec<SourceFile>,
+    pub file: File,
+    pub resolution: Resolution,
+    pub literal_types: HashMap<u32, Prim>,
+    /// Number literals typed by a generic number parameter (spec 2.9).
+    pub param_literals: HashMap<u32, kavach_resolver::DefId>,
+    /// Constants typed `BigInt`, as digits, by span (spec 2.1).
+    pub big_constants: HashMap<(u32, u32), String>,
+    /// Float constants rounded once from their exact value (decision 0043).
+    pub float_constants: HashMap<(u32, u32), f64>,
+    /// Constants that fit their type though a step of them doesn't.
+    pub fitted_constants: HashMap<(u32, u32), (Prim, String)>,
+    /// The `map` calls that may run on the GPU (spec 15.2), by span.
+    pub gpu_maps: std::collections::HashSet<(u32, u32)>,
+    /// Each `gpu.pipeline(v, f)` call's vertex and fragment fns, by span
+    /// (spec 15.3).
+    pub gpu_pipelines: HashMap<(u32, u32), (kavach_resolver::DefId, kavach_resolver::DefId)>,
+    /// The parts of spawned calls worked out before their tasks start
+    /// (spec 9.1), by span.
+    pub spawn_parts: std::collections::HashSet<(u32, u32)>,
+    /// The type of every checked expression, by span `(start, end)`.
+    pub expr_types: HashMap<(u32, u32), Ty>,
+    /// The methods chains call on a program's own types (`operators.rs`).
+    pub chain_ops: operators::ChainOps,
+    /// The declared method each method call reached, by where the call's
+    /// method name starts (`kavach_checker::Checked::method_calls`).
+    pub method_calls: HashMap<u32, kavach_resolver::DefId>,
+    /// The values `inout self` methods are called on, by span
+    /// (`kavach_checker::Checked::inout_receivers`, spec 2.5).
+    pub inout_receivers: std::collections::HashSet<(u32, u32)>,
+    /// `std.reflect`'s lists as JSON, and `has_member`'s answers, by call
+    /// span (spec 14.32).
+    pub reflect_texts: HashMap<(u32, u32), String>,
+    pub reflect_bools: HashMap<(u32, u32), bool>,
+    /// Each embedded file's data, by call span, and every file read
+    /// (spec 10.16).
+    pub embedded: HashMap<(u32, u32), Embedded>,
+    pub embedded_files: Vec<std::path::PathBuf>,
+    /// Each embedded path's span and the file or folder it names, which
+    /// an editor shows as a link.
+    pub embed_links: Vec<(Span, std::path::PathBuf)>,
+    /// The capabilities each function uses, written or inferred (spec 8.1).
+    pub uses: HashMap<kavach_resolver::DefId, Vec<String>>,
+    /// The functions that read the clock, directly or through calls.
+    pub reads_clock: std::collections::HashSet<kavach_resolver::DefId>,
+    /// Each step of a chain, by its call's span (spec 6.1).
+    pub chain_steps: HashMap<(u32, u32), kavach_checker::ChainStep>,
+    /// The type of each field, by record or variant and field name.
+    pub field_types: HashMap<(kavach_resolver::DefId, String), Ty>,
+    /// The type of every local variable, by its definition.
+    pub local_types: HashMap<kavach_resolver::DefId, Ty>,
+    /// Each function's result and error types (`Checked::fn_results`).
+    pub fn_results: HashMap<kavach_resolver::DefId, (Ty, Option<Ty>)>,
+    /// The record types that implement `Drop` (spec 6.1).
+    pub drop_types: std::collections::HashSet<kavach_resolver::DefId>,
+    /// The types whose values may be or hold a `Drop` value.
+    pub drop_holders: kavach_checker::DropHolders,
+    /// The types that implement `Display`, shown by their `display` (1.11).
+    pub display_types: std::collections::HashSet<kavach_resolver::DefId>,
+    /// Each agent's `model`, by the agent's name (decision 0056).
+    pub agent_models: HashMap<String, kavach_checker::AiModel>,
+    /// Each `ask`'s own `model:`, by the call's span.
+    pub ask_models: HashMap<(u32, u32), kavach_checker::AiModel>,
+    /// Each model's provider's expression, by its span (decision 0140).
+    pub ai_providers: HashMap<(u32, u32), kavach_ast::Expr>,
+    /// Each model as written, with where, for its provider's `check`.
+    pub ai_written: Vec<(kavach_ast::Span, kavach_checker::AiModel)>,
+    /// Each `ai.ask_full` call, by its span (spec 8.4).
+    pub full_asks: std::collections::HashSet<(u32, u32)>,
+    /// Each model's price, by its provider's place and its name, as its
+    /// provider's `price` gave it when the program was built (spec 8.4,
+    /// *Prices*): the JSON of a `Price`, or `null`. Set once, by
+    /// `kavach_interp::check_literals`.
+    pub ai_prices: std::sync::OnceLock<HashMap<AiPriceKey, kavach_runtime_core::json::Tree>>,
+    /// Each agent's `settings`, as written (decision 0060).
+    pub agent_settings: HashMap<String, kavach_checker::AgentSetup>,
+    /// Each tagged literal, for its tag's checker (spec 10.15), which the
+    /// interpreter runs (`kavach_interp::check_literals`).
+    pub literal_uses: Vec<kavach_checker::LiteralUse>,
+    /// Calls of standard functions whose `require`s read only known
+    /// arguments, which `kavach_interp::check_literals` checks (7.7).
+    pub known_calls: Vec<kavach_checker::KnownCheck>,
+    /// The value each literal's checker gave, by the literal's text's span,
+    /// when its checker gives one (decision 0163). Set once, by
+    /// `kavach_interp::check_literals`.
+    pub literal_values: std::sync::OnceLock<HashMap<(u32, u32), Constant>>,
+    /// The fixes literals' checkers suggested (spec 10.15). Set once, by
+    /// `kavach_interp::check_literals`.
+    pub literal_fixes: std::sync::OnceLock<Vec<LiteralFix>>,
+    /// Numbers in types (spec 2.9): limits, checks and number arguments.
+    pub numbers: kavach_checker::Settled,
+    /// Each `x.freeze(key: k)` and `f.unfreeze(key: k)`, by span: the
+    /// first makes a sealed value, the second checks its key while
+    /// running (spec 2.20, decision 0169).
+    pub sealed_calls: std::collections::HashSet<(u32, u32)>,
+    /// Inline unions' members and type checks (spec 2.6, 2.15).
+    pub unions: kavach_checker::UnionFacts,
+    /// Types made from other types and their values (spec 2.24).
+    pub made: kavach_checker::MadeFacts,
+    /// The number of each place a hook is called, by span (spec 3.11).
+    pub hook_sites: HashMap<(u32, u32), i64>,
+    /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
+    pub provided: HashMap<(u32, u32), i64>,
+    /// Where a range held in a value is read as the list of its numbers
+    /// (spec 2.2, `kavach_checker::Checked::range_lists`).
+    pub range_lists: std::collections::HashSet<(u32, u32)>,
+    /// Calls whose only error, `MemoryError`, is left unhandled: a
+    /// failure there is a panic (spec 5.10).
+    pub unhandled_memory: std::collections::HashSet<(u32, u32)>,
+    /// Failing calls a `catch` around their operator handles (spec 1.8).
+    pub caught_operands: std::collections::HashSet<(u32, u32)>,
+    /// The program's `kavach.toml` (spec 10.4), read once when compiling:
+    /// the defaults without one, or when it can't be read. Lowering takes
+    /// its `[log]`, `[run]`, `[build]` and agent settings from here.
+    pub config: Config,
+    /// Whether the program is watched for NaN (spec 5.9): `--watch-nan`,
+    /// or `[run] watch_nan`.
+    pub watch_nan: bool,
+    /// The contracts native code checks (spec 7.4): all, unless
+    /// `kavach build --release` asks for fewer.
+    pub contracts: Contracts,
+    /// Whether native code records the error trace (spec 5.8): only
+    /// `kavach run --native`'s, a debug kind (decision 0258).
+    pub error_trace: bool,
+    pub messages: Vec<Message>,
+}
 
 impl Compiled {
     pub fn has_errors(&self) -> bool {
