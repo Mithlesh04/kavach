@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type Page = { href: string; title: string };
 
@@ -24,9 +24,18 @@ function closest(missing: string, pages: Page[]): Page[] {
 }
 
 /** "Did you mean": pages near the address the reader typed. */
-export function NotFoundPages({ pages }: { pages: Page[] }) {
+export function NotFoundPages() {
   // The address is known only in the browser; the page built ahead has none.
   const path = useSyncExternalStore(() => () => {}, () => window.location.pathname, () => "");
+  // The list of pages comes from /pages.json, only here, so other pages stay small.
+  const [pages, setPages] = useState<Page[]>([]);
+  useEffect(() => {
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    fetch(`${base}/pages.json`)
+      .then((r) => r.json() as Promise<{ pages: Page[] }>)
+      .then((j) => setPages(j.pages))
+      .catch(() => {});
+  }, []);
   const near = closest(path, pages);
   if (!near.length) return null;
   return (
