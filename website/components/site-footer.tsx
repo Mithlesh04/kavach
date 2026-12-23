@@ -50,6 +50,7 @@ export function SiteFooter({ width = "max-w-[1200px]" }: { width?: string }) {
         <span className="flex-1" />
         <a href={versions.repo}>GitHub</a>
         <a href={`${versions.repo}/tree/main/docs/spec`}>Language spec</a>
+        <a href="/llms.txt" title="Every page, listed for AI tools">llms.txt</a>
         {project.social.map((s) => (
           <a key={s.name} href={s.url} rel="me">
             {s.name}
