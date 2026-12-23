@@ -1,6 +1,6 @@
 # 0315. Where a file is dropped
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-23)
 - **Date:** 2026-12-23
 - **Changes:** [0104](0104-windows-through-winit.md), [0203](0203-ole-drag-out-on-windows.md), spec [14.22.3](../spec/14-standard-library/22-window/03-windows-for-applications.md#dropped-files)
 
