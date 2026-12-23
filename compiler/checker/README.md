@@ -39,6 +39,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/fits.rs` | Whether a value fits where it goes: the one relation every place a value goes asks (table 1 of [type-rules.md](../../docs/architecture/type-rules.md)) |
 | `src/common_type.rs` | The one type a list literal's items or a dict literal's values have together when none is written (spec 2.7, 2.9, decision 0278) |
 | `src/mixed_literals.rs` | The help line that writes the type of a list or dict literal with values of different types (spec 2.6) |
+| `src/markup.rs` | A tag's content (spec 1.16): what each hole gives by its type, text joined into one item and made with `FromText`, and what `children` may be (`ContentPlan`) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |
 | `src/number_advice.rs` | The line such a message says to write: conversions go on the numbers that are divided, never around the division (decision 0268) |
 | `src/number_later.rs` | What such a message can say only once the file is checked: a `Decimal` in the same expression, or a division inside the function called (decision 0268) |

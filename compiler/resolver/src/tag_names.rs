@@ -28,14 +28,17 @@ impl Resolver {
                 DefKind::Fn | DefKind::Import | DefKind::Builtin
             )
         };
-        let found = (self.scopes.iter().rev()).find_map(|s| s.get(&ident.name).copied().filter(function));
+        let found =
+            (self.scopes.iter().rev()).find_map(|s| s.get(&ident.name).copied().filter(function));
         match found {
             Some(id) => {
                 self.res.uses.insert(ident.span.start, id);
             }
             None if self.lookup(&ident.name).is_some() => {
                 let name = &ident.name;
-                let message = format!("no function `{name}` is in scope here: a tag calls a function, never a variable or a module (spec 1.16)");
+                let message = format!(
+                    "no function `{name}` is in scope here: a tag calls a function, never a variable or a module (spec 1.16)"
+                );
                 self.error(ident.span, Code::UnknownName, message);
             }
             None => self.unknown(ident, "is not defined"),

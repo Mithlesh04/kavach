@@ -28,6 +28,7 @@ assert!(parsed.errors.is_empty());
 | `src/optional_calls.rs` | `base?.name(args)` (spec 2.7), written as an `if let` |
 | `src/index.rs` | What is written inside `x[ … ]` (spec 2.19): an index, `#k` from the end, a slice `start:end:step`, or one part per dimension |
 | `src/primary.rs` | Literals, strings, lambdas, lists, `if`, `match` |
+| `src/tags.rs` | Tags (spec 1.16): the call a tag stands for, its attributes as named arguments, its content as a list of `Content` items |
 | `src/maps.rs` | Dict literals with braces, `{"a": 1}`, `{name: x}`, `{[key]: x}`, `{:}`, told apart from blocks (decisions 0129, 0130) |
 | `src/literals.rs` | Tagged literals (spec 10.15): the `literal` declaration, and a name written right before a string, `sql"…"` or `pg.sql"…"` |
 | `src/patterns.rs` | Patterns (spec 4.3) |

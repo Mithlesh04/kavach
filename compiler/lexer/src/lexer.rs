@@ -229,7 +229,10 @@ impl<'a> Lexer<'a> {
     fn statement_continues(&self) -> bool {
         if matches!(
             self.delims.last(),
-            Some((Delim::Paren | Delim::Bracket | Delim::Interp(_) | Delim::Hole | Delim::TagHead(..), _))
+            Some((
+                Delim::Paren | Delim::Bracket | Delim::Interp(_) | Delim::Hole | Delim::TagHead(..),
+                _
+            ))
         ) {
             return true;
         }

@@ -37,10 +37,7 @@ fn a_tags_tokens() {
             "<roop.main x={1 + 2} />",
             "< roop . main x = { int:1 + int:2 } />",
         ),
-        (
-            "<p>Items: {n}</p>",
-            r#"< p > tagtext:"Items: " { n } </p>"#,
-        ),
+        ("<p>Items: {n}</p>", r#"< p > tagtext:"Items: " { n } </p>"#),
         (
             "<ul>{for n in names { <li>{n}</li> }}</ul>",
             "< ul > { for n in names { < li > { n } </li> } } </ul>",
@@ -78,9 +75,15 @@ fn mistakes_in_tags() {
     assert_eq!(open.len(), 1, "{open:?}");
     assert!(open[0].contains("`<br>` is never closed: write `<br />`"));
     let wrong = errors("x = <p>a</span>");
-    assert!(wrong[0].contains("`</span>` doesn't close `<p>`, opened on line 1"), "{wrong:?}");
+    assert!(
+        wrong[0].contains("`</span>` doesn't close `<p>`, opened on line 1"),
+        "{wrong:?}"
+    );
     let entity = errors("x = <p>a&nbsp;b</p>");
-    assert!(entity[0].contains("Kavach reads no HTML entities"), "{entity:?}");
+    assert!(
+        entity[0].contains("Kavach reads no HTML entities"),
+        "{entity:?}"
+    );
     let comment = errors("x = <p>\n    // a note\n</p>");
     assert!(comment[0].contains("`{/* … */}`"), "{comment:?}");
     let brace = errors("x = <p>a } b</p>");
@@ -99,10 +102,18 @@ fn a_tag_left_open_spoils_nothing_after_it() {
     assert!(found[0].contains("`<p>` is never closed"), "{found:?}");
     let src = "x = <di\nfn b() {}\n";
     assert_eq!(errors(src).len(), 1, "{:?}", errors(src));
-    assert!(common::show(src).contains("< di /> ⏎ fn b ( ) { }"), "{}", common::show(src));
+    assert!(
+        common::show(src).contains("< di /> ⏎ fn b ( ) { }"),
+        "{}",
+        common::show(src)
+    );
     let src = "x = <p>Hi\nfn b() {}\n";
     assert_eq!(errors(src).len(), 1, "{:?}", errors(src));
-    assert!(common::show(src).contains("</> ⏎ fn b ( ) { }"), "{}", common::show(src));
+    assert!(
+        common::show(src).contains("</> ⏎ fn b ( ) { }"),
+        "{}",
+        common::show(src)
+    );
 }
 
 /// Every Kavach file written before tags lexes as it did: no `<` in it

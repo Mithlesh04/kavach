@@ -12,6 +12,7 @@ mod comments;
 mod lexer;
 mod literals;
 mod markup;
+mod markup_text;
 mod names;
 mod quotes;
 mod steps;

@@ -10,9 +10,7 @@
 //! The checker decides what each `Content` gives, by its types.
 
 use crate::parser::Parser;
-use kavach_ast::{
-    Arg, BinaryOp, Block, Code, Expr, ExprKind, Ident, Span, StmtKind, StrPart,
-};
+use kavach_ast::{Arg, BinaryOp, Block, Code, Expr, ExprKind, Ident, Span, StmtKind, StrPart};
 use kavach_lexer::TokenKind;
 
 impl Parser<'_> {
@@ -41,7 +39,10 @@ impl Parser<'_> {
             self.bump();
             let items = self.content();
             let span = self.span_from(start);
-            if let Some(given) = args.iter().find(|a| a.name.as_ref().is_some_and(|n| n.name == "children")) {
+            if let Some(given) = args
+                .iter()
+                .find(|a| a.name.as_ref().is_some_and(|n| n.name == "children"))
+            {
                 let at = given.name.as_ref().map_or(span, |n| n.span);
                 self.error(at, Code::Arguments, "`children` is given twice: by this attribute and by the tag's content. Leave one out (spec 1.16)");
             } else if !items.is_empty() {
@@ -103,8 +104,14 @@ impl Parser<'_> {
         }
         if last.name.starts_with(|c: char| c.is_uppercase()) {
             let fix = snake_case(&last.name);
-            let message = format!("a tag calls a function, and functions are named in snake_case: write `<{fix} />` (spec 1.16)");
-            self.error(Span::new(open.start as usize, last.span.end as usize), Code::NotKavach, message);
+            let message = format!(
+                "a tag calls a function, and functions are named in snake_case: write `<{fix} />` (spec 1.16)"
+            );
+            self.error(
+                Span::new(open.start as usize, last.span.end as usize),
+                Code::NotKavach,
+                message,
+            );
         }
         callee
     }
@@ -113,12 +120,18 @@ impl Parser<'_> {
     /// argument; `None` after an error.
     fn attribute(&mut self) -> Option<Arg> {
         if self.at(&TokenKind::LBrace) && *self.nth(1) == TokenKind::Ellipsis {
-            self.error_here(Code::NotKavach, "Kavach has no spreading in a tag: give each argument by its name (spec 1.16)");
+            self.error_here(
+                Code::NotKavach,
+                "Kavach has no spreading in a tag: give each argument by its name (spec 1.16)",
+            );
             self.skip_hole();
             return None;
         }
         if !matches!(self.kind(), TokenKind::Ident | TokenKind::Keyword(_)) {
-            self.error_here(Code::Syntax, "expected an attribute: `name`, `name=\"text\"` or `name={value}` (spec 1.16)");
+            self.error_here(
+                Code::Syntax,
+                "expected an attribute: `name`, `name=\"text\"` or `name={value}` (spec 1.16)",
+            );
             self.bump();
             return None;
         }
@@ -203,7 +216,10 @@ impl Parser<'_> {
                     };
                     if matches!(
                         e.kind,
-                        ExprKind::If { .. } | ExprKind::IfLet { .. } | ExprKind::ItemsFor { .. } | ExprKind::Match { .. }
+                        ExprKind::If { .. }
+                            | ExprKind::IfLet { .. }
+                            | ExprKind::ItemsFor { .. }
+                            | ExprKind::Match { .. }
                     ) {
                         self.flush(&mut run, &mut from, &mut items);
                         items.push(content_tails(e));

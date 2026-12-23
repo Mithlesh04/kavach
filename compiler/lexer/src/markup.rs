@@ -18,22 +18,19 @@ use crate::token::{Keyword, TokenKind};
 /// The words that start a declaration: a content line that starts with
 /// one, at the line's very start, ends the content of a tag left open.
 const DECLARATIONS: &[&str] = &[
-    "fn", "pub", "type", "const", "use", "hook", "test", "agent", "interface", "capability",
-    "extend", "extern", "literal",
-];
-
-/// The entities people write most, and the character each stands for.
-const ENTITIES: &[(&str, char)] = &[
-    ("nbsp", '\u{a0}'),
-    ("amp", '&'),
-    ("lt", '<'),
-    ("gt", '>'),
-    ("quot", '"'),
-    ("apos", '\''),
-    ("copy", '©'),
-    ("mdash", '—'),
-    ("ndash", '–'),
-    ("hellip", '…'),
+    "fn",
+    "pub",
+    "type",
+    "const",
+    "use",
+    "hook",
+    "test",
+    "agent",
+    "interface",
+    "capability",
+    "extend",
+    "extern",
+    "literal",
 ];
 
 impl Lexer<'_> {
@@ -73,7 +70,13 @@ impl Lexer<'_> {
                     | W::Spawn
             ),
             T::Dot | T::QuestionDot | T::DotDot | T::DotDotEq | T::Arrow => false,
-            T::Newline | T::LParen | T::LBracket | T::LBrace | T::InterpStart | T::Bang | T::Tilde => true,
+            T::Newline
+            | T::LParen
+            | T::LBracket
+            | T::LBrace
+            | T::InterpStart
+            | T::Bang
+            | T::Tilde => true,
             k => crate::token::continues_line(k),
         }
     }
@@ -88,7 +91,8 @@ impl Lexer<'_> {
         if self.rest().starts_with('>') {
             let message = "Kavach has no `<>`: a tag calls a function, and `<>` names none. Put the items in one element, such as Roop's `<fragment>` (spec 1.16)";
             self.error(start, start + 2, Code::NotKavach, message);
-            self.delims.push((Delim::TagHead(name as u32, name as u32), start));
+            self.delims
+                .push((Delim::TagHead(name as u32, name as u32), start));
             return;
         }
         loop {
@@ -123,7 +127,9 @@ impl Lexer<'_> {
         let declaration = self.src[..at].ends_with('\n') && self.declaration_at(at);
         if done || declaration || rest.starts_with(['}', ')', ']', '(', '[', '<', ';']) {
             let name = &self.src[a as usize..b as usize];
-            let message = format!("`<{name}` is never finished: end it with `>`, or with `/>` when it has no content (spec 1.16)");
+            let message = format!(
+                "`<{name}` is never finished: end it with `>`, or with `/>` when it has no content (spec 1.16)"
+            );
             self.error(open, b as usize, Code::Syntax, message);
             self.delims.pop();
             self.push(TokenKind::TagSelfClose, at);
@@ -176,7 +182,8 @@ impl Lexer<'_> {
         if rest.starts_with("</") {
             return self.tag_close();
         }
-        if rest.starts_with("<>") || rest.starts_with('<') && rest[1..].starts_with(is_ident_start) {
+        if rest.starts_with("<>") || rest.starts_with('<') && rest[1..].starts_with(is_ident_start)
+        {
             return self.tag_open();
         }
         let start = self.pos;
@@ -204,44 +211,6 @@ impl Lexer<'_> {
         }
     }
 
-    /// A `<`, `>` or `}` in text: an error, as each goes in a hole.
-    fn text_symbol(&mut self, c: char) {
-        let at = self.pos;
-        self.pos += 1;
-        let message = format!("a `{c}` in a tag's content is written in a hole: `{{\"{c}\"}}` (spec 1.16)");
-        self.error(at, self.pos, Code::Syntax, message);
-    }
-
-    /// `&nbsp;` and the other HTML entities: an error that shows the
-    /// character to write instead.
-    fn entity(&mut self) {
-        let at = self.pos;
-        self.pos += 1;
-        let rest = self.rest();
-        let len = rest
-            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '#'))
-            .unwrap_or(rest.len());
-        if len == 0 || !rest[len..].starts_with(';') {
-            return;
-        }
-        let name = &rest[..len];
-        let number = match name.strip_prefix("#x").or_else(|| name.strip_prefix("#X")) {
-            Some(hex) => u32::from_str_radix(hex, 16).ok(),
-            None => name.strip_prefix('#').and_then(|d| d.parse().ok()),
-        };
-        let found = (number.and_then(char::from_u32))
-            .or_else(|| ENTITIES.iter().find(|(n, _)| *n == name).map(|(_, c)| *c));
-        self.pos += len + 1;
-        let write = match found {
-            Some('\u{a0}') => "the no-break space itself (U+00A0), or `{\" \"}`".to_string(),
-            Some(c) if "<>{}".contains(c) => format!("`{{\"{c}\"}}`"),
-            Some(c) => format!("`{c}`"),
-            None => "the character itself".to_string(),
-        };
-        let message = format!("Kavach reads no HTML entities, so `&{name};` would show as written: write {write} (spec 1.16)");
-        self.error(at, self.pos, Code::NotKavach, message);
-    }
-
     /// Whether the line after the `\n` here starts, at its very start,
     /// with a word that begins a declaration.
     fn declaration_follows(&self) -> bool {
@@ -251,7 +220,10 @@ impl Lexer<'_> {
     /// Whether a word that begins a declaration starts at `at`.
     fn declaration_at(&self, at: usize) -> bool {
         let next = &self.src[at..];
-        let word = next.split(|c: char| !is_ident_continue(c)).next().unwrap_or("");
+        let word = next
+            .split(|c: char| !is_ident_continue(c))
+            .next()
+            .unwrap_or("");
         DECLARATIONS.contains(&word)
     }
 
@@ -260,29 +232,6 @@ impl Lexer<'_> {
     fn brace_line(&self) -> bool {
         let line = self.src[..self.pos].rsplit('\n').next().unwrap_or("");
         line.trim().is_empty() && self.delims.iter().any(|(d, _)| *d == Delim::Brace)
-    }
-
-    /// Text from `start` to here, as a `TagText`, its spaces as JSX's
-    /// rules leave them: nothing when no text is left. A line of text
-    /// that starts with `//` is an error: it would be shown.
-    fn text(&mut self, start: usize) {
-        let raw = &self.src[start..self.pos];
-        let mut at = start;
-        for line in raw.split('\n') {
-            let indent = line.len() - line.trim_start().len();
-            if line.trim_start().starts_with("//") {
-                let message = "a `//` in a tag's content is text, shown as written: write a comment as `{/* … */}` (spec 1.16)";
-                self.error(at + indent, at + line.len(), Code::Syntax, message);
-            }
-            at += line.len() + 1;
-        }
-        let text = jsx_text(raw);
-        if !text.is_empty() {
-            self.tokens.push(crate::token::Token {
-                kind: TokenKind::TagText(text),
-                span: crate::token::Span::new(start, self.pos),
-            });
-        }
     }
 
     /// `</name>`: closes the tag of that name. Tags opened inside it and
@@ -311,7 +260,9 @@ impl Lexer<'_> {
             Some(depth) => {
                 for &(a, b, at) in &open[..depth] {
                     let inner = &self.src[a as usize..b as usize];
-                    let message = format!("`<{inner}>` is never closed: write `<{inner} />` for a tag with no content, or close it with `</{inner}>` (spec 1.16)");
+                    let message = format!(
+                        "`<{inner}>` is never closed: write `<{inner} />` for a tag with no content, or close it with `</{inner}>` (spec 1.16)"
+                    );
                     self.error(at, b as usize + 1, Code::Syntax, message);
                     self.delims.pop();
                     self.push(TokenKind::TagClose, start);
@@ -323,7 +274,9 @@ impl Lexer<'_> {
                 let (a, b, at) = open[0];
                 let inner = &self.src[a as usize..b as usize];
                 let line = self.src[..at].matches('\n').count() + 1;
-                let message = format!("`</{name}>` doesn't close `<{inner}>`, opened on line {line}: write `</{inner}>` (spec 1.16)");
+                let message = format!(
+                    "`</{name}>` doesn't close `<{inner}>`, opened on line {line}: write `</{inner}>` (spec 1.16)"
+                );
                 self.error(start, self.pos, Code::Syntax, message);
             }
         }
@@ -375,30 +328,4 @@ impl Lexer<'_> {
             self.error(at, at + 1, Code::Syntax, message);
         }
     }
-}
-
-/// Text as JSX keeps it: each line loses the spaces next to its line
-/// breaks, lines with no text are dropped, and the rest are joined with
-/// one space. Spaces inside a line stay.
-pub(crate) fn jsx_text(raw: &str) -> String {
-    let lines: Vec<String> = raw.split('\n').map(|l| l.replace(['\t', '\r'], " ")).collect();
-    let last_text = lines.iter().rposition(|l| !l.trim().is_empty());
-    let mut out = String::new();
-    for (i, line) in lines.iter().enumerate() {
-        let mut part = line.as_str();
-        if i > 0 {
-            part = part.trim_start_matches(' ');
-        }
-        if i + 1 < lines.len() {
-            part = part.trim_end_matches(' ');
-        }
-        if part.is_empty() {
-            continue;
-        }
-        out.push_str(part);
-        if Some(i) != last_text {
-            out.push(' ');
-        }
-    }
-    out
 }

@@ -71,6 +71,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/channels.rs` | Channels (spec 9.4): `put` waits while full, `take` while empty |
 | `src/value.rs` | Run-time values and how they print |
 | `src/map.rs` | Maps (and sets): insertion order plus a hash index |
+| `src/markup.rs` | A tag's content (spec 1.16): the items each `Content` gives, as the checker planned them |
 | `src/stack.rs` | How deep calls may go: the stack in use, measured, before a call is a stack overflow (spec 3.8) |
 | `src/statics.rs` | Functions of built-in types called on the type's name: `Bytes.of`, `Bytes.of_list`, `Float.from_bits`, `TextBuilder.capacity`, `Set.of`, `capacity` |
 | `src/std_lib.rs` | The standard library's `std` modules (spec 14) |

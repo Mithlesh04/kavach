@@ -21,6 +21,9 @@ let lexed = kavach_lexer::lex("let total = 1 +\n    2");
 | `src/comments.rs` | Comments (spec 1.2), and the two ways Python's habits meet them |
 | `src/quotes.rs` | Text written with another language's quotes (spec 1.7, 13.6) |
 | `src/tags.rs` | Which tagged templates have parameters: only a tag declared with `param` in the text reads `{…}` as code; under any other tag braces are text (spec 10.15). Reads the text twice when such a tag is used |
+| `src/markup.rs` | Tags (spec 1.16): where a `<` starts one, by the token before; a tag's start, content and closing tag; tags left open closed after one error, so the rest of the file is read |
+| `src/markup_text.rs` | A tag's text: its spaces as JSX leaves them, and its mistakes (a `//` line, a symbol that goes in a hole, an HTML entity) |
+| `tests/tags.rs` | Tags' tokens, their spaces, their errors, and every file written before tags lexing as it did |
 | `tests/tokens.rs` | Table-driven tests: source → expected tokens |
 | `tests/spec_sync.rs` | Keywords match spec 1.6; every conformance test and example lexes as expected |
 | `tests/random_input.rs` | 3,000 random inputs: no panics, valid spans, balanced strings |

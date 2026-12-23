@@ -69,7 +69,10 @@ fn opens(t: &T) -> bool {
 }
 
 fn closes(t: &T) -> bool {
-    matches!(t, T::RParen | T::RBracket | T::RBrace | T::TagSelfClose | T::TagClose)
+    matches!(
+        t,
+        T::RParen | T::RBracket | T::RBrace | T::TagSelfClose | T::TagClose
+    )
 }
 
 /// The tokens that make up the code, for the before-and-after check.

@@ -51,6 +51,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_drops.rs` | Registers each `Drop` type's `drop` at the program's start (spec 6.1) |
 | `src/drop_holders.rs` | Whether a value may hold a `Drop` value, in the copy of a generic function being made |
 | `src/lower_match.rs` | `match` and patterns, including `ok`/`err` |
+| `src/lower_markup.rs` | A tag's content (spec 1.16): the items each `Content` pushes onto `children`, as the checker planned them |
 | `src/lower_error_values.rs` | The error a `catch` or a `match` names, without its `context` where it is read as its own type (spec 5.7), and an error made a union's member by `try` and `fail` (5.2) |
 | `src/lower_errors.rs` | Calls that can fail, `try`, `catch`, `fail`, `context`, and an unhandled `MemoryError` as a panic (spec 5.10) |
 | `src/lower_lambda.rs` | Inlined lambdas, list methods that take them, `Shared.update` |

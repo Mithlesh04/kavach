@@ -47,7 +47,9 @@ impl Checker<'_> {
             let raw = self.inf.resolve(t);
             if matches!(raw, Ty::Sized(..) | Ty::Frozen(..)) {
                 let shown = self.show(&raw);
-                let message = format!("a tag's content is a list `[T]`, and this `children` is a `{shown}`: pass the list as `children={{…}}` (spec 1.16)");
+                let message = format!(
+                    "a tag's content is a list `[T]`, and this `children` is a `{shown}`: pass the list as `children={{…}}` (spec 1.16)"
+                );
                 self.error(e.span, Code::TypeMismatch, message);
                 return raw;
             }
@@ -108,7 +110,7 @@ impl Checker<'_> {
             needs_text = true;
         }
         if needs_text && item != Ty::Prim(Prim::String) && item != Ty::Error {
-            plan.from_text = self.from_text(e, &item);
+            plan.from_text = self.text_maker(e, &item);
         }
         self.content.insert((e.span.start, e.span.end), plan);
         item
@@ -119,7 +121,11 @@ impl Checker<'_> {
     fn hole_form(&mut self, x: &Expr, t: &Ty, item: &Ty) -> Option<ContentItem> {
         let text = *item == Ty::Prim(Prim::String);
         if *t == Ty::Prim(Prim::Bool) {
-            self.error(x.span, Code::TypeMismatch, "a `Bool` in a tag's content shows nothing: write `{if ok { … }}` (spec 1.16)");
+            self.error(
+                x.span,
+                Code::TypeMismatch,
+                "a `Bool` in a tag's content shows nothing: write `{if ok { … }}` (spec 1.16)",
+            );
             return None;
         }
         // A number literal nothing gives a type is shown as text, unless
@@ -133,7 +139,9 @@ impl Checker<'_> {
         }
         match t {
             Ty::List(x) if self.fits(x, item, Flow::Typed) => return Some(ContentItem::Items(0)),
-            Ty::Optional(x) if self.fits(x, item, Flow::Typed) => return Some(ContentItem::Maybe(0)),
+            Ty::Optional(x) if self.fits(x, item, Flow::Typed) => {
+                return Some(ContentItem::Maybe(0));
+            }
             _ => {}
         }
         if self.shown_as_text(t) {
@@ -159,13 +167,14 @@ impl Checker<'_> {
 
     /// The item type `item`'s definition, when it implements `FromText`;
     /// an error when it doesn't.
-    fn from_text(&mut self, e: &Expr, item: &Ty) -> Option<DefId> {
+    fn text_maker(&mut self, e: &Expr, item: &Ty) -> Option<DefId> {
         let module = self.res.modules.iter().find(|m| m.name == "std.markup");
         let iface = module.and_then(|m| {
             (self.res.defs.iter()).position(|d| {
                 d.name == "FromText"
                     && d.kind == DefKind::Interface
-                    && d.span.is_some_and(|s| m.start <= s.start && s.start < m.end)
+                    && d.span
+                        .is_some_and(|s| m.start <= s.start && s.start < m.end)
             })
         });
         if let (Ty::Adt(def, _), Some(iface)) = (item, iface)
@@ -174,7 +183,9 @@ impl Checker<'_> {
             return Some(*def);
         }
         let shown = self.show(item);
-        let message = format!("text in a tag's content becomes a `{shown}` through `std.markup`'s `FromText`, which `{shown}` doesn't implement: give it a value in a hole instead (spec 1.16)");
+        let message = format!(
+            "text in a tag's content becomes a `{shown}` through `std.markup`'s `FromText`, which `{shown}` doesn't implement: give it a value in a hole instead (spec 1.16)"
+        );
         self.error(e.span, Code::TypeMismatch, message);
         None
     }

@@ -77,7 +77,12 @@ impl<'a> Interp<'a> {
         let Some(def) = from_text else {
             return Ok(text);
         };
-        let Some(f) = self.methods.get(&def).and_then(|m| m.get("from_text")).copied() else {
+        let Some(f) = self
+            .methods
+            .get(&def)
+            .and_then(|m| m.get("from_text"))
+            .copied()
+        else {
             return Err(self.panic("this type has no `from_text`", span));
         };
         self.call_fn(f, None, vec![(None, text)], span)
