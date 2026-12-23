@@ -159,4 +159,7 @@ pub struct Checked {
     pub provided: HashMap<(u32, u32), i64>,
     /// Types made from other types, and their values (spec 2.24).
     pub made: MadeFacts,
+    /// What each part of a tag's content gives, by the `Content`'s span
+    /// (spec 1.16).
+    pub content: HashMap<(u32, u32), crate::ContentPlan>,
 }

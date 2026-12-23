@@ -350,6 +350,11 @@ const REST: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/memo/memo.kav"),
     ),
     (
+        "std/markup.kav",
+        "std.markup",
+        include_str!("../../../stdlib/markup/markup.kav"),
+    ),
+    (
         "std/clipboard.kav",
         "std.clipboard",
         include_str!("../../../stdlib/clipboard/clipboard.kav"),

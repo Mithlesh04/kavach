@@ -1,0 +1,13 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.markup (spec 14.39): how text in a tag's content becomes an item
+// (spec 1.16). A program that writes tags needn't name it; a package
+// whose item type takes text implements `FromText`.
+
+/// A type that text in a tag's content becomes: `Hello {name}` in a tag
+/// whose `children` is a `[Node]` is the item `Node.from_text("Hello Anna")`.
+pub interface FromText {
+    fn from_text(value: String) -> Self
+}

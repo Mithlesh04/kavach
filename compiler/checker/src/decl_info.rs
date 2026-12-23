@@ -5,8 +5,10 @@
 //! What the checker keeps about each declaration: fields, parameters,
 //! function signatures, variants and types. Split from `checker.rs`.
 
+use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_resolver::DefId;
+use std::collections::HashMap;
 
 #[derive(Clone, Debug)]
 pub(crate) struct FieldInfo {
@@ -68,4 +70,15 @@ pub(crate) enum Shape {
 pub(crate) struct TypeInfo {
     pub(crate) generics: Vec<DefId>,
     pub(crate) shape: Shape,
+}
+
+impl Checker<'_> {
+    /// Maps a type's generic parameters to the arguments of `ty`.
+    pub(crate) fn subst_of(&self, def: DefId, args: &[Ty]) -> HashMap<DefId, Ty> {
+        let generics = match self.types.get(&def) {
+            Some(t) => t.generics.clone(),
+            None => self.iface_generics.get(&def).cloned().unwrap_or_default(),
+        };
+        generics.into_iter().zip(args.iter().cloned()).collect()
+    }
 }

@@ -129,6 +129,8 @@ pub struct Compiled {
     pub hook_sites: HashMap<(u32, u32), i64>,
     /// The type a `provide` or `T.current()` is for, by span (spec 3.12).
     pub provided: HashMap<(u32, u32), i64>,
+    /// What each part of a tag's content gives (spec 1.16).
+    pub content: HashMap<(u32, u32), kavach_checker::ContentPlan>,
     /// Where a range held in a value is read as the list of its numbers
     /// (spec 2.2, `kavach_checker::Checked::range_lists`).
     pub range_lists: std::collections::HashSet<(u32, u32)>,

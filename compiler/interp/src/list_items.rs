@@ -84,6 +84,7 @@ impl<'a> Interp<'a> {
                 }
             },
             ExprKind::NoItem => {}
+            ExprKind::Content(parts) => self.content_items(e, parts, out)?,
             _ => out.push(self.eval(e)?),
         }
         Ok(())

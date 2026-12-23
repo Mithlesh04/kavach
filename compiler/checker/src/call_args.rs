@@ -86,9 +86,10 @@ impl Checker<'_> {
                             None => (
                                 Code::Arguments,
                                 format!(
-                                    "{owner} has no {what} `{}`{}",
+                                    "{owner} has no {what} `{}`{}{}",
                                     n.name,
-                                    self.request_help(callee, &n.name)
+                                    self.request_help(callee, &n.name),
+                                    near_name(params.iter().map(|p| p.0.as_str()), &n.name)
                                 ),
                             ),
                         };
@@ -202,4 +203,15 @@ impl Checker<'_> {
             self.value(x, None);
         }
     }
+}
+
+/// `: did you mean `on_click`?` for `onClick`: a name that differs only in
+/// capitals or `_` (spec 1.16, 3.2).
+fn near_name<'p>(names: impl Iterator<Item = &'p str>, given: &str) -> String {
+    let squash = |s: &str| s.replace('_', "").to_lowercase();
+    let mut names = names;
+    names
+        .find(|p| squash(p) == squash(given))
+        .map(|p| format!("; did you mean `{p}`?"))
+        .unwrap_or_default()
 }

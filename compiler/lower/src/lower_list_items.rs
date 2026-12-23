@@ -71,6 +71,7 @@ impl<'a> Lowerer<'a> {
                 Ok(())
             }
             ExprKind::NoItem => Ok(()),
+            ExprKind::Content(parts) => self.content_into(e, parts, to, out),
             _ => {
                 let v = self.expr(e)?;
                 let v = self.coerce(v, to.1)?;

@@ -114,6 +114,7 @@ mod literals;
 mod loop_place;
 mod lost_changes;
 mod lost_tasks;
+mod markup;
 mod made_partial;
 mod made_types;
 mod made_unions;
@@ -225,6 +226,7 @@ pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
 pub use literals::LiteralUse;
 pub use made_types::MadeFacts;
+pub use markup::{ContentItem, ContentPlan};
 pub use more_methods::regex_params;
 pub use op_impls::OPERATOR_METHODS;
 pub use reflect::{show_type, type_member_lines};
@@ -471,5 +473,6 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
             fields: kept_variants,
             ..std::mem::take(&mut checker.made.facts)
         },
+        content: std::mem::take(&mut checker.content),
     }
 }

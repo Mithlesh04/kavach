@@ -68,6 +68,7 @@ mod literal_checks;
 mod literal_values;
 mod made_values;
 mod map;
+mod markup;
 mod members;
 mod method_args;
 mod module_consts;

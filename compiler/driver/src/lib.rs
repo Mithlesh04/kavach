@@ -361,6 +361,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         made: checked.made,
         hook_sites: checked.hook_sites,
         provided: checked.provided,
+        content: checked.content,
         range_lists: checked.range_lists,
         unhandled_memory: checked.unhandled_memory,
         caught_operands: checked.caught_operands,

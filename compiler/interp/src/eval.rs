@@ -389,7 +389,8 @@ impl<'a> Interp<'a> {
             | ExprKind::Part { .. }
             | ExprKind::Dims(_)
             | ExprKind::ItemsFor { .. }
-            | ExprKind::NoItem => Err(self.panic("this is only written inside `[ ]`", e.span)),
+            | ExprKind::NoItem
+            | ExprKind::Content(_) => Err(self.panic("this is only written inside `[ ]`", e.span)),
             ExprKind::Name(_)
             | ExprKind::Binary(..)
             | ExprKind::Compare(..)

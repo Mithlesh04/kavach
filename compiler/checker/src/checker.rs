@@ -322,6 +322,8 @@ pub(crate) struct Checker<'a> {
     pub(crate) sizes: crate::sizes::Sizes,
     /// Capabilities outside functions' bodies (`cap_parts.rs`).
     pub(crate) caps: crate::cap_parts::CapParts,
+    /// What each part of a tag's content gives (spec 1.16, `markup.rs`).
+    pub(crate) content: HashMap<(u32, u32), crate::markup::ContentPlan>,
 }
 
 impl<'a> Checker<'a> {
@@ -464,6 +466,7 @@ impl<'a> Checker<'a> {
             known_calls: Vec::new(),
             sizes: Default::default(),
             caps: Default::default(),
+            content: HashMap::new(),
         }
     }
 
@@ -481,15 +484,6 @@ impl<'a> Checker<'a> {
 
     pub(crate) fn def_name(&self, def: DefId) -> &str {
         &self.res.defs[def].name
-    }
-
-    /// Maps a type's generic parameters to the arguments of `ty`.
-    pub(crate) fn subst_of(&self, def: DefId, args: &[Ty]) -> HashMap<DefId, Ty> {
-        let generics = match self.types.get(&def) {
-            Some(t) => t.generics.clone(),
-            None => self.iface_generics.get(&def).cloned().unwrap_or_default(),
-        };
-        generics.into_iter().zip(args.iter().cloned()).collect()
     }
 }
 
