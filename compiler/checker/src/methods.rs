@@ -270,7 +270,7 @@ impl Checker<'_> {
             if waits(&recv, &name.name)
                 || matches!(
                     recv,
-                    Ty::Builtin("Shared" | "Sender" | "Receiver" | "Task", _)
+                    Ty::Builtin("Shared" | "Sender" | "Receiver" | "Task" | "Tasks", _)
                 )
             {
                 self.note_loud();
@@ -327,6 +327,10 @@ impl Checker<'_> {
                 && matches!(name.name.as_str(), "update" | "update_with");
             self.updating += u32::from(update);
             if update && name.name == "update" {
+                self.updates.insert((e.span.start, e.span.end));
+            }
+            // `tasks.spawn(x)` may be left unused, as `spawn x` (spec 9.2).
+            if matches!(recv, Ty::Builtin("Tasks", _)) && name.name == "spawn" {
                 self.updates.insert((e.span.start, e.span.end));
             }
             let label = format!("`{}`", name.name);

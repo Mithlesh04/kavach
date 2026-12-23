@@ -13,7 +13,9 @@ pub enum Shape {
     Str,
     /// Raw data, one byte per byte (spec 2.13).
     Bytes,
-    /// A TCP listener or connection (`Listener`, `Connection`, spec 14.10).
+    /// An object of the runtime's that ends something when its last holder
+    /// ends: a TCP listener or connection (`Listener`, `Connection`, spec
+    /// 14.10), or a `Tasks`, which ends its tasks (spec 9.2).
     Socket,
     /// A file read as a `for` loop goes, giving items of this type: its
     /// lines (text) or pieces (`Bytes`) (spec 14.3).

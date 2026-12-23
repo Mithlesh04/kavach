@@ -75,6 +75,12 @@ impl<'a> Lowerer<'a> {
                         self.construct(of, Some(&id.name), args, ty, line, e.span)
                     }
                     DefKind::Builtin if id.name == "site_id" => Ok(self.site_id(line)),
+                    // An owner of tasks, with none yet (spec 9.2).
+                    DefKind::Builtin if id.name == "Tasks" => Ok(ir::Expr {
+                        kind: K::Rt(RtOp::TasksNew, Vec::new()),
+                        ty,
+                        line,
+                    }),
                     DefKind::Builtin => self.builtin_call(&id.name, args, ty, line, e.span),
                     // `T(x)`: `x` converted to this copy's `T` (spec 2.9).
                     DefKind::GenericParam => match args {

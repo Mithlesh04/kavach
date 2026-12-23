@@ -5,8 +5,8 @@
 //! A call's arguments (spec 3.2).
 
 use crate::parser::Parser;
-use kavach_ast::{Arg, Code, Expr, ExprKind, Span};
-use kavach_lexer::TokenKind;
+use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, Span, SpawnKind};
+use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
     /// `(a, name: b, .field > 2)`. Positional arguments come first (spec 3.2).
@@ -83,5 +83,53 @@ impl Parser<'_> {
                 "an argument's name is followed by `:`, not `=`: write `{name}: {value}` (spec 3.2)"
             ),
         );
+    }
+
+    /// `tasks.spawn(x)` (spec 9.2, decision 0320), at the `spawn` after
+    /// the dot: the method `spawn` of a `Tasks`, given `spawn x`, so `x`
+    /// is spawned as `spawn x` is, and the method takes the task over.
+    pub(crate) fn owned_spawn(&mut self, base: Expr, start: Span) -> ExprKind {
+        let word = self.span();
+        self.bump();
+        let name = Ident {
+            name: "spawn".to_string(),
+            span: word,
+        };
+        let callee = Expr {
+            kind: ExprKind::Field {
+                base: Box::new(base),
+                name,
+                optional: false,
+            },
+            span: self.span_from(start),
+        };
+        if !self.at(&TokenKind::LParen) {
+            self.error_here(
+                Code::Syntax,
+                "`.spawn` is a method of `Tasks`: write `tasks.spawn(work())` (spec 9.2)",
+            );
+            return callee.kind;
+        }
+        self.bump();
+        let x = self.expr();
+        self.expect(&TokenKind::RParen, "`)` after the spawned call");
+        // From the word `spawn` on: a span of its own, apart from `x`'s.
+        let spawned = Expr {
+            kind: ExprKind::Spawn(SpawnKind::Coroutine, Box::new(x), None),
+            span: self.span_from(word),
+        };
+        ExprKind::Call {
+            callee: Box::new(callee),
+            generics: Vec::new(),
+            args: vec![Arg {
+                name: None,
+                value: spawned,
+            }],
+        }
+    }
+
+    /// Whether a `spawn` follows the dot: `tasks.spawn(x)`.
+    pub(crate) fn at_owned_spawn(&self) -> bool {
+        self.at_kw(Keyword::Spawn)
     }
 }

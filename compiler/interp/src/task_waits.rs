@@ -40,7 +40,10 @@ impl<'a> Interp<'a> {
         // Cancelled before it ended, or handed out of the function that
         // spawned it, which cancelled it as it returned (9.2), unless a
         // `.wait()` already got its result (9.1): its value is not given.
-        let returned = || (t.unread.returned.as_ref()).is_some_and(|r| r.load(relaxed));
+        let returned = || {
+            !t.unread.adopted.load(relaxed)
+                && (t.unread.returned.as_ref()).is_some_and(|r| r.load(relaxed))
+        };
         let refused = *t.unread.refused.get_or_init(returned);
         let why = match t.unread.called_off.load(relaxed) {
             true => Some("the task was cancelled"),

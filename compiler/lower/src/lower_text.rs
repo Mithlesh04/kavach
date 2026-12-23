@@ -42,6 +42,9 @@ impl Lowerer<'_> {
                     .or_else(|| kavach_kir::catalog::op("Weak", name));
             }
             (Some(Shape::Task(_)), _) => "Task",
+            // A `Tasks` has a socket's shape: only its `spawn` is the
+            // catalog's (spec 9.2).
+            (Some(Shape::Socket), _) => "Tasks",
             // Both ends of a channel have its shape (spec 9.4).
             (Some(Shape::Channel(_)), _) => {
                 return kavach_kir::catalog::op("Sender", name)

@@ -37,6 +37,7 @@ pub(crate) fn catalog_op(recv: &Value<'_>, name: &str) -> Option<RtOp> {
         Value::Shared(_) => "Shared",
         Value::Weak(_) => "Weak",
         Value::Task(_) => "Task",
+        Value::Tasks(_) => "Tasks",
         // A channel's sending end, and its receiving end (spec 9.4).
         Value::Channel(_, None) => "Sender",
         Value::Channel(_, Some(_)) => "Receiver",
@@ -75,6 +76,10 @@ impl<'a> Interp<'a> {
             // `task.wait()` (spec 9.1), and `task.cancel()` (9.6): it
             // stops at once, even while it only computes.
             Value::Task(t) if op == RtOp::TaskWait => self.wait_task(t, None, span),
+            // `tasks.spawn(x)` (spec 9.2): the task `spawn x` started.
+            Value::Tasks(owner) if op == RtOp::TasksAdopt => {
+                Ok(self.adopt(owner, args.first().cloned().unwrap_or(Value::Unit)))
+            }
             Value::Task(t) if op == RtOp::TaskCancel => {
                 // A task that has ended is left as it is (decision 0075).
                 if let Some(tasks) = &self.tasks

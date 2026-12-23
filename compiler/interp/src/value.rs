@@ -67,6 +67,8 @@ pub enum Value<'a> {
     Ticker(u64),
     /// A spawned task (spec 9.1).
     Task(std::sync::Arc<crate::tasks::TaskRef<'a>>),
+    /// An owner of tasks (spec 9.2): copies are the one owner.
+    Tasks(Rc<crate::task_owners::Owner<'a>>),
     /// An end of a channel (spec 9.4): its sender when `true`.
     /// A channel's end: `None` for the `Sender`, the receiver's share
     /// for the `Receiver` (spec 9.4).
@@ -230,6 +232,7 @@ impl PartialEq for Value<'_> {
             (Socket(a), Socket(b)) => std::sync::Arc::ptr_eq(a, b),
             (FakeConn(a), FakeConn(b)) => Rc::ptr_eq(a, b),
             (Task(a), Task(b)) => std::sync::Arc::ptr_eq(a, b),
+            (Tasks(a), Tasks(b)) => Rc::ptr_eq(a, b),
             (Channel(a, x), Channel(b, y)) => Rc::ptr_eq(a, b) && x.is_some() == y.is_some(),
             // Sets are equal when they hold the same values, in any order.
             (Set(a), Set(b)) => {
@@ -406,6 +409,7 @@ impl Value<'_> {
             }
             // As `<function>` is: not values to read (spec 1.11).
             Value::Task(_) => out.push_str("<Task>"),
+            Value::Tasks(_) => out.push_str("<Tasks>"),
             Value::Bytes(b) => out.push_str(&crate::bytes::show(b)),
             Value::Reader(_) => out.push_str("Reader"),
             Value::Stream(_) => out.push_str("Stream"),

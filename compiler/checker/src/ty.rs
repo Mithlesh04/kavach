@@ -341,6 +341,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "StrView",
         "TextBuilder",
         "Task",
+        "Tasks",
         "Channel",
         "Sender",
         "Receiver",

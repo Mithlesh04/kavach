@@ -37,6 +37,7 @@ pub const TYPES: &[&str] = &[
     "StrView",
     "TextBuilder",
     "Task",
+    "Tasks",
     "Channel",
     "Sender",
     "Receiver",

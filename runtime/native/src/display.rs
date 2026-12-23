@@ -214,6 +214,7 @@ fn show_ref(out: &mut String, p: i64, ty: Type, top: bool) {
         Shape::Func(..) | Shape::Closure(_) => out.push_str("<function>"),
         Shape::Task(_) => out.push_str("<Task>"),
         Shape::Reader(_) => out.push_str("Reader"),
+        Shape::Socket if crate::rt_task_owners::is_tasks(p) => out.push_str("<Tasks>"),
         Shape::Socket => out.push_str("Socket"),
         Shape::Channel(_) if matches!(&*crate::heap::data(p).borrow(), Data::Receiver(_)) => {
             out.push_str("<Receiver>");

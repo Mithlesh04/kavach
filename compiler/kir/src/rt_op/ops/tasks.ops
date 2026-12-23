@@ -69,3 +69,9 @@ ChanSelectWatch,
 ChanSelectLimit,
 ChanSelectWait,
 ChanSelectEnd,
+/// A `Tasks` (spec 9.2, decision 0320): a new owner with no tasks; and
+/// `tasks.spawn(x)`, given the task `spawn x` has just started, which
+/// takes it over from the function that spawned it and gives it back.
+TasksNew,
+TasksAdopt,
+    Tasks.spawn(Task<U>) -> Task<U>

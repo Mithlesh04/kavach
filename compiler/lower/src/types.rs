@@ -142,7 +142,9 @@ impl Lowerer<'_> {
             // A `bits` type wider than 64: a `BigInt` (`lower_whole.rs`).
             Ty::Prim(p) if p.is_wide() => self.shapes.intern(Shape::BigInt),
             Ty::Prim(Prim::Bytes) => self.shapes.intern(Shape::Bytes),
-            Ty::Builtin("Listener" | "Connection" | "UdpSocket", _) => {
+            // A `Tasks` is an object of the runtime's too, which ends its tasks
+            // when its last holder ends (spec 9.2).
+            Ty::Builtin("Listener" | "Connection" | "UdpSocket" | "Tasks", _) => {
                 self.shapes.intern(Shape::Socket)
             }
             // A stream is a reader, as a file's lines are (spec 2.22).

@@ -139,6 +139,7 @@ mod streams;
 mod tables;
 mod tagged_templates;
 mod task_errors;
+mod task_owners;
 mod task_runs;
 mod task_waits;
 mod tasks;

@@ -51,6 +51,8 @@ Features built on other libraries (the network, the GPU, windows, sound, …) ar
 | `src/crash_stack.rs` | The functions running at a panic, for crash reports (spec 14.30): the stack walked with the system's unwinder, each frame named from the table a build gives, or LLVM's `prefix` mark before the function |
 | `src/call_places.rs` | The calls that led to a panic (spec 5.6, decision 0293): the table of where each call returns to and its line, which the compiler writes, and the list made from it and the stack |
 | `src/rt_task_errors.rs` | An error nobody reads (spec 9.1): printed when its task is freed, or when the program ends |
+| `src/rt_task_obj.rs` | What a `Task` object holds (spec 9.1) |
+| `src/rt_task_owners.rs` | A `Tasks` (spec 9.2): the tasks it owns, cancelled and waited for when it is let go of |
 | `src/rt_waits.rs` | Waiting: for a time, a socket or a channel, while other tasks run; refused inside `Shared.update` |
 | `src/rt_coroutines.rs` | Tasks as coroutines on the main thread, with `corosensei` (decision 0048): the context each switch saves and restores |
 | `src/rt_drops.rs` | `Drop` (spec 6.1): a value's last release waits for its `drop`, which runs at the next statement boundary |

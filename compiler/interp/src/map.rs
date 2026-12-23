@@ -158,6 +158,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
         Value::Regex(r) => r.source().hash(h),
         Value::Ticker(ms) => ms.hash(h),
         Value::Task(t) => t.id.hash(h),
+        Value::Tasks(o) => std::rc::Rc::as_ptr(o).hash(h),
         Value::Bytes(b) => b.hash(h),
         Value::Reader(r) => std::rc::Rc::as_ptr(r).hash(h),
         Value::Stream(s) => std::rc::Rc::as_ptr(s).hash(h),
