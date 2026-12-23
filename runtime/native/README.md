@@ -49,6 +49,7 @@ Features built on other libraries (the network, the GPU, windows, sound, …) ar
 | `src/unwind_tables.rs` | Registers the unwind tables of code the JIT made (decision 0065), so a panic stops only its task in `kavach run --native` too |
 | `src/unwind_cleanup.rs` | What a panic lets go of in code built by Cranelift (decision 0160): the handler the system calls for each frame it unwinds, which reads where the frame holds heap values |
 | `src/crash_stack.rs` | The functions running at a panic, for crash reports (spec 14.30): the stack walked with the system's unwinder, each frame named from the table a build gives, or LLVM's `prefix` mark before the function |
+| `src/crash_stack/walk.rs` | The stack walk for each system: each return address on the thread's stack, with Windows' unwind tables or the unwinder's, and the start of the function holding an address |
 | `src/call_places.rs` | The calls that led to a panic (spec 5.6, decision 0293): the table of where each call returns to and its line, which the compiler writes, and the list made from it and the stack |
 | `src/rt_task_errors.rs` | An error nobody reads (spec 9.1): printed when its task is freed, or when the program ends |
 | `src/rt_task_obj.rs` | What a `Task` object holds (spec 9.1) |
