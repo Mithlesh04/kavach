@@ -35,6 +35,7 @@ mod lists;
 mod maps;
 mod module;
 mod ops;
+mod parts;
 mod pointers;
 mod records;
 mod stmt;
@@ -159,7 +160,8 @@ pub fn c_libraries(program: &Program) -> Vec<String> {
     libs
 }
 
-/// Writes `ir` in `dir`, optimizes and compiles it, and links `out`.
+/// Writes `ir` in `dir`, optimizes and compiles it, and links `out`. A
+/// large program is compiled in parts, all at the same time (`parts.rs`).
 fn compile(
     bin: &Path,
     dir: &Path,
@@ -169,12 +171,54 @@ fn compile(
     clock: &mut kavach_times::Clock,
 ) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let (ll, bc) = (dir.join("program.ll"), dir.join("program.bc"));
-    let object = dir.join(if cfg!(windows) {
-        "program.obj"
-    } else {
-        "program.o"
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let parts = parts::split(ir, workers);
+    let objects: Vec<PathBuf> = (0..parts.len())
+        .map(|k| {
+            dir.join(format!(
+                "program{k}.{}",
+                if cfg!(windows) { "obj" } else { "o" }
+            ))
+        })
+        .collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let failed = std::thread::scope(|s| {
+        let work = || {
+            let mut failed = Ok(());
+            loop {
+                let k = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                if k >= parts.len() || failed.is_err() {
+                    return failed;
+                }
+                failed = optimize(
+                    bin,
+                    &dir.join(format!("program{k}")),
+                    &parts[k],
+                    &objects[k],
+                );
+            }
+        };
+        let threads: Vec<_> = (0..workers.min(parts.len()))
+            .map(|_| s.spawn(work))
+            .collect();
+        let done = threads.into_iter().map(|t| t.join().expect("a worker"));
+        done.collect::<Result<(), String>>()
     });
+    failed?;
+    // LLVM's code generation: writing the IR, `opt` and `llc`.
+    clock.lap("codegen");
+    let places = with_call_places(&objects, program)?;
+    let mut all: Vec<&Path> = objects.iter().map(PathBuf::as_path).collect();
+    all.push(&places);
+    let libs = c_libraries(program);
+    let linked = kavach_link::link(&all, out, &libs, exe);
+    clock.lap("link");
+    linked
+}
+
+/// Writes `ir` at `stem.ll`, optimizes it and compiles it to `object`.
+fn optimize(bin: &Path, stem: &Path, ir: &str, object: &Path) -> Result<(), String> {
+    let (ll, bc) = (stem.with_extension("ll"), stem.with_extension("bc"));
     std::fs::write(&ll, ir).map_err(|e| e.to_string())?;
     run(Command::new(bin.join("opt"))
         .arg("-O3")
@@ -187,26 +231,25 @@ fn compile(
         // Executables on Linux and macOS are position-independent.
         llc.arg("-relocation-model=pic");
     }
-    run(llc.arg(&bc).arg("-o").arg(&object))?;
-    // LLVM's code generation: writing the IR, `opt` and `llc`.
-    clock.lap("codegen");
-    let places = with_call_places(&object, program)?;
-    let libs = c_libraries(program);
-    let linked = kavach_link::link(&[&object, &places], out, &libs, exe);
-    clock.lap("link");
-    linked
+    run(llc.arg(&bc).arg("-o").arg(object))
 }
 
-/// Writes the table of `program`'s calls beside its `object`, as an object
-/// file of its own (`call_places.rs`): its path.
-fn with_call_places(object: &Path, program: &Program) -> Result<PathBuf, String> {
-    let mut bytes = std::fs::read(object).map_err(|e| e.to_string())?;
-    let table = call_places::table_object(&bytes, program)?;
-    if cfg!(windows) {
-        call_places::hide_dwarf(&mut bytes);
-        std::fs::write(object, &bytes).map_err(|e| e.to_string())?;
+/// Writes the table of `program`'s calls beside its `objects`, as an
+/// object file of its own (`call_places.rs`): its path.
+fn with_call_places(objects: &[PathBuf], program: &Program) -> Result<PathBuf, String> {
+    let mut all = Vec::new();
+    for object in objects {
+        all.push(std::fs::read(object).map_err(|e| e.to_string())?);
     }
-    let places = object.with_file_name("calls.o");
+    let views: Vec<&[u8]> = all.iter().map(Vec::as_slice).collect();
+    let table = call_places::table_object(&views, program)?;
+    if cfg!(windows) {
+        for (object, bytes) in objects.iter().zip(&mut all) {
+            call_places::hide_dwarf(bytes);
+            std::fs::write(object, bytes).map_err(|e| e.to_string())?;
+        }
+    }
+    let places = objects[0].with_file_name("calls.o");
     std::fs::write(&places, table).map_err(|e| e.to_string())?;
     Ok(places)
 }

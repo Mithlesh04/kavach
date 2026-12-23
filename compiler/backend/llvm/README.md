@@ -11,6 +11,7 @@ The generated code calls the same runtime functions and reads the same object la
 | File | Contents |
 |---|---|
 | `src/lib.rs` | `build`: finding the tools, `opt`, `llc`, linking |
+| `src/parts.rs` | A large program in parts of about the same size, which `opt` and `llc` take at the same time: each part defines its share of the functions, declares the others and copies the small ones, so LLVM still inlines them |
 | `src/check.rs` | What is supported so far |
 | `src/columns.rs` | Lists of `Columns` records, each field in a column: item views with a stride, one field stored alone (spec 2.26) |
 | `src/module.rs` | Declarations, text constants, the C `main` |
@@ -18,7 +19,7 @@ The generated code calls the same runtime functions and reads the same object la
 | `src/debug.rs` | Line tables for profilers and debuggers (spec 10.5, decision 0213): lines marked while writing, then a subprogram per function and a location on every instruction, which LLVM writes as DWARF or CodeView |
 | `src/call_places.rs`, `src/call_places/lines.rs` | The table of the program's calls, for the list a panic prints (spec 5.6, decision 0293): read from the object file LLVM wrote, its code for the calls and its DWARF for their lines and the calls LLVM inlined, and linked beside it |
 | `src/unwind.rs` | A panic frees what its task held (decision 0160): calls become `invoke`s whose unwind edge releases the function's heap locals |
-| `src/leave.rs` | Leaving a function: releasing its heap locals, which a big function keeps in memory, side by side, so LLVM stays fast |
+| `src/leave.rs` | Leaving a function: releasing its heap locals, through one exit block once its returns have written many releases, and kept in memory, side by side, in a big function, so LLVM stays fast |
 | `src/assign.rs` | Assignment to a local, changed in place where it can be |
 | `src/expr.rs` | Expressions |
 | `src/assign.rs` | `local = value`: a change to the local it changes (a push, an item or a field set) takes its reference, so an unshared value changes in place |

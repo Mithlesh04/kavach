@@ -240,3 +240,109 @@ fn main() {{
     assert_eq!(said(&llvm), said(&cranelift));
     assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
 }
+
+/// A function of many returns and heap locals, not so many that they are
+/// kept in memory: past the first returns, each jumps to one exit block
+/// (`backend/llvm/src/leave.rs`), also from inside `for` loops, whose
+/// variable borrows its item or owns it, and so does `main`. Each local is
+/// still freed once, and dropped the last made first.
+#[test]
+fn many_returns_through_one_exit_free_each_once() {
+    let mut steps = String::new();
+    let mut mains = String::new();
+    for i in 0..12 {
+        steps += &format!(
+            "    let xs{i} = [n, {i}]
+    if n == {i} {{ return `{{xs{i}.len() + {i}}}` }}
+    const g{i} = Guard(n: {i})
+    if n == 100 + {i} {{ return `g{{g{i}.n}}` }}
+"
+        );
+        mains += &format!("    let m{i} = [{i}]\n    if words.len() == 50 + {i} {{ return }}\n");
+    }
+    let src = format!(
+        "type Guard: Drop {{
+    n: Int
+
+    fn drop(self) uses Console {{
+        if self.n % 5 == 0 {{ print(`freed {{self.n}}`) }}
+    }}
+}}
+
+fn some(n: Int, words: [String]) -> String uses Console {{
+{steps}    for w in words {{
+        if w.len() == n - 20 {{ return \"found\" }}
+    }}
+    for w in words {{
+        if w.len() == n - 10 {{ return w }}
+    }}
+    \"none\"
+}}
+
+fn main() {{
+    const words = [\"Anna\", \"muffin\", \"soda\", \"日本語\"]
+    for n in [0, 11, 104, 4, 6, 24, 14, 16, 50] {{
+        print(some(n, words))
+    }}
+{mains}    print(m0.len() + m11.len())
+}}
+"
+    );
+    let dir = scratch().join(format!("kavach-one-exit-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("exits.kav");
+    fs::write(&path, src).unwrap();
+    let exe = |how: &str| dir.join(format!("{how}{}", std::env::consts::EXE_SUFFIX));
+    let llvm = build_and_run(&path, false, &exe("llvm"), &[]).unwrap();
+    let cranelift = build_and_run(&path, true, &exe("cranelift"), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let out = String::from_utf8_lossy(&llvm.stdout);
+    let all = "freed 10\nfreed 5\nfreed 0\n";
+    let expected = format!(
+        "2\n{all}13\nfreed 0\ng4\nfreed 0\n6\nfreed 5\nfreed 0\n8\n{all}found\n{all}Anna\n{all}muffin\n{all}none\n2\n"
+    );
+    assert_eq!(out, expected);
+    assert_eq!(out, String::from_utf8_lossy(&cranelift.stdout));
+    assert_eq!(said(&llvm), said(&cranelift));
+    assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
+}
+
+/// A large program is compiled in parts, all at the same time
+/// (`backend/llvm/src/parts.rs`): its calls between the parts, a small
+/// function copied into each part, and the list of calls a panic prints
+/// across the parts, are the same as Cranelift's. The small function is
+/// named as a C library function the runtime calls, `write`, which must
+/// not take its place.
+#[test]
+fn a_program_in_parts_does_the_same() {
+    let mut src = String::from(
+        "fn write(n: Int) -> Int {\n    n % 7\n}\n\nfn last(n: Int) -> Int {\n    const xs = [1, 2]\n    xs[n]\n}\n",
+    );
+    for j in 0..60 {
+        src += &format!("\nfn f{j}(n: Int) -> Int {{\n    let total = 0\n");
+        for i in 0..80 {
+            src +=
+                &format!("    let x{i} = [n, {i}, write(n + {i})]\n    total += x{i}[{i} % 3]\n");
+        }
+        let next = if j == 59 {
+            "last(n)".to_string()
+        } else {
+            format!("f{}(n)", j + 1)
+        };
+        src += &format!("    total + {next}\n}}\n");
+    }
+    src += "\nfn main() {\n    print(f0(1))\n    print(f0(5))\n}\n";
+    let dir = scratch().join(format!("kavach-in-parts-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("parts.kav");
+    fs::write(&path, src).unwrap();
+    let exe = |how: &str| dir.join(format!("{how}{}", std::env::consts::EXE_SUFFIX));
+    let llvm = build_and_run(&path, false, &exe("llvm"), &[]).unwrap();
+    let cranelift = build_and_run(&path, true, &exe("cranelift"), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let out = String::from_utf8_lossy(&llvm.stdout);
+    assert_eq!(out.lines().count(), 1, "{out}");
+    assert_eq!(out, String::from_utf8_lossy(&cranelift.stdout));
+    assert_eq!(said(&llvm), said(&cranelift));
+    assert_ne!(llvm.status.code(), Some(0));
+}
