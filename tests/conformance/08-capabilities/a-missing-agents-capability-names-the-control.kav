@@ -1,0 +1,16 @@
+// Rule: A function that calls a control on an agent's type without `Agents` in its `uses` gets an error naming the call as written, `Bot.unfinished()`.
+// Spec: 8.11
+// expect compile error
+
+agent Bot {
+    on ping() -> Int { 1 }
+}
+
+fn count() -> Int ! Error uses Console {
+    print("counting")
+    (try Bot.unfinished()).len()    // error: `count` uses Agents (through `Bot.unfinished()`)
+}
+
+fn main() ! Error {
+    print(try count())
+}

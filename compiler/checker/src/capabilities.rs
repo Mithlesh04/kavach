@@ -387,7 +387,8 @@ impl Checker<'_> {
                     let via = match &n.need {
                         Need::Cap(_) => String::new(),
                         Need::Fn(f) => (infos.get(f)).map_or(String::new(), |i| {
-                            format!(" (through `{}`)", i.decl.name.name)
+                            let shown = self.agent_control(file, n.span, &i.decl.name);
+                            format!(" (through `{}`)", shown.unwrap_or(i.decl.name.name.clone()))
                         }),
                         Need::Default(_, f) => format!(" (through the default of `{f}`)"),
                     };

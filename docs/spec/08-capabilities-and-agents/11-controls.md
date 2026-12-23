@@ -85,7 +85,7 @@ Each acts on the agent's folder, whether a program runs the agent or not: a runn
 
 ## Who may control an agent
 
-In code, the methods on the agent's type need the built-in capability `Agents`. An agent's `can` may never list it, as with `Approvals` (8.3), so an agent can't cancel its own events or lift its own pause: `an agent can't control agents: \`Agents\` can't be in \`can\` (8.11)`. On the command line, whoever can write the agent's folder may control it, as for approvals.
+In code, the methods on the agent's type need the built-in capability `Agents`. A function that calls one without `Agents` in its `uses` is an error that names the call as written, `RefundBot.unfinished()`, not the function of `std.agents` it stands for. An agent's `can` may never list it, as with `Approvals` (8.3), so an agent can't cancel its own events or lift its own pause: `an agent can't control agents: \`Agents\` can't be in \`can\` (8.11)`. On the command line, whoever can write the agent's folder may control it, as for approvals.
 
 ## Lifecycle events
 
