@@ -75,8 +75,11 @@ impl Checker<'_> {
             // Sounds are data; playing them needs `Audio` (spec 14.27).
             || (module == "audio"
                 && matches!(name, "sound_id" | "decode_id" | "info_id" | "samples_id" | "drop_sound_id" | "drop_recording_id"))
-            // Opus packets are data too (spec 14.27).
-            || (module == "audio" && (name.starts_with("opus_") || name == "drop_opus_id"));
+            // Opus and AAC packets are data too (spec 14.27).
+            || (module == "audio"
+                && (name.starts_with("opus_")
+                    || name.starts_with("aac_")
+                    || matches!(name, "drop_opus_id" | "drop_aac_id")));
         if let Some(cap) = (MODULES.iter())
             .find(|(m, _)| *m == module && !reads_clock && !reads_zone && !holds)
             .and_then(|(_, c)| match (answers, controls) {

@@ -222,6 +222,16 @@ AudioOpusDecode,
     std audio.opus_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
 AudioOpusDrop,
     std audio.drop_opus_id(id: Int)
+/// Single AAC packets (spec 14.27): a decoder for the AAC-LC stream whose
+/// configuration is `a` (owned; can fail), with its rate and channels;
+/// the sound in raw packet `b` (owned) from decoder `a` (can fail); and
+/// letting decoder `a` go (`runtime/native/features/src/rt_audio.rs`).
+AudioAacDecoder,
+    std audio.aac_decoder_id(config: Bytes) -> [Int] ! AudioError
+AudioAacDecode,
+    std audio.aac_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
+AudioAacDrop,
+    std audio.drop_aac_id(id: Int)
 /// `image.decode16` (spec 14.29): decode PNG file `a` (owned; can fail),
 /// its pixels at most `b` bytes, eight a pixel, and keep the picture as
 /// `ImageDecode` does, each 16-bit part two bytes, the low one first

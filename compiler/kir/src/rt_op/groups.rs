@@ -97,6 +97,8 @@ impl RtOp {
                 | RtOp::AudioRecord
                 | RtOp::AudioUseOutput
                 | RtOp::AudioOpusDecode
+                | RtOp::AudioAacDecoder
+                | RtOp::AudioAacDecode
                 | RtOp::VideoEncoder
                 | RtOp::VideoAacEncoder
                 | RtOp::VideoEncode

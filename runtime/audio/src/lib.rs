@@ -8,9 +8,10 @@
 //! them. The program's side keeps the sounds and each voice's controls;
 //! the mixer (`mixer.rs`, with `resample.rs`) plays on the device's
 //! real-time thread (`device.rs`). Decoding is `decode.rs` and `coded.rs`,
-//! Opus `opus.rs`, the microphone `input.rs`, and the list of outputs and
-//! inputs `devices.rs`.
+//! Opus `opus.rs`, single AAC packets `aac.rs`, the microphone `input.rs`,
+//! and the list of outputs and inputs `devices.rs`.
 
+mod aac;
 #[cfg(target_os = "linux")]
 mod alsa;
 mod coded;
@@ -34,6 +35,7 @@ mod tests_mixer;
 #[cfg(test)]
 mod tests_opus;
 
+pub use aac::{decode as aac_decode, decoder as aac_decoder, drop_decoder as drop_aac};
 pub use opus::{
     decode as opus_decode, decoder as opus_decoder, drop_coder as drop_opus, encode as opus_encode,
     encoder as opus_encoder,

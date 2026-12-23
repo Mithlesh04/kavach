@@ -172,6 +172,30 @@ impl<'a> Interp<'a> {
                 audio::drop_opus(n);
                 Value::Unit
             }
+            "aac_decoder_id" => {
+                let made = match args.first() {
+                    Some(Value::Bytes(c)) => audio::aac_decoder(c),
+                    _ => Err("no configuration".into()),
+                };
+                match made {
+                    Ok(kept) => {
+                        let all = kept.map(|v| Value::Int(i128::from(v), Prim::Int));
+                        Value::List(Rc::new(all.to_vec().into()))
+                    }
+                    Err(why) => return number(Err(why), self, "BadSound"),
+                }
+            }
+            "aac_decode_id" => {
+                let made = match args.get(1) {
+                    Some(Value::Bytes(p)) => audio::aac_decode(n, p),
+                    _ => Err("no packet".into()),
+                };
+                return number(made, self, "BadSound");
+            }
+            "drop_aac_id" => {
+                audio::drop_aac(n);
+                Value::Unit
+            }
             "voice_id" => {
                 let s = floats(0);
                 let part = |k: usize| s.get(k).copied().unwrap_or(0.0);

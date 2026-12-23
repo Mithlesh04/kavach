@@ -228,6 +228,30 @@ fn main() ! AudioError uses Audio {
 - An Ogg Opus file of 3 to 8 channels (surround) keeps them all, turned from the Vorbis order Ogg Opus keeps them in to the order of **More than two channels**. A file whose channels are in no order Ogg Opus names (mapping family 255) keeps the order it has. (for a maintainer's review)
 - A packet's frame count must be one of the six lengths, and whole frames: `samples.len()` other than `rate * channels` times 0.0025, 0.005, 0.01, 0.02, 0.04 or 0.06 breaks `encode`'s `require`, so it panics, as a `rate` or `channels` outside those above breaks `opus_encoder`'s.
 
+**AAC packets, for video players.** A video file keeps its sound as AAC packets next to its pictures: an MP4 file holds each packet raw, with no header, and says once, for the whole stream, what the packets are (its AudioSpecificConfig, 2 bytes for AAC-LC). An `AacDecoder` is made from those bytes and turns each packet into a `Sound`, so a player decodes the sound as it reads the file, a packet at a time. Reading the packets out of the file is a package's (14.38). It needs no capability: a packet is data until it plays.
+
+```kavach
+use std.audio
+
+fn main() ! AudioError {
+    // AAC-LC, 48,000 frames a second, mono: as an MP4 file's `esds` box says it.
+    const dec = try audio.aac_decoder(Bytes([0x11, 0x88]))
+    const heard = try dec.decode(Bytes([0x01, 0x40, 0x20, 0x07]))   // one packet of silence
+    print(`{heard.rate} {heard.channels} {heard.frames}`)            // 48000 1 1024
+}
+```
+
+| Function or method | Gives |
+|---|---|
+| `audio.aac_decoder(config) -> AacDecoder ! AudioError` | A decoder for the AAC-LC stream whose AudioSpecificConfig (ISO/IEC 14496-3, the bytes an MP4 file's `esds` box ends with) is `config` |
+| `dec.rate`, `dec.channels` | The stream's rate and channels, from `config` |
+| `dec.decode(packet) -> Sound ! AudioError` | The sound in one raw AAC packet of the stream: 1,024 frames at the stream's rate, with its channels |
+
+- A decoder keeps state from one packet to the next: each packet's sound overlaps the one before it. So packets are decoded in order, one decoder for each stream. A new decoder's first sound is only half right, as nothing came before it: after a seek, a player makes a new decoder, starts one packet early and drops that packet's sound.
+- The sound starts late by the encoder's delay (its priming, often 1,024 or 2,112 frames), and the last packet is filled out to 1,024 frames. An MP4 file says how many frames to drop at the start and the end (its edit list); dropping them is the player's or the package's. (for a maintainer's review)
+- Only AAC-LC with 1 or 2 channels is read, as `decode` reads AAC files: a `config` for another kind (HE-AAC), for more channels, or of fewer than 2 bytes is `BadSound`. A packet the decoder can't read, an empty one too, is `BadSound`; an AAC packet carries no check of its own, so other bytes may decode to noise. A packet starts with its first element: an ADTS frame's 7-byte header (9 with a checksum) is cut off first, and an MP4 file's packets have none.
+- AAC is encoded in `std.video` (`video.aac_encoder`, 14.38), through the system's encoder, and decoded here, through Symphonia, as AAC files are, on every system. (for a maintainer's review)
+
 - `AudioError` is `Unavailable(reason: String)`, when nothing can play or record (the machine has no sound device or microphone, as a server, or, on Linux, no ALSA library, `libasound.so.2`, which Kavach loads only when a program first plays or records sound; or the output took no new voice for two seconds; or no device has the name asked for), or `BadSound(reason: String)`, when the bytes aren't a sound file Kavach reads.
 - A file of more than eight channels keeps its first eight. AAC is read in its low-complexity profile (AAC-LC), as nearly all music is; HE-AAC isn't read yet, and is `BadSound`. An Ogg Opus file is read at 48,000 frames a second, as Opus decodes, whatever rate it says its sound first had.
 - A voice that has ended gives `position_ms()` 0, not its length, and a seek past the end of a looped voice starts it again from its start, not at that time into its next time through. (for a maintainer's review)

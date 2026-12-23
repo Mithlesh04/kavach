@@ -317,3 +317,30 @@ pub type OpusDecoder: Drop {
 pub fn opus_decoder() -> OpusDecoder {
     OpusDecoder(id: audio.opus_decoder_id())
 }
+
+/// Turns the raw AAC packets of one AAC-LC stream back into sound, one
+/// packet at a time, at the stream's rate and channels; each packet is
+/// read knowing the one before it.
+pub type AacDecoder: Drop {
+    id: Int
+    pub rate: Int
+    pub channels: Int
+
+    /// The sound in `packet`: 1,024 frames.
+    pub fn decode(self, packet: Bytes) -> Sound ! AudioError {
+        const id = try audio.aac_decode_id(self.id, packet)
+        const i = audio.info_id(id)
+        Sound(id: id, rate: i[0], channels: i[1], frames: i[2])
+    }
+
+    fn drop(self) {
+        audio.drop_aac_id(self.id)
+    }
+}
+
+/// A decoder for the AAC-LC stream whose AudioSpecificConfig, as an MP4
+/// file keeps it, is `config` (spec 14.27).
+pub fn aac_decoder(config: Bytes) -> AacDecoder ! AudioError {
+    const made = try audio.aac_decoder_id(config)
+    AacDecoder(id: made[0], rate: made[1], channels: made[2])
+}

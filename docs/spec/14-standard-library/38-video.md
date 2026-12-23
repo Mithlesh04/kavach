@@ -78,7 +78,7 @@ fn clip_sound(mix: Sound) -> [Packet] ! VideoError {
 - The bit rate is 128 kb/s for stereo and 96 kb/s for mono, and can't be set yet. (for a maintainer's review)
 - How many packets `encode` holds back is the system encoder's: Windows's holds two (2026-12-10). A program that needs every packet takes `finish`'s too. (for a maintainer's review)
 - A `rate` or `channels` other than those, or a sound of another rate or channels than the encoder's, breaks a `require`, so it panics.
-- AAC sits in `std.video`, not `std.audio`, as it is there for clips and comes from the same system framework, with the same `Unavailable` on systems without it. (for a maintainer's review)
+- AAC encoding sits in `std.video`, not `std.audio`, as it is there for clips and comes from the same system framework, with the same `Unavailable` on systems without it. (for a maintainer's review) Decoding AAC packets, for a video player, is `audio.aac_decoder` (14.27), on every system.
 
 ## Decoding
 
@@ -128,6 +128,5 @@ fn play(screen: Screen, flat: Pipeline<Corner, NoInput, NoInput, Texture>, quad:
 
 - Setting the bit rate, the key packet spacing and a quality level, and pictures not at a fixed rate (a game's real frame times).
 - Reading the screen's picture back for a clip of live play and for screenshots, with no copy where the system allows (Phase 1 encodes a replay drawn into a canvas).
-- Decoding a stream's sound packets (AAC from an MP4 file) for a video player; Opus packets decode with `audio.opus_decoder` (14.27).
 - Camera pictures drawn with no copy, given as `VideoPicture`s on the same path (UI framework ask 41; `std.camera` is planned in the devices item).
 - HEVC and VP9, which the system's frameworks also have: not asked for.
