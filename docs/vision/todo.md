@@ -22,7 +22,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1: new features, each with its choice of form first
 
-- `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7).
+- `keys.parallel_map(k => renew(k))` with `renew` giving a secret (8.7): a lambda written directly as the argument of a built-in list method may give a secret, and the result is then a secret (a maintainer, 2026-12-24).
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
