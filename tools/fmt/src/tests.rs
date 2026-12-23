@@ -31,6 +31,12 @@ const CASES: &[(&str, &str)] = &[
         "fn a() {\n// note\n  x() // why\n}\n",
         "fn a() {\n    // note\n    x() // why\n}\n",
     ),
+    // Tags indent as brackets do; their text's lines are only indented
+    // (spec 1.16).
+    (
+        "fn card() -> Node {\n<div class=\"card\">\n<h1>Cart</h1>\n<p>\nItems: {count}\n  and more\n</p>\n<hr />\n</div>\n}\n",
+        "fn card() -> Node {\n    <div class=\"card\">\n        <h1>Cart</h1>\n        <p>\n            Items: {count}\n            and more\n        </p>\n        <hr />\n    </div>\n}\n",
+    ),
     // `\r\n` becomes `\n`.
     ("fn a() {\r\nx()\r\n}\r\n", "fn a() {\n    x()\n}\n"),
     // Tabs in indentation become 4 spaces a level (spec 1.1).

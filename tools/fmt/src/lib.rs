@@ -61,12 +61,15 @@ fn continues(t: &T) -> bool {
     ) || matches!(t, T::Keyword(Keyword::And | Keyword::Or))
 }
 
+/// A tag (spec 1.16) indents as a bracket does: from its `<` to its
+/// `/>` or closing tag. Its content's lines are only indented, never
+/// joined or split, as that could add or remove a space.
 fn opens(t: &T) -> bool {
-    matches!(t, T::LParen | T::LBracket | T::LBrace)
+    matches!(t, T::LParen | T::LBracket | T::LBrace | T::TagOpen)
 }
 
 fn closes(t: &T) -> bool {
-    matches!(t, T::RParen | T::RBracket | T::RBrace)
+    matches!(t, T::RParen | T::RBracket | T::RBrace | T::TagSelfClose | T::TagClose)
 }
 
 /// The tokens that make up the code, for the before-and-after check.

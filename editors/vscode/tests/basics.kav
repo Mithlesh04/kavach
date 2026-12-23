@@ -319,3 +319,7 @@ const got = select {
 }
 const select = 1
 //    ^^^^^^ source.kavach - keyword.control.kavach
+const card = <p class="card">Hello</p>
+//           ^ punctuation.definition.tag.begin.kavach
+//            ^ entity.name.tag.kavach
+//                                  ^ entity.name.tag.kavach
