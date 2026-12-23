@@ -10,7 +10,7 @@ use crate::shown::Shown;
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
 use kavach_resolver::DefId;
-use kavach_runtime_core::Decimal;
+use kavach_runtime_core::{Decimal, walks};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -314,6 +314,7 @@ impl Value<'_> {
 
     fn write(&self, out: &mut String, top: bool) {
         self.write_as(out, top, None, None);
+        walks::end_shown(out);
     }
 
     /// As `display` (`top`) or `display_code`, with the values in `texts`
@@ -321,6 +322,7 @@ impl Value<'_> {
     pub(crate) fn write_shown(&self, top: bool, texts: &Shown) -> String {
         let mut out = String::new();
         self.write_as(&mut out, top, None, Some(texts));
+        walks::end_shown(&mut out);
         out
     }
 
@@ -335,8 +337,9 @@ impl Value<'_> {
             out.push_str(text);
             return;
         }
-        // Nested too deeply: what shows it panics (`stack.rs`).
-        if kavach_runtime_core::walks::too_deep() {
+        // Past 1 GB of text (spec 5.6), or nested too deeply: what shows
+        // it panics (`stack.rs`).
+        if walks::too_long(out.len()) || walks::too_deep() {
             return;
         }
         let list = |out: &mut String, items: &[Value<'_>]| {
@@ -394,8 +397,8 @@ impl Value<'_> {
             }
             Value::Char(c) if top => out.push(*c),
             Value::Char(c) => out.push_str(&kavach_runtime_core::quoted(&c.to_string(), '\'')),
-            Value::Str(s) if top => out.push_str(s),
-            Value::Str(s) => out.push_str(&kavach_runtime_core::quoted(s, '"')),
+            Value::Str(s) if top => walks::push_shown(out, s),
+            Value::Str(s) => walks::push_shown(out, &kavach_runtime_core::quoted(s, '"')),
             Value::List(items) => {
                 out.push('[');
                 list(out, items);

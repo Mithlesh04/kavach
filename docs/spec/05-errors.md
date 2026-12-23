@@ -184,7 +184,7 @@ A **panic** is a bug, not an expected failure. It stops the current task. Panics
 - `.unwrap()` on `none`
 - running out of stack (very deep recursion, 3.8)
 - asking for more memory than Kavach allows in one go, such as `"ab".repeat(n)` asking for more than 1 GB of text, a range made into a list of more numbers than 1 GB holds, each counted at its own size (8 bytes for a 64-bit number, 4 for a 32-bit one, so at most 134,217,728 `Int`s; a number wider than 64 bits at its width rounded up to whole 8-byte words, 16 bytes for 128 bits and 32 for 256), as `(0..9223372036854775807).to_list()` (`out of memory: a list of the N numbers of a range`), or a list grown past its limit (2.2). A range's `to_list()`, and the other calls that ask for one large block, fail with a `MemoryError` instead when the program handles it (5.10)
-- JSON text of more than 1 GB, written or printed (2.12)
+- JSON text of more than 1 GB, written or printed (2.12), and any other value shown as text of more than 1 GB, by `print`, `debug`, a template or `String(v)` (1.11): `out of memory: a value shown as text of more than 1 GB: print it in parts, one at a time`. Showing stops as soon as the text passes 1 GB, so a small value that holds one part many times over panics too, and quickly
 - an explicit `panic("message")`, which may stand anywhere a value or a statement may: in a `match` arm, an `if`, or a line of its own
 
 `panic(message)` gives no value and never returns, so a `catch` handler may hold it too:

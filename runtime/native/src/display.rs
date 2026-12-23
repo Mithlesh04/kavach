@@ -26,6 +26,7 @@ pub fn f32_slot(f: f32) -> i64 {
 pub fn display(slot: i64, ty: Type, top: bool) -> String {
     let mut out = String::new();
     show(&mut out, slot, ty, top);
+    crate::walks::end_shown(&mut out);
     out
 }
 
@@ -45,12 +46,16 @@ pub(crate) fn show(out: &mut String, slot: i64, ty: Type, top: bool) {
             }
         }
         Type::Unit => out.push_str("()"),
-        // Nested too deeply: what shows it panics (`walks.rs`).
-        Type::Ref(_) if crate::walks::too_deep() => {}
-        Type::Ref(id) => match crate::rt_display::own_form(slot, id) {
-            Some(text) => out.push_str(&text),
-            None => show_ref(out, slot, ty, top),
-        },
+        // Past 1 GB of text, or nested too deeply: what shows it panics
+        // (`walks.rs`).
+        Type::Ref(_) if crate::walks::too_long(out.len()) || crate::walks::too_deep() => {}
+        Type::Ref(id) => {
+            match crate::rt_display::own_form(slot, id) {
+                Some(text) => out.push_str(&text),
+                None => show_ref(out, slot, ty, top),
+            }
+            crate::walks::too_long(out.len());
+        }
         t if t.is_signed() => out.push_str(int_text(&mut [0; 21], slot.unsigned_abs(), slot < 0)),
         _ => out.push_str(int_text(&mut [0; 21], slot as u64, false)),
     }
@@ -172,12 +177,12 @@ fn show_ref(out: &mut String, p: i64, ty: Type, top: bool) {
         Shape::Whole { .. } => out.push('?'),
         // Any error: the object knows its own type.
         Shape::Error => show(out, p, obj(p).ty(), top),
-        Shape::Str if top => with_str(p, |s| out.push_str(s)),
+        Shape::Str if top => with_str(p, |s| crate::walks::push_shown(out, s)),
         Shape::Bytes => crate::rt_bytes::with_bytes(p, |b| {
             let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
             out.push_str(&format!("Bytes({hex})"));
         }),
-        Shape::Str => out.push_str(&kavach_runtime_core::quoted(&str_of(p), '"')),
+        Shape::Str => crate::walks::push_shown(out, &kavach_runtime_core::quoted(&str_of(p), '"')),
         Shape::List(t) => {
             let items = items_of(p);
             out.push('[');

@@ -317,6 +317,37 @@ fn json_text_past_1_gb_is_a_panic() {
     .prints(ALL, 6_000, &want);
 }
 
+/// Any other value shown as text past 1 GB: a panic too, and a quick one
+/// for a small value that holds one part many times over (spec 5.6).
+#[test]
+fn shown_text_past_1_gb_is_a_panic() {
+    const SHOWN: &str = "panicked: out of memory: a value shown as text of more than 1 GB: print it in parts, one at a time (spec 5.6)";
+    let want: String = ["list", "shared"]
+        .iter()
+        .map(|w| format!("{w}: {SHOWN}\n"))
+        .collect();
+    Program::new(
+        "shown",
+        r#"type Twice {
+    text: String
+    kids: [Twice]
+}
+
+fn main() {
+    const s = "x".repeat(1 << 26)
+    let parts: [String] = []
+    for _ in 0..17 { parts.push(s) }
+    let twice = Twice(text: s, kids: [])
+    for _ in 0..60 { twice = Twice(text: s, kids: [twice, twice]) }
+    tried("list", () => `{parts}`.len())
+    tried("shared", () => String(twice).len())
+    print(`{parts.len()} {twice.kids.len()}`)
+}
+"#,
+    )
+    .prints(ALL, 6_000, &format!("{want}17 2\n"));
+}
+
 /// Escapes make a text six times as long: 200 MB of it is past 1 GB, as a
 /// value and as a dict's key. (The interpreter would take 4 GB for it.)
 #[test]

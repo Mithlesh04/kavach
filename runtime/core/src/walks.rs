@@ -16,6 +16,10 @@ use std::cell::Cell;
 /// The most bytes of JSON text made in one go (spec 5.6).
 pub const MAX_JSON_TEXT: usize = crate::text_methods::MAX_REPEAT;
 
+/// The most bytes of text a value is shown as, by `print` or a template
+/// (spec 5.6).
+pub const MAX_SHOWN_TEXT: usize = crate::text_methods::MAX_REPEAT;
+
 /// Why a walk stopped.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Stopped {
@@ -23,6 +27,8 @@ pub enum Stopped {
     TooDeep,
     /// The value's JSON text is past `MAX_JSON_TEXT`.
     LongJson,
+    /// The text the value is shown as is past `MAX_SHOWN_TEXT`.
+    LongText,
 }
 
 impl Stopped {
@@ -33,6 +39,10 @@ impl Stopped {
             Stopped::LongJson => {
                 "out of memory: JSON text of more than 1 GB: write the value in parts, \
                  one at a time (spec 2.12)"
+            }
+            Stopped::LongText => {
+                "out of memory: a value shown as text of more than 1 GB: print it in \
+                 parts, one at a time (spec 5.6)"
             }
         }
     }
@@ -60,6 +70,35 @@ pub fn too_deep() -> bool {
         stop(Stopped::TooDeep);
     }
     past
+}
+
+/// Whether showing a value, `len` bytes of text so far, goes no further:
+/// its text is past `MAX_SHOWN_TEXT` (then why is noted), or was already.
+#[inline]
+pub fn too_long(len: usize) -> bool {
+    let past = len > MAX_SHOWN_TEXT;
+    if past {
+        stop(Stopped::LongText);
+    }
+    past || STOPPED.get() == Some(Stopped::LongText)
+}
+
+/// Appends `text` to a value's text `out`, unless that would pass
+/// `MAX_SHOWN_TEXT`: then the walk stops, and `out` never takes more.
+#[inline]
+pub fn push_shown(out: &mut String, text: &str) {
+    if !too_long(out.len() + text.len()) {
+        out.push_str(text);
+    }
+}
+
+/// After a value is shown as `out`: past `MAX_SHOWN_TEXT`, what it made
+/// is let go of at once, as only a panic follows.
+#[inline]
+pub fn end_shown(out: &mut String) {
+    if too_long(out.len()) {
+        *out = String::new();
+    }
 }
 
 /// The walk under way stops: the first reason is kept.
