@@ -95,6 +95,13 @@ impl Guard {
         self.request = request;
     }
 
+    /// The handler's event has number `event` in the agent's journal: its
+    /// calls belong to that request, the number a person sees in
+    /// `RefundBot-17-2`, which a restart keeps (spec 8.6).
+    pub fn event_request(&mut self, event: i64) {
+        self.request = event.max(0) as u64;
+    }
+
     /// `kavach test` moves the clock by `ms` (spec 11.6).
     pub fn move_clock(&self, ms: i64) {
         self.counted().shift_ms += ms;

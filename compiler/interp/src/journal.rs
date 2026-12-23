@@ -299,6 +299,8 @@ impl<'a> Interp<'a> {
             }
         };
         let event = begun.map_err(|why| self.panic(why, span))?;
+        // The audit log's request is the event's number (spec 8.6).
+        agent.guard.borrow_mut().event_request(event);
         self.events.push(event);
         let result = self.call_fn(f, None, args, span);
         self.events.pop();

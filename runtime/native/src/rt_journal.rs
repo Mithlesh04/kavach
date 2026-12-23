@@ -171,6 +171,12 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             match begun {
                 Ok(event) => {
                     top(|t| t.event = event);
+                    // The audit log's request is the event's number (8.6).
+                    if let Some((_, handle)) = crate::rt_inside::running() {
+                        crate::rt_agents::with_agent(handle as usize, |s| {
+                            s.guard.event_request(event)
+                        });
+                    }
                 }
                 Err(why) => panic_with(&why, line),
             }

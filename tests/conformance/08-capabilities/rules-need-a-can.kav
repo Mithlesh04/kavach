@@ -1,0 +1,45 @@
+// Rule: A `limit` or an `approve` of a permission that no `can` line gives does nothing, so it compiles with a warning; one that a `can` gives, whole or by method, gets none.
+// Spec: 8.3
+// expect warning
+// expect output: 10
+// expect output: 20
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
+    fn charge(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `c{order_id}`)
+    }
+}
+
+agent Clerk {
+    can Payments.refund
+    limit Payments.charge { count <= 5 per day }    // warning: no `can` line gives `Payments.charge`
+    approve Payments.charge when amount > 5 by "finance"    // warning: no `can` line gives `Payments.charge`
+    limit Payments { count <= 50 per day }
+    approve Payments.refund when amount > 1_000 by "finance"
+
+    on refund(order_id: Int) -> Int ! Error {
+        const _ = try Payments.refund(order_id, 10)
+        10
+    }
+}
+
+agent Cashier {
+    can Payments
+    limit Payments.charge { count <= 5 per day }
+
+    on charge(order_id: Int) -> Int ! Error {
+        const _ = try Payments.charge(order_id, 20)
+        20
+    }
+}
+
+fn main() ! Error {
+    print(try Clerk.start().refund(1))
+    print(try Cashier.start().charge(2))
+}

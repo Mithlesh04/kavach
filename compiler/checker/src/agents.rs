@@ -176,6 +176,7 @@ impl Checker<'_> {
     /// `amount <= 10_000` the literal is a `Decimal` when `amount` is.
     pub(crate) fn check_agent_rules(&mut self, members: &[AgentMember]) {
         let bool_ty = Ty::Prim(Prim::Bool);
+        self.rules_without_can(members);
         for m in members {
             match m {
                 AgentMember::Limit { target, rules } => {
@@ -226,6 +227,42 @@ impl Checker<'_> {
                     }
                 }
                 _ => {}
+            }
+        }
+    }
+
+    /// A `limit` or an `approve` of a permission that no `can` line gives
+    /// does nothing, as no call can reach it: a warning (spec 8.3).
+    fn rules_without_can(&mut self, members: &[AgentMember]) {
+        let names = |p: &kavach_ast::Path| -> Vec<String> {
+            p.segments.iter().map(|s| s.name.clone()).collect()
+        };
+        let cans: Vec<Vec<String>> = (members.iter())
+            .filter_map(|m| match m {
+                AgentMember::Can(paths) => Some(paths.iter().map(names)),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        for m in members {
+            let (target, word) = match m {
+                AgentMember::Limit { target, .. } => (target, "limit"),
+                AgentMember::Approve { target, .. } => (target, "approve"),
+                _ => continue,
+            };
+            let t = names(target);
+            // `can Payments` gives every method; `limit Payments` counts
+            // the calls of each method a `can` gives.
+            let given = cans
+                .iter()
+                .any(|c| c.first() == t.first() && (c.len() == 1 || t.len() == 1 || *c == t));
+            if !given {
+                let name = t.join(".");
+                self.warn(
+                    target.span,
+                    Code::Check,
+                    &format!("this `{word}` does nothing: no `can` line gives `{name}`, so no call reaches it. Add `can {name}`, or remove the `{word}` (spec 8.3)"),
+                );
             }
         }
     }
