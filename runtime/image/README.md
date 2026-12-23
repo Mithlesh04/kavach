@@ -13,6 +13,7 @@ Images for `std.image` (spec 14.29): PNG, JPEG, GIF and WebP files decoded to RG
 | `src/hdr.rs` | Radiance `.hdr` files read in safe Rust, flat or run-length coded rows, every count checked; its tests |
 | `src/openexr.rs` | OpenEXR files through `exr` (decision 0206): every layer's size checked from the headers, then the first RGB layer; its tests, files written by `exr` in each compression |
 | `src/webp.rs` | WebP files, still or animated; each picture inside checked against the file's size before it is decoded |
+| `src/size.rs` | `size_of`: a PNG, JPEG, GIF or WebP file's size from its header alone, a JPEG's turned as its EXIF data says; its tests |
 | `src/tests.rs` | A PNG written and read back, JPEG files of a known color, turned upright and decoded smaller, and what isn't an image refused |
 | `src/frames_tests.rs` | GIF files written by hand and WebP files, still and animated: each frame whole, every size checked first, damaged files never panic |
 | `src/red.jpg`, `src/grey.jpg` | 8 × 8 JPEG files of one color, made with ImageMagick, for the tests |

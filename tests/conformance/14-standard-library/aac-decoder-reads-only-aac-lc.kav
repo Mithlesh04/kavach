@@ -1,0 +1,27 @@
+// Rule: `audio.aac_decoder` reads only AAC-LC of 1 or 2 channels: a configuration of another kind (HE-AAC) or of fewer than 2 bytes is `BadSound`, and so is a packet the decoder can't read, an empty one too.
+// Spec: 14.27
+// Checks: misuse
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.audio
+
+fn bad_config(config: Bytes) -> Bool {
+    const d = audio.aac_decoder(config) catch e => return `{e}`.starts_with("BadSound(")
+    d.rate < 0
+}
+
+fn bad_packet(dec: AacDecoder, packet: Bytes) -> Bool {
+    const s = dec.decode(packet) catch e => return `{e}`.starts_with("BadSound(")
+    s.frames < 0
+}
+
+fn main() ! AudioError {
+    print(bad_config(Bytes([41, 144])))              // HE-AAC
+    print(bad_config(Bytes([17])))                   // cut short
+    const dec = try audio.aac_decoder(Bytes([17, 136]))
+    print(bad_packet(dec, Bytes([])))
+    print(bad_packet(dec, Bytes([64, 0])))           // a coupling element, which AAC-LC never has
+}

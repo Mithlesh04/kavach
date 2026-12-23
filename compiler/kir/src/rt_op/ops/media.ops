@@ -128,6 +128,11 @@ FontAtlasBase,
 FontInstalled,
 FontFallback,
 FontFile,
+/// `f.outline(id, size)` (spec 14.31): glyph `b`'s outline in font `a`
+/// (owned) at `c` pixels (a `Float`'s bits): each step's kind, then its
+/// points (`runtime/native/features/src/rt_font.rs`).
+FontOutline,
+    std font.outline_id(data: Bytes, glyph: Int, size: Float) -> [Float]
 /// `std.window`'s settings (spec 14.22.3): a change to window `a`, `b`
 /// saying which and `c` the list (owned) of its numbers; and what window
 /// `a` says of `b`, as a list of whole numbers
@@ -222,12 +227,27 @@ AudioOpusDecode,
     std audio.opus_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
 AudioOpusDrop,
     std audio.drop_opus_id(id: Int)
+/// Single AAC packets (spec 14.27): a decoder for the AAC-LC stream whose
+/// configuration is `a` (owned; can fail), with its rate and channels;
+/// the sound in raw packet `b` (owned) from decoder `a` (can fail); and
+/// letting decoder `a` go (`runtime/native/features/src/rt_audio.rs`).
+AudioAacDecoder,
+    std audio.aac_decoder_id(config: Bytes) -> [Int] ! AudioError
+AudioAacDecode,
+    std audio.aac_decode_id(id: Int, packet: Bytes) -> Int ! AudioError
+AudioAacDrop,
+    std audio.drop_aac_id(id: Int)
 /// `image.decode16` (spec 14.29): decode PNG file `a` (owned; can fail),
 /// its pixels at most `b` bytes, eight a pixel, and keep the picture as
 /// `ImageDecode` does, each 16-bit part two bytes, the low one first
 /// (`runtime/native/features/src/rt_image.rs`).
 ImageDecode16,
     std image.decode16_id(bytes: Bytes, most: Int) -> Int ! ImageError
+/// `image.size` (spec 14.29): the width and height of the picture in file
+/// `a` (owned; can fail), read from its header
+/// (`runtime/native/features/src/rt_image.rs`).
+ImageHeaderSize,
+    std image.header_size_id(bytes: Bytes) -> [Int] ! ImageError
 /// Video (spec 14.38, decision 0214): an encoder of codec `a` (0 H.264,
 /// 1 AV1) for the width, height and pictures a second in list `b`
 /// (owned), or of AAC at rate `a` with `b` channels; the next picture,

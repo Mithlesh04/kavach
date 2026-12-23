@@ -1,0 +1,22 @@
+// Rule: `image.size` gives the width and height of the picture in a file's bytes from its header, without decoding its pixels: the size `image.decode` gives, even when the pixels after the header are cut short.
+// Spec: 14.29
+// expect output: 3 × 2
+// expect output: 3 × 2
+// expect output: true
+
+use std.image
+
+fn is_bad(bytes: Bytes) -> Bool {
+    const img = image.decode(bytes) catch e => return `{e}`.starts_with("BadImage(")
+    img.width < 0
+}
+
+fn main() ! ImageError {
+    const file = image.png(image.new(3, 2, (0..24).map(i => UInt8(i * 10))))
+    const whole = try image.size(file)
+    print(`{whole.width} × {whole.height}`)
+    const cut = file[:file.len() - 14]               // its pixels cut short
+    const header = try image.size(cut)
+    print(`{header.width} × {header.height}`)
+    print(is_bad(cut))                               // decoding it finds the cut
+}

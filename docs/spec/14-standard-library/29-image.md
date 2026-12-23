@@ -17,6 +17,7 @@ try fs.write_bytes("copy.png", image.png(img))
 |---|---|
 | `image.decode(bytes, most: 64_000_000, max_side: 65_535) -> Image ! ImageError` | The picture in a PNG, JPEG, GIF or WebP file's bytes, told apart by their first bytes; its pixels at most `most` bytes. An animated file gives its first frame. A JPEG file is turned upright, and decoded smaller when its longer side is past `max_side` ([below](#photos-turned-upright-and-decoded-smaller)) |
 | `image.decode_frames(bytes, most: 64_000_000) -> [ImageFrame] ! ImageError` | Every frame of an animated GIF or WebP file, in order; a still picture, in any of the four formats, is one frame of 0 ms. All the frames' pixels together are at most `most` bytes |
+| `image.size(bytes) -> (width: Int, height: Int) ! ImageError` | The width and height of the picture in a PNG, JPEG, GIF or WebP file's bytes, read from its header without decoding its pixels: the size `image.decode` gives at full size ([below](#a-pictures-size-from-its-header)) |
 | `image.new(width, height, pixels) -> Image` | A picture of `pixels`, as `Image`'s field below: four for each pixel, `width * height * 4` in all |
 | `image.png(img) -> Bytes` | `img` as a PNG file |
 | `img.pixel(x, y) -> (UInt8, UInt8, UInt8, UInt8)` | The pixel at `x` (0 left) and `y` (0 top): red, green, blue and opacity. A pixel outside the image is a panic (a contract) |
@@ -135,6 +136,22 @@ try fs.write_bytes("copy.png", image.png16(map))
 - `most` counts two bytes a part, eight a pixel: 64,000,000 is 8,000,000 pixels, about 2828 × 2828. A picture past it, or with a side outside 1 to 65,535, is `BadImage`, refused from the file's header before its pixels are read. A negative `most` breaks `decode16`'s contract, `require most >= 0` (7.1), so it panics; a known one is a compile error (7.7).
 - Only PNG files are read: JPEG, GIF and WebP files store 8 bits a part, and `image.decode` reads them (for a maintainer's review). Bytes that aren't a PNG file, or a cut or damaged one, are `BadImage`.
 - `image.png16` writes every part in 16 bits, with opacity. `image.decode` reads such a file too, each part's high 8 bits.
+
+## A picture's size from its header
+
+A page lays out a picture before it is decoded, so nothing jumps when it arrives. `image.size` reads only the file's header, which comes before its pixels, so it is quick however large the picture is.
+
+```kavach
+use std.image
+use std.fs
+
+const s = try image.size(try fs.read_bytes("photo.jpg"))
+print(`{s.width} × {s.height}`)   // 3000 × 4000 for a 4000 × 3000 photo taken upright
+```
+
+- The size is the one `image.decode` gives with the default `max_side`: a JPEG file's turned upright, its width and height swapped when its EXIF orientation turns it a quarter. An animated file's is the whole picture's, which each frame of `decode_frames` fills.
+- It isn't checked against `most`: no pixels are made. A side outside 1 to 65,535 is `BadImage`, as in `decode`.
+- Only the header is read, so a file whose pixels are cut or damaged still has a size; `decode` finds it `BadImage`. Bytes that aren't a PNG, JPEG, GIF or WebP file, or a cut header, are `BadImage`.
 
 ## Open questions
 

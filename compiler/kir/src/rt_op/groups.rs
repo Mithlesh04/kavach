@@ -71,6 +71,7 @@ impl RtOp {
                 | RtOp::ImageFrames
                 | RtOp::ImageDecodeFloat
                 | RtOp::ImageDecode16
+                | RtOp::ImageHeaderSize
                 | RtOp::FontMetrics
                 | RtOp::AudioStream
                 | RtOp::AudioVoice
@@ -96,6 +97,8 @@ impl RtOp {
                 | RtOp::AudioRecord
                 | RtOp::AudioUseOutput
                 | RtOp::AudioOpusDecode
+                | RtOp::AudioAacDecoder
+                | RtOp::AudioAacDecode
                 | RtOp::VideoEncoder
                 | RtOp::VideoAacEncoder
                 | RtOp::VideoEncode

@@ -19,6 +19,7 @@ Sound for `std.audio` (spec 14.27), through `cpal` (decision 0114) on Windows an
 | `src/decode.rs` | WAV files, read here, and the other kinds handed to `coded.rs`, told apart by their first bytes |
 | `src/coded.rs` | Ogg Vorbis, MP3, AAC-LC and FLAC through Symphonia (decision 0193), and Ogg Opus through Symphonia's Ogg reader and `opus.rs`: whole, or a piece at a time with seeking to an exact frame; a cut file refused |
 | `src/opus.rs` | Opus (decision 0210): encoders and decoders by number for `opus_encoder`, `opus_encode`, `opus_decoder`, `opus_decode` and `drop_opus`, a lost packet guessed, and the decoder an Ogg Opus file's header asks for |
+| `src/aac.rs` | Single AAC packets: decoders by number for `aac_decoder`, `aac_decode` and `drop_aac`, each Symphonia's AAC-LC decoder made from a stream's AudioSpecificConfig; its tests, a packet of silence and refused configurations and packets |
 | `src/tests.rs` | The mixer, the decoders and the microphone's ring with no sound device: nothing is heard or recorded |
 | `src/tests_mixer.rs` | The mixer for games on rendered buffers: a voice started on its frame, ramps, the limiter's curve, a thousand voices, the clock, and the resampler's error |
 | `src/tests_channels.rs` | Sounds of 5.1 and 7.1 mixed into outputs of 8, 6, 2 and 1 channels, files of many channels, the fake device list, and the clock kept across a move to another rate |

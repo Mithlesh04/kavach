@@ -14,7 +14,8 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     /// `image.decode_id`, `frames_id`, `size_id`, `pixels_id`,
-    /// `decode_float_id`, `float_pixels_id`, `decode16_id` and `png_id`.
+    /// `decode_float_id`, `float_pixels_id`, `decode16_id`,
+    /// `header_size_id` and `png_id`.
     pub(crate) fn image_call(&mut self, name: &str, args: &[Value<'a>], span: Span) -> Eval<'a> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n as i64,
@@ -53,6 +54,10 @@ impl<'a> Interp<'a> {
                 let all = image::take_float_pixels(int(0)).into_iter();
                 Value::List(Rc::new(all.map(Value::Float32).collect::<Vec<_>>().into()))
             }
+            "header_size_id" => match image::size_of(&bytes(0)) {
+                Ok((w, h)) => ints(&[i64::from(w), i64::from(h)][..]),
+                Err(why) => return Err(self.bad_image(&why)),
+            },
             "decode16_id" => match image::decode16_kept(&bytes(0), int(1)) {
                 Ok(n) => Value::Int(i128::from(n), Prim::Int),
                 Err(why) => return Err(self.bad_image(&why)),

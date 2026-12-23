@@ -1,0 +1,18 @@
+// Rule: An `AacDecoder`, made from an AAC-LC stream's AudioSpecificConfig, has the stream's rate and channels and turns each raw packet into a sound of 1,024 frames at that rate, with those channels; it needs no capability.
+// Spec: 14.27
+// expect output: 48000 1
+// expect output: 48000 1 1024
+// expect output: 1024 1024
+
+use std.audio
+
+fn main() ! AudioError {
+    // AAC-LC, 48,000 frames a second, mono.
+    const dec = try audio.aac_decoder(Bytes([17, 136]))
+    print(`{dec.rate} {dec.channels}`)
+    const silence = Bytes([1, 64, 32, 7])            // one packet of silence
+    const first = try dec.decode(silence)
+    print(`{first.rate} {first.channels} {first.frames}`)
+    const next = try dec.decode(silence)
+    print(`{next.frames} {next.samples().len()}`)
+}

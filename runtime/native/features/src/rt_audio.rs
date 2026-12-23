@@ -178,6 +178,23 @@ crate::rt_data::entry!(kv_rt_audio, |op, a, b, c, code, _line| {
             audio::drop_opus(a);
             0
         }
+        RtOp::AudioAacDecoder => {
+            let made = crate::rt_bytes::with_bytes(a, audio::aac_decoder);
+            release(a);
+            match made {
+                Ok(kept) => alloc_slots(type_of(code), 0, kept.map(|v| v as u64).to_vec()),
+                Err(why) => fail("BadSound", &why),
+            }
+        }
+        RtOp::AudioAacDecode => {
+            let made = crate::rt_bytes::with_bytes(b, |p| audio::aac_decode(a, p));
+            release(b);
+            made.unwrap_or_else(|why| fail("BadSound", &why))
+        }
+        RtOp::AudioAacDrop => {
+            audio::drop_aac(a);
+            0
+        }
         RtOp::AudioTake => audio::take(a),
         RtOp::AudioStopListening => {
             audio::stop_listening(a);

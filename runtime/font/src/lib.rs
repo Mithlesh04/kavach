@@ -6,16 +6,18 @@
 //! TrueType files read through `ttf-parser`, text shaped through
 //! `rustybuzz`, and glyphs drawn into an atlas by our own code: as
 //! distances (`sdf.rs`), or as coverage for one size, colour glyphs in
-//! their colours (`coverage.rs`). A font is its file's bytes, read again
-//! at each call, which `ttf-parser` does without copying. An atlas is
-//! kept by number until `std.font` has read its boxes and pixels. The
-//! fonts installed on the machine are found in `system.rs`.
+//! their colours (`coverage.rs`). A glyph's outline is `outline.rs`. A
+//! font is its file's bytes, read again at each call, which `ttf-parser`
+//! does without copying. An atlas is kept by number until `std.font` has
+//! read its boxes and pixels. The fonts installed on the machine are
+//! found in `system.rs`.
 
 use rustybuzz::ttf_parser::GlyphId;
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 mod coverage;
+mod outline;
 #[cfg(test)]
 mod sample;
 mod sdf;
@@ -23,6 +25,7 @@ mod system;
 #[cfg(test)]
 mod tests;
 
+pub use outline::outline_flat;
 pub use system::{Installed, fallback, installed, installed_flat, read_installed};
 
 /// The largest width or height of an atlas, in pixels.

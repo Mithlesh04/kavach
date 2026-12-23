@@ -32,6 +32,12 @@ pub type Line {
     pub width: Float
 }
 
+/// One step of a glyph's outline, in pixels from its origin, `y`
+/// downwards: a new contour starts at a move; a line, a quadratic curve
+/// (one control point) or a cubic curve (two) goes on to (`x`, `y`); a
+/// close goes straight back to the contour's start.
+pub type OutlineStep = MoveTo(x: Float, y: Float) | LineTo(x: Float, y: Float) | QuadTo(cx: Float, cy: Float, x: Float, y: Float) | CubicTo(c1x: Float, c1y: Float, c2x: Float, c2y: Float, x: Float, y: Float) | Close
+
 /// Where a glyph is in an atlas's image, where that box goes from the
 /// glyph's origin: `left` pixels to the right, `top` above the baseline;
 /// and whether its pixels are its own colours (an emoji).
@@ -98,6 +104,31 @@ pub type Font {
             glyphs.push(Glyph(id: Int(parts[at]), x: parts[at + 1], y: parts[at + 2], cluster: Int(parts[at + 3]), advance: parts[at + 4]))
         }
         Line(glyphs: glyphs, width: parts[parts.len() - 1])
+    }
+
+    /// Glyph `id`'s outline at `size` pixels to the em, from its origin,
+    /// `y` downwards, as the font draws it; none for a glyph with nothing
+    /// to draw.
+    pub fn outline(self, id: Int, size: Float) -> [OutlineStep]
+        require size >= 1.0 and size <= 1_000.0
+    {
+        // Each step's kind (0 move, 1 line, 2 quadratic, 3 cubic, 4
+        // close), then its points.
+        const n = font.outline_id(self.data, id, size)
+        let steps: [OutlineStep] = []
+        let i = 0
+        while i < n.len() {
+            const kind = Int(n[i])
+            steps.push(match kind {
+                0 => OutlineStep.MoveTo(x: n[i + 1], y: n[i + 2]),
+                1 => OutlineStep.LineTo(x: n[i + 1], y: n[i + 2]),
+                2 => OutlineStep.QuadTo(cx: n[i + 1], cy: n[i + 2], x: n[i + 3], y: n[i + 4]),
+                3 => OutlineStep.CubicTo(c1x: n[i + 1], c1y: n[i + 2], c2x: n[i + 3], c2y: n[i + 4], x: n[i + 5], y: n[i + 6]),
+                _ => OutlineStep.Close,
+            })
+            i += [3, 3, 5, 7, 1][kind]
+        }
+        steps
     }
 
     /// Every glyph that shaping `text` uses, drawn at `size` pixels to the
