@@ -6,6 +6,7 @@
 //! with its contracts is in `call_frames.rs`; the two ways to run a file,
 //! `main` and tests, are in `run.rs`.
 
+use crate::fast_map::FastMap;
 use crate::files::ReadPlace;
 use crate::value::{Flow, Value};
 use kavach_ast::*;
@@ -20,7 +21,7 @@ use std::rc::Rc;
 pub(crate) const OUT_OF_BUDGET: &str = "did not finish within its time budget (spec 11.9)";
 
 pub(crate) struct Frame<'a> {
-    pub(crate) vars: HashMap<DefId, Value<'a>>,
+    pub(crate) vars: FastMap<DefId, Value<'a>>,
     pub(crate) self_value: Option<Value<'a>>,
     pub(crate) its: Vec<Value<'a>>,
     /// The tasks spawned by this call, waited for when it returns
@@ -38,10 +39,10 @@ pub(crate) struct Frame<'a> {
 
 pub(crate) struct Interp<'a> {
     pub(crate) c: &'a Compiled,
-    pub(crate) decl: HashMap<u32, DefId>,
-    pub(crate) fns: HashMap<DefId, &'a FnDecl>,
-    pub(crate) records: HashMap<DefId, &'a TypeDecl>,
-    pub(crate) unions: HashMap<DefId, &'a TypeDecl>,
+    pub(crate) decl: FastMap<u32, DefId>,
+    pub(crate) fns: FastMap<DefId, &'a FnDecl>,
+    pub(crate) records: FastMap<DefId, &'a TypeDecl>,
+    pub(crate) unions: FastMap<DefId, &'a TypeDecl>,
     /// Agents and declared capabilities (spec 8.2, 8.3).
     pub(crate) agents: HashMap<DefId, &'a AgentDecl>,
     pub(crate) capabilities: HashMap<DefId, &'a CapabilityDecl>,
@@ -68,11 +69,11 @@ pub(crate) struct Interp<'a> {
     pub(crate) log: Option<kavach_runtime_core::log::Settings>,
     /// Methods by type: records and unions by definition, built-in types
     /// extended with `extend` by name.
-    pub(crate) methods: HashMap<DefId, HashMap<&'a str, &'a FnDecl>>,
-    pub(crate) ext_methods: HashMap<String, HashMap<&'a str, &'a FnDecl>>,
+    pub(crate) methods: FastMap<DefId, FastMap<&'a str, &'a FnDecl>>,
+    pub(crate) ext_methods: FastMap<String, FastMap<&'a str, &'a FnDecl>>,
     /// Module constants worked out so far, and those being worked out
     /// (`module_consts.rs`).
-    pub(crate) consts: HashMap<DefId, Value<'a>>,
+    pub(crate) consts: FastMap<DefId, Value<'a>>,
     pub(crate) consts_busy: std::collections::HashSet<DefId>,
     pub(crate) frames: Vec<Frame<'a>>,
     /// `result` while checking `ensure` (spec 7.2).
@@ -100,7 +101,7 @@ pub(crate) struct Interp<'a> {
     pub(crate) steps: u64,
     pub(crate) step_limit: Option<u64>,
     /// Names brought in by `use std.<module>`, and the module (spec 14).
-    pub(crate) std_modules: HashMap<DefId, String>,
+    pub(crate) std_modules: FastMap<DefId, String>,
     /// The program's command-line arguments (`cli.args`, spec 14.6).
     pub(crate) args: Vec<String>,
     /// `kavach run --fn name` (spec 10.9): the function run instead of
@@ -204,6 +205,8 @@ pub(crate) struct Interp<'a> {
     /// The names each lambda's body uses, by generation and the body's
     /// span, worked out once (`eval.rs`, spec 3.3).
     pub(crate) lambda_uses: HashMap<(usize, u32, u32), Rc<[DefId]>>,
+    /// The checker's facts in fast maps, for the running generation.
+    pub(crate) tables: Rc<crate::tables::Tables<'a>>,
 }
 
 impl<'a> Interp<'a> {
@@ -219,9 +222,9 @@ impl<'a> Interp<'a> {
         let mut i = Interp {
             c,
             decl,
-            fns: HashMap::new(),
-            records: HashMap::new(),
-            unions: HashMap::new(),
+            fns: FastMap::default(),
+            records: FastMap::default(),
+            unions: FastMap::default(),
             agents: HashMap::new(),
             capabilities: HashMap::new(),
             running: Vec::new(),
@@ -233,12 +236,12 @@ impl<'a> Interp<'a> {
             no_changes: false,
             dry_calls: 0,
             log: None,
-            methods: HashMap::new(),
-            ext_methods: HashMap::new(),
-            consts: HashMap::new(),
+            methods: FastMap::default(),
+            ext_methods: FastMap::default(),
+            consts: FastMap::default(),
             consts_busy: Default::default(),
             frames: vec![Frame {
-                vars: HashMap::new(),
+                vars: FastMap::default(),
                 self_value: None,
                 its: Vec::new(),
                 spawned: Vec::new(),
@@ -256,7 +259,7 @@ impl<'a> Interp<'a> {
             err: String::new(),
             steps: 0,
             step_limit: None,
-            std_modules: HashMap::new(),
+            std_modules: FastMap::default(),
             args: Vec::new(),
             entry: None,
             ai_script: None,
@@ -293,6 +296,7 @@ impl<'a> Interp<'a> {
             provided: Vec::new(),
             test_impls: Vec::new(),
             lambda_uses: HashMap::new(),
+            tables: Rc::new(crate::tables::Tables::of(c)),
         };
         i.collect();
         i.collect_std_modules();
@@ -348,16 +352,26 @@ impl<'a> Interp<'a> {
 
     pub(crate) fn literal_type(&self, span: Span) -> Prim {
         // A literal of a generic number type: the running call's (2.9).
-        if let Some(p) = self.c.param_literals.get(&span.start)
+        if let Some(p) = self.tables.param_literals.get(&span.start)
             && let kavach_checker::Ty::Prim(prim) = self.concrete(&kavach_checker::Ty::Param(*p))
         {
             return prim;
         }
-        self.c
-            .literal_types
-            .get(&span.start)
+        (self.tables.literals.get(&span.start))
             .copied()
             .unwrap_or(Prim::Int)
+    }
+
+    /// What the name used at `at` stands for.
+    #[inline]
+    pub(crate) fn use_at(&self, at: u32) -> Option<DefId> {
+        self.tables.uses.get(&at).copied()
+    }
+
+    /// The type the checker gave the expression with type key `key`.
+    #[inline]
+    pub(crate) fn type_at(&self, key: &(u32, u32)) -> Option<&'a kavach_checker::Ty> {
+        self.tables.types.get(key).copied()
     }
 
     pub(crate) fn str_value(&self, text: &str) -> Value<'a> {

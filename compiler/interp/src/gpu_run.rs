@@ -26,8 +26,8 @@ impl<'a> Interp<'a> {
         let ExprKind::Name(m) = &base.kind else {
             return None;
         };
-        let module = self.c.resolution.uses.get(&m.span.start)?;
-        if self.std_modules.get(module).map(String::as_str) != Some("gpu") {
+        let module = self.use_at(m.span.start)?;
+        if self.std_modules.get(&module).map(String::as_str) != Some("gpu") {
             return None;
         }
         match name.name.as_str() {
@@ -107,9 +107,7 @@ impl<'a> Interp<'a> {
     pub(crate) fn kernel_len(&self, e: &Expr, name: &str, v: Value<'a>) -> Value<'a> {
         let int32 = Some(&kavach_checker::Ty::Prim(Prim::Int32));
         match v {
-            Value::Int(n, Prim::Int)
-                if name == "len" && self.c.expr_types.get(&e.type_key()) == int32 =>
-            {
+            Value::Int(n, Prim::Int) if name == "len" && self.type_at(&e.type_key()) == int32 => {
                 Value::Int(n, Prim::Int32)
             }
             v => v,

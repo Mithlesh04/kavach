@@ -66,7 +66,7 @@ impl<'a> Interp<'a> {
         let process = Process {
             span: x.span,
             arguments,
-            ty: self.c.expr_types.get(&x.type_key()).cloned(),
+            ty: self.type_at(&x.type_key()).cloned(),
         };
         self.spawn_work(Work::Process(process), x.span)
     }
@@ -201,7 +201,7 @@ impl<'a> Interp<'a> {
         for (a, item) in call.args.iter().zip(&items) {
             // A `MemoryError` nothing handled is a panic (spec 5.10): the
             // value alone goes.
-            let ty = self.c.expr_types.get(&(a.start, a.end)).map(|t| match t {
+            let ty = self.type_at(&(a.start, a.end)).map(|t| match t {
                 Ty::Result(ok, _) => (**ok).clone(),
                 t => t.clone(),
             });

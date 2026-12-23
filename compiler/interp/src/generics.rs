@@ -37,7 +37,7 @@ impl<'a> Interp<'a> {
     /// The checker's type of the value `e` gives: a call whose
     /// `MemoryError` goes unhandled (spec 5.10) is typed with its error.
     pub(crate) fn value_ty(&self, e: &Expr) -> Option<&'a Ty> {
-        match self.c.expr_types.get(&e.type_key())? {
+        match self.type_at(&e.type_key())? {
             Ty::Result(ok, _) => Some(ok),
             t => Some(t),
         }
@@ -58,6 +58,9 @@ impl<'a> Interp<'a> {
     /// Adds to `out` the type arguments the checker worked out for the
     /// call, or the generic function used as a value, at `span`.
     pub(crate) fn types_at(&self, span: Span, out: &mut HashMap<DefId, Ty>) {
+        if !self.tables.given(span) {
+            return;
+        }
         let found = self.c.numbers.given.get(&(span.start, span.end));
         for (g, t) in found.into_iter().flatten() {
             let t = self.concrete(t);
@@ -193,9 +196,9 @@ impl<'a> Interp<'a> {
             self.owner_generics(f, def, &ts, &mut out);
         } else if let ExprKind::Field { base, .. } = &callee.kind
             && let ExprKind::Name(id) = &base.kind
-            && let Some(&owner) = self.c.resolution.uses.get(&id.span.start)
+            && let Some(owner) = self.use_at(id.span.start)
             && let Some(Ty::Adt(def, ts)) =
-                (self.c.expr_types.get(&call.type_key())).map(|t| self.concrete(t))
+                (self.type_at(&call.type_key())).map(|t| self.concrete(t))
             && def == owner
             && !ts.is_empty()
         {

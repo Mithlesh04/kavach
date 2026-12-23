@@ -221,7 +221,7 @@ impl<'a> Interp<'a> {
 }
 
 /// Lets go of variables, the last made first (spec 6.1).
-fn last_made_first(vars: &mut HashMap<DefId, Value<'_>>) {
+fn last_made_first(vars: &mut crate::fast_map::FastMap<DefId, Value<'_>>) {
     if vars.len() > 1 {
         let mut vars: Vec<_> = vars.drain().collect();
         vars.sort_unstable_by_key(|(def, _)| std::cmp::Reverse(*def));

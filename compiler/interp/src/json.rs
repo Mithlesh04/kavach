@@ -90,18 +90,18 @@ impl<'a> Interp<'a> {
         match name {
             "decode" | "decode_value" => {
                 // Inside a generic function, `T` is the running call's.
-                let ty = self.c.expr_types.get(&e.type_key());
+                let ty = self.type_at(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 let ty = self.decoded_as(e, ty);
                 self.json_decode(name, args, ty)
             }
             "items" => {
-                let ty = self.c.expr_types.get(&e.type_key());
+                let ty = self.type_at(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 self.json_items(args, ty, span)
             }
             "decode_texts" => {
-                let ty = self.c.expr_types.get(&e.type_key());
+                let ty = self.type_at(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
                 self.json_decode_texts(args, ty, span)
             }
@@ -203,7 +203,7 @@ impl<'a> Interp<'a> {
 
     /// Whether `e` was checked as a `Json`: a literal becomes one there.
     pub(crate) fn is_json_typed(&self, e: &Expr) -> bool {
-        match self.c.expr_types.get(&e.type_key()) {
+        match self.type_at(&e.type_key()) {
             Some(Ty::Adt(def, _)) => is_json(*def),
             _ => false,
         }

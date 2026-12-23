@@ -15,6 +15,11 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     pub(crate) fn eval(&mut self, e: &'a Expr) -> Eval<'a> {
+        // Most expressions have nothing noted at them: their plain value,
+        // with no lookups (`tables.rs`).
+        if self.held.is_empty() && !self.tables.noted(e.span) {
+            return self.eval_kind(e);
+        }
         // A `String<max: n>`, or a range as an `Int` (2.1, `text_limits.rs`).
         let (n, at) = (&self.c.numbers, (e.span.start, e.span.end));
         if !n.texts.is_empty() && n.texts.contains_key(&at)
@@ -34,6 +39,11 @@ impl<'a> Interp<'a> {
         if let Some(v) = self.known_value(e) {
             return v;
         }
+        self.eval_kind(e)
+    }
+
+    /// `e`'s value, worked out from its form.
+    fn eval_kind(&mut self, e: &'a Expr) -> Eval<'a> {
         // Only the forms a nested call goes through are here, written
         // without `?`: each call adds this frame several times, so the
         // locals of the other forms, in `eval_other`, would make deep
@@ -130,7 +140,7 @@ impl<'a> Interp<'a> {
                 if let Some(value) = self.literal_value(args, e.span) {
                     return value;
                 }
-                let def = match self.c.expr_types.get(&e.type_key()) {
+                let def = match self.type_at(&e.type_key()) {
                     Some(kavach_checker::Ty::Adt(def, _)) => *def,
                     _ => return Err(self.panic("this tagged literal has no type", e.span)),
                 };
@@ -225,11 +235,14 @@ impl<'a> Interp<'a> {
                 }
                 // `math.pi`: a constant of a standard module (spec 14.5).
                 if let ExprKind::Name(id) = &base.kind {
-                    let def = self.c.resolution.uses.get(&id.span.start);
-                    if let Some(module) = def.and_then(|d| self.std_modules.get(d)) {
+                    let def = self.use_at(id.span.start);
+                    if let Some(module) = def.and_then(|d| self.std_modules.get(&d)) {
                         let v = self.std_constant(module, &name.name);
                         return v.ok_or_else(|| self.panic("no such constant", e.span));
                     }
+                }
+                if let Some(v) = self.local_field(base, name, e.span) {
+                    return v;
                 }
                 let v = self.eval(base)?;
                 if *optional && v == Value::None {
@@ -404,7 +417,7 @@ impl<'a> Interp<'a> {
         // lambda in it would make a cycle.
         let used = self.uses_in(body, &[]);
         let frame = self.frames.last().expect("a frame");
-        let captured: std::collections::HashMap<_, _> = (used.iter())
+        let captured: crate::fast_map::FastMap<_, _> = (used.iter())
             .filter_map(|d| Some((*d, frame.vars.get(d)?.clone())))
             .collect();
         // As native code keeps `self`: when the lambda's text names it.
@@ -434,7 +447,7 @@ impl<'a> Interp<'a> {
         if let Some(found) = self.lambda_uses.get(&key) {
             return Rc::clone(found);
         }
-        let uses = &self.c.resolution.uses;
+        let uses = &self.tables.uses;
         let mut found: Vec<_> = (body.span.start..body.span.end)
             .filter(|at| !skip.iter().any(|(s, e)| s <= at && at < e))
             .filter_map(|at| uses.get(&at).copied())
@@ -444,22 +457,6 @@ impl<'a> Interp<'a> {
         let found: Rc<[kavach_resolver::DefId]> = found.into();
         self.lambda_uses.insert(key, Rc::clone(&found));
         found
-    }
-
-    pub(crate) fn get_field(&self, v: &Value<'a>, name: &str, span: Span) -> Eval<'a> {
-        // A `partial` value's field left out reads `none` (spec 2.24).
-        let partial = matches!(v, Value::Record { name, .. } if kavach_kir::is_partial(name));
-        match v {
-            Value::Record { fields, .. } | Value::Variant { fields, .. } => fields
-                .iter()
-                .find(|f| *f.name == *name)
-                .map(|f| match partial && f.value.left_out() {
-                    true => Value::None,
-                    false => f.value.clone(),
-                })
-                .map_or_else(|| self.missing_field(v, name, span), Ok),
-            _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
-        }
     }
 
     /// A call that failed with `err`: passed on, unless the call's only
