@@ -18,10 +18,12 @@ mod gif;
 mod hdr;
 mod openexr;
 mod sixteen;
+mod size;
 mod webp;
 
 pub use float::{FloatImage, decode_float_kept, decode_float_within, take_float_pixels};
 pub use sixteen::{Image16, decode16_kept, decode16_within};
+pub use size::size_of;
 
 #[cfg(test)]
 mod frames_tests;

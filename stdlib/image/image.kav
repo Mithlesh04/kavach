@@ -54,6 +54,15 @@ pub fn decode(bytes: Bytes, most: Int = 64_000_000, max_side: Int = 65_535) -> I
     try kept(try image.decode_id(bytes, most, max_side))
 }
 
+/// The width and height of the picture in a PNG, JPEG, GIF or WebP
+/// file's bytes, read from its header without decoding its pixels: the
+/// size `decode` gives at full size, a JPEG file's turned upright
+/// (spec 14.29).
+pub fn size(bytes: Bytes) -> (width: Int, height: Int) ! ImageError {
+    const s = try image.header_size_id(bytes)
+    (width: s[0], height: s[1])
+}
+
 /// Every frame of an animated GIF or WebP file, in order, each the whole
 /// picture; a still picture is one frame of 0 ms. All the frames' pixels
 /// together are at most `most` bytes (spec 14.29).

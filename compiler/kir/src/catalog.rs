@@ -363,6 +363,7 @@ mod tests {
             ("image", "decode_float_id", RtOp::ImageDecodeFloat),
             ("image", "float_pixels_id", RtOp::ImageFloatPixels),
             ("image", "decode16_id", RtOp::ImageDecode16),
+            ("image", "header_size_id", RtOp::ImageHeaderSize),
             ("gpu", "screen_id", RtOp::DrawScreen),
             ("gpu", "frame_id", RtOp::DrawFrame),
             ("gpu", "clear_id", RtOp::DrawClear),

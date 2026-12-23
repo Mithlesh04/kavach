@@ -1,0 +1,20 @@
+// Rule: `image.size` of bytes that aren't a PNG, JPEG, GIF or WebP file, or of a cut header, is `BadImage`.
+// Spec: 14.29
+// Checks: misuse
+// expect output: true
+// expect output: true
+// expect output: false
+
+use std.image
+
+fn is_bad(bytes: Bytes) -> Bool {
+    const s = image.size(bytes) catch e => return `{e}`.starts_with("BadImage(")
+    s.width < 0
+}
+
+fn main() {
+    const file = image.png(image.new(2, 2, (0..16).map(i => UInt8(i))))
+    print(is_bad(Bytes([104, 101, 108, 108, 111])))  // "hello"
+    print(is_bad(file[:12]))                         // the header cut short
+    print(is_bad(file))                              // the whole file is fine
+}

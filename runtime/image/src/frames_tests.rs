@@ -65,7 +65,7 @@ fn gif_file(width: u16, height: u16, frames: &[GifFrame]) -> Vec<u8> {
 
 /// 2 × 1 pixels: red and green for 100 ms; blue drawn over the right
 /// pixel for 200 ms, then cleared; nothing but transparent for 50 ms.
-fn three_frames() -> Vec<u8> {
+pub(crate) fn three_frames() -> Vec<u8> {
     gif_file(
         2,
         1,

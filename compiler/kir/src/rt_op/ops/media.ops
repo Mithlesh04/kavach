@@ -228,6 +228,11 @@ AudioOpusDrop,
 /// (`runtime/native/features/src/rt_image.rs`).
 ImageDecode16,
     std image.decode16_id(bytes: Bytes, most: Int) -> Int ! ImageError
+/// `image.size` (spec 14.29): the width and height of the picture in file
+/// `a` (owned; can fail), read from its header
+/// (`runtime/native/features/src/rt_image.rs`).
+ImageHeaderSize,
+    std image.header_size_id(bytes: Bytes) -> [Int] ! ImageError
 /// Video (spec 14.38, decision 0214): an encoder of codec `a` (0 H.264,
 /// 1 AV1) for the width, height and pictures a second in list `b`
 /// (owned), or of AAC at rate `a` with `b` channels; the next picture,
