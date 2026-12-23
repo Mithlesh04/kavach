@@ -95,15 +95,15 @@ pub(crate) struct Pps {
 /// the default one.
 fn scaling_list(r: &mut Reader, list: &mut [u8]) -> Result<bool, String> {
     let (mut last, mut next) = (8i32, 8i32);
-    for j in 0..list.len() {
+    for (j, value) in list.iter_mut().enumerate() {
         if next != 0 {
             next = (last + r.se()? + 256) % 256;
             if j == 0 && next == 0 {
                 return Ok(false);
             }
         }
-        list[j] = if next == 0 { last as u8 } else { next as u8 };
-        last = i32::from(list[j]);
+        *value = if next == 0 { last as u8 } else { next as u8 };
+        last = i32::from(*value);
     }
     Ok(true)
 }

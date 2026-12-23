@@ -391,8 +391,8 @@ impl Decoder {
                 (w.luma_weight[k], w.luma_offset[k]) = (weight as i16, offset as i16);
             }
             for (k, c) in given.chroma.iter().enumerate() {
-                for j in 0..2 {
-                    (w.chroma_weight[k][j], w.chroma_offset[k][j]) = (c[j].0 as i16, c[j].1 as i16);
+                for (j, &(weight, offset)) in c.iter().enumerate() {
+                    (w.chroma_weight[k][j], w.chroma_offset[k][j]) = (weight as i16, offset as i16);
                 }
             }
         }
