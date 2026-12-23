@@ -22,7 +22,8 @@ pub struct Owner {
     tasks: Mutex<Vec<i64>>,
 }
 
-crate::opaque::opaque_kind!(OWNER, Owner, wrap, unwrap, |_: &Owner| "<Tasks>".to_string());
+crate::opaque::opaque_kind!(OWNER, Owner, wrap, unwrap, |_: &Owner| "<Tasks>"
+    .to_string());
 
 /// The last holder let go: the tasks still running are cancelled, then
 /// each is waited for, in the order they were spawned.

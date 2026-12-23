@@ -37,7 +37,9 @@ impl Checker<'_> {
                     return false;
                 }
                 match self.types.get(&def).map(|t| &t.shape) {
-                    Some(Shape::Record(fields)) => self.any_tasks(fields.iter().map(|f| &f.ty), seen),
+                    Some(Shape::Record(fields)) => {
+                        self.any_tasks(fields.iter().map(|f| &f.ty), seen)
+                    }
                     Some(Shape::Union(variants)) => {
                         let fields = variants.iter().flat_map(|v| &v.fields);
                         self.any_tasks(fields.map(|f| &f.ty), seen)
@@ -55,7 +57,11 @@ impl Checker<'_> {
         }
     }
 
-    fn any_tasks<'t>(&self, ts: impl IntoIterator<Item = &'t Ty>, seen: &mut HashSet<DefId>) -> bool {
+    fn any_tasks<'t>(
+        &self,
+        ts: impl IntoIterator<Item = &'t Ty>,
+        seen: &mut HashSet<DefId>,
+    ) -> bool {
         ts.into_iter().any(|t| self.tasks_in(t, seen))
     }
 
@@ -112,7 +118,9 @@ impl Walk<'_, '_> {
                 if !matches!(d.kind, DefKind::Param | DefKind::Local { .. }) {
                     return false;
                 }
-                let inside = d.span.is_some_and(|s| s.start >= body.start && s.end <= body.end);
+                let inside = d
+                    .span
+                    .is_some_and(|s| s.start >= body.start && s.end <= body.end);
                 (!inside, id.name.clone())
             }
             _ => return false,
@@ -135,7 +143,8 @@ impl Walk<'_, '_> {
     /// spawner's code, and its value goes into the task; the rest is the
     /// task's.
     fn spawned(&mut self, e: &mut Expr) {
-        if let Some(Ty::Builtin("Task", of)) = self.c.type_at(e.span).map(|t| self.c.inf.resolve(&t))
+        if let Some(Ty::Builtin("Task", of)) =
+            self.c.type_at(e.span).map(|t| self.c.inf.resolve(&t))
             && of.iter().any(|t| self.c.holds_tasks(t))
         {
             self.found.push((
@@ -176,7 +185,8 @@ impl Walk<'_, '_> {
             "Channel" => "a channel",
             _ => return,
         };
-        let held = (self.c.type_at(span)).is_some_and(|t| self.c.holds_tasks(&self.c.inf.resolve(&t)));
+        let held =
+            (self.c.type_at(span)).is_some_and(|t| self.c.holds_tasks(&self.c.inf.resolve(&t)));
         if held {
             self.found.push((
                 span,

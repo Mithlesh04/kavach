@@ -159,7 +159,11 @@ impl Checker<'_> {
             // An owner of tasks, with none yet (spec 9.2, decision 0320).
             "Tasks" => {
                 if !args.is_empty() || !generics.is_empty() {
-                    self.error(span, Code::Arguments, "`Tasks()` takes nothing: write `Tasks()`");
+                    self.error(
+                        span,
+                        Code::Arguments,
+                        "`Tasks()` takes nothing: write `Tasks()`",
+                    );
                 }
                 Ty::Builtin("Tasks", Vec::new())
             }
