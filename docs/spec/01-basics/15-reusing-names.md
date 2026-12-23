@@ -4,7 +4,7 @@ A reader can always tell what a name means ([decision 0288](../../decisions/0288
 
 - **A name other code relies on never changes its meaning.** `panic("…")`, `String` and `uses Fs` mean the same in every file of every program.
 - **Any other built-in type's name is the file's own, if the file declares one.** A to-do app may have a `type Task`.
-- **A name has one meaning in a scope.** Two things of one name in a file, or in a block, are an error.
+- **A name has one meaning in a scope.** Two things of one name in a file, or in a block, are an error. The one exception is a tag's name (1.16), which names a function: variables and modules of that name are skipped there, so in `for p in prices { <p>{p}</p> }` the tag is the function `p` and `{p}` the price.
 - **An inner scope may reuse an outer name,** and an error that follows from it says so.
 
 ```kavach

@@ -265,6 +265,7 @@ Where the Spec column says *part of* a section, the rest of that section is stab
 | What `send.put(v)` does when nobody receives any more: today it panics, while `try_put` gives `false` | part of [section 9.4](09-concurrency/04-channels.md) |
 | `parallel_map` without `max`: today it has no limit, and starts a task for every item at once | part of [section 9.3](09-concurrency/03-doing-many-things-at-once.md) |
 | Hooks and provided values | [3.11](03-functions.md#311-hooks), [3.12](03-functions.md#312-provided-values) |
+| Tags, and `std.markup` | [1.16](01-basics/16-tags.md), [14.39](14-standard-library/39-markup.md) |
 | `select`, a thread's priority, `spawn process` | [9.10](09-concurrency/10-select.md), [9.9](09-concurrency/09-thread-priority.md), part of [section 9.8](09-concurrency/08-how-tasks-run.md) |
 | Hardware registers and `kavach svd`; boards and the `no_heap` profile | [6.5](06-memory.md#65-hardware-registers-volatile-memory), [10.19](10-modules-and-packages/19-boards.md) |
 | Libraries for other languages: `kavach build --lib`, its C header and its bindings; C and C++ files in a package (`[c]`). Stable: calling C with `extern` | [10.10](10-modules-and-packages/10-a-library-for-other-languages.md), part of [section 10.7](10-modules-and-packages/07-interop.md) |

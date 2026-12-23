@@ -44,6 +44,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.36 std.uuid | [36-uuid.md](36-uuid.md) |
 | 14.37 std.memo | [37-memo.md](37-memo.md) |
 | 14.38 std.video | [38-video.md](38-video.md) (built on Windows; not built yet on other systems) |
+| 14.39 std.markup | [39-markup.md](39-markup.md) |
 
 ## Open questions
 
