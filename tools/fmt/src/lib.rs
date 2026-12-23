@@ -112,8 +112,8 @@ fn layout(src: &str) -> Result<String, String> {
     let mut stack: Vec<(bool, usize)> = Vec::new();
     // The last token of the previous line that has code.
     let mut previous: Option<&T> = None;
-    // A line that starts by closing a delimiter (`} else {`) belongs to the
-    // line that opened it: what it opens counts as opened there.
+    // A line that closes a delimiter an earlier line opened (`} else {`)
+    // belongs to that line: what it opens after counts as opened there.
     let mut belongs: std::collections::HashMap<usize, usize> = Default::default();
     // Each code line's level: what a delimiter opened on it indents from,
     // so a continued line's block goes one level further in.
@@ -130,8 +130,13 @@ fn layout(src: &str) -> Result<String, String> {
             let opened_on = belongs.get(&line).copied().unwrap_or(line);
             if opens(t) {
                 stack.push((matches!(t, T::LBrace), opened_on));
-            } else if closes(t) {
-                stack.pop();
+            } else if closes(t)
+                && let Some((_, from)) = stack.pop()
+                && from < line
+            {
+                // Closing what an earlier line opened, as `]) catch e => {`
+                // does: what this line opens after counts as opened there.
+                belongs.insert(line, opened_on.min(from));
             }
             next += 1;
         }

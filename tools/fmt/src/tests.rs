@@ -120,6 +120,12 @@ const big = a >>
         "type Shape =\n| Dot\n| Box(\nwidth: Float,\nheight: Float,\n)\n\nconst ys = xs\n.map(x => {\nconst y = x * 2\ny + 1\n})\n.filter(x => x > 2)\nconst total = 1 +\nsum([\n2,\n])\nfn a() {\nconst t = b and\nc(x => {\nx\n})\n}\n",
         "type Shape =\n    | Dot\n    | Box(\n        width: Float,\n        height: Float,\n    )\n\nconst ys = xs\n    .map(x => {\n        const y = x * 2\n        y + 1\n    })\n    .filter(x => x > 2)\nconst total = 1 +\n    sum([\n        2,\n    ])\nfn a() {\n    const t = b and\n        c(x => {\n            x\n        })\n}\n",
     ),
+    // A line that closes what an earlier line opened belongs to that line:
+    // its block indents from there.
+    (
+        "fn a() {\nconst x = f([\n1,\n2]) catch e => {\nprint(e)\n}\nfor p in [1,\n2] {\nprint(p)\n}\n}\n",
+        "fn a() {\n    const x = f([\n        1,\n        2]) catch e => {\n        print(e)\n    }\n    for p in [1,\n        2] {\n        print(p)\n    }\n}\n",
+    ),
     // Text over lines is left exactly as it is.
     (
         "fn a() {\nconst s = `\n   keep   \n  this\n   `\n}\n",
