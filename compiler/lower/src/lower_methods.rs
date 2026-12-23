@@ -169,7 +169,16 @@ impl<'a> Lowerer<'a> {
         if let Some(read) = self.stream_call(call, base, &name.name, args, ty, span)? {
             return Ok(read);
         }
-        let receiver = self.expr(base)?;
+        // `cart.add(3)`, `add` taking `inout self`: the cart is a place, its
+        // keys worked out once, and the changed cart goes back (spec 2.5).
+        let at = (base.span.start, base.span.end);
+        let receiver = match self.c.inout_receivers.contains(&at) {
+            true => {
+                self.inout_receivers.push(base);
+                self.inout_arg(base, args)?
+            }
+            false => self.expr(base)?,
+        };
         // A table's `filter` on the GPU: its rows' (spec 15.5).
         if let ("filter", [f]) = (name.name.as_str(), args)
             && self.c.gpu_maps.contains(&(span.start, span.end))

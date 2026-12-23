@@ -71,7 +71,9 @@ impl<'a> Interp<'a> {
         {
             return Ok(Receiver::Later);
         }
-        if self.in_place(base, name) {
+        // `cart.add(3)`, `add` taking `inout self` (spec 2.5).
+        let at = (base.span.start, base.span.end);
+        if self.in_place(base, name) || self.c.inout_receivers.contains(&at) {
             return Ok(Receiver::Place(self.place(base, span)?));
         }
         Ok(Receiver::Value(self.receiver(base, &name.name)?))

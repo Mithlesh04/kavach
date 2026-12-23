@@ -78,6 +78,7 @@ impl Checker<'_> {
             }
             Some(sig)
                 if !sig.has_self
+                    || sig.self_inout
                     || !sig.params.is_empty()
                     || sig.errors.is_some()
                     || self.inf.resolve(&sig.ret) != ret =>
@@ -168,6 +169,14 @@ impl Checker<'_> {
                         ),
                     );
                     continue;
+                }
+                // An interface's method takes `self`, never `inout self` (2.5).
+                if have.self_inout && !want.self_inout {
+                    let at = (have.def).and_then(|d| self.res.defs[d].span);
+                    let message = format!(
+                        "{what} takes `inout self`, so it can't be `{iface_name}.{method}`, which takes `self` (spec 2.5)"
+                    );
+                    self.error(at.unwrap_or(i.span), Code::CannotChange, message);
                 }
                 for (h, w) in have.params.iter().zip(&want.params) {
                     if h.inout != w.inout {

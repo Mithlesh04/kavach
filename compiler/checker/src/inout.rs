@@ -22,7 +22,7 @@ impl Checker<'_> {
             Some(n) => sig.params.iter().position(|p| p.name == n.name),
             None => Some(i),
         };
-        let mut roots: Vec<(usize, DefId)> = Vec::new();
+        let mut roots: Vec<(usize, Option<DefId>)> = Vec::new();
         for (i, a) in args.iter().enumerate() {
             let Some(p) = index(i, a).and_then(|k| sig.params.get(k)) else {
                 continue;
@@ -66,7 +66,7 @@ impl Checker<'_> {
                 // at the later one.
                 let pair_seen = j < *i && roots.iter().any(|(r, _)| *r == j);
                 if j != *i && !pair_seen && self.names(&other.value, *root) {
-                    let name = self.res.defs[*root].name.clone();
+                    let name = self.root_name(*root);
                     // `swap(xs[i], xs[j])`: two items of one list.
                     let items = [&args[*i].value, &other.value]
                         .iter()
@@ -86,8 +86,9 @@ impl Checker<'_> {
     }
 
     /// The variable at the root of place `e` (`count`, `user.age`,
-    /// `scores[0]`), or why `e` isn't a place an `inout` parameter can take.
-    fn place_root(&self, e: &Expr) -> Result<DefId, (Code, String)> {
+    /// `scores[0]`), `None` for `self` in an `inout self` method (2.5), or
+    /// why `e` isn't a place an `inout` parameter can take.
+    pub(crate) fn place_root(&self, e: &Expr) -> Result<Option<DefId>, (Code, String)> {
         match &e.kind {
             ExprKind::Name(id) => {
                 // A name not defined has its own message already: nothing
@@ -96,7 +97,7 @@ impl Checker<'_> {
                     return Err((Code::UnknownName, String::new()));
                 };
                 match self.res.defs[def].kind {
-                    DefKind::Local { mutable: true } => Ok(def),
+                    DefKind::Local { mutable: true } => Ok(Some(def)),
                     DefKind::Local { mutable: false } => Err((Code::CannotChange, format!(
                         "`{}` must be able to change: declare it with `let`, not `const`",
                         id.name
@@ -119,9 +120,10 @@ impl Checker<'_> {
                 "its argument must be a `let` variable, or a field or item of one, and a slice is a new list".into(),
             )),
             ExprKind::Field { base, .. } | ExprKind::Index { base, .. } => self.place_root(base),
+            ExprKind::SelfValue if self.self_is_var() => Ok(None),
             ExprKind::SelfValue => Err((
                 Code::CannotChange,
-                "it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy".into(),
+                "it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy, or mark the method `inout self` (spec 2.5)".into(),
             )),
             _ => Err((
                 Code::Arguments,
@@ -130,21 +132,32 @@ impl Checker<'_> {
         }
     }
 
+    /// The name of a place's root: its variable's, or `self`.
+    pub(crate) fn root_name(&self, root: Option<DefId>) -> String {
+        root.map_or("self".into(), |d| self.res.defs[d].name.clone())
+    }
+
+    /// Whether `self` is a variable here: in an `inout self` method's
+    /// body, outside its contracts (spec 2.5).
+    pub(crate) fn self_is_var(&self) -> bool {
+        !self.in_contract && self.ctx.as_ref().is_some_and(|c| c.self_inout)
+    }
+
     /// Whether `e`'s checked type is a dict.
     fn is_dict(&self, e: &Expr) -> bool {
         let recorded = (self.expr_types.iter().rev()).find(|(sp, _)| *sp == e.span);
         recorded.is_some_and(|(_, t)| matches!(self.inf.resolve(t), crate::ty::Ty::Map(..)))
     }
 
-    /// Whether `e` reads variable `def` anywhere.
-    fn names(&self, e: &Expr, def: DefId) -> bool {
+    /// Whether `e` reads variable `def` anywhere, or `self` for `None`.
+    pub(crate) fn names(&self, e: &Expr, def: Option<DefId>) -> bool {
         let mut found = false;
-        let mut look = |x: &Expr| {
-            if let ExprKind::Name(id) = &x.kind
-                && self.res.uses.get(&id.span.start) == Some(&def)
-            {
+        let mut look = |x: &Expr| match (&x.kind, def) {
+            (ExprKind::Name(id), Some(_)) if self.res.uses.get(&id.span.start) == def.as_ref() => {
                 found = true;
             }
+            (ExprKind::SelfValue, None) => found = true,
+            _ => {}
         };
         visit_exprs(e, &mut look);
         found

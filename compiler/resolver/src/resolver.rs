@@ -18,6 +18,9 @@ pub(crate) struct Resolver {
     /// How many `unsafe` blocks the code being resolved is inside: there an
     /// index target may be a `Ptr`, which the checker tells apart.
     pub(crate) in_unsafe: u32,
+    /// Whether the body being resolved is an `inout self` method's, where
+    /// `self` is a variable (spec 2.5).
+    pub(crate) self_inout: bool,
     /// Whether the type being resolved is one a value is tested against,
     /// `x is T` or `s: T` in a `match`, where a variant may be written.
     pub(crate) testing: bool,
@@ -70,6 +73,7 @@ impl Resolver {
         let mut r = Resolver {
             res: Resolution::default(),
             in_unsafe: 0,
+            self_inout: false,
             scopes: vec![HashMap::new()],
             later: Vec::new(),
             testing: false,

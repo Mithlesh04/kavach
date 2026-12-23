@@ -1,0 +1,26 @@
+// Rule: A method that doesn't say `inout self` can't change `self`, and the message says to mark it `inout self`.
+// Spec: 2.5
+// expect compile error
+
+type Cart {
+    items: [Int] = []
+    count: Int = 0
+
+    fn add(self, x: Int) {
+        self.items.push(x)           // error: or mark the method `inout self`
+        self.count += 1              // error: mark the method `inout self` to change the value it is called on
+    }
+
+    fn add_inside(inout self, x: Int) {
+        const f = (y: Int) => {
+            self.count = y           // error: `self` can't change
+        }
+        f(x)
+    }
+}
+
+fn main() {
+    let cart = Cart()
+    cart.add(1)
+    cart.add_inside(2)
+}

@@ -61,6 +61,7 @@ impl Checker<'_> {
                 })
                 .collect(),
             has_self: f.params.iter().any(|p| p.name.name == "self"),
+            self_inout: f.self_inout(),
             def: self.decl.get(&f.name.span.start).copied(),
         }
     }
@@ -116,6 +117,11 @@ impl Checker<'_> {
                     let Some(&def) = self.decl.get(&i.name.span.start) else {
                         continue;
                     };
+                    for m in &i.methods {
+                        if let ItemKind::Fn(f) = &m.kind {
+                            self.refuse_inout_self_in_interface(f, &i.name.name);
+                        }
+                    }
                     let sigs = self.method_sigs(&i.methods, Some(&Ty::Param(def)));
                     self.methods.entry(def).or_default().extend(sigs);
                     let generics = i

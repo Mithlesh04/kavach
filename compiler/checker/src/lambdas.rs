@@ -116,9 +116,12 @@ impl Checker<'_> {
             ret_secret: false,
             errors: None,
             self_ty: None,
+            self_inout: false,
             result: Ty::Error,
         });
         ctx.name = "this lambda".into();
+        // A lambda keeps a copy of `self`, which it can't change (2.5).
+        ctx.self_inout = false;
         // A `return` inside ends the lambda's call (spec 3.3), with the
         // lambda's own result.
         let own_ret = want_ret.clone().unwrap_or_else(|| self.fresh());

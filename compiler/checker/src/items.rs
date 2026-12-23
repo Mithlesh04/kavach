@@ -149,6 +149,7 @@ impl Checker<'_> {
         self.with_ctx(&name, sig.ret.clone(), sig.errors.clone(), self_ty, |c| {
             if let Some(ctx) = c.ctx.as_mut() {
                 ctx.ret_secret = f.ret_secret;
+                ctx.self_inout = f.self_inout();
             }
             c.in_contract = true;
             for e in f.requires.iter().chain(&f.ensures) {

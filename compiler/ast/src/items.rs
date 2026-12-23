@@ -147,6 +147,14 @@ pub struct FnDecl {
     pub deprecated: Option<Box<Deprecation>>,
 }
 
+impl FnDecl {
+    /// `fn add(inout self, x: Int)`: a method that changes the value it is
+    /// called on (spec 2.5).
+    pub fn self_inout(&self) -> bool {
+        (self.params.first()).is_some_and(|p| p.is_inout && p.name.name == "self")
+    }
+}
+
 /// What a function of a library loaded while running is (spec 10.7).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CLoaded {

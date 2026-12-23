@@ -160,11 +160,15 @@ impl Resolver {
             | ExprKind::TupleField { base: x, .. }
             | ExprKind::DotLambda(x)
             | ExprKind::Fail(x)
-            | ExprKind::Spawn(_, x, None)
             | ExprKind::Return(Some(x)) => self.expr(x),
-            ExprKind::Spawn(_, x, Some(d)) => {
+            // A task keeps a copy of `self`, which it can't change.
+            ExprKind::Spawn(_, x, d) => {
+                let outer = std::mem::replace(&mut self.self_inout, false);
                 self.expr(x);
-                self.expr(d);
+                self.self_inout = outer;
+                if let Some(d) = d {
+                    self.expr(d);
+                }
             }
             ExprKind::Binary(_, l, r) | ExprKind::Index { base: l, index: r } => {
                 self.expr(l);
@@ -270,7 +274,10 @@ impl Resolver {
                     self.check_snake(&p.name, "parameters");
                     self.define(&p.name, DefKind::Param);
                 }
+                // A lambda keeps a copy of `self`, which it can't change.
+                let outer = std::mem::replace(&mut self.self_inout, false);
                 self.expr(body);
+                self.self_inout = outer;
                 self.pop();
             }
             ExprKind::Try { expr, context } => {

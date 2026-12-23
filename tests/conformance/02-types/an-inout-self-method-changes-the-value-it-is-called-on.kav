@@ -1,0 +1,38 @@
+// Rule: A method marked `inout self` changes the value it is called on, and can call another such method on `self`.
+// Spec: 2.5
+// expect output: [3, 4, 4]
+// expect output: 3
+// expect output: [1, 2, 2]
+
+type Cart {
+    items: [Int] = []
+    count: Int = 0
+
+    fn add(inout self, x: Int) {
+        self.items.push(x)
+        self.count += 1
+    }
+
+    fn add_twice(inout self, x: Int) {
+        self.add(x)
+        self.add(x)
+    }
+}
+
+extend<T> [T] {
+    fn push_twice(inout self, x: T) {
+        self.push(x)
+        self.push(x)
+    }
+}
+
+fn main() {
+    let cart = Cart()
+    cart.add(3)
+    cart.add_twice(4)
+    print(cart.items)
+    print(cart.count)
+    let xs = [1]
+    xs.push_twice(2)
+    print(xs)
+}

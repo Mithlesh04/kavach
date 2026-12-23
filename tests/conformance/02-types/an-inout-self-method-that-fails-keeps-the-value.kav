@@ -1,0 +1,24 @@
+// Rule: When an `inout self` method fails, the value it was called on keeps its old value.
+// Spec: 2.5, 3.9
+// expect output: 1
+// expect output: full
+// expect output: 1
+
+type Box {
+    items: [Int] = []
+
+    fn put(inout self, x: Int) ! String {
+        self.items.push(x)
+        if self.items.len() > 1 {
+            fail "full"
+        }
+    }
+}
+
+fn main() {
+    let box = Box()
+    box.put(7) catch e => print(e)
+    print(box.items.len())
+    box.put(8) catch e => print(e)
+    print(box.items.len())
+}

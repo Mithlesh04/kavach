@@ -31,9 +31,11 @@ impl Resolver {
             _ => target.whole(),
         };
         let (code, message) = match &root.kind {
+            // In an `inout self` method, `self` is a variable (spec 2.5).
+            ExprKind::SelfValue if self.self_inout => return,
             ExprKind::SelfValue => (
                 Code::CannotChange,
-                "`self` can't change: return an updated copy with `with` instead".to_string(),
+                "`self` can't change: mark the method `inout self` to change the value it is called on, or return an updated copy with `with` (spec 2.5)".to_string(),
             ),
             ExprKind::Name(ident) => match self.res.def_at(ident.span.start).map(|d| d.kind) {
                 Some(DefKind::Local { mutable: true }) | None => return,

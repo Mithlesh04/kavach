@@ -12,6 +12,10 @@ use kavach_resolver::DefId;
 use std::rc::Rc;
 
 /// One step from a variable to the part being assigned: `.field`, `[i]`, `.0`.
+/// The variable a place rooted at `self` names: an `inout self` method's
+/// `self`, kept in its frame (spec 2.5).
+pub(crate) const SELF: DefId = DefId::MAX;
+
 #[derive(Clone)]
 pub(crate) enum Step<'a> {
     Field(&'a str),
@@ -134,10 +138,11 @@ impl<'a> Interp<'a> {
             chain.push(root);
             root = base;
         }
-        let ExprKind::Name(id) = &root.kind else {
-            return Err(self.panic("can't assign here", span));
+        let def = match &root.kind {
+            ExprKind::Name(id) => self.c.resolution.uses.get(&id.span.start).copied(),
+            ExprKind::SelfValue => Some(SELF),
+            _ => return Err(self.panic("can't assign here", span)),
         };
-        let def = self.c.resolution.uses.get(&id.span.start).copied();
         let mut steps = Vec::new();
         for part in chain.into_iter().rev() {
             // A distinct type's `value` is the value itself (spec 2.21).
@@ -239,14 +244,14 @@ impl<'a> Interp<'a> {
             return self.keep_slot(k, i, value, span);
         }
         let steps = &place.steps;
-        let mut slot = self.frame().vars.remove(&def).unwrap_or(Value::Unit);
+        let mut slot = self.take_var(def).unwrap_or(Value::Unit);
         let spare = self.reshaping().then(|| value.clone());
         let mut result = set(&mut slot, steps, value);
         // A field a value made before its type's fields changed doesn't
         // have, running hot (spec 10.5).
         if let (Err(_), Some(value)) = (&result, spare) {
             if let Some(flow) = self.reshape_place(&mut slot, steps) {
-                self.frame().vars.insert(def, slot);
+                self.put_var(def, slot);
                 return Err(flow);
             }
             result = set(&mut slot, steps, value);
@@ -264,7 +269,7 @@ impl<'a> Interp<'a> {
                 }
             }
         }
-        self.frame().vars.insert(def, slot);
+        self.put_var(def, slot);
         result.map_err(|m| self.panic(m, span))?;
         checked
     }
@@ -273,7 +278,7 @@ impl<'a> Interp<'a> {
     /// written: a dict's missing key is a panic that names it (2.2).
     pub(crate) fn read_place(&mut self, place: &Place<'a>, target: &'a Expr) -> Eval<'a> {
         let found = place.def.and_then(|d| {
-            let slot = self.frame().vars.get(&d)?;
+            let slot = self.var(d)?;
             get(slot, &place.steps).cloned()
         });
         let value = match found {
@@ -297,7 +302,7 @@ impl<'a> Interp<'a> {
 
     /// Why `place` isn't there, when a key in it is past its list.
     fn past_a_list(&mut self, place: &Place<'a>) -> Option<String> {
-        let slot = self.frame().vars.get(&place.def?)?;
+        let slot = self.var(place.def?)?;
         (place.steps.iter().enumerate()).find_map(|(k, step)| {
             let (Step::Index(Value::Int(i, _)), Some(Value::List(items))) =
                 (step, get(slot, &place.steps[..k]))
@@ -318,7 +323,7 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Eval<'a> {
         if place.steps.is_empty()
-            && let Some(v) = place.def.and_then(|d| self.frame().vars.remove(&d))
+            && let Some(v) = place.def.and_then(|d| self.take_var(d))
         {
             return Ok(v);
         }
@@ -329,6 +334,33 @@ impl<'a> Interp<'a> {
         self.emptying = false;
         emptied?;
         Ok(value)
+    }
+
+    /// The value variable `def` holds in the running call: `self` for
+    /// `SELF`.
+    fn var(&mut self, def: DefId) -> Option<&Value<'a>> {
+        match def {
+            SELF => self.frame().self_value.as_ref(),
+            _ => self.frame().vars.get(&def),
+        }
+    }
+
+    /// Takes variable `def`'s value out, as `var` finds it.
+    fn take_var(&mut self, def: DefId) -> Option<Value<'a>> {
+        match def {
+            SELF => self.frame().self_value.take(),
+            _ => self.frame().vars.remove(&def),
+        }
+    }
+
+    /// Gives variable `def` value `v`, as `var` finds it.
+    fn put_var(&mut self, def: DefId, v: Value<'a>) {
+        match def {
+            SELF => self.frame().self_value = Some(v),
+            _ => {
+                self.frame().vars.insert(def, v);
+            }
+        }
     }
 
     /// Whether `target` is an item of a dict: `d[k]`.

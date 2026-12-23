@@ -1,0 +1,32 @@
+// Rule: An `inout self` method called on a field of a field changes that field, and an `inout` parameter is a place for it too.
+// Spec: 2.5, 3.9
+// expect output: [5, 6]
+// expect output: 2
+
+type Cart {
+    items: [Int] = []
+
+    fn add(inout self, x: Int) {
+        self.items.push(x)
+    }
+}
+
+type Shop {
+    cart: Cart = Cart()
+}
+
+type Town {
+    shop: Shop = Shop()
+}
+
+fn fill(inout c: Cart) {
+    c.add(6)
+}
+
+fn main() {
+    let berlin = Town()
+    berlin.shop.cart.add(5)
+    fill(berlin.shop.cart)
+    print(berlin.shop.cart.items)
+    print(berlin.shop.cart.items.len())
+}

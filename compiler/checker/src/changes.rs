@@ -74,10 +74,12 @@ impl Checker<'_> {
             ExprKind::SelfValue if self.in_contract => format!(
                 "a contract can't change `self` with `{method}`: contracts must be pure, and a check that changes what it checks hides the change (spec 7.5)"
             ),
+            // In an `inout self` method, `self` is a variable (spec 2.5).
+            ExprKind::SelfValue if self.self_is_var() => return,
             ExprKind::SelfValue => {
                 // `self.items` is `out.items` in the copy.
                 format!(
-                    "`self` can't change, and `{method}` would change it: change a copy and return it, as `let out = self`, `{}.{method}(…)`, then `out` (spec 2.5)",
+                    "`self` can't change, and `{method}` would change it: change a copy and return it, as `let out = self`, `{}.{method}(…)`, then `out`, or mark the method `inout self` (spec 2.5)",
                     in_copy(base)
                 )
             }
