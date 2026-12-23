@@ -259,7 +259,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **A panicking task frees what it held, on macOS** ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): built for Windows and Linux with both backends.
 - **A released hello world over 300 KB** (2026-12-16, [decision 0024](../decisions/0024-pay-only-for-what-you-use.md), [0294](../decisions/0294-runtime-features-crate.md)): 534 KB on Linux, from 653; `tools/cli/tests/size.rs` and the package scripts hold it there. What each next cut costs is in the [optimizer review](../architecture/optimizer-review.md). Left: the size on Windows, where `ring` and Tracy's client should be gone too.
 - **Two warnings in `cargo build -p kavach-plugin-host`** (2026-12-16): `kavach-interp` gives them only when built with the plugin host's few features.
-- **Methods that change `self`** (a maintainer, 2026-12-16: an item of its own; spec 2.5): `self.items.push(x)` in a method is refused today. Write a decision record with the choices (`inout self` or another form) first.
+- **`inout self` with a key that calls a function** (2026-12-23, decision 0316): in native code, `xs[pick()].add(1)` may not hold the key once; untested. Check it and add a test.
 - **`dict[k] += bytes` copies the whole value** in native code each time (2026-12-10, from the HTTP/2 body work, chapter 6).
 - **Approval answers in a native `test` block** (2026-12-10, spec 11.8): `approvals: [...]` is tested in the interpreter only, as no harness runs a native test block with an agent.
 - **`stdlib/tensor/tensor.kav` takes about 40 minutes under `kavach test`** (2026-12-10, debug build), slowing every gate: split it or speed up the interpreter's path.
