@@ -56,6 +56,9 @@ pub struct MadeFacts {
     /// Where a panic is about a secret, by span: it shows its values as
     /// `<secret>` (spec 8.7).
     pub secret_panics: HashSet<(u32, u32)>,
+    /// The variables and parameters that hold a secret: a debugger shows
+    /// them as `<secret>` (spec 8.7, 10.5).
+    pub secret_vars: HashSet<DefId>,
 }
 
 impl MadeFacts {

@@ -481,9 +481,9 @@ fn around(
     let result = (f.ret != Type::Unit).then(|| Box::new(local(value, f.ret, line)));
     // The parameters keep their names, as numbered here.
     let old = std::mem::replace(&mut f.params, params);
-    let named = |(l, n): &(Local, String)| {
+    let named = |(l, n, secret): &(Local, String, bool)| {
         let at = old.iter().position(|p| p == l)?;
-        Some((at as Local, n.clone()))
+        Some((at as Local, n.clone(), *secret))
     };
     f.names = f.names.iter().filter_map(named).collect();
     f.locals = locals;

@@ -22,7 +22,7 @@ use std::collections::HashMap;
 /// own function is lowered.
 pub(crate) struct Saved {
     locals: Vec<Type>,
-    local_names: Vec<(Local, String)>,
+    local_names: Vec<(Local, String, bool)>,
     local_ids: HashMap<DefId, Local>,
     ret: Type,
     result: Option<Local>,

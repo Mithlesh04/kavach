@@ -309,6 +309,8 @@ impl Checker<'_> {
         let calls = std::mem::take(&mut self.secret_flow.self_calls);
         let (told, on) = self.method_secrets(&gets, &reaches, &calls);
         let held = self.note_secret_panics(file, on, &gets, &calls);
+        let vars = self.secret_defs.iter().chain(&held).copied();
+        self.made.facts.secret_vars = vars.collect();
         for (at, now, from) in std::mem::take(&mut self.secret_flow.sides) {
             let secret = |d| self.secret_defs.contains(d) || held.contains(d);
             if now || from.iter().any(secret) {

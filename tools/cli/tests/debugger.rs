@@ -190,3 +190,54 @@ fn a_build_for_a_debugger_shows_objects_as_their_text() {
     assert!(out.contains("point = 0x"), "{out}");
     assert!(out.contains("\"Point(x: 1, y: 2)\""), "{out}");
 }
+
+/// A secret (spec 8.7): a `secret` parameter, a variable made from it, a
+/// number among them, and a list `map` makes from `secret` fields.
+const SECRETS: &str = "type Card {
+    holder: String
+    secret number: String
+}
+
+fn check(secret pin: String, tries: Int) -> Bool {
+    const size = pin.len()
+    const key = pin + \"-x\"
+    print(tries)
+    reveal(size > 3 and key.len() > 0)
+}
+
+fn main() {
+    const cards = [Card(holder: \"Anna\", number: \"4242424242424242\")]
+    const numbers = cards.map(c => c.number)
+    print(reveal(numbers.len()))
+    print(check(\"7391\", 2))
+}
+";
+
+/// `--debug` shows each variable that holds a secret as `<secret>`,
+/// whatever its type, and the secret itself nowhere.
+#[test]
+fn a_build_for_a_debugger_shows_no_secret() {
+    let (source, exe) = built("secrets", SECRETS, &["--debug"]);
+    let at = format!("break {}:9", source.display());
+    let then = [
+        "info locals",
+        &at,
+        "continue",
+        "info locals",
+        "info args",
+        "bt",
+    ];
+    let out = gdb(&source, 16, &exe, &then);
+    let shown = |name: &str| {
+        let line = out.lines().find(|l| l.starts_with(&format!("{name} = ")));
+        line.is_some_and(|l| l.ends_with("\"<secret>\""))
+    };
+    for name in ["numbers", "size", "key", "pin"] {
+        assert!(shown(name), "{name} isn't <secret> in\n{out}");
+    }
+    assert!(out.contains("tries = 2"), "{out}");
+    assert!(out.contains("number: <secret>"), "{out}");
+    for secret in ["7391", "4242424242424242"] {
+        assert!(!out.contains(secret), "{secret} in\n{out}");
+    }
+}

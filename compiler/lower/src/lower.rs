@@ -73,7 +73,7 @@ pub(crate) struct Lowerer<'a> {
     /// Locals of the function being lowered.
     pub(crate) locals: Vec<Type>,
     /// The names of the function's locals, for debuggers (spec 10.5).
-    pub(crate) local_names: Vec<(Local, String)>,
+    pub(crate) local_names: Vec<(Local, String, bool)>,
     pub(crate) local_ids: HashMap<DefId, Local>,
     /// The return type of the function being lowered.
     pub(crate) ret: Type,

@@ -178,8 +178,9 @@ pub struct Function {
     /// The type of every local, by index.
     pub locals: Vec<Type>,
     /// The program's names of the locals that have one, for debuggers
-    /// (spec 10.5): a parameter or a variable, and its local.
-    pub names: Vec<(Local, String)>,
+    /// (spec 10.5): a parameter or a variable, its local, and whether it
+    /// holds a secret (8.7), which a debugger never sees.
+    pub names: Vec<(Local, String, bool)>,
     pub body: Block,
     pub line: u32,
     /// The function can fail (`! E`, spec 5): it also returns an error
