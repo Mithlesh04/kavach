@@ -1,6 +1,7 @@
 # 1.11 How values are printed
 
-`print` and `{}` in strings show a value the way you would write it in code, so output is never ambiguous:
+`print` and `{}` in strings show a value much as you would write it in code. Text inside a list or a record is quoted, so each item stands apart. Two things are not: a type's own display form is printed as its author wrote it, also inside a list, and a value printed alone has no quotes, so the `String` `"k"` and the `Char` `'k'` both print `k`.
+
 
 | Value | Printed as |
 |---|---|
