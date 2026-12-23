@@ -57,6 +57,15 @@ AgentApprovals,
     agents.request_fields() -> [String]
 AgentAnswer,
     agents.answer_request(fields: [String]) -> nothing ! ApprovalError
+/// An agent's controls (spec 8.11, `journal/controls.rs`): the agents'
+/// journals, a line `Name<TAB>path` each, then the agent's name, the
+/// control and its arguments; gives the runtime's texts.
+AgentControl,
+    agents.control(fields: [String]) -> [String] ! AgentError
+/// `bot.pause()`, `bot.resume()` and `bot.stop()` on agent `a` (8.11).
+AgentPause,
+AgentResume,
+AgentStop,
 /// An event run again after a restart (decision 0072,
 /// `runtime/native/src/rt_replays.rs`): its task, from closure `a`,
 /// of agent `b`; `start` waits for it until it ends or asks a person.

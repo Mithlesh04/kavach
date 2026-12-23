@@ -196,6 +196,10 @@ impl<'a> Interp<'a> {
             let spent = kavach_runtime_core::agents::costs::spent_json(&text(0));
             return Ok(self.str_value(&spent));
         }
+        // An agent's controls (spec 8.11).
+        if (module, name) == ("agents", "control") {
+            return self.control_call(&args);
+        }
         if (module, name) == ("agents", "request_fields")
             || (module, name) == ("agents", "answer_request")
         {

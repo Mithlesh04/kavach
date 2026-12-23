@@ -47,6 +47,10 @@ impl Guard {
     /// the same after a restart; without one, the request has a number of
     /// this run's own.
     pub fn step(&self, c: &mut Check, key: Option<&str>) -> Step {
+        // A pause, a stop or a cancel comes first (spec 8.11).
+        if let Some(step) = self.controlled(c, key) {
+            return step;
+        }
         loop {
             let step = self.ask_one(c, key);
             if step != Step::Done(false) || c.later.is_empty() {
@@ -185,7 +189,7 @@ impl Guard {
 
     /// The agent's folder, where its state file is: requests and answers
     /// go there. `None` for an agent without one.
-    fn folder(&self) -> Option<PathBuf> {
+    pub(super) fn folder(&self) -> Option<PathBuf> {
         self.settings
             .state
             .as_ref()?

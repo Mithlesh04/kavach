@@ -65,6 +65,17 @@ impl Compiled {
         }
     }
 
+    /// The journal whose folder keeps agent `name`'s controls (spec 8.11),
+    /// also when it keeps only a state file; `None` when it keeps nothing.
+    pub fn control_journal(&self, name: &str, fresh: bool) -> Option<String> {
+        let c = self.agent_config(name, fresh);
+        let beside = |state: String| {
+            let folder = std::path::Path::new(&state).parent()?.join("journal");
+            Some(folder.to_string_lossy().to_string())
+        };
+        c.journal.or_else(|| c.state.and_then(beside))
+    }
+
     /// The project's agents folder, where `agents.waiting()` and
     /// `agents.answer` look (spec 14.16): `agents/` beside `kavach.toml`,
     /// or `[agents] folder`. `None` outside a project, and when `fresh`.

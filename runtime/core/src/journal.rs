@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 mod calls;
 pub use calls::{Call, Place};
+pub mod controls;
 mod file;
 mod sends;
 pub use sends::{Send, Sender, Sent, Start};
@@ -208,12 +209,29 @@ impl Journal {
     pub fn open(agent: &str, path: PathBuf, program: &Program) -> (Journal, Vec<Unfinished>) {
         let shared = program.journal(&path);
         let mut in_use = lock(&shared);
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        let mut text = std::fs::read_to_string(&path).unwrap_or_default();
+        // Events retried since (spec 8.11) come back, their starts at 0.
+        let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+        let retried = controls::retried(&dir);
+        for line in &retried {
+            text.push_str(line);
+            text.push('\n');
+        }
         let Lines {
             events,
             next,
             mut dropped,
         } = file::read(&text);
+        dropped |= !retried.is_empty();
+        // A cancelled one that doesn't run now ends without running.
+        let (cancelled, events): (Vec<Unfinished>, Vec<Unfinished>) = (events.into_iter())
+            .partition(|e| {
+                !in_use.running.contains(&e.event) && controls::cancelled(&dir, e.event).is_some()
+            });
+        for e in &cancelled {
+            controls::forget(&dir, e.event);
+            dropped = true;
+        }
         let next = next.max(in_use.next);
         // An event that started `STARTS` times without finishing would
         // only stop the agent again: its lines move to `set-aside`. So do
@@ -278,6 +296,7 @@ impl Journal {
         }
         in_use.next = next;
         in_use.running.extend(events.iter().map(|e| e.event));
+        controls::opened(agent, &path, &events, &set_aside);
         drop(in_use);
         let journal = Journal {
             agent: agent.to_string(),
@@ -408,6 +427,9 @@ impl Journal {
         }
         under_way::ended(&self.path, event);
         self.append(Tree::Object(vec![("done".into(), Tree::Int(event))]))?;
+        if let Some(dir) = self.path.parent() {
+            controls::forget(dir, event);
+        }
         self.left(event);
         let Some(calls) = c.unasked() else {
             return Ok(None);

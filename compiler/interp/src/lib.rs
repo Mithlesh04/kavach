@@ -21,6 +21,7 @@ mod cli;
 mod collect;
 mod construct;
 mod contracts;
+mod controls;
 mod conversions;
 mod decimal_places;
 mod destructure;

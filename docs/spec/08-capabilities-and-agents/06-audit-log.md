@@ -8,7 +8,7 @@ The runtime records every capability call an agent makes. Nothing in the code ne
   result: ok Receipt(id: "re_3Kx…")
 ```
 
-**`request#8812` is the event's number:** the one in the request a person answers, `RefundBot-8812-1` (8.3), so the entry of an approved call is found by its request. An agent with a journal (8.5) keeps the number across restarts and goes on counting after its last event. One without a journal numbers its events from 1 in each run.
+**`request#8812` is the event's number:** the one in the request a person answers, `RefundBot-8812-1` (8.3), so the entry of an approved call is found by its request. An agent with a journal (8.5) keeps the number across restarts and goes on counting after its last event. One without a journal numbers its events from 1 in each run. Each control of the agent (8.11), such as a pause, is a line too: `control: paused by anna (audit)`.
 
 An `ask` is a call too (`Ai.ask`), and its lines say which model answered and how many tokens it took, so what each agent costs can be read from its log ([decision 0056](../../decisions/0056-the-model-is-chosen-in-code.md)):
 

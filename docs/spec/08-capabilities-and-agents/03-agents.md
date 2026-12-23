@@ -234,4 +234,4 @@ The agent's mode (8.5) decides what steps 3 and 4 do: in `observe` mode they are
 
 ### `on`: event handlers
 
-`on name(params) { … }` defines an event the agent handles. Each event becomes a method on the running agent (8.8).
+`on name(params) { … }` defines an event the agent handles. Each event becomes a method on the running agent (8.8). Kavach's own lifecycle events have names that start with `agent.`, such as `on agent.restarted(unfinished: [AgentEvent])` (8.11).

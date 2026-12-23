@@ -1,0 +1,13 @@
+// Rule: A lifecycle event is one of Kavach's own, named after `agent.`, and takes exactly its parameters.
+// Spec: 8.11
+// expect compile error
+
+agent Bot {
+    on agent.restarted(count: Int) {}    // error: `on agent.restarted` takes `(unfinished: [AgentEvent])`
+    on agent.crashed() {}                // error: `agent.crashed` is no lifecycle event
+    on paused(by: String) {}
+}
+
+fn main() {
+    print("never")
+}

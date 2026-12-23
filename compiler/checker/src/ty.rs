@@ -392,6 +392,7 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Clipboard",
         "Serial",
         "Approvals",
+        "Agents",
         "Window",
         "Input",
         "Process",

@@ -166,7 +166,7 @@ impl Resolver {
                     self.use_type(&path.segments[0]);
                 }
                 for (capability, value) in &t.with {
-                    self.use_type(capability);
+                    self.use_type(&crate::naming::capability_of(capability));
                     // `with Fs = fake`: the built-in fake (spec 11.8), and
                     // `fake(events: [...])`, whose arguments are code;
                     // `with Ai = real`, a real model.

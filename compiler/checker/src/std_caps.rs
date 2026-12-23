@@ -49,6 +49,8 @@ impl Checker<'_> {
         }
         // `std.agents` needs nothing, except to answer approvals (14.16).
         let answers = module == "agents" && matches!(name, "request_fields" | "answer_request");
+        // Controlling agents needs `Agents` (8.11).
+        let controls = module == "agents" && name == "control";
         // A hold on the program's stop needs nothing (decision 0088), nor
         // does working out a WebSocket handshake (0092).
         let holds = (module == "cli" && name.starts_with("stop_"))
@@ -77,7 +79,11 @@ impl Checker<'_> {
             || (module == "audio" && (name.starts_with("opus_") || name == "drop_opus_id"));
         if let Some(cap) = (MODULES.iter())
             .find(|(m, _)| *m == module && !reads_clock && !reads_zone && !holds)
-            .and_then(|(_, c)| if answers { Some("Approvals") } else { *c })
+            .and_then(|(_, c)| match (answers, controls) {
+                (true, _) => Some("Approvals"),
+                (_, true) => Some("Agents"),
+                _ => *c,
+            })
         {
             // Reading and changing files are granted apart (spec 8.1).
             let cap = match (module, name) {

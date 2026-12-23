@@ -8,6 +8,7 @@
 //! when it starts again.
 
 mod alike;
+mod controls;
 mod in_code;
 mod leaving;
 mod restarts;

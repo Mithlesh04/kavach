@@ -308,7 +308,8 @@ impl<'a> Interp<'a> {
         // `cli.exit` or the program ending while it waits (its task is
         // cancelled) leaves it unfinished, as a crash does: it runs again
         // next time.
-        if !matches!(result, Ok(_) | Err(Flow::Fail(_))) {
+        // So does one of a stopped handle (spec 8.11).
+        if !matches!(result, Ok(_) | Err(Flow::Fail(_))) || agent.guard.borrow().is_stopped() {
             journal.borrow_mut().left(event);
         } else {
             let ended = journal.borrow_mut().end(event);

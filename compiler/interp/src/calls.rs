@@ -354,6 +354,9 @@ impl<'a> Interp<'a> {
             if name.name == "wait" && args.is_empty() {
                 return self.agent_wait(agent, span);
             }
+            if matches!(name.name.as_str(), "pause" | "resume" | "stop") && args.is_empty() {
+                return self.agent_control(agent, &name.name, span);
+            }
             return self.agent_event(agent.clone(), &name.name, args, span);
         }
         // A range is the list of its numbers to methods added to lists;

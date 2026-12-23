@@ -6,6 +6,8 @@
 | `agents.waiting() -> [ApprovalRequest]` | The approval requests (8.3) that wait for an answer in the project's agents folder (8.5), oldest first. Needs `Approvals` |
 | `agents.answer(id, approved: Bool, by: String, reason: String? = none) ! ApprovalError` | Answers request `id`, as `kavach approve` and `kavach deny` do (10.5). `by` names the person who answers; it goes to the audit log. Needs `Approvals` |
 
+The controls of an agent are methods on its type, `RefundBot.unfinished()`, `status()`, `cancel`, `retry` and `drop`, and on the running agent, `pause()`, `resume()` and `stop()` (8.11). Their types are this module's: `AgentEvent`, `EventState`, `AgentStatus` and `AgentError = NotFound(id: String) | Failed(message: String)`. The methods on the type need the capability `Agents`, which an agent's `can` may never list.
+
 A call that a crash cut off runs again after the restart, so it may run twice (8.5). A service that is told the key can drop the repeat, as Stripe and other payment APIs do with an `Idempotency-Key` header ([decision 0062](../../decisions/0062-crashes-restarts-and-clocks.md)):
 
 ```kavach

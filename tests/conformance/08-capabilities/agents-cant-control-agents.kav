@@ -1,0 +1,17 @@
+// Rule: An agent's `can` may never list `Agents`, so it can't control agents; code that does needs `Agents` in its `uses`.
+// Spec: 8.11
+// expect compile error
+
+agent Bot {
+    can Agents    // error: an agent can't control agents
+
+    on ping() -> Int { 1 }
+}
+
+pub fn count() -> Int {    // error: add `uses Agents`
+    (Bot.unfinished() catch _ => []).len()
+}
+
+fn main() {
+    print(count())
+}

@@ -26,6 +26,7 @@
 | `kavach audit verify <log> [--key <public key>]` | Check an agent's audit log (8.6): each record carries the hash of the one before, and with `--key` (base64), each is signed by that key. Exit code 0 when it holds, 1 at the first record that breaks, with its number and line |
 | `kavach approvals` | List the requests a project's agents wait on: number, call, role, when asked, until when (8.3) |
 | `kavach approve <id> --as <name>` / `kavach deny <id> --as <name> [--reason <text>]` | Answer one; the program waiting sees it within a second, or the next start finds it (8.3) |
+| `kavach agents list` / `pause` / `resume` / `cancel` / `retry` / `drop` | Control a project's agents: list them with their events, pause or resume one, end an event for good, retry or delete one set aside (8.11) |
 | `kavach audit --panics` | *Not built yet:* list every place that can panic (11.10) |
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |

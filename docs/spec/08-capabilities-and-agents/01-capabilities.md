@@ -23,6 +23,7 @@ A capability is permission to affect the outside world. Built-in capabilities:
 | `System` | Reading what can tell one machine from another: its processor, memory, GPUs, hostname, uptime, disks, devices and the rest of 14.25, and the person's languages and region (14.30). Its system, architecture, cores and time zone need none |
 | `System.critical` | What is critical to the machine and its people, in two parts: `System.critical.read` reads serial numbers, MAC addresses and the applications installed; `System.critical.write` changes the machine for everyone on it (14.25). Unlike other parts, `uses System` doesn't cover it: it is written by name |
 | `Approvals` | Answering agents' approval requests in code (14.16). An agent's `can` may never list it (8.3) |
+| `Agents` | Controlling agents in code: their events, through the agent's type (8.11). An agent's `can` may never list it |
 | `Foreign` | Calling Python or JavaScript code through a package built on C (10.7), which Kavach cannot check |
 
 Functions list the capabilities they use with `uses`:
@@ -41,7 +42,7 @@ Rules:
 4. `main` has every built-in capability.
 5. `debug()` needs no capability (it is removed from release builds).
 6. Logging with `std.log` needs no capability: the program's owner chooses where events go, not the code that writes them ([14.12](../14-standard-library/12-log.md), [decision 0023](../../decisions/0023-logging-needs-no-capability.md)).
-7. **Default capabilities** ([decision 0148](../../decisions/0148-default-capabilities.md)): `[capabilities] default` in `kavach.toml` lists what every function in the package may use without writing `uses`. Left out, it is `["Console"]`, so `print` needs no `uses`; `default = []` takes it away, and several may be listed. `System.critical`, `Approvals` and `Foreign` can't be defaults. A default capability is part of every signature other packages see, so a package without it must write `uses` to call code that has it. An agent gets no defaults: it uses only what its `can` lists (8.3). `kavach audit` lists each package's defaults and the functions that use them (10.5).
+7. **Default capabilities** ([decision 0148](../../decisions/0148-default-capabilities.md)): `[capabilities] default` in `kavach.toml` lists what every function in the package may use without writing `uses`. Left out, it is `["Console"]`, so `print` needs no `uses`; `default = []` takes it away, and several may be listed. `System.critical`, `Approvals`, `Agents` and `Foreign` can't be defaults. A default capability is part of every signature other packages see, so a package without it must write `uses` to call code that has it. An agent gets no defaults: it uses only what its `can` lists (8.3). `kavach audit` lists each package's defaults and the functions that use them (10.5).
 
 A function value carries the rights of the code that made it: naming a function as a value, or writing a lambda, needs what that function uses, as calling it would. Calling a function value needs nothing more, so a library can call the functions it is given (a web framework its handlers) without being granted what they use (10.12). A function type can limit what its functions may use with `uses` (3.4, [decision 0085](../../decisions/0085-function-types-with-errors-and-uses.md)).
 

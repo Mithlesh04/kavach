@@ -201,6 +201,21 @@ impl<'a> Lowerer<'a> {
             let text = self.str_type();
             values.push(self.at(K::Str(folder), text, line));
         }
+        // An agent's controls (spec 8.11): each agent's journal, by name.
+        if op == RtOp::AgentControl {
+            let fresh = self.in_native_test();
+            let names: Vec<String> = (self.agents.list.iter())
+                .map(|(_, d)| d.name.name.clone())
+                .collect();
+            let mut table = String::new();
+            for name in names {
+                if let Some(journal) = self.c.control_journal(&name, fresh) {
+                    table.push_str(&format!("{name}\t{journal}\n"));
+                }
+            }
+            let text = self.str_type();
+            values.push(self.at(K::Str(table), text, line));
+        }
         for a in args {
             values.push(self.expr(&a.value)?);
         }

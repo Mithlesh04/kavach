@@ -178,6 +178,8 @@ pub struct Guard {
     /// In a dry run, the audit log's entries not shown yet: none is
     /// written to its file (spec 8.5).
     pub unwritten: Option<std::sync::Mutex<String>>,
+    /// Stopped, or paused with no folder (spec 8.11).
+    control: control::Control,
 }
 
 /// One call while it is checked (steps 3 and 4 of spec 8.3) and run.
@@ -267,6 +269,7 @@ impl Guard {
             broken: std::sync::Mutex::new(None),
             kept: None,
             unwritten: None,
+            control: control::Control::default(),
         }
     }
 
@@ -400,6 +403,7 @@ pub(crate) fn unix_ms() -> i64 {
 }
 
 mod approvals;
+mod control;
 mod rules;
 mod scripted;
 pub use approvals::{

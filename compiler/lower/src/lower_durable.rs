@@ -67,11 +67,13 @@ impl<'a> Lowerer<'a> {
         let text = self.str_type();
         let open = vec![handle(self, a, line), expr(K::Str(journal), text, line)];
         let again = K::Call(resume, vec![self.local_expr(a, line)]);
-        let stmts = vec![
+        let mut stmts = vec![
             Stmt::Let(a, started),
             Stmt::Expr(rt(RtOp::JournalOpen, open, Type::Unit, line)),
-            Stmt::Expr(expr(again, Type::Unit, line)),
         ];
+        // Its lifecycle events, before the events go on (spec 8.11).
+        stmts.extend(self.start_lifecycle(def, a, line));
+        stmts.push(Stmt::Expr(expr(again, Type::Unit, line)));
         let value = Some(Box::new(self.local_expr(a, line)));
         expr(K::Block(Block { stmts, value }), ty, line)
     }

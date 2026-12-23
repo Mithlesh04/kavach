@@ -86,6 +86,10 @@ fn script(c: char) -> Option<&'static str> {
 impl crate::resolver::Resolver {
     /// `what` is the plural shown in the message: "variables", "functions"…
     pub(crate) fn check_snake(&mut self, ident: &Ident, what: &str) {
+        // A lifecycle event, `agent.restarted`, is the checker's (8.11).
+        if what == "handlers" && ident.name.starts_with("agent.") {
+            return;
+        }
         if let Some(fixed) = snake_case_fix(&ident.name) {
             let json = match what {
                 "fields" => format!(
@@ -138,5 +142,15 @@ impl crate::resolver::Resolver {
                 self.error(json.span, Code::Duplicate, message);
             }
         }
+    }
+}
+
+/// The capability of a test's `with`: `Payments`, also in `Payments.refund`,
+/// a fake of one method (decision 0317).
+pub(crate) fn capability_of(with: &Ident) -> Ident {
+    let name = with.name.split('.').next().unwrap_or_default();
+    Ident {
+        name: name.to_string(),
+        span: with.span,
     }
 }

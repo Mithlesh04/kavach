@@ -150,8 +150,9 @@ impl Checker<'_> {
                     };
                     self.collect_agent(def, &a.members);
                     // `bot.wait()`: until the events `start` went on with
-                    // after a restart have ended (8.5, decision 0318).
-                    let wait = FnSig {
+                    // after a restart have ended (8.5, decision 0318); and
+                    // `bot.pause()`, `resume()` and `stop()` (8.11).
+                    let own = FnSig {
                         generics: Vec::new(),
                         params: Vec::new(),
                         ret: Ty::Unit,
@@ -162,10 +163,9 @@ impl Checker<'_> {
                         self_inout: false,
                         def: None,
                     };
-                    self.methods
-                        .entry(def)
-                        .or_default()
-                        .insert("wait".into(), wait);
+                    for name in crate::agents::OWN_METHODS {
+                        (self.methods.entry(def).or_default()).insert(name.into(), own.clone());
+                    }
                     for member in &a.members {
                         if let AgentMember::On(f) = member {
                             let mut sig = self.sig_of(f, None);

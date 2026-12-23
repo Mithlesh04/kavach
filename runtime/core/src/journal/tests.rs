@@ -7,6 +7,7 @@
 
 use super::*;
 
+mod controls;
 mod sends;
 mod stops;
 

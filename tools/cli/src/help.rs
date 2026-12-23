@@ -62,6 +62,10 @@ usage:
   kavach approvals                          the requests the project's agents wait on (spec 8.3)
   kavach approve <id> --as <name>           approve one
   kavach deny <id> --as <name> [--reason <text>]   refuse one
+  kavach agents list                        the project's agents and their events (spec 8.11)
+  kavach agents pause|resume <Agent> --as <name>   pause or resume one
+  kavach agents cancel <id> --as <name> [--reason <text>]   end an event for good
+  kavach agents retry|drop <id> --as <name>        retry or delete an event set aside
   kavach proto file.kav                     print the .proto file for the program's types (spec 14.14)
   kavach svd chip.svd                       print typed register blocks for the chip it describes (spec 6.5)
   kavach check --format json <file.kav>   one compact JSON line per message
@@ -86,7 +90,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 ";
 
 /// The commands `kavach` takes, as `main.rs` matches them.
-const COMMANDS: &str = "new add update audit approvals approve deny proto svd fmt \
+const COMMANDS: &str = "new add update audit approvals approve deny agents proto svd fmt \
     run eval build test check outline context query fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {

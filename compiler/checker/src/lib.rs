@@ -104,6 +104,7 @@ mod joined_chains;
 mod json;
 mod json_texts;
 mod lambdas;
+mod lifecycle;
 mod list_edits;
 mod list_items;
 mod list_keys;

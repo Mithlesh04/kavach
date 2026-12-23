@@ -114,6 +114,7 @@ impl RtOp {
                 | RtOp::ClipReadFiles
                 | RtOp::SerialOpen
                 | RtOp::AgentAnswer
+                | RtOp::AgentControl
                 | RtOp::SerialRead
                 | RtOp::SerialWrite
                 | RtOp::FsWriteText

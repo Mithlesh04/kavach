@@ -4,6 +4,7 @@
 
 //! The `kavach` command (spec 10.5, 10.9).
 
+mod agents;
 mod approvals;
 mod arguments;
 mod audit;
@@ -141,6 +142,7 @@ fn cli() -> ExitCode {
         ["audit", "verify", rest @ ..] => audit_verify::verify(rest),
         ["audit", rest @ ..] => audit::audit(rest),
         ["approvals"] => approvals::list(),
+        ["agents", rest @ ..] => agents::agents(rest),
         ["approve", id, rest @ ..] => approvals::answer(true, id, rest),
         ["deny", id, rest @ ..] => approvals::answer(false, id, rest),
         ["proto", path] => proto::proto(path),

@@ -17,7 +17,7 @@ pub struct CapabilitiesConfig {
 }
 
 /// The capabilities that are always written by name, never defaults.
-const NEVER: [&str; 3] = ["System.critical", "Approvals", "Foreign"];
+const NEVER: [&str; 4] = ["System.critical", "Approvals", "Agents", "Foreign"];
 
 /// What is wrong with `list` as default capabilities, if anything.
 pub(crate) fn wrong(list: &[String]) -> Option<String> {
