@@ -5,7 +5,8 @@
 //! Who asked for a dependency, and from where (spec 10.12): a package
 //! that several others name is used once, the project's entry first.
 
-use std::path::PathBuf;
+use crate::deps::Package;
+use std::path::{Component, Path, PathBuf};
 
 /// Where a dependency comes from.
 #[derive(Clone, Debug, PartialEq)]
@@ -84,4 +85,49 @@ fn version(want: &Option<(String, String)>) -> String {
         Some((kind, name)) => format!("{kind} `{name}`"),
         None => "its default branch".to_string(),
     }
+}
+
+/// `path`, written in the package fetched to `from` (one of `found`), as
+/// the package of the same repository it names: `git` and `dir` at the
+/// commit `from` was fetched at (spec 10.12). A folder outside the
+/// repository is refused, as no fetched package reads this computer's.
+pub(crate) fn in_repository(
+    home: &Path,
+    found: &[Package],
+    from: &Path,
+    path: &Path,
+    name: &str,
+) -> Result<From, String> {
+    let outside = || {
+        format!(
+            "dependency `{name}` of {} is a folder outside its repository ({}): a fetched package can't name one (spec 10.12)",
+            from.display(),
+            path.display()
+        )
+    };
+    let Some((owner, git)) = (found.iter())
+        .find(|p| p.root == from)
+        .and_then(|p| Some((p, p.git.as_ref()?)))
+    else {
+        return Err(outside());
+    };
+    let repository = home.join("kavach_modules").join(&owner.name);
+    // `../core` is read as written: the folder may not be there.
+    let mut at = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::ParentDir => {
+                at.pop();
+            }
+            Component::CurDir => {}
+            part => at.push(part),
+        }
+    }
+    let inside = at.strip_prefix(&repository).map_err(|_| outside())?;
+    let parts: Vec<String> = (inside.components())
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    let dir = (!parts.is_empty()).then(|| parts.join("/"));
+    let commit = Some(("rev".to_string(), git.commit.clone()));
+    Ok(From::Git(git.url.clone(), commit, dir))
 }
