@@ -9,6 +9,7 @@
 //! prints its outcome last: `{"ok": value}` or `{"error": …}`, an error
 //! by its type's definition or its text. `cancel()` ends the child.
 
+use crate::error_values::Wrapped;
 use crate::interp::Interp;
 use crate::json::json_encode;
 use crate::tasks::Work;
@@ -170,7 +171,7 @@ impl<'a> Interp<'a> {
             _ => Vec::new(),
         };
         let wrapped = context.iter().rev().fold(error, |e, text| match text {
-            Tree::Text(t) => Value::Context(t.as_str().into(), Box::new(e)),
+            Tree::Text(t) => Value::Context(t.as_str().into(), Wrapped::new(e)),
             _ => e,
         });
         Err(Flow::Fail(wrapped))

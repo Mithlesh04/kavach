@@ -81,7 +81,8 @@ pub(crate) fn drop_flat(value: Value<'_>) {
                     waiting.extend(c.self_value.take());
                 }
             }
-            Value::Context(_, x) | Value::Ok(x) | Value::Err(x) => waiting.push(*x),
+            Value::Ok(x) | Value::Err(x) => waiting.push(*x),
+            Value::Context(_, mut x) => waiting.push(std::mem::replace(&mut *x, Value::Unit)),
             // Nothing in these holds a value of any depth but through one
             // of the above.
             _ => {}

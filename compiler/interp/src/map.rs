@@ -152,7 +152,8 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
             fields.iter().for_each(|f| hash_into(&f.value, h));
         }
         // A `context` error equals the error it wraps.
-        Value::Context(_, inner) | Value::Ok(inner) | Value::Err(inner) => hash_into(inner, h),
+        Value::Context(_, inner) => hash_into(inner, h),
+        Value::Ok(inner) | Value::Err(inner) => hash_into(inner, h),
         Value::Range(a, b, _) => (a, b).hash(h),
         Value::Regex(r) => r.source().hash(h),
         Value::Ticker(ms) => ms.hash(h),
