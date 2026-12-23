@@ -205,6 +205,7 @@ impl Checker<'_> {
                     self.check_duration(d);
                 }
                 self.note_loud();
+                self.debug_change(|| "starts a task".into());
                 self.copies.push((x.span.start, "task"));
                 self.own_thread.push(*kind == kavach_ast::SpawnKind::Thread);
                 let outer_loops = std::mem::take(&mut self.loops);

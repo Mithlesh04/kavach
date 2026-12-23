@@ -12,3 +12,10 @@ print("loading", end: "")          // loading, and the next print goes on this l
 ```
 
 - `debug(…)` takes values, `sep:` and `end:` as `print` does. It prints them to standard error, after their file and line: the file's path from the folder you are in, as a panic shows it, a colon, the line, a colon and a space, then the values, so `debug(total)` prints `shop.kav:12: 42`, and `src/shop.kav:12: 42` in a project. It works anywhere, needs no capability, and is **removed from release builds**: `kavach run` prints it, native code (`kavach build`, `kavach run --native`) leaves it out, argument and all. So `debug(reveal(secret))` shows a secret while you develop and never in production.
+- Since native code leaves the argument out, an argument that changes things changes them only under `kavach run`. So a `debug` whose argument uses a capability (itself or through a function it calls), gives a variable to an `inout` parameter or changes one in place (`queue.pop()`), uses a channel, or starts a task gets a warning that says to call it before `debug` and pass the result (a maintainer, 2026-12-23). An argument that only computes, such as `debug(total(cart))`, gets none.
+
+```kavach
+debug(save_order(order))   // warning: it would save only under `kavach run`
+const saved = save_order(order)
+debug(saved, total(cart))  // no warning
+```

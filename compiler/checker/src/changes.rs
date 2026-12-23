@@ -13,6 +13,10 @@ use kavach_resolver::DefKind;
 impl Checker<'_> {
     /// `items.push(x)` changes `items`, so it must be a `const` (spec 2.2).
     pub(crate) fn require_var(&mut self, base: &Expr, method: &str) {
+        self.debug_change(|| {
+            let what = crate::frozen::who(&crate::frozen::shown(base));
+            format!("changes {what} with `{method}`")
+        });
         self.check_round_change(base, method);
         self.check_invariant_in_loop(base);
         self.check_read_only_target(base, &format!("changed with `{method}`"));

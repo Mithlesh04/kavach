@@ -1,0 +1,35 @@
+// Rule: An argument of `debug` that uses a capability, gives a variable to an `inout` parameter, changes one in place, uses a channel or starts a task gets a warning, as native code leaves it out; one that only computes gets none.
+// Spec: 1.10
+// expect warning
+// expect output: done
+
+use std.random
+
+fn roll() -> Int {
+    random.int(1, 6)
+}
+
+fn next(inout n: Int) -> Int {
+    n += 1
+    n
+}
+
+fn total(items: [Int]) -> Int {
+    items.sum(i => i)
+}
+
+fn main() {
+    let n = 0
+    let queue = [1, 2]
+    const (to, from) = Channel<Int>(capacity: 4)
+    debug(roll())                         // warning: uses Random
+    debug(next(n))                        // warning: gives `n` to an `inout` parameter
+    debug(queue.pop())                    // warning: changes `queue`
+    to.put(1)
+    debug(from.take())                    // warning: uses a channel
+    debug(spawn total([3]))               // warning: starts a task
+    debug([1, 2].map(x => roll() + x))    // warning: through a lambda
+    debug(total(queue), n + 1, sep: ", ") // only computes
+    to.close()
+    print("done")
+}
