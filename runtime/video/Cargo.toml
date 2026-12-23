@@ -21,5 +21,11 @@ windows = { version = "0.62", features = [
     "Win32_System_Variant",
 ] }
 
+# VA-API on Linux, opened the first time an encoder or decoder is made,
+# so nothing links it (decision 0331); the calls into it are `unsafe`.
+# No new crate: `runtime/audio` loads ALSA through it already.
+[target.'cfg(target_os = "linux")'.dependencies]
+libloading = "0.8"
+
 [lints]
 workspace = true

@@ -1,6 +1,6 @@
 # 14.38 std.video
 
-*Built: encoding and decoding on Windows (`encoder`, `aac_encoder` and `decoder`). Not built yet: other systems.*
+*Built: encoding and decoding on Windows (`encoder`, `aac_encoder` and `decoder`); H.264 encoding and decoding on Linux. Not built yet: AV1 and AAC on Linux, other systems.*
 
 Video through the system's own media framework ([decision 0214](../../decisions/0214-video-through-the-systems-frameworks.md)). An **encoder** takes pictures drawn into a canvas (14.24.1) and gives compressed **packets**; a **decoder** takes packets and gives each picture as a texture to draw (14.24). The system's encoders and decoders use the GPU's video hardware where it has some, so Kavach ships no codec of its own.
 
@@ -44,7 +44,7 @@ fn record_clip() -> [Packet] ! Error uses Window {
 - A **packet** is `Packet(data: Bytes, at: Int, key: Bool)`: the compressed bytes of one picture, the number of that picture from 0 (so it is shown at `at / fps` seconds), and whether it is a **key** packet, one a decoder can start from with nothing before it.
 - The packets come in the order the pictures went in: no picture is held back to be sent after a later one (H.264 without B-frames). So a file's decoding order and showing order are the same. (for a maintainer's review)
 - An H.264 packet holds the picture's units in the Annex B form, each after a start code (`00 00 00 01`), and a key packet starts with the stream's parameter sets (SPS and PPS). An MP4 package turns them into the lengths and the `avcC` box MP4 keeps. An AV1 packet is one temporal unit of OBUs, as MP4 and WebM keep them, and a key packet starts with the sequence header. (for a maintainer's review)
-- An H.264 stream is of the High profile, which phones and video sites play. (for a maintainer's review)
+- An H.264 stream is of the High profile, which phones and video sites play. A Linux driver without a High profile encoder gives Main, which they play too. (for a maintainer's review)
 - A key packet comes every 2 seconds of pictures, and the first packet is one, so a player can start or seek every 2 seconds. (for a maintainer's review)
 - The bit rate is chosen from the size: `width * height * fps / 8` bits a second, about 7.8 Mb/s for 1080 × 1920 at 30 a second. It can't be set yet. (for a maintainer's review)
 - `width` and `height` are even numbers from 64 to 4,096, and `fps` 1 to 240; another number breaks `encoder`'s `require` (chapter 7), so it panics. The system's encoder may refuse a size inside those, as a large one on an older GPU: that is `Unavailable`. A canvas of another size than the encoder's breaks `encode`'s `require`.
@@ -118,7 +118,25 @@ fn play(screen: Screen, flat: Pipeline<Corner, NoInput, NoInput, Texture>, quad:
 ## Where it works
 
 - **Windows:** Media Foundation, which uses NVIDIA's, AMD's or Intel's video hardware when the GPU has it and Microsoft's own software H.264 and AAC encoders and decoders when not. Decoding runs in Microsoft's decoders on the CPU for now: handed the GPU, its H.264 decoder used the video hardware but was slower, as each picture came back from the GPU to be copied into its texture; the GPU's decoders come with drawing the decoder's own memory. (for a maintainer's review) An AV1 decoder comes with Microsoft's AV1 Video Extension, from the Microsoft Store, which many Windows 11 machines have already; without it `decoder(VideoCodec.AV1)` is `Unavailable`. Windows editions without Windows Media Player (N and KN) have none of them until the system's Media Feature Pack is added: every call there is `Unavailable`.
-- **Linux, macOS, phones:** later (VA-API or Vulkan Video on Linux, VideoToolbox on macOS and iOS, MediaCodec on Android). Until then every `encoder`, `aac_encoder` and `decoder` is `Unavailable`.
+- **Linux:** VA-API, the GPU makers' video drivers (Intel's, and Mesa's for AMD and others), through `libva`, which Kavach opens the first time a program makes an encoder or decoder, so `kavach` and native programs start without it ([decision 0331](../../decisions/0331-video-through-va-api-on-linux.md)). Kavach asks the driver which H.264 encoders and decoders it has, and uses them. The call is `Unavailable` where `libva` isn't installed, the machine has no GPU Kavach can open (no `/dev/dri/renderD*`), no driver is found for it, or the driver has no H.264 encoder or decoder: some distributions build Mesa's drivers without H.264 (decision 0214). AV1, and AAC encoding, which VA-API doesn't do, are `Unavailable` on Linux for now. (for a maintainer's review) An interlaced H.264 stream, one whose pictures are pairs of fields, is `BadVideo` on Linux, as is one with slice groups, which only the Baseline profile allows.
+
+```kavach
+use std.video
+
+// On a Linux machine without libva or a GPU, this prints the reason.
+fn main() uses Console {
+    const enc = video.encoder(640, 360, 30) catch e => {
+        print(match e {
+            VideoError.Unavailable(why) => `no encoder: {why}`,
+            VideoError.BadVideo(why) => why,
+        })
+        return
+    }
+    print(`encoding {enc.width} x {enc.height}`)
+}
+```
+
+- **macOS, phones:** later (VideoToolbox on macOS and iOS, MediaCodec on Android). Until then every `encoder`, `aac_encoder` and `decoder` is `Unavailable`.
 - `VideoError` is `Unavailable(reason: String)`, when the system has no encoder or decoder for what was asked, or it stopped working (the GPU was lost); or `BadVideo(reason: String)`, when a packet can't be decoded.
 - Encoders and decoders need no capability: they turn data into data, as `audio.opus_encoder` does. Reading a canvas and making a texture need `Window`, as all drawing does (14.24).
 - An encoder or decoder ends when the program lets it go; packets and pictures made stay.
@@ -130,3 +148,5 @@ fn play(screen: Screen, flat: Pipeline<Corner, NoInput, NoInput, Texture>, quad:
 - Reading the screen's picture back for a clip of live play and for screenshots, with no copy where the system allows (Phase 1 encodes a replay drawn into a canvas).
 - Camera pictures drawn with no copy, given as `VideoPicture`s on the same path (UI framework ask 41; `std.camera` is planned in the devices item).
 - HEVC and VP9, which the system's frameworks also have: not asked for.
+- AV1 on Linux through VA-API: Kavach would read AV1's sequence and frame headers to decode, and write them to encode, as it does H.264's.
+- AAC encoding on Linux, where the system has no media framework that every machine carries.

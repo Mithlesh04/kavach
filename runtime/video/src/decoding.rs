@@ -5,7 +5,8 @@
 //! Decoders for `std.video` (spec 14.38, decision 0214), kept by number
 //! as encoders are: H.264 or AV1 packets into pictures, through the
 //! system's own decoders. Windows has them through Media Foundation
-//! (`mf_decoder.rs`); other systems have none yet. Each picture waits in
+//! (`mf_decoder.rs`), Linux through VA-API (`va_decoder.rs`); other
+//! systems have none yet. Each picture waits in
 //! its decoder as sRGB pixels until it is taken to make a texture.
 
 use super::{Codec, convert, packets};
@@ -14,6 +15,8 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 #[cfg(windows)]
 use super::mf_decoder as system;
+#[cfg(target_os = "linux")]
+use super::va_decoder as system;
 
 /// Why decoding failed: spec 14.38's `VideoError` variants.
 #[derive(Debug, PartialEq, Eq)]
@@ -44,7 +47,7 @@ pub(crate) struct Picture {
 }
 
 /// Where no system decoder is built yet: every decoder is refused.
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 mod system {
     use super::{Codec, Fault, Picture};
 

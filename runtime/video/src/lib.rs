@@ -7,15 +7,24 @@
 //! pictures (`decoding.rs`), through the system's own encoders and
 //! decoders, which use the GPU's video hardware where it has some.
 //! Windows has them through Media Foundation (`media_foundation.rs`,
-//! `mf_decoder.rs`); other systems have none yet, so every encoder and
-//! decoder there is refused. Encoders are kept by number, as the
+//! `mf_decoder.rs`), Linux H.264 through VA-API (`va_encoder.rs`,
+//! `va_decoder.rs`, decision 0331); other systems have none yet, so
+//! every encoder and decoder there is refused. Encoders are kept by number, as the
 //! interpreter and native code hold them; the packets an encoder made
 //! wait in it until they are taken.
 
+#[cfg(any(target_os = "linux", test))]
+mod bits;
 mod convert;
 mod decoding;
 #[cfg(windows)]
 mod formats;
+#[cfg(any(target_os = "linux", test))]
+mod h264_refs;
+#[cfg(any(target_os = "linux", test))]
+mod h264_sets;
+#[cfg(any(target_os = "linux", test))]
+mod h264_slice;
 #[cfg(windows)]
 mod media_foundation;
 #[cfg(windows)]
@@ -23,12 +32,24 @@ mod mf_decoder;
 mod packets;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_h264;
+#[cfg(target_os = "linux")]
+mod va;
+#[cfg(target_os = "linux")]
+mod va_decoder;
+#[cfg(target_os = "linux")]
+mod va_encoder;
+#[cfg(target_os = "linux")]
+mod va_types;
 
 pub use decoding::{Fault, decode, decoder, drop_decoder, finish_decoding, picture};
 #[cfg(windows)]
 use media_foundation as system;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
+#[cfg(target_os = "linux")]
+use va_encoder as system;
 
 /// What an encoder makes: spec 14.38's `VideoCodec`, and AAC.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -39,7 +60,7 @@ pub enum Codec {
 }
 
 /// Where no system encoder is built yet: every encoder is refused.
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 mod system {
     use super::Codec;
 

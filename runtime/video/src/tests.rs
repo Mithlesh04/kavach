@@ -3,15 +3,16 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Encoders and decoders kept by number: what each refuses everywhere,
-//! and on Windows real pictures and sound through the system's encoders,
-//! and pictures encoded and decoded again. A Windows machine without
-//! them (an N edition without the Media Feature Pack) says so, and the
-//! test is skipped.
+//! and on Windows, and Linux for H.264, real pictures and sound through
+//! the system's encoders, and pictures encoded and decoded again. A
+//! machine without them (a Windows N edition without the Media Feature
+//! Pack, a Linux one without VA-API or a GPU) says so, and the test is
+//! skipped.
 
 use super::*;
 
 /// The packets `info` names, taken from encoder `n`: bytes, `at`, key.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn taken(n: i64, info: &[i64]) -> Vec<(Vec<u8>, i64, bool)> {
     (info.chunks(2))
         .map(|p| (take(n), p[0], p[1] == 1))
@@ -33,7 +34,7 @@ fn sizes_rates_and_codecs_outside_the_rules_are_refused() {
     assert!(picture(12_345).is_none());
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 #[test]
 fn other_systems_have_no_encoder_yet() {
     assert!(
@@ -45,8 +46,31 @@ fn other_systems_have_no_encoder_yet() {
     assert!(matches!(decoder(Codec::H264), Err(Fault::Unavailable(_))));
 }
 
+/// On Linux, each encoder and decoder works where the machine has
+/// VA-API with a driver, and else is refused with a reason: no crash
+/// where `libva`, a GPU or a driver is missing. AV1 and AAC are refused.
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_refuses_cleanly_without_a_driver() {
+    match encoder(Codec::H264, 64, 64, 30) {
+        Ok(n) => drop_encoder(n),
+        Err(why) => assert!(!why.is_empty()),
+    }
+    match decoder(Codec::H264) {
+        Ok(n) => drop_decoder(n),
+        Err(fault) => assert!(matches!(fault, Fault::Unavailable(_)), "{fault:?}"),
+    }
+    assert!(
+        encoder(Codec::Av1, 64, 64, 30)
+            .unwrap_err()
+            .contains("Linux")
+    );
+    assert!(aac_encoder(48_000, 2).unwrap_err().contains("Linux"));
+    assert!(matches!(decoder(Codec::Av1), Err(Fault::Unavailable(_))));
+}
+
 /// Picture `i` of a moving test card, `width` × `height`.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn card(i: usize, width: usize, height: usize) -> Vec<u8> {
     let mut px = Vec::with_capacity(width * height * 4);
     for y in 0..height {
@@ -67,7 +91,7 @@ fn card(i: usize, width: usize, height: usize) -> Vec<u8> {
 }
 
 /// The H.264 units' types in a packet, read from its start codes.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn unit_types(data: &[u8]) -> Vec<u8> {
     (data.windows(5))
         .filter(|w| w[..4] == [0, 0, 0, 1])
@@ -79,7 +103,7 @@ fn unit_types(data: &[u8]) -> Vec<u8> {
 /// 300 packets in order, each in Annex B, the first and one every 2
 /// seconds key and starting with the parameter sets. The stream is
 /// written to the temporary folder for a second player to check by hand.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[test]
 fn three_hundred_pictures_become_h264_packets() {
     let (w, h) = (1080, 1920);
@@ -168,7 +192,7 @@ fn a_second_of_sound_becomes_aac_packets() {
 
 /// 90 pictures of the card, `width` × `height`, as `codec`'s packets;
 /// none when the system has no encoder for it.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn card_packets(codec: Codec, width: usize, height: usize) -> Option<Vec<(Vec<u8>, i64, bool)>> {
     let n = match encoder(codec, width as u32, height as u32, 30) {
         Ok(n) => n,
@@ -192,7 +216,7 @@ fn card_packets(codec: Codec, width: usize, height: usize) -> Option<Vec<(Vec<u8
 /// and close to the card's colours. A packet before any key packet gives
 /// nothing, and bytes that aren't a packet are `BadVideo`. 1,080 isn't a
 /// whole number of the codec's blocks, so the decoder's padding is cut.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn round_trip(codec: Codec) {
     let (w, h) = (1080, 1920);
     let Some(packets) = card_packets(codec, w, h) else {
@@ -241,7 +265,7 @@ fn round_trip(codec: Codec) {
     eprintln!("{codec:?}: 90 pictures back, at most {worst:.2} off on average");
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 #[test]
 fn h264_packets_decode_back_to_the_pictures() {
     round_trip(Codec::H264);
