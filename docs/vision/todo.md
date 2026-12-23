@@ -48,7 +48,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
 - HTML-shaped tags, experimental at first. First a decision record and the spec.
-- A value that owns tasks, so that a package's `open()` can keep work running past its own return (9.2). Its form is a maintainer's choice.
+- A value that owns tasks, so that a package's `open()` can keep work running past its own return (9.2). Form chosen by a maintainer (2026-12-23): a std type `Tasks`; a value keeps one, `tasks.spawn(...)` starts a task into it, and when the value drops its tasks are cancelled, then waited for. A task still never outlives what owns it. Needs a decision record and spec 9.2 first.
 - What 14.22.3 says about moves outside the window while a button is held, and keys while an input method composes.
 - Pictures and media: a picture's size from its header, single AAC packets, `std.video` on Linux, a font's outlines, a hidden window on Wayland, `present` on X11 without a GPU.
 - A wrong name that differs only in capitals or `_` offers the right one: `onClick` gives `on_click`.
