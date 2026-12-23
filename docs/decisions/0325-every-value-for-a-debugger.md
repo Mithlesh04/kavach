@@ -15,6 +15,8 @@ A build for a debugger (`kavach build --debug`, decision 0322) showed numbers, `
 - The runtime keeps each text by the slot's address, per thread. A slot's next text frees its last one. A frame that returned leaves its texts until a later frame uses the same places on the stack, so the memory taken is bounded by the stack's size, not by the number of calls.
 - A value moved out of a variable at its last use leaves the variable showing its last value.
 
+- 2026-12-24: built: a variable or parameter that holds a secret (spec 8.7), a number too, and a list `map` makes from secrets, shows as `<secret>`; no text is made from its value, and an optimized build doesn't describe it (`variables.rs`, `MadeFacts::secret_vars`, test `a_build_for_a_debugger_shows_no_secret`).
+
 ## Consequences
 
 - In VS Code, in gdb, LLDB and Visual Studio's debugger, every variable of a `--debug` build shows its value on one line.

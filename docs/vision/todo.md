@@ -17,7 +17,6 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - **Roop's faults (first, a maintainer, 2026-12-23):**
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (cheap copies, `Value` 80 → 48 bytes, about 10–20% on record-heavy code); then function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
-- **A `--debug` build shows a `secret` local variable's value** (2026-12-24): decision 0325 hides only `secret` fields; a secret local, parameter or a list from `map` that gives secrets must show `<secret>` too.
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
