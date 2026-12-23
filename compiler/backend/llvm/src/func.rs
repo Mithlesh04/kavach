@@ -76,6 +76,13 @@ pub(crate) struct FnEmit<'a> {
     /// Retains not written yet (`heap.rs`): a release of the same value
     /// before anything that could see or change a count cancels both.
     pub(crate) retains: Vec<String>,
+    /// Releases written at returns so far, and the return value's and the
+    /// error's slots of the one exit block later returns jump to
+    /// (`leave.rs`).
+    pub(crate) released: usize,
+    pub(crate) exit: Option<(String, String)>,
+    /// Which locals borrow from the start (a closure's captures).
+    pub(crate) borrowed_from_start: Vec<bool>,
     /// The program line the instructions written now come from, for the
     /// line tables (`debug.rs`).
     pub(crate) line: u32,
@@ -125,6 +132,9 @@ impl<'a> FnEmit<'a> {
             never_panics: false,
             in_memory,
             retains: Vec::new(),
+            released: 0,
+            exit: None,
+            borrowed_from_start: Vec::new(),
             line: f.line,
         }
     }
@@ -143,6 +153,7 @@ impl<'a> FnEmit<'a> {
     /// The whole function, `define … { … }`, named `name`.
     pub(crate) fn emit(mut self, name: &str) -> String {
         let f = self.f;
+        self.borrowed_from_start = self.borrowed.clone();
         let mut params = Vec::new();
         for p in &f.params {
             let t = f.locals[*p as usize];
@@ -156,6 +167,7 @@ impl<'a> FnEmit<'a> {
         if self.open {
             self.ins("unreachable".into());
         }
+        self.finish_exit();
         // After the body, which says which locals borrow.
         let (mut slots, mut n) = (String::new(), 0);
         for (l, t) in f.locals.iter().enumerate() {

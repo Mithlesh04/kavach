@@ -240,3 +240,69 @@ fn main() {{
     assert_eq!(said(&llvm), said(&cranelift));
     assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
 }
+
+/// A function of many returns and heap locals, not so many that they are
+/// kept in memory: past the first returns, each jumps to one exit block
+/// (`backend/llvm/src/leave.rs`), also from inside `for` loops, whose
+/// variable borrows its item or owns it, and so does `main`. Each local is
+/// still freed once, and dropped the last made first.
+#[test]
+fn many_returns_through_one_exit_free_each_once() {
+    let mut steps = String::new();
+    let mut mains = String::new();
+    for i in 0..12 {
+        steps += &format!(
+            "    let xs{i} = [n, {i}]
+    if n == {i} {{ return `{{xs{i}.len() + {i}}}` }}
+    const g{i} = Guard(n: {i})
+    if n == 100 + {i} {{ return `g{{g{i}.n}}` }}
+"
+        );
+        mains += &format!("    let m{i} = [{i}]\n    if words.len() == 50 + {i} {{ return }}\n");
+    }
+    let src = format!(
+        "type Guard: Drop {{
+    n: Int
+
+    fn drop(self) uses Console {{
+        if self.n % 5 == 0 {{ print(`freed {{self.n}}`) }}
+    }}
+}}
+
+fn some(n: Int, words: [String]) -> String uses Console {{
+{steps}    for w in words {{
+        if w.len() == n - 20 {{ return \"found\" }}
+    }}
+    for w in words {{
+        if w.len() == n - 10 {{ return w }}
+    }}
+    \"none\"
+}}
+
+fn main() {{
+    const words = [\"Anna\", \"muffin\", \"soda\", \"日本語\"]
+    for n in [0, 11, 104, 4, 6, 24, 14, 16, 50] {{
+        print(some(n, words))
+    }}
+{mains}    print(m0.len() + m11.len())
+}}
+"
+    );
+    let dir = scratch().join(format!("kavach-one-exit-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("exits.kav");
+    fs::write(&path, src).unwrap();
+    let exe = |how: &str| dir.join(format!("{how}{}", std::env::consts::EXE_SUFFIX));
+    let llvm = build_and_run(&path, false, &exe("llvm"), &[]).unwrap();
+    let cranelift = build_and_run(&path, true, &exe("cranelift"), &[]).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    let out = String::from_utf8_lossy(&llvm.stdout);
+    let all = "freed 10\nfreed 5\nfreed 0\n";
+    let expected = format!(
+        "2\n{all}13\nfreed 0\ng4\nfreed 0\n6\nfreed 5\nfreed 0\n8\n{all}found\n{all}Anna\n{all}muffin\n{all}none\n2\n"
+    );
+    assert_eq!(out, expected);
+    assert_eq!(out, String::from_utf8_lossy(&cranelift.stdout));
+    assert_eq!(said(&llvm), said(&cranelift));
+    assert_eq!(llvm.status.code(), Some(0), "{:?}", said(&llvm));
+}
