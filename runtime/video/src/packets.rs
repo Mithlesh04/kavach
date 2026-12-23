@@ -9,7 +9,7 @@
 
 /// The units of H.264 bytes in Annex B form, each without its start
 /// code; none when there is no start code.
-fn units(data: &[u8]) -> Vec<&[u8]> {
+pub(crate) fn units(data: &[u8]) -> Vec<&[u8]> {
     let mut codes = Vec::new();
     let mut i = 0;
     while i + 3 <= data.len() {
