@@ -171,7 +171,8 @@ fn compile(
     clock: &mut kavach_times::Clock,
 ) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let parts = parts::split(ir);
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let parts = parts::split(ir, workers);
     let objects: Vec<PathBuf> = (0..parts.len())
         .map(|k| {
             dir.join(format!(
@@ -181,7 +182,6 @@ fn compile(
         })
         .collect();
     let next = std::sync::atomic::AtomicUsize::new(0);
-    let workers = std::thread::available_parallelism().map_or(1, |n| n.get());
     let failed = std::thread::scope(|s| {
         let work = || {
             let mut failed = Ok(());

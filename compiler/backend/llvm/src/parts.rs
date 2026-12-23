@@ -7,6 +7,8 @@
 //! of about the same size, and LLVM optimizes and compiles every part at
 //! the same time (`lib.rs`). A program using Roop, 1.2 million lines, took
 //! LLVM 40 s as one part and 4 s as 16 (2026-12-23).
+//! There are no more parts than the machine runs processes at once, and
+//! at most 16 ([decision 0319](../../../../docs/decisions/0319-a-large-program-built-in-parts.md)).
 //!
 //! Each part defines its own share of the functions, and declares the
 //! others. A small function is also copied into every other part as
@@ -39,10 +41,12 @@ enum Item<'a> {
     Function(&'a [&'a str]),
 }
 
-/// The program's IR `ir` as parts, each a whole module.
-pub(crate) fn split(ir: &str) -> Vec<String> {
+/// The program's IR `ir` as parts, each a whole module: no more than
+/// `cores`, the processes the machine runs at once, so a laptop of four
+/// runs four `opt`s, not sixteen.
+pub(crate) fn split(ir: &str, cores: usize) -> Vec<String> {
     let lines: Vec<&str> = ir.lines().collect();
-    let n = (lines.len() / LINES_PER_PART).clamp(1, MOST_PARTS);
+    let n = (lines.len() / LINES_PER_PART).clamp(1, cores.clamp(1, MOST_PARTS));
     if n == 1 {
         return vec![ir.to_string()];
     }
@@ -243,7 +247,7 @@ define internal i64 @kv_helper(i64 %a) {
     #[test]
     fn a_small_program_is_one_part() {
         let ir = program(&[100; 10]);
-        assert_eq!(split(&ir), vec![ir]);
+        assert_eq!(split(&ir, 16), vec![ir]);
     }
 
     /// Every function is defined in one part, of about the same size, and
@@ -253,7 +257,7 @@ define internal i64 @kv_helper(i64 %a) {
     fn a_large_program_is_split_evenly() {
         let mut sizes = vec![5_000; 40];
         sizes.push(10);
-        let parts = split(&program(&sizes));
+        let parts = split(&program(&sizes), 16);
         assert_eq!(parts.len(), 4);
         for (k, part) in parts.iter().enumerate() {
             let small = part.contains("define hidden i64 @\"kv.f.40\"(");
@@ -278,5 +282,13 @@ define internal i64 @kv_helper(i64 %a) {
         }
         let declared = "declare hidden i64 @\"kv.f.0\"(i64 %p0, double %p1)\n";
         assert_eq!(parts.iter().filter(|p| p.contains(declared)).count(), 3);
+    }
+
+    /// No more parts than the machine has cores, and at least one.
+    #[test]
+    fn parts_are_no_more_than_the_cores() {
+        let ir = program(&[5_000; 40]);
+        assert_eq!(split(&ir, 2).len(), 2);
+        assert_eq!(split(&ir, 0), vec![ir]);
     }
 }
