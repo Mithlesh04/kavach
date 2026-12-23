@@ -23,7 +23,7 @@ stage="$root/.kavach/vscode-package"
 rm -rf "$stage" "$out"
 mkdir -p "$stage/extension/client"
 # The extension's files: what VS Code needs, not its tests.
-cp "$ext/package.json" "$ext/extension.js" "$ext/language-configuration.json" \
+cp "$ext/package.json" "$ext/extension.js" "$ext/debug.js" "$ext/language-configuration.json" \
     "$ext/README.md" "$ext/CHANGELOG.md" "$ext/LICENSE" "$stage/extension/"
 cp "$ext/client/rpc.js" "$ext/client/protocol.js" "$stage/extension/client/"
 cp -r "$ext/syntaxes" "$ext/icons" "$stage/extension/"
