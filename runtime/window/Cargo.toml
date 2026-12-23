@@ -22,8 +22,10 @@ accesskit = { version = "0.25", default-features = false }
 
 # Where a file dragged in is on X11 (spec 14.22.3, decision 0315): one
 # `QueryPointer`, in safe Rust. In the build already, through `winit`.
+# Its `image` feature sends a window's own pixels on X11 with `PutImage`
+# (spec 14.22.5, decision 0324).
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-x11rb = "0.13"
+x11rb = { version = "0.13", features = ["image"] }
 
 # Dragging files and text out of a window on Windows (spec 14.22.7,
 # decision 0203): OLE's `DoDragDrop`, called by hand. No new crate:
