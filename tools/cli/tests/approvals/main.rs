@@ -52,6 +52,11 @@ fn approve_and_deny(way: Way) {
         !said.contains("[pay]"),
         "{way:?}: paid without approval: {said}"
     );
+    // One number for the request a person answers and its audit entry,
+    // which the second run goes on counting (spec 8.6).
+    assert!(id.starts_with("Bot-2-"), "{id}");
+    let audit = std::fs::read_to_string(dir.join("agents/Bot/audit.log")).unwrap();
+    assert!(audit.contains("Bot request#2 "), "{way:?}: {audit}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
