@@ -24,7 +24,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
   - stop and cancel: `bot.stop()` cancels running events, which go on at the next start; `kavach agents cancel RefundBot-17` ends one event for good;
   - list: `kavach agents list` and `agents.status()`: running or paused, unfinished events, approvals waiting, events set aside;
   - retry or drop an event that was set aside: `kavach agents retry|drop RefundBot-17`;
-  - all of these in code too, also BEFORE the agent starts and reruns its unfinished events (a maintainer, 2026-12-23): for example `agents.unfinished("RefundBot")` lists them, then `agents.cancel(id, by:, reason:)`, `agents.drop(id)` or `agents.retry(id)` decide each one, so `RefundBot.start()` reruns only what is left;
+  - all of these in code too, also BEFORE the agent starts and reruns its unfinished events (a maintainer, 2026-12-23): through the agent's own type, not its name in a string (a maintainer, 2026-12-23): `RefundBot.unfinished()` lists them, then `RefundBot.cancel(e.id, by:, reason:)`, `RefundBot.drop(e.id)` or `RefundBot.retry(e.id)` decide each one; `RefundBot.status()` likewise, so `RefundBot.start()` reruns only what is left;
   - hooks: a handler the agent runs when it resumes its work after a crash or restart, and when it is paused, resumed, stopped, or sets an event aside (the form is a maintainer's choice, in the record).
 - The warning about a rate that becomes 0 misses `let rate = vat / 100`, `.div(100)` and rates from fields.
 - `kavach test`: an agent's scenarios find no `Decimal` for `approve ... when amount > 50`, and an `ask` that gives a record with a `Decimal` field gets `()`.
