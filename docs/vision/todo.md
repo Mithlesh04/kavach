@@ -17,6 +17,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - **Roop's faults (first, a maintainer, 2026-12-23):**
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (cheap copies, `Value` 80 → 48 bytes, about 10–20% on record-heavy code); then function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
+- **A `spawn cores` task's panic trace loses its spawn line with the passes off** (2026-12-24): in `06-memory/a-task-whose-update-panics-lets-go-of-its-shared.kav`, `KAVACH_PASSES=none` drops the last `  at …:17` of the second task's trace, every run, so `passes_off` fails. It began with the X11 `present` commit (cfa5b17c73), which only moves code, so the stack walk (`runtime/native/src/call_places.rs`, `crash_stack.rs`) likely depends on layout.
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error.
 - The test kit for Windows: `audit`, `boards`, `length_limits`, `one_module` and `which_tests` fail behind a junction, as paths are shown in full.
 
