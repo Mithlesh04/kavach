@@ -47,7 +47,7 @@ impl<'a> Interp<'a> {
             return Err(self.panic("this record's type isn't known here".to_string(), span));
         };
         let fields = match value {
-            Value::Record { fields, .. } => fields,
+            Value::Record { fields, .. } => fields.into_list(),
             other => {
                 let message = format!("{} is not a record", other.display());
                 return Err(self.panic(message, span));
@@ -57,13 +57,13 @@ impl<'a> Interp<'a> {
             .filter(|f| kept.iter().any(|(n, _)| **n == *f.name))
             .collect();
         self.c.made.sort_fields(&mut out, |f| &f.name);
-        Ok(Value::Record {
-            def: usize::MAX,
-            name: record_name(made),
-            fields: out,
-            args: None,
-            life: None,
-        })
+        Ok(Value::record(
+            usize::MAX,
+            record_name(made),
+            out,
+            None,
+            None,
+        ))
     }
 
     /// The fields of an anonymous record literal at `span`, when its type
@@ -161,13 +161,13 @@ impl<'a> Interp<'a> {
             fields.push(Field::made(made, name, value));
         }
         self.c.made.sort_fields(&mut fields, |f| &f.name);
-        Ok(Value::Record {
-            def: usize::MAX,
-            name: record_name(made),
+        Ok(Value::record(
+            usize::MAX,
+            record_name(made),
             fields,
-            args: None,
-            life: None,
-        })
+            None,
+            None,
+        ))
     }
 
     /// JSON read as `DbError without NotFound` (spec 2.24): read as the

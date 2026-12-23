@@ -5,12 +5,50 @@
 //! The fields of records and variants. A value that holds others of its
 //! own type holds them through a field, so a walk over a value that a
 //! program built millions of levels deep is stopped here (spec 3.8,
-//! `kavach_runtime_core::walks`): copying and comparing one ends in a
-//! panic, and letting go of one takes its parts one after another.
+//! `kavach_runtime_core::walks`): comparing one ends in a panic, and
+//! letting go of one takes its parts one after another.
+//!
+//! A record's or a variant's fields are held behind an `Rc`, so a copy of
+//! the value shares them: copying it copies no field. What changes a field
+//! takes them with `Rc::make_mut`, which copies them first when another
+//! value shares them (copy-on-write, as lists are), so a copy never sees
+//! a later change of the value it was copied from (spec 6.1).
 
-use crate::value::Value;
+use crate::type_args::TypeArgs;
+use crate::value::{Life, Value};
 use kavach_runtime_core::walks;
 use std::rc::Rc;
+
+/// A record's or a variant's fields, with what its copies share.
+#[derive(Clone, Debug)]
+pub struct Fields<'a> {
+    pub list: Vec<Field<'a>>,
+    /// A generic type's arguments (`type_args.rs`).
+    pub args: TypeArgs,
+    /// For a type that implements `Drop`: the value's identity, which
+    /// its copies share (`drops.rs`).
+    pub life: Option<Rc<Life<'a>>>,
+}
+
+impl<'a> Fields<'a> {
+    /// The fields taken out, copied only when another value shares them.
+    pub fn into_list(self: Rc<Self>) -> Vec<Field<'a>> {
+        Rc::unwrap_or_clone(self).list
+    }
+}
+
+impl<'a> std::ops::Deref for Fields<'a> {
+    type Target = Vec<Field<'a>>;
+    fn deref(&self) -> &Self::Target {
+        &self.list
+    }
+}
+
+impl std::ops::DerefMut for Fields<'_> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.list
+    }
+}
 
 #[derive(Debug)]
 pub struct Field<'a> {
@@ -57,9 +95,11 @@ pub(crate) fn drop_flat(value: Value<'_>) {
     let mut waiting = vec![value];
     while let Some(v) = waiting.pop() {
         match v {
-            Value::Record { mut fields, .. } | Value::Variant { mut fields, .. } => {
-                let values = fields.iter_mut().rev();
-                waiting.extend(values.map(|f| std::mem::replace(&mut f.value, Value::Unit)));
+            Value::Record { fields, .. } | Value::Variant { fields, .. } => {
+                if let Some(mut fields) = Rc::into_inner(fields) {
+                    let values = fields.list.iter_mut().rev();
+                    waiting.extend(values.map(|f| std::mem::replace(&mut f.value, Value::Unit)));
+                }
             }
             Value::Tuple(items) => waiting.extend(items.into_iter().rev()),
             Value::List(items) => {

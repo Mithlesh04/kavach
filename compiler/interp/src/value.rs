@@ -2,18 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Run-time values and how they print (spec 1.11).
+//! Run-time values (spec 2); how they print is in `printed.rs`.
 
-use crate::frozen::{SEALED, compared_fields};
+use crate::frozen::compared_fields;
 use crate::map::MapValue;
-use crate::shown::Shown;
 use kavach_ast::{Expr, Span};
 use kavach_checker::Prim;
 use kavach_resolver::DefId;
-use kavach_runtime_core::{Decimal, walks};
+use kavach_runtime_core::Decimal;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::fmt::Write;
 use std::rc::Rc;
 
 /// What a socket value holds; a build without sockets has none (0170).
@@ -79,25 +77,18 @@ pub enum Value<'a> {
     Tuple(Vec<Value<'a>>),
     /// The missing optional. A present optional is just its value.
     None,
+    /// A record: its fields, type arguments and identity are shared
+    /// until changed (copy-on-write, `fields.rs`), so copying one is cheap.
     Record {
         def: DefId,
         name: Rc<str>,
-        fields: Vec<Field<'a>>,
-        /// A generic type's arguments (`type_args.rs`).
-        args: crate::type_args::TypeArgs,
-        /// For a type that implements `Drop`: the value's identity, which
-        /// its copies share (`drops.rs`).
-        life: Option<Rc<Life<'a>>>,
+        fields: Rc<Fields<'a>>,
     },
+    /// A union's variant, its fields held as a record's.
     Variant {
         union: DefId,
         name: Rc<str>,
-        fields: Vec<Field<'a>>,
-        args: crate::type_args::TypeArgs,
-        /// For a union that implements `Drop`: as a record's (`drops.rs`).
-        /// Only held, so its `drop` runs when the last copy goes.
-        #[allow(dead_code)]
-        life: Option<Rc<Life<'a>>>,
+        fields: Rc<Fields<'a>>,
     },
     Closure(Rc<Closure<'a>>),
     /// A named function, with the type arguments a generic one is used
@@ -141,27 +132,16 @@ pub struct Life<'a> {
 impl Drop for Life<'_> {
     fn drop(&mut self) {
         let (name, fields) = (Rc::clone(&self.name), self.fields.take());
+        let args = self.args.clone();
         let value = match self.variant {
-            true => Value::Variant {
-                union: self.def,
-                name,
-                fields,
-                args: self.args.clone(),
-                life: None,
-            },
-            false => Value::Record {
-                def: self.def,
-                name,
-                fields,
-                args: self.args.clone(),
-                life: None,
-            },
+            true => Value::variant(self.def, name, fields, args, None),
+            false => Value::record(self.def, name, fields, args, None),
         };
         self.queue.push(value);
     }
 }
 
-pub use crate::fields::Field;
+pub use crate::fields::{Field, Fields};
 
 #[derive(Debug)]
 pub struct Closure<'a> {
@@ -251,7 +231,9 @@ impl PartialEq for Value<'_> {
                     ..
                 },
             ) => {
-                d1 == d2 && crate::fields::same(compared_fields(*d1, f1), compared_fields(*d2, f2))
+                d1 == d2
+                    && (Rc::ptr_eq(f1, f2)
+                        || crate::fields::same(compared_fields(*d1, f1), compared_fields(*d2, f2)))
             }
             (
                 Variant {
@@ -266,7 +248,7 @@ impl PartialEq for Value<'_> {
                     fields: f2,
                     ..
                 },
-            ) => u1 == u2 && n1 == n2 && crate::fields::same(f1, f2),
+            ) => u1 == u2 && n1 == n2 && (Rc::ptr_eq(f1, f2) || crate::fields::same(f1, f2)),
             (Shared(a), Shared(b)) => Rc::ptr_eq(a, b),
             (Weak(a), Weak(b)) => a.ptr_eq(b),
             (Range(a, b, _), Range(c, d, _)) => a == c && b == d,
@@ -287,213 +269,66 @@ impl PartialEq for Value<'_> {
     }
 }
 
-impl Value<'_> {
-    /// How `print` shows the value: text as is, everything else like code.
-    pub fn display(&self) -> String {
-        let mut out = String::new();
-        self.write(&mut out, true);
-        out
+impl<'a> Value<'a> {
+    /// A record of type `def` with these fields, type arguments and
+    /// identity (`drops.rs`).
+    pub(crate) fn record(
+        def: DefId,
+        name: Rc<str>,
+        list: Vec<Field<'a>>,
+        args: crate::type_args::TypeArgs,
+        life: Option<Rc<Life<'a>>>,
+    ) -> Self {
+        let fields = Rc::new(Fields { list, args, life });
+        Value::Record { def, name, fields }
     }
 
-    /// The value written the way code writes it: text in quotes, even at
-    /// the top level.
-    pub(crate) fn display_code(&self) -> String {
-        let mut out = String::new();
-        self.write(&mut out, false);
-        out
-    }
-
-    /// The value as code, each variant written with its union's name, as
-    /// a program writes it (decision 0070): for examples and found cases.
-    /// `union` gives a union's name.
-    pub(crate) fn source_code(&self, union: &dyn Fn(DefId) -> String) -> String {
-        let mut out = String::new();
-        self.write_as(&mut out, false, Some(union), None);
-        out
-    }
-
-    fn write(&self, out: &mut String, top: bool) {
-        self.write_as(out, top, None, None);
-        walks::end_shown(out);
-    }
-
-    /// As `display` (`top`) or `display_code`, with the values in `texts`
-    /// (by address) shown as their `display()` gave (spec 1.11).
-    pub(crate) fn write_shown(&self, top: bool, texts: &Shown) -> String {
-        let mut out = String::new();
-        self.write_as(&mut out, top, None, Some(texts));
-        walks::end_shown(&mut out);
-        out
-    }
-
-    fn write_as(
-        &self,
-        out: &mut String,
-        top: bool,
-        union: Option<&dyn Fn(DefId) -> String>,
-        shown: Option<&Shown>,
-    ) {
-        if let Some(text) = shown.and_then(|m| m.get(&(std::ptr::from_ref(self) as usize))) {
-            out.push_str(text);
-            return;
+    /// Variant `name` of union `union`, as `record` makes a record.
+    pub(crate) fn variant(
+        union: DefId,
+        name: Rc<str>,
+        list: Vec<Field<'a>>,
+        args: crate::type_args::TypeArgs,
+        life: Option<Rc<Life<'a>>>,
+    ) -> Self {
+        let fields = Rc::new(Fields { list, args, life });
+        Value::Variant {
+            union,
+            name,
+            fields,
         }
-        // Past 1 GB of text (spec 5.6), or nested too deeply: what shows
-        // it panics (`stack.rs`).
-        if walks::too_long(out.len()) || walks::too_deep() {
-            return;
-        }
-        let list = |out: &mut String, items: &[Value<'_>]| {
-            for (i, v) in items.iter().enumerate() {
-                if i > 0 {
-                    out.push_str(", ");
-                }
-                v.write_as(out, false, union, shown);
-            }
-        };
-        let fields = |out: &mut String, name: &str, fields: &[Field<'_>]| {
-            // A `partial` value shows the fields given or cleared (2.24).
-            let partial = kavach_kir::is_partial(name);
-            if !partial {
-                out.push_str(name);
-            }
-            if fields.is_empty() && !partial {
-                return;
-            }
-            out.push('(');
-            let listed = fields.iter().filter(|f| !partial || !f.value.left_out());
-            for (i, f) in listed.enumerate() {
-                if i > 0 {
-                    out.push_str(", ");
-                }
-                let _ = write!(out, "{}: ", f.name);
-                if f.secret {
-                    out.push_str("<secret>");
-                } else {
-                    f.value.write_as(out, false, union, shown);
-                }
-            }
-            out.push(')');
-        };
-        match self {
-            // As its member prints (spec 1.11, 2.6).
-            Value::Member(_, v) => v.write_as(out, top, union, shown),
-            Value::Unit => out.push_str("()"),
-            Value::Int(n, _) => {
-                let _ = write!(out, "{n}");
-            }
-            Value::Float(f) => out.push_str(&kavach_runtime_core::format_float(*f)),
-            Value::Float32(f) => out.push_str(&kavach_runtime_core::format_float32(*f)),
-            Value::Decimal(d) => {
-                let _ = write!(out, "{d}");
-            }
-            Value::BigInt(n) | Value::Wide(n, _) => {
-                let _ = write!(out, "{n}");
-            }
-            Value::BigDecimal(d) => {
-                let _ = write!(out, "{d}");
-            }
-            Value::Bool(b) => {
-                let _ = write!(out, "{b}");
-            }
-            Value::Char(c) if top => out.push(*c),
-            Value::Char(c) => out.push_str(&kavach_runtime_core::quoted(&c.to_string(), '\'')),
-            Value::Str(s) if top => walks::push_shown(out, s),
-            Value::Str(s) => walks::push_shown(out, &kavach_runtime_core::quoted(s, '"')),
-            Value::List(items) => {
-                out.push('[');
-                list(out, items);
-                out.push(']');
-            }
-            Value::Regex(r) => {
-                let _ = write!(out, "Regex({:?})", r.source());
-            }
-            Value::Ticker(ms) => {
-                let _ = write!(out, "time.every_ms({ms})");
-            }
-            // As `<function>` is: not values to read (spec 1.11).
-            Value::Task(_) => out.push_str("<Task>"),
-            Value::Tasks(_) => out.push_str("<Tasks>"),
-            Value::Bytes(b) => out.push_str(&crate::bytes::show(b)),
-            Value::Reader(_) => out.push_str("Reader"),
-            Value::Stream(_) => out.push_str("Stream"),
-            Value::Socket(_) | Value::FakeConn(_) => out.push_str("Socket"),
-            Value::Channel(_, None) => out.push_str("<Sender>"),
-            Value::Channel(_, Some(_)) => out.push_str("<Receiver>"),
-            Value::Set(s) => {
-                out.push_str("Set.of(");
-                for (i, (k, _)) in s.entries.iter().enumerate() {
-                    if i > 0 {
-                        out.push_str(", ");
-                    }
-                    k.write_as(out, false, union, shown);
-                }
-                out.push(')');
-            }
-            // As a map is written (spec 2.2, decision 0129).
-            Value::Map(m) if m.is_empty() => out.push_str("{:}"),
-            Value::Map(m) => {
-                out.push('{');
-                for (i, (k, v)) in m.entries.iter().enumerate() {
-                    if i > 0 {
-                        out.push_str(", ");
-                    }
-                    k.write_as(out, false, union, shown);
-                    out.push_str(": ");
-                    v.write_as(out, false, union, shown);
-                }
-                out.push('}');
-            }
-            Value::Tuple(items) => {
-                out.push('(');
-                list(out, items);
-                out.push(')');
-            }
-            Value::None => out.push_str("none"),
-            // A `Json` prints as compact JSON text (spec 2.12).
-            Value::Variant { union, .. } if crate::json::is_json(*union) => {
-                out.push_str(&kavach_runtime_core::json::write(
-                    &crate::json::json_tree(self),
-                    0,
-                ));
-            }
-            // As its value: never its key (decision 0169).
-            Value::Record { def: SEALED, .. } => self.unsealed().write_as(out, top, union, shown),
-            Value::Record {
-                name, fields: fs, ..
-            } => fields(out, name, fs),
-            Value::Variant {
-                union: def,
-                name,
-                fields: fs,
-                ..
-            } => {
-                if let Some(union) = union.map(|u| u(*def)).filter(|u| !u.is_empty()) {
-                    out.push_str(&union);
-                    out.push('.');
-                }
-                fields(out, name, fs)
-            }
-            Value::Closure(_) | Value::Func(..) => out.push_str("<function>"),
-            Value::Agent(a) => out.push_str(&format!("<agent {}>", a.decl.name.name)),
-            Value::Shared(_) => out.push_str("<Shared>"),
-            Value::Weak(_) => out.push_str("<Weak>"),
-            // Its end left out, unless that end wouldn't fit the type:
-            // `250..=255` of `UInt8`s prints so (spec 2.2).
-            Value::Range(a, b, p) if p.is_int() && crate::ops::fits(*b, *p).is_none() => {
-                let _ = write!(out, "{a}..={}", b - 1);
-            }
-            Value::Range(a, b, _) => {
-                let _ = write!(out, "{a}..{b}");
-            }
-            Value::BuiltinError(e) => out.push_str(e),
-            Value::Context(text, inner) => {
-                // An empty `context` adds nothing (spec 5.7).
-                if !text.is_empty() {
-                    let _ = write!(out, "{text}: ");
-                }
-                inner.write_as(out, true, union, shown);
-            }
-            Value::Ok(v) | Value::Err(v) => v.write_as(out, top, union, shown),
-        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Field, Value};
+    use crate::places::{Step, set};
+    use kavach_checker::Prim;
+
+    /// Every move of a value moves this many bytes: a record's fields
+    /// live behind an `Rc` so that it stays this small.
+    #[test]
+    fn a_value_is_48_bytes() {
+        assert_eq!(std::mem::size_of::<Value<'_>>(), 48);
+    }
+
+    /// A copy shares the fields until one of them changes, and never sees
+    /// a later change of the other (spec 6.1).
+    #[test]
+    fn a_copy_of_a_record_keeps_its_fields() {
+        let int = |n| Value::Int(n, Prim::Int);
+        let mut point = Value::record(
+            1,
+            "Point".into(),
+            vec![Field::plain("x", int(1))],
+            None,
+            None,
+        );
+        let copy = point.clone();
+        assert_eq!(point, copy);
+        set(&mut point, &[Step::Field("x")], int(2)).unwrap();
+        assert_eq!(copy.display(), "Point(x: 1)");
+        assert_eq!(point.display(), "Point(x: 2)");
     }
 }

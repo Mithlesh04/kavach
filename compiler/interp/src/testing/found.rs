@@ -223,21 +223,13 @@ impl<'s> Reader<'s> {
                     self.expect(")")?;
                 }
                 match &decl.body {
-                    TypeBody::Record(_) => Value::Record {
-                        def: *def,
-                        name: Rc::from(written),
-                        fields: values,
-                        args: None,
-                        life: None,
-                    },
+                    TypeBody::Record(_) => {
+                        Value::record(*def, Rc::from(written), values, None, None)
+                    }
                     TypeBody::Alias(_) => return None,
-                    TypeBody::Union(_) => Value::Variant {
-                        union: *def,
-                        name: Rc::from(written),
-                        fields: values,
-                        args: None,
-                        life: None,
-                    },
+                    TypeBody::Union(_) => {
+                        Value::variant(*def, Rc::from(written), values, None, None)
+                    }
                 }
             }
             Gen::Optional(_) => unreachable!("handled above"),

@@ -231,13 +231,13 @@ impl<'a> Interp<'a> {
         let Some(def) = self.c.resolution.std_type("Duration") else {
             return Err(self.panic("`Duration` is missing", span));
         };
-        Ok(Value::Record {
+        Ok(Value::record(
             def,
-            args: None,
-            life: None,
-            name: "Duration".into(),
-            fields: vec![crate::value::Field::plain("ms", ms)],
-        })
+            "Duration".into(),
+            vec![crate::value::Field::plain("ms", ms)],
+            None,
+            None,
+        ))
     }
 
     pub(crate) fn duration(

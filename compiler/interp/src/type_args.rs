@@ -61,7 +61,7 @@ impl<'a> Interp<'a> {
             return true;
         }
         let kept = match v {
-            Value::Record { args, .. } | Value::Variant { args, .. } => args.as_deref(),
+            Value::Record { fields, .. } | Value::Variant { fields, .. } => fields.args.as_deref(),
             _ => None,
         };
         match kept {

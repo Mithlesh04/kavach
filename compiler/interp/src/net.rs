@@ -356,17 +356,17 @@ impl<'a> Interp<'a> {
                         let items = names.iter().map(|s| i.str_value(s)).collect();
                         Value::List(std::rc::Rc::new(items))
                     };
-                    Value::Record {
+                    Value::record(
                         def,
-                        args: None,
-                        life: None,
-                        name: "ClientCert".into(),
-                        fields: vec![
+                        "ClientCert".into(),
+                        vec![
                             field("common_name", self.str_value(&n.common_name)),
                             field("dns", list(self, &n.dns)),
                             field("uris", list(self, &n.uris)),
                         ],
-                    }
+                        None,
+                        None,
+                    )
                 }
                 None => Value::None,
             },

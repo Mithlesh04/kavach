@@ -333,18 +333,18 @@ impl<'a> Interp<'a> {
         };
         let model = self.str_value(&asked.model);
         let field = crate::value::Field::plain;
-        Ok(Value::Record {
-            def: *def,
-            name: std::rc::Rc::from("Asked"),
-            fields: vec![
+        Ok(Value::record(
+            *def,
+            std::rc::Rc::from("Asked"),
+            vec![
                 field("value", value),
                 field("usage", usage),
                 field("cost", cost),
                 field("model", model),
             ],
-            args: self.type_args_of(of),
-            life: None,
-        })
+            self.type_args_of(of),
+            None,
+        ))
     }
 
     /// `AiError` from its JSON (spec 2.12).

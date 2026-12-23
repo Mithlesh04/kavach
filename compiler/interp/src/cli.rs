@@ -208,13 +208,7 @@ impl<'a> Interp<'a> {
                 let name = Rc::from(decl.name.name.as_str());
                 let args = self.type_args_at(span);
                 let life = self.life_for(def, &name, &fields, &args);
-                let value = Value::Record {
-                    def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                };
+                let value = Value::record(def, name, fields, args, life);
                 self.check_invariants(&value, span)?;
                 Ok(value)
             }
@@ -228,13 +222,7 @@ impl<'a> Interp<'a> {
                 let name = Rc::from(v.name.name.as_str());
                 let args = self.type_args_at(span);
                 let life = self.variant_life(def, &name, &fields, &args);
-                Ok(Value::Variant {
-                    union: def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                })
+                Ok(Value::variant(def, name, fields, args, life))
             }
         }
     }

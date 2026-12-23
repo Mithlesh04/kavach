@@ -464,7 +464,7 @@ impl<'a> Interp<'a> {
 fn secrets_in(v: &Value<'_>, out: &mut Vec<String>) {
     match v {
         Value::Record { fields, .. } | Value::Variant { fields, .. } => {
-            for f in fields {
+            for f in fields.iter() {
                 match &f.value {
                     Value::Str(s) if f.secret && s.chars().count() >= 4 => out.push(s.to_string()),
                     other => secrets_in(other, out),

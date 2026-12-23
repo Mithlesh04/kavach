@@ -72,15 +72,15 @@ impl<'a> Interp<'a> {
             return Err(self.panic("`Datagram` is missing", span));
         };
         let field = Field::plain;
-        Ok(Value::Record {
+        Ok(Value::record(
             def,
-            args: None,
-            life: None,
-            name: "Datagram".into(),
-            fields: vec![
+            "Datagram".into(),
+            vec![
                 field("data", Value::Bytes(data.into())),
                 field("from", self.str_value(from)),
             ],
-        })
+            None,
+            None,
+        ))
     }
 }

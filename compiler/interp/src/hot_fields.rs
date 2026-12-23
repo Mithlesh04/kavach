@@ -76,22 +76,21 @@ impl<'a> Fields<'a> {
             return;
         }
         match v {
-            Value::Record {
-                def, fields, life, ..
-            } => {
+            Value::Record { def, fields, .. } => {
+                let fields = Rc::make_mut(fields);
                 for f in fields.iter_mut() {
                     self.reshape(&mut f.value, seen);
                 }
                 if self.stale(*def, fields) {
-                    *fields = self.refilled(*def, std::mem::take(fields));
+                    fields.list = self.refilled(*def, std::mem::take(&mut fields.list));
                     // Every copy shares its identity: the same value, changed.
-                    if let Some(life) = life {
-                        *life.fields.borrow_mut() = fields.clone();
+                    if let Some(life) = &fields.life {
+                        *life.fields.borrow_mut() = fields.list.clone();
                     }
                 }
             }
             Value::Variant { fields, .. } => {
-                for f in fields.iter_mut() {
+                for f in Rc::make_mut(fields).iter_mut() {
                     self.reshape(&mut f.value, seen);
                 }
             }

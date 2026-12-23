@@ -153,13 +153,7 @@ impl<'a> Interp<'a> {
                     })
                     .collect();
                 let name = Rc::from(self.c.resolution.defs[*def].name.as_str());
-                Value::Record {
-                    def: *def,
-                    name,
-                    fields,
-                    args: None,
-                    life: None,
-                }
+                Value::record(*def, name, fields, None, None)
             }
             _ => Value::Unit,
         }
@@ -174,13 +168,7 @@ impl<'a> Interp<'a> {
             .unwrap_or_default();
         let field = |name: &str, v| Field::plain(name, Value::Int(v, Prim::Int32));
         let fields = vec![field("local", local), field("size", size)];
-        Value::Record {
-            def,
-            name: Rc::from("Group"),
-            fields,
-            args: None,
-            life: None,
-        }
+        Value::record(def, Rc::from("Group"), fields, None, None)
     }
 
     /// `stmts` for the whole group: each stretch between barriers for each

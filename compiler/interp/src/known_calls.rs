@@ -117,13 +117,13 @@ impl<'a> Interp<'a> {
             };
             fields.push(Field::plain(name, value));
         }
-        let record = Value::Record {
-            def: made.record,
-            name: self.c.resolution.defs[made.record].name.as_str().into(),
-            fields: fields.clone(),
-            args: None,
-            life: None,
-        };
+        let record = Value::record(
+            made.record,
+            self.c.resolution.defs[made.record].name.as_str().into(),
+            fields.clone(),
+            None,
+            None,
+        );
         let outer = self.enter_invariant(&record);
         let broken = self.false_part(&made.parts, &r.invariants);
         self.leave_invariant(outer);

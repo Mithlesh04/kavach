@@ -90,25 +90,14 @@ impl<'a> Interp<'a> {
                 }
                 c
             }
-            Value::Record {
-                def,
-                name,
-                fields,
-                args,
-                ..
-            } => {
+            Value::Record { def, name, fields } => {
+                let args = &fields.args;
                 let mut c = Vec::new();
                 for i in 0..fields.len() {
                     for s in self.smaller(&fields[i].value) {
-                        let mut changed = fields.clone();
+                        let mut changed = fields.list.clone();
                         changed[i].value = s;
-                        let value = Value::Record {
-                            def: *def,
-                            name: name.clone(),
-                            fields: changed,
-                            args: args.clone(),
-                            life: None,
-                        };
+                        let value = Value::record(*def, name.clone(), changed, args.clone(), None);
                         if self.check_invariants(&value, Span::new(0, 0)).is_ok() {
                             c.push(value);
                         }
@@ -120,35 +109,36 @@ impl<'a> Interp<'a> {
                 union,
                 name,
                 fields,
-                args,
-                ..
             } => {
+                let args = &fields.args;
                 // A variant without fields is the smallest value of a union.
                 let mut c: Vec<Value<'a>> = match self.unions.get(union).map(|t| &t.body) {
                     Some(TypeBody::Union(vs)) if !fields.is_empty() => vs
                         .iter()
                         .filter(|v| v.fields.is_empty())
-                        .map(|v| Value::Variant {
-                            union: *union,
-                            name: Rc::from(v.name.name.as_str()),
-                            fields: Vec::new(),
-                            args: args.clone(),
-                            life: None,
+                        .map(|v| {
+                            Value::variant(
+                                *union,
+                                Rc::from(v.name.name.as_str()),
+                                Vec::new(),
+                                args.clone(),
+                                None,
+                            )
                         })
                         .collect(),
                     _ => Vec::new(),
                 };
                 for i in 0..fields.len() {
                     for s in self.smaller(&fields[i].value) {
-                        let mut changed = fields.clone();
+                        let mut changed = fields.list.clone();
                         changed[i].value = s;
-                        c.push(Value::Variant {
-                            union: *union,
-                            name: name.clone(),
-                            fields: changed,
-                            args: args.clone(),
-                            life: None,
-                        });
+                        c.push(Value::variant(
+                            *union,
+                            name.clone(),
+                            changed,
+                            args.clone(),
+                            None,
+                        ));
                     }
                 }
                 c

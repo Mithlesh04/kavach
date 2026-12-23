@@ -374,13 +374,13 @@ impl<'a> Interp<'a> {
         let Some(union) = union else {
             return Flow::Fail(Value::BuiltinError(format!("denied: {reason}").into()));
         };
-        Flow::Fail(Value::Variant {
+        Flow::Fail(Value::variant(
             union,
-            name: "Denied".into(),
-            fields: vec![Field::plain("reason", self.str_value(reason))],
-            args: None,
-            life: None,
-        })
+            "Denied".into(),
+            vec![Field::plain("reason", self.str_value(reason))],
+            None,
+            None,
+        ))
     }
 }
 

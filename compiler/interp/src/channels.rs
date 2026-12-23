@@ -239,8 +239,8 @@ impl<'a> Interp<'a> {
             Some(v) => self.builtin_variant("Taken", "Item", vec![("value", v)]),
             None => self.builtin_variant("Taken", "Closed", Vec::new()),
         };
-        if let Value::Variant { args, .. } = &mut taken {
-            *args = self.type_args_at(span);
+        if let Value::Variant { fields, .. } = &mut taken {
+            Rc::make_mut(fields).args = self.type_args_at(span);
         }
         taken
     }
