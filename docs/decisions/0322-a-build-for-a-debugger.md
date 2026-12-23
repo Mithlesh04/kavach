@@ -21,7 +21,7 @@ A maintainer chose on 2026-12-23: the names of locals are recorded in every buil
 - In VS Code, a stopped program shows its variables and parameters, numbers, `Bool` and text, in the C/C++ extension's and CodeLLDB's debuggers.
 - A `--debug` program runs slower than an optimized one, and each text variable takes 136 more bytes of stack.
 - Optimized symbol files are a little bigger, and a debugger shows the variables an optimized program kept.
-- Not yet: lists, maps, records, unions and optionals; text longer than 127 bytes shows cut; text changed in place, not stored again, shows its old value until it is stored.
+- Not yet: lists, maps, records, unions and optionals; text longer than 127 bytes shows cut; text changed in place, not stored again, shows its old value until it is stored. 2026-12-24: lists, maps, records, unions and optionals now show, and text in full, as their text ([decision 0325](0325-every-value-for-a-debugger.md)); a value changed in place without a store still shows its old text.
 
 ## Alternatives considered
 

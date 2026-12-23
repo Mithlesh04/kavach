@@ -195,7 +195,8 @@ impl Meta<'_> {
     }
 
     /// The type of variables of Kavach type `name` (`variables.rs`):
-    /// text as a pointer to C text, the rest as the number they are.
+    /// a value in an object (`String`) as a pointer to its C text, the rest
+    /// as the number they are.
     fn var_type(&mut self, name: &str) -> usize {
         if let Some(&id) = self.types.get(name) {
             return id;

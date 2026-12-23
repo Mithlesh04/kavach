@@ -100,8 +100,8 @@ impl Module {
             (_, "kv_map_int_view") => " memory(none) nounwind willreturn",
             // A number fixed for the whole run: asked once per function.
             (_, "kv_map_table_at") => " memory(none) nounwind willreturn speculatable",
-            // The copy of text a debugger reads (`variables.rs`).
-            (_, "kv_debug_text") => " nounwind",
+            // The text of a value a debugger reads (`variables.rs`).
+            (_, "kv_debug_show") => " nounwind",
             _ => "",
         };
         self.decls

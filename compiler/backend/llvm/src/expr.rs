@@ -60,7 +60,7 @@ impl FnEmit<'_> {
                     // is a new one.
                     self.retain(&v);
                 } else if e.ty.is_ref() {
-                    self.store_local(*l, "0");
+                    self.empty_local(*l);
                 }
                 Some(v)
             }
