@@ -420,6 +420,8 @@ impl ApplicationHandler<Command> for App {
 }
 
 #[cfg(test)]
+mod state_tests;
+#[cfg(test)]
 mod tests;
 
 mod errors;

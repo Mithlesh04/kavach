@@ -10,6 +10,8 @@ publish = false
 [dependencies]
 # Windows on Windows, Linux (X11 and Wayland) and macOS (decision 0104).
 winit = "0.30"
+# On Wayland, patched to tell a suspended window: the workspace's
+# `[patch.crates-io]` takes it from `vendor/winit/` (decision 0330).
 # A window's pixels shown with no GPU (spec 14.22.5, decision 0157):
 # GDI, X11 or Wayland shared memory, CoreGraphics. Without its `kms`
 # feature, which draws on Linux with no window system.

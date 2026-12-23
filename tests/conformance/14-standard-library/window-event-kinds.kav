@@ -1,5 +1,5 @@
-// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing`, `Moved`, `FileHovered`, `FileDropped`, `FileHoverEnded`, `PreferencesChanged`, `StateChanged`, `Pinch`, `Rotate`, `AccessAction` or `MenuChosen`, with the fields the spec names.
-// Spec: 14.22, 14.22.3, 14.22.4, 14.22.6, 14.22.7, 14.22.8, 14.22.9
+// Rule: `Event` is `Closed`, `Resized`, `Scaled`, `Focused`, `Key`, `Text`, `MouseMoved`, `MouseButton`, `Wheel`, `Motion`, `PadConnected`, `PadGone`, `PadButton`, `PadAxis`, `Touch`, `Redraw`, `Woken`, `MouseEntered`, `MouseLeft`, `Composing`, `Moved`, `FileHovered`, `FileDropped`, `FileHoverEnded`, `PreferencesChanged`, `StateChanged`, `Pinch`, `Rotate`, `AccessAction`, `MenuChosen` or `Covered`, with the fields the spec names.
+// Spec: 14.22, 14.22.3, 14.22.4, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 14.22.10
 // expect output: Touch(id: 3, x: 1.5, y: 2.5, phase: "Began", pressure: 1.0) 3 Began
 // expect output: PadAxis(pad: 0, axis: "LeftX", value: -1.0) LeftX
 // expect output: Redraw draw again
@@ -11,6 +11,7 @@
 // expect output: Rotate(degrees: -45.0, phase: "Moved") turn -45.0 Moved
 // expect output: AccessAction(id: 4, action: "Click") Click on 4
 // expect output: MenuChosen(id: "save") picked save
+// expect output: Covered(on: true) covered: true
 
 use std.window
 
@@ -46,6 +47,7 @@ fn said(e: Event) -> String {
         Event.Rotate(degrees, phase) => `turn {degrees} {phase}`,
         Event.AccessAction(id, action) => `{action} on {id}`,
         Event.MenuChosen(id) => `picked {id}`,
+        Event.Covered(on) => `covered: {on}`,
     }
 }
 
@@ -62,6 +64,7 @@ fn main() {
         Event.Rotate(degrees: -45.0, phase: "Moved"),
         Event.AccessAction(id: 4, action: "Click"),
         Event.MenuChosen(id: "save"),
+        Event.Covered(on: true),
     ]
     for e in events {
         print(`{e} {said(e)}`)

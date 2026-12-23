@@ -72,6 +72,9 @@ pub const ROTATE: i64 = 27;
 pub const ACCESS_ACTION: i64 = 28;
 /// A menu item was picked (spec 14.22.9): its id is the text.
 pub const MENU_CHOSEN: i64 = 29;
+/// The system stopped showing the window (`a` is 1), or shows it again
+/// (spec 14.22.10).
+pub const COVERED: i64 = 30;
 
 /// A window's states, numbered as `std.window`'s `WindowState` is.
 pub const NORMAL: i64 = 0;
@@ -184,9 +187,21 @@ pub(crate) fn state_seen(inbox: &mut Inbox, now: i64) -> bool {
     if inbox.state == now {
         return false;
     }
-    inbox.state = now;
+    let was = std::mem::replace(&mut inbox.state, now);
     inbox.push(plain(STATE_CHANGED, now as f64, 0.0));
+    // Windows says nothing of a covered window (`winit` gives no
+    // `Occluded` there), so a minimized one is covered (spec 14.22.10).
+    if let (true, Some(on)) = (cfg!(windows), covered_by_state(was, now)) {
+        inbox.push(plain(COVERED, if on { 1.0 } else { 0.0 }, 0.0));
+    }
     true
+}
+
+/// Whether a change of state from `was` to `now` covers the window
+/// (`true`) or shows it again (`false`): only minimizing does, and
+/// leaving that.
+pub(crate) fn covered_by_state(was: i64, now: i64) -> Option<bool> {
+    ((was == MINIMIZED) != (now == MINIMIZED)).then_some(now == MINIMIZED)
 }
 
 /// The modifiers' bits.
@@ -256,6 +271,7 @@ pub(crate) fn translate(event: WindowEvent, inbox: &mut Inbox) -> Vec<Event> {
             vec![plain(SCALED, scale_factor, 0.0)]
         }
         WindowEvent::Focused(on) => vec![plain(FOCUSED, flag(on), 0.0)],
+        WindowEvent::Occluded(on) => vec![plain(COVERED, flag(on), 0.0)],
         WindowEvent::HoveredFile(path) => {
             let (x, y) = inbox.pointer;
             vec![full(

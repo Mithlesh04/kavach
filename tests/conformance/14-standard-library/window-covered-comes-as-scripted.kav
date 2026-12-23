@@ -1,0 +1,29 @@
+// Rule: A scripted `Covered` comes to the fake window with no `listen_input()`, in the order scripted, and a program can stop drawing until `Covered(false)`.
+// Spec: 14.22.10, 11.8
+// expect test pass
+
+use std.window
+
+/// How many frames a window draws for `events`: none while it is covered.
+fn frames(events: [Event]) -> Int
+    example frames([Event.Covered(on: true), Event.Redraw]) == 0
+{
+    let covered = false
+    let drawn = 0
+    for e in events {
+        match e {
+            Event.Covered(on) => { covered = on },
+            Event.Redraw => if not covered { drawn += 1 },
+            _ => {}
+        }
+    }
+    drawn
+}
+
+test "a hidden window draws nothing until it is shown" uses Window with Window = fake(events: [Event.Redraw, Event.Covered(on: true), Event.Redraw, Event.Covered(on: false), Event.Redraw]) {
+    const win = try window.open("Clock", 400, 300)
+    const seen = [win.events(), win.events(), win.events(), win.events(), win.events()]
+    assert seen == [[Event.Redraw], [Event.Covered(on: true)], [Event.Redraw], [Event.Covered(on: false)], [Event.Redraw]]
+    assert win.events() == []
+    assert frames([Event.Redraw, Event.Covered(on: true), Event.Redraw, Event.Covered(on: false), Event.Redraw]) == 2
+}

@@ -75,6 +75,7 @@ print(win.title())                      // notes.txt - Editor
 | `Rotate(degrees: Float, phase: String)` | Two fingers on a touchpad turned by `degrees`, anticlockwise above 0 (14.22.7) |
 | `AccessAction(id: Int, action: String)` | A screen reader asks for `action`, such as `Click`, on the node `id` of the window's accessibility tree (14.22.8) |
 | `MenuChosen(id: String)` | The person picked the menu item with this `id` (14.22.9) |
+| `Covered(on: Bool)` | The system stopped showing the window, or shows it again: a program may stop drawing while it is covered (14.22.10) |
 
 The events from `Key` to `Composing`, but `Redraw` and `Woken`, come only after `listen_input()`, and so do `Pinch` and `Rotate`. Gamepad events come to every window that listens to input.
 
@@ -132,6 +133,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 14.22.7 Dragging out and gestures | [07-dragging-out-and-gestures.md](07-dragging-out-and-gestures.md) |
 | 14.22.8 Accessibility | [08-accessibility.md](08-accessibility.md) |
 | 14.22.9 Menus | [09-menus.md](09-menus.md) |
+| 14.22.10 Covered windows | [10-covered-windows.md](10-covered-windows.md) |
 
 ## Open questions
 
@@ -163,3 +165,4 @@ Each section is a file of its own: new sections go at the end, with the next num
 - For a maintainer's review (14.22.9): menus are lists of a union, `MenuItem`, given whole to `set_menu` and `show_menu`, not objects the program changes item by item, so the program keeps their state and sets the menu again; a pick is an event, `MenuChosen`, also for `show_menu`, which doesn't wait; shortcuts are text checked by a contract, keys named by their place as `Key` names them, with `Meta` for Command; `&` marks a label's key as Windows writes it; `MenuChosen` comes without `listen_input()`; `x` and `y` are `Float`s, as `MouseMoved` gives them; the methods fail with the existing `WindowError.Unavailable` where menus aren't built, rather than a new error. Left for later: icons in items, radio groups, the system's own items (Copy, Paste, the macOS application menu), and menus on Linux (GTK, which `winit` doesn't use) and macOS.
 - For a maintainer's review (14.22.9): Windows' menus are its own, called by hand (a maintainer chose it 2026-12-09, [decision 0207](../../../decisions/0207-menus-by-hand.md)); shortcuts are matched by the key's place (its scan code), as `Key` events name keys, not by the layout's letter, and are shown in the menu as `Ctrl+S`, `Win+Left`; a shortcut's key going down is taken by the menu and doesn't come as a `Key` event.
 - (14.22.9) A shortcut that isn't one of the forms above, such as `"Ctrl+S"` for `"Ctrl+KeyS"`, is a contract failure found only when the program runs. Should the checker reject such a text written in the program, as it rejects other contracts it can decide before the program runs (chapter 7, Phase 3)?
+- For a maintainer's review (14.22.10): `Covered` is an event of its own, not a `WindowState`, as a covered window may be in any state; Windows gives it only for a minimized window, as `winit` there gives no `Occluded`, and a window on another virtual desktop (DWM's "cloaked") isn't told yet. On Wayland a program that stops drawing at once leaves the suspending configure uncommitted; a compositor that waits for it may pause up to its timeout (about 200 ms) while it rearranges windows ([decision 0330](../../../decisions/0330-covered-windows-on-wayland.md)).
