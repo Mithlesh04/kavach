@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - an argument that uses a capability is a warning (1.10)
 // Uses: fn
 // Only: native
 // expect output: done
@@ -16,6 +17,6 @@ fn count_items(items: [String]) -> Int {
 
 fn main() {
     const items = ["pen", "ink"]
-    debug(count_items(items))
+    debug(count_items(items))        // warning: check
     print("done")
 }

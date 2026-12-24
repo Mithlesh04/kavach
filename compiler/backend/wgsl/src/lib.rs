@@ -46,6 +46,8 @@ mod targets;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_chain;
+#[cfg(test)]
 mod tests_draw;
 #[cfg(test)]
 mod tests_draw_lists;
@@ -192,6 +194,12 @@ pub(crate) fn chain_parts(
         Some(_) => Vec::new(),
         None => struct_fields(program, item_ty)?,
     };
+    // The entry takes a record item field by field, so as a later stage
+    // too (`balls.map(fall).map(fall)`) it would be called with the
+    // record: the CPU runs such a chain.
+    if !fields.is_empty() && stages[1..].iter().any(|&(next, _)| next == fid) {
+        return None;
+    }
     let mut w = expr::Writer::new(program);
     if !fields.is_empty() {
         w.item = Some((item, fields.clone()));

@@ -5,6 +5,7 @@ about = "A function whose uses lists only Console calls {func} of std.{module}, 
 spec = "14.1, 8.1, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - fs.exists needs `Fs.read`, the part of `Fs` the fix adds (13.6)"
 uses = "uses, use"
 template = '''
 use std.{module}
@@ -33,7 +34,7 @@ fn main() {
 expect_compile_error = true
 columns = ["func", "module", "cap", "call"]
 rows = [
-  ["fs.exists", "fs", "Fs", "const _found = fs.exists(\"menu.txt\")"],
+  ["fs.exists", "fs", "Fs.read", "const _found = fs.exists(\"menu.txt\")"],
   ["time.sleep_ms", "time", "Clock", "time.sleep_ms(1)"],
   ["random.bool", "random", "Random", "const _coin = random.bool()"],
   ["uuid.v4", "uuid", "Random", "const _id = uuid.v4()"],

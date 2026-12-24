@@ -1,0 +1,16 @@
+schema = 1
+item = "string"
+category = "convert"
+about = "String(value) of a {type} gives its printed form, with a warning that text() gives the text."
+spec = "2.13, 2.1, 1.11"
+since = "1.1.0"
+source = "ai"
+rows_from = "values"
+where = { family = "bytes" }
+template = '''
+fn main() {
+    const value: {type} = {sample}
+    print("[" + String(value) + "]")       // warning: check
+}
+'''
+expect_output = ["[{shown}]"]

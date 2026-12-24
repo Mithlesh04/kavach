@@ -5,6 +5,7 @@ about = "A `pub` function that calls `{func}` must list `Fs` in its `uses`."
 spec = "14.34, 8.1, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - the fix adds the part of `Fs` the call needs (13.6)"
 template = '''
 use std.table
 
@@ -28,7 +29,7 @@ pub type Sale {
     amount: Float
 }
 
-pub fn {name}({params}) {result}! CsvError uses Fs {
+pub fn {name}({params}) {result}! CsvError uses {cap} {
     try {call}
 }
 
@@ -36,8 +37,8 @@ fn main() {
 }
 '''
 expect_compile_error = true
-columns = ["case", "func", "name", "params", "result", "call"]
+columns = ["case", "func", "name", "params", "result", "call", "cap"]
 rows = [
-  ["read-csv", "std.table.read_csv", "load", "", "-> Table<Sale> ", "table.read_csv<Sale>(\"sales.csv\")"],
-  ["write-csv", "std.table.Table.write_csv", "save", "sales: Table<Sale>", "", "sales.write_csv(\"sales.csv\")"],
+  ["read-csv", "std.table.read_csv", "load", "", "-> Table<Sale> ", "table.read_csv<Sale>(\"sales.csv\")", "Fs.read"],
+  ["write-csv", "std.table.Table.write_csv", "save", "sales: Table<Sale>", "", "sales.write_csv(\"sales.csv\")", "Fs.write"],
 ]

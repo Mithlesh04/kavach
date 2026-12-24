@@ -5,12 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Stages: fmt
-// Fix:
+// Changed: 1.1.0 - runs `kavach fmt` as a command, as the fmt stage only checks (format.md)
+// Main: src/main.kav
+// Command: kavach fmt src/main.kav
+// Expect-file: src/main.kav
 //     fn main() {
 //         // the shop opens at nine
 //         print("shop is open")
 //     }
+// expect exit: 0
 
 fn main() {
 // the shop opens at nine

@@ -5,8 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds `Approvals` to the `uses` list (13.6), keeping what it has
 // Fix:
-//     fn count_waiting() -> Int uses Approvals {
+//     fn count_waiting() -> Int uses Console, Approvals {
 //         agents.waiting().len()
 //     }
 // expect compile error

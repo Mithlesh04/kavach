@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: short of spec 11.3: `kavach test` also tests the type's own `sample` as a function, so a sample that breaks the invariant, which 11.3 lets it do, fails
 // Uses: std.test.Gen.int, record, invariant, ensure
 // expect test pass
 

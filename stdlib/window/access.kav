@@ -88,8 +88,9 @@ fn texts_of(nodes: [AccessNode]) -> [String]
 
 /// The nodes the runtime keeps, from its numbers and texts, as
 /// `numbers_of` and `texts_of` give them; it stops at a node cut short.
+/// An `id` may be up to 2⁵³ - 1 (14.22.8), which a `Float` holds exactly.
 fn nodes_of(numbers: [Float], texts: [String]) -> [AccessNode]
-    require numbers.all(v => v.abs() <= 1e15)
+    require numbers.all(v => v.abs() < 9_007_199_254_740_992.0)
     example nodes_of([1.0, 3.0, 2.0, 4.0, 8.0, 80.0, 32.0, 0.0], ["Save", ""]) == [AccessNode(id: 1, role: AccessRole.Button, name: "Save", states: [AccessState.Disabled], bounds: (x: 4.0, y: 8.0, width: 80.0, height: 32.0))]
     example nodes_of([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 2.0], ["", ""]) == []
 {

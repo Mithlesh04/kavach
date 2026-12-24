@@ -1,14 +1,15 @@
 // Item: gpu grouping
-// Category: fails
-// About: A whole-number sum per key is checked as on the CPU: an Int32 sum that leaves its type panics.
+// Category: edges
+// About: A sum per key of Int32 values that leaves Int32 doesn't overflow: whole-number totals are Ints, and the CPU works out the ones the GPU can't hold.
 // Spec: 15.5, 15.2, 14.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - was fails-a-sum-per-key-overflows: totals are `Int`s (15.5, 14.2), so the sum fits
 // Uses: list.group_by, dict.map_values, list.sum, record
 // Needs: gpu
 // Env: KAVACH_GPU=on
-// expect panic
+// expect output: {3: 4000000000}
 
 type Hit {
     sensor: UInt32

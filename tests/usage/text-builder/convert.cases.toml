@@ -5,10 +5,11 @@ about = "A builder holding soda is shown as its text by {how}."
 spec = "2.18, 1.11"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - the builder holds soda, as the expected output says"
 template = '''
 fn main() {
-    let b = TextBuilder("ch")
-    b.push("ai")
+    let b = TextBuilder("so")
+    b.push("da")
     print({code})
 }
 '''
@@ -16,7 +17,7 @@ expect_output = ["{shown}"]
 columns = ["how", "code", "shown"]
 rows = [
   ["print",            "b",                  "soda"],
-  ["a-template",       "`tea: {b}`",       "tea: soda"],
+  ["a-template",       "`drink: {b}`",     "drink: soda"],
   ["String-of-it",     "String(b)",          "soda"],
   ["String-is-text",   "String(b) == \"soda\"", "true"],
 ]

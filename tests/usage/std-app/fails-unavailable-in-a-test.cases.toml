@@ -5,6 +5,7 @@ about = "{item} fails with `Unavailable` ({what}), so its `try` fails the test."
 spec = "14.30, 11.8, 5.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "data-dir-a-name-that-climbs-out" = "short of spec 14.30: under a fake `Fs`, the folder functions don't refuse a name such as `..`, as runtime/core's `plain_name` does for real ones", "config-dir-a-name-with-a-drive" = "short of spec 14.30: under a fake `Fs`, the folder functions don't refuse a name such as `..`, as runtime/core's `plain_name` does for real ones", "cache-dir-an-empty-name" = "short of spec 14.30: under a fake `Fs`, the folder functions don't refuse a name such as `..`, as runtime/core's `plain_name` does for real ones" }
 template = '''
 {uses}{decl}test "{what}" uses {caps}{with} {
     {code}

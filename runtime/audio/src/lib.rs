@@ -269,13 +269,13 @@ pub fn seek(v: i64, ms: f64) {
 /// has ended or was stopped.
 pub fn position_ms(v: i64) -> i64 {
     controls(v)
-        .filter(|c| !c.done.load(Ordering::Acquire) && !c.stop.load(Ordering::Relaxed))
+        .filter(|c| c.playing())
         .map_or(0, |c| c.position_ms() as i64)
 }
 
-/// Whether voice `v` still plays.
+/// Whether voice `v` still plays: `false` once it ended or was stopped.
 pub fn playing(v: i64) -> bool {
-    controls(v).is_some_and(|c| !c.done.load(Ordering::Acquire))
+    controls(v).is_some_and(|c| c.playing())
 }
 
 /// The outputs, or the inputs, the system has, its default first (spec

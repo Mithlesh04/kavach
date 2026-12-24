@@ -9,6 +9,7 @@ Text: the `String` type ([2.1](../../../docs/spec/02-types/01-built-in-types.md)
 | [convert-parse-fails.cases.toml](convert-parse-fails.cases.toml) | convert | positive, 11 rows: each prints `failed` from its `err` arm |
 | [convert-parse.cases.toml](convert-parse.cases.toml) | convert | positive, 12 rows |
 | [convert-refused.cases.toml](convert-refused.cases.toml) | convert | negative, 4 rows |
+| [convert-bytes.cases.toml](convert-bytes.cases.toml) | convert | warning, rows from values.toml: `String` of `Bytes` is their printed form |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, rows from values.toml |
 | [declare-refused.cases.toml](declare-refused.cases.toml) | declare | negative, 6 rows |
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |

@@ -5,15 +5,18 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - runs `kavach fmt` as a command, as the fmt stage only checks (format.md)
 // Uses: list.join
-// Stages: fmt
-// Fix:
+// Main: src/main.kav
+// Command: kavach fmt src/main.kav
+// Expect-file: src/main.kav
 //     fn main() {
 //         const names = ["anna", "liam"]
 //         const shown = names
 //             .join(", ")
 //         print(shown)
 //     }
+// expect exit: 0
 
 fn main() {
     const names = ["anna", "liam"]

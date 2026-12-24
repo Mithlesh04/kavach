@@ -5,6 +5,7 @@ about = "An index that is refused when compiling: {why}."
 spec = "2.19, 2.2, 1.4, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - a const that is changed is fixed by `let` (13.6), so that row has its own fix"
 expect_compile_error = true
 template = '''
 fn main() {
@@ -14,13 +15,12 @@ fn main() {
 '''
 fix = '''
 fn main() {
-    const prices = [10, 20, 30]
-    print(prices[1])
+{fixed}
 }
 '''
-columns = ["case", "line", "code", "why"]
+columns = ["case", "line", "code", "why", "fixed"]
 rows = [
-  ["text-position", "print(prices[\"1\"])", "type-mismatch", "a list's position is an Int, not text"],
-  ["float-position", "print(prices[1.0])", "type-mismatch", "a list's position is an Int, not a Float"],
-  ["set-an-item-of-a-const", "prices[1] = 25", "cannot-change", "a const list never changes"],
+  ["text-position", "print(prices[\"1\"])", "type-mismatch", "a list's position is an Int, not text", "    const prices = [10, 20, 30]\n    print(prices[1])"],
+  ["float-position", "print(prices[1.0])", "type-mismatch", "a list's position is an Int, not a Float", "    const prices = [10, 20, 30]\n    print(prices[1])"],
+  ["set-an-item-of-a-const", "prices[1] = 25", "cannot-change", "a const list never changes", "    let prices = [10, 20, 30]\n    prices[1] = 25"],
 ]

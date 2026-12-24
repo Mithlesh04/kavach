@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the line inside the call indented as kavach fmt does (12.7)
 // Uses: if, for, optional
 // expect output: claude-haiku-5-5: Program
 // expect output: claude-opus-5-5: Kavach
@@ -16,7 +17,7 @@ type ShopAi: Provider {
     fn price(self, model: String) -> Price? {
         if model == "claude-haiku-5-5" {
             return Price(input: 0.08, output: 0.40, per: 1_000_000,
-                         as_of: Date(year: 2026, month: 11, day: 1), from: PriceSource.Program)
+                as_of: Date(year: 2026, month: 11, day: 1), from: PriceSource.Program)
         }
         self.base.price(model)
     }

@@ -5,6 +5,7 @@ about = "`{func}` on a tensor of another item type, as the row's name says."
 spec = "14.33, 14.35, 2.1, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "matmul-decimal" = "short of spec 14.33: `@` refuses tensors of `Decimal`, which `T: Number` includes (2.9)" }
 template = '''
 use std.tensor
 

@@ -5,6 +5,7 @@ about = "`{func}` is used inside another expression or call."
 spec = "14.33, 14.35, 1.11"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - quantized: `q @ x` takes a matrix, so the shape is [1, 32] (14.35)"
 template = '''
 use std.tensor
 
@@ -81,7 +82,7 @@ rows = [
   ["logsumexp", "std.tensor.Tensor.logsumexp", "tensor.of([-2.0]).logsumexp() * 2.0", "-4.0"],
   ["quant", "std.tensor.Quant", "tensor.zeros<Float>([32]).quantize(Quant.Q8).blocks.len()", "34"],
   ["quantize", "std.tensor.Tensor.quantize", "Quantized(format: Quant.Q8, shape: [32], blocks: tensor.zeros<Float>([32]).quantize(Quant.Q8).blocks).shape", "[32]"],
-  ["quantized", "std.tensor.Quantized", "(Quantized(format: Quant.Q8, shape: [32], blocks: Bytes([0x00, 0x3C] + (0..32).map(_ => UInt8(1)))) @ tensor.full([32], Float32(2.0))).items", "[64.0]"],
+  ["quantized", "std.tensor.Quantized", "(Quantized(format: Quant.Q8, shape: [1, 32], blocks: Bytes([0x00, 0x3C] + (0..32).map(_ => UInt8(1)))) @ tensor.full([32], Float32(2.0))).items", "[64.0]"],
   ["quantized-dequantize", "std.tensor.Quantized.dequantize", "(tensor.of([127.0] + (0..31).map(_ => 0.0)).quantize(Quant.Q8).dequantize() * Float32(2.0)).items[0]", "254.0"],
   ["quantized-matmul", "std.tensor.Quantized.matmul", "((tensor.of_rows([(0..32).map(_ => 127.0)]).quantize(Quant.Q8) @ tensor.full([32], Float32(1.0))) * Float32(0.5)).items", "[2032.0]"],
 ]

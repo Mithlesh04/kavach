@@ -5,17 +5,18 @@ about = "{code} is not a whole number, so it is not a valid BigInt: a compile er
 spec = "2.1, 1.7"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - written text that can't be read is `always-fails` (13.6), not `type-mismatch`"
 template = '''
 fn main() {
-    const total: BigInt = {code}       // error: type-mismatch
+    const total: BigInt = {code}       // error: {err}
     print(total)
 }
 '''
 expect_compile_error = true
-columns = ["case", "code"]
+columns = ["case", "code", "err"]
 rows = [
-  ["fraction",        "2.5"],
-  ["text-fraction",   "BigInt(\"12.5\")"],
-  ["text-empty",      "BigInt(\"\")"],
-  ["infinity",        "infinity"],
+  ["fraction",        "2.5", "type-mismatch"],
+  ["text-fraction",   "BigInt(\"12.5\")", "always-fails"],
+  ["text-empty",      "BigInt(\"\")", "always-fails"],
+  ["infinity",        "infinity", "type-mismatch"],
 ]

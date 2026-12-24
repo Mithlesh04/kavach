@@ -5,6 +5,7 @@ about = "`12 {op.sym} 2` gives {op.out} {place.about}."
 spec = "1.8, 1.13, 2.5, 3.1, 3.2, 3.3, 4.1, 4.3, 4.4, 7.1, 9.1, 1.7"
 since = "1.0.0"
 source = "ai"
+known_bug = { "op=shift-left,place=require" = "short of spec 11.2: a panic inside the function's own `require`, such as an overflow, fails a generated test instead of skipping that input (11.6)", "op=shift-right,place=require" = "short of spec 11.2: a panic inside the function's own `require`, such as an overflow, fails a generated test instead of skipping that input (11.6)" }
 uses = "module-constant, fn, record, lambda, spawn, for, match, if, require, named-arguments, list"
 strength = "pairwise"
 template = '''

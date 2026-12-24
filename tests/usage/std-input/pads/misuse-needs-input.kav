@@ -5,8 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds `Input` to the `uses` list (13.6), keeping what it has
 // Fix:
-//     fn pad_count() -> Int uses Input {
+//     fn pad_count() -> Int uses Window, Input {
 // expect compile error
 
 use std.input

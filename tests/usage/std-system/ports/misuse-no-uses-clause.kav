@@ -5,8 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)
 // Fix:
-//     pub fn held(port: Int) -> Bool uses System.critical.read {
+//     pub fn held(port: Int) -> Bool uses System, System.critical.read {
 //         system.ports().any(p => p.port == port)
 //     }
 // expect compile error

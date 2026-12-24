@@ -68,6 +68,12 @@ impl Controls {
         f64::from_bits(self.position.load(Ordering::Relaxed))
     }
 
+    /// Whether the voice still plays: not ended, and not stopped, which
+    /// is at once (spec 14.27), before the mixer lets it go.
+    pub(crate) fn playing(&self) -> bool {
+        !self.done.load(Ordering::Acquire) && !self.stop.load(Ordering::Relaxed)
+    }
+
     /// Whether a seek is asked for and not yet taken.
     pub(crate) fn seeking(&self) -> bool {
         self.seek.load(Ordering::Relaxed) != NO_SEEK

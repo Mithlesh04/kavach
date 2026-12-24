@@ -5,6 +5,7 @@ about = "A function whose uses lists only {cap.other} calls {reach.first}, which
 spec = "8.1, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)"
 uses = "uses, fn"
 strength = "full"
 template = '''
@@ -25,7 +26,7 @@ fn leaf() -> Int uses {cap.code} {
     1
 }
 
-{reach.chain}fn checked() -> Int uses {cap.code} {
+{reach.chain}fn checked() -> Int uses {cap.other}, {cap.code} {
     {reach.first}() + 1
 }
 

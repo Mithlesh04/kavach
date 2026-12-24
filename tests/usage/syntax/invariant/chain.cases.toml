@@ -5,6 +5,7 @@ about = "Each step of a chain makes a value whose invariant is checked: {chain}.
 spec = "7.3, 2.4, 2.5, 5.3"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - `kavach test` deposits a negative amount, which breaks the invariant (11.2)"
 uses = "record, with, catch"
 template = """
 type Account {
@@ -26,6 +27,7 @@ fn main() {
 }
 """
 expect_output = ["{out}"]
+expect_test = "fail"
 columns = ["chain", "code", "out"]
 rows = [
   ["deposit-then-withdraw", "print(Account(balance: 5).deposit(10).withdraw(15).balance)", "0"],

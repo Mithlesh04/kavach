@@ -5,16 +5,17 @@ about = "The literal {code} is not a whole number that fits {type}, so it is a c
 spec = "1.7, 2.1"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - written text that can't be read is `always-fails` (13.6), not `type-mismatch`"
 template = '''
 fn main() {
-    const value: {type} = {code}       // error: type-mismatch
+    const value: {type} = {code}       // error: {err}
     print(value)
 }
 '''
 expect_compile_error = true
-columns = ["case", "type", "code"]
+columns = ["case", "type", "code", "err"]
 rows = [
-  ["fraction",            "Int",      "2.5"],
-  ["text-not-a-number",   "Int",      "Int(\"12x\")"],
-  ["text-past-the-type",  "UInt8",    "UInt8(\"256\")"],
+  ["fraction",            "Int",      "2.5", "type-mismatch"],
+  ["text-not-a-number",   "Int",      "Int(\"12x\")", "always-fails"],
+  ["text-past-the-type",  "UInt8",    "UInt8(\"256\")", "always-fails"],
 ]

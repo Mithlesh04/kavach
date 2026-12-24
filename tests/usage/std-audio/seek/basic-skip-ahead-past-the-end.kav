@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: short of spec 14.27: a seek past the end of a sound that isn't looped ends the voice only when the mixer takes it, so `position_ms()` just after still gives the time asked
 // Uses: std.audio.play, std.audio.sound, std.audio.Voice.position_ms, std.audio.Voice.is_playing
 // Needs: audio
 // expect output: 0

@@ -5,6 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the case is a member's library: a workspace's root has no `src/main.kav` (10.14)
+// Main: packages/stock/src/lib.kav
 // Uses: kavach-toml.workspace.members, example
 // Command: kavach test
 // File: kavach.toml
@@ -26,16 +28,12 @@
 //     [package]
 //     name = "stock"
 //     version = "0.1.0"
-// File: packages/stock/src/lib.kav
-//     pub(out) fn left(have: Int, sold: Int) -> Int
-//         require sold >= 0
-//         require sold <= have
-//         example left(10, 4) == 6
-//     {
-//         have - sold
-//     }
 // expect test pass
 
-fn main() {
-    print("workspace")
+pub(out) fn left(have: Int, sold: Int) -> Int
+    require sold >= 0
+    require sold <= have
+    example left(10, 4) == 6
+{
+    have - sold
 }

@@ -167,6 +167,8 @@ fn a_texture_compared_is_a_canvas_s_depths() {
         "@group(1) @binding(3) var kcompare: sampler_comparison;",
         ": texture_depth_2d) -> ",
         "textureSampleCompareLevel(",
+        // A depth within one 24-bit step is as near (spec 15.3).
+        ") - 5.9604645e-8)",
     ] {
         assert!(text.contains(part), "{part} missing in {text}");
     }

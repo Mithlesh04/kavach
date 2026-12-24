@@ -5,17 +5,18 @@ about = "{code} is not a valid {type}, so it is a compile error."
 spec = "2.1, 1.7"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - written text that can't be read is `always-fails` (13.6), not `type-mismatch`"
 template = '''
 fn main() {
-    const amount: {type} = {code}       // error: type-mismatch
+    const amount: {type} = {code}       // error: {err}
     print(amount)
 }
 '''
 expect_compile_error = true
-columns = ["case", "type", "code"]
+columns = ["case", "type", "code", "err"]
 rows = [
-  ["text-two-points",   "Decimal",  "Decimal(\"1.5.0\")"],
-  ["text-empty",        "Decimal",  "Decimal(\"\")"],
-  ["text-comma",        "Decimal",  "Decimal(\"1,50\")"],
-  ["infinity",          "Decimal",  "infinity"],
+  ["text-two-points",   "Decimal",  "Decimal(\"1.5.0\")", "always-fails"],
+  ["text-empty",        "Decimal",  "Decimal(\"\")", "always-fails"],
+  ["text-comma",        "Decimal",  "Decimal(\"1,50\")", "always-fails"],
+  ["infinity",          "Decimal",  "infinity", "type-mismatch"],
 ]

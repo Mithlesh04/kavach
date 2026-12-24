@@ -5,6 +5,7 @@ about = "Refused when compiling: {what}."
 spec = "14.33, 14.35, 2.9, 3.2, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - percentile: a whole number written alone fits where a `Float` goes (2.1, decision 0268), so the row passes text"
 template = '''
 use std.tensor
 
@@ -68,7 +69,7 @@ rows = [
   ["sort", "std.tensor.Tensor.sort", "`reverse:`, a name no parameter has", "tensor.of([2, 1]).sort(reverse: true).items", "arguments", "tensor.of([2, 1]).sort().items"],
   ["argsort", "std.tensor.Tensor.argsort", "`key:`, a name no parameter has", "tensor.of([2, 1]).argsort(key: n => n).items", "arguments", "tensor.of([2, 1]).argsort().items"],
   ["unique", "std.tensor.Tensor.unique", "an axis: `unique()` takes none", "tensor.of([1, 1]).unique(axis: 0).items", "arguments", "tensor.of([1, 1]).unique().items"],
-  ["percentile", "std.tensor.Tensor.percentile", "a whole-number literal where `q`, a `Float`, goes", "tensor.of([1.0, 2.0]).percentile(50)", "type-mismatch", "tensor.of([1.0, 2.0]).percentile(50.0)"],
+  ["percentile", "std.tensor.Tensor.percentile", "a text where `q`, a `Float`, goes", "tensor.of([1.0, 2.0]).percentile(\"50\")", "type-mismatch", "tensor.of([1.0, 2.0]).percentile(50.0)"],
   ["concatenate", "std.tensor.concatenate", "the parts given one by one, not as a list", "tensor.concatenate(tensor.of([1]), tensor.of([2])).items", "type-mismatch", "tensor.concatenate([tensor.of([1]), tensor.of([2])]).items"],
   ["stack", "std.tensor.stack", "parts of two item types in one list", "tensor.stack([tensor.of([1]), tensor.of([1.0])]).shape", "type-mismatch", "tensor.stack([tensor.of([1]), tensor.of([1])]).shape"],
   ["split", "std.tensor.Tensor.split", "a float count", "tensor.of([1, 2]).split(2.0).len()", "type-mismatch", "tensor.of([1, 2]).split(2).len()"],

@@ -5,6 +5,7 @@ about = "system.{func} is used with a for loop, an if, or a match on its error; 
 spec = "14.25, 4.1, 4.3, 4.4, 8.1"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - a password written in the code is a `secret` warning (8.7)"
 stages = "check"
 template = '''
 use std.system
@@ -21,7 +22,7 @@ columns = ["func", "caps", "body"]
 rows = [
   ["terminate", " uses System.critical.write", "system.terminate(4242) catch e => match e {\n        SystemError.NotFound(what) => print(what),\n        SystemError.Denied(reason) => print(reason),\n        SystemError.Failed(reason) => print(reason),\n    }"],
   ["free_port", " uses System.critical.write", "for port in [8080, 8081] {\n        const ended = try system.free_port(port)\n        print(ended.len())\n    }"],
-  ["add_user", " uses System.critical.write", "for name in [\"web-01\", \"web-02\"] {\n        try system.add_user(name, \"a long password\")\n    }"],
+  ["add_user", " uses System.critical.write", "for name in [\"web-01\", \"web-02\"] {\n        try system.add_user(name, \"a long password\")        // warning: secret\n    }"],
   ["remove_user", " uses System.critical.write", "system.remove_user(\"web-01\") catch e => match e {\n        SystemError.NotFound(what) => print(what),\n        _ => print(\"not removed\"),\n    }"],
   ["lock", " uses System.critical.write, System", "if system.user().admin {\n        try system.lock()\n    }"],
 ]

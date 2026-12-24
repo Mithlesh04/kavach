@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the bytes spell soda, as the expected output says
 // Uses: unsafe, ptr.alloc, ptr.write, ptr.free, for
 // Only: native
 // File: kavach.toml
@@ -18,7 +19,7 @@
 fn main() {
     unsafe {
         const name: Ptr<UInt8> = alloc(8)
-        const letters: [UInt8] = [99, 104, 97, 105]
+        const letters: [UInt8] = [115, 111, 100, 97]
         for i in 0..letters.len() {
             name.write(i, letters[i])
         }

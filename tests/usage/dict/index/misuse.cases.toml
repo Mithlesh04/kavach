@@ -5,6 +5,7 @@ about = "A dict read or set that is refused when compiling: {why}."
 spec = "2.19, 2.2, 2.7, 1.4, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - a const that is changed is fixed by `let` (13.6), so that row has its own fix"
 expect_compile_error = true
 template = '''
 fn main() {
@@ -14,14 +15,12 @@ fn main() {
 '''
 fix = '''
 fn main() {
-    const ages = {"anna": 31, "liam": 27}
-    const age: Int = ages["anna"] ?? 0
-    print(age)
+{fixed}
 }
 '''
-columns = ["case", "line", "code", "why"]
+columns = ["case", "line", "code", "why", "fixed"]
 rows = [
-  ["read-kept-as-a-plain-value", "const age: Int = ages[\"anna\"]", "type-mismatch", "a read gives an Int?, which needs ?? before it is an Int"],
-  ["a-key-of-another-type", "print(ages[1])", "type-mismatch", "the keys are text"],
-  ["set-a-key-of-a-const", "ages[\"mei\"] = 40", "cannot-change", "a const dict never changes"],
+  ["read-kept-as-a-plain-value", "const age: Int = ages[\"anna\"]", "type-mismatch", "a read gives an Int?, which needs ?? before it is an Int", "    const ages = {\"anna\": 31, \"liam\": 27}\n    const age: Int = ages[\"anna\"] ?? 0\n    print(age)"],
+  ["a-key-of-another-type", "print(ages[1])", "type-mismatch", "the keys are text", "    const ages = {\"anna\": 31, \"liam\": 27}\n    const age: Int = ages[\"anna\"] ?? 0\n    print(age)"],
+  ["set-a-key-of-a-const", "ages[\"mei\"] = 40", "cannot-change", "a const dict never changes", "    let ages = {\"anna\": 31, \"liam\": 27}\n    ages[\"mei\"] = 40"],
 ]

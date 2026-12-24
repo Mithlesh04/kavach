@@ -170,8 +170,12 @@ impl<'p> Body<'p> {
             }
             let (t, u, v) = (self.expr(w, t)?, self.expr(w, a)?, self.expr(w, b)?);
             let depth = self.expr(w, c)?;
+            // Depths are kept in 24 bits, so one within a step of 2⁻²⁴ of
+            // the kept one is as near (spec 15.3), on every GPU: one that
+            // keeps depths as floats, or rounds the two apart, would
+            // otherwise find an equal depth farther.
             return Some(format!(
-                "textureSampleCompareLevel({t}, kcompare, vec2<f32>({u}, {v}), {depth})"
+                "textureSampleCompareLevel({t}, kcompare, vec2<f32>({u}, {v}), ({depth}) - 5.9604645e-8)"
             ));
         }
         let Type::Ref(id) = color else { return None };
