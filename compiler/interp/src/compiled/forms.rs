@@ -1,0 +1,188 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! More expressions compiled, each as `eval_other` works it out: items
+//! read by index, tuples and their parts, lists, `-x` and `not x`,
+//! `match` and `if let`.
+
+use super::{Code, plain, walked};
+use crate::interp::Interp;
+use crate::value::Value;
+use kavach_ast::*;
+use kavach_resolver::DefId;
+use kavach_runtime_core::list_index_panic;
+use std::rc::Rc;
+
+impl<'a> Interp<'a> {
+    /// `base[index]`; `xs[#k]` and slices are the tree walk's.
+    pub(super) fn index_code(&self, e: &'a Expr, base: &'a Expr, index: &'a Expr) -> Code<'a> {
+        if matches!(index.kind, ExprKind::FromEnd(_) | ExprKind::Part { .. }) {
+            return walked(e);
+        }
+        // `xs[k]`, `xs` a variable and `k` changing none: read in place.
+        let local = match &base.kind {
+            ExprKind::Name(id) if !self.tables.noted(base.span) && changes_nothing(index) => {
+                self.local_def(id)
+            }
+            _ => None,
+        };
+        let (base, index, span) = (self.expr_code(base), self.expr_code(index), e.span);
+        plain(e, move |i| {
+            if let Some(def) = local
+                && let Some(Value::List(_)) = i.frames.last().and_then(|f| f.vars.get(&def))
+            {
+                let k = index(i)?;
+                let frame = i.frames.last().expect("a frame");
+                if let (Some(Value::List(items)), Value::Int(k, _)) = (frame.vars.get(&def), &k) {
+                    return match usize::try_from(*k).ok().and_then(|at| items.get(at)) {
+                        Some(v) => Ok(v.clone()),
+                        None => Err(i.panic(list_index_panic(*k, items.len()), span)),
+                    };
+                }
+                let b = frame.vars.get(&def).cloned().unwrap_or(Value::Unit);
+                return i.index(b, k, span);
+            }
+            let b = base(i)?;
+            let k = index(i)?;
+            if let Value::Variant { union, .. } = &b
+                && crate::json::is_json(*union)
+            {
+                return i.json_index(b, k, span);
+            }
+            i.index(b, k, span)
+        })
+    }
+
+    /// `base.0`: read in place when `base` is a variable.
+    pub(super) fn tuple_field_code(&self, e: &'a Expr, base: &'a Expr, index: u64) -> Code<'a> {
+        let local = match &base.kind {
+            ExprKind::Name(id) if !self.tables.noted(base.span) => self.local_def(id),
+            _ => None,
+        };
+        let (base, span, at) = (self.expr_code(base), e.span, index as usize);
+        plain(e, move |i| {
+            if let Some(def) = local
+                && let Some(Value::Tuple(items)) = i.frames.last().and_then(|f| f.vars.get(&def))
+            {
+                return Ok(items.get(at).cloned().unwrap_or(Value::Unit));
+            }
+            match base(i)? {
+                Value::Tuple(items) => Ok(items.get(at).cloned().unwrap_or(Value::Unit)),
+                _ => Err(i.panic("not a tuple", span)),
+            }
+        })
+    }
+
+    /// `(a, b)` and `[a, b]`.
+    pub(super) fn items_code(&self, e: &'a Expr, items: &'a [Expr], list: bool) -> Code<'a> {
+        let codes: Vec<Code<'a>> = items.iter().map(|x| self.expr_code(x)).collect();
+        let span = e.span;
+        plain(e, move |i| {
+            let mut values = Vec::with_capacity(codes.len());
+            for code in &codes {
+                values.push(code(i)?);
+            }
+            match list {
+                true => i.limited(span, Value::List(Rc::new(values.into()))),
+                false => Ok(Value::Tuple(values)),
+            }
+        })
+    }
+
+    /// `-x`, `not x`, `~x`, as `unary_expr` works them out.
+    pub(super) fn unary_code(&self, e: &'a Expr, op: UnaryOp, x: &'a Expr) -> Code<'a> {
+        let int = matches!(x.kind, ExprKind::Int(_));
+        let (code, span) = (self.expr_code(x), e.span);
+        plain(e, move |i| match (op, int, code(i)?) {
+            (UnaryOp::Neg, true, Value::Int(n, p)) => Ok(Value::Int(-n, p)),
+            (_, _, v) => i.unary(op, v, span),
+        })
+    }
+
+    /// `match`, as `match_expr` works it out; one with `ok` and `err`
+    /// arms, which take a failed read too, is the tree walk's.
+    pub(super) fn match_code(
+        &self,
+        e: &'a Expr,
+        scrutinee: &'a Expr,
+        arms: &'a [MatchArm],
+    ) -> Code<'a> {
+        let can_fail = (arms.iter())
+            .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
+        if can_fail {
+            return walked(e);
+        }
+        let scrutinee = self.expr_code(scrutinee);
+        let arms: Vec<_> = (arms.iter())
+            .map(|a| {
+                let guard = a.guard.as_ref().map(|g| self.expr_code(g));
+                (&a.pattern, guard, self.expr_code(&a.body))
+            })
+            .collect();
+        let span = e.span;
+        plain(e, move |i| {
+            let value = scrutinee(i)?;
+            for (pattern, guard, body) in &arms {
+                // The arm's names end with the arm (spec 6.1).
+                let Some(bound) = i.bind_all(pattern, &value)? else {
+                    continue;
+                };
+                let guarded = match guard {
+                    Some(g) => g(i).map(|ok| ok == Value::Bool(true)),
+                    None => Ok(true),
+                };
+                let ran = match guarded {
+                    Ok(true) => Some(body(i)),
+                    Ok(false) => None,
+                    Err(stop) => Some(Err(stop)),
+                };
+                i.unbind(&bound);
+                if let Some(ran) = ran {
+                    return ran;
+                }
+            }
+            Err(i.panic("no `match` arm matched", span))
+        })
+    }
+
+    /// `if let name = value { … } else …`.
+    pub(super) fn if_let_code(
+        &self,
+        e: &'a Expr,
+        (name, value): (&'a Ident, &'a Expr),
+        then: &'a Block,
+        otherwise: Option<&'a Expr>,
+    ) -> Code<'a> {
+        let def: Option<DefId> = self.decl.get(&name.span.start).copied();
+        let (value, then) = (self.expr_code(value), self.block_code(then));
+        let otherwise = otherwise.map(|o| self.expr_code(o));
+        plain(e, move |i| match value(i)? {
+            Value::None => match &otherwise {
+                Some(o) => o(i),
+                None => Ok(Value::Unit),
+            },
+            v => {
+                if let Some(def) = def {
+                    i.frame().vars.insert(def, v);
+                }
+                let result = then(i);
+                // The bound value ends with its block (spec 6.1).
+                if let Some(def) = def {
+                    i.frame().vars.remove(&def);
+                }
+                result
+            }
+        })
+    }
+}
+
+/// Whether working out `e` changes no variable: names, number literals
+/// and arithmetic on them, as an index mostly is.
+fn changes_nothing(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Name(_) | ExprKind::Int(_) => true,
+        ExprKind::Binary(_, l, r) => changes_nothing(l) && changes_nothing(r),
+        _ => false,
+    }
+}

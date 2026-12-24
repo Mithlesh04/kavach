@@ -20,6 +20,7 @@ mod calls;
 mod channels;
 mod cli;
 mod collect;
+mod compiled;
 mod construct;
 mod contracts;
 mod controls;

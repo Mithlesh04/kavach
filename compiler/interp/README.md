@@ -20,6 +20,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/places.rs` | The place an assignment stores into: a variable's field, item, slice or tuple element, reached step by step |
 | `src/destructure.rs` | Destructuring (spec 1.12): one part of a list, map or record, with its default where it is missing |
 | `src/eval.rs` | Expressions |
+| `src/compiled/` | Function bodies compiled to closures once, falling back to the tree walk for what isn't compiled yet ([its README](src/compiled/README.md)) |
 | `src/names.rs` | Names in expressions: variables, functions, variants, and the totals a `limit` rule reads (spec 8.3) |
 | `src/module_consts.rs` | Module constants (spec 1.13): each worked out on first read and kept, all before `main` |
 | `src/reflect.rs` | `std.reflect`'s answers (spec 14.32), given as the compiler worked them out, and `reflect.type_of` |

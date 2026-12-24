@@ -217,7 +217,7 @@ impl<'a> Interp<'a> {
                 self.spare_values(args);
                 self.frames.push(frame);
                 let floor = self.hold_waiting();
-                let result = self.in_generation(c.generation, |i| i.eval(c.body));
+                let result = self.in_generation(c.generation, |i| i.run_lambda(c.body));
                 let result = self.join_spawned(result, span);
                 // A lambda's `try` and `fail` are its own (spec 3.3).
                 self.leaving = false;
@@ -244,7 +244,7 @@ impl<'a> Interp<'a> {
         }
     }
 
-    fn method(
+    pub(crate) fn method(
         &mut self,
         call: &'a Expr,
         base: &'a Expr,
@@ -333,6 +333,20 @@ impl<'a> Interp<'a> {
             Receiver::Value(v) => v,
             _ => self.eval(base)?,
         };
+        self.method_value(call, base, name, generics, args, receiver)
+    }
+
+    /// `base.name(args)` on `receiver`, the value of `base`.
+    pub(crate) fn method_value(
+        &mut self,
+        call: &'a Expr,
+        base: &'a Expr,
+        name: &'a Ident,
+        generics: &'a [kavach_ast::TypeExpr],
+        args: Args<'a>,
+        receiver: Value<'a>,
+    ) -> Eval<'a> {
+        let span = call.span;
         // A stream's methods read it item by item (spec 2.22).
         // A stream a call that can fail opened, too.
         if let Some(t) = self.type_at(&base.type_key())
@@ -359,6 +373,20 @@ impl<'a> Interp<'a> {
                 )),
             };
         }
+        self.method_plain(call, name, generics, args, receiver)
+    }
+
+    /// `method_value` for a receiver that is no stream, and a method that
+    /// is no optional's `any`.
+    pub(crate) fn method_plain(
+        &mut self,
+        call: &'a Expr,
+        name: &'a Ident,
+        generics: &'a [kavach_ast::TypeExpr],
+        args: Args<'a>,
+        receiver: Value<'a>,
+    ) -> Eval<'a> {
+        let span = call.span;
         if let Value::Agent(agent) = &receiver {
             if name.name == "wait" && args.is_empty() {
                 return self.agent_wait(agent, span);

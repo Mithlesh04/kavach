@@ -1,0 +1,272 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Expressions compiled: names, literals, operators, `if`, blocks,
+//! `return` and field reads. Each does what `eval_kind` does for its form.
+
+use super::{Code, leaf, plain, walked};
+use crate::interp::Interp;
+use crate::value::{Flow, Value};
+use kavach_ast::*;
+use kavach_checker::Prim;
+use kavach_resolver::{DefId, DefKind};
+use kavach_runtime_core::Decimal;
+use std::rc::Rc;
+
+impl<'a> Interp<'a> {
+    /// The code for `e`.
+    pub(crate) fn expr_code(&self, e: &'a Expr) -> Code<'a> {
+        // Something noted at it: the tree walk's other paths (`eval`).
+        if self.tables.noted(e.span) {
+            return walked(e);
+        }
+        match &e.kind {
+            ExprKind::Name(id) => self.name_code(e, id),
+            ExprKind::Binary(op, l, r) => self.binary_code(e, *op, l, r),
+            ExprKind::Compare(first, links) => self.chain_code(e, first, links),
+            ExprKind::Call { callee, args, .. } => self.call_code(e, callee, args),
+            ExprKind::If {
+                cond,
+                then,
+                otherwise,
+            } => self.if_code(e, cond, then, otherwise.as_deref()),
+            ExprKind::Block(b) | ExprKind::Unsafe(b) => {
+                let b = self.block_code(b);
+                plain(e, move |i| b(i))
+            }
+            ExprKind::Return(Some(x)) => {
+                let x = self.expr_code(x);
+                plain(e, move |i| match x(i) {
+                    Ok(v) => Err(Flow::Return(v)),
+                    stopped => stopped,
+                })
+            }
+            ExprKind::Return(None) => plain(e, |_| Err(Flow::Return(Value::Unit))),
+            ExprKind::Field {
+                base,
+                name,
+                optional,
+            } => self.field_code(e, base, name, *optional),
+            ExprKind::Index { base, index } => self.index_code(e, base, index),
+            ExprKind::TupleField { base, index } => self.tuple_field_code(e, base, *index),
+            ExprKind::Tuple(items) if !items.is_empty() => self.items_code(e, items, false),
+            ExprKind::List(items) => self.items_code(e, items, true),
+            ExprKind::Unary(op, x) => self.unary_code(e, *op, x),
+            ExprKind::Match { scrutinee, arms } => self.match_code(e, scrutinee, arms),
+            ExprKind::IfLet {
+                name,
+                value,
+                then,
+                otherwise,
+            } => self.if_let_code(e, (name, value), then, otherwise.as_deref()),
+            _ => match self.literal(e) {
+                Some(v) => leaf(e, move |_| Ok(v.clone())),
+                None => walked(e),
+            },
+        }
+    }
+
+    /// A variable's or a parameter's value; any other name as `name` reads it.
+    fn name_code(&self, e: &'a Expr, id: &'a Ident) -> Code<'a> {
+        let span = e.span;
+        let Some(def) = self.local_def(id) else {
+            return plain(e, move |i| i.name(id, span));
+        };
+        leaf(e, move |i| {
+            match i.frames.last().and_then(|f| f.vars.get(&def)) {
+                Some(v @ Value::Context(..)) => Ok(i.named_value(v.clone(), span)),
+                Some(v) => Ok(v.clone()),
+                // A module constant, worked out on its first read (1.13).
+                None => {
+                    let made = i.name(id, span);
+                    match i.walked(span) {
+                        Ok(()) => made,
+                        Err(stop) => Err(stop),
+                    }
+                }
+            }
+        })
+    }
+
+    /// The variable or parameter `id` names, if it names one.
+    pub(super) fn local_def(&self, id: &Ident) -> Option<DefId> {
+        let def = self.use_at(id.span.start)?;
+        matches!(
+            self.c.resolution.defs[def].kind,
+            DefKind::Local { .. } | DefKind::Param
+        )
+        .then_some(def)
+    }
+
+    /// The value of literal `e`, when it is the same each time it runs:
+    /// not of a generic number type, whose type is the running call's,
+    /// and holding nothing a value of its own must hold (`eval_other`).
+    fn literal(&self, e: &'a Expr) -> Option<Value<'a>> {
+        let generic = self.tables.param_literals.contains_key(&e.span.start);
+        Some(match &e.kind {
+            ExprKind::Int(n) if !generic => match self.literal_type(e.span) {
+                Prim::Float32 => Value::Float32(*n as f32),
+                Prim::Float => Value::Float(*n as f64),
+                Prim::BigInt => return None,
+                p if p.is_wide() => return None,
+                Prim::Decimal | Prim::Places(..) => Value::Decimal(Decimal::from_int(*n as i128)),
+                p => Value::Int(*n as i128, p),
+            },
+            ExprKind::Float(text) if !generic => self.float_literal(text, e.span),
+            ExprKind::Char(c) => Value::Char(*c),
+            ExprKind::Bool(b) => Value::Bool(*b),
+            ExprKind::None => Value::None,
+            ExprKind::Str(parts) if parts.iter().all(|p| matches!(p, StrPart::Text(_))) => {
+                let mut s = String::new();
+                for part in parts {
+                    if let StrPart::Text(t) = part {
+                        s.push_str(t);
+                    }
+                }
+                Value::Str(Rc::from(s))
+            }
+            _ => return None,
+        })
+    }
+
+    fn binary_code(&self, e: &'a Expr, op: BinaryOp, l: &'a Expr, r: &'a Expr) -> Code<'a> {
+        use BinaryOp::*;
+        let (l, r, span) = (self.expr_code(l), self.expr_code(r), e.span);
+        let true_ = |v: &Value<'a>| *v == Value::Bool(true);
+        match op {
+            And => plain(e, move |i| match l(i) {
+                Ok(a) if !true_(&a) => Ok(Value::Bool(false)),
+                Ok(_) => r(i).map(|b| Value::Bool(true_(&b))),
+                stopped => stopped,
+            }),
+            Or => plain(e, move |i| match l(i) {
+                Ok(a) if true_(&a) => Ok(Value::Bool(true)),
+                Ok(_) => r(i).map(|b| Value::Bool(true_(&b))),
+                stopped => stopped,
+            }),
+            Default => plain(e, move |i| match l(i) {
+                Ok(Value::None) => r(i),
+                made => made,
+            }),
+            _ => plain(e, move |i| {
+                let a = match l(i) {
+                    Ok(a) => a,
+                    stopped => return stopped,
+                };
+                let b = match r(i) {
+                    Ok(b) => b,
+                    stopped => return stopped,
+                };
+                match op {
+                    Eq | NotEq | Lt | Le | Gt | Ge => i.compared(op, &a, &b, span).map(Value::Bool),
+                    Range | RangeInclusive => i.range(op, a, b, span),
+                    _ => match i.places_of(&a, span) {
+                        Some(p) => i.places_arith(op, a, b, p, span),
+                        None => i.arith(op, a, b, span),
+                    },
+                }
+            }),
+        }
+    }
+
+    /// `a < b <= c` (spec 1.8), as `chain` works it out, with the method
+    /// each link of a program's own type calls found once.
+    fn chain_code(&self, e: &'a Expr, first: &'a Expr, links: &'a [(BinaryOp, Expr)]) -> Code<'a> {
+        let span = e.span;
+        let mut start = first.span.start;
+        let mut compiled = Vec::new();
+        for (op, x) in links {
+            let method = self
+                .c
+                .chain_ops
+                .get(&(start, x.span.end))
+                .map(String::as_str);
+            compiled.push((*op, self.expr_code(x), method));
+            start = x.span.start;
+        }
+        let first = self.expr_code(first);
+        plain(e, move |i| {
+            let mut left = first(i)?;
+            for (op, x, method) in &compiled {
+                let right = x(i)?;
+                let holds = match method {
+                    Some(m) => i.own_compared(*op, m, &left, &right, span)?,
+                    None => i.compared(*op, &left, &right, span)?,
+                };
+                if !holds {
+                    return Ok(Value::Bool(false));
+                }
+                left = right;
+            }
+            Ok(Value::Bool(true))
+        })
+    }
+
+    /// `if`, as `if_expr` works it out.
+    fn if_code(
+        &self,
+        e: &'a Expr,
+        cond: &'a Expr,
+        then: &'a Block,
+        otherwise: Option<&'a Expr>,
+    ) -> Code<'a> {
+        let (cond, then) = (self.expr_code(cond), self.block_code(then));
+        let otherwise = otherwise.map(|o| self.expr_code(o));
+        plain(e, move |i| {
+            let floor = i.hold_waiting();
+            let made = match cond(i) {
+                Ok(Value::Bool(true)) => then(i),
+                Ok(_) => match &otherwise {
+                    Some(o) => o(i),
+                    None => Ok(Value::Unit),
+                },
+                Err(stop) => Err(stop),
+            };
+            i.drop_floor = floor;
+            made
+        })
+    }
+
+    /// `base.name`, as `eval_other` reads it: in place when `base` is
+    /// `self` or a variable (`local_field`). The other forms of a field
+    /// read, through a type, a module, a duration or a distinct type, are
+    /// the tree walk's.
+    fn field_code(&self, e: &'a Expr, base: &'a Expr, name: &'a Ident, optional: bool) -> Code<'a> {
+        let unit = kavach_checker::DURATION_UNITS
+            .iter()
+            .any(|(u, _)| *u == name.name);
+        let local = match &base.kind {
+            ExprKind::SelfValue => Some(None),
+            ExprKind::Name(id) => match self.local_def(id) {
+                Some(def) => Some(Some(def)),
+                None => return walked(e),
+            },
+            _ => None,
+        };
+        if unit || self.distinct_expr(base) {
+            return walked(e);
+        }
+        let local = local.filter(|_| !self.tables.noted(base.span));
+        let (base, span, name) = (self.expr_code(base), e.span, name.name.as_str());
+        plain(e, move |i| {
+            if let Some(def) = local
+                && let Some(frame) = i.frames.last()
+            {
+                let value = match def {
+                    None => frame.self_value.as_ref(),
+                    Some(def) => frame.vars.get(&def),
+                };
+                if let Some(v @ (Value::Record { .. } | Value::Variant { .. })) = value {
+                    return i.get_field(v, name, span);
+                }
+            }
+            let v = base(i)?;
+            if optional && v == Value::None {
+                return Ok(Value::None);
+            }
+            i.get_field(&v, name, span)
+        })
+    }
+}
+

@@ -13,16 +13,18 @@ use kavach_ast::{Block, Expr, ExprKind, Ident, StmtKind};
 /// A list's `for` has no label: `break` can't leave it.
 static NO_LABEL: Option<Ident> = None;
 
-/// A `for` loop's body: run, or giving an item each round.
+/// A `for` loop's body: run, run as its compiled code (`compiled/`), or
+/// giving an item each round.
 pub(crate) enum LoopBody<'a, 'o> {
     Run(&'a Block),
+    Code(&'a Block, &'o crate::compiled::Code<'a>),
     Items(&'a Block, &'o mut Vec<Value<'a>>),
 }
 
 impl<'a> LoopBody<'a, '_> {
     pub(crate) fn block(&self) -> &'a Block {
         match self {
-            LoopBody::Run(b) | LoopBody::Items(b, _) => b,
+            LoopBody::Run(b) | LoopBody::Code(b, _) | LoopBody::Items(b, _) => b,
         }
     }
 }
