@@ -16,8 +16,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) const OWN_METHODS: [&str; 4] = ["wait", "pause", "resume", "stop"];
 
 impl Checker<'_> {
-    /// The declared capabilities an agent `can` use, by name: these are what
-    /// its `start` takes (built-in ones like `Ai` need no implementation).
+    /// The declared capabilities an agent `can` use, by key (`pay.Payments`
+    /// when `shop` has a `Payments` too): these are what its `start` takes
+    /// (built-in ones like `Ai` need no implementation).
     pub(crate) fn collect_agent(&mut self, def: DefId, members: &[AgentMember]) {
         let mut needs = BTreeMap::new();
         for m in members {
@@ -25,12 +26,8 @@ impl Checker<'_> {
                 continue;
             };
             for p in paths {
-                let first = &p.segments[0];
-                let Some(&cap) = self.res.uses.get(&first.span.start) else {
-                    continue;
-                };
-                if self.res.defs[cap].kind == DefKind::Capability {
-                    needs.insert(first.name.clone(), cap);
+                if let Some((cap, _)) = self.res.cap_in_path(&p.segments) {
+                    needs.insert(self.res.cap_key(cap), cap);
                 }
             }
         }
@@ -59,11 +56,22 @@ impl Checker<'_> {
                 continue;
             };
             let Some(&cap) = needs.get(&name.name) else {
-                self.error(
-                    name.span,
-                    Code::Capability,
-                    format!("`{agent_name}` can't use a capability `{}`", name.name),
-                );
+                // Two of one name: a name can't say which (spec 8.8).
+                let shared: Vec<&String> = (needs.iter())
+                    .filter(|(_, d)| self.res.defs[**d].name == name.name)
+                    .map(|(k, _)| k)
+                    .collect();
+                let text = match shared.as_slice() {
+                    [first, second, ..] => {
+                        unnamed = true;
+                        format!(
+                            "`{agent_name}` can use `{first}` and `{second}`, so `{}:` can't say which this is for: `start` can't take either by name yet; a test can give them with `with {first} = …` (spec 8.8)",
+                            name.name
+                        )
+                    }
+                    _ => format!("`{agent_name}` can't use a capability `{}`", name.name),
+                };
+                self.error(name.span, Code::Capability, text);
                 continue;
             };
             given.insert(name.name.clone());
@@ -78,10 +86,17 @@ impl Checker<'_> {
                 && !test.is_some_and(|g| g.contains(*name))
         });
         for name in missing.map(|(name, _)| name).collect::<Vec<_>>() {
+            let how = match kavach_resolver::cap_plain(name) == name {
+                true => format!("`{name}: …`"),
+                // `pay.Payments`, one of two of one name (spec 8.8).
+                false => format!(
+                    "`start` can't take it by name yet; a test can give it with `with {name} = …` (spec 8.8)"
+                ),
+            };
             self.error(
                 span,
                 Code::TypeMismatch,
-                format!("`{agent_name}.start` needs an implementation of `{name}`: `{name}: …`"),
+                format!("`{agent_name}.start` needs an implementation of `{name}`: {how}"),
             );
         }
         Ty::Adt(agent, Vec::new())

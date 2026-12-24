@@ -1,0 +1,5 @@
+[package]
+name = "a-test-gives-two-same-named-capabilities"
+version = "0.1.0"
+edition = "2026"
+unsafe = true

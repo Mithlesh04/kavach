@@ -1,0 +1,35 @@
+// Rule: An agent's `can` that names one of two capabilities of one name gives only that one: a handler that reaches the other is a compile error that names it through its module, and so is `start` naming either by the name they share.
+// Spec: 8.3, 8.2, 8.8
+// expect compile error
+
+use pay
+use shop
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount % 10 * 2
+    }
+}
+
+agent Clerk {
+    can pay.Payments
+
+    on settle(order_id: Int) -> String ! Error {
+        const id = try pay.refund_id(order_id)
+        const paid = try shop.charged(order_id)   // error: the handler `settle` uses shop.Payments (through `charged`), but the agent `Clerk` can't: add `shop.Payments` to its `can`
+        `{id} {paid}`
+    }
+}
+
+agent Teller {
+    can pay.Payments, shop.Payments
+
+    on charge(amount: Int) -> Int ! Error {
+        try shop.charged(amount)
+    }
+}
+
+fn main() ! Error {
+    const teller = Teller.start(Payments: Till())   // error: `Teller` can use `pay.Payments` and `shop.Payments`, so `Payments:` can't say which this is for
+    print(try teller.charge(5))
+}

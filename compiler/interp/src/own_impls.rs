@@ -10,31 +10,35 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::{AgentDecl, AgentMember, FnDecl, ItemKind};
+use kavach_resolver::DefId;
 use std::collections::HashMap;
 
 impl<'a> Interp<'a> {
+    /// The declared capabilities agent `decl` can use, each with its key:
+    /// `pay.Payments` when `shop` has a `Payments` too (spec 8.3).
+    pub(crate) fn can_keys(&self, decl: &AgentDecl) -> Vec<(DefId, String)> {
+        let res = &self.c.resolution;
+        (decl.members.iter())
+            .filter_map(|m| match m {
+                AgentMember::Can(paths) => Some(paths.iter()),
+                _ => None,
+            })
+            .flatten()
+            .filter_map(|p| res.cap_in_path(&p.segments))
+            .map(|(def, _)| (def, res.cap_key(def)))
+            .collect()
+    }
+
     /// The capabilities agent `decl` can use that are their own
     /// implementation, each as an empty record of the capability itself,
     /// which no code can make.
     pub(crate) fn own_impls(&self, decl: &AgentDecl) -> HashMap<String, Value<'a>> {
         let mut out = HashMap::new();
-        for m in &decl.members {
-            let AgentMember::Can(paths) = m else { continue };
-            for p in paths {
-                let first = &p.segments[0];
-                let Some(&def) = self.c.resolution.uses.get(&first.span.start) else {
-                    continue;
-                };
-                if (self.capabilities.get(&def)).is_some_and(|c| c.has_bodies()) {
-                    let own = Value::record(
-                        def,
-                        first.name.as_str().into(),
-                        Vec::new(),
-                        Default::default(),
-                        None,
-                    );
-                    out.insert(first.name.clone(), own);
-                }
+        for (def, key) in self.can_keys(decl) {
+            if (self.capabilities.get(&def)).is_some_and(|c| c.has_bodies()) {
+                let name = self.c.resolution.defs[def].name.as_str();
+                let own = Value::record(def, name.into(), Vec::new(), Default::default(), None);
+                out.insert(key, own);
             }
         }
         out
@@ -44,15 +48,9 @@ impl<'a> Interp<'a> {
     /// of capabilities agent `decl` can use: those its `start` leaves out
     /// (spec 11.8, decision 0317).
     pub(crate) fn test_impls_for(&self, decl: &AgentDecl) -> Vec<(String, Value<'a>)> {
-        let can: Vec<&str> = (decl.members.iter())
-            .filter_map(|m| match m {
-                AgentMember::Can(paths) => Some(paths.iter().map(|p| p.segments[0].name.as_str())),
-                _ => None,
-            })
-            .flatten()
-            .collect();
+        let can = self.can_keys(decl);
         (self.test_impls.iter())
-            .filter(|(name, _)| can.contains(&name.as_str()))
+            .filter(|(key, _)| can.iter().any(|(_, k)| k == key))
             .cloned()
             .collect()
     }

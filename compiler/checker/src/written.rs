@@ -148,13 +148,8 @@ impl Checker<'_> {
                     None => r,
                 };
                 let limit = uses.as_ref().map(|paths| {
-                    paths
-                        .iter()
-                        .map(|p| {
-                            let names: Vec<&str> =
-                                p.segments.iter().map(|s| s.name.as_str()).collect();
-                            names.join(".")
-                        })
+                    (paths.iter())
+                        .map(|p| self.res.cap_path_key(&p.segments))
                         .collect()
                 });
                 Ty::Fn(

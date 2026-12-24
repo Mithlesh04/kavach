@@ -88,8 +88,9 @@ pub(crate) fn texts(
         if !whole {
             continue;
         }
-        texts[f].push_str(&wrapper(i, t, freezes(c, t)));
         let module = c.resolution.module_at(sources[f].1);
+        let own = &c.resolution.modules[module].name;
+        texts[f].push_str(&wrapper(i, t, freezes(c, t), own));
         if module != entry {
             let name = &sources[f].0.module;
             match imports.iter_mut().find(|(m, _)| m == name) {
@@ -163,10 +164,13 @@ fn given_body(i: usize, gives: &[(&str, &str)], body: &str) -> String {
 /// The `pub` wrapper of test `i`, which prints how it ended. It uses
 /// what every native test has, the fakes it is given, as `Env`, the
 /// capabilities it gives an implementation, and the clock when it `freezes` it (14.4).
-pub(crate) fn wrapper(i: usize, t: &NativeTest, freezes: bool) -> String {
+/// Those are named by key, `pay.Payments`, or by name in their own
+/// module, `own`.
+pub(crate) fn wrapper(i: usize, t: &NativeTest, freezes: bool, own: &str) -> String {
     let error = format!("print(`{MARK}error {{e}}`)");
     let mut uses = [&ALWAYS[..], &fakes(t)].concat();
-    uses.extend(implemented(t));
+    let own = format!("{}.", own.rsplit('.').next().unwrap_or(own));
+    uses.extend(implemented(t).map(|k| k.strip_prefix(own.as_str()).unwrap_or(k)));
     if freezes && !uses.contains(&"Clock") {
         uses.push("Clock");
     }

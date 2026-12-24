@@ -62,7 +62,15 @@ impl<'a> Interp<'a> {
         let mut impls = self.own_impls(decl);
         // In a test, one its `start` leaves out is the test's (spec 11.8).
         impls.extend(self.test_impls_for(decl));
-        impls.extend((args.into_iter()).filter_map(|(name, v)| Some((name?.to_string(), v))));
+        // Each named by its capability, kept by the capability's key.
+        let keys = self.can_keys(decl);
+        let key = |name: &str| {
+            let found = keys
+                .iter()
+                .find(|(d, _)| self.c.resolution.defs[*d].name == name);
+            found.map_or(name.to_string(), |(_, k)| k.clone())
+        };
+        impls.extend((args.into_iter()).filter_map(|(name, v)| Some((key(name?), v))));
         // Its settings in code, with the defaults worked out (decision
         // 0060): under `kavach test` or a dry run, no state or journal.
         let settings = self
@@ -146,10 +154,13 @@ impl<'a> Interp<'a> {
             ));
         };
         let cap_name = cap.name.name.as_str();
+        // Its key: `pay.Payments` when `shop` has a `Payments` too.
+        let def = self.decl.get(&cap.name.span.start);
+        let key = def.map_or(cap_name.to_string(), |d| self.c.resolution.cap_key(*d));
         // The implementation a `test` block gives (11.8), outside an agent.
-        let given = (self.test_impls.iter()).find(|(name, _)| name == cap_name);
+        let given = (self.test_impls.iter()).find(|(name, _)| *name == key);
         if let (true, Some((_, implementation))) = (self.running.is_empty(), given.cloned()) {
-            let f = self.method_of(&implementation, decl, cap_name, method, span)?;
+            let f = self.method_of(&implementation, decl, &key, method, span)?;
             return self.call_fn(f, Some(implementation), args, span);
         }
         // In a generated test, outside an agent: a fake answer (11.5).
@@ -172,16 +183,16 @@ impl<'a> Interp<'a> {
             return self.plugin_capability(&format!("{cap_name}.{method}"), decl, named);
         }
         let agent = self.running.last().cloned();
-        let implementation = agent.as_ref().and_then(|a| a.impls.get(cap_name)).cloned();
+        let implementation = agent.as_ref().and_then(|a| a.impls.get(&key)).cloned();
         let (Some(agent), Some(implementation)) = (agent, implementation) else {
-            return Err(self.denied(decl, &format!("no implementation of {cap_name}")));
+            return Err(self.denied(decl, &format!("no implementation of {key}")));
         };
         // The capability's own body (8.2), which takes no `self`.
         let own = self.is_own_impl(&implementation);
         let (f, implementation) = match own {
             true => (decl, None),
             false => (
-                self.method_of(&implementation, decl, cap_name, method, span)?,
+                self.method_of(&implementation, decl, &key, method, span)?,
                 Some(implementation),
             ),
         };

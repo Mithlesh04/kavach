@@ -183,7 +183,9 @@ impl<'a> Interp<'a> {
         if critical(whole) {
             return false;
         }
-        let name = c.split(['.', '(']).next().unwrap_or(c).trim();
+        // `pay.Payments.refund` is a `Payments` (`cap_keys.rs`).
+        let name = kavach_resolver::cap_plain(kavach_resolver::cap_whole(whole));
+        let name = name.split('.').next().unwrap_or(name);
         matches!(
             name,
             "Console"

@@ -163,7 +163,7 @@ impl Resolver {
             ItemKind::Agent(a) => self.agent(a),
             ItemKind::Test(t) => {
                 for path in &t.uses {
-                    self.use_type(&path.segments[0]);
+                    self.cap_use(path);
                 }
                 for (capability, value) in &t.with {
                     self.with_capability(capability);
@@ -331,7 +331,7 @@ impl Resolver {
             self.type_expr(ty);
         }
         for path in &f.uses {
-            self.use_type(&path.segments[0]);
+            self.cap_use(path);
         }
         // A `fix` (spec 12.6) reads the parameters, like a `require`.
         for r in f
@@ -424,7 +424,7 @@ impl Resolver {
             match member {
                 AgentMember::Can(paths) => {
                     for path in paths {
-                        self.use_type(&path.segments[0]);
+                        self.cap_use(path);
                     }
                 }
                 AgentMember::Limit { target, rules } => {
