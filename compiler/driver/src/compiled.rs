@@ -60,6 +60,9 @@ pub struct Compiled {
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
     pub reflect_bools: HashMap<(u32, u32), bool>,
+    /// The capability key each `start` argument is for, by the name's
+    /// span (`kavach_checker::Checked::start_caps`, spec 8.8).
+    pub start_caps: HashMap<(u32, u32), String>,
     /// Each embedded file's data, by call span, and every file read
     /// (spec 10.16).
     pub embedded: HashMap<(u32, u32), Embedded>,

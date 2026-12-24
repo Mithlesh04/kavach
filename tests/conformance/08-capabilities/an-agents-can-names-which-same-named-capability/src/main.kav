@@ -1,4 +1,4 @@
-// Rule: An agent's `can` that names one of two capabilities of one name gives only that one: a handler that reaches the other is a compile error that names it through its module, and so is `start` naming either by the name they share.
+// Rule: An agent's `can` that names one of two capabilities of one name gives only that one: a handler that reaches the other is a compile error that names it through its module, and so is a `start` that leaves one out.
 // Spec: 8.3, 8.2, 8.8
 // expect compile error
 
@@ -30,6 +30,6 @@ agent Teller {
 }
 
 fn main() ! Error {
-    const teller = Teller.start(Payments: Till())   // error: `Teller` can use `pay.Payments` and `shop.Payments`, so `Payments:` can't say which this is for
+    const teller = Teller.start(Payments: Till())   // error: `Teller.start` needs an implementation of `pay.Payments`: `Payments: …`, a value whose type implements `pay.Payments`
     print(try teller.charge(5))
 }

@@ -1,0 +1,36 @@
+// Rule: `start` gives each of two capabilities of one name under that name, and the value's type says which it is for: the one it implements. Handlers' calls reach each one's own, in the interpreter and in native code.
+// Spec: 8.8, 8.3
+// expect output: r7-80 14
+// expect output: r3-80 6
+
+use pay
+use shop
+
+type Refunder: pay.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> pay.Receipt ! pay.PaymentError {
+        pay.Receipt(id: `r{order_id}-{amount}`)
+    }
+}
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount % 10 * 2
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    on settle(order_id: Int) -> String ! Error {
+        const id = try pay.refund_id(order_id)
+        const paid = try shop.charged(order_id)
+        `{id} {paid}`
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(Payments: Till(), Payments: Refunder())
+    print(try clerk.settle(7))
+    const other = Clerk.start(Payments: Refunder(), Payments: Till())
+    print(try other.settle(3))
+}

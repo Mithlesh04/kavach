@@ -1,0 +1,4 @@
+[package]
+name = "start-gives-same-named-capabilities-by-the-values-type"
+version = "0.1.0"
+edition = "2026"

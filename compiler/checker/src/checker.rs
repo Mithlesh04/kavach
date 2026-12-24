@@ -86,6 +86,7 @@ pub(crate) struct Checker<'a> {
     /// methods `extend` added.
     pub(crate) reflect_texts: HashMap<(u32, u32), String>,
     pub(crate) reflect_bools: HashMap<(u32, u32), bool>,
+    pub(crate) start_caps: HashMap<(u32, u32), String>,
     /// Provided values' keys, by span of `provide` and `T.current()` (3.12).
     pub(crate) provided: HashMap<(u32, u32), i64>,
     /// Each hook key (`key: k`, spec 3.11): the function called, the
@@ -362,6 +363,7 @@ impl<'a> Checker<'a> {
             script_consts: HashSet::new(),
             reflect_texts: HashMap::new(),
             reflect_bools: HashMap::new(),
+            start_caps: HashMap::new(),
             provided: HashMap::new(),
             hook_keys: Vec::new(),
             embeds: Vec::new(),

@@ -327,6 +327,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         inout_receivers: checked.inout_receivers,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,
+        start_caps: checked.start_caps,
         embedded: embeds.embedded,
         embedded_files: embeds.files,
         embed_links: embeds.links,

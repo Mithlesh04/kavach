@@ -20,6 +20,9 @@ pub struct Checked {
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,
     pub reflect_bools: HashMap<(u32, u32), bool>,
+    /// The capability each named `start` argument is for, by the name's
+    /// span: its key, picked by the value's type (`cap_keys.rs`, 8.8).
+    pub start_caps: HashMap<(u32, u32), String>,
     /// Each embedded file's call, for the driver to read (spec 10.16).
     pub embeds: Vec<EmbedUse>,
     /// A script's top-level constants that stay its statements (spec 1.13).

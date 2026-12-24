@@ -65,9 +65,9 @@ impl<'a> Interp<'a> {
         // Each named by its capability, kept by the capability's key.
         let keys = self.can_keys(decl);
         let key = |name: &str| {
-            let found = keys
-                .iter()
-                .find(|(d, _)| self.c.resolution.defs[*d].name == name);
+            // A key already (`calls.rs`), or a plain name in a test's.
+            let found =
+                (keys.iter()).find(|(d, k)| k == name || self.c.resolution.defs[*d].name == name);
             found.map_or(name.to_string(), |(_, k)| k.clone())
         };
         impls.extend((args.into_iter()).filter_map(|(name, v)| Some((key(name?), v))));
