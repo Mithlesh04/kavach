@@ -28,6 +28,6 @@ type Email: Sample {
 }
 ```
 
-A value from `sample` that breaks an invariant is not used, and `sample` is called again. A `Gen` is not the `Random` capability (8.1): its choices belong to the test run, not to the real world, so `sample` needs no `uses`.
+A value from `sample` that breaks an invariant is not used, and `sample` is called again. So in the generated test of `sample` itself (11.2), a broken invariant is not a failure; any other panic is. A `Gen` is not the `Random` capability (8.1): its choices belong to the test run, not to the real world, so `sample` needs no `uses`.
 
 If Kavach can't find any value that satisfies a `require` after its budget, it reports which condition it could not meet and suggests adding a `Sample` or an `example`.
