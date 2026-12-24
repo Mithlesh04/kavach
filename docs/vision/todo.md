@@ -26,7 +26,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
-- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24).
+- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24; built 2026-12-24, [decision 0331](../decisions/0331-video-through-va-api-on-linux.md), Proposed). Left: a round trip on a real VA-API driver.
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
 
 ## Now: one queue, in this order
@@ -248,7 +248,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Approval answers in a native `test` block** (2026-12-10, spec 11.8): `approvals: [...]` is tested in the interpreter only, as no harness runs a native test block with an agent.
 - **`stdlib/tensor/tensor.kav` takes about 40 minutes under `kavach test`** (2026-12-10, debug build), slowing every gate: split it or speed up the interpreter's path.
 - **Textures a kernel may store into, checked on a real GPU** (2026-12-09, T-G-37, spec 15.7): every texture of four channels of 8 bits is now kept as `Rgba8Unorm` and read through an sRGB view where the GPU can write textures; the pictures drawn from them are to be checked on a real GPU against a run before the change. Waits for: a run on this PC's GPU.
-- **Hardware video on Linux, parked** (2026-12-09, T-G-52 and T-G-54, game item 3): it will be Vulkan Video through `ash`, already in the build through `wgpu` (no new crate; Intel, AMD and NVIDIA; the driver writes the encoder's headers; a no-copy path later), with an `unsafe` exception for one Linux file in `runtime/video` and an amendment to [decision 0214](../decisions/0214-video-through-the-systems-frameworks.md). libva, GStreamer and `cros-libva` were turned down: they link at build time, which breaks decision 0151, or are LGPL or before 1.0. Waits for a Linux machine with a GPU to test on.
+- **Hardware video on Linux** (2026-12-09, T-G-52 and T-G-54, game item 3): built through VA-API instead, `libva` loaded on first use so decision 0151 holds ([decision 0331](../decisions/0331-video-through-va-api-on-linux.md), 2026-12-24). Vulkan Video through `ash` stays an option for NVIDIA, which has no VA-API encoder. Waits for a Linux machine with a GPU to test on.
 - **NVIDIA's Media Foundation encoders refuse to start** (2026-12-09, T-G-53, spec 14.38): `E_UNEXPECTED` without a D3D11 device manager, so H.264 runs on Intel's Quick Sync on the test laptop and AV1 is `Unavailable`; the device manager comes with the no-copy path. `runtime/video/src/media_foundation.rs` is at 483 lines: split it by responsibility before it grows.
 - **`screen.frame()` yields by spawning an empty task** (2026-12-09, T-G-15, spec 14.24): about 32 µs a frame; a yield in the run time would be cheaper.
 - **Linux release builds on the oldest glibc Kavach supports** (2026-12-09, ui-34, spec 10.17 "What a built program needs"): a program needs the glibc it was built with or newer, so the release archives for Linux should be built on an old image, such as Debian 12.
