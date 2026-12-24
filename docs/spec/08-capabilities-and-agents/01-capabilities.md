@@ -91,7 +91,7 @@ fn sync(order: Order) ! SyncError uses Net, Payments    // network and payments
 | `uses Fs.write` | Only changing: `write_text`, `write_bytes`, `append_text`, `remove`, `create_dir`, `set_read_only`, `set_permissions`, `set_owner`, `rename`, `copy`, `copy_all`, `remove_all`, `write_durable`, `symlink`, `create_writer` |
 | `uses Fs("./data")`, `uses Fs.read("./data")` | The same, only inside the folder `./data` |
 
-`Fs.read` and `Fs.write` are checked by the compiler, like any capability. A folder is checked when the program runs, since paths are values: while a function with `uses Fs("./data")` runs, every file operation in it, and in everything it calls, must name a path inside `./data`, or it fails with `Denied(path)` (`fs.exists` gives `false`). `..` can't leave the folder, and neither can a symbolic link that points outside it. Folders nest: inside two of them, a path must be in both. A task keeps the folders of the function that spawned it.
+`Fs.read` and `Fs.write` are checked by the compiler, like any capability. A folder is checked when the program runs, since paths are values: while a function with `uses Fs("./data")` runs, every file operation in it, and in everything it calls, must name a path inside `./data`, or it fails with `Denied(path)` (`fs.exists` gives `false`). `..` can't leave the folder, and neither can a symbolic link that points outside it. Folders nest: inside two of them, a path must be in both. A task keeps the folders of the function that spawned it for its whole life, also a task in a `Tasks` that runs on after that function returns (9.2).
 
 ```kavach
 fn load_report(name: String) -> String ! FsError uses Fs.read("./reports") {
@@ -122,7 +122,7 @@ fn load(dir: String) -> String ! FsError uses Fs.read(dir) {   // error: write t
 | `uses Net(port: 8080)` | Only addresses with that port, on any host |
 | `uses Net(host: "127.0.0.1", port: 5432)` | Only that one address |
 
-The address is checked when the program runs, as a folder is: while a function with `uses Net(…)` runs, every address it names to connect to, listen at, bind or send to (14.10), in it and in everything it calls, must have that host and port, or the call fails with `Denied(address)` before anything is sent. HTTP and the other protocols built on `std.net` connect through it, so they are kept to the address too. Reading and writing a connection already open, and accepting on a listener, name no address and are not checked. As folders do, these nest: inside two of them, an address must match both. A task keeps them from the function that spawned it.
+The address is checked when the program runs, as a folder is: while a function with `uses Net(…)` runs, every address it names to connect to, listen at, bind or send to (14.10), in it and in everything it calls, must have that host and port, or the call fails with `Denied(address)` before anything is sent. HTTP and the other protocols built on `std.net` connect through it, so they are kept to the address too. Reading and writing a connection already open, and accepting on a listener, name no address and are not checked. As folders do, these nest: inside two of them, an address must match both. A task keeps them from the function that spawned it, for its whole life, as it keeps folders.
 
 ```kavach
 fn charge(body: Bytes) -> Response ! HttpError uses Net(host: "api.stripe.com", port: 443) {
