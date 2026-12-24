@@ -66,7 +66,7 @@ fn main() {
 // closing
 ```
 
-- **When a `Tasks` drops, its tasks still running are cancelled (9.6) and then waited for**, in the order they were spawned, as a function's are when it returns. A `Tasks` drops when its last holder's block ends (6.1), not at its last use. Copies are one owner, as copies of a `Shared` are one value (6.2).
+- **When a `Tasks` drops, its tasks still running are cancelled (9.6) and then waited for**, in the order they were spawned, as a function's are when it returns. A `Tasks` drops when its last holder's block ends (6.1), not at its last use, in its place among the block's values, the last made first: a `Drop` value made after it runs `drop` before its tasks end, and one made before it, after. Copies are one owner, as copies of a `Shared` are one value (6.2).
 - **A task that fails** keeps its error in its `Task`, where `.wait()` reads it. It doesn't cancel the owner's other tasks: the sibling cancellation above comes from a function passing an error on, and these tasks are not the function's. An error nobody read is printed when the `Tasks` drops (9.1).
 - A task that has ended is let go of while the `Tasks` lives, so an owner that starts a task for each request doesn't grow without end. A handle the program kept still gives the result.
 - The `Task` that `.spawn` gives may be left unused (14.2), and the two warnings above don't apply to it.

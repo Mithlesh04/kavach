@@ -1,0 +1,39 @@
+// Rule: a `Tasks` ends with the other values of its block, the last made first: a `Drop` value made after it runs its `drop` before the tasks are cancelled and waited for, and one made before it runs `drop` after.
+// Spec: 9.2, 6.1
+// expect output: drop made after the Tasks
+// expect output: drop the first task's
+// expect output: drop the second task's
+// expect output: drop made before the Tasks
+// expect output: done
+
+use std.time
+
+type Noted: Drop {
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name}`)
+    }
+}
+
+fn nap(name: String) {
+    const _own = Noted(name: name)
+    time.sleep(1.hours)
+}
+
+fn main() {
+    const yes = true
+    if yes {
+        const tasks = Tasks()
+        tasks.spawn(nap("the first task's"))
+        const _later = Noted(name: "made after the Tasks")
+        time.sleep(10.ms)
+    }
+    if yes {
+        const _first = Noted(name: "made before the Tasks")
+        const tasks = Tasks()
+        tasks.spawn(nap("the second task's"))
+        time.sleep(10.ms)
+    }
+    print("done")
+}

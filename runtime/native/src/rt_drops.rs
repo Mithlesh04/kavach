@@ -104,10 +104,10 @@ fn forget_all() {
 /// `drop` instead of being freed now.
 fn defer(p: i64) -> bool {
     let Type::Ref(id) = obj(p).ty() else {
-        return false;
+        return in_line(p);
     };
     if drop_of(id).is_none() {
-        return false;
+        return in_line(p);
     }
     if DROPPING.with(|d| d.borrow_mut().remove(&p)) {
         return false;
@@ -115,6 +115,23 @@ fn defer(p: i64) -> bool {
     // A copy made for another core, while other copies still hold the
     // value: freed now, as `drop` runs once, for the last (spec 6.1).
     if !leave_copies(p) {
+        return false;
+    }
+    obj_mut(p).rc = 1;
+    PENDING.with(|q| q.borrow_mut().push(p));
+    kv_drops_waiting.fetch_add(1, Ordering::Relaxed);
+    true
+}
+
+/// A `Tasks` `p` let go of while values of its block wait for their
+/// `drop` waits behind them, as in the interpreter: the values of a block
+/// end the last made first (spec 6.1), a `Tasks` too (9.2). Whether it
+/// waits.
+fn in_line(p: i64) -> bool {
+    if kv_drops_waiting.load(Ordering::Relaxed) == 0
+        || PENDING.with(|q| q.borrow().len() <= FLOOR.get())
+        || !crate::rt_task_owners::owns_tasks(p)
+    {
         return false;
     }
     obj_mut(p).rc = 1;
@@ -152,8 +169,15 @@ fn run() -> i64 {
         });
         let Some(p) = next else { return 0 };
         kv_drops_waiting.fetch_sub(1, Ordering::Relaxed);
-        let Type::Ref(id) = obj(p).ty() else { continue };
-        let Some(closure) = drop_of(id) else {
+        let closure = match obj(p).ty() {
+            Type::Ref(id) => drop_of(id),
+            _ => None,
+        };
+        let Some(closure) = closure else {
+            // A `Tasks` that waited its turn (`in_line`): its tasks end,
+            // then it is freed.
+            crate::rt_task_owners::end_tasks(p);
+            crate::heap::release(p);
             continue;
         };
         DROPPING.with(|d| d.borrow_mut().insert(p));

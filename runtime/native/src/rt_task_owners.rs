@@ -7,9 +7,10 @@
 //! tasks, as `SPAWNED` holds a function's (`rt_task_joins.rs`).
 //! `tasks.spawn(x)` moves the task `spawn x` has just started from the
 //! spawning function's share to the owner. When the object's last holder
-//! lets go of it, the owner cancels its tasks and waits for them. Lowering
-//! keeps the object alive to the end of its holder's block, as it does a
-//! socket's (`Shape::Socket`).
+//! lets go of it, the owner cancels its tasks and waits for them, or,
+//! when values of its block wait for their `drop`, waits behind them
+//! (`rt_drops.rs`). Lowering keeps the object alive to the end of its
+//! holder's block, as it does a socket's (`Shape::Socket`).
 
 use crate::heap::{Data, alloc, release};
 use crate::rt_tasks::{SPAWNED, sched, task_of, with_task};
@@ -29,13 +30,42 @@ crate::opaque::opaque_kind!(OWNER, Owner, wrap, unwrap, |_: &Owner| "<Tasks>"
 /// each is waited for, in the order they were spawned.
 impl Drop for Owner {
     fn drop(&mut self) {
-        let tasks = std::mem::take(self.tasks.get_mut().unwrap_or_else(|e| e.into_inner()));
-        if tasks.is_empty() {
-            return;
-        }
-        crate::rt_tasks::turn();
-        crate::rt_task_joins::join_all(tasks, true, 0);
+        end(std::mem::take(
+            self.tasks.get_mut().unwrap_or_else(|e| e.into_inner()),
+        ));
     }
+}
+
+/// Cancels `tasks`, then waits for each, in the order they were spawned.
+fn end(tasks: Vec<i64>) {
+    if tasks.is_empty() {
+        return;
+    }
+    crate::rt_tasks::turn();
+    crate::rt_task_joins::join_all(tasks, true, 0);
+}
+
+/// The owner object `p` holds, if it is a `Tasks`.
+fn owner_of(p: i64) -> Option<Arc<Owner>> {
+    match &*crate::heap::data(p).borrow() {
+        Data::Socket(o) => unwrap(o),
+        _ => None,
+    }
+}
+
+/// Whether `p` is a `Tasks` that still owns tasks: when values of its
+/// block wait for their `drop`, it waits behind them (`rt_drops.rs`), so
+/// its tasks end in the order spec 6.1 gives, as in the interpreter.
+pub(crate) fn owns_tasks(p: i64) -> bool {
+    owner_of(p).is_some_and(|o| !o.tasks.lock().unwrap_or_else(|e| e.into_inner()).is_empty())
+}
+
+/// A `Tasks` that waited behind other values comes up: its tasks end now,
+/// before the object is freed.
+pub(crate) fn end_tasks(p: i64) {
+    let Some(o) = owner_of(p) else { return };
+    let tasks = std::mem::take(&mut *o.tasks.lock().unwrap_or_else(|e| e.into_inner()));
+    end(tasks);
 }
 
 /// `TasksNew` (`code` the type of a `Tasks`) and `TasksAdopt` (operands
@@ -56,10 +86,7 @@ pub(crate) fn owner_op(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
 /// `tasks.spawn(x)`: `task`, which `spawn x` has just started, is
 /// `tasks`'s from now on. Given back.
 fn adopt(tasks: i64, task: i64) -> i64 {
-    let owner = match &*crate::heap::data(tasks).borrow() {
-        Data::Socket(o) => unwrap(o),
-        _ => None,
-    };
+    let owner = owner_of(tasks);
     let id = task_of(task).0;
     // The last spawned, unless it has ended and was let go of already.
     let ours = SPAWNED.with(|s| {

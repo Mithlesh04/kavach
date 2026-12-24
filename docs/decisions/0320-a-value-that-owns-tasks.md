@@ -42,7 +42,7 @@ fn open(title: String) -> App {
 - `roop.open` can keep its worker in the `App` it gives, and Roop programs lose the `spawn` line. The worker is given what it works on, not the value that holds the `Tasks`: `app.tasks.spawn(work(app))` is refused, as `app` would go into the task.
 - The promise of 9.2 holds in a wider form: a task never outlives what owns it, a function or a `Tasks`.
 - The interpreter and native code both gain an owner object; native code keeps a `Tasks` alive to the end of its block, as it does a socket.
-- A `Tasks` and a value with `Drop` that end in the same block: when the `Drop` value ends after the `Tasks`, native code may end the `Tasks` first. Kept as a note in 9.2's open questions.
+- A `Tasks` and a value with `Drop` that end in the same block: when the `Drop` value ends after the `Tasks`, native code may end the `Tasks` first. Kept as a note in 9.2's open questions. Settled 2026-12-24: it ends in its place among the block's values, the last made first (6.1), in both engines.
 
 ## Alternatives considered
 
