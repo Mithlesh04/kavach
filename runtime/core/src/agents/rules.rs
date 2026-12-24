@@ -55,9 +55,11 @@ fn window(per: &str) -> Option<Duration> {
 }
 
 /// Whether a rule or approval for `target` covers a call of `call`
-/// (`Cap.method`): the method itself, or its whole capability.
+/// (`Cap.method`): the method itself, or its whole capability, which may
+/// be named through its module (`pay.Payments`, spec 8.3).
 pub fn covers(target: &str, call: &str) -> bool {
-    target == call || call.split('.').next() == Some(target)
+    let method = |rest: &str| rest.strip_prefix('.').is_some_and(|m| !m.contains('.'));
+    target == call || call.strip_prefix(target).is_some_and(method)
 }
 
 /// Why `kavach test` refuses a call that would run the own body of a

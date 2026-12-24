@@ -1,0 +1,36 @@
+// Rule: A `limit` or an `approve` that names one of two capabilities of one name by that name alone is a compile error: it is named through its module, as in the agent's `can`.
+// Spec: 8.3
+// expect compile error
+
+use pay
+use shop
+
+type Refunder: pay.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> pay.Receipt ! pay.PaymentError {
+        pay.Receipt(id: `r{order_id}-{amount}`)
+    }
+}
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount * 2
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    limit Payments.refund {   // error: `pay.Payments` or `shop.Payments`
+        amount <= 50
+    }
+
+    on refund(order_id: Int, amount: Int) -> String ! Error {
+        const paid = try shop.charged(amount)
+        `{try pay.refund_id(order_id, amount)} {paid}`
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(Payments: Refunder(), Payments: Till())
+    print(try clerk.refund(1, 40))
+}

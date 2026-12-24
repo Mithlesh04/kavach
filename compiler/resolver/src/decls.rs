@@ -7,7 +7,6 @@
 //! inside of each declaration.
 
 use crate::DefKind;
-use crate::prelude::LIMIT_FUNCTIONS;
 use crate::resolver::Resolver;
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -68,7 +67,7 @@ impl Resolver {
                 }
                 ItemKind::Capability(c) => {
                     self.check_pascal(&c.name, "capabilities");
-                    self.define(&c.name, DefKind::Capability);
+                    let def = self.define(&c.name, DefKind::Capability);
                     let methods = c
                         .methods
                         .iter()
@@ -80,7 +79,9 @@ impl Resolver {
                             _ => None,
                         })
                         .collect();
-                    self.capability_params.insert(c.name.name.clone(), methods);
+                    if let Some(def) = def {
+                        self.capability_params.insert(def, methods);
+                    }
                 }
                 ItemKind::Agent(a) => {
                     self.check_pascal(&a.name, "agents");
@@ -415,69 +416,6 @@ impl Resolver {
             self.type_expr(&f.ty);
             if let Some(default) = &f.default {
                 self.expr(default);
-            }
-        }
-    }
-
-    fn agent(&mut self, a: &AgentDecl) {
-        for member in &a.members {
-            match member {
-                AgentMember::Can(paths) => {
-                    for path in paths {
-                        self.cap_use(path);
-                    }
-                }
-                AgentMember::Limit { target, rules } => {
-                    self.rule_scope(target, true);
-                    for rule in rules {
-                        self.expr(&rule.expr);
-                    }
-                    self.pop();
-                }
-                AgentMember::Approve {
-                    target,
-                    when,
-                    by,
-                    within,
-                } => {
-                    self.rule_scope(target, false);
-                    self.expr(when);
-                    self.pop();
-                    self.expr(by);
-                    if let Some(w) = within {
-                        self.expr(w);
-                    }
-                }
-                AgentMember::On(f) => {
-                    // A handler is a method of the running agent, not a name
-                    // in scope; its definition lets the checker see what
-                    // capabilities it uses (spec 8.3).
-                    self.check_snake(&f.name, "handlers");
-                    self.add_def(&f.name.name, DefKind::Fn, Some(f.name.span));
-                    self.function(f);
-                }
-                AgentMember::Model(e) | AgentMember::Settings(e) => self.expr(e),
-            }
-        }
-    }
-
-    /// Opens a scope with the parameters of the limited method, and `sum`
-    /// and `count` in `limit` rules (spec 8.3).
-    fn rule_scope(&mut self, target: &Path, is_limit: bool) {
-        self.use_type(&target.segments[0]);
-        self.push();
-        let params = target.segments.get(1).and_then(|method| {
-            self.capability_params
-                .get(&target.segments[0].name)?
-                .get(&method.name)
-                .cloned()
-        });
-        for name in params.unwrap_or_default() {
-            self.define_quiet(&name, DefKind::Param);
-        }
-        if is_limit {
-            for name in LIMIT_FUNCTIONS {
-                self.define_quiet(name, DefKind::Builtin);
             }
         }
     }

@@ -55,26 +55,17 @@ impl Checker<'_> {
                 unnamed = true;
                 continue;
             };
-            let Some(&cap) = needs.get(&name.name) else {
-                // Two of one name: a name can't say which (spec 8.8).
-                let shared: Vec<&String> = (needs.iter())
-                    .filter(|(_, d)| self.res.defs[**d].name == name.name)
-                    .map(|(k, _)| k)
-                    .collect();
-                let text = match shared.as_slice() {
-                    [first, second, ..] => {
-                        unnamed = true;
-                        format!(
-                            "`{agent_name}` can use `{first}` and `{second}`, so `{}:` can't say which this is for: `start` can't take either by name yet; a test can give them with `with {first} = …` (spec 8.8)",
-                            name.name
-                        )
-                    }
-                    _ => format!("`{agent_name}` can't use a capability `{}`", name.name),
-                };
-                self.error(name.span, Code::Capability, text);
+            let Some((key, cap)) = self.start_cap(&needs, &name.name, &t) else {
+                unnamed = true;
+                if !matches!(self.inf.resolve(&t), Ty::Error) {
+                    let why = self.start_cap_error(&agent_name, &needs, &name.name, &t);
+                    self.error(name.span, Code::Capability, why);
+                }
                 continue;
             };
-            given.insert(name.name.clone());
+            self.start_caps
+                .insert((name.span.start, name.span.end), key.clone());
+            given.insert(key);
             self.check_implements(&t, cap, &name.name, a.value.span);
         }
         // In a test's body, one the test gives (spec 11.8, decision 0317).
@@ -86,12 +77,11 @@ impl Checker<'_> {
                 && !test.is_some_and(|g| g.contains(*name))
         });
         for name in missing.map(|(name, _)| name).collect::<Vec<_>>() {
-            let how = match kavach_resolver::cap_plain(name) == name {
+            let plain = kavach_resolver::cap_plain(name);
+            let how = match plain == name {
                 true => format!("`{name}: …`"),
                 // `pay.Payments`, one of two of one name (spec 8.8).
-                false => format!(
-                    "`start` can't take it by name yet; a test can give it with `with {name} = …` (spec 8.8)"
-                ),
+                false => format!("`{plain}: …`, a value whose type implements `{name}`"),
             };
             self.error(
                 span,
@@ -100,6 +90,69 @@ impl Checker<'_> {
             );
         }
         Ty::Adt(agent, Vec::new())
+    }
+
+    /// The capability `start(name: …)` gives a value of type `t` for:
+    /// the one of that key or name, or, of two of one name, the one `t`'s
+    /// type implements (spec 8.8).
+    fn start_cap(
+        &self,
+        needs: &BTreeMap<String, DefId>,
+        name: &str,
+        t: &Ty,
+    ) -> Option<(String, DefId)> {
+        if let Some(&cap) = needs.get(name) {
+            return Some((name.to_string(), cap));
+        }
+        let named: Vec<(&String, &DefId)> = (needs.iter())
+            .filter(|(_, d)| self.res.defs[**d].name == name)
+            .collect();
+        let implemented: Vec<(&String, &DefId)> = (named.iter().copied())
+            .filter(|(_, d)| self.implements_cap(t, **d))
+            .collect();
+        match (named.as_slice(), implemented.as_slice()) {
+            ([(k, d)], _) | (_, [(k, d)]) => Some(((*k).clone(), **d)),
+            _ => None,
+        }
+    }
+
+    /// Why `start(name: …)` gives a value of type `t` for no capability.
+    fn start_cap_error(
+        &self,
+        agent: &str,
+        needs: &BTreeMap<String, DefId>,
+        name: &str,
+        t: &Ty,
+    ) -> String {
+        let named: Vec<&String> = (needs.iter())
+            .filter(|(_, d)| self.res.defs[**d].name == name)
+            .map(|(k, _)| k)
+            .collect();
+        match named.as_slice() {
+            [first, second, ..] => {
+                let both = (needs.iter())
+                    .filter(|(k, d)| named.contains(k) && self.implements_cap(t, **d))
+                    .count()
+                    > 1;
+                match both {
+                    true => format!(
+                        "this value's type implements both `{first}` and `{second}`, so `{name}:` can't say which it is for; give `{agent}` a value of a type that implements one (spec 8.8)"
+                    ),
+                    false => format!(
+                        "this value's type implements neither `{first}` nor `{second}`, which `{agent}` can use as `{name}`"
+                    ),
+                }
+            }
+            _ => format!("`{agent}` can't use a capability `{name}`"),
+        }
+    }
+
+    /// Whether a value of type `t` implements capability `cap`.
+    fn implements_cap(&self, t: &Ty, cap: DefId) -> bool {
+        match self.inf.resolve(t) {
+            Ty::Adt(d, _) => self.implements.get(&d).is_some_and(|s| s.contains(&cap)),
+            _ => false,
+        }
     }
 
     /// A value of type `t` given for capability `cap`, to an agent's
@@ -275,9 +328,7 @@ impl Checker<'_> {
     /// A `limit` or an `approve` of a permission that no `can` line gives
     /// does nothing, as no call can reach it: a warning (spec 8.3).
     fn rules_without_can(&mut self, members: &[AgentMember]) {
-        let names = |p: &kavach_ast::Path| -> Vec<String> {
-            p.segments.iter().map(|s| s.name.clone()).collect()
-        };
+        let names = |p| self.rule_names(p);
         let cans: Vec<Vec<String>> = (members.iter())
             .filter_map(|m| match m {
                 AgentMember::Can(paths) => Some(paths.iter().map(names)),
@@ -291,7 +342,11 @@ impl Checker<'_> {
                 AgentMember::Approve { target, .. } => (target, "approve"),
                 _ => continue,
             };
-            let t = names(target);
+            // Not known: the resolver said so.
+            if !self.res.uses.contains_key(&target.segments[0].span.start) {
+                continue;
+            }
+            let t = self.rule_names(target);
             // `can Payments` gives every method; `limit Payments` counts
             // the calls of each method a `can` gives.
             let given = cans
@@ -306,6 +361,17 @@ impl Checker<'_> {
                 );
             }
         }
+    }
+
+    /// A `can`, `limit` or `approve` path as the capability's key and
+    /// what follows it: `[pay.Payments, refund]` (spec 8.3).
+    fn rule_names(&self, p: &kavach_ast::Path) -> Vec<String> {
+        let (first, at) = match self.res.cap_in_path(&p.segments) {
+            Some((cap, i)) => (self.res.cap_key(cap), i),
+            None => (p.segments[0].name.clone(), 0),
+        };
+        let rest = p.segments[at + 1..].iter().map(|s| s.name.clone());
+        std::iter::once(first).chain(rest).collect()
     }
 
     /// The limit names `tokens`, `cost` and `held` used in rule `e`.
@@ -365,13 +431,10 @@ impl Checker<'_> {
     /// Gives the parameters a rule names the types of the limited method's
     /// parameters with the same names.
     fn bind_rule_params(&mut self, target: &kavach_ast::Path, e: &kavach_ast::Expr) {
-        let (Some(cap), Some(method)) = (
-            target
-                .segments
-                .first()
-                .and_then(|s| self.res.uses.get(&s.span.start).copied()),
-            target.segments.get(1),
-        ) else {
+        let Some((cap, i)) = self.res.cap_in_path(&target.segments) else {
+            return;
+        };
+        let Some(method) = target.segments.get(i + 1) else {
             return;
         };
         let Some(sig) = self

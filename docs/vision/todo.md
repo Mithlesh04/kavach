@@ -17,11 +17,13 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - **Roop's faults (first, a maintainer, 2026-12-23):**
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (done 2026-12-24: `Value` is 48 bytes; on 4 pinned cores records 14%, mixed code 24%, a UI frame 10% faster, Roop's whole run 24.3 s → 21.2 s); field names shared and variables in slots done 2026-12-24: records 19%, a UI frame 12% faster, Roop 4%, as its profile is flat); four cheap fixes from the profile done 2026-12-24: Roop 5.3% faster); next, function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
+- Usage cases that fail on `line-1.1` (2026-12-24): about 72 under `run --spec 2`, all there before 1.1's own work (for example `std-test/sample`: a type's `sample` that breaks its own `invariant`; `std-agents/waiting/misuse-needs-approvals`: `kavach fix` gives other code than its `Fix:`). Before 1.1: each fixed, or marked `Known-bug:` with its cause.
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error. Not seen on 1.1 (2026-12-24): 175 runs of a program naming GPU 4096 and of `gpu_choice`, natively and in `kavach run`, all ended with the right panic; kept here until a full Windows run shows it again.
 
 ### 1.1: new features, each with its choice of form first
 
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
+- The VS Code extension says plainly when the `kavach` it finds is too old for F5 (2026-12-24): today a 1.0 compiler answers `build --debug` with a usage error. It should say that debugging needs Kavach 1.1 or later and point to the `kavach.path` setting.
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
@@ -232,7 +234,6 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
-- **Two capabilities of one name, in `start`, `limit` and `approve`** (2026-12-24, spec 8.2, 8.8, open questions in chapter 8): capabilities are now known by their declaration (`pay.Payments`), but `start(Payments: x)` for an agent that can use two `Payments` is refused, and `limit` and `approve` rules still go by the plain name. A maintainer's choice: `start` picks the one `x`'s type implements (recommended, no new syntax), or a module-named label.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
 - **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.

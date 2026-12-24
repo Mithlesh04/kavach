@@ -30,6 +30,9 @@ fn a_rule_covers_its_method_or_its_whole_capability() {
         ("Payments.charge", "Payments.refund", false),
         ("Pay", "Payments.refund", false),
         ("Ai", "Ai.ask", true),
+        ("pay.Payments", "pay.Payments.refund", true),
+        ("pay", "pay.Payments.refund", false),
+        ("shop.Payments", "pay.Payments.refund", false),
     ] {
         assert_eq!(covers(target, call), covered, "{target} {call}");
     }

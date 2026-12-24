@@ -12,7 +12,7 @@
 use crate::agents::Running;
 use crate::interp::{Frame, Interp};
 use crate::value::{Flow, Value};
-use kavach_ast::{AgentMember, Expr, Path, Span};
+use kavach_ast::{AgentMember, Expr, Span};
 use kavach_checker::Prim;
 use kavach_resolver::{DefId, DefKind};
 use kavach_runtime_core::Decimal;
@@ -68,11 +68,6 @@ pub(crate) struct Totals<'a> {
     pub(crate) shown: String,
 }
 
-fn target_of(path: &Path) -> String {
-    let names: Vec<&str> = path.segments.iter().map(|s| s.name.as_str()).collect();
-    names.join(".")
-}
-
 fn value_of<'a>(n: Num) -> Value<'a> {
     match n {
         Num::Int(i) => Value::Int(i128::from(i), Prim::Int),
@@ -119,7 +114,11 @@ impl<'a> Interp<'a> {
                 AgentMember::Limit { target, rules: rs } => {
                     for r in rs {
                         let per = r.per.as_ref().map(|p| p.name.as_str());
-                        rules.push(Rule::new(&target_of(target), &self.source_of(&r.expr), per));
+                        rules.push(Rule::new(
+                            &self.c.resolution.cap_path_key(&target.segments),
+                            &self.source_of(&r.expr),
+                            per,
+                        ));
                         code.push(RuleCode {
                             expr: &r.expr,
                             params: self.rule_params(&r.expr),
@@ -132,7 +131,7 @@ impl<'a> Interp<'a> {
                     by,
                     within,
                 } => approvals.push(Approval {
-                    target: target_of(target),
+                    target: self.c.resolution.cap_path_key(&target.segments),
                     when,
                     by,
                     within: within.as_ref(),

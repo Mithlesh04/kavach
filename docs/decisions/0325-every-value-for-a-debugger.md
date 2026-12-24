@@ -1,6 +1,6 @@
 # 0325. Every value for a debugger, as its text
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-24)
 - **Date:** 2026-12-24
 - **Changes:** spec [10.5](../spec/10-modules-and-packages/05-command-line.md); builds on [decision 0322](0322-a-build-for-a-debugger.md)
 

@@ -305,6 +305,15 @@ impl<'a> Interp<'a> {
                 }
                 DefKind::Agent if name.name == "start" => {
                     if let Some(decl) = self.agents.get(&def).copied() {
+                        // Each by the key the checker picked (spec 8.8).
+                        if let ExprKind::Call { args: written, .. } = &call.kind {
+                            for ((name, _), a) in args.iter_mut().zip(written) {
+                                let at = a.name.as_ref().map(|n| (n.span.start, n.span.end));
+                                if let Some(key) = at.and_then(|at| self.c.start_caps.get(&at)) {
+                                    *name = Some(key.as_str());
+                                }
+                            }
+                        }
                         return self.start_agent(decl, args, span);
                     }
                 }
