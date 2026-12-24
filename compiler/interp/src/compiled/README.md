@@ -10,4 +10,7 @@ Function bodies compiled to closures, once for each body, so `kavach run` doesn'
 | `forms.rs` | More expressions: items read by index, tuples and their parts, lists, `-x` and `not x`, `match` and `if let` |
 | `calls.rs` | Calls by name: a program's function, a built-in function, a record or variant made; every other call as `call_expr` |
 | `methods.rs` | Method calls: a standard module's function, a type's own function, a method that changes its receiver in place, a method on a value |
+| `found.rs` | Built-in methods found once for a call site, by the kind of its receiver: the catalog's op or a number's method |
+| `assigns.rs` | Assignments to a variable and to an item of a list in a variable; a number changed by a number stored where it is |
+| `patterns.rs` | `match` patterns: names, `_` and variants with patterns for their fields, tested with nothing copied, then bound |
 | `stmts.rs` | Blocks and statements: `let`, expressions, `while`, `for` and assignments; the waiting `drop`s run as in `stmts.rs` |

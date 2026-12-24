@@ -12,6 +12,8 @@ use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_kir::RtOp;
 
+pub(crate) use crate::named_numbers::Named;
+
 impl<'a> Interp<'a> {
     /// A method of a number, or `None` if `recv` and `name` aren't one.
     pub(crate) fn number_method(
@@ -71,8 +73,32 @@ impl<'a> Interp<'a> {
             }
             _ => {}
         }
-        Ok(Some(match (recv, name) {
-            (Value::Int(n, p), "abs") => {
+        let Some(which) = Named::of(name) else {
+            return Ok(None);
+        };
+        self.number_named(recv, which, name, args, span)
+    }
+
+    /// Method `which` of number `recv`, named `name`, or `None` if `recv`
+    /// has none: `number_method` past the methods of the operators, for
+    /// a call that found `which` once (`compiled/methods.rs`).
+    pub(crate) fn number_named(
+        &mut self,
+        recv: &Value<'a>,
+        which: Named,
+        name: &str,
+        args: &[Value<'a>],
+        span: Span,
+    ) -> Result<Option<Value<'a>>, Flow<'a>> {
+        let arg = |i: usize| args.get(i).cloned().unwrap_or(Value::Unit);
+        let order = |a: &Value<'a>, b: &Value<'a>| {
+            crate::ops::compare(a, b).unwrap_or(std::cmp::Ordering::Equal)
+        };
+        if let Some(v) = self.plain_bounds(recv, which, args, span)? {
+            return Ok(Some(v));
+        }
+        Ok(Some(match (recv, which) {
+            (Value::Int(n, p), Named::Abs) => {
                 match n.checked_abs().and_then(|a| crate::ops::fits(a, *p)) {
                     Some(a) => Value::Int(a, *p),
                     None => {
@@ -83,11 +109,11 @@ impl<'a> Interp<'a> {
                     }
                 }
             }
-            (Value::Float(f), "abs") => Value::Float(f.abs()),
-            (Value::Int(n, _), "is_even" | "is_odd") => {
-                Value::Bool((n % 2 != 0) == (name == "is_odd"))
+            (Value::Float(f), Named::Abs) => Value::Float(f.abs()),
+            (Value::Int(n, _), Named::IsEven | Named::IsOdd) => {
+                Value::Bool((n % 2 != 0) == (which == Named::IsOdd))
             }
-            (Value::Int(n, p), "count_ones" | "leading_zeros" | "trailing_zeros") => {
+            (Value::Int(n, p), Named::Bits) => {
                 let which = ["count_ones", "leading_zeros"]
                     .iter()
                     .position(|w| *w == name);
@@ -106,46 +132,46 @@ impl<'a> Interp<'a> {
                 Value::Int(i128::from(count), Prim::Int)
             }
             // `x - floor(x)`, as WGSL's `fract` (spec 14.2).
-            (Value::Float(f), "fract") => Value::Float(f - f.floor()),
-            (Value::Float32(f), "fract") => Value::Float32(f - f.floor()),
-            (Value::Float32(f), "abs") => Value::Float32(f.abs()),
-            (Value::Float(f), "is_nan") => Value::Bool(f.is_nan()),
-            (Value::Float(f), "is_finite") => Value::Bool(f.is_finite()),
-            (Value::Float(f), "is_infinite") => Value::Bool(f.is_infinite()),
-            (Value::Float32(f), "is_nan") => Value::Bool(f.is_nan()),
-            (Value::Float32(f), "is_finite") => Value::Bool(f.is_finite()),
-            (Value::Float32(f), "is_infinite") => Value::Bool(f.is_infinite()),
+            (Value::Float(f), Named::Fract) => Value::Float(f - f.floor()),
+            (Value::Float32(f), Named::Fract) => Value::Float32(f - f.floor()),
+            (Value::Float32(f), Named::Abs) => Value::Float32(f.abs()),
+            (Value::Float(f), Named::IsNan) => Value::Bool(f.is_nan()),
+            (Value::Float(f), Named::IsFinite) => Value::Bool(f.is_finite()),
+            (Value::Float(f), Named::IsInfinite) => Value::Bool(f.is_infinite()),
+            (Value::Float32(f), Named::IsNan) => Value::Bool(f.is_nan()),
+            (Value::Float32(f), Named::IsFinite) => Value::Bool(f.is_finite()),
+            (Value::Float32(f), Named::IsInfinite) => Value::Bool(f.is_infinite()),
             // Rounded down, through `/` and `%`, so a 0 or an overflow
             // panics as they do (decision 0051).
-            (Value::Int(..), "div_floor" | "mod") => {
+            (Value::Int(..), Named::DivFloor | Named::Mod) => {
                 use kavach_ast::BinaryOp::{Div, Rem};
                 // `mod` needs no quotient: `Int.MIN.mod(-1)` is 0, as `%`.
-                let q = match name {
-                    "div_floor" => self.arith(Div, recv.clone(), arg(0), span)?,
+                let q = match which {
+                    Named::DivFloor => self.arith(Div, recv.clone(), arg(0), span)?,
                     _ => Value::Int(0, Prim::Int),
                 };
                 // The quotient's remainder may be out of a range the
                 // quotient is in: `6.div_floor(2)` in `1..=6`.
-                let r = match (name, recv, arg(0)) {
-                    ("div_floor", Value::Int(a, p), Value::Int(b, _)) => Value::Int(a % b, *p),
+                let r = match (which, recv, arg(0)) {
+                    (Named::DivFloor, Value::Int(a, p), Value::Int(b, _)) => Value::Int(a % b, *p),
                     _ => self.arith(Rem, recv.clone(), arg(0), span)?,
                 };
                 let (Value::Int(q, _), Value::Int(r, p), Value::Int(n, _)) = (q, r, arg(0)) else {
                     return Ok(None);
                 };
                 let adjust = r != 0 && (r < 0) != (n < 0);
-                match (name, adjust) {
-                    ("div_floor", true) => Value::Int(q - 1, p),
-                    ("div_floor", false) => Value::Int(q, p),
+                match (which, adjust) {
+                    (Named::DivFloor, true) => Value::Int(q - 1, p),
+                    (Named::DivFloor, false) => Value::Int(q, p),
                     (_, true) => Value::Int(r + n, p),
                     (_, false) => Value::Int(r, p),
                 }
             }
-            (Value::Wide(a, p), "div_floor" | "mod") => {
+            (Value::Wide(a, p), Named::DivFloor | Named::Mod) => {
                 let Value::Wide(b, _) = arg(0) else {
                     return Ok(None);
                 };
-                let floor = name == "div_floor";
+                let floor = which == Named::DivFloor;
                 // The quotient first, as its panic names `/`.
                 let q = floor.then(|| self.wide_op("/", a, &b, *p, span));
                 let q = q.transpose()?;
@@ -161,9 +187,11 @@ impl<'a> Interp<'a> {
                 };
                 Value::Wide(std::rc::Rc::new(n), *p)
             }
-            (Value::Decimal(d), "abs") => Value::Decimal(if d.mantissa < 0 { d.neg() } else { *d }),
+            (Value::Decimal(d), Named::Abs) => {
+                Value::Decimal(if d.mantissa < 0 { d.neg() } else { *d })
+            }
             // Past the 128-bit form: a `Decimal` has no smallest value (14.2).
-            (Value::BigDecimal(d), "abs")
+            (Value::BigDecimal(d), Named::Abs)
                 if order(
                     recv,
                     &Value::Decimal(kavach_runtime_core::Decimal::from_int(0)),
@@ -174,16 +202,16 @@ impl<'a> Interp<'a> {
                     kavach_runtime_core::AnyDecimal::Big((**d).clone()).neg(),
                 )
             }
-            (Value::BigDecimal(_), "abs") => recv.clone(),
-            (Value::BigInt(n), "abs") if **n < kavach_runtime_core::BigInt::from(0) => {
+            (Value::BigDecimal(_), Named::Abs) => recv.clone(),
+            (Value::BigInt(n), Named::Abs) if **n < kavach_runtime_core::BigInt::from(0) => {
                 Value::BigInt(std::rc::Rc::new(-(**n).clone()))
             }
-            (Value::BigInt(_), "abs") => recv.clone(),
+            (Value::BigInt(_), Named::Abs) => recv.clone(),
             // Wider than 64 bits: `-x` at the width, so the smallest panics.
-            (Value::Wide(n, p), "abs") if **n < kavach_runtime_core::BigInt::from(0) => {
+            (Value::Wide(n, p), Named::Abs) if **n < kavach_runtime_core::BigInt::from(0) => {
                 return self.wide_op("neg", n, n, *p, span).map(Some);
             }
-            (Value::Wide(..), "abs") => recv.clone(),
+            (Value::Wide(..), Named::Abs) => recv.clone(),
             (
                 Value::Int(..)
                 | Value::Float(_)
@@ -192,7 +220,7 @@ impl<'a> Interp<'a> {
                 | Value::BigDecimal(_)
                 | Value::BigInt(_)
                 | Value::Wide(..),
-                "min" | "max" | "clamp",
+                Named::Min | Named::Max | Named::Clamp,
             ) => {
                 // `NaN` in, `NaN` out (14.2).
                 let given = [
@@ -203,7 +231,7 @@ impl<'a> Interp<'a> {
                 if let Some(nan) = given.into_iter().flatten().find(crate::ops::is_nan) {
                     return Ok(Some(nan));
                 }
-                if name == "clamp" && order(&arg(0), &arg(1)).is_gt() {
+                if which == Named::Clamp && order(&arg(0), &arg(1)).is_gt() {
                     return Err(self.panic("contract failed: `clamp` needs `lo <= hi`", span));
                 }
                 let lower = |a: &Value<'a>, b: &Value<'a>| {
@@ -220,9 +248,9 @@ impl<'a> Interp<'a> {
                         b.clone()
                     }
                 };
-                match name {
-                    "min" => lower(recv, &arg(0)),
-                    "max" => upper(recv, &arg(0)),
+                match which {
+                    Named::Min => lower(recv, &arg(0)),
+                    Named::Max => upper(recv, &arg(0)),
                     _ => lower(&upper(recv, &arg(0)), &arg(1)),
                 }
             }

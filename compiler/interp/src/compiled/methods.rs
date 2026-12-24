@@ -8,6 +8,7 @@
 //! The receiver is worked out before the arguments (spec 3.10), as
 //! `receiver_first` does.
 
+use super::found::{Found, found};
 use super::{Code, plain};
 use crate::interp::Interp;
 use crate::receivers::Receiver;
@@ -74,7 +75,11 @@ impl<'a> Interp<'a> {
             First::Value(self.expr_code(base), whole)
         };
         let (codes, span) = (self.arg_codes(args), e.span);
-        let last = Cell::new(None);
+        let (last, builtin) = (Cell::new(None), Cell::new(None));
+        let finds = super::found::may_find(&name.name);
+        // `kernel_len`, worked out once: a `len` the checker typed `Int32`.
+        let int32 = Some(&kavach_checker::Ty::Prim(kavach_checker::Prim::Int32));
+        let len32 = name.name == "len" && self.type_at(&e.type_key()) == int32;
         Some(plain(e, move |i| {
             // A receiver worked out already (`receivers.rs`).
             if i.held_receiver.is_some() {
@@ -107,13 +112,24 @@ impl<'a> Interp<'a> {
                         i.method_generics(f, e);
                         i.call_fn(f, Some(v), values, span)
                     }
-                    None => i.method_plain(e, name, generics, values, v),
+                    None => match finds {
+                        true => match found(i, &builtin, &v, &name.name) {
+                            Found::Slow => i.method_plain(e, name, generics, values, v),
+                            f => i.found_call(f, v, &name.name, values, span),
+                        },
+                        false => i.method_plain(e, name, generics, values, v),
+                    },
                 },
                 (first, _) => i.method(e, base, name, generics, values, first),
             };
             let returned = match called {
                 Ok(v) => {
-                    let v = i.kernel_len(e, &name.name, v);
+                    let v = match v {
+                        Value::Int(n, kavach_checker::Prim::Int) if len32 => {
+                            Value::Int(n, kavach_checker::Prim::Int32)
+                        }
+                        v => v,
+                    };
                     i.write_back(args, Vec::new(), span).map(|()| v)
                 }
                 stopped => stopped,
@@ -129,14 +145,56 @@ impl<'a> Interp<'a> {
         module: &str,
         (name, args, generics): (&'a Ident, &'a [Arg], &'a [TypeExpr]),
     ) -> Code<'a> {
-        let (module, codes, span) = (module.to_string(), self.arg_codes(args), e.span);
-        plain(e, move |i| match i.arg_values(&codes) {
-            Ok(values) => {
+        let (codes, span) = (self.arg_codes(args), e.span);
+        // `math.sqrt(x)` and the others of `Float`s, found once; those
+        // `std_call` takes first, with numbers of other types, by name.
+        let first = match name.name.as_str() {
+            "abs" | "min" | "max" | "clamp" | "fma" | "pi" | "e" => false,
+            // `math.round(x, places)` arranges its arguments by name.
+            "round" => args.len() == 1,
+            _ => true,
+        };
+        let floats = (module == "math" && first)
+            .then(|| crate::std_math::float_fn_of(&name.name))
+            .flatten();
+        let module = module.to_string();
+        plain(e, move |i| match (i.arg_values(&codes), floats) {
+            (Ok(values), Some(f)) if matches!(values.first(), Some((_, Value::Float(_)))) => {
+                let made = i.float_call(f, &name.name, values, span);
+                i.call_made(made, span)
+            }
+            (Ok(values), _) => {
                 let made = i.module_call(&module, &name.name, generics, values, e);
                 i.call_made(made, span)
             }
-            Err(stop) => i.call_made(Err(stop), span),
+            (Err(stop), _) => i.call_made(Err(stop), span),
         })
+    }
+}
+
+impl<'a> Interp<'a> {
+    /// `math.name(x, y)` of `Float`s, by `f`, as `std_call` works it out.
+    fn float_call(
+        &mut self,
+        f: fn(f64, f64) -> f64,
+        name: &str,
+        values: crate::calls::Args<'a>,
+        span: kavach_ast::Span,
+    ) -> crate::value::Eval<'a> {
+        let float = |i: usize| match values.get(i) {
+            Some((_, Value::Float(f))) => *f,
+            _ => 0.0,
+        };
+        let (x, y) = (float(0), float(1));
+        self.spare(values);
+        let v = f(x, y);
+        if v.is_nan() {
+            let message = kavach_runtime_core::math::nan_watch_call(name, x, y);
+            if let Err(stop) = self.watch_nan(message, span) {
+                return Err(stop);
+            }
+        }
+        Ok(Value::Float(v))
     }
 }
 

@@ -271,6 +271,28 @@ impl PartialEq for Value<'_> {
 }
 
 impl<'a> Value<'a> {
+    /// A copy of the value, made here for a number or a `Bool`, which
+    /// hold nothing to share: the common case, with no call.
+    #[inline]
+    pub(crate) fn copied(&self) -> Value<'a> {
+        match self {
+            Value::Float(f) => Value::Float(*f),
+            Value::Int(n, p) => Value::Int(*n, *p),
+            Value::Bool(b) => Value::Bool(*b),
+            v => v.clone(),
+        }
+    }
+
+    /// Lets go of the value, with no call for a number or a `Bool`,
+    /// which hold nothing to let go of.
+    #[inline]
+    pub(crate) fn let_go(self) {
+        match self {
+            Value::Float(_) | Value::Int(..) | Value::Bool(_) => std::mem::forget(self),
+            v => drop(v),
+        }
+    }
+
     /// A record of type `def` with these fields, type arguments and
     /// identity (`drops.rs`).
     pub(crate) fn record(

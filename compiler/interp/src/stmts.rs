@@ -24,7 +24,9 @@ impl<'a> Interp<'a> {
         // The block's variables end here, the last made first (spec 6.1).
         let mut made = self.block_lets.pop().unwrap_or_default();
         for def in made.iter().rev() {
-            self.frame().vars.remove(def);
+            if let Some(v) = self.frame().vars.remove(def) {
+                v.let_go();
+            }
         }
         // Kept for a later block's variables.
         if made.capacity() > 0 && self.spare_lets.len() < 64 {

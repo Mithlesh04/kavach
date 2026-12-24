@@ -84,6 +84,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/more_methods.rs` | More methods of built-in types: of text, lists, regular expressions and sets (spec 14.2); lists' and rings' by op from the catalog |
 | `src/std_agents.rs` | Approval requests answered in code: `agents.waiting` and `answer` (spec 14.16) |
 | `src/std_devices.rs` | The clipboard and serial ports (spec 14.17, 14.18) |
+| `src/named_numbers.rs` | The methods of numbers by a name found once, and `min`, `max` and `clamp` of `Float`s and integers with no copies made |
 | `src/numbers.rs` | Methods of numbers: `abs`, `min`, `max`, `clamp`, `div_floor`, `mod`; by op from the catalog, `near`, `bits`, `round`, `round_even` (spec 14.2) |
 | `src/std_time.rs` | `std.time` (spec 14.4): clocks, sleeping, intervals, `time.after` |
 | `src/json_decode.rs` | `json.decode<T>`: JSON into typed values, with defaults and exact error paths |

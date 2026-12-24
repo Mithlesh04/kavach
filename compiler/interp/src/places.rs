@@ -117,6 +117,11 @@ pub(crate) struct Place<'a> {
 }
 
 impl<'a> Place<'a> {
+    /// Variable `def`, and `steps` into it, worked out already.
+    pub(crate) fn new(def: Option<DefId>, steps: Vec<Step<'a>>) -> Self {
+        Place { def, steps }
+    }
+
     /// The key of the place's last step, `k` in `d[k]`.
     fn last_key(&self) -> Option<&Value<'a>> {
         match self.steps.last() {
@@ -202,11 +207,24 @@ impl<'a> Interp<'a> {
         };
         let current = self.read_place(&place, target)?;
         let v = value_of(self)?;
+        self.assign_op(target, value, (&place, bin), (current, v), span)
+    }
+
+    /// `target op= value` past working out its place, `current` the value
+    /// there and `v` the value's: `assign_with`'s rest (`compiled/`).
+    pub(crate) fn assign_op(
+        &mut self,
+        target: &'a Expr,
+        value: &'a Expr,
+        (place, bin): (&Place<'a>, kavach_ast::BinaryOp),
+        (current, v): (Value<'a>, Value<'a>),
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
         // `m[k] += v` on a dict's entry of a program's own type (spec 2.2).
         let own = self.c.chain_ops.get(&(target.span.start, value.span.end));
         if let Some(f) = own.and_then(|m| self.operator_of(&current, m)) {
             let v = self.call_fn(f, Some(current), vec![(None, v)], span)?;
-            return self.store(&place, v, span);
+            return self.store(place, v, span);
         }
         // `xs += ys`, `s += part` and `data += piece`: the place lets go of
         // its list, text or bytes first, so it grows in place, not in a
@@ -214,7 +232,7 @@ impl<'a> Interp<'a> {
         if matches!(current, Value::List(_) | Value::Str(_) | Value::Bytes(_)) {
             // No invariant sees the empty place (spec 7.3).
             self.emptying = true;
-            let emptied = self.store(&place, Value::Unit, span);
+            let emptied = self.store(place, Value::Unit, span);
             self.emptying = false;
             emptied?;
         }
@@ -233,7 +251,7 @@ impl<'a> Interp<'a> {
             },
         };
         let v = self.appended_text(v, target.span, span)?;
-        self.store(&place, v, span)
+        self.store(place, v, span)
     }
 
     /// Stores `value` into a variable, field, index or tuple element.

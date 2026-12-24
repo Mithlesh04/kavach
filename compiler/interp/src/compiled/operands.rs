@@ -41,7 +41,7 @@ impl<'a> Interp<'a> {
 
 /// `a op b` worked out in place, when `quick` gives it: two `Float`s or
 /// two integers, nothing to report. `None` sends it the usual way.
-#[inline]
+#[inline(always)]
 pub(super) fn in_place<'a>(i: &Interp<'a>, op: BinaryOp, ops: &Operands<'a>) -> Option<Value<'a>> {
     let (a, b) = ops.as_ref()?;
     let vars = &i.frames.last()?.vars;
