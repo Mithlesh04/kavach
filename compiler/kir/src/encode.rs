@@ -413,7 +413,7 @@ mod tests {
                 variants: [
                     ("Inch", "\""),
                     ("Space", "a b=c,d~e"),
-                    ("Hindi", "हिन्दी"),
+                    ("Japanese", "日本語"),
                     ("None", ""),
                 ]
                 .iter()
