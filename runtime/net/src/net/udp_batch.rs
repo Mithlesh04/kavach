@@ -113,13 +113,16 @@ mod tests {
         }
     }
 
-    /// Tries `once` until it is done, for at most 5 seconds.
+    /// Tries `once` until it is done, for at most 5 seconds. Between
+    /// tries it waits on this thread's poller, as a worker does: on
+    /// Windows a receive in flight finishes only when its completion
+    /// is taken off the port.
     fn until_done<T>(mut once: impl FnMut() -> Try<T>) -> T {
         let end = std::time::Instant::now() + std::time::Duration::from_secs(5);
         loop {
             match once() {
                 Try::Wait if std::time::Instant::now() < end => {
-                    std::thread::sleep(std::time::Duration::from_millis(1));
+                    crate::net::poller::idle(Some(std::time::Duration::from_millis(1)));
                 }
                 t => return done(t),
             }
