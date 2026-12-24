@@ -5,8 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)
 // Fix:
-//     pub fn admins() -> Int uses System.critical.read {
+//     pub fn admins() -> Int uses System, System.critical.read {
 //         system.users().filter(a => a.admin).len()
 //     }
 // expect compile error

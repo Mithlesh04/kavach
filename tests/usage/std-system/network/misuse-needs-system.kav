@@ -5,8 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)
 // Fix:
-//     pub fn online() -> Bool uses System {
+//     pub fn online() -> Bool uses Console, System {
 //         system.network().any(a => a.connected)
 //     }
 // expect compile error

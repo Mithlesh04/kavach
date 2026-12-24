@@ -5,6 +5,7 @@ about = "system.{func} with every argument by name compiles; the case is only ch
 spec = "14.25, 3.2, 8.1"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - a password written in the code is a `secret` warning (8.7)"
 stages = "check"
 template = '''
 use std.system
@@ -21,6 +22,6 @@ columns = ["func", "caps", "body"]
 rows = [
   ["terminate", " uses System.critical.write", "try system.terminate(pid: 4242, force: true)"],
   ["free_port", " uses System.critical.write", "const _ended = try system.free_port(port: 8080, force: false)"],
-  ["add_user", " uses System.critical.write", "try system.add_user(name: \"web-01\", password: \"a long password\", admin: false)"],
+  ["add_user", " uses System.critical.write", "try system.add_user(name: \"web-01\", password: \"a long password\", admin: false)        // warning: secret"],
   ["remove_user", " uses System.critical.write", "try system.remove_user(name: \"web-01\")"],
 ]

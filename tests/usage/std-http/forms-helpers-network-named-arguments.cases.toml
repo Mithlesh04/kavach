@@ -7,7 +7,6 @@ since = "1.0.0"
 source = "ai"
 needs = "net"
 uses = "std.http.text"
-known_bug = { "post_form" = "short of spec 14.11.3: the first parameter is named `target`, not `url`", "post_multipart" = "short of spec 14.11.3: the first parameter is named `target`, not `url`" }
 template = '''
 use std.http
 

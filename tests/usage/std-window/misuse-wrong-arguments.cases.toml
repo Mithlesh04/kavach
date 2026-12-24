@@ -5,6 +5,7 @@ about = "`{call}` is refused: the arguments aren't what the method takes."
 spec = "13.6, 3.2, 14.22, 14.22.2, 14.22.3, 14.22.6, 14.22.7, 14.22.8, 14.22.9"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - set-caret, show-menu: a whole number written alone fits where a `Float` goes (2.1, decision 0268), so these rows pass text"
 template = '''
 use std.window
 
@@ -38,14 +39,14 @@ rows = [
   ["set-min-size", "std.window.set_min_size", "Window", "", "win.set_min_size(320)", "arguments", "win.set_min_size(320, 200)"],
   ["set-max-size", "std.window.set_max_size", "Window", "", "win.set_max_size(width: 1920, depth: 1080)", "arguments", "win.set_max_size(width: 1920, height: 1080)"],
   ["set-size", "std.window.set_size", "Window", "", "win.set_size(\"800\", 600)", "type-mismatch", "win.set_size(800, 600)"],
-  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(10.0, 20.0, 2.0, 18)", "type-mismatch", "win.set_caret(10.0, 20.0, 2.0, 18.0)"],
+  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(10.0, 20.0, 2.0, \"18\")", "type-mismatch", "win.set_caret(10.0, 20.0, 2.0, 18.0)"],
   ["set-cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(\"Text\")", "type-mismatch", "win.set_cursor(Cursor.Text)"],
   ["start-resize", "std.window.start_resize", "Window", "", "win.start_resize(\"SouthEast\")", "type-mismatch", "win.start_resize(Edge.SouthEast)"],
   ["start-drag-out", "std.window.start_drag_out", "Window", "", "const _outcome = win.start_drag_out(files: \"notes.txt\")", "type-mismatch", "const _outcome = win.start_drag_out(files: [\"notes.txt\"])"],
   ["set-accessibility", "std.window.set_accessibility", "Window", "", "win.set_accessibility(AccessNode(id: 1, role: AccessRole.Window))", "type-mismatch", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])"],
   ["update-accessibility", "std.window.update_accessibility", "Window", "", "win.update_accessibility([AccessNode(id: 1, role: \"Button\")])", "type-mismatch", "win.update_accessibility([AccessNode(id: 1, role: AccessRole.Button)])"],
   ["set-menu", "std.window.set_menu", "Window", " ! WindowError", "try win.set_menu([\"File\", \"Edit\"])", "type-mismatch", "try win.set_menu([MenuItem.Item(id: \"file\", label: \"&File\")])"],
-  ["show-menu", "std.window.show_menu", "Window", " ! WindowError", "try win.show_menu([MenuItem.Separator], 10, 20.0)", "type-mismatch", "try win.show_menu([MenuItem.Separator], 10.0, 20.0)"],
+  ["show-menu", "std.window.show_menu", "Window", " ! WindowError", "try win.show_menu([MenuItem.Separator], \"10\", 20.0)", "type-mismatch", "try win.show_menu([MenuItem.Separator], 10.0, 20.0)"],
   ["run", "std.window.run", "Window", "", "win.run()", "arguments", "win.run(e => e != Event.Closed)"],
   ["minimize", "std.window.minimize", "Window", "", "win.minimize(true)", "arguments", "win.minimize()"],
   ["maximize", "std.window.maximize", "Window", "", "win.maximize(1920, 1080)", "arguments", "win.maximize()"],

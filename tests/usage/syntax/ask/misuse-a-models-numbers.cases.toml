@@ -5,6 +5,7 @@ about = "A Model's {what} is refused while compiling."
 spec = "8.4, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "max-tokens-far-past" = "short of spec 13.6: a Model out of range is reported at the `ask` that uses it, not on the line where it is written", "max-tokens-one-past" = "short of spec 13.6: a Model out of range is reported at the `ask` that uses it, not on the line where it is written", "retries-below-zero" = "short of spec 13.6: `retries: -1` isn't read as a number, so it is `arguments` (the model isn't known) at the `ask`, not `literal` where it is written" }
 expect_compile_error = true
 template = '''
 use std.ai

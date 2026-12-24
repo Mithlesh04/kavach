@@ -5,6 +5,7 @@ about = "system.{func} is called in a helper function that lists System.critical
 spec = "14.25, 3.1, 8.1"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - a password written in the code is a `secret` warning (8.7)"
 stages = "check"
 template = '''
 use std.system
@@ -21,7 +22,7 @@ columns = ["func", "caps", "body"]
 rows = [
   ["terminate", " uses System.critical.write", "try system.terminate(4242)"],
   ["free_port", " uses System.critical.write", "const _ended = try system.free_port(8080)"],
-  ["add_user", " uses System.critical.write", "try system.add_user(\"web-01\", \"a long password\")"],
+  ["add_user", " uses System.critical.write", "try system.add_user(\"web-01\", \"a long password\")        // warning: secret"],
   ["remove_user", " uses System.critical.write", "try system.remove_user(\"web-01\")"],
   ["lock", " uses System.critical.write", "try system.lock()"],
 ]
