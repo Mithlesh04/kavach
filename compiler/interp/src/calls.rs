@@ -33,7 +33,11 @@ impl<'a> Interp<'a> {
         let mut held = Vec::new();
         let prints =
             matches!(&callee.kind, ExprKind::Name(n) if n.name == "print" || n.name == "debug");
-        let mut values: Args<'a> = Vec::new();
+        // A spare list, kept from an earlier call (`call_frames.rs`).
+        let mut values: Args<'a> = match args.is_empty() {
+            true => Vec::new(),
+            false => self.spare_args(),
+        };
         for (i, a) in args.iter().enumerate() {
             let value = match keyed.checked_shr(i as u32).unwrap_or(0) & 1 {
                 1 => self.hold_inout(&a.value, &mut held, e.span),
@@ -163,14 +167,15 @@ impl<'a> Interp<'a> {
             Receiver::Value(f) => f,
             _ => self.eval(callee)?,
         };
-        self.call_value(f, values.into_iter().map(|(_, v)| v).collect(), e.span)
+        let args = self.values_of(values);
+        self.call_value(f, args, e.span)
     }
 
     /// Calls a function value: a closure or a named function.
     pub(crate) fn call_value(
         &mut self,
         f: Value<'a>,
-        args: Vec<Value<'a>>,
+        mut args: Vec<Value<'a>>,
         span: Span,
     ) -> Eval<'a> {
         match f {
@@ -201,14 +206,15 @@ impl<'a> Interp<'a> {
                     site: None,
                 };
                 if c.dot {
-                    frame.its.extend(args.into_iter().take(1));
+                    frame.its.extend(args.drain(..).take(1));
                 } else {
-                    for (param, value) in c.params.iter().zip(args) {
+                    for (param, value) in c.params.iter().zip(args.drain(..)) {
                         if let Some(def) = param {
                             frame.vars.insert(*def, value);
                         }
                     }
                 }
+                self.spare_values(args);
                 self.frames.push(frame);
                 let floor = self.hold_waiting();
                 let result = self.in_generation(c.generation, |i| i.eval(c.body));
@@ -229,7 +235,10 @@ impl<'a> Interp<'a> {
             Value::Func(def, types) => {
                 let f = self.fn_of(def);
                 self.next_generics = types.map(|t| (*t).clone());
-                self.call_fn(f, None, args.into_iter().map(|v| (None, v)).collect(), span)
+                let mut given = self.spare_args();
+                given.extend(args.drain(..).map(|v| (None, v)));
+                self.spare_values(args);
+                self.call_fn(f, None, given, span)
             }
             other => Err(self.panic(format!("{} is not a function", other.display()), span)),
         }
@@ -383,7 +392,7 @@ impl<'a> Interp<'a> {
                 && matches!(f.value, Value::Func(..) | Value::Closure(_))
             {
                 let value = f.value.clone();
-                let args = args.into_iter().map(|(_, v)| v).collect();
+                let args = self.values_of(args);
                 return self.call_value(value, args, span);
             }
         }

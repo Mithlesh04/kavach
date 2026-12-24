@@ -35,6 +35,11 @@ pub(crate) struct Tables<'a> {
     given: FastSet<(u32, u32)>,
     /// The names records and variants are made with (`shapes.rs`).
     pub(crate) shapes: crate::shapes::Shapes,
+    /// Each float literal's value, read from its text the first time it
+    /// runs, by the text's address (`eval.rs`).
+    pub(crate) floats: std::cell::RefCell<FastMap<usize, crate::value::Value<'a>>>,
+    /// The field each read of a field found last (`names.rs`).
+    pub(crate) field_reads: crate::names::FieldReads,
 }
 
 impl<'a> Tables<'a> {
@@ -77,6 +82,8 @@ impl<'a> Tables<'a> {
             param_literals: c.param_literals.iter().map(|(k, d)| (*k, *d)).collect(),
             given: n.given.keys().copied().collect(),
             shapes: Default::default(),
+            floats: Default::default(),
+            field_reads: crate::names::field_reads(),
         }
     }
 
@@ -96,5 +103,23 @@ impl<'a> Tables<'a> {
     #[inline]
     pub(crate) fn noted(&self, span: kavach_ast::Span) -> bool {
         !self.noted.is_empty() && self.noted.contains(&(span.start, span.end))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::interp::Interp;
+
+    /// A float literal is read from its text once (`eval.rs`); one of a
+    /// generic number type isn't kept, as its type is the running call's.
+    #[test]
+    fn float_literals_are_read_once_but_generic_ones_each_time() {
+        let src = "fn half<T: Floating>(x: T) -> T {\n    x * 0.5\n}\n\nfn quarter() -> Float {\n    0.25\n}\n\nfn main() {\n    print(quarter() + quarter() + quarter())\n    print(half(Float32(3.0)))\n    print(half(3.0))\n}\n";
+        let program = kavach_driver::compile(src, "floats.kav", Default::default());
+        assert_eq!(crate::run(&program).stdout, "0.75\n1.5\n1.5\n");
+        let mut i = Interp::new(&program);
+        assert!(i.run_main().is_ok());
+        // `0.25` and the two `3.0`s, not `0.5`.
+        assert_eq!(i.tables.floats.borrow().len(), 3);
     }
 }

@@ -51,7 +51,15 @@ impl<'a> Waiting<'a> {
         by_task.entry(HERE.get()).or_default().push(v);
     }
 
+    /// Whether none waits, for any task: almost always, so a statement's
+    /// end has nothing to look up.
+    #[inline]
+    pub(crate) fn is_empty(&self) -> bool {
+        self.count.get() == 0
+    }
+
     /// How many wait for this thread's task.
+    #[inline]
     fn len(&self) -> usize {
         if self.count.get() == 0 {
             return 0;
@@ -144,6 +152,7 @@ impl<'a> Interp<'a> {
     /// waits for that statement's end (spec 6.1), so the call's own
     /// statements run only what ends in it. Gives the floor to put back
     /// when the call ends.
+    #[inline]
     pub(crate) fn hold_waiting(&mut self) -> usize {
         std::mem::replace(&mut self.drop_floor, self.drops.len())
     }
@@ -194,7 +203,17 @@ impl<'a> Interp<'a> {
     /// first: dropping one may end others. Inside a `drop`, only the
     /// values that ended in it run here; the others wait for it to finish,
     /// as in native code, where each runs when its count reaches 0.
+    #[inline]
     pub(crate) fn run_drops(&mut self, span: Span) -> Result<(), Flow<'a>> {
+        match self.drops.is_empty() {
+            true => Ok(()),
+            false => self.run_waiting_drops(span),
+        }
+    }
+
+    /// `run_drops` when some value waits.
+    #[inline(never)]
+    fn run_waiting_drops(&mut self, span: Span) -> Result<(), Flow<'a>> {
         loop {
             let Some(next) = self.drops.take(self.drop_floor) else {
                 return Ok(());
@@ -261,4 +280,23 @@ pub(crate) fn renew<'a>(life: &mut Option<Rc<Life<'a>>>, fields: &[Field<'a>], n
         queue: Rc::clone(&old.queue),
     };
     *life = Some(Rc::new(fresh));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Waiting;
+    use crate::value::Value;
+
+    /// `run_drops` looks at nothing while no value waits, and finds a
+    /// value as soon as one does.
+    #[test]
+    fn the_queue_is_empty_only_while_nothing_waits() {
+        let w = Waiting::default();
+        assert!(w.is_empty());
+        w.push(Value::Unit);
+        assert!(!w.is_empty() && w.len() == 1);
+        assert!(w.take(1).is_none() && !w.is_empty());
+        assert!(w.take(0).is_some());
+        assert!(w.is_empty());
+    }
 }

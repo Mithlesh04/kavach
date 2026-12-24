@@ -207,6 +207,10 @@ pub(crate) struct Interp<'a> {
     pub(crate) lambda_uses: HashMap<(usize, u32, u32), Rc<[DefId]>>,
     /// The checker's facts in fast maps, for the running generation.
     pub(crate) tables: Rc<crate::tables::Tables<'a>>,
+    /// Emptied lists of a call's arguments, kept for later calls, with
+    /// and without their names (`call_frames.rs`).
+    pub(crate) spare_args: Vec<crate::calls::Args<'a>>,
+    pub(crate) spare_values: Vec<Vec<Value<'a>>>,
 }
 
 impl<'a> Interp<'a> {
@@ -297,6 +301,8 @@ impl<'a> Interp<'a> {
             test_impls: Vec::new(),
             lambda_uses: HashMap::new(),
             tables: Rc::new(crate::tables::Tables::of(c)),
+            spare_args: Vec::new(),
+            spare_values: Vec::new(),
         };
         i.collect();
         i.collect_std_modules();
