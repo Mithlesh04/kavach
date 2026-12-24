@@ -60,20 +60,32 @@ function nativeConfig(platform, installed, name, exe, args, cwd) {
   return null;
 }
 
-/** Runs `kavach build --debug`, its output in `panel`; resolves to whether it built. */
+/** What a `kavach` older than 1.1, which has no `build --debug`, answers. */
+const TOO_OLD = "doesn't take these arguments";
+
+/**
+ * Runs `kavach build --debug`, its output in `panel`; resolves to
+ * `built`, `failed`, or `old` when this `kavach` can't build for a debugger.
+ */
 function build(spawn, command, file, exe, panel) {
   const args = ['build', '--debug', file, '-o', exe];
   panel.clear();
   panel.appendLine(`$ kavach ${args.join(' ')}`);
   return new Promise((resolve) => {
     const child = spawn(command, args, { cwd: path.dirname(file) });
+    let errors = '';
     child.stdout.on('data', (b) => panel.append(b.toString()));
-    child.stderr.on('data', (b) => panel.append(b.toString()));
+    child.stderr.on('data', (b) => {
+      errors += b.toString();
+      panel.append(b.toString());
+    });
     child.on('error', (e) => {
       panel.appendLine(`can't start \`${command}\`: ${e.message}`);
-      resolve(false);
+      resolve('failed');
     });
-    child.on('close', (code) => resolve(code === 0));
+    child.on('close', (code) => {
+      resolve(code === 0 ? 'built' : errors.includes(TOO_OLD) ? 'old' : 'failed');
+    });
   });
 }
 
@@ -110,7 +122,14 @@ function register(vscode, context, panel, spawn) {
       }
       fs.mkdirSync(path.dirname(exe), { recursive: true });
       const command = vscode.workspace.getConfiguration('kavach').get('path') || 'kavach';
-      if (!(await build(spawn, command, file, exe, panel))) {
+      const how = await build(spawn, command, file, exe, panel);
+      if (how === 'old') {
+        vscode.window.showErrorMessage(
+          `Kavach: debugging needs Kavach 1.1 or later, and \`${command}\` is older. Update it, or set "kavach.path" to a newer one.`,
+        );
+        return undefined;
+      }
+      if (how !== 'built') {
         panel.show(true);
         vscode.window.showErrorMessage("Kavach: the program didn't build; see the Kavach: Run panel.");
         return undefined;

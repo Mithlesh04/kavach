@@ -73,24 +73,51 @@ pub struct AiModels {
     pub written: Vec<(Span, AiModel)>,
 }
 
-/// Why the compiler refuses `m`, whatever its provider. What a provider
-/// can't take, its own `check` says (spec 8.4).
-fn refused(m: &AiModel) -> Option<(Code, String)> {
-    let range = |why: &str| Some((Code::Literal, why.to_string()));
-    if m.max_tokens.is_some_and(|n| n == 0 || n > 128_000) {
-        return range("`max_tokens` is from 1 to 128,000 (spec 8.4)");
+/// What the compiler refuses in `e`, a `Model(…)`, whatever its provider:
+/// each value, where it is written, so a model many calls use is one
+/// error (spec 8.4). What a provider can't take, its own `check` says.
+fn refused(e: &Expr) -> Vec<(Span, Code, &'static str)> {
+    let ExprKind::Call { args, .. } = &e.kind else {
+        return Vec::new();
+    };
+    let wrong = |a: &Arg| {
+        let v = &a.value;
+        let outside = |least, most| whole(v).is_some_and(|n| n < least || n > most);
+        let why = match a.name.as_ref()?.name.as_str() {
+            "max_tokens" if outside(1, 128_000) => (
+                Code::Literal,
+                "`max_tokens` is from 1 to 128,000 (spec 8.4)",
+            ),
+            "retries" if outside(0, 10) => (Code::Literal, "`retries` is from 0 to 10 (spec 8.4)"),
+            "extra" => {
+                let x = text(v)?;
+                let x = x.trim();
+                if x.starts_with('{') && x.ends_with('}') {
+                    return None;
+                }
+                let why = "`extra` is the text of a JSON object, between `{` and `}` (spec 8.4)";
+                (Code::Check, why)
+            }
+            _ => return None,
+        };
+        Some((v.span, why.0, why.1))
+    };
+    args.iter().filter_map(wrong).collect()
+}
+
+/// A whole number as written, with its sign.
+fn whole(e: &Expr) -> Option<i128> {
+    match &e.kind {
+        ExprKind::Int(n) => Some(i128::from(*n)),
+        ExprKind::Unary(UnaryOp::Neg, x) => whole(x).map(|n| -n),
+        _ => None,
     }
-    if m.retries.is_some_and(|n| n > 10) {
-        return range("`retries` is from 0 to 10 (spec 8.4)");
-    }
-    if let Some(x) = &m.extra {
-        let x = x.trim();
-        if !(x.starts_with('{') && x.ends_with('}')) {
-            let why = "`extra` is the text of a JSON object, between `{` and `}` (spec 8.4)";
-            return Some((Code::Check, why.into()));
-        }
-    }
-    None
+}
+
+/// A setting's number. One out of range has its error (`refused`), and is
+/// 0 here, so the model is still known.
+fn setting(e: &Expr) -> Option<u32> {
+    whole(e).map(|n| u32::try_from(n).unwrap_or(0))
 }
 
 /// A plain text literal's text.
@@ -161,10 +188,10 @@ impl Checker<'_> {
         for (span, (code, why)) in wrong {
             self.error(span, code, why);
         }
-        for (span, model) in &checked {
-            if let Some((code, why)) = refused(model) {
-                self.error(*span, code, why);
-            }
+        let written = calls.models.iter().filter(|m| self.is_model(m));
+        let refused: Vec<_> = written.flat_map(refused).collect();
+        for (span, code, why) in refused {
+            self.error(span, code, why.to_string());
         }
         AiModels {
             agents,
@@ -283,12 +310,8 @@ impl Checker<'_> {
                             model.effort = Some(name.name.to_lowercase());
                         }
                         ("thinking", ExprKind::Bool(b)) => model.thinking = Some(*b),
-                        ("max_tokens", ExprKind::Int(n)) => {
-                            model.max_tokens = Some(u32::try_from(*n).ok()?)
-                        }
-                        ("retries", ExprKind::Int(n)) => {
-                            model.retries = Some(u32::try_from(*n).ok()?)
-                        }
+                        ("max_tokens", _) => model.max_tokens = Some(setting(v)?),
+                        ("retries", _) => model.retries = Some(setting(v)?),
                         ("timeout", ExprKind::Field { base, name, .. }) => {
                             let ExprKind::Int(n) = base.kind else {
                                 return None;

@@ -49,7 +49,7 @@ assert.strictEqual(debug.builtPath(shop, undefined, 'win32'), path.join('w', 'sr
 
 // F5: saves the Kavach files, builds with `kavach build --debug <file> -o <exe>`,
 // then starts the native debugger, and ends the `kavach` session itself.
-async function f5(builds) {
+async function f5(builds, says = '') {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'kavach-debug-'));
   const file = path.join(folder, 'shop.kav');
   const calls = { spawned: [], started: [], errors: [], saved: 0 };
@@ -79,7 +79,10 @@ async function f5(builds) {
     const child = new EventEmitter();
     child.stdout = new EventEmitter();
     child.stderr = new EventEmitter();
-    setImmediate(() => child.emit('close', builds ? 0 : 1));
+    setImmediate(() => {
+      if (says) child.stderr.emit('data', Buffer.from(says));
+      child.emit('close', builds ? 0 : 1);
+    });
     return child;
   };
   debug.register(vscode, { subscriptions: [] }, panel, spawn);
@@ -106,6 +109,12 @@ async function f5(builds) {
   const failed = await f5(false);
   assert.strictEqual(failed.calls.started.length, 0);
   assert.match(failed.calls.errors[0], /didn't build/);
+
+  // A `kavach` older than 1.1 has no `--debug`: the message says so.
+  const old = await f5(false, "error: `kavach build` doesn't take these arguments; its usage:");
+  assert.strictEqual(old.calls.started.length, 0);
+  assert.strictEqual(old.calls.errors.length, 1);
+  assert.match(old.calls.errors[0], /needs Kavach 1\.1 or later.*kavach\.path/);
   console.log('debug.test.js: ok');
 })().catch((e) => {
   console.error(e);
