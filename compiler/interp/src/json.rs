@@ -304,16 +304,16 @@ impl<'a> Interp<'a> {
         name: &str,
         fields: Vec<(&str, Value<'a>)>,
     ) -> Value<'a> {
-        Value::Variant {
-            union: self.c.resolution.std_type(union).unwrap_or(0),
-            name: Rc::from(name),
-            fields: fields
+        Value::variant(
+            self.c.resolution.std_type(union).unwrap_or(0),
+            Rc::from(name),
+            fields
                 .into_iter()
                 .map(|(n, value)| Field::plain(n, value))
                 .collect(),
-            args: None,
-            life: None,
-        }
+            None,
+            None,
+        )
     }
 
     pub(crate) fn json_value(&self, tree: Tree) -> Value<'a> {

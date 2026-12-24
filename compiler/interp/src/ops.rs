@@ -10,6 +10,7 @@ use kavach_ast::{BinaryOp, Expr, ExprKind, Span, UnaryOp};
 use kavach_checker::Prim;
 use kavach_runtime_core::BigInt;
 use std::cmp::Ordering;
+use std::rc::Rc;
 
 /// The end of `a..infinity` (spec 1.8): one past the largest `Int` and
 /// one more, so a `for` sees the count that overflows.
@@ -145,11 +146,11 @@ impl<'a> Interp<'a> {
                 } else {
                     y
                 };
-                Ok(Value::Range(x, end, p))
+                Ok(Value::Range(Rc::new((x, end, p))))
             }
             // `a..infinity` (spec 1.8), which only a `for` counts.
             (Value::Int(x, p), Value::Float(f)) if f == f64::INFINITY => {
-                Ok(Value::Range(x, ENDLESS, p))
+                Ok(Value::Range(Rc::new((x, ENDLESS, p))))
             }
             // Wider than 64 bits (spec 2.1): the list of its numbers, as
             // native code makes it; a `for` counts them one at a time.

@@ -73,25 +73,13 @@ impl<'a> Interp<'a> {
                 let name = Rc::from(v);
                 let args = types;
                 let life = self.variant_life(def, &name, &fields, &args);
-                Value::Variant {
-                    union: def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                }
+                Value::variant(def, name, fields, args, life)
             }
             None => {
                 let name: Rc<str> = Rc::from(decl.name.name.as_str());
                 let args = types;
                 let life = self.life_for(def, &name, &fields, &args);
-                Value::Record {
-                    def,
-                    name,
-                    fields,
-                    args,
-                    life,
-                }
+                Value::record(def, name, fields, args, life)
             }
         };
         self.check_invariants(&value, span)?;

@@ -69,7 +69,9 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/processes.rs` | `spawn process f(args)` (spec 9.8): the call run in a child started with the command `kavach run` gives, its lines printed in turn; in the child, running only that call |
 | `src/plugin_child.rs` | A plugin's calls in its host program (spec 8.10): its functions called by name with JSON arguments and a budget of steps, the reply as JSON, and its capability calls sent to the game |
 | `src/channels.rs` | Channels (spec 9.4): `put` waits while full, `take` while empty |
-| `src/value.rs` | Run-time values and how they print |
+| `src/value.rs` | Run-time values |
+| `src/fields.rs` | A record's or a variant's fields, shared by its copies until one changes (copy-on-write), and let go of without a call for each level of a deep value |
+| `src/printed.rs` | How run-time values print (spec 1.11) |
 | `src/map.rs` | Maps (and sets): insertion order plus a hash index |
 | `src/markup.rs` | A tag's content (spec 1.16): the items each `Content` gives, as the checker planned them |
 | `src/stack.rs` | How deep calls may go: the stack in use, measured, before a call is a stack overflow (spec 3.8) |

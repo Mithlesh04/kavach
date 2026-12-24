@@ -67,21 +67,21 @@ impl<'a> Interp<'a> {
             let value = self.eval(base)?;
             let key = self.eval(&k.value)?;
             if freeze {
-                return Ok(Value::Record {
-                    def: SEALED,
-                    name: Rc::from("Sealed"),
-                    fields: vec![Field::plain("value", value), Field::plain("key", key)],
-                    args: None,
-                    life: None,
-                });
+                return Ok(Value::record(
+                    SEALED,
+                    Rc::from("Sealed"),
+                    vec![Field::plain("value", value), Field::plain("key", key)],
+                    None,
+                    None,
+                ));
             }
             match value {
                 Value::Record {
                     def: SEALED,
-                    mut fields,
+                    fields,
                     ..
                 } if fields.len() == 2 && fields[1].value == key => {
-                    Ok(fields.swap_remove(0).into_value())
+                    Ok(fields.into_list().swap_remove(0).into_value())
                 }
                 // A wrong key fails with an `Error` (spec 2.20).
                 _ => Err(Flow::Fail(Value::BuiltinError(

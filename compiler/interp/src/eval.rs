@@ -208,13 +208,7 @@ impl<'a> Interp<'a> {
                 }
                 let name = self.made_literal(&mut fields, e.span)?;
                 self.c.made.sort_fields(&mut fields, |f| &f.name);
-                Ok(Value::Record {
-                    def: usize::MAX,
-                    name,
-                    fields,
-                    args: None,
-                    life: None,
-                })
+                Ok(Value::record(usize::MAX, name, fields, None, None))
             }
             ExprKind::Unary(op, x) => self.unary_expr(*op, x, e.span),
             ExprKind::Is(x, _) => self.is_check(x, e.span),
@@ -275,10 +269,8 @@ impl<'a> Interp<'a> {
                     return self.with_changes(base, changes, e.span);
                 }
                 let mut v = self.eval(base)?;
-                if let Value::Record {
-                    fields: fs, life, ..
-                } = &mut v
-                {
+                if let Value::Record { fields: fs, .. } = &mut v {
+                    let fs = Rc::make_mut(fs);
                     for (name, value) in fields {
                         let value = self.eval(value)?;
                         if let Some(f) = fs.iter_mut().find(|f| *f.name == *name.name) {
@@ -286,7 +278,7 @@ impl<'a> Interp<'a> {
                         }
                     }
                     // A new value, with an identity of its own (spec 6.1).
-                    crate::drops::renew(life, fs, true);
+                    crate::drops::renew(&mut fs.life, &fs.list, true);
                 }
                 self.check_invariants(&v, e.span)?;
                 Ok(v)

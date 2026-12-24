@@ -51,15 +51,15 @@ impl<'a> Interp<'a> {
             at += width;
         }
         let names = kind.fields().iter().map(|(name, _)| *name);
-        Value::Record {
+        Value::record(
             def,
-            name: Rc::from(self.c.resolution.defs[def].name.as_str()),
-            fields: names
+            Rc::from(self.c.resolution.defs[def].name.as_str()),
+            names
                 .zip(values)
                 .map(|(name, value)| Field::plain(name, value))
                 .collect(),
-            args: None,
-            life: None,
-        }
+            None,
+            None,
+        )
     }
 }

@@ -88,6 +88,7 @@ mod partial_values;
 mod patterns;
 mod places;
 mod plugin_child;
+mod printed;
 mod processes;
 mod provided;
 mod reads;

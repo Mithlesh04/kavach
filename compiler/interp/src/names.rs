@@ -93,13 +93,7 @@ impl<'a> Interp<'a> {
                 let name = Rc::from(id.name.as_str());
                 let args = self.type_args_at(span);
                 let life = self.variant_life(of, &name, &[], &args);
-                Ok(Value::Variant {
-                    union: of,
-                    name,
-                    fields: Vec::new(),
-                    args,
-                    life,
-                })
+                Ok(Value::variant(of, name, Vec::new(), args, life))
             }
             _ => Ok(Value::Unit),
         }
@@ -125,13 +119,7 @@ impl<'a> Interp<'a> {
             let name = Rc::from(name.name.as_str());
             let args = self.type_args_at(at);
             let life = self.variant_life(def, &name, &[], &args);
-            Value::Variant {
-                union: def,
-                name,
-                fields: Vec::new(),
-                args,
-                life,
-            }
+            Value::variant(def, name, Vec::new(), args, life)
         })
     }
 

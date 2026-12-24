@@ -75,13 +75,7 @@ impl<'a> Interp<'a> {
         let variant = |v: &kavach_ast::Variant| {
             let name = Rc::from(v.name.name.as_str());
             let life = self.variant_life(def, &name, &[], &None);
-            Value::Variant {
-                union: def,
-                name,
-                fields: Vec::new(),
-                args: None,
-                life,
-            }
+            Value::variant(def, name, Vec::new(), None, life)
         };
         let found = match (name, arg) {
             ("all", _) => {

@@ -362,10 +362,8 @@ impl<'a> Interp<'a> {
         // A range is the list of its numbers to methods added to lists;
         // `to_list()` makes it, failing past 1 GB (spec 5.10).
         let receiver = match receiver {
-            Value::Range(a, b, k)
-                if self.ext_methods.contains_key("List") && name.name != "to_list" =>
-            {
-                self.range_list(a, b, k, span)?
+            Value::Range(r) if self.ext_methods.contains_key("List") && name.name != "to_list" => {
+                self.range_list(r.0, r.1, r.2, span)?
             }
             r => r,
         };

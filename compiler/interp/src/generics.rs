@@ -100,10 +100,10 @@ impl<'a> Interp<'a> {
     /// was made with.
     pub(crate) fn params_of(&self, v: &Value<'a>) -> HashMap<DefId, Ty> {
         match v {
-            Value::Record { def, args, .. }
+            Value::Record { def, fields, .. }
             | Value::Variant {
-                union: def, args, ..
-            } => args
+                union: def, fields, ..
+            } => (fields.args)
                 .as_ref()
                 .map_or_else(HashMap::new, |args| self.type_params(*def, args)),
             _ => HashMap::new(),
@@ -119,16 +119,11 @@ impl<'a> Interp<'a> {
         receiver: &Value<'a>,
         out: &mut HashMap<DefId, Ty>,
     ) {
-        if let Value::Record {
-            def,
-            args: Some(args),
-            ..
-        }
+        if let Value::Record { def, fields, .. }
         | Value::Variant {
-            union: def,
-            args: Some(args),
-            ..
+            union: def, fields, ..
         } = receiver
+            && let Some(args) = &fields.args
         {
             self.owner_generics(f, *def, args, out);
         }

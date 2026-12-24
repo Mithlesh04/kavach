@@ -26,13 +26,13 @@ impl<'a> Interp<'a> {
                     continue;
                 };
                 if (self.capabilities.get(&def)).is_some_and(|c| c.has_bodies()) {
-                    let own = Value::Record {
+                    let own = Value::record(
                         def,
-                        name: first.name.as_str().into(),
-                        fields: Vec::new(),
-                        args: Default::default(),
-                        life: None,
-                    };
+                        first.name.as_str().into(),
+                        Vec::new(),
+                        Default::default(),
+                        None,
+                    );
                     out.insert(first.name.clone(), own);
                 }
             }

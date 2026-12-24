@@ -52,14 +52,15 @@ pub(crate) fn set<'a>(
         _ => step,
     };
     let next = match (step, slot) {
-        (Step::Field(name), Value::Record { fields, life, .. }) => {
-            let field = fields.iter_mut().find(|f| *f.name == **name);
+        (Step::Field(name), Value::Record { fields, .. }) => {
+            let fields = Rc::make_mut(fields);
+            let field = fields.list.iter_mut().find(|f| *f.name == **name);
             let Some(field) = field else {
                 return Err("can't assign here".to_string());
             };
             set(&mut field.value, rest, value)?;
             // Changed in place: the same value, unless a copy shares it.
-            crate::drops::renew(life, fields, false);
+            crate::drops::renew(&mut fields.life, &fields.list, false);
             return Ok(());
         }
         (Step::Index(Value::Int(i, _)), Value::List(items)) => {

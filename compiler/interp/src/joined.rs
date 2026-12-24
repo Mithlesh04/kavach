@@ -128,7 +128,7 @@ impl<'a> Interp<'a> {
             return None;
         }
         let source = match self.eval(at) {
-            Ok(Value::Range(a, b, k)) if b != crate::ops::ENDLESS => Source::Range(a, b, k),
+            Ok(Value::Range(r)) if r.1 != crate::ops::ENDLESS => Source::Range(r.0, r.1, r.2),
             Ok(Value::List(xs)) if calls.len() > 1 => Source::List(xs),
             // One step over a list is a loop already: it runs as written.
             Ok(v) => {
@@ -247,7 +247,7 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let mut v = match source {
             Source::List(xs) => Value::List(xs),
-            Source::Range(a, b, k) => Value::Range(a, b, k),
+            Source::Range(a, b, k) => Value::Range(Rc::new((a, b, k))),
         };
         for s in stages.into_iter().chain(end) {
             let args = match s.name {

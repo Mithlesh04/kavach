@@ -169,7 +169,7 @@ impl<'a> Interp<'a> {
         };
         // `for i in 0..infinity` (spec 4.4): past the largest `Int` it
         // overflows, as `i + 1` would.
-        let endless = matches!(looped, Value::Range(_, end, _) if end == crate::ops::ENDLESS);
+        let endless = matches!(&looped, Value::Range(r) if r.1 == crate::ops::ENDLESS);
         // `on threads`: each round a task (`on_threads.rs`).
         if place.is_some_and(|p| p.threads)
             && crate::on_threads::as_tasks(pattern, iter)
@@ -178,7 +178,7 @@ impl<'a> Interp<'a> {
         {
             let items = match &looped {
                 Value::List(items) => items.iter().cloned().collect(),
-                Value::Range(a, b, k) => (*a..*b).map(|n| Value::Int(n, *k)).collect(),
+                Value::Range(r) => (r.0..r.1).map(|n| Value::Int(n, r.2)).collect(),
                 _ => Vec::new(),
             };
             if let Some(done) = self.on_threads(count, pattern, items, body.block(), span)? {
@@ -206,7 +206,10 @@ impl<'a> Interp<'a> {
             // The list made in the loop's head is a temporary: it holds
             // its items to the end of the `for` statement (spec 6.1).
             Value::List(items) => Box::new((0..items.len()).map(move |i| items[i].clone())),
-            Value::Range(a, b, k) => Box::new((a..b).map(move |n| Value::Int(n, k))),
+            Value::Range(r) => {
+                let (a, b, k) = *r;
+                Box::new((a..b).map(move |n| Value::Int(n, k)))
+            }
             Value::Ticker(ms) => {
                 let period = std::time::Duration::from_millis(ms);
                 ticker = Some((period, std::time::Instant::now() + period));

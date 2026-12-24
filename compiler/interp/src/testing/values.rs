@@ -351,13 +351,7 @@ impl<'a> Interp<'a> {
                         _ => Pick::Random,
                     };
                     let fields = self.generate_fields(&r.fields, p, near, rng, depth)?;
-                    let value = Value::Record {
-                        def,
-                        name: name.clone(),
-                        fields,
-                        args: None,
-                        life: None,
-                    };
+                    let value = Value::record(def, name.clone(), fields, None, None);
                     if self.check_invariants(&value, Span::new(0, 0)).is_ok() {
                         return Some(value);
                     }
@@ -376,13 +370,13 @@ impl<'a> Interp<'a> {
                 };
                 let v = &vs[i];
                 let fields = self.generate_fields(&v.fields, pick, near, rng, depth)?;
-                Some(Value::Variant {
-                    union: def,
-                    name: Rc::from(v.name.name.as_str()),
+                Some(Value::variant(
+                    def,
+                    Rc::from(v.name.name.as_str()),
                     fields,
-                    args: None,
-                    life: None,
-                })
+                    None,
+                    None,
+                ))
             }
         }
     }
@@ -423,13 +417,7 @@ impl<'a> Interp<'a> {
         let gen_def = self.c.resolution.builtin_type("std.test", "Gen")?;
         for _ in 0..20 {
             self.gen_rng = Rng::new(rng.next());
-            let choices = Value::Record {
-                def: gen_def,
-                name: Rc::from("Gen"),
-                fields: Vec::new(),
-                args: None,
-                life: None,
-            };
+            let choices = Value::record(gen_def, Rc::from("Gen"), Vec::new(), None, None);
             let made = self.call_fn(sample, None, vec![(None, choices)], sample.name.span);
             if let Ok(v) = made {
                 let ours = matches!(&v, Value::Record { def: d, .. } | Value::Variant { union: d, .. } if *d == def);

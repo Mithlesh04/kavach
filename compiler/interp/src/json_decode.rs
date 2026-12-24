@@ -84,15 +84,17 @@ impl<'a> Interp<'a> {
     pub(crate) fn invalid(&self, problems: &[(String, String)]) -> Value<'a> {
         let list = problems
             .iter()
-            .map(|(path, want)| Value::Record {
-                def: self.c.resolution.std_type("JsonProblem").unwrap_or(0),
-                name: Rc::from("JsonProblem"),
-                fields: vec![
-                    Field::plain("path", self.str_value(path)),
-                    Field::plain("expected", self.str_value(want)),
-                ],
-                args: None,
-                life: None,
+            .map(|(path, want)| {
+                Value::record(
+                    self.c.resolution.std_type("JsonProblem").unwrap_or(0),
+                    Rc::from("JsonProblem"),
+                    vec![
+                        Field::plain("path", self.str_value(path)),
+                        Field::plain("expected", self.str_value(want)),
+                    ],
+                    None,
+                    None,
+                )
             })
             .collect();
         let fields = vec![("problems", Value::List(Rc::new(list)))];
@@ -112,13 +114,13 @@ impl<'a> Interp<'a> {
                 for text in self.broken_invariants(value)? {
                     out.push((path.to_string(), format!("invariant `{text}`")));
                 }
-                for f in fields {
+                for f in fields.iter() {
                     self.invariants_broken(&f.value, &path_read(path, f.json_name()), out)?;
                 }
             }
             Value::Variant { name, fields, .. } => {
                 let at = path_field(path, name);
-                for f in fields {
+                for f in fields.iter() {
                     self.invariants_broken(&f.value, &path_read(&at, f.json_name()), out)?;
                 }
             }
@@ -322,13 +324,7 @@ impl<'a> Interp<'a> {
             let fields = self.decode_fields(given, &r.fields, def, &params, path)?;
             let args = self.type_args_of(args);
             let life = self.life_for(def, &name, &fields, &args);
-            return Ok(Value::Record {
-                def,
-                name,
-                fields,
-                args,
-                life,
-            });
+            return Ok(Value::record(def, name, fields, args, life));
         }
         let Some(TypeBody::Union(variants)) = self.unions.get(&def).map(|d| &d.body) else {
             return self.problem(path, expected::OBJECT);
@@ -366,13 +362,7 @@ impl<'a> Interp<'a> {
         let name = Rc::from(variant.name.name.as_str());
         let args = self.type_args_of(args);
         let life = self.variant_life(def, &name, &fields, &args);
-        Ok(Value::Variant {
-            union: def,
-            name,
-            fields,
-            args,
-            life,
-        })
+        Ok(Value::variant(def, name, fields, args, life))
     }
 
     /// The fields of a record or variant: each from `given`, or its

@@ -43,7 +43,7 @@ impl<'a> Interp<'a> {
         let (key, value) = (self.eval(key)?, self.eval(value)?);
         // A table's rows are its field `kept` (`stdlib/table/table.kav`).
         let items = match items {
-            Value::Record { fields, .. } => (fields.into_iter())
+            Value::Record { fields, .. } => (fields.into_list().into_iter())
                 .find(|f| &*f.name == "kept")
                 .map_or(Value::Unit, Field::into_value),
             v => v,

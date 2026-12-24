@@ -45,13 +45,7 @@ impl<'a> Interp<'a> {
             return Ok(Value::Tuple(Vec::new()));
         }
         self.c.made.sort_fields(&mut fields, |f| &f.name);
-        Ok(Value::Record {
-            def: usize::MAX,
-            name,
-            fields,
-            args: None,
-            life: None,
-        })
+        Ok(Value::record(usize::MAX, name, fields, None, None))
     }
 
     /// `changes.has(nick)`, when `e` is that call: whether the field was
@@ -89,20 +83,18 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let mut v = self.eval(base)?;
         let given = match self.eval(changes)? {
-            Value::Record { fields, .. } => fields,
+            Value::Record { fields, .. } => fields.into_list(),
             _ => Vec::new(),
         };
-        if let Value::Record {
-            fields: fs, life, ..
-        } = &mut v
-        {
+        if let Value::Record { fields: fs, .. } = &mut v {
+            let fs = Rc::make_mut(fs);
             for mut change in given.into_iter().filter(|f| !f.value.left_out()) {
                 if let Some(f) = fs.iter_mut().find(|f| f.name == change.name) {
                     std::mem::swap(&mut f.value, &mut change.value);
                 }
             }
             // A new value, with an identity of its own (spec 6.1).
-            crate::drops::renew(life, fs, true);
+            crate::drops::renew(&mut fs.life, &fs.list, true);
         }
         self.check_invariants(&v, span)?;
         Ok(v)
