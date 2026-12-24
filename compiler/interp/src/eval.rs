@@ -117,16 +117,7 @@ impl<'a> Interp<'a> {
                 Prim::Decimal | Prim::Places(..) => Value::Decimal(Decimal::from_int(*n as i128)),
                 p => Value::Int(*n as i128, p),
             }),
-            ExprKind::Float(text) => Ok(match self.literal_type(e.span) {
-                Prim::Decimal | Prim::Places(..) => {
-                    let d = kavach_runtime_core::AnyDecimal::parse(text);
-                    crate::bigint::decimal_value(
-                        d.unwrap_or(kavach_runtime_core::AnyDecimal::Small(Decimal::from_int(0))),
-                    )
-                }
-                Prim::Float32 => Value::Float32(text.parse().unwrap_or(0.0)),
-                _ => Value::Float(text.parse().unwrap_or(0.0)),
-            }),
+            ExprKind::Float(text) => Ok(self.float_literal(text, e.span)),
             ExprKind::Char(c) => Ok(Value::Char(*c)),
             ExprKind::Bool(b) => Ok(Value::Bool(*b)),
             ExprKind::None => Ok(Value::None),
@@ -450,6 +441,31 @@ impl<'a> Interp<'a> {
         let found: Rc<[kavach_resolver::DefId]> = found.into();
         self.lambda_uses.insert(key, Rc::clone(&found));
         found
+    }
+
+    /// The value of the float literal `text` at `span`: read from the
+    /// text once, the first time it runs, but each time for a literal of
+    /// a generic number type, whose type is the running call's (2.9).
+    /// Kept by the text's address, which no other literal shares.
+    fn float_literal(&self, text: &'a str, span: Span) -> Value<'a> {
+        let (floats, key) = (&self.tables.floats, text.as_ptr() as usize);
+        if let Some(v) = floats.borrow().get(&key) {
+            return v.clone();
+        }
+        let value = match self.literal_type(span) {
+            Prim::Decimal | Prim::Places(..) => {
+                let d = kavach_runtime_core::AnyDecimal::parse(text);
+                crate::bigint::decimal_value(
+                    d.unwrap_or(kavach_runtime_core::AnyDecimal::Small(Decimal::from_int(0))),
+                )
+            }
+            Prim::Float32 => Value::Float32(text.parse().unwrap_or(0.0)),
+            _ => Value::Float(text.parse().unwrap_or(0.0)),
+        };
+        if !self.tables.param_literals.contains_key(&span.start) {
+            floats.borrow_mut().insert(key, value.clone());
+        }
+        value
     }
 
     /// A call that failed with `err`: passed on, unless the call's only
