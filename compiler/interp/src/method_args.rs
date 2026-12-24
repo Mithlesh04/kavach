@@ -51,7 +51,7 @@ impl<'a> Interp<'a> {
                     .map(|v| v.unwrap_or(Value::Unit))
                     .collect()
             }
-            _ => args.into_iter().map(|(_, v)| v).collect(),
+            _ => self.values_of(args),
         })
     }
 }

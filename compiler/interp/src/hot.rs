@@ -185,7 +185,7 @@ impl<'a> Interp<'a> {
         &mut self,
         f: &'a FnDecl,
         self_value: Option<Value<'a>>,
-        args: Vec<(Option<&str>, Value<'a>)>,
+        args: crate::calls::Args<'a>,
         span: Span,
     ) -> Eval<'a> {
         if self.hot.is_none() {

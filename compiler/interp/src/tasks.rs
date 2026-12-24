@@ -415,6 +415,8 @@ impl<'a> Interp<'a> {
             plugin_ask: None,
             watch_nan: self.watch_nan,
             held: Vec::new(),
+            spare_args: Vec::new(),
+            spare_values: Vec::new(),
         }
     }
 
