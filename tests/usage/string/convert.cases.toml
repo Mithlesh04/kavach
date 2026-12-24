@@ -6,6 +6,8 @@ spec = "2.1, 1.11"
 since = "1.0.0"
 source = "ai"
 rows_from = "values"
+where = { family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "sized"] }
+changed = "1.1.0 - `Bytes` moved to convert-bytes: their `String` warns (2.13)"
 template = '''
 fn main() {
     const value: {type} = {sample}

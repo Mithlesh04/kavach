@@ -5,12 +5,15 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - `double` has the require too: `kavach test` tests it on its own (11.2)
 // Uses: gpu fn, require, ensure, list.all, lambda
 // Needs: gpu
 // expect output: [2, -4, 6]
 // expect test pass
 
-gpu fn double(x: Int32) -> Int32 {
+gpu fn double(x: Int32) -> Int32
+    require x > -1_000_000 and x < 1_000_000
+{
     x * 2
 }
 

@@ -5,6 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the case is the member's program: a workspace's root has no `src/main.kav` (10.14)
+// Main: packages/report/src/main.kav
 // Uses: kavach-toml.workspace.members, let
 // Command: kavach fix
 // File: kavach.toml
@@ -14,12 +16,6 @@
 //     [package]
 //     name = "report"
 //     version = "0.1.0"
-// File: packages/report/src/main.kav
-//     fn main() {
-//         var lines = 0
-//         lines += 3
-//         print(lines)
-//     }
 // Expect-file: packages/report/src/main.kav
 //     fn main() {
 //         let lines = 0
@@ -29,5 +25,7 @@
 // expect exit: 0
 
 fn main() {
-    print("workspace")
+    var lines = 0
+    lines += 3
+    print(lines)
 }

@@ -5,6 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the case is the module `shapes`: a library has no `src/main.kav` to use (10.3)
+// Main: src/shapes.kav
 // Uses: pub(out), pub, use
 // Command: kavach build --lib
 // File: kavach.toml
@@ -12,10 +14,10 @@
 //     name = "geometry"
 //     version = "0.1.0"
 // File: src/lib.kav
-//     use main
+//     use shapes
 //
 //     pub(out) fn area(width: Float, height: Float) -> Float {
-//         main.product(width, height)
+//         shapes.product(width, height)
 //     }
 // expect exit: 0
 

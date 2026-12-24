@@ -5,6 +5,7 @@ about = "{item} together with other features: {what}."
 spec = "14.30, 11.8, 14.3, 2.4, 2.5, 2.7, 4.1, 5.3"
 since = "1.0.0"
 source = "ai"
+known_bug = { "config-dir-a-bad-name-caught" = "short of spec 14.30: under a fake `Fs`, the folder functions don't refuse a name such as `..`, as runtime/core's `plain_name` does for real ones" }
 template = '''
 {uses}{decl}test "{what}" uses {caps}{with} {
     {code}

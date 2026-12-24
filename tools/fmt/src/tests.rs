@@ -70,6 +70,12 @@ const CASES: &[(&str, &str)] = &[
         "type E = A |\n/// two\nB | // three\nC\nconst x = 1\n",
         "type E = A |\n    /// two\n    B | // three\n    C\nconst x = 1\n",
     ),
+    // A block comment over lines between variants: the code after its end
+    // ends the union, so the next declaration doesn't continue it.
+    (
+        "type E = A | /* the next\n       one */ B\n\nfn main() {\nx()\n}\n",
+        "type E = A | /* the next\n       one */ B\n\nfn main() {\n    x()\n}\n",
+    ),
     // A line starting with closers lines up with the line that opened
     // them, also when it opens again (`} else {` in a lambda in a call),
     // and `], arg)` with its call.

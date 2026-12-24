@@ -62,9 +62,12 @@ pub(super) fn message(line: &str, case: &RunCase) -> Option<Mark> {
     let file = file.strip_prefix("./").unwrap_or(&file).to_string();
     let known = std::iter::once(case.main_path().to_string())
         .chain(case.files.iter().map(|(p, _)| p.clone()));
+    // The longest that fits: `libs/shapes/kavach.toml` is that file, not
+    // the project's own `kavach.toml`.
     let file = known
         .into_iter()
-        .find(|p| file == *p || file.ends_with(&format!("/{p}")))
+        .filter(|p| file == *p || file.ends_with(&format!("/{p}")))
+        .max_by_key(String::len)
         .unwrap_or(file);
     // A case uses part of what a shared file offers: the rest is no
     // mistake of the case.
@@ -277,8 +280,17 @@ mod tests {
             ("main.kav", 3, "unknown-name")
         );
         assert_eq!(json_text(line, "message").unwrap(), "`totl` \"q\"");
-        // A warning in a fixture isn't the case's; an error there is.
+        // A dependency's file is that file, not the project's of its name.
         let mut case = case;
+        case.files = vec![
+            ("kavach.toml".into(), String::new()),
+            ("libs/shapes/kavach.toml".into(), String::new()),
+        ];
+        for file in ["libs/shapes/kavach.toml", "/tmp/x/libs/shapes/kavach.toml"] {
+            let line = format!(r#"{{"file":"{file}","line":6,"severity":"error","code":"settings"}}"#);
+            assert_eq!(message(&line, &case).unwrap().file, "libs/shapes/kavach.toml");
+        }
+        // A warning in a fixture isn't the case's; an error there is.
         case.shared = vec![("src/forge.kav".into(), String::new())];
         for (severity, kept) in [("warning", false), ("error", true)] {
             let line = format!(

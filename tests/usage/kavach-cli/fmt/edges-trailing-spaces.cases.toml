@@ -5,19 +5,15 @@ about = "kavach fmt removes {name} at the end of lines."
 spec = "12.7"
 since = "1.0.0"
 source = "ai"
-stages = "fmt"
+changed = "1.1.0 - runs `kavach fmt` as a command, then `--check`, as the fmt stage only checks (format.md)"
+main = "src/main.kav"
+command = ["kavach fmt src/main.kav", "kavach fmt --check src/main.kav"]
+expect_exit = 0
 template = '''
 fn main() {
     const price = 120{pad}
 {pad}
     print(price){pad}
-}
-'''
-fix = '''
-fn main() {
-    const price = 120
-
-    print(price)
 }
 '''
 columns = ["name", "pad"]

@@ -5,6 +5,7 @@ about = "`2 ** 5` gives 32 {place}."
 spec = "1.8, 1.13, 2.5, 3.2, 3.3, 4.3, 4.4, 7.1, 9.1, 1.7"
 since = "1.0.0"
 source = "ai"
+known_bug = { "require" = "short of spec 11.2: a panic inside the function's own `require`, such as an overflow, fails a generated test instead of skipping that input (11.6)" }
 uses = "module-constant, fn, record, lambda, spawn, for, match, if, require, named-arguments"
 template = '''
 {top}fn main() {

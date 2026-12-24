@@ -5,6 +5,7 @@ about = "An enum of {count.name} variants{kind.about}, declared {layout.about}, 
 spec = "1.1, 1.2, 1.8, 2.6, 1.11"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - numbers-on-next-line: a continued line gets one level, as many as follow (12.7)"
 strength = "pairwise"
 uses = "union.all, union.name"
 template = '''
@@ -32,7 +33,7 @@ kind = [
   { name = "plain",                 about = "",                                                   v1 = "",          v2 = "",          v3 = "",          v4 = "",          v5 = "",          v6 = "",          v7 = "",          v8 = "" },
   { name = "numbers",               about = " carrying numbers",                                  v1 = " = 1",      v2 = " = 2",      v3 = " = 3",      v4 = " = 4",      v5 = " = 5",      v6 = " = 6",      v7 = " = 7",      v8 = " = 8" },
   { name = "text",                  about = " carrying text",                                     v1 = " = \"xs\"", v2 = " = \"s\"",  v3 = " = \"m\"",  v4 = " = \"l\"",  v5 = " = \"xl\"", v6 = " = \"2xl\"", v7 = " = \"3xl\"", v8 = " = \"4xl\"" },
-  { name = "numbers-on-next-line",  about = " carrying numbers each written on the line after its `=`", v1 = " =\n        10", v2 = " =\n        20", v3 = " =\n        30", v4 = " =\n        40", v5 = " =\n        50", v6 = " =\n        60", v7 = " =\n        70", v8 = " =\n        80" },
+  { name = "numbers-on-next-line",  about = " carrying numbers each written on the line after its `=`", v1 = " =\n    10", v2 = " =\n    20", v3 = " =\n    30", v4 = " =\n    40", v5 = " =\n    50", v6 = " =\n    60", v7 = " =\n    70", v8 = " =\n    80" },
 ]
 count = [
   { name = "one",   decl = "{layout.open}Only{kind.v1}", last = "Only", all = "[Only]" },

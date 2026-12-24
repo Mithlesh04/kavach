@@ -157,6 +157,16 @@ fn layout(src: &str) -> Result<String, String> {
             .any(|(a, b)| start > *a && start < *b)
         {
             out.push(line.to_string());
+            // Code after the end, as `size */ Large`, decides whether the
+            // next line continues this one.
+            let after = tokens[next..]
+                .iter()
+                .take_while(|t| (t.span.start as usize) < offset)
+                .map(|t| &t.kind)
+                .filter(|t| !matches!(t, T::DocComment(_)));
+            if let Some(last) = after.last() {
+                previous = Some(last);
+            }
             continue;
         }
         let text = line.trim();

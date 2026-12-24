@@ -5,6 +5,7 @@ about = "A variant with {count.name} {elem.type} fields, declared {layout.about}
 spec = "1.1, 1.2, 1.8, 2.6, 4.3, 1.11"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - break-after-colon: inside `( … )` the type's line gets no extra level (12.7)"
 strength = "pairwise"
 uses = "match"
 template = '''
@@ -28,7 +29,7 @@ layout = [
   { name = "own-lines",               about = "with each field on its own line",                             bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",\n    ",                      close = "\n)" },
   { name = "paren-on-the-last-line",  about = "with the closing parenthesis on the last field's line",       bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",\n    ",                      close = ")" },
   { name = "first-on-the-name-line",  about = "with the first field on the variant's line and the rest under it", bar = " | ",     open = "(",           colon = " ",               sep = ",\n    ",                      close = ")" },
-  { name = "break-after-colon",       about = "with each type on the line after its field's name",           bar = " | ",          open = "(\n    ",     colon = "\n        ",     sep = ",\n    ",                      close = "\n)" },
+  { name = "break-after-colon",       about = "with each type on the line after its field's name",           bar = " | ",          open = "(\n    ",     colon = "\n    ",         sep = ",\n    ",                      close = "\n)" },
   { name = "comment-after-comma",     about = "with a line comment after each comma",                        bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",    // the next field\n    ", close = "\n)" },
   { name = "block-comment-between",   about = "with a block comment between fields",                         bar = " | ",          open = "(",           colon = " ",               sep = ", /* and */ ",                     close = ")" },
   { name = "blank-line-between",      about = "with a blank line between fields",                            bar = " |\n    ",    open = "(\n        ", colon = " ",               sep = ",\n\n        ",                close = "\n    )" },

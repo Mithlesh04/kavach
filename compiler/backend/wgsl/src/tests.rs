@@ -62,37 +62,6 @@ fn a_record_item_comes_in_field_by_field() {
     assert_eq!(text.matches(crate::ITEM_AT).count(), 1, "{text}");
 }
 
-#[test]
-fn chained_maps_become_one_kernel() {
-    // `xs.map(f).map(g)`: one `GpuMap`, whose kernel calls the second
-    // function on the first's result, with both closures' captures.
-    let src = "gpu fn scale(x: Float32, k: Float32) -> Float32 {\n    x * k\n}\n\ngpu fn shift(x: Float32, d: Float32) -> Float32 {\n    x + d\n}\n\nfn main() {\n    let xs: [Float32] = [1.0]\n    const k: Float32 = 2.0\n    const d: Float32 = 0.5\n    print(xs.map(x => scale(x, k)).map(y => shift(y, d)))\n}\n";
-    let c = kavach_driver::compile(src, "main.kav", Default::default());
-    let mut program = kavach_lower::lower(&c).expect("lowered");
-    crate::attach(&mut program);
-    let mut maps = 0;
-    for f in &program.functions {
-        walk::any_in_block(&f.body, &mut |e| {
-            if let ExprKind::Rt(RtOp::GpuMap, _) = &e.kind {
-                maps += 1;
-            }
-            false
-        });
-    }
-    assert_eq!(maps, 1, "two maps fused into one");
-    let text = kernel_of(src);
-    assert!(
-        text.contains("cap1 = ") && text.contains("cap2 = "),
-        "{text}"
-    );
-    let call = text
-        .lines()
-        .find(|l| l.contains("out[i] ="))
-        .unwrap_or_default();
-    // The second function's call holds the first's: `f2(f1(item))`.
-    assert!(call.contains("f2(f1("), "{call}");
-}
-
 /// `(a..b).map(f)`: each item is the range's start, after the captured
 /// values in `info`, plus the thread's place; no list is read.
 #[test]

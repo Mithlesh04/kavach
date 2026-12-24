@@ -5,9 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - runs `kavach fmt` as a command, as the fmt stage only checks (format.md)
 // Uses: string
-// Stages: fmt
-// Fix:
+// Main: src/main.kav
+// Command: kavach fmt src/main.kav
+// Expect-file: src/main.kav
 //     fn main() {
 //         const note = `
 //       milk
@@ -15,6 +17,7 @@
 //       `
 //         print(note)
 //     }
+// expect exit: 0
 
 fn main() {
   const note = `

@@ -5,9 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - runs `kavach fmt` as a command, as the fmt stage only checks (format.md)
 // Uses: require
-// Stages: fmt
-// Fix:
+// Main: src/main.kav
+// Command: kavach fmt src/main.kav
+// Expect-file: src/main.kav
 //     fn half(count: Int) -> Int
 //         require count % 2 == 0
 //     {
@@ -17,6 +19,7 @@
 //     fn main() {
 //         print(half(8))
 //     }
+// expect exit: 0
 
 fn half(count: Int) -> Int
 require count % 2 == 0

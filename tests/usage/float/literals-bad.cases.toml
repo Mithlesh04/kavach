@@ -5,16 +5,17 @@ about = "{code} is not a valid {type}, so it is a compile error."
 spec = "2.1, 1.7"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - written text that can't be read is `always-fails` (13.6), not `type-mismatch`"
 template = '''
 fn main() {
-    const reading: {type} = {code}       // error: type-mismatch
+    const reading: {type} = {code}       // error: {err}
     print(reading)
 }
 '''
 expect_compile_error = true
-columns = ["case", "type", "code"]
+columns = ["case", "type", "code", "err"]
 rows = [
-  ["text-two-points",    "Float",    "Float(\"2.5.1\")"],
-  ["text-letters",       "Float32",  "Float32(\"abc\")"],
-  ["text-empty",         "Float",    "Float(\"\")"],
+  ["text-two-points",    "Float",    "Float(\"2.5.1\")", "always-fails"],
+  ["text-letters",       "Float32",  "Float32(\"abc\")", "always-fails"],
+  ["text-empty",         "Float",    "Float(\"\")", "always-fails"],
 ]

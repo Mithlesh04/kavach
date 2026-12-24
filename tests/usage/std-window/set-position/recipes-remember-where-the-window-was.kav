@@ -5,7 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.window.position, std.window.size, std.window.set_size, std.window.close, std.window.open
+// Changed: 1.1.0 - reopen requires a size `window.open` takes, as `kavach test` tries others (11.2)
+// Uses: test, require, std.window.position, std.window.size, std.window.set_size, std.window.close, std.window.open
 // expect test pass
 
 use std.window
@@ -26,7 +27,9 @@ fn save_and_close(win: AppWindow) -> Geometry uses Window {
 }
 
 /// A new window where the last one was, at its size.
-fn reopen(title: String, last: Geometry) -> AppWindow ! WindowError uses Window {
+fn reopen(title: String, last: Geometry) -> AppWindow ! WindowError uses Window
+    require last.width >= 1 and last.height >= 1
+{
     const win = try window.open(title, last.width, last.height)
     win.set_position(last.x, last.y)
     win

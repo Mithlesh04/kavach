@@ -229,6 +229,8 @@ pub fn encode_shapes(shapes: &[Shape]) -> String {
                 })
                 .collect();
             format!("union {} {}", self::name(name), vs.join(" "))
+                .trim_end()
+                .to_string()
         }
     };
     shapes.iter().map(line).collect::<Vec<_>>().join("\n")
@@ -441,6 +443,11 @@ mod tests {
                     fields: Vec::new(),
                     value: Some(VariantValue::Int(-1)),
                 }],
+            },
+            // An `Unknown` nothing but `none` goes into has no members.
+            Shape::Union {
+                name: "Unknown | ".into(),
+                variants: Vec::new(),
             },
         ];
         assert_eq!(decode_shapes(&encode_shapes(&shapes)), Some(shapes));
