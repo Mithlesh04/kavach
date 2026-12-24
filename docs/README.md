@@ -33,7 +33,8 @@
 | 27 | [architecture/gpu-buffers-options.md](architecture/gpu-buffers-options.md) | Options for a maintainer for the game engine's GPU asks: buffers, atomics, compute kernels and kept vertex data, with a recommendation each |
 | 28 | [architecture/usage-tests.md](architecture/usage-tests.md) | How the usage tests are read, expanded, run, indexed and exported as a dataset (planned) |
 | 29 | [architecture/game-engine-split.md](architecture/game-engine-split.md) | What Kavach holds for games and what the game engine holds: each game feature's layer, and what is missing |
-| 30 | [decisions/](decisions/README.md) | Why big decisions were made |
+| 30 | [architecture/interp-closures.md](architecture/interp-closures.md) | How `kavach run` compiles a function's body to closures on its first call, and when it falls back to walking the tree |
+| 31 | [decisions/](decisions/README.md) | Why big decisions were made |
 
 ## Folders
 

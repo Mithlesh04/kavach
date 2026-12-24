@@ -20,7 +20,7 @@ fn add(a: Int, b: Int) -> Int {
 
 fn tick(title: String) {
     for i in 1..=2 {
-        time.sleep(10.ms)
+        time.sleep(200.ms)
         print(`{title} {i}`)
     }
 }
@@ -36,6 +36,6 @@ fn main() {
     const app = open("tick")
     print("opened")
     print(app.sum.wait() catch 0)
-    time.sleep(50.ms)
+    time.sleep(2.seconds)
     print(`{app.title} done`)
 }
