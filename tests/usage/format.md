@@ -132,7 +132,7 @@ The `expect` lines are the conformance tests' ([tests/conformance/README.md](../
 | `Category:` | yes | One category, or one dimension for a type's case. It matches the file name's first word. |
 | `About:` | yes | One plain sentence: what this case shows. It is the prompt in the AI dataset. |
 | `Spec:` | yes | The spec sections the expected result comes from, separated by commas |
-| `Since:` | yes | The version the case was added in. Cases written before 1.0 say `1.0.0`. |
+| `Since:` | yes | The release the case was added in, as `1.1.0`. Cases written before 1.0 say `1.0.0`. |
 | `Source:` | yes | Who wrote it: `human`, `ai` or `ai-reviewed` (an AI wrote it and a person checked it against the spec) |
 | `Schema:` | yes | The format version: `1` |
 | `Uses:` | no | Other items the case uses, by ID, separated by commas. For syntax, the ID is its folder's name in `syntax/` |

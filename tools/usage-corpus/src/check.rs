@@ -127,10 +127,10 @@ fn kav_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     }
     if let Some(since) = header.get("Since")
         && corpus.own
-        && since.trim() != "1.0.0"
+        && !is_release(since.trim())
     {
         out.push(format!(
-            "`Since: {}`: cases written before 1.0 say 1.0.0",
+            "`Since: {}`: a release, as 1.0.0 or 1.1.0",
             since.trim()
         ));
     }
@@ -138,6 +138,12 @@ fn kav_problems(corpus: &Corpus, text: &str, name: &str) -> Vec<String> {
     fixture_problems(corpus, &case.fixtures, &mut out);
     main_problems(header.get("Main"), &mut out);
     out
+}
+
+/// `MAJOR.MINOR.PATCH`, from 1.0.0 on: the release a case came in.
+fn is_release(v: &str) -> bool {
+    let parts: Vec<_> = v.split('.').map(str::parse::<u32>).collect();
+    matches!(parts.as_slice(), [Ok(major), Ok(_), Ok(_)] if *major >= 1)
 }
 
 /// A `Main:` that is no Kavach file inside the case's project.
@@ -355,11 +361,15 @@ mod tests {
         assert!(bare.contains(&"no `Since:` header".to_string()), "{bare:?}");
         let later = kav_problems(&format!("{HEAD}// Category: basic\n"), "basic-x.kav");
         assert!(later.is_empty(), "{later:?}");
-        let text = HEAD.replace("1.0.0", "1.2.0") + "// Category: basic\n";
-        assert_eq!(
-            kav_problems(&text, "basic-x.kav"),
-            vec!["`Since: 1.2.0`: cases written before 1.0 say 1.0.0"]
-        );
+        let text = HEAD.replace("1.0.0", "1.1.0") + "// Category: basic\n";
+        assert!(kav_problems(&text, "basic-x.kav").is_empty());
+        for bad in ["0.9.0", "1.1", "next"] {
+            let text = HEAD.replace("1.0.0", bad) + "// Category: basic\n";
+            assert_eq!(
+                kav_problems(&text, "basic-x.kav"),
+                vec![format!("`Since: {bad}`: a release, as 1.0.0 or 1.1.0")]
+            );
+        }
     }
 
     const KEYS: &str = "schema = 1\nitem = \"int\"\nabout = \"{type}\"\nspec = \"2.1\"\n\
