@@ -1,0 +1,4 @@
+[package]
+name = "a-test-fakes-a-method-of-another-modules-capability"
+version = "0.1.0"
+edition = "2026"

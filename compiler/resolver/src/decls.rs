@@ -134,7 +134,7 @@ impl Resolver {
     pub(crate) fn item(&mut self, item: &Item) {
         match &item.kind {
             ItemKind::Fn(f) => self.function(f),
-            ItemKind::Type(t) => self.type_decl(t),
+            ItemKind::Type(t) => self.type_or_fake(t),
             ItemKind::Literal(l) => {
                 self.type_expr(&l.ty);
                 self.use_value(&l.check);
@@ -362,7 +362,7 @@ impl Resolver {
         self.pop();
     }
 
-    fn type_decl(&mut self, t: &TypeDecl) {
+    pub(crate) fn type_decl(&mut self, t: &TypeDecl) {
         self.push();
         self.generics(&t.generics);
         if let Some(&id) = self.type_ids.get(&t.name.span.start) {
