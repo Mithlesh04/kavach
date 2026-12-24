@@ -22,7 +22,7 @@ use kavach_ast::{self as ast, AgentDecl, AgentMember, CapabilityDecl, ItemKind, 
 use kavach_checker::Ty;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, FuncId, Shape, Stmt, Type};
-use kavach_resolver::{DefId, DefKind};
+use kavach_resolver::DefId;
 use std::collections::{BTreeMap, HashMap};
 
 /// A function the compiler makes, built when its turn comes.
@@ -183,24 +183,34 @@ impl<'a> Lowerer<'a> {
         found.expect("a registered agent").1
     }
 
-    /// The declared capabilities an agent `can` use, by name, as `start`
-    /// takes them.
+    /// The declared capabilities an agent `can` use, by key, as `start`
+    /// takes them: by name, or `pay.Payments` when `shop` has a
+    /// `Payments` too (spec 8.3).
     pub(crate) fn needs(&self, decl: &AgentDecl) -> BTreeMap<String, DefId> {
+        let res = &self.c.resolution;
         let mut needs = BTreeMap::new();
         for m in &decl.members {
             let AgentMember::Can(paths) = m else {
                 continue;
             };
-            for p in paths {
-                let first = &p.segments[0];
-                if let Some(&cap) = self.c.resolution.uses.get(&first.span.start)
-                    && self.c.resolution.defs[cap].kind == DefKind::Capability
-                {
-                    needs.insert(first.name.clone(), cap);
-                }
+            for (cap, _) in paths.iter().filter_map(|p| res.cap_in_path(&p.segments)) {
+                needs.insert(res.cap_key(cap), cap);
             }
         }
         needs
+    }
+
+    /// Whether an agent's `can` covers `method` of declared capability
+    /// `cap`, by the capability's key.
+    pub(crate) fn can_reach(&self, decl: &AgentDecl, cap: DefId, method: &str) -> bool {
+        let call = format!("{}.{method}", self.c.resolution.cap_key(cap));
+        decl.members.iter().any(|m| match m {
+            AgentMember::Can(paths) => (paths.iter()).any(|p| {
+                let target = self.c.resolution.cap_path_key(&p.segments);
+                kavach_runtime_core::agents::covers(&target, &call)
+            }),
+            _ => false,
+        })
     }
 
     /// The types that implement capability `cap`, in the order declared,

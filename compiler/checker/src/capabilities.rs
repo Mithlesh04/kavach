@@ -76,6 +76,13 @@ fn covers(declared: &BTreeSet<String>, cap: &str) -> bool {
     declared.iter().any(|d| kavach_resolver::cap_covers(d, cap))
 }
 
+/// Whether a package's grant in kavach.toml (spec 10.12), written by
+/// name, covers `cap`, also one known as `pay.Payments`.
+fn grant_covers(granted: &str, cap: &str) -> bool {
+    kavach_resolver::cap_covers(granted, cap)
+        || kavach_resolver::cap_covers(granted, kavach_resolver::cap_plain(cap))
+}
+
 impl Checker<'_> {
     pub(crate) fn note_cap(&mut self, cap: &str, span: Span) {
         self.check_round_effect(&format!("using `{cap}`"), span);
@@ -129,16 +136,8 @@ impl Checker<'_> {
                        agent: Option<&'f str>,
                        iface: Option<&'f str>| {
             if let Some(&def) = c.decl.get(&f.name.span.start) {
-                let listed: BTreeSet<String> = f
-                    .uses
-                    .iter()
-                    .map(|p| {
-                        p.segments
-                            .iter()
-                            .map(|s| s.name.as_str())
-                            .collect::<Vec<_>>()
-                            .join(".")
-                    })
+                let listed: BTreeSet<String> = (f.uses.iter())
+                    .map(|p| c.res.cap_path_key(&p.segments))
                     .collect();
                 let declared = match fixed {
                     Some(d) => Some(d),
@@ -182,9 +181,11 @@ impl Checker<'_> {
                 ItemKind::Extend(e) => &e.methods,
                 ItemKind::Capability(c) => {
                     // Granting `Payments` or `Payments.refund` covers it.
+                    let key = (self.decl.get(&c.name.span.start))
+                        .map_or(c.name.name.clone(), |d| self.res.cap_key(*d));
                     for m in &c.methods {
                         if let ItemKind::Fn(f) = &m.kind {
-                            let own = format!("{}.{}", c.name.name, f.name.name);
+                            let own = format!("{key}.{}", f.name.name);
                             add(self, f, true, Some(BTreeSet::from([own])), None, None);
                         }
                     }
@@ -200,13 +201,7 @@ impl Checker<'_> {
                             _ => None,
                         })
                         .flatten()
-                        .map(|p| {
-                            p.segments
-                                .iter()
-                                .map(|s| s.name.as_str())
-                                .collect::<Vec<_>>()
-                                .join(".")
-                        })
+                        .map(|p| self.res.cap_path_key(&p.segments))
                         .collect();
                     for m in &a.members {
                         if let AgentMember::On(f) = m {
@@ -238,7 +233,7 @@ impl Checker<'_> {
         let granted_to = |i: &FnInfo, cap: &str| {
             let module = &self.res.modules[self.res.module_at(i.decl.name.span.start)];
             (self.opts.granted.iter().find(|(p, _)| *p == module.package))
-                .is_none_or(|(_, g)| g.iter().any(|g| kavach_resolver::cap_covers(g, cap)))
+                .is_none_or(|(_, g)| g.iter().any(|g| grant_covers(g, cap)))
         };
         let mut effective: HashMap<DefId, BTreeSet<String>> = (infos.iter())
             .map(|(d, i)| {
@@ -426,7 +421,7 @@ impl Checker<'_> {
             for cap in effective.get(d).into_iter().flatten() {
                 // `can = ["Fs"]` covers `Fs.read`; `["Fs.read"]` covers only
                 // it; `System` doesn't cover `System.critical.read` (8.1).
-                let base = cap.split_once('.').map_or(cap.as_str(), |(c, _)| c);
+                let base = kavach_resolver::cap_whole(cap);
                 let apart =
                     (kavach_resolver::APART.iter()).any(|a| kavach_resolver::cap_covers(a, cap));
                 // A part of a program's own capability counts as all of it.
@@ -435,9 +430,7 @@ impl Checker<'_> {
                 } else {
                     base
                 };
-                if granted
-                    .iter()
-                    .any(|g| kavach_resolver::cap_covers(g, cap) || g == shown)
+                if granted.iter().any(|g| grant_covers(g, cap) || g == shown)
                     || !reported.insert((package, shown.to_string()))
                 {
                     continue;
@@ -457,7 +450,7 @@ impl Checker<'_> {
             let mut reported = BTreeSet::new();
             for n in &t.needs {
                 for cap in caps_of(&n.need, &effective, &outside, 0) {
-                    let base = cap.split_once('.').map_or(cap.as_str(), |(c, _)| c);
+                    let base = kavach_resolver::cap_whole(&cap);
                     if TEST_ALWAYS.contains(&base)
                         || covers(&t.allowed, &cap)
                         || !reported.insert(cap.clone())

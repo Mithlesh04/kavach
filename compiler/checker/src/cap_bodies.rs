@@ -36,10 +36,7 @@ impl Checker<'_> {
                 };
                 let body = self.res.defs.len() + def;
                 let listed = (f.uses.iter())
-                    .map(|p| {
-                        let names: Vec<&str> = p.segments.iter().map(|s| s.name.as_str()).collect();
-                        names.join(".")
-                    })
+                    .map(|p| self.res.cap_path_key(&p.segments))
                     .collect();
                 let info = FnInfo {
                     decl: f,

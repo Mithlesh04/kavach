@@ -12,6 +12,8 @@
 
 mod assignable;
 mod builtin_names;
+mod cap_keys;
+pub use cap_keys::{cap_plain, cap_whole};
 mod decls;
 mod floor_division;
 pub use decls::module_const;
@@ -150,6 +152,9 @@ pub struct Resolution {
     /// expression checked, and walking every definition each time made
     /// checking slow.
     named: std::sync::OnceLock<HashMap<String, Vec<DefId>>>,
+    /// The keys of the capabilities another module's shares a name with
+    /// (`cap_keys.rs`), made on first use.
+    cap_keys: std::sync::OnceLock<HashMap<DefId, String>>,
 }
 
 impl Resolution {

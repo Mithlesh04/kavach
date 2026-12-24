@@ -32,6 +32,19 @@ impl Resolver {
         self.path_type(&Path { segments, span });
     }
 
+    /// A capability in `uses` or `can`: `Payments`, `Fs.read`, or one
+    /// named through its module, `pay.Payments` (spec 8.1, 10.2).
+    pub(crate) fn cap_use(&mut self, path: &Path) {
+        if let [first, second, ..] = path.segments.as_slice()
+            && (self.lookup(&first.name)).is_some_and(|d| self.res.module_defs.contains_key(&d))
+        {
+            let segments = vec![first.clone(), second.clone()];
+            let span = Span::new(first.span.start as usize, second.span.end as usize);
+            return self.path_type(&Path { segments, span });
+        }
+        self.use_type(&path.segments[0]);
+    }
+
     /// Whether `span` is a type a test's fake copied from a capability of
     /// another module: it was resolved there, where it is written, and its
     /// names may not be names in the test's module.
@@ -190,7 +203,7 @@ help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
                     self.type_expr(r);
                 }
                 for path in uses.iter().flatten() {
-                    self.use_type(&path.segments[0]);
+                    self.cap_use(path);
                 }
             }
             // `len: n`: a literal, a constant or a number parameter (2.9).

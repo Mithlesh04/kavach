@@ -38,6 +38,19 @@ type FixedPayments: Payments {   // error: it needs the method `charge`
 
 Capabilities can be granted whole (`Payments`) or per method (`Payments.refund`).
 
+**A capability is known by its declaration**, not by its name alone. Two modules may each declare a `Payments`: they are two capabilities, and granting one never grants the other. Another module's is named through its module, as a type is (10.2), in `uses`, in `can` (8.3) and in a test's `with` (11.8). A message names a capability by its name, and through its module only when another module declares one of that name too:
+
+```kavach
+use pay
+use shop
+
+fn settle(order_id: Int) -> String ! Error uses pay.Payments {
+    const id = try pay.refund_id(order_id)    // `pay`'s Payments
+    const paid = try shop.charged(5)          // error: `settle` uses shop.Payments (through `charged`), but its `uses` clause doesn't list it
+    `{id} {paid}`
+}
+```
+
 **Every capability call can be refused**: by a `limit`, by a person, or because nothing implements the capability here. So the error of a capability's method always has the variant `Denied(reason: String)`, and Kavach adds it when you don't write it ([decision 0310](../../decisions/0310-denied-without-writing-it.md)):
 
 ```kavach

@@ -9,7 +9,7 @@
 //! (`lower_given.rs`).
 
 use crate::lower::{Lowered, Lowerer};
-use crate::lower_agents::{Called, Synth, can_call, expr, int, rt, when};
+use crate::lower_agents::{Called, Synth, expr, int, rt, when};
 use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, FuncId, Shape, Stmt, Type};
@@ -63,7 +63,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn guarded_id(&mut self, agent: DefId, called: Called, ret: Type) -> FuncId {
         let name = match &called {
             Called::Cap { cap, method } => {
-                format!("{}.{method}", self.c.resolution.defs[*cap].name)
+                format!("{}.{method}", self.c.resolution.cap_key(*cap))
             }
             // One guarded call for each model a call names.
             Called::Ask { model, .. } => match model {
@@ -87,7 +87,8 @@ impl<'a> Lowerer<'a> {
     /// The dispatcher of `cap.method`: the running agent's guarded call,
     /// or `Denied` when no agent that can make it is running.
     pub(crate) fn dispatch_fn(&mut self, cap: DefId, method: &str) -> Lowered<ir::Function> {
-        let cap_name = self.c.resolution.defs[cap].name.clone();
+        // By key: two capabilities may share a name (`cap_keys.rs`).
+        let cap_name = self.c.resolution.cap_key(cap);
         let span = self.def_span(cap);
         let decl = self.cap_method(cap, method, span)?;
         let (ret, err) = self.signature(decl)?;
@@ -113,7 +114,7 @@ impl<'a> Lowerer<'a> {
         let call = format!("{cap_name}.{method}");
         let mut body = Block::default();
         for (kind, (agent, adecl)) in self.agents.list.clone().into_iter().enumerate() {
-            if !can_call(adecl, &call) {
+            if !self.can_reach(adecl, cap, method) {
                 continue;
             }
             let agent_ty = self.agent_type(agent, span)?;

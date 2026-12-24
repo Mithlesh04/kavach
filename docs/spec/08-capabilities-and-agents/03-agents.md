@@ -74,6 +74,8 @@ agent Clerk {
 }
 ```
 
+An agent may use two capabilities of one name, each named through its module (8.2): `can pay.Payments, shop.Payments`. Its handlers' calls reach each one's own implementation. `start` can't take either by name yet (8.8): a test gives them with `with` (11.8), and one whose methods have bodies needs none.
+
 ### `limit`: hard boundaries on capability calls
 
 Inside a `limit` block, the arguments of the limited method are in scope by name.

@@ -303,10 +303,11 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<Stmt> {
         let agent_ty = self.locals[a as usize];
-        let cap_name = &self.c.resolution.defs[cap].name;
+        // Its field is named by the capability's key (`needs`).
+        let cap_key = self.c.resolution.cap_key(cap);
         let (field, slot_ty, variants) = match self.shapes.shape(agent_ty) {
             Some(Shape::Record { fields, .. }) => {
-                let i = fields.iter().position(|f| f.name == *cap_name).unwrap_or(0);
+                let i = fields.iter().position(|f| f.name == cap_key).unwrap_or(0);
                 let variants = match self.shapes.shape(fields[i].ty) {
                     Some(Shape::Union { variants, .. }) => variants.len(),
                     _ => 0,
@@ -367,7 +368,7 @@ impl<'a> Lowerer<'a> {
                 }
                 // A test's fake of other methods (decision 0317).
                 None if fake => {
-                    let call = format!("{}.{method}", self.c.resolution.defs[cap].name);
+                    let call = format!("{}.{method}", self.c.resolution.cap_key(cap));
                     let why = K::Panic(kavach_ast::not_faked(&call));
                     gives(unit, Vec::new(), Some(expr(why, ret, line)))
                 }

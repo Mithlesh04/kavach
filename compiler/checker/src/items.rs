@@ -43,16 +43,14 @@ impl Checker<'_> {
                 }
                 ItemKind::Test(t) => {
                     // What it may use (spec 11.8): `uses` and `with`.
-                    let path = |p: &Path| {
-                        let names: Vec<&str> = p.segments.iter().map(|s| s.name.as_str()).collect();
-                        names.join(".")
-                    };
+                    // Each by its key: `pay.Payments` when `shop` has one too.
+                    let path = |p: &Path| self.res.cap_path_key(&p.segments);
                     let mut allowed: std::collections::BTreeSet<String> =
                         t.uses.iter().map(path).collect();
-                    allowed.extend(t.with.iter().map(|(c, _)| crate::test_fakes::cap_name(c)));
+                    allowed.extend(t.with.iter().map(|(c, _)| self.res.with_key(c)));
                     let gives = (t.with.iter())
                         .filter(|(_, v)| !crate::test_fakes::is_fake_word(v))
-                        .map(|(c, _)| crate::test_fakes::cap_name(c))
+                        .map(|(c, _)| self.res.with_key(c))
                         .collect();
                     self.test_needs.push(crate::capabilities::TestNeeds {
                         allowed,

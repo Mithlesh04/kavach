@@ -94,14 +94,15 @@ pub(crate) fn native_fakes(with: &[(kavach_ast::Ident, kavach_ast::Expr)]) -> Ve
 pub const REAL_ENV: &str = "RealEnv";
 
 /// The implementations a `test` block gives capabilities (spec 11.8),
-/// `with Payments = FakePayments()`, by the capability's name.
-pub(crate) fn implementations(
-    with: &[(kavach_ast::Ident, kavach_ast::Expr)],
-) -> Vec<(&str, &kavach_ast::Expr)> {
+/// `with Payments = FakePayments()`, by the capability's key: its name,
+/// or `pay.Payments` when `shop` declares a `Payments` too.
+pub(crate) fn implementations<'w>(
+    res: &kavach_resolver::Resolution,
+    with: &'w [(kavach_ast::Ident, kavach_ast::Expr)],
+) -> Vec<(String, &'w kavach_ast::Expr)> {
     (with.iter())
         .filter(|(_, value)| !is_fake_word(value))
-        // `pay.Payments`, named through its module (11.8), is `Payments`.
-        .map(|(c, value)| (c.name.rsplit('.').next().unwrap_or_default(), value))
+        .map(|(c, value)| (res.with_key(c), value))
         .collect()
 }
 

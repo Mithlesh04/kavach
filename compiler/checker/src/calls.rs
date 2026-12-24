@@ -354,7 +354,8 @@ impl Checker<'_> {
                         self.check_method_access(def, &sig, name);
                         // A capability call needs that method (spec 8.2).
                         if kind == DefKind::Capability {
-                            self.note_cap(&format!("{type_name}.{}", name.name), name.span);
+                            let key = self.res.cap_key(def);
+                            self.note_cap(&format!("{key}.{}", name.name), name.span);
                         }
                         let args = match sig.def {
                             Some(d) => self.hook_key(d, Some(&sig), args, span),

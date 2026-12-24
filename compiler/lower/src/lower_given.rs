@@ -24,14 +24,15 @@ use kavach_resolver::DefId;
 /// a function's name has no capital letters (spec 1.5).
 const GIVEN: (&str, &str) = ("kavach_native_body_", "_gives_");
 
-/// The name of the function that gives capability `cap` its
-/// implementation in native test `i`.
+/// The name of the function that gives capability `cap`, by its key
+/// (`Resolution::cap_key`: `pay.Payments` when `shop` has a `Payments`
+/// too), its implementation in native test `i`.
 pub fn given_name(i: usize, cap: &str) -> String {
     let hex: String = cap.bytes().map(|b| format!("{b:02x}")).collect();
     format!("{}{i}{}{hex}", GIVEN.0, GIVEN.1)
 }
 
-/// The capability function `f` gives an implementation, by name.
+/// The capability function `f` gives an implementation, by key.
 fn gives(f: &ast::FnDecl) -> Option<String> {
     let rest = f.name.name.strip_prefix(GIVEN.0)?;
     let (_, hex) = rest.split_once(GIVEN.1)?;
@@ -83,9 +84,9 @@ impl<'a> Lowerer<'a> {
 
     /// Whether a test gives `cap` an implementation.
     pub(crate) fn given_in_a_test(&self, cap: DefId) -> bool {
-        let name = &self.c.resolution.defs[cap].name;
+        let cap_key = self.c.resolution.cap_key(cap);
         self.c.file.items.iter().any(|item| match &item.kind {
-            ItemKind::Fn(f) => gives(f).as_ref() == Some(name),
+            ItemKind::Fn(f) => gives(f).as_ref() == Some(&cap_key),
             _ => false,
         })
     }
@@ -94,16 +95,16 @@ impl<'a> Lowerer<'a> {
     /// starts by putting it on the scope stack, which the function leaves
     /// however it ends (`lower_scoped::scope_blocks`).
     pub(crate) fn giving(&mut self, f: &ast::FnDecl, mut made: Function) -> Lowered<Function> {
-        let Some(name) = gives(f) else {
+        let Some(cap_key) = gives(f) else {
             return Ok(made);
         };
         let caps = self.agents.caps.iter();
-        let cap = (caps.map(|(d, _)| *d)).find(|d| self.c.resolution.defs[*d].name == name);
+        let cap = (caps.map(|(d, _)| *d)).find(|d| self.c.resolution.cap_key(*d) == cap_key);
         let (Some(cap), Some(&value)) = (cap, made.params.first()) else {
             return Err(self.unsupported("this implementation", f.name.span));
         };
         let (line, span) = (made.line, f.name.span);
-        let union = self.impl_union(&name, cap, span)?;
+        let union = self.impl_union(&cap_key, cap, span)?;
         let ty = made.locals[value as usize];
         let variant = (self.shapes.def_of(ty))
             .and_then(|d| self.impls(cap).iter().position(|x| *x == d))
@@ -179,7 +180,7 @@ impl<'a> Lowerer<'a> {
     /// `Denied` when it gives none.
     pub(crate) fn given_fn(&mut self, cap: DefId, method: &str) -> Lowered<Function> {
         let span = self.def_span(cap);
-        let name = self.c.resolution.defs[cap].name.clone();
+        let name = self.c.resolution.cap_key(cap);
         let decl = self.cap_method(cap, method, span)?;
         let (ret, err) = self.signature(decl)?;
         self.start_function(ret);

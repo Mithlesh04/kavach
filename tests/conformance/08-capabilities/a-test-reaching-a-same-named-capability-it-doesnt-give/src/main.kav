@@ -1,0 +1,15 @@
+// Rule: A test that gives one of two capabilities of one name, and whose body reaches the other, is a compile error that names the other through its module.
+// Spec: 11.8, 8.2
+// expect compile error
+
+use pay
+use shop
+
+test "gives pay's, reaches shop's" with pay.Payments.refund = (order_id, amount) => pay.Receipt(id: "r1") {
+    assert (try pay.refund_id(7)) == "r1"
+    assert (try shop.charged(5)) == 10   // error: this test uses shop.Payments, but a test runs with no capabilities unless given some: write `uses shop.Payments` after its name
+}
+
+fn main() {
+    print("never")
+}

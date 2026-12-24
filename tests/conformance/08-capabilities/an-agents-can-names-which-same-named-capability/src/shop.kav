@@ -1,0 +1,9 @@
+pub type ShopError = Denied(reason: String)
+
+pub capability Payments {
+    fn charge(amount: Int) -> Int ! ShopError
+}
+
+pub fn charged(amount: Int) -> Int ! Error uses Payments {
+    try Payments.charge(amount)
+}

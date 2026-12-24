@@ -49,16 +49,8 @@ impl Checker<'_> {
             ret: f.ret.as_ref().map_or(Ty::Unit, |t| self.lower(t, self_ty)),
             ret_secret: f.ret_secret,
             errors: f.errors.as_ref().map(|t| self.error_type(t, self_ty)),
-            uses: f
-                .uses
-                .iter()
-                .map(|p| {
-                    p.segments
-                        .iter()
-                        .map(|s| s.name.as_str())
-                        .collect::<Vec<_>>()
-                        .join(".")
-                })
+            uses: (f.uses.iter())
+                .map(|p| self.res.cap_path_key(&p.segments))
                 .collect(),
             has_self: f.params.iter().any(|p| p.name.name == "self"),
             self_inout: f.self_inout(),

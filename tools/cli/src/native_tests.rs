@@ -92,7 +92,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         }
         let cap = uses
             .iter()
-            .map(|u| u.split('.').next().unwrap_or(u))
+            .map(|u| kavach_driver::cap_whole(u))
             .find(|u| !ALWAYS.contains(u) && !given.contains(u));
         // Reading the clock needs no capability, but a native test may
         // read only the fake one (11.5).

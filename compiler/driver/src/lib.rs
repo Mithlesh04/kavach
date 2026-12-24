@@ -65,6 +65,7 @@ pub use embeds::{Embedded, LARGE, root_of};
 use kavach_ast::{Code, Span};
 pub use kavach_checker::{AiModel, Prim, Ty, show_type, type_member_lines};
 pub use kavach_lexer::is_name;
+pub use kavach_resolver::cap_whole;
 pub use layout::Layout;
 pub use limit_files::{Level, Limits};
 pub use literal_values::{Constant, LiteralFix};

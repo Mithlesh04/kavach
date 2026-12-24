@@ -1,0 +1,4 @@
+[package]
+name = "a-test-reaching-a-same-named-capability-it-doesnt-give"
+version = "0.1.0"
+edition = "2026"

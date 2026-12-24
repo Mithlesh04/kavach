@@ -205,7 +205,7 @@ impl<'a> Interp<'a> {
                         continue;
                     }
                     // `with Payments = FakePayments()` (spec 11.8).
-                    let impls = crate::fake_script::implementations(&t.with);
+                    let impls = crate::fake_script::implementations(&self.c.resolution, &t.with);
                     let gives: Vec<_> = (impls.iter())
                         .map(|(name, value)| (name.to_string(), self.given_text(value)))
                         .collect();
@@ -400,12 +400,12 @@ impl<'a> Interp<'a> {
     /// out first (spec 11.8).
     fn given_body(
         &mut self,
-        impls: &[(&'a str, &'a kavach_ast::Expr)],
+        impls: &[(String, &'a kavach_ast::Expr)],
         body: &'a kavach_ast::Block,
     ) -> crate::value::Eval<'a> {
         for (name, value) in impls {
             let value = self.eval(value)?;
-            self.test_impls.push((name.to_string(), value));
+            self.test_impls.push((name.clone(), value));
         }
         self.test_body(body)
     }

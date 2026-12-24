@@ -1,0 +1,40 @@
+// Rule: An agent may use two capabilities of one name, each named through its module in `can`: its handlers' calls reach each one's own implementation, in the interpreter and in native code.
+// Spec: 8.3, 8.2, 11.8, 11.2
+// expect test pass
+
+use pay
+use shop
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount % 10 * 2
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    on settle(order_id: Int) -> String ! Error {
+        const id = try pay.refund_id(order_id)
+        const paid = try shop.charged(order_id)
+        `{id} {paid}`
+    }
+}
+
+test "each call reaches its own" with pay.Payments.refund = (order_id, amount) => pay.Receipt(id: `r{order_id}-{amount}`), shop.Payments = Till() {
+    const clerk = Clerk.start()
+    assert (try clerk.settle(7)) == "r7-80 14"
+}
+
+test "each call reaches its own, in native code" with shop.Payments = Till(), pay.Payments.refund = (order_id, amount) => pay.Receipt(id: `n{order_id}`) {
+    const clerk = Clerk.start()
+    assert (try clerk.settle(unsafe { llabs(-3) })) == "n3 6"
+}
+
+fn main() {
+    print("ready")
+}
