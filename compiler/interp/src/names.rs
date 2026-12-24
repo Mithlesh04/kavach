@@ -6,10 +6,11 @@
 //! the totals a `limit` rule reads (spec 8.3).
 
 use crate::interp::Interp;
-use crate::value::{Eval, Value};
+use crate::value::{Eval, Field, Value};
 use kavach_ast::{Expr, ExprKind, Ident, Span, TypeBody};
 use kavach_checker::Prim;
 use kavach_resolver::DefKind;
+use std::cell::RefCell;
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -126,7 +127,7 @@ impl<'a> Interp<'a> {
     /// `base.name` where `base` is `self` or a variable holding a record
     /// or a variant: the field read where the value is, not from a copy
     /// of all its fields. `None` for every other `base`.
-    pub(crate) fn local_field(&self, base: &Expr, name: &Ident, span: Span) -> Option<Eval<'a>> {
+    pub(crate) fn local_field(&self, base: &Expr, name: &'a Ident, span: Span) -> Option<Eval<'a>> {
         if !self.held.is_empty() || self.tables.noted(base.span) {
             return None;
         }
@@ -151,13 +152,12 @@ impl<'a> Interp<'a> {
         }
     }
 
-    pub(crate) fn get_field(&self, v: &Value<'a>, name: &str, span: Span) -> Eval<'a> {
+    pub(crate) fn get_field(&self, v: &Value<'a>, name: &'a str, span: Span) -> Eval<'a> {
         // A `partial` value's field left out reads `none` (spec 2.24).
         let partial = matches!(v, Value::Record { name, .. } if kavach_kir::is_partial(name));
         match v {
-            Value::Record { fields, .. } | Value::Variant { fields, .. } => fields
-                .iter()
-                .find(|f| *f.name == *name)
+            Value::Record { fields, .. } | Value::Variant { fields, .. } => self
+                .find_field(fields, name)
                 .map(|f| match partial && f.value.left_out() {
                     true => Value::None,
                     false => f.value.clone(),
@@ -165,5 +165,75 @@ impl<'a> Interp<'a> {
                 .map_or_else(|| self.missing_field(v, name, span), Ok),
             _ => Err(self.panic(format!("no field `{name}` on {}", v.display()), span)),
         }
+    }
+
+    /// The field of `fields` named `name`, a name in the program's tree.
+    /// The field a read there found last is tried first: values of one
+    /// type share their fields' names (`shapes.rs`), so one pointer
+    /// compared finds it, and the names are compared only for others.
+    pub(crate) fn find_field<'f>(
+        &self,
+        fields: &'f [Field<'a>],
+        name: &'a str,
+    ) -> Option<&'f Field<'a>> {
+        // Kept by the name's address and length, which only this read has.
+        let at = name.as_ptr() as usize;
+        let mut reads = self.tables.field_reads.borrow_mut();
+        let last = &mut reads[(at >> 3) % READS];
+        if let Some((read, i, known)) = &*last
+            && *read == at
+            && known.len() == name.len()
+            && let Some(f) = fields.get(*i)
+            && Rc::ptr_eq(&f.name, known)
+        {
+            return Some(f);
+        }
+        let i = fields.iter().position(|f| *f.name == *name)?;
+        *last = Some((at, i, Rc::clone(&fields[i].name)));
+        Some(&fields[i])
+    }
+}
+
+/// The field each read of a field found last: the address of the name
+/// read, the field's place among the value's fields, and the name the
+/// value holds, kept so that no other name gets its address. Reads
+/// whose addresses fall in one place take turns in it.
+pub(crate) type FieldReads = RefCell<Box<[Option<(usize, usize, Rc<str>)>]>>;
+
+/// How many places `FieldReads` has.
+const READS: usize = 1024;
+
+/// Field reads with none found yet.
+pub(crate) fn field_reads() -> FieldReads {
+    RefCell::new(vec![None; READS].into_boxed_slice())
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::interp::Interp;
+    use crate::value::{Field, Value};
+    use kavach_checker::Prim;
+    use std::rc::Rc;
+
+    /// A read finds its field in values of the type it read before, and
+    /// by name in values of any other.
+    #[test]
+    fn a_field_read_finds_its_field_in_values_of_any_type() {
+        let program = kavach_driver::compile("print(1)\n", "reads.kav", Default::default());
+        let i = Interp::new(&program);
+        let field = |name: &str, n: i128| Field {
+            name: Rc::from(name),
+            value: Value::Int(n, Prim::Int),
+            secret: false,
+            json: None,
+        };
+        let a = vec![field("name", 1), field("price", 2)];
+        let b = vec![field("price", 3), field("count", 4)];
+        let price: &'static str = "price";
+        for (fields, want) in [(&a, 2), (&a, 2), (&b, 3), (&b, 3), (&a, 2)] {
+            let found = i.find_field(fields, price).map(|f| f.value.clone());
+            assert!(found == Some(Value::Int(want, Prim::Int)));
+        }
+        assert!(i.find_field(&a, "count").is_none());
     }
 }

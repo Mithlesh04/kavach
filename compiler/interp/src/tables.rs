@@ -38,6 +38,8 @@ pub(crate) struct Tables<'a> {
     /// Each float literal's value, read from its text the first time it
     /// runs, by the text's address (`eval.rs`).
     pub(crate) floats: std::cell::RefCell<FastMap<usize, crate::value::Value<'a>>>,
+    /// The field each read of a field found last (`names.rs`).
+    pub(crate) field_reads: crate::names::FieldReads,
 }
 
 impl<'a> Tables<'a> {
@@ -81,6 +83,7 @@ impl<'a> Tables<'a> {
             given: n.given.keys().copied().collect(),
             shapes: Default::default(),
             floats: Default::default(),
+            field_reads: crate::names::field_reads(),
         }
     }
 
