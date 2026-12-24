@@ -12,7 +12,7 @@ use crate::opus::Unpacker;
 use symphonia::core::codecs::audio::well_known::CODEC_ID_OPUS;
 use symphonia::core::codecs::audio::{AudioDecoder, AudioDecoderOptions};
 use symphonia::core::formats::probe::Hint;
-use symphonia::core::formats::well_known::{FORMAT_ID_FLAC, FORMAT_ID_MP3};
+use symphonia::core::formats::well_known::{FORMAT_ID_FLAC, FORMAT_ID_MP3, FORMAT_ID_OGG};
 use symphonia::core::formats::{FormatOptions, FormatReader, SeekMode, SeekTo, TrackType};
 use symphonia::core::io::{MediaSource, MediaSourceStream};
 use symphonia::core::meta::MetadataOptions;
@@ -60,6 +60,9 @@ pub(crate) struct Coded<'s> {
     /// The frames the file says it has, where it says so exactly (FLAC,
     /// and MP3 with an encoder's tag): fewer decoded means it is cut.
     stated: Option<u64>,
+    /// The frames its sound has, known before it is read: `stated`, or
+    /// where an Ogg file's last page says its sound ends.
+    pub(crate) length: Option<u64>,
     /// The frames an Opus file's timestamps count before its sound starts
     /// (its pre-skip); 0 for the others.
     skip: u64,
@@ -112,6 +115,10 @@ pub(crate) fn open<'s>(source: Box<dyn MediaSource + 's>) -> Result<Coded<'s>, S
         Decoder::Opus(_) => u64::from(track.delay.unwrap_or(0)),
         Decoder::Symphonia(_) => 0,
     };
+    let length = match track.num_frames {
+        Some(n) if kind == FORMAT_ID_OGG => Some(n.saturating_sub(skip)),
+        _ => stated,
+    };
     let (track, time_base) = (track.id, track.time_base);
     Ok(Coded {
         format,
@@ -121,6 +128,7 @@ pub(crate) fn open<'s>(source: Box<dyn MediaSource + 's>) -> Result<Coded<'s>, S
         rate,
         channels: u16::try_from(channels).unwrap_or(u16::MAX),
         stated,
+        length,
         skip,
         target: None,
         samples: Vec::new(),

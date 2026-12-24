@@ -6,6 +6,7 @@
 //! plays, as atomics the mixer reads without waiting, and its volume as
 //! the mixer plays it, moving frame by frame on a ramp.
 
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 /// No seek asked for (`Controls::seek`).
@@ -33,6 +34,9 @@ pub struct Controls {
     seek: AtomicU64,
     /// Milliseconds from the sound's start, as a float's bits.
     position: AtomicU64,
+    /// Where the sound ends, in milliseconds from its start, and whether
+    /// it is looped; unset for a stream whose file doesn't say its length.
+    end: OnceLock<(f64, bool)>,
 }
 
 impl Controls {
@@ -47,12 +51,29 @@ impl Controls {
             done: AtomicBool::new(false),
             seek: AtomicU64::new(NO_SEEK),
             position: AtomicU64::new(0),
+            end: OnceLock::new(),
         }
     }
 
+    /// Says the sound has `frames` frames at `rate` a second, set once
+    /// before it plays, so a seek past its end is known at once.
+    pub(crate) fn set_length(&self, frames: u64, rate: u32, looped: bool) {
+        let end = frames as f64 * 1000.0 / f64::from(rate.max(1));
+        let _ = self.end.set((end, looped));
+    }
+
     /// Asks to move to `ms` milliseconds from the sound's start; the
-    /// position says so at once.
+    /// position says so at once. Past its end, a looped sound starts
+    /// again and another ends, at once too (spec 14.27).
     pub(crate) fn seek_to(&self, ms: u64) {
+        let ms = match self.end.get() {
+            Some((end, true)) if ms as f64 >= *end => 0,
+            Some((end, false)) if ms as f64 >= *end => {
+                self.stop.store(true, Ordering::Relaxed);
+                return;
+            }
+            _ => ms,
+        };
         self.seek.store(ms.min(NO_SEEK - 1), Ordering::Release);
         self.set_position(ms as f64);
     }
@@ -68,8 +89,9 @@ impl Controls {
         f64::from_bits(self.position.load(Ordering::Relaxed))
     }
 
-    /// Whether the voice still plays: not ended, and not stopped, which
-    /// is at once (spec 14.27), before the mixer lets it go.
+    /// Whether the voice still plays: not ended, and not stopped or moved
+    /// past its end, which are at once (spec 14.27), before the mixer lets
+    /// it go.
     pub(crate) fn playing(&self) -> bool {
         !self.done.load(Ordering::Acquire) && !self.stop.load(Ordering::Relaxed)
     }
