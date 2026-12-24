@@ -19,8 +19,9 @@ The methods that group, count, summarize and join a list (14.2) run on the GPU, 
 | [mix-a-table](mix-a-table.kav) | mix | positive | a table's sum per key |
 | [edges-float-keys](edges-float-keys.kav) | edges | positive | `0.0` and `-0.0`, NaN |
 | [edges-unique-keeps-the-first-seen](edges-unique-keeps-the-first-seen.kav) | edges | positive | `unique` in first-seen order |
+| [edges-a-sum-per-key-past-int32](edges-a-sum-per-key-past-int32.kav) | edges | positive | an `Int32` sum per key past `Int32`: totals are `Int`s |
 | n/a | misuse | | 15.5 refuses nothing: what doesn't fit the GPU runs on the CPU |
-| [fails-a-sum-per-key-overflows](fails-a-sum-per-key-overflows.kav) | fails | failure | an `Int32` sum per key overflows |
+| n/a | fails | | whole-number totals are `Int`s (14.2), so a sum per key of 32-bit items doesn't overflow |
 | n/a | recipes | | the cases above are the work 15.5 is for |
 | n/a | stages | | the same results at every stage, as on the CPU |
 
