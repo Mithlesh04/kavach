@@ -233,8 +233,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 
 ## Noted for later
 - **`Tasks` order on drop** (2026-12-23, decision 0320): in native code a `Tasks` and a `Drop` value ending in the same block may end in another order than in the interpreter (open question in chapter 9, no test).
-- **A `Tasks` task and folder or address rights** (2026-12-23): `Fs(…)` and `Net(…)` are checked "while a function with them runs" (8.1); say in 9.2 and 8.1 what a task that outlives its function through a `Tasks` may reach, and test it.
-- **A test's fake of a capability from another module** (2026-12-23, decision 0317): the generated type copies that module's type names, which may not resolve in the test's module. Untested.
+- **A test's fake of a capability, named through its module** (2026-12-24, decision 0317): `with pay.Payments.refund = …` is refused as "`pay` is no capability"; and when two modules declare a capability of the same name, the fake takes the first one found.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
 - **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.
