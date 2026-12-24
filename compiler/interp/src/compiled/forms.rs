@@ -128,7 +128,8 @@ impl<'a> Interp<'a> {
         let arms: Vec<_> = (arms.iter())
             .map(|a| {
                 let guard = a.guard.as_ref().map(|g| self.expr_code(g));
-                (&a.pattern, self.pat(&a.pattern), guard, self.expr_code(&a.body))
+                let body = self.expr_code(&a.body);
+                (&a.pattern, self.pat(&a.pattern), guard, body)
             })
             .collect();
         let span = e.span;
