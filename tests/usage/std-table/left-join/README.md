@@ -10,7 +10,7 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [forms.cases.toml](../forms.cases.toml) | forms | positive, 1 row | the row `left-join`: each way to write it gives the same result |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](../inputs.cases.toml) | inputs | positive, 1 row | the row `left-join`: on a table worked out by an expression |
-| [types.cases.toml](../types.cases.toml) | types | positive, 1 row | the row `left-join`: on a table of other cell types (Known-bug) |
+| [types.cases.toml](../types.cases.toml) | types | positive, 1 row | the row `left-join`: on a table of other cell types |
 | [nest.cases.toml](../nest.cases.toml) | nest | positive, 1 row | the row `left-join`: inside another expression |
 | [chain.cases.toml](../chain.cases.toml) | chain | positive, 1 row | the row `left-join`: its result feeds the next call |
 | [places-in-a-task.cases.toml](../places-in-a-task.cases.toml) | places | positive, 1 row | the row `left-join`: in a spawned task, waited for |

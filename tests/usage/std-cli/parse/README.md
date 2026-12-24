@@ -14,6 +14,7 @@
 | [nest-double-the-limit](nest-double-the-limit.kav) | nest | positive | inside an expression |
 | [chain-upper-the-name](chain-upper-the-name.kav) | chain | positive | a field, then upper |
 | [places-in-a-helper](places-in-a-helper.kav) | places | positive | inside a helper function main calls, its error caught there |
+| [places-a-project-names-the-program](places-a-project-names-the-program.kav) | places | positive | in a project, the usage names the program by its package |
 | [mix-with-if-let](mix-with-if-let.kav) | mix | positive | an optional option read with `if let` |
 | [mix-a-checked-value-fails](mix-a-checked-value-fails.kav) | mix | failure | a helper fails with `Error` on a value out of range; `main` prints it and exits with 2 |
 | [mix-a-method-with-a-named-default](mix-a-method-with-a-named-default.kav) | mix | positive | a method of the options record, its default argument left out and given by name |

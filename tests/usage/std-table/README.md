@@ -57,7 +57,7 @@ Each row of these tables is a case of the item its `func` column names.
 | [places-in-a-task.cases.toml](places-in-a-task.cases.toml) | places | positive, 19 rows | in a spawned task, waited for |
 | [places-module-constant.cases.toml](places-module-constant.cases.toml) | places | positive, 19 rows | on a table kept in a module constant |
 | [types-csv-files.cases.toml](types-csv-files.cases.toml) | types | positive, 2 rows | a declared and an anonymous row type, on a fake disk |
-| [types.cases.toml](types.cases.toml) | types | positive, 19 rows | on a table of other cell types (`left-join`: Known-bug) |
+| [types.cases.toml](types.cases.toml) | types | positive, 19 rows | on a table of other cell types |
 ## Not covered yet
 
 - `count_by`, `unique`, `unique_by`, `min_by`, `max_by`, `mean`, `median`, `var`, `std`, `any`, `all`, `count`, `sum`, `find` and `for_each` on a table: they are a list's methods (14.2) with a list's results.
