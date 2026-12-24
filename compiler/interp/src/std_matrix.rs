@@ -8,10 +8,12 @@
 //! `kavach_runtime_matrix`, as native code does
 //! (`runtime/native/features/src/rt_matrix.rs`).
 
+use crate::bigint::{any_decimal, decimal_value};
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::Span;
 use kavach_checker::Prim;
+use kavach_runtime_core::AnyDecimal;
 use kavach_runtime_matrix::{self as mx, Num, Overflow};
 use std::rc::Rc;
 
@@ -98,8 +100,17 @@ impl<'a> Interp<'a> {
                     _ => work(&args, int::<i64>, move |n| back(n.into())),
                 }
             }
+            Value::Decimal(_) | Value::BigDecimal(_) => {
+                let read = |xs: &[Value<'a>]| -> Vec<AnyDecimal> {
+                    xs.iter().filter_map(any_decimal).collect()
+                };
+                let size = |i: usize| args.sizes.get(i).copied().unwrap_or(0);
+                let sizes = (size(0), size(1), size(2));
+                let out = AnyDecimal::matrix_product(&read(args.a), &read(args.b), sizes);
+                Ok(out.into_iter().map(decimal_value).collect())
+            }
             _ => {
-                let why = "`@` works on tensors of `Float`, `Float32` or a whole-number type (spec 14.33)";
+                let why = "`@` works on tensors of `Float`, `Float32`, `Decimal` or a whole-number type (spec 14.33)";
                 return Err(self.panic(why, span));
             }
         };

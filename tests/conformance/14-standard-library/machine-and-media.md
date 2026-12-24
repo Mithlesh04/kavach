@@ -390,6 +390,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-numpy-names-are-errors.kav](tensor-numpy-names-are-errors.kav) | NumPy's names for a tensor's methods are compile errors that name Kavach's: `t.rank()` names `t.dims()`. | compile error |
 | 14.33, 2.17 | [tensor-product-names-matmul.kav](tensor-product-names-matmul.kav) | `Matrix`'s `a.product(b, fast: true)` on a tensor is a compile error naming `a.matmul(b, fast: true)`. | compile error |
 | 14.33 | [tensor-matmul-of-vectors.kav](tensor-matmul-of-vectors.kav) | In `a @ b`, a 1-D `a` is a row and a 1-D `b` a column, that dimension taken out: two vectors give their dot product, of shape `[]`. | runs |
+| 14.33 | [tensor-matmul-of-decimals.kav](tensor-matmul-of-decimals.kav) | `a @ b` takes tensors of `Decimal`, exactly, at any size: matrices, vectors, batches, and with `fast`. | runs |
 | 14.33 | [tensor-matmul-broadcasts-batches.kav](tensor-matmul-broadcasts-batches.kav) | In `a @ b`, the dimensions before the last two are a batch, broadcast as `+` broadcasts; batches that don't fit are a panic naming both. | panic |
 | 14.33 | [tensor-matmul-fast-is-the-same-product.kav](tensor-matmul-fast-is-the-same-product.kav) | `a.matmul(b, fast: true)` is the product `a @ b`: floats may differ in their last bits, whole numbers are the same. | runs |
 | 14.33 | [tensor-matmul-gives-the-bits-of-a-loop.kav](tensor-matmul-gives-the-bits-of-a-loop.kav) | `a @ b` adds each number's products in order, so it gives the bits of a loop written by hand. | runs |

@@ -130,6 +130,23 @@ impl AnyDecimal {
         self.exact(other, |a, b| a + b)
     }
 
+    /// `a @ b` of two tensors' numbers, row by row (spec 14.33): `a` is
+    /// `n` × `m`, `b` is `m` × `p`. Exact, so no order of adding changes
+    /// it.
+    pub fn matrix_product(
+        a: &[AnyDecimal],
+        b: &[AnyDecimal],
+        (n, m, p): (usize, usize, usize),
+    ) -> Vec<AnyDecimal> {
+        let zero = AnyDecimal::Small(Decimal::from_int(0));
+        let item = |i: usize, j: usize| {
+            (0..m).fold(zero.clone(), |sum, k| {
+                sum.add(&a[i * m + k].mul(&b[k * p + j]))
+            })
+        };
+        (0..n * p).map(|at| item(at / p, at % p)).collect()
+    }
+
     pub fn sub(&self, other: &AnyDecimal) -> AnyDecimal {
         if let (AnyDecimal::Small(x), AnyDecimal::Small(y)) = (self, other)
             && let Some(d) = x.sub(*y)

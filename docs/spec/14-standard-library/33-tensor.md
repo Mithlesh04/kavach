@@ -332,7 +332,7 @@ print(tensor.of([3.0, 4.0]).norm())   // 5.0
 - With more than two dimensions, the last two are the matrices, and the others are a batch: `[3, 2, 2] @ [3, 2, 2]` is `[3, 2, 2]`, one product for each of the 3. Batches of different shapes are broadcast as above: `[8, 2, 3] @ [3, 4]` is `[8, 2, 4]`.
 - `@=` is `a = a @ b`.
 
-**The same bits, or `fast`.** By default each number of `a @ b` adds its products in one order, `k` from 0 up, a multiply then an add, never fused (decision 0111). The work is still spread over the cores and the vector units, and a 2-D block of `Float` or `Float32` runs the exact kernel of `runtime/matrix`. `a.matmul(b, fast: true)` may add in another order and fuse multiplies with adds, through `gemm`, for the full speed of the machine; a float result may then differ in its last bits between machines. For whole numbers both give the same result, and overflow panics.
+**The same bits, or `fast`.** By default each number of `a @ b` adds its products in one order, `k` from 0 up, a multiply then an add, never fused (decision 0111). The work is still spread over the cores and the vector units, and a 2-D block of `Float` or `Float32` runs the exact kernel of `runtime/matrix`. `a.matmul(b, fast: true)` may add in another order and fuse multiplies with adds, through `gemm`, for the full speed of the machine; a float result may then differ in its last bits between machines. For whole numbers both give the same result, and overflow panics. `Decimal`s are exact, so both give the same result there too.
 
 - `a @ b` needs `T: Number`; the other calls here need `T: Floating`.
 - `Eig<T>` and `Svd<T>` are records of `std.tensor`, with the fields named above; `Singular` is its error type (5.1).

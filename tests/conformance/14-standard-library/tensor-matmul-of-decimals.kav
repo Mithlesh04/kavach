@@ -1,0 +1,27 @@
+// Rule: `a @ b` takes tensors of `Decimal`, exactly, at any size: matrices, vectors, batches, and with `fast`.
+// Spec: 14.33
+// expect output: [2, 2] [3.50, 5.0, 7.50, 11.0]
+// expect output: 4.00
+// expect output: [2, 1, 1] [0.02, 0.12]
+// expect output: true
+// expect output: 1000000000000000000000000000000000000000000000000000000000000.01
+// expect output: [2, 2] [0, 0, 0, 0]
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows<Decimal>([[1, 2], [3, 4]])
+    const b = tensor.of_rows<Decimal>([[0.50, 1], [1.5, 2.0]])
+    const c = a @ b
+    print(`{c.shape} {c.items}`)
+    print((tensor.of<Decimal>([1.5, 2.0]) @ tensor.of<Decimal>([2.0, 0.5])).item())
+    const left = tensor.of<Decimal>([0.1, 0.3]).reshape([2, 1, 1])
+    const batch = left @ tensor.of<Decimal>([0.2, 0.4]).reshape([2, 1, 1])
+    print(`{batch.shape} {batch.items}`)
+    print(a.matmul(b, fast: true).items == c.items)
+    // Past the 128-bit form.
+    const big: Decimal = 1_000_000_000_000_000_000_000_000_000_000
+    print((tensor.of<Decimal>([big, 0.1]) @ tensor.of<Decimal>([big, 0.1])).item())
+    const none_inside = tensor.zeros<Decimal>([2, 0]) @ tensor.zeros<Decimal>([0, 2])
+    print(`{none_inside.shape} {none_inside.items}`)
+}
