@@ -53,22 +53,26 @@ fn conformance_tests_and_examples_parse() {
     for path in &files {
         let src = fs::read_to_string(path).unwrap();
         let name = path.file_name().unwrap().to_string_lossy().to_string();
-        let marked = src
+        // A file may mark several lines; each error must be on one of them.
+        let marked_lines: Vec<usize> = src
             .lines()
-            .position(|l| l.contains("// error:"))
-            .map(|i| i + 1);
+            .enumerate()
+            .filter(|(_, l)| l.contains("// error:"))
+            .map(|(i, _)| i + 1)
+            .collect();
+        let marked = marked_lines.first().copied();
         let errors: Vec<(usize, String)> = parse(&src)
             .errors
             .iter()
             .map(|e| (line_of(&src, e.span.start as usize), e.message.clone()))
             .collect();
-        let on_marked_line = |line: usize| errors.iter().all(|(l, _)| *l == line);
+        let on_marked_lines = || errors.iter().all(|(l, _)| marked_lines.contains(l));
         let ok = match marked {
             None => errors.is_empty(),
-            Some(line) if syntax_rules.contains(&name.as_str()) => {
-                !errors.is_empty() && on_marked_line(line)
+            Some(_) if syntax_rules.contains(&name.as_str()) => {
+                !errors.is_empty() && on_marked_lines()
             }
-            Some(line) => on_marked_line(line),
+            Some(_) => on_marked_lines(),
         };
         if !ok {
             problems.push(format!("{name} (marked line {marked:?}): {errors:?}"));
