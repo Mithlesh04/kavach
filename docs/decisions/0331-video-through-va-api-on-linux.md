@@ -1,6 +1,6 @@
 # 0331. Video through VA-API on Linux, loaded on first use
 
-- **Status:** Proposed (the way, VA-API with `libva` loaded on use, a maintainer's choice, 2026-12-24; the code waits for a test on a machine with a driver)
+- **Status:** Accepted (a maintainer, 2026-12-24; the code still waits for a run on a machine with a VA-API driver)
 - **Date:** 2026-12-24
 - **Changes:** `std.video` on Linux (spec [14.38](../spec/14-standard-library/38-video.md#where-it-works)); `runtime/video`; a new `unsafe` exception in `AGENTS.md` section 8; carries out the Linux part of [decision 0214](0214-video-through-the-systems-frameworks.md)
 
