@@ -241,40 +241,47 @@ impl ExactSum {
         if self.down {
             return f64::NEG_INFINITY;
         }
-        // Every piece, from the lowest.
-        let all = self.emptied();
-        let mut limbs = vec![0; LIMBS];
+        // Every piece, from the lowest, bins emptied into them.
+        let emptied;
+        let all = match self.bins {
+            Some(_) => {
+                emptied = self.emptied();
+                &emptied
+            }
+            None => self,
+        };
+        let mut limbs = [0i64; LIMBS];
         for (k, v) in all.limbs.iter().enumerate() {
             limbs[all.base + k] += v;
         }
-        let mut s = ExactSum {
-            limbs,
-            ..ExactSum::default()
-        };
-        s.carry();
-        let negative = s.limbs[LIMBS - 1] < 0;
+        carry_all(&mut limbs);
+        let negative = limbs[LIMBS - 1] < 0;
         if negative {
-            for v in s.limbs.iter_mut() {
+            for v in limbs.iter_mut() {
                 *v = -*v;
             }
-            s.carry();
+            carry_all(&mut limbs);
         }
-        let bit = |n: i64| n >= 0 && (s.limbs[(n / 32) as usize] >> (n % 32)) & 1 == 1;
-        let Some(top) = (0..LIMBS).rev().find(|&i| s.limbs[i] != 0) else {
+        let bit = |n: i64| n >= 0 && (limbs[(n / 32) as usize] >> (n % 32)) & 1 == 1;
+        let Some(top) = (0..LIMBS).rev().find(|&i| limbs[i] != 0) else {
             return if all.seen && all.negative_zeros {
                 -0.0
             } else {
                 0.0
             };
         };
-        let high = top as i64 * 32 + 63 - i64::from(s.limbs[top].leading_zeros());
+        let high = top as i64 * 32 + 63 - i64::from(limbs[top].leading_zeros());
         let mut low = (high - (precision - 1)).max(lowest);
         let mut q: u64 = 0;
         for n in (low..=high).rev() {
             q = q << 1 | u64::from(bit(n));
         }
         let half = bit(low - 1);
-        let below = (0..low - 1).any(bit);
+        // Any bit below `low - 1`: whole pieces first, then the rest.
+        let below = low - 1 > 0 && {
+            let (whole, rest) = (((low - 1) / 32) as usize, (low - 1) % 32);
+            limbs[..whole].iter().any(|&v| v != 0) || limbs[whole] & ((1 << rest) - 1) != 0
+        };
         if half && (below || q & 1 == 1) {
             q += 1;
             if q == 1 << precision {
@@ -284,6 +291,17 @@ impl ExactSum {
         }
         let magnitude = libm::scalbn(q as f64, (low - 1074) as i32);
         if negative { -magnitude } else { magnitude }
+    }
+}
+
+/// Passes every carry up, as `ExactSum::carry` does, in all the pieces a
+/// sum can have: each from 0 up to 2^32 but the last, which keeps the
+/// sign and has room for every carry.
+fn carry_all(limbs: &mut [i64; LIMBS]) {
+    for i in 0..LIMBS - 1 {
+        let c = limbs[i] >> 32;
+        limbs[i] -= c << 32;
+        limbs[i + 1] += c;
     }
 }
 

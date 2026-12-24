@@ -237,3 +237,97 @@ fn parts_merged_in_any_order_give_the_one_core_bits() {
         }
     }
 }
+
+/// `ExactSum::rounded` as it was first written, a bit at a time: the
+/// reference the faster one must match bit for bit.
+fn rounded_by_bits(sum: &ExactSum, precision: i64, lowest: i64) -> f64 {
+    use super::LIMBS;
+    if sum.nan || (sum.up && sum.down) {
+        return f64::NAN;
+    }
+    if sum.up {
+        return f64::INFINITY;
+    }
+    if sum.down {
+        return f64::NEG_INFINITY;
+    }
+    let all = sum.emptied();
+    let mut limbs = vec![0; LIMBS];
+    for (k, v) in all.limbs.iter().enumerate() {
+        limbs[all.base + k] += v;
+    }
+    let mut s = ExactSum {
+        limbs,
+        ..ExactSum::default()
+    };
+    s.carry();
+    let negative = s.limbs[LIMBS - 1] < 0;
+    if negative {
+        for v in s.limbs.iter_mut() {
+            *v = -*v;
+        }
+        s.carry();
+    }
+    let bit = |n: i64| n >= 0 && (s.limbs[(n / 32) as usize] >> (n % 32)) & 1 == 1;
+    let Some(top) = (0..LIMBS).rev().find(|&i| s.limbs[i] != 0) else {
+        return if all.seen && all.negative_zeros {
+            -0.0
+        } else {
+            0.0
+        };
+    };
+    let high = top as i64 * 32 + 63 - i64::from(s.limbs[top].leading_zeros());
+    let mut low = (high - (precision - 1)).max(lowest);
+    let mut q: u64 = 0;
+    for n in (low..=high).rev() {
+        q = q << 1 | u64::from(bit(n));
+    }
+    let half = bit(low - 1);
+    let below = (0..low - 1).any(bit);
+    if half && (below || q & 1 == 1) {
+        q += 1;
+        if q == 1 << precision {
+            q >>= 1;
+            low += 1;
+        }
+    }
+    let magnitude = libm::scalbn(q as f64, (low - 1074) as i32);
+    if negative { -magnitude } else { magnitude }
+}
+
+#[test]
+fn rounding_a_piece_at_a_time_gives_the_bits_of_rounding_by_bits() {
+    let mut g = Lcg(11);
+    for round in 0..3000 {
+        // Short sums, sums with bins, values near ties and subnormals.
+        let n = [1, 2, 3, 5, 9, 40, 70, 200][round % 8];
+        let spread = [3, 30, 400, 1070][round % 4];
+        let mut xs: Vec<f64> = (0..n).map(|_| g.float(spread)).collect();
+        match round % 6 {
+            0 => xs.extend(xs.clone().iter().map(|x| -x)),
+            1 => xs.push(libm::scalbn(1.0, -1074) * (g.next() % 9) as f64),
+            2 => xs.push(-xs[0] + libm::scalbn(xs[0], -53)),
+            3 => xs.push(f64::from_bits(g.next() % (1 << 52))),
+            _ => {}
+        }
+        let mut s = ExactSum::new();
+        xs.iter().for_each(|&x| s.add(x));
+        for (precision, lowest) in [(53, 0), (24, 1074 - 149)] {
+            let (fast, slow) = (
+                s.rounded(precision, lowest),
+                rounded_by_bits(&s, precision, lowest),
+            );
+            assert!(same(fast, slow), "{xs:?} at {precision}: {fast} vs {slow}");
+        }
+    }
+    for xs in [
+        vec![],
+        vec![-0.0, -0.0],
+        vec![0.0, -0.0],
+        vec![f64::INFINITY, 1.0],
+    ] {
+        let mut s = ExactSum::new();
+        xs.iter().for_each(|&x| s.add(x));
+        assert!(same(s.value(), rounded_by_bits(&s, 53, 0)), "{xs:?}");
+    }
+}
