@@ -13,6 +13,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/interp.rs` | State: the interpreter's fields and each call's frame, the time budget's steps, panics and literals' types |
 | `src/tables.rs` | The checker's facts read at almost every step (what a name stands for, types, literals' types, whether anything is noted at an expression), put in fast maps once for each program and each generation running hot |
 | `src/fast_map.rs` | Maps keyed by the compiler's own numbers, with a fast hash in place of SipHash: their keys never come from a program's input |
+| `src/vars.rs` | A call's variables, each in a slot at its definition's distance from the first, so reading or writing one is an index, not a hash |
 | `src/call_frames.rs` | A call of a program's function: its frame, arguments given to parameters, `require` and `ensure` checked (spec 7), `inout` values kept (3.9); C functions and too-deep calls refused |
 | `src/contracts.rs` | Contracts while the program runs (spec 7): `require`, `ensure` and record invariants |
 | `src/receivers.rs` | A method call's receiver, worked out before its arguments (spec 3.10), and the methods that change it in place |

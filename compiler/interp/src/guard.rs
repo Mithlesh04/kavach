@@ -162,7 +162,7 @@ impl<'a> Interp<'a> {
         params: &[(DefId, String)],
         args: &[(String, Value<'a>)],
     ) -> Result<Value<'a>, Flow<'a>> {
-        let mut vars = crate::fast_map::FastMap::default();
+        let mut vars = crate::vars::Vars::default();
         for (def, name) in params {
             if let Some((_, v)) = args.iter().find(|(n, _)| n == name) {
                 vars.insert(*def, v.clone());

@@ -157,6 +157,7 @@ mod type_args;
 #[cfg(feature = "system")]
 mod udp_batch;
 mod value;
+mod vars;
 mod wide;
 
 use big_stack::on_big_stack;

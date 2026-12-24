@@ -21,7 +21,7 @@ use std::rc::Rc;
 pub(crate) const OUT_OF_BUDGET: &str = "did not finish within its time budget (spec 11.9)";
 
 pub(crate) struct Frame<'a> {
-    pub(crate) vars: FastMap<DefId, Value<'a>>,
+    pub(crate) vars: crate::vars::Vars<'a>,
     pub(crate) self_value: Option<Value<'a>>,
     pub(crate) its: Vec<Value<'a>>,
     /// The tasks spawned by this call, waited for when it returns
@@ -241,7 +241,7 @@ impl<'a> Interp<'a> {
             consts: FastMap::default(),
             consts_busy: Default::default(),
             frames: vec![Frame {
-                vars: FastMap::default(),
+                vars: Default::default(),
                 self_value: None,
                 its: Vec::new(),
                 spawned: Vec::new(),

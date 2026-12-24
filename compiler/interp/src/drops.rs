@@ -226,15 +226,9 @@ impl<'a> Interp<'a> {
 }
 
 /// Lets go of variables, the last made first (spec 6.1).
-fn last_made_first(vars: &mut crate::fast_map::FastMap<DefId, Value<'_>>) {
-    if vars.len() > 1 {
-        let mut vars: Vec<_> = vars.drain().collect();
-        vars.sort_unstable_by_key(|(def, _)| std::cmp::Reverse(*def));
-        // Dropped from the front, one by one.
-        vars.into_iter().for_each(drop);
-    } else {
-        vars.clear();
-    }
+fn last_made_first(vars: &mut crate::vars::Vars<'_>) {
+    // Dropped from the front, one by one.
+    vars.take_last_made_first().into_iter().for_each(drop);
 }
 
 /// A lambda let go of: what it kept goes the last made first too.
