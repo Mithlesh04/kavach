@@ -4,7 +4,7 @@ import { winsAgainstCpp } from "@/components/ratio";
 import { SrcRef } from "@/components/src-ref";
 import { VerifyBlock } from "@/components/verify-block";
 import benchmarks from "@/data/benchmarks.json";
-import { pageMeta } from "@/lib/page-meta";
+import { pageMeta, SITE_KEYWORDS } from "@/lib/page-meta";
 import { fileFigure, fileTables } from "@/lib/spec-tables";
 
 export const metadata = pageMeta(
@@ -12,6 +12,7 @@ export const metadata = pageMeta(
   "Every Kavach benchmark in one place: whole programs on one machine against C++, Python, Go and C#, wins and losses, each with one command to reproduce it.",
   "/docs/benchmarks/",
   "benchmarks",
+  ["Kavach benchmarks", "Kavach vs C++", "Kavach vs Python", "Kavach vs Go", "Kavach vs C#", "programming language benchmarks", ...SITE_KEYWORDS],
 );
 
 // Suites in reading order, each with the course page that explains how Kavach gets there.
