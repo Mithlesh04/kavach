@@ -233,3 +233,39 @@ fn a_library_and_its_programs() {
     assert_eq!((code, out.as_str()), (0, "8\n"), "{err}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A project reached through a link (a junction on Windows) names its
+/// files from where the command runs, as any other: the current folder
+/// resolves to the link's target, the files' paths don't.
+#[test]
+fn a_project_behind_a_link_names_its_files_from_there() {
+    let real = folder("behind a link");
+    write(&real.join("kavach.toml"), "[package]\nname = \"shop\"\n");
+    write(
+        &real.join("src/main.kav"),
+        "fn main() {\n    const n: Int = \"one\"\n    print(n)\n}\n",
+    );
+    let link = real.with_file_name(format!("kavach link {}", std::process::id()));
+    // A link on Linux is a file; a junction on Windows, a folder.
+    let unlink = |l: &Path| std::fs::remove_file(l).or_else(|_| std::fs::remove_dir(l));
+    let _ = unlink(&link);
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    #[cfg(windows)]
+    {
+        let made = std::process::Command::new("cmd")
+            .arg("/C")
+            .arg("mklink")
+            .arg("/J")
+            .arg(&link)
+            .arg(&real)
+            .output()
+            .unwrap();
+        assert!(made.status.success(), "{made:?}");
+    }
+    let (code, _, err) = kavach(&link, &["check"]);
+    assert_eq!(code, 1, "{err}");
+    assert!(err.contains("--> src/main.kav:2:"), "{err}");
+    unlink(&link).unwrap();
+    std::fs::remove_dir_all(&real).unwrap();
+}

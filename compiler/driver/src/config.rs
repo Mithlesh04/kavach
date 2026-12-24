@@ -459,14 +459,13 @@ pub fn relative_path(path: &Path) -> String {
         PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(&text))
     };
     let plain = unprefixed(path);
-    let here = std::env::current_dir()
-        .ok()
-        .and_then(|d| std::fs::canonicalize(d).ok());
+    let real = |p: &Path| std::fs::canonicalize(p).ok().map(|r| unprefixed(&r));
+    let here = std::env::current_dir().ok();
+    // Compared as written, then both resolved: a folder reached through
+    // a junction or a link resolves to another path than it is written.
     let relative = here.and_then(|d| {
-        plain
-            .strip_prefix(unprefixed(&d))
-            .ok()
-            .map(Path::to_path_buf)
+        let under = |p: &Path, d: &Path| p.strip_prefix(d).ok().map(Path::to_path_buf);
+        under(&plain, &unprefixed(&d)).or_else(|| under(&real(&plain)?, &real(&d)?))
     });
     relative
         .unwrap_or(plain)
