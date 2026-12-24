@@ -78,7 +78,7 @@ const photo = app.open_file("Choose a photo", filters: [images])
 - A dialog gives a path the person chose; reading or writing it still needs `Fs` (8.1).
 - A dialog waits as a file call on the runtime's pool does (9.7): only the task that shows it waits. The program's other tasks go on while it is open, and its windows keep drawing and getting events.
 - On a machine with no screen a dialog gives `none`, or `false` for `confirm`.
-- On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, and `crash_reports` writes nothing.
+- On the fake file system (11.5; `with Fs = fake` in a `test` block, 11.8), a folder is the path `/fake/data/name` (or `config`, `cache`) and none is made, a `name` that isn't one plain folder name is `Unavailable` as above, and `crash_reports` writes nothing.
 - Under `kavach test`, with `Window` faked (11.5), a dialog shows nothing and the person cancels: `none`, or `false` for `confirm`.
 
 **Languages and region.** What the person chose for their desktop, so a program can show its text in their language. They need `System`: together with the machine's other details they help tell people apart (8.1).

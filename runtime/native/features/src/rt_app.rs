@@ -82,8 +82,11 @@ crate::rt_data::entry!(kv_rt_app, |op, a, b, c, code, _line| {
     if crate::rt_fake_fs::disk().is_some() {
         return match op {
             RtOp::AppDir => {
-                let kind = ["data", "config", "cache"][a.clamp(0, 2) as usize];
-                new_str(format!("/fake/{kind}/{}", take(b)), type_of(code))
+                let kind = [Kind::Data, Kind::Config, Kind::Cache][a.clamp(0, 2) as usize];
+                match app::fake_folder(kind, &take(b)) {
+                    Ok(path) => new_str(path, type_of(code)),
+                    Err(why) => fail(&why),
+                }
             }
             _ => {
                 release(a);
