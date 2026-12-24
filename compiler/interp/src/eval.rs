@@ -410,7 +410,7 @@ impl<'a> Interp<'a> {
         // lambda in it would make a cycle.
         let used = self.uses_in(body, &[]);
         let frame = self.frames.last().expect("a frame");
-        let captured: crate::fast_map::FastMap<_, _> = (used.iter())
+        let captured: crate::vars::Vars<'a> = (used.iter())
             .filter_map(|d| Some((*d, frame.vars.get(d)?.clone())))
             .collect();
         // As native code keeps `self`: when the lambda's text names it.

@@ -15,7 +15,6 @@ use crate::baton::Baton;
 use crate::interp::{Frame, Interp};
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Span};
-use kavach_resolver::DefId;
 use kavach_runtime_core::tasks::{Scheduler, TaskId};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Instant;
@@ -160,10 +159,7 @@ impl Drop for TaskRef<'_> {
 }
 
 /// A frame's variables and its `self`.
-type Given<'a> = (
-    crate::fast_map::FastMap<DefId, Value<'a>>,
-    Option<Value<'a>>,
-);
+type Given<'a> = (crate::vars::Vars<'a>, Option<Value<'a>>);
 
 /// A copy of a task's result, to give to whoever waits for it.
 pub(crate) fn copy<'a>(r: &Eval<'a>) -> Eval<'a> {

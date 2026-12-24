@@ -150,7 +150,7 @@ pub struct Closure<'a> {
     pub body: &'a Expr,
     /// A dot lambda (`.status == Paid`): its single parameter is `it`.
     pub dot: bool,
-    pub captured: crate::fast_map::FastMap<DefId, Value<'a>>,
+    pub(crate) captured: crate::vars::Vars<'a>,
     /// The type arguments of the generic function the lambda was made in:
     /// its body may name them (`json.schema<T>()`) wherever it is called.
     pub generics: HashMap<DefId, kavach_checker::Ty>,

@@ -85,7 +85,7 @@ impl<'a> Interp<'a> {
             self.receiver_types(f, receiver, &mut generics);
         }
         self.frames.push(Frame {
-            vars: crate::fast_map::FastMap::default(),
+            vars: Default::default(),
             self_value,
             its: Vec::new(),
             spawned: Vec::new(),
