@@ -287,8 +287,12 @@ mod tests {
             ("libs/shapes/kavach.toml".into(), String::new()),
         ];
         for file in ["libs/shapes/kavach.toml", "/tmp/x/libs/shapes/kavach.toml"] {
-            let line = format!(r#"{{"file":"{file}","line":6,"severity":"error","code":"settings"}}"#);
-            assert_eq!(message(&line, &case).unwrap().file, "libs/shapes/kavach.toml");
+            let line =
+                format!(r#"{{"file":"{file}","line":6,"severity":"error","code":"settings"}}"#);
+            assert_eq!(
+                message(&line, &case).unwrap().file,
+                "libs/shapes/kavach.toml"
+            );
         }
         // A warning in a fixture isn't the case's; an error there is.
         case.shared = vec![("src/forge.kav".into(), String::new())];
