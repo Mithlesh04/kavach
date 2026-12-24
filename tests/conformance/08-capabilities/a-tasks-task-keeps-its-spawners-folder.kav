@@ -1,0 +1,39 @@
+// Rule: a task started with `tasks.spawn(x)` keeps the folders of the function that spawned it for its whole life: after that function returns, it may still reach only inside them.
+// Spec: 8.1, 9.2
+// expect output: opened
+// expect output: inside: hello
+// expect output: outside: Denied(path: "kavach-tasks-folder/out.txt")
+
+use std.fs
+
+type Store {
+    tasks: Tasks
+    done: Task<[String]>
+}
+
+fn check(go: Receiver<Int>) -> [String] {
+    const _ = go.take()   // waits until `open` has returned
+    const inside = fs.read_text("kavach-tasks-folder/in/note.txt") catch e => `{e}`
+    const outside = fs.read_text("kavach-tasks-folder/out.txt") catch e => `{e}`
+    [`inside: {inside}`, `outside: {outside}`]
+}
+
+fn open(go: Receiver<Int>) -> Store uses Fs("./kavach-tasks-folder/in") {
+    const tasks = Tasks()
+    const done = tasks.spawn(check(go))
+    Store(tasks: tasks, done: done)
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir("kavach-tasks-folder/in")
+    try fs.write_text("kavach-tasks-folder/in/note.txt", "hello")
+    try fs.write_text("kavach-tasks-folder/out.txt", "secret")
+    const (go, ready) = Channel<Int>(capacity: 1)
+    const store = open(ready)
+    print("opened")
+    go.put(1)
+    for line in store.done.wait() catch _ => [] {
+        print(line)
+    }
+    try fs.remove_all("kavach-tasks-folder")
+}

@@ -1,0 +1,17 @@
+// Rule: A test fakes a method of a capability declared in another module; the fake takes the method's types as that module names them, also those the test's module doesn't name.
+// Spec: 11.8, 10.2
+// expect test pass
+
+use pay.{Payments, Receipt}
+
+fn refund_id(order_id: Int) -> String ! Error uses Payments {
+    (try Payments.refund(order_id, 80)).id
+}
+
+test "a fake of another module's method" with Payments.refund = (order_id, amount) => Receipt(id: `r{order_id}-{amount}`) {
+    assert (try refund_id(7)) == "r7-80"
+}
+
+fn main() {
+    print("ready")
+}

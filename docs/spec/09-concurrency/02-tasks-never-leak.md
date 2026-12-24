@@ -70,6 +70,20 @@ fn main() {
 - **A task that fails** keeps its error in its `Task`, where `.wait()` reads it. It doesn't cancel the owner's other tasks: the sibling cancellation above comes from a function passing an error on, and these tasks are not the function's. An error nobody read is printed when the `Tasks` drops (9.1).
 - A task that has ended is let go of while the `Tasks` lives, so an owner that starts a task for each request doesn't grow without end. A handle the program kept still gives the result.
 - The `Task` that `.spawn` gives may be left unused (14.2), and the two warnings above don't apply to it.
+- **A task keeps the narrowed rights of the function that spawned it**, the folders of `uses Fs("…")` and the addresses of `uses Net(…)` (8.1), for its whole life. When that function returns, its task in a `Tasks` keeps them: it gets no wider rights from the code that holds the `Tasks`.
+
+```kavach
+fn open(go: Receiver<Int>) -> Store uses Fs("./notes") {
+    const tasks = Tasks()
+    const done = tasks.spawn(check(go))   // `check` runs after `open` returns
+    Store(tasks: tasks, done: done)
+}
+
+fn check(go: Receiver<Int>) -> String {
+    const _ = go.take()
+    fs.read_text("./secret.txt") catch e => `{e}`   // Denied: still kept to ./notes
+}
+```
 - **A `Tasks` stays in the task that made it.** A value that is or holds one can't go into another task, so a task can never keep its own owner alive. These are compile errors: using such a value inside a spawned expression, a call given a time limit (`x.timeout(d)`, 9.6), or a lambda given to `parallel_map` or `time.after`, when it comes from outside it, or giving one to them; a task that gives one (`Task<T>`), and a call given a time limit that gives one; an agent's event (8.8) that takes or gives one; and a channel, a `Shared` or a module constant (1.13) that holds one. Give the task what it works on instead:
 
 ```kavach

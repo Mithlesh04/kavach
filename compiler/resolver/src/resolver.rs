@@ -68,6 +68,9 @@ pub(crate) struct Resolver {
     pub(crate) members: std::collections::HashSet<String>,
     /// Where each parameter of a function with a body is named.
     pub(crate) param_spans: std::collections::HashSet<u32>,
+    /// Whether the type being resolved is a test's fake of methods
+    /// (decision 0317), whose signatures are copied from the capability.
+    pub(crate) in_fake: bool,
 }
 
 impl Resolver {
@@ -96,6 +99,7 @@ impl Resolver {
             values: Default::default(),
             members: Default::default(),
             param_spans: Default::default(),
+            in_fake: false,
         };
         let builtins = prelude::TYPES
             .iter()
@@ -291,7 +295,7 @@ impl Resolver {
 
     /// Resolves a name used as a type.
     pub(crate) fn use_type(&mut self, ident: &Ident) {
-        if ident.name.is_empty() {
+        if ident.name.is_empty() || self.copied(ident.span) {
             return;
         }
         match self.lookup(&ident.name) {

@@ -1,0 +1,44 @@
+// Rule: a task started with `tasks.spawn(x)` keeps the hosts of the function that spawned it for its whole life: after that function returns, an address with another host is still `Denied`.
+// Spec: 8.1, 9.2
+// expect output: opened
+// expect output: connected
+// expect output: Denied(address: "192.0.2.1:9")
+
+use std.net
+
+type Client {
+    tasks: Tasks
+    done: Task<[String]>
+}
+
+fn reach(address: String) -> String ! NetError {
+    const conn = try net.connect(address)
+    conn.close()
+    "connected"
+}
+
+fn check(go: Receiver<String>) -> [String] {
+    const here = match go.take() {
+        Taken.Item(a) => a,
+        Taken.Closed => "",
+    }
+    [reach(here) catch e => `{e}`, reach("192.0.2.1:9") catch e => `{e}`]
+}
+
+fn open(go: Receiver<String>) -> Client uses Net(host: "127.0.0.1") {
+    const tasks = Tasks()
+    const done = tasks.spawn(check(go))
+    Client(tasks: tasks, done: done)
+}
+
+fn main() ! NetError {
+    const listener = try net.listen("127.0.0.1:0")
+    const (go, ready) = Channel<String>(capacity: 1)
+    const client = open(ready)
+    print("opened")
+    go.put(listener.address())
+    for line in client.done.wait() catch _ => [] {
+        print(line)
+    }
+    listener.close()
+}

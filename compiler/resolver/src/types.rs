@@ -10,6 +10,20 @@ use crate::resolver::Resolver;
 use kavach_ast::*;
 
 impl Resolver {
+    /// A type declaration, or a test's fake of methods (decision 0317).
+    pub(crate) fn type_or_fake(&mut self, t: &TypeDecl) {
+        let outer = std::mem::replace(&mut self.in_fake, is_method_fake(&t.name.name));
+        self.type_decl(t);
+        self.in_fake = outer;
+    }
+
+    /// Whether `span` is a type a test's fake copied from a capability of
+    /// another module: it was resolved there, where it is written, and its
+    /// names may not be names in the test's module.
+    pub(crate) fn copied(&self, span: Span) -> bool {
+        self.in_fake && self.res.module_at(span.start) != self.modules.current
+    }
+
     /// `u.without(password)`, `u.only(id, name)` and `c.has(nick)` (spec 2.24): the
     /// arguments are field names, so a name that isn't a value here is no
     /// error. A type's own `without` method may take values, so a name
@@ -83,6 +97,9 @@ help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
     }
 
     pub(crate) fn type_expr(&mut self, t: &TypeExpr) {
+        if self.copied(t.span) {
+            return;
+        }
         match &t.kind {
             // `Omit<User, password>`, when the program has no `Omit`.
             TypeKind::Named { path, args }
