@@ -24,6 +24,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 ### 1.1: new features, each with its choice of form first
 
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
+- The VS Code extension says plainly when the `kavach` it finds is too old for F5 (2026-12-24): today a 1.0 compiler answers `build --debug` with a usage error. It should say that debugging needs Kavach 1.1 or later and point to the `kavach.path` setting.
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
