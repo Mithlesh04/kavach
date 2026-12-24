@@ -59,6 +59,15 @@ fn a_looped_sound_starts_again_and_a_stopped_one_ends() {
 }
 
 #[test]
+fn a_stopped_voice_stops_playing_at_once() {
+    let (_v, c) = voice(vec![0.5; 4], 1, 48_000, true);
+    assert!(c.playing());
+    // Before the mixer lets it go (spec 14.27: `stop` is at once).
+    c.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert!(!c.playing());
+}
+
+#[test]
 fn mixed_voices_add_up_and_stay_in_range() {
     let (a, _) = voice(vec![0.75], 1, 48_000, true);
     let (b, _) = voice(vec![0.75], 1, 48_000, true);

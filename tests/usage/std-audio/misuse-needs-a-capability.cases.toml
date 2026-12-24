@@ -5,6 +5,7 @@ about = "{item} needs `Audio`, or `Microphone` for inputs (14.27), so a function
 spec = "14.27, 8.1, 13.6"
 since = "1.0.0"
 source = "ai"
+changed = "1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)"
 template = '''
 use std.audio
 
@@ -28,9 +29,9 @@ fn main() {
 expect_compile_error = true
 columns = ["case", "item", "dir", "caps", "fixcaps", "code", "what"]
 rows = [
-  ["inputs-with-audio-but-not-microphone", "std.audio.inputs", "inputs", "Audio, Console", "Microphone, Console", "print(audio.inputs().len() + tone.frames)", "inputs with audio but not microphone"],
-  ["outputs-with-microphone-but-not-audio", "std.audio.outputs", "outputs", "Microphone, Console", "Audio, Console", "print(audio.outputs().len() + tone.frames)", "outputs with microphone but not audio"],
-  ["play-without-audio", "std.audio.play", "play", "Console", "Audio, Console", "const _ = audio.play(tone) catch _ => return", "play without audio"],
-  ["voice-without-audio", "std.audio.voice", "voice", "Console", "Audio, Console", "print((audio.voice() catch _ => return).room() + tone.frames)", "voice without audio"],
-  ["use-output-without-audio", "std.audio.use_output", "use-output", "Console", "Audio, Console", "audio.use_output(\"\") catch _ => print(tone.frames)", "use output without audio"],
+  ["inputs-with-audio-but-not-microphone", "std.audio.inputs", "inputs", "Audio, Console", "Audio, Console, Microphone", "print(audio.inputs().len() + tone.frames)", "inputs with audio but not microphone"],
+  ["outputs-with-microphone-but-not-audio", "std.audio.outputs", "outputs", "Microphone, Console", "Microphone, Console, Audio", "print(audio.outputs().len() + tone.frames)", "outputs with microphone but not audio"],
+  ["play-without-audio", "std.audio.play", "play", "Console", "Console, Audio", "const _ = audio.play(tone) catch _ => return", "play without audio"],
+  ["voice-without-audio", "std.audio.voice", "voice", "Console", "Console, Audio", "print((audio.voice() catch _ => return).room() + tone.frames)", "voice without audio"],
+  ["use-output-without-audio", "std.audio.use_output", "use-output", "Console", "Console, Audio", "audio.use_output(\"\") catch _ => print(tone.frames)", "use output without audio"],
 ]
