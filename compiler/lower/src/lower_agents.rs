@@ -288,9 +288,13 @@ impl<'a> Lowerer<'a> {
         let guard = expr(K::Str(description), text, line);
         let mut values = vec![rt(RtOp::AgentStart, vec![guard], Type::I64, line)];
         for f in &fields[1..] {
-            let arg = args
-                .iter()
-                .find(|a| a.name.as_ref().is_some_and(|n| n.name == f.name));
+            // By the key the checker picked: two may share a name (8.8).
+            let starts = &self.c.start_caps;
+            let arg = args.iter().find(|a| {
+                (a.name.as_ref()).is_some_and(|n| {
+                    starts.get(&(n.span.start, n.span.end)).unwrap_or(&n.name) == &f.name
+                })
+            });
             let cap = needs[&f.name];
             // In a test, one its `start` leaves out is the test's (11.8).
             if arg.is_none() && self.given_in_a_test(cap) {

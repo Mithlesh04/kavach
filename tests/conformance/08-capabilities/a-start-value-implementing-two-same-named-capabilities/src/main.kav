@@ -1,0 +1,31 @@
+// Rule: A `start` value whose type implements both capabilities of one name the agent can use is a compile error: its type can't say which it is for.
+// Spec: 8.8, 8.3
+// expect compile error
+
+use pay
+use shop
+
+type Both: pay.Payments, shop.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> pay.Receipt ! pay.PaymentError {
+        pay.Receipt(id: `r{order_id}`)
+    }
+
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    on settle(order_id: Int) -> String ! Error {
+        const id = try pay.refund_id(order_id)
+        const paid = try shop.charged(order_id)
+        `{id} {paid}`
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(Payments: Both())   // error: implements both `pay.Payments` and `shop.Payments`
+    print(try clerk.settle(5))
+}

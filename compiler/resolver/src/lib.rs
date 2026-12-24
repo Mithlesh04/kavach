@@ -10,6 +10,7 @@
 //! Field and method names (`order.total`) need types, so the type checker
 //! resolves those.
 
+mod agent_members;
 mod assignable;
 mod builtin_names;
 mod cap_keys;

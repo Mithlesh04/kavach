@@ -420,6 +420,7 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
         script_consts: std::mem::take(&mut checker.script_consts),
         reflect_texts: std::mem::take(&mut checker.reflect_texts),
         reflect_bools: std::mem::take(&mut checker.reflect_bools),
+        start_caps: std::mem::take(&mut checker.start_caps),
         embeds: std::mem::take(&mut checker.embeds),
         errors,
         warnings: checker.warnings,

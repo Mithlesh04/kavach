@@ -23,6 +23,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 ### 1.1: new features, each with its choice of form first
 
 - The VS Code extension on the Marketplace and Open VSX (needs a maintainer's accounts).
+- The VS Code extension says plainly when the `kavach` it finds is too old for F5 (2026-12-24): today a 1.0 compiler answers `build --debug` with a usage error. It should say that debugging needs Kavach 1.1 or later and point to the `kavach.path` setting.
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
@@ -233,7 +234,6 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
-- **Two capabilities of one name, in `start`, `limit` and `approve`** (2026-12-24, spec 8.2, 8.8, open questions in chapter 8): capabilities are now known by their declaration (`pay.Payments`), but `start(Payments: x)` for an agent that can use two `Payments` is refused, and `limit` and `approve` rules still go by the plain name. A maintainer's choice: `start` picks the one `x`'s type implements (recommended, no new syntax), or a module-named label.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
 - **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.

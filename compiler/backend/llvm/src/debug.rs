@@ -206,6 +206,9 @@ impl Meta<'_> {
             "Float32" => (32, "DW_ATE_float"),
             "Bool" => (8, "DW_ATE_boolean"),
             "Char" => (32, "DW_ATE_UTF"),
+            // On Windows as `char8_t`, so Visual Studio's debugger reads
+            // the text as UTF-8, not in the system's code page.
+            "String" if cfg!(windows) => (8, "DW_ATE_UTF"),
             "String" => (8, "DW_ATE_signed_char"),
             _ => {
                 let bits = name.trim_start_matches(|c: char| c.is_alphabetic());
@@ -217,6 +220,7 @@ impl Meta<'_> {
             }
         };
         let base = match name {
+            "String" if cfg!(windows) => "char8_t",
             "String" => "char",
             _ => name,
         };
