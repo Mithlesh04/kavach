@@ -5,9 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - the fix adds the capability to the `uses` list, keeping what it has (13.6)
 // Uses: reveal, catch
 // Fix:
-//     fn show_port() uses Env, Console {
+//     fn show_port() uses Console, Env {
 //         print(reveal(env("SHOP_PORT") catch "8080"))
 //     }
 // expect compile error

@@ -5,13 +5,14 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - `total_to` is `pub`, so a release build checks its require too (7.4)
 // Uses: recursion, if
 // expect output: 6
 // expect panic: contract failed: require n >= 0
 // expect exit: 101
 // expect test fail
 
-fn total_to(n: Int) -> Int
+pub fn total_to(n: Int) -> Int
     require n >= 0
 {
     if n == 1 {

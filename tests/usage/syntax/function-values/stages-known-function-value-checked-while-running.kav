@@ -5,10 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Changed: 1.1.0 - `half` is `pub`, so a release build checks its require too (7.4)
 // Uses: require, const
 // expect panic: contract failed
 
-fn half(x: Int) -> Int
+pub fn half(x: Int) -> Int
     require x > 0
 {
     x / 2
