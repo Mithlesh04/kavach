@@ -18,7 +18,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (done 2026-12-24: `Value` is 48 bytes; on 4 pinned cores records 14%, mixed code 24%, a UI frame 10% faster, Roop's whole run 24.3 s → 21.2 s); field names shared and variables in slots done 2026-12-24: records 19%, a UI frame 12% faster, Roop 4%, as its profile is flat); four cheap fixes from the profile done 2026-12-24: Roop 5.3% faster); function bodies compiled to closures on their first call done 2026-12-24 ([interp-closures.md](../architecture/interp-closures.md)): on 4 pinned cores Roop's frame 5.9 s → 3.2 s (1.82×), its whole run 18.8 s → 11.0 s, every benchmark faster; next, built-in methods found once per call site, which first splits them by type (the note's open question).
 
 - Known bugs the usage corpus found (2026-12-25; the corpus otherwise passes: 50,166 cases, 0 failing): a panic inside a function's own `require` fails a generated test instead of skipping the input (11.2; `compiler/interp/src/testing/mod.rs` should check the span lies inside the require); `kavach test` also tests a type's own `sample` (11.3); a fake `Fs` doesn't refuse folder names like `..` (14.30); `@` refuses `Decimal` tensors (14.33); a seek past the end ends a voice only when the mixer takes it (14.27); a `Model` out of range is reported at the `ask`, and `retries: -1` as `arguments` (13.6; chosen by a maintainer, 2026-12-25: the error points at the value where the `Model` is written, once, however many `ask` calls use it).
-- Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error. Not seen on 1.1 (2026-12-24): 175 runs of a program naming GPU 4096 and of `gpu_choice`, natively and in `kavach run`, all ended with the right panic; kept here until a full Windows run shows it again.
+- Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error. Not seen on 1.1 (2026-12-24): 175 runs of a program naming GPU 4096 and of `gpu_choice`, natively and in `kavach run`, all ended with the right panic; kept here until a full Windows run shows it again; it doesn't hold up 1.1.0 (a maintainer, 2026-12-25).
 
 ### 1.1: new features, each with its choice of form first
 
@@ -26,7 +26,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 ### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
 
-- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24; built 2026-12-24, [decision 0331](../decisions/0331-video-through-va-api-on-linux.md), Proposed). Left: a round trip on a real VA-API driver.
+- Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24; built 2026-12-24, [decision 0331](../decisions/0331-video-through-va-api-on-linux.md), Accepted). Left: a round trip on a real VA-API driver; 1.1.0 ships without it, and its release notes and docs say it hasn't run on a real driver yet (a maintainer, 2026-12-25).
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
 
 ## Now: one queue, in this order

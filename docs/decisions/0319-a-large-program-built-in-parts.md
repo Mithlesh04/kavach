@@ -1,6 +1,6 @@
 # 0319. A large program built in parts
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-25)
 - **Date:** 2026-12-23
 - **Changes:** [0018](0018-llvm-backend-through-llvm-tools.md)
 
