@@ -88,8 +88,9 @@ impl<'a> Interp<'a> {
         if let Some(receiver) = &self_value {
             self.receiver_types(f, receiver, &mut generics);
         }
+        let vars = self.spare_vars.pop().unwrap_or_default();
         self.frames.push(Frame {
-            vars: Default::default(),
+            vars,
             self_value,
             its: Vec::new(),
             spawned: Vec::new(),

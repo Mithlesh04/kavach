@@ -2,8 +2,8 @@
 
 How `kavach run`, the tree-walking interpreter (`compiler/interp`), runs a
 function's body as a tree of Rust closures made once, instead of walking
-the syntax tree each time. Status: being built (1.1), one kind of
-expression at a time.
+the syntax tree each time. Status: built (1.1); kinds of
+expression not compiled yet still walk the tree.
 
 ## Why
 
@@ -44,8 +44,10 @@ path:
 - At run time, a compiled expression first checks the parts held for a
   spawned call (`held`, spec 9.1): while any are held, it falls back.
 - A call the tree walk answers without calling (`Tables::special`), a
-  GPU call, a sum per key, an `inout` argument, a generic function, a
-  method that changes its receiver in place: each falls back.
+  GPU call, a sum per key, an `inout` argument whose keys call
+  something (`xs[pick()]`), a call of a generic function: each falls
+  back. So does a call whose receiver was worked out already
+  (`held_receiver`, `c[k] += a` on a program's own type).
 
 ## What stays the same
 
@@ -55,8 +57,9 @@ spans, in the same order. So these keep working unchanged:
 - **Errors, panics and line numbers**: a panic carries the span of the
   same expression; the crash report's functions (`panic_trail`) are
   noted by the same call functions.
-- **`inout`** (spec 3.9): calls with `inout` arguments fall back; other
-  calls still run `write_back` after the call, as the tree walk does.
+- **`inout`** (spec 3.9): a call lends its `inout` arguments
+  (`lend_inout`) and writes them back (`write_back`) as the tree walk
+  does; one whose keys call something falls back.
 - **Lambdas** keep what they capture as before: making one is the tree
   walk's `closure`.
 - **Tasks and the baton** (decision 0146): code holds only the syntax
@@ -70,8 +73,23 @@ spans, in the same order. So these keep working unchanged:
 - **Deep recursion** (spec 3.8): the stack check is the same; each
   closure keeps its frame small, as the tree walk's functions do.
 
+## What is compiled
+
+Names, literals, operators and chains of comparisons, `if`, `match`,
+`if let`, blocks, `return`, field reads, items read by index, tuples
+and their parts, lists, `-x` and `not x`; calls of a program's function,
+a built-in function, a record or variant made, a standard module's
+function, a method; `let`, `while`, `for` and assignments. The rest
+(strings with holes, `try`, `catch`, maps, lambdas made, `spawn`, …)
+is the tree walk's.
+
+Beyond the answers kept, a few reads are done where the value is, with
+no copy made, when that can't change what happens: an operator on two
+variables or literals that gives a plain number (`i * 4`, `a <= 0.0`), a
+field or tuple part of a variable, an item of a list in a variable.
+
 ## Open questions
 
-- Whether `match`, `for` and assignments gain enough from being
-  compiled to be worth their code. Each is measured on Roop's frame
-  before it lands.
+- Built-in methods (`xs.len()`, `x.max(y)`) are still found by name at
+  each call (`builtin_method`). Finding them once per call site would
+  need the built-in methods split by type first.

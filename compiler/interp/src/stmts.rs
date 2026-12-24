@@ -22,9 +22,14 @@ impl<'a> Interp<'a> {
     #[inline(never)]
     pub(crate) fn end_block(&mut self, b: &'a Block, result: Eval<'a>) -> Eval<'a> {
         // The block's variables end here, the last made first (spec 6.1).
-        let made = self.block_lets.pop().unwrap_or_default();
+        let mut made = self.block_lets.pop().unwrap_or_default();
         for def in made.iter().rev() {
             self.frame().vars.remove(def);
+        }
+        // Kept for a later block's variables.
+        if made.capacity() > 0 && self.spare_lets.len() < 64 {
+            made.clear();
+            self.spare_lets.push(made);
         }
         self.drops_at_end(result, b.span)
     }

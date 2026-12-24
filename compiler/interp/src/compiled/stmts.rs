@@ -30,7 +30,8 @@ impl<'a> Interp<'a> {
             })
             .collect();
         Box::new(move |i| {
-            i.block_lets.push(Vec::new());
+            let lets = i.spare_lets.pop().unwrap_or_default();
+            i.block_lets.push(lets);
             let result = statements(i, &stmts);
             i.end_block(b, result)
         })

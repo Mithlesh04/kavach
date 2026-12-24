@@ -6,7 +6,7 @@
 //! read by index, tuples and their parts, lists, `-x` and `not x`,
 //! `match` and `if let`.
 
-use super::{Code, plain, walked};
+use super::{Code, leaf, plain, walked};
 use crate::interp::Interp;
 use crate::value::Value;
 use kavach_ast::*;
@@ -61,16 +61,19 @@ impl<'a> Interp<'a> {
             _ => None,
         };
         let (base, span, at) = (self.expr_code(base), e.span, index as usize);
-        plain(e, move |i| {
-            if let Some(def) = local
-                && let Some(Value::Tuple(items)) = i.frames.last().and_then(|f| f.vars.get(&def))
-            {
+        let base = plain(e, move |i| match base(i)? {
+            Value::Tuple(items) => Ok(items.get(at).cloned().unwrap_or(Value::Unit)),
+            _ => Err(i.panic("not a tuple", span)),
+        });
+        let Some(def) = local else {
+            return base;
+        };
+        // Read in place, no value is walked over.
+        leaf(e, move |i| {
+            if let Some(Value::Tuple(items)) = i.frames.last().and_then(|f| f.vars.get(&def)) {
                 return Ok(items.get(at).cloned().unwrap_or(Value::Unit));
             }
-            match base(i)? {
-                Value::Tuple(items) => Ok(items.get(at).cloned().unwrap_or(Value::Unit)),
-                _ => Err(i.panic("not a tuple", span)),
-            }
+            base(i)
         })
     }
 

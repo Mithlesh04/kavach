@@ -5,7 +5,8 @@
 //! Expressions compiled: names, literals, operators, `if`, blocks,
 //! `return` and field reads. Each does what `eval_kind` does for its form.
 
-use super::{Code, leaf, plain, walked};
+use super::operands::in_place;
+use super::{Code, leaf, plain, walked, walked_after};
 use crate::interp::Interp;
 use crate::value::{Flow, Value};
 use kavach_ast::*;
@@ -102,7 +103,7 @@ impl<'a> Interp<'a> {
     /// The value of literal `e`, when it is the same each time it runs:
     /// not of a generic number type, whose type is the running call's,
     /// and holding nothing a value of its own must hold (`eval_other`).
-    fn literal(&self, e: &'a Expr) -> Option<Value<'a>> {
+    pub(super) fn literal(&self, e: &'a Expr) -> Option<Value<'a>> {
         let generic = self.tables.param_literals.contains_key(&e.span.start);
         Some(match &e.kind {
             ExprKind::Int(n) if !generic => match self.literal_type(e.span) {
@@ -132,6 +133,7 @@ impl<'a> Interp<'a> {
 
     fn binary_code(&self, e: &'a Expr, op: BinaryOp, l: &'a Expr, r: &'a Expr) -> Code<'a> {
         use BinaryOp::*;
+        let ops = self.operands(l, r);
         let (l, r, span) = (self.expr_code(l), self.expr_code(r), e.span);
         let true_ = |v: &Value<'a>| *v == Value::Bool(true);
         match op {
@@ -149,7 +151,11 @@ impl<'a> Interp<'a> {
                 Ok(Value::None) => r(i),
                 made => made,
             }),
-            _ => plain(e, move |i| {
+            // A leaf's wrapper: only the slow path may walk over a value.
+            _ => leaf(e, move |i| {
+                if let Some(v) = in_place(i, op, &ops) {
+                    return Ok(v);
+                }
                 let a = match l(i) {
                     Ok(a) => a,
                     stopped => return stopped,
@@ -158,14 +164,18 @@ impl<'a> Interp<'a> {
                     Ok(b) => b,
                     stopped => return stopped,
                 };
-                match op {
+                if let Some(v) = quick(op, &a, &b) {
+                    return Ok(v);
+                }
+                let made = match op {
                     Eq | NotEq | Lt | Le | Gt | Ge => i.compared(op, &a, &b, span).map(Value::Bool),
                     Range | RangeInclusive => i.range(op, a, b, span),
                     _ => match i.places_of(&a, span) {
                         Some(p) => i.places_arith(op, a, b, p, span),
                         None => i.arith(op, a, b, span),
                     },
-                }
+                };
+                walked_after(i, made, span)
             }),
         }
     }
@@ -185,14 +195,23 @@ impl<'a> Interp<'a> {
             compiled.push((*op, self.expr_code(x), method));
             start = x.span.start;
         }
+        // `a <= 0.0`, read in place.
+        let ops = match (&compiled[..], links) {
+            ([(_, _, None)], [(_, x)]) => self.operands(first, x),
+            _ => None,
+        };
+        let op = links.first().map_or(BinaryOp::Eq, |(op, _)| *op);
         let first = self.expr_code(first);
-        plain(e, move |i| {
+        let walk = plain(e, move |i| {
             let mut left = first(i)?;
             for (op, x, method) in &compiled {
                 let right = x(i)?;
                 let holds = match method {
                     Some(m) => i.own_compared(*op, m, &left, &right, span)?,
-                    None => i.compared(*op, &left, &right, span)?,
+                    None => match quick(*op, &left, &right) {
+                        Some(Value::Bool(holds)) => holds,
+                        _ => i.compared(*op, &left, &right, span)?,
+                    },
                 };
                 if !holds {
                     return Ok(Value::Bool(false));
@@ -200,6 +219,13 @@ impl<'a> Interp<'a> {
                 left = right;
             }
             Ok(Value::Bool(true))
+        });
+        if ops.is_none() {
+            return walk;
+        }
+        leaf(e, move |i| match in_place(i, op, &ops) {
+            Some(holds) => Ok(holds),
+            None => walk(i),
         })
     }
 
@@ -249,10 +275,19 @@ impl<'a> Interp<'a> {
         }
         let local = local.filter(|_| !self.tables.noted(base.span));
         let (base, span, name) = (self.expr_code(base), e.span, name.name.as_str());
-        plain(e, move |i| {
-            if let Some(def) = local
-                && let Some(frame) = i.frames.last()
-            {
+        let base = plain(e, move |i| {
+            let v = base(i)?;
+            if optional && v == Value::None {
+                return Ok(Value::None);
+            }
+            i.get_field(&v, name, span)
+        });
+        let Some(def) = local else {
+            return base;
+        };
+        // Read in place, no value is walked over.
+        leaf(e, move |i| {
+            if let Some(frame) = i.frames.last() {
                 let value = match def {
                     None => frame.self_value.as_ref(),
                     Some(def) => frame.vars.get(&def),
@@ -261,12 +296,44 @@ impl<'a> Interp<'a> {
                     return i.get_field(v, name, span);
                 }
             }
-            let v = base(i)?;
-            if optional && v == Value::None {
-                return Ok(Value::None);
-            }
-            i.get_field(&v, name, span)
+            base(i)
         })
     }
 }
 
+/// `a op b` for two `Float`s or two integers of one type, when it is
+/// what `arith` or `compared` gives with nothing to report: no `NaN`, no
+/// overflow, no division. `None` sends every other case to them.
+#[inline]
+pub(super) fn quick<'a>(op: BinaryOp, a: &Value<'a>, b: &Value<'a>) -> Option<Value<'a>> {
+    use BinaryOp::*;
+    match (a, b) {
+        (Value::Float(x), Value::Float(y)) => {
+            let got = match op {
+                Add => x + y,
+                Sub => x - y,
+                Mul => x * y,
+                Lt => return Some(Value::Bool(x < y)),
+                Le => return Some(Value::Bool(x <= y)),
+                Gt => return Some(Value::Bool(x > y)),
+                Ge => return Some(Value::Bool(x >= y)),
+                _ => return None,
+            };
+            (!got.is_nan()).then_some(Value::Float(got))
+        }
+        (Value::Int(x, p), Value::Int(y, _)) => {
+            let n = match op {
+                Add => x.checked_add(*y)?,
+                Sub => x.checked_sub(*y)?,
+                Mul => x.checked_mul(*y)?,
+                Lt => return Some(Value::Bool(x < y)),
+                Le => return Some(Value::Bool(x <= y)),
+                Gt => return Some(Value::Bool(x > y)),
+                Ge => return Some(Value::Bool(x >= y)),
+                _ => return None,
+            };
+            Some(Value::Int(crate::ops::fits(n, *p)?, *p))
+        }
+        _ => None,
+    }
+}

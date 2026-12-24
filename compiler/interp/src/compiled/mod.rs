@@ -18,6 +18,7 @@ mod calls;
 mod exprs;
 mod forms;
 mod methods;
+mod operands;
 mod stmts;
 
 use crate::fast_map::FastMap;
@@ -101,4 +102,35 @@ pub(crate) fn leaf<'a>(e: &'a Expr, fast: impl Fn(&mut Interp<'a>) -> Eval<'a> +
         true => fast(i),
         false => i.eval(e),
     })
+}
+
+/// `made`, or the panic of a value nested too deeply for the stack that a
+/// walk over it noted, as `eval` gives after each expression.
+#[inline]
+pub(crate) fn walked_after<'a>(i: &Interp<'a>, made: Eval<'a>, span: kavach_ast::Span) -> Eval<'a> {
+    match i.walked(span) {
+        Ok(()) => made,
+        Err(stop) => Err(stop),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::interp::Interp;
+
+    /// Each function's and lambda's body is compiled on its first call
+    /// and kept: running again compiles nothing more, and gives the same.
+    #[test]
+    fn bodies_are_compiled_once_on_their_first_call() {
+        let src = "fn twice(x: Int) -> Int {\n    x * 2\n}\n\nfn main() {\n    let total = 0\n    for i in 0..3 {\n        total += twice(i)\n    }\n    print([1, 2].map(x => x + total))\n}\n";
+        let program = kavach_driver::compile(src, "bodies.kav", Default::default());
+        assert_eq!(crate::run(&program).stdout, "[7, 8]\n");
+        let mut i = Interp::new(&program);
+        assert!(i.run_main().is_ok());
+        let made = i.tables.bodies.borrow().len();
+        // `main`, `twice` and the lambda, at least.
+        assert!(made >= 3);
+        assert!(i.run_main().is_ok());
+        assert_eq!(i.tables.bodies.borrow().len(), made);
+    }
 }

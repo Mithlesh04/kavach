@@ -197,6 +197,12 @@ impl<'a> Interp<'a> {
         if !self.drop_types.is_empty() {
             last_made_first(&mut frame.vars);
         }
+        // Its variables go first, as when the frame is dropped.
+        let mut vars = std::mem::take(&mut frame.vars);
+        vars.clear();
+        if self.spare_vars.len() < 64 {
+            self.spare_vars.push(vars);
+        }
     }
 
     /// Runs `drop` for the values whose last holder has ended, oldest
