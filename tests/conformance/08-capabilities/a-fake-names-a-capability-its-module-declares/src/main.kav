@@ -1,0 +1,22 @@
+// Rule: A fake of methods named through a module must name a capability that module declares, through the one name a `use` gives the module: anything else is a compile error.
+// Spec: 11.8, 10.2
+// expect compile error
+
+use pay
+use shop
+
+test "a longer path" with billing.pay.Payments.refund = (order_id, amount) => pay.Receipt(id: "r1") {   // error: `billing.pay` is no module's name here
+    assert true
+}
+
+test "a module without it" with nowhere.Payments.refund = (order_id, amount) => pay.Receipt(id: "r1") {   // error: module `nowhere` declares no capability `Payments`
+    assert true
+}
+
+test "another module's method" with shop.Payments.refund = (order_id, amount) => pay.Receipt(id: "r1") {   // error: `Payments` has no method `refund`
+    assert true
+}
+
+fn main() {
+    print("ready")
+}

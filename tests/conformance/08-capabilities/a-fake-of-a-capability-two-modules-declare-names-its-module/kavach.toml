@@ -1,0 +1,4 @@
+[package]
+name = "a-fake-of-a-capability-two-modules-declare-names-its-module"
+version = "0.1.0"
+edition = "2026"

@@ -175,7 +175,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     };
     let twice = variants::name_variants(&mut parsed.file, in_std);
     type_unions::to_aliases(&mut parsed.file, &modules);
-    let faked = method_fakes::write(&mut parsed.file);
+    let faked = method_fakes::write(&mut parsed.file, &modules);
     agent_controls::write(&mut parsed.file, &modules);
     let mut resolution = kavach_resolver::resolve_program(&mut parsed.file, &modules);
     project::missing_modules(&mut resolution.errors, src, &sources[0].path);

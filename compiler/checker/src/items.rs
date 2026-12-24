@@ -49,10 +49,10 @@ impl Checker<'_> {
                     };
                     let mut allowed: std::collections::BTreeSet<String> =
                         t.uses.iter().map(path).collect();
-                    allowed.extend(t.with.iter().map(|(c, _)| c.name.clone()));
+                    allowed.extend(t.with.iter().map(|(c, _)| crate::test_fakes::cap_name(c)));
                     let gives = (t.with.iter())
                         .filter(|(_, v)| !crate::test_fakes::is_fake_word(v))
-                        .map(|(c, _)| c.name.clone())
+                        .map(|(c, _)| crate::test_fakes::cap_name(c))
                         .collect();
                     self.test_needs.push(crate::capabilities::TestNeeds {
                         allowed,

@@ -1,0 +1,4 @@
+[package]
+name = "a-test-names-a-capability-through-its-module"
+version = "0.1.0"
+edition = "2026"

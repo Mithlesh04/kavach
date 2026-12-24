@@ -161,13 +161,43 @@ impl crate::resolver::Resolver {
     }
 }
 
-/// The capability of a test's `with`: `Payments`, also in `Payments.refund`,
-/// a fake of one method (decision 0317).
-pub(crate) fn capability_of(with: &Ident) -> Ident {
-    let name = with.name.split('.').next().unwrap_or_default();
-    Ident {
-        name: name.to_string(),
-        span: with.span,
+/// A test's `with`, in parts (spec 11.8): `pay.Payments.refund` is the
+/// module `pay`, the capability `Payments` and its method `refund`, a
+/// fake of one method (decision 0317). The capability is the first part
+/// that starts with a capital letter, as a module's name never does.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WithParts {
+    pub module: Vec<Ident>,
+    pub capability: Ident,
+    /// What comes after the capability, if anything.
+    pub method: Option<Ident>,
+}
+
+pub fn with_parts(with: &Ident) -> WithParts {
+    let mut parts = Vec::new();
+    let mut at = with.span.start as usize;
+    for name in with.name.split('.') {
+        let span = kavach_ast::Span::new(at, at + name.len());
+        parts.push(Ident {
+            name: name.to_string(),
+            span,
+        });
+        at += name.len() + 1;
+    }
+    let upper = |p: &Ident| p.name.starts_with(|c: char| c.is_ascii_uppercase());
+    let cap = parts.iter().position(upper).unwrap_or(0);
+    let mut rest = parts.split_off(cap);
+    let capability = rest.remove(0);
+    let method = rest.first().map(|first| Ident {
+        name: (rest.iter().map(|r| r.name.as_str()))
+            .collect::<Vec<_>>()
+            .join("."),
+        span: kavach_ast::Span::new(first.span.start as usize, with.span.end as usize),
+    });
+    WithParts {
+        module: parts,
+        capability,
+        method,
     }
 }
 

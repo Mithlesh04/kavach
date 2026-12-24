@@ -1,0 +1,24 @@
+// Rule: A test names a capability through its module, `with pay.Payments.refund = …` or `with shop.Payments = Till()`, and gets that module's capability, also when another module declares one of the same name.
+// Spec: 11.8, 10.2
+// expect test pass
+
+use pay
+use shop
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount % 10 + 5
+    }
+}
+
+test "a fake of one module's method" with pay.Payments.refund = (order_id, amount) => pay.Receipt(id: `r{order_id}-{amount}`) {
+    assert (try pay.refund_id(7)) == "r7-80"
+}
+
+test "a whole implementation through its module" with shop.Payments = Till() {
+    assert (try shop.charged(5)) == 10
+}
+
+fn main() {
+    print("ready")
+}

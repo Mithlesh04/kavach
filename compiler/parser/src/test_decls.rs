@@ -52,8 +52,10 @@ impl Parser<'_> {
                 let mut capability = self.ident("a capability name");
                 // `with Payments.refund = (order_id, amount) => …`: one
                 // method's fake, kept as the name `Payments.refund`
-                // (decision 0317).
-                if self.eat(&TokenKind::Dot) {
+                // (decision 0317); `with pay.Payments.refund = …` and
+                // `with pay.Payments = …` name it through its module
+                // (spec 11.8). The driver tells the parts apart.
+                while self.eat(&TokenKind::Dot) {
                     let method = self.ident("a method's name");
                     capability = Ident {
                         name: format!("{}.{}", capability.name, method.name),

@@ -130,7 +130,12 @@ impl Checker<'_> {
     /// implements the capability, one the program declares.
     fn check_test_implementation(&mut self, capability: &Ident, value: &Expr) {
         let t = self.value(value, None);
-        let cap = (self.res.uses.get(&capability.span.start).copied())
+        // `pay.Payments`: the capability's name is linked (spec 11.8).
+        let at = kavach_resolver::with_parts(capability)
+            .capability
+            .span
+            .start;
+        let cap = (self.res.uses.get(&at).copied())
             .filter(|d| self.res.defs[*d].kind == DefKind::Capability);
         match cap {
             Some(cap) => self.check_implements(&t, cap, &capability.name, value.span),
@@ -179,6 +184,12 @@ impl Checker<'_> {
             }
         }
     }
+}
+
+/// The capability a `with` gives, by name: `Payments`, also when written
+/// through its module, `pay.Payments` (spec 11.8).
+pub(crate) fn cap_name(with: &Ident) -> String {
+    kavach_resolver::with_parts(with).capability.name
 }
 
 /// Whether a `with`'s value is `fake`, `fake(…)` or `real`, not an

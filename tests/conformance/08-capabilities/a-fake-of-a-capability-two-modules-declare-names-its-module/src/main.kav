@@ -1,0 +1,14 @@
+// Rule: A fake of methods that names, without its module, a capability two modules declare, where the test's module declares none and brings none in, is a compile error that asks for the module.
+// Spec: 11.8
+// expect compile error
+
+use pay
+use shop
+
+test "which one" with Payments.refund = (order_id, amount) => pay.Receipt(id: "r1") {   // error: `Payments` is declared in `pay` and `shop`: name it through its module
+    assert true
+}
+
+fn main() {
+    print(shop.charged(1) catch _ => 0)
+}

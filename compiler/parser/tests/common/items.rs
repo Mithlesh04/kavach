@@ -103,7 +103,19 @@ pub fn item(item: &Item) -> String {
                 }
                 None => String::new(),
             };
-            format!("(test {}{approvals} {})", expr(&t.name), block(&t.body))
+            // `with pay.Payments.refund = …`: the names, as one.
+            let with = match t.with.as_slice() {
+                [] => String::new(),
+                with => {
+                    let names: Vec<&str> = with.iter().map(|(c, _)| c.name.as_str()).collect();
+                    format!(" (with {})", names.join(" "))
+                }
+            };
+            format!(
+                "(test {}{with}{approvals} {})",
+                expr(&t.name),
+                block(&t.body)
+            )
         }
         ItemKind::Stmt(s) => stmt(s),
     }

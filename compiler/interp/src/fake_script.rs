@@ -100,7 +100,8 @@ pub(crate) fn implementations(
 ) -> Vec<(&str, &kavach_ast::Expr)> {
     (with.iter())
         .filter(|(_, value)| !is_fake_word(value))
-        .map(|(capability, value)| (capability.name.as_str(), value))
+        // `pay.Payments`, named through its module (11.8), is `Payments`.
+        .map(|(c, value)| (c.name.rsplit('.').next().unwrap_or_default(), value))
         .collect()
 }
 

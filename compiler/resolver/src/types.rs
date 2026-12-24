@@ -17,6 +17,21 @@ impl Resolver {
         self.in_fake = outer;
     }
 
+    /// The capability of a test's `with`: `Payments`, also in
+    /// `Payments.refund`, a fake of one method (decision 0317), or named
+    /// through its module, `pay.Payments` (spec 11.8).
+    pub(crate) fn with_capability(&mut self, with: &Ident) {
+        let parts = crate::naming::with_parts(with);
+        if parts.module.is_empty() {
+            return self.use_type(&parts.capability);
+        }
+        let end = parts.capability.span.end as usize;
+        let mut segments = parts.module;
+        segments.push(parts.capability);
+        let span = Span::new(with.span.start as usize, end);
+        self.path_type(&Path { segments, span });
+    }
+
     /// Whether `span` is a type a test's fake copied from a capability of
     /// another module: it was resolved there, where it is written, and its
     /// names may not be names in the test's module.

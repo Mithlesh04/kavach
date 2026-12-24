@@ -200,6 +200,10 @@ fn modules_and_tests() {
             "test \"refund\" approvals: [yes, no] {\n}",
             "(test (str \"refund\") (approvals yes no) {})",
         ),
+        (
+            "test \"refund\" with pay.Payments.refund = (o, a) => a, shop.Payments = Till() {\n}",
+            "(test (str \"refund\") (with pay.Payments.refund shop.Payments) {})",
+        ),
     ]);
 }
 
