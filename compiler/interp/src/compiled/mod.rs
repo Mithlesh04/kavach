@@ -14,11 +14,14 @@
 // every nested call adds (spec 3.8).
 #![allow(clippy::question_mark)]
 
+mod assigns;
 mod calls;
 mod exprs;
 mod forms;
+mod found;
 mod methods;
 mod operands;
+mod patterns;
 mod stmts;
 
 use crate::fast_map::FastMap;

@@ -72,27 +72,37 @@ impl<'a> Interp<'a> {
 /// `math.name(x)` (or `(x, y)` for `pow`, `atan2`, `hypot` and `remainder`) of `Float`s, or
 /// `None` when `name` isn't one of these.
 pub(crate) fn float_fn(name: &str, x: f64, y: f64) -> Option<f64> {
+    match float_fn_of(name) {
+        Some(f) => Some(f(x, y)),
+        None => math::function(name, x, y),
+    }
+}
+
+/// The function `float_fn` works out for `name`, found once for a call
+/// (`compiled/methods.rs`), when it is one of these; the others are
+/// `math::function`'s, by name.
+pub(crate) fn float_fn_of(name: &str) -> Option<fn(f64, f64) -> f64> {
     Some(match name {
-        "sqrt" => x.sqrt(),
-        "floor" => x.floor(),
-        "ceil" => x.ceil(),
-        "round" => x.round(),
-        "pow" => math::pow(x, y),
-        "sin" => math::sin(x),
-        "cos" => math::cos(x),
-        "tan" => math::tan(x),
-        "asin" => math::asin(x),
-        "acos" => math::acos(x),
-        "atan" => math::atan(x),
-        "atan2" => math::atan2(x, y),
-        "exp" => math::exp(x),
-        "ln" => math::ln(x),
-        "log10" => math::log10(x),
-        "cbrt" => math::cbrt(x),
-        "hypot" => math::hypot(x, y),
-        "remainder" => math::remainder(x, y),
-        "erfc" => math::erfc(x),
-        "lgamma" => math::lgamma(x),
-        _ => return math::function(name, x, y),
+        "sqrt" => |x, _| x.sqrt(),
+        "floor" => |x, _| x.floor(),
+        "ceil" => |x, _| x.ceil(),
+        "round" => |x, _| x.round(),
+        "pow" => math::pow,
+        "sin" => |x, _| math::sin(x),
+        "cos" => |x, _| math::cos(x),
+        "tan" => |x, _| math::tan(x),
+        "asin" => |x, _| math::asin(x),
+        "acos" => |x, _| math::acos(x),
+        "atan" => |x, _| math::atan(x),
+        "atan2" => math::atan2,
+        "exp" => |x, _| math::exp(x),
+        "ln" => |x, _| math::ln(x),
+        "log10" => |x, _| math::log10(x),
+        "cbrt" => |x, _| math::cbrt(x),
+        "hypot" => math::hypot,
+        "remainder" => math::remainder,
+        "erfc" => |x, _| math::erfc(x),
+        "lgamma" => |x, _| math::lgamma(x),
+        _ => return None,
     })
 }

@@ -74,6 +74,7 @@ mod members;
 mod method_args;
 mod module_consts;
 mod more_methods;
+mod named_numbers;
 mod names;
 #[cfg(feature = "system")]
 mod net;

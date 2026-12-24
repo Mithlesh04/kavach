@@ -36,7 +36,22 @@ impl<'a> Interp<'a> {
     /// `value`, made at `span`, with the limit its type gives it, if any.
     /// A call's `Decimal<digits: d, places: p>` is checked against its
     /// digits too (`places_held`).
+    #[inline]
     pub(crate) fn limited(&mut self, span: Span, value: Value<'a>) -> Eval<'a> {
+        // Only a decimal, a list, a dict and a set have limits to keep.
+        match value {
+            Value::Decimal(_)
+            | Value::BigDecimal(_)
+            | Value::List(_)
+            | Value::Map(_)
+            | Value::Set(_) => self.limit_kept(span, value),
+            _ => Ok(value),
+        }
+    }
+
+    /// `limited` for a value that may have a limit.
+    #[inline(never)]
+    fn limit_kept(&mut self, span: Span, value: Value<'a>) -> Eval<'a> {
         if let Some(p) = self.places_of(&value, span) {
             return self.places_held(value, p, span);
         }

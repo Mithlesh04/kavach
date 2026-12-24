@@ -69,13 +69,7 @@ impl<'a> Interp<'a> {
                     i.for_loop(label, place.as_ref(), pattern, iter, body, span)
                 })
             }
-            StmtKind::Assign { target, op, value } => {
-                let (code, span) = (self.expr_code(value), s.span);
-                Box::new(move |i| {
-                    let assigned = i.assign_with(target, *op, (value, &*code), span);
-                    assigned.map(|()| Value::Unit)
-                })
-            }
+            StmtKind::Assign { target, op, value } => self.assign_code(target, *op, value, s.span),
             StmtKind::Assert(_) => Box::new(move |i| i.stmt(s)),
         }
     }
@@ -85,6 +79,24 @@ impl<'a> Interp<'a> {
     /// `let pattern = value`, as `bind_let` binds it.
     fn let_code(&self, pattern: &'a Pattern, value: &'a Expr) -> Code<'a> {
         let value = self.expr_code(value);
+        if let Some(defs) = self.tuple_names(pattern) {
+            // `let (x, y) = v`: a tuple's items moved into the names, as
+            // `bind_let` binds them, with no copies made.
+            return Box::new(move |i| match value(i) {
+                Ok(Value::Tuple(mut items)) if items.len() == defs.len() => {
+                    for (def, v) in defs.iter().zip(items.drain(..)) {
+                        i.frame().vars.insert(*def, v);
+                        if let Some(made) = i.block_lets.last_mut() {
+                            made.push(*def);
+                        }
+                    }
+                    i.spare_values(items);
+                    Ok(Value::Unit)
+                }
+                Ok(v) => i.bind_let(pattern, v),
+                Err(stop) => Err(stop),
+            });
+        }
         let PatternKind::Binding(id) = &pattern.kind else {
             return Box::new(move |i| match value(i) {
                 Ok(v) => i.bind_let(pattern, v),
@@ -106,6 +118,21 @@ impl<'a> Interp<'a> {
             }
             Ok(Value::Unit)
         })
+    }
+}
+
+impl Interp<'_> {
+    /// The names a tuple of names binds, each declared: `(x, y)`.
+    fn tuple_names(&self, pattern: &Pattern) -> Option<Vec<kavach_resolver::DefId>> {
+        let PatternKind::Tuple(parts) = &pattern.kind else {
+            return None;
+        };
+        (parts.iter())
+            .map(|p| match &p.kind {
+                PatternKind::Binding(id) => self.decl.get(&id.span.start).copied(),
+                _ => None,
+            })
+            .collect()
     }
 }
 

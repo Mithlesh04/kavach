@@ -77,7 +77,7 @@ impl<'a> Interp<'a> {
         leaf(e, move |i| {
             match i.frames.last().and_then(|f| f.vars.get(&def)) {
                 Some(v @ Value::Context(..)) => Ok(i.named_value(v.clone(), span)),
-                Some(v) => Ok(v.clone()),
+                Some(v) => Ok(v.copied()),
                 // A module constant, worked out on its first read (1.13).
                 None => {
                     let made = i.name(id, span);
@@ -134,7 +134,7 @@ impl<'a> Interp<'a> {
     fn binary_code(&self, e: &'a Expr, op: BinaryOp, l: &'a Expr, r: &'a Expr) -> Code<'a> {
         use BinaryOp::*;
         let ops = self.operands(l, r);
-        let (l, r, span) = (self.expr_code(l), self.expr_code(r), e.span);
+        let (l, r) = (self.expr_code(l), self.expr_code(r));
         let true_ = |v: &Value<'a>| *v == Value::Bool(true);
         match op {
             And => plain(e, move |i| match l(i) {
@@ -151,32 +151,15 @@ impl<'a> Interp<'a> {
                 Ok(Value::None) => r(i),
                 made => made,
             }),
-            // A leaf's wrapper: only the slow path may walk over a value.
-            _ => leaf(e, move |i| {
-                if let Some(v) = in_place(i, op, &ops) {
-                    return Ok(v);
-                }
-                let a = match l(i) {
-                    Ok(a) => a,
-                    stopped => return stopped,
-                };
-                let b = match r(i) {
-                    Ok(b) => b,
-                    stopped => return stopped,
-                };
-                if let Some(v) = quick(op, &a, &b) {
-                    return Ok(v);
-                }
-                let made = match op {
-                    Eq | NotEq | Lt | Le | Gt | Ge => i.compared(op, &a, &b, span).map(Value::Bool),
-                    Range | RangeInclusive => i.range(op, a, b, span),
-                    _ => match i.places_of(&a, span) {
-                        Some(p) => i.places_arith(op, a, b, p, span),
-                        None => i.arith(op, a, b, span),
-                    },
-                };
-                walked_after(i, made, span)
-            }),
+            // Made for each common operator, so its `quick` is folded in.
+            Add => arith_leaf::<ADD>(e, op, ops, (l, r)),
+            Sub => arith_leaf::<SUB>(e, op, ops, (l, r)),
+            Mul => arith_leaf::<MUL>(e, op, ops, (l, r)),
+            Lt => arith_leaf::<LT>(e, op, ops, (l, r)),
+            Le => arith_leaf::<LE>(e, op, ops, (l, r)),
+            Gt => arith_leaf::<GT>(e, op, ops, (l, r)),
+            Ge => arith_leaf::<GE>(e, op, ops, (l, r)),
+            _ => arith_leaf::<ANY>(e, op, ops, (l, r)),
         }
     }
 
@@ -301,10 +284,71 @@ impl<'a> Interp<'a> {
     }
 }
 
+/// The operators `arith_leaf` is made for, by number, and `ANY` for the
+/// others, whose operator is the one given.
+const ADD: u8 = 0;
+const SUB: u8 = 1;
+const MUL: u8 = 2;
+const LT: u8 = 3;
+const LE: u8 = 4;
+const GT: u8 = 5;
+const GE: u8 = 6;
+const ANY: u8 = 7;
+
+/// `l op r` for an operator worked out by `arith` or `compared`: in place
+/// when it can be, else each side, then `quick` or the slow path. A
+/// leaf's wrapper: only the slow path may walk over a value.
+fn arith_leaf<'a, const K: u8>(
+    e: &'a Expr,
+    op: BinaryOp,
+    ops: super::operands::Operands<'a>,
+    (l, r): (Code<'a>, Code<'a>),
+) -> Code<'a> {
+    use BinaryOp::*;
+    let op = match K {
+        ADD => Add,
+        SUB => Sub,
+        MUL => Mul,
+        LT => Lt,
+        LE => Le,
+        GT => Gt,
+        GE => Ge,
+        _ => op,
+    };
+    let span = e.span;
+    leaf(e, move |i| {
+        if let Some(v) = in_place(i, op, &ops) {
+            return Ok(v);
+        }
+        let a = match l(i) {
+            Ok(a) => a,
+            stopped => return stopped,
+        };
+        let b = match r(i) {
+            Ok(b) => b,
+            stopped => return stopped,
+        };
+        if let Some(v) = quick(op, &a, &b) {
+            a.let_go();
+            b.let_go();
+            return Ok(v);
+        }
+        let made = match op {
+            Eq | NotEq | Lt | Le | Gt | Ge => i.compared(op, &a, &b, span).map(Value::Bool),
+            Range | RangeInclusive => i.range(op, a, b, span),
+            _ => match i.places_of(&a, span) {
+                Some(p) => i.places_arith(op, a, b, p, span),
+                None => i.arith(op, a, b, span),
+            },
+        };
+        walked_after(i, made, span)
+    })
+}
+
 /// `a op b` for two `Float`s or two integers of one type, when it is
 /// what `arith` or `compared` gives with nothing to report: no `NaN`, no
 /// overflow, no division. `None` sends every other case to them.
-#[inline]
+#[inline(always)]
 pub(super) fn quick<'a>(op: BinaryOp, a: &Value<'a>, b: &Value<'a>) -> Option<Value<'a>> {
     use BinaryOp::*;
     match (a, b) {

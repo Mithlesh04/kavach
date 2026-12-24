@@ -36,7 +36,7 @@ impl<'a> Interp<'a> {
                 let frame = i.frames.last().expect("a frame");
                 if let (Some(Value::List(items)), Value::Int(k, _)) = (frame.vars.get(&def), &k) {
                     return match usize::try_from(*k).ok().and_then(|at| items.get(at)) {
-                        Some(v) => Ok(v.clone()),
+                        Some(v) => Ok(v.copied()),
                         None => Err(i.panic(list_index_panic(*k, items.len()), span)),
                     };
                 }
@@ -71,7 +71,7 @@ impl<'a> Interp<'a> {
         // Read in place, no value is walked over.
         leaf(e, move |i| {
             if let Some(Value::Tuple(items)) = i.frames.last().and_then(|f| f.vars.get(&def)) {
-                return Ok(items.get(at).cloned().unwrap_or(Value::Unit));
+                return Ok(items.get(at).map_or(Value::Unit, Value::copied));
             }
             base(i)
         })
@@ -82,7 +82,15 @@ impl<'a> Interp<'a> {
         let codes: Vec<Code<'a>> = items.iter().map(|x| self.expr_code(x)).collect();
         let span = e.span;
         plain(e, move |i| {
-            let mut values = Vec::with_capacity(codes.len());
+            // A tuple's list comes from the spare ones, where a tuple
+            // bound to names leaves its list (`let_code`), if it is not
+            // much longer than the tuple: a tuple may be kept long.
+            let n = codes.len();
+            let spare = i.spare_values.last().map_or(0, Vec::capacity);
+            let mut values = match !list && spare >= n && spare <= 2 * n {
+                true => i.spare_values.pop().unwrap_or_default(),
+                false => Vec::with_capacity(n),
+            };
             for code in &codes {
                 values.push(code(i)?);
             }
@@ -120,16 +128,26 @@ impl<'a> Interp<'a> {
         let arms: Vec<_> = (arms.iter())
             .map(|a| {
                 let guard = a.guard.as_ref().map(|g| self.expr_code(g));
-                (&a.pattern, guard, self.expr_code(&a.body))
+                let body = self.expr_code(&a.body);
+                (&a.pattern, self.pat(&a.pattern), guard, body)
             })
             .collect();
         let span = e.span;
         plain(e, move |i| {
             let value = scrutinee(i)?;
-            for (pattern, guard, body) in &arms {
+            for (pattern, pat, guard, body) in &arms {
                 // The arm's names end with the arm (spec 6.1).
-                let Some(bound) = i.bind_all(pattern, &value)? else {
-                    continue;
+                let mut bound = match pat {
+                    Some(p) if !p.test(&value) => continue,
+                    Some(p) => {
+                        let mut bound = i.spare_lets.pop().unwrap_or_default();
+                        i.bind_pat(p, &value, &mut bound);
+                        bound
+                    }
+                    None => match i.bind_all(pattern, &value)? {
+                        Some(bound) => bound,
+                        None => continue,
+                    },
                 };
                 let guarded = match guard {
                     Some(g) => g(i).map(|ok| ok == Value::Bool(true)),
@@ -141,6 +159,10 @@ impl<'a> Interp<'a> {
                     Err(stop) => Some(Err(stop)),
                 };
                 i.unbind(&bound);
+                if bound.capacity() > 0 && i.spare_lets.len() < 64 {
+                    bound.clear();
+                    i.spare_lets.push(bound);
+                }
                 if let Some(ran) = ran {
                     return ran;
                 }
