@@ -88,8 +88,9 @@ impl<'a> Interp<'a> {
         if let Some(receiver) = &self_value {
             self.receiver_types(f, receiver, &mut generics);
         }
+        let vars = self.spare_vars.pop().unwrap_or_default();
         self.frames.push(Frame {
-            vars: Default::default(),
+            vars,
             self_value,
             its: Vec::new(),
             spawned: Vec::new(),
@@ -144,7 +145,7 @@ impl<'a> Interp<'a> {
             return Err(stop);
         }
         let value = match &f.body {
-            Some(body) => match self.block(body) {
+            Some(body) => match self.run_body(body) {
                 Ok(v) | Err(Flow::Return(v)) => v,
                 Err(other) => return Err(other),
             },

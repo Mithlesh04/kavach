@@ -22,9 +22,14 @@ impl<'a> Interp<'a> {
     #[inline(never)]
     pub(crate) fn end_block(&mut self, b: &'a Block, result: Eval<'a>) -> Eval<'a> {
         // The block's variables end here, the last made first (spec 6.1).
-        let made = self.block_lets.pop().unwrap_or_default();
+        let mut made = self.block_lets.pop().unwrap_or_default();
         for def in made.iter().rev() {
             self.frame().vars.remove(def);
+        }
+        // Kept for a later block's variables.
+        if made.capacity() > 0 && self.spare_lets.len() < 64 {
+            made.clear();
+            self.spare_lets.push(made);
         }
         self.drops_at_end(result, b.span)
     }
@@ -84,7 +89,7 @@ impl<'a> Interp<'a> {
 
     /// `let pattern = v`: its bindings, which end with the block.
     #[inline(never)]
-    fn bind_let(&mut self, pattern: &'a Pattern, v: Value<'a>) -> Eval<'a> {
+    pub(crate) fn bind_let(&mut self, pattern: &'a Pattern, v: Value<'a>) -> Eval<'a> {
         if let Some(bindings) = self.matches(pattern, &v)? {
             for (def, v) in bindings {
                 self.frame().vars.insert(def, v);
@@ -286,6 +291,7 @@ impl<'a> Interp<'a> {
             };
             let ran = match &mut body {
                 LoopBody::Run(b) => self.block(b),
+                LoopBody::Code(_, code) => code(self),
                 LoopBody::Items(b, out) => self.block_items(b, out).map(|()| Value::Unit),
             };
             // The round's names end with its block (spec 6.1).
@@ -342,7 +348,7 @@ impl<'a> Interp<'a> {
 
 /// Whether a `break` or `continue` naming `named` (none: the innermost
 /// loop) is for the loop labeled `label` (spec 4.6).
-fn aimed_at(named: &Option<Rc<str>>, label: &Option<kavach_ast::Ident>) -> bool {
+pub(crate) fn aimed_at(named: &Option<Rc<str>>, label: &Option<kavach_ast::Ident>) -> bool {
     match (named, label) {
         (None, _) => true,
         (Some(n), Some(l)) => **n == *l.name,

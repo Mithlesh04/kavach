@@ -211,6 +211,10 @@ pub(crate) struct Interp<'a> {
     /// and without their names (`call_frames.rs`).
     pub(crate) spare_args: Vec<crate::calls::Args<'a>>,
     pub(crate) spare_values: Vec<Vec<Value<'a>>>,
+    /// Emptied variables of ended calls and blocks, kept for later ones
+    /// (`drops.rs`, `stmts.rs`), so most make no lists for them.
+    pub(crate) spare_vars: Vec<crate::vars::Vars<'a>>,
+    pub(crate) spare_lets: Vec<Vec<DefId>>,
 }
 
 impl<'a> Interp<'a> {
@@ -303,6 +307,8 @@ impl<'a> Interp<'a> {
             tables: Rc::new(crate::tables::Tables::of(c)),
             spare_args: Vec::new(),
             spare_values: Vec::new(),
+            spare_vars: Vec::new(),
+            spare_lets: Vec::new(),
         };
         i.collect();
         i.collect_std_modules();

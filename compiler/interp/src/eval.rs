@@ -52,11 +52,7 @@ impl<'a> Interp<'a> {
             ExprKind::Name(id) => self.name(id, e.span),
             ExprKind::Binary(op, l, r) => self.binary(*op, l, r, e.span),
             ExprKind::Compare(first, links) => self.chain(first, links, e.span),
-            ExprKind::Call { callee, args, .. } => match self.call(e, callee, args) {
-                Ok(made) => self.limited(e.span, made),
-                Err(Flow::Fail(err)) => self.unhandled(err, e.span),
-                stopped => stopped,
-            },
+            ExprKind::Call { callee, args, .. } => self.call_expr(e, callee, args),
             ExprKind::If {
                 cond,
                 then,
@@ -75,6 +71,15 @@ impl<'a> Interp<'a> {
         match self.walked(e.span) {
             Ok(()) => made,
             Err(stop) => Err(stop),
+        }
+    }
+
+    /// The call `e`, `callee(args)`: its value, limited as its type says.
+    pub(crate) fn call_expr(&mut self, e: &'a Expr, callee: &'a Expr, args: &'a [Arg]) -> Eval<'a> {
+        match self.call(e, callee, args) {
+            Ok(made) => self.limited(e.span, made),
+            Err(Flow::Fail(err)) => self.unhandled(err, e.span),
+            stopped => stopped,
         }
     }
 
@@ -447,7 +452,7 @@ impl<'a> Interp<'a> {
     /// text once, the first time it runs, but each time for a literal of
     /// a generic number type, whose type is the running call's (2.9).
     /// Kept by the text's address, which no other literal shares.
-    fn float_literal(&self, text: &'a str, span: Span) -> Value<'a> {
+    pub(crate) fn float_literal(&self, text: &'a str, span: Span) -> Value<'a> {
         let (floats, key) = (&self.tables.floats, text.as_ptr() as usize);
         if let Some(v) = floats.borrow().get(&key) {
             return v.clone();
@@ -473,7 +478,7 @@ impl<'a> Interp<'a> {
     /// with its message (spec 5.10). A `try` in its arguments that
     /// failed (`leaving`) leaves the function instead.
     #[inline(never)]
-    fn unhandled(&self, err: Value<'a>, span: Span) -> Eval<'a> {
+    pub(crate) fn unhandled(&self, err: Value<'a>, span: Span) -> Eval<'a> {
         if !self.leaving && self.c.unhandled_memory.contains(&(span.start, span.end)) {
             return Err(self.panic(err.display(), span));
         }

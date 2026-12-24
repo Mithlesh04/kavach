@@ -177,20 +177,31 @@ impl<'a> Interp<'a> {
         value: &'a Expr,
         span: Span,
     ) -> Result<(), Flow<'a>> {
+        self.assign_with(target, op, (value, &|i| i.eval(value)), span)
+    }
+
+    /// `assign_stmt`, with `value_of` working out `value` (`compiled/`).
+    pub(crate) fn assign_with(
+        &mut self,
+        target: &'a Expr,
+        op: AssignOp,
+        (value, value_of): (&'a Expr, &dyn Fn(&mut Self) -> Eval<'a>),
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
         // `(a, b) = (b, a)`: the whole right side first (spec 1.14).
         if matches!(target.kind, ExprKind::Tuple(_)) {
-            let v = self.eval(value)?;
+            let v = value_of(self)?;
             return self.assign_parts(target, v, span);
         }
         let place = self.place(target, span)?;
         let Some(bin) = op.binary() else {
             self.hold_receiver(target, value, &place)?;
-            let made = self.eval(value);
+            let made = value_of(self);
             self.held_receiver = None;
             return self.store(&place, made?, span);
         };
         let current = self.read_place(&place, target)?;
-        let v = self.eval(value)?;
+        let v = value_of(self)?;
         // `m[k] += v` on a dict's entry of a program's own type (spec 2.2).
         let own = self.c.chain_ops.get(&(target.span.start, value.span.end));
         if let Some(f) = own.and_then(|m| self.operator_of(&current, m)) {

@@ -41,8 +41,14 @@ impl<'a> Vars<'a> {
     /// Gives variable `def` the value `v`; the value it had before.
     #[inline]
     pub(crate) fn insert(&mut self, def: DefId, v: Value<'a>) -> Option<Value<'a>> {
-        if let Some(slot) = self.slots.get_mut(def.wrapping_sub(self.base)) {
+        let at = def.wrapping_sub(self.base);
+        if let Some(slot) = self.slots.get_mut(at) {
             return slot.replace(v);
+        }
+        // The next slot, as a call's variables are mostly made in order.
+        if at == self.slots.len() && at > 0 && at < WINDOW && self.far.is_none() {
+            self.slots.push(Some(v));
+            return None;
         }
         self.insert_new(def, v)
     }
@@ -54,6 +60,13 @@ impl<'a> Vars<'a> {
             Some(slot) => slot.take(),
             None => self.far.as_mut()?.remove(def),
         }
+    }
+
+    /// Lets go of every variable, slot by slot, as dropping it would,
+    /// and keeps the slots' room for another call's variables.
+    pub(crate) fn clear(&mut self) {
+        self.slots.clear();
+        self.far = None;
     }
 
     /// Whether it holds no variable.

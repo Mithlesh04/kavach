@@ -40,6 +40,8 @@ pub(crate) struct Tables<'a> {
     pub(crate) floats: std::cell::RefCell<FastMap<usize, crate::value::Value<'a>>>,
     /// The field each read of a field found last (`names.rs`).
     pub(crate) field_reads: crate::names::FieldReads,
+    /// Each function body compiled so far (`compiled/`).
+    pub(crate) bodies: crate::compiled::Bodies<'a>,
 }
 
 impl<'a> Tables<'a> {
@@ -84,6 +86,7 @@ impl<'a> Tables<'a> {
             shapes: Default::default(),
             floats: Default::default(),
             field_reads: crate::names::field_reads(),
+            bodies: Default::default(),
         }
     }
 
