@@ -98,6 +98,7 @@ mod reflect;
 mod run;
 mod select;
 mod sends;
+mod shapes;
 mod shared_update;
 mod shown;
 mod sizes;

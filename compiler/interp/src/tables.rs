@@ -33,6 +33,8 @@ pub(crate) struct Tables<'a> {
     pub(crate) param_literals: FastMap<u32, DefId>,
     /// Each call or name given type arguments, by its span.
     given: FastSet<(u32, u32)>,
+    /// The names records and variants are made with (`shapes.rs`).
+    pub(crate) shapes: crate::shapes::Shapes,
 }
 
 impl<'a> Tables<'a> {
@@ -74,6 +76,7 @@ impl<'a> Tables<'a> {
             literals: c.literal_types.iter().map(|(k, p)| (*k, *p)).collect(),
             param_literals: c.param_literals.iter().map(|(k, d)| (*k, *d)).collect(),
             given: n.given.keys().copied().collect(),
+            shapes: Default::default(),
         }
     }
 

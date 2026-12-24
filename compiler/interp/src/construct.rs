@@ -8,7 +8,8 @@
 
 use crate::calls::Args;
 use crate::interp::Interp;
-use crate::value::{Eval, Field, Value};
+use crate::shapes::Shape;
+use crate::value::{Eval, Value};
 use kavach_ast::{Span, TypeBody};
 use kavach_resolver::DefId;
 use std::rc::Rc;
@@ -43,15 +44,27 @@ impl<'a> Interp<'a> {
         if variant.is_none() && self.distinct_def(def) && args.len() == 1 {
             return Ok(args.swap_remove(0).1);
         }
-        let declared: &'a [kavach_ast::Field] = match (&decl.body, variant) {
-            (TypeBody::Record(r), None) => &r.fields,
-            (TypeBody::Union(vs), Some(v)) => vs
-                .iter()
-                .find(|x| x.name.name == v)
-                .map_or(&[], |x| &x.fields),
-            _ => &[],
+        // The declaration the names come from: the type's for a record,
+        // the variant's for a variant (`shapes.rs`).
+        let t = &self.tables;
+        let (declared, shape): (&'a [kavach_ast::Field], _) = match (&decl.body, variant) {
+            (TypeBody::Record(r), None) => {
+                let key = std::ptr::from_ref(decl).addr();
+                (&r.fields, t.shape(key, &decl.name.name, &r.fields))
+            }
+            (TypeBody::Union(vs), Some(v)) => match vs.iter().find(|x| x.name.name == v) {
+                Some(x) => {
+                    let key = std::ptr::from_ref(x).addr();
+                    (&x.fields, t.shape(key, v, &x.fields))
+                }
+                None => (&[], Rc::new(Shape::new(v, &[]))),
+            },
+            _ => {
+                let name = variant.unwrap_or(&decl.name.name);
+                (&[], Rc::new(Shape::new(name, &[])))
+            }
         };
-        let mut fields = Vec::new();
+        let mut fields = Vec::with_capacity(declared.len());
         let types = self.type_args_at(span);
         for (i, f) in declared.iter().enumerate() {
             let given = args
@@ -66,17 +79,17 @@ impl<'a> Interp<'a> {
                 }
                 (None, None) => Value::Unit,
             };
-            fields.push(Field::declared(f, value));
+            fields.push(shape.field(i, f, value));
         }
         let value = match variant {
-            Some(v) => {
-                let name = Rc::from(v);
+            Some(_) => {
+                let name = Rc::clone(&shape.name);
                 let args = types;
                 let life = self.variant_life(def, &name, &fields, &args);
                 Value::variant(def, name, fields, args, life)
             }
             None => {
-                let name: Rc<str> = Rc::from(decl.name.name.as_str());
+                let name = Rc::clone(&shape.name);
                 let args = types;
                 let life = self.life_for(def, &name, &fields, &args);
                 Value::record(def, name, fields, args, life)

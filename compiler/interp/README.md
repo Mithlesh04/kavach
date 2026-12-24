@@ -71,6 +71,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/channels.rs` | Channels (spec 9.4): `put` waits while full, `take` while empty |
 | `src/value.rs` | Run-time values |
 | `src/fields.rs` | A record's or a variant's fields, shared by its copies until one changes (copy-on-write), and let go of without a call for each level of a deep value |
+| `src/shapes.rs` | The names a record or a variant is made with, made once for each declaration and shared by every value of it |
 | `src/printed.rs` | How run-time values print (spec 1.11) |
 | `src/map.rs` | Maps (and sets): insertion order plus a hash index |
 | `src/markup.rs` | A tag's content (spec 1.16): the items each `Content` gives, as the checker planned them |
