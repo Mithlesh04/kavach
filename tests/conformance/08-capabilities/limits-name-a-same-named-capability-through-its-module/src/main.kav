@@ -28,7 +28,7 @@ agent Clerk {
     }
 
     limit shop.Payments.charge {
-        count <= 1 per day
+        amount <= 5
     }
 
     on refund(order_id: Int, amount: Int) -> String ! Error {
