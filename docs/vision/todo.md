@@ -17,6 +17,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 - **Roop's faults (first, a maintainer, 2026-12-23):**
   - A faster `kavach run`, next steps (2026-12-23: cheaper lookups made it 1.4–2.1× faster; Roop's frame went from 14.9 s to 7.2 s on the server): record and variant fields behind an `Rc` (done 2026-12-24: `Value` is 48 bytes; on 4 pinned cores records 14%, mixed code 24%, a UI frame 10% faster, Roop's whole run 24.3 s → 21.2 s); field names shared and variables in slots done 2026-12-24: records 19%, a UI frame 12% faster, Roop 4%, as its profile is flat); four cheap fixes from the profile done 2026-12-24: Roop 5.3% faster); next, function bodies compiled to closures or bytecode with variable slots resolved ahead (about 3–5×, several days).
 
+- Usage cases that fail on `line-1.1` (2026-12-24): about 72 under `run --spec 2`, all there before 1.1's own work (for example `std-test/sample`: a type's `sample` that breaks its own `invariant`; `std-agents/waiting/misuse-needs-approvals`: `kavach fix` gives other code than its `Fix:`). Before 1.1: each fixed, or marked `Known-bug:` with its cause.
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error. Not seen on 1.1 (2026-12-24): 175 runs of a program naming GPU 4096 and of `gpu_choice`, natively and in `kavach run`, all ended with the right panic; kept here until a full Windows run shows it again.
 
 ### 1.1: new features, each with its choice of form first
