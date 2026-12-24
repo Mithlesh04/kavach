@@ -1,0 +1,29 @@
+// Rule: A `Model` setting out of its range is one compile error, at the value where the `Model` is written, however many calls use it.
+// Spec: 8.4
+// expect compile error
+
+use std.ai
+
+const fast = Model(
+    name: "claude-haiku-5-5",
+    retries: 20,   // error: `retries` is from 0 to 10
+)
+
+const low = Model(
+    name: "claude-haiku-5-5",
+    retries: -1,   // error: `retries` is from 0 to 10
+    max_tokens: 0,   // error: `max_tokens` is from 1 to 128,000
+)
+
+const large = Model(
+    name: "claude-haiku-5-5",
+    max_tokens: 5_000_000_000,   // error: `max_tokens` is from 1 to 128,000
+    extra: "fast",   // error: `extra` is the text of a JSON object
+)
+
+fn main() ! Error uses Ai {
+    print(try ask<Int>("How many muffins?", model: fast))
+    print(try ask<Int>("How many sodas?", model: fast))
+    print(try ask<Int>("How many orders?", model: low))
+    print(try ask<Int>("How many shops?", model: large))
+}
