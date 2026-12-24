@@ -1,0 +1,49 @@
+// Rule: An agent's `limit` names one of two capabilities of one name through its module, and counts only that one's calls, in the interpreter and in native code.
+// Spec: 8.3, 8.8
+// expect output: r1-40
+// expect output: refused
+// expect output: 10
+// expect output: refused
+
+use pay
+use shop
+
+type Refunder: pay.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> pay.Receipt ! pay.PaymentError {
+        pay.Receipt(id: `r{order_id}-{amount}`)
+    }
+}
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount * 2
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    limit pay.Payments.refund {
+        amount <= 50
+    }
+
+    limit shop.Payments.charge {
+        count <= 1 per day
+    }
+
+    on refund(order_id: Int, amount: Int) -> String ! Error {
+        try pay.refund_id(order_id, amount)
+    }
+
+    on charge(amount: Int) -> Int ! Error {
+        try shop.charged(amount)
+    }
+}
+
+fn main() {
+    const clerk = Clerk.start(Payments: Refunder(), Payments: Till())
+    print(clerk.refund(1, 40) catch "refused")
+    print(clerk.refund(2, 60) catch "refused")
+    print(`{clerk.charge(5) catch -1}`)
+    print(`{clerk.charge(6) catch -1}`.replace("-1", "refused"))
+}

@@ -10,7 +10,7 @@
 //! `sum(…)` and `count` ask the runtime for the window's totals.
 
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::lower_agents::{Called, expr, int, not, rt, target_of, when};
+use crate::lower_agents::{Called, expr, int, not, rt, when};
 use crate::lower_dispatch::gives;
 use kavach_ast::{self as ast, AgentMember};
 use kavach_kir::RtOp;
@@ -94,7 +94,7 @@ impl<'a> Lowerer<'a> {
             match m {
                 AgentMember::Limit { target, rules } => {
                     for r in rules {
-                        if covers(&target_of(target), &call) {
+                        if covers(&self.c.resolution.cap_path_key(&target.segments), &call) {
                             self.bind_rule_params(&r.expr, &named);
                             self.agents.rule = Some((check, rule));
                             let ok = self.expr(&r.expr);
@@ -111,7 +111,7 @@ impl<'a> Lowerer<'a> {
                     by,
                     within,
                 } => {
-                    if covers(&target_of(target), &call) {
+                    if covers(&self.c.resolution.cap_path_key(&target.segments), &call) {
                         self.bind_rule_params(cond, &named);
                         let holds = self.expr(cond)?;
                         let by = self.expr(by)?;
@@ -266,7 +266,7 @@ impl<'a> Lowerer<'a> {
                 let number = methods
                     .iter()
                     .position(|(c, f)| c == cap && f.name.name == *method);
-                let call = format!("{}.{method}", self.c.resolution.defs[*cap].name);
+                let call = format!("{}.{method}", self.c.resolution.cap_key(*cap));
                 let line = self.line(decl.name.span);
                 Ok((call, number.unwrap_or(0), ret, err, line, inputs))
             }

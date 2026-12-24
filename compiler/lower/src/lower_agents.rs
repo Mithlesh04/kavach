@@ -292,10 +292,7 @@ impl<'a> Lowerer<'a> {
             let starts = &self.c.start_caps;
             let arg = args.iter().find(|a| {
                 (a.name.as_ref()).is_some_and(|n| {
-                    starts
-                        .get(&(n.span.start, n.span.end))
-                        .unwrap_or(&n.name)
-                        == &f.name
+                    starts.get(&(n.span.start, n.span.end)).unwrap_or(&n.name) == &f.name
                 })
             });
             let cap = needs[&f.name];

@@ -169,7 +169,7 @@ impl<'a> Interp<'a> {
         }
         // An agent explored (11.6): its guard, then a fake answer.
         if self.scene.is_some() && !self.running.is_empty() {
-            return self.explored_call(decl, &format!("{}.{method}", cap.name.name), args, span);
+            return self.explored_call(decl, &format!("{key}.{method}"), args, span);
         }
         if self.dry_run && self.running.is_empty() {
             let call = format!("{cap_name}.{method}");
@@ -199,7 +199,8 @@ impl<'a> Interp<'a> {
         // Its arguments with the defaults left out, as native code has them.
         let args = self.all_args(decl, args, span)?;
         let named = named_args(decl, &args);
-        let call = format!("{cap_name}.{method}");
+        // By key, as rules name it (`pay.Payments.refund`, spec 8.3).
+        let call = format!("{key}.{method}");
         // An event run again after a crash: a call the journal has gives
         // its recorded outcome, without running (spec 8.5).
         // Its types as the checker gave them, with their limits (2.1).

@@ -328,9 +328,7 @@ impl Checker<'_> {
     /// A `limit` or an `approve` of a permission that no `can` line gives
     /// does nothing, as no call can reach it: a warning (spec 8.3).
     fn rules_without_can(&mut self, members: &[AgentMember]) {
-        let names = |p: &kavach_ast::Path| -> Vec<String> {
-            p.segments.iter().map(|s| s.name.clone()).collect()
-        };
+        let names = |p| self.rule_names(p);
         let cans: Vec<Vec<String>> = (members.iter())
             .filter_map(|m| match m {
                 AgentMember::Can(paths) => Some(paths.iter().map(names)),
@@ -344,7 +342,11 @@ impl Checker<'_> {
                 AgentMember::Approve { target, .. } => (target, "approve"),
                 _ => continue,
             };
-            let t = names(target);
+            // Not known: the resolver said so.
+            if !self.res.uses.contains_key(&target.segments[0].span.start) {
+                continue;
+            }
+            let t = self.rule_names(target);
             // `can Payments` gives every method; `limit Payments` counts
             // the calls of each method a `can` gives.
             let given = cans
@@ -359,6 +361,17 @@ impl Checker<'_> {
                 );
             }
         }
+    }
+
+    /// A `can`, `limit` or `approve` path as the capability's key and
+    /// what follows it: `[pay.Payments, refund]` (spec 8.3).
+    fn rule_names(&self, p: &kavach_ast::Path) -> Vec<String> {
+        let (first, at) = match self.res.cap_in_path(&p.segments) {
+            Some((cap, i)) => (self.res.cap_key(cap), i),
+            None => (p.segments[0].name.clone(), 0),
+        };
+        let rest = p.segments[at + 1..].iter().map(|s| s.name.clone());
+        std::iter::once(first).chain(rest).collect()
     }
 
     /// The limit names `tokens`, `cost` and `held` used in rule `e`.
@@ -418,13 +431,10 @@ impl Checker<'_> {
     /// Gives the parameters a rule names the types of the limited method's
     /// parameters with the same names.
     fn bind_rule_params(&mut self, target: &kavach_ast::Path, e: &kavach_ast::Expr) {
-        let (Some(cap), Some(method)) = (
-            target
-                .segments
-                .first()
-                .and_then(|s| self.res.uses.get(&s.span.start).copied()),
-            target.segments.get(1),
-        ) else {
+        let Some((cap, i)) = self.res.cap_in_path(&target.segments) else {
+            return;
+        };
+        let Some(method) = target.segments.get(i + 1) else {
             return;
         };
         let Some(sig) = self

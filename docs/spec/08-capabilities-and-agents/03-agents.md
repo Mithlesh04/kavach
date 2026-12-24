@@ -74,7 +74,18 @@ agent Clerk {
 }
 ```
 
-An agent may use two capabilities of one name, each named through its module (8.2): `can pay.Payments, shop.Payments`. Its handlers' calls reach each one's own implementation. `start` can't take either by name yet (8.8): a test gives them with `with` (11.8), and one whose methods have bodies needs none.
+An agent may use two capabilities of one name, each named through its module (8.2): `can pay.Payments, shop.Payments`. Its handlers' calls reach each one's own implementation. `start` gives each under the name they share, and the value's type says which it is for (8.8). Its `limit` and `approve` rules name each through its module too, and a rule that names it by the shared name alone is a compile error:
+
+```kavach
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    limit pay.Payments.refund {
+        amount <= 50
+    }
+    limit Payments.refund { count <= 3 }   // error: `pay.Payments` or `shop.Payments`
+}
+```
 
 ### `limit`: hard boundaries on capability calls
 

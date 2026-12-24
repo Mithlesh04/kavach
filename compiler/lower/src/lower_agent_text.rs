@@ -7,7 +7,6 @@
 //! approvals (spec 8.3), and the calls its guard checks.
 
 use crate::lower::Lowerer;
-use crate::lower_agents::target_of;
 use kavach_ast::AgentMember;
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::{self, Tree};
@@ -34,8 +33,11 @@ impl Lowerer<'_> {
                 AgentMember::Limit { target, rules: rs } => {
                     for r in rs {
                         let per = r.per.as_ref().map_or(Tree::Null, |p| text(&p.name));
-                        let rule =
-                            vec![text(&target_of(target)), text(self.text(r.expr.span)), per];
+                        let rule = vec![
+                            text(&self.c.resolution.cap_path_key(&target.segments)),
+                            text(self.text(r.expr.span)),
+                            per,
+                        ];
                         rules.push(Tree::Array(rule));
                     }
                 }
@@ -52,7 +54,7 @@ impl Lowerer<'_> {
                     .iter()
                     .map(|p| Tree::Array(vec![text(&p.name.name), Tree::Bool(p.is_secret)]))
                     .collect();
-                let call = format!("{}.{}", self.c.resolution.defs[cap].name, f.name.name);
+                let call = format!("{}.{}", self.c.resolution.cap_key(cap), f.name.name);
                 Tree::Array(vec![
                     text(&call),
                     Tree::Array(params),

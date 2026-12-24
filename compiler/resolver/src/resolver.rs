@@ -41,7 +41,8 @@ pub(crate) struct Resolver {
     pub(crate) union_variants: HashMap<DefId, HashMap<String, DefId>>,
     /// Capability → method → parameter names, for agent `limit` and
     /// `approve` rules, which can use the method's parameters (spec 8.3).
-    pub(crate) capability_params: HashMap<String, HashMap<String, Vec<String>>>,
+    /// Each capability's methods' parameter names, by its declaration.
+    pub(crate) capability_params: HashMap<DefId, HashMap<String, Vec<String>>>,
     pub(crate) modules: crate::modules::Modules,
     /// Each type's declaration (its name's start), and its parameters.
     pub(crate) type_ids: HashMap<u32, DefId>,
