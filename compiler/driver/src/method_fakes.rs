@@ -53,7 +53,8 @@ pub(crate) fn write(file: &mut File, modules: &[Module]) -> Vec<Diagnostic> {
         let with = std::mem::take(&mut t.with);
         let mut kept: Vec<(Ident, Expr)> = Vec::new();
         // By the capability each names: the place of its declaration.
-        let mut fakes: Vec<(u32, Vec<Fake>)> = Vec::new();
+        // Each with where its first fake was written among the others.
+        let mut fakes: Vec<(u32, usize, Vec<Fake>)> = Vec::new();
         for (name, value) in with {
             let parts = with_parts(&name);
             let Some(method) = parts.method else {
@@ -72,21 +73,25 @@ pub(crate) fn write(file: &mut File, modules: &[Module]) -> Vec<Diagnostic> {
                 }
             };
             let key = decl.name.span.start;
-            match fakes.iter_mut().find(|(c, _)| *c == key) {
-                Some((_, list)) => list.push((cap_ident, method, value)),
-                None => fakes.push((key, vec![(cap_ident, method, value)])),
+            match fakes.iter_mut().find(|(c, ..)| *c == key) {
+                Some((_, _, list)) => list.push((cap_ident, method, value)),
+                None => fakes.push((key, kept.len(), vec![(cap_ident, method, value)])),
             }
         }
-        for (key, list) in fakes {
+        let mut placed = 0;
+        for (key, at_with, list) in fakes {
             let first = &list[0].0;
             let Some(decl) = caps.iter().find(|c| c.name.span.start == key) else {
                 continue;
             };
             let cap = &decl.name.name;
-            if kept
-                .iter()
-                .any(|(c, _)| with_parts(c).capability.name == *cap)
-            {
+            // The same capability, whole: `Payments` or `pay.Payments`.
+            let whole = |c: &Ident| {
+                let p = with_parts(c);
+                let found = here.capability(&caps, &p.module, &p.capability, &p.capability);
+                found.is_ok_and(|d| d.name.span.start == key)
+            };
+            if kept.iter().any(|(c, _)| whole(c)) {
                 errors.push(error(first.span, format!("this test gives `{cap}` whole and fakes its methods too: write one or the other (spec 11.8)")));
                 continue;
             }
@@ -106,7 +111,8 @@ pub(crate) fn write(file: &mut File, modules: &[Module]) -> Vec<Diagnostic> {
                         args: Vec::new(),
                     };
                     let span = Span::new(first.span.start as usize, list[0].1.span.end as usize);
-                    kept.push((first.clone(), Expr { kind: call, span }));
+                    kept.insert(at_with + placed, (first.clone(), Expr { kind: call, span }));
+                    placed += 1;
                     let item = Item {
                         kind: ItemKind::Type(ty),
                         docs: Vec::new(),

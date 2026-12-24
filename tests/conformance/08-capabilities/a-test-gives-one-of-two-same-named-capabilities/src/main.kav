@@ -1,0 +1,30 @@
+// Rule: One test that gives two capabilities of one name, from two modules, is a compile error for now: it is not built yet.
+// Spec: 11.8
+// expect compile error
+
+use pay
+use shop
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> Int ! shop.ShopError {
+        amount % 10 + 5
+    }
+}
+
+type Refunds: pay.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> pay.Receipt ! pay.PaymentError {
+        pay.Receipt(id: "r")
+    }
+}
+
+test "a fake and a whole one" with pay.Payments.refund = (order_id, amount) => pay.Receipt(id: "r1"), shop.Payments = Till() {   // error: this test already gives `pay.Payments`; giving `shop.Payments` too in one test is not built yet
+    assert true
+}
+
+test "two whole ones" with shop.Payments = Till(), pay.Payments = Refunds() {   // error: this test already gives `shop.Payments`; giving `pay.Payments` too in one test is not built yet
+    assert true
+}
+
+fn main() {
+    print("never")
+}

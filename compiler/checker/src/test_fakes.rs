@@ -14,11 +14,12 @@
 use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_ast::{Code, Expr, ExprKind, Ident};
-use kavach_resolver::DefKind;
+use kavach_resolver::{DefId, DefKind};
 
 impl Checker<'_> {
     /// Checks the arguments of each `fake(...)` a test gives.
     pub(crate) fn check_test_fakes(&mut self, with: &[(Ident, Expr)]) {
+        self.check_same_names(with);
         for (capability, value) in with {
             // `with Ai = real`, `with Env = real`: the others have no
             // real one to choose.
@@ -182,6 +183,47 @@ impl Checker<'_> {
                     "`Ai`'s fake takes `answers:`, a list written in the test: `fake(answers: [a, b])` (spec 11.8)",
                 ),
             }
+        }
+    }
+}
+
+impl Checker<'_> {
+    /// Two capabilities of one name, from two modules, in one test: not
+    /// built yet, as a test's implementations go by the name (spec 11.8).
+    fn check_same_names(&mut self, with: &[(Ident, Expr)]) {
+        let mut given: Vec<(String, DefId)> = Vec::new();
+        for (capability, _) in with {
+            let parts = kavach_resolver::with_parts(capability);
+            let at = parts.capability.span.start;
+            let Some(def) = (self.res.uses.get(&at).copied())
+                .filter(|d| self.res.defs[*d].kind == DefKind::Capability)
+            else {
+                continue;
+            };
+            let name = parts.capability.name;
+            match given.iter().find(|(n, d)| *n == name && *d != def) {
+                Some((_, first)) => {
+                    let (first, second) = (self.qualified(*first), self.qualified(def));
+                    self.error(
+                        capability.span,
+                        Code::Arguments,
+                        format!("this test already gives `{first}`; giving `{second}` too in one test is not built yet (spec 11.8)"),
+                    );
+                }
+                None => given.push((name, def)),
+            }
+        }
+    }
+
+    /// `pay.Payments`: capability `def` through its module.
+    fn qualified(&self, def: DefId) -> String {
+        let d = &self.res.defs[def];
+        let module = d
+            .span
+            .map(|s| self.res.modules[self.res.module_at(s.start)].name.as_str());
+        match module {
+            Some(m) => format!("{}.{}", m.rsplit('.').next().unwrap_or(m), d.name),
+            None => d.name.clone(),
         }
     }
 }
