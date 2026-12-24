@@ -86,7 +86,7 @@ impl<'a> Interp<'a> {
                 Err(Flow::Fail(e)) if can_save(&e) => {
                     Ok(format!("example {call} fails {}", self.code_of(&e)))
                 }
-                Err(Flow::Panic(_, span)) if t.f.requires.iter().any(|r| r.span == span) => {
+                Err(Flow::Panic(_, span)) if super::in_require(t.f, span) => {
                     Err("it no longer meets the function's `require`".into())
                 }
                 Err(Flow::Panic(m, _)) => {

@@ -3,7 +3,7 @@
 For each function, `kavach test` (which never calls `main`: it is the program's start, not a function to test):
 
 1. generates arguments of the parameter types (11.3),
-2. keeps only arguments that satisfy every `require`,
+2. keeps only arguments that satisfy every `require` (one whose own expression panics, as `a + b` in `require a + b >= 0` does when it overflows, isn't satisfied),
 3. calls the function, with capabilities faked (11.5),
 4. checks the result.
 

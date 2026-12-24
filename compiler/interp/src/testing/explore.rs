@@ -256,12 +256,12 @@ impl<'a> Interp<'a> {
                 return Ended::NotExplored(format!("{}: {}", t.f.name.name, super::NATIVE_ONLY));
             }
             match result {
-                // Its own `require` refused the event: not a valid one.
-                Err(Flow::Panic(_, at)) if t.f.requires.iter().any(|r| r.span == at) => {
-                    shown.pop();
-                }
                 Err(Flow::Panic(m, _)) if m == crate::interp::OUT_OF_BUDGET => {
                     return Ended::NotExplored(format!("{}: {}", t.f.name.name, super::TOO_SLOW));
+                }
+                // Its own `require` refused the event: not a valid one.
+                Err(Flow::Panic(_, at)) if super::in_require(t.f, at) => {
+                    shown.pop();
                 }
                 Err(Flow::Panic(m, at)) => {
                     let (path, line) = self.c.shown_location(at.start);

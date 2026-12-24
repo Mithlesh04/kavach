@@ -18,6 +18,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.5 | [clock-fake-starts-at-a-fixed-time.kav](clock-fake-starts-at-a-fixed-time.kav) | In a generated test, the clock starts at 2026-01-01 00:00 UTC, and `sleep` moves it forward at once. | tests pass |
 | 11.5 | [clock-fake-moves-with-every.kav](clock-fake-moves-with-every.kav) | In a generated test, each round of `time.every` moves the clock forward at once, as `sleep` does. | tests pass |
 | 11.2 | [require-filters-inputs.kav](require-filters-inputs.kav) | Generated arguments that break a `require` are not used. | tests pass |
+| 11.2 | [require-that-panics-filters-inputs.kav](require-that-panics-filters-inputs.kav) | Generated arguments that make a `require` itself panic, as an overflow in it does, are not used. | tests pass |
 | 11.2 | [errors-are-not-failures.kav](errors-are-not-failures.kav) | Returning a declared error is not a failure. | tests pass |
 | 11.2, 10.7 | [examples-reaching-c-are-not-run/](examples-reaching-c-are-not-run/src/main.kav) | An `example` whose call reaches C runs in native code; where none can be built, it is listed as not run, and it doesn't fail the tests. | tests pass |
 | 11.2 | [ensure-is-checked.kav](ensure-is-checked.kav) | Every result of a generated call must meet `ensure`. | tests fail |
