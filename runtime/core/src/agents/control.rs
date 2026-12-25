@@ -38,6 +38,10 @@ impl Guard {
     /// Before step 4 of call `c`, whose key is `key`: what the controls
     /// decide, if anything.
     pub(super) fn controlled(&self, c: &mut Check, key: Option<&str>) -> Option<Step> {
+        // Read before the orders are noted: a resume is an order first,
+        // so a call that finds no pause has noted who lifted it.
+        let paused = self.control.paused.load(Ordering::Relaxed)
+            || (self.control_journal()).is_some_and(|j| controls::paused(&j).is_some());
         self.note_orders();
         let name = &self.settings.name;
         let cancelled = (self.folder().zip(key))
@@ -51,8 +55,6 @@ impl Guard {
             c.refused = Some(why);
             return Some(Step::Done(true));
         }
-        let paused = self.control.paused.load(Ordering::Relaxed)
-            || (self.control_journal()).is_some_and(|j| controls::paused(&j).is_some());
         paused.then_some(Step::Wait)
     }
 

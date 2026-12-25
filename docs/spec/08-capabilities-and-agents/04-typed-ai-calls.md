@@ -57,6 +57,7 @@ fn careful() -> Model {
 ```
 
   - `effort` is how hard the model works on an answer, and how many tokens it spends: the provider's main control of quality against cost. Without it, the model's own default.
+  - A `max_tokens`, `retries` or `extra` the compiler refuses is reported at the value, where the `Model` is written, once, however many asks use it: in `const fast = Model(name: "claude-haiku-5-5", retries: 20)`, at `20`.
   - `temperature` is gone: current models take only their own, and newer API versions refuse it on every model. A `Model` that sets it is a compile error that says to use `effort`.
   - `api_url` and `api_key_env` send one model's calls elsewhere, to another account, a proxy or a gateway that speaks the provider's API.
   - `provider` says whose API the model is reached through: `Anthropic()` from `std.ai` unless the `Model` names another (*Providers*, below).
