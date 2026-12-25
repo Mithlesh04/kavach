@@ -7,13 +7,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { PlaygroundEditor, type Starter } from "@/components/playground-editor";
 import project from "@/data/project.json";
 import versions from "@/data/versions.json";
-import { pageMeta } from "@/lib/page-meta";
+import { pageMeta, SITE_KEYWORDS } from "@/lib/page-meta";
 
 export const metadata = pageMeta(
   "Playground",
   "Write a Kavach program: the real compiler checks it as you type, and Run runs it, right in your browser.",
   "/playground/",
   "playground",
+  ["Kavach playground", "run Kavach online", "Kavach in the browser", ...SITE_KEYWORDS],
 );
 
 // Starters are checked samples (content/samples/), never strings here.

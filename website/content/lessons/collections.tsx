@@ -310,7 +310,7 @@ export const pipelineDoc: LessonDoc = {
         <li>The same holds for a set, a stream, a table and a sum per key.</li>
         <li>A <C>UInt64</C> or a wider type keeps its own type, as an <C>Int</C> may not hold its total. So does a <C>Decimal</C> with fixed places.</li>
         <li><C>min</C> and <C>max</C> give one of the numbers, so they keep its type.</li>
-        <li>To keep the total in the limits too, convert it: <C>{"Int<range: 0..=100>(marks.sum(m => m))"}</C>.</li>
+        <li>A total with limits of its own needs a type that fits it: <C>{"Int<range: 0..=300>(marks.sum(m => m))"}</C> for three marks. A conversion into a type the total doesn&apos;t fit stops the program, as <C>{"Int<range: 0..=100>"}</C> would here with 245.</li>
       </ul>
       <SrcRef file="tests/conformance/02-types/a-sum-of-limited-whole-numbers-is-an-int.kav" label="tested" />
       <H2>One value from all the items: fold</H2>

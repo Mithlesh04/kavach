@@ -140,6 +140,11 @@ export const mixingDoc: LessonDoc = {
       </P>
       <Ex name="datatypes/rate-rounded.warns" />
       <P>
+        The first line lost 2.50 euros: <C>vat / 100</C> became <C>0.08</C>. The second is right, 82.50 euros, and
+        prints <C>82.5</C>. A fixed-places <C>Decimal</C> keeps the places its value has, and isn&apos;t padded to{" "}
+        <C>places</C>. For a fixed number of places on screen, write <C>amount.text(places: 2)</C>.
+      </P>
+      <P>
         <C>net * vat / 100</C> gives no warning, but it rounds twice, the product and then the quotient, so it may be a
         cent off.
       </P>

@@ -230,7 +230,7 @@ export const canDoc: LessonDoc = {
       </ul>
       <P>
         The same rules can be written apart, as <C>{"limit Payments.refund { … }"}</C> and{" "}
-        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and you may see the longer one in older code. When
+        <C>approve Payments.refund when … by …</C>. Both forms mean the same, and both stay: the block keeps a permission&apos;s rules together. When
         an agent has both for one permission, every rule holds.
       </P>
       <P>A block belongs to one permission, so a list of them can&apos;t have one:</P>
@@ -308,6 +308,11 @@ export const limitDoc: LessonDoc = {
         a fourth, made after they returned, runs:
       </P>
       <Ex name="agents/limit-held" />
+      <P>
+        <C>Seats.simulate</C> sleeps, and neither <C>Tools</C> nor <C>Lab</C> names <C>Clock</C>. An implementation&apos;s{" "}
+        <C>uses</C> is its own, not the agent&apos;s: the agent&apos;s <C>can</C> lists the capability it calls,{" "}
+        <C>Tools.simulate</C> (<Link href="/docs/agents/your-own-capabilities/implementing-one/">implementing one</Link>).
+      </P>
       <P>It counts what is happening now, so it takes no window:</P>
       <Ex name="agents/limit-held-window.fails" />
       <P>

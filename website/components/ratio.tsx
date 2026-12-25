@@ -38,18 +38,22 @@ export function Ratio({ suite, id, ours = "kavach", vs = "cpp" }: { suite: strin
  * suite with C++ on one core and on all (net-clients, where Kavach's tasks
  * share one core) is counted against C++ on one.
  */
-export function winsAgainstCpp(): { wins: number; total: number; left: number; waiting: number } {
+export function winsAgainstCpp(): { wins: number; total: number; left: number; waiting: number; noCpp: number } {
   let wins = 0;
   let total = 0;
   let left = 0;
   let waiting = 0;
+  let noCpp = 0;
   for (const [suiteId, suite] of Object.entries(benchmarks.suites)) {
     if (suiteId === "gpu") continue;
     for (const id of Object.keys(suite.benchmarks)) {
       const bench = findBench(suiteId, id);
       const k = bench.series.find((s) => s.id === "kavach");
       const c = bench.series.find((s) => s.id === "cpp-one-core") ?? bench.series.find((s) => s.id === "cpp");
-      if (!k || !c) continue;
+      if (!k || !c) {
+        noCpp++;
+        continue;
+      }
       if (bench.notLikeForLike) {
         left++;
         continue;
@@ -62,5 +66,5 @@ export function winsAgainstCpp(): { wins: number; total: number; left: number; w
       if (k.value < c.value) wins++;
     }
   }
-  return { wins, total, left, waiting };
+  return { wins, total, left, waiting, noCpp };
 }

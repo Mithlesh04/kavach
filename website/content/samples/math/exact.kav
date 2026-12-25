@@ -3,4 +3,6 @@ fn main() {
     let a = 0.1
     print(a + 0.2)
     print((a + 0.2).near(0.3))
+    const b = 0.1
+    print(b + 0.2)
 }

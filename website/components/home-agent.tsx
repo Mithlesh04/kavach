@@ -15,7 +15,9 @@ const project = loadProject(NAME, ["src/main.kav", "src/main.test.kav", "kavach.
 function report(): string {
   const lines = (project.output ?? "").trimEnd().split("\n");
   const agent = lines.findIndex((l) => l.startsWith("SupportDesk "));
-  const shown = [lines[0], ...lines.filter((l) => l.startsWith("✓ test ")), "…", ...lines.slice(agent)];
+  // This program holds no secret, so the line that none leaked would claim nothing: it is left out.
+  const checks = lines.slice(agent).filter((l) => !l.includes("no secret reached"));
+  const shown = [lines[0], ...lines.filter((l) => l.startsWith("✓ test ")), "…", ...checks];
   if (agent < 0 || shown.some((l) => /^\s*[✗!]/.test(l))) throw new Error(`${NAME}: the home page shows a report with every line passed`);
   return shown.join("\n");
 }
@@ -25,7 +27,8 @@ const points: [title: string, text: React.ReactNode][] = [
   ["It touches only what it names", <>Its two <C>can</C> lines are the whole list, with the rules in the same place. Reading a file or sending an email would be a compile error.</>],
   ["A person decides the large ones", <>A refund over 50 euros waits until finance approves it, for at most two days. Money is in whole cents, so it is exact: <C>50_00</C> is 50 euros.</>],
   ["The answer has a type", <>The AI must fill in a <C>Decision</C>. An answer that doesn&apos;t fit is asked for again. If none fits, the call fails, and your code decides what then.</>],
-  ["Your own code does the work", <><C>Payments</C> says what a refund is, and calls your function <C>send_back</C>. The AI never sees that code.</>],
+  ["Your own code does the work", <><C>Payments</C> says what a refund is, and calls your function <C>send_back</C>. The AI never sees that code. As it holds its own code, <C>SupportDesk.start()</C> needs nothing handed over; a test hands over <C>TestBank</C> instead (<Link href="/docs/agents/your-own-capabilities/methods-with-their-own-code/">how</Link>).</>],
+  ["A refusal is an ordinary error", <>A refused call fails with <C>Denied(reason)</C>. Kavach adds it to <C>PayError</C> itself, as any capability call can be refused (<Link href="/docs/agents/your-own-capabilities/when-a-call-is-refused/">when a call is refused</Link>).</>],
   ["Kavach tests the rules itself", <><C>kavach test</C> runs the two tests, then makes up 200 scenarios of its own and checks that no rule is ever broken. It calls no AI.</>],
 ];
 

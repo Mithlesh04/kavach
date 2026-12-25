@@ -103,7 +103,7 @@ export const printDoc: LessonDoc = {
 };
 
 export const valuesPrintDoc: LessonDoc = {
-  lead: "print shows a value the way you would write it in code, so the output is never ambiguous.",
+  lead: "print shows a value the way you would write it in code: a Float keeps its point, and text in a list keeps its quotes.",
   simple: <>Printed values never leave you guessing: a number with a fraction always shows its point, as in <C>7.0</C>, and text inside a list keeps its quotes. What you see is what you would type in code.</>,
   minutes: 3,
   body: (
@@ -119,6 +119,11 @@ export const valuesPrintDoc: LessonDoc = {
         is escaped: a quote, a backslash, a tab, a line break, and invisible characters such as a zero-width space:
       </P>
       <Ex name="output/as-written" />
+      <P>
+        Text shows as it is, so two texts can look alike. <C>&quot;é&quot;</C> written as one character and{" "}
+        <C>`e\u{"{301}"}`</C>, an <C>e</C> followed by an accent of its own, both print <C>é</C>, but they aren&apos;t
+        equal. Compare them with <C>==</C>, or count them with <C>.chars().len()</C>.
+      </P>
       <SrcRef file="tests/conformance/01-basics/text-in-collections-shows-as-written.kav" label="as written, tested" />
       <H2>Every kind of value</H2>
       <P>A few more kinds, each printed by the sample below:</P>
@@ -150,6 +155,13 @@ export const valuesPrintDoc: LessonDoc = {
         <C>print</C>, <C>{"{…}"}</C> in text, <C>String(v)</C>, and inside lists, dicts and other records:
       </P>
       <Ex name="output/display" />
+      <P>
+        Its text goes in as it is, without quotes, in a list too. A <C>display</C> that gives a comma, as{" "}
+        <C>18.0°C, dry</C>, makes a list of one look like a list of two. Keep commas and brackets out of it, or quote
+        the text yourself. Text alone isn&apos;t quoted either: <C>print(&quot;k&quot;)</C> and{" "}
+        <C>print(&apos;k&apos;)</C> both print <C>k</C>. Inside a list they differ: <C>[&quot;k&quot;]</C> and{" "}
+        <C>[&apos;k&apos;]</C>.
+      </P>
       <SrcRef file="tests/conformance/01-basics/a-type-shows-as-its-display-gives.kav" label="Display everywhere, tested" />
     </>
   ),
@@ -172,6 +184,11 @@ export const debugDoc: LessonDoc = {
       <P>
         <C>debug</C> needs no capability, so you can drop it into any function. And <C>kavach build</C> leaves it
         out completely, argument and all: a forgotten <C>debug</C> never reaches your users.
+      </P>
+      <P>
+        Since the argument goes too, a call inside it doesn&apos;t run in a built program. If{" "}
+        <C>debug(save())</C> saves a file under <C>kavach run</C>, the built program saves nothing. Call it first, and
+        give <C>debug</C> only the result: <C>const r = save()</C>, then <C>debug(r)</C>.
       </P>
     </>
   ),

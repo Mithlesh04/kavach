@@ -10,6 +10,7 @@ import project from "@/data/project.json";
 import { aliases } from "@/lib/aliases";
 import { isExperimental } from "@/lib/experimental";
 import { findNode } from "@/lib/nav";
+import { pageKeywords } from "@/lib/page-meta";
 import { quizStructured } from "@/lib/quiz-text";
 import { VERSION, CARD, PUBLISHER, SITE_URL, neighbors } from "@/lib/site";
 
@@ -33,6 +34,7 @@ export function DocPage({ nodeKey }: { nodeKey: string }) {
       url: `${site}${node.href}`,
       inLanguage: "en",
       version: VERSION,
+      keywords: pageKeywords(nodeKey).join(", "),
       timeRequired: `PT${lesson.minutes}M`,
       author: { "@type": "Person", name: project.lead.name, url: project.lead.url, sameAs: [project.lead.linkedin] },
       publisher: PUBLISHER,

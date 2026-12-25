@@ -116,7 +116,7 @@ export const approveDoc: LessonDoc = {
       </ul>
       <P>
         How a request ended goes in the audit log, and a refusal&apos;s reason in its <C>Denied</C> error. For{" "}
-        <C>when amount &gt; 10 by &quot;finance&quot;</C>:
+        <C>when amount &gt; 10 by &quot;finance&quot; within 1.seconds</C>:
       </P>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Approved: <C>approved by anna for finance (amount &gt; 10)</C></li>
@@ -125,7 +125,9 @@ export const approveDoc: LessonDoc = {
       </ul>
       <P>
         A program can answer requests too, from a web page, a chat or an email: see{" "}
-        <Link href="/docs/standard-library/agents/">std.agents</Link>. A whole program, from the question to the answer, is in{" "}
+        <Link href="/docs/standard-library/agents/">std.agents</Link>. That needs the capability{" "}
+        <C>Approvals</C>, which an agent&apos;s <C>can</C> may never list, so an agent can&apos;t approve its own
+        requests. Answers come from code outside agents, such as <C>main</C> or a function it calls. A whole program, from the question to the answer, is in{" "}
         <Link href="/docs/guides/an-agent-that-asks-a-person/">An Agent That Asks a Person</Link>.
       </P>
       <div className="flex flex-wrap gap-2.5">

@@ -80,7 +80,7 @@ export const packedDoc: LessonDoc = {
       <Ex name="speed/sub-packed" />
       <P>
         Nothing in the code changes: <C>len</C>, printing and indexing work as for any list. Only the memory differs.
-        An <C>Int</C> takes 8 bytes, so eight bytes or <C>Bool</C>s fit where one <C>Int</C> does, and eight times as
+        An <C>Int</C> takes 8 bytes, so eight bytes or eight <C>Bool</C>s fit where one <C>Int</C> does, and eight times as
         many fit in each line of the processor&apos;s cache:
       </P>
       <Table

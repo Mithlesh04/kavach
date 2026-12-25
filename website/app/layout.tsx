@@ -3,7 +3,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { TipLayer } from "@/components/tip-layer";
 import project from "@/data/project.json";
-import { SITE_NAME, TITLE_END } from "@/lib/page-meta";
+import { SITE_KEYWORDS, SITE_NAME, TITLE_END } from "@/lib/page-meta";
 import { CARD, DESCRIPTION, GTM_ID, SITE_URL, VERSION } from "@/lib/site";
 import "./globals.css";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   authors: [{ name: project.lead.name, url: project.lead.url }],
   creator: project.lead.name,
   description: DESCRIPTION,
-  keywords: ["Kavach", "KavachLang", "Kavach programming language", `Kavach ${VERSION}`, "programming language", "compiled language", "AI agents", "capabilities"],
+  keywords: [...SITE_KEYWORDS, `Kavach ${VERSION}`],
   openGraph: {
     type: "website",
     siteName: SITE_NAME,

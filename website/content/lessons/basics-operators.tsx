@@ -66,7 +66,7 @@ export const arithmeticDoc: LessonDoc = {
         <li>Beside a <C>Decimal</C> and in generic code, an uneven written division is an error, as it could mean two numbers: see <Link href="/docs/basics/data-types/mixing-numbers/#a-written-division">Mixing numbers</Link>.</li>
         <li><C>Float(a / b)</C> of two <C>Int</C>s gives a warning: the fraction is lost before the conversion. Write <C>Float(a) / Float(b)</C>.</li>
         <li><C>2 ** 10</C> is 2 to the power 10.</li>
-        <li>A whole-number result too big for its type stops the program; it never wraps to a wrong number.</li>
+        <li>A whole-number result too big for its type stops the program; it never wraps to a wrong number. Arithmetic on number literals alone, with no type written, is the exception: <C>const big = 2 ** 100</C> is a <Link href="/docs/basics/data-types/bigint/"><C>BigInt</C></Link> with the exact value.</li>
       </ul>
       <P>
         <C>**</C> works on whole numbers and floats, both sides of one type. On a <C>Decimal</C> it is refused,
