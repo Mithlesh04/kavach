@@ -85,17 +85,31 @@ fn a_sound_seeks_to_the_frame_asked_and_says_where_it_is() {
     mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!(out[0], 12_000.0 / 48_000.0, "frame 12,000 first");
     assert_eq!(c.position_ms(), 260.0, "480 frames on");
-    // Past the end, a sound that doesn't loop ends.
+    // Past the end, a sound that doesn't loop ends, at once.
     c.seek_to(2_000);
+    assert!(!c.playing(), "before the mixer takes it");
     mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert!(voices.is_empty());
     // A looped one starts again.
     let (v, c) = sound_voice(48_000, true);
     let mut voices = vec![v];
     c.seek_to(5_000);
+    assert_eq!((c.position_ms(), c.playing()), (0.0, true), "at once");
     mix(&mut out, 1, 48_000, 0, &mut voices, &mut |_| {});
     assert_eq!((out[1], voices.len()), (1.0 / 48_000.0, 1));
     assert_eq!(c.position_ms(), 10.0);
+}
+
+/// A period the mixer began before a seek says where it ended after it;
+/// the place asked for stands (spec 14.27).
+#[test]
+fn a_period_begun_before_a_seek_does_not_move_the_position_back() {
+    let (_v, c) = sound_voice(48_000, true);
+    c.seek_to(500);
+    c.set_position(19.0);
+    assert_eq!(c.position_ms(), 500.0, "not taken yet");
+    assert_eq!(c.take_seek(), Some(500));
+    assert_eq!(c.position_ms(), 500.0, "taken");
 }
 
 /// Writes `bytes` to a file of its own and streams it, looped or not.
@@ -169,6 +183,25 @@ fn a_streamed_wav_and_ogg_vorbis_file_seek_to_the_frame_asked() {
     for k in 0..10 {
         let want = whole.samples[2 * (2_205 + k)];
         assert!((out[2 * k] - want).abs() < 1e-4, "frame {k}");
+    }
+}
+
+/// A streamed file that says its length ends at once when moved past it,
+/// and not just before it (spec 14.27); a looped one starts again.
+#[test]
+fn a_stream_moved_past_its_end_ends_at_once() {
+    let ogg = include_bytes!("tone.ogg");
+    for (file, name) in [(FLAC, "end.flac"), (&ogg[..], "end.ogg")] {
+        let whole = crate::decode::decode(file).expect("read");
+        let end = whole.frames() as u64 * 1000 / u64::from(whole.rate);
+        let (_v, c) = stream_of(file, name, false);
+        c.seek_to(end - 1);
+        assert!(c.playing(), "{name}: before its end");
+        c.seek_to(end + 1);
+        assert!(!c.playing(), "{name}: past its end");
+        let (_v, c) = stream_of(file, name, true);
+        c.seek_to(end + 1);
+        assert_eq!((c.position_ms(), c.playing()), (0.0, true), "{name}");
     }
 }
 

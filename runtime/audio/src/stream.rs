@@ -200,6 +200,19 @@ impl Reader {
         }
     }
 
+    /// The frames the file has, where it says so.
+    fn length(&self) -> Option<u64> {
+        match self {
+            Reader::Wav {
+                bits,
+                channels,
+                size,
+                ..
+            } => size.checked_div(u64::from(*channels) * u64::from(*bits / 8)),
+            Reader::Coded(coded) => coded.length,
+        }
+    }
+
     /// Goes to frame `frame` of the file, so `next` gives it first;
     /// `false` when it can't, as past the end.
     fn seek(&mut self, frame: u64) -> bool {
@@ -254,6 +267,9 @@ pub(crate) fn start(
     controls: Arc<Controls>,
 ) -> Result<Arc<Stream>, String> {
     let (reader, rate) = open(path)?;
+    if let Some(frames) = reader.length() {
+        controls.set_length(frames, rate, looped);
+    }
     let stream = Arc::new(Stream::new(rate as usize * 2, rate));
     let (path, filled) = (path.to_string(), stream.clone());
     std::thread::Builder::new()

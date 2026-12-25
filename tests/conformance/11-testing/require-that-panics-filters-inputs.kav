@@ -1,0 +1,15 @@
+// Rule: Generated arguments that make a `require` itself panic, as an overflow in it does, are not used.
+// Spec: 11.2
+// expect test pass
+
+fn sum(left: Int, right: Int) -> Int
+    require left + right >= 0
+{
+    left + right
+}
+
+fn share(total: Int, people: Int) -> Int
+    require total / people > 0
+{
+    total / people
+}

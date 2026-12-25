@@ -42,7 +42,7 @@ fn is_big(p: i64) -> bool {
 }
 
 /// A new object of decimal type `code` holding `d`.
-pub(crate) fn new_decimal(d: AnyDecimal, code: i64) -> i64 {
+pub fn new_decimal(d: AnyDecimal, code: i64) -> i64 {
     match d {
         AnyDecimal::Small(d) => alloc(type_of(code), Data::Decimal(Box::new(d))),
         AnyDecimal::Big(b) => {

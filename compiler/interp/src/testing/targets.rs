@@ -23,6 +23,10 @@ pub(super) struct Target<'a> {
     pub(super) near: Vec<i128>,
     /// The built-in types put in for its type parameters (11.2).
     pub(super) filled: HashMap<DefId, Ty>,
+    /// Whether it is the `sample` of a type that implements `Sample`: a
+    /// value it makes that breaks an invariant is not used (11.3), so
+    /// that is no failure.
+    pub(super) is_sample: bool,
 }
 
 impl<'a> Interp<'a> {
@@ -143,6 +147,8 @@ impl<'a> Interp<'a> {
             has_self,
             params,
             filled: self.filled.clone(),
+            is_sample: (owner.and_then(|d| self.sampler(d)))
+                .is_some_and(|s| s.name.span.start == f.name.span.start),
         })
     }
 

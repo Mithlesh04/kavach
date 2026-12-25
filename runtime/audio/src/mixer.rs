@@ -72,6 +72,11 @@ pub struct Voice {
 impl Voice {
     /// `sound` from its start, as `controls` asks.
     pub(crate) fn new(sound: Arc<SoundData>, looped: bool, controls: Arc<Controls>) -> Voice {
+        controls.set_length(sound.frames() as u64, sound.rate, looped);
+        Voice::at_start(sound, looped, controls)
+    }
+
+    fn at_start(sound: Arc<SoundData>, looped: bool, controls: Arc<Controls>) -> Voice {
         Voice {
             sound,
             at: 0.0,
@@ -93,7 +98,7 @@ impl Voice {
         Voice {
             at: LEAD,
             streaming: Some(Streaming::new(source)),
-            ..Voice::new(empty, false, controls)
+            ..Voice::at_start(empty, false, controls)
         }
     }
 }
@@ -194,10 +199,6 @@ fn play_into(out: &mut [f32], channels: usize, rate: u32, v: &mut Voice) -> bool
     let per_ms = f64::from(v.sound.rate) / 1000.0;
     if let Some(ms) = v.controls.take_seek() {
         v.at = ms as f64 * per_ms;
-        // Past its end: a looped sound starts again, another ends.
-        if v.at >= frames as f64 {
-            v.at = if v.looped { 0.0 } else { frames as f64 };
-        }
     }
     let finished = sound_into(out, channels, rate, v, frames);
     v.controls.set_position(v.at.min(frames as f64) / per_ms);

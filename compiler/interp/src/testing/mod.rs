@@ -52,10 +52,20 @@ enum Outcome {
 const TOO_SLOW: &str = "too slow for the budget (11.9)";
 const TOO_BIG: &str = "too big for one go (5.6)";
 
+/// How the message of a broken invariant starts (`contracts.rs`).
+const BROKEN_INVARIANT: &str = "contract failed: invariant ";
+
 /// Why a function or `example` that reaches C or raw memory isn't
 /// checked (spec 11.2).
 pub(crate) const NATIVE_ONLY: &str =
     "reaches C or raw memory, which run only in native code (10.7, 6.4)";
+
+/// Whether a panic at `at` means the input doesn't satisfy a `require` of
+/// `f` (spec 11.2): the `require` was false, or a part of it panicked, as
+/// `a + b` in it does when it overflows.
+fn in_require(f: &FnDecl, at: Span) -> bool {
+    (f.requires.iter()).any(|r| r.span.start <= at.start && at.end <= r.span.end)
+}
 
 impl<'a> Interp<'a> {
     /// Whether what was just `called` reached C, or raw memory in
@@ -74,13 +84,14 @@ impl<'a> Interp<'a> {
             return Outcome::Native;
         }
         match called {
-            Err(Flow::Panic(_, span)) if t.f.requires.iter().any(|r| r.span == span) => {
-                Outcome::Invalid
-            }
             Err(Flow::Panic(m, _)) if m == crate::interp::OUT_OF_BUDGET => {
                 Outcome::TooMuch(TOO_SLOW)
             }
             Err(Flow::Panic(m, _)) if m.starts_with("out of memory:") => Outcome::TooMuch(TOO_BIG),
+            Err(Flow::Panic(_, at)) if in_require(t.f, at) => Outcome::Invalid,
+            Err(Flow::Panic(m, _)) if t.is_sample && m.starts_with(BROKEN_INVARIANT) => {
+                Outcome::Invalid
+            }
             Err(Flow::Panic(message, span)) => Outcome::Fail(message, span),
             _ => Outcome::Pass,
         }

@@ -123,13 +123,14 @@ impl<'a> Interp<'a> {
             };
         }
         if self.faking("Fs") && name != "dialog_id" {
-            return Ok(match name {
-                "dir_id" => {
-                    let kind = ["data", "config", "cache"][int(0).clamp(0, 2) as usize];
-                    self.str_value(&format!("/fake/{kind}/{}", text(1)))
-                }
-                _ => Value::Unit,
-            });
+            if name != "dir_id" {
+                return Ok(Value::Unit);
+            }
+            let kind = [Kind::Data, Kind::Config, Kind::Cache][int(0).clamp(0, 2) as usize];
+            return match app::fake_folder(kind, &text(1)) {
+                Ok(path) => Ok(self.str_value(&path)),
+                Err(why) => Err(fail(self, why)),
+            };
         }
         Ok(match name {
             "dir_id" => {

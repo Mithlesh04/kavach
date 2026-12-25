@@ -26,11 +26,7 @@ pub fn folder_for(
     os: &str,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<PathBuf, String> {
-    if !plain_name(name) {
-        return Err(format!(
-            "`{name}` is not a program's name: write one folder name, without `/`, `\\` or `:`"
-        ));
-    }
+    check_name(name)?;
     let var = |v: &str| env(v).filter(|s| !s.is_empty()).map(PathBuf::from);
     // The XDG folders count only when absolute; a relative one is ignored,
     // as the XDG Base Directory spec says.
@@ -66,6 +62,28 @@ fn plain_name(name: &str) -> bool {
     matches!(parts.next(), Some(std::path::Component::Normal(_)))
         && parts.next().is_none()
         && !name.contains(['/', '\\', ':'])
+}
+
+/// Refuses a `name` that isn't one plain folder name, saying why.
+fn check_name(name: &str) -> Result<(), String> {
+    match plain_name(name) {
+        true => Ok(()),
+        false => Err(format!(
+            "`{name}` is not a program's name: write one folder name, without `/`, `\\` or `:`"
+        )),
+    }
+}
+
+/// The folder of `kind` for program `name` on a test's fake `Fs`, in both
+/// engines (spec 14.30): a path that is never made.
+pub fn fake_folder(kind: Kind, name: &str) -> Result<String, String> {
+    check_name(name)?;
+    let kind = match kind {
+        Kind::Data => "data",
+        Kind::Config => "config",
+        Kind::Cache => "cache",
+    };
+    Ok(format!("/fake/{kind}/{name}"))
 }
 
 /// The folder of `kind` for program `name` on this machine, not made.
@@ -305,6 +323,7 @@ mod tests {
             assert_eq!(plain_name(name), ok, "{name:?}");
             let got = folder_for(Kind::Data, name, "linux", &linux);
             assert_eq!(got.is_ok(), ok, "{name:?}");
+            assert_eq!(fake_folder(Kind::Data, name).is_ok(), ok, "{name:?}");
         }
     }
 }

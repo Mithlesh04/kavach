@@ -1,0 +1,23 @@
+// Rule: With files faked, the folder functions refuse a name that isn't one plain folder name, as they do on a real disk.
+// Spec: 14.30, 11.8
+// expect test pass
+
+use std.app
+
+fn refused(name: String) -> Bool uses Fs {
+    match app.data_dir(name) {
+        ok(_) => false,
+        err(_) => true,
+    }
+}
+
+test "names that aren't one folder are refused" uses Fs with Fs = fake {
+    for name in ["", ".", "..", "../saves", "a/b", "a\\b", "D:saves"] {
+        assert refused(name)
+    }
+    const config = app.config_dir("..") catch _ => "refused"
+    assert config == "refused"
+    const cache = app.cache_dir("") catch _ => "refused"
+    assert cache == "refused"
+    assert not refused("Skyfall")
+}

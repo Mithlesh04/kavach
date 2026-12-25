@@ -18,12 +18,14 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.5 | [clock-fake-starts-at-a-fixed-time.kav](clock-fake-starts-at-a-fixed-time.kav) | In a generated test, the clock starts at 2026-01-01 00:00 UTC, and `sleep` moves it forward at once. | tests pass |
 | 11.5 | [clock-fake-moves-with-every.kav](clock-fake-moves-with-every.kav) | In a generated test, each round of `time.every` moves the clock forward at once, as `sleep` does. | tests pass |
 | 11.2 | [require-filters-inputs.kav](require-filters-inputs.kav) | Generated arguments that break a `require` are not used. | tests pass |
+| 11.2 | [require-that-panics-filters-inputs.kav](require-that-panics-filters-inputs.kav) | Generated arguments that make a `require` itself panic, as an overflow in it does, are not used. | tests pass |
 | 11.2 | [errors-are-not-failures.kav](errors-are-not-failures.kav) | Returning a declared error is not a failure. | tests pass |
 | 11.2, 10.7 | [examples-reaching-c-are-not-run/](examples-reaching-c-are-not-run/src/main.kav) | An `example` whose call reaches C runs in native code; where none can be built, it is listed as not run, and it doesn't fail the tests. | tests pass |
 | 11.2 | [ensure-is-checked.kav](ensure-is-checked.kav) | Every result of a generated call must meet `ensure`. | tests fail |
 | 11.2 | [generic-code-is-tested-with-built-in-types.kav](generic-code-is-tested-with-built-in-types.kav) | Generic code is tested with built-in types that meet its type parameters' bounds, so a broken `ensure` in it is found. | tests fail |
 | 11.3 | [invariants-guide-generation.kav](invariants-guide-generation.kav) | Generated records never break their invariants. | tests pass |
 | 11.3 | [sample-makes-values.kav](sample-makes-values.kav) | A type that implements `Sample` gets its generated values from its own `sample`. | tests pass |
+| 11.3, 11.2 | [a-sample-may-break-its-invariant.kav](a-sample-may-break-its-invariant.kav) | A `sample` that makes a value breaking the type's invariant doesn't fail the run: the value is not used, and `sample` is called again. | tests pass |
 | 11.9 | [endless-loops-are-too-slow.kav](endless-loops-are-too-slow.kav) | A call that doesn't finish within its time budget, and doesn't panic, is listed as too slow for the budget, not a failure. | tests pass |
 | 11.2 | [bytes-are-generated.kav](bytes-are-generated.kav) | Functions that take `Bytes` get generated `Bytes` arguments. | tests pass |
 | 11.2 | [float32-is-generated.kav](float32-is-generated.kav) | Functions that take `Float32` get generated `Float32` arguments, floats of that type. | tests pass |

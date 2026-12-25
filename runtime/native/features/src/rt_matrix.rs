@@ -10,9 +10,11 @@
 //! program with products links it.
 
 use crate::heap::{alloc_slots, release, shape};
-use crate::rt::{panic_with, type_of};
+use crate::rt::{panic_with, type_code, type_of};
+use crate::rt_big_decimal::{any_decimal_of, new_decimal};
 use crate::shapes::items_of;
 use kavach_kir::{Shape, Type};
+use kavach_runtime_core::AnyDecimal;
 use kavach_runtime_matrix::{self as mx, Num, Overflow};
 
 /// The product's arguments, as slots: the two lists and the sizes.
@@ -41,12 +43,37 @@ fn sizes(p: i64) -> Vec<usize> {
         .collect()
 }
 
+/// The product of lists `a` and `b` (both owned) of `Decimal`s, as a list
+/// of type `ty` with items of type `item`. Each number is read before its
+/// list is let go.
+fn decimals(a: i64, b: i64, sizes: &[usize], item: Type, ty: Type) -> i64 {
+    let read = |p: i64| {
+        let numbers: Vec<AnyDecimal> = (items_of(p).iter())
+            .map(|s| any_decimal_of(*s as i64))
+            .collect();
+        release(p);
+        numbers
+    };
+    let (a, b) = (read(a), read(b));
+    let size = |i: usize| sizes.get(i).copied().unwrap_or(0);
+    let out = AnyDecimal::matrix_product(&a, &b, (size(0), size(1), size(2)));
+    let slots = (out.into_iter())
+        .map(|d| new_decimal(d, type_code(item)) as u64)
+        .collect();
+    alloc_slots(ty, 0, slots)
+}
+
 crate::rt_data::entry!(kv_rt_matrix, |_op, a, b, c, code, line| {
     let ty = type_of(code);
     let item = match shape(ty) {
         Shape::List(t) => *t,
         _ => Type::I64,
     };
+    if shape(item) == &Shape::Decimal {
+        let sizes = sizes(c);
+        release(c);
+        return decimals(a, b, &sizes, item, ty);
+    }
     let list = |p: i64| {
         let slots = items_of(p).to_vec();
         release(p);
@@ -70,7 +97,7 @@ crate::rt_data::entry!(kv_rt_matrix, |_op, a, b, c, code, line| {
         Type::U16 => work(&args, |s| s as u16, u64::from),
         Type::U8 => work(&args, |s| s as u8, u64::from),
         _ => panic_with(
-            "`@` works on tensors of `Float`, `Float32` or a whole-number type (spec 14.33)",
+            "`@` works on tensors of `Float`, `Float32`, `Decimal` or a whole-number type (spec 14.33)",
             line,
         ),
     };
