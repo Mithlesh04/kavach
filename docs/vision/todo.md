@@ -231,6 +231,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **`@` on tensors of `BigInt`** (2026-12-25, spec 14.33): it compiles, then panics in both engines; `Decimal` works. Multiply them exactly too, or refuse them while compiling.
 - **The VS Code extension on the Marketplace and Open VSX** (moved out of 1.1 by a maintainer, 2026-12-25): needs a maintainer's accounts.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
