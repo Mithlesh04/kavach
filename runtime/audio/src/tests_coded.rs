@@ -100,6 +100,18 @@ fn a_sound_seeks_to_the_frame_asked_and_says_where_it_is() {
     assert_eq!(c.position_ms(), 10.0);
 }
 
+/// A period the mixer began before a seek says where it ended after it;
+/// the place asked for stands (spec 14.27).
+#[test]
+fn a_period_begun_before_a_seek_does_not_move_the_position_back() {
+    let (_v, c) = sound_voice(48_000, true);
+    c.seek_to(500);
+    c.set_position(19.0);
+    assert_eq!(c.position_ms(), 500.0, "not taken yet");
+    assert_eq!(c.take_seek(), Some(500));
+    assert_eq!(c.position_ms(), 500.0, "taken");
+}
+
 /// Writes `bytes` to a file of its own and streams it, looped or not.
 fn stream_of(bytes: &[u8], name: &str, looped: bool) -> (Voice, Arc<Controls>) {
     let path = std::env::temp_dir().join(format!("kavach-{}-{name}", std::process::id()));

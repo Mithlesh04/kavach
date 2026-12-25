@@ -62,8 +62,8 @@ impl Controls {
         let _ = self.end.set((end, looped));
     }
 
-    /// Asks to move to `ms` milliseconds from the sound's start; the
-    /// position says so at once. Past its end, a looped sound starts
+    /// Asks to move to `ms` milliseconds from the sound's start;
+    /// `position_ms` says so at once. Past its end, a looped sound starts
     /// again and another ends, at once too (spec 14.27).
     pub(crate) fn seek_to(&self, ms: u64) {
         let ms = match self.end.get() {
@@ -75,18 +75,31 @@ impl Controls {
             _ => ms,
         };
         self.seek.store(ms.min(NO_SEEK - 1), Ordering::Release);
-        self.set_position(ms as f64);
     }
 
-    /// The move asked for, taken once.
+    /// The move asked for, taken once. The position is there before the
+    /// move is let go, so `position_ms` never shows the place left.
     pub(crate) fn take_seek(&self) -> Option<u64> {
-        let ms = self.seek.swap(NO_SEEK, Ordering::Acquire);
-        (ms != NO_SEEK).then_some(ms)
+        let mut ms = self.seek.load(Ordering::Acquire);
+        while ms != NO_SEEK {
+            self.set_position(ms as f64);
+            let (taken, newer) = (Ordering::AcqRel, Ordering::Acquire);
+            match self.seek.compare_exchange(ms, NO_SEEK, taken, newer) {
+                Ok(_) => return Some(ms),
+                Err(now) => ms = now,
+            }
+        }
+        None
     }
 
-    /// Where the voice is, in milliseconds from its sound's start.
+    /// Where the voice is, in milliseconds from its sound's start: where
+    /// it was asked to move, until that is taken. The mixer may be making
+    /// a period from before the move, and say where that one ends.
     pub(crate) fn position_ms(&self) -> f64 {
-        f64::from_bits(self.position.load(Ordering::Relaxed))
+        match self.seek.load(Ordering::Acquire) {
+            NO_SEEK => f64::from_bits(self.position.load(Ordering::Relaxed)),
+            ms => ms as f64,
+        }
     }
 
     /// Whether the voice still plays: not ended, and not stopped or moved
