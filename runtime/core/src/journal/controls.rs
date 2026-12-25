@@ -156,21 +156,30 @@ pub fn cancelled(dir: &Path, n: i64) -> Option<String> {
     })
 }
 
-/// Pauses the agent (`true`) or resumes it.
+/// Pauses the agent (`true`) or resumes it. A resume is in the orders
+/// before the pause is lifted, so the agent notes it in its audit log
+/// before the call that goes on.
 pub fn pause(journal: &Path, on: bool, by: &str, reason: &str) -> Result<(), ControlError> {
     let path = folder(journal).join("paused");
-    match on {
-        true => write(&path, &record(by, reason))?,
-        false => {
-            let _ = std::fs::remove_file(&path);
-        }
-    }
     let line = match (on, reason.is_empty()) {
         (true, true) => format!("control: paused by {by}"),
         (true, false) => format!("control: paused by {by} ({reason})"),
         (false, _) => format!("control: resumed by {by}"),
     };
-    order(journal, &line)
+    if on {
+        write(&path, &record(by, reason))?;
+        return order(journal, &line);
+    }
+    order(journal, &line)?;
+    match std::fs::remove_file(&path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+            let shown = crate::files::shown_path(&path);
+            Err(ControlError::Failed(format!(
+                "{shown} can't be deleted: {e}"
+            )))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Cancels unfinished event `id` (8.11): its requests are withdrawn.

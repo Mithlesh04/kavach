@@ -119,3 +119,25 @@ fn a_pause_is_kept_in_the_folder() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A resume that can't be told to the audit log lifts no pause: else the
+/// agent could go on with no word of who resumed it.
+#[test]
+fn a_resume_is_an_order_before_the_pause_is_lifted() {
+    let dir = folder("resume-order");
+    let path = dir.join("journal");
+    controls::pause(&path, true, "anna", "audit").unwrap();
+    std::fs::remove_file(dir.join("orders")).unwrap();
+    // The orders can't be written: a folder has their name.
+    std::fs::create_dir(dir.join("orders")).unwrap();
+    assert!(controls::pause(&path, false, "liam", "").is_err());
+    assert_eq!(
+        controls::paused(&path),
+        Some(("anna".into(), "audit".into()))
+    );
+    std::fs::remove_dir(dir.join("orders")).unwrap();
+    controls::pause(&path, false, "liam", "").unwrap();
+    assert_eq!(controls::paused(&path), None);
+    assert_eq!(controls::take_orders(&dir), ["control: resumed by liam"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
