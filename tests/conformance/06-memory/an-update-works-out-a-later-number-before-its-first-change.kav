@@ -1,0 +1,100 @@
+// Rule: An `update` that ends with several changes makes them in place also when later ones work out numbers from fields the changes before leave alone: those numbers are worked out first, in the order written, so an overflow or a division by zero leaves the whole value as it was.
+// Spec: 6.2
+// expect output: 20000 {"last": 19999} 20000 Totals(sum: 399980000, share: 0.5)
+// expect output: count
+// expect output: small
+// expect output: true State(log: [5], names: {"two": 5}, count: 5, small: 0, next: 0, totals: Totals(sum: 0, share: 0.5))
+// expect output: State(log: [5, 4], names: {"two": 5}, count: 6, small: 0, next: 10, totals: Totals(sum: 0, share: 0.5))
+// expect output: sum
+// expect output: State(log: [5, 4], names: {"two": 5}, count: 6, small: 0, next: 10, totals: Totals(sum: 0, share: 0.5))
+// expect output: -1
+// expect output: 2 State(log: [5, 4, 2], names: {"two": 5}, count: 6, small: 0, next: 5, totals: Totals(sum: 0, share: 0.5)) State(log: [5], names: {"two": 5}, count: 5, small: 0, next: 0, totals: Totals(sum: 0, share: 0.5))
+
+type Totals {
+    sum: Int
+    share: Float
+}
+
+type State {
+    log: [Int]
+    names: {String: Int}
+    count: Int
+    small: UInt8
+    next: Int
+    totals: Totals
+}
+
+const top = 9_223_372_036_854_775_807
+
+fn fresh() -> State {
+    State(log: [], names: {:}, count: 0, small: 0, next: 0, totals: Totals(sum: 0, share: 0.5))
+}
+
+fn add(s: Shared<State>, i: Int) {
+    s.update(x => {
+        let m = x
+        m.log.push(i)
+        m.names["last"] = i
+        m.count += 1
+        m.totals.sum += i * 2
+        m.totals.share *= 1.0
+        m
+    })
+}
+
+// Two may overflow: the first written panics, and nothing is changed.
+fn two(s: Shared<State>, n: Int, small: UInt8) {
+    s.update(x => {
+        let m = x
+        m.log.push(n)
+        m.count += n
+        m.names["two"] = n
+        m.small -= small
+        m
+    })
+}
+
+// The second reads what the first changed: worked on a copy.
+fn chained(s: Shared<State>, n: Int) {
+    s.update(x => {
+        let m = x
+        m.log.push(n)
+        m.count += 1
+        m.next = m.count + n
+        m
+    })
+}
+
+fn divided(s: Shared<State>, n: Int) -> Int {
+    s.update_with(x => {
+        let m = x
+        m.log.push(n)
+        m.next /= n
+        (m, n)
+    })
+}
+
+fn main() {
+    const s = Shared(fresh())
+    for i in 0..20_000 {
+        add(s, i)
+    }
+    const now = s.get()
+    print(now.log.len(), now.names, now.count, now.totals)
+    const t = Shared(fresh())
+    two(t, 5, 0)
+    const kept = t.get()
+    const a = spawn two(t, top, 1)
+    a.wait() catch _ => print("count")
+    const b = spawn two(t, 1, 1)
+    b.wait() catch _ => print("small")
+    print(t.get() == kept, t.get())
+    chained(t, 4)
+    print(t.get())
+    const c = spawn chained(t, top)
+    c.wait() catch _ => print("sum")
+    print(t.get())
+    const d = spawn divided(t, 0)
+    print(d.wait() catch _ => -1)
+    print(divided(t, 2), t.get(), kept)
+}

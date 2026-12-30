@@ -1,4 +1,4 @@
-// Rule: an `update` that ends with several changes makes them in place when only the first can panic; when one that may panic comes later, the changes are made on a copy, so a panic always leaves the whole value as it was.
+// Rule: an `update` that ends with several changes makes them in place; a number a later one works out is tried before the first, so a panic always leaves the whole value as it was.
 // Spec: 6.2
 // expect output: 10000 10000 10000 10000 10000
 // expect output: 10000 10001
@@ -36,7 +36,7 @@ fn all(s: Shared<State>, i: Int) {
 }
 
 fn late(s: Shared<State>, i: Int) {
-    // The number may overflow after the push: worked on a copy.
+    // The number may overflow: it is worked out before the push.
     s.update(x => {
         let m = x
         m.log.push(i)

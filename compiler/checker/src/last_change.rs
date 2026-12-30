@@ -13,13 +13,14 @@ use crate::catalog::changes_in_place;
 use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, Ident, PatternKind, Span};
-use kavach_ast::{StmtKind, StrPart};
+use kavach_ast::{Stmt, StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
 /// The changes an update ends with. The first either leaves the value as it
-/// was, with a panic, or is made whole, the others can't panic, and nothing
-/// of the program runs after the first starts: so nobody can tell that the value was changed in place.
+/// was, with a panic, or is made whole, the others can't panic once `tried`
+/// has been worked out, and nothing of the program runs after the first
+/// starts: so nobody can tell that the value was changed in place.
 pub struct LastChange<'a> {
     /// The parameter, where the function last reads it.
     pub param: &'a Ident,
@@ -32,6 +33,10 @@ pub struct LastChange<'a> {
     pub at: Span,
     /// Working out what the changes are given calls nothing.
     pub plain: bool,
+    /// The changes to number fields that may overflow, in order: each new
+    /// number is worked out once before the first change, so its panic
+    /// comes while the value is as it was.
+    pub tried: Vec<&'a Stmt>,
 }
 
 /// Code of the program's own that a change may run by itself.
@@ -60,6 +65,7 @@ pub fn last_change<'a>(
             var: None,
             at: body.span,
             plain: plain(r, types),
+            tried: Vec::new(),
         });
     }
     // `p with { f: x }`: made once `x` is worked out, or not at all. Only
@@ -78,6 +84,7 @@ pub fn last_change<'a>(
             var: None,
             at: body.span,
             plain: plain(x, types),
+            tried: Vec::new(),
         });
     }
     let ExprKind::Block(Block { stmts, .. }) = &body.kind else {
@@ -179,6 +186,11 @@ pub fn last_change<'a>(
                 (ExprKind::Field { .. }, AssignOp::Set) if in_m(target) && !drops => {
                     plain(value, types)
                 }
+                (ExprKind::Field { .. }, op)
+                    if op.binary().is_some() && in_m(target) && fixed_number(ty(target)?) =>
+                {
+                    plain(value, types)
+                }
                 (ExprKind::Field { .. }, AssignOp::Add)
                     if in_m(target)
                         && (matches!(ty(target)?, Ty::Prim(_)) || grows(ty(target)?, value)) =>
@@ -221,21 +233,103 @@ pub fn last_change<'a>(
         })
     };
     let mut still = true;
+    let mut tried = Vec::new();
+    // Whether the first change may panic in a way of its own.
+    let mut refused = false;
     for (k, change) in changes.iter().enumerate() {
         let quiet = plain_change(&change.kind)?;
         still &= quiet;
+        if quiet && never_refused(&change.kind, types) {
+            continue;
+        }
         // A panic after the first change would leave the value half
-        // changed: only the first may.
-        if k > 0 && !(quiet && never_refused(&change.kind, types)) {
+        // changed: only the first may, or one that can be tried before it,
+        // in the order they are written.
+        if quiet && !refused && can_try(change, &changes[..k], &m.name, types) {
+            tried.push(change);
+        } else if k == 0 {
+            refused = true;
+        } else {
             return None;
         }
+    }
+    // The first change alone needs no trying.
+    if matches!(&tried[..], [only] if std::ptr::eq(*only, first)) {
+        tried.clear();
     }
     Some(LastChange {
         param,
         var: Some(var),
         at: first.span,
         plain: still,
+        tried,
     })
+}
+
+/// Whether the new number of `change`, a plain one to a number field of
+/// variable `m`, is the same worked out before the changes `earlier`: they
+/// change none of the fields it reads.
+fn can_try(change: &Stmt, earlier: &[Stmt], m: &str, types: &HashMap<(u32, u32), Ty>) -> bool {
+    let StmtKind::Assign { target, value, .. } = &change.kind else {
+        return false;
+    };
+    let number = |e: &Expr| types.get(&e.type_key()).is_some_and(fixed_number);
+    if !matches!(target.kind, ExprKind::Field { .. }) || !number(target) || !number(value) {
+        return false;
+    }
+    let mut read = Vec::new();
+    paths(target, m, &mut read);
+    paths(value, m, &mut read);
+    let apart = |a: &[String], b: &[String]| a.iter().zip(b).any(|(x, y)| x != y);
+    earlier.iter().all(|c| {
+        let place = match &c.kind {
+            StmtKind::Assign { target, .. } => match &target.kind {
+                ExprKind::Index { base, .. } => base,
+                _ => target,
+            },
+            StmtKind::Expr(e) => match &e.kind {
+                ExprKind::Call { callee, .. } => match &callee.kind {
+                    ExprKind::Field { base, .. } => base,
+                    _ => return false,
+                },
+                _ => return false,
+            },
+            _ => return false,
+        };
+        let mut changed = Vec::new();
+        paths(place, m, &mut changed);
+        matches!(&changed[..], [c] if read.iter().all(|r| apart(r, c)))
+    })
+}
+
+/// The fields of variable `m` that `e` reads, each as the names on the way
+/// to it: `m.a.b` is `[a, b]`, and `m` alone is empty.
+fn paths(e: &Expr, m: &str, out: &mut Vec<Vec<String>>) {
+    struct Find<'a>(&'a str, &'a mut Vec<Vec<String>>);
+    impl VisitMut for Find<'_> {
+        fn expr(&mut self, e: &mut Expr) {
+            let (mut at, mut way) = (&*e, Vec::new());
+            while let ExprKind::Field { base, name, .. } = &at.kind {
+                way.insert(0, name.name.clone());
+                at = base;
+            }
+            match &at.kind {
+                ExprKind::Name(id) if id.name == self.0 => self.1.push(way),
+                _ => walk_expr(self, e),
+            }
+        }
+    }
+    Find(m, out).expr(&mut e.clone());
+}
+
+/// Whether `t` is a number type whose arithmetic is the machine's, with no
+/// limits of its own to check.
+fn fixed_number(t: &Ty) -> bool {
+    use Prim::*;
+    matches!(
+        t,
+        Ty::Prim(Int | Int8 | Int16 | Int32 | UInt8 | UInt16 | UInt32 | UInt64 | Float | Float32)
+    )
 }
 
 /// Whether `change`, one `last_change` takes whose parts are plain, can't

@@ -13,6 +13,7 @@ use kavach_kir::ir::{self, Shape, Stmt, Type};
 impl<'a> Lowerer<'a> {
     pub(crate) fn stmt(&mut self, s: &'a ast::Stmt, out: &mut Vec<Stmt>) -> Lowered<()> {
         let line = self.line(s.span);
+        self.try_changes(s, out)?;
         match &s.kind {
             StmtKind::Let {
                 pattern,

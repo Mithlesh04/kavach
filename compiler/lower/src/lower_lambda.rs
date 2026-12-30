@@ -292,7 +292,7 @@ impl<'a> Lowerer<'a> {
 
     /// Whether `f`, given to `update`, ends with one change to the value,
     /// and is worked out here, not called.
-    fn changes_last(&self, f: &ast::Expr) -> bool {
+    fn changes_last(&mut self, f: &'a ast::Expr) -> bool {
         let ExprKind::Lambda { params, body } = &f.kind else {
             return false;
         };
@@ -304,9 +304,33 @@ impl<'a> Lowerer<'a> {
             drops: !self.c.drop_types.is_empty(),
             invariants: &self.c.invariant_records,
         };
-        self.passes.on("lambdas")
-            && !called::must_call(body)
-            && kavach_checker::last_change(body, &given, &self.c.expr_types, &own).is_some()
+        if !self.passes.on("lambdas") || called::must_call(body) {
+            return false;
+        }
+        let last = kavach_checker::last_change(body, &given, &self.c.expr_types, &own);
+        let Some(last) = last else { return false };
+        if !last.tried.is_empty() {
+            let at = (last.at.start, last.at.end);
+            self.tried.insert(at, last.tried);
+        }
+        true
+    }
+
+    /// The new numbers of the changes to try before `s`, the first an
+    /// `update` ends with, for the panic one may end with.
+    pub(crate) fn try_changes(&mut self, s: &ast::Stmt, out: &mut Vec<Stmt>) -> Lowered<()> {
+        for change in (self.tried.remove(&(s.span.start, s.span.end)).into_iter()).flatten() {
+            let ast::StmtKind::Assign { target, op, value } = &change.kind else {
+                continue;
+            };
+            let line = self.line(change.span);
+            let mut new = self.expr(value)?;
+            if let Some(bin) = op.binary() {
+                new = self.compound(bin, target, new, line, change.span)?;
+            }
+            out.push(Stmt::Expr(new));
+        }
+        Ok(())
     }
 
     /// `shared.update(f)`: stores `f` of the current value (spec 6.2).

@@ -10,7 +10,7 @@ use crate::compiled::Code;
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::Span;
-use kavach_ast::{BinaryOp, Expr, ExprKind, Stmt};
+use kavach_ast::{BinaryOp, Expr, ExprKind, Stmt, StmtKind};
 use kavach_resolver::DefId;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -108,6 +108,10 @@ impl<'a> Interp<'a> {
                 };
                 let param = param_at(l.param)?;
                 let plain = l.plain;
+                if !l.tried.is_empty() {
+                    let mut tried = self.tables.tried.borrow_mut();
+                    tried.insert((l.at.start, l.at.end), l.tried);
+                }
                 Some((l.at, Change { param, var, plain }))
             });
         let known = change.is_some();
@@ -136,7 +140,14 @@ impl<'a> Interp<'a> {
         else {
             return code;
         };
+        let tried = self.tables.tried.borrow_mut().remove(&at);
+        let tried: Vec<Code<'a>> = (tried.iter().flatten())
+            .filter_map(|s| self.tried_code(s))
+            .collect();
         Box::new(move |i| {
+            for new_number in &tried {
+                new_number(i)?;
+            }
             i.frame().vars.remove(&param);
             let Some(lent) = i.lent_here() else {
                 return code(i);
@@ -154,6 +165,23 @@ impl<'a> Interp<'a> {
             }
             done
         })
+    }
+
+    /// The new number `s`, a change to a number field, gives it, for the
+    /// panic it may end with (`LastChange::tried`).
+    fn tried_code(&self, s: &'a Stmt) -> Option<Code<'a>> {
+        let StmtKind::Assign { target, op, value } = &s.kind else {
+            return None;
+        };
+        let new = self.expr_code(value);
+        let Some(bin) = op.binary() else {
+            return Some(new);
+        };
+        let (old, span) = (self.expr_code(target), s.span);
+        Some(Box::new(move |i| {
+            let (a, b) = (old(i)?, new(i)?);
+            i.arith(bin, a, b, span)
+        }))
     }
 
     /// The code of lambda body `body`, `p + x`: `p` lets go of its value,
