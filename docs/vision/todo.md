@@ -8,7 +8,7 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 ## Next releases
 
-Kavach 1.1.0 is out (2026-12-30). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
+Kavach 1.1.0 is out (2026-12-30). 1.1.1 is being prepared (a maintainer, 2026-12-31): the fixes and the work finished since, among them two faults that crash a built program (a refused list or dict change in a task whose panic is handled, and a variant named without its fields). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
 ### Faults still to look at
 
