@@ -100,8 +100,9 @@ impl<'a> Interp<'a> {
         span: Span,
     ) -> Result<(), Flow<'a>> {
         // A call that can fail leaves the old value where it was (3.9),
-        // so its place keeps it: only a call that can't fail borrows.
-        if f.errors.is_some() {
+        // so its place keeps it, unless nothing would read it there.
+        let fails = f.errors.is_some();
+        if fails && self.c.unread_on_failure.is_empty() {
             return Ok(());
         }
         let positional: Vec<&Arg> = args.iter().filter(|a| a.name.is_none()).collect();
@@ -123,16 +124,23 @@ impl<'a> Interp<'a> {
                 continue;
             };
             let at = (a.value.span.start, a.value.span.end);
+            if fails && !self.c.unread_on_failure.contains(&at) {
+                continue;
+            }
             if (self.type_at(&a.value.type_key())).is_none_or(|t| self.may_hold_drop(t)) {
                 continue;
             }
             // A place whose keys call something lets go through the
             // place they named, worked out with the arguments (3.10).
-            match held.iter().find(|(s, _)| *s == at) {
-                Some((_, place)) => self.store(place, Value::Unit, span)?,
-                None if a.value.has_plain_keys() => self.assign(&a.value, Value::Unit, span)?,
-                None => {}
-            }
+            // No invariant sees the empty place (spec 7.3).
+            self.emptying = true;
+            let emptied = match held.iter().find(|(s, _)| *s == at) {
+                Some((_, place)) => self.store(place, Value::Unit, span),
+                None if a.value.has_plain_keys() => self.assign(&a.value, Value::Unit, span),
+                None => Ok(()),
+            };
+            self.emptying = false;
+            emptied?;
         }
         Ok(())
     }

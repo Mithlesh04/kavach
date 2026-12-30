@@ -465,6 +465,7 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
         chosen: std::mem::take(&mut checker.chosen),
         method_calls: std::mem::take(&mut checker.method_calls),
         inout_receivers: std::mem::take(&mut checker.inout_receivers),
+        unread_on_failure: std::mem::take(&mut checker.spawns.unread_on_failure),
         tensor_casts: std::mem::take(&mut checker.tensor_casts),
         as_tensors,
         drop_locals,

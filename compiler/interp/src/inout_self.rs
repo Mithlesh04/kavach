@@ -14,9 +14,9 @@ use kavach_ast::{Expr, Ident};
 
 impl<'a> Interp<'a> {
     /// `cart.add(3)`, where `add` takes `inout self` and `place` is where
-    /// `base`, the cart, is. A call that can't fail holds the value alone
-    /// while it runs, so a list in it changes in place (as `lend_inout`);
-    /// one that fails leaves the place as it was.
+    /// `base`, the cart, is. The call holds the value alone while it
+    /// runs, so a list in it changes in place (as `lend_inout`); one that
+    /// can fail leaves the place as it was, unless nothing reads it then.
     pub(crate) fn call_inout_self(
         &mut self,
         call: &'a Expr,
@@ -37,7 +37,8 @@ impl<'a> Interp<'a> {
         };
         // A `Drop` value stays where it is, so its old value drops after
         // the call (6.1), as an `inout` argument's does.
-        let lend = f.errors.is_none()
+        let at = (base.span.start, base.span.end);
+        let lend = (f.errors.is_none() || self.c.unread_on_failure.contains(&at))
             && (self.c.expr_types.get(&base.type_key())).is_some_and(|t| !self.may_hold_drop(t));
         if lend {
             // No invariant sees the empty place (spec 7.3).

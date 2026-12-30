@@ -1,0 +1,132 @@
+// Rule: a list given as `inout` to a call written with `try` is changed in place, not copied, as nothing reads its old value once `try` leaves the function; what the function's own caller holds, and what a `context` reads, is still the old value. A field given as `inout` is changed in place too.
+// Spec: 3.9, 5.2
+// expect output: [1, 2, 3]
+// expect output: Odd(n: -5)
+// expect output: [1, 2, 3]
+// expect output: [9, 1, 2]
+// expect output: [0]
+// expect output: [7, 1]: Odd(n: -2)
+// expect output: Log(items: [1, 2], seen: 2)
+// expect output: Game(log: Log(items: [1, 1, 2, 2], seen: 2))
+// expect output: 0
+// expect output: [0]
+// expect output: [5]
+// expect output: 80000
+// expect output: 40000 in a field, quick: true
+// expect output: quick: true
+
+use std.time
+
+type Bad = Odd(n: Int)
+
+type Log {
+    items: [Int]
+    seen: Int
+
+    fn add(inout self, n: Int) ! Bad {
+        self.items.push(n)
+        if n < 0 {
+            fail Bad.Odd(n: n)
+        }
+        self.seen += 1
+    }
+}
+
+type Game {
+    log: Log
+}
+
+fn add(inout xs: [Int], n: Int) ! Bad {
+    xs.push(n)
+    if n < 0 {
+        fail Bad.Odd(n: n)
+    }
+}
+
+fn put(inout xs: [Int], n: Int) {
+    xs.push(n)
+}
+
+fn pass(n: Int) -> Int ! Bad {
+    if n < 0 {
+        fail Bad.Odd(n: n)
+    }
+    n
+}
+
+fn fill(inout xs: [Int], ns: [Int]) ! Bad {
+    for n in ns {
+        try add(xs, n)
+    }
+}
+
+fn args(ns: [Int]) -> [Int] ! Bad {
+    let xs = [9]
+    for n in ns {
+        try add(xs, try pass(n))
+    }
+    xs
+}
+
+fn told(ns: [Int]) -> [Int] ! Error {
+    let xs = [7]
+    for n in ns {
+        try add(xs, n) context `{xs}`
+    }
+    xs
+}
+
+fn logs(ns: [Int]) -> Game ! Bad {
+    let g = Game(log: Log(items: [], seen: 0))
+    let l = Log(items: [], seen: 0)
+    for n in ns {
+        try g.log.add(n)
+        try l.add(n)
+        try add(g.log.items, n)
+    }
+    print(l)
+    g
+}
+
+fn many(n: Int) -> Int ! Bad {
+    let xs: [Int] = []
+    let g = Game(log: Log(items: [], seen: 0))
+    for i in 0..n {
+        try add(xs, i)
+        try g.log.add(i)
+    }
+    xs.len() + g.log.items.len()
+}
+
+fn main() {
+    let xs = [1]
+    fill(xs, [2, 3]) catch e => print(e)
+    print(xs)
+    fill(xs, [4, -5, 6]) catch e => print(e)
+    print(xs)
+    print(args([1, 2]) catch _ => [0])
+    print(args([1, -2]) catch _ => [0])
+    const _ = told([1, -2]) catch e => {
+        print(e)
+        [0]
+    }
+    print(logs([1, 2]) catch _ => Game(log: Log(items: [], seen: 0)))
+    print((logs([1, -2]) catch _ => Game(log: Log(items: [], seen: 0))).log.seen)
+    const kept = [5]
+    const again = () => {
+        let mine = kept
+        try add(mine, -1)
+        mine
+    }
+    print(again() catch _ => [0])
+    print(again() catch _ => kept)
+    const t = time.monotonic_ms()
+    print(many(40_000) catch _ => 0)
+    const u = time.monotonic_ms()
+    let whole = Log(items: [], seen: 0)
+    for i in 0..40_000 {
+        put(whole.items, i)
+    }
+    print(`{whole.items.len()} in a field, quick: {time.monotonic_ms() - u < 1_000}`)
+    print(`quick: {time.monotonic_ms() - t < 3_000}`)
+}

@@ -26,6 +26,8 @@ pub(crate) struct SpawnParts {
     /// The arguments given to `inout` parameters (spec 3.9): places, not
     /// values, so the task works them out.
     pub(crate) inout_args: HashSet<(u32, u32)>,
+    /// Those nothing reads once their call has failed (`inout.rs`).
+    pub(crate) unread_on_failure: HashSet<(u32, u32)>,
     /// The parts worked out at the spawn, by span.
     pub(crate) parts: HashSet<(u32, u32)>,
     /// The calls given a time limit, `x` in `x.timeout(d)`, which run as

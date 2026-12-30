@@ -138,7 +138,9 @@ impl Checker<'_> {
             self.check_secret_fail(c);
         }
         let checked = self.checked_construction(expr, None);
-        let (ok, err) = match checked.unwrap_or_else(|| self.infer(expr, None)) {
+        let tried = checked.unwrap_or_else(|| self.infer(expr, None));
+        self.note_unread(expr, context);
+        let (ok, err) = match tried {
             Ty::Result(ok, err) => (ok, err),
             Ty::Error => return Ty::Error,
             t => {

@@ -56,6 +56,9 @@ pub struct Compiled {
     /// The values `inout self` methods are called on, by span
     /// (`kavach_checker::Checked::inout_receivers`, spec 2.5).
     pub inout_receivers: std::collections::HashSet<(u32, u32)>,
+    /// The `inout` places nothing reads once their call has failed
+    /// (`kavach_checker::Checked::unread_on_failure`, spec 3.9).
+    pub unread_on_failure: std::collections::HashSet<(u32, u32)>,
     /// `std.reflect`'s lists as JSON, and `has_member`'s answers, by call
     /// span (spec 14.32).
     pub reflect_texts: HashMap<(u32, u32), String>,

@@ -113,6 +113,10 @@ pub struct Checked {
     /// The values `inout self` methods are called on, by span: places
     /// the changed value goes back to (spec 2.5).
     pub inout_receivers: HashSet<(u32, u32)>,
+    /// The `inout` arguments and receivers, by span, of calls written
+    /// `try f(xs)`: when the call fails, `try` leaves the function, so
+    /// nothing reads their old values, and none are kept (spec 3.9).
+    pub unread_on_failure: HashSet<(u32, u32)>,
     /// `Tensor<U>(t)` calls, and the numbers given where a tensor is asked
     /// for, with the tensor type each becomes (spec 14.33).
     pub tensor_casts: HashSet<(u32, u32)>,

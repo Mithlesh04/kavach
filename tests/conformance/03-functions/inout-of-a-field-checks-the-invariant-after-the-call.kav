@@ -1,0 +1,64 @@
+// Rule: while a call has a field of a record as its `inout` argument, the record's invariant isn't checked: it is when the value goes back; and a `Drop` value a failed call was given drops with its own function.
+// Spec: 3.9, 7.3, 6.1
+// expect output: [1, 5, 2]
+// expect output: [0]
+// expect output: drop first
+// expect output: renamed
+// expect output: drop second
+// expect output: drop first
+// expect output: Odd(n: 0)
+
+type Bad = Odd(n: Int)
+
+type Box {
+    items: [Int]
+    size: Int
+
+    invariant self.items.len() > 0
+}
+
+fn add(inout xs: [Int], n: Int) ! Bad {
+    xs.push(n)
+    if n < 0 {
+        fail Bad.Odd(n: n)
+    }
+}
+
+fn sure(inout xs: [Int], n: Int) {
+    xs.push(n)
+}
+
+fn go(n: Int) -> Box ! Bad {
+    let b = Box(items: [1], size: 1)
+    sure(b.items, 5)
+    try add(b.items, n)
+    b
+}
+
+type Noisy: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`drop {self.name}`)
+    }
+}
+
+fn rename(inout n: Noisy, to: String) ! Bad {
+    if to == "" {
+        fail Bad.Odd(n: 0)
+    }
+    n = Noisy(name: to)
+}
+
+fn noisy(to: String) ! Bad {
+    let n = Noisy(name: "first")
+    try rename(n, to)
+    print("renamed")
+}
+
+fn main() {
+    print((go(2) catch _ => Box(items: [0], size: 0)).items)
+    print((go(-2) catch _ => Box(items: [0], size: 0)).items)
+    noisy("second") catch e => print(e)
+    noisy("") catch e => print(e)
+}

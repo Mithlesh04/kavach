@@ -85,6 +85,30 @@ impl Checker<'_> {
         }
     }
 
+    /// `try call`, passing its error on with `context`: the places the
+    /// call may change are read by nothing once it has failed, as `try`
+    /// leaves the function, whose variables end there, and whose own
+    /// `inout` parameters don't go back (spec 3.9). Not one that
+    /// `context`, worked out after the failure, reads.
+    pub(crate) fn note_unread(&mut self, call: &Expr, context: Option<&Expr>) {
+        let ExprKind::Call { callee, args, .. } = &call.kind else {
+            return;
+        };
+        let receiver = match &callee.kind {
+            ExprKind::Field { base, .. } => Some(&**base),
+            _ => None,
+        };
+        for place in args.iter().map(|a| &a.value).chain(receiver) {
+            let span = (place.span.start, place.span.end);
+            if self.spawns.inout_args.contains(&span)
+                && let Ok(root) = self.place_root(place)
+                && !context.is_some_and(|c| self.names(c, root))
+            {
+                self.spawns.unread_on_failure.insert(span);
+            }
+        }
+    }
+
     /// The variable at the root of place `e` (`count`, `user.age`,
     /// `scores[0]`), `None` for `self` in an `inout self` method (2.5), or
     /// why `e` isn't a place an `inout` parameter can take.

@@ -24,6 +24,15 @@ pub(crate) struct Pending<'a> {
     args: &'a [ast::Arg],
     types: Vec<Type>,
     ty: Type,
+    /// What runs before the call: its receiver's place emptied.
+    before: Vec<Stmt>,
+}
+
+/// The argument in `args` for the parameter `name`, the one at `pos`
+/// among those after `self`.
+pub(crate) fn argument<'a>(args: &'a [ast::Arg], pos: usize, name: &str) -> Option<&'a ast::Arg> {
+    let named = (args.iter()).find(|a| a.name.as_ref().is_some_and(|n| n.name == name));
+    named.or_else(|| args.iter().filter(|a| a.name.is_none()).nth(pos))
 }
 
 impl<'a> Lowerer<'a> {
@@ -133,25 +142,31 @@ impl<'a> Lowerer<'a> {
         types.extend(inout.iter().map(|(i, _)| values[i + offset].ty));
         let tuple = self.inout_tuple(ty, &types, decl.errors.is_some());
         let mut call = ir::Expr { ty: tuple, ..call };
-        if decl.errors.is_none() {
-            self.hand_over_inout(&mut call, receiver, &inout, args, offset);
+        let fails = decl.errors.is_some();
+        self.hand_over_inout(&mut call, fails, receiver, &inout, args, offset);
+        let mut stmts = Vec::new();
+        let mut places: Vec<(usize, &ast::Expr)> = receiver.iter().map(|r| (0, *r)).collect();
+        for (pos, name) in &inout {
+            if let Some(a) = argument(args, *pos, name) {
+                places.push((pos + offset, &a.value));
+            }
         }
-        let p = Pending {
+        places.retain(|(_, place)| self.unread(place, fails));
+        self.empty_places(&places, &mut call, &mut stmts)?;
+        let mut p = Pending {
             receiver,
             inout,
             args,
             types,
             ty,
+            before: Vec::new(),
         };
         // A call that can fail gives its tuple to `outcome`, which writes
         // the values back only when it succeeds (spec 3.9).
-        if decl.errors.is_some() {
+        if fails {
+            p.before = stmts;
             self.inout_pending = Some(p);
             return Ok(call);
-        }
-        let mut stmts = Vec::new();
-        if let Some(place) = p.receiver {
-            self.empty_receiver(place, args, &mut call, &mut stmts)?;
         }
         let held = self.new_local(tuple);
         stmts.push(Stmt::Let(held, call));
@@ -182,12 +197,7 @@ impl<'a> Lowerer<'a> {
             stmts.push(self.assign_inout(receiver, part)?);
         }
         for ((pos, name), part) in p.inout.iter().zip(parts) {
-            let named = p
-                .args
-                .iter()
-                .find(|a| a.name.as_ref().is_some_and(|n| n.name == *name));
-            let positional = || p.args.iter().filter(|a| a.name.is_none()).nth(*pos);
-            let Some(arg) = named.or_else(positional) else {
+            let Some(arg) = argument(p.args, *pos, name) else {
                 continue;
             };
             stmts.push(self.assign_inout(&arg.value, part)?);
@@ -251,16 +261,17 @@ impl<'a> Lowerer<'a> {
         ty: Type,
     ) -> Lowered<ir::Expr> {
         let line = call.line;
-        let pending = match Self::inout_params(decl).is_empty() && !decl.self_inout() {
+        let mut pending = match Self::inout_params(decl).is_empty() && !decl.self_inout() {
             true => None,
             false => self.inout_pending.take(),
         };
         let (held, error) = (self.new_local(call.ty), self.new_local(err));
-        let mut stmts = vec![Stmt::LetResult {
+        let mut stmts = (pending.as_mut()).map_or(Vec::new(), |p| std::mem::take(&mut p.before));
+        stmts.push(Stmt::LetResult {
             value: held,
             error,
             call,
-        }];
+        });
         let mut value = (ty != Type::Unit).then(|| self.local_expr(held, line));
         if let Some(p) = pending {
             let tuple = self.locals[held as usize];
@@ -315,7 +326,7 @@ impl<'a> Lowerer<'a> {
     /// back only when it succeeds; when it fails, the places keep theirs.
     pub(crate) fn inout_outcome(
         &mut self,
-        p: Pending<'a>,
+        mut p: Pending<'a>,
         kind: K,
         tuple: Type,
         err: Type,
@@ -329,14 +340,13 @@ impl<'a> Lowerer<'a> {
             ty: tuple,
             line,
         };
-        let mut all = Block {
-            stmts: vec![Stmt::LetResult {
-                value: held,
-                error,
-                call,
-            }],
-            value: None,
-        };
+        let mut stmts = std::mem::take(&mut p.before);
+        stmts.push(Stmt::LetResult {
+            value: held,
+            error,
+            call,
+        });
+        let mut all = Block { stmts, value: None };
         let pick = self.give_back_on_success(&p, held, error, line)?;
         // The value's `let` is here, not inside the `if`: a `Drop` value
         // lives to the end of the block that holds it (spec 6.1), so one

@@ -327,6 +327,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         chain_ops,
         method_calls: checked.method_calls,
         inout_receivers: checked.inout_receivers,
+        unread_on_failure: checked.unread_on_failure,
         reflect_texts: checked.reflect_texts,
         reflect_bools: checked.reflect_bools,
         start_caps: checked.start_caps,
