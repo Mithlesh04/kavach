@@ -1,0 +1,26 @@
+// Rule: `json.schema` takes a type written with its module's name, and one with a limit or frozen, whose schema is its own.
+// Spec: 2.12
+// expect output: true
+// expect output: true
+// expect output: {"type":"array","items":{"type":"integer"}}
+// expect output: {"anyOf":[{"type":"array","items":{"type":"integer"}},{"type":"null"}]}
+// expect output: {"type":"array","items":{"type":"string"}}
+// expect output: {"type":"object","properties":{"items":{"type":"array","items":{"type":"integer"}},"name":{"type":"string"}},"required":["items","name"],"additionalProperties":false}
+
+use std.json
+use std.time
+use std.uuid
+
+type Cart {
+    items: List<Int, max: 3>
+    name: String<max: 5>
+}
+
+fn main() {
+    print(json.schema<uuid.Uuid>() == json.schema<Uuid>())
+    print(json.schema<[time.Date]>() == json.schema<[Date]>())
+    print(json.schema<List<Int, max: 3>>())
+    print(json.schema<[Int]<max: 2>?>())
+    print(json.schema<Frozen<[String]>>())
+    print(json.schema<Cart>())
+}

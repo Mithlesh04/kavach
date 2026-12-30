@@ -13,7 +13,8 @@ use crate::json_encode::{Encode, encode};
 pub(crate) use crate::json_encode::{json_encode, json_tree};
 use crate::map::MapValue;
 use crate::value::{Eval, Field, Flow, Value};
-use kavach_ast::{Expr, ExprKind, Span, StrPart};
+use kavach_ast::visit::{VisitMut, walk_type};
+use kavach_ast::{Expr, ExprKind, Span, StrPart, TypeExpr, TypeKind};
 use kavach_checker::{Prim, Ty};
 use kavach_resolver::DefId;
 use kavach_runtime_core::json::{self, Error, Limits, Tree};
@@ -145,7 +146,7 @@ impl<'a> Interp<'a> {
                     _ => None,
                 };
                 let ty = written
-                    .and_then(|t| self.ty_of(t))
+                    .and_then(|t| self.ty_of(&without_limits(t)))
                     .map(|t| self.concrete(&t));
                 let tree = ty.and_then(|t| kavach_driver::json_schema(self.c, &t));
                 let Some(tree) = tree else {
@@ -374,4 +375,36 @@ impl<'a> Interp<'a> {
         };
         self.builtin_variant("JsonError", name, fields)
     }
+}
+
+/// `t` with no limits and nothing frozen, which a schema doesn't say:
+/// `List<Int, max: 3>` is a list of `Int`.
+fn without_limits(t: &TypeExpr) -> TypeExpr {
+    struct Strip;
+    impl VisitMut for Strip {
+        fn type_expr(&mut self, t: &mut TypeExpr) {
+            let inner = match &mut t.kind {
+                TypeKind::WithNums(base, _) => Some((**base).clone()),
+                TypeKind::Named { path, args } => {
+                    args.retain(|a| !matches!(a.kind, TypeKind::Num { .. }));
+                    let frozen = path.segments.last().is_some_and(|n| n.name == "Frozen");
+                    match &args[..] {
+                        [held] if frozen => Some(held.clone()),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            };
+            match inner {
+                Some(inner) => {
+                    *t = inner;
+                    self.type_expr(t);
+                }
+                None => walk_type(self, t),
+            }
+        }
+    }
+    let mut t = t.clone();
+    Strip.type_expr(&mut t);
+    t
 }

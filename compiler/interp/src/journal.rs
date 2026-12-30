@@ -54,12 +54,13 @@ impl<'a> Interp<'a> {
         }
         Some(match &t.kind {
             TypeKind::Named { path, args } => {
-                let first = &path.segments[0];
-                let def = *self.c.resolution.uses.get(&first.span.start)?;
+                // The type itself, after its module's name (`time.Date`).
+                let name = path.segments.last()?;
+                let def = *self.c.resolution.uses.get(&name.span.start)?;
                 match self.c.resolution.defs[def].kind {
                     // A generic parameter: the running call's argument.
                     DefKind::GenericParam => self.frames.last()?.generics.get(&def)?.clone(),
-                    DefKind::Builtin => match (first.name.as_str(), args.as_slice()) {
+                    DefKind::Builtin => match (name.name.as_str(), args.as_slice()) {
                         ("List", [item]) => Ty::List(Box::new(self.ty_of(item)?)),
                         ("Dict", [k, v]) => {
                             Ty::Map(Box::new(self.ty_of(k)?), Box::new(self.ty_of(v)?))

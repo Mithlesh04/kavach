@@ -211,6 +211,8 @@ impl<'c> Schemas<'c> {
                 ])
             }
             Ty::Prim(p) if p.is_int() => kind("integer"),
+            // A limit isn't in a schema, and a frozen value is its `T`.
+            Ty::Sized(held, ..) | Ty::Frozen(held, _, None) => self.schema(held)?,
             Ty::Optional(inner) => Tree::Object(vec![(
                 "anyOf".into(),
                 Tree::Array(vec![self.schema(inner)?, kind("null")]),
