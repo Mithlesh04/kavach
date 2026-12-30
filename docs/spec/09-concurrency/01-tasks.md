@@ -16,6 +16,18 @@ fn load_dashboard(user_id: Int) -> Dashboard ! Error uses Net {
 
 Both fetches run at the same time.
 
+A task that gives nothing is a `Task<()>` (a maintainer, 2026-12-30), so a record, a list or a parameter can keep one. `.wait()` then only waits, and still says when the task failed.
+
+```kavach
+type Panel {
+    tasks: Tasks                  // 9.2
+    saving: Task<()>?
+}
+
+const saving: Task<()> = spawn save("a.txt")
+saving.wait() catch e => print(`not saved: {e}`)
+```
+
 `spawn` takes the call right after it, so `spawn count(i) * 10` is `(spawn count(i)) * 10`, a task times a number, and a compile error. Write the arithmetic inside the call (`spawn count(i * 10)`), or multiply what `.wait()` gives.
 
 **The call's arguments are worked out at the spawn**, as Go's `go f(x)` does. In `spawn f(a, b)` and `spawn x.m(a, b)`, the spawning code works out the arguments `a` and `b`, and the value `x` the method is called on, in the order they are written. A function worked out from an expression is worked out there too, first: in `spawn handler_for(kind)(job)`, `handler_for(kind)` and then `job`. Then the new task makes the call with those values. So a task gets only what its call is given: `spawn cores total(xs[:1000])` copies a thousand items into the task, not all of `xs`.

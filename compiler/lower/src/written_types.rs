@@ -95,7 +95,11 @@ impl Lowerer<'_> {
                         self.shapes.intern(Shape::Shared(inner))
                     }
                     Some(DefKind::Builtin) if first.name == "Task" && args.len() == 1 => {
-                        let inner = self.written_type(&args[0])?;
+                        // `Task<()>` gives nothing (spec 9.1).
+                        let inner = match &args[0].kind {
+                            TypeKind::Tuple(none) if none.is_empty() => Type::Unit,
+                            _ => self.written_type(&args[0])?,
+                        };
                         self.shapes.intern(Shape::Task(inner))
                     }
                     Some(DefKind::Builtin)

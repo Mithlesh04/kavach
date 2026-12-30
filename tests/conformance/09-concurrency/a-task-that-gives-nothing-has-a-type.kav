@@ -1,0 +1,49 @@
+// Rule: `Task<()>` is the type of a task that gives nothing, so a variable, a record, a list and a parameter can keep one.
+// Spec: 9.1
+// expect output: saved a.txt
+// expect output: saved b.txt
+// expect output: saved c.txt
+// expect output: saved d.txt
+// expect output: failed: NoRoom
+// expect output: none left
+
+type SaveError = NoRoom
+
+type Panel {
+    tasks: Tasks
+    saving: Task<()>?
+}
+
+fn save(name: String) {
+    print(`saved {name}`)
+}
+
+fn save_or_fail(room: Int) ! SaveError {
+    if room == 0 {
+        fail SaveError.NoRoom
+    }
+}
+
+fn finish(work: Task<()>) {
+    work.wait() catch _ => print("stopped")
+}
+
+fn main() {
+    const first: Task<()> = spawn save("a.txt")
+    first.wait() catch _ => print("stopped")
+    finish(spawn save("b.txt"))
+
+    let panel = Panel(tasks: Tasks(), saving: none)
+    panel.saving = panel.tasks.spawn(save("c.txt"))
+    if let work = panel.saving {
+        work.wait() catch _ => print("stopped")
+    }
+    const list: [Task<()>] = [spawn save("d.txt")]
+    for work in list {
+        work.wait() catch _ => print("stopped")
+    }
+    const risky = spawn save_or_fail(0)
+    risky.wait() catch e => print(`failed: {e}`)
+    panel.saving = none
+    print(if panel.saving == none { "none left" } else { "one left" })
+}

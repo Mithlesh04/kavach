@@ -111,6 +111,11 @@ impl Checker<'_> {
                     }
                     DefKind::Builtin => {
                         self.frozen.used |= d.name == "Frozen";
+                        // `Task<()>`: of a task that gives nothing (spec 9.1).
+                        let args = match (d.name.as_str(), &args[..]) {
+                            ("Task", [Ty::Tuple(none)]) if none.is_empty() => vec![Ty::Unit],
+                            _ => args,
+                        };
                         let t = builtin_type(&d.name, args, self_ty);
                         if let Ty::Builtin("Ptr", pointee) = &t
                             && let Some(p) = pointee.first()

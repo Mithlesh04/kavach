@@ -1,0 +1,13 @@
+// Rule: A message shows the type of a task that gives nothing as it is written, `Task<()>`.
+// Spec: 9.1
+// expect compile error
+
+fn work() {
+    print("work")
+}
+
+fn main() {
+    const a: Task<Int> = spawn work()    // error: expected `Task<Int>`, found `Task<()>`
+    const b: Int = spawn work()          // error: found `Task<()>`
+    print(a.wait() catch 0, b)
+}

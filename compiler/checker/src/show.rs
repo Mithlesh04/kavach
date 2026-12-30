@@ -165,6 +165,10 @@ impl Checker<'_> {
                     other => format!("{}<{n}>", self.show_in(&other)),
                 }
             }
+            // As it is written: `Task<()>` (spec 9.1).
+            Ty::Builtin("Task", ts) if self.gives_nothing(&ts) => {
+                format!("{}Task<()>", self.built_in("Task"))
+            }
             Ty::Builtin(n, ts) => format!("{}{n}{}", self.built_in(n), args(&ts)),
             Ty::Frozen(t, _, key) => {
                 let key = key.map_or(String::new(), |k| format!(", {}", self.show_in(&k)));
@@ -179,6 +183,16 @@ impl Checker<'_> {
                 VarKind::FloatLiteral => "Float".to_string(),
                 VarKind::Any => "_".to_string(),
             },
+        }
+    }
+
+    /// Whether `of`, what a `Task` is of, is nothing, also of one that
+    /// can fail.
+    fn gives_nothing(&self, of: &[Ty]) -> bool {
+        match of {
+            [Ty::Result(ok, _)] => self.inf.resolve(ok) == Ty::Unit,
+            [t] => self.inf.resolve(t) == Ty::Unit,
+            _ => false,
         }
     }
 
