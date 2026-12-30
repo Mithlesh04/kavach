@@ -44,7 +44,7 @@ fn method_of(text: &str) -> &str {
 #[test]
 fn each_step_is_marked_quiet_or_loud_and_safe_or_risky() {
     let helper = "fn show(x: Int) -> Int {\n    print(x)\n    x\n}\n\nfn half(x: Int) -> Int {\n    x / 2\n}\n";
-    let cases: [(&str, &[Want]); 6] = [
+    let cases: [(&str, &[Want]); 9] = [
         (
             "print((1..10).map(i => i % 7).find(x => x == 3))",
             &[("map", false, false), ("find", false, false)],
@@ -69,6 +69,15 @@ fn each_step_is_marked_quiet_or_loud_and_safe_or_risky() {
             "print([1, 2].map(x => show(x)).all(x => x > 0))",
             &[("map", true, true), ("all", false, false)],
         ),
+        (
+            "print([1, 2].map(x => `<{x}>`).filter(t => t.trim().len() > 2 and t.starts_with(\"<\")))",
+            &[("map", false, false), ("filter", false, false)],
+        ),
+        (
+            "print([1, 2].map(x => if x > 1 { x } else { 0 }).filter(x => \"ab\"[x] == 'b'))",
+            &[("map", false, false), ("filter", false, true)],
+        ),
+        ("print([[1], []].map(x => `{x}`))", &[("map", false, true)]),
     ];
     for (line, want) in cases {
         let got = steps(helper, line);

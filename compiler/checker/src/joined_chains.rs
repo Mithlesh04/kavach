@@ -16,7 +16,7 @@ use crate::capabilities::NeedAt;
 use crate::checker::Checker;
 use crate::streams::STREAM_SLICE;
 use crate::ty::Ty;
-use kavach_ast::{Arg, BinaryOp, Expr, ExprKind, StrPart, UnaryOp};
+use kavach_ast::{Arg, Expr, ExprKind};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -29,6 +29,8 @@ pub struct Step {
     pub loud: bool,
     /// It can fail or panic.
     pub risky: bool,
+    /// It can fail: its function gives an error, or may.
+    pub fails: bool,
 }
 
 /// The steps a chain is made of: each gives a list.
@@ -60,12 +62,17 @@ pub type ChainSteps<'a> = Vec<(&'a Expr, &'a str, Option<&'a Expr>)>;
 /// fail or panic. So the chain may run item by item, whatever reads it: a
 /// `for`, a slice or a method. `None` when `e` is no such chain. A slice
 /// of the source itself is no step: cutting a list is quicker than
-/// walking to its start.
+/// walking to its start. With `reads_all`, what reads the chain takes
+/// every item and does nothing that shows: then one step may panic, as
+/// the first item it panics on is the same however the steps run. A
+/// slice after that step would spare it some items, so there is none.
 pub fn quiet_chain<'a>(
     mut e: &'a Expr,
     noted: &HashMap<(u32, u32), Step>,
+    reads_all: bool,
 ) -> Option<(ChainSteps<'a>, &'a Expr)> {
-    let mut steps = Vec::new();
+    let mut steps: ChainSteps = Vec::new();
+    let mut may_panic = reads_all;
     loop {
         match &e.kind {
             ExprKind::Index { base, index } if written_slice(index) => {
@@ -77,9 +84,17 @@ pub fn quiet_chain<'a>(
                 let ExprKind::Field { base, name, .. } = &callee.kind else {
                     break;
                 };
-                let safe = step.is_some_and(|s| !s.loud && !s.risky);
-                if !safe || !STEPS.contains(&name.name.as_str()) {
+                let Some(step) = step.filter(|s| !s.loud && !s.fails) else {
                     break;
+                };
+                if !STEPS.contains(&name.name.as_str()) {
+                    break;
+                }
+                if step.risky {
+                    if !may_panic || steps.iter().any(|s| s.1 == STREAM_SLICE) {
+                        break;
+                    }
+                    may_panic = false;
                 }
                 steps.push((e, name.name.as_str(), args.first().map(|a| &a.value)));
                 e = base;
@@ -113,8 +128,9 @@ pub fn written_slice(index: &Expr) -> bool {
 pub(crate) enum StepFn {
     /// `enumerate()`: no function.
     Nothing,
-    /// A lambda: its body's span, and whether its body can fail or panic.
-    Lambda((u32, u32), bool),
+    /// A lambda: its body's span, whether its body can fail or panic, and
+    /// whether it can fail.
+    Lambda((u32, u32), bool, bool),
     /// A function named directly.
     Named(DefId),
     /// Any other function value: loud and risky, as nothing is known.
@@ -142,7 +158,9 @@ impl Checker<'_> {
         };
         // A sum adds, which may overflow, whatever its function does.
         let f = match f {
-            StepFn::Lambda(body, risky) => StepFn::Lambda(body, risky || name == "sum"),
+            StepFn::Lambda(body, risky, fails) => {
+                StepFn::Lambda(body, risky || name == "sum", fails)
+            }
             f => f,
         };
         self.chain_fns.push(((e.span.start, e.span.end), f));
@@ -151,62 +169,17 @@ impl Checker<'_> {
     fn step_fn(&self, f: &Expr) -> StepFn {
         match &f.kind {
             ExprKind::Lambda { body, .. } | ExprKind::DotLambda(body) => {
-                StepFn::Lambda((body.span.start, body.span.end), !self.safe(body))
+                let fails = match self.noted_type(f) {
+                    Some(Ty::Fn(_, _, errors)) => errors.is_some(),
+                    _ => true,
+                };
+                StepFn::Lambda((body.span.start, body.span.end), !self.safe(body), fails)
             }
             ExprKind::Name(id) => match self.res.uses.get(&id.span.start) {
                 Some(&d) if matches!(self.res.defs[d].kind, DefKind::Fn) => StepFn::Named(d),
                 _ => StepFn::Other,
             },
             _ => StepFn::Other,
-        }
-    }
-
-    /// Whether `e` surely neither fails nor panics: it only reads names,
-    /// fields and literals, compares, and divides by a constant.
-    fn safe(&self, e: &Expr) -> bool {
-        let own_op = |a: &Expr, b: &Expr| self.user_ops.contains_key(&(a.span.start, b.span.end));
-        match &e.kind {
-            ExprKind::Int(_)
-            | ExprKind::Float(_)
-            | ExprKind::Char(_)
-            | ExprKind::Bool(_)
-            | ExprKind::None
-            | ExprKind::Name(_)
-            | ExprKind::It
-            | ExprKind::SelfValue => true,
-            ExprKind::Str(parts) => parts.iter().all(|p| matches!(p, StrPart::Text(_))),
-            ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => self.safe(base),
-            ExprKind::Unary(UnaryOp::Not, x) => self.safe(x),
-            ExprKind::Tuple(xs) | ExprKind::List(xs) => xs.iter().all(|x| self.safe(x)),
-            ExprKind::Binary(op, a, b) => {
-                let compares = matches!(
-                    op,
-                    BinaryOp::Eq
-                        | BinaryOp::NotEq
-                        | BinaryOp::Lt
-                        | BinaryOp::Le
-                        | BinaryOp::Gt
-                        | BinaryOp::Ge
-                        | BinaryOp::And
-                        | BinaryOp::Or
-                );
-                // `i % 7`: a constant other than 0 (and -1, which isn't
-                // written as one number) can't fail.
-                let by_constant = matches!(op, BinaryOp::Rem | BinaryOp::Div)
-                    && matches!(b.kind, ExprKind::Int(n) if n != 0);
-                (compares || by_constant) && !own_op(a, b) && self.safe(a) && self.safe(b)
-            }
-            ExprKind::Compare(first, links) => {
-                let mut left = &**first;
-                for (_, x) in links {
-                    if own_op(left, x) || !self.safe(x) {
-                        return false;
-                    }
-                    left = x;
-                }
-                self.safe(first)
-            }
-            _ => false,
         }
     }
 
@@ -260,19 +233,22 @@ impl Checker<'_> {
         for (call, f) in std::mem::take(&mut self.chain_fns) {
             let step = match f {
                 StepFn::Nothing => Step::default(),
-                StepFn::Lambda(body, risky) => Step {
+                StepFn::Lambda(body, risky, fails) => Step {
                     loud: self.loud_lambdas.contains(&body)
                         || (self.lambda_needs.get(&body))
                             .is_some_and(|ns| ns.iter().any(loud_need)),
                     risky,
+                    fails,
                 },
                 StepFn::Named(d) => Step {
                     loud: loud.contains(&d),
                     risky: true,
+                    fails: true,
                 },
                 StepFn::Other => Step {
                     loud: true,
                     risky: true,
+                    fails: true,
                 },
             };
             self.chain_steps.insert(call, step);

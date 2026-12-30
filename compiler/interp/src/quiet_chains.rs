@@ -14,9 +14,14 @@ use kavach_ast::{Arg, Expr, Span};
 use kavach_checker::{STREAM_SLICE, quiet_chain, written_slice};
 
 impl<'a> Interp<'a> {
-    /// Chain `e` as a stream; `None` when it isn't such a chain.
-    pub(crate) fn quiet_stream(&mut self, e: &'a Expr) -> Option<Result<Stream<'a>, Flow<'a>>> {
-        let (steps, root) = quiet_chain(e, &self.c.chain_steps)?;
+    /// Chain `e` as a stream; `None` when it isn't such a chain. With
+    /// `reads_all`, one step may panic (`kavach_checker::quiet_chain`).
+    pub(crate) fn quiet_stream(
+        &mut self,
+        e: &'a Expr,
+        reads_all: bool,
+    ) -> Option<Result<Stream<'a>, Flow<'a>>> {
+        let (steps, root) = quiet_chain(e, &self.c.chain_steps, reads_all)?;
         Some(self.stream_through(&steps, root))
     }
 
@@ -51,7 +56,7 @@ impl<'a> Interp<'a> {
         if !written_slice(index) {
             return None;
         }
-        let s = match self.quiet_stream(base)? {
+        let s = match self.quiet_stream(base, false)? {
             Ok(s) => s,
             Err(stop) => return Some(Err(stop)),
         };
@@ -71,7 +76,7 @@ impl<'a> Interp<'a> {
         args: &'a [Arg],
         span: Span,
     ) -> Option<Eval<'a>> {
-        let s = match self.quiet_stream(base)? {
+        let s = match self.quiet_stream(base, matches!(name, "min" | "max"))? {
             Ok(s) => s,
             Err(stop) => return Some(Err(stop)),
         };

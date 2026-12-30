@@ -152,6 +152,7 @@ mod range_values;
 mod read_only;
 mod record_patterns;
 mod reflect;
+mod safe_steps;
 mod scoped;
 mod secret_errors;
 mod secret_flow;

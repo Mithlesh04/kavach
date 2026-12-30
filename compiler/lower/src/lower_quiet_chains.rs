@@ -16,10 +16,12 @@ use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The steps of such a chain and what they read. A step on the GPU
-    /// runs over its whole list.
-    fn quiet_chain(&self, e: &'a ast::Expr) -> Option<(Steps<'a>, &'a ast::Expr)> {
+    /// runs over its whole list. With `all`, one step may panic
+    /// (`kavach_checker::quiet_chain`).
+    fn quiet_chain(&self, e: &'a ast::Expr, all: bool) -> Option<(Steps<'a>, &'a ast::Expr)> {
         let on_gpu = |s: &ast::Expr| (self.c.gpu_maps).contains(&(s.span.start, s.span.end));
-        quiet_chain(e, &self.c.chain_steps).filter(|(steps, _)| !steps.iter().any(|s| on_gpu(s.0)))
+        quiet_chain(e, &self.c.chain_steps, all)
+            .filter(|(steps, _)| !steps.iter().any(|s| on_gpu(s.0)))
     }
 
     /// A `for` loop. With `whole`, one spread over cores or threads, what
@@ -46,7 +48,7 @@ impl<'a> Lowerer<'a> {
         body: &'a ast::Block,
         out: &mut Vec<Stmt>,
     ) -> Lowered<bool> {
-        let Some((steps, root)) = self.quiet_chain(iter) else {
+        let Some((steps, root)) = self.quiet_chain(iter, false) else {
             return Ok(false);
         };
         // `for (i, x) in xs.enumerate()` walks the list with its index.
@@ -71,7 +73,7 @@ impl<'a> Lowerer<'a> {
         if !written_slice(index) {
             return Ok(None);
         }
-        let Some((mut steps, root)) = self.quiet_chain(base) else {
+        let Some((mut steps, root)) = self.quiet_chain(base, false) else {
             return Ok(None);
         };
         // A slice gives items of the type it is given.
@@ -97,7 +99,7 @@ impl<'a> Lowerer<'a> {
         if !QUIET_READS.contains(&name) {
             return Ok(None);
         }
-        let Some((steps, root)) = self.quiet_chain(base) else {
+        let Some((steps, root)) = self.quiet_chain(base, matches!(name, "min" | "max")) else {
             return Ok(None);
         };
         let item = self.stream_item(&steps, root)?;
