@@ -1,0 +1,8 @@
+// Rule: A set isn't written in braces: the error says to write `Set.of`.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const tags = {"cold", "sweet"}      // error: write a set as `Set.of(1, 2)`
+    print(tags)
+}

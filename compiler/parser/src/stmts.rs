@@ -63,10 +63,14 @@ impl Parser<'_> {
                 self.recover_line();
                 return;
             }
-            self.error_here(
-                Code::Syntax,
-                "expected the end of the statement: start a new line",
-            );
+            // `{"a", "b"}`, a set elsewhere, reads as a block too.
+            let why = match self.at(&TokenKind::Comma) {
+                true => {
+                    "expected the end of the statement, found `,`: start a new line, or write a set as `Set.of(1, 2)` and a list as `[1, 2]` (spec 2.2)"
+                }
+                false => "expected the end of the statement: start a new line",
+            };
+            self.error_here(Code::Syntax, why);
             self.recover_line();
         }
     }
