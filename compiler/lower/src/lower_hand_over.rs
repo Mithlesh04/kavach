@@ -5,9 +5,10 @@
 //! Giving a call the only holder of the variables it changes: `inout`
 //! arguments and the value an `inout self` method is called on.
 
-use crate::lower::Lowerer;
+use crate::lower::{Lowered, Lowerer};
+use crate::lower_concat::is_variable;
 use kavach_ast as ast;
-use kavach_kir::ir::{self, ExprKind as K};
+use kavach_kir::ir::{self, ExprKind as K, Stmt};
 
 impl<'a> Lowerer<'a> {
     /// An `inout` argument that is a variable, of a call that can't fail,
@@ -46,6 +47,57 @@ impl<'a> Lowerer<'a> {
                 take(v);
             }
         }
+    }
+
+    /// `game.log.add(x)`, `add` taking `inout self`: the place is emptied
+    /// while the call runs, so the log has one holder and changes where it
+    /// is, as `change_in_place` does for a push. The call's values are
+    /// worked out into locals first, in their order. Not when a panic
+    /// would let a `drop` see the empty place.
+    pub(crate) fn empty_receiver(
+        &mut self,
+        place: &'a ast::Expr,
+        args: &[ast::Arg],
+        call: &mut ir::Expr,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        let root = place.whole();
+        if is_variable(place) || !self.simple_path(place) || !self.only_reader(root, args) {
+            return Ok(());
+        }
+        let (K::Call(_, values) | K::CallValue(_, values)) = &mut call.kind else {
+            return Ok(());
+        };
+        // An item kept flat in its list has no place to empty, and a key
+        // held in a local is known only inside the receiver's value.
+        let item = match &place.kind {
+            ast::ExprKind::Index { base, .. } => self.item_object(base, &values[0]),
+            _ => true,
+        };
+        let at = (place.span.start, place.span.end);
+        let held = self.inout_keys.get(&at).is_some_and(|k| !k.is_empty());
+        if !values[0].ty.is_ref() || !item || held {
+            return Ok(());
+        }
+        let line = call.line;
+        for v in values.iter_mut() {
+            let ty = v.ty;
+            let held = self.new_local(ty);
+            let kind = if ty.is_ref() {
+                K::Move(held)
+            } else {
+                K::Local(held)
+            };
+            let value = std::mem::replace(v, ir::Expr { kind, ty, line });
+            out.push(Stmt::Let(held, value));
+        }
+        let empty = self.at(K::Int(0), values[0].ty, line);
+        // No invariant sees the empty place: the value is put back after.
+        self.emptying = true;
+        let emptied = self.assign_path(place, empty);
+        self.emptying = false;
+        out.push(emptied?);
+        Ok(())
     }
 
     /// Whether `place` is a variable, or `self` in an `inout self` method,

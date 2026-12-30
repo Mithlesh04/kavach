@@ -1,7 +1,8 @@
-// Rule: An `inout self` method called on a variable, or on `self`, changes the value's fields where they are, as a push onto a list in a tuple does; a copy made before keeps its items.
+// Rule: An `inout self` method called on a variable, a field, an item or `self` changes the value's fields where they are, as a push onto a list in a tuple does; a copy made before keeps its items.
 // Spec: 6.1
 // expect output: 200000 200000
 // expect output: 200000 200000
+// expect output: 100000 100000 [0]
 // expect output: [1] [1, 2]
 // expect output: [5, 1]
 // expect output: ([1, 2], "x") ([1], "x")
@@ -29,6 +30,18 @@ type Log {
     }
 }
 
+type Game {
+    log: Log
+    rounds: Int
+
+    invariant rounds >= 0
+
+    fn play(inout self, x: Int) {
+        self.log.add(x)
+        self.rounds += 1
+    }
+}
+
 fn main() {
     // Each of these took minutes when every call copied the list.
     let log = Log(lines: [], count: 0)
@@ -42,6 +55,13 @@ fn main() {
         pair.1 += 1
     }
     print(pair.0.len(), pair.1)
+    let game = Game(log: Log(lines: [], count: 0), rounds: 0)
+    let logs = [game.log, Log(lines: [0], count: 1)]
+    for i in 0..100_000 {
+        game.play(i)
+        logs[i - i].add(i)
+    }
+    print(game.log.lines.len(), logs[0].count, logs[1].lines)
     let a = Log(lines: [1], count: 1)
     const before = a
     a.add(2)

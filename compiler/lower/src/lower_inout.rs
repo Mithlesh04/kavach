@@ -149,8 +149,12 @@ impl<'a> Lowerer<'a> {
             self.inout_pending = Some(p);
             return Ok(call);
         }
+        let mut stmts = Vec::new();
+        if let Some(place) = p.receiver {
+            self.empty_receiver(place, args, &mut call, &mut stmts)?;
+        }
         let held = self.new_local(tuple);
-        let mut stmts = vec![Stmt::Let(held, call)];
+        stmts.push(Stmt::Let(held, call));
         stmts.extend(self.give_back(&p, held, tuple, line)?);
         let value = (ty != Type::Unit).then(|| Box::new(self.tuple_item(held, tuple, 0, ty, line)));
         Ok(ir::Expr {

@@ -156,7 +156,7 @@ impl<'a> Lowerer<'a> {
     /// emptied and set. Its keys are plain (`is_plain`: names, numbers,
     /// arithmetic on them), or were worked out once into locals
     /// (`hold_keys`): `cells[i % 8]`, `cells[cell_of[i]]`.
-    fn simple_path(&self, mut e: &ast::Expr) -> bool {
+    pub(crate) fn simple_path(&self, mut e: &ast::Expr) -> bool {
         loop {
             match &e.kind {
                 ast::ExprKind::Name(_) | ast::ExprKind::SelfValue => return true,
@@ -311,7 +311,7 @@ impl<'a> Lowerer<'a> {
 }
 
 /// Whether `e` is a variable, or the `self` of an `inout self` method.
-fn is_variable(e: &ast::Expr) -> bool {
+pub(crate) fn is_variable(e: &ast::Expr) -> bool {
     matches!(e.kind, ast::ExprKind::Name(_) | ast::ExprKind::SelfValue)
 }
 
