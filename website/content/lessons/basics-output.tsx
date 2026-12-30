@@ -186,10 +186,11 @@ export const debugDoc: LessonDoc = {
         out completely, argument and all: a forgotten <C>debug</C> never reaches your users.
       </P>
       <P>
-        Since the argument goes too, a call inside it doesn&apos;t run in a built program. If{" "}
-        <C>debug(save())</C> saves a file under <C>kavach run</C>, the built program saves nothing. Call it first, and
-        give <C>debug</C> only the result: <C>const r = save()</C>, then <C>debug(r)</C>.
+        Since the argument goes too, a call inside it doesn&apos;t run in a built program. A call that does something
+        there, such as print or save, is a warning:
       </P>
+      <Ex name="output/debug-call.warns" />
+      <P>Call it first, and give <C>debug</C> only the result: <C>const r = save(7)</C>, then <C>debug(r)</C>.</P>
     </>
   ),
 };

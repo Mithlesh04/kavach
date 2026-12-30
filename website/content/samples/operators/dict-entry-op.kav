@@ -1,0 +1,6 @@
+fn main() {
+    let totals = {"Anna": 1.50, "Liam": 2.00}
+    totals["Anna"] += 2.25
+    totals["Liam"] *= 2.0
+    print(totals)
+}

@@ -1,0 +1,6 @@
+fn main() {
+    const prices = {"soda": 2, "muffin": 0}
+    print(prices.get("soda").any(p => p > 0))
+    print(prices.get("muffin").any(p => p > 0))
+    print(prices.get("tea").any(p => p > 0))
+}

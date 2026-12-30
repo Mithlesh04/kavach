@@ -1,0 +1,4 @@
+fn main() {
+    const ages = {"Anna": 31, "Liam": 28}
+    print(ages.contains_key("Anna"), ages.contains_key("Omar"))
+}

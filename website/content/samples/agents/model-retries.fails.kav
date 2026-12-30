@@ -1,0 +1,9 @@
+const fast = Model(name: "claude-haiku-5-5", retries: 20)
+
+type Reply { text: String }
+
+fn main() ! Error {
+    const a = try ask<Reply>("Say bonjour", model: fast)
+    const b = try ask<Reply>("Say hello", model: fast)
+    print(a.text, b.text)
+}

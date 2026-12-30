@@ -1,0 +1,4 @@
+fn main() {
+    print(Decimal(10.00))
+    print(Decimal(2.50) + Decimal(1))
+}

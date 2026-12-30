@@ -91,6 +91,8 @@ export const agentModelDoc: LessonDoc = {
         provider&apos;s message. The ranges follow Anthropic&apos;s{" "}
         <a href="https://platform.claude.com/docs/en/api/messages/create">Messages API reference</a>.
       </Note>
+      <P>A value refused when built is reported once, at the value, however many <C>ask</C>s use the <C>Model</C>:</P>
+      <Ex name="agents/model-retries.fails" />
       <P>
         <C>temperature</C> is gone: current models take only their own, and newer API versions refuse it. A{" "}
         <C>Model</C> that sets it is refused, with what to use instead:

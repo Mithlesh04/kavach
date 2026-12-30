@@ -295,6 +295,8 @@ export const decimalDoc: LessonDoc = {
         the float&apos;s shortest text, so <C>Decimal(0.1)</C> is exactly <C>0.1</C>:
       </P>
       <Ex name="datatypes/decimal-scale" />
+      <P>A <C>Decimal</C> literal keeps the places it is written with, through <C>Decimal(…)</C> too:</P>
+      <Ex name="datatypes/decimal-keeps-places" />
       <SrcRef file="docs/spec/02-types/01-built-in-types.md" label="spec 2.1 · places of a result" />
       <H2>Division</H2>
       <P>

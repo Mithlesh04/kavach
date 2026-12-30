@@ -144,6 +144,8 @@ export const readMapDoc: LessonDoc = {
         <C>groups[&quot;small&quot;]?.len()</C> gives the length, or <C>none</C> when the key is missing;{" "}
         <C>(groups[&quot;small&quot;] ?? []).len()</C> counts a missing key as an empty list.
       </P>
+      <P>To ask only whether a key is there, <C>contains_key</C> says it by name:</P>
+      <Ex name="collections/contains-key" />
       <SrcRef file="tests/conformance/02-types/reading-a-dict-entry-gives-an-optional.kav" label="tested" />
       <H2>What the machine does</H2>
       <P>
@@ -182,6 +184,8 @@ export const changeMapDoc: LessonDoc = {
         <C>groups[&quot;small&quot;] += [3]</C>:
       </P>
       <Ex name="maps/entry-push" />
+      <P>Every operator with <C>=</C> works on an entry, for any type that has the operator:</P>
+      <Ex name="operators/dict-entry-op" />
       <P>A key that isn&apos;t there stops the program and names the key, as an index past the end of a list does:</P>
       <Ex name="maps/entry-missing.panics" />
       <P>

@@ -1,0 +1,9 @@
+fn save(order: Int) -> Bool {
+    print(`saved order {order}`)
+    true
+}
+
+fn main() {
+    debug(save(7))
+    print("done")
+}

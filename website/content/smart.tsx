@@ -200,7 +200,7 @@ export const smart: SmartThing[] = [
   {
     group: "Clear messages",
     title: "debug() shows where, and never ships",
-    what: <><C>debug(x)</C> prints the value with its file and line. Release builds leave it out, argument and all, so a call inside it doesn&apos;t run there either.</>,
+    what: <><C>debug(x)</C> prints the value with its file and line. Release builds leave it out, argument and all, so a call inside it that does something is a warning.</>,
     where: "basics/output/debug",
     proof: spec("01-basics/10-printing.md", "spec 1.10"),
   },

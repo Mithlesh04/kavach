@@ -75,6 +75,12 @@ export const secretTypesDoc: LessonDoc = {
         returns <C>-&gt; secret T</C>. A function kept in a field can&apos;t do that: a lambda can&apos;t return a
         secret.
       </Note>
+      <P>
+        The one exception is a lambda written in the call of a list&apos;s <C>map</C>, <C>flat_map</C> or{" "}
+        <C>parallel_map</C>: its last value may be a secret, and the whole list the call makes is a secret then.
+        So even its length needs <C>reveal</C>:
+      </P>
+      <Ex name="agents/secret-map.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/11-secret-fields.md" label="spec 2.11 · any type can be secret" />
         <SrcRef file="docs/spec/08-capabilities-and-agents/07-secrets.md" label="spec 8.7 · secrets" />

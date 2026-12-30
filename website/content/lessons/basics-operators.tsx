@@ -105,7 +105,7 @@ export const assignmentDoc: LessonDoc = {
   body: (
     <>
       <Ex name="variables/change" />
-      <P><C>score += 5</C> means <C>score = score + 5</C>. Only a <C>let</C> can be assigned to.</P>
+      <P><C>score += 5</C> means <C>score = score + 5</C>. Only a <C>let</C> can be assigned to: a variable, or a field, list item or <Link href="/docs/collections/dicts/">dict entry</Link> of one, as <C>totals[&quot;Anna&quot;] += 2.25</C>.</P>
     </>
   ),
 };

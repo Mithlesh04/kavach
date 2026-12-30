@@ -1,0 +1,3 @@
+warning: this argument uses Console, but native code leaves out `debug` and its arguments, so that would happen only under `kavach run`: call it before `debug` and pass the result (spec 1.10)
+saved order 7
+done

@@ -98,6 +98,12 @@ export const optionalReadDoc: LessonDoc = {
       </P>
       <Ex name="types/optionals-chain" />
       <SrcRef file="tests/conformance/02-types/a-default-that-may-be-missing-gives-an-optional.kav" label="tested" />
+      <H2>A check with no if let: any</H2>
+      <P>
+        <C>opt.any(test)</C> is <C>true</C> when there is a value and the test holds for it, and <C>false</C> for{" "}
+        <C>none</C>:
+      </P>
+      <Ex name="types/optional-any" />
       <H2>?? and leave</H2>
       <P>
         When there is nothing useful to do without the value, leave. The right side of <C>??</C> may be{" "}
