@@ -37,8 +37,16 @@ try {
     foreach ($line in $set) {
         $crate, $licence, $repo = $line.Split("|")
         $name, $version = $crate -split ' v', 2
-        $dir = Get-ChildItem $registry -Directory | ForEach-Object { Join-Path $_.FullName "$name-$version" } |
-            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($version -match '^(\S+) \((.*[\\/]vendor[\\/].*)\)$') {
+            # A crate we keep a changed copy of, with its folder in brackets:
+            # listed by its place in the repository, not on this machine.
+            $version, $dir = $Matches[1], $Matches[2]
+            $place = $dir.Substring((Get-Location).Path.Length + 1).Replace("\", "/")
+            $crate = "$name v$version (changed by Kavach: $place)"
+        } else {
+            $dir = Get-ChildItem $registry -Directory | ForEach-Object { Join-Path $_.FullName "$name-$version" } |
+                Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        }
         if (-not $dir) { throw "no source folder for $crate in $registry" }
         if (-not $licence) { throw "$crate names no licence" }
         if ($licence -match 'GPL') { throw "$crate is under ${licence}: check that we may ship it" }

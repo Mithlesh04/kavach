@@ -39,7 +39,17 @@ registry="${CARGO_HOME:-$HOME/.cargo}/registry/src"
 while IFS='|' read -r crate licence home; do
     name="${crate%% v*}"
     version="${crate#* v}"
-    dir=$(ls -d "$registry"/*/"$name-$version" 2> /dev/null | head -1)
+    case "$version" in
+        # A crate we keep a changed copy of, with its folder in brackets:
+        # listed by its place in the repository, not on this machine.
+        *" ("*"/vendor/"*")")
+            dir="${version#* (}"
+            dir="${dir%)}"
+            version="${version%% (*}"
+            crate="$name v$version (changed by Kavach: ${dir#"$PWD/"})"
+            ;;
+        *) dir=$(ls -d "$registry"/*/"$name-$version" 2> /dev/null | head -1) ;;
+    esac
     [ -n "$dir" ] || fail "no source folder for $crate in $registry"
     case "$licence" in
         "") fail "$crate names no licence" ;;

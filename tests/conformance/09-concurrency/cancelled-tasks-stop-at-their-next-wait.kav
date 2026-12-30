@@ -14,12 +14,14 @@ fn watch() {
             print(`tick {tick}`)
             if tick == 2 {
                 send.put(tick)
+                time.sleep(1.hours)
+                print("never here")
             }
         }
     }
-    // Told after the third tick, not timed: a busy machine can't make
-    // the ticks late. The ticker then waits for its next tick, and is
-    // cancelled there when `watch` returns.
+    // Told after the third tick, not timed. The ticker then waits an
+    // hour, not for its next tick, which may be due already on a busy
+    // machine, and is cancelled there when `watch` returns.
     const _seen = receive.take()
 }
 

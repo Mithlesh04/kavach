@@ -1,0 +1,40 @@
+// Records, lists, method calls and closures, as a UI library's code does.
+type Item {
+    name: String
+    price: Int
+    count: Int
+
+    fn total(self) -> Int {
+        self.price * self.count
+    }
+
+    fn cheaper(self, by: Int) -> Item {
+        Item(name: self.name, price: self.price - by, count: self.count)
+    }
+}
+
+fn score(items: [Item], pick: fn(Item) -> Bool) -> Int {
+    let sum = 0
+    for it in items {
+        if pick(it) {
+            sum += it.total()
+        }
+    }
+    sum
+}
+
+fn main() {
+    const names = ["soda", "muffin", "tea", "bread"]
+    let items: [Item] = []
+    for i in 0..20_000 {
+        items.push(Item(name: names[i % 4], price: 100 + i % 50, count: 1 + i % 3))
+    }
+    let total = 0
+    for round in 0..30 {
+        const limit = 120 + round % 30
+        total += score(items, it => it.price < limit)
+        const cut = items.map(it => it.cheaper(1)).filter(it => it.count > 1)
+        total += cut.len()
+    }
+    print(total)
+}
