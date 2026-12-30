@@ -4,7 +4,8 @@
 
 //! Chains whose steps are all quiet and can't fail or panic (spec 6.1),
 //! read item by item as a stream is: by a `for`, a slice, or `min`,
-//! `max`, `contains` and `index_of` over whole numbers. Nothing can tell
+//! `max`, `contains` and `index_of` over whole numbers, or `first` and
+//! `is_empty`. Nothing can tell
 //! in which order such steps run, so no list is built.
 
 use crate::interp::Interp;
@@ -81,6 +82,14 @@ impl<'a> Interp<'a> {
             Err(stop) => return Some(Err(stop)),
         };
         let read = |me: &mut Self| {
+            // The first item answers: the rest aren't read.
+            if matches!(name, "first" | "is_empty") {
+                let first = me.pull(&s, span)?;
+                return Ok(match name {
+                    "first" => first.unwrap_or(Value::None),
+                    _ => Value::Bool(first.is_none()),
+                });
+            }
             let args = args.iter().map(|a| me.eval(&a.value));
             let args = args.collect::<Result<Vec<_>, _>>()?;
             me.stream_method(Value::Stream(s), name, args, span)

@@ -4,8 +4,8 @@
 
 //! Chains whose steps are all quiet and can't fail or panic (spec 6.1)
 //! as one loop with no list between the steps: `for x in xs.map(f)`, a
-//! slice of a chain, and `min`, `max`, `contains` and `index_of` over
-//! whole numbers. The steps run as a stream's do (`lower_stream_loop.rs`),
+//! slice of a chain, `min`, `max`, `contains` and `index_of` over whole
+//! numbers, and `first` and `is_empty`. The steps run as a stream's do (`lower_stream_loop.rs`),
 //! with a list or a range in place of the reader.
 
 use crate::lower::{Lowered, Lowerer};
@@ -103,6 +103,9 @@ impl<'a> Lowerer<'a> {
             return Ok(None);
         };
         let item = self.stream_item(&steps, root)?;
+        if matches!(name, "first" | "is_empty") {
+            return self.quiet_first(&steps, root, item, name, ty, line);
+        }
         if !item.is_int() {
             return Ok(None);
         }
@@ -111,6 +114,34 @@ impl<'a> Lowerer<'a> {
             [v, ..] => self.stream_find(&steps, root, item, name, &v.value, ty, line)?,
         };
         Ok(Some(read))
+    }
+
+    /// `first()` or `is_empty()` of such a chain: a loop its first item
+    /// ends.
+    fn quiet_first(
+        &mut self,
+        steps: &Steps<'a>,
+        root: &'a ast::Expr,
+        item: Type,
+        name: &str,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<Option<ir::Expr>> {
+        let (acc, var) = (self.new_local(ty), self.new_local(item));
+        let (start, found) = match name {
+            "is_empty" => (K::Bool(true), K::Bool(false)),
+            // The first of optional items is one of them, not `T??`.
+            _ if self.shapes.shape(ty) != Some(&Shape::Optional(item)) => {
+                return Ok(None);
+            }
+            _ => (K::None, K::Some(Box::new(self.local_expr(var, line)))),
+        };
+        let mut round = self.assign(acc, self.at(found, ty, line));
+        round.stmts.push(Stmt::Break);
+        let mut stmts = vec![Stmt::Let(acc, self.at(start, ty, line))];
+        stmts.extend(self.quiet_loop(steps, root, var, round, line)?);
+        let value = Some(Box::new(self.local_expr(acc, line)));
+        Ok(Some(self.at(K::Block(Block { stmts, value }), ty, line)))
     }
 
     /// A loop that takes each item of list or range `root`, runs it

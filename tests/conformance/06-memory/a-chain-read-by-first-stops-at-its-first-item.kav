@@ -1,0 +1,55 @@
+// Rule: `first` and `is_empty` at the end of a chain stop at the first item when nothing can tell: every step is quiet and can't fail or panic. Other chains run as written.
+// Spec: 6.1
+// expect output: 42
+// expect output: number 6
+// expect output: false
+// expect output: (3, 4)
+// expect output: 1!
+// expect output: none
+// expect output: true
+// expect output: muffin
+// expect output: false
+// expect output: true
+// expect output: 4
+// expect output: looks at 1
+// expect output: looks at 2
+// expect output: looks at 3
+// expect output: 2
+// expect output: 0
+
+type Order {
+    name: String
+    total: Int
+}
+
+fn loud(n: Int) -> Bool {
+    print(`looks at {n}`)
+    n > 1
+}
+
+fn tenths(ns: [Int]) -> Int {
+    ns.map(n => 10 / n).first() ?? 0
+}
+
+fn main() {
+    // Each of these stops at its answer, near the start of the range.
+    const all = 1..9_000_000_000_000
+    print(all.filter(n => n > 41).first())
+    print(all.filter(n => n % 7 == 6).map(n => `number {n}`).first())
+    print(all.filter(n => n > 5).is_empty())
+    print((1..9_000_000_000_000).enumerate().filter(p => p.1 > 3).first())
+    print((1..1_000_000_000).flat_map(n => [`{n}`, `{n}!`]).filter(t => t.len() > 1).first())
+    print((1..5).filter(n => n > 9).first())
+    print((1..5).filter(n => n > 9).is_empty())
+    const orders = [Order(name: "soda", total: 3), Order(name: "muffin", total: 9)]
+    print(orders.filter(o => o.total > 5).first()?.name)
+    print(orders.map(o => o.name).is_empty())
+    const some: [Int?] = [none, 4]
+    print(some.filter(x => x == none).first() == none)
+    print(some.filter(x => x != none).first())
+    // What it does shows, so it runs for each item, as written.
+    print([1, 2, 3].filter(n => loud(n)).first())
+    // A step that may panic reads every item.
+    const t = spawn tenths([1, 0])
+    print(t.wait() catch _ => 0)
+}
