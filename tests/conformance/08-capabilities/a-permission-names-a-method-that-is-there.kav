@@ -1,0 +1,32 @@
+// Rule: An agent's `can`, `limit` and `approve` name a capability or a method it has; another name is one compile error.
+// Spec: 8.3
+// expect compile error
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent Clerk {
+    can Payments.refund
+    can Payments.charge          // error: `Payments` has no `charge` to permit
+    can Net.send                 // error: `Net` has no `send` to permit
+    can Fs.reed                  // error: `Fs` has no `reed` to permit
+    can Payments.refund.all      // error: `Payments.refund` is a whole permission
+
+    limit Payments.refnd {       // error: `Payments` has no `refnd` to permit
+        amount <= 50
+    }
+
+    approve Payments.refnd when amount > 5 by "finance"   // error: `Payments` has no `refnd` to permit
+
+    on settle(id: Int) -> String ! Error {
+        (try Payments.refund(id, 5)).id
+    }
+}
+
+fn main() {
+    print("ready")
+}

@@ -81,6 +81,7 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.3 | [approve-in-a-can-takes-no-name.kav](approve-in-a-can-takes-no-name.kav) | An `approve` in a permission's block is for that permission, so it names none. | compile error |
 | 8.3 | [rules-in-a-can-name-the-methods-parameters.kav](rules-in-a-can-name-the-methods-parameters.kav) | The rules in a permission's block are checked like a `limit`'s: they name the method's parameters. | compile error |
 | 8.3 | [rules-need-a-can.kav](rules-need-a-can.kav) | A `limit` or an `approve` of a permission that no `can` line gives compiles with a warning; one a `can` gives, whole or by method, gets none. | warning |
+| 8.3 | [a-permission-names-a-method-that-is-there.kav](a-permission-names-a-method-that-is-there.kav) | An agent's `can`, `limit` and `approve` name a capability or a method it has; another name is one compile error. | compile error |
 | 8.3 | [a-block-of-rules-names-a-known-permission.kav](a-block-of-rules-names-a-known-permission.kav) | A permission with a block of rules must exist; a wrong name is one mistake, however many rules follow it. | compile error |
 | 8.7 | [secrets-stay-out-of-text.kav](secrets-stay-out-of-text.kav) | A secret can't be interpolated into text anywhere. | compile error |
 | 8.7 | [secrets-go-only-to-secret-parameters.kav](secrets-go-only-to-secret-parameters.kav) | A secret can only be passed to a parameter or field marked `secret`. | compile error |

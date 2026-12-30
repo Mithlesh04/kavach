@@ -65,8 +65,11 @@ fn list(folder: &Path) -> ExitCode {
                 State::SetAside(why) => format!("set aside: {why}"),
             };
             println!(
-                "  {}  {}  {state}  started {} times",
-                e.id, e.handler, e.starts
+                "  {}  {}  {state}  started {} time{}",
+                e.id,
+                e.handler,
+                e.starts,
+                if e.starts == 1 { "" } else { "s" }
             );
         }
     }

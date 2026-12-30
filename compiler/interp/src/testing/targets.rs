@@ -49,6 +49,11 @@ impl<'a> Interp<'a> {
         let mut types: Vec<_> = self.methods.iter().collect();
         types.sort_by_key(|(d, _)| **d);
         for (def, methods) in types {
+            // A test's fake of a method (11.8) is the test's, not code to
+            // test: the driver wrote its type.
+            if kavach_ast::is_method_fake(&self.c.resolution.defs[*def].name) {
+                continue;
+            }
             let mut ms: Vec<&'a FnDecl> = methods.values().copied().collect();
             ms.sort_by_key(|f| f.name.span.start);
             todo.extend(

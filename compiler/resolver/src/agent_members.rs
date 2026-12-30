@@ -87,14 +87,27 @@ impl Resolver {
             let method = target.segments.get(i + 1)?;
             self.capability_params.get(&cap)?.get(&method.name).cloned()
         });
-        // Named without its module: the parameters of each it could be,
-        // so its one mistake has one message.
+        // Named without its module, or by a method it has not: the
+        // parameters it could have, so its one mistake has one message.
+        let cap = self.res.cap_in_path(&target.segments).map(|(cap, _)| cap);
         let method = target.segments.get(1).map(|m| m.name.as_str());
         let unsure = (self.capability_params.iter())
-            .filter(|(d, _)| known.is_none() && self.res.defs[**d].name == first.name)
-            .filter_map(|(_, methods)| methods.get(method?).cloned())
-            .flatten();
-        let unsure: Vec<String> = unsure.collect();
+            .filter(|(d, _)| match cap {
+                Some(cap) => cap == **d,
+                None => self.res.defs[**d].name == first.name,
+            })
+            .filter(|_| known.is_none() && method.is_some())
+            .flat_map(|(_, methods)| {
+                let one = method.and_then(|m| methods.get(m));
+                one.map_or_else(
+                    || methods.values().flatten().collect(),
+                    |p| p.iter().collect::<Vec<_>>(),
+                )
+            })
+            .cloned();
+        let mut unsure: Vec<String> = unsure.collect();
+        unsure.sort();
+        unsure.dedup();
         let params: Vec<String> = known
             .unwrap_or_default()
             .into_iter()

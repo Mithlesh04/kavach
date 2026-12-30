@@ -37,7 +37,7 @@ fn cancel_and_restart(way: Way) {
     printed(&dir, way, &["exit"]);
     let listed = answer(&dir, &["agents", "list"]);
     assert!(
-        listed.contains("Bot: not paused\n  Bot-1  request  waits for Bot-1-1"),
+        listed.contains("Bot: not paused\n  Bot-1  request  waits for Bot-1-1  started 1 time\n"),
         "{way:?}: {listed}"
     );
     // The next start finds the event and says so first.

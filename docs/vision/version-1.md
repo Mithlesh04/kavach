@@ -55,7 +55,8 @@ What comes next is in the [roadmap](roadmap.md).
 | 1.0.2 | Fixes, and the finished work that missed 1.0: a project's own layout, the calls that led to a panic in native code, `catch` chains and your own `Channel` and `Shared` |
 | 1.0.3 | Fixes, most of them for speed |
 | 1.0.4 | Fixes: speed, the order of `drop`, small faults |
-| 1.1 | New features, changes to experimental ones, and features that become stable |
+| 1.1.0 | Controls for running agents, debugging in VS Code, `inout self`, `Tasks`, tags, a much faster `kavach run` |
+| Each 1.x after it | New features, changes to experimental ones, and features that become stable |
 | A new edition | Changes that break old code. A package stays on its edition until you move it |
 
 The release notes of each version list every change to an experimental feature, with the code before and after.
