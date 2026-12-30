@@ -94,6 +94,7 @@ mod rt_memory;
 mod rt_nan;
 mod rt_normalize;
 pub mod rt_numbers;
+mod rt_panic;
 pub mod rt_par;
 mod rt_partial;
 mod rt_process;
