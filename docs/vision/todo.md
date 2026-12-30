@@ -231,7 +231,6 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **The VS Code extension on the Marketplace and Open VSX** (moved out of 1.1 by a maintainer, 2026-12-25): needs a maintainer's accounts.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **HTTP/2 headers as a list** (2026-12-16, spec 14.11): `H2Message.headers` is a `{String: String}`, so a header sent twice comes as one, its values joined with `, `; make it a `[Header]`, as what is sent is.
-- **A warning for a `[log.levels]` key that names nothing** (2026-12-16, spec 14.12): a key that is no module or event type of the program is accepted with no word.
 - **A fast hasher for maps keyed by ids** in the compiler (2026-12-10, from making the tensor tests faster).
 - **`remove_many` with a range, and lists of text, on a board** (spec 2.2 and 10.19): not built there yet.
 - **A panicking task frees what it held, on macOS** ([decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): built for Windows and Linux with both backends.

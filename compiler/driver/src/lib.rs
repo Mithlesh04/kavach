@@ -33,6 +33,7 @@ mod limit_files;
 mod limits;
 mod literal_values;
 mod lock_file;
+mod log_levels;
 mod method_fakes;
 mod operators;
 mod options;
@@ -258,6 +259,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         span: w.span,
     }));
     messages.extend(file_names::check(&files, &sources));
+    messages.extend(log_levels::check(&options.log_levels, &resolution));
     hidden_names::explain(&mut messages, syntax_errors, &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {

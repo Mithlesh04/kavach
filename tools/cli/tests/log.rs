@@ -155,6 +155,32 @@ fn main() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// A `[log.levels]` key that names nothing in the program is a warning,
+/// whichever file of the project is checked; one that does isn't.
+#[test]
+fn a_level_for_nothing_is_a_warning() {
+    let toml = "[package]\nname = \"shop\"\n\n[log.levels]\nbiling = \"debug\"\nbilling = \"debug\"\nRetrying = \"error\"\n\"std.http\" = \"warn\"\n";
+    let billing = "use std.log\n\npub type Retrying: LogEvent {}\n\npub fn charge() { log.warn(Retrying()) }\n";
+    let main = "use billing\n\nfn main() { billing.charge() }\n";
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-log-names-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    std::fs::write(dir.join("src/main.kav"), main).unwrap();
+    std::fs::write(dir.join("src/billing.kav"), billing).unwrap();
+    for file in ["src/main.kav", "src/billing.kav"] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        let out = cmd.arg("check").arg(dir.join(file)).output().unwrap();
+        let said = String::from_utf8_lossy(&out.stdout).into_owned()
+            + &String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{said}");
+        assert_eq!(said.matches("names no module").count(), 1, "{said}");
+        assert!(said.contains("`biling` in `[log.levels]`"), "{said}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// A collector on this machine: answers each HTTP request with 200 and
 /// gives back the bodies it got, once nothing more comes for a while.
 fn fake_collector() -> (String, std::thread::JoinHandle<Vec<String>>) {

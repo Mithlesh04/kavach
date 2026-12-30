@@ -26,6 +26,8 @@ pub struct Options {
     /// Whether `kavach.toml` has a `[log.otlp]` collector (14.12), which an
     /// agent's `Audit(otlp: true)` needs (spec 8.6).
     pub log_otlp: bool,
+    /// The keys of `[log.levels]`, in order (spec 14.12).
+    pub log_levels: Vec<String>,
     /// A library's program (spec 10.3), or one file compiled as a library,
     /// as `kavach build --lib` does (10.10): it may offer names with
     /// `pub(out)`.
@@ -41,6 +43,7 @@ impl Default for Options {
             defaults: Vec::new(),
             limits: crate::Limits::of_no_project(),
             log_otlp: false,
+            log_levels: Vec::new(),
             library: false,
         }
     }
@@ -63,6 +66,8 @@ impl Config {
     /// in no project.
     pub fn options(&self) -> Options {
         let log_otlp = self.log.otlp.is_some();
+        let mut log_levels: Vec<String> = self.log.levels.keys().cloned().collect();
+        log_levels.sort();
         let limits = match &self.root {
             Some(_) => self.limits.clone(),
             None => crate::Limits::of_no_project(),
@@ -87,6 +92,7 @@ impl Config {
             defaults,
             limits,
             log_otlp,
+            log_levels,
             library: (self.root.as_deref())
                 .and_then(|root| crate::Layout::from(&self.layout, root).ok())
                 .is_some_and(|layout| layout.lib.is_file()),

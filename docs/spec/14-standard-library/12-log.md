@@ -53,7 +53,7 @@ max_bytes = 10_000_000       # then start a new file (default 10 MB)
 keep = 5                     # older files kept (default 5)
 ```
 
-A program's parts can have their own lowest levels, by the module an event type is declared in, or by the event type itself. The event type's setting wins over its module's, which wins over `level`. *Not built yet:* a warning for a key of `[log.levels]` that names no module or event type of the program:
+A program's parts can have their own lowest levels, by the module an event type is declared in, or by the event type itself. The event type's setting wins over its module's, which wins over `level`. A key that names no module or event type of the program is a warning (`settings`, 13.6), as it sets no level:
 
 ```toml
 [log]
