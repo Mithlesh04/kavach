@@ -8,9 +8,9 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 ## Next releases
 
-Kavach 1.0.4 is out (2026-12-22). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
+Kavach 1.1.0 is out (2026-12-30). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
-### Faults still to look at (they go into 1.1.0; there is no 1.0.5)
+### Faults still to look at
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
 
@@ -19,10 +19,7 @@ Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: s
 
 - Rarely, on Windows, a program that asks for a missing GPU ends with an access violation after the right error. Not seen on 1.1 (2026-12-24): 175 runs of a program naming GPU 4096 and of `gpu_choice`, natively and in `kavach run`, all ended with the right panic; kept here until a full Windows run shows it again; it doesn't hold up 1.1.0 (a maintainer, 2026-12-25).
 
-### 1.1: new features, each with its choice of form first
-
-
-### 1.1.0: Roop's larger asks, moved from 2.0.0 (a maintainer, 2026-12-23)
+### Left from Roop's larger asks (a maintainer, 2026-12-23)
 
 - Pictures and media: `std.video` on Linux through VA-API, `libva` loaded on first use with bindings by hand as for ALSA (0151) (chosen by a maintainer, 2026-12-24; built 2026-12-24, [decision 0331](../decisions/0331-video-through-va-api-on-linux.md), Accepted). Left: a round trip on a real VA-API driver; 1.1.0 ships without it, and its release notes and docs say it hasn't run on a real driver yet (a maintainer, 2026-12-25).
 - Stays in 2.0.0: `std.video` on macOS (no Mac to test on; macOS is 2.0 work).
