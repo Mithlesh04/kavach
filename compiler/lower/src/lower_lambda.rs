@@ -290,6 +290,22 @@ impl<'a> Lowerer<'a> {
         })))
     }
 
+    /// Whether `f`, given to `update`, ends with one change to the value,
+    /// and is worked out here, not called.
+    fn changes_last(&self, f: &ast::Expr) -> bool {
+        let ExprKind::Lambda { params, body } = &f.kind else {
+            return false;
+        };
+        let [p] = &params[..] else {
+            return false;
+        };
+        let given = |id: &ast::Ident| id.name == p.name.name;
+        let drops = !self.c.drop_types.is_empty();
+        self.passes.on("lambdas")
+            && !called::must_call(body)
+            && kavach_checker::last_change(body, &given, &self.c.expr_types, drops).is_some()
+    }
+
     /// `shared.update(f)`: stores `f` of the current value (spec 6.2).
     /// `s.update(f)`, which gives the new value, and `s.update_with(f)`,
     /// whose `f` gives a pair: the new value and the call's result
@@ -307,10 +323,13 @@ impl<'a> Lowerer<'a> {
         };
         let at = |kind, ty| ir::Expr { kind, ty, line };
         let local = self.new_local(shared.ty);
-        let current = at(
-            K::Rt(RtOp::SharedGet, vec![self.local_expr(local, line)]),
-            inner,
-        );
+        // Lent for the change its function ends with (spec 6.2): the
+        // `Shared` keeps no count of its own meanwhile (`send::lend`).
+        let mut read = vec![self.local_expr(local, line)];
+        if self.changes_last(f) {
+            read.push(at(K::Int(1), Type::I64));
+        }
+        let current = at(K::Rt(RtOp::SharedGet, read), inner);
         let given = self.inline_lambda(f, vec![current], line)?;
         // The lock is held from before the read to after the write, so no
         // other task's update comes between (decision 0052).

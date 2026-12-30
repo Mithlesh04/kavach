@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 fn cell() -> Arc<SharedCell> {
     Arc::new(SharedCell {
         value: Cell::new(0),
+        lent: Default::default(),
         owner: AtomicUsize::new(0),
         depth: Cell::new(0),
     })

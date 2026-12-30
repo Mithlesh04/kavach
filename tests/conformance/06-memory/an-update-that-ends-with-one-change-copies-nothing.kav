@@ -1,0 +1,113 @@
+// Rule: An `update` whose function ends with one change makes it in place: a loop of them copies only what is added. `get` inside the function still gives the value from before, copies taken earlier keep theirs, and a panic leaves the value as it was.
+// Spec: 6.2
+// expect output: 200000 199999
+// expect output: 200000
+// expect output: 200000
+// expect output: [1, 2] [1, 2, 3] [1, 2, 3]
+// expect output: before: [1, 2, 3]
+// expect output: [1, 2, 3, 3]
+// expect output: 4 [1, 2, 3, 3]
+// expect output: {"a": 1, "b": 2} {"b": 2, "c": 3}
+// expect output: [9, 2, 3, 3]
+// expect output: failed
+// expect output: [9, 2, 3, 3]
+// expect output: [9, 2, 3, 3, 5] [7, 8]
+// expect output: soda, muffin
+
+fn worker(list: Shared<[Int]>) {
+    list.update(xs => {
+        let more = xs
+        more[9] = 1
+        more
+    })
+}
+
+fn grow() {
+    // Each of these took time that grew with the square of the count.
+    const many = Shared([0])
+    const text = Shared("")
+    const seen: Shared<{Int: Int}> = Shared({:})
+    for i in 1..200_000 {
+        many.update(xs => {
+            let more = xs
+            more.push(i)
+            more
+        })
+    }
+    print(many.get().len(), many.get().last() ?? -1)
+    for _ in 0..200_000 { text.update(t => t + "x") }
+    print(text.get().len())
+    for i in 0..200_000 {
+        seen.update(d => {
+            let more = d
+            more[i] = i
+            more
+        })
+    }
+    print(seen.get().len())
+}
+
+fn main() {
+    grow()
+    const list = Shared([1, 2])
+    const kept = list.get()
+    const given = list.update(xs => xs + [3])
+    print(kept, given, list.get())
+    list.update(xs => {
+        print("before:", list.get())
+        let more = xs
+        more.push(list.get().len())
+        more
+    })
+    print(list.get())
+    const (n, all) = list.update_with(xs => {
+        const size = xs.len()
+        let more = xs
+        more.push(0)
+        (more, (size, xs))
+    })
+    print(n, all)
+    list.update(xs => {
+        let more = xs
+        more.pop()
+        more
+    })
+
+    const counts = Shared({"a": 1, "b": 2})
+    const old = counts.get()
+    counts.update(d => {
+        let m = d
+        m["c"] = 3
+        m
+    })
+    counts.update(d => {
+        let m = d
+        m.remove("a")
+        m
+    })
+    print(old, counts.get())
+
+    list.update(xs => {
+        let more = xs
+        more[0] = 9
+        more
+    })
+    print(list.get())
+    // The change panics: the value is as it was, and still works.
+    const task = spawn worker(list)
+    task.wait() catch _ => print("failed")
+    print(list.get())
+
+    // One update inside another, each with a change of its own.
+    const other = Shared([7])
+    list.update(xs => {
+        other.update(ys => ys + [8])
+        let more = xs
+        more.push(5)
+        more
+    })
+    print(list.get(), other.get())
+    const note = Shared("soda")
+    note.update(t => t + ", muffin")
+    print(note.get())
+}

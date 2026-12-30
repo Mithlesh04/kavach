@@ -1,0 +1,198 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! The function given to `Shared.update` when its last step is one change
+//! to the value: `all => { let more = all\n more.push(x)\n more }` or
+//! `text => text + part`. The `Shared` lets go of the value for that
+//! change, so it is made in place, and a loop of such updates copies only
+//! what is added (spec 6.2). Both engines read this one answer.
+
+use crate::catalog::changes_in_place;
+use crate::ty::{Prim, Ty};
+use kavach_ast::visit::{VisitMut, walk_expr};
+use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, Ident, PatternKind, Span};
+use kavach_ast::{StmtKind, StrPart};
+use std::collections::HashMap;
+
+/// The change an update ends with. It either leaves the value as it was,
+/// with a panic, or is made whole, and nothing of the program runs after
+/// it starts: so nobody can tell that the value was changed in place.
+pub struct LastChange<'a> {
+    /// The parameter, where the function last reads it.
+    pub param: &'a Ident,
+    /// The variable changed, as the function gives it; `None` for
+    /// `p + x`, which changes the parameter's own value.
+    pub var: Option<&'a Ident>,
+    /// The statement that changes it, or `p + x`.
+    pub at: Span,
+    /// Working out what the change is given calls nothing.
+    pub plain: bool,
+}
+
+/// The change that function `body` of one parameter ends with. `given`
+/// says whether a name is that parameter; `drops`, whether some type of
+/// the program has a `drop`, which a change that takes a value out runs.
+pub fn last_change<'a>(
+    body: &'a Expr,
+    given: &dyn Fn(&Ident) -> bool,
+    types: &HashMap<(u32, u32), Ty>,
+    drops: bool,
+) -> Option<LastChange<'a>> {
+    let ty = |e: &Expr| types.get(&e.type_key());
+    if let ExprKind::Binary(BinaryOp::Add, l, r) = &body.kind {
+        let ExprKind::Name(param) = &l.kind else {
+            return None;
+        };
+        return (given(param) && grows(ty(l)?, r)).then_some(LastChange {
+            param,
+            var: None,
+            at: body.span,
+            plain: plain(r, types),
+        });
+    }
+    let ExprKind::Block(Block { stmts, .. }) = &body.kind else {
+        return None;
+    };
+    let [before @ .., copy, change, last] = &stmts[..] else {
+        return None;
+    };
+    // `let m = p`, the one before the change.
+    let StmtKind::Let { pattern, value, .. } = &copy.kind else {
+        return None;
+    };
+    let (PatternKind::Binding(m), ExprKind::Name(param)) = (&pattern.kind, &value.kind) else {
+        return None;
+    };
+    let is_m = |e: &Expr| matches!(&e.kind, ExprKind::Name(id) if id.name == m.name);
+    let StmtKind::Expr(out) = &last.kind else {
+        return None;
+    };
+    // `m`, or `(m, result)` for `update_with`.
+    let var = match &out.kind {
+        ExprKind::Name(id) if id.name == m.name => id,
+        ExprKind::Tuple(pair) => match &pair[..] {
+            [new, result] if is_m(new) && plain(result, types) => match &new.kind {
+                ExprKind::Name(id) => id,
+                _ => return None,
+            },
+            _ => return None,
+        },
+        _ => return None,
+    };
+    // The parameter's own value is gone by then.
+    let mut after = change_exprs(&change.kind)?;
+    after.push(out);
+    if !given(param) || m.name == param.name || reads(after, &param.name) {
+        return None;
+    }
+    if before
+        .iter()
+        .any(|s| matches!(&s.kind, StmtKind::Expr(e) if leaves(e)))
+    {
+        return None;
+    }
+    let t = ty(value)?;
+    let holds = matches!(t, Ty::List(_) | Ty::Map(..) | Ty::Set(_));
+    let still = match &change.kind {
+        StmtKind::Assign { target, op, value } => match (&target.kind, op) {
+            (ExprKind::Name(_), AssignOp::Add) if is_m(target) && grows(t, value) => {
+                plain(value, types)
+            }
+            (ExprKind::Index { base, index }, AssignOp::Set)
+                if is_m(base)
+                    && holds
+                    && !drops
+                    && !matches!(index.kind, ExprKind::Part { .. } | ExprKind::FromEnd(_)) =>
+            {
+                plain(index, types) && plain(value, types)
+            }
+            _ => return None,
+        },
+        StmtKind::Expr(e) => match &e.kind {
+            ExprKind::Call { callee, args, .. } => match &callee.kind {
+                ExprKind::Field { base, name, .. }
+                    if is_m(base)
+                        && holds
+                        && matches!(name.name.as_str(), "push" | "insert" | "remove" | "pop")
+                        && (name.name == "push" || !drops)
+                        && changes_in_place(t, &name.name) =>
+                {
+                    args.iter().all(|a| plain(&a.value, types))
+                }
+                _ => return None,
+            },
+            _ => return None,
+        },
+        _ => return None,
+    };
+    Some(LastChange {
+        param,
+        var: Some(var),
+        at: change.span,
+        plain: still,
+    })
+}
+
+/// Whether `v + x`, with `v` of type `t`, adds `x` in one step: text,
+/// bytes, or a list and one item written.
+fn grows(t: &Ty, x: &Expr) -> bool {
+    match t {
+        Ty::Prim(p) => matches!(p, Prim::String | Prim::Bytes),
+        Ty::List(_) => matches!(&x.kind, ExprKind::List(xs) if xs.len() <= 1),
+        _ => false,
+    }
+}
+
+/// Whether working `e` out only reads names, fields and literals, and
+/// works with numbers and text.
+fn plain(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
+    let simple = |e: &Expr| matches!(types.get(&e.type_key()), Some(Ty::Prim(_)));
+    match &e.kind {
+        ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Char(_)
+        | ExprKind::Bool(_)
+        | ExprKind::None
+        | ExprKind::Name(_)
+        | ExprKind::SelfValue => true,
+        ExprKind::Str(parts) => parts.iter().all(|p| match p {
+            StrPart::Text(_) => true,
+            StrPart::Expr(e) => simple(e) && plain(e, types),
+        }),
+        ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => plain(base, types),
+        ExprKind::Tuple(xs) | ExprKind::List(xs) => xs.iter().all(|x| plain(x, types)),
+        ExprKind::Binary(_, a, b) => simple(a) && simple(b) && plain(a, types) && plain(b, types),
+        _ => false,
+    }
+}
+
+/// The expressions of a change, `None` for another statement.
+fn change_exprs(s: &StmtKind) -> Option<Vec<&Expr>> {
+    match s {
+        StmtKind::Assign { target, value, .. } => Some(vec![target, value]),
+        StmtKind::Expr(e) => Some(vec![e]),
+        _ => None,
+    }
+}
+
+/// Whether one of `es` reads a variable called `name`.
+fn reads(es: Vec<&Expr>, name: &str) -> bool {
+    struct Find<'a>(&'a str, bool);
+    impl VisitMut for Find<'_> {
+        fn expr(&mut self, e: &mut Expr) {
+            self.1 |= matches!(&e.kind, ExprKind::Name(id) if id.name == self.0);
+            walk_expr(self, e);
+        }
+    }
+    let mut find = Find(name, false);
+    for e in es {
+        find.expr(&mut e.clone());
+    }
+    find.1
+}
+
+/// Whether statement `e` is a `return` of its own.
+fn leaves(e: &Expr) -> bool {
+    matches!(e.kind, ExprKind::Return(_))
+}

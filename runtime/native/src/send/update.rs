@@ -63,6 +63,7 @@ pub(super) fn let_go_for_update(c: &Arc<SharedCell>) {
 pub(crate) fn let_go_after_panic() {
     for c in UPDATING.with(|u| std::mem::take(&mut *u.borrow_mut())) {
         if c.mine() {
+            c.lent.set(false);
             c.depth.set(1);
             c.unlock();
         }

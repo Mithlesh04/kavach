@@ -215,6 +215,8 @@ pub(crate) struct Interp<'a> {
     /// (`drops.rs`, `stmts.rs`), so most make no lists for them.
     pub(crate) spare_vars: Vec<crate::vars::Vars<'a>>,
     pub(crate) spare_lets: Vec<Vec<DefId>>,
+    /// The `Shared` values lent to the updates running (`shared_update.rs`).
+    pub(crate) lent: Vec<crate::shared_update::Lent<'a>>,
 }
 
 impl<'a> Interp<'a> {
@@ -309,6 +311,7 @@ impl<'a> Interp<'a> {
             spare_values: Vec::new(),
             spare_vars: Vec::new(),
             spare_lets: Vec::new(),
+            lent: Vec::new(),
         };
         i.collect();
         i.collect_std_modules();

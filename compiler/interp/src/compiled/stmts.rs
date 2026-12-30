@@ -26,7 +26,7 @@ impl<'a> Interp<'a> {
         let stmts: StmtCodes<'a> = (b.stmts.iter().enumerate())
             .map(|(k, s)| {
                 let last = k + 1 == n && matches!(s.kind, StmtKind::Expr(_));
-                (self.stmt_code(s), s.span, last)
+                (self.lent_code(s, self.stmt_code(s)), s.span, last)
             })
             .collect();
         Box::new(move |i| {

@@ -42,6 +42,11 @@ pub(crate) struct Tables<'a> {
     pub(crate) field_reads: crate::names::FieldReads,
     /// Each function body compiled so far (`compiled/`).
     pub(crate) bodies: crate::compiled::Bodies<'a>,
+    /// Each lambda given to `Shared.update`, by its body's address:
+    /// whether it ends with one change to the value; and that change, by
+    /// its span (`shared_update.rs`).
+    pub(crate) lending: std::cell::RefCell<FastMap<usize, bool>>,
+    pub(crate) changes: std::cell::RefCell<FastMap<(u32, u32), crate::shared_update::Change>>,
 }
 
 impl<'a> Tables<'a> {
@@ -87,6 +92,8 @@ impl<'a> Tables<'a> {
             floats: Default::default(),
             field_reads: crate::names::field_reads(),
             bodies: Default::default(),
+            lending: Default::default(),
+            changes: Default::default(),
         }
     }
 

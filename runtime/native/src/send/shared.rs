@@ -25,6 +25,8 @@ use std::sync::Arc;
 #[repr(align(128))]
 pub struct SharedCell {
     pub(super) value: Cell<u64>,
+    /// The value's count is with the `update` running (`lend_shared`).
+    pub(super) lent: Cell<bool>,
     /// The task holding the lock, plus one; 0 when it is free.
     pub(super) owner: std::sync::atomic::AtomicUsize,
     /// How many times its owner took it: `get` inside `update` takes it
@@ -136,6 +138,7 @@ pub(super) fn new_shared_on(many: bool, v: u64, ty: Type, line: i32) -> i64 {
 fn new_shared_cell(v: u64, ty: Type, line: i32) -> i64 {
     let cell = Arc::new(SharedCell {
         value: Cell::new(v),
+        lent: Cell::new(false),
         owner: std::sync::atomic::AtomicUsize::new(0),
         depth: Cell::new(0),
     });
@@ -197,6 +200,25 @@ pub fn shared_value(p: i64, ty: Type, line: i32) -> u64 {
     .unwrap_or(0)
 }
 
+/// The value in `Shared` object `p`, lent to the `update` that holds its
+/// lock and whose function ends with one change (spec 6.2): the cell's
+/// own count goes with it, so the change is made in place, when nothing
+/// else holds the value. The cell keeps pointing at it until
+/// `set_shared`, for a `get` before the change. A panic leaves the value
+/// as it was, held by a frame that is never cleaned up (decision 0065):
+/// that count is the cell's again (`let_go_after_panic`). With tasks on
+/// several cores, a copy, as `shared_value` gives.
+pub fn lend_shared(p: i64, ty: Type, line: i32) -> u64 {
+    if kavach_runtime_core::tasks::many_workers() || !ty.is_ref() {
+        return shared_value(p, ty, line);
+    }
+    with_cell(p, line, |c| {
+        c.lent.set(true);
+        c.value.get()
+    })
+    .unwrap_or(0)
+}
+
 /// `s.get().a.b` (`RtOp::SharedField`): the field at `path` of the value
 /// in `Shared` object `p` (borrowed), as a value of its own (owned). The
 /// path gives each field's number plus one, 16 bits each, the first in
@@ -237,7 +259,12 @@ pub fn set_shared(p: i64, v: u64, ty: Type, line: i32) -> u64 {
     if given != v {
         release_slot(v as i64, ty);
     }
-    with_cell(p, line, |c| c.value.replace(given)).unwrap_or(given)
+    with_cell(p, line, |c| {
+        let old = c.value.replace(given);
+        // A lent value's count went to the `update`'s function.
+        if c.lent.replace(false) { 0 } else { old }
+    })
+    .unwrap_or(given)
 }
 
 /// Runs `f` on the value in `Shared` object `p`, borrowed, under its lock:

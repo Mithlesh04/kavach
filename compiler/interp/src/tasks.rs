@@ -419,6 +419,7 @@ impl<'a> Interp<'a> {
             spare_values: Vec::new(),
             spare_vars: Vec::new(),
             spare_lets: Vec::new(),
+            lent: Vec::new(),
         }
     }
 

@@ -6,11 +6,27 @@
 //! runs while the value is held, and may not wait. An `update` of the
 //! same value inside `f` panics, as its change would be lost.
 
+use crate::compiled::Code;
 use crate::interp::Interp;
-use crate::value::{Eval, Value};
+use crate::value::{Closure, Eval, Value};
 use kavach_ast::Span;
+use kavach_ast::{BinaryOp, Expr, ExprKind, Stmt};
+use kavach_resolver::DefId;
 use std::cell::RefCell;
 use std::rc::Rc;
+
+/// A `Shared` value whose `update` runs a function that ends with one
+/// change to it (spec 6.2): the cell, and how deep that function's frame
+/// is, so the change is known when it comes.
+pub(crate) type Lent<'a> = (Rc<RefCell<Value<'a>>>, usize);
+
+/// The last change of an `update`'s function: the parameter, and the
+/// variable changed, or `None` for `p + x`.
+#[derive(Clone, Copy)]
+pub(crate) struct Change {
+    param: DefId,
+    var: Option<DefId>,
+}
 
 thread_local! {
     /// The `Shared` values whose `update` this thread's task is running,
@@ -32,12 +48,19 @@ impl<'a> Interp<'a> {
         if UPDATING.with(|u| u.borrow().contains(&at)) {
             return Err(self.panic("`update` was called inside its own `update`", span));
         }
+        let lends = matches!(&f, Value::Closure(c) if self.ends_with_change(c));
+        if lends {
+            self.lent.push((Rc::clone(cell), self.frames.len() + 1));
+        }
         let current = cell.borrow().clone();
         // Held while the function runs: it may not wait (6.2).
         UPDATING.with(|u| u.borrow_mut().push(at));
         kavach_runtime_core::tasks::hold(true);
         let next = self.call_value(f, vec![current], span);
         kavach_runtime_core::tasks::hold(false);
+        if lends {
+            self.lent.pop();
+        }
         UPDATING.with(|u| u.borrow_mut().pop());
         // `update` gives the new value; `update_with` the second of the
         // pair its function gives.
@@ -48,5 +71,98 @@ impl<'a> Interp<'a> {
         };
         *cell.borrow_mut() = next;
         Ok(result)
+    }
+
+    /// Whether lambda `c` ends with one change to its parameter that calls
+    /// nothing. Looked at before its first run, so its code (`lent_code`)
+    /// is made knowing it.
+    fn ends_with_change(&mut self, c: &Closure<'a>) -> bool {
+        let [Some(param)] = c.params[..] else {
+            return false;
+        };
+        let key = c.body as *const Expr as usize;
+        if let Some(&known) = self.tables.lending.borrow().get(&key) {
+            return known;
+        }
+        let given = |id: &kavach_ast::Ident| self.use_at(id.span.start) == Some(param);
+        let drops = !self.c.drop_types.is_empty();
+        let change = kavach_checker::last_change(c.body, &given, &self.c.expr_types, drops)
+            .filter(|l| l.plain)
+            .and_then(|l| {
+                let var = match l.var {
+                    Some(id) => Some(self.use_at(id.span.start)?),
+                    None => None,
+                };
+                Some((l.at, Change { param, var }))
+            });
+        // Compiled already, as a function called without `update`: it runs
+        // as it was made.
+        let made = self.tables.bodies.borrow().contains_key(&(key | 1));
+        let known = change.is_some() && !made;
+        if let (Some((at, change)), true) = (change, known) {
+            let mut changes = self.tables.changes.borrow_mut();
+            changes.insert((at.start, at.end), change);
+        }
+        self.tables.lending.borrow_mut().insert(key, known);
+        known
+    }
+
+    /// `code`, statement `s`'s, when `s` is the change an `update`'s
+    /// function ends with: the `Shared` and the parameter let go of the
+    /// value first, so it is changed in place. A panic leaves the value as
+    /// it was, and the `Shared` takes it back.
+    pub(crate) fn lent_code(&self, s: &'a Stmt, code: Code<'a>) -> Code<'a> {
+        let at = (s.span.start, s.span.end);
+        let change = self.tables.changes.borrow().get(&at).copied();
+        let Some(Change {
+            param,
+            var: Some(var),
+        }) = change
+        else {
+            return code;
+        };
+        Box::new(move |i| {
+            let Some(cell) = i.lent_here() else {
+                return code(i);
+            };
+            i.frame().vars.remove(&param);
+            *cell.borrow_mut() = Value::Unit;
+            let done = code(i);
+            if done.is_err()
+                && let Some(v) = i.frame().vars.get(&var)
+            {
+                *cell.borrow_mut() = v.clone();
+            }
+            done
+        })
+    }
+
+    /// The code of lambda body `body`, `p + x`, given to an `update`.
+    pub(crate) fn lent_sum(&self, body: &'a Expr) -> Option<Code<'a>> {
+        let at = (body.span.start, body.span.end);
+        let change = self.tables.changes.borrow().get(&at).copied()?;
+        let (Change { param, var: None }, ExprKind::Binary(BinaryOp::Add, _, r)) =
+            (change, &body.kind)
+        else {
+            return None;
+        };
+        let (whole, right) = (self.expr_code(body), self.expr_code(r));
+        Some(Box::new(move |i| {
+            let Some(cell) = i.lent_here() else {
+                return whole(i);
+            };
+            let x = right(i)?;
+            let Some(p) = i.frame().vars.remove(&param) else {
+                return whole(i);
+            };
+            *cell.borrow_mut() = Value::Unit;
+            i.arith(BinaryOp::Add, p, x, body.span)
+        }))
+    }
+
+    /// The `Shared` lent to the function running now.
+    fn lent_here(&self) -> Option<Rc<RefCell<Value<'a>>>> {
+        let (cell, depth) = self.lent.last()?;
+        (*depth == self.frames.len()).then(|| Rc::clone(cell))
     }
 }

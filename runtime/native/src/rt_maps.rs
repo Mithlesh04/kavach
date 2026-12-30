@@ -388,6 +388,10 @@ pub fn map_or_shared(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> 
                 Shape::Shared(t) => *t,
                 _ => Type::I64,
             };
+            // Lent to an `update` whose function ends with one change.
+            if b == 1 {
+                return crate::send::lend_shared(a, inner, line) as i64;
+            }
             crate::send::shared_value(a, inner, line) as i64
         }
         RtOp::SharedField => crate::send::shared_field(a, b as u64, line) as i64,

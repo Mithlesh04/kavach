@@ -68,6 +68,8 @@ MapValues,
 /// The entries as a list of `(key, value)` tuples, for `for`.
 MapEntries,
 SharedNew,
+/// With a second operand of 1, the value is lent to an `update` whose
+/// function ends with one change (`send::lend_shared`).
 SharedGet,
     Shared<T>.get() -> T
 SharedSet,

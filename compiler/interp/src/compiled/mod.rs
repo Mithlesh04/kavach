@@ -63,7 +63,9 @@ impl<'a> Interp<'a> {
         let found = self.tables.bodies.borrow().get(&key).cloned();
         let code = match found {
             Some(code) => code,
-            None => self.compile(key, |i| i.expr_code(body)),
+            None => self.compile(key, |i| {
+                i.lent_sum(body).unwrap_or_else(|| i.expr_code(body))
+            }),
         };
         code(self)
     }
