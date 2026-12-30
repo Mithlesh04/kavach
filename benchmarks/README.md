@@ -43,6 +43,7 @@ Every suite with a C++ twin, measured in one sweep and ranked by how far Kavach 
 | [mapped/](mapped/README.md) | A model's weights from a mapped file of 1 GB: copied into a tensor or read in place (`tensor.view_bytes`), Kavach against itself |
 | [lookups/](lookups/README.md) | Single reads at a given index or key, from a large list and a large map, against C++, Python and Node |
 | [chains/](chains/README.md) | Chained calls, the fluent style: data chains, builder chains and chains inside chains, against C++, Python and Node |
+| [run/](run/README.md) | `kavach run`, one release against the one before (the interpreter, not built programs) |
 | [tasks/](tasks/README.md) | Tasks that only compute: `map` against `parallel_map` on all cores; what `Shared.get` and `update` cost |
 | [channels/](channels/README.md) | Passing values between tasks through a channel, against C++ and Python |
 | [sizes/](sizes/README.md) | The same reads and sorts at four sizes, from thousands to hundreds of millions of items, against C++ and Python |
