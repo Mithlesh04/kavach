@@ -17,8 +17,13 @@ use std::rc::Rc;
 
 /// A `Shared` value whose `update` runs a function that ends with one
 /// change to it (spec 6.2): the cell, and how deep that function's frame
-/// is, so the change is known when it comes.
-pub(crate) type Lent<'a> = (Rc<RefCell<Value<'a>>>, usize);
+/// is, so the change is known when it comes. `going` is the variable whose
+/// next change the `Shared` lets go of the value for (`let_go_of`).
+pub(crate) struct Lent<'a> {
+    cell: Rc<RefCell<Value<'a>>>,
+    depth: usize,
+    going: Option<DefId>,
+}
 
 /// The last change of an `update`'s function: the parameter, and the
 /// variable changed, or `None` for `p + x`.
@@ -26,6 +31,8 @@ pub(crate) type Lent<'a> = (Rc<RefCell<Value<'a>>>, usize);
 pub(crate) struct Change {
     param: DefId,
     var: Option<DefId>,
+    /// Working out what it is given calls nothing (`LastChange::plain`).
+    plain: bool,
 }
 
 thread_local! {
@@ -50,7 +57,11 @@ impl<'a> Interp<'a> {
         }
         let lends = matches!(&f, Value::Closure(c) if self.ends_with_change(&c.params, c.body));
         if lends {
-            self.lent.push((Rc::clone(cell), self.frames.len() + 1));
+            self.lent.push(Lent {
+                cell: Rc::clone(cell),
+                depth: self.frames.len() + 1,
+                going: None,
+            });
         }
         let current = cell.borrow().clone();
         // Held while the function runs: it may not wait (6.2).
@@ -74,7 +85,7 @@ impl<'a> Interp<'a> {
     }
 
     /// Whether the lambda with `params` and `body` ends with one change to
-    /// a parameter that calls nothing. Looked at before its first run, so
+    /// its parameter. Looked at before its first run, so
     /// its code (`lent_code`) is made knowing it.
     pub(crate) fn ends_with_change(&mut self, params: &[Option<DefId>], body: &'a Expr) -> bool {
         let key = body as *const Expr as usize;
@@ -89,15 +100,15 @@ impl<'a> Interp<'a> {
             drops: !self.c.drop_types.is_empty(),
             invariants: &self.c.invariant_records,
         };
-        let change = kavach_checker::last_change(body, &given, &self.c.expr_types, &own)
-            .filter(|l| l.plain)
-            .and_then(|l| {
+        let change =
+            kavach_checker::last_change(body, &given, &self.c.expr_types, &own).and_then(|l| {
                 let var = match l.var {
                     Some(id) => Some(self.use_at(id.span.start)?),
                     None => None,
                 };
                 let param = param_at(l.param)?;
-                Some((l.at, Change { param, var }))
+                let plain = l.plain;
+                Some((l.at, Change { param, var, plain }))
             });
         let known = change.is_some();
         if let Some((at, change)) = change {
@@ -111,7 +122,8 @@ impl<'a> Interp<'a> {
     /// `code`, statement `s`'s, when `s` is the change a lambda ends with:
     /// the parameter lets go of the value first, so it is changed in place
     /// when nothing else holds it, as in `fold`. In an `update`'s function
-    /// the `Shared` lets go of it too. A panic leaves the value as it was,
+    /// the `Shared` lets go of it too: at once, or, when the change is given
+    /// something that may call `get`, once that is worked out. A panic leaves the value as it was,
     /// and the `Shared` takes it back.
     pub(crate) fn lent_code(&self, s: &'a Stmt, code: Code<'a>) -> Code<'a> {
         let at = (s.span.start, s.span.end);
@@ -119,16 +131,21 @@ impl<'a> Interp<'a> {
         let Some(Change {
             param,
             var: Some(var),
+            plain,
         }) = change
         else {
             return code;
         };
         Box::new(move |i| {
             i.frame().vars.remove(&param);
-            let Some(cell) = i.lent_here() else {
+            let Some(lent) = i.lent_here() else {
                 return code(i);
             };
-            *cell.borrow_mut() = Value::Unit;
+            let cell = Rc::clone(&lent.cell);
+            match plain {
+                true => *cell.borrow_mut() = Value::Unit,
+                false => lent.going = Some(var),
+            }
             let done = code(i);
             if done.is_err()
                 && let Some(v) = i.frame().vars.get(&var)
@@ -144,8 +161,12 @@ impl<'a> Interp<'a> {
     pub(crate) fn lent_sum(&self, body: &'a Expr) -> Option<Code<'a>> {
         let at = (body.span.start, body.span.end);
         let change = self.tables.changes.borrow().get(&at).copied()?;
-        let (Change { param, var: None }, ExprKind::Binary(BinaryOp::Add, _, r)) =
-            (change, &body.kind)
+        let (
+            Change {
+                param, var: None, ..
+            },
+            ExprKind::Binary(BinaryOp::Add, _, r),
+        ) = (change, &body.kind)
         else {
             return None;
         };
@@ -158,16 +179,27 @@ impl<'a> Interp<'a> {
             let Some(p) = i.frame().vars.remove(&param) else {
                 return whole(i);
             };
-            if let Some(cell) = i.lent_here() {
-                *cell.borrow_mut() = Value::Unit;
+            if let Some(lent) = i.lent_here() {
+                *lent.cell.borrow_mut() = Value::Unit;
             }
             i.arith(BinaryOp::Add, p, x, body.span)
         }))
     }
 
     /// The `Shared` lent to the function running now.
-    fn lent_here(&self) -> Option<Rc<RefCell<Value<'a>>>> {
-        let (cell, depth) = self.lent.last()?;
-        (*depth == self.frames.len()).then(|| Rc::clone(cell))
+    fn lent_here(&mut self) -> Option<&mut Lent<'a>> {
+        let depth = self.frames.len();
+        self.lent.last_mut().filter(|l| l.depth == depth)
+    }
+
+    /// Variable `def` is about to change: when it holds what a `Shared`
+    /// lent for this change, the `Shared` lets go of it.
+    pub(crate) fn let_go_of(&mut self, def: DefId) {
+        if let Some(lent) = self.lent_here()
+            && lent.going == Some(def)
+        {
+            lent.going = None;
+            *lent.cell.borrow_mut() = Value::Unit;
+        }
     }
 }

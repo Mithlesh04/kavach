@@ -383,6 +383,9 @@ impl<'a> Interp<'a> {
 
     /// Takes variable `def`'s value out, as `var` finds it.
     fn take_var(&mut self, def: DefId) -> Option<Value<'a>> {
+        if !self.lent.is_empty() {
+            self.let_go_of(def);
+        }
         match def {
             SELF => self.frame().self_value.take(),
             _ => self.frame().vars.remove(&def),

@@ -202,10 +202,11 @@ pub fn last_change<'a>(
     };
     let mut still = true;
     for (k, change) in changes.iter().enumerate() {
-        still &= plain_change(&change.kind)?;
+        let quiet = plain_change(&change.kind)?;
+        still &= quiet;
         // A panic after the first change would leave the value half
         // changed: only the first may.
-        if k > 0 && !(still && never_refused(&change.kind, types)) {
+        if k > 0 && !(quiet && never_refused(&change.kind, types)) {
             return None;
         }
     }

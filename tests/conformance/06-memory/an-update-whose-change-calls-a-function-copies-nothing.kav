@@ -1,0 +1,69 @@
+// Rule: an `update` whose change is given something that calls a function makes it in place too: the function called sees the value from before the change, and a panic in it leaves the value as it was.
+// Spec: 6.2
+// expect output: 10001 10000 {"last": 9999}
+// expect output: refused
+// expect output: 20000 true
+// expect output: 10000 20000
+
+type State {
+    names: {String: Int}
+    log: [Int]
+}
+
+fn made(s: Shared<State>, i: Int) -> Int {
+    // Sees the value from before the change.
+    s.get().log.len() + i * 0
+}
+
+fn next(i: Int) -> Int {
+    if i == -1 {
+        panic("no")
+    }
+    i + 1
+}
+
+fn grow(xs: Shared<[Int]>, i: Int) {
+    xs.update(all => {
+        let m = all
+        m.push(next(i))
+        m
+    })
+}
+
+fn main() {
+    const s = Shared(State(names: {:}, log: []))
+    for i in 0..10_000 {
+        s.update(x => {
+            let m = x
+            m.log.push(next(i))
+            m.names["last"] = i
+            m
+        })
+    }
+    s.update(x => {
+        let m = x
+        m.log.push(made(s, 1))
+        m
+    })
+    print(`{s.get().log.len()} {s.get().log.last() ?? 0} {s.get().names}`)
+    const xs: Shared<[Int]> = Shared([])
+    for i in 0..10_000 {
+        grow(xs, i)
+        xs.update(all => all + [next(i)])
+        xs.update(all => {
+            let m = all
+            m[next(i) - 1] = next(i)
+            m
+        })
+    }
+    const kept = xs.get()
+    const t = spawn grow(xs, -1)
+    t.wait() catch _ => print("refused")
+    print(`{kept.len()} {xs.get() == kept}`)
+    xs.update(all => {
+        let m = all
+        m[xs.get().len() - 1] = xs.get().len()
+        m
+    })
+    print(`{kept.last() ?? 0} {xs.get().last() ?? 0}`)
+}
