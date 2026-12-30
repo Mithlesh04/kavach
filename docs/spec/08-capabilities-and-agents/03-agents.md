@@ -63,6 +63,17 @@ An agent without `model` uses the default of 8.4.
 
 Handlers have their capabilities inferred. The compiler rejects any handler that needs something not listed in `can`. **This is a compile error, not a runtime surprise.**
 
+Each `can`, `limit` and `approve` names a capability, or one method it has. Another name is a compile error, so a spelling mistake can't leave a call without its limit:
+
+```kavach
+agent Clerk {
+    can Payments.refund
+    limit Payments.refnd { count <= 5 per day }   // error: `Payments` has no `refnd` to permit
+}
+```
+
+A handler calls a capability as other code does (8.2): `try Payments.refund(…)`, or another module's through its module, `try pay.Payments.refund(…)`.
+
 A `limit` or an `approve` of a permission that no `can` line gives does nothing, as no call can reach it. It compiles with a warning. `can Payments` gives each method of `Payments`, and `limit Payments` counts the calls of each method a `can` gives:
 
 ```kavach

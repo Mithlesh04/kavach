@@ -252,6 +252,7 @@ impl Checker<'_> {
     /// `amount <= 10_000` the literal is a `Decimal` when `amount` is.
     pub(crate) fn check_agent_rules(&mut self, members: &[AgentMember]) {
         let bool_ty = Ty::Prim(Prim::Bool);
+        self.check_permissions(members);
         self.rules_without_can(members);
         for m in members {
             match m {
@@ -342,8 +343,10 @@ impl Checker<'_> {
                 AgentMember::Approve { target, .. } => (target, "approve"),
                 _ => continue,
             };
-            // Not known: the resolver said so.
-            if !self.res.uses.contains_key(&target.segments[0].span.start) {
+            // Not known: the resolver or `check_permissions` said so.
+            if !self.res.uses.contains_key(&target.segments[0].span.start)
+                || self.no_permission(target).is_some()
+            {
                 continue;
             }
             let t = self.rule_names(target);

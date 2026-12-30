@@ -142,6 +142,7 @@ mod other_names;
 mod own_numbers;
 mod owned_tasks;
 mod patterns;
+mod permissions;
 mod places_advice;
 mod pointers;
 mod processes;
