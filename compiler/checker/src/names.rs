@@ -63,15 +63,7 @@ impl Checker<'_> {
             DefKind::Variant { of } => {
                 let has_fields = self.variant_fields(of, def).is_some_and(|f| !f.is_empty());
                 if has_fields {
-                    let union = self.def_name(of).to_string();
-                    self.error(
-                        id.span,
-                        Code::Check,
-                        format!(
-                            "`{}` has fields: write `{union}.{}(…)` with them",
-                            id.name, id.name
-                        ),
-                    );
+                    self.variant_needs_fields(of, id);
                 } else {
                     self.bare_variant(id, of);
                 }
@@ -219,6 +211,14 @@ impl Checker<'_> {
             Shape::Record(fields) => fields.iter().find(|f| f.name == name).map(|f| f.ty.clone()),
             _ => None,
         }
+    }
+
+    /// The error for variant `id` of `union`, which has fields, used as a
+    /// value with none given: `Invalid`, or `SaveError.Invalid`.
+    pub(crate) fn variant_needs_fields(&mut self, union: DefId, id: &Ident) {
+        let (union, name) = (self.def_name(union).to_string(), &id.name);
+        let message = format!("`{name}` has fields: write `{union}.{name}(…)` with them");
+        self.error(id.span, Code::Check, message);
     }
 }
 

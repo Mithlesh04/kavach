@@ -26,6 +26,7 @@ const s = Shape.Circle(radius: 2.0)
   const chosen = Status.parse("Paid") ?? Pending   // error: write `Status.Pending`
   ```
 
+- A variant with fields can't stand without them: `Shape.Circle` alone is a compile error that says to write `Shape.Circle(…)`, with `()` when every field has a default.
 - A name the union has no variant of is a compile error, as a value and in a `match` case alike: `Shape.Triangle(side: 1.0)` and `Status.Late` are `unknown-name` (13.6). A variant of another union where this one is expected is a `type-mismatch`, in a `match` case too: matching a `Shape` against `Status.Paid` is one error, not also an arm that could never match (2.24).
 - A variant is not a type: `fn area(c: Shape.Circle)` is a compile error that says to write `Shape only Circle` (2.24). Only `is` and a `match` case test for a variant by its name (2.15, 4.3).
 - A variant may have the name of a built-in type, such as `List` or `Error`: `Kind.List` is the variant, and `List` stays the built-in type.

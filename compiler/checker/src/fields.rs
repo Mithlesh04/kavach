@@ -32,7 +32,10 @@ impl Checker<'_> {
                 };
             }
             if let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape) {
-                if vs.iter().any(|v| v.name == name.name) {
+                if let Some(v) = vs.iter().find(|v| v.name == name.name) {
+                    if !v.fields.is_empty() {
+                        self.variant_needs_fields(def, name);
+                    }
                     return self.instance(def).0;
                 }
                 // `Door.Ajar`: a variant the union doesn't have.

@@ -1,0 +1,21 @@
+// Rule: A variant with fields can't be used without them, also when it is named through its union: `SaveError.Full`.
+// Spec: 2.6
+// expect compile error
+
+type SaveError = Missing | Full(reason: String)
+
+type Tree<T> = Leaf | Node(value: T)
+
+fn save(x: Int) -> Int ! SaveError {
+    if x > 0 {
+        fail SaveError.Full    // error: `Full` has fields: write `SaveError.Full(…)` with them
+    }
+    x
+}
+
+fn main() {
+    const e: SaveError = SaveError.Full    // error: `Full` has fields
+    const all = [SaveError.Missing, SaveError.Full]    // error: `Full` has fields
+    const t: Tree<Int> = Tree.Node    // error: `Node` has fields
+    print(save(1) catch _ => 0, e, all, t)
+}
