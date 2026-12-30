@@ -195,8 +195,8 @@ fn copy_part(slot: u64, ty: Type) -> u64 {
 /// Whether `slot` (of type `ty`), owned by the caller, is held by nothing
 /// else: no object in it has another holder, so it can go to a task on
 /// another thread as it is, with no `copy` (a channel made with
-/// `one_sender: true`, spec 9.4). Objects around a cell, views, maps and
-/// documents say no, and are copied.
+/// `one_sender: true`, spec 9.4), or into a `Shared`. Objects around a
+/// cell, views and documents say no, and are copied.
 pub fn sole(slot: u64, ty: Type) -> bool {
     if !ty.is_ref() || slot == 0 {
         return true;
@@ -208,14 +208,20 @@ pub fn sole(slot: u64, ty: Type) -> bool {
     }
     let (own, tag) = (obj(p).ty(), obj(p).tag);
     if has_data(p) {
-        return matches!(
-            &*data(p).borrow(),
+        return match &*data(p).borrow() {
             Data::Str(_)
-                | Data::Boxed(_)
-                | Data::Decimal(_)
-                | Data::BigInt(_)
-                | Data::BigDecimal(_)
-        );
+            | Data::Boxed(_)
+            | Data::Decimal(_)
+            | Data::BigInt(_)
+            | Data::BigDecimal(_) => true,
+            // Its keys and values in turn, 0 for a removed entry's.
+            Data::Map(t) => {
+                let types = [slot_type(p, 0), slot_type(p, 1)];
+                !types.iter().any(|t| t.is_ref())
+                    || (t.slots.iter().enumerate()).all(|(i, s)| sole(*s, types[i % 2]))
+            }
+            _ => false,
+        };
     }
     if !holds_refs(own) || crate::flat::packed(own) {
         return true;

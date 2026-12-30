@@ -1,0 +1,71 @@
+// Rule: updates from tasks on several cores that end with one change lose nothing, share no value between tasks, give out what they take out, and leave the value as it was when the change is refused.
+// Spec: 6.2, 9.1
+// expect output: 400 3200
+// expect output: 400 3200
+// expect output: 2 399
+// expect output: refused
+// expect output: 399
+// expect stderr: panic: index 1000 is out of range: the list has 399 items
+// expect stderr:   at updates-from-several-cores-change-the-value-in-place.kav:43
+// expect stderr:   at updates-from-several-cores-change-the-value-in-place.kav:41
+// expect stderr:   at updates-from-several-cores-change-the-value-in-place.kav:68
+
+type Item {
+    name: String
+    marks: [Int]
+}
+
+// Every core adds to one dict of lists and one list of records.
+fn work(all: Shared<{String: [Int]}>, items: Shared<[Item]>, k: Int) {
+    const mine = [k, k + 1]
+    const own = Item(name: `the item that task number {k} made`, marks: mine)
+    for i in 0..50 {
+        all.update(d => {
+            let more = d
+            more[`a key long enough for an object {k} {i}`] = mine
+            more
+        })
+        items.update(list => {
+            let more = list
+            more.push(own)
+            more
+        })
+    }
+    // Still this task's own, whatever the others do.
+    if own.marks != [k, k + 1] or mine.sum(m => m) != 2 * k + 1 {
+        print("a value reached another task")
+    }
+}
+
+fn refuse(items: Shared<[Item]>) {
+    items.update(list => {
+        let more = list
+        more.remove(1_000)
+        more
+    })
+}
+
+fn main() {
+    const all: Shared<{String: [Int]}> = Shared({:})
+    const items: Shared<[Item]> = Shared([])
+    let tasks: [Task<()>] = []
+    for k in 0..8 {
+        tasks.push(spawn cores work(all, items, k))
+    }
+    for t in tasks {
+        t.wait() catch _ => print("stopped")
+    }
+    print(`{all.get().len()} {all.get().values().sum(m => m.sum(x => x))}`)
+    print(`{items.get().len()} {items.get().sum(i => i.marks.sum(x => x))}`)
+    // The last item goes out, and out of the list.
+    const last = items.update_with(list => {
+        let more = list
+        const out = more.pop()
+        (more, out)
+    })
+    print(`{last?.marks.len() ?? 0} {items.get().len()}`)
+    // A refused change leaves the value, and the lock free.
+    const refused = spawn cores refuse(items)
+    refused.wait() catch _ => print("refused")
+    print(items.get().len())
+}

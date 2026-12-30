@@ -206,9 +206,11 @@ pub fn shared_value(p: i64, ty: Type, line: i32) -> u64 {
 /// else holds the value. The cell keeps pointing at it until
 /// `set_shared`, for a `get` before the change. A panic leaves the value
 /// as it was, and gives the cell a count again (`keep_lent`). With tasks
-/// on several cores, a copy, as `shared_value` gives.
+/// on several cores too: only this task reaches the value while it holds
+/// the lock, and `set_shared` puts a copy back when something outside the
+/// cell holds a part of it by then.
 pub fn lend_shared(p: i64, ty: Type, line: i32) -> u64 {
-    if kavach_runtime_core::tasks::many_workers() || !ty.is_ref() {
+    if !ty.is_ref() {
         return shared_value(p, ty, line);
     }
     with_cell(p, line, |c| {
