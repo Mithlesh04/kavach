@@ -1,0 +1,32 @@
+// Rule: The value a `catch` names drops as its handler ends, before the rest of the statement goes on.
+// Spec: 6.1
+// expect output: closed front
+// expect output: after the first
+// expect output: total 6
+// expect output: handling back
+// expect output: closed back
+// expect output: second 0
+
+type Broken: Drop {
+    door: String
+
+    fn drop(self) {
+        print(`closed {self.door}`)
+    }
+}
+
+fn open(door: String) -> Int ! Broken {
+    if door.len() > 0 { fail Broken(door: door) }
+    1
+}
+
+fn said(text: String, n: Int) -> Int {
+    print(text)
+    n
+}
+
+fn main() {
+    let total = (open("front") catch e => e.door.len()) + said("after the first", 1)
+    print("total", total)
+    print("second", open("back") catch e => said(`handling {e.door}`, 0))
+}

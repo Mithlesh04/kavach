@@ -348,11 +348,15 @@ impl<'a> Interp<'a> {
                         if let Some(def) = def {
                             self.frame().vars.insert(def, err);
                         }
+                        // The name ends with its handler (spec 6.1), and
+                        // what the statement made before waits for its end.
+                        let floor = self.hold_waiting();
                         let handled = self.eval(handler);
-                        // The name ends with its handler (spec 6.1).
                         if let Some(def) = def {
                             self.frame().vars.remove(&def);
                         }
+                        let handled = self.drops_at_end(handled, e.span);
+                        self.drop_floor = floor;
                         handled
                     }
                     other => other,

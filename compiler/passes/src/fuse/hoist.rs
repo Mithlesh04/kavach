@@ -50,13 +50,19 @@ impl Cx<'_> {
     }
 
     /// `from` taken out as its own `let`, a read of the new local in
-    /// its place.
+    /// its place. The read, the only one, gives the value away: where
+    /// values holding a `drop` end is already set when loops are fused,
+    /// so a kept holder would never end (spec 6.1).
     fn lift(&mut self, from: &mut Expr) -> Stmt {
         let new = self.locals.len() as Local;
         self.locals.push(from.ty);
         self.reads.push(1);
         let read = Expr {
-            kind: ExprKind::Local(new),
+            kind: if from.ty.is_ref() {
+                ExprKind::Move(new)
+            } else {
+                ExprKind::Local(new)
+            },
             ty: from.ty,
             line: from.line,
         };

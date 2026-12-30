@@ -1,0 +1,31 @@
+// Rule: A list of `Drop` values set to a filtered copy of itself: the items left out drop at the end of the statement, and the ones kept with the list.
+// Spec: 6.1
+// expect output: closed back
+// expect output: kept 2
+// expect output: closed front
+// expect output: closed side
+// expect output: made 2
+// expect output: closed new front
+// expect output: closed new side
+// expect output: doors 2
+
+type Door: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`closed {self.name}`)
+    }
+}
+
+fn open_doors() -> Int {
+    let doors = [Door(name: "front"), Door(name: "back"), Door(name: "side")]
+    doors = doors.filter(d => d.name != "back")
+    print("kept", doors.len())
+    doors = doors.filter(d => d.name.len() > 0).map(d => Door(name: `new {d.name}`))
+    print("made", doors.len())
+    doors.len()
+}
+
+fn main() {
+    print("doors", open_doors())
+}
