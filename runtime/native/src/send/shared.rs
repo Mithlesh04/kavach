@@ -25,6 +25,8 @@ use std::sync::Arc;
 #[repr(align(128))]
 pub struct SharedCell {
     pub(super) value: Cell<u64>,
+    /// The value's type.
+    pub(super) item: Type,
     /// The value's count is with the `update` running (`lend_shared`).
     pub(super) lent: Cell<bool>,
     /// The task holding the lock, plus one; 0 when it is free.
@@ -131,13 +133,15 @@ pub(super) fn new_shared_on(many: bool, v: u64, ty: Type, line: i32) -> i64 {
     } else {
         v
     };
-    new_shared_cell(given, ty, line)
+    new_shared_cell(given, inner, ty, line)
 }
 
-/// A `Shared` object of type `ty` around a new cell holding `v` (owned).
-fn new_shared_cell(v: u64, ty: Type, line: i32) -> i64 {
+/// A `Shared` object of type `ty` around a new cell holding `v` (owned),
+/// of type `item`.
+fn new_shared_cell(v: u64, item: Type, ty: Type, line: i32) -> i64 {
     let cell = Arc::new(SharedCell {
         value: Cell::new(v),
+        item,
         lent: Cell::new(false),
         owner: std::sync::atomic::AtomicUsize::new(0),
         depth: Cell::new(0),

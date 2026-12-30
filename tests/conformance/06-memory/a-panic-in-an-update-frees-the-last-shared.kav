@@ -1,0 +1,50 @@
+// Rule: a panic in an `update` whose task holds the last `Shared` around a value frees the value; and updates that give the value `with` one field changed lose nothing, from any core.
+// Spec: 6.2, 5.6
+// expect output: refused
+// expect output: 2000 50
+
+type State {
+    names: {String: Int}
+    count: Int
+}
+
+fn big() -> State {
+    let names: {String: Int} = {:}
+    for i in 0..50 {
+        names[`a key of some length {i}`] = i
+    }
+    State(names: names, count: 0)
+}
+
+fn half(n: Int) -> Int {
+    10 / n
+}
+
+// The task has the only `Shared` around this value.
+fn refuse(s: Shared<State>) {
+    s.update(c => {
+        const n = half(c.count)
+        c with { count: n }
+    })
+}
+
+fn bump(s: Shared<State>) {
+    for _ in 0..500 {
+        s.update(c => c with { count: c.count + 1 })
+    }
+}
+
+fn main() {
+    const own = Shared(big())
+    const r = spawn cores refuse(own)
+    r.wait() catch _ => print("refused")
+    const s = Shared(big())
+    let tasks: [Task<()>] = []
+    for _ in 0..4 {
+        tasks.push(spawn cores bump(s))
+    }
+    for t in tasks {
+        t.wait() catch _ => print("stopped")
+    }
+    print(`{s.get().count} {s.get().names.len()}`)
+}

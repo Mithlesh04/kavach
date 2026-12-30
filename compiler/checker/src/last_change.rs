@@ -24,9 +24,11 @@ pub struct LastChange<'a> {
     /// The parameter, where the function last reads it.
     pub param: &'a Ident,
     /// The variable changed, as the function gives it; `None` for
-    /// `p + x`, which changes the parameter's own value.
+    /// `p + x` and `p with { f: x }`, which change the parameter's own
+    /// value.
     pub var: Option<&'a Ident>,
-    /// The first statement that changes it, or `p + x`.
+    /// The first statement that changes it, or the whole of `p + x` or
+    /// `p with { … }`.
     pub at: Span,
     /// Working out what the changes are given calls nothing.
     pub plain: bool,
@@ -58,6 +60,24 @@ pub fn last_change<'a>(
             var: None,
             at: body.span,
             plain: plain(r, types),
+        });
+    }
+    // `p with { f: x }`: made once `x` is worked out, or not at all. Only
+    // one field, as they are changed one after another.
+    if let ExprKind::With { base, fields } = &body.kind {
+        let (ExprKind::Name(param), [(field, x)]) = (&base.kind, &fields[..]) else {
+            return None;
+        };
+        let checked = match ty(base)? {
+            Ty::Adt(d, _) => own.invariants.contains(d),
+            _ => true,
+        };
+        let one = given(param) && !field.name.is_empty() && !checked && !own.drops;
+        return one.then_some(LastChange {
+            param,
+            var: None,
+            at: body.span,
+            plain: plain(x, types),
         });
     }
     let ExprKind::Block(Block { stmts, .. }) = &body.kind else {

@@ -74,11 +74,16 @@ pub(crate) fn keep_lent() {
 /// A panic unwound out of `update`s, whose functions never stored their
 /// results: their values let go, as they were (spec 9.1). Only the locks
 /// this task still holds: one it let go of may be another task's by now.
+/// Unwinding may have let go of the last `Shared` around a cell, which
+/// left its value here, as this list still held the cell.
 pub(crate) fn let_go_after_panic() {
     for c in UPDATING.with(|u| std::mem::take(&mut *u.borrow_mut())) {
         if c.mine() {
             c.depth.set(1);
             c.unlock();
+        }
+        if let Some(last) = Arc::into_inner(c) {
+            crate::rc::release_slot(last.value.get() as i64, last.item);
         }
     }
 }
