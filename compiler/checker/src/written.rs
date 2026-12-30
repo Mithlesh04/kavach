@@ -34,13 +34,12 @@ impl Checker<'_> {
                     return Ty::Error;
                 }
                 let kind = self.res.defs[def].kind;
+                if matches!(kind, DefKind::Type) && self.tensor_def() == Some(def) {
+                    return self.written_tensor(def, written, self_ty, t.span);
+                }
                 if matches!(kind, DefKind::Type) {
                     let args = self.adt_args(def, written, self_ty, t.span, false);
                     self.written_bounds.push((def, args.clone(), t.span, None));
-                    if self.tensor_def() == Some(def) {
-                        self.written_tensors
-                            .push((t.span, Ty::Adt(def, args.clone())));
-                    }
                     return Ty::Adt(def, args);
                 }
                 // An interface takes its own arguments, and no others (2.15).

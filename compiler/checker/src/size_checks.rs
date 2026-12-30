@@ -40,6 +40,9 @@ impl Checker<'_> {
         let Some(count) = self.literal_count(e) else {
             return t;
         };
+        if matches!(kind, SizeKind::Dims | SizeKind::Shape) {
+            return t;
+        }
         let n = self.inf.shallow_keep(n);
         match (&n, kind) {
             (Ty::Var(_), _) => {
@@ -121,7 +124,7 @@ impl Checker<'_> {
         );
         match (&a, &e) {
             (Ty::Sized(ab, ak, an), Ty::Sized(eb, ek, en)) => {
-                Some(ak == ek && self.inf.unify(an, en) && self.fits_ty(ab, eb))
+                Some(self.sizes_fit((*ak, an), (*ek, en)) && self.fits_ty(ab, eb))
             }
             // A `T` with a number where a `T?` with one is (spec 2.7).
             (_, Ty::Optional(inner))
@@ -311,6 +314,14 @@ impl Checker<'_> {
         self.own_number(&actual);
         match (mutable, self.inf.shallow_keep(&actual)) {
             (true, Ty::Sized(..)) => self.inf.shallow(&actual),
+            // `let pair = (Bytes([1]), 2)`: each part may change too.
+            (true, Ty::Tuple(ts)) => {
+                let plain = |t: &Ty| match self.inf.shallow_keep(t) {
+                    Ty::Sized(..) => self.inf.shallow(t),
+                    t => self.inf.resolve_keep(&t),
+                };
+                Ty::Tuple(ts.iter().map(plain).collect())
+            }
             // Known from here on: what it holds isn't worked out later.
             _ => self.inf.resolve_keep(&actual),
         }

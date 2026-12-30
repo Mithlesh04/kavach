@@ -154,13 +154,14 @@ impl Checker<'_> {
             }
             Ty::Num(n) => n.to_string(),
             Ty::Sized(base, kind, n) => {
-                let n = format!("{}: {}", kind.name(), self.show_in(&n));
+                let n = self.size_shown(kind, &n);
                 match self.inf.resolve_keep(&base) {
                     Ty::List(_) | Ty::Map(..) => format!("{}<{n}>", self.show_in(&base)),
                     Ty::Set(t) => format!("Set<{}, {n}>", self.show_in(&t)),
                     Ty::Builtin(name, ts) if !ts.is_empty() => {
                         format!("{name}<{}, {n}>", list(&ts))
                     }
+                    Ty::Adt(d, ts) => format!("{}<{}, {n}>", self.def_name(d), list(&ts)),
                     other => format!("{}<{n}>", self.show_in(&other)),
                 }
             }

@@ -1,0 +1,48 @@
+// Rule: `try Tensor<T, dims: n>(t)` and `try Tensor<T, shape: […]>(t)` fail with a `SizeError` when `t` has other dimensions or another shape.
+// Spec: 14.33, 2.9
+// expect output: [2, 3]
+// expect output: a tensor of 2 dimensions doesn't fit `Tensor<Float, dims: 3>`
+// expect output: a tensor of 1 dimension doesn't fit `Tensor<Int, dims: 2>`
+// expect output: a tensor of shape [2, 3] doesn't fit `Tensor<Float, shape: [3, 2]>`
+// expect output: [2, 3] [2, 3]
+// expect output: a tensor of shape [2, 3] doesn't fit `Tensor<Float, shape: [2, 4]>`
+
+use std.tensor
+
+const width = 3
+
+fn matrix(t: Tensor<Float>) -> Tensor<Float, dims: 2> ! SizeError {
+    try Tensor<Float, dims: 2>(t)
+}
+
+fn as_wide<n: Int>(t: Tensor<Float>, _like: [Int]<len: n>) -> Tensor<Float, shape: [2, n]> ! SizeError {
+    try Tensor<Float, shape: [2, n]>(t)
+}
+
+fn main() ! Error {
+    let t = tensor.zeros<Float>([2, 3])
+    print((try matrix(t)).shape)
+
+    let cube = Tensor<Float, dims: 3>(t) catch e => {
+        print(e)
+        tensor.zeros<Float>([1, 1, 1])
+    }
+    cube = tensor.zeros([2, 2, 2])
+
+    let line = tensor.of([1, 2])
+    line = line + 1
+    match Tensor<Int, dims: 2>(line) {
+        ok(m) => print(m.shape),
+        err(e) => print(e),
+    }
+    match Tensor<Float, shape: [3, 2]>(t) {
+        ok(m) => print(m.shape),
+        err(e) => print(e),
+    }
+    const known = try Tensor<shape: [2, width]>(t)
+    print(known.shape, (try as_wide(t, [1, 2, 3])).shape)
+    match as_wide(t, [1, 2, 3, 4]) {
+        ok(m) => print(m.shape),
+        err(e) => print(e),
+    }
+}

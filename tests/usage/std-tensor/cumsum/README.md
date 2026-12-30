@@ -23,4 +23,4 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [misuse.cases.toml](../misuse.cases.toml) | misuse | negative, 1 row | the row `cumsum`: refused when compiling, with its fix |
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, 1 row | the row `cumsum`: a value worked out while running breaks its contract or a shape rule: a panic |
 | [recipes-flag-unusual-sales](../mask/recipes-flag-unusual-sales.kav) | recipes | positive | flag unusual sales, with `std.tensor.Tensor.mask` |
-| [stages-known-dims.cases.toml](../stages-known-dims.cases.toml) | stages | negative, 1 row | the row `cumsum`: with its dimensions known while compiling: a compile error (not built yet) |
+| [stages-known-dims.cases.toml](../stages-known-dims.cases.toml) | stages | negative, 1 row | the row `cumsum`: with its dimensions known while compiling: a compile error |

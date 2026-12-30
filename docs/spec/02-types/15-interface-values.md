@@ -51,6 +51,7 @@ for h in hooks {
 ```
 - A check the compiler can already answer is a warning: `b is Name` where `b` is a `Name` is always true. The warning names the value checked: `` `n` is an `Int`, so this is always true ``.
 - `is` is a keyword only between a value and a type (1.6).
+- `T` has no number of its own: `x is List<Int, len: 2>` and `x is Tensor<Float, dims: 2>` are compile errors, as `is` checks a type, not how much a value holds. Write `x is [Int]`, then `try List<Int, len: 2>(x)` (2.9). An `Unknown` (2.23) knows its value's whole type, and a union may have such a member (`Bytes<len: 2> | Int`), so there it may.
 - On an optional that is not an inline union's, `x is T` is a compile error that says to compare with `none` (2.7), as the check could mean either (for a maintainer's review).
 - **In a `match`** (a maintainer, 2026-12-06): an arm `c: Circle =>` takes an interface value that holds a `Circle`, as `is` checks it, with `c` the `Circle`. Any type may implement the interface, so the `match` needs a `_ =>` arm too. A type that doesn't implement the interface is a compile error, as the arm could never match:
 

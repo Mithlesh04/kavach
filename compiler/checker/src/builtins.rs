@@ -293,6 +293,15 @@ impl Checker<'_> {
                 let error = Ty::Builtin("MemoryError", Vec::new());
                 Ty::Result(Box::new(Ty::List(Box::new(item))), Box::new(error))
             }
+            // `try Tensor<T, dims: 2>(t)`'s error, which `std.tensor` makes.
+            "SizeError"
+                if self.res.modules[self.res.module_at(span.start)]
+                    .name
+                    .starts_with("std.") =>
+            {
+                one(self, Some(Ty::Prim(Prim::String)));
+                Ty::Builtin("SizeError", Vec::new())
+            }
             // `Bytes([104, 105])`: bytes from a list of `UInt8` (spec 2.13).
             "Bytes" => {
                 one(self, Some(Ty::List(Box::new(Ty::Prim(Prim::UInt8)))));

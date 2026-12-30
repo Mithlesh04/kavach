@@ -42,6 +42,11 @@ impl Checker<'_> {
                     format!(
                         "a value may not fit `{shown}`, so making one can fail: write `try {shown}(…)`, or handle the `SizeError` with `catch` (spec 2.9)"
                     )
+                } else if self.sizes.fits.contains_key(&key(e.span)) {
+                    let shown = self.show(&ok);
+                    format!(
+                        "a tensor may not fit `{shown}`, so making one can fail: write `try {shown}(…)`, or handle the `SizeError` with `catch` (spec 14.33)"
+                    )
                 } else if in_lambda {
                     format!(
                         "{what} can fail: write `try` before it to pass the error on from this lambda, which the call that takes the lambda then passes on (spec 3.3), or handle it here with `catch` or `match`"
@@ -253,6 +258,12 @@ impl Checker<'_> {
                     self.check_expect(handler, &lifted);
                     return lifted;
                 }
+                // Another shape may come from the handler (spec 14.33).
+                if self.is_tensor(&ok) {
+                    self.check_expect(handler, &held);
+                    let given = self.type_at(handler.type_span()).unwrap_or(held);
+                    return self.common_numbers(&ok, &given);
+                }
                 self.check_expect(handler, &ok);
                 *ok
             }
@@ -289,6 +300,13 @@ impl Checker<'_> {
             return None;
         }
         let made = self.infer(expr, expected);
+        // `Tensor<T, dims: 2>(t)` and `Tensor<U>(t)` build no record from
+        // its fields (spec 14.33).
+        let at = key(expr.span);
+        let cast = self.sizes.fits.contains_key(&at) || self.tensor_casts.contains(&at);
+        if cast || made == Ty::Error {
+            return Some(made);
+        }
         let failing = Ty::Result(
             Box::new(made),
             Box::new(Ty::Builtin("InvariantError", Vec::new())),

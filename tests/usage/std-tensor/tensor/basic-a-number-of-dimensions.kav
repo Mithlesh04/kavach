@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.tensor.of_rows, std.tensor.Tensor.dims
-// Known-bug: not built (spec 14.33)
 // expect output: 2
 
 use std.tensor

@@ -1,0 +1,11 @@
+// Rule: Two known shapes that do not broadcast to one are a compile error.
+// Spec: 14.33, 7.7
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const a = tensor.zeros<Int>([2, 3])
+    const b = tensor.zeros<Int>([2])
+    print((a + b).shape)    // error: `+` can't broadcast [2, 3] with [2]
+}

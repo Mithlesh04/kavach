@@ -44,7 +44,7 @@ fn main() {
 | `tensor.from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The numbers in `b`, little-endian, read as `b.as_list<T>()` reads them (2.13) and copied once (below) |
 | `tensor.view_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The same numbers, read in place from a file mapped with `fs.map`, with no copy (below) |
 
-*Not built yet:* the `dims:` in these result types ([the number of dimensions in the type](#the-number-of-dimensions-in-the-type), below). Today each gives a plain `Tensor<T>`, and a program writes `Tensor<T>` too.
+What the shape given puts in the result's type is in [dimensions and shapes in the type](#dimensions-and-shapes-in-the-type), below.
 
 ```kavach
 print(tensor.arange(0, 10, 3).items)          // [0, 3, 6, 9]
@@ -393,9 +393,7 @@ Each job has one name (14.2). Where NumPy's name differs, it is a compile error 
 
 ## Dimensions and shapes in the type
 
-*Not built yet.*
-
-From [decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Tensor<Float>` has any number of dimensions; `Tensor<Float, dims: 2>` has exactly two; `Tensor<Float, shape: [3, 4]>` has exactly that shape, so two dimensions as well. What a type says is checked while compiling; what it leaves out is checked when the program runs, as above.
+From [decision 0137](../../decisions/0137-numbers-in-types.md) (2.9). `Tensor<Float>` has any number of dimensions; `Tensor<Float, dims: 2>` has exactly two; `Tensor<Float, shape: [3, 4]>` has exactly that shape, so two dimensions as well. What a type says is checked while compiling; what it leaves out is checked when the program runs, as above.
 
 ```kavach
 const x: Tensor<Float, shape: [2, 2]> = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
@@ -409,11 +407,29 @@ rows_of(tensor.of([1.0, 2.0]))           // compile error: a tensor of 1 dimensi
 fn embed_words<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: [b, 64]> { … }
 ```
 
-- A shape known while compiling is in the result's type: `tensor.zeros<Float>([3, 4])`, `of_rows` of a literal, `reshape([2, 6])`. A shape of 2 numbers worked out while running gives `dims: 2`.
-- `a @ b` of two known shapes checks the inner sizes and gives `[m, n]`; of known `dims` only, it gives that many dimensions and checks the sizes when it runs. `transpose()` swaps the last two sizes in the type. `+`, `-` and `*` of two known shapes need the same shape.
-- `dims` and `shape` together are a compile error: a shape says its dims.
-- A tensor whose type says more may be given where one that says less is expected. The other way takes `try`: `try Tensor<Float, dims: 2>(t)` fails with a `SizeError` when `t` has another number of dimensions (2.9).
-- The checker knows these rules for `std.tensor`'s own operations.
+- `dims` is from 0 to 64. A shape is a list of sizes, each a number known while compiling or a number parameter (2.9). `dims` and `shape` together are a compile error: a shape says its dims.
+- A tensor whose type says more may be given where one that says less is expected: a shape where its `dims` is asked for, and either where a `Tensor<T>` is. The other way takes `try` or `catch`: `try Tensor<Float, dims: 2>(t)` and `try Tensor<Float, shape: [2, 2]>(t)` fail with a `SizeError` when `t` has other dimensions or another shape (2.9). They convert no numbers: `T` is `t`'s own, and may be left out, as in `try Tensor<dims: 2>(t)`.
+- As for a collection's number (2.9), a `let` with no written type takes its value's type without `dims` or `shape`, as it may change; a `const` keeps them. Where two tensors meet in one place, a shape that differs is dropped, and `dims` is kept when both have as many.
+- A tensor whose type has a shape or `dims` can't have its `shape` field set.
+
+**What the checker works out.** It knows these rules for `std.tensor`'s own operations. A shape is in the result's type when every size of it is known, and `dims` when only their number is.
+
+| Written | The result's type says |
+|---|---|
+| `zeros`, `ones`, `full`, `random`, `normal`, `random_from`, `normal_from`, `random_int`, `from_bytes`, `view_bytes`, `t.reshape` | The shape given: `[2, 6]` written out is that shape; `[n, 6]` with an `n` known while running is `dims: 2`; `u.shape` is what `u`'s type says |
+| `tensor.of`, `of_rows` | The sizes of a list literal; else `dims: 1`, `dims: 2` |
+| `eye(n)`; `arange`, `linspace` | `[n, n]`; `dims: 1` |
+| `+ - * / % **`, `< <= > >=`, `&`, `\|`, `tensor.where` | The broadcast shape |
+| `a @ b`, `a.matmul(b)` | `[m, n]`, with the batch before it; a 1-D side's dimension taken out |
+| `t.transpose()` | The last two sizes swapped |
+| `-t`, `~t`, `map`, `clamp`, `sort`, `argsort`, `cumsum`, `softmax`, `log_softmax`, `inv`, `Tensor<U>(t)` | `t`'s; `a.solve(b)` gives `b`'s |
+| `sum`, `mean` and the other reductions along an axis | `t`'s without that size |
+| `t[…]` with ranges | One dimension fewer for each index that is one number |
+| `t.unique()`, `t[mask]` | `dims: 1` |
+
+- What is known and never fits is an `always-fails` compile error (7.7), with the words of the panic it saves: shapes that don't broadcast, inner sizes of `@` that differ, an axis the tensor doesn't have, `transpose` of fewer than two dimensions, and a `reshape` to another count of numbers.
+- A size that is a number parameter, or not known, is never an error while compiling: the operation checks it when it runs.
+- `x += y`, `x @= y` and the like, for an `x` whose written type has a shape or `dims`, need a result that keeps to it.
 
 ## Softmax and sampling
 
@@ -468,18 +484,16 @@ for step in 0..20 {
 
 ## Open questions
 
-- **`t[i]` of a tensor of more than one dimension.** NumPy gives row `i`. Here a key of numbers only gives a `T`, so it needs one number for each dimension, and `t[i, :]` gives the row. Once `dims:` is in the type (to-do 29), `t[i]` of a matrix could give the row.
+- **`t[i]` of a tensor of more than one dimension.** NumPy gives row `i`. Here a key of numbers only gives a `T`, so it needs one number for each dimension, and `t[i, :]` gives the row. Now that `dims:` is in the type, `t[i]` of a matrix could give the row.
 - **`random_int`'s bound, for a maintainer's review.** The runtime draws `random_int`'s numbers all at once, with `random_ints(n, from, until)`, which only the standard library may call. It takes the same bits and keeps the same ones as `random.int`, so a seeded draw gives the numbers it gave before, and the old limit of 65,536 is gone. A bound stays, as a `require` on the shape, because the tests `kavach test` makes try shapes as large as `Int`'s largest and must end within their budget (11.9). It is 16,777,216 (2^24) numbers, a 4,096 × 4,096 matrix, 128 MB of `Int`s. NumPy has no bound. A budget charged per number drawn, as `repeat` charges per kilobyte, would let a program draw more, but a generated test of a huge shape would then fail on its budget instead of being skipped as a case its `require` rules out.
 - **Choices made where this page said nothing, closest to NumPy, for review:** `normal`'s order of draws (above); a `Float32` draw of 1.0 drawn again; `percentile` of numbers with a `NaN` is `NaN`, as NumPy's; `percentile` interpolates as NumPy's `_lerp`, from the upper number when the fraction is 0.5 or more; `split_at` panics on points outside `0` to the size; and `cumsum`, `sort` and `argsort` take `axis: Int? = none`, `none` meaning the last axis, as a default can't name `self`.
-- **How `dims:` rules are written.** `@` and `sum(axis:)` work out the result's `dims` from the operands'. This needs arithmetic on numbers in types (`dims: n - 1`) or rules the checker knows for `std.tensor` (to-do 29).
-- **Passing a plain `Tensor<T>` where `dims: 2` is asked for.** Written here as `try Tensor<T, dims: 2>(t)`, as to-do 29 does for limited lists; it could instead be checked as the program runs, with no `try`.
 - **Exact routines on every GPU.** Some GPUs fuse a multiply with an add, and a GPU's `/` may differ in the last bits (15.2, 15.10). Whether every vendor can be made to give the CPU's bits, or such GPUs leave floats to the CPU, needs testing on real hardware.
 - **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead. Keyed tensors (`random_from`, `normal_from`) have one, Threefry ([decision 0181](../../decisions/0181-keyed-random-numbers.md)), and a `Float32` one is made by a `map` that may run on the GPU; a `Float` one stays on the CPU, as a `gpu fn` holds no `Float`. `random`, `normal` and `random_int` draw from xoshiro256** inside `random.seeded`, which can't jump ahead, so they stay on the CPU.
 - **Choices made for linear algebra and the FFT, closest to NumPy, for review:** `Singular` is a record holding the matrix's shape; `solve`'s `x` has `b`'s shape; `det` of a `[0, 0]` matrix is 1.0 and its `inv` is `[0, 0]`, as NumPy's; the pivot of each column is the first number of largest size; a vector's sign is set by its number of largest size, and for `svd` by `u`'s column, `vt`'s row turned with it; `svd` fills a column of `u` for a singular value of 0 with the first unit vector not in the others' span, made orthogonal to them, so `u` stays orthonormal; `eig` and `svd` stop after 100 sweeps if they have not settled; `fft`'s `axis` is `Int? = none`, `none` meaning the last, as `cumsum`'s; the products and sums inside `solve`, `eig`, `svd` and the FFT go in order, not exactly as `sum` does, while `norm` sums its squares exactly; `@` of a tensor of shape `[]` is a panic naming both shapes.
 - **`cumsum` without an axis.** NumPy's flattens the tensor first; here it runs along the last axis, as `sort` does.
 - **More of NumPy:** several axes at once (`axis: [0, 1]`), keeping the reduced dimension (`keepdims`), `cumprod`, other norms (`ord`), `eig` of matrices that aren't symmetric (complex results), `svd`'s full form, linear algebra on batches of matrices, and `unique`'s counts.
 - **A `Complex` number type**, which would make `Spectrum<T>` a `Tensor<Complex<T>>`.
-- A size left open in a shape's type (`shape: [_, 768]`), beyond a function's number parameter (2.9).
+- A size left open in a shape's type (`shape: [_, 768]`), beyond a function's number parameter (2.9), and shape rules for a program's own functions: `fn double<n: Int>(…) -> Tensor<Float, shape: [n * 2]>` needs arithmetic on numbers in types (2.9).
 - A `fast` form for sums and the other reductions, not only for `@` (decision 0125, D3). Related: a float sum in a fixed tree or Kahan order the program picks, faster than the exact sum and still the same everywhere.
 - **Sampling, for a maintainer's review.** Chosen closest to PyTorch and Hugging Face: `m` of 0 when a lane's largest is infinite; `top_p` keeps each index whose probabilities before it add up to less than `top_p`, as Hugging Face's, with the running sums exact; `temperature` and `top_p` are `Float`s whatever `T` is. Not yet: sampling a batch, `[batch, vocab]` logits giving one index for each row, row `i` with `key.fold(i)`; `min_p` and repetition penalties.
 - `BFloat16` and `Float16` for storage (D2), and autodiff as a tape (D4).

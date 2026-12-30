@@ -120,6 +120,9 @@ impl Checker<'_> {
     }
 
     pub(crate) fn mismatch(&mut self, e: &Expr, expected: &Ty, actual: &Ty) {
+        if let Some((code, message)) = self.tensor_mismatch(expected, actual) {
+            return self.error(e.span, code, message);
+        }
         if let Some(message) = self.sized_mismatch(expected, actual) {
             return self.error(e.span, Code::CanFail, message);
         }

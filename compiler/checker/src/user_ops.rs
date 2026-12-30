@@ -387,7 +387,7 @@ impl Checker<'_> {
             _ => false,
         };
         if own {
-            let (ty, op) = (self.show(&rt), op.as_str());
+            let (ty, op) = (self.show(&self.inf.shallow(&rt)), op.as_str());
             self.error(r.span, Code::Operators, format!("`{ty}` goes on the left of `{op}`: write `x {op} n`, not `n {op} x` (spec 2.16)"));
             return Ty::Error;
         }

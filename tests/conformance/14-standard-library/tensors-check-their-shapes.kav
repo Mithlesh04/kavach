@@ -1,4 +1,4 @@
-// Rule: A `Tensor<T>` multiplies with `@` over its last two dimensions, adds item by item, transposes and sums in order, and a shape that doesn't fit is a panic naming both shapes.
+// Rule: A `Tensor<T>` multiplies with `@` over its last two dimensions, adds item by item, transposes and sums in order, and a shape that doesn't fit, not known while compiling, is a panic naming both shapes.
 // Spec: 14.33
 // expect output: [2, 3]
 // expect output: [3.0, 3.0, 3.0, 7.0, 7.0, 7.0]
@@ -20,5 +20,6 @@ fn main() {
     print(`{x.reshape([4]).get([3]) ?? 0.0} {tensor.zeros<Int>([2, 2]).len()} {(x * 10.0).max() ?? 0.0}`)
     const b = tensor.full([2, 2, 2], 1.0)
     print((b @ b).items)
-    print((x @ tensor.zeros<Float>([3, 3])).shape)
+    let wide = tensor.zeros<Float>([3, 3])
+    print((x @ wide).shape)
 }

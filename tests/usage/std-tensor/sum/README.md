@@ -26,4 +26,4 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | [fails.cases.toml](../fails.cases.toml) | fails | failure, 1 row | the row `sum`: a value worked out while running breaks its contract or a shape rule: a panic |
 | [recipes-standardize-features](../std/recipes-standardize-features.kav) | recipes | positive | standardize two features, with `std.tensor.Tensor.std` |
 | [recipes-fill-a-heat-map](../zeros/recipes-fill-a-heat-map.kav) | recipes | positive | fill a heat map's grid, with `std.tensor.zeros` |
-| [stages-known-dims.cases.toml](../stages-known-dims.cases.toml) | stages | negative, 1 row | the row `sum`: with its dimensions known while compiling: a compile error (not built yet) |
+| [stages-known-dims.cases.toml](../stages-known-dims.cases.toml) | stages | negative, 1 row | the row `sum`: with its dimensions known while compiling: a compile error |

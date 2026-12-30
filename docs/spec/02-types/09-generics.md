@@ -206,7 +206,7 @@ const z = zeros<n: 4>()         // [0.0, 0.0, 0.0, 0.0]
 | `{String: Int}<max: 100>`, `Dict<String, Int, max: 100>` | A dict of at most 100 keys | [2.2](02-collections.md) |
 | `Set<Int, max: 10>`, `Ring<Float, max: 100>` | A set of at most 10 values; a ring of the last 100 pushed | [2.2](02-collections.md) |
 | `Bytes<len: 32>` | Exactly 32 bytes, as `crypto.sha256` gives | [2.13](13-bytes.md) |
-| `Tensor<Float, dims: 2>`, `Tensor<Float, shape: [3, 4]>` | Exactly two dimensions; exactly 3 × 4 | [14.33](../14-standard-library/33-tensor.md) (not built yet) |
+| `Tensor<Float, dims: 2>`, `Tensor<Float, shape: [3, 4]>` | Exactly two dimensions; exactly 3 × 4 | [14.33](../14-standard-library/33-tensor.md) |
 | `Simd<Float32, lanes: 8>` | 8 `Float32`s worked on at once | Comes with to-do item 14 (not built yet) |
 
 A built-in type's numbers may be left out: `Int` is `Int<bits: 64>`, `[Int]` has no limit, and `Tensor<Float>` has any number of dimensions.
@@ -228,7 +228,7 @@ const d: [Int, max: 2] = []                             // compile error: write 
 | A literal that doesn't fit: `4096` as a `UInt<bits: 12>`, 3 items into `[Int]<max: 2>`, `1.234` with `places: 2` | A `push` past `max`: a panic; `is_full()` checks first (2.2) |
 | A type given for the same type with other numbers | A `try` into a type with numbers (below) |
 | An index written as a number past a `len`: `v[3]` of a `[Float]<len: 3>` | An index worked out while running, as for any list |
-| `a @ b` of two tensors whose shapes are in their types | Tensor shapes the types leave out (14.33) (not built yet) |
+| `a @ b` of two tensors whose shapes are in their types | Tensor shapes the types leave out (14.33) |
 
 **Into a type with numbers.** A value whose type has the numbers may be given where the type without them is expected: a `Bytes<len: 32>` where `Bytes` is, a `Tensor<Float, shape: [3, 4]>` where `Tensor<Float, dims: 2>` is. A `Decimal` with places is the exception: it is not given where a plain `Decimal` is (2.1). A range is given where an `Int` is (`Int<range: 1..=6>`, 2.1, [decision 0269](../../decisions/0269-a-range-fits-its-base-type.md)). None of them is given to an `inout` parameter, which gives any value of its type back (3.9), nor is a `Shared` of one given as a `Shared` of the other (6.2). The other way takes `try` or `catch`: the type with its numbers, called with the value, fails with a `SizeError` when the value doesn't fit, as `try Int(text)` fails with a `ParseError` (2.1) and `try Dump(...)` with an `InvariantError` (7.3). Without `try` or `catch` it is a compile error, unless the value is a literal, which is checked while compiling.
 

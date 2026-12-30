@@ -111,7 +111,7 @@ Each row of these tables is a case of the item its `func` column names.
 | [places-in-a-task.cases.toml](places-in-a-task.cases.toml) | places | positive, 69 rows | in a spawned task, waited for |
 | [places-module-constant-keyed.cases.toml](places-module-constant-keyed.cases.toml) | places | positive, 3 rows | worked out in a module constant, from a key: no capability |
 | [places-module-constant.cases.toml](places-module-constant.cases.toml) | places | positive, 66 rows | worked out in a module constant |
-| [stages-known-dims.cases.toml](stages-known-dims.cases.toml) | stages | negative, 3 rows | with its dimensions known while compiling: a compile error (not built yet) |
+| [stages-known-dims.cases.toml](stages-known-dims.cases.toml) | stages | negative, 3 rows | with its dimensions known while compiling: a compile error |
 | [stages-known-values-keyed.cases.toml](stages-known-values-keyed.cases.toml) | stages | negative, 5 rows | known values that break its `require` are a compile error; the `fails` row gives them while running: a panic |
 | [stages-known-values.cases.toml](stages-known-values.cases.toml) | stages | negative, 11 rows | known values that break its `require` are a compile error; the `fails` row gives them while running: a panic |
 | [types-generic.cases.toml](types-generic.cases.toml) | types | positive, 16 rows | in a generic function, for two item types |
@@ -120,6 +120,5 @@ Each row of these tables is a case of the item its `func` column names.
 
 ## Not covered yet
 
-- The `dims:` and `shape:` in the type: not built yet.
 - Tensors on the GPU, and slicing them there (14.33, 15.4): not built yet, and their results are the CPU's, so no output would show it.
 - `fft` of a length that is not a power of two: Bluestein's multiplications give parts that are not exact and may be `-0.0` (14.33), so only their count is printed. Lengths that are powers of two give exact parts, printed in full.

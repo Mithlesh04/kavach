@@ -1,0 +1,9 @@
+// Rule: An axis past a known number of dimensions is a compile error.
+// Spec: 14.33, 7.7
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    print(tensor.of_rows([[1, 2]]).sum(axis: 2).items)    // error: `sum` has no axis 2: a tensor of 2 dimensions has axes 0 to 1
+}

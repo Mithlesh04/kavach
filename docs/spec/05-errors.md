@@ -246,7 +246,7 @@ Not freed yet: the parts of a value being built when a later part panics (`[make
 use std.tensor
 
 fn main() {
-    const a = tensor.of_rows([[1.0, 2.0]])          // shape [1, 2]
+    let a = tensor.of_rows([[1.0, 2.0]])            // shape [1, 2]
     const b = tensor.of_rows([[1.0], [2.0], [3.0]]) // shape [3, 1]
     print(a @ b)    // panic: `@` needs [1, 2]'s last size (2) to match [3, 1]'s …
 }                   //   at main.kav:6

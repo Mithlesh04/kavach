@@ -1,0 +1,11 @@
+// Rule: `x is List<T, len: n>` is a compile error: `is` checks a value's type, not how much it holds.
+// Spec: 2.15, 2.9
+// expect compile error
+
+fn is_pair(x: [Int] | String) -> Bool {
+    x is List<Int, len: 2>    // error: check for `[Int]`, then make a `[Int]<len: 2>` of it with `try`
+}
+
+fn main() {
+    print(is_pair([1]))
+}

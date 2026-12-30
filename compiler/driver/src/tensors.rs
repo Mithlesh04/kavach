@@ -5,13 +5,15 @@
 //! What the checker found of `std.tensor`'s own rules becomes plain
 //! code (spec 14.33, `compiler/checker/src/std_tensor.rs`):
 //! `Tensor<U>(t)` is `t.converted<U>()`, and a number `x` given where a
-//! tensor is asked for is `Tensor(shape: [], items: [x])`. The nodes made
+//! tensor is asked for is `Tensor(shape: [], items: [x])`. `Tensor<T,
+//! dims: 2>(t)` is `t.with_dims(2, "T")`, and `Tensor<T, shape: [2,
+//! 3]>(t)` is `t.with_shape([2, 3], "T")`. The nodes made
 //! here get their types too; each has a span no other node has: the
 //! number's own, the other way round, or one past it.
 
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::*;
-use kavach_checker::{Checked, Prim, Ty};
+use kavach_checker::{Checked, Prim, SizeKind, TensorFit, Ty};
 use kavach_resolver::{DefId, Resolution};
 use std::collections::HashMap;
 
@@ -78,6 +80,79 @@ impl Calls<'_> {
             span: call,
         }
     }
+
+    /// `Tensor<T, dims: 2>(t)` as a call of the tensor's own method. The
+    /// numbers keep the spans they have in the type.
+    fn fitted(&mut self, e: &mut Expr, fit: &TensorFit) {
+        let ExprKind::Call { generics, args, .. } = &mut e.kind else {
+            return;
+        };
+        let written = std::mem::take(generics)
+            .into_iter()
+            .find_map(|g| match g.kind {
+                TypeKind::Num { value, .. } => Some(*value),
+                _ => None,
+            });
+        let (Some(arg), Some(mut sizes)) = (args.pop(), written) else {
+            return;
+        };
+        let int = Ty::Prim(Prim::Int);
+        let mut settle = |x: &mut Expr, t: &Ty| {
+            // A number parameter stays its name.
+            if let Ty::Num(n) = t {
+                x.kind = ExprKind::Int(u64::try_from(*n).unwrap_or_default());
+            }
+            self.made.insert(key(x.span), int.clone());
+        };
+        match (&mut sizes.kind, &fit.sizes) {
+            (ExprKind::List(xs), Ty::Tuple(ts)) => {
+                xs.iter_mut().zip(ts).for_each(|(x, t)| settle(x, t));
+                self.made
+                    .insert(key(sizes.span), Ty::List(Box::new(int.clone())));
+            }
+            _ => settle(&mut sizes, &fit.sizes),
+        }
+        let text_at = Span::new(sizes.span.end as usize, sizes.span.start as usize);
+        self.made.insert(key(text_at), Ty::Prim(Prim::String));
+        let item = Expr {
+            kind: ExprKind::Str(vec![StrPart::Text(fit.item.clone())]),
+            span: text_at,
+        };
+        let name = match fit.kind {
+            SizeKind::Shape => "with_shape",
+            _ => "with_dims",
+        };
+        e.kind = method(arg.value, name, e.span, Vec::new(), vec![sizes, item]);
+    }
+}
+
+/// `base.name<generics>(args)`.
+fn method(
+    base: Expr,
+    name: &str,
+    span: Span,
+    generics: Vec<TypeExpr>,
+    args: Vec<Expr>,
+) -> ExprKind {
+    let at = base.span.end as usize;
+    let callee = Expr {
+        kind: ExprKind::Field {
+            base: Box::new(base),
+            name: Ident {
+                name: name.to_string(),
+                span: Span::new(at, at),
+            },
+            optional: false,
+        },
+        span,
+    };
+    ExprKind::Call {
+        callee: Box::new(callee),
+        generics,
+        args: (args.into_iter())
+            .map(|value| Arg { name: None, value })
+            .collect(),
+    }
 }
 
 impl VisitMut for Calls<'_> {
@@ -94,6 +169,10 @@ impl VisitMut for Calls<'_> {
             *e = self.wrapped(x, ty.clone());
             return;
         }
+        if let Some(fit) = self.checked.numbers.fits.get(&key(e.span)) {
+            self.fitted(e, fit);
+            return;
+        }
         if !self.checked.tensor_casts.contains(&key(e.span)) {
             return;
         }
@@ -104,31 +183,15 @@ impl VisitMut for Calls<'_> {
         let (Some(arg), generics) = (args.pop(), std::mem::take(generics)) else {
             return;
         };
-        let base = arg.value;
-        let at = base.span.end as usize;
-        let callee = Expr {
-            kind: ExprKind::Field {
-                base: Box::new(base),
-                name: Ident {
-                    name: "converted".to_string(),
-                    span: Span::new(at, at),
-                },
-                optional: false,
-            },
-            span: e.span,
-        };
-        e.kind = ExprKind::Call {
-            callee: Box::new(callee),
-            generics,
-            args: Vec::new(),
-        };
+        e.kind = method(arg.value, "converted", e.span, generics, Vec::new());
     }
 }
 
 /// Turns tensor conversions and numbers given as tensors into the calls
 /// they stand for.
 pub(crate) fn to_calls(file: &mut File, checked: &mut Checked, resolution: &mut Resolution) {
-    if checked.tensor_casts.is_empty() && checked.as_tensors.is_empty() {
+    let fits = &checked.numbers.fits;
+    if checked.tensor_casts.is_empty() && checked.as_tensors.is_empty() && fits.is_empty() {
         return;
     }
     let mut calls = Calls {

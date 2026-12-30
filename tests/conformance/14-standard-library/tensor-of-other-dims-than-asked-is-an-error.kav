@@ -1,0 +1,13 @@
+// Rule: A tensor of another number of dimensions than a type asks for is a compile error.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn rows_of(m: Tensor<Float, dims: 2>) -> Int {
+    m.shape[0]
+}
+
+fn main() {
+    print(rows_of(tensor.of([1.0, 2.0])))    // error: a tensor of 1 dimension where 2 are needed
+}

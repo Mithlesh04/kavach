@@ -1,0 +1,62 @@
+// Rule: `Tensor<T, dims: n>` and `Tensor<T, shape: [a, b]>` take a tensor whose type says as much or more, and operations give what they know.
+// Spec: 14.33
+// expect output: 3
+// expect output: [3.0, 7.0]
+// expect output: [2, 3] [3, 2]
+// expect output: [2, 2]
+// expect output: 6 [2, 4]
+// expect output: [4, 2, 3]
+// expect output: [3] [2, 1]
+// expect output: true
+
+use std.tensor
+
+fn rows_of(m: Tensor<Float, dims: 2>) -> Int {
+    m.shape[0]
+}
+
+fn row_sums(m: Tensor<Float, dims: 2>) -> Tensor<Float, dims: 1> {
+    m.sum(axis: 1)
+}
+
+// `b` is worked out at each call, from the shape given.
+fn narrow<b: Int>(x: Tensor<Float, shape: [b, 3]>) -> Tensor<Float, shape: [b, 2]> {
+    x @ tensor.ones([3, 2])
+}
+
+fn grid(rows: Int) -> Tensor<Int, dims: 2> {
+    tensor.zeros([rows, 4])
+}
+
+fn stacked(x: Tensor<Float, shape: [2, 3]>) -> Tensor<Float, dims: 3> {
+    x + tensor.zeros<Float>([4, 1, 1])
+}
+
+fn main() {
+    print(rows_of(tensor.of_rows([[1.0], [2.0], [3.0]])))
+    const m = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    print(row_sums(m).items)
+
+    const w: Tensor<Float, shape: [2, 3]> = m @ tensor.ones([2, 3])
+    const turned: Tensor<Float, shape: [3, 2]> = w.transpose()
+    print(w.shape, turned.shape)
+
+    const n: Tensor<Float, shape: [2, 2]> = narrow(w * 2.0 - w)
+    print(n.shape)
+
+    const count = [1, 2].len()
+    const g = grid(count)
+    print(w.reshape([6]).len(), g.shape)
+    print(stacked(w).shape)
+
+    const row: Tensor<Float, dims: 1> = w[0, :]
+    const part: Tensor<Float, dims: 2> = w[:, 0:1]
+    print(row.shape, part.shape)
+
+    // A `let` may change to another shape, so its type says none.
+    let t = tensor.zeros<Float>([2, 2])
+    t = tensor.zeros([5])
+    // Where two shapes meet, the dimensions they share are kept.
+    const either: Tensor<Float, dims: 2> = if t.len() > 9 { m } else { w }
+    print(either.shape == w.shape)
+}

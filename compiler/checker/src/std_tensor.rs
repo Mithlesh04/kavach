@@ -45,12 +45,19 @@ impl Checker<'_> {
         if self.tensor_def() != Some(def) {
             return None;
         }
-        let ([a], [g]) = (args, generics) else {
+        let [a] = args else {
             return None;
         };
         if a.name.is_some() {
             return None;
         }
+        // `Tensor<Float, dims: 2>(t)` checks the shape (spec 14.33).
+        if (generics.iter()).any(|g| matches!(g.kind, TypeKind::Num { .. })) {
+            return Some(self.tensor_fit(generics, &a.value, span));
+        }
+        let [g] = generics else {
+            return None;
+        };
         let to = self.lower(g, None);
         let got = self.value(&a.value, None);
         let from = match self.inf.resolve(&got) {

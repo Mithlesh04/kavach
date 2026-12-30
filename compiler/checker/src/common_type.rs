@@ -8,7 +8,7 @@
 //! `none` among the values makes it optional, as a branch's does (2.7).
 
 use crate::checker::Checker;
-use crate::ty::Ty;
+use crate::ty::{SizeKind, Ty};
 use kavach_ast::*;
 
 /// The type the values of one literal are checked against.
@@ -122,6 +122,7 @@ impl Checker<'_> {
     /// the same place (spec 2.9, decision 0278).
     pub(crate) fn common_numbers(&self, a: &Ty, b: &Ty) -> Ty {
         let common = |x: &Ty, y: &Ty| Box::new(self.common_numbers(x, y));
+        let (a_whole, b_whole) = (a, b);
         match (self.inf.shallow_keep(a), self.inf.shallow_keep(b)) {
             (a, Ty::Var(_) | Ty::Error | Ty::Never) => a,
             (Ty::Sized(x, kind, n), Ty::Sized(y, other, m)) => {
@@ -129,7 +130,11 @@ impl Checker<'_> {
                 let base = common(&x, &y);
                 match same {
                     true => Ty::Sized(base, kind, n),
-                    false => *base,
+                    // Two tensors of as many dimensions (spec 14.33).
+                    false => match self.common_dims(a_whole, b_whole) {
+                        Some(dims) => Ty::Sized(base, SizeKind::Dims, Box::new(dims)),
+                        None => *base,
+                    },
                 }
             }
             (Ty::Optional(x), Ty::Optional(y)) => Ty::Optional(common(&x, &y)),

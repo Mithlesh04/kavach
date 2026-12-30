@@ -138,6 +138,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/std_matrix.rs` | The signatures of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33), and of `matrix.gpu_id<T>` and `matrix.checked_id<T>`, behind tensors on the GPU (spec 15.10); only the standard library may use them |
 | `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
 | `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
+| `src/tensor_types.rs` | `Tensor<T, dims: 2>` and `Tensor<T, shape: [3, 4]>` (spec 14.33): written, shown, where one fits another, and `try Tensor<T, dims: 2>(t)` |
+| `src/tensor_shapes.rs` | The shapes `std.tensor`'s own operations give, known while compiling, and the errors for sizes that never fit (spec 14.33) |
 | `src/char_texts.rs` | Text of one character written where a `Char` is expected is that `Char` (spec 2.1): noted while checking, and put in its place in the program |
 | `src/joined_chains.rs` | Each step of a chain over a list or range (`map`, `filter`, …, `sum`, `any`, …): loud or quiet, and whether it can fail or panic (spec 6.1), the one answer both engines join chains by |
 | `src/grouped_sums.rs` | Whether a call is `xs.group_by(key).map_values(g => g.sum(f))`, a sum per key run in one pass (spec 14.2), so the interpreter and lowering decide alike, and which calls of grouping and tables may run on the GPU (spec 15.5) |

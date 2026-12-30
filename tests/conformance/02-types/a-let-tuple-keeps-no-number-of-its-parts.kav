@@ -1,0 +1,9 @@
+// Rule: A `let` with no written type, set to a tuple, takes each part's type without the collection's own number, as it may change.
+// Spec: 2.9
+// expect output: 2 3
+
+fn main() {
+    let pair = (Bytes([1]), 2)
+    pair = (Bytes([1, 2]), 3)
+    print(pair.0.len(), pair.1)
+}

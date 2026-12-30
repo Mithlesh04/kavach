@@ -1,0 +1,11 @@
+// Rule: A tensor whose type has a shape can not have its `shape` field set.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    let x: Tensor<Float, shape: [2, 3]> = tensor.zeros([2, 3])
+    x.shape = [3, 2]    // error: a `Tensor<Float, shape: [2, 3]>` keeps its shape
+    print(x.shape)
+}

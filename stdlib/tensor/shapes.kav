@@ -346,3 +346,24 @@ pub fn from_lanes<T>(shape: [Int], parts: [[T]], axis: Int) -> [T]
     }
     out
 }
+
+extend<T> Tensor<T> {
+    /// `Tensor<T, dims: n>(t)`: the tensor, when it has `n` dimensions.
+    /// `item` is `T` as the program writes it.
+    fn with_dims(self, n: Int, item: String) -> Tensor<T> ! SizeError {
+        const has = self.shape.len()
+        if has != n {
+            const s = if has == 1 { "" } else { "s" }
+            fail SizeError(`a tensor of {has} dimension{s} doesn't fit \`Tensor<{item}, dims: {n}>\``)
+        }
+        self
+    }
+
+    /// `Tensor<T, shape: [a, b]>(t)`: the tensor, when it has that shape.
+    fn with_shape(self, shape: [Int], item: String) -> Tensor<T> ! SizeError {
+        if self.shape != shape {
+            fail SizeError(`a tensor of shape {self.shape} doesn't fit \`Tensor<{item}, shape: {shape}>\``)
+        }
+        self
+    }
+}

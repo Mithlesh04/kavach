@@ -241,6 +241,10 @@ impl Checker<'_> {
         let checks = (self.sizes.checks.iter())
             .map(|(k, (kind, t, s))| (*k, (*kind, self.inf.resolve_keep(t), s.clone())))
             .collect();
+        let mut fits = std::mem::take(&mut self.sizes.fits);
+        for fit in fits.values_mut() {
+            fit.sizes = self.inf.resolve_keep(&fit.sizes);
+        }
         let defaults = (self.sizes.params.iter())
             .filter_map(|(g, d)| Some((*g, self.const_num(d.as_ref()?)?)))
             .collect();
@@ -261,6 +265,7 @@ impl Checker<'_> {
             limits,
             filled,
             checks,
+            fits,
             params: self.sizes.params.keys().copied().collect(),
             consts: self.sizes.consts.clone(),
             defaults,
@@ -303,6 +308,9 @@ pub struct Settled {
     /// Conversions checked while running, by span, with the type as it
     /// is shown, `{n}` standing for its number.
     pub checks: HashMap<(u32, u32), (SizeKind, Ty, String)>,
+    /// `try Tensor<T, dims: 2>(t)`, by span: the driver writes each as a
+    /// call of the tensor's own method.
+    pub fits: HashMap<(u32, u32), crate::TensorFit>,
     /// Every number parameter.
     pub params: std::collections::HashSet<DefId>,
     /// The constants known while compiling, and number parameters'

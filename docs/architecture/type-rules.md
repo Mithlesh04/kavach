@@ -31,6 +31,7 @@ A value of type **A** fits where **B** is needed when the row for the first matc
 | 5 | `[T]<max: n>` → `[T]` (a type with numbers → the same without) | Always | 2.9 | `coerce_sized` (`size_checks.rs`) |
 | 6 | `[T]` → `[T]<max: n>` | Never: only through `try List<T, max: n>(…)`, or a literal checked while compiling | 2.9 | `coerce_sized`, `size_checks.rs` |
 | 7 | `[T]<len: 3>` → `[T]<len: n>` | The same kind of number, and the same number | 2.9 | `coerce_sized` |
+| 7a | `Tensor<T, shape: [3, 4]>` → `Tensor<T, dims: 2>` | The shape has as many sizes; back, or from a plain `Tensor<T>`, only through `try Tensor<T, …>(t)` | 14.33 | `sizes_fit` (`tensor_types.rs`) |
 | 8 | `Frozen<T>` → `Frozen<T>` | The same `T`; sealed with the same key type, or neither sealed | 2.20 | `coerce_frozen` (`frozen.rs`) |
 | 9 | `Frozen<T>` → `T` | Only as an argument of a function that only reads that parameter, or where a value is only read (a comparison) | 2.20 | `coerce_frozen`, `frozen_reads.rs` |
 | 10 | `T` → `Frozen<T>` | As a copy (a maintainer, 2026-12-06); a sealed `Frozen<T, K>` still needs `.freeze(key:)` | 2.20 | `coerce_frozen` |

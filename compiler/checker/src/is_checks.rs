@@ -26,11 +26,37 @@ pub(crate) struct Narrowed {
 }
 
 impl Checker<'_> {
+    /// Whether `t`, checked against a value of type `ty`, has a number of
+    /// its own (`List<Int, len: 2>`) that `ty` doesn't say too: an error,
+    /// as a value doesn't show its type's numbers (spec 2.15).
+    fn asks_number(&mut self, t: &TypeExpr, lowered: &Ty, ty: &Ty) -> bool {
+        let Ty::Sized(base, ..) = self.inf.shallow_keep(lowered) else {
+            return false;
+        };
+        let whole = self.inf.resolve_keep(lowered);
+        let said = match self.inf.resolve_keep(ty) {
+            Ty::Optional(x) => *x,
+            other => other,
+        };
+        let known = match &said {
+            Ty::Union(members) => members.contains(&whole),
+            other => other.is_unknown() || *other == whole,
+        };
+        if !known {
+            let (whole, plain) = (self.show(&whole), self.show(&base));
+            self.error(t.span, Code::TypeMismatch, format!("this checks a value's type, not how much it holds: check for `{plain}`, then make a `{whole}` of it with `try` (spec 2.15)"));
+        }
+        !known
+    }
+
     /// `s: String` in a `match`: the member of that type, or the members
     /// (`v: Int | String`), named `s`; on an interface value, the type it
     /// holds (spec 2.6, 2.15).
     pub(crate) fn bind_typed(&mut self, p: &Pattern, name: &Ident, t: &TypeExpr, ty: &Ty) {
         let lowered = self.lower(t, None);
+        if self.asks_number(t, &lowered, ty) {
+            return;
+        }
         let want = self.inf.resolve(&lowered);
         let at = (p.span.start, p.span.end);
         let bound = match self.union_inside(ty) {
@@ -140,6 +166,9 @@ impl Checker<'_> {
             return Ty::Prim(Prim::Bool);
         }
         let lowered = self.lower(t, None);
+        if self.asks_number(t, &lowered, &xt) {
+            return Ty::Prim(Prim::Bool);
+        }
         let want = self.inf.resolve(&lowered);
         let interface = matches!(&inner, Ty::Adt(d, _)
             if self.res.defs[*d].kind == DefKind::Interface);

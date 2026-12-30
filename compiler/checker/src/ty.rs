@@ -321,6 +321,10 @@ pub enum SizeKind {
     Max,
     /// `len`: exactly that many.
     Len,
+    /// A tensor's `dims`: how many dimensions it has (spec 14.33).
+    Dims,
+    /// A tensor's `shape`: its sizes, a tuple.
+    Shape,
 }
 
 impl SizeKind {
@@ -328,6 +332,8 @@ impl SizeKind {
         match self {
             SizeKind::Max => "max",
             SizeKind::Len => "len",
+            SizeKind::Dims => "dims",
+            SizeKind::Shape => "shape",
         }
     }
 }

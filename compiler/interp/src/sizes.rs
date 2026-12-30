@@ -102,6 +102,14 @@ impl<'a> Interp<'a> {
         args: &mut Args<'a>,
         span: Span,
     ) -> Option<Eval<'a>> {
+        // `std.tensor` makes the error of `try Tensor<T, dims: 2>(t)`.
+        if name == "SizeError" {
+            let text = match args.pop() {
+                Some((_, Value::Str(s))) => s.to_string(),
+                _ => String::new(),
+            };
+            return Some(Ok(Value::BuiltinError(text.into())));
+        }
         if !matches!(name, "List" | "Dict" | "Set" | "Bytes" | "Ring") {
             return None;
         }
@@ -135,7 +143,7 @@ impl<'a> Interp<'a> {
         };
         let fits = match kind {
             SizeKind::Max => count as i64 <= n,
-            SizeKind::Len => count as i64 == n,
+            _ => count as i64 == n,
         };
         if fits {
             return Some(Ok(value));

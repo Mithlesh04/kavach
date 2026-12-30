@@ -331,6 +331,10 @@ impl Checker<'_> {
                 let user = op
                     .binary()
                     .is_some_and(|bin| self.user_assign(bin, target, value, &entry));
+                if let Some(bin) = op.binary().filter(|_| user) {
+                    self.tensor_assigned(bin, target, value, &entry);
+                }
+                self.check_shape_kept(target);
                 let applies =
                     user || (op.binary()).is_none_or(|bin| self.check_compound(bin, target, &t));
                 self.check_unsafe_index_target(target);

@@ -116,6 +116,19 @@ impl<'a> Lowerer<'a> {
         line: u32,
         span: ast::Span,
     ) -> Option<Lowered<ir::Expr>> {
+        // An error is its text: `std.tensor` makes the one of
+        // `try Tensor<T, dims: 2>(t)`.
+        if name == "SizeError" {
+            return Some(self.expr(&args.first()?.value).map(|text| {
+                let held = self.new_local(text.ty);
+                let read = self.at(K::Local(held), ty, line);
+                let block = Block {
+                    stmts: vec![Stmt::Let(held, text)],
+                    value: Some(Box::new(read)),
+                };
+                self.at(K::Block(block), ty, line)
+            }));
+        }
         if !matches!(name, "List" | "Dict" | "Set" | "Bytes" | "Ring") {
             return None;
         }
@@ -233,7 +246,7 @@ impl<'a> Lowerer<'a> {
         let limit = || at(K::Int(i128::from(n)), Type::I64);
         let op = match kind {
             SizeKind::Max => BinOp::Gt,
-            SizeKind::Len => BinOp::Ne,
+            _ => BinOp::Ne,
         };
         let bad = at(
             K::Binary(op, Box::new(count_of()), Box::new(limit())),

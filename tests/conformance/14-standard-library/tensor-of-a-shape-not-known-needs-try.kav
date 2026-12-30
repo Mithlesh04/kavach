@@ -1,0 +1,17 @@
+// Rule: A tensor whose type leaves its dimensions out goes where they are asked for only through `try`.
+// Spec: 14.33, 2.9
+// expect compile error
+
+use std.tensor
+
+fn rows_of(m: Tensor<Float, dims: 2>) -> Int {
+    m.shape[0]
+}
+
+fn first(t: Tensor<Float>) -> Int {
+    rows_of(t)    // error: only through `try Tensor<Float, dims: 2>(…)`
+}
+
+fn main() {
+    print(first(tensor.zeros([2, 2])))
+}

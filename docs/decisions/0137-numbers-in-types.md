@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-19
+- **Built:** 2026-12-30, `Tensor`'s `dims` and `shape` (spec 14.33); `Simd` is not built yet
 
 ## Context
 

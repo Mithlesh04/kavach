@@ -5,7 +5,6 @@ about = "`{func}` on a tensor whose number of dimensions is known while compilin
 spec = "14.33, 7.7, 13.6"
 since = "1.0.0"
 source = "ai"
-known_bug = { "transpose" = "not built (spec 14.33)", "sum" = "not built (spec 14.33)", "cumsum" = "not built (spec 14.33)" }
 template = '''
 use std.tensor
 

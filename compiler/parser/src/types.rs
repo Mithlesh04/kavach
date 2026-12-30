@@ -416,6 +416,11 @@ impl Parser<'_> {
                             Colon | Comma | Lt | DotDot | DotDotEq
                         ) => {}
                 Int(_) if depth > 0 && matches!(self.token_at(i - 1), Minus) => {}
+                // `Tensor<Float, shape: [3, 4]>(t)` (spec 14.33), and not
+                // the index in `a < xs[3], b > (c)`.
+                Int(_)
+                    if depth > 0
+                        && (self.token_at(i - 2), self.token_at(i - 1)) == (&Colon, &LBracket) => {}
                 DotDot | DotDotEq
                     if depth > 0 && matches!(self.token_at(i - 1), Int(_) | Ident) => {}
                 _ => return false,

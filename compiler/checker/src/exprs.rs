@@ -33,6 +33,7 @@ impl Checker<'_> {
         let t = self.infer_kind(e, expected);
         self.note_constant(before, e, &t);
         let t = self.size_literal(e, expected, t);
+        let t = self.tensor_result(e, t);
         self.expr_types.push((e.type_span(), t.clone()));
         t
     }

@@ -2,7 +2,7 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in nine files, by section:
+The tests are listed in eleven files, by section:
 
 | Area | Sections | List |
 |---|---|---|
@@ -11,6 +11,8 @@ The tests are listed in nine files, by section:
 | `Json` values, reading and writing JSON, and schemas | 2.12 | [json.md](json.md) |
 | `Bytes`: raw data, read and written as numbers | 2.13 | [bytes.md](bytes.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
+| Values frozen all the way down, and sealed ones | 2.20 | [frozen.md](frozen.md) |
+| Streams: items read one at a time, and their slices | 2.22 | [streams.md](streams.md) |
 | `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
 | Types made from other types: `without`, `only` | 2.24 | [types-made-from-types.md](types-made-from-types.md) |
 | `if` and `for` inside list literals | 2.2 | [list-items.md](list-items.md) |
@@ -149,6 +151,7 @@ The tests are listed in nine files, by section:
 | 1.6 | [a-keyword-cant-name-a-field.kav](a-keyword-cant-name-a-field.kav) | A keyword can't name a field, which could never be read. | compile error |
 | 2.14 | [anonymous-records-need-no-type.kav](anonymous-records-need-no-type.kav) | A record value or type is written inline with no declaration; matching is structural, and `type X = (…)` aliases the shape. | runs |
 | 2.14, 2.7 | [anonymous-record-fields-take-optionals.kav](anonymous-record-fields-take-optionals.kav) | Where an anonymous record of known fields is expected, a `T` fills a `T?` field. | runs |
+| 2.15, 2.9 | [is-takes-no-number-of-a-type.kav](is-takes-no-number-of-a-type.kav) | `x is List<T, len: n>` is a compile error: `is` checks a value's type, not how much it holds. | compile error |
 | 2.15 | [interface-values-dispatch-at-run-time.kav](interface-values-dispatch-at-run-time.kav) | An interface is also a value type: any implementing type fits, and method calls dispatch at run time. | runs |
 | 2.15 | [interface-methods-can-fail.kav](interface-methods-can-fail.kav) | A method that can fail fails the same way through an interface value, with `try` or `catch`. | runs |
 | 2.15 | [generic-interface-values.kav](generic-interface-values.kav) | A generic interface is a value type with its type arguments; its methods give and take them. | runs |
@@ -283,60 +286,7 @@ The tests are listed in nine files, by section:
 | 2.19 | [a-slice-is-a-new-value.kav](a-slice-is-a-new-value.kav) | A slice is a new value: changing it never changes the list it came from, and changing the list never changes it. | runs |
 | 2.19 | [a-slice-keeps-its-items-when-the-list-is-gone.kav](a-slice-keeps-its-items-when-the-list-is-gone.kav) | A slice of a list of text or records keeps its items, short or long, after the list it came from is gone or changed. | runs |
 | 2.19, 7.7 | [an-index-of-0-from-the-end-is-an-error.kav](an-index-of-0-from-the-end-is-an-error.kav) | `xs[#0]` is one past the last item of any list or text, and `xs[#k]` past the first of a known one, so each is a compile error. | compile error |
-| 2.20 | [a-frozen-value-reads-as-its-type.kav](a-frozen-value-reads-as-its-type.kav) | Reading a frozen value works as on its type: fields, items, methods that don't change it, `for`, `print`, text, comparisons and `==`. | runs |
-| 2.20 | [a-frozen-field-cant-be-assigned.kav](a-frozen-field-cant-be-assigned.kav) | Assigning a field of a frozen value is a compile error that says to call `unfreeze()`. | compile error |
-| 2.20 | [a-frozen-list-cant-change-in-place.kav](a-frozen-list-cant-change-in-place.kav) | A method that changes a value in place, such as `push`, on a frozen value is a compile error. | compile error |
-| 2.20 | [a-frozen-item-cant-be-assigned.kav](a-frozen-item-cant-be-assigned.kav) | Assigning an item of a frozen list or dict is a compile error. | compile error |
-| 2.20 | [a-frozen-value-cant-take-op-assign.kav](a-frozen-value-cant-take-op-assign.kav) | `+=` and the other `op=` on a frozen value are compile errors. | compile error |
-| 2.20, 14.2 | [joining-sets-and-dicts-follows-the-one-called-on.kav](joining-sets-and-dicts-follows-the-one-called-on.kav) | `union`, `intersection` and `difference` of a set and `merge` of a dict give a frozen value when called on a frozen one, and a plain one when called on a plain one. | runs |
-| 2.20 | [a-frozen-sets-union-is-frozen.kav](a-frozen-sets-union-is-frozen.kav) | What `union` gives, called on a frozen set, can't change, even when the other set can. | compile error |
 | 2.6, 2.1 | [one-character-is-a-string-where-a-union-has-both.kav](one-character-is-a-string-where-a-union-has-both.kav) | Where a `String \| Char` is expected, `"h"` is a `String` and `'h'` a `Char`. | runs |
-| 2.20 | [a-frozen-value-cant-go-to-inout.kav](a-frozen-value-cant-go-to-inout.kav) | Passing a frozen value, or a part of it, to an `inout` parameter is a compile error. | compile error |
-| 2.20 | [a-plain-value-goes-into-a-frozen-one-as-a-copy.kav](a-plain-value-goes-into-a-frozen-one-as-a-copy.kav) | A plain `T` goes where a `Frozen<T>` is written, as a copy: changing the plain value later doesn't change the frozen one. | runs |
-| 2.20 | [a-plain-value-is-not-a-sealed-one.kav](a-plain-value-is-not-a-sealed-one.kav) | A plain `T` doesn't go where a sealed `Frozen<T, K>` is written: only `.freeze(key: k)` makes one. | compile error |
-| 2.20 | [a-frozen-value-prints-as-its-value.kav](a-frozen-value-prints-as-its-value.kav) | A frozen value prints, turns into text and encodes to JSON as its `T`, with nothing to say it is frozen. | runs |
-| 2.20 | [parts-of-a-frozen-value-stay-frozen.kav](parts-of-a-frozen-value-stay-frozen.kav) | A part read out of a value frozen all the way down is frozen too: a field, an item, a slice, a `for` loop's item, and a name a pattern takes it apart into. | compile error |
-| 2.20 | [parts-of-a-frozen-value-read-as-their-type.kav](parts-of-a-frozen-value-read-as-their-type.kav) | A part of a frozen value that can't change in place keeps its plain type, a part of a sealed value is frozen without the key, and `unfreeze()` gives a copy of a part that can change. | runs |
-| 2.20 | [items-a-method-gives-stay-frozen.kav](items-a-method-gives-stay-frozen.kav) | An item, or a collection of items, that a method gives out of a value frozen all the way down is frozen too, so changing it is a compile error. | compile error |
-| 2.20 | [items-a-method-gives-read-as-their-type.kav](items-a-method-gives-read-as-their-type.kav) | An item a method gives out of a frozen value reads as its type, and `unfreeze()` gives a copy of it that can change; a result the call makes, such as `map`'s list, is plain. | runs |
-| 2.20 | [a-result-a-method-makes-is-plain.kav](a-result-a-method-makes-is-plain.kav) | A result a method of a frozen value makes, such as the dict `map_values` gives, is plain and can change; items of the frozen value inside it stay frozen. | runs |
-| 2.20 | [a-function-given-frozen-items-gets-them-frozen.kav](a-function-given-frozen-items-gets-them-frozen.kav) | A function given to a method of a value frozen all the way down gets the items frozen, a built-in method or one added with `extend<T> [T]`, so changing one, or what it gives back, is a compile error. | compile error |
-| 2.20 | [items-given-to-a-function-read-as-their-type.kav](items-given-to-a-function-read-as-their-type.kav) | A function given to a method of a frozen value reads its frozen items as their type, `o.unfreeze()` gives a copy of one that can change, and the list `map` makes has the type the function gives back. | runs |
-| 2.20 | [a-plain-parameter-must-only-read-a-frozen-item.kav](a-plain-parameter-must-only-read-a-frozen-item.kav) | A function given a frozen value's items whose parameter is written as a plain type, a named function or a lambda, must only read that parameter: one that keeps the item or gives it back is a compile error. | compile error |
-| 2.20 | [a-plain-parameter-that-only-reads-takes-frozen-items.kav](a-plain-parameter-that-only-reads-takes-frozen-items.kav) | A function given a frozen value's items whose parameter is written as a plain type takes them when it only reads that parameter, a named function or a lambda, for a built-in method or one added with `extend<T> [T]`. | runs |
-| 2.20 | [a-method-that-gives-self-back-refuses-a-frozen-value.kav](a-method-that-gives-self-back-refuses-a-frozen-value.kav) | A method called on a frozen value must only read `self`: one that gives it back is a compile error. | compile error |
-| 2.20 | [a-function-that-passes-a-parameter-on-refuses-a-frozen-value.kav](a-function-that-passes-a-parameter-on-refuses-a-frozen-value.kav) | A function that passes its parameter to one that does more than read it doesn't only read it either. | compile error |
-| 2.20 | [a-sealed-value-needs-its-key.kav](a-sealed-value-needs-its-key.kav) | `unfreeze()` without a key on a sealed value is a compile error. | compile error |
-| 2.20 | [a-key-of-the-wrong-type-is-a-compile-error.kav](a-key-of-the-wrong-type-is-a-compile-error.kav) | The key given to `unfreeze` must be of the type the value was sealed with. | compile error |
-| 2.20 | [a-value-without-a-key-takes-none.kav](a-value-without-a-key-takes-none.kav) | `unfreeze(key: …)` on a value frozen without a key is a compile error. | compile error |
-| 2.20 | [a-frozen-value-cant-be-frozen-again.kav](a-frozen-value-cant-be-frozen-again.kav) | Freezing a value that is already frozen is a compile error. | compile error |
-| 2.20 | [only-a-frozen-value-unfreezes.kav](only-a-frozen-value-unfreezes.kav) | Unfreezing a value that isn't frozen is a compile error. | compile error |
-| 2.20 | [nested-is-written-true-or-false.kav](nested-is-written-true-or-false.kav) | `nested:` is written `true` or `false`, as it is part of the frozen value's type. | compile error |
-| 2.20 | [unfreeze-gives-a-copy-that-can-change.kav](unfreeze-gives-a-copy-that-can-change.kav) | `unfreeze()` gives a copy that can change all the way down; the frozen value stays as it was. | runs |
-| 2.20 | [a-frozen-let-may-hold-another-frozen-value.kav](a-frozen-let-may-hold-another-frozen-value.kav) | A `let` holding a frozen value may be given another frozen value of its type: only what the value holds is fixed. | runs |
-| 2.20, 2.4 | [with-on-a-frozen-record-gives-a-plain-value.kav](with-on-a-frozen-record-gives-a-plain-value.kav) | `f with { … }` on a frozen record gives a new value that isn't frozen. | runs |
-| 2.20 | [freeze-is-deep-by-default.kav](freeze-is-deep-by-default.kav) | `freeze()` freezes the whole value: the lists, dicts and records inside it can't change either. | compile error |
-| 2.20 | [nested-false-freezes-only-the-top-level.kav](nested-false-freezes-only-the-top-level.kav) | `freeze(nested: false)` freezes only the top level: the values inside its items may still change in place, sealed with a key too. | runs |
-| 2.20 | [nested-false-still-freezes-its-own-items.kav](nested-false-still-freezes-its-own-items.kav) | A value frozen with `nested: false` still can't have its own fields and items assigned, added or taken away. | compile error |
-| 2.20 | [a-frozen-value-goes-to-a-function-that-only-reads.kav](a-frozen-value-goes-to-a-function-that-only-reads.kav) | A frozen value goes where a plain type is written to a function, or a method's `self`, that only reads it, also through other functions that only read. | runs |
-| 2.20 | [a-function-that-keeps-a-parameter-refuses-a-frozen-value.kav](a-function-that-keeps-a-parameter-refuses-a-frozen-value.kav) | A frozen value given to a function that does more than read that parameter, such as giving it back, is a compile error that says why. | compile error |
-| 2.20 | [a-function-that-gives-back-a-part-refuses-a-frozen-value.kav](a-function-that-gives-back-a-part-refuses-a-frozen-value.kav) | A function that gives back a part of its parameter that could change in place, or keeps one, doesn't only read it, so a frozen value given to it is a compile error; a part that can't change in place may go anywhere. | compile error |
-| 2.20 | [a-function-that-puts-a-part-in-a-variant-refuses-a-frozen-value.kav](a-function-that-puts-a-part-in-a-variant-refuses-a-frozen-value.kav) | A function that puts its parameter in a union's variant keeps it, so a frozen value given to it is a compile error. | compile error |
-| 2.20 | [a-frozen-value-cant-call-a-method-the-compiler-cant-read.kav](a-frozen-value-cant-call-a-method-the-compiler-cant-read.kav) | An interface's method called on a frozen value, whose body the compiler can't read there, is a compile error that says so. | compile error |
-| 2.20 | [a-frozen-value-is-not-a-plain-value-elsewhere.kav](a-frozen-value-is-not-a-plain-value-elsewhere.kav) | Outside a call to a function that only reads it, a frozen value doesn't go where a plain type is written; where the type is worked out, it stays frozen. | compile error |
-| 2.20, 2.3 | [a-frozen-value-is-not-a-plain-tuple-part.kav](a-frozen-value-is-not-a-plain-tuple-part.kav) | A frozen value doesn't go into a tuple's part where a plain type is written, as it doesn't go into a plain variable. | compile error |
-| 2.20 | [a-key-seals-a-frozen-value.kav](a-key-seals-a-frozen-value.kav) | `x.freeze(key: k)` gives a `Frozen<T, K>` that reads as its value and opens only with `unfreeze(key:)` and an equal key. | runs |
-| 2.20 | [a-wrong-key-is-an-error.kav](a-wrong-key-is-an-error.kav) | `unfreeze(key: k)` with a key of the right type that isn't equal to the one the value was sealed with fails with an `Error` the program handles. | runs |
-| 2.20 | [a-match-reads-a-frozen-union.kav](a-match-reads-a-frozen-union.kav) | A `match` on a frozen value reads its parts as on its type; an arm that names the whole value keeps it frozen. | runs |
-| 2.20 | [a-match-on-a-sealed-value-reads-or-names-it.kav](a-match-on-a-sealed-value-reads-or-names-it.kav) | A `match` on a sealed value that both reads its parts and names the whole value in another arm is a compile error. | compile error |
-| 2.20 | [a-private-key-seals-for-other-modules/](a-private-key-seals-for-other-modules/src/main.kav) | When a sealed value's key type is private to its module, `unfreeze(key: …)` anywhere else is a compile error that names the module, even with a key of that type. | compile error |
-| 2.20 | [a-sealed-value-prints-as-its-value-in-generic-code.kav](a-sealed-value-prints-as-its-value-in-generic-code.kav) | In generic code, a sealed value prints and turns into text as its value, never showing its key. | runs |
-| 2.20 | [a-sealed-value-inside-other-values-prints-as-its-value.kav](a-sealed-value-inside-other-values-prints-as-its-value.kav) | A sealed value inside another value (a record's field, a list's item, an optional, a dict's value) prints as its value, never its key. | runs |
-| 2.20 | [a-sealed-value-compares-as-its-value.kav](a-sealed-value-compares-as-its-value.kav) | A sealed value compares as its value: `==` and ordering, in generic code and inside other values, never look at its key. | runs |
-| 2.20 | [a-sealed-value-hashes-as-its-value.kav](a-sealed-value-hashes-as-its-value.kav) | A sealed value hashes as its value: as set items, equal values sealed with different keys are one item. | runs |
-| 2.20 | [a-sealed-value-encodes-to-json-as-its-value.kav](a-sealed-value-encodes-to-json-as-its-value.kav) | `json.stringify` writes a sealed value as its value, alone or inside another value, never its key. | runs |
-| 2.20 | [an-item-of-a-frozen-result-cant-be-assigned.kav](an-item-of-a-frozen-result-cant-be-assigned.kav) | An item of a frozen value a call returns can't be assigned; the message calls it this value, as it has no name. | compile error |
-| 2.20, 2.7 | [a-frozen-optionals-field-is-read.kav](a-frozen-optionals-field-is-read.kav) | `?.` reads a field of a frozen value in an optional, and the part it gives is frozen. | runs |
 | 2.21 | [distinct-types-hold-a-value.kav](distinct-types-hold-a-value.kav) | A distinct type is made from the value it holds, gives it back as `.value`, compares, sorts and prints as that value, works as a dict key, and is written to and read from JSON as that value. | runs |
 | 2.21 | [distinct-types-are-not-mixed.kav](distinct-types-are-not-mixed.kav) | A value of a distinct type is never mixed with the type it holds or with another distinct type. | compile error |
 | 2.21 | [distinct-types-have-no-arithmetic.kav](distinct-types-have-no-arithmetic.kav) | A distinct type has no arithmetic: work on its `.value` and make a new one. | compile error |
@@ -345,36 +295,6 @@ The tests are listed in nine files, by section:
 | 2.21 | [distinct-types-have-no-methods-yet.kav](distinct-types-have-no-methods-yet.kav) | A distinct type has no methods of its own yet: `extend` of one is a compile error. | compile error |
 | 2.21, 2.1 | [a-distinct-type-may-hold-a-decimal-with-places.kav](a-distinct-type-may-hold-a-decimal-with-places.kav) | A distinct type may hold any built-in number, a `Decimal<digits: …, places: …>` too. | runs |
 | 2.21, 2.7 | [a-distinct-types-value-through-an-optional.kav](a-distinct-types-value-through-an-optional.kav) | `maybe?.value` of an optional distinct type gives the value it holds, or `none`. | runs |
-| 2.22 | [a-stream-reads-each-item-through-every-step.kav](a-stream-reads-each-item-through-every-step.kav) | Each item of a stream goes through every step before the next is read; on a list, each step runs over the whole list first. | runs |
-| 2.22 | [a-list-a-range-or-a-receiver-is-a-stream.kav](a-list-a-range-or-a-receiver-is-a-stream.kav) | A list, a range or a channel's receiver can be given where a stream is expected, and is read item by item. | runs |
-| 2.22 | [a-stream-method-stops-at-its-answer.kav](a-stream-method-stops-at-its-answer.kav) | A method that has its answer stops reading a stream. | runs |
-| 2.22 | [to-list-keeps-a-streams-items.kav](to-list-keeps-a-streams-items.kav) | `to_list()` reads a stream to its end and keeps its items in a list. | runs |
-| 2.22 | [a-stream-is-read-once.kav](a-stream-is-read-once.kav) | Reading a stream a second time is a compile error that says to keep it with `.to_list()`. | compile error |
-| 2.22 | [a-stream-given-away-is-read.kav](a-stream-given-away-is-read.kav) | Giving a stream to a variable or a parameter gives it away. | compile error |
-| 2.22 | [a-stream-read-in-each-arm-is-read-once.kav](a-stream-read-in-each-arm-is-read-once.kav) | Reading a stream in each arm of an `if` reads it once. | runs |
-| 2.22 | [a-stream-read-in-a-loop-is-an-error.kav](a-stream-read-in-a-loop-is-an-error.kav) | Reading a stream in a loop that comes round again is a compile error. | compile error |
-| 2.22 | [a-stream-is-not-a-list.kav](a-stream-is-not-a-list.kav) | A stream given where a list is expected is a compile error that says to write `.to_list()`. | compile error |
-| 2.22 | [a-stream-has-no-method-that-needs-every-item.kav](a-stream-has-no-method-that-needs-every-item.kav) | A list method that needs every item, as `sort`, is a compile error on a stream that says to write `.to_list()` first. | compile error |
-| 2.22 | [a-stream-in-a-list-or-a-lambda-is-an-error.kav](a-stream-in-a-list-or-a-lambda-is-an-error.kav) | A list, dict, set or tuple can't hold a stream, and a lambda or a task can't use one, for now. | compile error |
-| 2.22 | [find-index-on-a-stream-gives-the-place.kav](find-index-on-a-stream-gives-the-place.kav) | `find_index` on a stream gives the place of its first match, counted from 0, or `none` when nothing matches. | runs |
-| 2.22 | [a-failed-read-goes-to-the-statements-try.kav](a-failed-read-goes-to-the-statements-try.kav) | A stream opened and read in one statement sends a failed read to the `try` on the call that opened it. | runs |
-| 2.22 | [a-failed-read-goes-to-the-statements-catch.kav](a-failed-read-goes-to-the-statements-catch.kav) | A stream opened and read in one statement sends a failed open or read to the `catch` on the call that opened it. | runs |
-| 2.22, 4.3 | [a-failed-read-goes-to-a-match-on-ok-and-err.kav](a-failed-read-goes-to-a-match-on-ok-and-err.kav) | A failed read of a stream opened and read in the value of a `match` with `ok` and `err` goes to its `err` arm. | runs |
-| 2.22 | [a-failed-read-goes-to-a-for-header-with-steps.kav](a-failed-read-goes-to-a-for-header-with-steps.kav) | A `for` header with `try` around a chain of steps that opens a stream takes its failed read. | runs |
-| 2.22 | [json-items-broken-text-goes-to-the-statements-catch.kav](json-items-broken-text-goes-to-the-statements-catch.kav) | Broken JSON in a `json.items` stream read in the statement that makes it goes to that statement's `catch`. | runs |
-| 2.22 | [flat-map-and-enumerate-step-a-stream.kav](flat-map-and-enumerate-step-a-stream.kav) | `flat_map` and `enumerate` are steps of a stream, item by item, and stop with the method's answer. | runs |
-| 2.22 | [contains-and-index-of-read-a-stream-to-the-answer.kav](contains-and-index-of-read-a-stream-to-the-answer.kav) | `contains` and `index_of` read a stream until they find an equal item. | runs |
-| 2.22 | [a-step-kept-in-a-value-is-read-later.kav](a-step-kept-in-a-value-is-read-later.kav) | Steps kept in a value, given or returned, still run item by item when the stream is read. | runs |
-| 2.22 | [an-endless-range-is-not-a-stream.kav](an-endless-range-is-not-a-stream.kav) | A range that never ends is not a stream, for now. | compile error |
-| 2.22 | [printing-comparing-or-indexing-a-stream-is-an-error.kav](printing-comparing-or-indexing-a-stream-is-an-error.kav) | Printing a stream, `==` on one and `s[i]` are compile errors that say to write `.to_list()`. | compile error |
-| 2.22, 2.19 | [a-slice-of-a-stream-stops-reading-at-its-end.kav](a-slice-of-a-stream-stops-reading-at-its-end.kav) | `s[a:b:step]` on a stream gives a new stream, and its end reads no further item, before or after other steps, and after a `flat_map`. | runs |
-| 2.22 | [a-stream-kept-with-any-steps-is-read-item-by-item.kav](a-stream-kept-with-any-steps-is-read-item-by-item.kav) | `enumerate`, `flat_map` and a slice kept in a value or given to a function run item by item when the stream is read. | runs |
-| 2.22, 2.19 | [a-slice-of-a-stream-cant-count-from-its-end.kav](a-slice-of-a-stream-cant-count-from-its-end.kav) | `#k`, a negative step and a step of 0 in a slice of a stream are compile errors. | compile error |
-| 2.22 | [a-stream-slice-step-below-one-panics.kav](a-stream-slice-step-below-one-panics.kav) | A step of a stream's slice worked out as less than 1 panics, whatever the stream reads. | panic |
-| 2.22 | [a-list-where-an-optional-stream-is-expected-is-a-stream.kav](a-list-where-an-optional-stream-is-expected-is-a-stream.kav) | A list, a range or a receiver given where an optional stream is expected (a field `Stream<T>?`) is a present stream, read item by item, as one given where a stream is expected is. | runs |
-| 2.22, 2.1 | [a-list-given-as-a-stream-takes-its-item-type.kav](a-list-given-as-a-stream-takes-its-item-type.kav) | A list literal given where a `Stream<T>` is expected has items of type `T`, so a literal too long for `Int` is a `UInt64` there. | runs |
-| 2.22, 13.6 | [join-on-a-stream-of-numbers-is-a-type-mismatch.kav](join-on-a-stream-of-numbers-is-a-type-mismatch.kav) | `join` on a stream whose items aren't text is a type mismatch: the stream has `join`, its items lack what it asks. | compile error |
-| 2.22, 13.6 | [min-on-a-stream-of-unordered-items-is-an-error.kav](min-on-a-stream-of-unordered-items-is-an-error.kav) | `min` on a stream whose items have no order is a compile error about the missing order, not a missing method. | compile error |
 | 2.6 | [enum-variants-carry-text.kav](enum-variants-carry-text.kav) | An enum's variants may carry text: `value()` gives it, `from(text)` gives the variant or `none`. | runs |
 | 2.6 | [variant-text-leaves-the-name-as-it-is.kav](variant-text-leaves-the-name-as-it-is.kav) | A variant with text still prints as its name; `name()` and `parse` stay by name. | runs |
 | 2.6 | [match-on-variants-with-text.kav](match-on-variants-with-text.kav) | A `match` on variants that carry text works as on any enum. | runs |
@@ -483,7 +403,6 @@ The tests are listed in nine files, by section:
 | 2.1, 2.7 | [text-given-to-an-optionals-limit-is-checked.kav](text-given-to-an-optionals-limit-is-checked.kav) | Text given to a `String<max: n>?` is checked where it is given, text in an optional too. | panic |
 | 2.5 | [added-methods-need-their-module/](added-methods-need-their-module/src/main.kav) | A method an `extend` adds in another module is there only in files that `use` that module, or wherever the type is when the type's own file does. | compile error |
 | 2.7 | [an-optional-of-an-optional-is-one.kav](an-optional-of-an-optional-is-one.kav) | Optionals don't nest: `T??` is `T?`, and so is what `get`, `first`, `find` and a generic `T?` give for an item that is itself optional. | runs |
-| 2.22, 3.3 | [a-streams-lambda-keeps-the-values-it-was-made-with.kav](a-streams-lambda-keeps-the-values-it-was-made-with.kav) | The lambdas a `for` loop's stream goes through keep the values of outside variables from when they were made, also when the loop's body changes them. | runs |
 | 2.2 | [contains-key-tells-a-missing-key-from-a-none-value.kav](contains-key-tells-a-missing-key-from-a-none-value.kav) | `contains_key` is whether a dict has the key, also when its value is `none`, where `get` gives `none` for both. | runs |
 | 2.7 | [any-on-an-optional-tests-its-value.kav](any-on-an-optional-tests-its-value.kav) | `x.any(test)` on an optional is `true` when `x` holds a value that passes `test`, and `false` when it fails it or `x` is `none`; `test` runs only on a value. | runs |
 | 2.7, 5.2 | [any-on-an-optional-with-a-test-that-can-fail.kav](any-on-an-optional-with-a-test-that-can-fail.kav) | `x.any(test)` with a `test` that can fail fails with its error, as a list's `any` does, and never calls it on `none`. | runs |

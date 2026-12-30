@@ -1,0 +1,11 @@
+// Rule: `a @ b` of two known shapes whose inner sizes differ is a compile error.
+// Spec: 14.33, 7.7
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const x = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const w = tensor.ones<Float>([2, 3])
+    print((w @ x).shape)    // error: `@` needs [2, 3]'s last size (3) to match [2, 2]'s next to last (2)
+}
