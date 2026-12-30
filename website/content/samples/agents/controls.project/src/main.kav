@@ -45,7 +45,7 @@ fn main() ! Error uses Agents {
     const power_cut = cli.args().contains("power-cut")
     if not power_cut {
         for e in try RefundBot.unfinished() {
-            print(`left over: {e.id}, started {e.starts} times`)
+            print(`left over: {e.id}, starts so far: {e.starts}`)
         }
     }
     const bot = RefundBot.start(Payments: Shop(), Email: Mail(power_cut: power_cut))

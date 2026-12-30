@@ -1,0 +1,9 @@
+use std.tensor
+
+fn main() {
+    const price_list: [Decimal] = [1.50, 2.25, 0.10, 0.20]
+    const count_list: [Decimal] = [2.00, 4.00]
+    const prices = tensor.of(price_list).reshape([2, 2])
+    const counts = tensor.of(count_list).reshape([2, 1])
+    print((prices @ counts).to_rows())
+}

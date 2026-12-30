@@ -115,6 +115,8 @@ export const tensorDoc: LessonDoc = {
         and fuse a multiply with an add, so a float result may differ in its last bits between machines. For whole
         numbers both give the same result, as the batch sample&apos;s last line shows.
       </P>
+      <P><C>Decimal</C>s multiply exactly too, keeping their places, as <C>*</C> does: prices times counts, with no float in between:</P>
+      <Ex name="tensor/decimal-matmul" />
       <P>A layer of a small neural network is a product, a sum and a function on every number, here ReLU:
       </P>
       <Ex name="tensor/layer" />
