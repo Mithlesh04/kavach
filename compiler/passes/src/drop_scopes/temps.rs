@@ -88,9 +88,9 @@ pub(super) fn holders_in(body: &Block) -> HashSet<Local> {
     found
 }
 
-/// The base of a `with` made without a name, marked so that the value it
-/// was lives to its statement's end: other `SetField`s change a value
-/// that goes on in the new one.
+/// A value made without a name, marked so that it lives to its
+/// statement's end: the base of a `with` (other `SetField`s change a value
+/// that goes on in the new one), and what a built-in method reads.
 pub fn marked_base(value: Expr) -> Expr {
     let (ty, line) = (value.ty, value.line);
     let kind = ExprKind::Block(Block {
@@ -98,6 +98,14 @@ pub fn marked_base(value: Expr) -> Expr {
         value: Some(Box::new(value)),
     });
     Expr { kind, ty, line }
+}
+
+/// The value `x` marks, taken out of its mark.
+fn take_marked(x: &mut Expr) -> Option<Expr> {
+    match &mut x.kind {
+        ExprKind::Block(b) if b.stmts.is_empty() => b.value.take().map(|v| *v),
+        _ => None,
+    }
 }
 
 fn base_made(x: &Expr) -> bool {
@@ -143,6 +151,11 @@ impl Hold<'_> {
         if holder(e).is_some() {
             return;
         }
+        // Marked by lowering: what reads it may be a loop, or a call.
+        if let Some(value) = take_marked(e) {
+            *e = value;
+            self.keep(e);
+        }
         match &mut e.kind {
             // A condition's values drop as its block starts (`drop_scopes`).
             ExprKind::If(_, then, otherwise) => {
@@ -163,6 +176,11 @@ impl Hold<'_> {
             ExprKind::Binary(_, a, b) => {
                 self.keep(a);
                 self.keep(b);
+            }
+            ExprKind::Format(shown) => {
+                for x in shown {
+                    self.keep(x);
+                }
             }
             _ => {}
         }

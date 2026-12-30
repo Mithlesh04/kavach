@@ -109,7 +109,12 @@ impl<'a> Interp<'a> {
             stopped => return stopped,
         };
         match op {
-            Eq | NotEq | Lt | Le | Gt | Ge => self.compared(op, &a, &b, span).map(Value::Bool),
+            Eq | NotEq | Lt | Le | Gt | Ge => {
+                let made = self.compared(op, &a, &b, span).map(Value::Bool);
+                // The first made ends first (spec 6.1).
+                drop(a);
+                made
+            }
             Range | RangeInclusive => self.range(op, a, b, span),
             // In a `Decimal<digits: …, places: …>` (spec 2.1).
             _ => match self.places_of(&a, span) {

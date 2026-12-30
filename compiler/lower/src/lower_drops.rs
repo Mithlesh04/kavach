@@ -86,6 +86,24 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// `value`, which a built-in method, a slice or a loop reads: one made
+    /// there without a name that holds a `Drop` value lives to its
+    /// statement's end, whatever the reading becomes (`doors().len()`).
+    pub(crate) fn kept_receiver(&self, value: ir::Expr) -> ir::Expr {
+        let made = !matches!(
+            value.kind,
+            K::Local(_) | K::Move(_) | K::GetField(..) | K::Index(..) | K::Unwrap(_)
+        );
+        let holds = matches!(
+            self.shapes.shape(value.ty),
+            Some(Shape::List(_) | Shape::Set(_) | Shape::Map(..) | Shape::Optional(_))
+        );
+        match made && holds {
+            true => self.kept_base(value),
+            false => value,
+        }
+    }
+
     /// The statements that register each `Drop` type's `drop`, for the
     /// start of the entry function; notes the types (`drop_records`).
     pub(crate) fn drop_registrations(&mut self) -> Lowered<Vec<Stmt>> {

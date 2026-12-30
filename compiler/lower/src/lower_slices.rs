@@ -41,6 +41,7 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         let b = self.expr(base)?;
+        let b = self.kept_receiver(b);
         let held = self.new_local(b.ty);
         let at = self.len_minus(held, b.ty, k, line, base.span)?;
         let whole = self.local_expr(held, line);
@@ -117,6 +118,7 @@ impl<'a> Lowerer<'a> {
             return Ok(cut);
         }
         let b = self.expr(base)?;
+        let b = self.kept_receiver(b);
         // A view's slice is a view of the same string (spec 2.18).
         let view = matches!(
             self.value_ty(base),

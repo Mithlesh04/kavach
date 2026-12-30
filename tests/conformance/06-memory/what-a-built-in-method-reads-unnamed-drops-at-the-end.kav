@@ -1,0 +1,85 @@
+// Rule: What a built-in method, a slice, a text or a comparison reads without a name drops at the end of the statement, after every call in it, in the order made.
+// Spec: 6.1
+// expect output: showing len 2
+// expect output: closed a1
+// expect output: closed a2
+// expect output: showing sum 4
+// expect output: closed b1
+// expect output: closed b2
+// expect output: showing count 2
+// expect output: closed c1
+// expect output: closed c2
+// expect output: showing filter 1
+// expect output: closed d1
+// expect output: closed d2
+// expect output: showing map 2
+// expect output: closed e1
+// expect output: closed e2
+// expect output: showing dict 1
+// expect output: closed k
+// expect output: showing text 24
+// expect output: closed t
+// expect output: closed x
+// expect output: closed y
+// expect output: showing same 0
+// expect output: found true
+// expect output: closed f1
+// expect output: closed f2
+// expect output: any true
+// expect output: closed g1
+// expect output: closed g2
+// expect output: names h1,h2
+// expect output: closed h1
+// expect output: closed h2
+// expect output: groups 1
+// expect output: closed i1
+// expect output: closed i2
+// expect output: showing slice 1
+// expect output: closed j1
+// expect output: closed j2
+// expect output: showing last 2
+// expect output: closed l1
+// expect output: closed l2
+// expect output: showing default 1
+// expect output: closed m1
+// expect output: closed m2
+// expect output: closed n
+
+type Door: Drop {
+    name: String
+    size: Int
+
+    fn drop(self) {
+        print("closed", self.name)
+    }
+}
+
+fn door(n: String) -> Door {
+    Door(name: n, size: n.len())
+}
+
+fn doors(t: String) -> List<Door> {
+    [door(`{t}1`), door(`{t}2`)]
+}
+
+fn show(what: String, k: Int) {
+    print("showing", what, k)
+}
+
+fn main() {
+    show("len", doors("a").len())
+    show("sum", doors("b").sum(d => d.size))
+    show("count", doors("c").count(d => d.size > 1))
+    show("filter", doors("d").filter(d => d.name != "d1").len())
+    show("map", doors("e").map(d => d.size).len())
+    show("dict", { "k": door("k") }.len())
+    show("text", `{door("t")}`.len())
+    show("same", if door("x") == door("y") { 1 } else { 0 })
+    print("found", doors("f").find(d => d.name == "f2") != none)
+    print("any", doors("g").any(d => d.size > 1))
+    print("names", doors("h").map(d => d.name).join(","))
+    print("groups", doors("i").group_by(d => d.size).len())
+    show("slice", doors("j")[1:].len())
+    show("last", doors("l")[#1].size)
+    show("default", (doors("m").find(d => d.name == "no") ?? door("n")).size)
+}

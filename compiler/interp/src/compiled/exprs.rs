@@ -340,7 +340,12 @@ fn arith_leaf<'a, const K: u8>(
             return Ok(v);
         }
         let made = match op {
-            Eq | NotEq | Lt | Le | Gt | Ge => i.compared(op, &a, &b, span).map(Value::Bool),
+            Eq | NotEq | Lt | Le | Gt | Ge => {
+                let made = i.compared(op, &a, &b, span).map(Value::Bool);
+                // The first made ends first (spec 6.1).
+                drop(a);
+                made
+            }
             Range | RangeInclusive => i.range(op, a, b, span),
             _ => match i.places_of(&a, span) {
                 Some(p) => i.places_arith(op, a, b, p, span),

@@ -250,6 +250,8 @@ impl<'a> Lowerer<'a> {
             };
             return self.write_back(fid, call, args, 1, ty);
         }
+        // A built-in method reads it in place.
+        let receiver = self.kept_receiver(receiver);
         // `v.name()` and `v.value()` on a union value (spec 2.6).
         if let Some(Owner::Adt(def)) = owner
             && let Some(e) = self.enum_method(&receiver, def, &name.name, line)

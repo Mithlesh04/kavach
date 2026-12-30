@@ -228,6 +228,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **Unnamed `Drop` values: what still differs between the engines** (2026-12-31, spec 6.1): only the order inside one statement, when a method's argument, an item read out of an unnamed list (`doors()[0].size`) or the old value of a variable ends with others (`kavach run` counts the first to be let go of, native code the first made); and what the head of a `for` or an `if let` leaves out (`for d in doors()[1:]`): `kavach run` drops it as the block starts, native code after the first statement or the block.
 - **The VS Code extension on the Marketplace and Open VSX** (moved out of 1.1 by a maintainer, 2026-12-25): needs a maintainer's accounts.
 - **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **A fast hasher for maps keyed by ids** in the compiler (2026-12-10, from making the tensor tests faster).
