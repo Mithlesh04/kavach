@@ -166,6 +166,16 @@ impl Lowerer<'_> {
         want: Type,
         at: Span,
     ) -> Lowered<ir::Expr> {
+        // `Box<NetId>` and `Box<Int>` have one type code.
+        let mut kept = Vec::new();
+        for t in types {
+            let t = self.kir_type(&plain(t), at)?;
+            if kept.contains(&t) {
+                let what = "two types kept alike, put into an `Unknown` as an interface value";
+                return Err(self.unsupported(what, at));
+            }
+            kept.push(t);
+        }
         let line = e.line;
         let tmp = self.new_local(e.ty);
         let mut value = ir::Expr {

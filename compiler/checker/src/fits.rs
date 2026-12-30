@@ -315,9 +315,11 @@ impl Checker<'_> {
     /// Notes the value `fits` is asked about, of generic type `ty`, put
     /// in a value of `iface`.
     fn note_iface_value(&mut self, ty: &Ty, iface: &Ty) {
-        if let (Some(at), Ty::Adt(_, args)) = (self.unions.fit_at, ty)
-            && !args.is_empty()
-        {
+        if !matches!(ty, Ty::Adt(_, args) if !args.is_empty()) {
+            return;
+        }
+        self.unions.iface_types.push(ty.clone());
+        if let Some(at) = self.unions.fit_at {
             let noted = (ty.clone(), iface.clone());
             self.unions.facts.iface_values.insert(at, noted);
         }

@@ -62,8 +62,8 @@ impl Checker<'_> {
             return true;
         }
         if self.is_interface(&ty) {
-            let tags = self.unknown_tags(&ty);
-            self.unions.facts.unknown_finds.insert(at, (ty, tags));
+            // Its types are known at the end (`iface_wholes.rs`).
+            self.unions.facts.unknown_finds.insert(at, (ty, Vec::new()));
             return true;
         }
         let tag = self.tag_for(ty);

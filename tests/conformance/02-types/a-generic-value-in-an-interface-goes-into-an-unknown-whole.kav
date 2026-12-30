@@ -1,0 +1,86 @@
+// Rule: A generic type's value in an interface value goes into an `Unknown`, and answers `reflect.type_of`, with its whole type.
+// Spec: 2.23, 2.15, 14.32
+// expect output: true false
+// expect output: false true
+// expect output: an Int, 1
+// expect output: a String, two
+// expect output: a list of 2
+// expect output: a label
+// expect output: Box<Int> Box<String> Box<[Int]> Label
+// expect output: Box<Int>
+// expect output: Pair<Bool>
+// expect output: Pair<Int>
+// expect output: true
+
+use std.reflect
+
+interface Describe {
+    fn describe(self) -> String
+    fn twice(self) -> Describe
+}
+
+type Box<T>: Describe {
+    value: T
+
+    fn describe(self) -> String { `box of {self.value}` }
+    fn twice(self) -> Describe { Pair(a: self.value, b: self.value) }
+}
+
+type Pair<T>: Describe {
+    a: T
+    b: T
+
+    fn describe(self) -> String { `{self.a} and {self.b}` }
+    fn twice(self) -> Describe { self }
+}
+
+type Label: Describe {
+    text: String
+
+    fn describe(self) -> String { self.text }
+    fn twice(self) -> Describe { self }
+}
+
+// Implements the interface, but no value of it goes into one.
+type Unused<T>: Describe {
+    value: T
+
+    fn describe(self) -> String { "unused" }
+    fn twice(self) -> Describe { Label(text: "unused") }
+}
+
+fn wrap(d: Describe) -> Unknown { d }
+
+fn boxed<T>(value: T) -> Describe { Box(value: value) }
+
+fn name(d: Describe) -> String { reflect.type_of(d).name }
+
+fn show(u: Unknown) -> String {
+    match u {
+        b: Box<Int> => `an Int, {b.value}`
+        b: Box<String> => `a String, {b.value}`
+        b: Box<[Int]> => `a list of {b.value.len()}`
+        _: Label => "a label"
+        _ => "other"
+    }
+}
+
+fn main() {
+    const one = wrap(Box(value: 1))
+    const two = wrap(Box(value: "two"))
+    print(one is Box<Int>, one is Box<String>)
+    print(two is Box<Int>, two is Box<String>)
+    const list = boxed([1, 2])
+    const label = Label(text: "x")
+    for d in [wrap(boxed(1)), two, wrap(list), wrap(label)] {
+        print(show(d))
+    }
+    print(name(Box(value: 1)), name(Box(value: "two")), name(list), name(label))
+    print(reflect.type_of(one).name)
+
+    // Made in a method called through the interface.
+    print(name(boxed(true).twice()))
+    const made = wrap(boxed(5).twice())
+    print(reflect.type_of(made).name)
+    print(made is Pair<Int>)
+}

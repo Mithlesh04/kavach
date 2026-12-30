@@ -142,6 +142,11 @@ pub(crate) struct Unions {
     /// Values put into an `Unknown` whose type has a type parameter: the
     /// function they are in, their type and where (`unknown_finds.rs`).
     pub(crate) generic_unknowns: Vec<(Option<DefId>, Ty, (u32, u32))>,
+    /// The generic types whose values go into an interface's value, as
+    /// noted, and each whole type they are, once everything is checked
+    /// (`iface_wholes.rs`).
+    pub(crate) iface_types: Vec<Ty>,
+    pub(crate) iface_wholes: Option<Vec<Ty>>,
     /// Each call with type arguments, a method's type's own included.
     pub(crate) unknown_calls: Vec<crate::generic_json::GenericCall>,
     /// What each use of a generic function gives its type parameters

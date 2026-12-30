@@ -47,6 +47,7 @@ impl Checker<'_> {
     /// type parameter goes into an `Unknown`, from the calls of the
     /// function it is in.
     pub(crate) fn find_generic_unknowns(&mut self) {
+        self.find_iface_types();
         let mut work = std::mem::take(&mut self.unions.generic_unknowns);
         let mut seen: Vec<(Option<kavach_resolver::DefId>, Ty, (u32, u32))> = work.clone();
         let calls = std::mem::take(&mut self.unions.unknown_calls);

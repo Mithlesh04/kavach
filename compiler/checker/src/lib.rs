@@ -91,6 +91,7 @@ mod hook_callers;
 mod hook_keys;
 mod hooks;
 mod iface_bounds;
+mod iface_wholes;
 mod infer;
 mod infinity;
 mod inline_unions;
