@@ -112,26 +112,55 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
     })
 }
 
-/// Connects to the first of `addrs` that answers, in the order the
-/// resolver gave them (spec 14.10): a name may have an IPv6 address the
-/// machine can't reach before an IPv4 one it can. Each try gets an equal
-/// share of what is left of `budget`. When none answers, the last error.
+/// How long an address has to answer before the next one is tried beside
+/// it (RFC 8305's "Connection Attempt Delay").
+const HEAD_START: Duration = Duration::from_millis(250);
+
+/// Connects to the first of `addrs` that answers (spec 14.10): a name may
+/// have an IPv6 address the machine can't reach before an IPv4 one it
+/// can. They are tried in the order the resolver gave them, the next one
+/// beginning when the one before fails or hasn't answered within
+/// `HEAD_START`; those begun go on until one connects, and the others'
+/// connections are closed. When none answers, the last error.
 fn connect_any(addrs: &[SocketAddr], budget: Duration) -> io::Result<TcpStream> {
-    let started = Instant::now();
-    let mut last = io::Error::new(io::ErrorKind::NotFound, "no such host");
-    for (i, a) in addrs.iter().enumerate() {
-        let left = budget.saturating_sub(started.elapsed());
-        let tries_left = u32::try_from(addrs.len() - i).unwrap_or(u32::MAX);
-        let share = left / tries_left;
-        if share.is_zero() {
-            return Err(io::Error::from(io::ErrorKind::TimedOut));
+    if let [only] = addrs {
+        return TcpStream::connect_timeout(only, budget);
+    }
+    let ends = Instant::now() + budget;
+    let (send, answers) = mpsc::channel();
+    let mut last = io::Error::from(io::ErrorKind::TimedOut);
+    let mut waiting = addrs.iter().copied();
+    let mut running = 0;
+    loop {
+        let left = ends.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(last);
         }
-        match TcpStream::connect_timeout(a, share) {
-            Ok(s) => return Ok(s),
-            Err(e) => last = e,
+        let next = waiting.next();
+        if let Some(to) = next {
+            let send = send.clone();
+            // Late winners are sent to nobody, which closes them.
+            std::thread::spawn(move || send.send(TcpStream::connect_timeout(&to, left)));
+            running += 1;
+        }
+        if running == 0 {
+            return Err(last);
+        }
+        let patience = if waiting.len() > 0 {
+            HEAD_START.min(left)
+        } else {
+            left
+        };
+        match answers.recv_timeout(patience) {
+            Ok(Ok(s)) => return Ok(s),
+            Ok(Err(e)) => {
+                last = e;
+                running -= 1;
+            }
+            // Slow to answer: the next address begins beside it.
+            Err(_) => {}
         }
     }
-    Err(last)
 }
 
 /// Runs `work` on a helper thread, which wakes the waiting task when done.
@@ -241,6 +270,21 @@ mod tests {
         let to = open.local_addr().expect("an address");
         let s = connect_any(&[closed_port(), to], Duration::from_secs(20)).expect("connects");
         assert_eq!(s.peer_addr().expect("a peer"), to);
+    }
+
+    /// On Windows a closed port takes 2 seconds to refuse, and an address
+    /// nobody has (TEST-NET-1) may never answer: neither holds up the next.
+    #[test]
+    fn a_slow_address_does_not_hold_up_the_next() {
+        let open = TcpListener::bind("127.0.0.1:0").expect("listens");
+        let to = open.local_addr().expect("an address");
+        let nobody = SocketAddr::from(([192, 0, 2, 1], 9));
+        let started = std::time::Instant::now();
+        let slow = [closed_port(), nobody, to];
+        let s = connect_any(&slow, Duration::from_secs(20)).expect("connects");
+        assert_eq!(s.peer_addr().expect("a peer"), to);
+        let took = started.elapsed();
+        assert!(took < Duration::from_millis(1_800), "took {took:?}");
     }
 
     #[test]

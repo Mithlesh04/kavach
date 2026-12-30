@@ -115,9 +115,7 @@ fn a_client_remembers_where_http3_is() {
 /// `wss://` WebSocket trust a private authority's certificates given as
 /// `roots:` (spec 14.11), and nothing else; and
 /// large answers come whole in time in proportion to their size: 8 MB
-/// over HTTP/3 in frames of 1 KB, and in one WebSocket message. (A large
-/// HTTP/2 answer over TLS stalls at times on Windows, a fault of the
-/// runtime noted in the to-do, so it waits for that fix.)
+/// over HTTP/2 and HTTP/3 in frames of 1 KB, and in one WebSocket message.
 const TRUSTED: &str = r#"use std.cli
 use std.fs
 use std.http
@@ -214,6 +212,9 @@ fn main() ! Error {
     print(`wss without roots: {socket_says(`wss://{one.address()}/ws`, "")}`)
 
     let started = time.monotonic_ms()
+    const large2 = try http.request("GET", `https://{h2.address()}/big`, roots: ca)
+    print(`large over HTTP/2: {came(large2, whole, started)}`)
+    started = time.monotonic_ms()
     const large3 = try http.get3(`https://{h3.address()}/big`, roots: ca)
     print(`large over HTTP/3: {came(large3, whole, started)}`)
     started = time.monotonic_ms()
@@ -239,6 +240,7 @@ session: 200 hello at /one
 session without roots: network error
 wss: over wss
 wss without roots: network error
+large over HTTP/2: 200, 8388608 bytes, whole: true, quick: true
 large over HTTP/3: 200, 8388608 bytes, whole: true, quick: true
 large WebSocket message: 8388608 bytes, whole: true, quick: true
 ";

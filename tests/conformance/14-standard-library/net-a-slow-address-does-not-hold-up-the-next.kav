@@ -1,0 +1,15 @@
+// Rule: a name with several addresses connects to the first that answers: one that is slow to refuse, as `::1` is on Windows, doesn't hold up the next.
+// Spec: 14.10
+// expect output: connected quickly: true
+
+use std.net
+use std.time
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const port = listener.address().split(":")[1]
+    const started = time.monotonic_ms()
+    const conn = try net.connect(`localhost:{port}`)
+    print(`connected quickly: {time.monotonic_ms() - started < 1_800}`)
+    conn.close()
+}

@@ -82,7 +82,9 @@ A failed network operation returns a `NetError`, from `std.net`:
 pub type NetError = Refused(address: String) | TimedOut(address: String) | Failed(address: String, reason: String) | Denied(address: String)
 ```
 
-**A port nobody listens on.** `net.connect` or `net.connect_tls` to such a port fails with `Refused(address)`, and so does an HTTP or gRPC call that connects there. On Linux and macOS the answer comes at once. On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for the system's answer. A name with several addresses is tried one address at a time, so `localhost`, which is `::1` and `127.0.0.1` on Windows, takes about 4 seconds. With `.timeout(d)` shorter than that, the call fails with `TimedOut` instead of `Refused`.
+**A name with several addresses.** `net.connect` and `net.connect_tls`, and an HTTP or gRPC call over them, try the addresses in the order the system gives them, and use the first that connects. When one fails, or hasn't answered within 250 ms, the next begins beside it (RFC 8305), so an address that is slow to refuse doesn't hold up one that works: on Windows `localhost` is `::1` and then `127.0.0.1`, and a server listening only on `127.0.0.1` is reached in about 250 ms.
+
+**A port nobody listens on.** `net.connect` or `net.connect_tls` to such a port fails with `Refused(address)`, and so does an HTTP or gRPC call that connects there. On Linux and macOS the answer comes at once. On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for the system's answer. With a name of several addresses, the call fails when all of them have. With `.timeout(d)` shorter than that, the call fails with `TimedOut` instead of `Refused`.
 
 ```kavach
 // Windows: about 2 s, then Refused. With 500 ms: TimedOut after 500 ms.
