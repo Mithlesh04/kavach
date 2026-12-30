@@ -185,8 +185,8 @@ fn patterns_branches_and_known_text_have_their_kinds() {
             "type-mismatch",
         ),
         (
-            "fn f(s: Stream<Int>) {\n    print(s[0:2].to_list())\n}",
-            "write `.to_list()` before the `[`",
+            "fn f(s: Stream<Int>) {\n    print(s[#3:].to_list())\n}",
+            "a slice of it can't count from there",
             "type-mismatch",
         ),
         (

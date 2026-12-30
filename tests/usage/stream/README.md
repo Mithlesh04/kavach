@@ -36,4 +36,4 @@
 | [join/](join/README.md) | `stream.join` | 11 | Text items with a separator between them |
 | [to-list/](to-list/README.md) | `stream.to_list` | 9 | Every item, kept as a list |
 
-A stream read twice is `read-once` (13.6), and a stream in a list, a tuple or a lambda is `wrong-place`, something used where it doesn't go. 13.6 gives no code for `#k` or a negative step on a stream, so those cases mark it `check`.
+A stream read twice is `read-once` (13.6), and a stream in a list, a tuple or a lambda is `wrong-place`, something used where it doesn't go. A slice that counts from a stream's end (`#k`, a negative step) is `type-mismatch`, as printing one is.

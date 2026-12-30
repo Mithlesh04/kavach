@@ -141,7 +141,7 @@ A wrong number gets one of three codes. The first that fits decides:
 | A `plugin.load<T>` whose `T` isn't an interface, or has a method that can't be refused | `type-mismatch` | `plugin.load<Scoring>(…)` with a record `Scoring` (8.10) |
 | A value of a function that isn't one, called | `type-mismatch` | `total(3)` where `total` is an `Int` |
 | A type with no JSON schema given to `ask<T>` or `json.schema<T>` | `type-mismatch` | `ask<Bytes>`, or a record that holds itself (8.4, 2.12) |
-| A stream printed or indexed | `type-mismatch` | `print(s)`: write `s.to_list()` (2.22) |
+| A stream printed or indexed, or a slice of one that counts from its end | `type-mismatch` | `print(s)`, `s[#3:]`: write `s.to_list()` (2.22) |
 | The two sides of an operator of different types | `type-mismatch` | `"Total: " + 5` |
 | A value that isn't a `Bool` in a condition or for `and`, `or`, `not` | `type-mismatch` | `if queue`, `not queue` (4.1) |
 | An optional where its value is needed | `type-mismatch` | `xs.first() + 1` (13.12) |

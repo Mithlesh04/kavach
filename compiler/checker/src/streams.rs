@@ -181,13 +181,13 @@ impl Checker<'_> {
         };
         for x in [start, end].into_iter().flatten() {
             if matches!(x.kind, ExprKind::FromEnd(_)) || written_negative(x).is_some() {
-                self.error(x.span, Code::Check, format!("a stream's end isn't known until it is read, so a slice of it can't count from there: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
+                self.error(x.span, Code::TypeMismatch, format!("a stream's end isn't known until it is read, so a slice of it can't count from there: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
             }
         }
         if let Some(s) = step
             && written_negative(s).is_some()
         {
-            self.error(s.span, Code::Check, format!("a stream is read forwards, so a slice of it can't walk backwards: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
+            self.error(s.span, Code::TypeMismatch, format!("a stream is read forwards, so a slice of it can't walk backwards: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
         }
     }
 
