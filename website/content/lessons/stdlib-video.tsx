@@ -7,8 +7,8 @@ import { ModuleTable } from "./spec-table";
 
 // ---------- Video ----------
 //
-// Spec 14.38 and decision 0214: std.video, through Media Foundation on
-// Windows. Encoding a canvas draws on the GPU, so that sample is .shown.
+// Spec 14.38 and decisions 0214 and 0331: std.video, through Media
+// Foundation on Windows and VA-API on Linux. Encoding a canvas draws on the GPU, so that sample is .shown.
 // The AAC encoder, a decoder fed bytes that aren't a packet, and the
 // encoder's size contract touch no window, camera or screen, so they run.
 
@@ -18,7 +18,7 @@ const TESTS = "tests/conformance/14-standard-library";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const videoDoc: LessonDoc = {
-  lead: "std.video turns pictures drawn into a canvas into compressed video packets, sound into AAC packets, and packets back into pictures to draw, through the system's own video framework. It is built on Windows.",
+  lead: "std.video turns pictures drawn into a canvas into compressed video packets, sound into AAC packets, and packets back into pictures to draw, through the system's own video framework. It is built on Windows, and H.264 on Linux.",
   simple: <>A video is a long row of pictures, squeezed so it fits in a small file. <C>std.video</C> hands the squeezing and unsqueezing to the system, which often has a chip in the graphics card made just for it, so Kavach carries no video code of its own.</>,
   minutes: 6,
   before: ["standard-library/gpu-screens", "standard-library/sound"],
@@ -73,7 +73,15 @@ export const videoDoc: LessonDoc = {
       <H2>Where it works</H2>
       <ul className={list}>
         <li><strong className="text-ink">Windows:</strong> Media Foundation, with the GPU&apos;s video hardware when it has some, and Microsoft&apos;s own software encoders when not. Decoding runs on the CPU for now. AV1 decoding needs Microsoft&apos;s AV1 Video Extension. Windows N and KN editions need the Media Feature Pack.</li>
-        <li><strong className="text-ink">Linux, macOS, phones:</strong> later. Until then every <C>encoder</C>, <C>aac_encoder</C> and <C>decoder</C> is <C>Unavailable</C>.</li>
+        <li>
+          <strong className="text-ink">Linux:</strong> H.264 encoding and decoding through VA-API, the GPU makers&apos;
+          video drivers (Intel&apos;s, and Mesa&apos;s for AMD and others). <strong className="text-ink">It has not
+          been run on a real driver yet</strong>, only checked by tests without one, so expect rough edges, and please
+          tell us how it goes on yours. A call is <C>Unavailable</C> where <C>libva</C> isn&apos;t installed, there is no
+          GPU Kavach can open, or the driver has no H.264 encoder or decoder. AV1, and AAC encoding, are{" "}
+          <C>Unavailable</C> on Linux for now.
+        </li>
+        <li><strong className="text-ink">macOS, phones:</strong> later. Until then every <C>encoder</C>, <C>aac_encoder</C> and <C>decoder</C> is <C>Unavailable</C>.</li>
         <li>Encoders and decoders need no capability: they turn data into data. Reading a canvas and making a texture need <C>Window</C>, as all drawing does.</li>
         <li><C>VideoError</C> is <C>Unavailable(reason)</C>, when the system has no encoder or decoder for what was asked, or <C>BadVideo(reason)</C>, when a packet can&apos;t be decoded.</li>
       </ul>
@@ -81,6 +89,7 @@ export const videoDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 14.38 · std.video" />
         <SrcRef file="docs/decisions/0214-video-through-the-systems-frameworks.md" label="decision 0214" />
+        <SrcRef file="docs/decisions/0331-video-through-va-api-on-linux.md" label="decision 0331 · Linux" />
         <SrcRef file="stdlib/video/video.kav" line={101} symbol="pub fn encoder" />
         <SrcRef file="stdlib/video/video.kav" line={138} symbol="pub fn aac_encoder" />
         <SrcRef file="stdlib/video/video.kav" line={197} symbol="pub fn decoder" />

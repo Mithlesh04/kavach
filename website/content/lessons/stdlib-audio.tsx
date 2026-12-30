@@ -100,7 +100,7 @@ export const soundDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.27" text={"fn skip_ahead"} name="main.kav" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>After <C>seek(ms)</C>, <C>position_ms()</C> gives <C>ms</C> at once. A streamed file is read from the new place, and the frame asked for is the first heard, even inside a compressed file&apos;s frame.</li>
-        <li>Past the end, a looped voice starts again from its start, and any other voice ends.</li>
+        <li>Past the end, a looped voice starts again from its start, and any other voice ends at once.</li>
         <li>For a looped voice, the position counts from the start of this time through. For a voice from <C>audio.voice</C>, it is how long the voice has played, and <C>seek</C> does nothing.</li>
         <li>A voice that has ended, or was stopped, gives 0, not its length.</li>
         <li>Both need <C>Audio</C>, as every <C>Voice</C> method does.</li>
@@ -229,6 +229,18 @@ export const soundDoc: LessonDoc = {
         records must say <C>uses Microphone</C>:
       </P>
       <Ex name="audio/needs-microphone.fails" />
+      <H2>AAC packet by packet</H2>
+      <P>
+        A video file&apos;s sound comes as AAC packets. <C>audio.aac_decoder(config)</C> makes a decoder for one stream,
+        from the bytes the file says its sound is, and <C>decode</C> gives each packet&apos;s sound. It needs no
+        capability and no sound device:
+      </P>
+      <Ex name="audio/aac-decoder" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each packet gives 1,024 frames at the stream&apos;s rate, with its channels.</li>
+        <li>A decoder keeps state from one packet to the next, so decode a stream&apos;s packets in order, with one decoder. After a seek, make a new one.</li>
+        <li>Only AAC-LC with 1 or 2 channels is read; another kind is <C>BadSound</C>.</li>
+      </ul>
       <H2>Every function and method</H2>
       <AudioTable n={0} first="audio.decode" />
       <H2>Not yet</H2>

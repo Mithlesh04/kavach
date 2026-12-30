@@ -1,0 +1,7 @@
+MoveTo(x: 1.0, y: 0.0)
+LineTo(x: 1.0, y: -7.0)
+LineTo(x: 6.0, y: -7.0)
+LineTo(x: 6.0, y: 0.0)
+LineTo(x: 1.0, y: 0.0)
+Close
+[]

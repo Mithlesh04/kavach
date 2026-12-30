@@ -1,0 +1,11 @@
+use std.image
+
+fn main() ! Error {
+    let pixels: [UInt8] = []
+    for _ in 0..24 {
+        pixels.push(255)
+    }
+    const png = image.png(image.new(3, 2, pixels))
+    const s = try image.size(png)
+    print(`{s.width} × {s.height}`)
+}

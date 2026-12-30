@@ -174,6 +174,7 @@ export const windowAppsDoc: LessonDoc = {
         <li>They come without <C>listen_input()</C>: a person who drops a file gives it to the program, so it isn&apos;t a keystroke that <C>Input</C> guards.</li>
         <li>A drop gives paths, not the files&apos; bytes. Reading the file needs <C>Fs.read</C>, as any file does.</li>
         <li><C>path</C> is the file&apos;s full path, as the system gives it. Several files give one event each.</li>
+        <li><C>x</C> and <C>y</C> say where on the window it was dropped, so a program with several drop zones knows which one.</li>
         <li>No <C>FileHoverEnded</C> comes after a drop.</li>
         <li><strong className="text-ink">Wayland</strong> gives no dropped files: none of these events come there.</li>
       </ul>
@@ -256,3 +257,29 @@ export const windowAppsDoc: LessonDoc = {
     </>
   ),
 };
+
+export const coveredDoc: LessonDoc = {
+  lead: "A Covered event says when the system stops showing a window, and when it shows it again, so a program can stop drawing what no one sees.",
+  simple: <>When a window is hidden behind others or minimized, drawing it again and again wastes the battery. The system says so, and the program can rest until the window is seen again.</>,
+  minutes: 3,
+  before: ["standard-library/windows/windows-for-applications"],
+  body: (
+    <>
+      <P>
+        <C>Event.Covered(on: true)</C> comes when the system stops showing the window, and{" "}
+        <C>Covered(on: false)</C> when it shows it again. Here the events are made by hand, so it runs without a window:
+      </P>
+      <Ex name="window/covered" />
+      <ul className={list}>
+        <li>It comes without <C>listen_input()</C>, as <C>Focused</C> does.</li>
+        <li>When <C>Covered(on: false)</C> comes, draw again at once: the picture may be old, and the system may not ask with a <C>Redraw</C>.</li>
+        <li>A <C>match</C> that lists every <C>Event</C> with no <C>_</C> arm needs one for <C>Covered</C> too. A program written for 1.0 that lists them all doesn&apos;t compile until it has one.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/14-standard-library/22-window/10-covered-windows.md" label="spec 14.22.10 · covered windows" />
+        <SrcRef file="docs/decisions/0330-covered-windows-on-wayland.md" label="decision 0330" />
+      </div>
+    </>
+  ),
+};
+

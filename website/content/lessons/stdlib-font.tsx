@@ -83,6 +83,17 @@ export const fontDoc: LessonDoc = {
         <li>An atlas holds one font&apos;s glyphs, as the numbers are that font&apos;s.</li>
         <li>An atlas taller than 4,096 pixels is a panic: make a new one then.</li>
       </ul>
+      <H2>A glyph&apos;s outline</H2>
+      <P>
+        <C>f.outline(id, size)</C> gives a glyph as the font draws it: its lines and curves, in pixels. It is for text
+        larger than an atlas holds, text with an outline of its own, and SVG paths. Glyph 1 of the test font is a
+        square; glyph 2, a space, has nothing to draw:
+      </P>
+      <Ex name="font/outline" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Each step is <C>MoveTo</C>, <C>LineTo</C>, <C>QuadTo</C>, <C>CubicTo</C> or <C>Close</C>. A contour starts with a <C>MoveTo</C> and ends with a <C>Close</C>.</li>
+        <li>Points are from the glyph&apos;s origin, <C>y</C> downwards, as <C>shape</C> places glyphs: add a glyph&apos;s <C>x</C> and <C>y</C> to put it on the line.</li>
+      </ul>
       <H2>When it fails</H2>
       <P>Bytes that aren&apos;t a font file, or a file that is cut or damaged, give <C>BadFont</C>:</P>
       <Ex name="font/not-a-font" />

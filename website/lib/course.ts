@@ -144,7 +144,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Cryptography", "14.19"],
     ["Base64", "14.20"],
     ["Compression", "14.21"],
-    ["Windows", "14.22", ["Windows for applications", "Desktop preferences", "Pixels without a GPU", "Window state", "Dragging out and gestures", "Accessibility", "Menus"]],
+    ["Windows", "14.22", ["Windows for applications", "Desktop preferences", "Pixels without a GPU", "Window state", "Dragging out and gestures", "Accessibility", "Menus", "Covered windows"]],
     ["Running Programs", "14.23"],
     ["GPU Screens", "14.24", ["Drawing for user interfaces", "Present modes", "Drawing without a usable GPU", "What the GPU can do", "A lost GPU"]],
     ["The Machine", "14.25"],

@@ -1,0 +1,8 @@
+use std.audio
+
+fn main() ! AudioError {
+    // AAC-LC, 48,000 frames a second, mono: as an MP4 file's `esds` box says it.
+    const dec = try audio.aac_decoder(Bytes([0x11, 0x88]))
+    const heard = try dec.decode(Bytes([0x01, 0x40, 0x20, 0x07]))
+    print(`{heard.rate} {heard.channels} {heard.frames}`)
+}

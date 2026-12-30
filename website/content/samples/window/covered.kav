@@ -1,0 +1,25 @@
+use std.window
+
+/// How many frames are drawn, given each frame's events: none while covered.
+fn draws(frames: [[Event]]) -> Int {
+    let covered = false
+    let count = 0
+    for events in frames {
+        for e in events {
+            match e {
+                Event.Covered(on) => { covered = on },
+                _ => {}
+            }
+        }
+        if not covered {
+            count += 1
+        }
+    }
+    count
+}
+
+fn main() {
+    // Events as a window gives them, made here by hand: no window opens.
+    const frames = [[], [Event.Covered(on: true)], [], [], [Event.Covered(on: false)], []]
+    print(`{draws(frames)} of {frames.len()} frames drawn`)
+}

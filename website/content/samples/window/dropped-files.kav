@@ -5,7 +5,7 @@ fn react(e: Event) -> String {
     match e {
         Event.FileHovered(path) => `highlight: {path} is over the window`,
         Event.FileHoverEnded => "no highlight: the files left",
-        Event.FileDropped(path) => `open {path}`,
+        Event.FileDropped(path, x, y) => `open {path}, dropped at {x}, {y}`,
         _ => "",
     }
 }
@@ -14,7 +14,7 @@ fn main() {
     // Events as a window gives them, made here by hand: no window opens.
     const events = [
         Event.FileHovered(path: "notes.txt"),
-        Event.FileDropped(path: "notes.txt"),
+        Event.FileDropped(path: "notes.txt", x: 120.0, y: 48.5),
         Event.FileHovered(path: "photo.png"),
         Event.FileHoverEnded,
     ]

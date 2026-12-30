@@ -61,6 +61,13 @@ export const imageDoc: LessonDoc = {
         <Link href="/docs/standard-library/images/pictures-of-floats/">Pictures of floats</Link>.
       </P>
       <SrcRef file="tests/conformance/14-standard-library/gif-and-webp-files-decode.kav" label="GIF and WebP, tested" />
+      <H2>A picture&apos;s size, without decoding it</H2>
+      <P>
+        <C>image.size(bytes)</C> reads only the file&apos;s header, so it is quick however large the picture is. A
+        page can lay out a picture before it is decoded, so nothing jumps when it arrives:
+      </P>
+      <Ex name="image/size" />
+      <P>It is the size <C>image.decode</C> would give: a JPEG photo taken upright gives its width and height swapped.</P>
       <H2>When it fails</H2>
       <P>Bytes that aren&apos;t a PNG, JPEG, GIF or WebP file, or a file that is cut or damaged, give <C>BadImage</C>:</P>
       <Ex name="image/not-an-image" />

@@ -6,7 +6,7 @@ import type { LessonDoc } from "@/lib/chapter";
 import { base64Doc, cryptoDoc } from "./stdlib-crypto";
 import { compressDoc } from "./stdlib-compress";
 import { windowDoc } from "./stdlib-window";
-import { windowAppsDoc } from "./stdlib-window-apps";
+import { windowAppsDoc, coveredDoc } from "./stdlib-window-apps";
 import { pixelsDoc } from "./stdlib-window-pixels";
 import { preferencesDoc } from "./stdlib-window-prefs";
 import { windowStateDoc } from "./stdlib-window-state";
@@ -96,6 +96,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/windows/dragging-out-and-gestures": dragOutDoc,
   "standard-library/windows/accessibility": accessibilityDoc,
   "standard-library/windows/menus": menusDoc,
+  "standard-library/windows/covered-windows": coveredDoc,
   "standard-library/running-programs": processDoc,
   "standard-library/gpu-screens": gpuScreenDoc,
   "standard-library/gpu-screens/drawing-for-user-interfaces": gpuUiDoc,
