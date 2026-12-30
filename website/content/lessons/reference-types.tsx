@@ -52,6 +52,7 @@ const MEMORY = "06-memory.md";
 const FROZEN = "02-types/20-frozen-values.md";
 const TASKS = "09-concurrency/01-tasks.md";
 const CHANNELS = "09-concurrency/04-channels.md";
+const LEAK = "09-concurrency/02-tasks-never-leak.md";
 
 /** Groups of types, each type with the spec's words for it. */
 function groups(): { title: string; entries: Entry[] }[] {
@@ -112,6 +113,7 @@ function groups(): { title: string; entries: Entry[] }[] {
       title: "Tasks and channels",
       entries: [
         { names: ["Task"], says: said(TASKS, /(`spawn` starts a task and returns a `Task<T>`\. `\.wait\(\)` gets its result\.)/), number: "9.1", file: TASKS },
+        { names: ["Tasks"], says: said(LEAK, /(The task belongs to `tasks`, not to the function that called `\.spawn`, so it is not cancelled when that function returns\.)/), number: "9.2", file: LEAK },
         { names: ["Channel", "Sender", "Receiver"], says: said(CHANNELS, /(Channels pass values between tasks\. `Channel<T>\(capacity: n\)` gives its two ends, a `Sender<T>` and a `Receiver<T>`)/), number: "9.4", file: CHANNELS },
         { names: ["Taken"], says: taken.doc, number: "9.4", file: CHANNELS, defined: { file: taken.file, line: taken.line } },
       ],
