@@ -1,0 +1,31 @@
+// Rule: Several values one statement makes without a name drop at its end in the order they were made.
+// Spec: 6.1
+// expect output: 1 a b
+// expect output: closed a
+// expect output: closed b
+// expect output: 2 cd
+// expect output: closed c
+// expect output: closed d
+// expect output: closed f
+// expect output: closed e
+// expect output: 3 2
+// expect output: closed g
+// expect output: closed h
+// expect output: 4 ij
+// expect output: closed i
+// expect output: closed j
+
+type Door: Drop {
+    name: String
+    fn drop(self) { print("closed", self.name) }
+}
+fn door(n: String) -> Door { Door(name: n) }
+fn two(a: String, b: String) -> String { a + b }
+fn len(a: Door, b: Door) -> Int { 2 }
+fn main() {
+    print("1", door("a").name, door("b").name)
+    print("2", two(door("c").name, door("d").name))
+    print("3", len(door("e"), door("f")))
+    const _ = [door("g"), door("h")]
+    print("4", door("i").name + door("j").name)
+}

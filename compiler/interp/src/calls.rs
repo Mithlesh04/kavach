@@ -228,6 +228,8 @@ impl<'a> Interp<'a> {
                 // A lambda's `try` and `fail` are its own (spec 3.3).
                 self.leaving = false;
                 self.end_frame();
+                // What it made without a name ends with it (spec 6.1).
+                let result = self.drops_at_end(result, span);
                 self.drop_floor = floor;
                 match result {
                     Err(Flow::Return(v)) => Ok(v),

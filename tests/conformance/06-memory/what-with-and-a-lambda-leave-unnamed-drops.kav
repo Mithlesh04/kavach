@@ -1,0 +1,95 @@
+// Rule: A `Drop` value a `with` copies drops as any other: at its statement's end when it has no name, and when its variable takes the copy. What a lambda makes without a name drops as the lambda ends.
+// Spec: 6.1, 2.5
+// expect output: closed a 1
+// expect output: 1 a
+// expect output: in b
+// expect output: closed b 1
+// expect output: 2 b
+// expect output: closed f1 1
+// expect output: 3 f1
+// expect output: in g
+// expect output: closed g1 1
+// expect output: 4 g1
+// expect output: closed m1 1
+// expect output: closed m2 1
+// expect output: 5 [1, 1]
+// expect output: closed n1 1
+// expect output: closed n2 1
+// expect output: closed y3 1
+// expect output: 6 2 true
+// expect output: closed w 1
+// expect output: 7 5
+// expect output: 8 5 6
+// expect output: closed v 1
+// expect output: 9 2
+// expect output: closed e 1
+// expect output: 10 9
+// expect output: 11 10
+// expect output: 12 2
+// expect output: closed h 1
+// expect output: 13 House(front: Door(name: "h2", size: 1), n: 3)
+// expect output: 14 2 t3
+// expect output: closed t 1
+// expect output: closed t 2
+// expect output: closed t2 1
+// expect output: closed t3 3
+// expect output: closed i 1
+// expect output: 15 [Door(name: "i", size: 7)]
+// expect output: closed i 7
+// expect output: closed h2 1
+// expect output: closed e 10
+// expect output: closed v 2
+// expect output: closed w 6
+// expect output: closed w 5
+
+type Door: Drop {
+    name: String
+    size: Int
+    fn drop(self) { print("closed", self.name, self.size) }
+}
+
+type House {
+    front: Door
+    n: Int
+}
+
+fn door(n: String) -> Door { Door(name: n, size: 1) }
+fn named(n: String) -> String { door(n).name }
+fn blocked(n: String) -> String {
+    print("in", n)
+    door(n).name
+}
+fn wider(d: Door) -> Door { d with { size: d.size + 1 } }
+
+fn main() {
+    print("1", named("a"))
+    print("2", blocked("b"))
+    const f = (z: Int) => door(`f{z}`).name
+    print("3", f(1))
+    const g = (z: Int) => {
+        print("in g")
+        door(`g{z}`).name
+    }
+    print("4", g(1))
+    print("5", [1, 2].map(z => door(`m{z}`).size))
+    print("6", [1, 2].map(z => door(`n{z}`).size).len(), [3].any(z => door(`y{z}`).size == 1))
+    const a = door("w") with { size: 5 }
+    print("7", a.size)
+    const b = a with { size: 6 }
+    print("8", a.size, b.size)
+    const c = wider(door("v"))
+    print("9", c.size)
+    let e = door("e")
+    e = e with { size: 9 }
+    print("10", e.size)
+    e.size = 10
+    print("11", e.size)
+    let h = House(front: door("h"), n: 1)
+    h = h with { n: 2 }
+    print("12", h.n)
+    h = h with { front: door("h2"), n: 3 }
+    print("13", h)
+    print("14", (door("t") with { size: 2 }).size, (door("t2") with { size: 3, name: "t3" }).name)
+    const both = [door("i")].map(d => d with { size: 7 })
+    print("15", both)
+}

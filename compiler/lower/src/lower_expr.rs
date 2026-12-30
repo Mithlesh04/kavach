@@ -345,6 +345,7 @@ impl<'a> Lowerer<'a> {
                     }
                     return Ok(value);
                 }
+                value = self.kept_base(value);
                 for (name, v) in fields {
                     let (index, field_ty) = self.field_index(value.ty, &name.name, name.span)?;
                     let v = self.expr(v)?;

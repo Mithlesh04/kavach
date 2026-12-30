@@ -20,7 +20,7 @@ use std::collections::HashSet;
 mod depths;
 mod temps;
 
-pub use temps::hold as hold_temps;
+pub use temps::{hold as hold_temps, marked_base};
 
 /// Whether `f` has locals that keep temporaries (`temps.rs`).
 pub fn has_temps(f: &Function) -> bool {

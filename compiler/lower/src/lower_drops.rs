@@ -69,6 +69,23 @@ impl<'a> Lowerer<'a> {
         self.locals = locals;
     }
 
+    /// `value`, which a `with` copies: a `Drop` value, and one made there
+    /// without a name that holds one, is marked for `hold_temps`, so it
+    /// isn't changed in place and its `drop` runs (`d = d with { … }`).
+    pub(crate) fn kept_base(&self, value: ir::Expr) -> ir::Expr {
+        let kept = match value.kind {
+            K::GetField(..) | K::Index(..) | K::Unwrap(_) => false,
+            K::Local(_) | K::Move(_) => {
+                (self.shapes.def_of(value.ty)).is_some_and(|d| self.c.drop_types.contains(&d))
+            }
+            _ => !self.c.drop_types.is_empty() && self.kept_may_hold_drop(value.ty),
+        };
+        match kept {
+            true => kavach_passes::drop_scopes::marked_base(value),
+            false => value,
+        }
+    }
+
     /// The statements that register each `Drop` type's `drop`, for the
     /// start of the entry function; notes the types (`drop_records`).
     pub(crate) fn drop_registrations(&mut self) -> Lowered<Vec<Stmt>> {

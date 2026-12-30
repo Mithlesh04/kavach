@@ -41,8 +41,8 @@ pub fn hold(
     if stmts.last().is_some_and(super::leaves) {
         return;
     }
-    // The last made first.
-    for t in h.made.into_iter().rev() {
+    // In the order they were made.
+    for t in h.made {
         let ty = h.locals[t as usize];
         stmts.push(Stmt::Expr(Expr {
             kind: ExprKind::Move(t),
@@ -86,6 +86,22 @@ pub(super) fn holders_in(body: &Block) -> HashSet<Local> {
         false
     });
     found
+}
+
+/// The base of a `with` made without a name, marked so that the value it
+/// was lives to its statement's end: other `SetField`s change a value
+/// that goes on in the new one.
+pub fn marked_base(value: Expr) -> Expr {
+    let (ty, line) = (value.ty, value.line);
+    let kind = ExprKind::Block(Block {
+        stmts: Vec::new(),
+        value: Some(Box::new(value)),
+    });
+    Expr { kind, ty, line }
+}
+
+fn base_made(x: &Expr) -> bool {
+    matches!(&x.kind, ExprKind::Block(b) if b.stmts.is_empty())
 }
 
 struct Hold<'l> {
@@ -141,6 +157,9 @@ impl Hold<'_> {
             | ExprKind::IsSome(x)
             | ExprKind::HasVariant(x, _)
             | ExprKind::Unary(_, x) => self.keep(x),
+            // `door("x") with { … }` is a copy: what it is made from ends
+            // as any value without a name.
+            ExprKind::SetField(x, ..) if base_made(x) => self.keep(x),
             ExprKind::Binary(_, a, b) => {
                 self.keep(a);
                 self.keep(b);
