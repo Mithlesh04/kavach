@@ -114,12 +114,13 @@ pub fn len_of(p: i64) -> usize {
         return crate::heap::list_len_items(p);
     }
     match &*data(p).borrow() {
-        Data::Map(t) => t.slots.len(),
+        Data::Map(t) => t.len() * 2,
         _ => slot_area(p).1 / crate::flat::width(obj(p).ty()).max(1),
     }
 }
 
 /// Slot `i` of a list, tuple, record, map or set (borrowed), and its type.
+/// A map's slots count its removed entries too: `i` is one `find` gave.
 pub fn slot_at(p: i64, i: usize) -> (i64, Type) {
     let ty = slot_type(p, i);
     if crate::flat::packed(obj(p).ty()) {
@@ -204,7 +205,7 @@ pub fn items_of(p: i64) -> Items {
     #[cfg(test)]
     WHOLE_READS.with(|n| n.set(n.get() + 1));
     if let Data::Map(t) = &*data(p).borrow() {
-        let slots = t.slots.to_vec();
+        let slots = t.entries().flatten().copied().collect();
         return Items {
             slots,
             boxed: false,

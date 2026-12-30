@@ -1,0 +1,46 @@
+// Rule: Removing a key from a dict or an item from a set keeps the order of the others, and takes as long in a big one as in a small one.
+// Spec: 2.2
+// expect output: 0 0 0
+// expect output: 3 [99997, 99998, 99999]
+// expect output: ["k1", "k3", "k0"] [1, 3, 0]
+// expect output: true true false
+// expect output: 50000 2499950000
+// expect output: {1: "a", 3: "c", 2: "d"} {3: "c", 1: "a", 2: "d"} true
+
+fn main() {
+    // Oldest first, as a queue is emptied: this took minutes when each
+    // removal moved every later entry up.
+    let ages: {Int: Int} = {:}
+    let names: {String: Int} = {:}
+    let seen = Set.of(0)
+    for i in 0..100_000 {
+        ages[i] = i
+        names[`k{i}`] = i
+        seen.add(i)
+    }
+    let few = ages
+    let half = ages
+    for i in 0..100_000 {
+        ages.remove(i)
+        names.remove(`k{i}`)
+        seen.remove(i)
+        if i < 99_997 { few.remove(i) }
+        if i % 2 != 0 { half.remove(i) }
+    }
+    print(ages.len(), names.len(), seen.len())
+    print(few.len(), few.keys())
+    for i in 0..4 { names[`k{i}`] = i }
+    names.remove("k0")
+    names.remove("k2")
+    names["k0"] = 0
+    print(names.keys(), names.values())
+    print(few.contains_key(99_998), half.contains_key(0), half.contains_key(1))
+    let sum = 0
+    for (k, _) in half { sum += k }
+    print(half.len(), sum)
+    let x = {1: "a", 2: "b", 3: "c"}
+    x.remove(2)
+    x[2] = "d"
+    const y = {3: "c", 1: "a", 2: "d"}
+    print(x, y, x == y)
+}

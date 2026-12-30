@@ -44,7 +44,9 @@ impl<'a> Interp<'a> {
         }
         match &target.kind {
             ExprKind::Name(id) => {
-                op.binary()?;
+                if op.binary().is_none() {
+                    kavach_checker::grows_itself(id, value, &self.c.expr_types)?;
+                }
                 Some(Some(self.local(id)?))
             }
             ExprKind::Index { base, index } => {
@@ -77,6 +79,23 @@ impl<'a> Interp<'a> {
         code: Code<'a>,
         span: Span,
     ) -> Code<'a> {
+        // `xs = xs + [x]`, which `place_kind` looked at: the variable lets
+        // go of its list, so it grows in place (spec 6.1).
+        if let (None, ExprKind::Binary(bin, _, x)) = (op.binary(), &value.kind) {
+            let right = self.expr_code(x);
+            return Box::new(move |i| {
+                if !i.held.is_empty() {
+                    return i.assign_with(target, op, (value, &*code), span).map(unit);
+                }
+                let x = right(i)?;
+                let Some(old) = i.frame().vars.remove(&def) else {
+                    return i.assign_with(target, op, (value, &*code), span).map(unit);
+                };
+                let made = i.arith(*bin, old, x, value.span)?;
+                i.frame().vars.insert(def, made);
+                Ok(Value::Unit)
+            });
+        }
         Box::new(move |i| {
             let Some(bin) = op.binary() else {
                 return i.assign_with(target, op, (value, &*code), span).map(unit);

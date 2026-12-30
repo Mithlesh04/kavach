@@ -162,13 +162,13 @@ impl<'a> Interp<'a> {
                 }
             }
             Value::Map(m) => {
-                for (k, x) in m.entries.iter() {
+                for (k, x) in m.entries() {
                     self.display_each(k, texts, span)?;
                     self.display_each(x, texts, span)?;
                 }
             }
             Value::Set(s) => {
-                for (k, _) in s.entries.iter() {
+                for (k, _) in s.entries() {
                     self.display_each(k, texts, span)?;
                 }
             }

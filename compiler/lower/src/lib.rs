@@ -69,6 +69,7 @@ mod lower_gpu_range;
 mod lower_gpu_run;
 mod lower_gpu_tables;
 mod lower_guard;
+mod lower_hand_over;
 mod lower_hooks;
 mod lower_if;
 mod lower_iface;

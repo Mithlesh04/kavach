@@ -11,7 +11,12 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 #[derive(Clone, Debug, Default)]
 pub struct MapValue<'a> {
-    pub entries: Vec<(Value<'a>, Value<'a>)>,
+    /// `None` where an entry was removed: later entries keep their places
+    /// until more than half are gone, so `remove` takes no longer in a big
+    /// map than in a small one.
+    entries: Vec<Option<(Value<'a>, Value<'a>)>>,
+    /// How many of `entries` are gone.
+    gone: usize,
     index: HashMap<u64, Vec<usize>>,
     /// At most this many entries, when made with `Map.capacity(n)` or
     /// `Set.capacity(n)` (spec 2.2).
@@ -23,17 +28,32 @@ pub struct MapValue<'a> {
 impl PartialEq for MapValue<'_> {
     fn eq(&self, other: &Self) -> bool {
         self.len() == other.len()
-            && (self.entries.iter()).all(|(k, v)| other.get(k).is_some_and(|w| v == w))
+            && (self.entries()).all(|(k, v)| other.get(k).is_some_and(|w| v == w))
     }
 }
 
 impl<'a> MapValue<'a> {
     pub fn len(&self) -> usize {
-        self.entries.len()
+        self.entries.len() - self.gone
     }
 
     pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
+        self.len() == 0
+    }
+
+    /// The keys and values, in insertion order.
+    pub fn entries(&self) -> impl DoubleEndedIterator<Item = &(Value<'a>, Value<'a>)> {
+        self.entries.iter().flatten()
+    }
+
+    /// The same, to change the values.
+    pub fn entries_mut(&mut self) -> impl Iterator<Item = &mut (Value<'a>, Value<'a>)> {
+        self.entries.iter_mut().flatten()
+    }
+
+    /// The same, given away.
+    pub fn into_entries(self) -> impl DoubleEndedIterator<Item = (Value<'a>, Value<'a>)> {
+        self.entries.into_iter().flatten()
     }
 
     /// Whether the map holds as many entries as its limit allows.
@@ -57,11 +77,12 @@ impl<'a> MapValue<'a> {
             .get(&key_hash(key))?
             .iter()
             .copied()
-            .find(|e| same_key(&self.entries[*e].0, key))
+            .find(|e| (self.entries[*e].as_ref()).is_some_and(|(k, _)| same_key(k, key)))
     }
 
     pub fn get(&self, key: &Value<'a>) -> Option<&Value<'a>> {
-        self.find(key).map(|e| &self.entries[e].1)
+        let entry = self.entries[self.find(key)?].as_ref();
+        entry.map(|(_, v)| v)
     }
 
     /// The value under `key`, added as `Unit` first if it is missing.
@@ -71,11 +92,12 @@ impl<'a> MapValue<'a> {
             None => {
                 let hash = key_hash(&key);
                 self.index.entry(hash).or_default().push(self.entries.len());
-                self.entries.push((key, Value::Unit));
+                self.entries.push(Some((key, Value::Unit)));
                 self.entries.len() - 1
             }
         };
-        &mut self.entries[e].1
+        let entry = self.entries[e].as_mut();
+        &mut entry.expect("the index names entries still there").1
     }
 
     pub fn insert(&mut self, key: Value<'a>, value: Value<'a>) {
@@ -85,11 +107,28 @@ impl<'a> MapValue<'a> {
     /// Removes `key`, keeping the order of the other entries.
     pub fn remove(&mut self, key: &Value<'a>) {
         if let Some(e) = self.find(key) {
-            self.entries.remove(e);
-            self.index.clear();
-            for (i, (k, _)) in self.entries.iter().enumerate() {
-                self.index.entry(key_hash(k)).or_default().push(i);
+            self.entries[e] = None;
+            self.gone += 1;
+            let hash = key_hash(key);
+            if let Some(same) = self.index.get_mut(&hash) {
+                same.retain(|i| *i != e);
+                if same.is_empty() {
+                    self.index.remove(&hash);
+                }
             }
+            if self.gone > self.len() {
+                self.close_up();
+            }
+        }
+    }
+
+    /// Lets the places of removed entries go.
+    fn close_up(&mut self) {
+        self.entries.retain(Option::is_some);
+        self.gone = 0;
+        self.index.clear();
+        for (i, (k, _)) in self.entries.iter().flatten().enumerate() {
+            self.index.entry(key_hash(k)).or_default().push(i);
         }
     }
 }
@@ -126,8 +165,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
         Value::Tuple(items) => items.iter().for_each(|x| hash_into(x, h)),
         // Equal maps may hold their entries in another order.
         Value::Map(m) => m
-            .entries
-            .iter()
+            .entries()
             .fold(0u64, |acc, (k, x)| {
                 let mut eh = DefaultHasher::new();
                 hash_into(k, &mut eh);
@@ -137,8 +175,7 @@ fn hash_into(v: &Value<'_>, h: &mut DefaultHasher) {
             .hash(h),
         // Equal sets may hold their values in another order.
         Value::Set(s) => s
-            .entries
-            .iter()
+            .entries()
             .fold(0u64, |acc, (k, _)| acc.wrapping_add(key_hash(k)))
             .hash(h),
         Value::Record { def, fields, .. } => (crate::frozen::compared_fields(*def, fields).iter())

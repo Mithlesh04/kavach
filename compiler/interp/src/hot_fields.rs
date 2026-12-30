@@ -57,7 +57,7 @@ impl<'a> Fields<'a> {
             Value::Variant { fields, .. } => any(&mut fields.iter().map(|f| &f.value), seen),
             Value::Tuple(xs) => any(&mut xs.iter(), seen),
             Value::List(xs) => any(&mut xs.iter(), seen),
-            Value::Map(m) => any(&mut m.entries.iter().map(|(_, x)| x), seen),
+            Value::Map(m) => any(&mut m.entries().map(|(_, x)| x), seen),
             Value::Shared(s) => {
                 seen.insert(Rc::as_ptr(s) as usize)
                     && s.try_borrow().is_ok_and(|x| self.needs(&x, seen))
@@ -97,8 +97,8 @@ impl<'a> Fields<'a> {
             Value::Tuple(xs) => xs.iter_mut().for_each(|x| self.reshape(x, seen)),
             Value::List(xs) => (Rc::make_mut(xs).iter_mut()).for_each(|x| self.reshape(x, seen)),
             Value::Map(m) => {
-                let entries = &mut Rc::make_mut(m).entries;
-                entries.iter_mut().for_each(|(_, x)| self.reshape(x, seen));
+                let entries = Rc::make_mut(m).entries_mut();
+                entries.for_each(|(_, x)| self.reshape(x, seen));
             }
             Value::Shared(s) => {
                 if seen.insert(Rc::as_ptr(s) as usize)

@@ -112,8 +112,8 @@ impl<'a> Interp<'a> {
                     RtOp::MapIsFull => Value::Bool(m.is_full()),
                     RtOp::MapGet => m.get(&arg).cloned().unwrap_or(Value::None),
                     RtOp::MapContains => Value::Bool(m.get(&arg).is_some()),
-                    RtOp::MapKeys => list(m.entries.iter().map(|(k, _)| k.clone()).collect()),
-                    RtOp::MapValues => list(m.entries.iter().map(|(_, v)| v.clone()).collect()),
+                    RtOp::MapKeys => list(m.entries().map(|(k, _)| k.clone()).collect()),
+                    RtOp::MapValues => list(m.entries().map(|(_, v)| v.clone()).collect()),
                     _ => return Err(self.panic(format!("no method `{name}` here"), span)),
                 })
             }

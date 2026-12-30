@@ -134,6 +134,25 @@ pub fn last_change<'a>(
     })
 }
 
+/// The `x` of `v = v + x` (`value` the right side), with `v` text, bytes
+/// or a list: when working `x` out calls nothing and doesn't read `v`, the
+/// assignment may grow `v` where it is, as `v += x` does.
+pub fn grows_itself<'a>(
+    v: &Ident,
+    value: &'a Expr,
+    types: &HashMap<(u32, u32), Ty>,
+) -> Option<&'a Expr> {
+    let ExprKind::Binary(BinaryOp::Add, l, x) = &value.kind else {
+        return None;
+    };
+    let grown = match types.get(&l.type_key())? {
+        Ty::Prim(p) => matches!(p, Prim::String | Prim::Bytes),
+        t => matches!(t, Ty::List(_)) && types.get(&x.type_key()) == Some(t),
+    };
+    let same = matches!(&l.kind, ExprKind::Name(id) if id.name == v.name);
+    (same && grown && plain(x, types) && !reads(vec![x], &v.name)).then_some(x)
+}
+
 /// Whether `v + x`, with `v` of type `t`, adds `x` in one step: text,
 /// bytes, or a list and one item written.
 fn grows(t: &Ty, x: &Expr) -> bool {

@@ -70,7 +70,7 @@ impl<'a> Interp<'a> {
                 let mut c = vec![Value::Map(Rc::new(MapValue::default()))];
                 for skip in 0..m.len().min(8) {
                     let mut fewer = MapValue::default();
-                    for (i, (k, v)) in m.entries.iter().enumerate() {
+                    for (i, (k, v)) in m.entries().enumerate() {
                         if i != skip {
                             fewer.insert(k.clone(), v.clone());
                         }

@@ -15,7 +15,12 @@ use std::rc::Rc;
 
 /// Byte offset of character `n` of `s`, clamped to its end.
 fn byte_at(s: &str, n: i128) -> usize {
-    let n = n.max(0) as usize;
+    let n = usize::try_from(n.max(0)).unwrap_or(usize::MAX);
+    // No text has more characters than bytes: its end needs no walk, so
+    // `push` takes as long on a long text as on a short one.
+    if n >= s.len() {
+        return s.len();
+    }
     s.char_indices().nth(n).map_or(s.len(), |(i, _)| i)
 }
 

@@ -1,0 +1,23 @@
+// Rule: A `push` onto a `TextBuilder` takes as long on a long text as on a short one, so building a text takes time in step with its length.
+// Spec: 2.18
+// expect output: 1600000
+// expect output: 日本語
+
+fn main() {
+    const out = built(400_000)
+    print(out.len())
+    let short = TextBuilder("日")
+    short.push("本")
+    short.push_char('語')
+    print(short.to_string())
+}
+
+/// This took over half an hour when each push walked the text.
+fn built(n: Int) -> String {
+    let out = TextBuilder()
+    for _ in 0..n {
+        out.push("日本.")
+        out.push_char('x')
+    }
+    out.to_string()
+}

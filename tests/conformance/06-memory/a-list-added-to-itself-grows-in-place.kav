@@ -1,0 +1,40 @@
+// Rule: `xs = xs + [x]`, and a `fold` whose function ends with `acc + [x]` or with one change to a copy of `acc`, grow the list where it is when nothing else holds it; a copy made before keeps its items.
+// Spec: 6.1
+// expect output: 100000 200000
+// expect output: 100000 100000 100000
+// expect output: [1] [1, 2, 1]
+// expect output: [0] [0, 1, 2]
+// expect output: [3, 3, 3]
+
+fn main() {
+    // Each of these took minutes when every round copied the list.
+    let xs: [Int] = []
+    let text = ""
+    for i in 0..100_000 {
+        xs = xs + [i]
+        text = text + "ab"
+    }
+    print(xs.len(), text.len())
+    const start: [Int] = []
+    const sums = xs.fold(start, (acc, x) => acc + [x])
+    const pushed = xs.fold(start, (acc, x) => {
+        let more = acc
+        more.push(x)
+        more
+    })
+    const kept = xs.map(x => x + 1).fold(start, (acc, x) => acc + [x])
+    print(sums.len(), pushed.len(), kept.len())
+    let a = [1]
+    const before = a
+    a = a + [2]
+    a = a + before
+    print(before, a)
+    const first = [0]
+    print(first, [1, 2].fold(first, (acc, x) => acc + [x]))
+    // What is added reads the list from before.
+    let b: [Int] = [3]
+    for _ in 0..2 {
+        b = b + [b[0]]
+    }
+    print(b)
+}

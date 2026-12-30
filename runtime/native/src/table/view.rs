@@ -117,6 +117,7 @@ impl Clone for Table {
             strong: self.strong,
             long_probe: self.long_probe.clone(),
             room: self.room,
+            gone: self.gone.clone(),
             view: IntView::SLOW,
         };
         copy.sync_view();

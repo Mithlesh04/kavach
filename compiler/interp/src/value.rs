@@ -218,7 +218,7 @@ impl PartialEq for Value<'_> {
             // Sets are equal when they hold the same values, in any order.
             (Set(a), Set(b)) => {
                 Rc::ptr_eq(a, b)
-                    || a.len() == b.len() && a.entries.iter().all(|(k, _)| b.get(k).is_some())
+                    || a.len() == b.len() && a.entries().all(|(k, _)| b.get(k).is_some())
             }
             (
                 Record {

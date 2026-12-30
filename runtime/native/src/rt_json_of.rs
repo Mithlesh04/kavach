@@ -30,8 +30,7 @@ pub(crate) fn of_map(map: i64, item: Type, ty: Type) -> Option<i64> {
     let fits = match &*data(map).borrow() {
         // The dict is one level, so its values have one fewer.
         Data::Map(t) => t
-            .slots
-            .chunks(2)
+            .entries()
             .all(|e| reads_back(e[1] as i64, json::MAX_DEPTH - 1)),
         _ => false,
     };
@@ -69,7 +68,7 @@ fn reads_back(p: i64, room: usize) -> bool {
             room > 0
                 && limit_of(slot).is_none()
                 && match &*data(slot).borrow() {
-                    Data::Map(t) => t.slots.chunks(2).all(|e| reads_back(e[1] as i64, room - 1)),
+                    Data::Map(t) => t.entries().all(|e| reads_back(e[1] as i64, room - 1)),
                     _ => false,
                 }
         }

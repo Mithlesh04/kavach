@@ -82,7 +82,7 @@ impl<'a> Interp<'a> {
             }
         }
         let mut out = MapValue::default();
-        for ((k, _), sum) in places.entries.into_iter().zip(sums) {
+        for ((k, _), sum) in places.into_entries().zip(sums) {
             let v = match (sum, float) {
                 (Running::Exact(s), Some(Prim::Float32)) => Value::Float32(s.value32()),
                 (Running::Exact(s), _) => Value::Float(s.value()),

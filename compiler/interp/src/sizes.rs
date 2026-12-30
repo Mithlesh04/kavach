@@ -75,7 +75,7 @@ impl<'a> Interp<'a> {
         let first = match value {
             // `Set.capacity`'s first entries are a list.
             Value::Set(s) => {
-                let values: Vec<Value<'a>> = s.entries.iter().map(|(k, _)| k.clone()).collect();
+                let values: Vec<Value<'a>> = s.entries().map(|(k, _)| k.clone()).collect();
                 Value::List(Rc::new(Items::new(values)))
             }
             v => v,

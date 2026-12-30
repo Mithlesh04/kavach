@@ -150,10 +150,9 @@ fn part_of(v: &Value<'_>, o: Encode) -> Tree {
         Value::Bytes(b) => Tree::Text(kavach_runtime_core::base64::to_json(b)),
         Value::List(items) => Tree::Array(items.iter().map(|x| part(x, o)).collect()),
         Value::Tuple(items) => Tree::Array(items.iter().map(|x| part(x, o)).collect()),
-        Value::Set(set) => Tree::Array(set.entries.iter().map(|(k, _)| part(k, o)).collect()),
+        Value::Set(set) => Tree::Array(set.entries().map(|(k, _)| part(k, o)).collect()),
         Value::Map(map) => Tree::Object(
-            map.entries
-                .iter()
+            map.entries()
                 .map(|(k, v)| (key_text(k, o), part(v, o)))
                 .collect(),
         ),
@@ -282,8 +281,7 @@ fn json_part_of(v: &Value<'_>) -> Tree {
         ("Text", Some(Value::Str(s))) => Tree::Text(s.to_string()),
         ("Array", Some(Value::List(items))) => Tree::Array(items.iter().map(json_part).collect()),
         ("Object", Some(Value::Map(map))) => Tree::Object(
-            map.entries
-                .iter()
+            map.entries()
                 .map(|(k, v)| {
                     let key = match k {
                         Value::Str(s) => s.to_string(),

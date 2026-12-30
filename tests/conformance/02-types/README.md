@@ -160,6 +160,7 @@ The tests are listed in eleven files, by section:
 | 2.15 | [built-in-types-as-interface-values.kav](built-in-types-as-interface-values.kav) | A built-in type that implements an interface fits an interface value, a number literal too. | runs |
 | 2.18 | [text-views-read-without-copying.kav](text-views-read-without-copying.kav) | `s.view()` and a slice of it, `s.view()[start:end]`, give a `StrView`, whose `trim`, `split` and `lines` give views too; a view compares and orders by its text, with views and `String`s, and converts as text does. | runs |
 | 2.18 | [text-builders-change-in-place.kav](text-builders-change-in-place.kav) | A `TextBuilder` changes in place at clamped character positions; a view or copy of it keeps the text it had. | runs |
+| 2.18 | [a-push-onto-a-long-text-builder-walks-nothing.kav](a-push-onto-a-long-text-builder-walks-nothing.kav) | A `push` onto a `TextBuilder` takes as long on a long text as on a short one, so building a text takes time in step with its length. | runs |
 | 2.18 | [text-builder-start-after-end-panics.kav](text-builder-start-after-end-panics.kav) | A builder's `remove` or `replace` from a start after its end is a panic. | panic |
 | 2.18 | [text-builder-changes-need-let.kav](text-builder-changes-need-let.kav) | Changing a builder held by a `const` is an error. | compile error |
 | 1.11 | [a-type-implements-display.kav](a-type-implements-display.kav) | A type may implement the prelude's `Display` interface, even in a program that uses `std.system`, whose screen type has its own name. | runs |
@@ -187,6 +188,7 @@ The tests are listed in eleven files, by section:
 | 2.2, 2.12 | [json-of-a-range-is-its-printed-form.kav](json-of-a-range-is-its-printed-form.kav) | A range is written to JSON as its printed form, `"0..5"`, one way only. | runs |
 | 2.2, 2.12 | [json-decode-of-a-range-is-a-compile-error.kav](json-decode-of-a-range-is-a-compile-error.kav) | `json.decode` of a type that holds a range is a compile error. | compile error |
 | 2.2 | [remove-from-a-const-map-is-an-error.kav](remove-from-a-const-map-is-an-error.kav) | `remove` changes the map it is called on, so it needs a `let`. | compile error |
+| 2.2 | [removing-keys-one-by-one-keeps-the-order.kav](removing-keys-one-by-one-keeps-the-order.kav) | Removing a key from a dict or an item from a set keeps the order of the others, and takes as long in a big one as in a small one. | runs |
 | 2.2 | [removing-a-key-keeps-the-order-of-the-rest.kav](removing-a-key-keeps-the-order-of-the-rest.kav) | Removing from a map or set leaves the other items in the order they were added, in large ones too. | runs |
 | 2.2 | [setting-a-key-of-a-const-map-is-an-error.kav](setting-a-key-of-a-const-map-is-an-error.kav) | `ages[name] = v` changes the map, so like assignment it needs a `let`. | compile error |
 | 2.2 | [setting-an-item-of-a-const-list-is-an-error.kav](setting-an-item-of-a-const-list-is-an-error.kav) | `items[i] = v` changes the list, so like assignment it needs a `let`. | compile error |

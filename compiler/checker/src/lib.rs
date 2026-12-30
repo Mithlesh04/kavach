@@ -231,7 +231,7 @@ pub use json::json_literal_kind;
 use kavach_ast::File;
 pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
-pub use last_change::{LastChange, last_change};
+pub use last_change::{LastChange, grows_itself, last_change};
 pub use literals::LiteralUse;
 pub use made_types::MadeFacts;
 pub use markup::{ContentItem, ContentPlan};

@@ -1,0 +1,56 @@
+// Rule: An `inout self` method called on a variable, or on `self`, changes the value's fields where they are, as a push onto a list in a tuple does; a copy made before keeps its items.
+// Spec: 6.1
+// expect output: 200000 200000
+// expect output: 200000 200000
+// expect output: [1] [1, 2]
+// expect output: [5, 1]
+// expect output: ([1, 2], "x") ([1], "x")
+
+type Log {
+    lines: [Int]
+    count: Int
+
+    invariant count >= 0
+
+    fn add(inout self, x: Int) {
+        self.lines.push(x)
+        self.count += 1
+    }
+
+    fn add_twice(inout self, x: Int) {
+        self.add(x)
+        self.add(x)
+    }
+
+    fn add_all(inout self, xs: [Int]) {
+        for x in xs {
+            self.add(x)
+        }
+    }
+}
+
+fn main() {
+    // Each of these took minutes when every call copied the list.
+    let log = Log(lines: [], count: 0)
+    for i in 0..100_000 {
+        log.add_twice(i)
+    }
+    print(log.lines.len(), log.count)
+    let pair = ([0], 1)
+    for i in 1..200_000 {
+        pair.0.push(i)
+        pair.1 += 1
+    }
+    print(pair.0.len(), pair.1)
+    let a = Log(lines: [1], count: 1)
+    const before = a
+    a.add(2)
+    print(before.lines, a.lines)
+    let b = Log(lines: [5], count: 1)
+    b.add_all([1])
+    print(b.lines)
+    let p = ([1], "x")
+    const q = p
+    p.0.push(2)
+    print(p, q)
+}

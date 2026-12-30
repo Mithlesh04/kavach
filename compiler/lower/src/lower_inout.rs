@@ -134,7 +134,7 @@ impl<'a> Lowerer<'a> {
         let tuple = self.inout_tuple(ty, &types, decl.errors.is_some());
         let mut call = ir::Expr { ty: tuple, ..call };
         if decl.errors.is_none() {
-            self.hand_over_inout(&mut call, &inout, args, offset);
+            self.hand_over_inout(&mut call, receiver, &inout, args, offset);
         }
         let p = Pending {
             receiver,
@@ -397,59 +397,6 @@ impl<'a> Lowerer<'a> {
             kind: K::Index(Box::new(whole), Box::new(at)),
             ty,
             line,
-        }
-    }
-
-    /// An `inout` argument that is a variable, of a call that can't fail:
-    /// the variable is given its new value right after the call, so the
-    /// call takes the value instead of sharing it, and a record changes in
-    /// place there rather than being copied first (Sakshi's S11). Not when
-    /// another argument reads the same variable.
-    fn hand_over_inout(
-        &self,
-        call: &mut ir::Expr,
-        inout: &[(usize, &'a str)],
-        args: &'a [ast::Arg],
-        offset: usize,
-    ) {
-        let (K::Call(_, values) | K::CallValue(_, values)) = &mut call.kind else {
-            return;
-        };
-        let positional: Vec<&ast::Arg> = args.iter().filter(|a| a.name.is_none()).collect();
-        for (pos, name) in inout {
-            let named = args
-                .iter()
-                .find(|a| a.name.as_ref().is_some_and(|n| n.name == *name));
-            let Some(arg) = named.or_else(|| positional.get(*pos).copied()) else {
-                continue;
-            };
-            let ast::ExprKind::Name(id) = &arg.value.kind else {
-                continue;
-            };
-            // A `Drop` value stays with the caller while the call runs, so
-            // its old value drops after it (spec 6.1).
-            if self
-                .c
-                .expr_types
-                .get(&arg.value.type_key())
-                .is_none_or(|t| self.may_hold_drop(t))
-            {
-                continue;
-            }
-            let Some(&def) = self.c.resolution.uses.get(&id.span.start) else {
-                continue;
-            };
-            let uses = &self.c.resolution.uses;
-            let elsewhere = args.iter().any(|other| {
-                let mut text = other.value.span.start..other.value.span.end;
-                !std::ptr::eq(other, arg) && text.any(|at| uses.get(&at) == Some(&def))
-            });
-            if let (false, Some(v)) = (elsewhere, values.get_mut(pos + offset))
-                && let K::Local(l) = v.kind
-                && v.ty.is_ref()
-            {
-                v.kind = K::Move(l);
-            }
         }
     }
 }

@@ -220,7 +220,7 @@ fn same_entries(a: i64, b: i64, kt: Type, same: impl Fn(i64, i64) -> bool) -> bo
         _ => 0,
     };
     match &*crate::heap::data(a).borrow() {
-        Data::Map(t) => t.slots.chunks(2).all(|entry| {
+        Data::Map(t) => t.entries().all(|entry| {
             crate::rt_maps::find(b, entry[0] as i64, kt)
                 .is_some_and(|e| same(entry[1] as i64, value_in_b(e)))
         }),

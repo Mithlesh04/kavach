@@ -145,7 +145,7 @@ impl Value<'_> {
             Value::Channel(_, Some(_)) => out.push_str("<Receiver>"),
             Value::Set(s) => {
                 out.push_str("Set.of(");
-                for (i, (k, _)) in s.entries.iter().enumerate() {
+                for (i, (k, _)) in s.entries().enumerate() {
                     if i > 0 {
                         out.push_str(", ");
                     }
@@ -157,7 +157,7 @@ impl Value<'_> {
             Value::Map(m) if m.is_empty() => out.push_str("{:}"),
             Value::Map(m) => {
                 out.push('{');
-                for (i, (k, v)) in m.entries.iter().enumerate() {
+                for (i, (k, v)) in m.entries().enumerate() {
                     if i > 0 {
                         out.push_str(", ");
                     }

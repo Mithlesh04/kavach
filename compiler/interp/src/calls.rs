@@ -223,7 +223,7 @@ impl<'a> Interp<'a> {
                 self.spare_values(args);
                 self.frames.push(frame);
                 let floor = self.hold_waiting();
-                let result = self.in_generation(c.generation, |i| i.run_lambda(c.body));
+                let result = self.in_generation(c.generation, |i| i.run_lambda(&c.params, c.body));
                 let result = self.join_spawned(result, span);
                 // A lambda's `try` and `fail` are its own (spec 3.3).
                 self.leaving = false;

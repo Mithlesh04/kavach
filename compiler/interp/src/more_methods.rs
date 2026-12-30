@@ -40,7 +40,7 @@ impl<'a> Interp<'a> {
                 // `map` and `filter` give a set (spec 2.2).
                 "any" | "all" | "sum" | "count" | "find" | "map" | "filter" | "for_each"
                 | "fold" => {
-                    let items = set.entries.iter().map(|(k, _)| k.clone()).collect();
+                    let items = set.entries().map(|(k, _)| k.clone()).collect();
                     let walked = self.builtin_method(
                         Value::List(Rc::new(items)),
                         name,

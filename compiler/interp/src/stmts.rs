@@ -227,15 +227,13 @@ impl<'a> Interp<'a> {
                 Box::new((0..).map(|n| Value::Int(n, kavach_checker::Prim::Int)))
             }
             Value::Set(s) => Box::new(
-                s.entries
-                    .iter()
+                s.entries()
                     .map(|(k, _)| k.clone())
                     .collect::<Vec<_>>()
                     .into_iter(),
             ),
             Value::Map(m) => Box::new(
-                m.entries
-                    .iter()
+                m.entries()
                     .map(|(k, v)| Value::Tuple(vec![k.clone(), v.clone()]))
                     .collect::<Vec<_>>()
                     .into_iter(),

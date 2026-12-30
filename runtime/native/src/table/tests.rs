@@ -18,8 +18,63 @@ fn finds_what_was_pushed_and_keeps_order_after_remove() {
     }
     assert_eq!(t.remove(10), (10, 20));
     assert_eq!(t.find(10u64.wrapping_mul(K1) >> 3, |x| x == 10), None);
-    assert_eq!(t.find(11u64.wrapping_mul(K1) >> 3, |x| x == 11), Some(10));
-    assert_eq!(t.slots[20], 11);
+    assert_eq!(t.find(11u64.wrapping_mul(K1) >> 3, |x| x == 11), Some(11));
+    assert_eq!((t.len(), t.entries().nth(10)), (999, Some(&[11, 22][..])));
+}
+
+/// Keys added and removed in every pattern leave the table as a plain
+/// list of entries would be, for integer keys and hashed ones, and with
+/// keys that all collide.
+#[test]
+fn removing_leaves_the_others_in_order() {
+    for (name, int, shift) in [
+        ("ints", true, 0),
+        ("far ints", true, 40),
+        ("hashed", false, 0),
+    ] {
+        let mut t = Table::default();
+        let mut plain: Vec<(u64, u64)> = Vec::new();
+        let mut random = 0x9E37_79B9_7F4A_7C15u64;
+        for step in 0..60_000u64 {
+            random ^= random << 13;
+            random ^= random >> 7;
+            random ^= random << 17;
+            // Fills up, then empties, twice.
+            let adding = step / 15_000 % 2 == 0;
+            let key = match random % 50 {
+                0 => empty(),
+                n => ((random >> 8) % (n * 40)) << shift,
+            };
+            // Hashes that often collide.
+            let hash = mix(key % 701, K1);
+            let e = match int {
+                true => t.find_int(key),
+                false => t.find(hash, |k| k == key),
+            };
+            let at = plain.iter().position(|p| p.0 == key);
+            assert_eq!(e.is_some(), at.is_some(), "{name}: step {step}");
+            match (e, at) {
+                (Some(e), Some(at)) if !adding || random >> 60 == 0 => {
+                    assert_eq!(t.remove(e), plain.remove(at), "{name}");
+                }
+                (None, _) if adding => {
+                    match int {
+                        true => assert_eq!(t.insert_int(key, step), None),
+                        false => _ = t.push(hash, key, step),
+                    }
+                    plain.push((key, step));
+                }
+                _ => {}
+            }
+            assert_eq!(t.len(), plain.len());
+            if step % 1_000 == 0 {
+                let there: Vec<_> = t.entries().map(|e| (e[0], e[1])).collect();
+                assert_eq!(there, plain, "{name}: step {step}");
+                let copy = t.clone();
+                assert!(copy.entries().eq(t.entries()));
+            }
+        }
+    }
 }
 
 #[test]

@@ -158,9 +158,7 @@ impl<'a> Interp<'a> {
             Value::Str(s) => s.to_string(),
             v => v.display(),
         };
-        let vars: Vec<_> = (map.entries.iter())
-            .map(|(k, v)| (text(k), text(v)))
-            .collect();
+        let vars: Vec<_> = (map.entries()).map(|(k, v)| (text(k), text(v))).collect();
         let wrong = |(n, _): &&(String, String)| !kavach_runtime_core::env_file::is_name(n);
         match vars.iter().find(wrong) {
             Some((name, _)) => Err(self.panic(

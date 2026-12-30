@@ -67,6 +67,9 @@ impl Table {
         self.fast.fill(empty);
         self.fast_e.fill(0);
         self.aside = None;
-        (0..self.len()).fold(0, |longest, e| longest.max(self.place_int(e)))
+        (0..self.end()).fold(0, |longest, e| match self.is_gone(e) {
+            true => longest,
+            false => longest.max(self.place_int(e)),
+        })
     }
 }

@@ -28,6 +28,7 @@ use crate::fast_map::FastMap;
 use crate::interp::Interp;
 use crate::value::Eval;
 use kavach_ast::{Block, Expr};
+use kavach_resolver::DefId;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -55,7 +56,7 @@ impl<'a> Interp<'a> {
 
     /// Runs `body`, a lambda's: its code, made the first time, kept by
     /// its address with the low bit set, which no block's address has.
-    pub(crate) fn run_lambda(&mut self, body: &'a Expr) -> Eval<'a> {
+    pub(crate) fn run_lambda(&mut self, params: &[Option<DefId>], body: &'a Expr) -> Eval<'a> {
         if self.hot.is_some() {
             return self.eval(body);
         }
@@ -63,9 +64,12 @@ impl<'a> Interp<'a> {
         let found = self.tables.bodies.borrow().get(&key).cloned();
         let code = match found {
             Some(code) => code,
-            None => self.compile(key, |i| {
-                i.lent_sum(body).unwrap_or_else(|| i.expr_code(body))
-            }),
+            None => {
+                self.ends_with_change(params, body);
+                self.compile(key, |i| {
+                    i.lent_sum(body).unwrap_or_else(|| i.expr_code(body))
+                })
+            }
         };
         code(self)
     }

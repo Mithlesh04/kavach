@@ -73,7 +73,7 @@ impl<'a> Lowerer<'a> {
         line: u32,
         out: &mut Vec<Stmt>,
     ) -> Lowered<Option<ir::Expr>> {
-        if matches!(target.kind, ast::ExprKind::Name(_)) || !self.simple_path(target) {
+        if is_variable(target) || !self.simple_path(target) {
             return Ok(Some(r));
         }
         let list = self.expr(target)?;
@@ -117,10 +117,7 @@ impl<'a> Lowerer<'a> {
         let K::Rt(op, mut args) = changed.kind else {
             unreachable!("just checked");
         };
-        if !op.changes_receiver()
-            || matches!(base.kind, ast::ExprKind::Name(_))
-            || !self.simple_path(base)
-            || args.is_empty()
+        if !op.changes_receiver() || is_variable(base) || !self.simple_path(base) || args.is_empty()
         {
             if crate::lower_order::has_key(base) {
                 for a in args.iter_mut().skip(1) {
@@ -162,12 +159,13 @@ impl<'a> Lowerer<'a> {
     fn simple_path(&self, mut e: &ast::Expr) -> bool {
         loop {
             match &e.kind {
-                ast::ExprKind::Name(_) => return true,
+                ast::ExprKind::Name(_) | ast::ExprKind::SelfValue => return true,
                 ast::ExprKind::Field {
                     base,
                     optional: false,
                     ..
-                } => e = base,
+                }
+                | ast::ExprKind::TupleField { base, .. } => e = base,
                 ast::ExprKind::Index { base, index }
                     if index.is_plain()
                         || (self.held_parts).contains_key(&(index.span.start, index.span.end)) =>
@@ -310,6 +308,11 @@ impl<'a> Lowerer<'a> {
             ty,
         )
     }
+}
+
+/// Whether `e` is a variable, or the `self` of an `inout self` method.
+fn is_variable(e: &ast::Expr) -> bool {
+    matches!(e.kind, ast::ExprKind::Name(_) | ast::ExprKind::SelfValue)
 }
 
 /// Whether `e` is a path whose indexes are names or numbers, which can

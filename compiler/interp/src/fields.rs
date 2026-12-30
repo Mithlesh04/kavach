@@ -109,7 +109,7 @@ pub(crate) fn drop_flat(value: Value<'_>) {
             }
             Value::Map(m) | Value::Set(m) => {
                 if let Some(m) = Rc::into_inner(m) {
-                    waiting.extend(m.entries.into_iter().rev().flat_map(|(k, v)| [v, k]));
+                    waiting.extend(m.into_entries().rev().flat_map(|(k, v)| [v, k]));
                 }
             }
             Value::Member(_, x) => waiting.extend(Rc::into_inner(x)),

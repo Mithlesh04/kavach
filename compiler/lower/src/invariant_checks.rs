@@ -164,6 +164,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn plain_local(&self, base: &ast::Expr) -> Option<Local> {
         match &base.kind {
             ExprKind::Name(id) if !self.emptying => self.local(id).ok(),
+            ExprKind::SelfValue if !self.emptying => self.self_local,
             _ => None,
         }
     }

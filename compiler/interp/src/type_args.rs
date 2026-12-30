@@ -113,9 +113,9 @@ impl<'a> Interp<'a> {
                 matches!(v, Value::Variant { union, .. } if union == d) && self.args_fit(v, ty)
             }
             (Value::List(items), Ty::List(t)) => items.iter().all(|x| self.fits(x, t)),
-            (Value::Set(m), Ty::Set(t)) => m.entries.iter().all(|(k, _)| self.fits(k, t)),
+            (Value::Set(m), Ty::Set(t)) => m.entries().all(|(k, _)| self.fits(k, t)),
             (Value::Map(m), Ty::Map(kt, vt)) => {
-                (m.entries.iter()).all(|(k, x)| self.fits(k, kt) && self.fits(x, vt))
+                (m.entries()).all(|(k, x)| self.fits(k, kt) && self.fits(x, vt))
             }
             (Value::Tuple(vs), Ty::Tuple(ts)) => {
                 vs.len() == ts.len() && vs.iter().zip(ts).all(|(x, t)| self.fits(x, t))

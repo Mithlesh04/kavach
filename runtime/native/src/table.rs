@@ -73,7 +73,8 @@ pub struct Table {
     /// Where the integer index is, for generated code (`view.rs`); kept
     /// up to date by `rebuild`.
     view: view::IntView,
-    /// Keys and values in turn, in insertion order.
+    /// Keys and values in turn, in insertion order. Both are 0 for a
+    /// removed entry, which only `entries` skips (`removed.rs`).
     pub slots: Entries,
     /// This run's hash seed (`hashing::seed`), kept here so lookups skip
     /// the `OnceLock` behind it.
@@ -109,6 +110,8 @@ pub struct Table {
     /// Entries the program said it will add (`Map.with_capacity`): the
     /// index starts that big, whichever kind of keys come.
     room: usize,
+    /// Which entries were removed, their places not closed up yet.
+    gone: Option<Box<removed::Gone>>,
 }
 
 impl Default for Table {
@@ -126,6 +129,7 @@ impl Default for Table {
             strong: false,
             long_probe: Cell::new(false),
             room: 0,
+            gone: None,
             view: view::IntView::SLOW,
         }
     }
@@ -164,11 +168,17 @@ impl Table {
     /// The number of entries.
     #[inline]
     pub fn len(&self) -> usize {
-        self.slots.len() / 2
+        self.end() - self.gone.as_ref().map_or(0, |g| g.count)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.slots.is_empty()
+        self.len() == 0
+    }
+
+    /// The number the next entry gets: those there and those removed.
+    #[inline]
+    fn end(&self) -> usize {
+        self.slots.len() / 2
     }
 
     /// The hash of entry `e`.
@@ -215,7 +225,8 @@ impl Table {
         hash: u64,
         mut same: impl FnMut(u64) -> bool,
     ) -> Option<usize> {
-        if self.hashes.get(hint) == Some(&hash) && same(self.slots[hint * 2]) {
+        if self.hashes.get(hint) == Some(&hash) && !self.is_gone(hint) && same(self.slots[hint * 2])
+        {
             return Some(hint);
         }
         self.find(hash, same)
@@ -322,7 +333,7 @@ impl Table {
                 self.slots[e * 2 + 1] = value;
                 return Some(v);
             }
-            self.aside = Some((value, self.len() as u32 + 1));
+            self.aside = Some((value, self.end() as u32 + 1));
             self.slots.push(key);
             self.slots.push(value);
             return None;
@@ -345,7 +356,7 @@ impl Table {
             probe += 1;
         }
         self.fast[at] = Bucket { key, value };
-        self.fast_e[at] = self.len() as u32 + 1;
+        self.fast_e[at] = self.end() as u32 + 1;
         self.slots.push(key);
         self.slots.push(value);
         if probe > LONG_PROBE && !self.strong {
@@ -358,7 +369,7 @@ impl Table {
     /// how far it was placed from its first position. The index doubles
     /// when it is half full, so it stays small enough to cache.
     pub fn push(&mut self, hash: u64, key: u64, value: u64) -> usize {
-        let e = self.len();
+        let e = self.end();
         let small = !self.int_keys && self.index.is_empty() && e < SMALL;
         if !small {
             self.grow_if_full();
@@ -371,21 +382,6 @@ impl Table {
         if small { 0 } else { self.place(e) }
     }
 
-    /// Removes entry `e`, returning its key and value. Later entries move
-    /// up one place, so the index is rebuilt (from the kept hashes).
-    pub fn remove(&mut self, e: usize) -> (u64, u64) {
-        let (key, value) = (self.slots[e * 2], self.slots[e * 2 + 1]);
-        self.slots.drain(e * 2..e * 2 + 2);
-        if !self.int_keys {
-            self.hashes.remove(e);
-        }
-        let size = self.index.len().max(self.fast.len());
-        if size > 0 {
-            self.rebuild(size);
-        }
-        (key, value)
-    }
-
     #[inline]
     fn grow_if_full(&mut self) {
         let have = if self.int_keys {
@@ -393,8 +389,11 @@ impl Table {
         } else {
             self.index.len()
         };
-        if (self.len() + 1) * 2 > have {
-            let wanted = (self.len() + 1).max(self.room);
+        if (self.end() + 1) * 2 > have {
+            if self.close_up_if_quarter_gone(have) {
+                return;
+            }
+            let wanted = (self.end() + 1).max(self.room);
             let size = (wanted * 2).next_power_of_two().max(8);
             self.rebuild(size);
         }
@@ -433,8 +432,10 @@ impl Table {
         } else {
             self.index.clear();
             self.index.resize(size, 0);
-            for e in 0..self.len() {
-                longest = longest.max(self.place(e));
+            for e in 0..self.end() {
+                if !self.is_gone(e) {
+                    longest = longest.max(self.place(e));
+                }
             }
         }
         if longest > LONG_PROBE && !self.strong && self.int_keys {
@@ -467,6 +468,7 @@ impl Table {
 
 mod entries;
 mod grow;
+mod removed;
 pub mod view;
 
 #[cfg(test)]

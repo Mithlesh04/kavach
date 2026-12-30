@@ -50,7 +50,7 @@ A map whose keys are not integers keeps no index while it has 8 entries or fewer
 
 ### Removing
 
-Removing shifts later entries up one place, to keep order, and rebuilds the index from the stored hashes. That costs O(n). See the open questions.
+Removing leaves the entry's place empty, so the other entries keep their numbers and order, and takes the key out of the index by backward shift (Knuth's Algorithm R). The empty places are closed up together when more entries are gone than there, or when the index would grow and a quarter are gone. So each removal pays for a few entries, however big the map is (2026-12-30; before, emptying a map of 32,000 keys took 2 seconds). Code is in `runtime/native/src/table/removed.rs`; `kavach run` keeps its maps the same way (`compiler/interp/src/map.rs`).
 
 ## What was compared
 
@@ -89,7 +89,6 @@ Choices this led to:
 
 ## Open questions
 
-- **Faster removal that keeps order.** Mark the entry as a hole, delete from the index by backward shift (Knuth's Algorithm R), and compact when holes pass half the entries. Python's `dict` works this way.
 - **SIMD probing.** Probe groups of 16 one-byte tags, as Swiss tables do, for maps much larger than the cache.
 - **Text keys.** Store each text's hash in the text object, so it is computed once.
 - **Beating C++ by 2×.** Done for lookups (2026-12-09): `m[k] ?? d` with an integer key probes the buckets in generated code, through the table's `IntView` (`runtime/native/src/table/view.rs`), and calls the runtime only for the strong hash or a probe past 8 buckets; `m[k] = v` with an integer key and a plain value skips the general insert's checks (`kv_map_set_int`). With big blocks on huge pages (`runtime/native/src/huge_pages.rs`), `maps` takes about half C++'s time and `sizedmaps` three quarters ([benchmarks/loops](../../benchmarks/loops/README.md#on-a-linux-server-2026-12-09)). Since 2026-12-10 `m[k] = v` is done in generated code too, while the map is held once and has room: through the same view, with the table's entries laid out for C after it (`runtime/native/src/table/entries.rs`), and the table found from the map's object with no call in the loop (`kv_map_table_at`). Anything else calls `kv_map_set_int`, which copies, grows or panics.

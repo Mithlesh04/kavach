@@ -135,7 +135,7 @@ impl<'a> Interp<'a> {
                 }
             }
             Value::Map(m) => {
-                for (k, v) in m.entries.iter() {
+                for (k, v) in m.entries() {
                     let key = match k {
                         Value::Str(s) => s.to_string(),
                         _ => String::new(),
