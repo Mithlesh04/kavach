@@ -183,12 +183,7 @@ impl Parser<'_> {
                 ExprKind::Error
             }
             _ => {
-                self.error_here(Code::Syntax, "expected an expression");
-                if !self.at_end_of_line()
-                    && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
-                {
-                    self.bump();
-                }
+                self.no_expression();
                 ExprKind::Error
             }
         };
@@ -470,7 +465,7 @@ impl Parser<'_> {
                 let before = self.position();
                 let pattern = self.arm_pattern();
                 let guard = self.eat_kw(Keyword::If).then(|| self.guard());
-                self.expect(&TokenKind::FatArrow, "`=>` after the pattern");
+                self.arm_arrow();
                 let body = self.arm_body();
                 arms.push(MatchArm {
                     pattern,

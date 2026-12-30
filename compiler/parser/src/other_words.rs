@@ -111,6 +111,31 @@ impl Parser<'_> {
                 };
                 format!("Kavach has no `enum`: write `type {name} = {shown}` (spec 2.6)")
             }
+            "impl" => match self.nth_text(2) {
+                "for" => format!(
+                    "Kavach has no `impl`: write `extend {} : {name} {{ … }}` (spec 2.8)",
+                    self.nth_text(3)
+                )
+                .replace(" : ", ": "),
+                _ => format!(
+                    "Kavach has no `impl`: write methods inside `type {name} {{ … }}`, or in `extend {name} {{ … }}` (spec 2.5)"
+                ),
+            },
+            "trait" | "protocol" => {
+                format!("Kavach has no `{word}`: write `interface {name} {{ … }}` (spec 2.8)")
+            }
+            "module" | "package" | "namespace" => format!(
+                "Kavach has no `{word}` line: a file is a module, named by where it is, so leave the line out (spec 10.1)"
+            ),
+            "static" => {
+                "Kavach has no `static`: write `const name = …` at the top of the file (spec 1.4)"
+                    .to_string()
+            }
+            // `val total = 1`, `int total = 1`: only a `provide` line starts
+            // with two names and a `=` (spec 3.12).
+            _ if *self.nth(2) == TokenKind::Eq && word != "provide" => format!(
+                "a value is set with `const {name} = …`, or `let {name} = …` for a variable that changes; its type may follow the name, `{name}: Int` (spec 1.4)"
+            ),
             _ => return None,
         })
     }
@@ -142,6 +167,32 @@ impl Parser<'_> {
                 "Kavach has no `do`: write `while true { … }`, with `if done { break }` as its last line (spec 4.5)"
                     .to_string(),
             ),
+            (TokenKind::Ident, "loop") if *next == TokenKind::LBrace => Some(
+                "Kavach has no `loop`: write `while true { … }` (spec 4.5)".to_string(),
+            ),
+            (TokenKind::Ident, "foreach")
+                if value || *next == TokenKind::LParen && self.block_follows(1) =>
+            {
+                Some("Kavach has no `foreach`: write `for x in xs { … }` (spec 4.4)".to_string())
+            }
+            (TokenKind::Ident, "unless" | "until") if self.starts_block() => {
+                let ours = if word == "unless" { "if" } else { "while" };
+                Some(format!(
+                    "Kavach has no `{word}`: write `{ours} not (…) {{ … }}` (spec 4.1)"
+                ))
+            }
+            (TokenKind::Ident, "when") if self.starts_block() => Some(
+                "Kavach has no `when`: write `match`, as in `match day { 1 => … }` (spec 4.3)"
+                    .to_string(),
+            ),
+            (TokenKind::Ident, "go")
+                if value && matches!(self.nth(2), TokenKind::LParen | TokenKind::Dot) =>
+            {
+                Some(format!(
+                    "Kavach has no `go`: write `spawn {}` (spec 9.1)",
+                    self.written(1, self.line_len())
+                ))
+            }
             (TokenKind::Keyword(Keyword::With), _)
                 if value && matches!(self.nth(2), TokenKind::LParen | TokenKind::Dot) =>
             {
@@ -224,6 +275,18 @@ impl Parser<'_> {
         }
         let (a, b) = (self.nth_span(from).start, self.nth_span(to - 1).end);
         &self.src[a as usize..b as usize]
+    }
+
+    /// Whether a value comes after this word, and then a block on the same
+    /// line: `unless ready {`. A program's own `when(x)` is a call.
+    fn starts_block(&self) -> bool {
+        let value = match self.nth(1) {
+            TokenKind::LParen => return self.block_follows(1),
+            TokenKind::Ident | TokenKind::Int(_) => true,
+            TokenKind::Keyword(k) => matches!(k, Keyword::Not | Keyword::True | Keyword::False),
+            _ => false,
+        };
+        value && *self.nth(self.line_len()) == TokenKind::LBrace
     }
 
     /// How many tokens the rest of the line has before a block on it.

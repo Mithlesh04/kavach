@@ -12,7 +12,7 @@
 //! `other_loops.rs`.
 
 use crate::parser::Parser;
-use kavach_ast::Code;
+use kavach_ast::{Code, TypeExpr};
 use kavach_lexer::{Keyword, TokenKind};
 
 /// What may follow `public` or `async` where it is a habit.
@@ -134,9 +134,6 @@ impl Parser<'_> {
     /// are habits, refused with Kavach's way. Whether it was one.
     pub(crate) fn end_habit(&mut self) -> bool {
         let message = match self.kind() {
-            TokenKind::Question => {
-                "Kavach has no `? :`: `if` gives a value, as in `if ok { \"yes\" } else { \"no\" }` (spec 4.1)"
-            }
             TokenKind::Ident if self.text() == "elif" => {
                 "Kavach has no `elif`: write `else if` (spec 4.1)"
             }
@@ -146,11 +143,71 @@ impl Parser<'_> {
             TokenKind::Colon if *self.nth(1) == TokenKind::Eq => {
                 "Kavach has no `:=`: write `let n = 0` (spec 1.4)"
             }
-            _ => return false,
+            _ => match self.value_habit() {
+                Some(message) => message,
+                None => return false,
+            },
         };
         self.error_here(Code::NotKavach, message);
         self.recover_line();
         true
+    }
+
+    /// `fn total(n: Int): Int {`, as TypeScript and Kotlin write a
+    /// function's result: refused, and read as Kavach's.
+    pub(crate) fn colon_result(&mut self) -> Option<TypeExpr> {
+        if !self.at(&TokenKind::Colon) || *self.nth(1) != TokenKind::Ident {
+            return None;
+        }
+        self.error_here(
+            Code::NotKavach,
+            "a function's result goes after `->`: `fn total(n: Int) -> Int` (spec 3.1)",
+        );
+        self.bump();
+        Some(self.type_expr())
+    }
+
+    /// Where a value should start and none does.
+    pub(crate) fn no_expression(&mut self) {
+        if self.at(&TokenKind::Pipe) {
+            self.error_here(
+                Code::NotKavach,
+                "Kavach has no `|x| …`: write a lambda as `x => …`, or `(a, b) => …` (spec 3.3)",
+            );
+            self.bump();
+            while !self.at_end_of_line() && !self.at(&TokenKind::Pipe) {
+                self.bump();
+            }
+            if self.eat(&TokenKind::Pipe) && !self.at_end_of_line() {
+                self.expr();
+            }
+            return;
+        }
+        self.error_here(Code::Syntax, "expected an expression");
+        if !self.at_end_of_line() && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
+        {
+            self.bump();
+        }
+    }
+
+    /// Where a value should end, in a line or in brackets: what another
+    /// language goes on with there.
+    pub(crate) fn value_habit(&self) -> Option<&'static str> {
+        Some(match self.kind() {
+            TokenKind::Question => {
+                "Kavach has no `? :`: `if` gives a value, as in `if ok { \"yes\" } else { \"no\" }` (spec 4.1)"
+            }
+            TokenKind::Keyword(Keyword::If) => {
+                "in Kavach the `if` comes first: `if ok { \"yes\" } else { \"no\" }`, which gives a value too (spec 4.1)"
+            }
+            TokenKind::Keyword(Keyword::For) => {
+                "Kavach has no comprehensions: write `xs.map(x => …)`, with `.filter(x => …)` before it to leave items out (spec 2.2)"
+            }
+            TokenKind::Keyword(Keyword::As) => {
+                "Kavach has no `as` for a value: convert it with its type's name, `Int(x)` or `Float(x)` (spec 2.1)"
+            }
+            _ => return None,
+        })
     }
 
     /// Whether a `{` follows the bracket that closes the one at offset

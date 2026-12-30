@@ -48,6 +48,7 @@ impl Parser<'_> {
         f.generics = generics;
         f.params = params;
         f.c_variadic = c_variadic;
+        f.ret = self.colon_result();
         self.clauses(&mut f);
         if *self.peek_past_newlines() == TokenKind::LBrace {
             self.skip_newlines();

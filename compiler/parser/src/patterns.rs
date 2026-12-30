@@ -25,6 +25,30 @@ impl Parser<'_> {
         }
     }
 
+    /// The `=>` after an arm's pattern, where other languages write `|`
+    /// and one more pattern, `:` or `->`.
+    pub(crate) fn arm_arrow(&mut self) {
+        match self.kind() {
+            TokenKind::Pipe => {
+                self.error_here(Code::NotKavach, "an arm has one pattern: write an arm for each, or a guard, as in `n if n == 1 or n == 2 => …` (spec 4.3)");
+                while self.eat(&TokenKind::Pipe) {
+                    self.pattern();
+                }
+                self.eat(&TokenKind::FatArrow);
+            }
+            TokenKind::Colon | TokenKind::Arrow => {
+                self.error_here(
+                    Code::NotKavach,
+                    "Kavach writes `=>` after a pattern: `1 => …` (spec 4.3)",
+                );
+                self.bump();
+            }
+            _ => {
+                self.expect(&TokenKind::FatArrow, "`=>` after the pattern");
+            }
+        }
+    }
+
     pub(crate) fn pattern(&mut self) -> Pattern {
         let start = self.span();
         let kind = match self.kind() {

@@ -183,7 +183,7 @@ $ kavach run --watch
   ```kavach
   const changes = try fs.watch("assets")
   let sprite = try fs.read_bytes("assets/player.png")
-  loop {
+  while true {
       if changes.poll().any(c => c.path == "assets/player.png") {
           sprite = try fs.read_bytes("assets/player.png")   // the game goes on
       }

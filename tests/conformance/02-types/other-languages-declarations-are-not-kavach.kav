@@ -1,0 +1,29 @@
+// Rule: a declaration as another language writes it is one compile error that names Kavach's way.
+// Spec: 2.5, 2.8, 3.1, 10.1
+// expect compile error
+
+module shapes                       // error: Kavach has no `module` line
+
+trait Named {                       // error: Kavach has no `trait`: write `interface Named { … }`
+    fn name(self) -> String
+}
+
+type Circle {
+    r: Float
+}
+
+impl Circle {                       // error: Kavach has no `impl`: write methods inside `type Circle { … }`
+    fn area(self) -> Float { self.r * self.r }
+}
+
+impl Named for Circle {             // error: Kavach has no `impl`: write `extend Circle: Named { … }`
+    fn name(self) -> String { "circle" }
+}
+
+fn total(n: Int): Int {             // error: a function's result goes after `->`
+    n
+}
+
+fn main() {
+    print(total(1))
+}

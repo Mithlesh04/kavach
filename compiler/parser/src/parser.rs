@@ -274,7 +274,14 @@ impl<'a> Parser<'a> {
     pub(crate) fn expect(&mut self, kind: &TokenKind, what: &str) -> bool {
         let found = self.eat(kind);
         if !found {
-            self.error_here(Code::Syntax, format!("expected {what}"));
+            let closes = matches!(
+                kind,
+                TokenKind::RParen | TokenKind::RBracket | TokenKind::RBrace
+            );
+            match closes.then(|| self.value_habit()).flatten() {
+                Some(habit) => self.error_here(Code::NotKavach, habit),
+                None => self.error_here(Code::Syntax, format!("expected {what}")),
+            }
         }
         found
     }

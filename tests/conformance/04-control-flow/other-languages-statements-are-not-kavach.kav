@@ -1,0 +1,26 @@
+// Rule: a statement as another language writes it is one compile error that names Kavach's way.
+// Spec: 4.1, 4.3, 4.4, 4.5, 9.1, 1.4
+// expect compile error
+
+fn load() -> Int {
+    5
+}
+
+fn main() {
+    const ready = true
+    loop { break }                              // error: Kavach has no `loop`: write `while true { … }`
+    foreach n in [1, 2] { print(n) }            // error: Kavach has no `foreach`: write `for x in xs { … }`
+    unless ready { print("no") }                // error: Kavach has no `unless`: write `if not (…) { … }`
+    when ready { true => print("yes") }         // error: Kavach has no `when`: write `match`
+    go load()                                   // error: Kavach has no `go`: write `spawn load()`
+    int total = 5                               // error: a value is set with `const total = …`
+    const a = "yes" if ready else "no"          // error: in Kavach the `if` comes first
+    print("yes" if ready else "no")             // error: in Kavach the `if` comes first
+    const doubled = [n * 2 for n in [1, 2]]     // error: Kavach has no comprehensions
+    const twice = [1, 2].map(|n| n * 2)         // error: Kavach has no `|x| …`: write a lambda as `x => …`
+    const whole = 5.0 as Int                    // error: Kavach has no `as` for a value
+    match load() {
+        1 | 2 => print("low")                   // error: an arm has one pattern
+        _ => print("high")
+    }
+}
