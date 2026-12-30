@@ -1,0 +1,74 @@
+// Rule: A `for` over a chain whose steps are quiet and can't fail or panic runs with the steps as one loop, and so do a slice of such a chain and `min`, `max`, `contains` and `index_of` over whole numbers: no list is built, whatever the source's size.
+// Spec: 6.1
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: [3, 3, 3]
+// expect output: 0 1
+// expect output: 1 8
+// expect output: [2, 6, 3]
+// expect output: true
+// expect output: 9
+// expect output: 0
+// expect output: 6
+// expect output: none
+// expect output: Anna
+// expect output: Kenji
+// expect output: 1 1
+// expect output: 2 1
+// expect output: 3 2
+// expect output: 4 2
+// expect output: [2, 3]
+// expect output: 10 1
+// expect output: 10 2
+// expect output: 10 3
+
+type Person {
+    name: String
+    active: Bool
+}
+
+fn main() {
+    const huge = 10_000_000_000
+    // Each would need more than 1 GB for its list, which is a panic.
+    for x in (1..huge).map(i => i % 7) {
+        if x == 4 { break }
+        print(x)
+    }
+    print((1..huge).map(i => i % 7).filter(x => x == 3)[:3])
+    for (i, x) in (1..huge).filter(i => i % 7 == 1).enumerate() {
+        if i == 2 { break }
+        print(i, x)
+    }
+    print((1..huge).filter(i => i % 2 == 0)[0:5:2].map(x => x % 7))
+    print((1..huge).map(i => i % 10).contains(9))
+    print((1..huge).map(i => i % 10).index_of(0) ?? -1)
+
+    const xs = [9, 3, 12, 6]
+    print(xs.map(x => x % 9).min() ?? -1)
+    print(xs.filter(x => x < 9).max() ?? -1)
+    print(xs.filter(x => x > 20).max())
+
+    const people = [
+        Person(name: "Anna", active: true),
+        Person(name: "Liam", active: false),
+        Person(name: "Kenji", active: true),
+    ]
+    for p in people.filter(.active) { print(p.name) }
+
+    // `continue` and `break` in the body, with a list per item.
+    for (a, b) in [1, 2].flat_map(n => [(1, n), (2, n), (3, n)]) {
+        if a == 3 { continue }
+        if b == 1 { print(a, b) } else { print(if a == 1 { 3 } else { 4 }, b) }
+    }
+
+    // The steps read the list and the variables as they were.
+    let list = [1, 2, 3]
+    print(list.filter(x => x > 1)[:9])
+    let low = 0
+    for x in list.filter(x => x > low) {
+        list.push(x)
+        low = 10
+        print(low, x)
+    }
+}

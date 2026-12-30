@@ -109,6 +109,10 @@ impl<'a> Interp<'a> {
     }
 
     fn slice(&mut self, base: &'a Expr, index: &'a Expr, span: Span) -> Eval<'a> {
+        // A chain's slice, with no list built before it (spec 6.1).
+        if let Some(cut) = self.quiet_slice(base, index, span) {
+            return cut;
+        }
         let b = self.eval(base)?;
         let part = self.part(index)?;
         let stream = match self.type_at(&base.type_key()) {

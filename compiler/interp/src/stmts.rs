@@ -172,7 +172,11 @@ impl<'a> Interp<'a> {
                     (a, b) => self.range(*op, a, b, iter.span)?,
                 }
             }
-            _ => self.eval(iter)?,
+            // A chain nothing can tell the order of, item by item (6.1).
+            _ => match place.is_none().then(|| self.quiet_stream(iter)).flatten() {
+                Some(s) => Value::Stream(s?),
+                None => self.eval(iter)?,
+            },
         };
         // `for i in 0..infinity` (spec 4.4): past the largest `Int` it
         // overflows, as `i + 1` would.

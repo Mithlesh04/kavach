@@ -93,6 +93,7 @@ mod plugin_child;
 mod printed;
 mod processes;
 mod provided;
+mod quiet_chains;
 mod reads;
 mod receivers;
 mod recorded;

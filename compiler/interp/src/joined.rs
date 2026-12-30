@@ -15,7 +15,7 @@ use crate::interp::Interp;
 use crate::items::Items;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{BinaryOp, Expr, ExprKind, Span, StrPart};
-use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim};
+use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim, QUIET_READS};
 use kavach_runtime_core::math::exact::ExactSum;
 use std::rc::Rc;
 
@@ -92,6 +92,12 @@ type Stopped<'a> = (usize, Flow<'a>);
 impl<'a> Interp<'a> {
     /// Call `e` run as a joined chain, or `None` when it isn't one.
     pub(crate) fn joined_chain(&mut self, e: &'a Expr) -> Option<Eval<'a>> {
+        if let ExprKind::Call { callee, args, .. } = &e.kind
+            && let ExprKind::Field { base, name, .. } = &callee.kind
+            && QUIET_READS.contains(&name.name.as_str())
+        {
+            return self.quiet_read(base, &name.name, args, e.span);
+        }
         // The calls from the end in, each with its function.
         let mut calls = Vec::new();
         let mut at = e;

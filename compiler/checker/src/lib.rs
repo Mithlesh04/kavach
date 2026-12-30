@@ -222,7 +222,10 @@ pub use grouped_sums::{GroupedSum, PerKey, grouped_sum, per_key};
 pub use hooks::SITE_STEP;
 pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;
-pub use joined_chains::{READS as CHAIN_READS, STEPS as CHAIN_STEPS, Step as ChainStep};
+pub use joined_chains::{
+    ChainSteps, QUIET_READS, READS as CHAIN_READS, STEPS as CHAIN_STEPS, Step as ChainStep,
+    quiet_chain, written_slice,
+};
 pub use json::json_literal_kind;
 use kavach_ast::File;
 pub use kavach_resolver::Diagnostic;

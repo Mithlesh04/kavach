@@ -124,7 +124,10 @@ impl<'a> Lowerer<'a> {
                 // `on threads`: each round a task (`lower_threads.rs`).
                 let threads = place.as_ref().is_some_and(|p| p.threads);
                 if !(threads && self.threads_loop(count, pattern, iter, body, out)?) {
-                    self.labeled_loop(label, out, |l, out| l.for_loop(pattern, iter, body, out))?
+                    let whole = place.is_some();
+                    self.labeled_loop(label, out, |l, out| {
+                        l.for_items(whole, pattern, iter, body, out)
+                    })?
                 }
             }
             StmtKind::While { label, cond, body } => self.labeled_loop(label, out, |l, out| {
@@ -332,28 +335,7 @@ impl<'a> Lowerer<'a> {
         if let Some(kavach_checker::Ty::Builtin("Ticker", _)) =
             self.c.expr_types.get(&iter.type_key())
         {
-            let period = self.expr(iter)?;
-            let tick = match &pattern.kind {
-                PatternKind::Binding(id) => Some(id),
-                _ => None,
-            };
-            let line = self.line(iter.span);
-            // The loop binds the tick, so it is made before the body is
-            // lowered; the body then goes at the end of each round.
-            let stmts = self.every_loop(tick, period, ir::Block::default(), line);
-            let mut b = ir::Block::default();
-            self.block_into(body, false, &mut b)?;
-            out.extend(stmts.into_iter().map(|s| match s {
-                Stmt::While {
-                    cond,
-                    body: mut round,
-                } => {
-                    round.stmts.append(&mut b.stmts);
-                    Stmt::While { cond, body: round }
-                }
-                other => other,
-            }));
-            return Ok(());
+            return self.ticker_for(pattern, iter, body, out);
         }
         if let Some(kavach_checker::Ty::Builtin("Receiver" | "Stream", _)) =
             self.c.expr_types.get(&iter.type_key())

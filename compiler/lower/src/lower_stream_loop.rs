@@ -42,6 +42,9 @@ impl<'a> Lowerer<'a> {
         line: u32,
         failed: Option<Failed<'a>>,
     ) -> Lowered<Vec<Stmt>> {
+        if !self.is_stream(root) {
+            return self.quiet_loop(steps, root, var, body, line);
+        }
         // Where a step's error goes: the loop ends then.
         let into = match failed {
             Some(Failed::Into(e)) => Some(e),
@@ -219,7 +222,7 @@ impl<'a> Lowerer<'a> {
     /// and then `body`, which reads it in `var`. `flat_map` loops over the list
     /// its function gives; a `break` in what follows leaves the stream's
     /// loop too.
-    fn stream_rounds(
+    pub(crate) fn stream_rounds(
         &mut self,
         steps: &Steps<'a>,
         var: Local,
@@ -239,13 +242,14 @@ impl<'a> Lowerer<'a> {
         let (mut cur, mut setup, mut layers) = (n, Vec::new(), Vec::new());
         let mut copies = Copies {
             outside: n,
+            error: into,
             body: &body,
             made: Vec::new(),
         };
         for (call, name, g) in steps.iter().rev() {
             let x = self.local_expr(cur, line);
             let out = match self.ty_of(call).map(|t| self.shapes.shape(t).cloned())? {
-                Some(Shape::Reader(t)) => t,
+                Some(Shape::Reader(t) | Shape::List(t)) => t,
                 _ => return Err(self.unsupported("this stream", call.span)),
             };
             match (*name, g) {
@@ -357,16 +361,16 @@ impl<'a> Lowerer<'a> {
 }
 
 /// A stream's loop, but for reading the item.
-struct Rounds {
+pub(crate) struct Rounds {
     /// The statements before the loop.
-    setup: Vec<Stmt>,
+    pub(crate) setup: Vec<Stmt>,
     /// The item read.
-    item: Local,
+    pub(crate) item: Local,
     /// The start of each round, before the next item is read: a slice
     /// that has its last item ends the loop.
-    ended: Vec<Stmt>,
+    pub(crate) ended: Vec<Stmt>,
     /// What is done with the item.
-    round: Block,
+    pub(crate) round: Block,
 }
 
 /// A lambda keeps the value each outside variable had when it was made
@@ -375,6 +379,8 @@ struct Rounds {
 struct Copies<'b> {
     /// The locals before this one are from outside the loop.
     outside: Local,
+    /// Where the steps' errors go: written, never copied.
+    error: Option<Local>,
     body: &'b Block,
     /// Each variable copied, and its copy.
     made: Vec<(Local, Local)>,
@@ -394,7 +400,7 @@ impl Copies<'_> {
             value: Some(Box::new(e)),
         };
         walk::locals_mut(&mut b, &mut |l| {
-            if *l >= self.outside || !walk::sets_local(self.body, *l) {
+            if *l >= self.outside || self.error == Some(*l) || !walk::sets_local(self.body, *l) {
                 return;
             }
             let copy = (self.made.iter()).find_map(|&(from, c)| (from == *l).then_some(c));

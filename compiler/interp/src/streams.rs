@@ -226,6 +226,10 @@ impl<'a> Interp<'a> {
                 while let Some(x) = self.pull(&s, span)? {
                     best = match best {
                         Value::None => x,
+                        Value::Int(b, k) if matches!(x, Value::Int(..)) => match x {
+                            Value::Int(n, _) if (n < b) == (name == "min") && n != b => x,
+                            _ => Value::Int(b, k),
+                        },
                         b => {
                             let two = Value::List(Rc::new(Items::new(vec![b, x])));
                             self.builtin_method(two, name, Vec::new(), span)?

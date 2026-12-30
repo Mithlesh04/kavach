@@ -14,6 +14,7 @@ use crate::cap_parts::{Outside, caps_of};
 use crate::capabilities::Need;
 use crate::capabilities::NeedAt;
 use crate::checker::Checker;
+use crate::streams::STREAM_SLICE;
 use crate::ty::Ty;
 use kavach_ast::{Arg, BinaryOp, Expr, ExprKind, StrPart, UnaryOp};
 use kavach_resolver::{DefId, DefKind};
@@ -46,6 +47,66 @@ pub const READS: [&str; 9] = [
     "fold",
 ];
 
+/// The methods that read a chain of whole numbers whose steps are all
+/// quiet and safe as one loop too ([`quiet_chain`]).
+pub const QUIET_READS: [&str; 4] = ["min", "max", "contains", "index_of"];
+
+/// A chain's steps, the last written first: each its call, its name and
+/// its function, or for a slice `STREAM_SLICE` and its parts.
+pub type ChainSteps<'a> = Vec<(&'a Expr, &'a str, Option<&'a Expr>)>;
+
+/// The steps of chain `e` over a list or a range, and what they read,
+/// when nothing can tell in which order they run: each is quiet and can't
+/// fail or panic. So the chain may run item by item, whatever reads it: a
+/// `for`, a slice or a method. `None` when `e` is no such chain. A slice
+/// of the source itself is no step: cutting a list is quicker than
+/// walking to its start.
+pub fn quiet_chain<'a>(
+    mut e: &'a Expr,
+    noted: &HashMap<(u32, u32), Step>,
+) -> Option<(ChainSteps<'a>, &'a Expr)> {
+    let mut steps = Vec::new();
+    loop {
+        match &e.kind {
+            ExprKind::Index { base, index } if written_slice(index) => {
+                steps.push((e, STREAM_SLICE, Some(&**index)));
+                e = base;
+            }
+            ExprKind::Call { callee, args, .. } => {
+                let step = noted.get(&(e.span.start, e.span.end));
+                let ExprKind::Field { base, name, .. } = &callee.kind else {
+                    break;
+                };
+                let safe = step.is_some_and(|s| !s.loud && !s.risky);
+                if !safe || !STEPS.contains(&name.name.as_str()) {
+                    break;
+                }
+                steps.push((e, name.name.as_str(), args.first().map(|a| &a.value)));
+                e = base;
+            }
+            _ => break,
+        }
+    }
+    while steps.last().is_some_and(|s| s.1 == STREAM_SLICE) {
+        e = steps.pop().map_or(e, |s| s.0);
+    }
+    (!steps.is_empty()).then_some((steps, e))
+}
+
+/// Whether slice `index` is one a loop can take as it goes: its ends are
+/// written numbers from 0 up, and its step one from 1 up.
+pub fn written_slice(index: &Expr) -> bool {
+    let ExprKind::Part { start, end, step } = &index.kind else {
+        return false;
+    };
+    let from = |x: &Option<Box<Expr>>, low: u64| {
+        (x.as_deref()).is_none_or(
+            |x| matches!(x.kind, ExprKind::Int(n) if n >= low && i64::try_from(n).is_ok()),
+        )
+    };
+    from(start, 0) && from(end, 0) && from(step, 1)
+}
+
 /// What a step's function is, noted while checking; settled into a
 /// [`Step`] once capabilities are known.
 #[derive(Clone, Debug)]
@@ -64,10 +125,16 @@ impl Checker<'_> {
     /// Notes call `e`, `recv.name(args)`, as a chain's step when it is one
     /// of a list's.
     pub(crate) fn note_chain_step(&mut self, e: &Expr, recv: &Ty, name: &str, args: &[Arg]) {
-        if !matches!(recv, Ty::List(_)) || args.iter().any(|a| a.name.is_some()) {
+        let Ty::List(item) = recv else {
+            return;
+        };
+        if args.iter().any(|a| a.name.is_some()) {
             return;
         }
+        let whole = || matches!(self.inf.resolve(item), Ty::Prim(p) if p.is_int());
         let f = match (name, args) {
+            // Marked so that the chain before it is looked at.
+            ("min" | "max", []) | ("contains" | "index_of", [_]) if whole() => StepFn::Other,
             ("enumerate", []) => StepFn::Nothing,
             ("fold", [_, a]) => self.step_fn(&a.value),
             (n, [a]) if STEPS.contains(&n) || READS.contains(&n) => self.step_fn(&a.value),

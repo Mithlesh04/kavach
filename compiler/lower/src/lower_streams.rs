@@ -70,7 +70,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn stream_item(&mut self, steps: &Steps<'a>, root: &'a ast::Expr) -> Lowered<Type> {
         let last = steps.first().map_or(root, |s| s.0);
         match self.ty_of(last).map(|t| self.shapes.shape(t).cloned())? {
-            Some(ir::Shape::Reader(item)) => Ok(item),
+            Some(ir::Shape::Reader(item) | ir::Shape::List(item)) => Ok(item),
             _ => Err(self.unsupported("this stream", last.span)),
         }
     }
@@ -238,7 +238,7 @@ impl<'a> Lowerer<'a> {
     /// as the list's method picks from two, so a tie keeps the first.
     /// `join` keeps the items, as its text holds them all anyway.
     #[allow(clippy::too_many_arguments)]
-    fn stream_whole(
+    pub(crate) fn stream_whole(
         &mut self,
         steps: &Steps<'a>,
         root: &'a ast::Expr,
@@ -258,10 +258,26 @@ impl<'a> Lowerer<'a> {
             let acc = self.new_local(ty);
             let best = self.local_expr(acc, line);
             let kept = self.at(K::Unwrap(Box::new(best.clone())), item, line);
-            let list = self.list_type(item);
-            let two = self.at(K::List(vec![kept, x.clone()]), list, line);
-            let Some(picked) = self.more_method(name, vec![two], ty, line) else {
-                return Err(self.unsupported(format!("`{name}` on this stream"), root.span));
+            let picked = if item.is_int() {
+                let op = if name == "min" { BinOp::Lt } else { BinOp::Gt };
+                let better = K::Binary(op, Box::new(x.clone()), Box::new(kept));
+                let better = self.at(better, Type::Bool, line);
+                let value = |e| Block {
+                    stmts: Vec::new(),
+                    value: Some(Box::new(e)),
+                };
+                let new = self.at(K::Some(Box::new(x.clone())), ty, line);
+                let pick = K::If(Box::new(better), value(new), value(best.clone()));
+                Ok(self.at(pick, ty, line))
+            } else {
+                let list = self.list_type(item);
+                let two = self.at(K::List(vec![kept, x.clone()]), list, line);
+                match self.more_method(name, vec![two], ty, line) {
+                    Some(picked) => picked,
+                    None => {
+                        return Err(self.unsupported(format!("`{name}` on this stream"), root.span));
+                    }
+                }
             };
             let first = Block {
                 stmts: Vec::new(),
@@ -337,14 +353,7 @@ impl<'a> Lowerer<'a> {
         let failed = (handled && (kept.is_some() || self.can_fail(root)))
             .then_some(Failed::Header(iter, kept.map(|k| k.0)));
         let item = self.stream_item(&steps, root)?;
-        let var = self.new_local(item);
-        let mut b = Block::default();
-        match &pattern.kind {
-            ast::PatternKind::Binding(id) => self.bind(id, var),
-            ast::PatternKind::Wildcard => {}
-            _ => self.destructure(pattern, var, item, &mut b.stmts)?,
-        }
-        self.block_into(body, false, &mut b)?;
+        let (var, b) = self.each_item(pattern, item, body)?;
         out.extend(self.stream_loop(&steps, root, var, b, line, failed)?);
         if let Some((e, plain)) = kept {
             // One round at most: the header's `catch` leaves with `break`.
@@ -355,10 +364,28 @@ impl<'a> Lowerer<'a> {
         Ok(())
     }
 
+    /// The body of a `for` whose items are read in the local it gives.
+    pub(crate) fn each_item(
+        &mut self,
+        pattern: &'a ast::Pattern,
+        item: Type,
+        body: &'a ast::Block,
+    ) -> Lowered<(Local, Block)> {
+        let var = self.new_local(item);
+        let mut b = Block::default();
+        match &pattern.kind {
+            ast::PatternKind::Binding(id) => self.bind(id, var),
+            ast::PatternKind::Wildcard => {}
+            _ => self.destructure(pattern, var, item, &mut b.stmts)?,
+        }
+        self.block_into(body, false, &mut b)?;
+        Ok((var, b))
+    }
+
     /// `contains(v)` or `index_of(v)` at the end of a stream's steps: the
     /// first item equal to `v` ends the loop, as on a list.
     #[allow(clippy::too_many_arguments)]
-    fn stream_find(
+    pub(crate) fn stream_find(
         &mut self,
         steps: &Steps<'a>,
         root: &'a ast::Expr,
@@ -378,18 +405,18 @@ impl<'a> Lowerer<'a> {
             "contains" => (K::Bool(false), K::Bool(true)),
             _ => (K::None, K::Some(Box::new(self.local_expr(count, line)))),
         };
-        let list = self.list_type(item);
-        let one = self.at(K::List(vec![self.local_expr(var, line)]), list, line);
-        let place = self.shapes_intern(ir::Shape::Optional(Type::I64));
-        let at = K::Rt(
-            kavach_kir::RtOp::ListIndexOf,
-            vec![one, self.local_expr(w, line)],
-        );
-        let equal = self.at(
-            K::IsSome(Box::new(self.at(at, place, line))),
-            Type::Bool,
-            line,
-        );
+        let (x, wanted) = (self.local_expr(var, line), self.local_expr(w, line));
+        let equal = if item.is_int() {
+            K::Binary(BinOp::Eq, Box::new(x), Box::new(wanted))
+        } else {
+            // Equal as the list's own method finds it.
+            let list = self.list_type(item);
+            let one = self.at(K::List(vec![x]), list, line);
+            let place = self.shapes_intern(ir::Shape::Optional(Type::I64));
+            let at = K::Rt(kavach_kir::RtOp::ListIndexOf, vec![one, wanted]);
+            K::IsSome(Box::new(self.at(at, place, line)))
+        };
+        let equal = self.at(equal, Type::Bool, line);
         let mut set = self.assign(acc, self.at(found, ty, line));
         set.stmts.push(Stmt::Break);
         let step = K::Binary(

@@ -5,7 +5,7 @@
 //! Lowering `for tick in time.every_ms(ms)` (spec 14.4): a loop whose
 //! rounds each wait for their start.
 
-use crate::lower::Lowerer;
+use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type};
@@ -90,5 +90,39 @@ impl<'a> Lowerer<'a> {
                 },
             },
         ]
+    }
+}
+
+impl<'a> Lowerer<'a> {
+    /// `for tick in time.every_ms(ms)` (spec 14.4).
+    pub(crate) fn ticker_for(
+        &mut self,
+        pattern: &'a ast::Pattern,
+        iter: &'a ast::Expr,
+        body: &'a ast::Block,
+        out: &mut Vec<Stmt>,
+    ) -> Lowered<()> {
+        let period = self.expr(iter)?;
+        let tick = match &pattern.kind {
+            ast::PatternKind::Binding(id) => Some(id),
+            _ => None,
+        };
+        let line = self.line(iter.span);
+        // The loop binds the tick, so it is made before the body is
+        // lowered; the body then goes at the end of each round.
+        let stmts = self.every_loop(tick, period, Block::default(), line);
+        let mut b = Block::default();
+        self.block_into(body, false, &mut b)?;
+        out.extend(stmts.into_iter().map(|s| match s {
+            Stmt::While {
+                cond,
+                body: mut round,
+            } => {
+                round.stmts.append(&mut b.stmts);
+                Stmt::While { cond, body: round }
+            }
+            other => other,
+        }));
+        Ok(())
     }
 }

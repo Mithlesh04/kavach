@@ -112,6 +112,10 @@ impl<'a> Lowerer<'a> {
         {
             return self.endless_slice(lo, index, ty, line);
         }
+        // A chain's slice, with no list built before it (spec 6.1).
+        if let Some(cut) = self.quiet_slice(base, index, ty, line)? {
+            return Ok(cut);
+        }
         let b = self.expr(base)?;
         // A view's slice is a view of the same string (spec 2.18).
         let view = matches!(

@@ -165,6 +165,10 @@ impl<'a> Lowerer<'a> {
         {
             return Ok(looped);
         }
+        // A chain nothing can tell the order of, as one loop (spec 6.1).
+        if let Some(read) = self.quiet_read(base, &name.name, args, ty, line)? {
+            return Ok(read);
+        }
         // A stream read item by item (spec 2.22).
         if let Some(read) = self.stream_call(call, base, &name.name, args, ty, span)? {
             return Ok(read);
