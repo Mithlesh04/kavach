@@ -68,7 +68,7 @@ pub fn slice_list(a: i64, part: &Part, code: i64, line: i32) -> i64 {
         }
     };
     let refused = |m: &str| panic_holding(m, line, &[(a, obj(a).ty())]);
-    let picked = picked.unwrap_or_else(|m| refused(m));
+    let picked = picked.unwrap_or_else(refused);
     let out = crate::rt_text::list_of(&picked, item, code);
     release(a);
     out
