@@ -1,0 +1,37 @@
+// Rule: `contains`, `len`, `is_empty`, `first`, `last`, `min` and `max` of a range are worked out from its ends, with no list made, so its length costs no memory.
+// Spec: 2.2
+// expect output: true false false
+// expect output: true true false
+// expect output: 9000000000000 false 0 8999999999999
+// expect output: 9000000000001 false 0 9000000000000
+// expect output: 0 true none none
+// expect output: 1 false 5 5
+// expect output: 256 -128 127 true
+// expect output: 6 18446744073709551615
+// expect output: asked
+// expect output: true
+
+fn told(r: Range<Int>) -> String {
+    `{r.len()} {r.is_empty()} {r.first()} {r.last()}`
+}
+
+fn asked(n: Int) -> Int {
+    print("asked")
+    n
+}
+
+fn main() {
+    const month = 12
+    print((1..=12).contains(month), (1..12).contains(month), (1..=12).contains(0))
+    const far = 0..9_000_000_000_000
+    print(far.contains(7), far.contains(8_999_999_999_999), far.contains(9_000_000_000_000))
+    print(told(far))
+    print(told(0..=9_000_000_000_000))
+    print(told(5..2))
+    print(told(5..=5))
+    const small = Int8(-128)..=Int8(127)
+    print(small.len(), small.min() ?? 0, small.max() ?? 0, small.contains(-128))
+    const top = UInt64(18_446_744_073_709_551_610)..=UInt64(18_446_744_073_709_551_615)
+    print(top.len(), top.max() ?? 0)
+    print((0..asked(3)).contains(2))
+}

@@ -94,6 +94,7 @@ mod printed;
 mod processes;
 mod provided;
 mod quiet_chains;
+mod range_reads;
 mod reads;
 mod receivers;
 mod recorded;

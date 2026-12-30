@@ -1,0 +1,11 @@
+// Rule: `len()` of a range that holds more numbers than an `Int` counts is a panic.
+// Spec: 2.2
+// expect panic: a range of more numbers than an `Int` counts
+
+fn count(r: Range<Int>) -> Int {
+    r.len()
+}
+
+fn main() {
+    print(count(-9_000_000_000_000_000_000..9_000_000_000_000_000_000))
+}

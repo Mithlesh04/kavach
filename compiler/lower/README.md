@@ -66,6 +66,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_pipeline_maker.rs` | `lower_with_pipelines`: one function, kept, that makes every pipeline the checker found, so `kavach test` writes the shaders of one made in a `test` block or a method (spec 11.5) |
 | `src/lower_gpu_choice.rs` | Choosing a GPU (spec 15.6): `xs.map(f, on: device)` inside a `GpuPlace` scope, a `gpu(n) fn`'s `// gpu n` kernel line, and `GpuStart` at the program's start |
 | `src/lower_range.rs` | A range a list method reads, built as the list of its numbers (spec 2.2) |
+| `src/lower_range_reads.rs` | What a range answers from its ends, with no list: `contains`, `len`, `last` (spec 2.2) |
 | `src/lower_range_size.rs` | A range's list past 1 GB: a panic (spec 5.6), or the `MemoryError` of a `to_list()` whose error is read (spec 5.10) |
 | `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
 | `src/lower_slices.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[a:b:step]` and setting a slice, worked out by the runtime |

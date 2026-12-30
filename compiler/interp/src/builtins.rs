@@ -312,7 +312,10 @@ impl<'a> Interp<'a> {
         // A range is the list of its numbers to the list methods (spec 2.2).
         let recv = match recv {
             Value::Range(r) if name == "to_list" => return self.range_to_list(r.0, r.1, r.2),
-            Value::Range(r) => self.range_list(r.0, r.1, r.2, span)?,
+            Value::Range(r) => match self.range_read(*r, name, &args, span) {
+                Some(answer) => return answer,
+                None => self.range_list(r.0, r.1, r.2, span)?,
+            },
             r => r,
         };
         // A present optional is the value itself (spec 2.7), so these come

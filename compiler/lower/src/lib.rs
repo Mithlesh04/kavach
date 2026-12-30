@@ -110,6 +110,7 @@ mod lower_ptr;
 mod lower_ptr_syntax;
 mod lower_quiet_chains;
 mod lower_range;
+mod lower_range_reads;
 mod lower_range_size;
 mod lower_range_value;
 mod lower_reflect;
