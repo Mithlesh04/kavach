@@ -2,7 +2,7 @@ import Link from "next/link";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, Note, P, Syntax } from "./parts";
+import { Ex, Files, H2, Note, P, Syntax } from "./parts";
 
 // ---------- Your Own Capabilities ----------
 //
@@ -165,6 +165,38 @@ export const refusedCapDoc: LessonDoc = {
         The <C>_</C> arm is needed: <Link href="/docs/agents/running-an-agent/">a send can always fail</Link> with
         something else too, such as a panic in the handler.
       </P>
+    </>
+  ),
+};
+
+export const twoNamesDoc: LessonDoc = {
+  lead: "Two modules may each declare a capability of one name. They are two capabilities: name each through its module, in uses, can, limit, approve and a test's with.",
+  simple: <>Two shops in one street can both have a till. Paying at one isn&apos;t paying at the other, so you say which shop you mean.</>,
+  minutes: 3,
+  before: ["agents/your-own-capabilities/declaring-a-capability"],
+  body: (
+    <>
+      <P>
+        A capability is known by its declaration, not by its name alone. Here <C>pay</C> and <C>shop</C> each declare
+        a <C>Payments</C>, and the agent uses both:
+      </P>
+      <Files name="agents/two-payments" first={["src/main.kav", "src/pay.kav", "src/shop.kav"]} />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>can pay.Payments, shop.Payments</C> names each through its module, as a type is named. Granting one never grants the other.</li>
+        <li><C>start</C> gives both under the name they share, <C>Payments:</C>. The value&apos;s type says which one it is for: <C>Refunder</C> implements <C>pay.Payments</C>. A type that implements both is a compile error.</li>
+        <li>The handler&apos;s calls reach each one&apos;s own implementation, and the limit holds for <C>pay.Payments.refund</C> only.</li>
+      </ul>
+      <P>A <C>limit</C> or <C>approve</C> that names the shared name alone could mean either, so it is an error:</P>
+      <Files name="agents/two-payments-rule.fails" first={["src/main.kav", "src/pay.kav", "src/shop.kav"]} outcome="refused" />
+      <P>
+        A message names a capability through its module only when another module declares one of that name too. A
+        test fakes one the same way: <C>with pay.Payments.refund = …</C>, as on{" "}
+        <Link href="/docs/errors/testing/test-blocks/#faking-one-method">test blocks</Link>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/08-capabilities-and-agents/02-declaring-capabilities.md" line={41} label="spec 8.2 · known by its declaration" />
+        <SrcRef file="docs/spec/08-capabilities-and-agents/03-agents.md" line={77} label="spec 8.3 · two of one name" />
+      </div>
     </>
   ),
 };

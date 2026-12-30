@@ -1,0 +1,1 @@
+error: `left_over` is `pub`, so it must say what it uses: add `uses Agents` (through `RefundBot.unfinished()`) (spec 8.1)

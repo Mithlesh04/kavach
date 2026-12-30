@@ -1,0 +1,4 @@
+run src/main.kav power-cut
+agents cancel RefundBot-1 --as anna --reason duplicate
+run src/main.kav
+agents list

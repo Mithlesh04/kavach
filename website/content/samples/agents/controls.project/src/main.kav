@@ -1,0 +1,57 @@
+use std.agents
+use std.cli
+
+type Receipt { id: String }
+type PayError = Declined | Denied(reason: String)
+type EmailError = NotSent | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> Receipt ! PayError
+}
+
+capability Email {
+    fn send(to: String) ! EmailError
+}
+
+type Shop: Payments {
+    fn refund(self, order_id: Int) -> Receipt ! PayError uses Console {
+        print(`[pay] refund {order_id}`)
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+type Mail: Email {
+    power_cut: Bool
+
+    fn send(self, to: String) ! EmailError uses Console, Env {
+        if self.power_cut {
+            cli.exit(3)
+        }
+        print(`[email] {to}`)
+    }
+}
+
+agent RefundBot {
+    can Payments.refund, Email.send
+
+    on refund(order_id: Int) -> String ! Error {
+        const r = try Payments.refund(order_id)
+        try Email.send(`order {order_id}: {r.id}`)
+        r.id
+    }
+}
+
+fn main() ! Error uses Agents {
+    const power_cut = cli.args().contains("power-cut")
+    if not power_cut {
+        for e in try RefundBot.unfinished() {
+            print(`left over: {e.id}, started {e.starts} times`)
+        }
+    }
+    const bot = RefundBot.start(Payments: Shop(), Email: Mail(power_cut: power_cut))
+    if power_cut {
+        const _id = try bot.refund(7)
+    }
+    bot.wait()
+    print("done")
+}

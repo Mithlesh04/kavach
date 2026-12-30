@@ -1,0 +1,38 @@
+use pay
+use shop
+
+type Refunder: pay.Payments {
+    fn refund(self, order_id: Int, amount: Int) -> String ! pay.PayError {
+        `refunded {amount} on order {order_id}`
+    }
+}
+
+type Till: shop.Payments {
+    fn charge(self, amount: Int) -> String ! shop.TillError {
+        `charged {amount}`
+    }
+}
+
+agent Clerk {
+    can pay.Payments, shop.Payments
+
+    limit pay.Payments.refund {
+        amount <= 50
+    }
+
+    on swap(order_id: Int, amount: Int) -> String ! Error {
+        const back = try pay.Payments.refund(order_id, amount)
+        const paid = try shop.Payments.charge(amount)
+        `{back}, {paid}`
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(
+        Payments: Refunder(),
+        Payments: Till(),
+    )
+    print(try clerk.swap(7, 20))
+    const big = clerk.swap(8, 90) catch e => `refused: {e}`
+    print(big)
+}

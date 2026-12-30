@@ -1,0 +1,19 @@
+$ kavach run src/main.kav power-cut
+[pay] refund 7
+RefundBot stopped with 1 event unfinished: it goes on when the agent starts again (spec 8.5)
+$ kavach agents list
+RefundBot: not paused
+  RefundBot-1  refund  unfinished  started 1 times
+$ kavach agents pause RefundBot --as anna --reason checking
+RefundBot: paused
+$ kavach agents list
+RefundBot: paused by anna (checking)
+  RefundBot-1  refund  unfinished  started 1 times
+$ kavach agents resume RefundBot --as anna
+RefundBot: resumed
+$ kavach run src/main.kav
+left over: RefundBot-1, started 1 times
+[email] order 7: r7
+done
+$ kavach agents list
+RefundBot: not paused

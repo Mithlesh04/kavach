@@ -1,0 +1,1 @@
+error: `Payments` is named through its module here, as in the agent's `can`: `pay.Payments` or `shop.Payments` (spec 8.3)

@@ -93,6 +93,20 @@ export const methodsDoc: LessonDoc = {
       <P>Change a copy and give it back, and the caller puts it where it belongs:</P>
       <Ex name="types/method-copy" />
       <P>For one or two fields, <Link href="/docs/types/records/updating-with-with/">with</Link> makes the changed copy in one line.</P>
+      <H2>Methods that change their value: inout self</H2>
+      <P>
+        A method marked <C>inout self</C> changes the value it is called on. Inside, <C>self</C> is a variable; when
+        the method returns, its last value goes back where the method was called:
+      </P>
+      <Ex name="types/method-inout" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>copy</C> is a copy, so adding to it leaves <C>cart</C> as it was.</li>
+        <li>It works as an <Link href="/docs/functions/inout-parameters/">inout parameter</Link> does: it is called on a place that can change, a <C>let</C> variable or a field or item of one. When the method fails, the place keeps its old value.</li>
+        <li>Not in interfaces yet: an interface&apos;s method can&apos;t take <C>inout self</C>.</li>
+      </ul>
+      <P>A <C>const</C> can&apos;t change, so a call on one is refused:</P>
+      <Ex name="types/method-inout-const.fails" />
+      <SrcRef file="docs/decisions/0316-methods-that-change-self.md" label="decision 0316 · inout self" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/05-methods.md" label="spec 2.5 · self can't change" />
         <SrcRef file="compiler/checker/src/changes.rs" line={80} symbol="can't change" label="the check" />

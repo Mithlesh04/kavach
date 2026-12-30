@@ -4,7 +4,7 @@ import { agentSettingsDoc } from "./agents-settings";
 import { monitorDoc } from "./agents-monitor";
 import { practiceDoc } from "./agents-practice";
 import { capabilitiesDoc, defaultCapsDoc, fsNarrowDoc, netNarrowDoc, pureDoc, usesDoc } from "./agents-capabilities";
-import { bodyCapDoc, declareCapDoc, implementCapDoc, ownCapsDoc, refusedCapDoc } from "./agents-own-capabilities";
+import { bodyCapDoc, declareCapDoc, implementCapDoc, ownCapsDoc, refusedCapDoc, twoNamesDoc } from "./agents-own-capabilities";
 import {
   agentsDoc, canDoc, checksOrderDoc, declareAgentDoc, limitDoc, onDoc, runningDoc,
 } from "./agents-core";
@@ -12,6 +12,7 @@ import { approveDoc } from "./agents-approve";
 import { agentTasksDoc } from "./agents-at-once";
 import { promptsDoc } from "./agents-prompts";
 import { durableDoc, stateDoc } from "./agents-durable";
+import { controlsCliDoc, controlsCodeDoc, controlsDoc, lifecycleDoc } from "./agents-controls";
 import { aiFailsDoc, askDoc, modelDoc, typedAnswersDoc } from "./agents-ai";
 import { providersDoc } from "./agents-providers";
 import { costsDoc } from "./agents-costs";
@@ -39,6 +40,7 @@ export const agentLessons: Record<string, LessonDoc> = {
   "agents/your-own-capabilities/implementing-one": implementCapDoc,
   "agents/your-own-capabilities/methods-with-their-own-code": bodyCapDoc,
   "agents/your-own-capabilities/when-a-call-is-refused": refusedCapDoc,
+  "agents/your-own-capabilities/two-of-one-name": twoNamesDoc,
   "agents/agents": agentsDoc,
   "agents/agents/declaring-an-agent": declareAgentDoc,
   "agents/agents/can": canDoc,
@@ -67,6 +69,10 @@ export const agentLessons: Record<string, LessonDoc> = {
   "agents/monitoring-agents": monitorDoc,
   "agents/durable-agents": durableDoc,
   "agents/durable-agents/limits-across-restarts": stateDoc,
+  "agents/controlling-agents": controlsDoc,
+  "agents/controlling-agents/from-code": controlsCodeDoc,
+  "agents/controlling-agents/the-command-line": controlsCliDoc,
+  "agents/controlling-agents/lifecycle-events": lifecycleDoc,
   "agents/secrets": secretsDoc,
   "agents/secrets/secret-fields": secretFieldsDoc,
   "agents/secrets/secret-of-any-type": secretTypesDoc,

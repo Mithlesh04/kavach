@@ -82,6 +82,19 @@ export const durableDoc: LessonDoc = {
         <C>.gitignore</C> that <C>kavach new</C> writes leaves <C>agents/</C> out. <C>journal: false</C> in the
         agent&apos;s <Link href="/docs/agents/agents/settings/">settings</Link> turns it off.
       </Note>
+      <H2>Waiting for what goes on</H2>
+      <P>
+        Nothing sent the events that go on after a restart, so nothing waits for them. <C>bot.wait()</C> does: it
+        gives back once each of them has ended, whether its handler returned, failed or panicked. Their outcomes go to
+        the audit log.
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It gives nothing and can&apos;t fail. With no such events, it gives back at once.</li>
+        <li>Events the program sends itself aren&apos;t counted: their senders wait for them.</li>
+        <li>It waits as long as they do, up to each request&apos;s deadline. <C>bot.wait().timeout(1.hours)</C> gives it less.</li>
+        <li><Link href="/docs/agents/controlling-agents/the-command-line/">The command line</Link> shows a program that ends with it.</li>
+      </ul>
+      <SrcRef file="docs/decisions/0318-waiting-for-an-agents-events.md" label="decision 0318 · bot.wait()" />
       <H2>When the program changed</H2>
       <P>
         If the program changed and a handler makes a different call than the journal recorded, the event stops with

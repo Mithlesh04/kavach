@@ -1,0 +1,25 @@
+type Receipt { id: String }
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) -> Receipt ! PayError
+    fn charge(order: Int, amount: Int) -> Receipt ! PayError
+}
+
+agent Refunder {
+    can Payments.refund { approve when amount > 50 by "finance" }
+
+    on refund(order: Int, amount: Int) -> String ! Error {
+        const r = try Payments.refund(order, amount)
+        r.id
+    }
+}
+
+test "a big refund needs finance" with Payments.refund = (order, amount) => Receipt(id: `r{order}`) approvals: [yes] {
+    const bot = Refunder.start()
+    assert (try bot.refund(7, 80)) == "r7"
+}
+
+test "a charge with no fake" with Payments.refund = (order, amount) => Receipt(id: `r{order}`) {
+    const _r = Payments.charge(1, 5) catch e => Receipt(id: "none")
+}

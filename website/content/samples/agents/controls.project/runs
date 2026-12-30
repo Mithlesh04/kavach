@@ -1,0 +1,7 @@
+run src/main.kav power-cut
+agents list
+agents pause RefundBot --as anna --reason checking
+agents list
+agents resume RefundBot --as anna
+run src/main.kav
+agents list

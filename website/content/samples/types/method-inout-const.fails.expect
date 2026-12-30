@@ -1,0 +1,1 @@
+error: `add` takes `inout self`, so `cart` must be able to change: declare it with `let`, not `const` (spec 2.5)

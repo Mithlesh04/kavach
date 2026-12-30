@@ -1,0 +1,34 @@
+type Receipt { id: String }
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> Receipt ! PayError
+}
+
+type Shop: Payments {
+    fn refund(self, order_id: Int) -> Receipt ! PayError uses Console {
+        print(`[pay] refund {order_id}`)
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    on refund(order_id: Int) -> String ! Error {
+        const r = try Payments.refund(order_id)
+        r.id
+    }
+}
+
+fn main() ! Error {
+    const bot = RefundBot.start(Payments: Shop())
+    bot.pause()
+    const t = spawn bot.refund(7)
+    print("paused: the refund waits")
+    bot.resume()
+    print(try t.wait())
+    bot.stop()
+    const id = bot.refund(8) catch e => `refused: {e}`
+    print(id)
+}

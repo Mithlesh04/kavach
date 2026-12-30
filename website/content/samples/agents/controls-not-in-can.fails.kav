@@ -1,0 +1,17 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) ! PayError
+}
+
+agent RefundBot {
+    can Payments.refund, Agents
+
+    on refund(order_id: Int) ! Error {
+        try Payments.refund(order_id)
+    }
+}
+
+fn main() {
+    print("never runs")
+}

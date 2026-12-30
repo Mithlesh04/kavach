@@ -1,0 +1,1 @@
+error: an agent can't control agents: `Agents` can't be in `can` (8.11)

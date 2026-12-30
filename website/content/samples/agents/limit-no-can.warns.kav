@@ -1,0 +1,31 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> String ! PayError
+    fn charge(amount: Int) -> String ! PayError
+}
+
+type Shop: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> String ! PayError {
+        `refunded {amount}`
+    }
+
+    fn charge(self, amount: Int) -> String ! PayError {
+        `charged {amount}`
+    }
+}
+
+agent Clerk {
+    can Payments.refund
+
+    limit Payments.charge { count <= 3 }
+
+    on refund(order_id: Int, amount: Int) -> String ! Error {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(Payments: Shop())
+    print(try clerk.refund(7, 20))
+}

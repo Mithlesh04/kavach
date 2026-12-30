@@ -181,7 +181,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
   ]],
   ["agents", "Capabilities & Agents", "intermediate", [
     ["Capabilities", "8.1", ["uses", "Default capabilities", "Pure functions", "Narrower file access", "Narrower network access"]],
-    ["Your Own Capabilities", "8.2", ["Declaring a capability", "Implementing one", "Methods with their own code", "When a call is refused"]],
+    ["Your Own Capabilities", "8.2", ["Declaring a capability", "Implementing one", "Methods with their own code", "When a call is refused", "Two of one name"]],
     ["Agents", "8.3", ["Declaring an agent", "model", "settings", "can", "limit", "approve", "The order of checks", "on: events"]],
     ["Running an Agent", "8.8", ["Agents and tasks, cores, programs"]],
     ["ask<T>", "8.4", ["System, user and roles", "Typed answers", "When the AI fails", "Choosing the model", "Providers", "Usage and cost", "Counting tokens"]],
@@ -189,6 +189,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Audit Log", "8.6"],
     ["Monitoring Agents", "8.6"],
     ["Durable Agents", "8.5", ["Limits across restarts"]],
+    ["Controlling Agents", "8.11", ["From code", "The command line", "Lifecycle events"]],
     ["Secrets", "8.7", ["Secret fields", "Secret of any type", "Secret parameters", "Secret results", "Secrets and tasks", "reveal", "Keys in the program", "Errors and panics"]],
     ["Plugins", "8.10"],
     ["Agent Use Cases", "8.3"],

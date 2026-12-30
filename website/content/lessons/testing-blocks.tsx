@@ -108,11 +108,26 @@ export const testBlocksDoc: LessonDoc = {
       <Ex name="testing/test-uses.test" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>The console, the clock and random numbers are always there: a test run captures the output, can freeze the clock and seeds the numbers.</li>
-        <li>A test can also hand in its own implementation of a capability the program declares: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>. It answers the calls of the test and of the tasks it spawns. An agent keeps the implementations it was started with.</li>
+        <li>A test can also hand in its own implementation of a capability the program declares: <C>{"test \"refund flow\" with Payments = FakePayments() { … }"}</C>. It answers the calls of the test and of the tasks it spawns.</li>
       </ul>
       <P>
         <C>with Net = fake</C> and <C>with Clock = fake</C> give the other fakes the same way.
       </P>
+      <H2>Faking one method</H2>
+      <P>
+        One method needs no type of its own: give it a lambda, <C>with Payments.refund = (order, amount) =&gt; …</C>.
+        Its parameters take the method&apos;s types. An agent the test starts gets the test&apos;s fakes, so{" "}
+        <C>Refunder.start()</C> is enough:
+      </P>
+      <Ex name="testing/fake-method.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A call of a method the test doesn&apos;t fake panics, and says how to give it one, as the second test shows.</li>
+        <li>Several methods are faked with commas: <C>with Payments.refund = …, Payments.charge = …</C>.</li>
+        <li>An implementation given to <C>start</C> wins over the test&apos;s.</li>
+        <li>A fake that counts its calls or keeps state is a type, as above.</li>
+        <li>When two modules each declare a <C>Payments</C>, name it through its module: <C>with pay.Payments.refund = …</C>.</li>
+      </ul>
+      <SrcRef file="docs/decisions/0317-a-tests-fake-of-one-method.md" label="decision 0317 · a fake of one method" />
       <H2>A test&apos;s environment is empty</H2>
       <P>
         A test given <C>Env</C> sees none of the machine&apos;s{" "}

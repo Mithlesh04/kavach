@@ -1,0 +1,4 @@
+paused: the refund waits
+[pay] refund 7
+r7
+refused: RefundBot was stopped

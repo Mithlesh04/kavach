@@ -1,0 +1,5 @@
+pub type PayError = Declined | Denied(reason: String)
+
+pub capability Payments {
+    fn refund(order_id: Int, amount: Int) -> String ! PayError
+}

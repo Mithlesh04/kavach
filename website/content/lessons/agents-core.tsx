@@ -254,8 +254,10 @@ export const limitDoc: LessonDoc = {
       <Ex name="agents/sub-limit" />
       <P>
         The limits stand in the block after the permission. They can also stand apart, in{" "}
-        <C>{"limit Payments.refund { … }"}</C>, which means the same.
+        <C>{"limit Payments.refund { … }"}</C>, which means the same. A <C>limit</C> apart needs a <C>can</C> line that
+        gives its method: with none, no call reaches it, and it is a warning:
       </P>
+      <Ex name="agents/limit-no-can.warns" />
       <P>The kinds of rule, as spec 8.3 lists them:</P>
       <LimitRules />
       <P>The method&apos;s parameters are in scope by name: <C>amount</C> is the <C>amount</C> of each call. Call by call:</P>

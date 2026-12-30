@@ -1,0 +1,22 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) ! PayError
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    on refund(order_id: Int) ! Error {
+        try Payments.refund(order_id)
+    }
+}
+
+pub fn left_over() -> Int ! Error {
+    const events = try RefundBot.unfinished()
+    events.len()
+}
+
+fn main() ! Error {
+    print(try left_over())
+}

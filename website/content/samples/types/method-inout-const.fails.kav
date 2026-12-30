@@ -1,0 +1,13 @@
+type Cart {
+    items: [String] = []
+
+    fn add(inout self, item: String) {
+        self.items.push(item)
+    }
+}
+
+fn main() {
+    const cart = Cart()
+    cart.add("soda")
+    print(cart.items)
+}
