@@ -184,6 +184,7 @@ crate::rt_data::entry!(kv_rt_text, |op, a, b, c, code, line| {
         RtOp::StrSlicePart | RtOp::StrAt => crate::rt_slices::text_part(op, a, b, code, line),
         RtOp::StrSplit => crate::rt_text::split_checked(a, b, code, line),
         RtOp::StrReplace if with_str(b, str::is_empty) => {
+            [a, b, c].into_iter().for_each(release);
             panic_with(kavach_runtime_core::text_methods::REPLACE_NOTHING, line)
         }
         RtOp::StrReplace | RtOp::StrLines | RtOp::StrChars | RtOp::StrIndexOf | RtOp::StrSlice => {
@@ -220,9 +221,8 @@ crate::rt_data::entry!(kv_rt_numbers, |op, a, b, c, code, line| {
         RtOp::CheckedFits => i64::from(crate::rt_numbers::fits(a, b, c)),
         RtOp::FloatBits | RtOp::FloatFromBits => a,
         RtOp::DecRound => {
-            let rounded = crate::rt_big_decimal::round(a, b, c != 0, code, line);
-            release(a);
-            rounded
+            let _d = crate::rc::Owned(a, crate::heap::obj(a).ty());
+            crate::rt_big_decimal::round(a, b, c != 0, code, line)
         }
         // `x.text(places:, thousands:)` (spec 14.2).
         RtOp::DecPlaces => match read(a, |s| number_text::decimal_places(s, b)) {

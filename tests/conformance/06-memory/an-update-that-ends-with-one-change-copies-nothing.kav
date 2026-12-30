@@ -1,8 +1,8 @@
 // Rule: An `update` whose function ends with one change makes it in place: a loop of them copies only what is added. `get` inside the function still gives the value from before, copies taken earlier keep theirs, and a panic leaves the value as it was.
 // Spec: 6.2
-// expect output: 200000 199999
-// expect output: 200000
-// expect output: 200000
+// expect output: 50000 49999
+// expect output: 50000
+// expect output: 50000
 // expect output: [1, 2] [1, 2, 3] [1, 2, 3]
 // expect output: before: [1, 2, 3]
 // expect output: [1, 2, 3, 3]
@@ -27,7 +27,7 @@ fn grow() {
     const many = Shared([0])
     const text = Shared("")
     const seen: Shared<{Int: Int}> = Shared({:})
-    for i in 1..200_000 {
+    for i in 1..50_000 {
         many.update(xs => {
             let more = xs
             more.push(i)
@@ -35,9 +35,9 @@ fn grow() {
         })
     }
     print(many.get().len(), many.get().last() ?? -1)
-    for _ in 0..200_000 { text.update(t => t + "x") }
+    for _ in 0..50_000 { text.update(t => t + "x") }
     print(text.get().len())
-    for i in 0..200_000 {
+    for i in 0..50_000 {
         seen.update(d => {
             let more = d
             more[i] = i

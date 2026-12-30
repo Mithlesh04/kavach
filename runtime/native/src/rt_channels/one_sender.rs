@@ -17,6 +17,7 @@
 
 use super::{ChanObj, Waiter, item_type, taken, waiter, wake};
 use crate::heap::{Data, release_slot};
+use crate::rc::Owned;
 use crate::rt::panic_with;
 use crate::rt_tasks::Limit;
 use kavach_kir::{RtOp, Type};
@@ -147,8 +148,10 @@ impl Chan<'_> {
     }
 
     fn put(&self, value: i64, item: Type, limit: Limit, line: i32) {
-        self.check_sender(line);
         let value = self.sent(value, item);
+        // Let go of when it doesn't go in: a panic, or no more waiting.
+        let held = Owned(value as i64, item);
+        self.check_sender(line);
         loop {
             if self.ring.closed.load(SeqCst) {
                 panic_with("`put` into a closed channel", line);
@@ -157,6 +160,7 @@ impl Chan<'_> {
                 panic_with("`put` into a channel whose receivers are all gone", line);
             }
             if self.ring.room() {
+                held.done();
                 self.push(value);
                 return;
             }
@@ -171,20 +175,20 @@ impl Chan<'_> {
             if !crate::rt_tasks::park(limit, line) {
                 // Cancelled, or out of time: the value is let go of.
                 self.forget(me, true);
-                release_slot(value as i64, item);
                 return;
             }
         }
     }
 
     fn try_put(&self, value: i64, item: Type, line: i32) -> bool {
-        self.check_sender(line);
         let value = self.sent(value, item);
+        let held = Owned(value as i64, item);
+        self.check_sender(line);
         let gone = self.obj.receivers.load(Acquire) == 0;
         if self.ring.closed.load(SeqCst) || gone || !self.ring.room() {
-            release_slot(value as i64, item);
             return false;
         }
+        held.done();
         self.push(value);
         true
     }

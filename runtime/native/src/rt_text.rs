@@ -87,9 +87,8 @@ pub(crate) fn split_with(
     line: i32,
     long: impl Fn(&str, &str, Type) -> i64,
 ) -> i64 {
-    let list = with_str(b, |sep| split_by(a, sep, code, line, long));
-    release(b);
-    list
+    let _sep = crate::rc::Owned(b, crate::heap::obj(b).ty());
+    with_str(b, |sep| split_by(a, sep, code, line, long))
 }
 
 /// `text.split(sep)` with `sep` written in the program, as generated code
@@ -122,6 +121,7 @@ fn split_by(
     long: impl Fn(&str, &str, Type) -> i64,
 ) -> i64 {
     if sep.is_empty() {
+        release(a);
         crate::rt::panic_with(
             "`split(\"\")` has no separator to split at: use `chars()` for the characters (spec 14.2)",
             line,

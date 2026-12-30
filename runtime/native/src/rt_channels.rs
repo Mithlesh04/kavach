@@ -8,7 +8,8 @@
 //! empty; the tasks waiting go on in the order they started waiting.
 //! Both ends are the one channel object.
 
-use crate::heap::{Data, alloc, alloc_slots, release, release_slot};
+use crate::heap::{Data, alloc, alloc_slots, release_slot};
+use crate::rc::Owned;
 use crate::rt::{panic_with, type_of};
 use crate::rt_waits::limited;
 use crate::shapes::shape;
@@ -227,21 +228,21 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         return ENDED.get() as i64;
     }
     crate::rt_tasks::turn();
+    if matches!(
+        op,
+        RtOp::ChanSelectLimit | RtOp::ChanSelectWait | RtOp::ChanSelectEnd
+    ) {
+        return select::op(op, a, b, code, line).unwrap_or(0);
+    }
+    // The channel, let go of at the end, and when the op panics.
+    let _chan = Owned(a, crate::heap::obj(a).ty());
     if let Some(result) = select::op(op, a, b, code, line) {
-        // Only these have a channel to let go of (`a`).
-        if matches!(
-            op,
-            RtOp::ChanSelectTake | RtOp::ChanSelectPut | RtOp::ChanSelectWatch
-        ) {
-            release(a);
-        }
         return result;
     }
     if let Some(result) = one_sender::op(op, a, b, c, code, line) {
-        release(a);
         return result;
     }
-    let result = match op {
+    match op {
         RtOp::ChanPut => {
             put(a, b, None, line);
             0
@@ -274,9 +275,7 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             0
         }
         _ => take(a, code, None, line),
-    };
-    release(a);
-    result
+    }
 }
 
 /// Whether `chan_op` carries out `op` (the runtime's entry for tasks).
@@ -341,6 +340,8 @@ fn put(chan: i64, value: i64, limit: crate::rt_tasks::Limit, line: i32) {
     let item = item_type(chan);
     let many = many_workers();
     let value = sent(value, item, many);
+    // Let go of when it doesn't go in: the task panics, or stops waiting.
+    let held = Owned(value as i64, item);
     loop {
         let me = waiter(many);
         // Room: the value goes in, and the first taker waiting wakes.
@@ -374,6 +375,7 @@ fn put(chan: i64, value: i64, limit: crate::rt_tasks::Limit, line: i32) {
         });
         taker.into_iter().chain(putter).for_each(|w| wake(many, w));
         if done {
+            held.done();
             return;
         }
         if !crate::rt_tasks::park(limit, line) {
@@ -389,7 +391,6 @@ fn put(chan: i64, value: i64, limit: crate::rt_tasks::Limit, line: i32) {
                 st.putter_to_wake(c.capacity, many)
             });
             next.into_iter().for_each(|w| wake(many, w));
-            release_slot(value as i64, item);
             return;
         }
     }

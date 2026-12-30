@@ -1,0 +1,70 @@
+// Rule: An operation of the language or the library that panics lets go of the values it was given: only the task ends, and nothing it held stays in memory.
+// Spec: 6.1
+// expect: 1 replace
+// expect: 2 split
+// expect: 3 split by a value
+// expect: 4 bytes
+// expect: 5 places
+// expect: 6 put
+// expect: 7 put, one sender
+// expect: 8 put, receiver gone
+
+use std.math
+
+fn long(n: Int) -> String {
+    `text long enough to be an object of its own, {n}`
+}
+
+fn replaced(part: String) {
+    print(long(1).replace(part, long(2)).len())
+}
+
+fn cut(n: Int) {
+    print(long(n).split("").len())
+}
+
+fn cut_by(sep: String) {
+    print(long(3).split(sep).len())
+}
+
+fn byte(at: Int) {
+    const data = long(4).bytes()
+    print(Int(data[at]))
+}
+
+fn rounded(places: Int) {
+    const d = Decimal(10) / Decimal(3)
+    print(d.round(places))
+}
+
+fn put_closed(one: Bool) {
+    const (send, receive) = Channel<String>(capacity: 2, one_sender: one)
+    send.put(long(5))
+    send.close()
+    send.put(long(6))
+    print(receive.take())
+}
+
+fn put_gone(n: Int) {
+    const (send, _) = Channel<[String]>(capacity: n)
+    send.put([long(n)])
+}
+
+fn main() {
+    const a = spawn replaced(long(0)[0:0])
+    a.wait() catch _ => print("1 replace")
+    const b = spawn cut(2)
+    b.wait() catch _ => print("2 split")
+    const c = spawn cut_by(long(0)[0:0])
+    c.wait() catch _ => print("3 split by a value")
+    const d = spawn byte(900)
+    d.wait() catch _ => print("4 bytes")
+    const e = spawn rounded(-1)
+    e.wait() catch _ => print("5 places")
+    const f = spawn put_closed(false)
+    f.wait() catch _ => print("6 put")
+    const g = spawn put_closed(true)
+    g.wait() catch _ => print("7 put, one sender")
+    const h = spawn put_gone(1)
+    h.wait() catch _ => print("8 put, receiver gone")
+}

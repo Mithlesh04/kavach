@@ -118,6 +118,7 @@ pub fn bytes_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
                 Some(x) => x as i64,
                 None => {
                     let n = with_bytes(a, <[u8]>::len);
+                    release(a);
                     panic_with(
                         &kavach_runtime_core::bytes_index_panic(i128::from(b), n),
                         line,

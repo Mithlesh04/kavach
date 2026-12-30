@@ -41,6 +41,7 @@ crate::rt_data::entry!(kv_rt_compress, |op, a, b, c, code, line| {
         _ => (!(0..=4).contains(&b)).then_some(compress::FORMAT_REQUIRE),
     };
     if let Some(why) = wrong {
+        release(a);
         crate::rt::panic_with(why, line);
     }
     if op == RtOp::CompressCrc32 {

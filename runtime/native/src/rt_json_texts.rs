@@ -64,6 +64,7 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             names.len(),
             texts.len()
         );
+        [a, b, c].into_iter().for_each(release);
         panic_with(&why, line);
     }
     let fields = match shape(ty) {
