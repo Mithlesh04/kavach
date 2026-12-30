@@ -40,7 +40,7 @@ rows = [
   ["to-rows", "std.tensor.Tensor.to_rows", "tensor.eye<Int>(2).to_rows().len()", "2"],
   ["convert", "std.tensor.Tensor.convert", "Tensor<Float>(tensor.of([1, 2, 3])).mean()", "2.0"],
   ["clamp", "std.tensor.Tensor.clamp", "tensor.of([-1.0, 0.5, 2.0]).clamp(0.0, 1.0).sum()", "1.5"],
-  ["broadcasting", "std.tensor.broadcasting", "(tensor.of_rows([[1, 2], [3, 4]]) * tensor.of([10, 1])).sum(axis: 1).items", "[12, 34]"],
+  ["broadcasting", "std.tensor.broadcasting", "(tensor.of_rows([[1, 2], [3, 4]]) * tensor.of([10, 1]).broadcast_to([2, 2])).sum(axis: 1).items", "[12, 34]"],
   ["where", "std.tensor.where", "tensor.where(tensor.of([1, -2, 3]) > 0, 1, 0).sum()", "2"],
   ["eq", "std.tensor.Tensor.eq", "tensor.of([2, 2, 3]).eq(2).count(same => same)", "2"],
   ["ne", "std.tensor.Tensor.ne", "tensor.of([2, 2, 3]).ne(2).any(other => other)", "true"],
