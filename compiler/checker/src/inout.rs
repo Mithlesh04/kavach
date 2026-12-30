@@ -123,7 +123,7 @@ impl Checker<'_> {
             ExprKind::SelfValue if self.self_is_var() => Ok(None),
             ExprKind::SelfValue => Err((
                 Code::CannotChange,
-                "it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy, or mark the method `inout self` (spec 2.5)".into(),
+                "it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy, or mark the method `inout self`".into(),
             )),
             _ => Err((
                 Code::Arguments,
