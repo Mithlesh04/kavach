@@ -128,11 +128,14 @@ impl<'a> Lowerer<'a> {
     }
 }
 
-/// Reads the variable `v` reads for the last time.
-fn take(v: &mut ir::Expr) {
+/// Reads the variable `v` reads for the last time, if it is one that
+/// holds an object.
+pub(crate) fn take(v: &mut ir::Expr) -> bool {
     if let K::Local(l) = v.kind
         && v.ty.is_ref()
     {
         v.kind = K::Move(l);
+        return true;
     }
+    false
 }

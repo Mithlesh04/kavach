@@ -1,0 +1,123 @@
+// Rule: `s = match s { … }` lets go of `s` and of its parts, so an arm's `points + [p]` grows the list where it is when nothing else holds it; a copy made before, and a `match` that reads `s` or leaves early, keep theirs.
+// Spec: 6.1
+// expect output: 100000 200000
+// expect output: 1 3
+// expect output: Circle(points: [1])
+// expect output: 1 2 3 1
+// expect output: 2 [1, 2]
+// expect output: Circle(points: [7]) Circle(points: [7, 8])
+// expect output: Circle(points: [1, 1])
+// expect output: Label(text: "[5]", mark: "-")
+// expect output: Label(text: "a", mark: "b!")
+
+type Shape =
+    | Circle(points: [Int])
+    | Label(text: String, mark: String)
+
+fn size(s: Shape) -> Int {
+    match s {
+        Shape.Circle(points) => points.len()
+        Shape.Label(text, mark) => text.len() + mark.len()
+    }
+}
+
+/// Leaves with `s` as it was.
+fn early(start: Shape) -> Shape {
+    let s = start
+    s = match s {
+        Shape.Circle(points) => {
+            if points.len() == 1 {
+                return s
+            }
+            Shape.Circle(points: points + [9])
+        }
+        other => other
+    }
+    s
+}
+
+fn main() {
+    // This took minutes when every round copied the list.
+    let s = Shape.Circle(points: [])
+    let label = Shape.Label(text: "", mark: "")
+    for i in 0..100_000 {
+        s = match s {
+            Shape.Circle(points) => Shape.Circle(points: points + [i])
+            other => other
+        }
+        label = match label {
+            Shape.Label(text, mark) => Shape.Label(text: text + "ab", mark: mark)
+            other => other
+        }
+    }
+    print(size(s), size(label))
+
+    // A copy made before keeps its own.
+    let a = Shape.Circle(points: [1])
+    const before = a
+    for n in 2..=3 {
+        a = match a {
+            Shape.Circle(points) if n > 5 => Shape.Label(text: "far", mark: `{points}`)
+            Shape.Circle(points) => Shape.Circle(points: points + [n])
+            other => other
+        }
+    }
+    print(size(before), size(a))
+    print(before)
+
+    // So does a function value that read it.
+    let b = Shape.Circle(points: [1])
+    const held = () => size(b)
+    let sizes = [held()]
+    for n in 2..=3 {
+        b = match b {
+            Shape.Circle(points) => {
+                let more = points
+                more.push(n)
+                Shape.Circle(points: more)
+            }
+            other => other
+        }
+        sizes.push(size(b))
+    }
+    print(sizes[0], sizes[1], sizes[2], held())
+
+    // The part's own list, kept elsewhere.
+    const list = [1, 2]
+    let c = Shape.Circle(points: list)
+    c = match c {
+        Shape.Circle(points) => Shape.Circle(points: points.filter(p => p > 1) + points)
+        other => other
+    }
+    c = Shape.Circle(points: [0, 0])
+    print(size(c), list)
+
+    // An arm that reads the variable, and one that leaves early.
+    let d = Shape.Circle(points: [7])
+    const first = d
+    d = match d {
+        Shape.Circle(points) if size(d) == 1 => Shape.Circle(points: points + [8])
+        other => other
+    }
+    print(first, d)
+    let e = early(Shape.Circle(points: [1]))
+    e = match e {
+        Shape.Circle(points) => Shape.Circle(points: points + points)
+        other => other
+    }
+    print(e)
+
+    // Parts put together in another order.
+    let f = Shape.Circle(points: [5])
+    f = match f {
+        Shape.Circle(points) => Shape.Label(text: `{points}`, mark: "-")
+        other => other
+    }
+    print(f)
+    let g = Shape.Label(text: "b", mark: "a")
+    g = match g {
+        Shape.Label(text, mark) => Shape.Label(text: mark, mark: text + "!")
+        other => other
+    }
+    print(g)
+}

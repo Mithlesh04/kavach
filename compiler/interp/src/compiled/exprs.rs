@@ -54,7 +54,7 @@ impl<'a> Interp<'a> {
             ExprKind::Tuple(items) if !items.is_empty() => self.items_code(e, items, false),
             ExprKind::List(items) => self.items_code(e, items, true),
             ExprKind::Unary(op, x) => self.unary_code(e, *op, x),
-            ExprKind::Match { scrutinee, arms } => self.match_code(e, scrutinee, arms),
+            ExprKind::Match { scrutinee, arms } => self.match_code(e, scrutinee, arms, None),
             ExprKind::IfLet {
                 name,
                 value,
@@ -74,6 +74,12 @@ impl<'a> Interp<'a> {
         let Some(def) = self.local_def(id) else {
             return plain(e, move |i| i.name(id, span));
         };
+        if self.tables.last_reads.borrow().contains(&id.span.start) {
+            return leaf(e, move |i| match i.frame().vars.remove(&def) {
+                Some(v) => Ok(i.named_value(v, span)),
+                None => i.name(id, span),
+            });
+        }
         leaf(e, move |i| {
             match i.frames.last().and_then(|f| f.vars.get(&def)) {
                 Some(v @ Value::Context(..)) => Ok(i.named_value(v.clone(), span)),

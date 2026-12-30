@@ -25,7 +25,17 @@ impl<'a> Interp<'a> {
         value: &'a Expr,
         span: Span,
     ) -> Code<'a> {
-        let code = self.expr_code(value);
+        let code = match (&target.kind, &value.kind) {
+            // `s = match s { … }`: `s` lets go of its value (spec 6.1).
+            (ExprKind::Name(id), ExprKind::Match { scrutinee, arms })
+                if op.binary().is_none()
+                    && self.c.drop_types.is_empty()
+                    && kavach_checker::rebuilds_itself(id, value) =>
+            {
+                self.match_code(value, scrutinee, arms, self.local(id))
+            }
+            _ => self.expr_code(value),
+        };
         match self.place_kind(target, op, value) {
             Some(Some(def)) => self.var_assign(target, (op, def), value, code, span),
             Some(None) => self.item_assign(target, op, value, code, span),

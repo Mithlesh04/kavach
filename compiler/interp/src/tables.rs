@@ -47,6 +47,9 @@ pub(crate) struct Tables<'a> {
     /// its span (`shared_update.rs`).
     pub(crate) lending: std::cell::RefCell<FastMap<usize, bool>>,
     pub(crate) changes: std::cell::RefCell<FastMap<(u32, u32), crate::shared_update::Change>>,
+    /// The reads that take a `match` arm's name, by their start: the only
+    /// read of it, in a `match` whose variable takes the result.
+    pub(crate) last_reads: std::cell::RefCell<std::collections::HashSet<u32>>,
 }
 
 impl<'a> Tables<'a> {
@@ -94,6 +97,7 @@ impl<'a> Tables<'a> {
             bodies: Default::default(),
             lending: Default::default(),
             changes: Default::default(),
+            last_reads: Default::default(),
         }
     }
 

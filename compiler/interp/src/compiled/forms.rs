@@ -112,17 +112,22 @@ impl<'a> Interp<'a> {
     }
 
     /// `match`, as `match_expr` works it out; one with `ok` and `err`
-    /// arms, which take a failed read too, is the tree walk's.
+    /// arms, which take a failed read too, is the tree walk's. `given` is
+    /// the variable matched when it takes the result (`rebuilds_itself`).
     pub(super) fn match_code(
         &self,
         e: &'a Expr,
         scrutinee: &'a Expr,
         arms: &'a [MatchArm],
+        given: Option<DefId>,
     ) -> Code<'a> {
         let can_fail = (arms.iter())
             .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
         if can_fail {
             return walked(e);
+        }
+        if given.is_some() {
+            self.note_last_reads(arms);
         }
         let scrutinee = self.expr_code(scrutinee);
         let arms: Vec<_> = (arms.iter())
@@ -134,17 +139,24 @@ impl<'a> Interp<'a> {
             .collect();
         let span = e.span;
         plain(e, move |i| {
-            let value = scrutinee(i)?;
+            let value = match given.and_then(|def| i.frame().vars.remove(&def)) {
+                Some(value) => value,
+                None => scrutinee(i)?,
+            };
+            let mut value = Some(value);
             for (pattern, pat, guard, body) in &arms {
                 // The arm's names end with the arm (spec 6.1).
+                let Some(whole) = &value else {
+                    break;
+                };
                 let mut bound = match pat {
-                    Some(p) if !p.test(&value) => continue,
+                    Some(p) if !p.test(whole) => continue,
                     Some(p) => {
                         let mut bound = i.spare_lets.pop().unwrap_or_default();
-                        i.bind_pat(p, &value, &mut bound);
+                        i.bind_pat(p, whole, &mut bound);
                         bound
                     }
-                    None => match i.bind_all(pattern, &value)? {
+                    None => match i.bind_all(pattern, whole)? {
                         Some(bound) => bound,
                         None => continue,
                     },
@@ -154,7 +166,13 @@ impl<'a> Interp<'a> {
                     None => Ok(true),
                 };
                 let ran = match guarded {
-                    Ok(true) => Some(body(i)),
+                    Ok(true) => {
+                        // The arm's names alone hold its parts.
+                        if given.is_some() {
+                            value = None;
+                        }
+                        Some(body(i))
+                    }
                     Ok(false) => None,
                     Err(stop) => Some(Err(stop)),
                 };
@@ -169,6 +187,21 @@ impl<'a> Interp<'a> {
             }
             Err(i.panic("no `match` arm matched", span))
         })
+    }
+
+    /// Notes each arm's names that its body reads once: that read takes
+    /// the value, so a list it holds grows where it is (spec 6.1).
+    fn note_last_reads(&self, arms: &'a [MatchArm]) {
+        for arm in arms {
+            let own = arm.pattern.span.start..arm.pattern.span.end;
+            let mut reads = self.tables.last_reads.borrow_mut();
+            for (_, at) in kavach_checker::read_once(&arm.body) {
+                let def = self.use_at(at).map(|d| &self.c.resolution.defs[d]);
+                if (def.and_then(|d| d.span)).is_some_and(|s| own.contains(&s.start)) {
+                    reads.insert(at);
+                }
+            }
+        }
     }
 
     /// `if let name = value { … } else …`.

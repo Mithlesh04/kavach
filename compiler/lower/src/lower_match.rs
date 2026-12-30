@@ -38,6 +38,8 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         // A call that can fail is matched with `ok(…)` and `err(…)` (spec 5.4).
         let mut stmts = Vec::new();
+        // The variable matched takes the result, and gives its value up.
+        let mut given = false;
         let (tmp, value_ty, outcome) = if self.can_fail(scrutinee) {
             let mut o = self.outcome(scrutinee)?;
             let first = std::mem::replace(&mut o.stmt, Stmt::Break);
@@ -45,7 +47,10 @@ impl<'a> Lowerer<'a> {
             let error = self.matched_error(&o, &mut stmts, line);
             (o.value, o.ok, Some((o, error)))
         } else {
-            let value = self.expr(scrutinee)?;
+            let mut value = self.expr(scrutinee)?;
+            if self.rebuilt == Some(scrutinee.span) {
+                given = crate::lower_hand_over::take(&mut value);
+            }
             let (tmp, ty) = (self.new_local(value.ty), value.ty);
             stmts.push(Stmt::Let(tmp, value));
             (tmp, ty, None)
@@ -60,7 +65,7 @@ impl<'a> Lowerer<'a> {
         {
             self.view_errors(arms, *error, true, &mut stmts, line)?;
         }
-        let arms = self.match_arms(arms, tmp, value_ty, ty, want_value, line, &outcome);
+        let arms = self.match_arms(arms, tmp, value_ty, ty, want_value, line, &outcome, given);
         self.error_views.truncate(saved);
         let block = Block {
             stmts,
@@ -84,6 +89,7 @@ impl<'a> Lowerer<'a> {
         want_value: bool,
         line: u32,
         outcome: &Option<(Outcome, ir::Local)>,
+        given: bool,
     ) -> Lowered<ir::Expr> {
         let mut rest = ir::Expr {
             kind: K::Panic("no `match` arm matched".into()),
@@ -143,6 +149,12 @@ impl<'a> Lowerer<'a> {
                 });
             } else {
                 body.stmts = lets;
+            }
+            if given {
+                // The arm's names alone hold its parts (spec 6.1).
+                let empty = Box::new(self.at(K::Int(0), value_ty, line));
+                let gone = self.at(K::Assign(tmp, empty), Type::Unit, line);
+                body.stmts.push(Stmt::Expr(gone));
             }
             if want_value {
                 let v = self.expr(&arm.body)?;

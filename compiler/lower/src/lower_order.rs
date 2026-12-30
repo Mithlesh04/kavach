@@ -284,6 +284,15 @@ impl<'a> Lowerer<'a> {
         // `m[k] += v` on a dict's entry of a program's own type (spec 2.2).
         let own = self.c.chain_ops.get(&(target.span.start, value.span.end));
         let own = own.cloned();
+        // `s = match s { … }`: `s` lets go of its value (`match_expr`).
+        if let (ast::AssignOp::Set, ExprKind::Name(id), ExprKind::Match { scrutinee, .. }) =
+            (op, &target.kind, &value.kind)
+            && kavach_checker::rebuilds_itself(id, value)
+            && (self.c.expr_types.get(&scrutinee.type_key()))
+                .is_some_and(|t| !self.may_hold_drop(t))
+        {
+            self.rebuilt = Some(scrutinee.span);
+        }
         let value = self.expr(value)?;
         // `xs[i] = f(xs, i)` with `inout` parameters: the keys are what
         // they were before the call, and the place is changed after it.

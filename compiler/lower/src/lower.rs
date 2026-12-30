@@ -99,6 +99,8 @@ pub(crate) struct Lowerer<'a> {
     /// its type's invariants are checked when the list is put back, not
     /// on the empty place (spec 7.3, `lower_concat.rs`).
     pub(crate) emptying: bool,
+    /// The variable a `match` takes and its assignment makes again.
+    pub(crate) rebuilt: Option<ast::Span>,
     /// The value of each enclosing dot lambda (`.price`), innermost last.
     pub(crate) its: Vec<Local>,
     /// Generic functions, compiled once per set of type arguments
@@ -258,6 +260,7 @@ fn lower_all(
         inout_keys: HashMap::new(),
         invariant_of: None,
         emptying: false,
+        rebuilt: None,
         its: Vec::new(),
         error_views: Vec::new(),
         loop_frames: Vec::new(),
