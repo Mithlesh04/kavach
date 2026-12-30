@@ -43,6 +43,9 @@ pub(crate) struct Resolver {
     /// `approve` rules, which can use the method's parameters (spec 8.3).
     /// Each capability's methods' parameter names, by its declaration.
     pub(crate) capability_params: HashMap<DefId, HashMap<String, Vec<String>>>,
+    /// While an agent's rule is resolved: the names it can use, written out
+    /// for the message about a name it can't (spec 8.3).
+    pub(crate) rule_names: Option<String>,
     pub(crate) modules: crate::modules::Modules,
     /// Each type's declaration (its name's start), and its parameters.
     pub(crate) type_ids: HashMap<u32, DefId>,
@@ -88,6 +91,7 @@ impl Resolver {
             variants: HashMap::new(),
             union_variants: HashMap::new(),
             capability_params: HashMap::new(),
+            rule_names: None,
             taken: Default::default(),
             modules: Default::default(),
             type_ids: HashMap::new(),
@@ -357,7 +361,9 @@ impl Resolver {
                 "`{name}` is taken apart by the program's top-level code, a variable of `main` that functions can't read: pass it as an argument (spec 1.13)"
             ))
         } else {
-            None
+            self.rule_names
+                .as_ref()
+                .map(|can| format!("`{name}` {what}: {can}"))
         };
         let message = match known_later {
             Some(message) => message,

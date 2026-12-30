@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 
 /// The kinds of error (spec 13.6) that can come from taking one name for
 /// another.
-const ABOUT_NAMES: [Code; 11] = [
+const ABOUT_NAMES: [Code; 12] = [
     Code::UnknownName,
     Code::NoField,
     Code::NoMethod,
@@ -26,6 +26,7 @@ const ABOUT_NAMES: [Code; 11] = [
     Code::CannotChange,
     Code::Operators,
     Code::NoValue,
+    Code::WrongPlace,
     Code::CanFail,
     Code::Check,
 ];
@@ -84,7 +85,7 @@ fn confused(text: &str, code: &str, name: &str, at_name: bool, res: &Resolution)
         return text.contains("type argument") || CALLED.contains(&name);
     }
     // `Shared(0)` where the program's is a union or an interface.
-    if CALLED.contains(&name) && text.contains("create one") {
+    if CALLED.contains(&name) && (text.contains("create one") || text.contains(", not a value: ")) {
         return true;
     }
     at_name && text.contains("a bound names")

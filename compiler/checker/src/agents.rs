@@ -260,9 +260,7 @@ impl Checker<'_> {
                     let on_ai = target.segments.first().is_some_and(|s| s.name == "Ai");
                     for r in rules {
                         self.ai_totals_in(&r.expr, on_ai);
-                        if r.per.is_some() {
-                            self.held_without_window(&r.expr);
-                        }
+                        self.window_fits(r);
                         self.bind_rule_params(target, &r.expr);
                         self.with_ctx("limit", Ty::Unit, None, None, |c| {
                             c.check_expect(&r.expr, &bool_ty);
@@ -377,37 +375,11 @@ impl Checker<'_> {
         std::iter::once(first).chain(rest).collect()
     }
 
-    /// The limit names `tokens`, `cost` and `held` used in rule `e`.
-    fn totals_in(&self, e: &kavach_ast::Expr) -> Vec<(kavach_ast::Span, String)> {
-        let mut found = Vec::new();
-        kavach_ast::visit::walk_expr(
-            &mut TokensIn {
-                res: self.res,
-                found: &mut found,
-            },
-            &mut e.clone(),
-        );
-        found
-    }
-
-    /// `held` counts calls under way now: a rule with it takes no window
-    /// (spec 8.3).
-    fn held_without_window(&mut self, e: &kavach_ast::Expr) {
-        for (span, name) in self.totals_in(e) {
-            if name == "held" {
-                self.error(
-                    span,
-                    Code::Arguments, "`held` counts the calls under way now: it takes no window, so write the rule without `per` (spec 8.3)",
-                );
-            }
-        }
-    }
-
     /// `tokens` and `cost` in a rule: what `ask`s took counts only for
     /// `Ai`, and a rule keeps one of the two (spec 8.3).
     fn ai_totals_in(&mut self, e: &kavach_ast::Expr, on_ai: bool) {
         let mut found = self.totals_in(e);
-        found.retain(|(_, n)| n != "held");
+        found.retain(|(_, n)| n == "tokens" || n == "cost");
         if on_ai {
             let both =
                 found.iter().any(|(_, n)| n == "tokens") && found.iter().any(|(_, n)| n == "cost");
@@ -464,27 +436,5 @@ impl Checker<'_> {
                 self.locals.insert(def, p.ty.clone());
             }
         }
-    }
-}
-
-/// The uses of the limit names `tokens`, `cost` and `held` in a rule.
-struct TokensIn<'r, 'f> {
-    res: &'r kavach_resolver::Resolution,
-    found: &'f mut Vec<(kavach_ast::Span, String)>,
-}
-
-impl kavach_ast::visit::VisitMut for TokensIn<'_, '_> {
-    fn expr(&mut self, e: &mut kavach_ast::Expr) {
-        if let kavach_ast::ExprKind::Name(id) = &e.kind {
-            let builtin = self
-                .res
-                .uses
-                .get(&id.span.start)
-                .is_some_and(|d| self.res.defs[*d].kind == kavach_resolver::DefKind::Builtin);
-            if builtin && matches!(id.name.as_str(), "tokens" | "cost" | "held") {
-                self.found.push((id.span, id.name.clone()));
-            }
-        }
-        kavach_ast::visit::walk_expr(self, e);
     }
 }

@@ -30,6 +30,15 @@ impl Parser<'_> {
                 "limit" => {
                     p.bump();
                     let target = p.path("a capability or method");
+                    let total = crate::other_agents::is_total(&target.segments[0].name);
+                    if total && !p.at(&TokenKind::LBrace) {
+                        p.error_here(
+                            Code::Syntax,
+                            "a `limit` names what it limits, and its rules go in braces: `limit Ai { cost <= 5.00 per day }` (spec 8.3)",
+                        );
+                        p.recover_line();
+                        return;
+                    }
                     let mut rules = Vec::new();
                     p.members(|p| rules.push(p.limit_rule()));
                     members.push(AgentMember::Limit { target, rules });
@@ -37,6 +46,9 @@ impl Parser<'_> {
                 "approve" => {
                     p.bump();
                     let target = p.path("a capability method");
+                    if p.at_word("by") {
+                        return p.by_first();
+                    }
                     members.push(p.approval(target));
                 }
                 "on" => {
@@ -69,10 +81,14 @@ impl Parser<'_> {
                     members.push(AgentMember::Settings(p.expr()));
                 }
                 _ => {
-                    p.error_here(
-                        Code::Syntax,
-                        "expected `model`, `settings`, `can`, `limit`, `approve` or `on`",
-                    );
+                    let (code, message) = match p.agent_habit() {
+                        Some(message) => (Code::NotKavach, message),
+                        None => (
+                            Code::Syntax,
+                            "expected `model`, `settings`, `can`, `limit`, `approve` or `on`",
+                        ),
+                    };
+                    p.error_here(code, message);
                     p.recover_line();
                 }
             }
@@ -113,8 +129,18 @@ impl Parser<'_> {
                     format!("the rules in this block are for `{name}`: write `approve when … by …`, with no name after `approve` (spec 8.3)"),
                 );
                 p.recover_line();
+            } else if next_is_name && p.nth_text(1) == "by" {
+                p.bump();
+                p.by_first();
             } else {
                 rules.push(p.limit_rule());
+                if p.at(&TokenKind::Comma) {
+                    p.error_here(
+                        Code::Syntax,
+                        "each rule goes on a line of its own, with no `,` between them (spec 8.3)",
+                    );
+                    p.recover_line();
+                }
             }
         });
         if !rules.is_empty() {
@@ -128,16 +154,32 @@ impl Parser<'_> {
         let expr = self.expr();
         let per = self.at_word("per").then(|| {
             self.bump();
-            self.ident("a time window such as `day`")
+            self.ident("a time window: `minute`, `hour`, `day`, `week` or `month`, with no number before it (spec 8.3)")
         });
         LimitRule { expr, per }
+    }
+
+    /// At `by` where an approval's `when` goes.
+    fn by_first(&mut self) {
+        self.error_here(
+            Code::Syntax,
+            "an approval says when before who: `approve when amount > 5.00 by \"finance\"`, or `approve when true by …` for every call (spec 8.3)",
+        );
+        self.recover_line();
     }
 
     /// `when amount > 5_000 by "finance" within 2.days`, for `target`.
     fn approval(&mut self, target: Path) -> AgentMember {
         self.expect_word("when");
         let when = self.expr();
-        self.expect_word("by");
+        if self.at_word("by") {
+            self.bump();
+        } else {
+            self.error_here(
+                Code::Syntax,
+                "expected `by` and who decides, as in `by \"finance\"` (spec 8.3)",
+            );
+        }
         let by = self.expr();
         let within = self.at_word("within").then(|| {
             self.bump();

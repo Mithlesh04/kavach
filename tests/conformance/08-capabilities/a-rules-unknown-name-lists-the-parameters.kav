@@ -1,0 +1,21 @@
+// Rule: A `limit` or `approve` rule reads the parameters of the method it is for, by name. The error for another name lists them.
+// Spec: 8.3
+// expect compile error
+
+capability Shop {
+    fn buy(item: String, price: Decimal) -> String { "bought" }
+}
+
+agent Buyer {
+    can Shop.buy {
+        amount <= 5.00                        // error: `amount` is not defined: `Shop.buy` has the parameters `item`, `price`, and a `limit` also has `count`, `sum` and `held`
+        approve when count > 3 by "manager"   // error: `count` is not defined: `Shop.buy` has the parameters `item`, `price`, and `count` and `sum` are for `limit`
+    }
+
+    on buy() -> String ! Error { try Shop.buy("lamp", 4.00) }
+}
+
+fn main() ! Error {
+    const bot = Buyer.start()
+    print(try bot.buy())
+}

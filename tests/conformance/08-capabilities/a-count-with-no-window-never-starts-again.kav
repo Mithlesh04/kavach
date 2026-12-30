@@ -1,0 +1,23 @@
+// Rule: A `count` or a `sum` with no window counts every call since the agent first started.
+// Spec: 8.3
+// expect output: bought
+// expect output: bought
+// expect output: Denied(reason: "limit broken: count <= 2")
+// expect output: Denied(reason: "limit broken: count <= 2")
+
+capability Shop {
+    fn buy(item: String, price: Decimal) -> String { "bought" }
+}
+
+agent Buyer {
+    can Shop.buy { count <= 2 }
+
+    on buy() -> String ! Error { try Shop.buy("lamp", 4.00) }
+}
+
+fn main() {
+    const bot = Buyer.start()
+    for _ in 1..=4 {
+        print(bot.buy() catch e => `{e}`)
+    }
+}

@@ -1,0 +1,18 @@
+// Rule: An agent is started, not made: `Buyer.start()` gives the running agent whose handlers can be called.
+// Spec: 8.8
+// expect compile error
+
+capability Shop {
+    fn buy(item: String, price: Decimal) -> String { "bought" }
+}
+
+agent Buyer {
+    can Shop.buy
+
+    on buy() -> String ! Error { try Shop.buy("lamp", 4.00) }
+}
+
+fn main() ! Error {
+    const made = Buyer()                      // error: `Buyer` is an agent, not a value: start one with `Buyer.start()`
+    print(try Buyer.buy())                    // error: `Buyer` is an agent, not a value: start one with `Buyer.start()`
+}

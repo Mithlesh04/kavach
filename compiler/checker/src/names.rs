@@ -69,15 +69,21 @@ impl Checker<'_> {
                 }
                 self.instance(of).0
             }
-            DefKind::Type | DefKind::Interface | DefKind::Capability | DefKind::Agent => {
-                self.error(
-                    id.span,
-                    Code::Check,
-                    format!(
-                        "`{}` is a type, not a value: create one with `{}(…)`",
-                        id.name, id.name
+            kind @ (DefKind::Type | DefKind::Interface | DefKind::Capability | DefKind::Agent) => {
+                let name = &id.name;
+                let why = match kind {
+                    DefKind::Agent => {
+                        format!("an agent, not a value: start one with `{name}.start()` (spec 8.8)")
+                    }
+                    DefKind::Capability => format!(
+                        "a capability, not a value: call its methods, `{name}.method(…)` (spec 8.1)"
                     ),
-                );
+                    DefKind::Interface => format!(
+                        "an interface, not a value: make one of a type that has it, `type Name: {name} {{ … }}` (spec 2.8)"
+                    ),
+                    _ => format!("a type, not a value: create one with `{name}(…)`"),
+                };
+                self.error(id.span, Code::WrongPlace, format!("`{name}` is {why}"));
                 Ty::Error
             }
             DefKind::Module => {

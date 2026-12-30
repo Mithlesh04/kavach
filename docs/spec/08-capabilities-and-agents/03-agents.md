@@ -111,7 +111,15 @@ Inside a `limit` block, the arguments of the limited method are in scope by name
 | `tokens <= 200_000 per day` | In `limit Ai`: the tokens (in and out) the window's earlier `ask`s took, with those still waiting for their answer counted as the agent's settings say (below). Once they pass the limit, the next `ask` is refused; the one that crosses it still runs, since an answer's size is known only after it. Anywhere else, `tokens` is a compile error. |
 | `cost <= 5.00 per day` | In `limit Ai`: the US dollars the window's earlier `ask`s cost, worked out from each model's price (8.4, *Prices*), with those still waiting counted as for `tokens`. The one that crosses the limit still runs, as with `tokens`, and the refusal of the next one says so. An `ask` whose list has a model with no known price is refused, never counted as free. Anywhere else, `cost` is a compile error. |
 
-Windows: `per minute`, `per hour`, `per day`, `per week`, `per month`.
+Windows: `per minute`, `per hour`, `per day`, `per week`, `per month`. Another one, such as `per second`, is a compile error. So is a window on a rule that adds up nothing, as it could only check each call alone:
+
+```kavach
+limit Payments.refund {
+    amount <= 50_000 per day        // error: write `sum(amount) <= 50_000 per day`
+}
+```
+
+A `count` or a `sum` with no window counts every call since the agent first started: after `count <= 3` has let three calls run, every later one is refused. With a state file (8.5), that holds after a restart too.
 
 **`sum`** adds with `+`, as everywhere: a total that doesn't fit the amount's type panics, as overflow does (5.6), naming the rule: `overflow: the total of limit Payments.refund: sum(amount) <= 50_000 per day doesn't fit in its type`. The call isn't made. Give the amount a range (`amount: Int<range: 1..=20_000>`, 2.1), and the total won't overflow in practice (for a maintainer's review, 2026-12-10).
 

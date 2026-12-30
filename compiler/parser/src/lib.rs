@@ -23,6 +23,7 @@ mod loaded;
 mod made_types;
 mod maps;
 mod optional_calls;
+mod other_agents;
 mod other_loops;
 mod other_values;
 mod other_words;

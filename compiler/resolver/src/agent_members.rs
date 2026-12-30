@@ -35,6 +35,7 @@ impl Resolver {
                     for rule in rules {
                         self.expr(&rule.expr);
                     }
+                    self.rule_names = None;
                     self.pop();
                 }
                 AgentMember::Approve {
@@ -45,6 +46,7 @@ impl Resolver {
                 } => {
                     self.rule_scope(target, false, &through);
                     self.expr(when);
+                    self.rule_names = None;
                     self.pop();
                     self.expr(by);
                     if let Some(w) = within {
@@ -113,9 +115,23 @@ impl Resolver {
             .into_iter()
             .chain(unsure)
             .collect();
-        for name in params {
-            self.define_quiet(&name, DefKind::Param);
+        for name in &params {
+            self.define_quiet(name, DefKind::Param);
         }
+        self.rule_names = method.map(|m| {
+            let called = format!("`{}.{m}`", first.name);
+            let quoted: Vec<String> = params.iter().map(|p| format!("`{p}`")).collect();
+            let of = match &quoted[..] {
+                [] => format!("{called} has no parameters"),
+                _ => format!("{called} has the parameters {}", quoted.join(", ")),
+            };
+            let totals = if is_limit {
+                "a `limit` also has `count`, `sum` and `held`"
+            } else {
+                "`count` and `sum` are for `limit`"
+            };
+            format!("{of}, and {totals} (spec 8.3)")
+        });
         if is_limit {
             for name in LIMIT_FUNCTIONS {
                 self.define_quiet(name, DefKind::Builtin);

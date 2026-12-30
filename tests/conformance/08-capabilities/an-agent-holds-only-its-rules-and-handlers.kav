@@ -1,0 +1,33 @@
+// Rule: An agent holds its model, settings, rules and handlers, and nothing else. A field, a variable, a function, a list of tools or a prompt in it is a compile error that says where that goes.
+// Spec: 8.3
+// expect compile error
+
+capability Shop {
+    fn buy(item: String, price: Decimal) -> String { "bought" }
+}
+
+agent Counter {
+    let calls: Int = 0                        // error: an agent has no variables of its own
+}
+
+agent Holder {
+    calls: Int = 0                            // error: an agent has no fields
+}
+
+agent Helper {
+    fn help() -> Int { 1 }                    // error: an agent holds no functions
+}
+
+agent Tooled {
+    tools [Shop]                              // error: what an agent may use is a `can` line
+}
+
+agent Prompted {
+    prompt "Be kind"                          // error: an agent has no prompt of its own
+}
+
+agent Timed {
+    every 5.minutes { }                       // error: an agent works when it is called
+}
+
+fn main() {}

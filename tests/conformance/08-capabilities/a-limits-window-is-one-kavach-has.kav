@@ -1,0 +1,24 @@
+// Rule: A `limit`'s window is `per minute`, `per hour`, `per day`, `per week` or `per month`. Another one is a compile error, so it can't be a window that never ends.
+// Spec: 8.3
+// expect compile error
+
+capability Shop {
+    fn buy(item: String, price: Decimal) -> String { "bought" }
+}
+
+agent Buyer {
+    can Shop.buy
+
+    limit Shop.buy {
+        count <= 5 per second                 // error: a limit has no window `per second`: write `per minute`
+        sum(price) <= 50.00 per days          // error: a limit has no window `per days`: write `per day`
+        count <= 100 per month
+    }
+
+    on buy() -> String ! Error { try Shop.buy("lamp", 4.00) }
+}
+
+fn main() ! Error {
+    const bot = Buyer.start()
+    print(try bot.buy())
+}
