@@ -255,7 +255,7 @@ export const testingDoc: LessonDoc = {
       <H2>What you write, what gets tested</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Types and invariants: valid values of every type, edge cases first.</li>
-        <li><C>require</C> and <C>ensure</C>: many inputs that meet the first, each result checked against the second.</li>
+        <li><C>require</C> and <C>ensure</C>: many inputs that meet the first, each result checked against the second. An input that makes a <C>require</C>&apos;s own expression panic, as <C>a + b</C> in <C>require a + b &gt;= 0</C> does when it overflows, doesn&apos;t meet it: it is skipped, not reported.</li>
         <li><C>example</C> lines: run as written.</li>
         <li>Capabilities: replaced by fakes, so tests never touch the real world.</li>
       </ul>

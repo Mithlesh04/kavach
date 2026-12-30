@@ -418,7 +418,7 @@ export const argumentsDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>A field <C>limit</C> is the option <C>--limit</C>; an <C>_</C> in a name is written <C>-</C>.</li>
         <li>A field with a default may be left out. One without a default, like <C>input</C>, is required.</li>
-        <li>A <C>Bool</C> is a flag with no value: <C>--verbose</C>. The usage shows only its default, <C>(default false)</C>, as it takes no value to give a type for.</li>
+        <li>A <C>Bool</C> is a flag with no value: <C>--verbose</C>. One with no default is <C>false</C> when its flag isn&apos;t given. The usage shows only its default, <C>(default false)</C>, as it takes no value to give a type for. A <C>Bool?</C> is <C>none</C> when not given, so the program can tell &quot;not given&quot; from <C>--verbose=false</C>.</li>
         <li><C>--help</C> or <C>-h</C>, or a mistake, gives an error whose text is the usage.</li>
       </ul>
       <P>The same program, given its options in other ways:</P>

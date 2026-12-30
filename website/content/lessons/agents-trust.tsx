@@ -226,6 +226,8 @@ export const auditDoc: LessonDoc = {
       <ModeRun run={enforce} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each entry starts with the time (left out here, so the output is the same on every run), the agent and the event.</li>
+        <li>The event has its number, as <C>request#2</C>: the same as in the id of a request a person approves, <C>RefundBot-2-1</C>, so an approved call&apos;s entry is found by its request. An agent with a journal keeps counting across restarts.</li>
+        <li>Each <Link href="/docs/agents/controlling-agents/">control</Link>, such as a pause, is a line too, with who gave it: <C>control: paused by anna (audit)</C>.</li>
         <li><C>verdict</C> says what the checks decided, and why; <C>result</C> says what happened.</li>
         <li>Refused calls are written too. The log only grows: nothing is ever taken out.</li>
         <li>A <Link href="/docs/agents/agent-modes/dry-runs/">dry run</Link> doesn&apos;t write the log: it prints the entries to the error output. <C>kavach test</C> writes none either, so a test&apos;s calls never stand among real ones.</li>
