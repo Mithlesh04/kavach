@@ -1,0 +1,17 @@
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> String ! PayError
+}
+
+agent Clerk {
+    can Payments.refund, Payments.charge
+
+    on refund(order_id: Int, amount: Int) -> String ! Error {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    print("never runs")
+}

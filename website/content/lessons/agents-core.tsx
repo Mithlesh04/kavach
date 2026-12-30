@@ -215,6 +215,8 @@ export const canDoc: LessonDoc = {
       <P>Built-in capabilities count too, and an agent gets no defaults. A handler that prints needs <C>Console</C> in <C>can</C>:</P>
       <Ex name="agents/agent-console.fails" />
       <Note>The compiler works out what each handler uses, including through the functions it calls, so nothing slips past.</Note>
+      <P>A permission must name a method that is there, so a typo can&apos;t grant nothing in silence. This holds for <C>limit</C> and <C>approve</C> too, and for built-in capabilities, as <C>Fs.reed</C>:</P>
+      <Ex name="agents/can-no-method.fails" />
       <H2>Its rules, in the same place</H2>
       <P>
         The rules of a permission go in a block after it: how much, and when a person must say yes. So everything about{" "}

@@ -112,7 +112,7 @@ export const editorDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="editors/vscode/README.md" label="the extension's README" />
-        <SrcRef file="editors/vscode/extension.js" line={105} symbol="restart" label="extension.js · restarts" />
+        <SrcRef file="editors/vscode/extension.js" line={167} symbol="restart" label="extension.js · restarts" />
         <SrcRef file="editors/vscode/tests/client.test.js" line={106} symbol="fixesAndColors" label="quick fixes and colors, tested" />
         <SrcRef file="tools/lsp/src/hover.rs" line={22} symbol="hover" label="hover" />
         <SrcRef file="tools/lsp/src/builtins.rs" line={42} symbol="signature" label="built-ins, from the catalog" />
