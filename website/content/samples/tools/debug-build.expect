@@ -1,0 +1,2 @@
+$ kavach build --debug
+built .kavach/bin/shop.exe

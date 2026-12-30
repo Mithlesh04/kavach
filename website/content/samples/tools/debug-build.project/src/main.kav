@@ -1,0 +1,17 @@
+type Item {
+    name: String
+    price: Decimal
+}
+
+fn total(items: [Item]) -> Decimal {
+    let sum: Decimal = 0.00
+    for item in items {
+        sum += item.price
+    }
+    sum
+}
+
+fn main() {
+    const items = [Item(name: "soda", price: 1.50), Item(name: "muffin", price: 2.25)]
+    print(total(items))
+}

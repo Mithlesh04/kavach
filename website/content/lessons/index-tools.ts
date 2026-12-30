@@ -1,4 +1,5 @@
 import type { LessonDoc } from "@/lib/chapter";
+import { debuggingDoc } from "./tools-debugging";
 import { editionsDoc, envDoc, layoutDoc, settingsDoc } from "./tools-settings";
 import { taggedLiteralsDoc } from "./tools-literals";
 import { embedDoc } from "./tools-embed";
@@ -62,6 +63,7 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/boards": boardsDoc,
   "tools/formatter": formatterDoc,
   "tools/editor-setup": editorDoc,
+  "tools/debugging": debuggingDoc,
   "tools/small-files": smallFilesDoc,
   "tools/stable-and-experimental": stabilityDoc,
   "tools/tools-for-ai": aiToolsDoc,

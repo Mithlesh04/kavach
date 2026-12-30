@@ -212,6 +212,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Boards", "10.19"],
     ["Formatter", "—"],
     ["Editor Setup", "—"],
+    ["Debugging", "10.5"],
     ["Small Files", "12"],
     ["Stable and Experimental", "12.8"],
     ["Tools for AI", "13", ["outline", "query", "context", "mcp"]],

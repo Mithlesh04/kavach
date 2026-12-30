@@ -67,6 +67,7 @@ export const editorDoc: LessonDoc = {
           They find the code in the compiled program, not by matching text, so each changes exactly what its message is about.
         </li>
         <li>Comment toggling, bracket matching, and <C>{"///"}</C> continuing on Enter.</li>
+        <li><strong className="text-ink">Debugging</strong> (<C>F5</C>): breakpoints, stepping and every variable&apos;s value, through the C/C++ extension or CodeLLDB. See <Link href="/docs/tools/debugging/">Debugging</Link>.</li>
         <li>
           The language server&apos;s own messages, in the <strong className="text-ink">Kavach</strong> output channel. A
           server that stops starts again once by itself. After that, run{" "}
