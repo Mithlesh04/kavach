@@ -161,9 +161,10 @@ fn float_mean<N: Number>(xs: [N]) -> Float
     Float(decimal_mean(xs))
 }
 
-/// The mean of `Decimal`s `xs`.
+/// The mean of `Decimal`s `xs`: a float may not fit in one.
 fn decimal_mean<N: Number>(xs: [N]) -> Decimal
-    require not xs.is_empty()
+    require not xs.is_empty() and not floating<N>()
+    example decimal_mean([Decimal(1), Decimal(2)]) == Decimal(3) / Decimal(2)
 {
     let s = Decimal(0)
     for x in xs {
