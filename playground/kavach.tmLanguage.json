@@ -10,6 +10,7 @@
     { "include": "#chars" },
     { "include": "#numbers" },
     { "include": "#labels" },
+    { "include": "#tags" },
     { "include": "#type-arguments" },
     { "include": "#declarations" },
     { "include": "#keywords" },
@@ -370,6 +371,14 @@
     "types": {
       "name": "entity.name.type.kavach",
       "match": "\\b[A-Z][\\p{L}\\p{N}_]*\\b"
+    },
+    "tags": {
+      "comment": "A tag (spec 1.16): `<` or `</` not right after a name, a value or a closing bracket, then a function's name. Only the language server can tell `a <b` from a tag; this pattern guesses",
+      "match": "((?<![\\p{L}\\p{N}_)\\]}])<|</)([\\p{Ll}_][\\p{L}\\p{N}_]*(?:\\.[\\p{Ll}_][\\p{L}\\p{N}_]*)*)(?=[\\s/>])",
+      "captures": {
+        "1": { "name": "punctuation.definition.tag.begin.kavach" },
+        "2": { "name": "entity.name.tag.kavach" }
+      }
     },
     "type-arguments": {
       "comment": "`<…>` written right after a name, `]` or `}`, closed on the line: a type's arguments, not a comparison. A number's name in it (`[Int]<max: 2>`, `Grid<T, width: 2>`) gets a color of its own (spec 2.9)",

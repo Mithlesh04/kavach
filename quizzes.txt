@@ -158,6 +158,16 @@ print("empty")
 
    Why: When fuel reaches 0 the condition is false, the loop ends, and the line after it runs.
 
+### [Tags](https://kavachlang.com/docs/basics/tags/)
+
+1. Multiple choice: What does `<item name="soda" />` mean?
+
+   Choices: `The call item(name: "soda")`, `A text value holding HTML`, `A new kind of element value, built while the program runs`
+
+   Answer: `The call item(name: "soda")`
+
+   Why: A tag is a function call: attributes are named arguments, and content goes to children. The compiler checks it as that call.
+
 ## Part 2: Functions
 
 ### [Functions](https://kavachlang.com/docs/functions/functions/)
@@ -325,6 +335,16 @@ print(add(2, 3))
    Answer: `Its result comes from the journal: it is not paid again`
 
    Why: A call in the journal gives its recorded result without running again.
+
+### [Controlling Agents](https://kavachlang.com/docs/agents/controlling-agents/)
+
+1. Multiple choice: An agent is paused while one of its events runs. What happens at that event's next capability call?
+
+   Choices: `It waits until the agent is resumed, then is made`, `It is refused, and the event fails`, `It is made, as the event had already started`
+
+   Answer: `It waits until the agent is resumed, then is made`
+
+   Why: A pause holds every capability call and ask before it is made, whether the event started before the pause or after it. Nothing is lost: resume lets the call go on.
 
 ### [Secrets](https://kavachlang.com/docs/agents/secrets/)
 

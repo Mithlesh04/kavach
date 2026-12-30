@@ -219,8 +219,9 @@ function says what it may touch (files, network, AI, payments), and the
 compiler checks it, so AI agents written in it stay within their limits.
 Open source under the MIT and Apache 2.0 licenses.
 
-The newest version is 1.0.4. Every release:
+The newest version is 1.1.0. Every release:
 
+- Kavach 1.1.0 (2026-12-30): Controls for running agents, debugging in VS Code, inout self methods, tasks that outlive a function, tags, and a much faster kavach run. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.1.0
 - Kavach 1.0.4 (2026-12-22): Faster builds and Shared values on many cores, and a drop runs when the spec says. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.4
 - Kavach 1.0.3 (2026-12-20): Mostly speed: programs that use a large library build much faster. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.3
 - Kavach 1.0.2 (2026-12-19): Work one agent hands to another is done once, secrets stay in, and a project can have its own layout. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.2
@@ -252,7 +253,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [What You Can Build](https://kavachlang.com/docs/start/what-you-can-build/): Project ideas from your first afternoon to expert work, each with the pages that teach what it needs.
 - [What a Program Is](https://kavachlang.com/docs/start/what-a-program-is/): A program is a list of steps for the computer, written in a language both you and the computer can read.
 - [The Terminal](https://kavachlang.com/docs/start/the-terminal/): The terminal is a window where you type commands. You need four of them to run Kavach programs.
-- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.0.4 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
+- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.1.0 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
 - [Your First Program](https://kavachlang.com/docs/start/your-first-program/): Write a file, run it, and turn it into a program anyone can start.
 - [Reading Errors](https://kavachlang.com/docs/start/reading-errors/): Error messages are help: each one says what is wrong, where, and usually what to write instead.
 
@@ -340,6 +341,9 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [While Loop: Endless loops](https://kavachlang.com/docs/basics/while-loop/endless-loops/): while true { … } runs until a break inside it stops the loop.
 - [Break/Continue](https://kavachlang.com/docs/basics/break-continue/): break leaves a loop at once; continue skips the rest of this round and starts the next.
 - [Blocks Given to a Call](https://kavachlang.com/docs/basics/blocks-given-to-a-call/): A few standard-library calls take a block after them, log.span("name") { … } and random.seeded(seed) { … }, and run it inside something they set up.
+- [Tags](https://kavachlang.com/docs/basics/tags/): A tag is a function call written as HTML: <p class="big">Hi</p> is the call p(class: "big", children: ["Hi"]), checked as any call.
+- [Tags: Content and holes](https://kavachlang.com/docs/basics/tags/content-and-holes/): A tag's content is the list given to children: its text, its holes {…} and its tags, in order. if and for work in a hole.
+- [Tags: Text as items](https://kavachlang.com/docs/basics/tags/text-as-items/): When children holds a type other than String, each piece of text becomes an item through std.markup's FromText.
 
 ## Part 2: Functions
 
@@ -507,6 +511,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Windows: Dragging out and gestures](https://kavachlang.com/docs/standard-library/windows/dragging-out-and-gestures/): win.start_drag_out(files, text) lets a person drag files or text out of a window, onto a folder or into another program, and says how the drag ended. Pinch and Rotate events are two fingers zooming and turning on a touchpad.
 - [Windows: Accessibility](https://kavachlang.com/docs/standard-library/windows/accessibility/): A screen reader reads a window aloud to a person who can't see it, and acts in it for them. win.set_accessibility(tree) tells it what is in the window, as a tree of parts, and its clicks come as AccessAction events.
 - [Windows: Menus](https://kavachlang.com/docs/standard-library/windows/menus/): win.set_menu(items) gives a window the system's menu bar, and win.show_menu(items, x, y) opens the system's menu where a person clicked. A pick comes as a MenuChosen event.
+- [Windows: Covered windows](https://kavachlang.com/docs/standard-library/windows/covered-windows/): A Covered event says when the system stops showing a window, and when it shows it again, so a program can stop drawing what no one sees.
 - [Running Programs](https://kavachlang.com/docs/standard-library/running-programs/): std.process runs other programs: a compiler, a simulator, git, any tool with no library. It needs the capability Process, never goes through a shell, and ends everything a program started when it stops.
 - [GPU Screens](https://kavachlang.com/docs/standard-library/gpu-screens/): std.gpu draws into a window with the GPU: a screen for the window, a frame for each picture, cleared and shown at the screen's rate, with triangles drawn by gpu fns written in Kavach.
 - [GPU Screens: Drawing for user interfaces](https://kavachlang.com/docs/standard-library/gpu-screens/drawing-for-user-interfaces/): A user interface draws thousands of small shapes a frame. std.gpu clips them to a box, masks them to a rounded shape, smooths their edges, draws into canvases off the screen, and changes part of a texture as a glyph atlas grows.
@@ -546,7 +551,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Tables: CSV](https://kavachlang.com/docs/standard-library/tables/csv/): table.read_csv<R>(path) and table.parse_csv<R>(text) read CSV by RFC 4180 into rows of R, strictly: a cell that doesn't fit its field fails with a CsvError naming its line and column. write_csv and to_csv write it back.
 - [UUIDs](https://kavachlang.com/docs/standard-library/uuids/): std.uuid makes and reads UUIDs: 128-bit ids written as 32 hexadecimal digits in five groups. uuid.v4() is random, uuid.v7() is ordered by time, and uuid.parse reads one from text. It is written in Kavach, on std.random and the clock.
 - [Memos](https://kavachlang.com/docs/standard-library/memos/): std.memo keeps a function's last result, and gives it again while the function is called with the same props. A UI framework uses it to skip drawing a part of the screen whose props didn't change. It is written in Kavach.
-- [Video](https://kavachlang.com/docs/standard-library/video/): std.video turns pictures drawn into a canvas into compressed video packets, sound into AAC packets, and packets back into pictures to draw, through the system's own video framework. It is built on Windows.
+- [Video](https://kavachlang.com/docs/standard-library/video/): std.video turns pictures drawn into a canvas into compressed video packets, sound into AAC packets, and packets back into pictures to draw, through the system's own video framework. It is built on Windows, and H.264 on Linux.
 - [JSON](https://kavachlang.com/docs/standard-library/json/): JSON is text that carries data between programs. Kavach reads it straight into your own types, or into a Json value when its shape is known only while the program runs.
 - [JSON: Json values](https://kavachlang.com/docs/standard-library/json/json-values/): A Json value holds JSON whose shape is known only while the program runs. It is a union of six cases, one for each kind of JSON value.
 - [JSON: Reading](https://kavachlang.com/docs/standard-library/json/reading/): json.parse gives a Json value; doc["key"] and doc[i] read into it, and .text(), .int() and the others give the value as an optional.
@@ -596,7 +601,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 
 - [Tasks](https://kavachlang.com/docs/concurrency/tasks/): spawn starts a task that runs alongside the rest of the program; .wait() gets its result. There is no async and no await.
 - [Tasks: When a task fails](https://kavachlang.com/docs/concurrency/tasks/when-a-task-fails/): A task's error comes out of .wait(), like the error of an ordinary call, and an error nobody reads is printed, not lost.
-- [Tasks Never Leak](https://kavachlang.com/docs/concurrency/tasks-never-leak/): A task can't outlive the function that spawned it: when the function returns, its tasks still running are cancelled.
+- [Tasks Never Leak](https://kavachlang.com/docs/concurrency/tasks-never-leak/): A task can't outlive the function that spawned it: when the function returns, its tasks still running are cancelled. Work that must go on belongs to a Tasks value instead.
 - [Many Things at Once](https://kavachlang.com/docs/concurrency/many-things-at-once/): list.parallel_map(f, max: n) runs f on every item in tasks of their own, at most n at a time, and gives the results in the list's order.
 - [Channels](https://kavachlang.com/docs/concurrency/channels/): A channel passes values from one task to another, in order. put adds a value, take takes the next, and close says no more will come.
 - [Channels: put and take](https://kavachlang.com/docs/concurrency/channels/put-and-take/): take() gives the next value as Taken.Item(value), or Taken.Closed once the channel is closed and empty.
@@ -622,6 +627,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Your Own Capabilities: Implementing one](https://kavachlang.com/docs/agents/your-own-capabilities/implementing-one/): An implementation is an ordinary type with type Name: Capability, giving a body to each method.
 - [Your Own Capabilities: Methods with their own code](https://kavachlang.com/docs/agents/your-own-capabilities/methods-with-their-own-code/): A capability's methods can hold their own code. Then an agent starts with nothing to hand over: Helper.start().
 - [Your Own Capabilities: When a call is refused](https://kavachlang.com/docs/agents/your-own-capabilities/when-a-call-is-refused/): A refused call fails with Denied(reason), an ordinary error: match on it like any other.
+- [Your Own Capabilities: Two of one name](https://kavachlang.com/docs/agents/your-own-capabilities/two-of-one-name/): Two modules may each declare a capability of one name. They are two capabilities: name each through its module, in uses, can, limit, approve and a test's with.
 - [Agents](https://kavachlang.com/docs/agents/agents/): An agent is a program that reacts to events and acts on the world. Its declaration says what it may touch, how much, and when a person decides; the compiler and the runtime hold it to that.
 - [Agents: Declaring an agent](https://kavachlang.com/docs/agents/agents/declaring-an-agent/): agent Name { … } declares an agent: its model, its can, its limits and approvals, and its on handlers.
 - [Agents: model](https://kavachlang.com/docs/agents/agents/model/): model names the AI model, and its settings, for every ask in the agent's handlers.
@@ -650,6 +656,10 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Monitoring Agents](https://kavachlang.com/docs/agents/monitoring-agents/): Two records say what an agent did: the audit log the runtime writes for every capability call, and the events the agent logs itself, which go on to the monitoring tools you already run.
 - [Durable Agents](https://kavachlang.com/docs/agents/durable-agents/): An agent keeps a journal, so a handler that stopped half way finishes after a restart, without doing a finished call again.
 - [Durable Agents: Limits across restarts](https://kavachlang.com/docs/agents/durable-agents/limits-across-restarts/): An agent keeps its limit totals in a state file, so a daily limit stays daily even if the program starts again.
+- [Controlling Agents](https://kavachlang.com/docs/agents/controlling-agents/): A running agent can be paused, resumed and stopped. While it is paused, nothing it does reaches the world.
+- [Controlling Agents: From code](https://kavachlang.com/docs/agents/controlling-agents/from-code/): The agent's type lists, cancels, retries and drops its events that haven't ended, before start and while it runs. That needs the capability Agents.
+- [Controlling Agents: The command line](https://kavachlang.com/docs/agents/controlling-agents/the-command-line/): kavach agents lists a project's agents and pauses, resumes, cancels, retries or drops their events, whether a program runs them or not.
+- [Controlling Agents: Lifecycle events](https://kavachlang.com/docs/agents/controlling-agents/lifecycle-events/): An agent can handle its own lifecycle: on agent.restarted, agent.set_aside, agent.paused, agent.resumed and agent.stopped.
 - [Secrets](https://kavachlang.com/docs/agents/secrets/): Mark a field secret, and the compiler follows its value everywhere: it can't reach print, text, prompts, errors, logs or JSON unless you write reveal().
 - [Secrets: Secret fields](https://kavachlang.com/docs/agents/secrets/secret-fields/): secret before a field marks it. Logs show such a field as <secret>.
 - [Secrets: Secret of any type](https://kavachlang.com/docs/agents/secrets/secret-of-any-type/): A value of any type can be secret: a number, a list, a dict, a record of your own, even a function. The whole value is secret, and so is each part of it.
@@ -690,6 +700,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Boards](https://kavachlang.com/docs/tools/boards/): Kavach builds programs for microcontrollers, boards with no operating system and a few kilobytes of memory. A board package says how the board starts, and the no_heap profile keeps every value where its size is known when the program is built.
 - [Formatter](https://kavachlang.com/docs/tools/formatter/): kavach fmt lays out every file the same way. It has no options, so teams never argue about style.
 - [Editor Setup](https://kavachlang.com/docs/tools/editor-setup/): The Kavach extension for VS Code, Cursor and other VS Code-based editors colors code and shows errors as you type.
+- [Debugging](https://kavachlang.com/docs/tools/debugging/): Press F5 in a .kav file in VS Code: breakpoints, stepping, the call stack and every variable's value. kavach build --debug makes the same build for gdb, LLDB or Visual Studio.
 - [Small Files](https://kavachlang.com/docs/tools/small-files/): A file may have at most 500 lines, and a function about 80: small files are easier to read, review, test and give to an AI.
 - [Stable and Experimental](https://kavachlang.com/docs/tools/stable-and-experimental/): Every feature of Kavach is stable unless spec 12.8 lists it as experimental. A change that breaks a stable feature comes only in a new edition, which each package chooses; an experimental one may change in any minor version.
 - [Tools for AI](https://kavachlang.com/docs/tools/tools-for-ai/): AI assistants pay for every token they read. Kavach hands them the part of the code they need, instead of whole files.
@@ -878,6 +889,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [std.video](https://kavachlang.com/docs/std/std-video/): Every type, method and function of std.video: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.plugin](https://kavachlang.com/docs/std/std-plugin/): Every type, method and function of std.plugin: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 - [std.literals](https://kavachlang.com/docs/std/std-literals/): Every type, method and function of std.literals: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
+- [std.markup](https://kavachlang.com/docs/std/std-markup/): Every type, method and function of std.markup: what the spec lists, then each declaration in its source, with its examples and the line that declares it.
 
 ## Benchmarks
 
