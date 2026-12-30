@@ -27,6 +27,14 @@ thread_local! {
     static FIELD: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
 
+/// Whether a field's written type is a `Stream<T>` (spec 2.22).
+pub(crate) fn is_stream(t: &kavach_ast::TypeExpr) -> bool {
+    let kavach_ast::TypeKind::Named { path, args } = &t.kind else {
+        return false;
+    };
+    args.len() == 1 && path.segments.len() == 1 && path.segments[0].name == "Stream"
+}
+
 impl<'a> Field<'a> {
     /// Field `name`, with no mark.
     pub(crate) fn plain(name: &str, value: Value<'a>) -> Field<'a> {
@@ -34,6 +42,7 @@ impl<'a> Field<'a> {
             name: Rc::from(name),
             value,
             secret: false,
+            stream: false,
             json: None,
         }
     }
@@ -44,6 +53,7 @@ impl<'a> Field<'a> {
             name: Rc::from(f.name.name.as_str()),
             value,
             secret: f.is_secret,
+            stream: is_stream(&f.ty),
             json: f.json.first().map(|j| Rc::from(j.name.as_str())),
         }
     }
@@ -54,6 +64,7 @@ impl<'a> Field<'a> {
             name: Rc::from(name),
             value,
             secret: made.is_secret(name),
+            stream: false,
             json: made.json_names(name).first().map(|j| Rc::from(j.as_str())),
         }
     }

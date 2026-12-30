@@ -12,7 +12,7 @@ use crate::calls::Args;
 use crate::generics::subst;
 use crate::interp::Interp;
 use crate::json::names::{names, names_of};
-use crate::value::{Eval, Flow, Value};
+use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::{Span, TypeBody};
 use kavach_checker::{Prim, Ty};
 use kavach_runtime_core::json::names::Unknown;
@@ -105,18 +105,23 @@ impl<'a> Interp<'a> {
     }
 
     /// `json.encode_texts(value)`: each field as `print` writes it, `none` for a
-    /// `none`, `"<secret>"` for a secret.
+    /// `none`, `"<secret>"` for a secret, `"<Stream>"` for a stream.
     pub(crate) fn json_texts(&mut self, value: Value<'a>, span: Span) -> Eval<'a> {
-        let fields: Vec<(bool, Value<'a>)> = match value.unsealed() {
+        let kind = |f: &Field<'a>| match (f.secret, f.stream) {
+            (true, _) => Some("<secret>"),
+            (_, true) => Some("<Stream>"),
+            _ => None,
+        };
+        let fields: Vec<(Option<&str>, Value<'a>)> = match value.unsealed() {
             Value::Record { fields, .. } => {
-                fields.iter().map(|f| (f.secret, f.value.clone())).collect()
+                fields.iter().map(|f| (kind(f), f.value.clone())).collect()
             }
-            _ => vec![(false, value.clone())],
+            _ => vec![(None, value.clone())],
         };
         let mut out = Vec::with_capacity(fields.len());
-        for (secret, v) in fields {
-            out.push(match (secret, v) {
-                (true, _) => self.str_value("<secret>"),
+        for (kind, v) in fields {
+            out.push(match (kind, v) {
+                (Some(kind), _) => self.str_value(kind),
                 (_, Value::None) => Value::None,
                 (_, v) => {
                     let text = self.shown(&v, true, span)?;

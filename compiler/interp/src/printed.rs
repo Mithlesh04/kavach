@@ -92,6 +92,8 @@ impl Value<'_> {
                 let _ = write!(out, "{}: ", f.name);
                 if f.secret {
                     out.push_str("<secret>");
+                } else if f.stream {
+                    out.push_str("<Stream>");
                 } else {
                     f.value.write_as(out, false, union, shown);
                 }
@@ -138,8 +140,7 @@ impl Value<'_> {
             Value::Task(_) => out.push_str("<Task>"),
             Value::Tasks(_) => out.push_str("<Tasks>"),
             Value::Bytes(b) => out.push_str(&crate::bytes::show(b)),
-            Value::Reader(_) => out.push_str("Reader"),
-            Value::Stream(_) => out.push_str("Stream"),
+            Value::Reader(_) | Value::Stream(_) => out.push_str("<Stream>"),
             Value::Socket(_) | Value::FakeConn(_) => out.push_str("Socket"),
             Value::Channel(_, None) => out.push_str("<Sender>"),
             Value::Channel(_, Some(_)) => out.push_str("<Receiver>"),

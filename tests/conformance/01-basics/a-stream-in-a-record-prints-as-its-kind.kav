@@ -1,0 +1,30 @@
+// Rule: A record's field that holds a stream prints as `<Stream>`, in JSON too, whatever the stream reads from, and printing it reads nothing.
+// Spec: 1.11
+// expect output: Feed(name: "list", items: <Stream>)
+// expect output: Feed(name: "range", items: <Stream>)
+// expect output: Feed(name: "steps", items: <Stream>)
+// expect output: Feed(name: "set", items: <Stream>)
+// expect output: {"name":"set","items":"<Stream>"}
+// expect output: [7, 8]
+
+use std.json
+
+type Feed {
+    name: String
+    items: Stream<Int>
+}
+
+fn feed(name: String, items: Stream<Int>) -> Feed {
+    Feed(name: name, items: items.map(x => x + 1))
+}
+
+fn main() {
+    print(Feed(name: "list", items: [1, 2]))
+    print(Feed(name: "range", items: 0..4))
+    print(feed("steps", [1, 2]))
+    let f = Feed(name: "set", items: [1])
+    f.items = [7, 8]
+    print(f)
+    print(json.of(f))
+    print(f.items.to_list())
+}

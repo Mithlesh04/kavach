@@ -55,6 +55,8 @@ pub struct Field<'a> {
     pub name: Rc<str>,
     pub value: Value<'a>,
     pub secret: bool,
+    /// Declared a `Stream`: a list given to it prints as one (spec 1.11).
+    pub stream: bool,
     /// Its name in JSON when that isn't `name` (`json/names.rs`).
     pub json: Option<Rc<str>>,
 }
@@ -75,6 +77,7 @@ impl Clone for Field<'_> {
                 false => self.value.clone(),
             },
             secret: self.secret,
+            stream: self.stream,
             json: self.json.clone(),
         }
     }

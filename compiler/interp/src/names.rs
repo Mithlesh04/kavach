@@ -225,6 +225,7 @@ mod tests {
             name: Rc::from(name),
             value: Value::Int(n, Prim::Int),
             secret: false,
+            stream: false,
             json: None,
         };
         let a = vec![field("name", 1), field("price", 2)];

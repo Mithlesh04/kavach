@@ -19,8 +19,9 @@ pub(crate) struct Shape {
     fields: Box<[FieldNames]>,
 }
 
-/// A declared field's name, and its name in JSON when it has one.
-type FieldNames = (Rc<str>, Option<Rc<str>>);
+/// A declared field's name, its name in JSON when it has one, and whether
+/// it holds a stream.
+type FieldNames = (Rc<str>, Option<Rc<str>>, bool);
 
 impl Shape {
     /// The names of a declaration named `name`, with the fields `declared`.
@@ -28,7 +29,8 @@ impl Shape {
         let fields = (declared.iter())
             .map(|f| {
                 let json = f.json.first().map(|j| Rc::from(j.name.as_str()));
-                (Rc::from(f.name.name.as_str()), json)
+                let stream = crate::json::names::is_stream(&f.ty);
+                (Rc::from(f.name.name.as_str()), json, stream)
             })
             .collect();
         Shape {
@@ -39,11 +41,12 @@ impl Shape {
 
     /// Declared field `i`, `f`, holding `value`.
     pub(crate) fn field<'a>(&self, i: usize, f: &kavach_ast::Field, value: Value<'a>) -> Field<'a> {
-        let (name, json) = &self.fields[i];
+        let (name, json, stream) = &self.fields[i];
         Field {
             name: Rc::clone(name),
             value,
             secret: f.is_secret,
+            stream: *stream,
             json: json.clone(),
         }
     }

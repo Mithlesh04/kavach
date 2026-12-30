@@ -20,6 +20,7 @@
 | Secret field | `<secret>` |
 | Function or lambda | `<function>` |
 | `Shared`, `Weak`, `Task`, `Tasks`, `Sender`, `Receiver` | The type's name in angle brackets, never what it holds: `<Shared>`, `<Task>`. |
+| A record's field that holds a `Stream` (2.22) | `<Stream>`, whatever it reads from: nothing is read |
 | `Tensor` (14.33) | As a record: `Tensor(shape: [2], items: [1.0, 2.0])` |
 
 A type can choose its own form by implementing the `Display` interface (`fn display(self) -> String`). It shows in that form everywhere a value is shown: `print`, interpolation, `String(v)`, and inside lists, dicts, tuples and other records.
