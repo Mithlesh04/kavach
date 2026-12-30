@@ -8,12 +8,12 @@ $ kavach run src/main.kav --input notes.txt --top 2
 3  tea
 2  and
 $ kavach run src/main.kav --help
-usage: main [options]
+usage: top-words [options]
   --input <String>         (required)
   --top <Int>              (default 3)
 $ kavach run src/main.kav --top 2
 missing --input
-usage: main [options]
+usage: top-words [options]
   --input <String>         (required)
   --top <Int>              (default 3)
 $ kavach run src/main.kav --input missing.txt

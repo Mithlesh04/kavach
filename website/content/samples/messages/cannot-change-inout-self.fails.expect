@@ -1,1 +1,1 @@
-error: `c` is `inout`, so it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy (spec 3.9)
+error: `c` is `inout`, so it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy, or mark the method `inout self` (spec 2.5) (spec 3.9)

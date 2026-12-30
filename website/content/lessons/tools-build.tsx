@@ -7,6 +7,9 @@ import { loadProject } from "@/lib/samples";
 import { specBlockWith, specTables } from "@/lib/spec-tables";
 import { H2, P, SpecCode } from "./parts";
 import { Table } from "./spec-table";
+import { runTable } from "./tools-cli";
+
+const buildSpeed = runTable("Program|1.0.4 s|1.1.0 s|Faster");
 
 // ---------- The kavach Command › build ----------
 
@@ -79,6 +82,17 @@ export const buildDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0213-symbols-beside-the-program.md" label="decision 0213" />
         <SrcRef file="compiler/link/src/symbols.rs" line={16} symbol="pub(crate) fn symbol_file" />
         <SrcRef file="tools/cli/tests/symbols.rs" line={45} symbol="built_programs_have_their_symbols_beside_them" label="tested" />
+      </div>
+      <H2>Very large programs, built in parts</H2>
+      <P>
+        A program of 100,000 lines of generated code or more is built in parts, at the same time, on every core. A
+        test app built on a UI framework, on a server with many cores:
+      </P>
+      <Table header={buildSpeed.header} rows={buildSpeed.rows} />
+      <P>It takes about twice the memory while building. With fewer cores it gains less, and smaller programs are built as before.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0319-a-large-program-built-in-parts.md" label="decision 0319" />
+        <SrcRef file="benchmarks/run/README.md" label="the measurement" />
       </div>
       <H2>A smaller executable</H2>
       <Terminal commands session={"kavach build --compress hello.kav -o hello\n./hello"} />

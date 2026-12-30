@@ -248,8 +248,12 @@ export const secretResultsDoc: LessonDoc = {
         <C>-&gt; secret T</C> instead:
       </P>
       <Ex name="agents/secret-result-lambda.fails" />
-      <P>A dot lambda is refused the same way: <C>customers.map(.card)</C> is <C>{"customers.map(c => c.card)"}</C>:</P>
-      <Ex name="agents/secret-dot-lambda.fails" />
+      <P>
+        The one exception is a lambda written in the call of a list&apos;s <C>map</C>, <C>flat_map</C> or{" "}
+        <C>parallel_map</C>, a dot lambda too: the list it makes is a secret then. <C>customers.map(.card)</C> is a
+        secret <C>[String]</C>, so even its length needs <C>reveal</C>:
+      </P>
+      <Ex name="agents/secret-dot-lambda" />
       <P>
         For the same reason, a function with <C>-&gt; secret T</C> can&apos;t be a function value. Call it where its
         result is needed:

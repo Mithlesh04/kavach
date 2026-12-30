@@ -6,9 +6,18 @@ import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
-import { fileFigure, specBlockWith } from "@/lib/spec-tables";
+import { fileFigure, fileTables, specBlockWith } from "@/lib/spec-tables";
 import { Files, H2, Note, P } from "./parts";
 import { Table } from "./spec-table";
+
+const RUN_BENCH = "benchmarks/run/README.md";
+/** A table of benchmarks/run/README.md by its header, its links left as text: the numbers are the README's own. */
+export function runTable(header: string): { header: string[]; rows: string[][] } {
+  const t = fileTables(RUN_BENCH).find((x) => x.header.join("|") === header);
+  if (!t) throw new Error(`${RUN_BENCH}: no table ${header}`);
+  return { header: t.header, rows: t.rows.map((r) => r.map((c) => c.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"))) };
+}
+const runSpeed = runTable("Program|1.0.4 s|1.1.0 s|Faster|What it does");
 
 // The commands `kavach --help` lists today; spec 10.5 has the rest, which
 // come later.
@@ -229,6 +238,22 @@ export const runDoc: LessonDoc = {
         <SrcRef file={ONE_FN} label="spec 10.9 · --fn and eval" />
         <SrcRef file="tools/cli/src/eval.rs" line={13} symbol="eval" label="kavach eval" />
         <SrcRef file="tools/cli/tests/one_fn.rs" line={36} symbol="run_fn_runs_one_function_and_prints_its_result" label="tested" />
+      </div>
+      <H2>How fast kavach run is</H2>
+      <P>
+        <C>kavach run</C> compiles each function&apos;s body the first time it is called. Since 1.1 that made every
+        program measured faster. Both versions ran on the same cores of one Linux server, taking turns; each time is the
+        whole run, starting <C>kavach</C> and checking the program included:
+      </P>
+      <Table header={runSpeed.header} rows={runSpeed.rows} />
+      <Note>
+        These are times of <C>kavach run</C>, the interpreter. A program built with <C>kavach build</C> is native code,
+        a different thing: whether built programs got faster in 1.1 wasn&apos;t measured. How native code compares with
+        other languages is on the <Link href="/docs/benchmarks/">benchmarks</Link> page.
+      </Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={RUN_BENCH} label="the measurements, and how to repeat them" />
+        <SrcRef file="docs/architecture/interp-closures.md" label="what made the difference" />
       </div>
     </>
   ),
