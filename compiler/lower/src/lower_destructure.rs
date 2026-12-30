@@ -326,6 +326,28 @@ impl<'a> Lowerer<'a> {
         Ok(())
     }
 
+    /// What `pattern` left without a name, in the statements of `out` from
+    /// `from` on, goes at the end of its `const`, as `const _ = v` does
+    /// (spec 6.1). Only a value whose end shows is let go of here; the
+    /// rest's memory goes with the block.
+    pub(crate) fn unnamed_go(&self, pattern: &'a ast::Pattern, from: usize, out: &mut Vec<Stmt>) {
+        let mut names = Vec::new();
+        names_in(pattern, &mut names);
+        let named: Vec<Local> = (names.iter())
+            .filter_map(|id| self.decl.get(&id.span.start))
+            .filter_map(|def| self.local_ids.get(def).copied())
+            .collect();
+        let unnamed: Vec<Stmt> = (out[from..].iter())
+            .filter_map(|s| match s {
+                Stmt::Let(l, v) if !named.contains(l) && self.kept_may_hold_drop(v.ty) => {
+                    Some(Stmt::Expr(at(K::Move(*l), v.ty, v.line)))
+                }
+                _ => None,
+            })
+            .collect();
+        out.extend(unnamed);
+    }
+
     /// The type the checker gave name `id`.
     fn final_type(&mut self, id: &ast::Ident) -> Lowered<Type> {
         let ty = self

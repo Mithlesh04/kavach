@@ -39,12 +39,13 @@ impl<'a> Lowerer<'a> {
                     }
                     PatternKind::Wildcard => out.push(Stmt::Expr(value)),
                     _ => {
-                        let ty = value.ty;
+                        let (ty, from) = (value.ty, out.len());
                         let whole = self.new_local(ty);
                         out.push(Stmt::Let(whole, value));
                         if !self.destructure_parts(pattern, whole, ty, known, out)? {
                             self.destructure(pattern, whole, ty, out)?;
                         }
+                        self.unnamed_go(pattern, from, out);
                     }
                 }
             }

@@ -1,0 +1,79 @@
+// Rule: What a pattern leaves without a name drops at the end of its statement, as a value given to `_` does: a skipped part, a field not named, and an old part once its variable holds another value.
+// Spec: 6.1
+// expect: closed b1
+// expect: 1 after a1
+// expect: closed a2
+// expect: closed b2
+// expect: 2 after
+// expect: closed a3
+// expect: 3 after new b3
+// expect: closed back
+// expect: 4 after front
+// expect: closed y
+// expect: 5 after x 1
+// expect: closed b4
+// expect: 6 after a4 5
+// expect: closed s
+// expect: closed t
+// expect: 7 after a5 b5
+// expect: 8 round 1
+// expect: 8 round 2
+// expect: closed p1
+// expect: closed p2
+// expect: 9 arm a6
+// expect: closed a6
+// expect: closed b6
+// expect: 10 if a7
+// expect: closed a7
+// expect: closed b7
+// expect: end
+// expect: closed b5
+// expect: closed a5
+// expect: closed a4
+// expect: closed z
+// expect: closed x
+// expect: closed front
+// expect: closed b3
+// expect: closed new
+// expect: closed a1
+
+type Door: Drop {
+    name: String
+    fn drop(self) { print("closed", self.name) }
+}
+
+type House {
+    front: Door
+    back: Door
+}
+
+fn two(n: Int) -> (Door, Door) { (Door(name: `a{n}`), Door(name: `b{n}`)) }
+fn house() -> House { House(front: Door(name: "front"), back: Door(name: "back")) }
+fn many() -> [Door] { [Door(name: "x"), Door(name: "y"), Door(name: "z")] }
+fn pairs() -> [(Int, Door)] { [(1, Door(name: "p1")), (2, Door(name: "p2"))] }
+
+fn main() {
+    const (x, _) = two(1)
+    print("1 after", x.name)
+    const (_, _) = two(2)
+    print("2 after")
+    let (p, q) = two(3)
+    p = Door(name: "new")
+    print("3 after", p.name, q.name)
+    const { front } = house()
+    print("4 after", front.name)
+    const [first, _, ...rest] = many()
+    print("5 after", (first ?? Door(name: "no")).name, rest.len())
+    const ((r, _), n) = (two(4), 5)
+    print("6 after", r.name, n)
+    let s = Door(name: "s")
+    let t = Door(name: "t")
+    (s, t) = two(5)
+    print("7 after", s.name, t.name)
+    for (i, _) in pairs() { print("8 round", i) }
+    match two(6) { (u, _) => print("9 arm", u.name) }
+    if let (v, _) = maybe() { print("10 if", v.name) }
+    print("end")
+}
+
+fn maybe() -> (Door, Door)? { two(7) }
