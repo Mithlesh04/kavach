@@ -1,0 +1,123 @@
+// Rule: An `update` that ends with one change to a field of a record makes it in place too, in a record inside it as well; a copy taken earlier keeps its own, and a record with an `invariant` is checked as before.
+// Spec: 6.2
+// expect output: 100000 100000 100000 200000 100000
+// expect output: 99999 0
+// expect output: 100000 {:}
+// expect output: 100000
+// expect output: [1] [1, 2] 1
+// expect output: before: [1, 2]
+// expect output: [1, 2, 2]
+// expect output: 3 0
+// expect output: failed
+// expect output: 3 [1, 2, 3]
+
+type Inner {
+    log: [Int]
+    count: Int
+}
+
+type State {
+    streams: {Int: Int}
+    seen: Set<Int>
+    note: String
+    inner: Inner
+}
+
+type Checked {
+    items: [Int]
+    most: Int
+
+    invariant self.items.len() <= self.most
+}
+
+fn fresh() -> State {
+    State(streams: {:}, seen: Set.of(0), note: "", inner: Inner(log: [], count: 0))
+}
+
+fn overfill(c: Shared<Checked>) {
+    c.update(x => {
+        let m = x
+        m.items.push(4)
+        m
+    })
+}
+
+fn main() {
+    // Each of these took minutes when every round copied the collection.
+    const s = Shared(fresh())
+    for i in 0..100_000 {
+        s.update(x => {
+            let m = x
+            m.streams[i] = i
+            m
+        })
+        s.update(x => {
+            let m = x
+            m.seen.add(i)
+            m
+        })
+        s.update(x => {
+            let m = x
+            m.inner.log.push(i)
+            m
+        })
+        s.update(x => {
+            let m = x
+            m.note += "ab"
+            m
+        })
+        s.update(x => {
+            let m = x
+            m.inner.count = m.inner.count + 1
+            m
+        })
+    }
+    const all = s.get()
+    print(all.streams.len(), all.seen.len(), all.inner.log.len(), all.note.len(), all.inner.count)
+    s.update(x => {
+        let m = x
+        m.seen.remove(5)
+        m
+    })
+    s.update(x => {
+        let m = x
+        m.streams = {:}
+        m
+    })
+    print(s.get().seen.len(), s.get().streams.len())
+    print(all.seen.len(), s.get().streams)
+    const own = Shared(Set.of(0))
+    for i in 0..100_000 {
+        own.update(x => {
+            let m = x
+            m.add(i)
+            m
+        })
+    }
+    print(own.get().len())
+
+    // A copy taken earlier keeps its own.
+    const small = Shared(Inner(log: [1], count: 0))
+    const kept = small.get()
+    const size = small.update_with(x => {
+        const before = x.log.len()
+        let m = x
+        m.log.push(2)
+        (m, before)
+    })
+    print(kept.log, small.get().log, size)
+    small.update(x => {
+        print("before:", small.get().log)
+        let m = x
+        m.log.push(small.get().log.len())
+        m
+    })
+    print(small.get().log)
+
+    // An invariant is checked, and a panic leaves the value as it was.
+    const checked = Shared(Checked(items: [1, 2, 3], most: 3))
+    print(checked.get().items.len(), small.get().count)
+    const task = spawn overfill(checked)
+    task.wait() catch _ => print("failed")
+    print(checked.get().items.len(), checked.get().items)
+}

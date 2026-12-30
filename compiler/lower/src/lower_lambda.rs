@@ -300,10 +300,13 @@ impl<'a> Lowerer<'a> {
             return false;
         };
         let given = |id: &ast::Ident| id.name == p.name.name;
-        let drops = !self.c.drop_types.is_empty();
+        let own = kavach_checker::OwnCode {
+            drops: !self.c.drop_types.is_empty(),
+            invariants: &self.c.invariant_records,
+        };
         self.passes.on("lambdas")
             && !called::must_call(body)
-            && kavach_checker::last_change(body, &given, &self.c.expr_types, drops).is_some()
+            && kavach_checker::last_change(body, &given, &self.c.expr_types, &own).is_some()
     }
 
     /// `shared.update(f)`: stores `f` of the current value (spec 6.2).

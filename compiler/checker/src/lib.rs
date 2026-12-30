@@ -234,7 +234,7 @@ pub use json::json_literal_kind;
 use kavach_ast::File;
 pub use kavach_resolver::Diagnostic;
 use kavach_resolver::{DefId, Resolution};
-pub use last_change::{LastChange, grows_itself, last_change};
+pub use last_change::{LastChange, OwnCode, grows_itself, last_change};
 pub use literals::LiteralUse;
 pub use made_types::MadeFacts;
 pub use markup::{ContentItem, ContentPlan};
@@ -453,6 +453,7 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
         local_types,
         fn_results,
         drop_types,
+        invariant_records: std::mem::take(&mut checker.invariant_records),
         drop_holders,
         display_types,
         user_ops: std::mem::take(&mut checker.user_ops),

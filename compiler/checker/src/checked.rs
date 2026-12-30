@@ -82,6 +82,8 @@ pub struct Checked {
     pub fn_results: HashMap<DefId, (Ty, Option<Ty>)>,
     /// The record types that implement `Drop` (spec 6.1).
     pub drop_types: HashSet<DefId>,
+    /// The records with an `invariant` (spec 7.3).
+    pub invariant_records: HashSet<DefId>,
     /// The types whose values may be or hold a `Drop` value.
     pub drop_holders: crate::DropHolders,
     /// The types that implement `Display`, printed by their `display`

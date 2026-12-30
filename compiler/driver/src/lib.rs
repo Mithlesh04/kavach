@@ -336,6 +336,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         chain_steps: checked.chain_steps,
         field_types: checked.field_types,
         drop_types: checked.drop_types.clone(),
+        invariant_records: checked.invariant_records.clone(),
         drop_holders: checked.drop_holders,
         display_types: checked.display_types.clone(),
         local_types: checked.local_types,

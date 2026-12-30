@@ -242,7 +242,7 @@ const now = counter.get()
 const page = try fetch(url)
 cache.update(c => c.merge({[url]: page}))     // not: cache.update(c => c.merge({[url]: try fetch(url)}))
 ```
-- **An `update` that ends with one change makes it in place.** The `Shared` lets go of the value for the change, so a loop of such updates copies only what is added, whatever the value's size. The function's last step is then one of these, with `m` a variable set to the parameter `p` just before: `m.push(x)`, `m.insert(…)`, `m.remove(…)`, `m.pop()`, `m[k] = x` or `m += x`, and then `m` (or `(m, result)` for `update_with`); or the function is just `p + x`. `x` added to a list is a list of one item. Any other function works on a copy of what it changes. Either way `get` inside the function gives the value from before, and a panic leaves the value as it was:
+- **An `update` that ends with one change makes it in place.** The `Shared` lets go of the value for the change, so a loop of such updates copies only what is added, whatever the value's size. The function's last step is then one of these, with `m` a variable set to the parameter `p` just before: `m.push(x)`, `m.add(x)`, `m.insert(…)`, `m.remove(…)`, `m.pop()`, `m[k] = x` or `m += x`, or to a field of a record with no `invariant`, `m.f = x`, `m.f += x`, `m.items.push(x)`, `m.names[k] = x` on a dict, `m.seen.add(x)` or `m.seen.remove(x)`; and then `m` (or `(m, result)` for `update_with`); or the function is just `p + x`. `x` added to a list is a list of one item. Any other function works on a copy of what it changes. Either way `get` inside the function gives the value from before, and a panic leaves the value as it was:
 
 ```kavach
 const log: Shared<[String]> = Shared([])

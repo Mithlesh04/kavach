@@ -85,8 +85,11 @@ impl<'a> Interp<'a> {
             (self.use_at(id.span.start)).filter(|d| params.contains(&Some(*d)))
         };
         let given = |id: &kavach_ast::Ident| param_at(id).is_some();
-        let drops = !self.c.drop_types.is_empty();
-        let change = kavach_checker::last_change(body, &given, &self.c.expr_types, drops)
+        let own = kavach_checker::OwnCode {
+            drops: !self.c.drop_types.is_empty(),
+            invariants: &self.c.invariant_records,
+        };
+        let change = kavach_checker::last_change(body, &given, &self.c.expr_types, &own)
             .filter(|l| l.plain)
             .and_then(|l| {
                 let var = match l.var {

@@ -6,14 +6,16 @@
 //! to the value: `all => { let more = all\n more.push(x)\n more }` or
 //! `text => text + part`. The `Shared` lets go of the value for that
 //! change, so it is made in place, and a loop of such updates copies only
-//! what is added (spec 6.2). Both engines read this one answer.
+//! what is added (spec 6.2). The change may be to a field of a record:
+//! `m.names[k] = v`. Both engines read this one answer.
 
 use crate::catalog::changes_in_place;
 use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, Ident, PatternKind, Span};
 use kavach_ast::{StmtKind, StrPart};
-use std::collections::HashMap;
+use kavach_resolver::DefId;
+use std::collections::{HashMap, HashSet};
 
 /// The change an update ends with. It either leaves the value as it was,
 /// with a panic, or is made whole, and nothing of the program runs after
@@ -30,14 +32,21 @@ pub struct LastChange<'a> {
     pub plain: bool,
 }
 
+/// Code of the program's own that a change may run by itself.
+pub struct OwnCode<'a> {
+    /// Some type has a `drop`, which a change that takes a value out runs.
+    pub drops: bool,
+    /// The records whose `invariant` a change to a field checks.
+    pub invariants: &'a HashSet<DefId>,
+}
+
 /// The change that function `body` of one parameter ends with. `given`
-/// says whether a name is that parameter; `drops`, whether some type of
-/// the program has a `drop`, which a change that takes a value out runs.
+/// says whether a name is that parameter.
 pub fn last_change<'a>(
     body: &'a Expr,
     given: &dyn Fn(&Ident) -> bool,
     types: &HashMap<(u32, u32), Ty>,
-    drops: bool,
+    own: &OwnCode,
 ) -> Option<LastChange<'a>> {
     let ty = |e: &Expr| types.get(&e.type_key());
     if let ExprKind::Binary(BinaryOp::Add, l, r) = &body.kind {
@@ -92,7 +101,29 @@ pub fn last_change<'a>(
     {
         return None;
     }
+    let drops = own.drops;
     let t = ty(value)?;
+    // `m.a.b`: a field of `m`, or of a record in it, whose change checks
+    // no invariant.
+    let in_m = |mut e: &Expr| loop {
+        let ExprKind::Field {
+            base,
+            optional: false,
+            ..
+        } = &e.kind
+        else {
+            return false;
+        };
+        match ty(base) {
+            Some(Ty::Adt(d, _)) if !own.invariants.contains(d) => {}
+            Some(Ty::Anon(..)) => {}
+            _ => return false,
+        }
+        if is_m(base) {
+            return true;
+        }
+        e = base;
+    };
     let holds = matches!(t, Ty::List(_) | Ty::Map(..) | Ty::Set(_));
     let still = match &change.kind {
         StmtKind::Assign { target, op, value } => match (&target.kind, op) {
@@ -107,14 +138,45 @@ pub fn last_change<'a>(
             {
                 plain(index, types) && plain(value, types)
             }
+            // The field is empty while its collection changes, so only a
+            // change that can't panic.
+            (ExprKind::Index { base, index }, AssignOp::Set)
+                if in_m(base) && !drops && matches!(ty(base)?, Ty::Map(..)) =>
+            {
+                plain(index, types) && plain(value, types)
+            }
+            (ExprKind::Field { .. }, AssignOp::Set) if in_m(target) && !drops => {
+                plain(value, types)
+            }
+            (ExprKind::Field { .. }, AssignOp::Add)
+                if in_m(target)
+                    && (matches!(ty(target)?, Ty::Prim(_)) || grows(ty(target)?, value)) =>
+            {
+                plain(value, types)
+            }
             _ => return None,
         },
         StmtKind::Expr(e) => match &e.kind {
             ExprKind::Call { callee, args, .. } => match &callee.kind {
                 ExprKind::Field { base, name, .. }
+                    if in_m(base)
+                        && changes_in_place(ty(base)?, &name.name)
+                        && match (ty(base)?, name.name.as_str()) {
+                            (Ty::List(_), "push") => true,
+                            (Ty::Map(..), "remove") => !drops,
+                            (Ty::Set(_), "add" | "remove") => !drops,
+                            _ => false,
+                        } =>
+                {
+                    args.iter().all(|a| plain(&a.value, types))
+                }
+                ExprKind::Field { base, name, .. }
                     if is_m(base)
                         && holds
-                        && matches!(name.name.as_str(), "push" | "insert" | "remove" | "pop")
+                        && matches!(
+                            name.name.as_str(),
+                            "push" | "add" | "insert" | "remove" | "pop"
+                        )
                         && (name.name == "push" || !drops)
                         && changes_in_place(t, &name.name) =>
                 {
