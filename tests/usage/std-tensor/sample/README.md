@@ -1,6 +1,6 @@
 # std.tensor.Tensor.sample
 
-`t.sample(key, temperature: Float = 1.0, top_k: Int? = none, top_p: Float = 1.0) -> Int`: an index drawn from logits by a key. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`t.sample(key, temperature: Float = 1.0, top_k: Int? = none, top_p: Float = 1.0) -> Int`: an index drawn from logits by a key. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

@@ -77,7 +77,7 @@ export const guideTensorsDoc: LessonDoc = {
       <H2>The whole program</H2>
       <CodeBlock code={sensors.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/33-tensor.md" label="spec 14.33 · std.tensor" />
+        <SrcRef file="docs/spec/14-standard-library/33-tensor/README.md" label="spec 14.33 · std.tensor" />
         <SrcRef file="website/content/samples/guides/sensor-trends.project/runs" label="the commands this page runs" />
       </div>
       <P>

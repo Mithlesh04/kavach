@@ -15,14 +15,14 @@ import { Table } from "./spec-table";
 // (stdlib-tensor-*.tsx). Every table comes from the spec itself, only the
 // rows that are built (lib/built-spec.ts).
 
-export const TENSOR_SPEC = "14-standard-library/33-tensor.md";
+export const TENSOR_SPEC = "14-standard-library/33-tensor/README.md";
 export const TENSOR_TESTS = "tests/conformance/14-standard-library";
 export const TENSOR_SRC = "stdlib/tensor";
 
-/** The spec's table under a `##` heading of 14.33. */
-export function tensorTable(heading: string) {
-  const t = specTables(TENSOR_SPEC, "14.33").find((x) => x.heading === heading);
-  if (!t) throw new Error(`spec 14.33: no table under "${heading}"`);
+/** The spec's table under a `##` heading of 14.33, or of one of its parts. */
+export function tensorTable(heading: string, file = TENSOR_SPEC, number = "14.33") {
+  const t = specTables(file, number).find((x) => x.heading === heading);
+  if (!t) throw new Error(`spec ${number}: no table under "${heading}"`);
   return <Table header={t.header} rows={t.rows} wrapFirst />;
 }
 

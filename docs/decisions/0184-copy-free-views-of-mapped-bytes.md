@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer chose 2026-12-06: the exception, a copy for numbers not aligned, and `tensor.view_bytes`)
 - **Date:** 2026-12-06
-- **Changes, once accepted:** spec [14.33](../spec/14-standard-library/33-tensor.md#making-tensors) (a new function, and its open question on `from_bytes` with no copy closed), [6.1](../spec/06-memory.md#61-level-1-automatic) (one named exception) and [14.3](../spec/14-standard-library/03-fs.md#mapping-a-file) (a line on views); to-do Phase 2, item 13, from step 4, item 1 (G4)
+- **Changes, once accepted:** spec [14.33](../spec/14-standard-library/33-tensor/README.md#making-tensors) (a new function, and its open question on `from_bytes` with no copy closed), [6.1](../spec/06-memory.md#61-level-1-automatic) (one named exception) and [14.3](../spec/14-standard-library/03-fs.md#mapping-a-file) (a line on views); to-do Phase 2, item 13, from step 4, item 1 (G4)
 
 ## Context
 

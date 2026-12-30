@@ -136,16 +136,16 @@ export const tensorSoftmaxDoc: LessonDoc = {
         <li>It requires one dimension, no <C>NaN</C> or <C>inf</C>, a <C>temperature</C> of 0 or more, a <C>top_k</C> of 1 or more, and a <C>top_p</C> above 0 and at most 1.</li>
       </ul>
       <P>Draw each token with its own key, folded from one key by the step:</P>
-      <SpecCode file="14-standard-library/33-tensor.md" number="14.33" text="tokens.push(logits.sample" />
+      <SpecCode file="14-standard-library/33-tensor/02-softmax-and-sampling.md" number="14.33.2" text="tokens.push(logits.sample" />
       <Note>
         Not part of this version: sampling a batch, one index for each row of <C>[batch, vocab]</C> logits, and{" "}
         <C>min_p</C> and repetition penalties. The choices made to match PyTorch and Hugging Face are listed in the
         spec&apos;s open questions, for review.
       </Note>
       <H2>Every call</H2>
-      {tensorTable("Softmax and sampling")}
+      {tensorTable("The calls", "14-standard-library/33-tensor/02-softmax-and-sampling.md", "14.33.2")}
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file={`docs/spec/${TENSOR_SPEC}`} line={405} label="spec 14.33 · softmax and sampling" />
+        <SrcRef file="docs/spec/14-standard-library/33-tensor/02-softmax-and-sampling.md" label="spec 14.33 · softmax and sampling" />
         <SrcRef file={`${TENSOR_SRC}/reduce.kav`} line={150} symbol="fn softmax" />
         <SrcRef file={`${TENSOR_SRC}/reduce.kav`} line={158} symbol="fn log_softmax" />
         <SrcRef file={`${TENSOR_SRC}/reduce.kav`} line={166} symbol="fn logsumexp" />

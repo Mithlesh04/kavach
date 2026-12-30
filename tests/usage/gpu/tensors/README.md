@@ -1,6 +1,6 @@
 # gpu tensors
 
-`std.tensor`'s operations run on the GPU when a tensor's numbers are in GPU memory already, with no code changed. The result stays there until the CPU reads it. `KAVACH_GPU` sends them there or keeps them away, in a program that uses the GPU. Every result is the CPU's: the cases print whole numbers and `Float32`s that are exact. Spec [15.10](../../../../docs/spec/15-gpu/10-tensors-on-the-gpu.md), [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`std.tensor`'s operations run on the GPU when a tensor's numbers are in GPU memory already, with no code changed. The result stays there until the CPU reads it. `KAVACH_GPU` sends them there or keeps them away, in a program that uses the GPU. Every result is the CPU's: the cases print whole numbers and `Float32`s that are exact. Spec [15.10](../../../../docs/spec/15-gpu/10-tensors-on-the-gpu.md), [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): covered in every category, as a stable item is ([format.md](../../format.md)). The tensor methods themselves are in [std-tensor](../../std-tensor/README.md).
 

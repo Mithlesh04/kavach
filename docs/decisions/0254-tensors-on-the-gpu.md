@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (2026-12-10)
 - **Date:** 2026-12-10
-- **Changes:** spec [15.10](../spec/15-gpu/10-tensors-on-the-gpu.md) and [14.33](../spec/14-standard-library/33-tensor.md); builds on [0136](0136-tensor-the-one-array-type.md) and [0172](0172-lists-kept-on-the-gpu.md)
+- **Changes:** spec [15.10](../spec/15-gpu/10-tensors-on-the-gpu.md) and [14.33](../spec/14-standard-library/33-tensor/README.md); builds on [0136](0136-tensor-the-one-array-type.md) and [0172](0172-lists-kept-on-the-gpu.md)
 
 ## Context
 

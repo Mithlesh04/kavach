@@ -1,6 +1,6 @@
 # 14.33 std.tensor
 
-A `Tensor<T>` holds numbers in any number of dimensions. It is Kavach's one array type, as NumPy's `ndarray` is Python's: a vector is a tensor of one dimension, a matrix one of two ([decision 0136](../../decisions/0136-tensor-the-one-array-type.md)). It serves science, data work and machine learning ([decision 0125](../../decisions/0125-kavach-for-ai-work.md)).
+A `Tensor<T>` holds numbers in any number of dimensions. It is Kavach's one array type, as NumPy's `ndarray` is Python's: a vector is a tensor of one dimension, a matrix one of two ([decision 0136](../../../decisions/0136-tensor-the-one-array-type.md)). It serves science, data work and machine learning ([decision 0125](../../../decisions/0125-kavach-for-ai-work.md)).
 
 Every operation checks its shapes. A tensor always holds as many numbers as its shape counts: that is its invariant (7.3), so `Tensor(shape: [2], items: [1.0])` is a panic where it is made. What a method needs of its own tensor and its other arguments, as an axis it has or a square matrix, is its `require` (7.1), so breaking it is a contract failure naming the condition, and generated tests (11.2) try only what meets it. Two tensors whose shapes don't fit each other are a panic naming both shapes. Every result has the same bits on every machine and at every thread count (2.1), and on the GPU too, but for the float operations 15.10 names.
 
@@ -44,7 +44,7 @@ fn main() {
 | `tensor.from_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The numbers in `b`, little-endian, read as `b.as_list<T>()` reads them (2.13) and copied once (below) |
 | `tensor.view_bytes<T: Number>(b: Bytes, shape: [Int]) -> Tensor<T>` | The same numbers, read in place from a file mapped with `fs.map`, with no copy (below) |
 
-What the shape given puts in the result's type is in [dimensions and shapes in the type](#dimensions-and-shapes-in-the-type), below.
+What the shape given puts in the result's type is in [dimensions and shapes in the type](01-shapes-in-types.md), below.
 
 ```kavach
 print(tensor.arange(0, 10, 3).items)          // [0, 3, 6, 9]
@@ -61,7 +61,7 @@ random.seeded(7) {
 - `arange` requires a `step` other than 0. Each number is worked out as `start + i * step`, not by adding `step` again and again, so no rounding builds up.
 - `linspace`'s number `i` is `start + T(i) * ((end - start) / T(count - 1))`, and the last is exactly `end`. A `count` of 1 gives `[start]`, of 0 an empty tensor; it requires one of 0 or more.
 - Random tensors draw their numbers in order, through `std.random` (14.15). So `random.seeded(s) { … }` gives the same tensor on every machine and device, and under `kavach test` the `Random` fake gives repeatable ones (11.5). A `Float32` from `random` is never 1.0: a number that rounds up to 1.0 is drawn again. `normal` uses the Box–Muller method, with `std.math`'s functions, which give the same bits everywhere (decision 0122). It draws two numbers for each two it gives: `u = 1.0 - random.float()` and `v = random.float()` give `sqrt(-2 ln u) cos(2πv)`, then `sqrt(-2 ln u) sin(2πv)`, worked out as `Float`s; each `z` becomes `mean + std * T(z)`. For an odd count the last sine is not used.
-- `random_from` and `normal_from` ([decision 0181](../../decisions/0181-keyed-random-numbers.md)) take number `i`, in `items` order, from word `i` of the key's numbers: two words for each `Float` from `random_from`, four for each `Float` from `normal_from`. So number `i` depends only on the key and `i`, and the tensor is the same on any number of cores and on the GPU. `key.uniform<T>()` is number 0 of `tensor.random_from<T>(key, [1])`. `mean + std * z` is a multiply, then an add, each rounded. They count the key's words in `UInt32`s, as the GPU does, so a tensor holds at most 2^30 numbers, four words each at most.
+- `random_from` and `normal_from` ([decision 0181](../../../decisions/0181-keyed-random-numbers.md)) take number `i`, in `items` order, from word `i` of the key's numbers: two words for each `Float` from `random_from`, four for each `Float` from `normal_from`. So number `i` depends only on the key and `i`, and the tensor is the same on any number of cores and on the GPU. `key.uniform<T>()` is number 0 of `tensor.random_from<T>(key, [1])`. `mean + std * z` is a multiply, then an add, each rounded. They count the key's words in `UInt32`s, as the GPU does, so a tensor holds at most 2^30 numbers, four words each at most.
 
   ```kavach
   const w = try tensor.normal_from<Float32>(random.key(0).fold(3), [256, 256], std: 0.02)   // layer 3's weights
@@ -79,9 +79,9 @@ const bias = tensor.from_bytes<Float32>(try fs.map("model.safetensors", at: star
 - `T` is written, and is a number of fixed size, as for `as_list` (2.13): `Int8`, `Int16`, `Int32`, `Int`, `UInt8`, `UInt16`, `UInt32`, `UInt64`, `Float32` or `Float`. Another type, a type parameter, or no `T` at all is a compile error.
 - It requires a shape whose sizes are 0 or more, with a count that fits an `Int`, and `b` holding exactly that many numbers: `b.len()` is the count times the size of one `T`. Bytes left over, or too few, break the contract.
 - The bytes are little-endian, so a file reads the same on every machine. They need no alignment: the numbers are copied once, into the tensor's `items`. `view_bytes` reads them without a copy (next).
-- Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF's `Q8_0` and `Q4_0`, are a `Quantized` tensor, used with no copy ([14.35](35-quantized.md)).
+- Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF's `Q8_0` and `Q4_0`, are a `Quantized` tensor, used with no copy ([14.35](../35-quantized.md)).
 
-**From a mapped file, with no copy.** `tensor.view_bytes<T>(b, shape)` gives the tensor `from_bytes` gives, but when `b` came from `fs.map` (14.3) it reads the numbers where the file is ([decision 0184](../../decisions/0184-copy-free-views-of-mapped-bytes.md)). A model too big to copy becomes a tensor at once, only the pages used are read, and programs that map one file share them.
+**From a mapped file, with no copy.** `tensor.view_bytes<T>(b, shape)` gives the tensor `from_bytes` gives, but when `b` came from `fs.map` (14.3) it reads the numbers where the file is ([decision 0184](../../../decisions/0184-copy-free-views-of-mapped-bytes.md)). A model too big to copy becomes a tensor at once, only the pages used are read, and programs that map one file share them.
 
 ```kavach
 const b = try fs.map("model.bin", at: 4096, len: 50_000 * 768 * 4)
@@ -94,7 +94,7 @@ tuned[0, 0] = 0.5             // `tuned` gets its own copy; `e` still reads the 
 - It takes the same `T` and has the same `require`s as `from_bytes`.
 - **The one exception to values (6.1).** Such a tensor follows the three rules of a mapped `Bytes` (14.3): another program's writes to the file can show in it, even between two reads of one number; a file made shorter ends the program at the next read past its end on Linux and macOS; replacing the file is safe. Inside the program it is a value, as nothing in the program writes the file. `t.items` gives the same list, so the exception goes where the list goes, also to a task on another core, which reads the same pages.
 - **Copied on the first change.** The first change to the tensor, or to a list taken from its `items`, copies all its numbers into the program's memory, as any shared list is copied (6.1); from then on it is a plain value. A program that changes its weights, as fine-tuning does, should use `from_bytes`.
-- **Aligned numbers only.** The numbers are read in place when they start at a byte of the file that is a multiple of 8 and fill whole 8-byte words: `at % 8 == 0` and `len % 8 == 0`, whatever `T` is, so an odd count of `Float32`s is copied (a maintainer's choice, 2026-12-10, [decision 0184](../../decisions/0184-copy-free-views-of-mapped-bytes.md): native code reads a list's numbers as 8-byte words). Otherwise they are copied once, as `from_bytes` copies them, which is not an error. GGUF aligns each tensor's data to 32 bytes, and safetensors pads its header to 8.
+- **Aligned numbers only.** The numbers are read in place when they start at a byte of the file that is a multiple of 8 and fill whole 8-byte words: `at % 8 == 0` and `len % 8 == 0`, whatever `T` is, so an odd count of `Float32`s is copied (a maintainer's choice, 2026-12-10, [decision 0184](../../../decisions/0184-copy-free-views-of-mapped-bytes.md): native code reads a list's numbers as 8-byte words). Otherwise they are copied once, as `from_bytes` copies them, which is not an error. GGUF aligns each tensor's data to 32 bytes, and safetensors pads its header to 8.
 - **Where it copies.** `Bytes` that isn't mapped is a value, so a copy changes nothing a program can see; the bytes of an embedded file (10.16) are read in place too. The interpreter, the fake file system of `kavach test` (11.5) and a big-endian processor copy. The GPU reads such a tensor straight from the mapped pages (15.7).
 
 ## Shape, items and indexing
@@ -131,42 +131,6 @@ print(m.to_rows())               // [[1, 2, 9], [0, 0, 9]]
 - A tensor is indexed with a key of any length, a list of `Part`s (2.16): each place between the commas is a number, `#k` or a slice, and `#k` counts from the end of its own dimension.
 - **Setting a slice.** `t[0:2, :] = u` sets the numbers the slice `t[0:2, :]` would give, in its order. `u` is broadcast to the slice's shape (below); a shape that doesn't broadcast to it is a panic naming both: `` can't set a slice of shape [2, 3] from [2] ``. The slice is clamped first, as any slice is (2.19). `u` is read whole before any number changes, so `t[1:, :] = t[:#1, :]` works as NumPy's does.
 - A number given as an argument where a `Tensor<T>` is asked for is a tensor of shape `[]` holding it, as NumPy takes a number for an array: `tensor.where(t < 0.0, 0.0, t)`, `t.eq(4.0)`.
-
-## The number of dimensions in the type
-
-*Not built yet.*
-
-The number of dimensions may be written in the type, as numbers in types are written: by name, after the item type (2.9, to-do 29).
-
-```kavach
-fn row_sums(m: Tensor<Float, dims: 2>) -> Tensor<Float, dims: 1> {
-    m.sum(axis: 1)
-}
-
-const m = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])   // Tensor<Float, dims: 2>
-print(row_sums(m).items)                             // [3.0, 7.0]
-row_sums(tensor.of([1.0, 2.0]))   // error: `row_sums` takes a `Tensor<Float, dims: 2>`, and this has 1 dimension
-```
-
-- `Tensor<Float>` has any number of dimensions; `Tensor<Float, dims: 2>` has exactly two. `t.dims()` gives the number either way.
-- A `Tensor<T, dims: n>` may be given wherever a `Tensor<T>` is asked for.
-- A `Tensor<T>` becomes one with known dimensions through `try Tensor<T, dims: 2>(t)`, which fails when `t` has another number, as `try Int(text)` fails (5.2).
-- **What the compiler checks.** Where every operand's number of dimensions is known, the result's is known too, and a wrong number is a compile error: giving a 2-D tensor where a 1-D one is asked for, `t.inv()` of a 1-D tensor, or `t.sum(axis: 2)` of a 2-D one. The rules for each result are in the table below.
-- **What is checked as the program runs.** The sizes along each dimension, and the number of dimensions of a plain `Tensor<T>`. A size that doesn't fit is a panic naming both shapes: `` `@` needs [2, 2]'s last size (2) to match [3, 3]'s next to last (3)… ``.
-- A shape written as a list literal has a known length, so `tensor.zeros<Float>([2, 3])` is a `Tensor<Float, dims: 2>`. A shape held in a variable gives a plain `Tensor<T>`, unless its type is `[Int]<len: n>`.
-- With `dims: n` known, `t.shape` is an `[Int]<len: n>`.
-
-| Operation | Dimensions of the result |
-|---|---|
-| `tensor.of`, `arange`, `linspace`, `t[mask]`, `t.unique()` | 1 |
-| `tensor.of_rows`, `eye` | 2 |
-| `full`, `zeros`, `ones`, `random`, `normal`, `random_int`, `random_from`, `normal_from`, `reshape` | The length of the shape |
-| `a + b` and the other item-by-item operators, comparisons, `tensor.where` | The most of the operands' (a number counts as 0) |
-| `a @ b` | 2 and 2 give 2; 1 and 2, or 2 and 1, give 1; 1 and 1 give 0; more give the most of the two |
-| A reduction with `axis:` (`sum`, `mean`, `argmax`, `norm`, `percentile`, `logsumexp` …) | One fewer; without `axis:` it gives a number, not a tensor |
-| `transpose`, `map`, `clamp`, `cumsum`, `softmax`, `log_softmax`, `sort`, `argsort`, `concatenate`, `split`, `inv`, `fft` | The same |
-| `tensor.stack` | One more than each part |
-| `t[…]` | One fewer for each part that is a number |
 
 ## Item by item, and broadcasting
 
@@ -369,7 +333,7 @@ print(s.ifft().re.items)          // [1.0, 0.0, -1.0, 0.0]
 
 ## On the GPU
 
-Tensors of `Float32`, `Int32` and `UInt32` run on the GPU as lists do, with no code changed: their operators, comparisons, `where`, `clamp`, conversions, `@`, `transpose` and reductions along an axis, when their numbers are in GPU memory already. What runs there, and how its results match the CPU's, is in 15.10 ([decision 0254](../../decisions/0254-tensors-on-the-gpu.md), [decision 0255](../../decisions/0255-tensor-results-stay-until-read.md)). A tensor of `Float` (64 bits), `Decimal` or another whole-number type stays on the CPU: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
+Tensors of `Float32`, `Int32` and `UInt32` run on the GPU as lists do, with no code changed: their operators, comparisons, `where`, `clamp`, conversions, `@`, `transpose` and reductions along an axis, when their numbers are in GPU memory already. What runs there, and how its results match the CPU's, is in 15.10 ([decision 0254](../../../decisions/0254-tensors-on-the-gpu.md), [decision 0255](../../../decisions/0255-tensor-results-stay-until-read.md)). A tensor of `Float` (64 bits), `Decimal` or another whole-number type stays on the CPU: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
 
 ## NumPy's names
 
@@ -391,96 +355,12 @@ Each job has one name (14.2). Where NumPy's name differs, it is a compile error 
 
 `use std.matrix` and the type `Matrix<T>`, which this module replaces (2.17), are compile errors that name `std.tensor` and `Tensor<T, dims: 2>`.
 
-## Dimensions and shapes in the type
+## More of std.tensor
 
-From [decision 0137](../../decisions/0137-numbers-in-types.md) (2.9). `Tensor<Float>` has any number of dimensions; `Tensor<Float, dims: 2>` has exactly two; `Tensor<Float, shape: [3, 4]>` has exactly that shape, so two dimensions as well. What a type says is checked while compiling; what it leaves out is checked when the program runs, as above.
-
-```kavach
-const x: Tensor<Float, shape: [2, 2]> = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
-const w = tensor.ones<Float>([2, 3])     // a Tensor<Float, shape: [2, 3]>
-const y = x @ w                          // a Tensor<Float, shape: [2, 3]>
-const z = w @ x                          // compile error: `@` needs [2, 3]'s last size (3) to match [2, 2]'s next to last (2)
-
-fn rows_of(m: Tensor<Float, dims: 2>) -> Int { m.shape[0] }
-rows_of(tensor.of([1.0, 2.0]))           // compile error: a tensor of 1 dimension where 2 are needed
-
-fn embed_words<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, shape: [b, 64]> { … }
-```
-
-- `dims` is from 0 to 64. A shape is a list of sizes, each a number known while compiling or a number parameter (2.9). `dims` and `shape` together are a compile error: a shape says its dims.
-- A tensor whose type says more may be given where one that says less is expected: a shape where its `dims` is asked for, and either where a `Tensor<T>` is. The other way takes `try` or `catch`: `try Tensor<Float, dims: 2>(t)` and `try Tensor<Float, shape: [2, 2]>(t)` fail with a `SizeError` when `t` has other dimensions or another shape (2.9). They convert no numbers: `T` is `t`'s own, and may be left out, as in `try Tensor<dims: 2>(t)`.
-- As for a collection's number (2.9), a `let` with no written type takes its value's type without `dims` or `shape`, as it may change; a `const` keeps them. Where two tensors meet in one place, a shape that differs is dropped, and `dims` is kept when both have as many.
-- A tensor whose type has a shape or `dims` can't have its `shape` field set.
-
-**What the checker works out.** It knows these rules for `std.tensor`'s own operations. A shape is in the result's type when every size of it is known, and `dims` when only their number is.
-
-| Written | The result's type says |
+| Section | File |
 |---|---|
-| `zeros`, `ones`, `full`, `random`, `normal`, `random_from`, `normal_from`, `random_int`, `from_bytes`, `view_bytes`, `t.reshape` | The shape given: `[2, 6]` written out is that shape; `[n, 6]` with an `n` known while running is `dims: 2`; `u.shape` is what `u`'s type says |
-| `tensor.of`, `of_rows` | The sizes of a list literal; else `dims: 1`, `dims: 2` |
-| `eye(n)`; `arange`, `linspace` | `[n, n]`; `dims: 1` |
-| `+ - * / % **`, `< <= > >=`, `&`, `\|`, `tensor.where` | The broadcast shape |
-| `a @ b`, `a.matmul(b)` | `[m, n]`, with the batch before it; a 1-D side's dimension taken out |
-| `t.transpose()` | The last two sizes swapped |
-| `-t`, `~t`, `map`, `clamp`, `sort`, `argsort`, `cumsum`, `softmax`, `log_softmax`, `inv`, `Tensor<U>(t)` | `t`'s; `a.solve(b)` gives `b`'s |
-| `sum`, `mean` and the other reductions along an axis | `t`'s without that size |
-| `t[…]` with ranges | One dimension fewer for each index that is one number |
-| `t.unique()`, `t[mask]` | `dims: 1` |
-
-- What is known and never fits is an `always-fails` compile error (7.7), with the words of the panic it saves: shapes that don't broadcast, inner sizes of `@` that differ, an axis the tensor doesn't have, `transpose` of fewer than two dimensions, and a `reshape` to another count of numbers.
-- A size that is a number parameter, or not known, is never an error while compiling: the operation checks it when it runs.
-- `x += y`, `x @= y` and the like, for an `x` whose written type has a shape or `dims`, need a result that keeps to it.
-
-## Softmax and sampling
-
-`softmax`, `log_softmax` and `logsumexp` work along an axis without overflowing: each lane's largest number is taken from every number before its `exp`, so no `exp` is of a number above 0. `t.sample(key, …)` draws the next token from logits, by a `random.Key` (14.15), so a key gives the same index on every run.
-
-| Written | Gives |
-|---|---|
-| `t.softmax(axis: Int? = none) -> Tensor<T>` | Along the axis, the last for `none`: each number's `exp` over the sum of its lane's, so each lane adds up to 1. The shape is kept |
-| `t.log_softmax(axis: Int? = none) -> Tensor<T>` | The `ln` of `softmax`, worked out without the `ln` of a number that rounded to 0 |
-| `t.logsumexp()`, `t.logsumexp(axis: Int)` | The `ln` of the sum of the numbers' `exp`s: a `T` of every number, or a tensor along the axis, as the reductions (above) |
-| `t.sample(key: random.Key, temperature: Float = 1.0, top_k: Int? = none, top_p: Float = 1.0) -> Int` | For logits, a tensor of one dimension: an index drawn as likely as its number of `softmax(t / temperature)`, from the `top_k` largest, then from the fewest most likely whose probabilities reach `top_p` |
-
-```kavach
-use std.random
-use std.tensor
-
-fn main() {
-    const x = tensor.of([1000.0, 1000.0, 999.0])
-    print(x.softmax().items)    // about [0.4223, 0.4223, 0.1554]: exp(1000.0) alone is inf
-    print(x.logsumexp())        // 1000.8619948040582
-    const logits = tensor.of([2.0, 1.0, 0.0, -5.0])
-    const k = random.key(42)
-    print(logits.sample(k, temperature: 0.0))      // 0: the largest
-    print(logits.sample(k.fold(1), top_k: 2))      // 0 or 1, the same on every run
-    print(logits.sample(k.fold(2), top_p: 0.9))    // 0 or 1: they hold 0.91 of the probability
-}
-```
-
-- **How they are worked out.** For each lane, `m` is its largest number, or 0 when that is `inf` or `-inf` or the lane is empty. Each `exp(x - m)` is worked out as a `Float` by `std.math`'s `exp`, and their sum `s` is exact, rounded once, as `sum`'s. `softmax` gives `exp(x - m) / s`, `log_softmax` gives `(x - m) - ln(s)`, and `logsumexp` gives `m + ln(s)`, each worked out as a `Float` and rounded once to `T`. So the results have the same bits everywhere, and large numbers give what the math says: `softmax` of `[1000.0, 1000.0]` is `[0.5, 0.5]`, where a softmax without `m` gives `inf / inf`, `NaN`.
-- Infinities and `NaN` give what PyTorch's give: a lane holding a `NaN` gives `NaN`s; a lane of only `-inf` gives `NaN`s from `softmax` and `log_softmax`, and `-inf` from `logsumexp`; `logsumexp` of no numbers is `-inf`; an `inf` makes `logsumexp` `inf`, and `softmax` `NaN` in its place and 0 elsewhere.
-- They need `T: Floating`. `softmax` and `log_softmax` take an axis as `cumsum` does, and each requires an axis the tensor has.
-
-**Sampling** goes in these steps, as Hugging Face's `generate` does:
-
-1. Order the indexes by their logits, largest first, equal logits by index.
-2. A `temperature` of 0 gives the first of them, the first largest logit (greedy decoding); the key is not used.
-3. Keep the first `top_k`, or all of them for `none` or a `top_k` past the length.
-4. Weigh each kept index by `exp((x - m) / temperature)`, `m` the largest logit, as `Float`s. Its probability is its weight over their exact sum.
-5. With a `top_p` below 1.0, keep the fewest first ones whose running sum of probabilities, exact and rounded once, reaches `top_p`; the first is always kept.
-6. Draw one as `key.categorical` of their probabilities draws (14.15).
-
-```kavach
-let tokens: [Int] = []
-for step in 0..20 {
-    const logits = model.next(tokens)    // a Tensor<Float32>, one logit for each token
-    tokens.push(logits.sample(key.fold(step), temperature: 0.8, top_p: 0.95))
-}
-```
-
-- `sample` requires a tensor of one dimension, no `NaN` or `inf`, a logit above `-inf`, a `temperature` of 0 or more, a `top_k` of 1 or more, and a `top_p` above 0 and at most 1. A logit of `-inf` is never drawn, so a token is masked by setting its logit to `-inf`.
-- The key alone decides the index, so it is the same on every machine and in both engines. Draw each token with its own key, as `key.fold(step)` above.
+| 14.33.1 The dimensions and the shape in a tensor's type, and what the compiler checks | [01-shapes-in-types.md](01-shapes-in-types.md) |
+| 14.33.2 `softmax`, `log_softmax`, `logsumexp`, and drawing an index with `sample` | [02-softmax-and-sampling.md](02-softmax-and-sampling.md) |
 
 ## Open questions
 
@@ -488,7 +368,7 @@ for step in 0..20 {
 - **`random_int`'s bound, for a maintainer's review.** The runtime draws `random_int`'s numbers all at once, with `random_ints(n, from, until)`, which only the standard library may call. It takes the same bits and keeps the same ones as `random.int`, so a seeded draw gives the numbers it gave before, and the old limit of 65,536 is gone. A bound stays, as a `require` on the shape, because the tests `kavach test` makes try shapes as large as `Int`'s largest and must end within their budget (11.9). It is 16,777,216 (2^24) numbers, a 4,096 × 4,096 matrix, 128 MB of `Int`s. NumPy has no bound. A budget charged per number drawn, as `repeat` charges per kilobyte, would let a program draw more, but a generated test of a huge shape would then fail on its budget instead of being skipped as a case its `require` rules out.
 - **Choices made where this page said nothing, closest to NumPy, for review:** `normal`'s order of draws (above); a `Float32` draw of 1.0 drawn again; `percentile` of numbers with a `NaN` is `NaN`, as NumPy's; `percentile` interpolates as NumPy's `_lerp`, from the upper number when the fraction is 0.5 or more; `split_at` panics on points outside `0` to the size; and `cumsum`, `sort` and `argsort` take `axis: Int? = none`, `none` meaning the last axis, as a default can't name `self`.
 - **Exact routines on every GPU.** Some GPUs fuse a multiply with an add, and a GPU's `/` may differ in the last bits (15.2, 15.10). Whether every vendor can be made to give the CPU's bits, or such GPUs leave floats to the CPU, needs testing on real hardware.
-- **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead. Keyed tensors (`random_from`, `normal_from`) have one, Threefry ([decision 0181](../../decisions/0181-keyed-random-numbers.md)), and a `Float32` one is made by a `map` that may run on the GPU; a `Float` one stays on the CPU, as a `gpu fn` holds no `Float`. `random`, `normal` and `random_int` draw from xoshiro256** inside `random.seeded`, which can't jump ahead, so they stay on the CPU.
+- **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead. Keyed tensors (`random_from`, `normal_from`) have one, Threefry ([decision 0181](../../../decisions/0181-keyed-random-numbers.md)), and a `Float32` one is made by a `map` that may run on the GPU; a `Float` one stays on the CPU, as a `gpu fn` holds no `Float`. `random`, `normal` and `random_int` draw from xoshiro256** inside `random.seeded`, which can't jump ahead, so they stay on the CPU.
 - **Choices made for linear algebra and the FFT, closest to NumPy, for review:** `Singular` is a record holding the matrix's shape; `solve`'s `x` has `b`'s shape; `det` of a `[0, 0]` matrix is 1.0 and its `inv` is `[0, 0]`, as NumPy's; the pivot of each column is the first number of largest size; a vector's sign is set by its number of largest size, and for `svd` by `u`'s column, `vt`'s row turned with it; `svd` fills a column of `u` for a singular value of 0 with the first unit vector not in the others' span, made orthogonal to them, so `u` stays orthonormal; `eig` and `svd` stop after 100 sweeps if they have not settled; `fft`'s `axis` is `Int? = none`, `none` meaning the last, as `cumsum`'s; the products and sums inside `solve`, `eig`, `svd` and the FFT go in order, not exactly as `sum` does, while `norm` sums its squares exactly; `@` of a tensor of shape `[]` is a panic naming both shapes.
 - **`cumsum` without an axis.** NumPy's flattens the tensor first; here it runs along the last axis, as `sort` does.
 - **More of NumPy:** several axes at once (`axis: [0, 1]`), keeping the reduced dimension (`keepdims`), `cumprod`, other norms (`ord`), `eig` of matrices that aren't symmetric (complex results), `svd`'s full form, linear algebra on batches of matrices, and `unique`'s counts.

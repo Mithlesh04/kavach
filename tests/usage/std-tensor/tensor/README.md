@@ -1,6 +1,6 @@
 # std.tensor.Tensor
 
-`Tensor<T>` has any number of dimensions; `Tensor<T, dims: n>` has exactly `n`, and `Tensor<T, shape: [a, b, …]>` exactly that shape (2.9). A tensor with the numbers may be given where one without them is asked for; the other way takes `try`, which fails with a `SizeError` when the value doesn't fit. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md), [2.9](../../../../docs/spec/02-types/09-generics.md).
+`Tensor<T>` has any number of dimensions; `Tensor<T, dims: n>` has exactly `n`, and `Tensor<T, shape: [a, b, …]>` exactly that shape (2.9). A tensor with the numbers may be given where one without them is asked for; the other way takes `try`, which fails with a `SizeError` when the value doesn't fit. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md), [2.9](../../../../docs/spec/02-types/09-generics.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

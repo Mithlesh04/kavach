@@ -1,6 +1,6 @@
 # std.tensor.Tensor.matmul
 
-`a @ b`: the matrix product, as NumPy's `matmul`; `a.matmul(b, fast: true)` the same, as fast as the machine allows. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`a @ b`: the matrix product, as NumPy's `matmul`; `a.matmul(b, fast: true)` the same, as fast as the machine allows. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

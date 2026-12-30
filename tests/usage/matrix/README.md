@@ -1,6 +1,6 @@
 # matrix
 
-A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` ([2.17](../../../docs/spec/02-types/17-matrices.md), [14.33](../../../docs/spec/14-standard-library/33-tensor.md)). It is made with `tensor.of_rows(rows)`, `zeros`, `ones`, `eye`, `full` or a `reshape`, read with `m[i, j]`, slices and `to_rows()`, and multiplied with `a @ b`. `T` is a number type, or `Bool` for a mask. The old `Matrix<T>` type and `std.matrix` are gone. These cases write `Tensor<T>`; `dims:` and `shape:` in a type are the `std-tensor` group's (`tensor/`). A tensor's own methods belong to the `std-tensor` group; this group checks the matrix as a type.
+A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` ([2.17](../../../docs/spec/02-types/17-matrices.md), [14.33](../../../docs/spec/14-standard-library/33-tensor/README.md)). It is made with `tensor.of_rows(rows)`, `zeros`, `ones`, `eye`, `full` or a `reshape`, read with `m[i, j]`, slices and `to_rows()`, and multiplied with `a @ b`. `T` is a number type, or `Bool` for a mask. The old `Matrix<T>` type and `std.matrix` are gone. These cases write `Tensor<T>`; `dims:` and `shape:` in a type are the `std-tensor` group's (`tensor/`). A tensor's own methods belong to the `std-tensor` group; this group checks the matrix as a type.
 
 | Item or file | Category or dimension | Cases | About |
 |---|---|---|---|

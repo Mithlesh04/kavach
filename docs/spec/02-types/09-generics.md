@@ -206,7 +206,7 @@ const z = zeros<n: 4>()         // [0.0, 0.0, 0.0, 0.0]
 | `{String: Int}<max: 100>`, `Dict<String, Int, max: 100>` | A dict of at most 100 keys | [2.2](02-collections.md) |
 | `Set<Int, max: 10>`, `Ring<Float, max: 100>` | A set of at most 10 values; a ring of the last 100 pushed | [2.2](02-collections.md) |
 | `Bytes<len: 32>` | Exactly 32 bytes, as `crypto.sha256` gives | [2.13](13-bytes.md) |
-| `Tensor<Float, dims: 2>`, `Tensor<Float, shape: [3, 4]>` | Exactly two dimensions; exactly 3 × 4 | [14.33](../14-standard-library/33-tensor.md) |
+| `Tensor<Float, dims: 2>`, `Tensor<Float, shape: [3, 4]>` | Exactly two dimensions; exactly 3 × 4 | [14.33](../14-standard-library/33-tensor/README.md) |
 | `Simd<Float32, lanes: 8>` | 8 `Float32`s worked on at once | Comes with to-do item 14 (not built yet) |
 
 A built-in type's numbers may be left out: `Int` is `Int<bits: 64>`, `[Int]` has no limit, and `Tensor<Float>` has any number of dimensions.

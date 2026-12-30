@@ -1,6 +1,6 @@
 # stdlib/tensor/
 
-`std.tensor` (spec [14.33](../../docs/spec/14-standard-library/33-tensor.md), decisions [0125](../../docs/decisions/0125-kavach-for-ai-work.md) and [0136](../../docs/decisions/0136-tensor-the-one-array-type.md)): numbers in any number of dimensions, Kavach's one array type.
+`std.tensor` (spec [14.33](../../docs/spec/14-standard-library/33-tensor/README.md), decisions [0125](../../docs/decisions/0125-kavach-for-ai-work.md) and [0136](../../docs/decisions/0136-tensor-the-one-array-type.md)): numbers in any number of dimensions, Kavach's one array type.
 
 | File | Contents |
 |---|---|

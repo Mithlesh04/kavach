@@ -1,6 +1,6 @@
 # std.tensor.Tensor.reshape
 
-`t.reshape(shape: [Int]) -> Tensor<T>`: the same numbers in a shape that counts as many. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`t.reshape(shape: [Int]) -> Tensor<T>`: the same numbers in a shape that counts as many. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

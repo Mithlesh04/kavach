@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer chose 2026-12-06)
 - **Date:** 2026-12-06
-- **Changes:** spec [14.15](../spec/14-standard-library/15-random.md#keys) and [14.33](../spec/14-standard-library/33-tensor.md#making-tensors); adds to [0107](0107-traces-and-metrics.md)'s `random.seeded`, which stays
+- **Changes:** spec [14.15](../spec/14-standard-library/15-random.md#keys) and [14.33](../spec/14-standard-library/33-tensor/README.md#making-tensors); adds to [0107](0107-traces-and-metrics.md)'s `random.seeded`, which stays
 
 ## Context
 

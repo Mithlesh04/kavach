@@ -1,6 +1,6 @@
 # std.tensor.linspace
 
-`tensor.linspace<T: Floating>(start: T, end: T, count: Int)`: `count` numbers from `start` to `end`, both included. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`tensor.linspace<T: Floating>(start: T, end: T, count: Int)`: `count` numbers from `start` to `end`, both included. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

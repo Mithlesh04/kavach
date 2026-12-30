@@ -1,6 +1,6 @@
 # std.tensor.random_from
 
-`tensor.random_from<T: Floating>(key: random.Key, shape: [Int]) -> Tensor<T> ! MemoryError`: each number as `key.uniform<T>()` gives it, with no `uses Random`. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md), keys in [14.15](../../../../docs/spec/14-standard-library/15-random.md).
+`tensor.random_from<T: Floating>(key: random.Key, shape: [Int]) -> Tensor<T> ! MemoryError`: each number as `key.uniform<T>()` gives it, with no `uses Random`. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md), keys in [14.15](../../../../docs/spec/14-standard-library/15-random.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

@@ -1,6 +1,6 @@
 # std-tensor
 
-Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../docs/spec/14-standard-library/33-tensor.md).
+Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 `std.tensor` is experimental (spec 12.8, decision 0190), and covered in every category as a stable module is ([format.md](../format.md)); its cases are rewritten when it changes. A file whose name ends in `-keyed` holds the rows that need `use std.random` for a key. Many more of its rules are in the conformance tests (`tests/conformance/14-standard-library/tensor-*.kav`).
 

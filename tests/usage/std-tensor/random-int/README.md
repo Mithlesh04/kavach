@@ -1,6 +1,6 @@
 # std.tensor.random_int
 
-`tensor.random_int(shape: [Int], from: Int, until: Int) -> Tensor<Int> uses Random`: each drawn as `random.int` draws it. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor.md).
+`tensor.random_int(shape: [Int], from: Int, until: Int) -> Tensor<Int> uses Random`: each drawn as `random.int` draws it. Spec [14.33](../../../../docs/spec/14-standard-library/33-tensor/README.md).
 
 Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 

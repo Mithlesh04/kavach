@@ -1,6 +1,6 @@
 # 2.17 Matrices
 
-A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, in `std.tensor` ([14.33](../14-standard-library/33-tensor.md)). `Tensor` is Kavach's one array type; the `Matrix<T>` type and `std.matrix` that this section described are gone ([decision 0136](../../decisions/0136-tensor-the-one-array-type.md), replacing the type of [decision 0111](../../decisions/0111-matrices.md)).
+A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, in `std.tensor` ([14.33](../14-standard-library/33-tensor/README.md)). `Tensor` is Kavach's one array type; the `Matrix<T>` type and `std.matrix` that this section described are gone ([decision 0136](../../decisions/0136-tensor-the-one-array-type.md), replacing the type of [decision 0111](../../decisions/0111-matrices.md)).
 
 ```kavach
 use std.tensor
