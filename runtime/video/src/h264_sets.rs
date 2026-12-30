@@ -208,6 +208,7 @@ impl Sps {
     /// are decoded, so none needs to wait for a later one: by the VUI,
     /// by its order counts (type 2, 8.2.1.3), or as Baseline has no
     /// pictures predicted from later ones.
+    #[cfg_attr(not(windows), allow(dead_code))] // Only the Windows decoder asks.
     pub fn in_order(&self) -> bool {
         self.poc_type == 2
             || match self.reorder {
