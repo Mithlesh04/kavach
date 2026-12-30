@@ -1,6 +1,6 @@
 // Rule: `broadcast_to` a shape the tensor can't be repeated to, known only while running, is a panic.
 // Spec: 14.33
-// expect panic: broadcast_to
+// expect panic: shapes.broadcast(self.shape, shape) == shape
 
 use std.tensor
 

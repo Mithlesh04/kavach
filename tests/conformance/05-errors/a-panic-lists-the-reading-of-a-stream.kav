@@ -4,11 +4,11 @@
 // expect output: 6
 // expect panic: division by zero
 // expect stderr: panic: division by zero
-// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:22
-// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:20
-// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:24
-// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:13
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:23
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:21
 // expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:25
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:14
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:26
 
 fn each(numbers: Stream<Int>) {
     for n in numbers {
