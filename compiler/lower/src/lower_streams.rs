@@ -75,22 +75,41 @@ impl<'a> Lowerer<'a> {
         }
     }
 
-    /// Where a failed read of `root` goes when a method reads it: into the
-    /// call's error (`pending_error`), kept in `error` or a new local,
-    /// with the statement that starts it. `None` when `root` can't fail.
+    /// The error type a function of `steps` can fail with, if one can.
+    fn step_error(&mut self, steps: &Steps<'a>) -> Lowered<Option<Type>> {
+        for (_, name, f) in steps {
+            if let (true, Some(f)) = (*name != STREAM_SLICE, f) {
+                let ty = self.ty_of(f)?;
+                if let Some(own) = self.fn_error(ty) {
+                    return Ok(Some(own));
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// Where a failed read of `root`, or a step that fails, goes when a
+    /// method reads the stream: into the call's error (`pending_error`),
+    /// kept in `error` or a new local, with the statement that starts it.
+    /// `None` when none of them can fail.
     fn read_error(
         &mut self,
+        steps: &Steps<'a>,
         root: &'a ast::Expr,
         error: Option<Local>,
         line: u32,
     ) -> Lowered<Option<(Failed<'a>, Option<Stmt>)>> {
-        if !self.can_fail(root) {
+        let own = self.step_error(steps)?;
+        if own.is_none() && !self.can_fail(root) {
             return Ok(None);
         }
         if let Some(e) = error {
             return Ok(Some((Failed::Into(e), None)));
         }
-        let err = self.read_error_type(root)?;
+        let err = match own {
+            Some(own) => own,
+            None => self.read_error_type(root)?,
+        };
         let held = self.held_error(err);
         let e = self.new_local(held);
         let start = Stmt::Let(e, self.at(K::None, held, line));
@@ -132,7 +151,7 @@ impl<'a> Lowerer<'a> {
                 let (acc, var) = (self.new_local(ty), self.new_local(item));
                 let pushed = self.push_to(acc, self.local_expr(var, line));
                 let mut stmts = vec![Stmt::Let(acc, self.at(K::List(Vec::new()), ty, line))];
-                let failed = self.read_error(root, None, line)?;
+                let failed = self.read_error(&steps, root, None, line)?;
                 let into = failed.as_ref().map(|f| f.0);
                 stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
                 stmts.extend(self.stream_loop(&steps, root, var, pushed, line, into)?);
@@ -195,7 +214,7 @@ impl<'a> Lowerer<'a> {
         // A function given that can fail has set the call's error: a
         // failed read sets it too.
         let given = self.pending_error.take();
-        let failed = self.read_error(root, given, line)?;
+        let failed = self.read_error(&steps, root, given, line)?;
         let into = failed.as_ref().map(|f| f.0);
         read.extend(self.stream_loop(&steps, root, var, body, line, into)?);
         // The stream and its steps are worked out before the method's own
@@ -270,7 +289,7 @@ impl<'a> Lowerer<'a> {
         };
         let acc_ty = self.locals[acc as usize];
         stmts.push(Stmt::Let(acc, self.at(start, acc_ty, line)));
-        let failed = self.read_error(root, None, line)?;
+        let failed = self.read_error(steps, root, None, line)?;
         let into = failed.as_ref().map(|f| f.0);
         stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
         stmts.extend(self.stream_loop(steps, root, var, round, line, into)?);
@@ -305,8 +324,18 @@ impl<'a> Lowerer<'a> {
         if steps.is_empty() {
             return self.receive_loop(pattern, iter, body, out);
         }
-        let failed =
-            (!std::ptr::eq(chain, iter) && self.can_fail(root)).then_some(Failed::Header(iter));
+        let line = self.line(iter.span);
+        // A step's error is kept, and the header takes it after the loop.
+        let handled = !std::ptr::eq(chain, iter);
+        let mut kept = None;
+        if handled && let Some(own) = self.step_error(&steps)? {
+            let held = self.held_error(own);
+            let e = self.new_local(held);
+            out.push(Stmt::Let(e, self.at(K::None, held, line)));
+            kept = Some((e, (held != own).then_some(own)));
+        }
+        let failed = (handled && (kept.is_some() || self.can_fail(root)))
+            .then_some(Failed::Header(iter, kept.map(|k| k.0)));
         let item = self.stream_item(&steps, root)?;
         let var = self.new_local(item);
         let mut b = Block::default();
@@ -316,8 +345,13 @@ impl<'a> Lowerer<'a> {
             _ => self.destructure(pattern, var, item, &mut b.stmts)?,
         }
         self.block_into(body, false, &mut b)?;
-        let line = self.line(iter.span);
         out.extend(self.stream_loop(&steps, root, var, b, line, failed)?);
+        if let Some((e, plain)) = kept {
+            // One round at most: the header's `catch` leaves with `break`.
+            let cond = self.failed(e, line);
+            let body = self.header_failed(iter, e, plain, line)?;
+            out.push(Stmt::While { cond, body });
+        }
         Ok(())
     }
 
@@ -378,7 +412,7 @@ impl<'a> Lowerer<'a> {
             Stmt::Let(count, self.at(K::Int(0), Type::I64, line)),
             Stmt::Let(acc, self.at(start, ty, line)),
         ];
-        let failed = self.read_error(root, None, line)?;
+        let failed = self.read_error(steps, root, None, line)?;
         let into = failed.as_ref().map(|f| f.0);
         stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
         stmts.extend(self.stream_loop(steps, root, var, round, line, into)?);

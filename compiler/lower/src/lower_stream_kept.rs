@@ -75,7 +75,16 @@ impl<'a> Lowerer<'a> {
             _ => self.steps_closure(reader, item, &steps, None, call.span)?,
         };
         let Some(o) = opened else {
-            return Ok(made);
+            let mut own = None;
+            let fns = steps.iter().chain(&last).filter(|s| s.1 != STREAM_SLICE);
+            for f in fns.filter_map(|s| s.2) {
+                let ty = self.ty_of(f)?;
+                own = own.or(self.fn_error(ty));
+            }
+            return Ok(match own {
+                Some(own) => self.never_fails_here(made, own),
+                None => made,
+            });
         };
         // The open failed: no stream, and the error is the call's.
         let none = Block {
@@ -127,8 +136,8 @@ impl<'a> Lowerer<'a> {
                 _ => return Err(self.unsupported("this stream", step.span)),
             };
             let (kind, f) = match (*name, g) {
-                ("map", Some(g)) => (Kept::Map, self.kept_fn(g)?),
-                ("filter", Some(g)) => (Kept::Filter, self.kept_fn(g)?),
+                ("map", Some(g)) => (Kept::Map, self.expr(g)?),
+                ("filter", Some(g)) => (Kept::Filter, self.expr(g)?),
                 // The counts are a stream of their own, read with it.
                 ("enumerate", None) => (Kept::Count, self.counts(line)),
                 _ => return Err(self.unsupported("this stream", step.span)),
@@ -138,7 +147,7 @@ impl<'a> Lowerer<'a> {
         }
         if let Some((g, list)) = flat {
             out = list;
-            let f = self.kept_fn(g)?;
+            let f = self.expr(g)?;
             kinds.push((Kept::Map, f.ty, list));
             captures.push(f);
         }
@@ -162,14 +171,42 @@ impl<'a> Lowerer<'a> {
         Ok(self.at(K::Rt(RtOp::ReaderFromFn, vec![closure]), ty, line))
     }
 
-    /// Step function `g`, worked out; one that can fail isn't kept yet.
-    fn kept_fn(&mut self, g: &'a ast::Expr) -> Lowered<ir::Expr> {
-        let f = self.expr(g)?;
-        if self.fn_error(f.ty).is_some() {
-            let what = "a function that can fail, on a stream kept as a value";
-            return Err(self.unsupported(what, g.span));
-        }
-        Ok(f)
+    /// Kept stream `made`, with a step that can fail with `own`: the
+    /// `try` or `catch` around it finds no error, as no step has run.
+    fn never_fails_here(&mut self, made: ir::Expr, own: Type) -> ir::Expr {
+        let (line, ty, err) = (made.line, made.ty, self.held_error(own));
+        let error = self.new_local(err);
+        self.pending_error = Some(error);
+        let none = Stmt::Let(error, self.at(K::None, err, line));
+        let block = Block {
+            stmts: vec![none],
+            value: Some(Box::new(made)),
+        };
+        self.at(K::Block(block), ty, line)
+    }
+
+    /// `call` of a kept step's function, which can fail with `own`: its
+    /// value, after the statements that make it. The stream is read after
+    /// the `try` or `catch` around its steps ended, so an error is a
+    /// panic (spec 2.22).
+    fn or_panic(&mut self, call: ir::Expr, own: Type, round: &mut Vec<Stmt>) -> ir::Expr {
+        let (line, ret, err) = (call.line, call.ty, self.held_error(own));
+        let (value, error) = (self.new_local(ret), self.new_local(err));
+        let why = vec![
+            self.text_expr("a step of this stream failed: ", line),
+            self.local_expr(error, line),
+        ];
+        let text = self.str_type();
+        let why = self.at(K::Format(why), text, line);
+        let panic = self.at(K::Rt(RtOp::PanicText, vec![why]), Type::Unit, line);
+        let check = K::If(
+            Box::new(self.failed(error, line)),
+            crate::lower_expr::wrap(panic, false),
+            Block::default(),
+        );
+        round.push(Stmt::LetResult { value, error, call });
+        round.push(Stmt::Expr(self.at(check, Type::Unit, line)));
+        self.local_expr(value, line)
     }
 
     /// The stream 0, 1, 2 and on.
@@ -254,7 +291,10 @@ impl<'a> Lowerer<'a> {
                 arg = self.coerce(arg, *p)?;
             }
             let called = K::CallValue(Box::new(field(self, i + 1, *f_ty)), vec![arg]);
-            let called = self.at(called, ret, line);
+            let mut called = self.at(called, ret, line);
+            if let Some(own) = self.fn_error(*f_ty) {
+                called = self.or_panic(called, own, &mut round);
+            }
             if *kind == Kept::Filter {
                 let skip = Block {
                     stmts: vec![Stmt::Continue],

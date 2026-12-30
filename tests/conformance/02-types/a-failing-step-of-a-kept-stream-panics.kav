@@ -1,0 +1,18 @@
+// Rule: A step that fails when a stream kept in a value is read is a panic, as a failed read of it is: the `try` or `catch` around the steps has ended, and one around the reading isn't given the error.
+// Spec: 2.22
+// expect output: 1
+// expect output: 2
+// expect panic: a step of this stream failed: `x` is not a valid Int
+
+fn each(numbers: Stream<Int>) -> Int ! ParseError {
+    for n in numbers {
+        print(n)
+    }
+    try Int("3")
+}
+
+fn main() {
+    const texts: Stream<String> = ["1", "2", "x", "4"]
+    const numbers = texts.map(t => try Int(t)) catch e => panic(`{e}`)
+    print(each(numbers) catch e => 0)
+}

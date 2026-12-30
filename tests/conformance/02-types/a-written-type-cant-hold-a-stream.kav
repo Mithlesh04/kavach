@@ -1,0 +1,22 @@
+// Rule: A list, dict, set, ring or tuple type that would hold a stream is a compile error where it is written; a function type may take one, and a variable, a field or a parameter may hold an optional one.
+// Spec: 2.22
+// expect compile error
+
+type Row {
+    parts: {String: Stream<Int>}   // error: a dict can't hold a `Stream<Int>` for now
+    rest: Stream<Int>?
+}
+
+fn first(all: [Stream<Int>]) -> Int { all.len() }   // error: a list can't hold a `Stream<Int>` for now
+
+fn second(pair: (Int, Stream<Int>?)) -> Int { pair.0 }   // error: a tuple can't hold a `Stream<Int>` for now
+
+fn third(all: Set<Stream<Int>>) -> Int { all.len() }   // error: a set can't hold a `Stream<Int>` for now
+
+fn each(readers: [fn(Stream<Int>) -> Int], given: [Int]) -> [Int] {
+    readers.map(f => f(given))
+}
+
+fn main() {
+    print(each([s => s.sum(x => x)], [1, 2]))
+}

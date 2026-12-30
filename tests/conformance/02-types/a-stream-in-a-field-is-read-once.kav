@@ -1,0 +1,28 @@
+// Rule: A stream in a record's field is read once, as one in a variable is: a second read, and a read in a loop that comes round again, are compile errors. A new value in the field, or in the variable, can be read.
+// Spec: 2.22
+// expect compile error
+
+type Feed {
+    name: String
+    items: Stream<Int>
+
+    fn twice(self) -> Int {
+        self.items.count(n => n > 0) + self.items.sum(n => n)   // error: `self.items` was read before
+    }
+}
+
+fn total(xs: Stream<Int>) -> Int { xs.sum(x => x) }
+
+fn main() {
+    let feed = Feed(name: "news", items: [1, 2])
+    print(feed.name, total(feed.items), feed.name)
+    feed.items = [3]
+    print(total(feed.items))
+    feed = Feed(name: "sport", items: [4])
+    print(total(feed.items), feed.twice())
+    print(total(feed.items))   // error: `feed.items` was read before
+    const other = Feed(name: "late", items: [5])
+    for _ in 0..2 {
+        print(total(other.items))   // error: `other.items` is read in a loop
+    }
+}

@@ -147,12 +147,14 @@ impl<'a> Lowerer<'a> {
     /// the statements that set up the loop (`f` as a closure, and the
     /// loop's error, none yet), the statements at the top of each round
     /// (the call, and leaving the loop at its first error), and the call's
-    /// value. `None` when `f` can't fail.
+    /// value. `None` when `f` can't fail. With `into`, the error goes to
+    /// that local, which the caller set up.
     #[allow(clippy::type_complexity)]
     pub(crate) fn failing_rounds(
         &mut self,
         f: &'a ast::Expr,
         given: Vec<ir::Expr>,
+        into: Option<Local>,
         line: u32,
     ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
         let fn_ty = self.ty_of(f)?;
@@ -162,13 +164,12 @@ impl<'a> Lowerer<'a> {
         let (params, ret) = self.fn_parts(fn_ty, f.span)?;
         let err = self.held_error(own);
         let closure = self.expr(f)?;
-        let (held, loop_error) = (self.new_local(fn_ty), self.new_local(err));
-        let none = ir::Expr {
-            kind: K::None,
-            ty: err,
-            line,
-        };
-        let setup = vec![Stmt::Let(held, closure), Stmt::Let(loop_error, none)];
+        let held = self.new_local(fn_ty);
+        let mut setup = vec![Stmt::Let(held, closure)];
+        let loop_error = into.unwrap_or_else(|| self.new_local(err));
+        if into.is_none() {
+            setup.push(Stmt::Let(loop_error, self.at(K::None, err, line)));
+        }
         let given = (given.into_iter().zip(params))
             .map(|(v, t)| self.coerce(v, t))
             .collect::<Lowered<Vec<_>>>()?;

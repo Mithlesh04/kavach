@@ -13,7 +13,7 @@ fn main() ! FsError uses Fs, Console {
 
 A stream gives the same items, in the same order, with the same errors, in the interpreter and in native code.
 
-*Not built yet:* the error for a stream in a written list, dict or tuple type, and, in native code, functions that can fail in steps kept in a value (below). Nor is the 1 GB check (2.25) of `to_list()` on a stream whose length isn't known before it is read: today the list grows until the machine's memory runs out.
+*Not built yet:* the 1 GB check (2.25) of `to_list()` on a stream whose length isn't known before it is read: today the list grows until the machine's memory runs out.
 
 ## Where streams come from
 
@@ -91,9 +91,9 @@ const errors = lines.count(l => l.contains("ERROR"))
 const warnings = lines.count(l => l.contains("WARN"))   // error: `lines` was read on line 2, and a stream is read once: keep it with `const kept = lines.to_list()`
 ```
 
-Giving a stream to a variable, a parameter or a field gives it away: the old name can't be read after that. A record that holds a stream, as a `Response` does (14.11), is given away the same way. Only paths that can run one after the other count: reading a stream in each arm of an `if` reads it once.
+Giving a stream to a variable, a parameter or a field gives it away: the old name can't be read after that. A record that holds a stream, as a `Response` does (14.11), is given away the same way. A stream in a record's field is read once too: a second `feed.items` is a compile error, until `feed.items` or `feed` is given a new value. Only paths that can run one after the other count: reading a stream in each arm of an `if` reads it once.
 
-A stream can be held by a variable, a parameter, a function's result and a record's field. In a list, dict, set or tuple, or used by a lambda or a task, it is a compile error for now (Open questions).
+A stream can be held by a variable, a parameter, a function's result and a record's field. In a list, dict, set or tuple, or used by a lambda or a task, it is a compile error for now (Open questions), as is a type that says so: `[Stream<Int>]`, `(Int, Stream<Int>)`.
 
 ## When a read fails
 
@@ -120,6 +120,13 @@ The steps' functions may fail too (3.3): the stream's error and theirs must then
 **A stream inside another.** `try json.items<Order>(try fs.chunks(path, 65_536)).count(f)` opens two streams, each with a `try` of its own. Broken JSON goes to the first `try`, whose call reads the items. The second `try` handles only the opening of the file: it has ended by the time the file is read, so a failed read of the file is a panic (for a maintainer's review).
 
 **A step kept in a value.** Steps need not be read where they are written: `json.items<Order>(src.map(f))` gives the stream `src.map(f)` to a function, and a function may return one. Its items still go through every step one at a time, when the stream is read.
+
+A kept step's function may fail. The `try` or `catch` around the steps finds no error then, as no step has run yet: a step that fails when the stream is read later is a panic, as a failed read is (above).
+
+```kavach
+const numbers = texts.map(t => try Int(t)) catch e => return   // no step has run: `catch` finds no error
+const total = numbers.sum(n => n)    // panic: a step of this stream failed: `x` is not a valid Int
+```
 
 ## Ranges that never end
 

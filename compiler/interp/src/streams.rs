@@ -29,10 +29,10 @@ pub(crate) enum Node<'a> {
     Receiver(crate::channels::Channel<'a>),
     Reader(crate::files::Shared),
     /// A step: the stream it reads, its function and its call.
-    Map(Stream<'a>, Value<'a>, Span),
-    Filter(Stream<'a>, Value<'a>, Span),
+    Map(Stream<'a>, Value<'a>, At),
+    Filter(Stream<'a>, Value<'a>, At),
     /// The items left of the list the function gave last.
-    FlatMap(Stream<'a>, Value<'a>, Span, Option<(Rc<Items<'a>>, usize)>),
+    FlatMap(Stream<'a>, Value<'a>, At, Option<(Rc<Items<'a>>, usize)>),
     /// The number of the next item.
     Enumerate(Stream<'a>, i128),
     /// A slice (spec 2.22): the place of the next item read, the place of
@@ -46,6 +46,10 @@ pub(crate) enum Node<'a> {
     /// (`json.items`, spec 2.12; `json_items.rs`).
     JsonItems(Stream<'a>, Box<crate::json_items::Reading>),
 }
+
+/// Where a step is written: its call, and the `try` or `catch` its
+/// function's error goes to (`Interp::step_failed`).
+type At = (Span, Option<crate::files::ReadPlace>);
 
 type Pulled<'a> = Result<Option<Value<'a>>, Flow<'a>>;
 
@@ -143,14 +147,23 @@ impl<'a> Interp<'a> {
             let Some(x) = self.pull(&inner, span)? else {
                 return Ok(None);
             };
+            // A `filter` gives the item itself, so it keeps one.
+            let (given, kept) = match step {
+                Step::Filter => (x.clone(), Some(x)),
+                _ => (x, None),
+            };
+            let made = match self.call_value(f, vec![given], at.0) {
+                Err(Flow::Fail(e)) => return Err(self.step_failed(e, at.1, at.0)),
+                made => made?,
+            };
             match step {
-                Step::Map => return Ok(Some(self.call_value(f, vec![x], at)?)),
+                Step::Map => return Ok(Some(made)),
                 Step::Filter => {
-                    if self.call_value(f, vec![x.clone()], at)? == Value::Bool(true) {
-                        return Ok(Some(x));
+                    if made == Value::Bool(true) {
+                        return Ok(kept);
                     }
                 }
-                Step::FlatMap => match self.call_value(f, vec![x], at)? {
+                Step::FlatMap => match made {
                     Value::List(xs) => {
                         if let Node::FlatMap(.., cur) = &mut *s.borrow_mut() {
                             *cur = Some((xs, 0));
@@ -181,10 +194,11 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         let s = self.as_stream(recv, span)?;
         let f = args.first().cloned().unwrap_or(Value::Unit);
+        let at = (span, self.opened_place());
         let node = match name {
-            "map" => Node::Map(s, f, span),
-            "filter" => Node::Filter(s, f, span),
-            "flat_map" => Node::FlatMap(s, f, span, None),
+            "map" => Node::Map(s, f, at),
+            "filter" => Node::Filter(s, f, at),
+            "flat_map" => Node::FlatMap(s, f, at, None),
             "enumerate" => Node::Enumerate(s, 0),
             "contains" | "index_of" => {
                 let mut i = 0;

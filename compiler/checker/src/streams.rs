@@ -69,6 +69,25 @@ pub(crate) fn needs_list(recv: &Ty, base: &Expr, method: &str) -> Option<String>
 }
 
 impl Checker<'_> {
+    /// An error when `item`, written at `span` in the type of a `what`
+    /// (a list, a dict, a set, a ring or a tuple), is a stream or may be
+    /// one: these can't hold one yet, as their literals can't
+    /// (`streams_once.rs`).
+    pub(crate) fn held_stream(&mut self, what: &str, item: &Ty, span: Span) {
+        let stream = match item {
+            Ty::Optional(t) => t,
+            t => t,
+        };
+        let Ty::Builtin("Stream", of) = stream else {
+            return;
+        };
+        let list = of
+            .first()
+            .map_or(Ty::Error, |t| Ty::List(Box::new(t.clone())));
+        let (shown, list) = (self.show(stream), self.show(&list));
+        self.error(span, Code::WrongPlace, format!("a {what} can't hold a `{shown}` for now: write `{list}`, and keep the stream's items with `.to_list()` (spec 2.22)"));
+    }
+
     /// A stream's method: as the list's of the same name, a step giving a
     /// stream of what the list's would hold.
     pub(crate) fn stream_method(&mut self, recv: &Ty, name: &str) -> Option<MethodSig> {

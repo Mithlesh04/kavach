@@ -3,11 +3,11 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! A stream is read once (spec 2.22): each use of a variable that holds
-//! one reads it or gives it away, and a second use is an error, as is a
-//! use in a loop that comes round again. Only paths that can run one
-//! after the other count: a use in each arm of an `if` is one use. A
-//! lambda or a task can't use one, and a list, dict, set or tuple can't
-//! hold one, for now.
+//! one, or of a record's field that does (`feed.items`), reads it or
+//! gives it away, and a second use is an error, as is a use in a loop
+//! that comes round again. Only paths that can run one after the other
+//! count: a use in each arm of an `if` is one use. A lambda or a task
+//! can't use one, and a list, dict, set or tuple can't hold one, for now.
 
 use crate::checker::Checker;
 use kavach_ast::visit::{VisitMut, walk_block, walk_expr, walk_item, walk_stmt};
@@ -44,12 +44,16 @@ impl Checker<'_> {
     }
 }
 
+/// Where a stream is held: a variable (`None` for `self`), and the path
+/// of the field in it, `.all`, empty for the variable itself.
+type Place = (Option<DefId>, String);
+
 struct Once<'c, 'r> {
     checker: &'c Checker<'r>,
     /// The spans of the expressions whose value is a stream.
     streams: HashSet<(u32, u32)>,
-    /// The stream variables read so far on this path.
-    read: HashMap<DefId, Span>,
+    /// The streams read so far on this path.
+    read: HashMap<Place, Span>,
     /// The loops around what is visited: what each runs again.
     loops: Vec<Span>,
     /// The lambda or task around what is visited.
@@ -62,50 +66,64 @@ impl Once<'_, '_> {
         self.streams.contains(&(e.span.start, e.span.end))
     }
 
-    fn declared_in(&self, def: DefId, around: Span) -> bool {
-        (self.checker.res.defs[def].span)
+    fn declared_in(&self, def: Option<DefId>, around: Span) -> bool {
+        def.and_then(|d| self.checker.res.defs[d].span)
             .is_some_and(|d| d.start >= around.start && d.end <= around.end)
     }
 
-    /// A use of stream variable `id`: it is read, or given away.
-    fn used(&mut self, id: &Ident, at: Span) {
-        let Some(&def) = self.checker.res.uses.get(&id.span.start) else {
-            return;
-        };
-        let keep = format!("keep it with `const kept = {}.to_list()`", id.name);
-        let (code, message) = if self.later.is_some_and(|l| !self.declared_in(def, l)) {
-            let message = format!(
-                "`{}` is a stream, which a lambda or a task can't use for now: {keep} (spec 2.22)",
-                id.name
-            );
-            (Code::WrongPlace, message)
-        } else if self.read.contains_key(&def) {
-            let message = format!(
-                "`{}` was read before, and a stream is read once: {keep} (spec 2.22)",
-                id.name
-            );
-            (Code::ReadOnce, message)
-        } else if self
-            .loops
-            .last()
-            .is_some_and(|l| !self.declared_in(def, *l))
-        {
-            let message = format!(
-                "`{}` is read in a loop that comes round again, and a stream is read once: {keep} (spec 2.22)",
-                id.name
-            );
-            (Code::ReadOnce, message)
+    /// The place `e` names, a variable or a field in one, and how it is
+    /// written; `None` for any other expression.
+    fn place(&self, e: &Expr) -> Option<(Place, String)> {
+        match &e.kind {
+            ExprKind::Name(id) => {
+                let def = *self.checker.res.uses.get(&id.span.start)?;
+                Some(((Some(def), String::new()), id.name.clone()))
+            }
+            ExprKind::SelfValue => Some(((None, String::new()), "self".to_string())),
+            ExprKind::Field { base, name, .. } => {
+                let ((def, path), shown) = self.place(base)?;
+                let place = (def, format!("{path}.{}", name.name));
+                Some((place, format!("{shown}.{}", name.name)))
+            }
+            _ => None,
+        }
+    }
+
+    /// A use of the stream at `place`, written `shown`: it is read, or
+    /// given away.
+    fn used(&mut self, place: Place, shown: &str, at: Span) {
+        let keep = format!("keep it with `const kept = {shown}.to_list()`");
+        let (code, why) = if self.later.is_some_and(|l| !self.declared_in(place.0, l)) {
+            let why = "is a stream, which a lambda or a task can't use for now";
+            (Code::WrongPlace, why)
+        } else if self.read.contains_key(&place) {
+            let why = "was read before, and a stream is read once";
+            (Code::ReadOnce, why)
+        } else if (self.loops.last()).is_some_and(|l| !self.declared_in(place.0, *l)) {
+            let why = "is read in a loop that comes round again, and a stream is read once";
+            (Code::ReadOnce, why)
         } else {
-            self.read.insert(def, at);
+            self.read.insert(place, at);
             return;
         };
-        self.read.insert(def, at);
+        self.read.insert(place, at);
+        let message = format!("`{shown}` {why}: {keep} (spec 2.22)");
         self.errors.push((at, code, message));
+    }
+
+    /// `target` is given a new value: the streams in it can be read
+    /// again.
+    fn renewed(&mut self, target: &Expr) {
+        if let Some(((def, path), _)) = self.place(target) {
+            let inside = format!("{path}.");
+            self.read
+                .retain(|(d, p), _| *d != def || (*p != path && !p.starts_with(&inside)));
+        }
     }
 
     /// Visits `b` from the reads in `before`: the reads after it, or none
     /// when it never ends normally.
-    fn branch(&mut self, before: &HashMap<DefId, Span>, b: &mut Block) -> HashMap<DefId, Span> {
+    fn branch(&mut self, before: &HashMap<Place, Span>, b: &mut Block) -> HashMap<Place, Span> {
         self.read = before.clone();
         walk_block(self, b);
         if ends_early(b) {
@@ -114,7 +132,7 @@ impl Once<'_, '_> {
         std::mem::take(&mut self.read)
     }
 
-    fn arm(&mut self, before: &HashMap<DefId, Span>, e: &mut Expr) -> HashMap<DefId, Span> {
+    fn arm(&mut self, before: &HashMap<Place, Span>, e: &mut Expr) -> HashMap<Place, Span> {
         self.read = before.clone();
         self.expr(e);
         std::mem::take(&mut self.read)
@@ -159,26 +177,22 @@ impl VisitMut for Once<'_, '_> {
             // A new stream in the variable: it can be read again.
             StmtKind::Assign { target, value, .. } => {
                 self.expr(value);
-                match &target.kind {
-                    ExprKind::Name(id) => {
-                        if let Some(d) = self.checker.res.uses.get(&id.span.start) {
-                            self.read.remove(d);
-                        }
-                    }
-                    _ => self.expr(target),
+                if self.place(target).is_none() {
+                    self.expr(target);
                 }
+                self.renewed(target);
             }
             _ => walk_stmt(self, s),
         }
     }
 
     fn expr(&mut self, e: &mut Expr) {
-        let (stream, at) = (self.is_stream(e), e.span);
+        if self.is_stream(e)
+            && let Some((place, shown)) = self.place(e)
+        {
+            return self.used(place, &shown, e.span);
+        }
         match &mut e.kind {
-            ExprKind::Name(id) if stream => {
-                let id = id.clone();
-                self.used(&id, at);
-            }
             ExprKind::If {
                 cond,
                 then,

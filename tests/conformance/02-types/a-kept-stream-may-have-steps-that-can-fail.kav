@@ -1,0 +1,41 @@
+// Rule: A stream kept in a value may have steps whose functions can fail: the `try` or `catch` around the steps finds no error, as no step has run yet. Read in the same statement, a step's error goes to it.
+// Spec: 2.22
+// expect output: read 1
+// expect output: read 2
+// expect output: 3
+// expect output: [20, 30]
+// expect output: [1, 1, 2, 2]
+// expect output: [2]
+// expect output: failed: `x` is not a valid Int
+
+fn number(text: String) -> Int ! ParseError {
+    print("read", text)
+    try Int(text)
+}
+
+fn total(numbers: Stream<Int>) -> Int { numbers.sum(n => n) }
+
+fn steps(texts: Stream<String>) -> Stream<Int> ! ParseError {
+    try texts.filter(t => try Int(t) > 1).map(t => try Int(t) * 10)
+}
+
+fn doubled(texts: Stream<String>) -> [Int] ! ParseError {
+    const kept = try texts.flat_map(t => [try Int(t), try Int(t)])
+    kept.to_list()
+}
+
+fn main() {
+    const texts: Stream<String> = ["1", "2"]
+    const numbers = texts.map(number) catch e => panic(`{e}`)
+    print(total(numbers))
+    print((steps(["1", "2", "3"]) catch e => panic(`{e}`)).to_list())
+    print(doubled(["1", "2"]) catch [])
+    const more: Stream<String> = ["1", "2", "x"]
+    const second = more.map(t => try Int(t))[1:2] catch e => panic(`{e}`)
+    print(second.to_list())
+    const bad: Stream<String> = ["1", "x"]
+    print(bad.map(t => try Int(t)).sum(n => n) catch e => {
+        print(`failed: {e}`)
+        return
+    })
+}

@@ -56,6 +56,18 @@ impl Checker<'_> {
                     .filter(|a| !matches!(a.kind, TypeKind::Num { .. }))
                     .map(|a| self.lower(a, self_ty))
                     .collect();
+                if matches!(kind, DefKind::Builtin) {
+                    let what = match self.res.defs[def].name.as_str() {
+                        "List" => "list",
+                        "Dict" => "dict",
+                        "Set" => "set",
+                        "Ring" => "ring",
+                        _ => "",
+                    };
+                    if let (false, Some(item)) = (what.is_empty(), args.last()) {
+                        self.held_stream(what, item, t.span);
+                    }
+                }
                 let d = &self.res.defs[def];
                 match d.kind {
                     DefKind::Capability | DefKind::Agent => {
@@ -110,10 +122,24 @@ impl Checker<'_> {
                     _ => Ty::Error,
                 }
             }
-            TypeKind::List(t) => Ty::List(boxed(self, t)),
-            TypeKind::Map(k, v) => Ty::Map(boxed(self, k), boxed(self, v)),
+            TypeKind::List(t) => {
+                let item = boxed(self, t);
+                self.held_stream("list", &item, t.span);
+                Ty::List(item)
+            }
+            TypeKind::Map(k, v) => {
+                let (key, value) = (boxed(self, k), boxed(self, v));
+                self.held_stream("dict", &value, v.span);
+                Ty::Map(key, value)
+            }
             TypeKind::Optional(t) => Ty::Optional(boxed(self, t)),
-            TypeKind::Tuple(ts) => Ty::Tuple(ts.iter().map(|t| self.lower(t, self_ty)).collect()),
+            TypeKind::Tuple(ts) => {
+                let items: Vec<Ty> = ts.iter().map(|t| self.lower(t, self_ty)).collect();
+                for (item, t) in items.iter().zip(ts) {
+                    self.held_stream("tuple", item, t.span);
+                }
+                Ty::Tuple(items)
+            }
             TypeKind::AnonRecord(fields) => {
                 let mut fs: Vec<(String, Ty)> = Vec::new();
                 let mut skip = Vec::new();

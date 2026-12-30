@@ -1,0 +1,68 @@
+// Rule: A step that fails in a stream read by the same statement ends the reading at that item, and its error goes to that statement's `try` or `catch`, whichever method or `for` loop reads the stream.
+// Spec: 2.22
+// expect output: sum: `x` is not a valid Int
+// expect output: count: `x` is not a valid Int
+// expect output: list: `x` is not a valid Int
+// expect output: max: `x` is not a valid Int
+// expect output: join: `x` is not a valid Int
+// expect output: contains: `x` is not a valid Int
+// expect output: true
+// expect output: filter: `x` is not a valid Int
+// expect output: later: `x` is not a valid Int
+// expect output: both: `x` is not a valid Int
+// expect output: sliced: 3
+// expect output: read 1
+// expect output: read 2
+// expect output: loop: `x` is not a valid Int
+// expect output: 1
+// expect output: 2
+// expect output: tried: `x` is not a valid Int
+
+fn texts() -> Stream<String> {
+    const list = ["1", "2", "x", "4"]
+    list
+}
+
+fn number(text: String) -> Int ! ParseError { try Int(text) }
+
+fn failed(name: String, e: ParseError) -> Int {
+    print(`{name}: {e}`)
+    0
+}
+
+fn total() -> Int ! ParseError {
+    let sum = 0
+    for n in try texts().map(number) {
+        print(n)
+        sum += n
+    }
+    print("not reached")
+    sum
+}
+
+fn looped() {
+    for n in texts().map(number) catch e => {
+        print(`loop: {e}`)
+        return
+    } {
+        print("read", n)
+    }
+    print("not reached")
+}
+
+fn main() {
+    const _sum = texts().map(t => try Int(t)).sum(n => n) catch e => failed("sum", e)
+    const _count = texts().map(number).count(n => n > 1) catch e => failed("count", e)
+    const _list = texts().map(t => try Int(t)).to_list() catch e => [failed("list", e)]
+    const _top = texts().map(number).max() catch e => failed("max", e)
+    print(texts().map(t => `{try Int(t)}`).join("-") catch e => `join: {e}`)
+    const _nine = texts().map(number).contains(9) catch e => failed("contains", e) > 0
+    // The answer comes before the item that fails.
+    print(texts().map(number).contains(2) catch false)
+    const _some = texts().filter(t => try Int(t) > 1).count(t => t != "") catch e => failed("filter", e)
+    const _later = texts().flat_map(t => [t, t]).map(number).sum(n => n) catch e => failed("later", e)
+    const _both = texts().map(number).sum(n => try number(`{n}`)) catch e => failed("both", e)
+    print("sliced:", texts().map(number)[:2].sum(n => n) catch 0)
+    looped()
+    const _tried = total() catch e => failed("tried", e)
+}

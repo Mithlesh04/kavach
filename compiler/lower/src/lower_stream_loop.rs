@@ -23,8 +23,10 @@ pub(crate) enum Failed<'a> {
     /// Into this error local, and the loop ends: the `try` or `catch`
     /// around the call that reads the stream takes it (`pending_error`).
     Into(Local),
-    /// To the `try` or `catch` of this `for` loop's header (14.3).
-    Header(&'a ast::Expr),
+    /// To the `try` or `catch` of this `for` loop's header (14.3). A
+    /// step's error goes to the local, if a step can fail, and the header
+    /// takes it after the loop.
+    Header(&'a ast::Expr, Option<Local>),
 }
 
 impl<'a> Lowerer<'a> {
@@ -40,6 +42,12 @@ impl<'a> Lowerer<'a> {
         line: u32,
         failed: Option<Failed<'a>>,
     ) -> Lowered<Vec<Stmt>> {
+        // Where a step's error goes: the loop ends then.
+        let into = match failed {
+            Some(Failed::Into(e)) => Some(e),
+            Some(Failed::Header(_, e)) => e,
+            None => None,
+        };
         let opened = match failed {
             Some(f) if self.can_fail(root) => Some((self.outcome(root)?, f)),
             _ => None,
@@ -62,7 +70,7 @@ impl<'a> Lowerer<'a> {
             item: n,
             ended: mut round,
             round: inner,
-        } = self.stream_rounds(steps, var, body, item, line)?;
+        } = self.stream_rounds(steps, var, body, item, into, line)?;
         let opt = self.shapes_intern(Shape::Optional(item));
         let o = self.new_local(opt);
         let reader = self.local_expr(r, line);
@@ -150,10 +158,10 @@ impl<'a> Lowerer<'a> {
                 }
                 Ok(b)
             }
-            Failed::Header(iter) if in_loop => self.header_failed(iter, error, plain, line),
+            Failed::Header(iter, _) if in_loop => self.header_failed(iter, error, plain, line),
             // A failed open is before the loop, as the header's `try` or
             // `catch` is worked out: `catch` runs its handler, which leaves.
-            Failed::Header(iter) => match &iter.kind {
+            Failed::Header(iter, _) => match &iter.kind {
                 ast::ExprKind::Catch {
                     binding, handler, ..
                 } if crate::lower_body::leaves(handler) => {
@@ -172,6 +180,41 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// Step function `f` given item `x` in each round: the round's
+    /// statements before its value, and the value. An `f` that can fail
+    /// keeps its error in `into` and leaves the loop.
+    fn step_round(
+        &mut self,
+        f: &'a ast::Expr,
+        x: ir::Expr,
+        into: Option<Local>,
+        line: u32,
+        setup: &mut Vec<Stmt>,
+    ) -> Lowered<(Vec<Stmt>, ir::Expr)> {
+        let fn_ty = self.ty_of(f)?;
+        let Some(own) = self.fn_error(fn_ty) else {
+            let v = self.each_round(f, vec![x], line, setup)?;
+            return Ok((Vec::new(), v));
+        };
+        let held = self.held_error(own);
+        let fits = into.is_some_and(|e| self.locals[e as usize] == held);
+        if !fits {
+            return Err(self.unsupported("a stream's step that can fail here", f.span));
+        }
+        let mut rounds = None;
+        if self.passes.on("lambdas") {
+            rounds = self.inlined_failing(f, vec![x.clone()], into, line)?;
+        }
+        if rounds.is_none() {
+            rounds = self.failing_rounds(f, vec![x], into, line)?;
+        }
+        let Some((before, round, value)) = rounds else {
+            return Err(self.unsupported("this stream's step", f.span));
+        };
+        setup.extend(before);
+        Ok((round, value))
+    }
+
     /// Item `n` of a stream run through `steps` (the last written first)
     /// and then `body`, which reads it in `var`. `flat_map` loops over the list
     /// its function gives; a `break` in what follows leaves the stream's
@@ -182,6 +225,7 @@ impl<'a> Lowerer<'a> {
         var: Local,
         body: Block,
         item: Type,
+        into: Option<Local>,
         line: u32,
     ) -> Lowered<Rounds> {
         enum Layer {
@@ -206,8 +250,10 @@ impl<'a> Lowerer<'a> {
             };
             match (*name, g) {
                 ("filter", Some(g)) => {
-                    let keep = self.each_round(g, vec![x], line, &mut setup)?;
-                    layers.push(Layer::Keep(copies.read_in(keep, &mut self.locals)));
+                    let (round, keep) = self.step_round(g, x, into, line, &mut setup)?;
+                    let (round, keep) = copies.read_in(round, keep, &mut self.locals);
+                    layers.push(Layer::Set(round));
+                    layers.push(Layer::Keep(keep));
                     continue;
                 }
                 (STREAM_SLICE, Some(part)) => {
@@ -216,10 +262,11 @@ impl<'a> Lowerer<'a> {
                     layers.push(Layer::Slice(s));
                 }
                 ("map", Some(g)) => {
-                    let v = self.each_round(g, vec![x], line, &mut setup)?;
-                    let v = copies.read_in(v, &mut self.locals);
+                    let (round, v) = self.step_round(g, x, into, line, &mut setup)?;
+                    let (mut round, v) = copies.read_in(round, v, &mut self.locals);
                     let l = self.new_local(out);
-                    layers.push(Layer::Set(vec![Stmt::Let(l, self.coerce(v, out)?)]));
+                    round.push(Stmt::Let(l, self.coerce(v, out)?));
+                    layers.push(Layer::Set(round));
                     cur = l;
                 }
                 ("enumerate", None) => {
@@ -236,10 +283,11 @@ impl<'a> Lowerer<'a> {
                 }
                 ("flat_map", Some(g)) => {
                     let list_ty = self.list_type(out);
-                    let v = self.each_round(g, vec![x], line, &mut setup)?;
-                    let v = copies.read_in(v, &mut self.locals);
+                    let (round, v) = self.step_round(g, x, into, line, &mut setup)?;
+                    let (mut round, v) = copies.read_in(round, v, &mut self.locals);
                     let list = self.new_local(list_ty);
-                    layers.push(Layer::Set(vec![Stmt::Let(list, self.coerce(v, list_ty)?)]));
+                    round.push(Stmt::Let(list, self.coerce(v, list_ty)?));
+                    layers.push(Layer::Set(round));
                     let (each, index) = (self.new_local(out), self.new_local(Type::I64));
                     layers.push(Layer::Each(each, index, list));
                     cur = each;
@@ -333,10 +381,16 @@ struct Copies<'b> {
 }
 
 impl Copies<'_> {
-    /// Lambda body `e`, reading the copies.
-    fn read_in(&mut self, e: ir::Expr, locals: &mut Vec<Type>) -> ir::Expr {
+    /// Lambda body `e`, after the statements `before` it, reading the
+    /// copies.
+    fn read_in(
+        &mut self,
+        before: Vec<Stmt>,
+        e: ir::Expr,
+        locals: &mut Vec<Type>,
+    ) -> (Vec<Stmt>, ir::Expr) {
         let mut b = Block {
-            stmts: Vec::new(),
+            stmts: before,
             value: Some(Box::new(e)),
         };
         walk::locals_mut(&mut b, &mut |l| {
@@ -351,7 +405,7 @@ impl Copies<'_> {
                 c
             });
         });
-        *b.value.expect("the value put in")
+        (b.stmts, *b.value.expect("the value put in"))
     }
 }
 

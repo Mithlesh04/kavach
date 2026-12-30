@@ -107,6 +107,25 @@ impl<'a> Interp<'a> {
         place.is_some_and(|p| p.1 == self.frames.len() && self.read_places.contains(&p))
     }
 
+    /// The error `e` of a step's function, run by a read of the stream it
+    /// is a step of (spec 2.22): it goes to the `try` or `catch` in
+    /// `place`, where the step is written, while that is being worked
+    /// out. On a stream kept and read later, it is a panic.
+    pub(crate) fn step_failed(
+        &mut self,
+        e: Value<'a>,
+        place: Option<ReadPlace>,
+        span: Span,
+    ) -> Flow<'a> {
+        if self.place_open(place) {
+            return Flow::Fail(e);
+        }
+        self.panic(
+            format!("a step of this stream failed: {}", e.display()),
+            span,
+        )
+    }
+
     /// `x` worked out as the operand of the `try` or `catch` at `at`:
     /// streams opened in it send failed reads there (spec 2.22).
     pub(crate) fn in_read_place<T>(&mut self, at: Span, x: impl FnOnce(&mut Self) -> T) -> T {

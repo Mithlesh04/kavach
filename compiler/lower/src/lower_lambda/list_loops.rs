@@ -78,10 +78,10 @@ impl<'a> Lowerer<'a> {
         // 5.2): a lambda written here is inlined, any other is called.
         let mut rounds = None;
         if !spread && self.passes.on("lambdas") {
-            rounds = self.inlined_failing(f, given.clone(), line)?;
+            rounds = self.inlined_failing(f, given.clone(), None, line)?;
         }
         if rounds.is_none() {
-            rounds = self.failing_rounds(f, given.clone(), line)?;
+            rounds = self.failing_rounds(f, given.clone(), None, line)?;
         }
         let (value, round) = match rounds {
             Some((setup, round, value)) => {
@@ -271,10 +271,11 @@ impl<'a> Lowerer<'a> {
     /// written here, has a `return` or `spawn` of its own, or fails inside a loop of
     /// its own, which a `break` would leave instead.
     #[allow(clippy::type_complexity)]
-    fn inlined_failing(
+    pub(crate) fn inlined_failing(
         &mut self,
         f: &'a ast::Expr,
         given: Vec<ir::Expr>,
+        into: Option<Local>,
         line: u32,
     ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
         let written = match &f.kind {
@@ -287,17 +288,15 @@ impl<'a> Lowerer<'a> {
             return Ok(None);
         };
         let err = self.held_error(own);
-        let loop_error = self.new_local(err);
+        let loop_error = into.unwrap_or_else(|| self.new_local(err));
         let mut value = self.inline_lambda(f, given, line)?;
         if !fails_leave(&mut value, loop_error) {
             return Ok(None);
         }
-        let none = ir::Expr {
-            kind: K::None,
-            ty: err,
-            line,
-        };
-        let setup = vec![Stmt::Let(loop_error, none)];
+        let mut setup = Vec::new();
+        if into.is_none() {
+            setup.push(Stmt::Let(loop_error, self.at(K::None, err, line)));
+        }
         let (round, value) = if value.ty == Type::Unit {
             let nothing = K::Block(Block::default());
             let nothing = ir::Expr {

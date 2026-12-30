@@ -5,10 +5,10 @@
 // expect output: (0, 1)
 // expect output: read 2
 // expect output: (1, 10)
-// expect output: [b, bb, c, cc]
+// expect output: ["b", "bb", "c", "cc"]
 // expect output: [20, 40]
 // expect output: 5
-// expect output: [(0, x), (1, y)]
+// expect output: [(0, "x"), (1, "y")]
 
 fn seen(x: Int) -> Int {
     print(`read {x}`)
