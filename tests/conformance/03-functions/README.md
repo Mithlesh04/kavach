@@ -163,6 +163,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-hook-in-a-hook-combines-the-ids.kav](a-hook-in-a-hook-combines-the-ids.kav) | A hook called from a hook whose id is `outer` has the id `outer * 1_000_003 + n`, so each place the outer hook is called gives it a different id. | runs |
 | 3.11 | [a-hook-may-be-called-in-an-ifs-condition.kav](a-hook-may-be-called-in-an-ifs-condition.kav) | An `if`'s condition, a `match`'s value and a `for`'s list run once each, so a hook may be called there. | runs |
 | 3.11 | [a-hook-cant-be-called-under-if.kav](a-hook-cant-be-called-under-if.kav) | A hook can't be called inside an `if` branch. | compile error |
+| 3.11 | [a-hook-cant-be-called-in-a-question-dot-calls-arguments.kav](a-hook-cant-be-called-in-a-question-dot-calls-arguments.kav) | A hook can't be called in the arguments of a `?.` call without a key, as they are skipped when the value is `none`. | compile error |
 | 3.11 | [a-hook-cant-be-called-in-a-loop.kav](a-hook-cant-be-called-in-a-loop.kav) | A hook can't be called inside a loop. | compile error |
 | 3.11 | [a-hook-cant-be-called-in-a-lambda.kav](a-hook-cant-be-called-in-a-lambda.kav) | A hook can't be called inside a lambda. | compile error |
 | 3.11 | [a-hook-cant-be-called-in-a-match-arm.kav](a-hook-cant-be-called-in-a-match-arm.kav) | A hook can't be called inside a `match` arm. | compile error |

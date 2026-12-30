@@ -29,6 +29,10 @@ const IF: Under = Some((
     "inside `if`",
     "call it before the `if`, and use its value inside",
 ));
+const HELD: Under = Some((
+    "in a `?.` call",
+    "the call is skipped when the value before `?.` is `none`: call the hook before it, and use its value there",
+));
 const MATCH: Under = Some((
     "inside a `match` arm",
     "call it before the `match`, and use its value in the arms",
@@ -260,13 +264,15 @@ impl VisitMut for Walk<'_, '_> {
                 });
             }
             ExprKind::IfLet {
+                name,
                 value,
                 then,
                 otherwise,
-                ..
             } => {
                 self.expr(value);
-                self.within(IF, in_hook, |w| {
+                // The parser writes `a?.m(x)` as an `if let` named `?`.
+                let under = if name.name == "?" { HELD } else { IF };
+                self.within(under, in_hook, |w| {
                     walk_block(w, then);
                     otherwise.iter_mut().for_each(|o| w.expr(o));
                 });
