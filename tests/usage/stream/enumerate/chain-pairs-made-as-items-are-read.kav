@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.map
-// Only: interp
 // expect output: read 5
 // expect output: got (0, 5)
 // expect output: read 6

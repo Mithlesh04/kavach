@@ -1,0 +1,11 @@
+// Rule: A step of a stream's slice worked out as less than 1 panics, whatever the stream reads.
+// Spec: 2.22
+// expect panic: the step of a stream's slice must be above 0
+
+fn every(s: Stream<Int>, step: Int) -> [Int] {
+    s[::step].to_list()
+}
+
+fn main() {
+    print(every([1, 2, 3], "four".len() - 5))
+}

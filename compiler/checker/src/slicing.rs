@@ -94,6 +94,10 @@ impl Checker<'_> {
             }
             ExprKind::Part { .. } => {
                 self.part_types(index);
+                if crate::streams::is_stream(&t) {
+                    self.stream_slice(base, index);
+                    return Some(t);
+                }
                 if let ExprKind::Part { start, end, .. } = &index.kind {
                     for x in [start, end].into_iter().flatten() {
                         if let ExprKind::FromEnd(k) = &x.kind {
@@ -187,7 +191,7 @@ impl Checker<'_> {
             Ty::Map(..) => format!(
                 "a dict has keys, not positions: it can't be {what}; read a key with `d[key]` (spec 2.19)"
             ),
-            // Slices of a stream aren't built yet (spec 2.22).
+            // `s[#k]` on a stream (spec 2.22).
             other if crate::streams::is_stream(other) => format!(
                 "`{}` can't be {what}: write `.to_list()` before the `[` to keep all of it in memory (spec 2.22)",
                 self.show(other)

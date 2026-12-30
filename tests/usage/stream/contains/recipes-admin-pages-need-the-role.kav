@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.starts_with, if, stream
-// Only: interp
 // expect output: false
 // expect output: true
 // expect output: true

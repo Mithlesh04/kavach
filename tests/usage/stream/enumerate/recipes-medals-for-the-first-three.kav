@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: match, for, destructuring, break, string.is_empty
-// Only: interp
 // expect output: gold: Maria
 // expect output: silver: Lucas
 // expect output: bronze: Anna

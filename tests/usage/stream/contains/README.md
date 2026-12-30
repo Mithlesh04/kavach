@@ -2,8 +2,6 @@
 
 `s.contains(x)` is `true` when an item equals `x`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `contains` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-holds-a-value](basic-holds-a-value.kav) | basic | positive | contains(x) is true when an item equals x. |

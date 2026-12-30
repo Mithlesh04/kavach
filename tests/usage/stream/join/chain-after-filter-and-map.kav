@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.filter, stream.map, string.upper
-// Only: interp
 // expect output: A-B
 
 fn run(s: Stream<String>) {

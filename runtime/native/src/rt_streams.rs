@@ -39,19 +39,99 @@ pub(crate) fn new_pull(pull: Pull, code: i64) -> i64 {
     alloc(type_of(code), Data::Pull(shared))
 }
 
+/// What closure `f` (borrowed) gives for its next item: an optional.
+fn next_of(f: i64) -> i64 {
+    // SAFETY: the compiler makes `f`, or the checker types the function
+    // given to `net.pieces_id`, as `fn() -> T?`, which the code generator
+    // compiles as `fn(closure) -> T?`, borrowing the closure; `T?` is the
+    // type of item the reader of `f` asks for.
+    #[allow(unsafe_code)]
+    let next: extern "C-unwind" fn(i64) -> i64 = unsafe { crate::shapes::closure_fn(f) };
+    next(f)
+}
+
+/// The items of stream `r` that the slice of `words` holds (both owned),
+/// as a stream of type `code` (spec 2.22). The slice's end ends it before
+/// another item is read.
+pub fn slice_of(r: i64, words: i64, code: i64, line: i32) -> i64 {
+    /// The place of the next item read, the place of the next one given,
+    /// where the slice ends and its step.
+    type State = [i64; 4];
+    fn take(p: &mut Pull, code: i64, line: i32, fails: bool) -> i64 {
+        let r = p.held[0];
+        let Some([at, wanted, end, step]) = p.state.downcast_mut::<State>() else {
+            return 0;
+        };
+        if *wanted >= *end {
+            return 0;
+        }
+        let skip = *wanted - *at;
+        *at = *wanted + 1;
+        *wanted = wanted.saturating_add(*step).min(*end);
+        for _ in 0..skip {
+            crate::rc::retain(r);
+            let item = crate::rt_files::next(r, code, fails, line);
+            if item == 0 {
+                return 0;
+            }
+            release(item);
+        }
+        crate::rc::retain(r);
+        crate::rt_files::next(r, code, fails, line)
+    }
+    let (start, end, step) = match crate::rt_slices::part_of(words).of_stream() {
+        Ok(places) => places,
+        Err(why) => crate::rt::panic_with(why, line),
+    };
+    let state: State = [0, start, end, step];
+    let pull = Pull {
+        next: take,
+        held: vec![r],
+        state: Box::new(state),
+    };
+    new_pull(pull, code)
+}
+
+/// The items of each list closure `f` (owned) gives, until it gives
+/// `none`, as a stream of type `code`: a kept `flat_map` (spec 2.22).
+pub fn flat_of(f: i64, code: i64) -> i64 {
+    /// The list being read (0 for none; owned) and the place in it.
+    struct Now(i64, usize);
+    impl Drop for Now {
+        fn drop(&mut self) {
+            release(self.0);
+        }
+    }
+    fn take(p: &mut Pull, code: i64, _line: i32, _fails: bool) -> i64 {
+        let f = p.held[0];
+        let Some(now) = p.state.downcast_mut::<Now>() else {
+            return 0;
+        };
+        while now.0 == 0 || now.1 >= len_of(now.0) {
+            *now = Now(0, 0);
+            let list = next_of(f);
+            if list == 0 {
+                return 0;
+            }
+            *now = Now(list, 0);
+        }
+        now.1 += 1;
+        crate::rt_data::optional(Some(item_owned(now.0, now.1 - 1)), code)
+    }
+    let pull = Pull {
+        next: take,
+        held: vec![f],
+        state: Box::new(Now(0, 0)),
+    };
+    new_pull(pull, code)
+}
+
 /// `net.pieces_id(next)` (`r.body_chunks()`, spec 14.11): a stream of
 /// type `code` whose items closure `f` (owned) gives, until it gives
 /// `none`.
 pub fn from_fn(f: i64, code: i64) -> i64 {
     fn call(p: &mut Pull, _code: i64, _line: i32, _fails: bool) -> i64 {
-        let f = p.held[0];
-        // SAFETY: the checker types the function given to `net.pieces_id`
-        // `fn() -> T?`, which the code generator compiles as
-        // `fn(closure) -> T?`, borrowing the closure; `T?` is the item
-        // type the stream's `code` names.
-        #[allow(unsafe_code)]
-        let next: extern "C-unwind" fn(i64) -> i64 = unsafe { crate::shapes::closure_fn(f) };
-        next(f)
+        next_of(p.held[0])
     }
     let pull = Pull {
         next: call,

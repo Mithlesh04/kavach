@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, string.lower, for, if, let, operator.compound-assignment
-// Only: interp
 // expect output: not on the list: john
 // expect output: admitted 2
 

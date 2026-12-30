@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: optional
-// Only: interp
 // expect output: 1
 
 fn position(menu: Stream<String>, choice: String) -> Int? {

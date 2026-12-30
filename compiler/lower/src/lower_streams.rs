@@ -14,11 +14,12 @@ use crate::lower::{Lowered, Lowerer};
 use crate::lower_lambda::LIST_LOOPS;
 use crate::lower_stream_loop::Failed;
 use kavach_ast as ast;
-use kavach_checker::{STREAM_STEPS, Ty};
+use kavach_checker::{STREAM_SLICE, STREAM_STEPS, Ty};
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Stmt, Type};
 
 /// A chain's steps, the last written first: each its call, its name and
-/// its function (`enumerate` has none).
+/// its function (`enumerate` has none), or for a slice `STREAM_SLICE` and
+/// its parts.
 pub(crate) type Steps<'a> = Vec<(&'a ast::Expr, &'a str, Option<&'a ast::Expr>)>;
 
 impl<'a> Lowerer<'a> {
@@ -35,11 +36,25 @@ impl<'a> Lowerer<'a> {
     /// The steps of chain `e` over a stream, and the stream they read.
     pub(crate) fn stream_steps(&self, mut e: &'a ast::Expr) -> Lowered<(Steps<'a>, &'a ast::Expr)> {
         let mut steps = Vec::new();
-        while let ast::ExprKind::Call { callee, args, .. } = &e.kind
-            && let ast::ExprKind::Field { base, name, .. } = &callee.kind
-            && self.is_stream(base)
-            && STREAM_STEPS.contains(&name.name.as_str())
-        {
+        loop {
+            // `s[a:b:step]`.
+            if let ast::ExprKind::Index { base, index } = &e.kind
+                && matches!(index.kind, ast::ExprKind::Part { .. })
+                && self.is_stream(base)
+            {
+                steps.push((e, STREAM_SLICE, Some(&**index)));
+                e = base;
+                continue;
+            }
+            let ast::ExprKind::Call { callee, args, .. } = &e.kind else {
+                break;
+            };
+            let ast::ExprKind::Field { base, name, .. } = &callee.kind else {
+                break;
+            };
+            if !self.is_stream(base) || !STREAM_STEPS.contains(&name.name.as_str()) {
+                break;
+            }
             let f = match (name.name.as_str(), &args[..]) {
                 ("enumerate", []) => None,
                 ("map" | "filter" | "flat_map", [g]) => Some(&g.value),

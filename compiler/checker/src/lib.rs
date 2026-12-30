@@ -234,7 +234,7 @@ pub use reflect::{show_type, type_member_lines};
 pub use size_calls::Settled;
 use std::collections::HashMap;
 pub use stdlib::MODULES as STD_MODULES;
-pub use streams::{STREAM_READS, STREAM_STEPS, is_stream};
+pub use streams::{STREAM_READS, STREAM_SLICE, STREAM_STEPS, is_stream};
 pub use tagged_templates::{Hole, ParamConv};
 pub use text_limits::TextUse;
 pub use ty::{Made, MadeFrom, Prim, SizeKind, Ty, UNKNOWN};

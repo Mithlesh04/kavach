@@ -22,4 +22,3 @@ rows = [
   ["not-there",    "[1, 2]",    "false"],
   ["a-range",      "1..=4",     "true"],
 ]
-only = "interp"

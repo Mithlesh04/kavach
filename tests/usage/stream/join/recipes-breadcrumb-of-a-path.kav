@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, string.capitalize, stream.filter, stream.map, if, for
-// Only: interp
 // expect output: Home > Shop > Books > Fiction
 // expect output: Home
 // expect output: Home > Help

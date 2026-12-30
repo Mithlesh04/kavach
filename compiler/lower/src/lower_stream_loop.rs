@@ -9,8 +9,10 @@
 //! open or read there (`Failed`).
 
 use crate::lower::{Lowered, Lowerer};
+use crate::lower_stream_slice::Slice;
 use crate::lower_streams::Steps;
 use kavach_ast as ast;
+use kavach_checker::STREAM_SLICE;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
 use kavach_kir::walk::{self, Part};
@@ -55,11 +57,16 @@ impl<'a> Lowerer<'a> {
         let Some(Shape::Reader(item)) = self.shapes.shape(self.locals[r as usize]).cloned() else {
             return Err(self.unsupported("this stream", root.span));
         };
-        let (mut setup, n, inner) = self.stream_rounds(steps, var, body, item, line)?;
+        let Rounds {
+            mut setup,
+            item: n,
+            ended: mut round,
+            round: inner,
+        } = self.stream_rounds(steps, var, body, item, line)?;
         let opt = self.shapes_intern(Shape::Optional(item));
         let o = self.new_local(opt);
         let reader = self.local_expr(r, line);
-        let mut round = match &opened {
+        round.extend(match &opened {
             Some((outcome, f)) => {
                 let error = self.new_local(outcome.err);
                 let next = self.at(K::Rt(RtOp::ReaderTryNext, vec![reader]), opt, line);
@@ -82,7 +89,7 @@ impl<'a> Lowerer<'a> {
                 o,
                 self.at(K::Rt(RtOp::ReaderNext, vec![reader]), opt, line),
             )],
-        };
+        });
         let present = self.at(
             K::IsSome(Box::new(self.local_expr(o, line))),
             Type::Bool,
@@ -166,8 +173,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Item `n` of a stream run through `steps` (the last written first)
-    /// and then `body`, which reads it in `var`: the statements before the
-    /// loop, `n`, and the round's block. `flat_map` loops over the list
+    /// and then `body`, which reads it in `var`. `flat_map` loops over the list
     /// its function gives; a `break` in what follows leaves the stream's
     /// loop too.
     fn stream_rounds(
@@ -177,12 +183,14 @@ impl<'a> Lowerer<'a> {
         body: Block,
         item: Type,
         line: u32,
-    ) -> Lowered<(Vec<Stmt>, Local, Block)> {
+    ) -> Lowered<Rounds> {
         enum Layer {
             Set(Vec<Stmt>),
             Keep(ir::Expr),
             Each(Local, Local, Local),
+            Slice(Slice),
         }
+        let mut slices = Vec::new();
         let n = self.new_local(item);
         let (mut cur, mut setup, mut layers) = (n, Vec::new(), Vec::new());
         let mut copies = Copies {
@@ -201,6 +209,11 @@ impl<'a> Lowerer<'a> {
                     let keep = self.each_round(g, vec![x], line, &mut setup)?;
                     layers.push(Layer::Keep(copies.read_in(keep, &mut self.locals)));
                     continue;
+                }
+                (STREAM_SLICE, Some(part)) => {
+                    let s = self.slice_start(part, line, &mut setup)?;
+                    slices.push(s);
+                    layers.push(Layer::Slice(s));
                 }
                 ("map", Some(g)) => {
                     let v = self.each_round(g, vec![x], line, &mut setup)?;
@@ -252,6 +265,7 @@ impl<'a> Lowerer<'a> {
                         value: None,
                     }
                 }
+                Layer::Slice(s) => self.slice_round(s, inner, line),
                 Layer::Each(var, index, list) => {
                     let d = *done.get_or_insert_with(|| self.new_local(Type::Bool));
                     breaks_set(&mut inner, d, line);
@@ -283,8 +297,28 @@ impl<'a> Lowerer<'a> {
         if let Some(d) = done {
             setup.push(Stmt::Let(d, self.at(K::Bool(false), Type::Bool, line)));
         }
-        Ok((setup, n, inner))
+        let ended = slices.into_iter().map(|s| self.slice_ended(s, line));
+        let ended = ended.collect();
+        Ok(Rounds {
+            setup,
+            item: n,
+            ended,
+            round: inner,
+        })
     }
+}
+
+/// A stream's loop, but for reading the item.
+struct Rounds {
+    /// The statements before the loop.
+    setup: Vec<Stmt>,
+    /// The item read.
+    item: Local,
+    /// The start of each round, before the next item is read: a slice
+    /// that has its last item ends the loop.
+    ended: Vec<Stmt>,
+    /// What is done with the item.
+    round: Block,
 }
 
 /// A lambda keeps the value each outside variable had when it was made

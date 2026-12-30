@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: operator.range, list.map, stream.to_list, lambda
-// Only: interp
 // expect output: ["A1", "A2", "A3", "B1", "B2", "B3"]
 // expect output: 6 seats
 

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: operator.default, operator.arithmetic, list.len, for
-// Only: interp
 // expect output: intro -> verse
 // expect output: chorus -> intro
 // expect output: unknown -> intro

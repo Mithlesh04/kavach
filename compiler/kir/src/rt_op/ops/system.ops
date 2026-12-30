@@ -403,6 +403,12 @@ AppFolder,
 /// `runtime/native/src/rt_streams.rs`).
 ReaderFromFn,
     std net.pieces_id(next: fn() -> Bytes?) -> Stream<Bytes>
+/// A stream's steps kept as a value (spec 2.22): the items of stream `a`
+/// that slice `b`, a list of four words (`Part::words`), holds; and the
+/// items of each list function `a` gives, until it gives `none`
+/// (`runtime/native/src/rt_streams.rs`).
+ReaderSlice,
+ReaderFlat,
 /// `time.freeze(ms, zone:)` (spec 14.4), in a native test (spec 11.2):
 /// from now on the test's clock is fake, at `a`, and the machine in the
 /// zone named `b` (owned; `runtime/native/src/rt_fake_clock.rs`).

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: record, stream.map, list.find, operator.optional-chain, operator.default
-// Only: interp
 // expect output: sold for 750 to liam
 // expect output: no bids: 0
 

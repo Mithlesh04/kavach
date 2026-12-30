@@ -69,6 +69,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_range_size.rs` | A range's list past 1 GB: a panic (spec 5.6), or the `MemoryError` of a `to_list()` whose error is read (spec 5.10) |
 | `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
 | `src/lower_slices.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[a:b:step]` and setting a slice, worked out by the runtime |
+| `src/lower_streams.rs`, `lower_stream_loop.rs`, `lower_stream_slice.rs`, `lower_stream_kept.rs` | Streams (spec 2.22): a chain read where it is written as one loop, a slice in it, and steps kept as a value |
 | `src/lower_chain.rs` | Chained comparisons, `a < b <= c` (spec 1.8, decision 0040): each operand once, left to right, stopping at the first pair that fails |
 | `src/lower_power.rs` | `a ** b` (spec 1.8): floats through `math.pow`'s op, whole numbers through `IntPow`, which panics when the result doesn't fit |
 | `src/lower_ops.rs` | The operator interfaces' methods on numbers and text (spec 2.16): a generic `a + b` is one instruction in each copy |

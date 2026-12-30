@@ -14,15 +14,18 @@ use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_runtime_core::slices::Part;
 
 impl<'a> Lowerer<'a> {
-    /// `base[index]` when `index` is `#k` or a slice; `None` otherwise.
+    /// `e`, `base[index]`, when `index` is `#k` or a slice; `None`
+    /// otherwise.
     pub(crate) fn index_form(
         &mut self,
-        base: &'a ast::Expr,
-        index: &'a ast::Expr,
+        e: &'a ast::Expr,
+        (base, index): (&'a ast::Expr, &'a ast::Expr),
         ty: Type,
         line: u32,
     ) -> Option<Lowered<ir::Expr>> {
         match &index.kind {
+            // A stream's slice, not read here (spec 2.22).
+            ExprKind::Part { .. } if self.is_stream(base) => Some(self.kept_steps(e)),
             ExprKind::FromEnd(k) => Some(self.counted_from_end(base, k, ty, line)),
             ExprKind::Part { .. } => Some(self.slice(base, index, ty, line)),
             _ => None,

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: record, stream.to_list, list.unique, list.join
-// Only: interp
 // expect output: rust, tips, kavach
 // expect output: 3 posts
 

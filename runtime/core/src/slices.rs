@@ -8,6 +8,10 @@
 /// The panic of a step of 0.
 pub const STEP_ZERO: &str = "the step of a slice can't be 0";
 
+/// The panic of a stream's slice whose step was worked out as 0 or less
+/// (spec 2.22).
+pub const STREAM_STEP: &str = "the step of a stream's slice must be above 0";
+
 /// A slice as written: each part, when written, and whether an end was
 /// written with `#` (counted from the end).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -106,6 +110,15 @@ impl Part {
                 step,
             )
         })
+    }
+
+    /// The place of a stream's first item in the slice, the place it ends
+    /// before and its step (spec 2.22); a missing end is the largest place.
+    pub fn of_stream(&self) -> Result<(i64, i64, i64), &'static str> {
+        if self.step.is_some_and(|s| s < 1) {
+            return Err(STREAM_STEP);
+        }
+        self.bounds(i64::MAX as usize)
     }
 
     /// The positions the slice holds, in order, for `len` items.

@@ -9,6 +9,7 @@
 
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
+use crate::slicing::written_negative;
 use crate::ty::Ty;
 use kavach_ast::{Code, Expr, ExprKind, Span};
 
@@ -32,6 +33,10 @@ pub const STREAM_READS: [&str; 14] = [
     "join",
     "to_list",
 ];
+
+/// What stands for a slice `s[a:b:step]`, which gives a new stream too,
+/// where a step's name goes.
+pub const STREAM_SLICE: &str = "[:]";
 
 /// The item type of a value that fits where a stream is expected: a
 /// list, a range or a channel's receiver (spec 2.22).
@@ -131,7 +136,9 @@ impl Checker<'_> {
         let Ty::Result(ok, _) = t else {
             return None;
         };
-        let stepped = STREAM_STEPS.contains(&method) || STREAM_READS.contains(&method);
+        let stepped = method == STREAM_SLICE
+            || STREAM_STEPS.contains(&method)
+            || STREAM_READS.contains(&method);
         (stepped && is_stream(&self.inf.resolve(ok))).then(|| (**ok).clone())
     }
 
@@ -158,6 +165,29 @@ impl Checker<'_> {
             }
             Ty::Error => Ty::Error,
             t => Ty::Result(Box::new(t), Box::new(err)),
+        }
+    }
+
+    /// `s[a:b:step]` on a stream, its parts typed already: the parts that
+    /// need the whole stream, `#k` and a written negative step, are errors
+    /// (spec 2.22).
+    pub(crate) fn stream_slice(&mut self, base: &Expr, index: &Expr) {
+        let ExprKind::Part { start, end, step } = &index.kind else {
+            return;
+        };
+        let name = match &base.kind {
+            ExprKind::Name(id) => id.name.as_str(),
+            _ => "s",
+        };
+        for x in [start, end].into_iter().flatten() {
+            if matches!(x.kind, ExprKind::FromEnd(_)) || written_negative(x).is_some() {
+                self.error(x.span, Code::Check, format!("a stream's end isn't known until it is read, so a slice of it can't count from there: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
+            }
+        }
+        if let Some(s) = step
+            && written_negative(s).is_some()
+        {
+            self.error(s.span, Code::Check, format!("a stream is read forwards, so a slice of it can't walk backwards: write `{name}.to_list()[…]` to keep all of it in memory (spec 2.22)"));
         }
     }
 

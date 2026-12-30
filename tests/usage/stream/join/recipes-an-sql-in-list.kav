@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.filter, stream.map, string, operator.compare
-// Only: interp
 // expect output: SELECT name FROM users WHERE id IN (7, 12, 30)
 
 fn in_list(ids: Stream<Int>) -> String {

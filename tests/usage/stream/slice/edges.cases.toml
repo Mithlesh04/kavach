@@ -22,4 +22,3 @@ rows = [
   ["up-to-nothing",     "[:0]",     "[]"],
   ["end-past-the-end",  "[3:99]",   "[4, 5]"],
 ]
-known_bug = { "every-second" = "not built (spec 2.22)", "from-past-the-end" = "not built (spec 2.22)", "up-to-nothing" = "not built (spec 2.22)", "end-past-the-end" = "not built (spec 2.22)" }

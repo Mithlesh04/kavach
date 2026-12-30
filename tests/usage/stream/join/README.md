@@ -2,8 +2,6 @@
 
 `s.join(sep)` reads a stream of `String` or `Char` and gives the items with `sep` between them. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `join` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-join-with-a-separator](basic-join-with-a-separator.kav) | basic | positive | join(sep) gives the text items with sep between them. |

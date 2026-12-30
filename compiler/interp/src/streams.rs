@@ -13,6 +13,7 @@ use crate::items::Items;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::Span;
 use kavach_checker::{Prim, STREAM_READS};
+use kavach_runtime_core::slices::Part;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -34,6 +35,9 @@ pub(crate) enum Node<'a> {
     FlatMap(Stream<'a>, Value<'a>, Span, Option<(Rc<Items<'a>>, usize)>),
     /// The number of the next item.
     Enumerate(Stream<'a>, i128),
+    /// A slice (spec 2.22): the place of the next item read, the place of
+    /// the next one given, where it ends and its step.
+    Slice(Stream<'a>, [i64; 4]),
     /// A stream whose items a function gives, until it gives `none`
     /// (`r.body_chunks()`, spec 14.11).
     #[cfg_attr(not(feature = "system"), allow(dead_code))]
@@ -111,6 +115,19 @@ impl<'a> Interp<'a> {
                     let pair = |x| Value::Tuple(vec![Value::Int(k, Prim::Int), x]);
                     return Ok(self.pull(&inner, span)?.map(pair));
                 }
+                Node::Slice(_, [_, wanted, end, _]) if *wanted >= *end => return Ok(None),
+                Node::Slice(inner, [at, wanted, end, step]) => {
+                    let (inner, skip) = (inner.clone(), *wanted - *at);
+                    *at = *wanted + 1;
+                    *wanted = wanted.saturating_add(*step).min(*end);
+                    drop(node);
+                    for _ in 0..skip {
+                        if self.pull(&inner, span)?.is_none() {
+                            return Ok(None);
+                        }
+                    }
+                    return self.pull(&inner, span);
+                }
                 Node::FlatMap(_, _, _, Some((xs, i))) if *i < xs.len() => {
                     *i += 1;
                     return Ok(Some(xs[*i - 1].clone()));
@@ -143,6 +160,14 @@ impl<'a> Interp<'a> {
                 },
             }
         }
+    }
+
+    /// `recv[part]` on a stream (spec 2.22).
+    pub(crate) fn stream_slice(&mut self, recv: Value<'a>, part: &Part, span: Span) -> Eval<'a> {
+        let s = self.as_stream(recv, span)?;
+        let (start, end, step) = part.of_stream().map_err(|m| self.panic(m, span))?;
+        let node = Node::Slice(s, [0, start, end, step]);
+        Ok(Value::Stream(Rc::new(RefCell::new(node))))
     }
 
     /// `recv.name(args)` on a stream (spec 2.22): a step gives a new

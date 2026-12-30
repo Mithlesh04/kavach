@@ -2,8 +2,6 @@
 
 `s.flat_map(f)` gives a new stream of the items of each list `f(item)` gives, in order. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `flat_map` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-each-item-twice](basic-each-item-twice.kav) | basic | positive | flat_map gives a new stream of the items each lambda's list holds, in order. |

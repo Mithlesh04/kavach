@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: for, destructuring
-// Only: interp
 // expect output: 1. milk
 // expect output: 2. eggs
 

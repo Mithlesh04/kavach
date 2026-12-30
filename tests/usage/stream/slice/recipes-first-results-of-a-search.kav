@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.map, stream.to_list, string.capitalize, list.len
-// Known-bug: not built (spec 2.22)
 // expect output: ["Kavach basics", "Streams", "Tasks"]
 // expect output: 4
 

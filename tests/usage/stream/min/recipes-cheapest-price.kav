@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: optional
-// Only: interp
 // expect output: 299
 
 fn cheapest(prices: Stream<Int>) -> Int {

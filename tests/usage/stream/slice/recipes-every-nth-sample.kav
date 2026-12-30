@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: operator.range, stream.sum, for
-// Known-bug: not built (spec 2.22)
 // expect output: every 10: 450
 // expect output: every 25: 150
 

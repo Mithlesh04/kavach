@@ -9,7 +9,7 @@
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, ExprKind, Span};
-use kavach_checker::Prim;
+use kavach_checker::{Prim, Ty, is_stream};
 use kavach_runtime_core::slices::{self, Part};
 use std::rc::Rc;
 
@@ -111,6 +111,14 @@ impl<'a> Interp<'a> {
     fn slice(&mut self, base: &'a Expr, index: &'a Expr, span: Span) -> Eval<'a> {
         let b = self.eval(base)?;
         let part = self.part(index)?;
+        let stream = match self.type_at(&base.type_key()) {
+            Some(Ty::Result(ok, _)) => is_stream(ok),
+            Some(t) => is_stream(t),
+            None => false,
+        };
+        if stream {
+            return self.stream_slice(b, &part, span);
+        }
         let cut = match &b {
             Value::List(items) => {
                 slices::pick(items, &part).map(|v| Value::List(Rc::new(v.into())))

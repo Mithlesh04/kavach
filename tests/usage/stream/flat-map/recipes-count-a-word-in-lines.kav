@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, stream.count
-// Only: interp
 // expect output: 2
 
 fn count_word(lines: Stream<String>, word: String) -> Int {

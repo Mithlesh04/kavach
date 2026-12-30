@@ -2,8 +2,6 @@
 
 `s.index_of(x)` gives the position of the first item equal to `x`, or `none`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `index_of` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-position-of-a-value](basic-position-of-a-value.kav) | basic | positive | index_of(x) gives the position of the first item equal to x. |

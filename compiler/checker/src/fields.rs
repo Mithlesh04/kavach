@@ -6,6 +6,7 @@
 //! in `with_records.rs`, secrets in `secrets.rs`.
 
 use crate::checker::{Checker, Shape};
+use crate::streams::STREAM_SLICE;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -193,10 +194,17 @@ impl Checker<'_> {
         if let Some(ty) = self.endless_slice(base, index) {
             return ty;
         }
-        let t = self.value(base, None);
+        // A stream's slice is a step of it (spec 2.22).
+        let t = match index.kind {
+            ExprKind::Part { .. } => self.stream_base(base, STREAM_SLICE),
+            _ => self.value(base, None),
+        };
         // `x[#k]`, `x[a:b:step]`, `x[i, j]` (spec 2.19).
         if let Some(ty) = self.sliced(base, &t, index) {
-            return ty;
+            return match index.kind {
+                ExprKind::Part { .. } => self.opened_error(base, STREAM_SLICE, ty, index.span),
+                _ => ty,
+            };
         }
         match self.inf.resolve(&t) {
             // A text's characters, counted as `len` counts (spec 2.19).

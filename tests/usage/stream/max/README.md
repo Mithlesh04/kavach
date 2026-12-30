@@ -2,8 +2,6 @@
 
 `s.max()` reads the whole stream and gives its largest item, or `none`. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `max` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-largest](basic-largest.kav) | basic | positive | max() gives the largest item, or none for an empty stream. |

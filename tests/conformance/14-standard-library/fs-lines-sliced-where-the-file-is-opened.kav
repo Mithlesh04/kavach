@@ -1,0 +1,34 @@
+// Rule: A slice of `fs.lines` in the statement that opens the file sends a failed open to its `try` or `catch`, and reads no further than its end.
+// Spec: 14.3, 2.22
+// expect output: one two
+// expect output: 1
+// expect output: missing
+// expect output: missing kept
+// expect output: two
+// expect output: three
+
+use std.fs
+
+fn first_two(path: String) -> String ! FsError uses Fs {
+    try fs.lines(path)[:2].join(" ")
+}
+
+fn kept(path: String) -> Stream<String> ! FsError uses Fs {
+    try fs.lines(path)[1:]
+}
+
+fn main() ! Error uses Fs {
+    const path = "kavach-lines-sliced.txt"
+    try fs.write_text(path, `one\ntwo\nthree\n`)
+    print(try first_two(path))
+    print(try fs.lines(path)[::2].count(l => l.len() == 3))
+    print(first_two("no-such-file.txt") catch "missing")
+    const missing = kept("no-such-file.txt") catch ["missing kept"]
+    for line in missing {
+        print(line)
+    }
+    for line in try fs.lines(path)[1:] {
+        print(line)
+    }
+    try fs.remove(path)
+}

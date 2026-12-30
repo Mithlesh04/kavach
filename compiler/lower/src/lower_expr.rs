@@ -303,7 +303,7 @@ impl<'a> Lowerer<'a> {
             }
             ExprKind::Index { base, index } => {
                 // `x[#k]` and `x[a:b:step]` (spec 2.19).
-                if let Some(e) = self.index_form(base, index, ty, line) {
+                if let Some(e) = self.index_form(e, (base, index), ty, line) {
                     return e;
                 }
                 let base = self.expr(base)?;

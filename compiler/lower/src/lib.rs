@@ -124,6 +124,7 @@ mod lower_std;
 mod lower_stmt;
 mod lower_stream_kept;
 mod lower_stream_loop;
+mod lower_stream_slice;
 mod lower_streams;
 mod lower_tagged;
 mod lower_take_out;

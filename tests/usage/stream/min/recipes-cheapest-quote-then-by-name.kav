@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: tuple, operator.compare, operator.default
-// Only: interp
 // expect output: Lopez at 399
 // expect output: (0, "nobody")
 

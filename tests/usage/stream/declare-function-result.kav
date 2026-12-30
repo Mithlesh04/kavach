@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.filter, stream.to_list
-// Only: interp
 // expect output: [2, 4]
 
 fn evens(numbers: Stream<Int>) -> Stream<Int> {

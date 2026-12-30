@@ -1,0 +1,41 @@
+// Rule: `enumerate`, `flat_map` and a slice kept in a value or given to a function run item by item when the stream is read.
+// Spec: 2.22
+// expect output: made
+// expect output: read 1
+// expect output: (0, 1)
+// expect output: read 2
+// expect output: (1, 10)
+// expect output: [b, bb, c, cc]
+// expect output: [20, 40]
+// expect output: 5
+// expect output: [(0, x), (1, y)]
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn numbered(s: Stream<Int>) -> Stream<(Int, Int)> {
+    s.map(seen).flat_map(x => if x == 1 { [x] } else { [x * 5, x] }).enumerate()[:2]
+}
+
+fn all_of<T>(s: Stream<T>) -> [T] {
+    s.to_list()
+}
+
+fn main() {
+    const s = numbered([1, 2, 3])
+    print("made")
+    for x in s {
+        print(x)
+    }
+    const words: Stream<String> = ["a", "b", "c"]
+    print(all_of(words[1:].flat_map(w => [w, w + w])))
+    const n: Stream<Int> = 1..=5
+    print(all_of(n.map(x => x * 10)[1:4:2]))
+    const none_left: Stream<Int> = 1..=5
+    const kept = none_left.flat_map(x => if x == 5 { [x] } else { [] })
+    print(kept.sum(x => x))
+    const pairs: Stream<String> = ["x", "y"]
+    print(all_of(pairs.enumerate()))
+}

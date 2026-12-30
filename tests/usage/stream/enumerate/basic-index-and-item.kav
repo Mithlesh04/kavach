@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.to_list
-// Only: interp
 // expect output: [(0, 5), (1, 2)]
 
 fn run(s: Stream<Int>) {

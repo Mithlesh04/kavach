@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.map, string.trim
-// Only: interp
 // expect output: anna,31,rome
 
 fn csv_line(fields: Stream<String>) -> String {

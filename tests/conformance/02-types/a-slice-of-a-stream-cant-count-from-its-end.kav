@@ -1,0 +1,19 @@
+// Rule: `#k`, a negative step and a step of 0 in a slice of a stream are compile errors.
+// Spec: 2.22, 2.19
+// expect compile error
+
+fn last_two(s: Stream<Int>) -> [Int] {
+    s[#2:].to_list()    // error: a stream's end isn't known until it is read
+}
+
+fn backwards(s: Stream<Int>) -> [Int] {
+    s[::-1].to_list()    // error: a stream is read forwards
+}
+
+fn still(s: Stream<Int>) -> [Int] {
+    s[::0].to_list()    // error: the step of a slice can't be 0
+}
+
+fn main() {
+    print(last_two([1, 2, 3]), backwards([1, 2]), still([1]))
+}

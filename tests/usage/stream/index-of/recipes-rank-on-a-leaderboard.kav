@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.sort_by, list.map, operator.default, for
-// Only: interp
 // expect output: liam #1
 // expect output: anna #3
 // expect output: john unranked

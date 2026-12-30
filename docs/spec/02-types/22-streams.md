@@ -13,7 +13,7 @@ fn main() ! FsError uses Fs, Console {
 
 A stream gives the same items, in the same order, with the same errors, in the interpreter and in native code.
 
-*Not built yet:* slices of a stream, the error for a stream in a written list, dict or tuple type, and, in native code, `enumerate` and `flat_map` in steps kept in a value (below), and functions that can fail there. Nor is the 1 GB check (2.25) of `to_list()` on a stream whose length isn't known before it is read: today the list grows until the machine's memory runs out.
+*Not built yet:* the error for a stream in a written list, dict or tuple type, and, in native code, functions that can fail in steps kept in a value (below). Nor is the 1 GB check (2.25) of `to_list()` on a stream whose length isn't known before it is read: today the list grows until the machine's memory runs out.
 
 ## Where streams come from
 
@@ -50,7 +50,7 @@ for x in [1, 2].map(seen) {
 
 A method that has its answer stops reading. `any`, `all`, `find`, `find_index`, `contains`, `index_of`, the end of a slice and a `for` left by `break` leave the rest of the source unread: `s[:10]` reads at most ten items.
 
-A slice's parts count from the start, and its step is above 0. `#k` and a negative step need the whole stream, so they are compile errors that say to write `.to_list()` first; a computed step below 1 panics. The other list methods are compile errors too, with the same help: `len`, `s[i]`, `first`, `last`, `sort`, `sort_by`, and the grouping and statistics of 14.2. So are printing a stream and comparing two with `==`.
+A slice's parts count from the start, and its step is above 0. `#k` and a negative step need the whole stream, so they are compile errors that say to write `.to_list()` first; a computed step below 1 panics (`the step of a stream's slice must be above 0`), when the slice is written. A computed start below 0 is before the first item, and a computed end below 0 leaves nothing. The other list methods are compile errors too, with the same help: `len`, `s[i]`, `first`, `last`, `sort`, `sort_by`, and the grouping and statistics of 14.2. So are printing a stream and comparing two with `==`.
 
 ```kavach
 const names = try fs.lines("names.txt")

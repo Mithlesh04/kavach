@@ -2,8 +2,6 @@
 
 `s.enumerate()` gives a new stream of `(index, item)` pairs. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `enumerate` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-index-and-item](basic-index-and-item.kav) | basic | positive | enumerate gives a stream of (index, item) pairs. |

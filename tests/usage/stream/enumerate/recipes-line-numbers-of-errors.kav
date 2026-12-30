@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: for, destructuring, string.starts_with, list.push, if
-// Only: interp
 // expect output: [2, 4]
 
 fn error_lines(lines: Stream<String>) -> [Int] {

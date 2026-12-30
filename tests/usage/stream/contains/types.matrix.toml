@@ -5,7 +5,6 @@ about = "contains of the sample in a stream of {elem.type}, {fill.name}: {fill.o
 spec = "2.22"
 since = "1.0.0"
 source = "ai"
-only = "interp"
 strength = "pairwise"
 template = '''
 fn main() {

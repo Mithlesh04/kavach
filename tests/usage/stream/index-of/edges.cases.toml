@@ -22,4 +22,3 @@ rows = [
   ["a-range",      "1..=4",     "2"],
   ["twice",        "[3, 3]",    "0"],
 ]
-only = "interp"

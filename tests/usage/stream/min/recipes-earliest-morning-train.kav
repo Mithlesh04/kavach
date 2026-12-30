@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.filter, operator.compare, operator.default, dict, dict.to_list, for, destructuring
-// Only: interp
 // expect output: Oslo: 07:05
 // expect output: Kyoto: none today
 

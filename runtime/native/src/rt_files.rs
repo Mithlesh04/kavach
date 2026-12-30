@@ -310,6 +310,8 @@ pub fn reader_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         RtOp::FsChunks => open(a, Some(b), code),
         RtOp::ReaderOf => crate::rt_streams::reader_of(a, code),
         RtOp::ReaderFromFn => crate::rt_streams::from_fn(a, code),
+        RtOp::ReaderSlice => crate::rt_streams::slice_of(a, b, code, line),
+        RtOp::ReaderFlat => crate::rt_streams::flat_of(a, code),
         _ => next(a, code, op == RtOp::ReaderTryNext, line),
     }
 }
