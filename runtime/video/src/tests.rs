@@ -9,6 +9,7 @@
 //! Pack, a Linux one without VA-API or a GPU) says so, and the test is
 //! skipped.
 
+use super::bits::Writer;
 use super::*;
 
 /// The packets `info` names, taken from encoder `n`: bytes, `at`, key.
@@ -269,6 +270,75 @@ fn round_trip(codec: Codec) {
 #[test]
 fn h264_packets_decode_back_to_the_pictures() {
     round_trip(Codec::H264);
+}
+
+/// Packet `i` of a stream that says no picture waits for a later one
+/// (Baseline, order counts of type 2, none reordered in the VUI): one raw
+/// (I_PCM) key picture of 64 by 64, its brightness `luma`.
+#[cfg(any(windows, target_os = "linux"))]
+fn raw_packet(i: u32, luma: u32) -> Vec<u8> {
+    let write = |header: u8, fill: &dyn Fn(&mut Writer)| {
+        let mut w = Writer::default();
+        fill(&mut w);
+        w.unit(header)
+    };
+    let mut packet = write(0x67, &|w| {
+        [66, 0xC0, 30].into_iter().for_each(|b| w.bits(b, 8));
+        [0, 0, 2, 1].into_iter().for_each(|n| w.ue(n));
+        w.flag(false);
+        [3, 3].into_iter().for_each(|n| w.ue(n));
+        w.bits(0b1101, 4);
+        // The VUI: only the bitstream restriction.
+        w.bits(0b11, 10);
+        [0, 0, 16, 16, 0, 1].into_iter().for_each(|n| w.ue(n));
+    });
+    packet.extend(write(0x68, &|w| {
+        [0, 0].into_iter().for_each(|n| w.ue(n));
+        w.bits(0, 2);
+        [0, 0, 0].into_iter().for_each(|n| w.ue(n));
+        w.bits(0, 3);
+        [0, 0, 0].into_iter().for_each(|n| w.se(n));
+        w.bits(0b100, 3);
+    }));
+    packet.extend(write(0x65, &|w| {
+        [0, 7, 0].into_iter().for_each(|n| w.ue(n));
+        w.bits(0, 4);
+        w.ue(i % 2);
+        w.bits(0, 2);
+        w.se(0);
+        w.ue(1);
+        for _ in 0..16 {
+            w.ue(25);
+            w.align();
+            (0..256).for_each(|_| w.bits(luma, 8));
+            (0..128).for_each(|_| w.bits(128, 8));
+        }
+    }));
+    packet
+}
+
+/// A stream that reorders nothing gives each picture with its own packet
+/// (Roop, 2026-12-30: Microsoft's decoder held 18), also after `finish`,
+/// as a player that seeks decodes.
+#[cfg(any(windows, target_os = "linux"))]
+#[test]
+fn a_stream_that_reorders_nothing_gives_each_picture_at_once() {
+    let n = match decoder(Codec::H264) {
+        Ok(n) => n,
+        Err(why) => return eprintln!("skipped: {why:?}"),
+    };
+    for round in 0..2 {
+        for i in 0..30 {
+            let luma = 40 + 5 * i;
+            let info = decode(n, &raw_packet(i, luma), i64::from(i), true).expect("decoded");
+            assert_eq!(info, [i64::from(i), 64, 64], "round {round}, packet {i}");
+            let (_, _, px) = picture(n).expect("a picture waits");
+            let grey = (luma as f64 - 16.0) / 219.0 * 255.0;
+            assert!((f64::from(px[0]) - grey).abs() < 3.0, "{} {grey}", px[0]);
+        }
+        assert!(finish_decoding(n).expect("finished").is_empty());
+    }
+    drop_decoder(n);
 }
 
 #[cfg(windows)]

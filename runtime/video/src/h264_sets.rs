@@ -203,6 +203,20 @@ fn hrd(r: &mut Reader) -> Result<(), String> {
     Ok(())
 }
 
+impl Sps {
+    /// Whether the stream says its pictures are shown in the order they
+    /// are decoded, so none needs to wait for a later one: by the VUI,
+    /// by its order counts (type 2, 8.2.1.3), or as Baseline has no
+    /// pictures predicted from later ones.
+    pub fn in_order(&self) -> bool {
+        self.poc_type == 2
+            || match self.reorder {
+                Some(n) => n == 0,
+                None => self.profile_idc == 66,
+            }
+    }
+}
+
 /// Reads a sequence parameter set, `r` past its header byte: its id and
 /// the set.
 pub(crate) fn read_sps(r: &mut Reader) -> Result<(u32, Sps), String> {

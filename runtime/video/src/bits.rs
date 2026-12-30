@@ -128,13 +128,18 @@ impl Writer {
         self.ue(k as u32);
     }
 
+    /// Zeros up to a whole byte.
+    pub(crate) fn align(&mut self) {
+        while self.used != 0 {
+            self.flag(false);
+        }
+    }
+
     /// The unit with header byte `header`, its stop bit added, after a
     /// 4-byte start code, with emulation prevention.
     pub(crate) fn unit(mut self, header: u8) -> Vec<u8> {
         self.flag(true);
-        while self.used != 0 {
-            self.flag(false);
-        }
+        self.align();
         let mut out = vec![0, 0, 0, 1, header];
         let mut zeros = 0;
         for b in self.bytes {

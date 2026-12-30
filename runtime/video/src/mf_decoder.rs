@@ -14,24 +14,31 @@
 #![allow(unsafe_code)]
 
 use super::Codec;
+use super::bits::Reader;
 use super::convert;
 use super::decoding::{Fault, Picture};
 use super::formats::Format;
+use super::h264_sets::read_sps;
 use super::media_foundation::{candidates, grow, media_type, sample_of, start, why};
+use super::packets;
 use std::mem::ManuallyDrop;
 use windows::Win32::Media::MediaFoundation::*;
+use windows::Win32::System::Variant::VARIANT;
 use windows::core::{HRESULT, Interface};
 
 /// One decoder transform, streaming.
 pub(crate) struct Decoder {
     activate: IMFActivate,
     mft: IMFTransform,
+    codec: Codec,
     /// The pictures' size in the decoder's memory, and their rows' bytes
     /// apart when the output type says.
     frame: (usize, usize),
     pitch: Option<usize>,
     /// The part shown: x, y, width, height.
     shown: [usize; 4],
+    /// Whether each picture is given at once (`match_order`).
+    at_once: bool,
 }
 
 // SAFETY: Media Foundation's transforms are free-threaded objects, made
@@ -71,6 +78,11 @@ fn video(sub: windows::core::GUID) -> Format {
 impl Decoder {
     /// The first decoder transform that takes `codec` and gives NV12.
     pub(crate) fn open(codec: Codec) -> Result<Self, String> {
+        Self::open_as(codec, false)
+    }
+
+    /// `open`, with each picture given at once (`match_order`).
+    fn open_as(codec: Codec, at_once: bool) -> Result<Self, String> {
         start()?;
         let input = video(match codec {
             Codec::Av1 => MFVideoFormat_AV1,
@@ -80,7 +92,7 @@ impl Decoder {
         let t = media_type(&input)?;
         let mut last = String::from("the system has no decoder for it");
         for activate in candidates(MFT_CATEGORY_VIDEO_DECODER, &input, &output, false) {
-            match Self::ready(activate, &t) {
+            match Self::ready(activate, &t, codec, at_once) {
                 Ok(made) => return Ok(made),
                 Err(why) => last = why,
             }
@@ -88,7 +100,12 @@ impl Decoder {
         Err(last)
     }
 
-    fn ready(activate: IMFActivate, input: &IMFMediaType) -> Result<Self, String> {
+    fn ready(
+        activate: IMFActivate,
+        input: &IMFMediaType,
+        codec: Codec,
+        at_once: bool,
+    ) -> Result<Self, String> {
         // SAFETY: ActivateObject makes the transform the activation object
         // describes.
         let mft: IMFTransform =
@@ -96,10 +113,20 @@ impl Decoder {
         let mut made = Decoder {
             activate,
             mft,
+            codec,
             frame: (0, 0),
             pitch: None,
             shown: [0; 4],
+            at_once,
         };
+        // The mode is taken whole only before the input type: set after
+        // it, the decoder still held 4 pictures.
+        if at_once && let Ok(api) = made.mft.cast::<ICodecAPI>() {
+            let on = VARIANT::from(1u32);
+            // SAFETY: the key and the value live through the call. A
+            // decoder that doesn't take it keeps its own setting.
+            let _ = unsafe { api.SetValue(&CODECAPI_AVLowLatencyMode, &on) };
+        }
         // SAFETY: the type lives through the call, which copies it.
         unsafe { made.mft.SetInputType(0, input, 0) }
             .map_err(why("the decoder refused the format"))?;
@@ -165,10 +192,34 @@ impl Decoder {
         };
     }
 
+    /// Makes the transform again when H.264 packet `data` starts a stream
+    /// that says it reorders no picture, or one that may after one that
+    /// doesn't: the pictures it still held. In the other mode Microsoft's
+    /// decoder holds about 18 pictures of any stream. What the low-latency
+    /// mode does with a stream that reorders, Microsoft doesn't say, so
+    /// such a stream doesn't get it.
+    fn match_order(&mut self, data: &[u8]) -> Result<Vec<Picture>, Fault> {
+        let units = packets::units(data);
+        let Some(unit) = units.iter().find(|u| u[0] & 0x1f == 7) else {
+            return Ok(Vec::new());
+        };
+        let read = read_sps(&mut Reader::new(&unit[1..]));
+        let at_once = read.is_ok_and(|(_, sps)| sps.in_order());
+        if at_once == self.at_once {
+            return Ok(Vec::new());
+        }
+        let held = self.drain()?;
+        *self = Self::open_as(Codec::H264, at_once).map_err(Fault::Unavailable)?;
+        Ok(held)
+    }
+
     /// Hands the decoder `data` at `time`: the pictures that are ready.
     pub(crate) fn push(&mut self, data: &[u8], time: i64) -> Result<Vec<Picture>, Fault> {
         let sample = sample_of(data, time, 0).map_err(Fault::Unavailable)?;
-        let mut outs = Vec::new();
+        let mut outs = match self.codec {
+            Codec::H264 => self.match_order(data)?,
+            _ => Vec::new(),
+        };
         // SAFETY: the sample is a whole one of our own, alive through the
         // call; the transform keeps its own reference.
         let take = |m: &IMFTransform| unsafe { m.ProcessInput(0, &sample, 0) };

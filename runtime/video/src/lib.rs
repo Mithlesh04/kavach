@@ -13,7 +13,7 @@
 //! interpreter and native code hold them; the packets an encoder made
 //! wait in it until they are taken.
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 mod bits;
 mod convert;
 mod decoding;
@@ -21,7 +21,7 @@ mod decoding;
 mod formats;
 #[cfg(any(target_os = "linux", test))]
 mod h264_refs;
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(windows, target_os = "linux", test))]
 mod h264_sets;
 #[cfg(any(target_os = "linux", test))]
 mod h264_slice;
