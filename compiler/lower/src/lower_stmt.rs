@@ -359,8 +359,21 @@ impl<'a> Lowerer<'a> {
             _ => (iter, None, pattern),
         };
         let mut list_value = self.expr(list_expr)?;
-        // `for i in r`: a range held in a value, as its list (spec 2.2).
+        // `for i in r`: a range held in a value (spec 2.2).
         if let Some(item) = self.range_item(list_value.ty) {
+            if index_pattern.is_none()
+                && !item.is_ref()
+                && let PatternKind::Binding(_) | PatternKind::Wildcard = &item_pattern.kind
+            {
+                let var = self.new_local(item);
+                if let PatternKind::Binding(id) = &item_pattern.kind {
+                    self.bind(id, var);
+                }
+                let mut b = ir::Block::default();
+                self.block_into(body, false, &mut b)?;
+                self.range_for(var, list_value, item, b, out);
+                return Ok(());
+            }
             let ty = self.list_type(item);
             list_value = self.range_as_list(list_value, ty, self.wide_bytes(list_expr))?;
         }

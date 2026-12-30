@@ -1,0 +1,82 @@
+// Rule: A `for` over a range held in a value counts through its numbers and makes no list of them, so one of a billion numbers takes no memory; a range up to its type's largest number ends there.
+// Spec: 2.2, 4.4
+// expect output: 0 1 2 | 0 1 2 3 | | | 5 |
+// expect output: first past 2 is 3
+// expect output: 499999999999500000
+// expect output: 256 numbers, the last 127
+// expect output: 18446744073709551614 18446744073709551615
+// expect output: 9223372036854775806 9223372036854775807
+// expect output: nothing before the smallest
+// expect output: 0 2 4
+// expect output: 3 rounds
+
+fn shown(r: Range<Int>) -> String {
+    let out = ""
+    for i in r {
+        out += `{i} `
+    }
+    out
+}
+
+fn first_past(r: Range<Int>, n: Int) -> Int {
+    for i in r {
+        if i > n {
+            return i
+        }
+    }
+    -1
+}
+
+fn main() {
+    print(`{shown(0..3)}| {shown(0..=3)}| {shown(3..3)}| {shown(4..=3)}| {shown(5..=5)}|`)
+    const many = 0..1_000_000_000
+    print(`first past 2 is {first_past(many, 2)}`)
+    let sum = 0
+    const half = 0..1_000_000
+    for i in half {
+        sum += i * 1_000_001
+    }
+    print(sum)
+
+    const small: Range<Int8> = -128..=127
+    let (count, last) = (0, Int8(0))
+    for i in small {
+        count += 1
+        last = i
+    }
+    print(`{count} numbers, the last {last}`)
+    const top: Range<UInt64> = 18_446_744_073_709_551_614..=18_446_744_073_709_551_615
+    let seen: [UInt64] = []
+    for i in top {
+        seen.push(i)
+    }
+    print(seen[0], seen[1])
+    const largest = 9_223_372_036_854_775_806..=9_223_372_036_854_775_807
+    let kept: [Int] = []
+    for i in largest {
+        kept.push(i)
+    }
+    print(kept[0], kept[1])
+    const least = -9_223_372_036_854_775_807 - 1
+    const none_there = least..least
+    for i in none_there {
+        print(`never {i}`)
+    }
+    print("nothing before the smallest")
+
+    let evens: [String] = []
+    const six = 0..6
+    for i in six {
+        if i % 2 != 0 {
+            continue
+        }
+        evens.push(`{i}`)
+    }
+    print(evens.join(" "))
+    let rounds = 0
+    const three = 0..3
+    for _ in three {
+        rounds += 1
+    }
+    print(`{rounds} rounds`)
+}
