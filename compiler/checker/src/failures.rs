@@ -267,6 +267,7 @@ impl Checker<'_> {
                     return self.common_numbers(&ok, &given);
                 }
                 self.check_expect(handler, &ok);
+                self.note_unread_by(expr, handler);
                 *ok
             }
             t => {

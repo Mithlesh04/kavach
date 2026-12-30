@@ -7,6 +7,7 @@
 //! else in the call, so the function never sees two names for one value.
 
 use crate::checker::{Checker, FnSig};
+use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
@@ -91,6 +92,13 @@ impl Checker<'_> {
     /// `inout` parameters don't go back (spec 3.9). Not one that
     /// `context`, worked out after the failure, reads.
     pub(crate) fn note_unread(&mut self, call: &Expr, context: Option<&Expr>) {
+        self.unread_places(call, context, false);
+    }
+
+    /// The `inout` places of `call` whose variable `later` doesn't read;
+    /// with `returns`, only a variable that ends with the function: its
+    /// own `inout` parameters go back to its caller then.
+    fn unread_places(&mut self, call: &Expr, later: Option<&Expr>, returns: bool) {
         let ExprKind::Call { callee, args, .. } = &call.kind else {
             return;
         };
@@ -102,10 +110,29 @@ impl Checker<'_> {
             let span = (place.span.start, place.span.end);
             if self.spawns.inout_args.contains(&span)
                 && let Ok(root) = self.place_root(place)
-                && !context.is_some_and(|c| self.names(c, root))
+                && !later.is_some_and(|c| self.names(c, root))
+                && !(returns && root.is_none_or(|d| self.spawns.inout_params.contains(&d)))
             {
                 self.spawns.unread_on_failure.insert(span);
             }
+        }
+    }
+
+    /// `call catch e => { …; return … }`: as `note_unread`, when the
+    /// handler always leaves the function (not the loop around it, whose
+    /// next round could read the place) and doesn't read the place itself.
+    pub(crate) fn note_unread_by(&mut self, call: &Expr, handler: &Expr) {
+        let given = self.type_at(handler.type_span());
+        if !given.is_some_and(|t| matches!(self.inf.shallow(&t), Ty::Never)) {
+            return;
+        }
+        let (mut stays, mut returns) = (false, false);
+        visit_exprs(handler, &mut |x| {
+            stays |= matches!(x.kind, ExprKind::Break(_) | ExprKind::Continue(_));
+            returns |= matches!(x.kind, ExprKind::Return(_));
+        });
+        if !stays {
+            self.unread_places(call, Some(handler), returns);
         }
     }
 

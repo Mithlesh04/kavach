@@ -31,6 +31,9 @@ impl Checker<'_> {
         // `fn f(p: Pair)` without `Pair`'s type arguments (spec 2.9).
         let written = f.params.iter().filter_map(|p| p.ty.as_ref());
         (written.chain(&f.ret).chain(&f.errors)).for_each(|t| self.bare_generics(t));
+        let changed = f.params.iter().filter(|p| p.is_inout);
+        let changed = changed.filter_map(|p| self.decl.get(&p.name.span.start));
+        self.spawns.inout_params.extend(changed);
         let params = f
             .params
             .iter()

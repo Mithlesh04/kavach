@@ -18,6 +18,7 @@ use crate::checker::{Checker, Ctx};
 use crate::infer::VarKind;
 use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Expr, ExprKind, Span, StrPart};
+use kavach_resolver::DefId;
 use std::collections::HashSet;
 
 /// What finding the parts needs, kept while a program is checked.
@@ -26,7 +27,9 @@ pub(crate) struct SpawnParts {
     /// The arguments given to `inout` parameters (spec 3.9): places, not
     /// values, so the task works them out.
     pub(crate) inout_args: HashSet<(u32, u32)>,
-    /// Those nothing reads once their call has failed (`inout.rs`).
+    /// The `inout` parameters declared, whose values go back to the caller.
+    pub(crate) inout_params: HashSet<DefId>,
+    /// Those of `inout_args` nothing reads once their call has failed (`inout.rs`).
     pub(crate) unread_on_failure: HashSet<(u32, u32)>,
     /// The parts worked out at the spawn, by span.
     pub(crate) parts: HashSet<(u32, u32)>,

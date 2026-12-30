@@ -1,0 +1,148 @@
+// Rule: A list given as `inout` to a call whose `catch` always leaves the function is changed in place, not copied, unless the handler reads it; after `break` and `continue`, and for the caller of a function with an `inout` parameter, it is as it was before the failed call.
+// Spec: 3.9, 5.3
+// expect output: [0, 1, 2] [-5]
+// expect output: [0, 1, 2] [0, 1, -5]
+// expect output: [0, 1, 2] [0, 1]
+// expect output: added Odd(n: -1) [7, 1]
+// expect output: Log(items: [1, 2], seen: 2)
+// expect output: stopped at -2
+// expect output: Log(items: [], seen: -1)
+// expect output: stopped at -3
+// expect output: failed: Odd(n: -3)
+// expect output: true false Pages(log: Log(items: [1], seen: 1))
+// expect output: Odd(n: 0) Pages(log: Log(items: [1], seen: 1))
+// expect output: Pages(log: Log(items: [1, 2], seen: 2))
+// expect output: 80001
+// expect output: quick: true
+
+use std.time
+
+type Bad = Odd(n: Int)
+
+type Log {
+    items: [Int]
+    seen: Int
+
+    fn add(inout self, n: Int) ! Bad {
+        self.items.push(n)
+        if n < 0 {
+            fail Bad.Odd(n: n)
+        }
+        self.seen += 1
+    }
+}
+
+fn add(inout xs: [Int], n: Int) ! Bad {
+    xs.push(n)
+    if n < 0 {
+        fail Bad.Odd(n: n)
+    }
+}
+
+// The handler leaves the function: the list is changed in place.
+fn filled(ns: [Int]) -> [Int] {
+    let xs = [0]
+    for n in ns {
+        add(xs, n) catch _ => return [n]
+    }
+    xs
+}
+
+// It reads the list: the one from before the call.
+fn read_in(ns: [Int]) -> [Int] {
+    let xs = [0]
+    for n in ns {
+        add(xs, n) catch _ => return xs + [n]
+    }
+    xs
+}
+
+// It leaves only the round, or the loop: the list is read after it.
+fn skipped(ns: [Int]) -> [Int] {
+    let xs = [0]
+    for n in ns {
+        add(xs, n) catch _ => continue
+    }
+    xs
+}
+
+fn stopped(ns: [Int]) -> [Int] {
+    let xs = [0]
+    for n in ns {
+        add(xs, n) catch _ => { break }
+    }
+    xs
+}
+
+// The caller's own list is as it was.
+fn given(inout xs: [Int], n: Int) -> String {
+    add(xs, n) catch e => return `{e}`
+    "added"
+}
+
+fn logged(ns: [Int]) -> Log ! Bad {
+    let log = Log(items: [], seen: 0)
+    for n in ns {
+        log.add(n) catch e => {
+            print("stopped at", n)
+            if n == -2 { return Log(items: [], seen: -1) }
+            fail e
+        }
+    }
+    log
+}
+
+// A method that passes its own `self` on.
+type Pages {
+    log: Log
+
+    fn turn(inout self, n: Int) -> Bool {
+        self.log.add(n) catch _ => return false
+        true
+    }
+
+    fn turn_or_fail(inout self, n: Int) ! Bad {
+        self.log.add(n) catch _ => fail Bad.Odd(n: 0)
+    }
+}
+
+fn pages() {
+    let p = Pages(log: Log(items: [], seen: 0))
+    print(p.turn(1), p.turn(-1), p)
+    p.turn_or_fail(-2) catch e => print(e, p)
+    p.turn_or_fail(2) catch e => print(e, p)
+    print(p)
+}
+
+fn logged_and_shown(ns: [Int]) {
+    const log = logged(ns) catch e => {
+        print("failed:", e)
+        return
+    }
+    print(log)
+}
+
+fn many(count: Int) -> Int {
+    let xs = [0]
+    let log = Log(items: [], seen: 0)
+    for i in 0..count {
+        add(xs, i) catch _ => return -1
+        log.add(i) catch _ => return -2
+    }
+    xs.len() + log.items.len()
+}
+
+fn main() {
+    print(filled([1, 2]), filled([1, -5, 2]))
+    print(read_in([1, 2]), read_in([1, -5, 2]))
+    print(skipped([1, -5, 2]), stopped([1, -5, 2]))
+    let mine = [7]
+    print(given(mine, 1), given(mine, -1), mine)
+    logged_and_shown([1, 2])
+    logged_and_shown([1, -2])
+    logged_and_shown([1, -3])
+    pages()
+    const start = time.now().utc_ms()
+    print(many(40_000))
+    print("quick:", time.now().utc_ms() - start < 5_000)
+}
