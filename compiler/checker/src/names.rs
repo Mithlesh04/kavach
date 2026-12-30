@@ -218,7 +218,7 @@ impl Checker<'_> {
     pub(crate) fn variant_needs_fields(&mut self, union: DefId, id: &Ident) {
         let (union, name) = (self.def_name(union).to_string(), &id.name);
         let message = format!("`{name}` has fields: write `{union}.{name}(…)` with them");
-        self.error(id.span, Code::Check, message);
+        self.error(id.span, Code::Arguments, message);
     }
 }
 
