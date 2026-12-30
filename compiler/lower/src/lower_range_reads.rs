@@ -3,7 +3,8 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! What a range answers from its ends, with no list made (spec 2.2):
-//! `(1..=12).contains(month)`, `r.len()`, `r.last()`. The interpreter's
+//! `(1..=12).contains(month)`, `r.len()`, `r.last()`; and the loop that
+//! counts through a range, written or held. The interpreter's
 //! twin is `compiler/interp/src/range_reads.rs`.
 
 use crate::lower::{Lowered, Lowerer};
@@ -11,8 +12,8 @@ use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Stmt, Type, UnOp};
 
-/// A range's ends, held, and whether it is inclusive.
-struct Ends {
+/// A range's ends, each worked out once, and whether it is inclusive.
+pub(crate) struct Ends {
     start: ir::Expr,
     end: ir::Expr,
     inclusive: ir::Expr,
@@ -34,18 +35,21 @@ impl<'a> Lowerer<'a> {
             [_] => name == "contains",
             _ => false,
         };
+        if !known || !self.is_range(base) || self.wide_bytes(base).is_some() {
+            return None;
+        }
+        Some(self.range_answer(base, name, args, ty, line))
+    }
+
+    /// Whether `base`, which a list method reads, is a range: written
+    /// there, or held in a value.
+    pub(crate) fn is_range(&self, base: &ast::Expr) -> bool {
         let written = matches!(
             base.kind,
             ast::ExprKind::Binary(ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive, ..)
         );
-        let held = self
-            .c
-            .range_lists
-            .contains(&(base.span.start, base.span.end));
-        if !known || !(written || held) || self.wide_bytes(base).is_some() {
-            return None;
-        }
-        Some(self.range_answer(base, name, args, ty, line))
+        let held = || (self.c.range_lists).contains(&(base.span.start, base.span.end));
+        written || held()
     }
 
     fn range_answer(
@@ -57,10 +61,16 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         let mut stmts = Vec::new();
-        let ends = self.range_ends(base, &mut stmts, line)?;
+        let mut ends = self.range_ends(base, &mut stmts, line)?;
         let item = ends.start.ty;
         let value = match (name, args) {
             ("contains", [x]) => {
+                // `x` may change a variable the range was written with.
+                for end in [&mut ends.start, &mut ends.end] {
+                    let held = self.new_local(item);
+                    let now = self.local_expr(held, line);
+                    stmts.push(Stmt::Let(held, std::mem::replace(end, now)));
+                }
                 let x = self.expr(&x.value)?;
                 let x = self.coerce(x, item)?;
                 let held = self.new_local(item);
@@ -100,7 +110,7 @@ impl<'a> Lowerer<'a> {
 
     /// The ends of `base`, a range written there or held in a value, each
     /// worked out once.
-    fn range_ends(
+    pub(crate) fn range_ends(
         &mut self,
         base: &'a ast::Expr,
         stmts: &mut Vec<Stmt>,
@@ -111,33 +121,69 @@ impl<'a> Lowerer<'a> {
             return Err(self.unsupported("this range", base.span));
         };
         if let ast::ExprKind::Binary(op, lo, hi) = &base.kind {
-            let (start, end) = (self.expr(lo)?, self.expr(hi)?);
+            // A range inside its ends sets no error of this one's.
+            let error = self.range_error.take();
+            let ends = self.expr(lo).and_then(|lo| Ok((lo, self.expr(hi)?)));
+            self.range_error = error;
+            let (start, end) = ends?;
             let (start, end) = (self.coerce(start, item)?, self.coerce(end, item)?);
-            let mut hold = |me: &mut Self, e: ir::Expr| {
-                let held = me.new_local(item);
-                stmts.push(Stmt::Let(held, e));
-                me.local_expr(held, line)
-            };
+            let (start, end) = self.held_ends(start, end, stmts);
             let inclusive = *op == ast::BinaryOp::RangeInclusive;
+            let inclusive = self.at(K::Bool(inclusive), Type::Bool, line);
             return Ok(Ends {
-                start: hold(self, start),
-                end: hold(self, end),
-                inclusive: self.at(K::Bool(inclusive), Type::Bool, line),
+                start,
+                end,
+                inclusive,
             });
         }
         let range_ty = self.range_type(item);
         let range = self.expr_as(base, range_ty)?;
-        let held = self.new_local(range_ty);
+        Ok(self.held_range(range, item, stmts))
+    }
+
+    /// The ends of `range`, a range value of numbers of type `item`.
+    pub(crate) fn held_range(
+        &mut self,
+        range: ir::Expr,
+        item: Type,
+        stmts: &mut Vec<Stmt>,
+    ) -> Ends {
+        let (line, held) = (range.line, self.new_local(range.ty));
         stmts.push(Stmt::Let(held, range));
         let part = |i, ty| {
             let whole = Box::new(self.local_expr(held, line));
             self.at(K::GetField(whole, i), ty, line)
         };
-        Ok(Ends {
+        Ends {
             start: part(0, item),
             end: part(1, item),
             inclusive: part(2, Type::Bool),
-        })
+        }
+    }
+
+    /// The loop that runs `body` for each number of a range, in `var`: no
+    /// list is made. A range held in a value says as it runs whether it
+    /// is inclusive, so it counts up to its last number, if it has one.
+    pub(crate) fn count_through(&mut self, ends: Ends, var: ir::Local, body: Block) -> Stmt {
+        let line = ends.start.line;
+        let count = |start, end, inclusive| Stmt::ForRange {
+            var,
+            start,
+            end,
+            inclusive,
+            body,
+        };
+        if let K::Bool(inclusive) = ends.inclusive.kind {
+            return count(ends.start, ends.end, inclusive);
+        }
+        let any = self.before_end(&ends, ends.start.clone());
+        let last = self.last_number(&ends);
+        let counted = Block {
+            stmts: vec![count(ends.start, last, true)],
+            value: None,
+        };
+        let counted = K::If(Box::new(any), counted, Block::default());
+        Stmt::Expr(self.at(counted, Type::Unit, line))
     }
 
     fn two(&self, op: BinOp, a: ir::Expr, b: ir::Expr, ty: Type) -> ir::Expr {

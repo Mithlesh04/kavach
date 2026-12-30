@@ -128,23 +128,9 @@ impl<'a> Lowerer<'a> {
             return Err(self.unsupported("this chain", root.span));
         };
         let mut stmts = Vec::new();
-        // A range written here is counted; one held is its list.
-        let range = match &root.kind {
-            ast::ExprKind::Binary(
-                op @ (ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive),
-                lo,
-                hi,
-            ) if !item.is_ref() => {
-                // A range inside its ends sets no error of this one's.
-                let error = self.range_error.take();
-                let ends = self.expr(lo).and_then(|lo| Ok((lo, self.expr(hi)?)));
-                self.range_error = error;
-                let (lo, hi) = ends?;
-                let (lo, hi) = (self.coerce(lo, item)?, self.coerce(hi, item)?);
-                let (lo, hi) = self.held_ends(lo, hi, &mut stmts);
-                Some((lo, hi, *op == ast::BinaryOp::RangeInclusive))
-            }
-            _ => None,
+        let range = match self.is_range(root) && !item.is_ref() {
+            true => Some(self.range_ends(root, &mut stmts, line)?),
+            false => None,
         };
         let list = match range {
             Some(_) => None,
@@ -168,13 +154,7 @@ impl<'a> Lowerer<'a> {
             value: None,
         };
         stmts.push(match (range, list) {
-            (Some((start, end, inclusive)), _) => Stmt::ForRange {
-                var: rounds.item,
-                start,
-                end,
-                inclusive,
-                body,
-            },
+            (Some(ends), _) => self.count_through(ends, rounds.item, body),
             (None, Some(list)) => Stmt::ForEach {
                 var: rounds.item,
                 index: self.new_local(Type::I64),

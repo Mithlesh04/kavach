@@ -11,7 +11,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
-use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, FieldShape, Shape, Stmt, Type};
+use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The record type of a range of numbers of type `item`.
@@ -133,11 +133,9 @@ impl<'a> Lowerer<'a> {
             line,
         ))
     }
+
     /// `for i in r`, with `r` a range held in a value, of numbers up to 64
-    /// bits: it counts, and makes no list of them. A range with a number
-    /// in it has a last one, so it goes up to that:
-    /// `if r.inclusive { r.start <= r.end } else { r.start < r.end }` and
-    /// then `r.start..=if r.inclusive { r.end } else { r.end - 1 }`.
+    /// bits: it counts, and makes no list of them.
     pub(crate) fn range_for(
         &mut self,
         var: ir::Local,
@@ -146,40 +144,8 @@ impl<'a> Lowerer<'a> {
         body: Block,
         out: &mut Vec<Stmt>,
     ) {
-        let (line, held) = (range.line, self.new_local(range.ty));
-        out.push(Stmt::Let(held, range));
-        let part = |i: u32, ty| {
-            let whole = Box::new(self.local_expr(held, line));
-            self.at(K::GetField(whole, i), ty, line)
-        };
-        let (start, end) = (|| part(0, item), || part(1, item));
-        let by_end = |with: ir::Expr, without: ir::Expr| {
-            let ty = with.ty;
-            let block = |value| Block {
-                stmts: Vec::new(),
-                value: Some(Box::new(value)),
-            };
-            let inclusive = Box::new(part(2, Type::Bool));
-            self.at(K::If(inclusive, block(with), block(without)), ty, line)
-        };
-        let two = |op, a, b, ty| self.at(K::Binary(op, Box::new(a), Box::new(b)), ty, line);
-        let any = by_end(
-            two(BinOp::Le, start(), end(), Type::Bool),
-            two(BinOp::Lt, start(), end(), Type::Bool),
-        );
-        let one = self.at(K::Int(1), item, line);
-        let last = by_end(end(), two(BinOp::Sub, end(), one, item));
-        let count = Block {
-            stmts: vec![Stmt::ForRange {
-                var,
-                start: start(),
-                end: last,
-                inclusive: true,
-                body,
-            }],
-            value: None,
-        };
-        let counted = K::If(Box::new(any), count, Block::default());
-        out.push(Stmt::Expr(self.at(counted, Type::Unit, line)));
+        let ends = self.held_range(range, item, out);
+        let counted = self.count_through(ends, var, body);
+        out.push(counted);
     }
 }

@@ -68,7 +68,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_range.rs` | A range a list method reads, built as the list of its numbers (spec 2.2) |
 | `src/lower_range_reads.rs` | What a range answers from its ends, with no list: `contains`, `len`, `last` (spec 2.2) |
 | `src/lower_range_size.rs` | A range's list past 1 GB: a panic (spec 5.6), or the `MemoryError` of a `to_list()` whose error is read (spec 5.10) |
-| `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, and read as the list of its numbers by a `for` and the list methods |
+| `src/lower_range_value.rs` | A range held in a value (spec 2.2): the hidden record `<range>`, made, counted by a `for`, and read as the list of its numbers |
 | `src/lower_slices.rs` | Indexing and slicing (spec 2.19): `x[#k]`, `x[a:b:step]` and setting a slice, worked out by the runtime |
 | `src/lower_streams.rs`, `lower_stream_loop.rs`, `lower_stream_slice.rs`, `lower_stream_kept.rs` | Streams (spec 2.22): a chain read where it is written as one loop, a slice in it, and steps kept as a value |
 | `src/lower_chain.rs` | Chained comparisons, `a < b <= c` (spec 1.8, decision 0040): each operand once, left to right, stopping at the first pair that fails |

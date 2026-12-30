@@ -1,0 +1,24 @@
+// Rule: A list method with a function counts through a range held in a value, as through one written there, and makes no list of its numbers.
+// Spec: 2.2, 6.1
+// expect output: 15 3 [0, 2, 4, 6, 8, 10] 6
+// expect output: 15 2 [2, 4, 6, 8, 10] 6
+// expect output: 0 0 [] none
+// expect output: [1, 18]
+// expect output: 1515
+// expect output: true 3 false
+
+fn all_of(r: Range<Int>) {
+    const doubled = r.map(i => i * 2)
+    print(r.sum(i => i), r.count(i => i % 2 == 0), doubled, r.map(i => i + 1).max())
+}
+
+fn main() {
+    all_of(0..6)
+    all_of(1..=5)
+    all_of(5..5)
+    print([0..2, 5..=7].map(r => r.sum(i => i)))
+    const bytes: Range<UInt8> = UInt8(250)..=UInt8(255)
+    print(bytes.sum(i => Int(i)))
+    const far = 0..9_000_000_000_000
+    print(far.any(i => i > 5), far.find(i => i == 3), far.all(i => i < 9))
+}

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A list method's loop over a range written where it is read, with the
-//! quiet steps before it that can't fail (spec 6.1): the loop counts
+//! A list method's loop over a range, written where it is read or held in
+//! a value, with the quiet steps before it that can't fail (spec 6.1): the loop counts
 //! through the range, so no list is made, whichever passes are on.
 
 use crate::lower::{Lowered, Lowerer};
@@ -43,14 +43,9 @@ impl<'a> Lowerer<'a> {
             steps.push((range, name.name.as_str(), &g.value));
             range = inner;
         }
-        let ast::ExprKind::Binary(
-            op @ (ast::BinaryOp::Range | ast::BinaryOp::RangeInclusive),
-            lo,
-            hi,
-        ) = &range.kind
-        else {
+        if !self.is_range(range) {
             return Ok(None);
-        };
+        }
         let Some(Shape::List(item)) = self.ty_of(range).map(|t| self.shapes.shape(t).cloned())?
         else {
             return Ok(None);
@@ -60,14 +55,8 @@ impl<'a> Lowerer<'a> {
             return Ok(None);
         }
         let line = self.line(span);
-        // A range inside its ends sets no error of this one's.
-        let error = self.range_error.take();
-        let ends = self.expr(lo).and_then(|lo| Ok((lo, self.expr(hi)?)));
-        self.range_error = error;
-        let (start, end) = ends?;
-        let (start, end) = (self.coerce(start, item)?, self.coerce(end, item)?);
         let mut head = Vec::new();
-        let (start, end) = self.held_ends(start, end, &mut head);
+        let ends = self.range_ends(range, &mut head, line)?;
         // The method's loop over a list never made: `let src = []` goes,
         // and `for item in src` counts through the range instead.
         let none = self.at(K::List(Vec::new()), list_ty, line);
@@ -84,17 +73,8 @@ impl<'a> Lowerer<'a> {
             unreachable!("found above")
         };
         let (var, body) = self.through_steps(&steps, var, body, item, line, &mut head)?;
-        let inclusive = *op == ast::BinaryOp::RangeInclusive;
-        b.stmts.insert(
-            i,
-            Stmt::ForRange {
-                var,
-                start,
-                end,
-                inclusive,
-                body,
-            },
-        );
+        let counted = self.count_through(ends, var, body);
+        b.stmts.insert(i, counted);
         b.stmts.remove(0);
         head.append(&mut b.stmts);
         b.stmts = head;
