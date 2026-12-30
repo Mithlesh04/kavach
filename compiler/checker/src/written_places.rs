@@ -11,6 +11,7 @@
 
 use crate::checker::Checker;
 use crate::constants::Exact;
+use crate::number_mismatch::fits_places;
 use crate::ty::Prim;
 use crate::written_numbers::one_number;
 use kavach_ast::Code;
@@ -97,6 +98,29 @@ impl Checker<'_> {
             (self.sizes.written.fitted).insert((e.span.start, e.span.end), made);
         }
     }
+}
+
+/// Constant `e` of generic code, shown, when `p`, a `Decimal<digits: …,
+/// places: …>` the code is given, doesn't hold it, or a step of it, with
+/// no rounding (spec 2.9).
+pub(crate) fn unheld(e: &Expr, p: Prim) -> Option<String> {
+    let Prim::Places(digits, places) = p else {
+        return None;
+    };
+    let w = worked(e, digits, places)?;
+    let needs = places_of(&w.value);
+    let held = match one_number(e) {
+        true => fits_places(e, p),
+        false => {
+            w.steps_fit
+                && needs.is_some_and(|n| n <= u32::from(places))
+                && digits_fit(&w.value, digits, places)
+        }
+    };
+    (!held).then(|| match needs {
+        Some(n) => shown(&w.value, n.max(w.scale.min(ENDLESS))),
+        None => format!("{}…", shown(&w.value, u32::from(places) + 3)),
+    })
 }
 
 /// Constant `e` worked out exactly; `None` for one with no value, or with

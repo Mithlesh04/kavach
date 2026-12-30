@@ -11,12 +11,12 @@ use crate::rt::{range, type_of};
 use crate::rt_errors::set_error;
 use kavach_kir::{Shape, Type};
 use kavach_runtime_core::wide::Wide;
-use kavach_runtime_core::{BigInt, Decimal};
+use kavach_runtime_core::{AnyDecimal, BigInt, Decimal};
 
 /// One field: its option, whether it is required, whether it is `secret`
 /// (spec 8.7), whether it is a flag, the limits of its number type when
-/// it has its own (spec 2.1), as `1 6` or `U 100`, and its type as
-/// written (for messages).
+/// it has its own (spec 2.1), as `1 6`, `U 100` or `D 6,2`, and its type
+/// as written (for messages).
 struct Spec {
     option: String,
     required: bool,
@@ -120,14 +120,28 @@ fn inside(text: &str, (lo, hi): &(String, String)) -> bool {
     }
 }
 
-/// `text` as a slot of type `t`, owned, or `None` if it isn't one.
-fn convert(text: &str, t: Type) -> Option<i64> {
+/// Decimal `text`, one that `limits`, those of a `Decimal<digits: 6,
+/// places: 2>`, hold with no rounding.
+fn decimal(text: &str, limits: Option<&(String, String)>) -> Option<Decimal> {
+    let d = Decimal::parse(text)?;
+    let Some((digits, places)) = limits.and_then(|(_, n)| n.split_once(',')) else {
+        return Some(d);
+    };
+    match AnyDecimal::Small(d).holds(digits.parse().ok()?, places.parse().ok()?)? {
+        AnyDecimal::Small(d) => Some(d),
+        _ => None,
+    }
+}
+
+/// `text` as a slot of type `t` with `limits`, owned, or `None` if it
+/// isn't one.
+fn convert(text: &str, t: Type, limits: Option<&(String, String)>) -> Option<i64> {
     Some(match t {
         Type::F64 => text.parse::<f64>().ok()?.to_bits() as i64,
         Type::F32 => crate::display::f32_slot(text.parse::<f32>().ok()?),
         Type::Bool => text.parse::<bool>().ok()? as i64,
         Type::Ref(_) => match shape(t) {
-            Shape::Decimal => alloc(t, Data::Decimal(Box::new(Decimal::parse(text)?))),
+            Shape::Decimal => alloc(t, Data::Decimal(Box::new(decimal(text, limits)?))),
             Shape::BigInt => crate::rt_bigint::new_big(text.parse().ok()?, crate::rt::type_code(t)),
             _ => new_str(text.to_string(), t),
         },
@@ -195,8 +209,8 @@ pub fn cli_parse(spec: i64, usage: i64, code: i64, args: &[String]) -> i64 {
         };
         let slot = match g {
             Some(text) => match (s.limits.as_ref())
-                .is_none_or(|l| inside(&text, l))
-                .then(|| convert(&text, inner))
+                .is_none_or(|l| l.0 == "D" || inside(&text, l))
+                .then(|| convert(&text, inner, s.limits.as_ref()))
                 .flatten()
             {
                 Some(v) if inner.is_ref() => v,
@@ -295,7 +309,7 @@ mod tests {
                         Type::F32,
                         Type::Bool,
                     ] {
-                        let _ = convert(text, t);
+                        let _ = convert(text, t, None);
                     }
                 }
             }

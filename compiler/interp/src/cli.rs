@@ -167,6 +167,10 @@ pub(crate) fn convert<'a>(i: &Interp<'a>, text: &str, t: &TypeExpr) -> Option<Va
         Prim::Float32 => Value::Float32(text.parse().ok()?),
         Prim::Float => Value::Float(text.parse().ok()?),
         Prim::Decimal => Value::Decimal(Decimal::parse(text)?),
+        // One it holds with no rounding, as from JSON (spec 2.1).
+        p @ Prim::Places(..) => {
+            crate::decimal_places::held(&Value::Decimal(Decimal::parse(text)?), p)?
+        }
         Prim::BigInt => Value::BigInt(Rc::new(text.parse().ok()?)),
         p if p.is_wide() => crate::wide::from_text(text, p).filter(|_| text.trim() == text)?,
         p => Value::Int(crate::ops::fits(text.parse().ok()?, p)?, p),

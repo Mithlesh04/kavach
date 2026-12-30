@@ -88,8 +88,6 @@ impl Checker<'_> {
         let floating = *self.inf.numbers.get(&param)?;
         Some(match self.inf.resolve(t) {
             Ty::Prim(p) if floating => matches!(p, Prim::Float | Prim::Float32),
-            // Not built yet for a generic function (spec 2.1).
-            Ty::Prim(Prim::Places(..)) => false,
             Ty::Prim(p) => p.is_numeric(),
             Ty::Param(_) => self.number_param(t, floating),
             Ty::Var(_) | Ty::Error | Ty::Never => return None,
@@ -100,11 +98,6 @@ impl Checker<'_> {
     /// The message for `t`, which doesn't meet `param`'s number bound.
     pub(crate) fn not_a_number(&self, param: DefId, t: &Ty) -> String {
         let (name, shown) = (&self.res.defs[param].name, self.show(t));
-        if let Ty::Prim(Prim::Places(..)) = self.inf.resolve(t) {
-            return format!(
-                "a generic function given a `{shown}` is not built yet: convert it with `Decimal(x)` (spec 2.1)"
-            );
-        }
         match self.inf.numbers.get(&param) {
             Some(true) => format!(
                 "`{name}` must be `Float` or `Float32` (`{name}: Floating`), and this is `{shown}` (spec 2.9)"

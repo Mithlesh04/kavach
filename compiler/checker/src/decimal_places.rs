@@ -80,7 +80,9 @@ impl Checker<'_> {
             );
             return fallback;
         }
-        Ty::Prim(Prim::Places(d as u16, p as u16))
+        let made = Prim::Places(d as u16, p as u16);
+        (self.sizes.wholes).insert((span.start, span.end), made);
+        Ty::Prim(made)
     }
 
     /// `Decimal<digits: 10, places: 2>(x)`: a conversion, rounding `x` to

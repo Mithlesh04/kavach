@@ -412,7 +412,7 @@ fn number_fits(e: &Expr, p: Prim) -> bool {
 }
 
 /// Whether the written number `e` has no more digits than `p` holds.
-fn fits_places(e: &Expr, p: Prim) -> bool {
+pub(crate) fn fits_places(e: &Expr, p: Prim) -> bool {
     let Prim::Places(digits, places) = p else {
         return false;
     };

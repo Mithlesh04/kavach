@@ -100,6 +100,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [max-by-puts-nan-last.kav](max-by-puts-nan-last.kav) | `min_by` and `max_by` order keys as `sort` does, `NaN` after every number. | runs |
 | 14.2 | [mean-of-whole-numbers-is-a-float.kav](mean-of-whole-numbers-is-a-float.kav) | `mean(f)` gives the average of `f(item)` as a `Float` for whole numbers and `Float`, and `none` for an empty list. | runs |
 | 14.2 | [mean-keeps-float32-and-decimal.kav](mean-keeps-float32-and-decimal.kav) | `mean` and `median` give a `Float32` for `Float32` and a `Decimal` for `Decimal`. | runs |
+| 14.2, 2.1 | [statistics-of-fixed-places.kav](statistics-of-fixed-places.kav) | `mean` and `median` of `Decimal<digits: d, places: p>` values give a plain `Decimal`, not rounded to `p` places nor held to `d` digits; `var`, `std` and `describe` give `Float`s. | runs |
 | 14.2 | [a-decimal-mean-keeps-eighteen-places.kav](a-decimal-mean-keeps-eighteen-places.kav) | The `mean` of `Decimal`s that doesn't end keeps 18 places after the point. | runs |
 | 14.2 | [std-of-decimals-rounds-as-float-does.kav](std-of-decimals-rounds-as-float-does.kav) | `std` of any number type gives the `Float` the same numbers as `Float`s give. | runs |
 | 14.2 | [mean-of-whole-numbers-is-not-a-whole-number.kav](mean-of-whole-numbers-is-not-a-whole-number.kav) | the mean of whole numbers is a `Float`, so giving it an `Int` is a compile error. | compile error |
@@ -334,6 +335,8 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.6 | [cli-parse-reads-options.kav](cli-parse-reads-options.kav) | cli.parse reads options into a record; fields with defaults are optional. | runs |
 | 14.6, 2.1 | [cli-parse-checks-a-limited-number.kav](cli-parse-checks-a-limited-number.kav) | An option whose type is a number with its own limits takes only a number in them; another is a `CliError` that names the type. | runs |
 | 14.6, 2.1 | [cli-parse-refuses-a-number-past-its-limits.kav](cli-parse-refuses-a-number-past-its-limits.kav) | An option given a number its type can't hold, as 7 for an `Int<range: 1..=6>`, is a `CliError`: the problem, then the usage. | runs |
+| 14.6, 2.1 | [cli-parse-reads-fixed-places.kav](cli-parse-reads-fixed-places.kav) | An option may be a `Decimal<digits: d, places: p>`: it takes a number the type holds with no rounding, `1.50` in one place too. | runs |
+| 14.6, 2.1 | [cli-parse-never-rounds-fixed-places.kav](cli-parse-never-rounds-fixed-places.kav) | An option of a `Decimal<digits: d, places: p>` given a number with more places or digits than it holds is a `CliError` that names the type. | runs |
 | 14.6 | [cli-parse-reports-missing-options.kav](cli-parse-reports-missing-options.kav) | A field with no default is a required option; cli.parse says which is missing, then the usage. | runs |
 | 14.6 | [cli-parse-reads-a-command.kav](cli-parse-reads-a-command.kav) | cli.parse into a union reads the first argument as the command and the rest as its options. | runs |
 | 14.6 | [cli-parse-reports-unknown-commands.kav](cli-parse-reports-unknown-commands.kav) | An unknown command is an error: the problem, then the usage of every command. | runs |

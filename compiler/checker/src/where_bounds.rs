@@ -149,14 +149,6 @@ impl Checker<'_> {
     /// Whether a `where` bound noted at a call is met: an error if not.
     fn where_check(&mut self, check: (DefId, Bound, Ty, Span, String)) {
         let (param, bound, t, span, method) = check;
-        let rounds = match bound {
-            Bound::Op(m) => crate::op_bounds::rounds(m),
-            _ => true,
-        };
-        if rounds && matches!(self.inf.resolve(&t), Ty::Prim(Prim::Places(..))) {
-            let why = self.not_a_number(param, &t);
-            return self.error(span, Code::TypeMismatch, why);
-        }
         if let Bound::Op(m) = bound {
             // A literal with no type of its own is an `Int` or a `Float`.
             if let Ty::Var(v) = self.inf.resolve(&t)

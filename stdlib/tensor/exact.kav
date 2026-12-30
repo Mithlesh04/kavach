@@ -19,13 +19,14 @@ fn limb() -> Int {
 }
 
 /// Whether `T` is a float type, `Float` or `Float32`: its division keeps
-/// fractions, and it can't hold 2^53 + 1.
+/// fractions, and a third three times is 1 again, which it isn't for the
+/// digits a `Decimal` keeps.
 pub fn floating<T: Number>() -> Bool
     example floating<Float32>()
     example not floating<Int>()
     example not floating<Decimal>()
 {
-    T(1) / T(2) != T(0) and T(9_007_199_254_740_993) - T(9_007_199_254_740_992) != T(1)
+    T(1) / T(2) != T(0) and T(1) / T(3) * T(3) == T(1)
 }
 
 /// A sum being worked out: the limbs, and what the special values seen

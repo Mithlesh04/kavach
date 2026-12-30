@@ -84,17 +84,7 @@ impl<'a> Lowerer<'a> {
                     DefKind::Builtin => self.builtin_call(&id.name, args, ty, line, e.span),
                     // `T(x)`: `x` converted to this copy's `T` (spec 2.9).
                     DefKind::GenericParam => match args {
-                        [a] => {
-                            if let Some(p) = self.narrow(&Ty::Param(def)) {
-                                return self.whole_convert(&a.value, p, ty, line, false);
-                            }
-                            let v = self.expr(&a.value)?;
-                            Ok(ir::Expr {
-                                kind: K::Convert(Box::new(v), true),
-                                ty,
-                                line,
-                            })
-                        }
+                        [a] => self.param_convert(def, &a.value, ty, line),
                         _ => Err(self.unsupported("this conversion", e.span)),
                     },
                     DefKind::Local { .. } | DefKind::Param => {

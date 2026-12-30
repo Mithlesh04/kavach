@@ -46,7 +46,11 @@ impl Checker<'_> {
                 Ty::Optional(t) => (**t).clone(),
                 t => t.clone(),
             };
-            if !(number(&inner) || matches!(inner, Ty::Prim(Prim::String | Prim::Bool))) {
+            let plain = matches!(
+                inner,
+                Ty::Prim(Prim::String | Prim::Bool | Prim::Places(..))
+            );
+            if !(number(&inner) || plain) {
                 let shown = self.show(&f.ty);
                 self.error(span, Code::TypeMismatch, format!("option `{}` is `{shown}`: options can be text, numbers, `Bool` or optionals of these", f.name));
             }

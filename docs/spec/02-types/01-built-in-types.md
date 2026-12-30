@@ -283,7 +283,9 @@ const bad: Decimal<digits: 10, places: 2> = 1.234       // compile error: 3 plac
 - It prints as a `Decimal` does, keeping its scale (1.11): `19.99`, `3.60`, and `1.5` for a value given as `1.5`: a value keeps the places it has, and is not padded to `places` as SQL shows a `NUMERIC(10, 2)` (a maintainer, 2026-12-06). It is written to JSON as the number it is. Read from JSON, a number that doesn't fit with no rounding is an error (2.12), wherever it is in the type: ``a number that fits `Decimal<digits: 10, places: 2>` ``; `1.50` fits 1 place, as `1.5`.
 - Its methods `abs`, `min`, `max`, `clamp`, `round` and `round_even` (14.2) give the same type. `round` can carry a digit up: a result with more digits before the point than the type holds panics, as arithmetic does: `decimal overflow: 100.0 doesn't fit in Decimal<digits: 4, places: 2>` for `99.95.round(1)`.
 - A list's `sum(f)`, where `f` gives one, gives the same type. The sum is exact (14.2) and checked once, at the end, so only a total past the digits panics, with the same words: `decimal overflow: 110.00 doesn't fit in Decimal<digits: 4, places: 2>` (for a maintainer's review).
-- *Not built yet:* a generic function given one (`T: Number`, 2.9); a list's `mean`, `median`, `var`, `std` and `describe`; an option read by `cli.parse`. Convert with `Decimal(x)` first.
+- `mean(f)` and `median(f)` give a plain `Decimal`, and `var`, `std` and `describe` give `Float`s (14.2): the limits are about each number, not about their average, which may need more places (for a maintainer's review). `Decimal<digits: 10, places: 2>(xs.mean(f) ?? 0)` rounds one.
+- It meets `Number` (2.9). Generic code given one works in that type: each result is rounded to its places and checked against its digits, as here.
+- An option of `cli.parse` may be one (14.6): it takes a number the type holds with no rounding, as JSON does.
 
 ```kavach
 fn cents(n: Int) -> Decimal<digits: 10, places: 2> ! SizeError {

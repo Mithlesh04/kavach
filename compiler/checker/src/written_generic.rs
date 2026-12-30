@@ -235,7 +235,17 @@ fn lacks(need: &Need, p: Prim) -> Option<Lack> {
                 "whose largest is about 3.4e38".into(),
             ))
         }
-        Need::Number(..) => None,
+        Need::Number(e, _) => {
+            let v = crate::written_places::unheld(e, p)?;
+            let Prim::Places(digits, places) = p else {
+                return None;
+            };
+            let before = digits - places;
+            Some((
+                format!("the number `{v}` as"),
+                format!("which holds {before} digits before the point and {places} after"),
+            ))
+        }
     }
 }
 

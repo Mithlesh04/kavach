@@ -179,8 +179,8 @@ impl<'a> Lowerer<'a> {
         (spec, slots)
     }
 
-    /// `1 6` for a field of type `Int<range: 1..=6>`, and `U 100` for a
-    /// `UInt<bits: 100>`.
+    /// `1 6` for a field of type `Int<range: 1..=6>`, `U 100` for a
+    /// `UInt<bits: 100>` and `D 6,2` for a `Decimal<digits: 6, places: 2>`.
     fn cli_limits(&self, t: &ast::TypeExpr) -> Option<String> {
         let t = match &t.kind {
             TypeKind::Optional(inner) => inner,
@@ -191,6 +191,7 @@ impl<'a> Lowerer<'a> {
             Prim::Bits(n, signed) if p.is_wide() => {
                 Some(format!("{} {n}", if *signed { "I" } else { "U" }))
             }
+            Prim::Places(digits, places) => Some(format!("D {digits},{places}")),
             p => p.int_range().map(|(lo, hi)| format!("{lo} {hi}")),
         }
     }

@@ -147,7 +147,13 @@ impl<'a> Interp<'a> {
                     else {
                         return Err(self.panic("this type isn't known here", e.span));
                     };
-                    return self.convert_to(p, None, v, e.span);
+                    let (p, places) = match p {
+                        kavach_checker::Prim::Places(..) => {
+                            (kavach_checker::Prim::Decimal, Some(p))
+                        }
+                        p => (p, None),
+                    };
+                    return self.convert_to(p, places, v, e.span);
                 }
                 DefKind::Type => return self.construct(def, None, values, e.span),
                 DefKind::Variant { of } => {

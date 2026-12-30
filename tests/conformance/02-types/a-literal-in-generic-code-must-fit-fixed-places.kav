@@ -1,0 +1,14 @@
+// Rule: A number in generic code must fit the `Decimal` with places the code is given; the call is the error.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn is_300<T: Number>(x: T) -> Bool { x == 300 }
+
+fn doubled<T: Number>(x: T) -> T { x * 2 }
+
+fn main() {
+    const price: Decimal<digits: 4, places: 2> = 19.99
+    print(is_300(price))    // error: `is_300` uses the number `300` as a `T`, and here that is `Decimal<digits: 4, places: 2>`
+    print(doubled(price))
+    print(is_300(Decimal(price)))
+}

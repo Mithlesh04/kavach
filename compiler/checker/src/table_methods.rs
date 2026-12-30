@@ -84,7 +84,7 @@ impl Checker<'_> {
 
     /// `xs.mean(f)` and `xs.median(f)` (spec 14.2) give a `Float` for
     /// whole numbers and `Float`, a `Float32` for `Float32` and a
-    /// `Decimal` for `Decimal`. `std.collections.stats` writes the result
+    /// `Decimal` for any `Decimal`. `std.collections.stats` writes the result
     /// as a type parameter, which this settles from what `f` gives.
     pub(crate) fn settle_stats(&mut self, name: &str, sig: &FnSig, args: &[Arg], ret: &Ty) {
         if !matches!(name, "mean" | "median" | "sum") {
@@ -117,7 +117,10 @@ impl Checker<'_> {
             return;
         }
         let result = match self.inf.resolve(&gives) {
-            Ty::Prim(p @ (Prim::Float32 | Prim::Decimal)) => Ty::Prim(p),
+            Ty::Prim(Prim::Float32) => Ty::Prim(Prim::Float32),
+            // The limits of a `Decimal<digits: d, places: p>` are about
+            // each number, not about their mean (spec 2.1).
+            Ty::Prim(p) if p.is_decimal() => Ty::Prim(Prim::Decimal),
             // A generic number: the call's own type arguments say.
             Ty::Param(_) | Ty::Error => return,
             _ => Ty::Prim(Prim::Float),

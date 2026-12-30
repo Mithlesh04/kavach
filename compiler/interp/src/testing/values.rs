@@ -68,9 +68,13 @@ impl<'a> Interp<'a> {
     }
 
     pub(crate) fn gen_of(&self, t: &TypeExpr) -> Option<Gen> {
-        // `UInt<bits: 12>`, `Int<range: 1..=65535>` (spec 2.1).
+        // `UInt<bits: 12>`, `Int<range: 1..=65535>`,
+        // `Decimal<digits: 6, places: 2>` (spec 2.1).
         if let Some(p) = self.c.numbers.wholes.get(&(t.span.start, t.span.end)) {
-            return Some(Gen::Int(*p));
+            return Some(match p.is_decimal() {
+                true => Gen::Decimal(*p),
+                false => Gen::Int(*p),
+            });
         }
         Some(match &t.kind {
             TypeKind::Named { path, args } => {
@@ -86,7 +90,6 @@ impl<'a> Interp<'a> {
                         ("Float", []) => Gen::Float,
                         ("Float32", []) => Gen::Float32,
                         ("Decimal", []) => Gen::Decimal(Prim::Decimal),
-                        ("Decimal", numbers) => Gen::Decimal(self.places_in(numbers)?),
                         ("Bool", []) => Gen::Bool,
                         ("Char", []) => Gen::Char,
                         ("List", [t]) => Gen::List(Box::new(self.gen_of(t)?)),

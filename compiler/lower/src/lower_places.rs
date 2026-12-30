@@ -13,6 +13,7 @@ use kavach_ast as ast;
 use kavach_checker::{Prim, Ty};
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Shape, Stmt};
+use kavach_resolver::DefId;
 
 /// The operator method `name` is (spec 2.16): `a.add(b)` is `a + b`.
 pub(crate) fn operator(name: &str) -> Option<BinOp> {
@@ -32,6 +33,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn places_at(&self, span: ast::Span) -> Option<Prim> {
         let p = match self.c.expr_types.get(&(span.start, span.end))? {
             Ty::Prim(p) => *p,
+            Ty::Param(d) => return self.places_param(*d),
             // Or the one `m[k] op= x` changes under its key.
             Ty::Result(ok, _) | Ty::Optional(ok) => match **ok {
                 Ty::Prim(p) => p,
@@ -40,6 +42,15 @@ impl<'a> Lowerer<'a> {
             _ => return None,
         };
         matches!(p, Prim::Places(..)).then_some(p)
+    }
+
+    /// The `Decimal<digits: d, places: p>` type parameter `def` stands
+    /// for in the copy being made, if it is one (spec 2.9).
+    pub(crate) fn places_param(&self, def: DefId) -> Option<Prim> {
+        match self.wholes.get(&def)? {
+            Ty::Prim(p @ Prim::Places(..)) => Some(*p),
+            _ => None,
+        }
     }
 
     /// `l op r`, both `Decimal`s, in type `p`: the result rounded, and a

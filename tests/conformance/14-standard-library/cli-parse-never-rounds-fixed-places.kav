@@ -1,0 +1,18 @@
+// Rule: An option of a `Decimal<digits: d, places: p>` given a number with more places or digits than it holds is a `CliError` that names the type.
+// Spec: 14.6, 2.1
+// args: --price 19.999
+// expect output: --price needs Decimal<digits: 6, places: 2>, not `19.999`
+
+use std.cli
+
+type Args {
+    price: Decimal<digits: 6, places: 2> = 0
+}
+
+fn main() {
+    const a = cli.parse<Args>() catch e => {
+        print(`{e}`.lines()[0])
+        return
+    }
+    print(a.price)
+}

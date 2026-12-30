@@ -1,0 +1,37 @@
+// Rule: `mean` and `median` of `Decimal<digits: d, places: p>` values give a plain `Decimal`, not rounded to `p` places nor held to `d` digits; `var`, `std` and `describe` give `Float`s.
+// Spec: 14.2, 2.1
+// expect output: 2.583333333333333333 2.25
+// expect output: 1.875
+// expect output: 0.07625 0.07625
+// expect output: 1.5 1.5
+// expect output: 99.99
+// expect output: 0.5 0.7071067811865476
+// expect output: (count: 2, mean: 2.0, std: 0.7071067811865476, min: 1.5, q1: 1.75, median: 2.0, q3: 2.25, max: 2.5)
+// expect output: none
+
+type Item {
+    name: String
+    price: Decimal<digits: 4, places: 2>
+}
+
+fn main() {
+    const items = [
+        Item(name: "soda", price: 1.50),
+        Item(name: "muffin", price: 4.00),
+        Item(name: "tea", price: 2.25),
+    ]
+    const mean: Decimal? = items.mean(.price)
+    print(mean, items.median(.price))
+    print([items[0], items[2]].median(.price))
+    const rates: [Decimal<digits: 4, places: 4>] = [0.0825, 0.07]
+    print(rates.mean(r => r), rates.median(r => r))
+    const whole: [Decimal<digits: 2, places: 0>] = [1, 2]
+    print(whole.mean(n => n), whole.median(n => n))
+    const large: [Decimal<digits: 4, places: 2>] = [99.99, 99.99, 99.99]
+    print(large.mean(n => n))
+    const two: [Decimal<digits: 4, places: 2>] = [1.50, 2.50]
+    print(two.var(n => n), two.std(n => n))
+    print(two.describe(n => n))
+    const empty: [Decimal<digits: 4, places: 2>] = []
+    print(empty.mean(n => n))
+}

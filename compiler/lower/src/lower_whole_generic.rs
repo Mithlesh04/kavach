@@ -79,6 +79,25 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// `T(arg)` in a generic function: `arg` converted to `ty`, which
+    /// this copy's type parameter `def` stands for, with its own limits.
+    pub(crate) fn param_convert(
+        &mut self,
+        def: DefId,
+        arg: &'a ast::Expr,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        if let Some(p) = self.narrow(&Ty::Param(def)) {
+            return self.whole_convert(arg, p, ty, line, false);
+        }
+        if let Some(p) = self.places_param(def) {
+            return self.places_convert(arg, p, false, line);
+        }
+        let v = self.expr(arg)?;
+        Ok(self.at(ir::ExprKind::Convert(Box::new(v), true), ty, line))
+    }
+
     /// `t`, in the copy being made, when it is or holds a number with its
     /// own limits.
     fn limited(&self, t: &Ty) -> Option<Ty> {

@@ -1,0 +1,10 @@
+// Rule: A `Decimal` with places meets `Number`, and not `Floating`.
+// Spec: 2.1, 2.9
+// expect compile error
+
+fn half<T: Floating>(x: T) -> T { x * 0.5 }
+
+fn main() {
+    const price: Decimal<digits: 4, places: 2> = 19.99
+    print(half(price))      // error: `T` must be `Float` or `Float32`
+}

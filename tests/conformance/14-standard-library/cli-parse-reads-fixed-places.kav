@@ -1,0 +1,21 @@
+// Rule: An option may be a `Decimal<digits: d, places: p>`: it takes a number the type holds with no rounding, `1.50` in one place too.
+// Spec: 14.6, 2.1
+// args: --price 19.99 --tax=0.5 --exact 1.50
+// expect output: 19.99 0.5 none 1.5
+
+use std.cli
+
+type Args {
+    price: Decimal<digits: 6, places: 2>
+    tax: Decimal<digits: 4, places: 4> = 0.08
+    maybe: Decimal<digits: 6, places: 2>?
+    exact: Decimal<digits: 2, places: 1>? = none
+}
+
+fn main() {
+    const a = cli.parse<Args>() catch e => {
+        print(`{e}`)
+        return
+    }
+    print(a.price, a.tax, a.maybe, a.exact)
+}

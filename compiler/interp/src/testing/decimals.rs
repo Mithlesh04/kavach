@@ -7,39 +7,12 @@
 
 use super::rng::Rng;
 use crate::decimal_places::fit;
-use crate::interp::Interp;
 use crate::value::Value;
-use kavach_ast::{ExprKind, TypeExpr, TypeKind};
 use kavach_checker::Prim;
 use kavach_runtime_core::Decimal;
 
 /// The whole part of a random decimal goes up to this, either side of 0.
 const MOST: i128 = 1_000_000;
-
-impl Interp<'_> {
-    /// The type of `digits: 8, places: 2` in a `Decimal`'s `<…>`, each a
-    /// number or a constant's name.
-    pub(super) fn places_in(&self, numbers: &[TypeExpr]) -> Option<Prim> {
-        let number = |want: &str| {
-            let value = numbers.iter().find_map(|t| match &t.kind {
-                TypeKind::Num {
-                    name: Some(n),
-                    value,
-                } if n.name == want => Some(value),
-                _ => None,
-            })?;
-            match &value.kind {
-                ExprKind::Int(n) => u16::try_from(*n).ok(),
-                ExprKind::Name(id) => {
-                    let def = self.c.resolution.uses.get(&id.span.start)?;
-                    u16::try_from(*self.c.numbers.consts.get(def)?).ok()
-                }
-                _ => None,
-            }
-        };
-        Some(Prim::Places(number("digits")?, number("places")?))
-    }
-}
 
 /// The `at`th value always tried first, with the numbers `near` a rule
 /// and those beside them, or a random one.

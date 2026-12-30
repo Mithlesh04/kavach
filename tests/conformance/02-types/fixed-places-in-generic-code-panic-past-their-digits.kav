@@ -1,0 +1,12 @@
+// Rule: A result in generic code with more digits than the `Decimal<digits: d, places: p>` it is given holds panics, naming both sides.
+// Spec: 2.1, 2.9, 5.6
+// expect output: 19.98
+// expect panic: decimal overflow: 99.99 + 99.99 doesn't fit in Decimal<digits: 4, places: 2>
+
+fn twice<T: Number>(price: T) -> T { price + price }
+
+fn main() {
+    for price in [Decimal<digits: 4, places: 2>(9.99), 99.99] {
+        print(twice(price))
+    }
+}

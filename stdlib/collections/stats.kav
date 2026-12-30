@@ -8,7 +8,8 @@
 // order. The compiler adds this module to a program that calls one of
 // its methods, and gives `mean` and `median` their result type `M`: a
 // `Float` for whole numbers and `Float`, a `Float32` for `Float32`, and a
-// `Decimal` for `Decimal`.
+// `Decimal` for any `Decimal`, one with its own places too: a mean has as
+// many digits as it needs (spec 2.1), so nothing here is worked out in `N`.
 
 use std.math
 use std.tensor.exact
@@ -24,17 +25,13 @@ extend<T> [T] {
             return none
         }
         const xs = self.map(f)
-        if whole(xs[0]) {
+        if whole(xs[0]) and floating<M>() {
             return M(ratio(whole_sum(xs), xs.len()))
         }
-        if exact.floating<N>() {
+        if floating<N>() {
             return M(exact.sum(xs, xs.len()))
         }
-        let s = N(0)
-        for x in xs {
-            s += x
-        }
-        M(s / N(xs.len()))
+        M(decimal_mean(xs))
     }
 
     /// The middle `f(item)` in sorted order, halfway between the two
@@ -112,6 +109,16 @@ fn whole<N: Number>(x: N) -> Bool
     N(Decimal(x) + tenth) == x
 }
 
+/// Whether `N`, no whole-number type, is a float type: its zero is
+/// `0.0`. Its 1 isn't asked for, as a `Decimal<digits: 4, places: 4>`
+/// holds none.
+fn floating<N: Number>() -> Bool
+    example floating<Float32>()
+    example not floating<Decimal>()
+{
+    `{N(0)}` == "0.0"
+}
+
 /// `total / count`, for a whole number `total`, rounded once.
 fn ratio(total: BigInt, count: Int) -> Float
     require count > 0 and count < (1 << 31)
@@ -148,14 +155,21 @@ fn float_mean<N: Number>(xs: [N]) -> Float
     if whole(xs[0]) {
         return ratio(whole_sum(xs), xs.len())
     }
-    if exact.floating<N>() {
+    if floating<N>() {
         return exact.sum(xs.map(x => Float(x)), xs.len())
     }
-    let s = N(0)
+    Float(decimal_mean(xs))
+}
+
+/// The mean of `Decimal`s `xs`.
+fn decimal_mean<N: Number>(xs: [N]) -> Decimal
+    require not xs.is_empty()
+{
+    let s = Decimal(0)
     for x in xs {
-        s += x
+        s += Decimal(x)
     }
-    Float(s / N(xs.len()))
+    s / Decimal(xs.len())
 }
 
 /// The value at `q` quarters of the way through `sorted`: at position
@@ -170,15 +184,15 @@ fn quarter<N: Number, M: Number>(sorted: [N], q: Int) -> M
         return M(a)
     }
     const b = sorted[at / 4 + 1]
-    if whole(a) {
+    if whole(a) and floating<M>() {
         return M(ratio(BigInt(a) * BigInt(4 - j) + BigInt(b) * BigInt(j), 4))
     }
-    if exact.floating<N>() {
+    if floating<N>() {
         let parts: [M] = []
         for i in 0..4 {
             parts.push(if i < j { M(b) } else { M(a) })
         }
         return exact.sum(parts, 4)
     }
-    M((N(4 - j) * a + N(j) * b) / N(4))
+    M((Decimal(4 - j) * Decimal(a) + Decimal(j) * Decimal(b)) / Decimal(4))
 }
