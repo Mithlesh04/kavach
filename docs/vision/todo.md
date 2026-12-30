@@ -231,6 +231,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 9's points for review** (2026-12-16): the result of a list's `pop`, `remove` and `remove_many` may stand alone on a line ([decision 0280](../decisions/0280-list-remove-and-insert.md), point 8); which names a program may reuse ([decision 0288](../decisions/0288-names-you-may-reuse.md)); and the calls that led to a panic, printed in the interpreter ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
 
 ## Noted for later
+- **One folder name of the building machine in `kavach`** (2026-12-30): `tools/lsp` keeps its source folder's path in the program, in 1.0.4 and 1.1.0 (no user name in it). Leave it out of release builds.
 - **The type of a task that gives nothing** (2026-12-30, from the docs session): it can't be written, so a record can't keep such a task's handle beside its `Tasks`: `const t: Task<()> = spawn work()` is "expected `Task<()>`, found `Task<nothing>`". Recommended: `()` as a type means nothing. The spelling is a maintainer's choice.
 - **`@` on tensors of `BigInt`** (2026-12-25, spec 14.33): it compiles, then panics in both engines; `Decimal` works. Multiply them exactly too, or refuse them while compiling.
 - **The VS Code extension on the Marketplace and Open VSX** (moved out of 1.1 by a maintainer, 2026-12-25): needs a maintainer's accounts.
