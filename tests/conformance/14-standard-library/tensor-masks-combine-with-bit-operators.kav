@@ -14,7 +14,7 @@ fn main() {
     print(((t > 0.0) | t.eq(-1.5)).items)
     print((~(t > 0.0)).items)
     const rows = tensor.of_rows([[true, true], [false, true]])
-    print((rows & tensor.of([true, false])).to_rows())
+    print((rows & tensor.of([true, false]).broadcast_to([2, 2])).to_rows())
     let m = t > 0.0
     m &= t < 3.5
     print(t[m].items)

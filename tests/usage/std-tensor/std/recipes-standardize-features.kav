@@ -18,7 +18,7 @@ fn main() {
     const centre = features.mean(axis: 0)
     const spread = features.std(axis: 0)
     print(centre.items, spread.items)
-    const scaled = (features - centre) / spread
+    const scaled = (features - centre.broadcast_to(features.shape)) / spread.broadcast_to(features.shape)
     print(scaled.to_rows())
     print(scaled.sum(axis: 0).items)
     print(scaled.unique().items)

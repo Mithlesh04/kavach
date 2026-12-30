@@ -20,5 +20,5 @@ fn main() {
     const table = tensor.of(read.map(same)).reshape([3, 2])
     const low = table.min(axis: 0)
     const span = table.max(axis: 0) - low
-    print(((table - low) / span).to_rows())
+    print(((table - low.broadcast_to([3, 2])) / span.broadcast_to([3, 2])).to_rows())
 }

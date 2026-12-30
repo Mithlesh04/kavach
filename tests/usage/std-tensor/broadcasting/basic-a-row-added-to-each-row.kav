@@ -11,5 +11,5 @@ use std.tensor
 
 fn main() {
     const m = tensor.of_rows([[1, 2], [3, 4]])
-    print((m + tensor.of([10, 20])).to_rows())
+    print((m + tensor.of([10, 20]).broadcast_to(m.shape)).to_rows())
 }

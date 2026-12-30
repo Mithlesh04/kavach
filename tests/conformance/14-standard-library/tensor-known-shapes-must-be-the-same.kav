@@ -1,0 +1,19 @@
+// Rule: Two tensors whose shapes are known while compiling and differ are an error item by item, also when one could be repeated to fit; `broadcast_to` is checked too.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const m = tensor.zeros<Float>([2, 3])
+    const row = tensor.zeros<Float>([3])
+    const one = tensor.zeros<Float>([1])
+    let total: Tensor<Float, shape: [2, 3]> = tensor.zeros([2, 3])
+    print(m + row)    // error: write `.broadcast_to([2, 3])`
+    print(row * one)    // error: these are [3] and [1]
+    total += row    // error: these are [2, 3] and [3]
+    print(m < row)    // error: `<` needs tensors of one shape
+    print(m.eq(row))    // error: `eq` needs tensors of one shape
+    print(tensor.where(m < 1.0, m, row))    // error: `where` needs tensors of one shape
+    print(m.broadcast_to([3, 3]))    // error: can't be repeated to [3, 3]
+}

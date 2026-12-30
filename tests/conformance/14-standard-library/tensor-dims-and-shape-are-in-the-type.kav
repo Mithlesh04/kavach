@@ -29,7 +29,7 @@ fn grid(rows: Int) -> Tensor<Int, dims: 2> {
 }
 
 fn stacked(x: Tensor<Float, shape: [2, 3]>) -> Tensor<Float, dims: 3> {
-    x + tensor.zeros<Float>([4, 1, 1])
+    x.broadcast_to([4, 2, 3]) + tensor.zeros<Float>([4, 2, 3])
 }
 
 fn main() {

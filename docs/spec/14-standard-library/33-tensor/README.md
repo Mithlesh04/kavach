@@ -136,13 +136,14 @@ print(m.to_rows())               // [[1, 2, 9], [0, 0, 9]]
 
 | Written | Gives |
 |---|---|
-| `a + b`, `a - b`, `a * b`, `a / b`, `a % b`, `a ** b` | Item by item, after broadcasting `a` and `b` to one shape |
+| `a + b`, `a - b`, `a * b`, `a / b`, `a % b`, `a ** b` | Item by item, `a` and `b` of one shape, or broadcast to one (below) |
+| `t.broadcast_to(shape: [Int]) -> Tensor<T>` | The numbers repeated to fill `shape`, by the rules below; a `shape` that `t` can't be repeated to is a panic |
 | `-a` | Each number negated |
 | `t + x`, `t * x`, … with a number `x: T` | The number used for every item, as a tensor of shape `[]` |
 | `t.clip(lo, hi)` | A compile error that names `clamp` |
 | `t.clamp(lo: T, hi: T) -> Tensor<T>` | Each number limited to `lo..=hi`, as a number's `clamp` (14.2); it requires `lo` at most `hi` |
 
-**Broadcasting** lets two tensors of different shapes work item by item, as in NumPy:
+**Broadcasting** repeats a tensor's numbers to fill a larger shape, as in NumPy:
 
 1. Line the two shapes up from the right.
 2. The one with fewer dimensions gets sizes of 1 on its left.
@@ -153,13 +154,16 @@ Shapes that don't fit are a panic naming both: `` `+` can't broadcast [2, 3] wit
 
 ```kavach
 const m = tensor.of_rows([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])   // [2, 3]
-print((m + tensor.of([10.0, 20.0, 30.0])).to_rows())           // [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
+const row = tensor.of([10.0, 20.0, 30.0])                      // [3]
+print((m + row.broadcast_to(m.shape)).to_rows())               // [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
 const col = tensor.of([1.0, 2.0]).reshape([2, 1])              // [2, 1]
-print((m * col).to_rows())                                     // [[1.0, 2.0, 3.0], [8.0, 10.0, 12.0]]
+print((m * col.broadcast_to([2, 3])).to_rows())                // [[1.0, 2.0, 3.0], [8.0, 10.0, 12.0]]
 print((m / 2.0).items)                                         // [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 print((m ** 2.0).sum())                                        // 91.0
 ```
 
+- **Two shapes known while compiling must be the same.** `m + row` above with no `broadcast_to` is a compile error (`type-mismatch`) that says to write it, also where one size is 1: a forgotten dimension then never repeats numbers unnoticed. It holds for every operation between two tensors item by item: the operators, their `op=` forms, the comparisons, `&`, `|` and `tensor.where`. A number, and a tensor of shape `[]`, goes with any shape.
+- **A shape not known while compiling broadcasts as the program runs**, by the same rules, with no `broadcast_to`. That is so when either type has no shape, or a size in it is a number parameter (2.9).
 - An item type has no range: `Tensor<Int<range: 1..=5>>` is a compile error (`type-mismatch`, 13.6), as arithmetic on items would leave the range. *Not built yet:* items of fixed places, `Tensor<Decimal<digits: 10, places: 2>>` (2.1), a compile error too, as they would not be rounded: use `Tensor<Decimal>`.
 - Both operands have one item type: a `Tensor<Int>` and a `Tensor<Float>` don't mix, as `Int` and `Float` don't (1.8). Convert one first: `Tensor<Float>(counts) / total`.
 - `Tensor<T>` implements each operator twice (2.16): once for a tensor on the right (`Add<Tensor<T>>`) and once for a number (`Add<T>`). So `m + u` and `m + 1.0` are both `+`.

@@ -18,7 +18,7 @@ use std.tensor
 
 fn main() {
     const points = tensor.of_rows([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])
-    const centered = points - points.mean(axis: 0)
+    const centered = points - points.mean(axis: 0).broadcast_to(points.shape)
     print(centered.to_rows())
     print(points.var(axis: 0).items)
     const cov = (centered.transpose() @ centered) / 2.0

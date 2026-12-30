@@ -30,7 +30,8 @@ fn embed_words<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, s
 | `zeros`, `ones`, `full`, `random`, `normal`, `random_from`, `normal_from`, `random_int`, `from_bytes`, `view_bytes`, `t.reshape` | The shape given: `[2, 6]` written out is that shape; `[n, 6]` with an `n` known while running is `dims: 2`; `u.shape` is what `u`'s type says |
 | `tensor.of`, `of_rows` | The sizes of a list literal; else `dims: 1`, `dims: 2` |
 | `eye(n)`; `arange`, `linspace` | `[n, n]`; `dims: 1` |
-| `+ - * / % **`, `< <= > >=`, `&`, `\|`, `tensor.where` | The broadcast shape |
+| `+ - * / % **`, `< <= > >=`, `&`, `\|`, `tensor.where` | The shape both have, or the broadcast one with a size not known |
+| `t.broadcast_to(shape)` | The shape given, as for `reshape` |
 | `a @ b`, `a.matmul(b)` | `[m, n]`, with the batch before it; a 1-D side's dimension taken out |
 | `t.transpose()` | The last two sizes swapped |
 | `-t`, `~t`, `map`, `clamp`, `sort`, `argsort`, `cumsum`, `softmax`, `log_softmax`, `inv`, `Tensor<U>(t)` | `t`'s; `a.solve(b)` gives `b`'s |
@@ -38,6 +39,7 @@ fn embed_words<b: Int>(x: Tensor<Float32, shape: [b, 768]>) -> Tensor<Float32, s
 | `t[…]` with ranges | One dimension fewer for each index that is one number |
 | `t.unique()`, `t[mask]` | `dims: 1` |
 
+- Two shapes known in full that differ are a `type-mismatch` compile error for an operation item by item, also when one could be broadcast to the other ([broadcasting](README.md#item-by-item-and-broadcasting)).
 - What is known and never fits is an `always-fails` compile error (7.7), with the words of the panic it saves: shapes that don't broadcast, inner sizes of `@` that differ, an axis the tensor doesn't have, `transpose` of fewer than two dimensions, and a `reshape` to another count of numbers.
 - A size that is a number parameter, or not known, is never an error while compiling: the operation checks it when it runs.
 - *Not built yet:* `concatenate`, `stack` and `split` give a plain `Tensor<T>`, and `t.shape` a plain `[Int]` with no `len`.

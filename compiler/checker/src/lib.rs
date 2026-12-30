@@ -186,6 +186,7 @@ mod streams;
 mod streams_once;
 mod table_methods;
 mod tagged_templates;
+mod tensor_broadcast;
 mod tensor_shapes;
 mod tensor_types;
 mod test_fakes;

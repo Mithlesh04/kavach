@@ -1,0 +1,20 @@
+// Rule: `t.broadcast_to(shape)` repeats a tensor's numbers to fill a shape, which is then in the result's type; a number, and a tensor of shape `[]`, need none.
+// Spec: 14.33
+// expect output: [[1, 2], [1, 2], [1, 2]]
+// expect output: [4, 2, 3]
+// expect output: [[2, 2], [2, 2]] [[5, 5], [5, 5]]
+// expect output: [0, 3]
+
+use std.tensor
+
+fn rows_of(t: Tensor<Int, shape: [3, 2]>) -> [[Int]] {
+    t.to_rows()
+}
+
+fn main() {
+    print(rows_of(tensor.of([1, 2]).broadcast_to([3, 2])))
+    print(tensor.zeros<Float>([2, 1]).broadcast_to([4, 2, 3]).shape)
+    const ones = tensor.ones<Int>([2, 2])
+    print((ones + 1).to_rows(), (ones + tensor.full([], 4)).to_rows())
+    print(tensor.zeros<Float>([1, 3]).broadcast_to([0, 3]).shape)
+}

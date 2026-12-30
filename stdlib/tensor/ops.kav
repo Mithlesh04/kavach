@@ -198,7 +198,7 @@ fn product<T: Number>(a: Tensor<T>, b: Tensor<T>, fast: Bool) -> Tensor<T> {
 /// them, `k` at least 1. `BigInt`s and numbers wider than 64 bits have no
 /// product of their own in the runtime, which then gives no numbers.
 fn block<T: Number>(a: [T], b: [T], sizes: [Int]) -> [T]
-    require sizes.len() == 3 and sizes[1] >= 1
+    require sizes.len() >= 3 and sizes[1] >= 1
     require a.len() % sizes[1] == 0 and a.len() / sizes[1] == sizes[0]
     require b.len() % sizes[1] == 0 and b.len() / sizes[1] == sizes[2]
 {

@@ -1,0 +1,13 @@
+// Rule: `broadcast_to` a shape the tensor can't be repeated to, known only while running, is a panic.
+// Spec: 14.33
+// expect panic: broadcast_to
+
+use std.tensor
+
+fn wider(t: Tensor<Float>, shape: [Int]) -> Tensor<Float> {
+    t.broadcast_to(shape)
+}
+
+fn main() {
+    print(wider(tensor.zeros([2, 3]), [3]).shape)
+}

@@ -16,7 +16,7 @@ use kavach_resolver::DefKind;
 
 /// What is known of a tensor's shape: `None` when not even how many
 /// dimensions it has.
-type Sizes = Option<Vec<Size>>;
+pub(crate) type Sizes = Option<Vec<Size>>;
 
 /// The reductions, which take a dimension out when given an axis.
 const REDUCTIONS: &[&str] = &[
@@ -87,7 +87,7 @@ impl Checker<'_> {
             }
             ExprKind::Binary(op, l, r) => {
                 let (a, b) = (self.operand(l), self.operand(r));
-                self.broadcast(a, b, op.as_str(), e.span)
+                self.item_by_item(a, b, op.as_str(), e.span)
             }
             ExprKind::Index { base, index } => self.indexed(base, index),
             ExprKind::Call { callee, args, .. } => {
@@ -208,8 +208,8 @@ impl Checker<'_> {
                 let mask = self.operand(given(args, "mask", 0)?);
                 let a = self.operand(given(args, "a", 1)?);
                 let b = self.operand(given(args, "b", 2)?);
-                let picked = self.broadcast(a, b, "where", span);
-                self.broadcast(mask, picked, "where", span)
+                let picked = self.item_by_item(a, b, "where", span);
+                self.item_by_item(mask, picked, "where", span)
             }
             _ => None,
         }
@@ -219,6 +219,10 @@ impl Checker<'_> {
     fn method_sizes(&mut self, own: Sizes, name: &str, args: &[Arg], span: Span) -> Sizes {
         match name {
             "map" | "clamp" | "inv" => own,
+            "eq" | "ne" => {
+                let other = self.operand(given(args, "other", 0)?);
+                self.item_by_item(own, other, name, span)
+            }
             "unique" => Some(vec![None]),
             "solve" => self.operand(given(args, "b", 0)?),
             "matmul" => {
@@ -244,6 +248,11 @@ impl Checker<'_> {
                     let (from, into) = (self.shape_shown(&from), self.shape_shown(&into));
                     self.never(span, format!("a tensor of shape {from} holds {a} numbers, and {into} holds {b}: `reshape` keeps how many there are (spec 14.33)"));
                 }
+                to
+            }
+            "broadcast_to" => {
+                let to = self.shape_given(given(args, "shape", 0)?);
+                self.stretches(&own, &to, span);
                 to
             }
             _ if ALONG.contains(&name) => {
@@ -330,37 +339,6 @@ impl Checker<'_> {
         Some(left)
     }
 
-    /// `a` and `b` brought to one shape (spec 14.33): sizes are matched
-    /// from the last one, and a 1 is repeated.
-    fn broadcast(&mut self, a: Sizes, b: Sizes, op: &str, span: Span) -> Sizes {
-        let (a, b) = (a?, b?);
-        let n = a.len().max(b.len());
-        let one = || Some(Ty::Num(1));
-        let at = |s: &[Size], i: usize| match (i + s.len()).checked_sub(n) {
-            Some(k) => s[k].clone(),
-            None => one(),
-        };
-        let mut out = Vec::with_capacity(n);
-        for i in 0..n {
-            let (x, y) = (at(&a, i), at(&b, i));
-            out.push(match (&x, &y) {
-                _ if x == y => x,
-                (Some(Ty::Num(1)), _) => y,
-                (_, Some(Ty::Num(1))) => x,
-                (Some(Ty::Num(p)), Some(Ty::Num(q))) => {
-                    let (sa, sb) = (self.shape_shown(&a), self.shape_shown(&b));
-                    self.never(span, format!("`{op}` can't broadcast {sa} with {sb}: sizes {p} and {q} don't fit, and neither is 1 (spec 14.33)"));
-                    return None;
-                }
-                // The other is this size or 1, or the operation panics.
-                (Some(Ty::Num(_)), _) => x,
-                (_, Some(Ty::Num(_))) => y,
-                _ => None,
-            });
-        }
-        Some(out)
-    }
-
     /// The sizes of `a @ b`: a 1-D `a` is a row and a 1-D `b` a column,
     /// that dimension taken out of the result.
     fn product(&mut self, a: Sizes, b: Sizes, span: Span) -> Sizes {
@@ -409,7 +387,7 @@ impl Checker<'_> {
         let before = self.errors.len();
         let sizes = match op {
             BinaryOp::MatMul => self.product(a, b, span),
-            _ => self.broadcast(a, b, op.as_str(), span),
+            _ => self.item_by_item(a, b, op.as_str(), span),
         };
         if self.errors.len() > before {
             return;
@@ -446,7 +424,7 @@ impl Checker<'_> {
     }
 
     /// An operation that would panic each time it runs (spec 7.7).
-    fn never(&mut self, span: Span, message: String) {
+    pub(crate) fn never(&mut self, span: Span, message: String) {
         self.error(span, Code::AlwaysFails, message);
     }
 }
