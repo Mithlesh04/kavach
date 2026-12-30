@@ -364,3 +364,21 @@ fn a_failed_test_shows_where() {
 ";
     assert!(out.starts_with(want), "{out}");
 }
+
+/// A test's fake of a method (spec 11.8) is a type the compiler writes:
+/// it gets no generated test and no line in the report.
+#[test]
+fn a_fake_of_a_method_is_not_tested_itself() {
+    let src = "type Failed = Late | Denied(reason: String)\n\n\
+        capability Mail {\n    fn send(to: Int) -> Int ! Failed\n}\n\n\
+        fn tell(to: Int) -> Int ! Error uses Mail {\n    try Mail.send(to)\n}\n\n\
+        test \"told\" with Mail.send = to => 5 {\n    assert (try tell(1)) == 5\n}\n";
+    let compiled = kavach_driver::compile(src, "mail.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default()).stdout;
+    assert!(!out.contains("KavachFake"), "{out}");
+    assert!(
+        out.contains("\n1 function   1 ✓   0 ✗   1 weakly tested\n"),
+        "{out}"
+    );
+}
