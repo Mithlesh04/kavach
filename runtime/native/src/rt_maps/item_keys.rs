@@ -32,7 +32,15 @@ pub extern "C-unwind" fn kv_map_set_item(
         };
         (hash, found)
     });
-    crate::capacity::check_insert(map, || found.is_some(), line);
+    let held = || {
+        // The key's own copy, let go of only when the map is full.
+        if owned != 0 && found.is_none() {
+            crate::text_items::release_all(item);
+        }
+        found.is_some()
+    };
+    let given = [(value, vt), (map, crate::heap::obj(map).ty())];
+    crate::capacity::check_insert(map, held, line, &given);
     let q = unique(map);
     let key = match found {
         Some(_) => 0,

@@ -1,0 +1,95 @@
+// Rule: A change of a list or a dict that panics, with an index out of range or no room left, frees the list and the value it was given, and leaves another holder's value whole.
+// Spec: 6.1, 2.2, 5.6
+// expect output: ["a", "a long text of more than twenty bytes"] [Point(x: 1.0, y: 2.0)]
+// expect output: 18 changes refused
+
+type Point {
+    x: Float
+    y: Float
+}
+
+fn long(at: Int) -> String {
+    "new".repeat(at + 9)
+}
+
+fn set(list: [String], at: Int) -> Int {
+    let more = list
+    more[at] = long(at)
+    more.len()
+}
+
+fn set_short(list: [String], at: Int) -> Int {
+    let more = list
+    more[at] = "b"
+    more.len()
+}
+
+fn set_alone(at: Int) -> Int {
+    let more = [[at], [2, 3]]
+    more[at] = [at, at]
+    more.len()
+}
+
+fn set_point(list: [Point], at: Int) -> Int {
+    let more = list
+    more[at] = Point(x: 1.0, y: Float(at))
+    more.len()
+}
+
+fn insert(list: [String], at: Int) -> Int {
+    let more = list
+    more.insert(at, long(at))
+    more.len()
+}
+
+fn remove(list: [String], at: Int) -> Int {
+    let more = list
+    const _ = more.remove(at)
+    more.len()
+}
+
+fn swap(list: [String], at: Int) -> Int {
+    let more = list
+    more.swap(0, at)
+    more.len()
+}
+
+fn fill(list: [String], room: Int) -> Int {
+    let more = List.capacity(room, list)
+    more.push(long(room))
+    more.len()
+}
+
+fn key(list: [String], room: Int) -> Int {
+    let more: {String: String} = Dict.capacity(room)
+    for text in list {
+        more[text] = long(room)
+    }
+    more.len()
+}
+
+fn main() {
+    const texts = ["a", "a long text of more than twenty bytes"]
+    const points = [Point(x: 1.0, y: 2.0)]
+    let refused = 0
+    for _ in 0..2 {
+        const tasks = [
+            spawn set(texts, 9),
+            spawn set_short(texts, 9),
+            spawn set_alone(9),
+            spawn set_point(points, 9),
+            spawn insert(texts, 9),
+            spawn remove(texts, 9),
+            spawn swap(texts, 9),
+            spawn fill(texts, 2),
+            spawn key(texts, 1),
+        ]
+        for t in tasks {
+            if (t.wait() catch _ => -1) < 0 {
+                refused += 1
+            }
+        }
+    }
+    print(texts, points)
+    print(`{refused} changes refused`)
+}

@@ -123,6 +123,8 @@ impl FnEmit<'_> {
         let view = self.item_view(&list, &ptr, &i, ty);
         let item = self.flat_box(&view, self.item_type(ty), self.flat_width(ty));
         self.store_item_at(&slot, &item, FIELDS + 8 * k as i32);
+        // The runtime owns the list from here, also when it panics.
+        let list = self.take_local(l);
         let changed = self.rt_op(kavach_kir::RtOp::ListSet, &list, &i, &item, ty, line);
         self.ins(format!("store i64 {changed}, ptr {result}"));
         self.br(&done);

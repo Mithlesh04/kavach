@@ -9,6 +9,7 @@
 
 use crate::heap::{len_of, obj, release};
 use crate::lists::{truncate_list, with_packed};
+use crate::rc::panic_holding;
 
 /// `xs.insert(at, item)` (spec 2.2): list `p` (owned) with `item` (owned)
 /// before position `at`, in place when nothing else holds it. The item is
@@ -16,10 +17,9 @@ use crate::lists::{truncate_list, with_packed};
 pub fn insert_checked(p: i64, at: i64, item: i64, line: i32) -> i64 {
     let n = len_of(p);
     if at < 0 || at > n as i64 {
-        crate::rt::panic_with(
-            &kavach_runtime_core::list_index_panic(i128::from(at), n),
-            line,
-        )
+        let why = kavach_runtime_core::list_index_panic(i128::from(at), n);
+        let ty = obj(p).ty();
+        panic_holding(&why, line, &[(item, crate::rt_maps::item_of(ty)), (p, ty)])
     }
     let q = crate::capacity::push(p, item, line);
     turn_items(q, at as usize, n + 1, false);
@@ -32,10 +32,8 @@ pub fn insert_checked(p: i64, at: i64, item: i64, line: i32) -> i64 {
 pub fn remove_checked(p: i64, at: i64, line: i32) -> i64 {
     let n = len_of(p);
     if at < 0 || at >= n as i64 {
-        crate::rt::panic_with(
-            &kavach_runtime_core::list_index_panic(i128::from(at), n),
-            line,
-        )
+        let why = kavach_runtime_core::list_index_panic(i128::from(at), n);
+        panic_holding(&why, line, &[(p, obj(p).ty())])
     }
     let q = crate::heap::unique(p);
     turn_items(q, at as usize, n, true);
@@ -136,11 +134,11 @@ fn places_of(places: i64) -> Vec<i64> {
     at
 }
 
-/// Which of list `p`'s items are at `places`, or the panic.
+/// Which of the items of list `p` (owned) are at `places`, or the panic.
 fn taken(places: &[i64], p: i64, line: i32) -> Vec<bool> {
     let at = places.iter().map(|i| i128::from(*i));
     kavach_runtime_core::taken_out(at, len_of(p))
-        .unwrap_or_else(|why| crate::rt::panic_with(&why, line))
+        .unwrap_or_else(|why| panic_holding(&why, line, &[(p, obj(p).ty())]))
 }
 
 #[cfg(test)]

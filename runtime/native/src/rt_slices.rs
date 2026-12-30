@@ -7,6 +7,7 @@
 //! uses too, so both give the same items and the same panics.
 
 use crate::heap::{items_of, new_str, obj, release, shape};
+use crate::rc::panic_holding;
 use crate::rt::{panic_with, type_of};
 use crate::shapes::with_str;
 use kavach_kir::{RtOp, Shape, Type};
@@ -38,7 +39,10 @@ pub fn list_part(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 
         let given = crate::heap::len_of(c);
         let at = part
             .set_positions(crate::heap::len_of(a), given)
-            .unwrap_or_else(|m| panic_with(&m, line));
+            .unwrap_or_else(|m| {
+                let ty = |p| crate::heap::obj(p).ty();
+                panic_holding(&m, line, &[(c, ty(c)), (a, ty(a))])
+            });
         let mut list = a;
         for (j, i) in at.into_iter().enumerate() {
             let item = crate::shapes::item_owned(c, j);
@@ -63,7 +67,8 @@ pub fn slice_list(a: i64, part: &Part, code: i64, line: i32) -> i64 {
             slices::pick(&slots, part)
         }
     };
-    let picked = picked.unwrap_or_else(|m| panic_with(m, line));
+    let refused = |m: &str| panic_holding(m, line, &[(a, obj(a).ty())]);
+    let picked = picked.unwrap_or_else(|m| refused(m));
     let out = crate::rt_text::list_of(&picked, item, code);
     release(a);
     out
@@ -112,12 +117,13 @@ fn flat_part(a: i64, part: &Part, code: i64, line: i32) -> Option<i64> {
     let rows = crate::flat::columns(ty).then(|| crate::columns::rows(a));
     let words = rows.as_deref().unwrap_or_else(|| crate::heap::slots(a));
     let mut out = Vec::new();
+    let held = [(a, ty)];
     if part.step.unwrap_or(1) == 1 {
-        let (start, end, _) = part.bounds(n).unwrap_or_else(|m| panic_with(m, line));
+        let (start, end, _) = (part.bounds(n)).unwrap_or_else(|m| panic_holding(m, line, &held));
         let (start, end) = (start as usize, end.max(start) as usize);
         out.extend_from_slice(&words[start * width..end * width]);
     } else {
-        let at = part.positions(n).unwrap_or_else(|m| panic_with(m, line));
+        let at = (part.positions(n)).unwrap_or_else(|m| panic_holding(m, line, &held));
         out.reserve(at.len() * width);
         for i in at {
             out.extend_from_slice(&words[i * width..(i + 1) * width]);

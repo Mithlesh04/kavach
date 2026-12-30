@@ -12,7 +12,8 @@ use crate::heap::{
     Data, alloc, alloc_slots, items_of, len_of, obj, release, release_slot, retain, shape, slot_at,
     unique,
 };
-use crate::rt::{panic_with, type_of};
+use crate::rc::panic_holding;
+use crate::rt::type_of;
 use crate::rt_data::optional_item;
 use kavach_kir::{RtOp, Shape, Type};
 
@@ -30,6 +31,13 @@ pub static KEPT_SET: std::sync::OnceLock<KeptSet> = std::sync::OnceLock::new();
 /// A list kept in GPU memory that only the program and the runtime hold
 /// changes in place, and the GPU's copy gets the item too (spec 15.7).
 pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
+    // Before a shared list is copied: a panic would lose the copy.
+    let n = crate::heap::len_of(list) as i64;
+    if i < 0 || i >= n {
+        let why = kavach_runtime_core::list_index_panic(i128::from(i), n as usize);
+        let ty = obj(list).ty();
+        panic_holding(&why, line, &[(value, item_of(ty)), (list, ty)])
+    }
     let kept = match KEPT_SET.get() {
         Some((before, _)) if obj(list).rc > 1 && !crate::mapped_lists::is_view(list) => {
             before(list, i)
@@ -38,17 +46,7 @@ pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
     };
     let q = kept.unwrap_or_else(|| unique(list));
     let o = obj(q);
-    let item = match shape(o.ty()) {
-        Shape::List(t) => *t,
-        _ => Type::I64,
-    };
-    let n = crate::heap::len_of(q) as i64;
-    if i < 0 || i >= n {
-        panic_with(
-            &kavach_runtime_core::list_index_panic(i128::from(i), n as usize),
-            line,
-        )
-    }
+    let item = item_of(o.ty());
     if crate::flat::columns(o.ty()) {
         crate::columns::store(q, i as usize, value);
     } else if let w @ 1.. = crate::flat::width(o.ty()) {
@@ -68,6 +66,14 @@ pub fn list_set(list: i64, i: i64, value: i64, line: i32) -> i64 {
         after(q, i as usize);
     }
     q
+}
+
+/// The type of the items of a list of type `ty`.
+pub(crate) fn item_of(ty: Type) -> Type {
+    match shape(ty) {
+        Shape::List(t) => *t,
+        _ => Type::I64,
+    }
 }
 
 pub(crate) fn key_value_types(map: i64) -> (Type, Type) {
@@ -224,7 +230,8 @@ pub extern "C-unwind" fn kv_map_set_int(map: i64, key: i64, value: i64, line: i3
 /// Sets `key` to `value` in `map` (all three owned); returns the map.
 pub(crate) fn insert(map: i64, key: i64, value: i64, line: i32) -> i64 {
     let (kt, vt) = key_value_types(map);
-    crate::capacity::check_insert(map, || find(map, key, kt).is_some(), line);
+    let given = [(key, kt), (value, vt), (map, obj(map).ty())];
+    crate::capacity::check_insert(map, || find(map, key, kt).is_some(), line, &given);
     let q = unique(map);
     if int_key(kt) {
         // One probe finds the key or the place for it.

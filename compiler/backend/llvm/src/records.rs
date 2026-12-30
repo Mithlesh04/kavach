@@ -260,6 +260,8 @@ impl FnEmit<'_> {
         self.br(&done);
         self.start(&rare);
         let item = self.new_fixed(self.item_type(value.ty), &fields);
+        // The runtime owns the list from here, also when it panics.
+        let list = self.take_local(l);
         let changed = self.rt_op(
             kavach_kir::RtOp::ListSet,
             &list,

@@ -8,6 +8,7 @@
 //! (`rc::unique`).
 
 use crate::heap::{Data, alloc, len_of, limit_of, obj, release, set_limit, shape};
+use crate::rc::panic_holding;
 use crate::rt::{panic_with, type_of};
 use kavach_kir::{RtOp, Shape};
 use kavach_runtime_core::{MAX_CAPACITY, capacity_panic, full_panic};
@@ -26,6 +27,7 @@ pub fn capacity_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         RtOp::RingCapacity => ring(a, b, code, line),
         _ => {
             if a > MAX_CAPACITY {
+                release(b);
                 panic_with(&capacity_panic(kind(op), a, 0), line)
             }
             let n = a.max(0) as usize;
@@ -38,6 +40,7 @@ pub fn capacity_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             };
             let first = entries(made);
             if first > n {
+                release(made);
                 panic_with(&capacity_panic(kind(op), a, first), line)
             }
             if op == RtOp::ListCapacity {
@@ -122,6 +125,7 @@ fn no_limit(list: i64) -> i64 {
 fn ring(n: i64, first: i64, code: i64, line: i32) -> i64 {
     // Past the limit is a panic, as for a list (spec 2.2).
     if n > MAX_CAPACITY {
+        release(first);
         panic_with(&capacity_panic("Ring", n, 0), line)
     }
     let n = n.max(0) as usize;
@@ -143,7 +147,9 @@ pub fn push(list: i64, item: i64, line: i32) -> i64 {
     let full = limit_of(list).filter(|n| len_of(list) >= *n);
     if let Some(n) = full {
         if !crate::heap::is_ring(list) {
-            panic_with(&full_panic("list", n), line)
+            let ty = obj(list).ty();
+            let given = [(item, crate::rt_maps::item_of(ty)), (list, ty)];
+            panic_holding(&full_panic("list", n), line, &given)
         }
         let q = crate::rc::unique(list);
         if n == 0 {
@@ -161,8 +167,14 @@ pub fn push(list: i64, item: i64, line: i32) -> i64 {
 }
 
 /// Panics when map or set `p` is full and `found` says `key` is new:
-/// changing a key it holds is not adding one (spec 2.2).
-pub fn check_insert(p: i64, found: impl FnOnce() -> bool, line: i32) {
+/// changing a key it holds is not adding one (spec 2.2). `given` is what
+/// the operation holds, `p` too; `found` is asked only of a full one.
+pub(crate) fn check_insert(
+    p: i64,
+    found: impl FnOnce() -> bool,
+    line: i32,
+    given: &[(i64, kavach_kir::Type)],
+) {
     if let Some(n) = limit_of(p).filter(|n| len_of(p) / 2 >= *n)
         && !found()
     {
@@ -170,6 +182,6 @@ pub fn check_insert(p: i64, found: impl FnOnce() -> bool, line: i32) {
             Shape::Set(_) => "set",
             _ => "map",
         };
-        panic_with(&full_panic(what, n), line)
+        panic_holding(&full_panic(what, n), line, given)
     }
 }

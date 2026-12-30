@@ -392,6 +392,7 @@ impl FnEmit<'_> {
         };
         let current = self.take_local(l);
         let result = self.slot(Type::I64);
+        let check = self.label();
         let (fast, old_long, store, rare, done) = (
             self.label(),
             self.label(),
@@ -401,10 +402,13 @@ impl FnEmit<'_> {
         );
         let rc = self.load_at(&current, RC);
         let alone = self.val(format!("icmp eq i64 {rc}, 1"));
-        self.cond_br(&alone, &fast, &rare);
-        self.start(&fast);
+        self.cond_br(&alone, &check, &rare);
+        self.start(&check);
         let len = self.load_at(&current, LEN);
-        self.check_index(&index, &len, line);
+        let inside = self.val(format!("icmp ult i64 {index}, {len}"));
+        // Out of range, the runtime lets go of both and panics.
+        self.cond_br(&inside, &fast, &rare);
+        self.start(&fast);
         let buffer = self.load_at(&current, PTR);
         let addr = self.flat_addr(&buffer, &index, WIDTH);
         let (old, old_tag) = (self.load_item_at(&addr, 0), self.load_item_at(&addr, 8));

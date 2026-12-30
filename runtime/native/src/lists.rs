@@ -202,10 +202,8 @@ pub fn swap_checked(p: i64, i: i64, j: i64, line: i32) -> i64 {
     let n = crate::heap::len_of(p);
     for k in [i, j] {
         if k < 0 || k >= n as i64 {
-            crate::rt::panic_with(
-                &kavach_runtime_core::list_index_panic(i128::from(k), n),
-                line,
-            )
+            let why = kavach_runtime_core::list_index_panic(i128::from(k), n);
+            crate::rc::panic_holding(&why, line, &[(p, crate::heap::obj(p).ty())])
         }
     }
     if i == j {

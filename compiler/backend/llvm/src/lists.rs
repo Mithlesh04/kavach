@@ -20,13 +20,18 @@ impl FnEmit<'_> {
         let (ok, bad) = (self.label(), self.label());
         self.cond_br(&inside, &ok, &bad);
         self.start(&bad);
+        self.bad_index(index, len, line);
+        self.start(&ok);
+    }
+
+    /// The panic for `index`, out of range of a list of `len` items.
+    fn bad_index(&mut self, index: &str, len: &str, line: u32) {
         let args = [
             ("i64", index.to_string()),
             ("i64", len.to_string()),
             ("i32", line.to_string()),
         ];
         self.call_rt("kv_bad_index", "void", &args, true);
-        self.start(&ok);
     }
 
     /// Whether `base[i]` is known to be in range (see `unchecked`).
@@ -274,7 +279,18 @@ impl FnEmit<'_> {
         self.cond_br(&alone, &fast, &rare);
         self.start(&fast);
         let len = self.load_at(list, LEN);
-        self.check_index(index, &len, line);
+        // Out of range: the list and the item were given to this store, so
+        // no variable lets go of them (decision 0160).
+        let inside = self.val(format!("icmp ult i64 {index}, {len}"));
+        let (ok, bad) = (self.label(), self.label());
+        self.cond_br(&inside, &ok, &bad);
+        self.start(&bad);
+        self.release(list);
+        if self.ref_items(ty) {
+            self.release(item);
+        }
+        self.bad_index(index, &len, line);
+        self.start(&ok);
         let buffer = self.load_at(list, PTR);
         let base = self.val(format!("inttoptr i64 {buffer} to ptr"));
         if let size @ 1.. = self.item_bytes_of(ty) {

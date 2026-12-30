@@ -215,6 +215,18 @@ pub fn release_slot(slot: i64, t: Type) {
     }
 }
 
+/// Panics with `message` in an operation given `held`, each value with
+/// its type: lets go of them first, as the operation owns what it is
+/// given and the code that called it no longer has it (decision 0160).
+#[cold]
+#[inline(never)]
+pub(crate) fn panic_holding(message: &str, line: i32, held: &[(i64, Type)]) -> ! {
+    for (slot, t) in held {
+        release_slot(*slot, *t);
+    }
+    crate::rt::panic_with(message, line)
+}
+
 /// A value of type `.1` a runtime operation took (owned): let go of when
 /// it is dropped, so also when a panic unwinds out of the operation
 /// before it is done with it (decision 0160). A panic of a wait that
