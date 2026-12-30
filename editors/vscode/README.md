@@ -87,7 +87,8 @@ To give the program arguments or another folder to run in, add a `launch.json` (
 What to expect ([spec 10.5](../../docs/spec/10-modules-and-packages/05-command-line.md)):
 
 - `--debug` builds the program without optimizing it, so every line and every value is there; it runs slower than `kavach build` makes it.
-- Numbers, `Bool` and `Char` show as they are, and text as C text (its first 127 bytes). Lists, maps and records don't show yet.
+- Every variable shows on one line, in full. A list or a record doesn't open as a tree. A `secret` shows as `<secret>`.
+- It needs Kavach 1.1 or later. With an older `kavach`, the extension says so.
 - macOS: not yet, as `kavach build` writes no symbol file there yet.
 
 ## Install
