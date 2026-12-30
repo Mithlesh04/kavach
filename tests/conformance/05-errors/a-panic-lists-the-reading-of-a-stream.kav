@@ -1,0 +1,26 @@
+// Rule: A panic in a step of a kept stream lists the lines that led there: the step's, the line of each stream that reads it, and the line that reads the last one.
+// Spec: 5.6, 2.22
+// expect output: 11
+// expect output: 6
+// expect panic: division by zero
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:22
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:20
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:24
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:13
+// expect stderr:   at a-panic-lists-the-reading-of-a-stream.kav:25
+
+fn each(numbers: Stream<Int>) {
+    for n in numbers {
+        print(n)
+    }
+}
+
+fn main() {
+    const some: Stream<Int> = [1, 2, 0, 4]
+    const kept = some.map(t => {
+        const d = t
+        10 / d
+    })
+    const more = kept.map(x => x + 1)
+    each(more)
+}

@@ -75,8 +75,24 @@ impl<'a> Interp<'a> {
         Ok(Rc::new(RefCell::new(node)))
     }
 
-    /// The next item of stream `s`, or `None` at its end.
+    /// The next item of stream `s`, or `None` at its end, read by the
+    /// code at `span`: a panic of a step lists that line as one of the
+    /// calls that led to it (spec 5.6).
     pub(crate) fn pull(&mut self, s: &Stream<'a>, span: Span) -> Pulled<'a> {
+        self.noted(span, |me| me.pull_item(s, span))
+    }
+
+    /// What `read` gives; a panic in it came through a call at `at`.
+    fn noted(&mut self, at: Span, read: impl FnOnce(&mut Self) -> Pulled<'a>) -> Pulled<'a> {
+        let got = read(self);
+        if let Err(Flow::Panic(..)) = &got {
+            self.note_reading(at);
+        }
+        got
+    }
+
+    /// `pull`, by a step or by the code that reads.
+    fn pull_item(&mut self, s: &Stream<'a>, span: Span) -> Pulled<'a> {
         loop {
             let mut node = s.borrow_mut();
             let (step, inner, f, at) = match &mut *node {
@@ -117,7 +133,7 @@ impl<'a> Interp<'a> {
                     *n += 1;
                     drop(node);
                     let pair = |x| Value::Tuple(vec![Value::Int(k, Prim::Int), x]);
-                    return Ok(self.pull(&inner, span)?.map(pair));
+                    return Ok(self.pull_item(&inner, span)?.map(pair));
                 }
                 Node::Slice(_, [_, wanted, end, _]) if *wanted >= *end => return Ok(None),
                 Node::Slice(inner, [at, wanted, end, step]) => {
@@ -126,11 +142,11 @@ impl<'a> Interp<'a> {
                     *wanted = wanted.saturating_add(*step).min(*end);
                     drop(node);
                     for _ in 0..skip {
-                        if self.pull(&inner, span)?.is_none() {
+                        if self.pull_item(&inner, span)?.is_none() {
                             return Ok(None);
                         }
                     }
-                    return self.pull(&inner, span);
+                    return self.pull_item(&inner, span);
                 }
                 Node::FlatMap(_, _, _, Some((xs, i))) if *i < xs.len() => {
                     *i += 1;
@@ -144,7 +160,9 @@ impl<'a> Interp<'a> {
                 }
             };
             drop(node);
-            let Some(x) = self.pull(&inner, span)? else {
+            // The step reads the stream before it, on the line where its
+            // own chain is written.
+            let Some(x) = self.noted(at.0, |me| me.pull_item(&inner, at.0))? else {
                 return Ok(None);
             };
             // A `filter` gives the item itself, so it keeps one.

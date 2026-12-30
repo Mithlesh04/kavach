@@ -76,6 +76,19 @@ impl<'a> Interp<'a> {
         places.push((depth, call));
     }
 
+    /// A panic of a stream's step leaves the reading of the stream at
+    /// `at` (spec 2.22): a line of its report, as a call is. The step was
+    /// called from here, so its line, at the same call depth, stays.
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn note_reading(&mut self, at: Span) {
+        let depth = self.frames.len();
+        let places = &mut self.panic_trail.places;
+        if !self.c.in_std(at.start) && places.last().is_none_or(|(d, _)| *d >= depth) {
+            places.push((depth, at));
+        }
+    }
+
     /// `try` at `at` passes `err` on: a place of its error trace, unless
     /// it is in the standard library's code. Another error, or the same
     /// one again from no deeper a call, starts a new trace.

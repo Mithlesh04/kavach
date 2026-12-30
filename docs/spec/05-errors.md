@@ -277,7 +277,7 @@ panic: index 3 is out of range: the list has 2 items
 ```
 
 - Only places are printed, never a value an argument had, as it may be a secret (8.7).
-- A call of a lambda counts too. Calls in a row on one line show it once, and a call in the standard library's own code adds no line.
+- A call of a lambda counts too, and so does reading a stream (2.22): when a step of a kept stream panics, the list has the line of the step and the line that read it, such as the `for`. Calls in a row on one line show it once, and a call in the standard library's own code adds no line.
 - The `…` line doesn't end such a row. When a function calls itself on line 2, the trace is `at main.kav:2`, then `… 11 more calls`, then the line that called it first: line 2 isn't shown again for the outer calls.
 - Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them. A native program that ran out of stack may be millions of calls deep: past 100,000, the list ends with `  … over <n> more calls`, and the outermost are not shown.
 - In a task, the list ends at the `spawn`; in an agent's handler, at the send.
