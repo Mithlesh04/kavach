@@ -119,7 +119,7 @@ impl Checker<'_> {
         };
         let mut seen: Vec<(Span, Ty)> = Vec::new();
         let mut found: Vec<(Span, Ty)> = Vec::new();
-        for (span, t) in &self.expr_types {
+        for (span, t) in self.expr_types.iter().chain(&self.written_tensors) {
             seen.clear();
             self.tensors_in(&self.inf.resolve(t), def, &mut seen);
             found.extend(seen.drain(..).map(|(_, x)| (*span, x)));

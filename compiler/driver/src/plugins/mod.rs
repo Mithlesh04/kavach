@@ -28,6 +28,7 @@ use kavach_ast::{Code, Expr, ExprKind, Item, ItemKind, Span};
 pub(crate) struct Problem {
     pub source: usize,
     pub at: u32,
+    pub code: Code,
     pub text: String,
 }
 
@@ -147,6 +148,8 @@ pub(crate) fn expand(sources: &mut [Source]) -> Expanded {
                     out.problems.push(Problem {
                         source: i,
                         at: site.callee.0 as u32,
+                        // `T` or a capability isn't what a plugin needs.
+                        code: Code::TypeMismatch,
                         text: why,
                     });
                     out.failed
@@ -164,6 +167,7 @@ pub(crate) fn expand(sources: &mut [Source]) -> Expanded {
                 out.problems.push(Problem {
                     source: i,
                     at: start as u32,
+                    code: Code::Check,
                     text: "write `plugin.load<T>` on one line, as it is here: `plugin.load<JobScript>(…)` (spec 8.10)".into(),
                 });
                 out.failed.push((i, start as u32, end as u32));
@@ -244,7 +248,7 @@ pub(crate) fn place(
         let at = at(p.source, p.at) as usize;
         messages.push(Message {
             severity: Severity::Error,
-            code: Code::Check.as_str(),
+            code: p.code.as_str(),
             text: p.text,
             span: Span::new(at, at),
         });

@@ -362,7 +362,7 @@ fn main() {
 }
 ```
 
-- **A method that calls a hook is a hook** too (a maintainer, 2026-12-06), as a function is: each place it is called, `row.label()` or `Row.blank()`, gets its own id, and the place follows the rules above. A call with a key may be in more places, as for a function: `row.label(key: row.name)`. A call with `?.` is skipped when the value is `none`, so a hook's call there needs a key.
+- **A method that calls a hook is a hook** too, without the word: `hook fn` in a type is a compile error (`wrong-place`, 13.6) (a maintainer, 2026-12-06), as a function is: each place it is called, `row.label()` or `Row.blank()`, gets its own id, and the place follows the rules above. A call with a key may be in more places, as for a function: `row.label(key: row.name)`. A call with `?.` is skipped when the value is `none`, so a hook's call there needs a key.
 
 ```kavach
 type Row {

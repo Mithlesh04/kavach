@@ -1,0 +1,15 @@
+// Rule: `hook` goes only before a function outside a type; a method that calls a hook is one without the word.
+// Spec: 3.11
+// expect compile error
+
+type Row {
+    name: String
+
+    hook fn label(self) -> String {    // error: `hook` goes only before a function outside a type
+        self.name
+    }
+}
+
+fn main() {
+    print(Row(name: "a").label())
+}

@@ -23,7 +23,7 @@ fn main() {
 expect_compile_error = true
 columns = ["case", "func", "what", "expr", "code", "fixed"]
 rows = [
-  ["tensor", "std.tensor.Tensor", "`values:`, a name no field of a tensor has: it is `items:`", "Tensor(shape: [2], values: [1.0, 2.0])", "arguments", "Tensor(shape: [2], items: [1.0, 2.0])"],
+  ["tensor", "std.tensor.Tensor", "`values:`, a name no field of a tensor has: it is `items:`", "Tensor(shape: [2], values: [1.0, 2.0])", "no-field", "Tensor(shape: [2], items: [1.0, 2.0])"],
   ["of", "std.tensor.of", "the numbers given one by one, not as a list", "tensor.of(1, 2, 3).items", "arguments", "tensor.of([1, 2, 3]).items"],
   ["of-rows", "std.tensor.of_rows", "one row where a list of rows goes", "tensor.of_rows([1, 2]).shape", "type-mismatch", "tensor.of_rows([[1, 2]]).shape"],
   ["full", "std.tensor.full", "a number where the shape, a list, goes", "tensor.full(2, 0.5).items", "type-mismatch", "tensor.full([2], 0.5).items"],
@@ -93,6 +93,3 @@ rows = [
   ["quantized-dequantize", "std.tensor.Quantized.dequantize", "a format given to `dequantize`, which takes none", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize(Quant.Q8).len()", "arguments", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize().len()"],
   ["quantized-matmul", "std.tensor.Quantized.matmul", "a vector of `Float`s: the product takes `Float32`s", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], Float(1.0))).items", "type-mismatch", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], Float32(1.0))).items"],
 ]
-
-[known_bug]
-"tensor" = "the message has another code than the table's (spec 13.6)"

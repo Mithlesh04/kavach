@@ -6,6 +6,7 @@
 //! types fit together; plus the `unsafe` opt-in (spec 6.4).
 
 use crate::checker::Checker;
+use crate::common_type::gives_none;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -326,19 +327,6 @@ impl Catching {
         *seen = Some(err.clone());
         self.operands.insert(key(span));
         true
-    }
-}
-
-/// Whether `catch`'s handler ends in a plain `none`.
-fn gives_none(handler: &Expr) -> bool {
-    match &handler.kind {
-        ExprKind::None => true,
-        // `a catch b catch none`: `b`'s handler gives it.
-        ExprKind::Catch { handler, .. } => gives_none(handler),
-        ExprKind::Block(b) => {
-            matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(e)) if gives_none(e))
-        }
-        _ => false,
     }
 }
 

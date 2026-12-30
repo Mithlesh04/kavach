@@ -109,10 +109,9 @@ impl<'a> Interp<'a> {
                 let out = AnyDecimal::matrix_product(&read(args.a), &read(args.b), sizes);
                 Ok(out.into_iter().map(decimal_value).collect())
             }
-            _ => {
-                let why = "`@` works on tensors of `Float`, `Float32`, `Decimal` or a whole-number type (spec 14.33)";
-                return Err(self.panic(why, span));
-            }
+            // `BigInt`s and wide numbers: no numbers, so `std.tensor`
+            // works the product out with their own `*` and `+`.
+            _ => Ok(Vec::new()),
         };
         match done {
             Ok(items) => Ok(Value::List(Rc::new(items.into()))),

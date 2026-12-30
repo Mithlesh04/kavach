@@ -111,12 +111,17 @@ impl Checker<'_> {
             .map(|f| (f.name.clone(), self.inf.subst(&f.ty, &subst), f.has_default))
             .collect();
         let secret: Vec<bool> = fields.iter().map(|f| f.secret).collect();
+        let errors = self.errors.len();
         self.args_with(args, &params, &secret, span, &format!("`{name}`"), "field");
+        let given_well = self.errors.len() == errors;
         self.defaults_filled(variant.unwrap_or(def), &fields, args, span);
         // A type's number bounds (spec 2.9), now its fields are known.
         for (g, t) in &subst {
             self.check_type_bounds(*g, t, span);
-            self.filled_checks.push((*g, t.clone(), span));
+            // A field given wrongly may be why nothing says the type.
+            if given_well {
+                self.filled_checks.push((*g, t.clone(), span));
+            }
         }
         let given = subst.iter().map(|(g, t)| (*g, t.clone())).collect();
         self.types_given.push((def, given, span, None));

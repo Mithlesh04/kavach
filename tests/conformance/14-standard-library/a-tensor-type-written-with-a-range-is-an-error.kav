@@ -1,0 +1,13 @@
+// Rule: A tensor's item type has no range, wherever the type is written, whether or not a value of it is used.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn _total(scores: Tensor<Int<range: 0..=100>>) -> Int {    // error: a tensor's items have no range
+    3
+}
+
+fn main() {
+    print(tensor.of([70, 25]).sum())
+}

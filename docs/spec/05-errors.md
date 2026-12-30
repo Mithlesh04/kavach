@@ -85,7 +85,7 @@ A handler may also leave instead of giving a value: `return` from the function, 
 More about handlers:
 
 - After a call that gives nothing, the handler gives nothing: `save(user) catch e => print(e)`. A value there is a `type-mismatch`.
-- A handler that gives `none` makes the whole optional, as a branch does (2.7): `parse_age(input) catch none` is an `Int?` (for a maintainer's review).
+- A handler that gives `none` makes the whole optional, as a branch does (2.7): `parse_age(input) catch none` is an `Int?`. So does one where only some branches give it: `catch e => match e { AgeError.Empty => none, _ => 0 }` (for a maintainer's review).
 - **A handler that can fail needs a handler of its own,** right after it. `a() catch b() catch c` is `a() catch (b() catch c)` ([decision 0307](../decisions/0307-catch-groups-to-the-right.md)): if `a` fails, `b` is tried, and if `b` fails, `c` is the value. The last `catch` handles `b`'s error, not `a`'s:
 
   ```kavach

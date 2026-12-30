@@ -1,0 +1,25 @@
+// Rule: `a @ b` takes tensors of `BigInt`, exactly, and of whole numbers wider than 64 bits.
+// Spec: 14.33
+// expect output: [2, 2] [19, 22, 43, 50]
+// expect output: 1000000000000000000000000000000000000000000000000000000000004
+// expect output: [2, 1, 1] [15, 48]
+// expect output: 50
+// expect output: [2, 2] [0, 0, 0, 0]
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows<BigInt>([[1, 2], [3, 4]])
+    const b = tensor.of_rows<BigInt>([[5, 6], [7, 8]])
+    const c = a @ b
+    print(`{c.shape} {c.items}`)
+    const big = BigInt(10) ** 30
+    print((tensor.of([big, 2]) @ tensor.of([big, 2])).item())
+    const left = tensor.of<BigInt>([3, 6]).reshape([2, 1, 1])
+    const batch = left @ tensor.of<BigInt>([5, 8]).reshape([2, 1, 1])
+    print(`{batch.shape} {batch.items}`)
+    const five: Int<bits: 128> = 5
+    print((tensor.of([five, five]) @ tensor.of([five, five])).item())
+    const none_inside = tensor.zeros<BigInt>([2, 0]) @ tensor.zeros<BigInt>([0, 2])
+    print(`{none_inside.shape} {none_inside.items}`)
+}

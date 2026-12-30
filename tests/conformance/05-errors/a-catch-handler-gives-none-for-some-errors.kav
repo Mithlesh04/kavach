@@ -1,0 +1,31 @@
+// Rule: A `catch` handler with a branch that gives `none` makes the whole optional; its other branches give values.
+// Spec: 5.3, 2.7
+// expect output: none
+// expect output: 999
+// expect output: 31
+// expect output: none
+
+type AgeError = Empty | TooOld(age: Int)
+
+fn parse(text: String) -> Int ! AgeError {
+    const age = Int(text) catch _ => fail AgeError.Empty
+    if age > 150 {
+        fail AgeError.TooOld(age: age)
+    }
+    age
+}
+
+fn read(text: String) -> Int? {
+    parse(text) catch e => match e {
+        AgeError.Empty => none,
+        AgeError.TooOld(age) => age,
+    }
+}
+
+fn main() {
+    print(read(""))
+    print(read("999"))
+    print(read("31"))
+    const small = parse("200") catch e => if e == AgeError.Empty { 0 } else { none }
+    print(small)
+}

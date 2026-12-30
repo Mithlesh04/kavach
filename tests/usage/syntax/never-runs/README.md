@@ -2,7 +2,7 @@
 
 Code that can never run gets a warning, with what to change: a `match` arm after one that matches everything or with an earlier arm's pattern, an `else if` an earlier condition already covers or repeats, and a `while` whose condition reads only variables the loop never changes, with nothing inside that leaves. `while true` gets no warning. Spec [4.7](../../../../docs/spec/04-control-flow.md#47-code-that-never-runs).
 
-These are warnings. The spec's one refusal is a release build, which treats warnings as errors (12.7, not built yet): [misuse-release-build-refuses-it](misuse-release-build-refuses-it.kav). The other `misuse` case is a warning, as [format.md](../../format.md) allows. Its lines are marked `// warning: never-runs` (13.6). What `kavach fix` takes out is a tool's result, not a program's output.
+These are warnings. The spec's one refusal is a release build, which treats warnings as errors (12.7): [misuse-release-build-refuses-it](misuse-release-build-refuses-it.kav). The other `misuse` case is a warning, as [format.md](../../format.md) allows. Its lines are marked `// warning: never-runs` (13.6). What `kavach fix` takes out is a tool's result, not a program's output.
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -19,7 +19,7 @@ These are warnings. The spec's one refusal is a release build, which treats warn
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | no warning: a higher bound first, `>=` after `>`, two variables, a guarded `_`, a loop that changes its condition, one that breaks |
 | [edges-ranges-that-overlap](edges-ranges-that-overlap.kav) | edges | positive | ranges that only overlap get no warning |
 | [misuse-same-pattern-twice](misuse-same-pattern-twice.kav) | misuse | warning | an arm with an earlier arm's pattern |
-| [misuse-release-build-refuses-it](misuse-release-build-refuses-it.kav) | misuse | negative | a release build stops on the warning (Known-bug: not built, 12.7) |
+| [misuse-release-build-refuses-it](misuse-release-build-refuses-it.kav) | misuse | warning | a release build stops on the warning (12.7) |
 | n/a | fails | | the warning is found while compiling and changes nothing while running (4.7); the code it names never runs, so it can't fail |
 | [recipes-shipping-bands](recipes-shipping-bands.kav) | recipes | positive | bands checked from the highest down |
 | [conformance: match-arm-that-never-matches-warns](../../../conformance/04-control-flow/match-arm-that-never-matches-warns.kav) | basic | conformance | both kinds of dead arm |

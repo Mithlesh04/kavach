@@ -78,6 +78,7 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.3, 1.8 | [a-chain-of-catches-names-leaves-and-nests.kav](a-chain-of-catches-names-leaves-and-nests.kav) | In a chain of `catch`es each handler may name its error, leave, or fail on, and the chain works with every operator, in arguments and in text. | runs |
 | 5.3, 2.7 | [a-chain-of-catches-may-end-in-none.kav](a-chain-of-catches-may-end-in-none.kav) | A chain of `catch`es that ends in `none` is an optional. | runs |
 | 5.3 | [a-catch-that-gives-none-is-an-optional.kav](a-catch-that-gives-none-is-an-optional.kav) | A `catch` whose handler gives `none` makes the whole optional. | runs |
+| 5.3, 2.7 | [a-catch-handler-gives-none-for-some-errors.kav](a-catch-handler-gives-none-for-some-errors.kav) | A `catch` handler with a branch that gives `none` makes the whole optional; its other branches give values. | runs |
 | 5.3, 2.15 | [a-handler-that-leaves-beside-an-interface-value.kav](a-handler-that-leaves-beside-an-interface-value.kav) | A `catch` whose handler leaves with `return` gives the call's interface value when it doesn't fail. | runs |
 | 5.7 | [an-empty-context-adds-nothing.kav](an-empty-context-adds-nothing.kav) | `context` with empty text leaves the error's message as it was. | runs |
 | 5.1 | [an-error-type-follows-the-bang.kav](an-error-type-follows-the-bang.kav) | A `!` in a signature has the type of the errors after it: with none, one compile error at the `!` shows `! Error`. | compile error |

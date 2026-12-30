@@ -184,14 +184,34 @@ fn product<T: Number>(a: Tensor<T>, b: Tensor<T>, fast: Bool) -> Tensor<T> {
             out.push(T(0))
         }
     } else if count == 1 {
-        out = matrix.checked_id<T>(matrix.product_id<T>(xa, xb, sizes))
+        out = matrix.checked_id<T>(block(xa, xb, sizes))
     } else {
         for at in 0..count {
             const left = xa[at * m * k:(at + 1) * m * k]
-            out += matrix.product_id<T>(left, xb[at * k * p:(at + 1) * k * p], sizes)
+            out += block(left, xb[at * k * p:(at + 1) * k * p], sizes)
         }
     }
     Tensor(shape: batch + shapes.product_dims(a.shape, b.shape, m, p), items: out)
+}
+
+/// The product of `a`, `m` × `k`, and `b`, `k` × `p`, as `sizes` gives
+/// them, `k` at least 1. `BigInt`s and numbers wider than 64 bits have no
+/// product of their own in the runtime, which then gives no numbers.
+fn block<T: Number>(a: [T], b: [T], sizes: [Int]) -> [T] {
+    const (m, k, p) = (sizes[0], sizes[1], sizes[2])
+    let made = matrix.product_id<T>(a, b, sizes)
+    if made.len() == m * p {
+        return made
+    }
+    for at in 0..m * p {
+        const (row, column) = (at / p, at % p)
+        let sum = a[row * k] * b[column]
+        for i in 1..k {
+            sum += a[row * k + i] * b[i * p + column]
+        }
+        made.push(sum)
+    }
+    made
 }
 
 /// `f(x, y)` for each pair of numbers of `a` and `b`, broadcast to one

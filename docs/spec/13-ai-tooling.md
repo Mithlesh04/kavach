@@ -137,6 +137,8 @@ A wrong number gets one of three codes. The first that fits decides:
 | An argument missing or extra, or a name no parameter has | `arguments` | `half(4, 2)` |
 | A function given where its type doesn't fit: too many parameters, another type | `type-mismatch` | `memo.new(f)` with an `f` of two parameters (14.37) |
 | A function that can fail given where one that can't is asked for | `can-fail` | `memo.new(load)` with `fn load(p: String) -> Text ! Error` (3.4) |
+| A list, text, `Bytes` or number that may not fit the size its type gives, given with no conversion | `can-fail` | `const key: Bytes<len: 32> = data`: write `try Bytes<len: 32>(data)` (2.9) |
+| A `plugin.load<T>` whose `T` isn't an interface, or has a method that can't be refused | `type-mismatch` | `plugin.load<Scoring>(…)` with a record `Scoring` (8.10) |
 | A value of a function that isn't one, called | `type-mismatch` | `total(3)` where `total` is an `Int` |
 | A type with no JSON schema given to `ask<T>` or `json.schema<T>` | `type-mismatch` | `ask<Bytes>`, or a record that holds itself (8.4, 2.12) |
 | A stream printed or indexed | `type-mismatch` | `print(s)`: write `s.to_list()` (2.22) |

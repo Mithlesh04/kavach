@@ -6,8 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: if
-// Stages: release
-// Known-bug: not built (spec 12.7)
+// Stages: check, release
 // Fix:
 //     fn grade(score: Int) -> String {
 //         if score > 90 {
@@ -22,12 +21,12 @@
 //     fn main() {
 //         print(grade(70))
 //     }
-// expect compile error
+// expect warning
 
 fn grade(score: Int) -> String {
     if score > 50 {
         "good"
-    } else if score > 90 {      // error: never-runs
+    } else if score > 90 {      // warning: never-runs
         "great"
     } else {
         "keep going"

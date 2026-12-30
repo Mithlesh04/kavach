@@ -153,8 +153,9 @@ impl Checker<'_> {
     }
 }
 
-/// Whether `e` is `none`, or an `if`, `match` or `for` that gives it.
-fn gives_none(e: &Expr) -> bool {
+/// Whether `e` is `none`, or an `if`, `match`, `for` or `catch` that
+/// gives it.
+pub(crate) fn gives_none(e: &Expr) -> bool {
     let last = |b: &Block| matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(x)) if gives_none(x));
     let other = |o: &Option<Box<Expr>>| o.as_deref().is_some_and(gives_none);
     match &e.kind {
@@ -167,6 +168,8 @@ fn gives_none(e: &Expr) -> bool {
             then, otherwise, ..
         } => last(then) || other(otherwise),
         ExprKind::Match { arms, .. } => arms.iter().any(|a| gives_none(&a.body)),
+        // `a catch b catch none`: `b`'s handler gives it.
+        ExprKind::Catch { handler, .. } => gives_none(handler),
         _ => false,
     }
 }

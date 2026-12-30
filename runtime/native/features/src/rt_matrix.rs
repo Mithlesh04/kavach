@@ -96,10 +96,9 @@ crate::rt_data::entry!(kv_rt_matrix, |_op, a, b, c, code, line| {
         Type::U32 => work(&args, |s| s as u32, u64::from),
         Type::U16 => work(&args, |s| s as u16, u64::from),
         Type::U8 => work(&args, |s| s as u8, u64::from),
-        _ => panic_with(
-            "`@` works on tensors of `Float`, `Float32`, `Decimal` or a whole-number type (spec 14.33)",
-            line,
-        ),
+        // `BigInt`s and wide numbers: no numbers, so `std.tensor` works
+        // the product out with their own `*` and `+`.
+        _ => Ok(Vec::new()),
     };
     match done {
         Ok(slots) => alloc_slots(ty, 0, slots),

@@ -137,6 +137,8 @@ pub(crate) struct Checker<'a> {
     /// bounds are checked once every type is collected; with the value a
     /// `let` checks against the type.
     pub(crate) written_bounds: Vec<(DefId, Vec<Ty>, Span, Option<Span>)>,
+    /// Each `Tensor<X>` a type is written as (spec 14.33).
+    pub(crate) written_tensors: Vec<(Span, Ty)>,
     /// Type parameters already reported as missing an interface bound.
     pub(crate) params_told: HashSet<(DefId, DefId)>,
     /// Each method's `where` bounds (spec 2.9), by its type and name: the
@@ -386,6 +388,7 @@ impl<'a> Checker<'a> {
             filled_checks: Vec::new(),
             iface_checks: Vec::new(),
             written_bounds: Vec::new(),
+            written_tensors: Vec::new(),
             params_told: HashSet::new(),
             wheres: HashMap::new(),
             where_checks: Vec::new(),

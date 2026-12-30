@@ -370,6 +370,13 @@ impl Parser<'_> {
             let is_pub = p.eat_kw(Keyword::Pub);
             let is_read = is_pub && p.pub_read();
             let is_secret = p.eat_kw(Keyword::Secret);
+            if p.at_word("hook") && *p.nth(1) == TokenKind::Keyword(Keyword::Fn) {
+                p.error_here(
+                    Code::WrongPlace,
+                    "`hook` goes only before a function outside a type: a method that calls a hook is a hook already, so leave the word out (spec 3.11)",
+                );
+                p.bump();
+            }
             match p.kind() {
                 TokenKind::Keyword(Keyword::Fn) => {
                     let kind = ItemKind::Fn(p.fn_decl(true));

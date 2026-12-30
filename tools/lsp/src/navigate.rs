@@ -113,24 +113,28 @@ fn on_disk(c: &Compiled, file: &str) -> Option<String> {
 }
 
 /// Standard library file `std/time.kav` on disk: the repository's
-/// `stdlib/time/time.kav` when this server was built from a checkout
-/// that holds it unchanged; else the text the compiler holds, written
+/// `stdlib/time/time.kav` when this is a debug build from a checkout
+/// that holds it unchanged (a release names no folder of the machine
+/// that built it); else the text the compiler holds, written
 /// once, read-only, to the temp folder.
 fn std_file(c: &Compiled, file: &str) -> Option<String> {
     let start = c.files.iter().find(|f| f.path == file)?.start;
     let (text, _) = file_text(c, start);
-    let plain = |t: &str| t.replace("\r\n", "\n").trim_end().to_string();
     let rel = file.strip_prefix("std/")?;
     let (folder, name) = match rel.split_once('/') {
         Some((folder, _)) => (folder, &rel[folder.len() + 1..]),
         None => (rel.trim_end_matches(".kav"), rel),
     };
-    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(2)?;
-    let checkout = repo.join("stdlib").join(folder).join(name);
-    if std::fs::read_to_string(&checkout).is_ok_and(|t| plain(&t) == plain(text)) {
-        return Some(checkout.to_string_lossy().into_owned());
+    #[cfg(debug_assertions)]
+    {
+        let plain = |t: &str| t.replace("\r\n", "\n").trim_end().to_string();
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(2)?;
+        let checkout = repo.join("stdlib").join(folder).join(name);
+        if std::fs::read_to_string(&checkout).is_ok_and(|t| plain(&t) == plain(text)) {
+            return Some(checkout.to_string_lossy().into_owned());
+        }
     }
     use std::hash::{Hash, Hasher};
     let mut hash = std::collections::hash_map::DefaultHasher::new();
