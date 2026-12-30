@@ -16,10 +16,11 @@ use std::sync::OnceLock;
 
 /// The kinds of error (spec 13.6) that can come from taking one name for
 /// another.
-const ABOUT_NAMES: [Code; 10] = [
+const ABOUT_NAMES: [Code; 11] = [
     Code::UnknownName,
     Code::NoField,
     Code::NoMethod,
+    Code::NotKavach,
     Code::TypeMismatch,
     Code::Arguments,
     Code::CannotChange,

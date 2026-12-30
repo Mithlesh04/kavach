@@ -1,0 +1,41 @@
+// Rule: a method or function name from another language, for what Kavach has under another name or as a form, is a compile error that names Kavach's.
+// Spec: 14.2
+// expect compile error
+
+use std.fs
+use std.json
+use std.random
+
+type Point {
+    x: Int
+}
+
+fn main() {
+    let xs = [5, 3, 9]
+    let ages = { "Anna": 30 }
+    const text = "a b"
+    const half = 0.5
+    const first = xs.first()
+    const p = Point(x: 1)
+    xs.clear()                      // error: Kavach's is `xs = []`
+    xs.unshift(1)                   // error: Kavach's is `insert(0, item)`
+    print(xs.shift())               // error: Kavach's is `remove(0)`
+    print(xs.concat([1]))           // error: Kavach's is `xs = xs + other`
+    print(xs.sortBy(x => x))        // error: Kavach's is `sort_by(key)`
+    print(xs.tail())                // error: Kavach's is a slice, `xs[1:]`
+    print(xs.iter())                // error: Kavach's is the list itself
+    print(xs.clone())               // error: Kavach's is plain `b = a`: changing one leaves the other as it was
+    ages.clear()                    // error: Kavach's is `d = {:}`
+    ages.insert("Liam", 31)         // error: Kavach's is `d[key] = value`
+    print(ages.items())             // error: Kavach's is `for (key, value) in d`
+    print(ages.get_or("Liam", 0))   // error: Kavach's is `d[key] ?? default`
+    print(text.splitlines())        // error: Kavach's is `lines()`
+    print(text.to_int())            // error: Kavach's is `Int(x)`
+    print(text.to_string())         // error: Kavach's is `String(x)`
+    print(half.floor())             // error: Kavach's is `math.floor(x)`
+    print(first.unwrap_or(0))       // error: Kavach's is `x ?? default`
+    print(p.to_json())              // error: Kavach's is `json.stringify(x)`
+    print(json.dumps(p))            // error: Kavach's is `json.stringify(x)`
+    print(fs.read_file("a.txt"))    // error: Kavach's is `fs.read_text(path)`
+    print(random.randint(1, 6))     // error: Kavach's is `random.int(from, until)`
+}

@@ -171,8 +171,9 @@ impl Checker<'_> {
                 };
                 let message = match kavach {
                     Some(k) => format!(
-                        "`{shown}` has no field `{}`: Kavach's is the method {}",
+                        "`{shown}` has no field `{}`: Kavach's is {}{}",
                         name.name,
+                        if k.ends_with(')') { "the method " } else { "" },
                         crate::other_names::quoted(k)
                     ),
                     None => {

@@ -45,7 +45,7 @@ print(users.text(places: 2))                       // 1234567.00
 print(4.5.text(places: -1))     // error: always-fails
 ```
 
-Other languages' `toFixed` and `toLocaleString` are `not-kavach` errors that name `text`.
+Other languages' `toFixed` and `toLocaleString` are `not-kavach` errors that name `text`. So are their other names for what Kavach has a method, a function or a form for: `xs.clear()` names `xs = []`, `d.items()` names `for (key, value) in d`, and `json.dumps(x)` names `json.stringify(x)`.
 
 Text (`String`):
 
