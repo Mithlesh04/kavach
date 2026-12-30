@@ -1,0 +1,48 @@
+// Rule: `get` and `index_of` of a range are worked out from its ends, with no list made: `get` gives `none` past them, and a place an `Int` cannot count panics.
+// Spec: 2.2
+// expect output: none 4 6 none 7
+// expect output: none 0 2 none 3
+// expect output: none none none none 5 none none 0
+// expect output: 1 9000000000001 none
+// expect output: -128 127 none 255 128
+// expect output: 18446744073709551615 none 2
+// expect output: 9223372036854775807 9223372036854775807
+// expect output: asked 1
+// expect output: asked 9
+// expect output: asked 2
+// expect output: asked 1
+// expect output: asked 9
+// expect output: asked 3
+// expect output: 3 2
+// expect output: 2
+// expect output: 0
+
+fn asked(n: Int) -> Int {
+    print("asked", n)
+    n
+}
+
+fn read(r: Range<Int>, x: Int) -> String {
+    `{r.get(x)} {r.index_of(x)}`
+}
+
+fn main() {
+    const r = 4..7
+    print(r.get(-1), r.get(0), r.get(2), r.get(3), (4..=7).get(3))
+    print(r.index_of(3), r.index_of(4), r.index_of(6), r.index_of(7), (4..=7).index_of(7))
+    print(read(5..2, 0), read(5..2, 5), read(5..=5, 0), read(5..=5, 5))
+    const far = -9_000_000_000_000..9_000_000_000_000
+    print(far.get(9_000_000_000_001), far.index_of(1), far.get(18_000_000_000_000))
+    const small = Int8(-128)..=Int8(127)
+    print(small.get(0), small.get(255), small.get(256), small.index_of(127), small.index_of(0))
+    const top = UInt64(18_446_744_073_709_551_610)..=UInt64(18_446_744_073_709_551_615)
+    print(top.get(5), top.get(6), top.index_of(18_446_744_073_709_551_612))
+    const wide = UInt64(0)..=UInt64(18_446_744_073_709_551_615)
+    print(wide.get(9_223_372_036_854_775_807), wide.index_of(9_223_372_036_854_775_807))
+    print((asked(1)..asked(9)).get(asked(2)), (asked(1)..asked(9)).index_of(asked(3)))
+    let end = 3
+    print((0..end).index_of({ end = 1
+        2 }))
+    const past = spawn wide.index_of(9_223_372_036_854_775_808)
+    print(past.wait() catch _ => 0)
+}

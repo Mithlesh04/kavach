@@ -23,6 +23,16 @@ impl<'a> Interp<'a> {
         let number = |n| if a < b { Value::Int(n, k) } else { Value::None };
         Some(Ok(match (name, args) {
             ("contains", [Value::Int(x, _)]) => Value::Bool(a <= *x && *x < b),
+            ("index_of", [Value::Int(x, _)]) if a <= *x && *x < b => {
+                if x - a > i64::MAX.into() {
+                    let message = "overflow: a place in a range past what an `Int` counts";
+                    return Some(Err(self.panic(message, span)));
+                }
+                Value::Int(x - a, Prim::Int)
+            }
+            ("index_of", [Value::Int(..)]) => Value::None,
+            ("get", [Value::Int(i, _)]) if *i >= 0 && *i < b - a => Value::Int(a + i, k),
+            ("get", [Value::Int(..)]) => Value::None,
             ("is_empty", []) => Value::Bool(a >= b),
             ("first" | "min", []) => number(a),
             ("last" | "max", []) => number(b - 1),

@@ -32,7 +32,7 @@ impl<'a> Lowerer<'a> {
     ) -> Option<Lowered<ir::Expr>> {
         let known = match args {
             [] => matches!(name, "len" | "is_empty" | "first" | "last" | "min" | "max"),
-            [_] => name == "contains",
+            [_] => matches!(name, "contains" | "index_of" | "get"),
             _ => false,
         };
         if !known || !self.is_range(base) || self.wide_bytes(base).is_some() {
@@ -64,21 +64,24 @@ impl<'a> Lowerer<'a> {
         let mut ends = self.range_ends(base, &mut stmts, line)?;
         let item = ends.start.ty;
         let value = match (name, args) {
-            ("contains", [x]) => {
+            (_, [x]) => {
                 // `x` may change a variable the range was written with.
                 for end in [&mut ends.start, &mut ends.end] {
                     let held = self.new_local(item);
                     let now = self.local_expr(held, line);
                     stmts.push(Stmt::Let(held, std::mem::replace(end, now)));
                 }
+                let given = if name == "get" { Type::I64 } else { item };
                 let x = self.expr(&x.value)?;
-                let x = self.coerce(x, item)?;
-                let held = self.new_local(item);
+                let x = self.coerce(x, given)?;
+                let held = self.new_local(given);
                 stmts.push(Stmt::Let(held, x));
-                let x = || self.local_expr(held, line);
-                let from = self.two(BinOp::Ge, x(), ends.start.clone(), Type::Bool);
-                let to = self.before_end(&ends, x());
-                self.at(K::And(Box::new(from), Box::new(to)), Type::Bool, line)
+                let x = self.local_expr(held, line);
+                match name {
+                    "get" => self.number_at(&ends, x, ty),
+                    "index_of" => self.place_of(&ends, x, ty),
+                    _ => self.in_range(&ends, x),
+                }
             }
             ("is_empty", _) => {
                 let any = self.before_end(&ends, ends.start.clone());
@@ -106,6 +109,63 @@ impl<'a> Lowerer<'a> {
             value: Some(Box::new(value)),
         };
         Ok(self.at(K::Block(answer), ty, line))
+    }
+
+    /// `r.contains(x)`.
+    fn in_range(&self, ends: &Ends, x: ir::Expr) -> ir::Expr {
+        let line = x.line;
+        let from = self.two(BinOp::Ge, x.clone(), ends.start.clone(), Type::Bool);
+        let to = self.before_end(ends, x);
+        self.at(K::And(Box::new(from), Box::new(to)), Type::Bool, line)
+    }
+
+    /// `r.index_of(x)`: how far `x` is from the start, when `r` has it.
+    fn place_of(&mut self, ends: &Ends, x: ir::Expr, ty: Type) -> ir::Expr {
+        let line = x.line;
+        let gap = self.gap(ends, x.clone());
+        let held = self.new_local(Type::I64);
+        let place = self.local_expr(held, line);
+        let zero = self.at(K::Int(0), Type::I64, line);
+        let check = Stmt::Check {
+            cond: self.two(BinOp::Ge, place.clone(), zero, Type::Bool),
+            message: "overflow: a place in a range past what an `Int` counts".into(),
+            line,
+        };
+        let found = Block {
+            stmts: vec![Stmt::Let(held, gap), check],
+            value: Some(Box::new(self.at(K::Some(Box::new(place)), ty, line))),
+        };
+        let none = block(self.at(K::None, ty, line));
+        let has = Box::new(self.in_range(ends, x));
+        self.at(K::If(has, found, none), ty, line)
+    }
+
+    /// `r.get(i)`: the start and `i` more, when `r` has that many.
+    fn number_at(&self, ends: &Ends, i: ir::Expr, ty: Type) -> ir::Expr {
+        let (line, item) = (i.line, ends.start.ty);
+        let convert = |e, ty| self.at(K::Convert(Box::new(e), false), ty, line);
+        let zero = self.at(K::Int(0), Type::I64, line);
+        let counted = self.two(BinOp::Ge, i.clone(), zero, Type::Bool);
+        // Asked only of a range that has a last number.
+        let gap = convert(self.gap(ends, self.last_number(ends)), Type::U64);
+        let within = self.two(BinOp::Le, convert(i.clone(), Type::U64), gap, Type::Bool);
+        let any = self.before_end(ends, ends.start.clone());
+        let and = |a, b| self.at(K::And(Box::new(a), Box::new(b)), Type::Bool, line);
+        let has = and(and(any, counted), within);
+        let start = convert(ends.start.clone(), Type::I64);
+        let number = self.at(K::Rt(RtOp::WrappingAdd, vec![start, i]), Type::I64, line);
+        let some = self.at(K::Some(Box::new(convert(number, item))), ty, line);
+        let none = block(self.at(K::None, ty, line));
+        self.at(K::If(Box::new(has), block(some), none), ty, line)
+    }
+
+    /// `x` less the range's start, for an `x` at or after it: as 64 bits
+    /// that may be past an `Int`'s largest, and then read as below 0.
+    fn gap(&self, ends: &Ends, x: ir::Expr) -> ir::Expr {
+        let line = x.line;
+        let convert = |e| self.at(K::Convert(Box::new(e), false), Type::I64, line);
+        let both = vec![convert(x), convert(ends.start.clone())];
+        self.at(K::Rt(RtOp::WrappingSub, both), Type::I64, line)
     }
 
     /// The ends of `base`, a range written there or held in a value, each
@@ -224,9 +284,7 @@ impl<'a> Lowerer<'a> {
     /// panic when an `Int` can't count them.
     fn range_count(&mut self, ends: &Ends, line: u32) -> Block {
         let convert = |me: &Self, e, ty| me.at(K::Convert(Box::new(e), false), ty, line);
-        let last = convert(self, self.last_number(ends), Type::I64);
-        let first = convert(self, ends.start.clone(), Type::I64);
-        let gap = self.at(K::Rt(RtOp::WrappingSub, vec![last, first]), Type::I64, line);
+        let gap = self.gap(ends, self.last_number(ends));
         let held = self.new_local(Type::I64);
         let gap_read = || self.local_expr(held, line);
         let most = self.at(K::Int(i64::MAX.into()), Type::U64, line);
