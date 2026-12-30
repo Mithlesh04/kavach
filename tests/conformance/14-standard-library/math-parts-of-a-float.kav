@@ -1,0 +1,29 @@
+// Rule: `math.nextafter`, `ulp`, `frexp` and `ldexp` give a float's neighbours, its last place and its parts exactly, for the smallest and largest floats too.
+// Spec: 14.5
+// expect output: (fraction: 0.8, exponent: -3) 1.3877787807814457e-17 0.10000000000000002 0.09999999999999999 true
+// expect output: (fraction: -0.9375, exponent: 3) 8.881784197001252e-16 -7.499999999999999 -7.499999999999999 true
+// expect output: (fraction: 0.5752618031559393, exponent: -1029) 5e-324 1.00000000000005e-310 9.9999999999995e-311 true
+// expect output: (fraction: -0.5, exponent: -1073) 5e-324 -0.0 -1e-323 true
+// expect output: (fraction: 0.9999999999999999, exponent: 1024) 1.99584030953472e292 inf 1.7976931348623155e308 true
+// expect output: (fraction: 0.0, exponent: 0) 5e-324 5e-324 -5e-324 true
+// expect output: (fraction: inf, exponent: 0) inf inf 1.7976931348623157e308 true
+// expect output: 8.48798316e-315 1.348269851146737e308 inf
+// expect output: 5e-324 5e-324 0.0 -0.0
+// expect output: 1.5e-323 0.0 inf
+// expect output: true true true
+
+use std.math
+
+fn main() {
+    for x in [0.1, -7.5, 1e-310, -5e-324, 1.7976931348623157e308, 0.0, math.inf] {
+        const p = math.frexp(x)
+        const back = math.ldexp(p.fraction, p.exponent)
+        print(p, math.ulp(x), math.nextafter(x, math.inf), math.nextafter(x, -1.0), back.bits() == x.bits())
+    }
+    print(math.ldexp(0.1, -1040), math.ldexp(0.75, 1024), math.ldexp(3.0, 9_223_372_036_854_775_807))
+    // Halfway to the smallest float goes to the even neighbour, 0.
+    print(math.ldexp(1.5, -1075), math.ldexp(1.0000000000000002, -1075), math.ldexp(1.0, -1075), math.ldexp(-1.0, -9999))
+    // Rounded once: 2.99… of the smallest, and nothing for the farthest.
+    print(math.ldexp(6755399441055745.0, -1125), math.ldexp(3.0, -9_223_372_036_854_775_807), math.ldexp(math.inf, -5000))
+    print(math.nextafter(math.nan, 1.0).is_nan(), math.ulp(math.nan).is_nan(), math.frexp(math.nan).fraction.is_nan())
+}

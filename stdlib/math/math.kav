@@ -168,6 +168,85 @@ fn pow_mod(base: UInt64, exp: UInt64, m: UInt64) -> UInt64
     result
 }
 
+/// The next float after `x` on the way to `y`; `y` when they are equal.
+pub fn nextafter(x: Float, y: Float) -> Float
+    example nextafter(1.0, 2.0) == 1.0000000000000002
+    example nextafter(0.0, -1.0) == -5e-324
+    example nextafter(1.0, 1.0) == 1.0
+{
+    if x.is_nan() or y.is_nan() {
+        return x + y
+    }
+    const up = y > x
+    if not up and not (y < x) {
+        return y
+    }
+    if x == 0.0 {
+        return if up { 5e-324 } else { -5e-324 }
+    }
+    // Floats of one sign are in the order of their bits.
+    Float.from_bits(if up == (x > 0.0) { x.bits() + 1 } else { x.bits() - 1 })
+}
+
+/// The gap from the size of `x` to the next float above it; for the
+/// largest float, the gap below it.
+pub fn ulp(x: Float) -> Float
+    example ulp(1.0) == 2.220446049250313e-16
+    example ulp(-1.0) == 2.220446049250313e-16
+    example ulp(0.0) == 5e-324
+{
+    const size = x.abs()
+    if not size.is_finite() {
+        return size
+    }
+    const next = Float.from_bits(size.bits() + 1)
+    if next.is_finite() { next - size } else { size - Float.from_bits(size.bits() - 1) }
+}
+
+/// The two parts of `x`, `fraction * 2 ** exponent`, the fraction's size
+/// from 0.5 up to 1. A zero, an infinity and `NaN` are their own fraction.
+pub fn frexp(x: Float) -> (fraction: Float, exponent: Int)
+    example frexp(8.0) == (fraction: 0.5, exponent: 4)
+    example frexp(-3.0) == (fraction: -0.75, exponent: 2)
+    example frexp(5e-324) == (fraction: 0.5, exponent: -1073)
+{
+    if x == 0.0 or not x.is_finite() {
+        return (fraction: x, exponent: 0)
+    }
+    // A float below the smallest normal one has fewer digits: times
+    // `2 ** 54` it is a normal one, with the same fraction.
+    const small = x.abs() < 2.2250738585072014e-308
+    const bits = if small { (x * 18014398509481984.0).bits() } else { x.bits() }
+    const held = Int((bits >> 52) & 0x7ff)
+    const fraction = Float.from_bits((bits & 0x800f_ffff_ffff_ffff) | 0x3fe0_0000_0000_0000)
+    (fraction: fraction, exponent: held - 1022 - (if small { 54 } else { 0 }))
+}
+
+/// `x * 2 ** exponent`, rounded once.
+pub fn ldexp(x: Float, exponent: Int) -> Float
+    example ldexp(0.5, 4) == 8.0
+    example ldexp(1.0, -1074) == 5e-324
+    example ldexp(1.0000000000000002, -1075) == 5e-324
+    example ldexp(5e-324, 2097) == 8.98846567431158e307
+{
+    // 2200 either way takes any float past its ends. A power of two past
+    // a float's own is multiplied in steps: `2 ** 1023` up, and
+    // `2 ** -969` down, which stops 53 places early, so digits are
+    // rounded away once only.
+    let out = x
+    let left = exponent.clamp(-2200, 2200)
+    for _ in 0..2 {
+        if left > 1023 {
+            out *= 8.98846567431158e307
+            left -= 1023
+        } else if left < -1022 {
+            out *= 2.004168360008973e-292
+            left += 969
+        }
+    }
+    out * Float.from_bits(UInt64(left + 1023) << 52)
+}
+
 /// Whether `n` is prime. A Miller-Rabin test with fixed bases, which is
 /// exact for every `Int` and takes microseconds even for the largest.
 pub fn is_prime(n: Int) -> Bool

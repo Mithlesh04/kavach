@@ -1,0 +1,18 @@
+// Rule: a function of another language's `math` that Kavach writes another way is a compile error that names what to write.
+// Spec: 14.5
+// expect compile error
+
+use std.math
+
+fn main() {
+    const x = 1.5
+    print(math.fsum([1.0, 2.0]))             // error: write `xs.sum(x => x)`
+    print(math.prod([1.0, 2.0]))             // error: write `xs.fold(1, (a, b) => a * b)`
+    print(math.dist([1.0], [2.0]))           // error: write `math.hypot(x2 - x1, y2 - y1)`
+    print(math.isclose(x, 2.0))              // error: write `x.near(y)`
+    print(math.isnan(x))                     // error: write `x.is_nan()`
+    print(math.isinf(x))                     // error: write `x.is_infinite()`
+    print(math.isfinite(x))                  // error: write `x.is_finite()`
+    print(math.fabs(x))                      // error: write `x.abs()`
+    print(math.fmod(x, 1.0))                 // error: write `x % y`
+}

@@ -40,8 +40,17 @@ pub(crate) fn table_name(recv: &Ty, table: bool, name: &str) -> Option<&'static 
     })
 }
 
-/// What `std.math` and `std.collections` had that is now a list method.
+/// What `std.math` and `std.collections` had that is now a list method,
+/// and what other languages' `math` has that Kavach writes another way
+/// (spec 14.5).
 pub(crate) fn now_a_method(module: &str, name: &str) -> Option<String> {
+    if module == "math"
+        && let Some(kavach) = other_math(name)
+    {
+        return Some(format!(
+            "`std.math` has no `{name}`: write `{kavach}` (spec 14.5)"
+        ));
+    }
     let method = match (module, name) {
         ("math", "mean") => "xs.mean(x => x)",
         ("collections", "unique") => "items.unique()",
@@ -51,6 +60,22 @@ pub(crate) fn now_a_method(module: &str, name: &str) -> Option<String> {
     Some(format!(
         "`{module}.{name}` is gone: write the list method `{method}` (spec 14.2, decision 0135)"
     ))
+}
+
+/// How Kavach writes a function of Python's or C's `math`.
+fn other_math(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "fsum" => "xs.sum(x => x)",
+        "prod" => "xs.fold(1, (a, b) => a * b)`, or for floats `xs.fold(1.0, (a, b) => a * b)",
+        "dist" => "math.hypot(x2 - x1, y2 - y1)",
+        "isclose" => "x.near(y)",
+        "isnan" => "x.is_nan()",
+        "isinf" => "x.is_infinite()",
+        "isfinite" => "x.is_finite()",
+        "fabs" => "x.abs()",
+        "fmod" => "x % y",
+        _ => return None,
+    })
 }
 
 impl Checker<'_> {
