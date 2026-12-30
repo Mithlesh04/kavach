@@ -1,0 +1,91 @@
+// Rule: an `update` that ends with several changes makes them in place when only the first can panic; when one that may panic comes later, the changes are made on a copy, so a panic always leaves the whole value as it was.
+// Spec: 6.2
+// expect output: 10000 10000 10000 10000 10000
+// expect output: 10000 10001
+// expect output: late
+// expect output: 10001 10001
+// expect output: early
+// expect output: 10001 10001
+// expect output: 1
+// expect output: [1, 5, 6, 1]
+// expect output: 0
+// expect output: [1, 5, 6, 1]
+
+type State {
+    names: {String: Int}
+    log: [Int]
+    note: String
+    seen: Set<Int>
+    count: Int
+}
+
+fn fresh() -> State {
+    State(names: {:}, log: [], note: "", seen: Set.of(0), count: 0)
+}
+
+fn all(s: Shared<State>, i: Int) {
+    s.update(x => {
+        let m = x
+        m.count += 1
+        m.log.push(i)
+        m.names[`k{i}`] = i
+        m.seen.add(i)
+        m.note += "x"
+        m
+    })
+}
+
+fn late(s: Shared<State>, i: Int) {
+    // The number may overflow after the push: worked on a copy.
+    s.update(x => {
+        let m = x
+        m.log.push(i)
+        m.count += i
+        m
+    })
+}
+
+fn early(s: Shared<State>, i: Int) {
+    s.update(x => {
+        let m = x
+        m.count += i
+        m.log.push(7)
+        m
+    })
+}
+
+fn pairs(s: Shared<[Int]>, at: Int) -> Int {
+    s.update_with(x => {
+        let m = x
+        m[at] = 5
+        m.push(6)
+        m.push(at)
+        (m, at)
+    })
+}
+
+fn main() {
+    // Quick only when no round copies the whole value.
+    const s = Shared(fresh())
+    for i in 0..10_000 {
+        all(s, i)
+    }
+    const v = s.get()
+    print(`{v.count} {v.log.len()} {v.names.len()} {v.seen.len()} {v.note.len()}`)
+    const before = s.get()
+    all(s, -1)
+    print(`{before.log.len()} {s.get().log.len()}`)
+    const top = 9_223_372_036_854_775_807
+    const a = spawn late(s, top)
+    a.wait() catch _ => print("late")
+    print(`{s.get().count} {s.get().log.len()}`)
+    const b = spawn early(s, top)
+    b.wait() catch _ => print("early")
+    print(`{s.get().count} {s.get().log.len()}`)
+    const xs = Shared([1, 2])
+    print(pairs(xs, 1))
+    print(xs.get())
+    const c = spawn pairs(xs, 9)
+    print(c.wait() catch _ => 0)
+    print(xs.get())
+}

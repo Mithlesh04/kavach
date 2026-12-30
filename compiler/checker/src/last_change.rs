@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! The function given to `Shared.update` when its last step is one change
+//! The function given to `Shared.update` when its last steps are changes
 //! to the value: `all => { let more = all\n more.push(x)\n more }` or
 //! `text => text + part`. The `Shared` lets go of the value for that
 //! change, so it is made in place, and a loop of such updates copies only
@@ -17,18 +17,18 @@ use kavach_ast::{StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
-/// The change an update ends with. It either leaves the value as it was,
-/// with a panic, or is made whole, and nothing of the program runs after
-/// it starts: so nobody can tell that the value was changed in place.
+/// The changes an update ends with. The first either leaves the value as it
+/// was, with a panic, or is made whole, the others can't panic, and nothing
+/// of the program runs after the first starts: so nobody can tell that the value was changed in place.
 pub struct LastChange<'a> {
     /// The parameter, where the function last reads it.
     pub param: &'a Ident,
     /// The variable changed, as the function gives it; `None` for
     /// `p + x`, which changes the parameter's own value.
     pub var: Option<&'a Ident>,
-    /// The statement that changes it, or `p + x`.
+    /// The first statement that changes it, or `p + x`.
     pub at: Span,
-    /// Working out what the change is given calls nothing.
+    /// Working out what the changes are given calls nothing.
     pub plain: bool,
 }
 
@@ -40,7 +40,7 @@ pub struct OwnCode<'a> {
     pub invariants: &'a HashSet<DefId>,
 }
 
-/// The change that function `body` of one parameter ends with. `given`
+/// The changes that function `body` of one parameter ends with. `given`
 /// says whether a name is that parameter.
 pub fn last_change<'a>(
     body: &'a Expr,
@@ -63,9 +63,15 @@ pub fn last_change<'a>(
     let ExprKind::Block(Block { stmts, .. }) = &body.kind else {
         return None;
     };
-    let [before @ .., copy, change, last] = &stmts[..] else {
+    let [body @ .., last] = &stmts[..] else {
         return None;
     };
+    // The changes are the statements after the last `let`.
+    let copy = body
+        .iter()
+        .rposition(|s| matches!(s.kind, StmtKind::Let { .. }))?;
+    let (before, changes) = (&body[..copy], &body[copy + 1..]);
+    let (copy, first) = (&body[copy], changes.first()?);
     // `let m = p`, the one before the change.
     let StmtKind::Let { pattern, value, .. } = &copy.kind else {
         return None;
@@ -90,8 +96,10 @@ pub fn last_change<'a>(
         _ => return None,
     };
     // The parameter's own value is gone by then.
-    let mut after = change_exprs(&change.kind)?;
-    after.push(out);
+    let mut after = vec![out];
+    for change in changes {
+        after.extend(change_exprs(&change.kind)?);
+    }
     if !given(param) || m.name == param.name || reads(after, &param.name) {
         return None;
     }
@@ -125,75 +133,137 @@ pub fn last_change<'a>(
         e = base;
     };
     let holds = matches!(t, Ty::List(_) | Ty::Map(..) | Ty::Set(_));
-    let still = match &change.kind {
-        StmtKind::Assign { target, op, value } => match (&target.kind, op) {
-            (ExprKind::Name(_), AssignOp::Add) if is_m(target) && grows(t, value) => {
-                plain(value, types)
-            }
-            (ExprKind::Index { base, index }, AssignOp::Set)
-                if is_m(base)
-                    && holds
-                    && !drops
-                    && !matches!(index.kind, ExprKind::Part { .. } | ExprKind::FromEnd(_)) =>
-            {
-                plain(index, types) && plain(value, types)
-            }
-            // The field is empty while its collection changes, so only a
-            // change that can't panic.
-            (ExprKind::Index { base, index }, AssignOp::Set)
-                if in_m(base) && !drops && matches!(ty(base)?, Ty::Map(..)) =>
-            {
-                plain(index, types) && plain(value, types)
-            }
-            (ExprKind::Field { .. }, AssignOp::Set) if in_m(target) && !drops => {
-                plain(value, types)
-            }
-            (ExprKind::Field { .. }, AssignOp::Add)
-                if in_m(target)
-                    && (matches!(ty(target)?, Ty::Prim(_)) || grows(ty(target)?, value)) =>
-            {
-                plain(value, types)
-            }
-            _ => return None,
-        },
-        StmtKind::Expr(e) => match &e.kind {
-            ExprKind::Call { callee, args, .. } => match &callee.kind {
-                ExprKind::Field { base, name, .. }
-                    if in_m(base)
-                        && changes_in_place(ty(base)?, &name.name)
-                        && match (ty(base)?, name.name.as_str()) {
-                            (Ty::List(_), "push") => true,
-                            (Ty::Map(..), "remove") => !drops,
-                            (Ty::Set(_), "add" | "remove") => !drops,
-                            _ => false,
-                        } =>
-                {
-                    args.iter().all(|a| plain(&a.value, types))
+    // Whether working out what `change` is given calls nothing; `None`
+    // when it is no change that can be made in place.
+    let plain_change = |change: &StmtKind| -> Option<bool> {
+        Some(match change {
+            StmtKind::Assign { target, op, value } => match (&target.kind, op) {
+                (ExprKind::Name(_), AssignOp::Add) if is_m(target) && grows(t, value) => {
+                    plain(value, types)
                 }
-                ExprKind::Field { base, name, .. }
+                (ExprKind::Index { base, index }, AssignOp::Set)
                     if is_m(base)
                         && holds
-                        && matches!(
-                            name.name.as_str(),
-                            "push" | "add" | "insert" | "remove" | "pop"
-                        )
-                        && (name.name == "push" || !drops)
-                        && changes_in_place(t, &name.name) =>
+                        && !drops
+                        && !matches!(index.kind, ExprKind::Part { .. } | ExprKind::FromEnd(_)) =>
                 {
-                    args.iter().all(|a| plain(&a.value, types))
+                    plain(index, types) && plain(value, types)
+                }
+                // The field is empty while its collection changes, so only a
+                // change that can't panic.
+                (ExprKind::Index { base, index }, AssignOp::Set)
+                    if in_m(base) && !drops && matches!(ty(base)?, Ty::Map(..)) =>
+                {
+                    plain(index, types) && plain(value, types)
+                }
+                (ExprKind::Field { .. }, AssignOp::Set) if in_m(target) && !drops => {
+                    plain(value, types)
+                }
+                (ExprKind::Field { .. }, AssignOp::Add)
+                    if in_m(target)
+                        && (matches!(ty(target)?, Ty::Prim(_)) || grows(ty(target)?, value)) =>
+                {
+                    plain(value, types)
                 }
                 _ => return None,
             },
+            StmtKind::Expr(e) => match &e.kind {
+                ExprKind::Call { callee, args, .. } => match &callee.kind {
+                    ExprKind::Field { base, name, .. }
+                        if in_m(base)
+                            && changes_in_place(ty(base)?, &name.name)
+                            && match (ty(base)?, name.name.as_str()) {
+                                (Ty::List(_), "push") => true,
+                                (Ty::Map(..), "remove") => !drops,
+                                (Ty::Set(_), "add" | "remove") => !drops,
+                                _ => false,
+                            } =>
+                    {
+                        args.iter().all(|a| plain(&a.value, types))
+                    }
+                    ExprKind::Field { base, name, .. }
+                        if is_m(base)
+                            && holds
+                            && matches!(
+                                name.name.as_str(),
+                                "push" | "add" | "insert" | "remove" | "pop"
+                            )
+                            && (name.name == "push" || !drops)
+                            && changes_in_place(t, &name.name) =>
+                    {
+                        args.iter().all(|a| plain(&a.value, types))
+                    }
+                    _ => return None,
+                },
+                _ => return None,
+            },
             _ => return None,
-        },
-        _ => return None,
+        })
     };
+    let mut still = true;
+    for (k, change) in changes.iter().enumerate() {
+        still &= plain_change(&change.kind)?;
+        // A panic after the first change would leave the value half
+        // changed: only the first may.
+        if k > 0 && !(still && never_refused(&change.kind, types)) {
+            return None;
+        }
+    }
     Some(LastChange {
         param,
         var: Some(var),
-        at: change.span,
+        at: first.span,
         plain: still,
     })
+}
+
+/// Whether `change`, one `last_change` takes whose parts are plain, can't
+/// panic: no index that may be out of range, and no arithmetic on numbers.
+fn never_refused(change: &StmtKind, types: &HashMap<(u32, u32), Ty>) -> bool {
+    let ty = |e: &Expr| types.get(&e.type_key());
+    let steady = |e: &Expr| !works_out_a_number(e, types);
+    match change {
+        StmtKind::Assign { target, op, value } => {
+            let fits = match (&target.kind, op) {
+                (ExprKind::Index { base, index }, _) => {
+                    matches!(ty(base), Some(Ty::Map(..))) && steady(index)
+                }
+                (_, AssignOp::Set) => ty(target).is_some() && ty(target) == ty(value),
+                _ => ty(target).is_some_and(|t| grows(t, value)),
+            };
+            fits && steady(value)
+        }
+        StmtKind::Expr(e) => match &e.kind {
+            ExprKind::Call { callee, args, .. } => match &callee.kind {
+                ExprKind::Field { base, name, .. } => {
+                    let list = matches!(ty(base), Some(Ty::List(_)));
+                    (!list || name.name == "push") && args.iter().all(|a| steady(&a.value))
+                }
+                _ => false,
+            },
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
+/// Whether plain expression `e` works a number out, which may overflow.
+fn works_out_a_number(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
+    let within = |e: &Expr| works_out_a_number(e, types);
+    match &e.kind {
+        ExprKind::Binary(_, a, b) => {
+            !matches!(types.get(&e.type_key()), Some(Ty::Prim(Prim::String)))
+                || within(a)
+                || within(b)
+        }
+        ExprKind::Str(parts) => (parts.iter()).any(|p| match p {
+            StrPart::Text(_) => false,
+            StrPart::Expr(e) => within(e),
+        }),
+        ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => within(base),
+        ExprKind::Tuple(xs) | ExprKind::List(xs) => xs.iter().any(within),
+        _ => false,
+    }
 }
 
 /// The `x` of `v = v + x` (`value` the right side), with `v` text, bytes
