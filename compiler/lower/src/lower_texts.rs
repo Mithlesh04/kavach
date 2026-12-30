@@ -40,6 +40,15 @@ impl<'a> Lowerer<'a> {
         }
     }
 
+    /// The text the call `String<max: n>(x)` at `span` made, checked.
+    pub(crate) fn made_text(&mut self, text: ir::Expr, span: ast::Span) -> Lowered<ir::Expr> {
+        let (start, end) = kavach_checker::made_at(span);
+        match self.text_limit_at(ast::Span { start, end }, TextUse::Made)? {
+            Some(n) => Ok(self.str_fit(text, n)),
+            None => Ok(text),
+        }
+    }
+
     /// `str_fit`, for the text an optional holds too: `{ let t = value;
     /// if t is some { Some(fit(t)) } else { none } }`.
     fn optional_fit(&mut self, value: ir::Expr, n: i64) -> ir::Expr {

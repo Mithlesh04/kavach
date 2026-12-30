@@ -23,6 +23,15 @@ pub enum TextUse {
     Append,
     /// `s.is_full()`, at the call's span.
     IsFull,
+    /// `String<max: n>(x)` with an `x` that isn't text, at the call's
+    /// start (`made_at`): the text made must fit.
+    Made,
+}
+
+/// Where `TextUse::Made` is noted for the call at `span`: its own span is
+/// for the place the text is then given to.
+pub fn made_at(span: Span) -> (u32, u32) {
+    (span.start, span.start)
 }
 
 /// Each place a `String<max: n>` is given text or asked `is_full()`,
@@ -95,6 +104,50 @@ impl Checker<'_> {
         }
         self.sizes.texts.0.insert(key, (TextUse::Fit, n));
         Some(true)
+    }
+
+    /// `String<max: n>(x)`: `x` as text, which must fit as text given to
+    /// a place of that type must. `None` for any other call.
+    pub(crate) fn string_type_call(
+        &mut self,
+        name: &str,
+        generics: &[TypeExpr],
+        args: &[Arg],
+        span: Span,
+    ) -> Option<Ty> {
+        if name != "String" || generics.is_empty() {
+            return None;
+        }
+        let string = Ty::Prim(Prim::String);
+        let is_type = |g: &&TypeExpr| !matches!(g.kind, TypeKind::Num { .. });
+        if let Some(g) = generics.iter().find(is_type) {
+            self.error(
+                g.span,
+                Code::Arguments,
+                "`String` takes no type: write `String<max: 24>` (spec 2.1)",
+            );
+            self.convert(Prim::String, args, span);
+            return Some(string);
+        }
+        let nums: Vec<&TypeExpr> = generics.iter().collect();
+        let made = self.sized_type(name, string, &nums);
+        self.convert(Prim::String, args, span);
+        if let ([a], Some(n)) = (args, self.text_limit(&made)) {
+            let from = (self.expr_types.iter().rev())
+                .find(|(at, _)| *at == a.value.span)
+                .map(|(_, t)| self.inf.resolve_keep(t));
+            let text = from.filter(|t| matches!(self.inf.shallow(t), Ty::Prim(Prim::String)));
+            match text {
+                Some(t) => {
+                    self.text_fits(&a.value, &t, &made);
+                }
+                None => {
+                    let at = made_at(span);
+                    self.sizes.texts.0.insert(at, (TextUse::Made, n));
+                }
+            }
+        }
+        Some(made)
     }
 
     /// `target += part`, where `target`, of type `t`, may be a

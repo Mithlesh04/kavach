@@ -1,0 +1,52 @@
+// Rule: `String<max: n>(x)` is `x` as text of at most `n` bytes: longer text panics.
+// Spec: 2.1
+// expect: abcd
+// expect: 1234 7
+// expect: abc
+// expect: 6 long
+// expect: -1
+// expect: -1
+// expect: -1
+// expect: -1
+
+fn of_text(s: String) -> Int {
+    const a = String<max: 4>(s)
+    a.len()
+}
+
+fn of_number(n: Int) -> Int {
+    String<max: 4>(n).len()
+}
+
+fn first<n: Int>(s: String<max: n>, more: Int) -> String<max: n> {
+    String<max: n>(`{s}{more}`)
+}
+
+// Text that fits the inner type is given to a longer one.
+fn widened(s: String) -> String<max: 9> {
+    const wide: String<max: 9> = String<max: 4>(s)
+    wide
+}
+
+fn joined(s: String<max: 6>, more: Int) -> Int {
+    first(s, more).len()
+}
+
+fn widened_length(s: String) -> Int {
+    widened(s).len()
+}
+
+fn main() {
+    const four = String<max: 4>("abcd")
+    print(four)
+    print(String<max: 4>(1234), String<max: 1>(7))
+    print(widened("abc"))
+    const six: String<max: 6> = "wide"
+    print(first(six, 12).len(), "long")
+
+    const given = ["ab", "cde"].join("")
+    print((spawn of_text(given)).wait() catch _ => -1)
+    print((spawn of_number(given.len() * 2_500)).wait() catch _ => -1)
+    print((spawn joined(six, given.len() * 100)).wait() catch _ => -1)
+    print((spawn widened_length(given)).wait() catch _ => -1)
+}

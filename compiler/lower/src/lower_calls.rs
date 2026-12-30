@@ -352,7 +352,11 @@ impl<'a> Lowerer<'a> {
                 None => return Err(self.unsupported("`sum` outside a `limit` rule", span)),
             },
             // `String(x)` (spec 2.1): its text, as `"{x}"` gives it.
-            "String" => K::Format(vec![self.expr(arg)?]),
+            "String" => {
+                let text = self.expr(arg)?;
+                let text = self.at(K::Format(vec![text]), ty, line);
+                return self.made_text(text, span);
+            }
             // `Int(text)` (spec 2.1): read, so it can fail.
             _ if name != "String"
                 && (name == "UInt" || Prim::from_name(name).is_some())

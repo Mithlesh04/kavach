@@ -50,6 +50,9 @@ impl Checker<'_> {
         if let Some(t) = self.decimal_type_call(name, generics, args, span) {
             return t;
         }
+        if let Some(t) = self.string_type_call(name, generics, args, span) {
+            return t;
+        }
         let string = Ty::Prim(Prim::String);
         let one = |c: &mut Self, ty: Option<Ty>| -> Ty {
             if args.len() != 1 {

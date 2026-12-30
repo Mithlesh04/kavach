@@ -249,7 +249,7 @@ pub use stdlib::MODULES as STD_MODULES;
 pub use streams::{STREAM_READS, STREAM_SLICE, STREAM_STEPS, is_stream};
 pub use tagged_templates::{Hole, ParamConv};
 pub use tensor_types::TensorFit;
-pub use text_limits::TextUse;
+pub use text_limits::{TextUse, made_at};
 pub use ty::{Made, MadeFrom, Prim, SizeKind, Ty, UNKNOWN};
 pub use type_of::{TypeName, TypeOf};
 

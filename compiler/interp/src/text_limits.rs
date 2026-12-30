@@ -11,7 +11,7 @@ use crate::interp::Interp;
 use crate::receivers::Receiver;
 use crate::value::{Eval, Value};
 use kavach_ast::{Expr, ExprKind, Span};
-use kavach_checker::{Prim, TextUse};
+use kavach_checker::{Prim, TextUse, made_at};
 
 impl<'a> Interp<'a> {
     /// The `n` of the `String<max: n>` the checker noted at `span` for
@@ -50,6 +50,17 @@ impl<'a> Interp<'a> {
         match self.text_limit_at(target, TextUse::Append) {
             Some(n) => self.fit_text(v, n, span),
             None => Ok(v),
+        }
+    }
+
+    /// The text the call `String<max: n>(x)` at `span` made, checked.
+    pub(crate) fn made_text(&self, v: Value<'a>, span: Span) -> Eval<'a> {
+        match self.c.numbers.texts.get(&made_at(span)) {
+            Some((TextUse::Made, n)) => match self.number_of(n) {
+                Some(n) => self.fit_text(v, n, span),
+                None => Ok(v),
+            },
+            _ => Ok(v),
         }
     }
 

@@ -155,6 +155,10 @@ impl<'a> Interp<'a> {
             "alloc" | "free" => {
                 Err(self.panic(crate::statics::raw_memory(&format!("`{name}`")), span))
             }
+            "String" => {
+                let text = self.convert(name, arg, span)?;
+                self.made_text(text, span)
+            }
             _ => self.convert(name, arg, span),
         }
     }

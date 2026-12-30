@@ -305,6 +305,7 @@ line += more                       // panics when `more`, read while running, is
 ```
 
 - Any `String` may be given to one, with `=` or `+=`, as an argument, a field or a result. Text longer than `n` bytes panics (5.6), with its length: `text of 16 bytes doesn't fit String<max: 12>`. Unlike a list's limit (2.2), no `try` is needed: the text is checked where it is given, as a number given to an `Int8` is (a maintainer's choice, 2026-12-10).
+- Its type called makes one, as `String(x)` does (above): `String<max: 12>(x)` is `x` as text, checked the same way, so longer text panics.
 - A text literal longer than `n` bytes is a compile error, as is any text known while compiling that doesn't fit (`always-fails`, 7.7): `line += " and more"` above, with both parts known.
 - `is_full()` says whether it holds `n` bytes, so that no other byte fits. A plain `String` has no `is_full`, as it has no limit.
 - The limit is in the type, not in the value: `let copy = line` is a plain `String`, as a `let` with no written type takes its value's type without its number (2.9); a `const` keeps it. A `String<max: n>` goes where a `String` is expected, and where a `String<max: m>` is, checked unless `n` is at most `m`.
