@@ -5,7 +5,7 @@
 // expect output: Method first() -> Int? Extended(module: "reflect-lists-members")
 // expect output: Field items() -> [Int] Declared
 // expect output: Method total(a: Int) -> Int Declared
-// expect output: ["comb", "factorial", "fwidth", "gcd", "is_prime", "isqrt", "lcm", "mix", "perm", "smoothstep"]
+// expect output: ["comb", "factorial", "frexp", "fwidth", "gcd", "is_prime", "isqrt", "lcm", "ldexp", "mix", "nextafter", "perm", "smoothstep", "ulp"]
 // expect output: join(a: String) -> String
 // expect output: max() -> T?
 // expect output: min() -> T?

@@ -221,6 +221,7 @@ pub fn release_slot(slot: i64, t: Type) {
 #[cold]
 #[inline(never)]
 pub(crate) fn panic_holding(message: &str, line: i32, held: &[(i64, Type)]) -> ! {
+    crate::send::keep_lent();
     for (slot, t) in held {
         release_slot(*slot, *t);
     }

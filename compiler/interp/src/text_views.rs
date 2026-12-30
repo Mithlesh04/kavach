@@ -9,7 +9,7 @@
 //! these from the native forms.
 
 use crate::interp::Interp;
-use crate::value::{Eval, Value};
+use crate::value::{Flow, Value};
 use kavach_ast::Span;
 use std::rc::Rc;
 
@@ -43,11 +43,11 @@ impl<'a> Interp<'a> {
     /// `replace`, `remove` and `clear`. A `start` after `end` panics.
     pub(crate) fn builder_change(
         &mut self,
-        mut text: Rc<String>,
+        text: &mut Rc<String>,
         name: &str,
         args: Vec<Value<'a>>,
         span: Span,
-    ) -> Eval<'a> {
+    ) -> Result<(), Flow<'a>> {
         let int = |i: usize| match args.get(i) {
             Some(Value::Int(n, _)) => *n,
             _ => 0,
@@ -64,7 +64,7 @@ impl<'a> Interp<'a> {
             "remove" => (int(0), int(1), String::new()),
             "clear" => (0, i128::MAX, String::new()),
             _ => {
-                let shown = Value::Str(text).display();
+                let shown = Value::Str(text.clone()).display();
                 return Err(self.panic(format!("{shown} has no method `{name}`"), span));
             }
         };
@@ -72,9 +72,9 @@ impl<'a> Interp<'a> {
             let message = format!("contract failed: `{name}` starts after its end");
             return Err(self.panic(message, span));
         }
-        let s = Rc::make_mut(&mut text);
+        let s = Rc::make_mut(text);
         let (a, b) = (byte_at(s, start), byte_at(s, end));
         s.replace_range(a..b, &with);
-        Ok(Value::Str(text))
+        Ok(())
     }
 }

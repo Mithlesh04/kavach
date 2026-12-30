@@ -248,6 +248,7 @@ pub fn panic_with(message: &str, line: i32) -> ! {
     };
     // In a library function that gives errors to C, too (spec 10.10).
     if crate::rt_task_errors::in_spawned_task() || crate::lib_calls::guarded() {
+        crate::send::keep_lent();
         eprintln!("panic: {message}\n  at {path}:{line}{inside}");
         let why = format!("panicked: {message} at {path}:{line}");
         kavach_runtime_core::tasks::panic_shown(&why);

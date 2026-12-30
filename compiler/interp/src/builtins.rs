@@ -159,58 +159,56 @@ impl<'a> Interp<'a> {
         }
     }
 
-    /// `list.push(x)`, `map.insert(k, v)`, `b.push_varint(n)`: returns the
-    /// changed receiver.
+    /// `list.push(x)`, `map.insert(k, v)`, `b.push_varint(n)`: changes the
+    /// receiver. One that panics leaves it as it was, as a `Shared` whose
+    /// `update` ends with the change gets it back (spec 6.2).
     pub(crate) fn mutate(
         &mut self,
-        receiver: Value<'a>,
+        receiver: &mut Value<'a>,
         name: &str,
         args: Args<'a>,
         span: Span,
-    ) -> Eval<'a> {
+    ) -> Result<(), Flow<'a>> {
         let mut args = args.into_iter().map(|(_, v)| v);
         match (receiver, name) {
-            (Value::List(mut items), "push") => {
+            (Value::List(items), "push") => {
                 let item = args.next().unwrap_or(Value::Unit);
-                crate::items::push(&mut items, item).map_err(|m| self.panic(m, span))?;
-                Ok(Value::List(items))
+                crate::items::push(items, item).map_err(|m| self.panic(m, span))?;
             }
-            (Value::List(items), "swap") => self.list_swap(items, args, span),
-            (Value::List(items), "insert") => self.list_insert(items, args, span),
-            (Value::Set(mut set), "add") => {
+            (Value::List(items), "swap") => self.list_swap(items, args, span)?,
+            (Value::List(items), "insert") => self.list_insert(items, args, span)?,
+            (Value::Set(set), "add") => {
                 let item = args.next().unwrap_or(Value::Unit);
                 set.room_for(&item, "set")
                     .map_err(|m| self.panic(m, span))?;
-                Rc::make_mut(&mut set).insert(item, Value::Unit);
-                Ok(Value::Set(set))
+                Rc::make_mut(set).insert(item, Value::Unit);
             }
-            (Value::Set(mut set), "remove") => {
-                Rc::make_mut(&mut set).remove(&args.next().unwrap_or(Value::Unit));
-                Ok(Value::Set(set))
+            (Value::Set(set), "remove") => {
+                Rc::make_mut(set).remove(&args.next().unwrap_or(Value::Unit));
             }
-            (Value::Map(mut m), "remove") => {
-                Rc::make_mut(&mut m).remove(&args.next().unwrap_or(Value::Unit));
-                Ok(Value::Map(m))
+            (Value::Map(m), "remove") => {
+                Rc::make_mut(m).remove(&args.next().unwrap_or(Value::Unit));
             }
             // `b.push_varint(n)`, `b.push_svarint(n)`: LEB128 (spec 2.13).
-            (Value::Bytes(mut b), "push_varint" | "push_svarint") => {
+            (Value::Bytes(b), "push_varint" | "push_svarint") => {
                 let n = match args.next() {
                     Some(Value::Int(n, _)) => n,
                     _ => 0,
                 };
-                let out = Rc::make_mut(&mut b);
+                let out = Rc::make_mut(b);
                 match name {
                     "push_varint" => kavach_runtime_core::push_varint(out, n as u64),
                     _ => kavach_runtime_core::push_svarint(out, n as i64),
                 }
-                Ok(Value::Bytes(b))
             }
             // A `TextBuilder` (spec 2.18).
-            (Value::Str(s), _) => self.builder_change(s, name, args.collect(), span),
+            (Value::Str(s), _) => self.builder_change(s, name, args.collect(), span)?,
             (other, _) => {
-                Err(self.panic(format!("{} has no method `{name}`", other.display()), span))
+                let why = format!("{} has no method `{name}`", other.display());
+                return Err(self.panic(why, span));
             }
         }
+        Ok(())
     }
 
     /// The size in bytes of an item of the list that the call at `span`

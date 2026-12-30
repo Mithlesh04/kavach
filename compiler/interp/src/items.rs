@@ -238,18 +238,18 @@ impl<'a> Interp<'a> {
     /// range panics as `xs[i]` does, and a full list as for a push.
     pub(crate) fn list_insert(
         &mut self,
-        mut items: Rc<Items<'a>>,
+        items: &mut Rc<Items<'a>>,
         mut args: impl Iterator<Item = Value<'a>>,
         span: Span,
-    ) -> Eval<'a> {
+    ) -> Result<(), Flow<'a>> {
         let n = items.len();
         let at = self.list_position(args.next(), n, n + 1, span)?;
         let item = args.next().unwrap_or(Value::Unit);
         if let Some(max) = items.limit.filter(|max| n >= *max) {
             return Err(self.panic(full("list", max), span));
         }
-        Rc::make_mut(&mut items).insert(at, item);
-        Ok(Value::List(items))
+        Rc::make_mut(items).insert(at, item);
+        Ok(())
     }
 
     /// `xs.remove(at)` and `xs.remove_many(places)` (spec 2.2): what is
@@ -311,18 +311,18 @@ impl<'a> Interp<'a> {
     /// of range panics as `xs[i]` does, and nothing changes.
     pub(crate) fn list_swap(
         &mut self,
-        mut items: Rc<Items<'a>>,
+        items: &mut Rc<Items<'a>>,
         mut args: impl Iterator<Item = Value<'a>>,
         span: Span,
-    ) -> Eval<'a> {
+    ) -> Result<(), Flow<'a>> {
         let n = items.len();
         let mut at = [0usize; 2];
         for slot in &mut at {
             *slot = self.list_position(args.next(), n, n, span)?;
         }
         if at[0] != at[1] {
-            Rc::make_mut(&mut items).swap(at[0], at[1]);
+            Rc::make_mut(items).swap(at[0], at[1]);
         }
-        Ok(Value::List(items))
+        Ok(())
     }
 }

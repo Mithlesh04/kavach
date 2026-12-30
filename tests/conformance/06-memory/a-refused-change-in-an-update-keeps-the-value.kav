@@ -1,0 +1,97 @@
+// Rule: A change that panics at the end of an `update` leaves the `Shared` value as it was, whatever the change and whoever else holds the value.
+// Spec: 6.2, 9.1
+// expect output: 7 refused
+// expect output: [1, 2, 3] [1, 2, 3]
+// expect output: ["soda", "muffin"]
+// expect output: [Point(x: 1, y: 2)] [Point(x: 1, y: 2)]
+// expect output: {"a": 1}
+// expect output: [1, 2, 3, 4] ["soda", "muffin", "tea"] {"a": 5}
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn refused(change: fn()) -> Int {
+    const task = spawn change()
+    let failed = 0
+    task.wait() catch _ => { failed = 1 }
+    failed
+}
+
+fn main() {
+    const numbers = Shared([1, 2, 3])
+    const kept = numbers.get()
+    const words = Shared(["soda", "muffin"])
+    const points = Shared([Point(x: 1, y: 2)])
+    const seen = points.get()
+    const most = kept.len() - 2
+    const full: Shared<{String: Int}> = Shared(Dict.capacity(most, {"a": 1}))
+    let n = 0
+    n += refused(() => {
+        const _ = numbers.update(xs => {
+            let more = xs
+            more[9] = 1
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = numbers.update(xs => {
+            let more = xs
+            more.insert(9, 1)
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = words.update(xs => {
+            let more = xs
+            more[5] = `{more.len()} cups`
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = words.update(xs => {
+            let more = xs
+            more.remove(7)
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = points.update(xs => {
+            let more = xs
+            more[3] = Point(x: 5, y: 6)
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = points.update(xs => {
+            let more = xs
+            more[3].x = 5
+            more
+        })
+    })
+    n += refused(() => {
+        const _ = full.update(d => {
+            let more = d
+            more["b"] = 2
+            more
+        })
+    })
+    print(n, "refused")
+    print(numbers.get(), kept)
+    print(words.get())
+    print(points.get(), seen)
+    print(full.get())
+    numbers.update(xs => xs + [4])
+    words.update(xs => {
+        let more = xs
+        more.push("tea")
+        more
+    })
+    full.update(d => {
+        let more = d
+        more["a"] = 5
+        more
+    })
+    print(numbers.get(), words.get(), full.get())
+}

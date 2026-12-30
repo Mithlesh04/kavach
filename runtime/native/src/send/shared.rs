@@ -205,9 +205,8 @@ pub fn shared_value(p: i64, ty: Type, line: i32) -> u64 {
 /// own count goes with it, so the change is made in place, when nothing
 /// else holds the value. The cell keeps pointing at it until
 /// `set_shared`, for a `get` before the change. A panic leaves the value
-/// as it was, held by a frame that is never cleaned up (decision 0065):
-/// that count is the cell's again (`let_go_after_panic`). With tasks on
-/// several cores, a copy, as `shared_value` gives.
+/// as it was, and gives the cell a count again (`keep_lent`). With tasks
+/// on several cores, a copy, as `shared_value` gives.
 pub fn lend_shared(p: i64, ty: Type, line: i32) -> u64 {
     if kavach_runtime_core::tasks::many_workers() || !ty.is_ref() {
         return shared_value(p, ty, line);

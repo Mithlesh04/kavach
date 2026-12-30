@@ -101,7 +101,7 @@ impl<'a> Interp<'a> {
         place: Place<'a>,
         span: Span,
     ) -> Eval<'a> {
-        let receiver = self.take_place(&place, base, span)?;
+        let mut receiver = self.take_place(&place, base, span)?;
         if let ("write", [item]) = (name.name.as_str(), generics)
             && let Value::Bytes(b) = receiver
         {
@@ -121,18 +121,17 @@ impl<'a> Interp<'a> {
         // `xs.remove(at)`, `xs.remove_many(places)` (spec 2.2): what they
         // take, and the list without it; a dict's and a set's `remove`
         // give nothing back.
-        let receiver = match receiver {
-            Value::List(mut items) if matches!(&*name.name, "remove" | "remove_many") => {
+        let given = match &mut receiver {
+            Value::List(items) if matches!(&*name.name, "remove" | "remove_many") => {
                 let at = args.into_iter().next().map(|(_, v)| v);
-                let taken = self.take_out(&mut items, at, span)?;
-                self.store(&place, Value::List(items), span)?;
-                return Ok(taken);
+                self.take_out(items, at, span)
             }
-            r => r,
+            receiver => (self.mutate(receiver, &name.name, args, span)).map(|()| Value::Unit),
         };
-        let changed = self.mutate(receiver, &name.name, args, span)?;
-        self.store(&place, changed, span)?;
-        Ok(Value::Unit)
+        // A change that panics leaves the value as it was.
+        let stored = self.store(&place, receiver, span);
+        let given = given?;
+        stored.map(|_| given)
     }
 
     /// `c[k] = c[k].add(a)`, made from `c[k] += a` on a program's own type

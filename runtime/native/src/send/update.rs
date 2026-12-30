@@ -57,13 +57,26 @@ pub(super) fn let_go_for_update(c: &Arc<SharedCell>) {
     }
 }
 
+/// A panic starts: each value this task's `update`s were lent
+/// (`lend_shared`) gets a count of the cell's own again, before the
+/// unwinding frames let go of theirs (decision 0160).
+#[cold]
+pub(crate) fn keep_lent() {
+    UPDATING.with(|u| {
+        for c in u.borrow().iter().filter(|c| c.mine()) {
+            if c.lent.replace(false) && c.value.get() != 0 {
+                crate::heap::retain(c.value.get() as i64);
+            }
+        }
+    });
+}
+
 /// A panic unwound out of `update`s, whose functions never stored their
 /// results: their values let go, as they were (spec 9.1). Only the locks
 /// this task still holds: one it let go of may be another task's by now.
 pub(crate) fn let_go_after_panic() {
     for c in UPDATING.with(|u| std::mem::take(&mut *u.borrow_mut())) {
         if c.mine() {
-            c.lent.set(false);
             c.depth.set(1);
             c.unlock();
         }

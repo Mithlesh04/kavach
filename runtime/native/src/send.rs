@@ -33,8 +33,8 @@ pub use shared::{
     SharedCell, is_weak, kv_rt_weak, leaked_shared, lend_shared, new_shared, set_shared,
     shared_field, shared_value, with_shared_value, with_weak_value,
 };
-pub(crate) use update::let_go_after_panic;
 pub use update::shared_lock;
+pub(crate) use update::{keep_lent, let_go_after_panic};
 
 // SAFETY: a task's cell is written by the task's own thread and read by
 // its waiters, and each write comes before each read it must be seen by:
