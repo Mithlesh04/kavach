@@ -286,6 +286,8 @@ export const jsonReadingDoc: LessonDoc = {
         <li>Reading never panics: a missing key, an index out of range, or reading into something that isn&apos;t an object gives <C>Null</C>, so reads chain safely.</li>
         <li>The method then gives <C>none</C>, and <C>??</C> gives a fallback.</li>
       </ul>
+      <P>A missing field and one that holds <C>null</C> both read as <C>Null</C>. <C>contains_key</C> tells them apart:</P>
+      <Ex name="json/contains-key" />
       <Ex name="types/unknown-fields" />
     </>
   ),

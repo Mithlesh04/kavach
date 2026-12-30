@@ -1,0 +1,7 @@
+use std.json
+
+fn main() ! Error {
+    const doc = try json.parse(`\{"order": \{"id": 7, "note": null}}`)
+    print(doc["order"]["note"].is_null(), doc["order"]["gift"].is_null())
+    print(doc["order"].contains_key("note"), doc["order"].contains_key("gift"))
+}
