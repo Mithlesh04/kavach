@@ -62,7 +62,8 @@ impl<'a> Lowerer<'a> {
 
     /// `b.items += ys` and `rows[0] += ys`: the place's list held in a
     /// local, `ys` worked out, the place emptied, `ys` pushed onto the
-    /// list, and the list put back, as `change_in_place` does for a push.
+    /// list, and the list put back, as `change_in_place` does for a push;
+    /// `pages[url] += part` on text and bytes the same way.
     /// As `xs + ys`, the place still held the list, so the first push
     /// copied all of it each time: 32,768 blocks of 34 took 9 s. `r` comes
     /// back when `target` is not such a place.
@@ -76,9 +77,17 @@ impl<'a> Lowerer<'a> {
         if is_variable(target) || !self.simple_path(target) {
             return Ok(Some(r));
         }
-        let list = self.expr(target)?;
+        let list = self.entry_read(target, line)?;
         let ty = list.ty;
-        if !self.is_list_type(ty) {
+        // Text and bytes held by an entry of a dict grow there too, text
+        // with no limit, whose check would panic with the entry empty.
+        let types = &self.c.expr_types;
+        let limited = (self.c.numbers.texts).contains_key(&(target.span.start, target.span.end));
+        let entry = !limited
+            && matches!(&target.kind, ast::ExprKind::Index { base, .. }
+                if matches!(types.get(&base.type_key()), Some(kavach_checker::Ty::Map(..))));
+        let text = entry && matches!(self.shapes.shape(ty), Some(Shape::Str | Shape::Bytes));
+        if !self.is_list_type(ty) && !text {
             return Ok(Some(r));
         }
         let (held, given) = (self.new_local(ty), self.new_local(ty));
@@ -91,7 +100,18 @@ impl<'a> Lowerer<'a> {
         self.emptying = false;
         out.push(emptied?);
         let given = self.at(K::Move(given), ty, line);
-        out.extend(self.push_all(held, given, line));
+        if text {
+            let old = self.at(K::Move(held), ty, line);
+            let kind = match self.shapes.shape(ty) {
+                Some(Shape::Bytes) => K::Rt(RtOp::BytesConcat, vec![old, given]),
+                _ => K::Binary(ir::BinOp::Add, Box::new(old), Box::new(given)),
+            };
+            let joined = self.at(kind, ty, line);
+            let grown = self.at(K::Assign(held, Box::new(joined)), Type::Unit, line);
+            out.push(Stmt::Expr(grown));
+        } else {
+            out.extend(self.push_all(held, given, line));
+        }
         let back = self.at(K::Move(held), ty, line);
         out.push(self.assign_path(target, back)?);
         Ok(None)

@@ -1,0 +1,36 @@
+// Rule: `pages[k] += part` on a dict's text or bytes grows the entry where it is, and a copy taken before keeps its own.
+// Spec: 6.1
+// expect output: 2000000 2000000 400000
+// expect output: x
+// expect output: {"k": "one"} {"k": "one, twoone, two"} one
+// expect output: {"k": "abcde"}
+
+type Site {
+    pages: {String: String}
+}
+
+fn main() {
+    // Each of these took time that grew with the square of the count.
+    let texts = {"a": "", "b": "x"}
+    let bodies = {1: "".bytes()}
+    let site = Site(pages: {"home": ""})
+    const part = "0123456789".bytes()
+    for _ in 0..200_000 {
+        texts["a"] += "0123456789"
+        bodies[1] += part
+        site.pages["home"] += "ab"
+    }
+    print((texts["a"] ?? "").len(), (bodies[1] ?? part).len(), (site.pages["home"] ?? "").len())
+    print(texts["b"] ?? "none")
+
+    const before = {"k": "one"}
+    const kept = before["k"]
+    let after = before
+    after["k"] += ", two"
+    after["k"] += after["k"] ?? ""
+    print(before, after, kept ?? "none")
+
+    let short: {String: String<max: 5>} = {"k": "ab"}
+    short["k"] += "cde"
+    print(short)
+}

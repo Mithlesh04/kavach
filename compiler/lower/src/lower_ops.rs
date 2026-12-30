@@ -145,7 +145,7 @@ impl<'a> Lowerer<'a> {
     /// changes the value under that key, and a list grows by another.
     /// `target`'s value: `ages[name] += 1` changes the value under that
     /// key, and a missing key panics, naming it.
-    fn entry_read(&mut self, target: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
+    pub(crate) fn entry_read(&mut self, target: &'a ast::Expr, line: u32) -> Lowered<ir::Expr> {
         let current = self.expr(target)?;
         let Some(Shape::Optional(inner)) = self.shapes.shape(current.ty).cloned() else {
             return Ok(current);
