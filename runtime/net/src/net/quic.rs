@@ -15,6 +15,7 @@ mod listen;
 
 pub(super) use listen::{Listener, listen};
 
+use super::race::race;
 use super::{ClientTls, DEADLINE, NetFail, Try, fail_of};
 use bytes::{Bytes, BytesMut};
 use quinn_proto::crypto::rustls::QuicClientConfig;
@@ -26,7 +27,7 @@ use std::collections::{HashMap, VecDeque};
 use std::io::ErrorKind;
 use std::net::{SocketAddr, ToSocketAddrs, UdpSocket};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// The largest datagram taken in.
 const DATAGRAM: usize = 64 * 1024;
@@ -232,11 +233,29 @@ pub(super) fn connect(
     protocols: &[String],
     extra: &ClientTls,
 ) -> Result<Conn, NetFail> {
-    let remote: SocketAddr = address
-        .to_socket_addrs()
-        .map_err(fail_of)?
-        .next()
-        .ok_or_else(|| NetFail::Failed("no such host".into()))?;
+    let addrs: Vec<SocketAddr> = address.to_socket_addrs().map_err(fail_of)?.collect();
+    let tls = super::tls::quic_config(protocols, extra)?;
+    let crypto = QuicClientConfig::try_from(tls).map_err(|e| NetFail::Failed(e.to_string()))?;
+    let config = ClientConfig::new(Arc::new(crypto));
+    let host = address.rsplit_once(':').map_or(address, |(h, _)| h);
+    let host = host
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .to_string();
+    race(&addrs, DEADLINE, move |to, left| {
+        connect_to(to, &host, config.clone(), left)
+    })?
+}
+
+/// A connection to `remote`, whose certificate names `host`, made within
+/// `left`. The inner result is what the server there answered: a server
+/// that isn't trusted has answered, so no other address is tried.
+fn connect_to(
+    remote: SocketAddr,
+    host: &str,
+    config: ClientConfig,
+    left: Duration,
+) -> Result<Result<Conn, NetFail>, NetFail> {
     let local = if remote.is_ipv4() {
         "0.0.0.0:0"
     } else {
@@ -244,12 +263,7 @@ pub(super) fn connect(
     };
     let socket = UdpSocket::bind(local).map_err(fail_of)?;
     socket.set_nonblocking(true).map_err(fail_of)?;
-    let tls = super::tls::quic_config(protocols, extra)?;
-    let crypto = QuicClientConfig::try_from(tls).map_err(|e| NetFail::Failed(e.to_string()))?;
-    let config = ClientConfig::new(Arc::new(crypto));
     let mut endpoint = Endpoint::new(Arc::new(EndpointConfig::default()), None, true, None);
-    let host = address.rsplit_once(':').map_or(address, |(h, _)| h);
-    let host = host.trim_start_matches('[').trim_end_matches(']');
     let (handle, conn) = endpoint
         .connect(Instant::now(), config, remote, host)
         .map_err(|e| NetFail::Failed(e.to_string()))?;
@@ -266,9 +280,9 @@ pub(super) fn connect(
             Ok(()) => Try::Done(l.conn.is_handshaking()),
         });
         match handshaking {
-            Try::Done(false) => return Ok(c),
-            Try::Fail(f) => return Err(f),
-            _ if started.elapsed() > DEADLINE => return Err(NetFail::TimedOut),
+            Try::Done(false) => return Ok(Ok(c)),
+            Try::Fail(f) => return Ok(Err(f)),
+            _ if started.elapsed() > left => return Err(NetFail::TimedOut),
             _ => std::thread::sleep(super::backoff(1)),
         }
     }

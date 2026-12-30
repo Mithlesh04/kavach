@@ -25,6 +25,7 @@ mod listen;
 mod options;
 pub mod poller;
 mod quic;
+mod race;
 mod ready;
 mod sendfile;
 mod tls;

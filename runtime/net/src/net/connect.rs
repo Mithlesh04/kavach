@@ -11,11 +11,11 @@
 //! readiness queue, with no helper thread.
 
 use super::poller::{self, Ready, Waits, Waker};
+use super::race::race;
 use super::{ClientTls, DEADLINE, NetFail, Shared, Socket, Try, fail_of, quic, sock, tls};
-use std::io;
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex, mpsc};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// `net.connect(address)` or `net.connect_tls(address)` in progress, on
 /// a helper thread.
@@ -92,10 +92,7 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
     on_helper(address, move || {
         let tcp = to.to_socket_addrs().map_err(fail_of).and_then(|addrs| {
             let addrs: Vec<SocketAddr> = addrs.collect();
-            if addrs.is_empty() {
-                return Err(NetFail::Failed("no such host".into()));
-            }
-            connect_any(&addrs, DEADLINE).map_err(fail_of)
+            race(&addrs, DEADLINE, tcp_to)
         });
         tcp.and_then(|s| {
             // Every TCP connection sends each write at once (decision 0167).
@@ -112,55 +109,9 @@ fn connect_with(address: &str, tls: Option<(Vec<String>, ClientTls)>) -> Connect
     })
 }
 
-/// How long an address has to answer before the next one is tried beside
-/// it (RFC 8305's "Connection Attempt Delay").
-const HEAD_START: Duration = Duration::from_millis(250);
-
-/// Connects to the first of `addrs` that answers (spec 14.10): a name may
-/// have an IPv6 address the machine can't reach before an IPv4 one it
-/// can. They are tried in the order the resolver gave them, the next one
-/// beginning when the one before fails or hasn't answered within
-/// `HEAD_START`; those begun go on until one connects, and the others'
-/// connections are closed. When none answers, the last error.
-fn connect_any(addrs: &[SocketAddr], budget: Duration) -> io::Result<TcpStream> {
-    if let [only] = addrs {
-        return TcpStream::connect_timeout(only, budget);
-    }
-    let ends = Instant::now() + budget;
-    let (send, answers) = mpsc::channel();
-    let mut last = io::Error::from(io::ErrorKind::TimedOut);
-    let mut waiting = addrs.iter().copied();
-    let mut running = 0;
-    loop {
-        let left = ends.saturating_duration_since(Instant::now());
-        if left.is_zero() {
-            return Err(last);
-        }
-        let next = waiting.next();
-        if let Some(to) = next {
-            let send = send.clone();
-            // Late winners are sent to nobody, which closes them.
-            std::thread::spawn(move || send.send(TcpStream::connect_timeout(&to, left)));
-            running += 1;
-        }
-        if running == 0 {
-            return Err(last);
-        }
-        let patience = if waiting.len() > 0 {
-            HEAD_START.min(left)
-        } else {
-            left
-        };
-        match answers.recv_timeout(patience) {
-            Ok(Ok(s)) => return Ok(s),
-            Ok(Err(e)) => {
-                last = e;
-                running -= 1;
-            }
-            // Slow to answer: the next address begins beside it.
-            Err(_) => {}
-        }
-    }
+/// A TCP connection to `to`, made within `left`.
+pub(super) fn tcp_to(to: SocketAddr, left: Duration) -> Result<TcpStream, NetFail> {
+    TcpStream::connect_timeout(&to, left).map_err(fail_of)
 }
 
 /// Runs `work` on a helper thread, which wakes the waiting task when done.
@@ -249,48 +200,5 @@ impl Ready for Connecting {
             #[cfg(not(windows))]
             How::Queue(slot) => lock(slot).as_ref().map_or(Waits::No, Ready::waits),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::connect_any;
-    use std::net::{SocketAddr, TcpListener};
-    use std::time::Duration;
-
-    /// A loopback address nobody listens at: a port that was just freed.
-    fn closed_port() -> SocketAddr {
-        let l = TcpListener::bind("127.0.0.1:0").expect("listens");
-        l.local_addr().expect("an address")
-    }
-
-    #[test]
-    fn connecting_tries_the_next_address_when_one_fails() {
-        let open = TcpListener::bind("127.0.0.1:0").expect("listens");
-        let to = open.local_addr().expect("an address");
-        let s = connect_any(&[closed_port(), to], Duration::from_secs(20)).expect("connects");
-        assert_eq!(s.peer_addr().expect("a peer"), to);
-    }
-
-    /// On Windows a closed port takes 2 seconds to refuse, and an address
-    /// nobody has (TEST-NET-1) may never answer: neither holds up the next.
-    #[test]
-    fn a_slow_address_does_not_hold_up_the_next() {
-        let open = TcpListener::bind("127.0.0.1:0").expect("listens");
-        let to = open.local_addr().expect("an address");
-        let nobody = SocketAddr::from(([192, 0, 2, 1], 9));
-        let started = std::time::Instant::now();
-        let slow = [closed_port(), nobody, to];
-        let s = connect_any(&slow, Duration::from_secs(20)).expect("connects");
-        assert_eq!(s.peer_addr().expect("a peer"), to);
-        let took = started.elapsed();
-        assert!(took < Duration::from_millis(1_800), "took {took:?}");
-    }
-
-    #[test]
-    fn connecting_gives_the_last_error_when_every_address_fails() {
-        let e = connect_any(&[closed_port(), closed_port()], Duration::from_secs(20))
-            .expect_err("nobody listens");
-        assert_eq!(e.kind(), std::io::ErrorKind::ConnectionRefused);
     }
 }
