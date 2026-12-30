@@ -214,7 +214,7 @@ export const taskFailsDoc: LessonDoc = {
 // ---------- Tasks Never Leak ----------
 
 export const leakDoc: LessonDoc = {
-  lead: "A task can't outlive the function that spawned it: when the function returns, its tasks still running are cancelled.",
+  lead: "A task can't outlive the function that spawned it: when the function returns, its tasks still running are cancelled. Work that must go on belongs to a Tasks value instead.",
   simple: <>A task belongs to the function that started it, like helpers who go home when the shift ends. When the function finishes, any helper still working is stopped, so nothing keeps running unseen.</>,
   minutes: 4,
   before: ["concurrency/tasks"],
@@ -262,6 +262,20 @@ export const leakDoc: LessonDoc = {
         <SrcRef file="docs/spec/09-concurrency/02-tasks-never-leak.md" line={9} symbol="Two warnings for work that is lost" label="spec 9.2 · the two warnings" />
         <SrcRef file="tests/conformance/09-concurrency/a-lambda-that-gives-back-its-task-warns.kav" label="tested" />
       </div>
+      <H2>Work that outlives its function: Tasks</H2>
+      <P>
+        Some work must go on after the function that starts it returns, such as a window&apos;s worker. Give it an
+        owner that lives longer: a <C>Tasks</C> value. <C>tasks.spawn(x)</C> starts a task that belongs to{" "}
+        <C>tasks</C>, not to the function:
+      </P>
+      <Ex name="tasks/tasks-owner" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li><C>open</C> returned before the task ran, and the task wasn&apos;t cancelled: <C>app</C> holds its owner.</li>
+        <li>When the <C>Tasks</C> drops, at the end of its holder&apos;s block, its tasks still running are cancelled, then waited for. So a task still never runs unseen: it lives as long as a value you can point to.</li>
+        <li>A task that fails keeps its error for <C>.wait()</C>, and doesn&apos;t cancel the others. An error nobody read is printed when the <C>Tasks</C> drops.</li>
+        <li>A <C>Tasks</C> stays in the task that made it: one can&apos;t go into a spawned task, a channel or a <C>Shared</C>, so a task can never keep its own owner alive.</li>
+      </ul>
+      <SrcRef file="docs/decisions/0320-a-value-that-owns-tasks.md" label="decision 0320 · a value that owns tasks" />
       <Note>
         Why it matters: in languages where tasks run on their own, a forgotten task can leak memory, hold a connection
         or write after the program thought it was done. Here the code&apos;s shape says how long every task lives.

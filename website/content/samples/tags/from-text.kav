@@ -1,0 +1,18 @@
+use std.markup.{FromText}
+
+type Node: FromText {
+    label: String
+
+    fn from_text(value: String) -> Node {
+        Node(label: value)
+    }
+}
+
+fn row(children: [Node]) -> Int {
+    children.len()
+}
+
+fn main() {
+    const name = "Anna"
+    print(<row>Hello, {name}</row>)
+}

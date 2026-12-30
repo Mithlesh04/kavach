@@ -1,0 +1,7 @@
+fn button(on_click: fn(), children: [String]) -> String {
+    `<button>{children.join("")}</button>`
+}
+
+fn main() {
+    print(<button onClick={() => print("added")}>Add</button>)
+}

@@ -1,0 +1,7 @@
+fn cart_row(item: String) -> String {
+    `<li>{item}</li>`
+}
+
+fn main() {
+    print(<CartRow item="soda" />)
+}

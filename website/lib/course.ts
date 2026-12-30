@@ -56,6 +56,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["While Loop", "4.5", ["while", "Endless loops"]],
     ["Break/Continue", "4.6"],
     ["Blocks Given to a Call", "4.8"],
+    ["Tags", "1.16", ["Content and holes", "Text as items"]],
   ]],
   ["functions", "Functions", "beginner", [
     ["Functions", "3.1", ["Declaring", "Parameters", "Returning a value"]],
@@ -314,6 +315,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["std.video", "—"],
     ["std.plugin", "—"],
     ["std.literals", "—"],
+    ["std.markup", "—"],
   ]],
 ];
 

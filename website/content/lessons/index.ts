@@ -2,6 +2,7 @@
 // lib/course.ts without an entry here or in content/chapters stays off
 // the site until it is written.
 
+import { tagContentDoc, tagsDoc, tagTextDoc } from "./basics-tags";
 import type { LessonDoc } from "@/lib/chapter";
 import { blockGivenDoc, breakDoc, whileDoc, whileEndlessDoc, whilePlainDoc } from "./basics-while";
 import { forApartDoc, forDoc, forIndexDoc, forListDoc, forMapDoc, forRangeDoc, forTimesDoc } from "./basics-for";
@@ -250,6 +251,9 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/while-loop/endless-loops": whileEndlessDoc,
   "basics/break-continue": breakDoc,
   "basics/blocks-given-to-a-call": blockGivenDoc,
+  "basics/tags": tagsDoc,
+  "basics/tags/content-and-holes": tagContentDoc,
+  "basics/tags/text-as-items": tagTextDoc,
 
   "functions/functions": functionsDoc,
   "functions/functions/declaring": declaringDoc,

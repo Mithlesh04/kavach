@@ -1,0 +1,1 @@
+error: a tag calls a function, and functions are named in snake_case: write `<cart_row />` (spec 1.16)

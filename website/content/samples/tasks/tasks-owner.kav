@@ -1,0 +1,24 @@
+type App {
+    tasks: Tasks
+    job: Task<Int>
+}
+
+fn tick(title: String) -> Int {
+    for i in 1..=2 {
+        print(`{title} {i}`)
+    }
+    2
+}
+
+fn open(title: String) -> App {
+    const tasks = Tasks()
+    const job = tasks.spawn(tick(title))
+    App(tasks: tasks, job: job)
+}
+
+fn main() ! Error {
+    const app = open("clock")
+    print("open returned")
+    const ticks = try app.job.wait()
+    print(`closing after {ticks} ticks`)
+}

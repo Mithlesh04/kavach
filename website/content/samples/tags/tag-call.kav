@@ -1,0 +1,21 @@
+fn h1(children: [String]) -> String {
+    `<h1>{children.join("")}</h1>`
+}
+
+fn p(children: [String]) -> String {
+    `<p>{children.join("")}</p>`
+}
+
+fn div(class: String, children: [String]) -> String {
+    `<div class="{class}">{children.join("")}</div>`
+}
+
+fn main() {
+    const count = 2
+    const page = <div class="card">
+        <h1>Cart</h1>
+        <p>Items: {count}</p>
+    </div>
+    print(page)
+    print(div(class: "card", children: [h1(children: ["Cart"]), p(children: [`Items: {count}`])]))
+}

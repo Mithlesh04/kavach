@@ -1,0 +1,16 @@
+fn li(children: [String]) -> String {
+    `<li>{children.join("")}</li>`
+}
+
+fn ul(children: [String]) -> String {
+    `<ul>{children.join("")}</ul>`
+}
+
+fn main() {
+    const names = ["Anna", "Liam", "Maria"]
+    const late = true
+    print(<ul>
+        {if late { "Late" }}
+        {for name in names { <li>{name}</li> }}
+    </ul>)
+}
