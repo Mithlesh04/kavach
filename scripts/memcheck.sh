@@ -198,7 +198,11 @@ for check in $checks; do
         # there were reported as overflowing them.
         run asan-runtime runtime_lib asan "-Zsanitizer=address -Cllvm-args=-asan-stack=0" nightly
         cc=$(linker asan "-Wl,--whole-archive $SYSROOT_LIB/librustc-nightly_rt.asan.a -Wl,--no-whole-archive -lstdc++ -lrt -lpthread -ldl -lm")
+        # Not the program that measures its own memory: AddressSanitizer keeps
+        # what is freed for a while.
+        export KAVACH_MEMCHECK_SKIP=09-concurrency/a-panicking-task-frees-what-it-held.kav
         run asan programs asan "$cc" ""
+        unset KAVACH_MEMCHECK_SKIP
         # The GPU programs again, finding no GPU: the GPU runtime starts
         # and falls back to the CPU.
         run asan-gpu programs asan "$cc" "" 15-gpu/ ""
