@@ -1,13 +1,13 @@
 // Rule: `String<max: n>(x)` is `x` as text of at most `n` bytes: longer text panics.
 // Spec: 2.1
-// expect: abcd
-// expect: 1234 7
-// expect: abc
-// expect: 6 long
-// expect: -1
-// expect: -1
-// expect: -1
-// expect: -1
+// expect output: abcd
+// expect output: 1234 7
+// expect output: abc
+// expect output: 6 long
+// expect output: -1
+// expect output: -1
+// expect output: -1
+// expect output: -1
 
 fn of_text(s: String) -> Int {
     const a = String<max: 4>(s)

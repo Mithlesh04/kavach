@@ -1,13 +1,13 @@
 // Rule: An operation of the language or the library that panics lets go of the values it was given: only the task ends, and nothing it held stays in memory.
 // Spec: 6.1
-// expect: 1 replace
-// expect: 2 split
-// expect: 3 split by a value
-// expect: 4 bytes
-// expect: 5 places
-// expect: 6 put
-// expect: 7 put, one sender
-// expect: 8 put, receiver gone
+// expect output: 1 replace
+// expect output: 2 split
+// expect output: 3 split by a value
+// expect output: 4 bytes
+// expect output: 5 places
+// expect output: 6 put
+// expect output: 7 put, one sender
+// expect output: 8 put, receiver gone
 
 use std.math
 

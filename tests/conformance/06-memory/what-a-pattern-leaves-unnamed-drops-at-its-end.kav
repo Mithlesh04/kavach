@@ -1,41 +1,41 @@
 // Rule: What a pattern leaves without a name drops at the end of its statement, as a value given to `_` does: a skipped part, a field not named, and an old part once its variable holds another value.
 // Spec: 6.1
-// expect: closed b1
-// expect: 1 after a1
-// expect: closed a2
-// expect: closed b2
-// expect: 2 after
-// expect: closed a3
-// expect: 3 after new b3
-// expect: closed back
-// expect: 4 after front
-// expect: closed y
-// expect: 5 after x 1
-// expect: closed b4
-// expect: 6 after a4 5
-// expect: closed s
-// expect: closed t
-// expect: 7 after a5 b5
-// expect: 8 round 1
-// expect: 8 round 2
-// expect: closed p1
-// expect: closed p2
-// expect: 9 arm a6
-// expect: closed a6
-// expect: closed b6
-// expect: 10 if a7
-// expect: closed a7
-// expect: closed b7
-// expect: end
-// expect: closed b5
-// expect: closed a5
-// expect: closed a4
-// expect: closed z
-// expect: closed x
-// expect: closed front
-// expect: closed b3
-// expect: closed new
-// expect: closed a1
+// expect output: closed b1
+// expect output: 1 after a1
+// expect output: closed a2
+// expect output: closed b2
+// expect output: 2 after
+// expect output: closed a3
+// expect output: 3 after new b3
+// expect output: closed back
+// expect output: 4 after front
+// expect output: closed y
+// expect output: 5 after x 1
+// expect output: closed b4
+// expect output: 6 after a4 5
+// expect output: closed s
+// expect output: closed t
+// expect output: 7 after a5 b5
+// expect output: 8 round 1
+// expect output: 8 round 2
+// expect output: closed p1
+// expect output: closed p2
+// expect output: 9 arm a6
+// expect output: closed a6
+// expect output: closed b6
+// expect output: 10 if a7
+// expect output: closed a7
+// expect output: closed b7
+// expect output: end
+// expect output: closed b5
+// expect output: closed a5
+// expect output: closed a4
+// expect output: closed z
+// expect output: closed x
+// expect output: closed front
+// expect output: closed b3
+// expect output: closed new
+// expect output: closed a1
 
 type Door: Drop {
     name: String
