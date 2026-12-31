@@ -303,7 +303,14 @@ export const limitDoc: LessonDoc = {
         <li><strong className="text-ink">A month is always 30 days.</strong> February, a 31-day month or a leap year don&apos;t change it. For calendar months, with their real lengths, use <Link href="/docs/standard-library/time/">dates</Link>: <C>add_months</C>.</li>
         <li><strong className="text-ink">No time zones, no daylight saving.</strong> Time is measured on a clock that never jumps, so a day is always exactly 24 hours, in every country.</li>
         <li><strong className="text-ink">Across restarts</strong>, with a <Link href="/docs/agents/durable-agents/limits-across-restarts/">state file</Link>, each call&apos;s time is saved in UTC, so the window carries on where it was.</li>
+        <li><strong className="text-ink">No window, no reset.</strong> A <C>count</C> or <C>sum</C> with no window counts every call since the agent first started: after <C>count &lt;= 3</C> has let three calls run, every later one is refused.</li>
       </ul>
+      <P>
+        The windows are <C>per minute</C>, <C>per hour</C>, <C>per day</C>, <C>per week</C> and <C>per month</C>.
+        A window on a rule that reads one call alone adds nothing up, so it is an error that says what to write:
+      </P>
+      <Ex name="agents/limit-window-plain.fails" />
+      <Ex name="agents/limit-window-second.fails" />
       <H2>Calls under way at once</H2>
       <P>
         <C>held &lt;= n</C> counts the calls running right now, this one included, not the calls made. A call holds

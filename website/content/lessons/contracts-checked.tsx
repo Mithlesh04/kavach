@@ -29,9 +29,19 @@ export const requireDoc: LessonDoc = {
         In the terminal, the panic&apos;s next line says where: <C>at require.panics.kav:2</C>, the line of the{" "}
         <C>require</C>, in the form every panic uses, and the lines under it{" "}
         <Link href="/docs/errors/panics/#the-calls-that-led-to-it">the calls that led there</Link>. The page shows only
-        the first line. Naming the call and the
-        values involved below it (<C>in speed(distance, hours)</C>, <C>hours = 0.0</C>) is not built yet.
+        the first line.
       </P>
+      <P>
+        After the contract come its values, <C>(hours = 0.0)</C>, in <C>kavach run</C>, <C>kavach run --native</C>{" "}
+        and <C>kavach build --debug</C>, where a person looks for the mistake. <C>kavach build</C> and{" "}
+        <C>--release</C> show the contract alone, as a program in use may hold data its log shouldn&apos;t:
+      </P>
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The values are the contract&apos;s names, their fields and lengths, each once, in the order written: <C>amount</C>, <C>self.balance</C>, <C>items.len()</C>.</li>
+        <li>Numbers, text, dates and plain variants are shown. A list, a dict or a record may be long, and is left out.</li>
+        <li>A value stays on one line, and past 200 characters it is cut with <C>…</C>. A contract about a secret shows no values.</li>
+      </ul>
+      <SrcRef file="docs/spec/07-contracts.md" line={140} label="spec 7 · the values of a failed contract" />
       <H2>Found before it runs</H2>
       <P>
         When the compiler knows what a call passes (a literal, a <C>const</C> set to one, or a <C>let</C> set to one
