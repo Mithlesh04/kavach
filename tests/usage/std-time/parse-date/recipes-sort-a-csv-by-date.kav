@@ -30,7 +30,7 @@ fn main() {
             rows.push(row)
         }
     }
-    for (name, day) in rows.sort_by(r => r.1.iso()) {
+    for (name, day) in rows.sort_by(r => r.1) {
         print(`{day.iso()} {name}`)
     }
 }

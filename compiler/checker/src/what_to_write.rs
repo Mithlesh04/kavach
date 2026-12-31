@@ -165,24 +165,10 @@ impl Checker<'_> {
     ) -> Option<String> {
         let a = self.with_module(l, receiver(l));
         let b = self.with_module(r, receiver(r));
-        let compares = matches!(
-            op,
-            BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge
-        );
-        if self.is_std(lt, "std.time", "Date") {
-            let days = format!("{b}.days_until({})", text(l));
-            return match op {
-                BinaryOp::Sub => Some(format!(
-                    "write `{days}` for the days between them (spec 14.4)"
-                )),
-                _ if compares => Some(format!("write `{days} {} 0` (spec 14.4)", op.as_str())),
-                _ => None,
-            };
-        }
-        if self.is_std(lt, "std.time", "Time") && compares {
+        if self.is_std(lt, "std.time", "Date") && op == BinaryOp::Sub {
             return Some(format!(
-                "write `{a}.iso() {} {b}.iso()` (spec 14.4)",
-                op.as_str()
+                "write `{b}.days_until({})` for the days between them (spec 14.4)",
+                text(l)
             ));
         }
         let dated = self.is_std(lt, "std.time", "DateTime");
@@ -193,14 +179,9 @@ impl Checker<'_> {
                 text(r)
             ));
         }
-        if dated && (compares || op == BinaryOp::Sub) {
-            let what = match op {
-                BinaryOp::Sub => " for the milliseconds between them",
-                _ => "",
-            };
+        if dated && op == BinaryOp::Sub {
             return Some(format!(
-                "write `{a}.utc_ms() {} {b}.utc_ms()`{what} (spec 14.4)",
-                op.as_str()
+                "write `{a}.utc_ms() - {b}.utc_ms()` for the milliseconds between them (spec 14.4)"
             ));
         }
         if *lt != self.builtin_ty("Json") {

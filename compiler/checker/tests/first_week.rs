@@ -139,11 +139,6 @@ const CASES: &[(&str, &str, &str)] = &[
         "const a = time.today()\nconst b = time.today()\nprint(a.days_until(b))",
     ),
     (
-        "const a = time.today()\nconst b = time.today()\nprint(a < b)",
-        "write `b.days_until(a) < 0`",
-        "const a = time.today()\nconst b = time.today()\nprint(b.days_until(a) < 0)",
-    ),
-    (
         "const a = time.now()\nprint(a - a)",
         "write `a.utc_ms() - a.utc_ms()`",
         "const a = time.now()\nprint(a.utc_ms() - a.utc_ms())",

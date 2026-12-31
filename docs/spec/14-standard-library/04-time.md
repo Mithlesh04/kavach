@@ -87,6 +87,7 @@ A **moment** is a number of milliseconds since 1970-01-01 UTC, as `time.now_ms()
 | `d.weekday()` | Its `Weekday` |
 | `d.add_days(n)`, `d.add_months(n)` | The date `n` days or months later (earlier for a negative `n`); a month too short for the day gives its last day: January 31 and one month is February 28 or 29 |
 | `d.days_until(other)` | Days from `d` to `other`, negative when `other` comes first |
+| `a < b`, `days.sort()`, `days.max()` | The order of dates, times of day and date-times: the earlier is the smaller (below) |
 | `d.iso()`, `t.iso()`, `dt.iso()` | `2026-11-04`, `09:05:30` (with `.250` when there are milliseconds), `2026-11-04T09:05:30` |
 
 ```kavach
@@ -98,6 +99,16 @@ print(due.weekday())                 // Wednesday
 print(time.utc(0).iso())             // 1970-01-01T00:00:00
 const day = try time.parse_date("2026-11-04")
 print(time.today().days_until(day))
+```
+
+**Order** (a maintainer, 2026-12-31). `Date`, `Time` and `DateTime` are `Comparable` (2.16), so `<` and the others, `sort`, `min`, `max` and the keys of `sort_by` take them. The earlier is the smaller, and two are equal in the order only when `==` says so. A `DateTime` compares as it is written, its date first and then its time of day, since it has no zone: to order moments of different zones, compare the moments (`zone.moment(dt)`).
+
+```kavach
+use std.time
+
+const due = try time.parse_date("2026-11-04")
+if due < time.today() { print("late") }
+const days = [due, time.today()].sort()             // the earliest first
 ```
 
 **Today, here and elsewhere** (a maintainer, 2026-12-16, [decision 0297](../../decisions/0297-today-is-the-local-date.md)). "Today" is a question about a place: at 02:00 in Tokyo it is still yesterday in UTC. `time.today()` answers it for the person at the machine, with the machine's zone (below). For another place, ask its clock:

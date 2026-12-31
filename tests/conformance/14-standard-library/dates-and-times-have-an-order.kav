@@ -1,0 +1,40 @@
+// Rule: `Date`, `Time` and `DateTime` are `Comparable`: the earlier is the smaller, and `==` agrees with the order.
+// Spec: 14.4
+// expect output: true true false
+// expect output: true true
+// expect output: true false true
+// expect output: 2025-12-31 2026-02-01 2026-11-04
+// expect output: 2025-12-31 2026-11-04
+// expect output: 09:05:30 23:00:00.250
+// expect output: 2026-11-04T09:05:30
+// expect output: soda muffin
+// expect output: 2026-11-04
+
+use std.time
+
+fn latest<T: Comparable>(items: [T]) -> T? {
+    items.max()
+}
+
+fn main() ! Error {
+    const early = try time.parse_date("2025-12-31")
+    const mid = try time.parse_date("2026-02-01")
+    const late = try time.parse_date("2026-11-04")
+    print(early < mid, late >= mid, late <= early)
+
+    const nine = time.Time(hour: 9, minute: 5, second: 30, ms: 0)
+    const night = time.Time(hour: 23, minute: 0, second: 0, ms: 250)
+    print(nine < night, night > nine)
+
+    const start = time.DateTime(date: late, time: nine)
+    const end = time.DateTime(date: late, time: night)
+    print(start < end, start == end, start <= start)
+
+    print([late, early, mid].sort().map(d => d.iso()).join(" "))
+    print([late, early, mid].min()?.iso() ?? "", [late, early, mid].max()?.iso() ?? "")
+    print([night, nine].sort().map(t => t.iso()).join(" "))
+    print([end, start].min_by(at => at)?.iso() ?? "")
+    const stock = [("muffin", late), ("soda", early)]
+    print(stock.sort_by(row => row.1).map(row => row.0).join(" "))
+    print(latest([early, late, mid])?.iso() ?? "")
+}
