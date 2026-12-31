@@ -7,11 +7,57 @@
 //! Each function refuses one and reads on past it, so the parser goes on
 //! as if Kavach's way was written.
 
+use crate::exprs::COMPARISON;
 use crate::parser::Parser;
-use kavach_ast::{Code, Pattern, PatternKind};
+use kavach_ast::{BinaryOp, Code, Expr, Pattern, PatternKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
+    /// `a xor b`, `7 div 2` and `7 mod 2`: read as the operator Kavach
+    /// writes, when the operator's place binds at least as tightly as `min`.
+    pub(crate) fn word_operator(&mut self, min: u8) -> Option<(BinaryOp, u8)> {
+        let (write, op, prec) = match self.text() {
+            "xor" => (
+                "`a != b` for two `Bool`s, or `a ^ b` for the bits of two whole numbers",
+                BinaryOp::NotEq,
+                COMPARISON,
+            ),
+            "div" => (
+                "`a / b`: of two whole numbers it is a whole number",
+                BinaryOp::Div,
+                11,
+            ),
+            "mod" => ("`a % b`", BinaryOp::Rem, 11),
+            _ => return None,
+        };
+        let value = matches!(
+            self.nth(1),
+            TokenKind::Ident
+                | TokenKind::Int(_)
+                | TokenKind::LParen
+                | TokenKind::Keyword(Keyword::True | Keyword::False | Keyword::Not)
+        );
+        if !self.at(&TokenKind::Ident) || !value || prec < min {
+            return None;
+        }
+        let message = format!("Kavach has no `{}`: write {write} (spec 1.8)", self.text());
+        self.error_here(Code::NotKavach, message);
+        Some((op, prec))
+    }
+
+    /// `x >>> 2`, at its `>>`: refused, and read as `x >> 2`.
+    pub(crate) fn third_angle(&mut self, x: &Expr) {
+        if *self.nth(1) != TokenKind::Gt {
+            return;
+        }
+        let x = x.span.text(self.src);
+        self.error_here(
+            Code::NotKavach,
+            format!("Kavach has no `>>>`: `>>` keeps the sign, so write `{x} >> …`, and give a number that is never negative an unsigned type, such as `UInt64` (spec 1.8)"),
+        );
+        self.bump();
+    }
+
     /// `case 1` and `default` before a `match` arm's pattern. Whether it
     /// was one: a `:` after the pattern is part of the same mistake.
     pub(crate) fn arm_word(&mut self) -> bool {

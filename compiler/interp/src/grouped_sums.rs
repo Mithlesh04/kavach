@@ -132,6 +132,7 @@ impl<'a> Interp<'a> {
             Some(p) if p.is_decimal() => crate::bigint::decimal_value(
                 kavach_runtime_core::AnyDecimal::parse("0").expect("0 is a number"),
             ),
+            Some(Prim::BigInt) => Value::BigInt(Rc::new(0.into())),
             Some(p) if p.is_wide() => Value::Wide(Rc::new(0.into()), p),
             Some(p) if p.is_int() => Value::Int(0, p),
             _ => Value::Int(0, Prim::Int),

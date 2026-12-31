@@ -1,0 +1,19 @@
+// Rule: The sum of an empty list of `BigInt`s or wide integers is the 0 of that type, so it adds to another.
+// Spec: 2.1, 14.2
+// expect output: 4
+// expect output: 5
+
+type Folder {
+    size: BigInt
+    children: [Folder]
+}
+
+fn total(folder: Folder) -> BigInt {
+    folder.size + folder.children.sum(child => total(child))
+}
+
+fn main() {
+    print(total(Folder(size: 4, children: [])))
+    const wide: [UInt<bits: 200>] = []
+    print(wide.sum(x => x) + 5)
+}

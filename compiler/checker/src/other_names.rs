@@ -10,7 +10,7 @@ use crate::checker::Checker;
 use crate::lost_changes::shown as text;
 use crate::ty::{Prim, Ty};
 use crate::what_to_write::receiver;
-use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span};
+use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span, StrPart};
 
 /// Kavach's name for a method other languages name differently: `length`
 /// is `len`, `append` is `push`. For "has no method" and "has no field".
@@ -252,10 +252,15 @@ impl Checker<'_> {
     /// `"-" * 20` and `[0] * 5`: repeated with a method. Whether it was
     /// one.
     pub(crate) fn repeated_by_times(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {
-        if op != BinaryOp::Mul {
+        if !matches!(op, BinaryOp::Mul | BinaryOp::Rem) {
             return false;
         }
         let write = match (self.inf.resolve(lt), &l.kind) {
+            (Ty::Prim(Prim::String), _) if op == BinaryOp::Rem => format!(
+                "text has no `%`: write a template, `` {} `` (spec 1.7)",
+                template(l, r).unwrap_or_else(|| "`{name} has {n}`".into())
+            ),
+            _ if op == BinaryOp::Rem => return false,
             (Ty::Prim(Prim::String), _) => format!(
                 "text has no `*`: write `{}.repeat({})` (spec 14.2)",
                 receiver(l),
@@ -275,4 +280,28 @@ impl Checker<'_> {
         self.error(span, Code::NotKavach, write);
         true
     }
+}
+
+/// `"%d of %s" % (n, what)` as a template, when each mark is a plain one
+/// and has its value.
+fn template(l: &Expr, r: &Expr) -> Option<String> {
+    let ExprKind::Str(parts) = &l.kind else {
+        return None;
+    };
+    let [StrPart::Text(format)] = parts.as_slice() else {
+        return None;
+    };
+    let one = std::slice::from_ref(r);
+    let mut values = match &r.kind {
+        ExprKind::Tuple(items) => items.as_slice(),
+        _ => one,
+    }
+    .iter();
+    let mut pieces = format.split('%');
+    let mut out = pieces.next()?.to_string();
+    for piece in pieces {
+        let rest = piece.strip_prefix(['s', 'd', 'i', 'f'])?;
+        out += &format!("{{{}}}{rest}", text(values.next()?));
+    }
+    values.next().is_none().then(|| format!("`{out}`"))
 }

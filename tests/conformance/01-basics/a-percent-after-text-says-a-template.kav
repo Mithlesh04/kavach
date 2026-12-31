@@ -1,0 +1,11 @@
+// Rule: `%` after a text is refused with the template it stands for.
+// Spec: 13.6, 1.7
+// expect compile error
+
+fn main() {
+    const n = 3
+    const name = "muffin"
+    print("%d items" % n)              // error: write a template, `` `{n} items` ``
+    print("%d of %s" % (n, name))      // error: write a template, `` `{n} of {name}` ``
+    print("%5.2f" % n)                 // error: write a template, `` `{name} has {n}` ``
+}

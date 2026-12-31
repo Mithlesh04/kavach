@@ -1,0 +1,18 @@
+// Rule: `abstract class`, `data class` and `else:` are refused with Kavach's form.
+// Spec: 13.6, 2.8, 4.1
+// expect compile error
+
+abstract class Shape {      // error: write an interface, `interface Shape { … }`
+    fn area(self) -> Float
+}
+
+data class Order {          // error: write a record type, `type Order { … }`
+    let id: Int
+}
+
+fn main() {
+    if 2 > 1:               // error: a block goes in braces
+        print("yes")
+    else:                   // error: an `else` goes after the `}` of its `if`
+        print("no")
+}

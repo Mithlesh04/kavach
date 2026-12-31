@@ -327,3 +327,5 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [an-amount-has-no-currency-sign.kav](an-amount-has-no-currency-sign.kav) | An amount of money is a plain number, with no `$` before it. | compile error |
 | 1.6 | [a-keyword-as-a-name-is-told-once.kav](a-keyword-as-a-name-is-told-once.kav) | A parameter or variable named with a keyword is one compile error, where it is declared, and not one more at each use. | compile error |
 | 1.7 | [a-template-has-no-format.kav](a-template-has-no-format.kav) | A format after a `:` in a template is one compile error that names the method. | compile error |
+| 13.6, 1.8 | [another-languages-operator-says-kavachs.kav](another-languages-operator-says-kavachs.kav) | Another language's operator is refused with Kavach's own: `xor`, `div`, `mod` and `>>>`. | compile error |
+| 13.6, 1.7 | [a-percent-after-text-says-a-template.kav](a-percent-after-text-says-a-template.kav) | `%` after a text is refused with the template it stands for. | compile error |

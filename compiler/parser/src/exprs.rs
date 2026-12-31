@@ -9,7 +9,7 @@ use crate::parser::Parser;
 use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span, UnaryOp};
 use kavach_lexer::{Keyword, TokenKind};
 
-const COMPARISON: u8 = 4;
+pub(crate) const COMPARISON: u8 = 4;
 const RANGE: u8 = 5;
 
 /// Spec 1.8, loosest first: `??`, `or`, `and`, comparisons, ranges, `|`,
@@ -127,7 +127,8 @@ impl Parser<'_> {
                 self.binary(COMPARISON + 1);
                 continue;
             }
-            let Some((op, prec)) = binary_op(self.kind()) else {
+            let Some((op, prec)) = binary_op(self.kind()).or_else(|| self.word_operator(min))
+            else {
                 break;
             };
             if prec < min {
@@ -141,6 +142,9 @@ impl Parser<'_> {
             }
             let chained = last_prec == Some(prec) && prec == COMPARISON;
             last_prec = Some(prec);
+            if op == BinaryOp::Shr {
+                self.third_angle(&lhs);
+            }
             self.bump();
             // `0..` (spec 1.8): a range always has an end.
             if prec == RANGE

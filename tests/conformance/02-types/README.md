@@ -444,3 +444,6 @@ The tests are listed in eleven files, by section:
 | 2.22, 14.2 | [a-streams-sum-adds-numbers.kav](a-streams-sum-adds-numbers.kav) | `sum` over a stream adds numbers, as over a list: a function that gives an optional or a text is a compile error. | compile error |
 | 2.1 | [a-big-decimal-converts-to-float32.kav](a-big-decimal-converts-to-float32.kav) | `Float32(d)` gives a `Float32` for a `Decimal` of any size: infinity past the largest one. | runs |
 | 2.12 | [a-json-indent-past-the-most-panics.kav](a-json-indent-past-the-most-panics.kav) | An `indent` that makes the JSON text longer than 1 GB panics. | panic |
+| 13.6, 2.8, 4.1 | [an-abstract-class-is-an-interface.kav](an-abstract-class-is-an-interface.kav) | `abstract class`, `data class` and `else:` are refused with Kavach's form. | compile error |
+| 2.1 | [a-written-number-is-no-bool.kav](a-written-number-is-no-bool.kav) | A number written in the call converts as a variable does: `Bool(1)` and `Char(2.5)` are compile errors. | compile error |
+| 2.1, 14.2 | [an-empty-sum-of-big-numbers-is-their-zero.kav](an-empty-sum-of-big-numbers-is-their-zero.kav) | The sum of an empty list of `BigInt`s or wide integers is the 0 of that type, so it adds to another. | runs |

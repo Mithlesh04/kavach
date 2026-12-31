@@ -1,0 +1,11 @@
+// Rule: A number written in the call converts as a variable does: `Bool(1)` and `Char(2.5)` are compile errors.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const n = 1
+    print(Bool(1))         // error: can't convert `Int` to `Bool`: write `true` or `false`
+    print(Bool(n))         // error: can't convert `Int` to `Bool`: ask about the number, as in `n != 0`
+    print(Char(2.5))       // error: can't convert `Float` to `Char`
+    print(Char(107))
+}

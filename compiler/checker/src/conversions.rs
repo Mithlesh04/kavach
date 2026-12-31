@@ -8,6 +8,7 @@
 //! error now rather than at run time.
 
 use crate::checker::Checker;
+use crate::infer::VarKind;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
@@ -93,6 +94,12 @@ impl Checker<'_> {
             self.warn(span, Code::Check, &format!("this is the printed form of the `Bytes`, such as `Bytes(6869)`, not their text: write `{b}.text()` for the text, or `` `{{{b}}}` `` for the printed form (spec 2.13)"));
         }
         let whole = |q: Prim| q.is_int() || q == Prim::BigInt;
+        // A number written in the call: `Bool(1)` and `Char(2.5)` are
+        // refused as they are for a variable.
+        let kind = match &from {
+            Ty::Var(v) => self.inf.kind(*v),
+            _ => VarKind::Any,
+        };
         let ok = match (&from, p) {
             (_, Prim::String) => true,
             // Text is read as a `Decimal` first (spec 2.1).
@@ -120,6 +127,8 @@ impl Checker<'_> {
             (Ty::Prim(q), to) => q.is_numeric() && to.is_numeric(),
             // A `T: Number` converts to any number type (spec 2.9).
             (Ty::Param(_), to) => to.is_numeric() && self.number_param(&from, false),
+            (Ty::Var(_), Prim::Char) => kind != VarKind::FloatLiteral,
+            (Ty::Var(_), Prim::Bool) => kind == VarKind::Any,
             (Ty::Var(_) | Ty::Error | Ty::Never, _) => true,
             _ => false,
         };
@@ -140,6 +149,17 @@ impl Checker<'_> {
                     _ => ("1", "0"),
                 };
                 help = format!(": write `if {b} {{ {one} }} else {{ {zero} }}` (spec 2.1)");
+            }
+            if p == Prim::Bool
+                && (kind != VarKind::Any || matches!(&from, Ty::Prim(q) if q.is_numeric()))
+            {
+                help = match kind {
+                    VarKind::Any => {
+                        let n = crate::slicing::shown(&arg.value);
+                        format!(": ask about the number, as in `{n} != 0` (spec 2.1)")
+                    }
+                    _ => ": write `true` or `false` (spec 2.1)".to_string(),
+                };
             }
             // `Float(cells.get(1))`: what is read may be missing (2.7).
             if let Ty::Optional(inner) = &from

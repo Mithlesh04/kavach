@@ -101,6 +101,10 @@ impl Parser<'_> {
         }
         let next = self.nth(1).clone();
         let message = match (self.kind(), self.text()) {
+            // Python's, after a block with no braces.
+            (TokenKind::Keyword(Keyword::Else), _) if next == TokenKind::Colon => {
+                "an `else` goes after the `}` of its `if`: `} else { … }` (spec 4.1)".to_string()
+            }
             // A program's own `switch(2)` is a call: no block follows it.
             (TokenKind::Ident, "switch")
                 if next == TokenKind::Ident

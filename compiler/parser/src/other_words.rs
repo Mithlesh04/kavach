@@ -72,6 +72,28 @@ impl Parser<'_> {
             "from" => return self.python_import(),
             _ => {}
         }
+        // `abstract class Shape`, `data class Order`, `sealed interface Pet`.
+        if let ("class" | "struct" | "interface", TokenKind::Ident) =
+            (self.nth_text(1), self.nth(2))
+            && matches!(
+                word,
+                "abstract" | "data" | "final" | "open" | "partial" | "sealed"
+            )
+        {
+            let name = self.nth_text(2);
+            return Some(match word {
+                "abstract" => format!(
+                    "Kavach has no `abstract class`: write an interface, `interface {name} {{ … }}`, with the methods each type must have (spec 2.8)"
+                ),
+                _ if self.nth_text(1) == "interface" => format!(
+                    "Kavach has no `{word} interface`: write `interface {name} {{ … }}` (spec 2.8)"
+                ),
+                _ => format!(
+                    "Kavach has no `{word} {}`: write a record type, `type {name} {{ … }}` (spec 2.4)",
+                    self.nth_text(1)
+                ),
+            });
+        }
         // `enum is Color`: a variable's type check (spec 2.15).
         let name = self.nth_text(1);
         if *self.nth(1) != TokenKind::Ident || name == "is" && *self.nth(2) != TokenKind::LParen {

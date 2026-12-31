@@ -1,0 +1,14 @@
+// Rule: Another language's operator is refused with Kavach's own: `xor`, `div`, `mod` and `>>>`.
+// Spec: 13.6, 1.8
+// expect compile error
+
+fn main() {
+    const a = true
+    const n = 7
+    print(a xor false)     // error: write `a != b` for two `Bool`s
+    print(1 + n div 2)     // error: write `a / b`
+    print(n mod 2)         // error: write `a % b`
+    print(n >>> 2)         // error: so write `n >> …`
+    const mod = 2          // a program's own name
+    print(mod)
+}
