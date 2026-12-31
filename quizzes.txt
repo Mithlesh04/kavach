@@ -92,6 +92,16 @@ print(price)
 
    Why: With no type written, 0 makes an Int and 0.0 a Float, and neither takes a Decimal later.
 
+### [Operators: The Pipe](https://kavachlang.com/docs/basics/operators/the-pipe/)
+
+1. Multiple choice: What does `3 |> times(by: 4)` mean?
+
+   Choices: `The call times(3, by: 4)`, `The call times(by: 4, 3)`, `3 multiplied by times(by: 4)`
+
+   Answer: `The call times(3, by: 4)`
+
+   Why: The value before |> becomes the call's first argument, before the ones in its parentheses.
+
 ### [If...Else](https://kavachlang.com/docs/basics/if-else/)
 
 1. Type the output: What does this print?

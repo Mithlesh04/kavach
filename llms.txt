@@ -3,7 +3,7 @@
 > A compiled language that is easy to write, fast to run and safe for AI agents. Files end in `.kav`. Version 1.0; agents, `ask`, the GPU and other parts listed in spec 12.8 may still change. This guide is the whole language in brief; the full spec is docs/spec/. Kept under 4,000 tokens and checked by tests (tools/ai/tests/llms.rs).
 
 ## Rules that matter most
-- No semicolons: a line ends a statement. A line ending in an operator, `,` `(` `[` `{` continues; so does a next line starting with `.`.
+- No semicolons: a line ends a statement. A line ending in an operator, `,` `(` `[` `{` continues; so does a next line starting with `.` or `|>`. `x |> f(b)` is the call `f(x, b)`, always with its parentheses.
 - `const` can't change, `let` can. Parameters can't be reassigned.
 - Values, not references: assigning or passing copies. Only `Shared<T>` is shared.
 - No null: `T?` holds a value or `none`.
@@ -219,8 +219,9 @@ function says what it may touch (files, network, AI, payments), and the
 compiler checks it, so AI agents written in it stay within their limits.
 Open source under the MIT and Apache 2.0 licenses.
 
-The newest version is 1.1.0. Every release:
+The newest version is 1.2.0. Every release:
 
+- Kavach 1.2.0 (2027-01-01): More mistakes caught before a program runs, clear answers to other languages' words, the pipe |>, and tools that fix, rename and check code. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.2.0
 - Kavach 1.1.0 (2026-12-30): Controls for running agents, debugging in VS Code, inout self methods, tasks that outlive a function, tags, and a much faster kavach run. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.1.0
 - Kavach 1.0.4 (2026-12-22): Faster builds and Shared values on many cores, and a drop runs when the spec says. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.4
 - Kavach 1.0.3 (2026-12-20): Mostly speed: programs that use a large library build much faster. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.3
@@ -253,7 +254,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [What You Can Build](https://kavachlang.com/docs/start/what-you-can-build/): Project ideas from your first afternoon to expert work, each with the pages that teach what it needs.
 - [What a Program Is](https://kavachlang.com/docs/start/what-a-program-is/): A program is a list of steps for the computer, written in a language both you and the computer can read.
 - [The Terminal](https://kavachlang.com/docs/start/the-terminal/): The terminal is a window where you type commands. You need four of them to run Kavach programs.
-- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.1.0 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
+- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.2.0 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
 - [Your First Program](https://kavachlang.com/docs/start/your-first-program/): Write a file, run it, and turn it into a program anyone can start.
 - [Reading Errors](https://kavachlang.com/docs/start/reading-errors/): Error messages are help: each one says what is wrong, where, and usually what to write instead.
 
@@ -300,6 +301,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Operators: Comparison](https://kavachlang.com/docs/basics/operators/comparison/): == != < <= > >= compare two values and give a Bool. They chain, and == compares contents.
 - [Operators: Logical](https://kavachlang.com/docs/basics/operators/logical/): and is true when both sides are; or when either is; not turns true to false.
 - [Operators: Precedence](https://kavachlang.com/docs/basics/operators/precedence/): * and / come before + and -, as in school. When in doubt, use parentheses.
+- [Operators: The Pipe](https://kavachlang.com/docs/basics/operators/the-pipe/): x |> f(b) is the call f(x, b). It writes a chain of calls in the order the work is done.
 - [Strings](https://kavachlang.com/docs/basics/strings/): A String is text: letters, digits, spaces, any script. Write it in double quotes, or in backticks to fill in values.
 - [Strings: Making strings](https://kavachlang.com/docs/basics/strings/making-strings/): Text in quotes is exactly what is written, on one line. Backticks make a template, the one way to write text over several lines.
 - [Strings: Interpolation](https://kavachlang.com/docs/basics/strings/interpolation/): Write text in backticks, a template, and any expression in braces inside it is put in its place.
@@ -538,6 +540,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Reflection](https://kavachlang.com/docs/standard-library/reflection/): std.reflect tells a program what a type or a module offers: its members, each a field, method, function, type or constant, with its parameters, what it gives, and where it comes from. reflect.type_of(x) gives any value's type.
 - [Tensors](https://kavachlang.com/docs/standard-library/tensors/): std.tensor gives Tensor<T>: numbers in any number of dimensions, Kavach's one array type, as NumPy's ndarray is Python's. Every operation checks its shapes, and every result is the same on every machine.
 - [Tensors: Making tensors](https://kavachlang.com/docs/standard-library/tensors/making-tensors/): tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine, and random_from and normal_from draw from a key; from_bytes reads numbers stored as bytes, and view_bytes reads them in place from a mapped file.
+- [Tensors: Shapes in types](https://kavachlang.com/docs/standard-library/tensors/shapes-in-types/): Tensor<Float, dims: 2> has exactly two dimensions, and Tensor<Float, shape: [3, 4]> exactly that shape. A shape that can't fit is a compile error.
 - [Tensors: Indexing](https://kavachlang.com/docs/standard-library/tensors/indexing/): t[i, j] reads one number, with one index per dimension; t[0:2, :, #1] is a slice of each dimension, as NumPy writes them. #k counts from the end of its own dimension.
 - [Tensors: Arithmetic and broadcasting](https://kavachlang.com/docs/standard-library/tensors/arithmetic-and-broadcasting/): + - * / % and ** work item by item on two tensors, or on a tensor and a number. Tensors of different shapes are broadcast to one, as NumPy does.
 - [Tensors: Masks](https://kavachlang.com/docs/standard-library/tensors/masks/): t > 0.5 compares item by item and gives a mask, a Tensor<Bool>. Masks combine with & | ~, t[mask] picks the numbers where it is true, and tensor.where chooses between two tensors.
@@ -696,12 +699,16 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [The kavach Command: test](https://kavachlang.com/docs/tools/the-kavach-command/test/): kavach test runs a file's examples and test blocks, then tests it generates from your types and contracts.
 - [The kavach Command: check](https://kavachlang.com/docs/tools/the-kavach-command/check/): kavach check finds every error without running anything: quick, and safe to run on any code.
 - [The kavach Command: fix](https://kavachlang.com/docs/tools/the-kavach-command/fix/): kavach fix makes the changes that have one right answer, in the files you name or the whole project, and says what it changed.
+- [The kavach Command: audit](https://kavachlang.com/docs/tools/the-kavach-command/audit/): kavach audit --panics lists every place that can crash, and whether tests show it can. kavach fix file:line shows how to fix one, and --option writes the fix in.
+- [The kavach Command: edit and rename](https://kavachlang.com/docs/tools/the-kavach-command/edit-and-rename/): kavach rename changes a name and every use of it; kavach edit replaces or adds one declaration by its name. Both check the program before they save.
+- [The kavach Command: api check](https://kavachlang.com/docs/tools/the-kavach-command/api-check/): kavach api check compares what a library offers with its last release, and lists every change that would break its users.
 - [Shipping an App](https://kavachlang.com/docs/tools/shipping-an-app/): kavach build gives a desktop program its name, version, company and icon, and kavach build --bundle writes it as an app: a .desktop file on Linux, an .app folder on macOS. The program needs only what the system already has.
 - [Boards](https://kavachlang.com/docs/tools/boards/): Kavach builds programs for microcontrollers, boards with no operating system and a few kilobytes of memory. A board package says how the board starts, and the no_heap profile keeps every value where its size is known when the program is built.
 - [Formatter](https://kavachlang.com/docs/tools/formatter/): kavach fmt lays out every file the same way. It has no options, so teams never argue about style.
 - [Editor Setup](https://kavachlang.com/docs/tools/editor-setup/): The Kavach extension for VS Code, Cursor and other VS Code-based editors colors code and shows errors as you type.
 - [Debugging](https://kavachlang.com/docs/tools/debugging/): Press F5 in a .kav file in VS Code: breakpoints, stepping, the call stack and every variable's value. kavach build --debug makes the same build for gdb, LLDB or Visual Studio.
 - [Small Files](https://kavachlang.com/docs/tools/small-files/): A file may have at most 500 lines, and a function about 80: small files are easier to read, review, test and give to an AI.
+- [Architecture Rules](https://kavachlang.com/docs/tools/architecture-rules/): [architecture] in kavach.toml says which part of a program may use which. A use that breaks it is a compile error.
 - [Stable and Experimental](https://kavachlang.com/docs/tools/stable-and-experimental/): Every feature of Kavach is stable unless spec 12.8 lists it as experimental. A change that breaks a stable feature comes only in a new edition, which each package chooses; an experimental one may change in any minor version.
 - [Tools for AI](https://kavachlang.com/docs/tools/tools-for-ai/): AI assistants pay for every token they read. Kavach hands them the part of the code they need, instead of whole files.
 - [Tools for AI: outline](https://kavachlang.com/docs/tools/tools-for-ai/outline/): kavach outline shows a file's declarations, contracts and doc comments, with every body left out.
@@ -842,6 +849,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [What Is Tested: Modules and Packages](https://kavachlang.com/docs/reference/what-is-tested/modules-and-packages/): The conformance tests of spec chapter 10, Modules and Packages, by section.
 - [What Is Tested: Testing](https://kavachlang.com/docs/reference/what-is-tested/testing/): The conformance tests of spec chapter 11, Testing, by section.
 - [What Is Tested: Maintainability at Scale](https://kavachlang.com/docs/reference/what-is-tested/maintainability-at-scale/): The conformance tests of spec chapter 12, Maintainability at Scale, by section.
+- [What Is Tested: Tooling for AI: Fewer Tokens](https://kavachlang.com/docs/reference/what-is-tested/tooling-for-ai-fewer-tokens/): The conformance tests of spec chapter 13, Tooling for AI: Fewer Tokens, by section.
 - [What Is Tested: Standard Library](https://kavachlang.com/docs/reference/what-is-tested/standard-library/): The conformance tests of spec chapter 14, Standard Library, by section.
 - [What Is Tested: GPU](https://kavachlang.com/docs/reference/what-is-tested/gpu/): The conformance tests of spec chapter 15, GPU, by section.
 
