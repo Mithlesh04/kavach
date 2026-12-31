@@ -4,6 +4,8 @@
 // expect output: two
 // expect output: other
 // expect output: plain
+// expect output: true false
+// expect output: true false
 
 fn main() {
     const three: Unknown = [1, 2, 3]
@@ -19,6 +21,13 @@ fn main() {
     if u is [Int] {
         print("plain")
     }
+    print(holds<[Int]>(u), holds<[Int]<max: 2>>(u))
+    const short: String<max: 3> = "abc"
+    print(holds<String<max: 3>>(short), holds<String>(short))
+}
+
+fn holds<T>(u: Unknown) -> Bool {
+    u is T
 }
 
 fn shown(u: Unknown) {

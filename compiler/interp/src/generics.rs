@@ -58,6 +58,16 @@ impl<'a> Interp<'a> {
     /// Adds to `out` the type arguments the checker worked out for the
     /// call, or the generic function used as a value, at `span`.
     pub(crate) fn types_at(&self, span: Span, out: &mut HashMap<DefId, Ty>) {
+        // A function that checks or makes an `Unknown` of its type needs
+        // it whole, limits included (spec 2.23).
+        let whole = &self.c.unions.unknown_call_types;
+        if !whole.is_empty()
+            && let Some(types) = whole.get(&(span.start, span.end))
+        {
+            for (g, t) in types {
+                out.entry(*g).or_insert_with(|| self.concrete(t));
+            }
+        }
         if !self.tables.given(span) {
             return;
         }
