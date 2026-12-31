@@ -185,6 +185,7 @@ impl<'a> Interp<'a> {
         fits: impl Fn((usize, usize)) -> bool,
     ) -> Result<Option<Value<'a>>, Flow<'a>> {
         let noted = problems_noted();
+        let waiting = self.drops.len();
         for m in members {
             match self.decode(t, m, path) {
                 Ok(v) if fits(problems_noted()) => {
@@ -194,6 +195,7 @@ impl<'a> Interp<'a> {
                 Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),
                 Err(other) => return Err(other),
             }
+            self.drops.forget(waiting);
         }
         Ok(None)
     }

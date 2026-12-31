@@ -211,7 +211,15 @@ impl<'a> Interp<'a> {
                         .read
                         .store(true, std::sync::atomic::Ordering::Relaxed);
                 }
-                return Err(e);
+                // A round can't fail, only panic: the loop panics then, as
+                // on one core, and nothing catches it.
+                return Err(match e {
+                    Flow::Fail(why) => {
+                        let why = self.shown_in_line(&why, true);
+                        self.panic(format!("a round of `on threads` {why}"), span)
+                    }
+                    e => e,
+                });
             }
         };
         self.bind_round(pattern, item)?;

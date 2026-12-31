@@ -62,6 +62,11 @@ pub struct Field<'a> {
 }
 
 impl<'a> Field<'a> {
+    /// Whether it is written as a stream: a `Stream<T>?` with none isn't.
+    pub(crate) fn shows_stream(&self) -> bool {
+        self.stream && !matches!(self.value, Value::None)
+    }
+
     /// The field's value, taken out.
     pub fn into_value(mut self) -> Value<'a> {
         std::mem::replace(&mut self.value, Value::Unit)

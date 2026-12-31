@@ -432,9 +432,12 @@ impl<'a> Lowerer<'a> {
     fn char_of(&mut self, arg: &'a ast::Expr, ty: Type, line: u32) -> Lowered<ir::Expr> {
         use kavach_kir::ir::{BinOp, Block, Stmt};
         let n = self.expr(arg)?;
+        // As given, for the message: a `UInt64` may not fit an `Int`.
+        let (given, given_ty) = (self.new_local(n.ty), n.ty);
+        let given_n = Stmt::Let(given, n);
         let held = self.new_local(Type::I64);
         let wide = ir::Expr {
-            kind: K::Convert(Box::new(n), false),
+            kind: K::Convert(Box::new(self.local_expr(given, line)), false),
             ty: Type::I64,
             line,
         };
@@ -466,7 +469,7 @@ impl<'a> Lowerer<'a> {
         let text = self.str_type();
         let why = at(
             K::Format(vec![
-                get(self),
+                at(K::Local(given), given_ty),
                 at(K::Str(" is not a character's code point".into()), text),
             ]),
             text,
@@ -485,7 +488,7 @@ impl<'a> Lowerer<'a> {
         let check = at(K::If(Box::new(bad), stop, Block::default()), Type::Unit);
         Ok(at(
             K::Block(Block {
-                stmts: vec![Stmt::Let(held, wide), Stmt::Expr(check)],
+                stmts: vec![given_n, Stmt::Let(held, wide), Stmt::Expr(check)],
                 value: Some(Box::new(value)),
             }),
             ty,

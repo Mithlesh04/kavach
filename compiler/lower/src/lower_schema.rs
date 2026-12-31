@@ -269,7 +269,7 @@ impl<'a> Lowerer<'a> {
             None => self.checker_ty(t),
         };
         let tree = ty
-            .and_then(|ty| kavach_driver::json_schema(self.c, &ty))
+            .and_then(|ty| kavach_driver::json_schema_at(self.c, &ty, span.start))
             .ok_or_else(|| self.unsupported("the JSON Schema of this type", span))?;
         Ok(self.tree_value(&tree, json, line))
     }

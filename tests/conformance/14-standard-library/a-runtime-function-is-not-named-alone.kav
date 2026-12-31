@@ -1,0 +1,10 @@
+// Rule: A name of a standard module that can't be brought in alone is a compile error at its `use`, with or without braces.
+// Spec: 14.1
+// expect compile error
+
+use std.fs.read_text        // error: write `use std.fs` and `fs.read_text`
+use std.time.json           // error: `json` can't be named alone
+
+fn main() {
+    print("hi")
+}

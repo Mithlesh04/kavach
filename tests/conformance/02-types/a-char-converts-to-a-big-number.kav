@@ -1,0 +1,10 @@
+// Rule: A `Char` converts to a `BigInt` and to a type of a width as to an `Int`: its code point, to calculate with.
+// Spec: 2.1
+// expect output: 33 true
+// expect output: 98
+
+fn main() {
+    const c = 'a'
+    print(BigInt(c) - 64, BigInt(c) < 768)
+    print(Int<bits: 256>(c) + 1)
+}

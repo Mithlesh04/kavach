@@ -1,0 +1,9 @@
+// Rule: An `indent` that makes the JSON text longer than 1 GB panics.
+// Spec: 2.12
+// expect panic: out of memory: JSON text of more than 1 GB
+
+use std.json
+
+fn main() {
+    print(json.stringify([1, 2], indent: 9223372036854775807))
+}

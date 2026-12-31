@@ -1,0 +1,16 @@
+// Rule: A panic in a round of an `on threads` loop panics in the loop, as on one core.
+// Spec: 4.9
+// expect panic: a round of `on threads` panicked: index 3 is out of range: the list has 3 items
+
+fn copy(rounds: Int) {
+    const from = [1, 2, 3]
+    let to = [0, 0, 0]
+    on threads(2) for i in 0..rounds {
+        to[i] = from[i]
+    }
+    print(to)
+}
+
+fn main() {
+    copy([0, 0, 0, 0].len())
+}

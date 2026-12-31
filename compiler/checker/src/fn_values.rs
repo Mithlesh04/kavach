@@ -205,6 +205,7 @@ impl Checker<'_> {
             let t = self.inf.resolve(t);
             if matches!(t, Ty::Fn(..) | Ty::Tuple(_))
                 || matches!(&t, Ty::Map(k, _) if **k != Ty::Prim(crate::Prim::String))
+                || t == Ty::Prim(crate::Prim::BigInt)
             {
                 let shown = self.show(&t);
                 self.error(at, Code::TypeMismatch, format!("`{shown}` has no JSON Schema, so this function can't be described (spec 2.12)"));

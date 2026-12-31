@@ -1,0 +1,11 @@
+// Rule: `Float32(d)` gives a `Float32` for a `Decimal` of any size: infinity past the largest one.
+// Spec: 2.1
+// expect output: inf 1e300
+// expect output: 1.2345679e29
+
+fn main() {
+    const far: Decimal = 1e300
+    print(`{Float32(far)} {Float(far)}`)
+    const long: Decimal = 123456789012345678901234567890.12345678901234567890
+    print(Float32(long))
+}

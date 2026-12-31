@@ -148,7 +148,7 @@ impl<'a> Interp<'a> {
                 let ty = written
                     .and_then(|t| self.ty_of(&without_limits(t)))
                     .map(|t| self.concrete(&t));
-                let tree = ty.and_then(|t| kavach_driver::json_schema(self.c, &t));
+                let tree = ty.and_then(|t| kavach_driver::json_schema_at(self.c, &t, span.start));
                 let Some(tree) = tree else {
                     return Err(self.panic("this type has no JSON Schema (spec 2.12)", span));
                 };

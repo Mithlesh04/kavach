@@ -92,7 +92,7 @@ impl Value<'_> {
                 let _ = write!(out, "{}: ", f.name);
                 if f.secret {
                     out.push_str("<secret>");
-                } else if f.stream {
+                } else if f.shows_stream() {
                     out.push_str("<Stream>");
                 } else {
                     f.value.write_as(out, false, union, shown);

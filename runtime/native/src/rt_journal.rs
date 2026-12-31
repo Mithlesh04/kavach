@@ -12,6 +12,7 @@
 use crate::heap::{obj, release, slots};
 use crate::rt::{panic_with, type_of};
 use crate::rt_inside::top;
+use crate::rt_json_decode::unmade;
 use crate::shapes::{shape, with_str};
 use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_core::journal::{Journal, Outcome, Place, Send, Start, Unfinished};
@@ -81,10 +82,10 @@ fn words(p: i64) -> Vec<i64> {
 fn value(t: &Tree, ty: Type, templates: i64, plan: &[i64], line: i32) -> i64 {
     crate::rt_json_wholes::begin(plan);
     let root = crate::rt_json_wholes::root();
-    let read = || crate::rt_json_decode::decode_at(t, ty, "", templates, root);
+    let read = || unmade(|| crate::rt_json_decode::decode_at(t, ty, "", templates, root));
     let decoded = crate::rt_json_fields::as_state(read);
     crate::rt_json_wholes::end();
-    release(templates);
+    unmade(|| release(templates));
     match decoded {
         Ok(v) => v as i64,
         Err(_) => panic_with("the journal holds a value of another type", line),

@@ -1,0 +1,22 @@
+// Rule: An optional dict key is written to JSON as the key it holds, or as `null`, and is read back as one.
+// Spec: 2.12
+// expect output: {"id":1,"null":2}
+// expect output: {"Red":1} {Red: 1}
+// expect output: {"4":1} {4: 1}
+
+use std.json
+
+type Color = Red | Green
+
+fn main() {
+    let a: Dict<String?, Int> = {:}
+    a["id"] = 1
+    a[none] = 2
+    print(json.stringify(a))
+    let b: Dict<Color?, Int> = {:}
+    b[Color.Red] = 1
+    print(json.stringify(b), json.decode<Dict<Color?, Int>>(json.stringify(b)) catch _ => {:})
+    let c: Dict<Int?, Int> = {:}
+    c[4] = 1
+    print(json.stringify(c), json.decode<Dict<Int?, Int>>(json.stringify(c)) catch _ => {:})
+}

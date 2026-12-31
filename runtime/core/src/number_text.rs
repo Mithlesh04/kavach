@@ -64,7 +64,12 @@ pub fn float_places(x: f64, places: i64) -> Result<String, String> {
     if m != 0 && digits == places as i64 + 1 {
         return decimal_places(&format!("{x:.0$}", places + 1), places as i64);
     }
-    Ok(unsigned_zero(format!("{x:.places$}")))
+    // No float has more than 1074 digits after the point: past them it is
+    // zeros, more of them than `format!` takes.
+    let written = places.min(1074);
+    let mut out = format!("{x:.written$}");
+    out.extend(std::iter::repeat_n('0', places - written));
+    Ok(unsigned_zero(out))
 }
 
 /// `shown`, a number as `print` or the functions above write it, with

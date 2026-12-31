@@ -13,6 +13,7 @@ use crate::live::count_live;
 use crate::shapes::{holds_refs, shape};
 use crate::walks::{free_flat, past_limit};
 use kavach_kir::{Shape, Type};
+use std::cell::Cell;
 
 pub(crate) fn free(p: i64) {
     count_live(-1);
@@ -105,7 +106,25 @@ pub(crate) fn run_waiting_drops() {
 }
 
 fn waits_for_drop(p: i64) -> bool {
-    DROP_HOOK.get().is_some_and(|hook| hook(p))
+    DROP_HOOK.get().is_some_and(|hook| !UNMADE.get() && hook(p))
+}
+
+thread_local! {
+    /// Whether what is freed now was never a value of the program (`unmade`).
+    static UNMADE: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Runs `f`, a decode, or the letting go of what a failed one read or of
+/// the templates that hold a type's defaults: no `drop` runs for what it frees, which was never a value (spec 2.12).
+pub fn unmade<T>(f: impl FnOnce() -> T) -> T {
+    struct Before(bool);
+    impl Drop for Before {
+        fn drop(&mut self) {
+            UNMADE.set(self.0);
+        }
+    }
+    let _before = Before(UNMADE.replace(true));
+    f()
 }
 
 pub fn retain(p: i64) {

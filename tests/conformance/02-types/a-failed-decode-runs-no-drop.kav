@@ -1,0 +1,64 @@
+// Rule: A decode that fails runs no `drop`: neither for the record with the problem nor for a whole one read before it.
+// Spec: 2.12, 6.1
+// expect output: name
+// expect output: qty
+// expect output: refused 0
+// expect output: released 5
+// expect output: end
+
+use std.json
+
+type Guard: Drop {
+    id: Int
+    name: Char = 'a'
+    invariant id >= 0
+
+    fn drop(self) {
+        print(`released {self.id}`)
+    }
+}
+
+type Pair {
+    first: Guard
+    qty: Int
+}
+
+fn problem(e: JsonError) -> String {
+    match e {
+        JsonError.Invalid(problems) => problems[0].path
+        _ => "other"
+    }
+}
+
+fn read() {
+    const _ = json.decode<Guard>(`\{"id": 1, "name": "data"}`) catch e => {
+        print(problem(e))
+        return
+    }
+}
+
+fn read_pair() {
+    const _ = json.decode<Pair>(`\{"first": \{"id": 2}, "qty": "x"}`) catch e => {
+        print(problem(e))
+        return
+    }
+}
+
+fn read_broken() {
+    const _ = json.decode<Guard>(`\{"id": -1}`) catch e => {
+        print(`refused {problem(e).len()}`)
+        return
+    }
+}
+
+fn read_one_of() {
+    const _ = json.decode<Pair | Guard>(`\{"id": 5}`) catch _ => return
+}
+
+fn main() {
+    read()
+    read_pair()
+    read_broken()
+    read_one_of()
+    print("end")
+}

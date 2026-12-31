@@ -93,9 +93,10 @@ pub fn hold(taken: bool) {
     });
 }
 
-/// The error of a wait whose time limit of `ms` passed (`.timeout`).
+/// The error of a wait whose time limit of `ms` passed (`.timeout`); a
+/// limit below 0 is one of 0.
 pub fn timed_out(ms: i64) -> String {
-    format!("timed out after {ms} ms")
+    format!("timed out after {} ms", ms.max(0))
 }
 
 pub struct Scheduler {

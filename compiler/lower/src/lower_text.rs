@@ -88,15 +88,20 @@ impl Lowerer<'_> {
                 let check = CHAR_CHECKS.iter().position(|n| *n == name).unwrap_or(0);
                 values.push(self.at(K::Int(check as i128), Type::I64, line));
             }
-            // A dict's key as the dict holds it.
-            RtOp::MapRemove => {
-                if let Some(Shape::Map(k, _)) = self.shapes.shape(values[0].ty).cloned() {
+            // A dict's key, or a set's item, as it holds it: `s.add(1)` of
+            // a `Set<Int?>`.
+            RtOp::MapGet | RtOp::MapContains | RtOp::MapRemove | RtOp::MapInsert => {
+                if let Some(Shape::Map(k, _) | Shape::Set(k)) =
+                    self.shapes.shape(values[0].ty).cloned()
+                {
                     let key = values.pop().expect("a key");
                     values.push(self.coerce(key, k)?);
                 }
+                // A set is a dict whose values are nothing.
+                if op == RtOp::MapInsert {
+                    values.push(self.nothing(line));
+                }
             }
-            // A set is a dict whose values are nothing.
-            RtOp::MapInsert => values.push(self.nothing(line)),
             // Passed as `Float`s (a `Float32` widens exactly), with a third
             // operand saying which tolerance (spec 14.2).
             RtOp::FloatNear => {

@@ -107,7 +107,7 @@ impl<'a> Interp<'a> {
     /// `json.encode_texts(value)`: each field as `print` writes it, `none` for a
     /// `none`, `"<secret>"` for a secret, `"<Stream>"` for a stream.
     pub(crate) fn json_texts(&mut self, value: Value<'a>, span: Span) -> Eval<'a> {
-        let kind = |f: &Field<'a>| match (f.secret, f.stream) {
+        let kind = |f: &Field<'a>| match (f.secret, f.shows_stream()) {
             (true, _) => Some("<secret>"),
             (_, true) => Some("<Stream>"),
             _ => None,

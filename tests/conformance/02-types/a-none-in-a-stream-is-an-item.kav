@@ -1,0 +1,46 @@
+// Rule: A `none` among a stream's items is an item, not the stream's end: in a `for`, a step kept or read at once, a slice, a receiver and `json.items`.
+// Spec: 2.22, 2.7
+// expect output: 1 none 4
+// expect output: [1, none, 4]
+// expect output: [none, 4]
+// expect output: [none, 4]
+// expect output: [none, 1, none, 2]
+// expect output: [none, 5]
+// expect output: [1, none, 3]
+// expect output: 2
+
+use std.json
+
+fn made() -> Stream<Int?> {
+    const items: [Int?] = [1, none, 4]
+    items
+}
+
+fn same(x: Int?) -> Int? {
+    x
+}
+
+fn kept(s: Stream<Int?>) -> [Int?] {
+    s.to_list()
+}
+
+fn main() ! Error {
+    let shown: [String] = []
+    for x in made() {
+        shown.push(`{x}`)
+    }
+    print(shown.join(" "))
+    print(kept(made().map(same)))
+    print(kept(made().filter(x => x != 1)))
+    print(kept(made()[1:]))
+    const counts: Stream<Int> = [1, 2]
+    print(kept(counts.flat_map(n => [none, n])))
+    const (send, recv) = Channel<Int?>(capacity: 4)
+    send.put(none)
+    send.put(5)
+    send.close()
+    print(kept(recv))
+    const parts: Stream<Bytes> = [`[1, null, 3]`.bytes()]
+    print((try json.items<Int?>(parts)).to_list())
+    print(made().count(x => x != none))
+}

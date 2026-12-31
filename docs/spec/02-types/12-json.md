@@ -88,7 +88,7 @@ const order: Json = {
 - A `secret` field (2.11) is written `"<secret>"`, as `print` shows it (1.11), so a secret never reaches JSON. Reading that text back into a `secret` field is a problem in every reader, whatever the field's type: the value was never saved (a maintainer, 2026-12-16). To save one, write it with `reveal(…)` into a type made for saving, whose field isn't `secret`, or keep it in an environment variable (10.13) or the system's secret store ([14.30](../14-standard-library/30-app.md)).
 - Values with no JSON meaning, such as functions, ranges (2.2), `Task`, `Channel`, streams, files and sockets, are written as their printed form, `"<function>"`. This goes one way: `json.decode` of a type that holds one is a compile error.
 
-**Keys.** A JSON key is text, so each dict key is written as text: a `String` as itself; numbers, `Bool`, `Char` and `BigInt` as their text; a union variant without fields as its name, or as its value when it carries one; and any other key (a list, tuple, record, dict or set) as its own compact JSON, as text. Decoding reads each key back as the dict's key type says, and a key that doesn't read as one is a `Mismatch` at its path.
+**Keys.** A JSON key is text, so each dict key is written as text: a `String` as itself; numbers, `Bool`, `Char` and `BigInt` as their text; an optional key as the key it holds, or `null`; a union variant without fields as its name, or as its value when it carries one; and any other key (a list, tuple, record, dict or set) as its own compact JSON, as text. Decoding reads each key back as the dict's key type says, and a key that doesn't read as one is a `Mismatch` at its path.
 
 ```kavach
 print(json.of({1: "x", 2: "y"}))          // {"1":"x","2":"y"}
@@ -308,7 +308,7 @@ pub type JsonProblem {
 
 `Invalid` comes from decoding, and lists **every** problem in the document, in its order, not only the first, so a service can answer with all of them at once ([decision 0086](../../decisions/0086-decoding-reports-every-problem.md)). Each problem's `path` is where in the document (`items[2].price`, `""` for the whole), and `expected` what the type wanted there, naming the field's type where a number doesn't fit it: ``a whole number that fits `UInt8` `` for `300` in a `UInt8` field.
 
-A decoded value is checked against its types' `invariant`s (7.3), as any value is when it is made. Text from outside breaking one is not a mistake in the program, so it is a problem too, not a panic: its `path` is the record's, and `expected` is ``invariant `qty > 0` ``. The invariants are checked once every value has the right shape: until then, the problems are those of shape.
+A decoded value is checked against its types' `invariant`s (7.3), as any value is when it is made. Text from outside breaking one is not a mistake in the program, so it is a problem too, not a panic: its `path` is the record's, and `expected` is ``invariant `qty > 0` ``. The invariants are checked once every value has the right shape: until then, the problems are those of shape. What a failed decode had read was never a value of the program, so no `drop` (6.1) runs for it.
 
 ```kavach
 type Item {

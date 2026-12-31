@@ -181,6 +181,7 @@ impl<'a> Interp<'a> {
             return Err(self.panic(message, span));
         }
         let n = asked.max(0) as usize;
+        let asked = i64::try_from(asked).unwrap_or(0);
         let first = args.next();
         if kind == "Ring" {
             let mut ring = Rc::new(Items::new(Vec::with_capacity(n.min(1 << 20))));
@@ -227,7 +228,7 @@ impl<'a> Interp<'a> {
             }
         };
         if len > n {
-            let message = kavach_runtime_core::capacity_panic(kind, n as i64, len);
+            let message = kavach_runtime_core::capacity_panic(kind, asked, len);
             return Err(self.panic(message, span));
         }
         Ok(made)

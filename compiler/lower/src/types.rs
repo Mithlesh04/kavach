@@ -113,6 +113,47 @@ impl Lowerer<'_> {
         }
     }
 
+    /// What reading a stream of `item`s gives each time: an optional,
+    /// `none` at the stream's end. An item that is optional itself comes
+    /// in a tuple of one, which no program's own type is, so its `none`
+    /// isn't the end (`runtime/native/src/rt_streams.rs`).
+    pub(crate) fn next_type(&mut self, item: Type) -> Type {
+        let held = match self.shapes.shape(item) {
+            Some(Shape::Optional(_)) => self.tuple_type(vec![item]),
+            _ => item,
+        };
+        self.shapes.intern(Shape::Optional(held))
+    }
+
+    /// The item of type `item` in `next`, a `next_type` that is present.
+    pub(crate) fn next_item(&self, next: kavach_kir::ir::Expr, item: Type) -> kavach_kir::ir::Expr {
+        let line = next.line;
+        let Some(Shape::Optional(held)) = self.shapes.shape(next.ty).cloned() else {
+            return next;
+        };
+        let there = self.at(kavach_kir::ir::ExprKind::Unwrap(Box::new(next)), held, line);
+        if held == item {
+            return there;
+        }
+        self.at(
+            kavach_kir::ir::ExprKind::GetField(Box::new(there), 0),
+            item,
+            line,
+        )
+    }
+
+    /// `item` as the `next_type` `next` a stream gives it in.
+    pub(crate) fn as_next(&self, item: kavach_kir::ir::Expr, next: Type) -> kavach_kir::ir::Expr {
+        let line = item.line;
+        let held = match self.shapes.shape(next) {
+            Some(Shape::Optional(held)) if *held != item.ty => {
+                self.at(kavach_kir::ir::ExprKind::Tuple(vec![item]), *held, line)
+            }
+            _ => item,
+        };
+        self.at(kavach_kir::ir::ExprKind::Some(Box::new(held)), next, line)
+    }
+
     pub(crate) fn shapes_intern(&mut self, shape: Shape) -> Type {
         self.shapes.intern(shape)
     }

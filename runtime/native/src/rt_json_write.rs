@@ -64,6 +64,11 @@ pub(crate) fn key_text(slot: i64, ty: Type, o: Encode) -> String {
     match shape(ty) {
         Shape::Str => with_str(slot, str::to_string),
         Shape::Decimal | Shape::BigInt => crate::display::display(slot, ty, true),
+        // An optional key that is there is written as the key it holds.
+        Shape::Optional(inner) if slot != 0 => {
+            let held = if inner.is_ref() { slot } else { boxed(slot) };
+            key_text(held, *inner, o)
+        }
         Shape::Record { name, fields, .. } if name == kavach_kir::SEALED => {
             key_text(slots(slot)[0] as i64, fields[0].ty, o)
         }
@@ -127,10 +132,12 @@ impl Writer {
     }
 
     fn new_line(&mut self, level: usize) {
-        if self.indent > 0 {
+        let spaces = self.indent.saturating_mul(level);
+        if spaces > MAX_JSON_TEXT {
+            self.ends();
+        } else if self.indent > 0 {
             self.out.push('\n');
-            self.out
-                .extend(std::iter::repeat_n(' ', self.indent * level));
+            self.out.extend(std::iter::repeat_n(' ', spaces));
         }
     }
 

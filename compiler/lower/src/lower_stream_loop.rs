@@ -74,7 +74,7 @@ impl<'a> Lowerer<'a> {
             ended: mut round,
             round: inner,
         } = self.stream_rounds(steps, var, body, item, into, line)?;
-        let opt = self.shapes_intern(Shape::Optional(item));
+        let opt = self.next_type(item);
         let o = self.new_local(opt);
         let reader = self.local_expr(r, line);
         round.extend(match &opened {
@@ -111,13 +111,13 @@ impl<'a> Lowerer<'a> {
             stmts: vec![Stmt::Break],
             value: None,
         };
-        let taken = K::Unwrap(Box::new(self.local_expr(o, line)));
+        let taken = self.next_item(self.local_expr(o, line), item);
         round.push(Stmt::Expr(self.at(
             K::If(Box::new(ended), leave, Block::default()),
             Type::Unit,
             line,
         )));
-        round.push(Stmt::Let(n, self.at(taken, item, line)));
+        round.push(Stmt::Let(n, taken));
         round.extend(inner.stmts);
         let body = Block {
             stmts: round,

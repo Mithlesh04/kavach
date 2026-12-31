@@ -153,7 +153,7 @@ impl<'a> Lowerer<'a> {
         }
         let func = self.next_item_fn(&captures, &kinds, item, out, line, span)?;
         let env = self.shapes_intern(Shape::Closure(captures.iter().map(|c| c.ty).collect()));
-        let opt = self.shapes_intern(Shape::Optional(out));
+        let opt = self.next_type(out);
         let fn_ty = self.shapes_intern(Shape::Func(Vec::new(), opt, None));
         let closure = self.at(
             K::Closure {
@@ -236,9 +236,9 @@ impl<'a> Lowerer<'a> {
         line: u32,
         span: ast::Span,
     ) -> Lowered<ir::FuncId> {
-        let opt = self.shapes_intern(Shape::Optional(out));
+        let opt = self.next_type(out);
         let env_ty = self.shapes_intern(Shape::Closure(captures.iter().map(|c| c.ty).collect()));
-        let item_opt = self.shapes_intern(Shape::Optional(item));
+        let item_opt = self.next_type(item);
         let saved = self.save_function(opt);
         let env = self.new_local(env_ty);
         let field = |me: &Self, i: usize, t: Type| {
@@ -268,10 +268,7 @@ impl<'a> Lowerer<'a> {
                 Type::Unit,
                 line,
             )),
-            Stmt::Let(
-                x,
-                self.at(K::Unwrap(Box::new(self.local_expr(got, line))), item, line),
-            ),
+            Stmt::Let(x, self.next_item(self.local_expr(got, line), item)),
         ];
         for (i, (kind, f_ty, made)) in kinds.iter().enumerate() {
             if *kind == Kept::Count {
@@ -310,11 +307,7 @@ impl<'a> Lowerer<'a> {
             }
         }
         let given = self.coerce(self.local_expr(x, line), out)?;
-        round.push(Stmt::Return(Some(self.at(
-            K::Some(Box::new(given)),
-            opt,
-            line,
-        ))));
+        round.push(Stmt::Return(Some(self.as_next(given, opt))));
         let cond = self.at(K::Bool(true), Type::Bool, line);
         let body = Block {
             stmts: vec![Stmt::While {

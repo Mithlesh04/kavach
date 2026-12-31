@@ -28,9 +28,12 @@ fn write_into(out: &mut String, tree: &Tree, indent: usize, level: usize) {
         return crate::walks::stop(crate::walks::Stopped::LongJson);
     }
     let new_line = |out: &mut String, level: usize| {
-        if indent > 0 {
+        let spaces = indent.saturating_mul(level);
+        if spaces > MAX_JSON_TEXT {
+            crate::walks::stop(crate::walks::Stopped::LongJson);
+        } else if indent > 0 {
             out.push('\n');
-            out.extend(std::iter::repeat_n(' ', indent * level));
+            out.extend(std::iter::repeat_n(' ', spaces));
         }
     };
     match tree {

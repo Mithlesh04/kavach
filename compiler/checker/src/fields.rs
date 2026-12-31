@@ -479,7 +479,7 @@ impl Checker<'_> {
         self.error(
             span,
             Code::Private, format!(
-                "`{name}` has a {} field (`{}`), so only module `{module}` can create one: add a `pub fn` there that makes it (spec 10.1)",
+                "`{name}` has a {} field (`{}`), so only module `{module}` can create one: mark it `pub`, or add a `pub fn` there that makes one (spec 10.1)",
                 if private.is_pub { "`pub(read)`" } else { "private" },
                 private.name
             ),

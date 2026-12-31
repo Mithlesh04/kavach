@@ -165,6 +165,9 @@ impl Checker<'_> {
             self.unions.facts.tests.insert(at, TypeTest::Variant(name));
             return Ty::Prim(Prim::Bool);
         }
+        if self.variant_of_another(x, t, &inner, span) {
+            return Ty::Prim(Prim::Bool);
+        }
         let lowered = self.lower(t, None);
         if self.asks_number(t, &lowered, &xt) {
             return Ty::Prim(Prim::Bool);
@@ -227,7 +230,7 @@ impl Checker<'_> {
 
     /// The value `x is T` checks, for its messages: `` `n` `` for a name
     /// or a field, "the result of `f`" for a call, else "this value".
-    fn checked_value(&self, x: &Expr) -> String {
+    pub(crate) fn checked_value(&self, x: &Expr) -> String {
         fn path(e: &Expr) -> Option<String> {
             match &e.kind {
                 ExprKind::Name(id) => Some(id.name.clone()),

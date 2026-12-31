@@ -27,8 +27,12 @@ thread_local! {
     static FIELD: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
 }
 
-/// Whether a field's written type is a `Stream<T>` (spec 2.22).
+/// Whether a field's written type is a `Stream<T>` or a `Stream<T>?`
+/// (spec 2.22).
 pub(crate) fn is_stream(t: &kavach_ast::TypeExpr) -> bool {
+    if let kavach_ast::TypeKind::Optional(inner) = &t.kind {
+        return is_stream(inner);
+    }
     let kavach_ast::TypeKind::Named { path, args } = &t.kind else {
         return false;
     };

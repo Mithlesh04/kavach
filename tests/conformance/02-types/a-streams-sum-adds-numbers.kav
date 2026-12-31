@@ -1,0 +1,10 @@
+// Rule: `sum` over a stream adds numbers, as over a list: a function that gives an optional or a text is a compile error.
+// Spec: 2.22, 14.2
+// expect compile error
+
+fn main() {
+    const ages: Stream<Int?> = [31, none]
+    print(ages.sum(a => a))         // error: `sum` adds numbers, and the function gives `Int?`
+    const names: Stream<String> = ["Anna", "Liam"]
+    print(names.sum(n => n))        // error: `sum` adds numbers, and the function gives `String`
+}

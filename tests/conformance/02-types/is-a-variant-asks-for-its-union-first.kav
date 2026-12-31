@@ -1,0 +1,25 @@
+// Rule: A variant is checked after its union: `x is Shape.Circle` of an inline union or an interface value is a compile error that says to ask `is Shape` first.
+// Spec: 2.15
+// expect compile error
+
+type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
+
+interface Named {
+    fn name(self) -> String
+}
+
+fn round(x: Int | Shape, n: Named) -> Bool {
+    const a = x is Shape.Circle     // error: check `is Shape` first, then the variant
+    const b = n is Shape.Circle     // error: check `is Shape` first, then the variant
+    a or b
+}
+
+fn main() {
+    print(round(1, Tag()))
+}
+
+type Tag: Named {
+    fn name(self) -> String {
+        "tag"
+    }
+}

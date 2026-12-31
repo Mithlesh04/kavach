@@ -189,7 +189,7 @@ impl Checker<'_> {
 
     /// The union and variant `t` names, as `Shape.Circle` or
     /// `fs.FsError.NotFound`.
-    fn written_variant(&self, t: &TypeExpr) -> Option<(String, String)> {
+    pub(crate) fn written_variant(&self, t: &TypeExpr) -> Option<(String, String)> {
         let TypeKind::Named { path, .. } = &t.kind else {
             return None;
         };
@@ -206,6 +206,40 @@ impl Checker<'_> {
             DefKind::Variant { of } => Some((self.res.defs[of].name.clone(), last.name.clone())),
             _ => None,
         }
+    }
+
+    /// `x is Shape.Circle` where `x` isn't a `Shape`: always false, or an
+    /// error where `x` may hold one, as `is Shape` is asked first.
+    pub(crate) fn variant_of_another(
+        &mut self,
+        x: &Expr,
+        t: &TypeExpr,
+        inner: &Ty,
+        span: Span,
+    ) -> bool {
+        if matches!(inner, Ty::Error | Ty::Var(_)) || inner.is_unknown() {
+            return false;
+        }
+        let Some((union, variant)) = self.written_variant(t) else {
+            return false;
+        };
+        let interface = matches!(inner, Ty::Adt(d, _)
+            if self.res.defs[*d].kind == DefKind::Interface);
+        let what = self.checked_value(x);
+        let shown = crate::op_impls::a_shown(&self.show(inner));
+        if interface || matches!(inner, Ty::Union(_)) {
+            let message = format!(
+                "`{union}.{variant}` is a variant, and {what} is {shown}, checked by type: check `is {union}` first, then the variant (spec 2.15)"
+            );
+            self.error(t.span, Code::TypeMismatch, message);
+        } else {
+            let message =
+                format!("{what} is {shown}, not a `{union}`, so this is always false (spec 2.15)");
+            self.warn(span, Code::Check, &message);
+            let at = (span.start, span.end);
+            self.unions.facts.tests.insert(at, TypeTest::Always(false));
+        }
+        true
     }
 
     /// `n: Int` in a `match` on an `Unknown`: the type it binds `n` to,

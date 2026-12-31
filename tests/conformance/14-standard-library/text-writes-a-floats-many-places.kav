@@ -1,0 +1,8 @@
+// Rule: `x.text(places: n)` of a float writes up to 1,000,000 places, zeros after its own last digit.
+// Spec: 14.2
+// expect output: 100002 2.50
+
+fn main() {
+    const shown = 2.5.text(places: 100_000)
+    print(shown.len(), shown[:4])
+}

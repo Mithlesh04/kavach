@@ -14,6 +14,7 @@ use crate::rt::type_of;
 use crate::rt_agents::with_agent;
 use crate::rt_ai::Asking;
 use crate::rt_errors::set_error;
+use crate::rt_json_decode::unmade;
 use crate::shapes::{find_union, with_str};
 use kavach_runtime_core::agents::Asked;
 use kavach_runtime_core::json::{self, Tree};
@@ -86,7 +87,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
             &Tree::Object(vec![("Denied".into(), Tree::Object(fields))]),
             templates,
         );
-        release(templates);
+        unmade(|| release(templates));
         return 0;
     }
     let mut side = Asking {
@@ -102,7 +103,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
     // The pair holds the closures: they go once the counting is done.
     release(pair);
     let Ok(counted) = counted else {
-        release(templates);
+        unmade(|| release(templates));
         return 0;
     };
     let (value, result) = match counted {
@@ -112,7 +113,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
         },
         Err(f) => (0, fail_with(&f.tree(), templates)),
     };
-    release(templates);
+    unmade(|| release(templates));
     if let (Some(h), Some(mut c)) = (handle, check) {
         c.model = Some(Asked {
             model: name,

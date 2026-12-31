@@ -24,6 +24,18 @@ pub fn json_schema(c: &Compiled, t: &Ty) -> Option<Tree> {
     Schemas::new(c).schema(t)
 }
 
+/// As `json_schema`, asked for by the code at `at`. The standard library
+/// reads its own types' schemas, so there a `BigInt` has one: a
+/// `std.table` row may hold a number of any size.
+pub fn json_schema_at(c: &Compiled, t: &Ty, at: u32) -> Option<Tree> {
+    let module = &c.resolution.modules[c.resolution.module_at(at)];
+    Schemas {
+        big: module.name.starts_with("std."),
+        ..Schemas::new(c)
+    }
+    .schema(t)
+}
+
 /// The description of the function `arg` names, for `json.describe`
 /// (spec 2.12): its name, doc comment, parameters with their schemas, the
 /// schemas of its result and error, its `uses` and its examples as text.
@@ -108,6 +120,8 @@ struct Schemas<'c> {
     args: std::cell::RefCell<std::collections::HashMap<DefId, Ty>>,
     /// For `ask` (spec 8.4): dicts and tuples in their wire shape.
     ask: bool,
+    /// Whether a `BigInt` has a schema (`json_schema_at`).
+    big: bool,
     /// The records and unions being described, with their type
     /// arguments: one met again inside itself has no schema.
     open: std::cell::RefCell<Vec<(DefId, Vec<Ty>)>>,
@@ -122,6 +136,7 @@ impl<'c> Schemas<'c> {
             c,
             args: Default::default(),
             ask: false,
+            big: false,
             open: Default::default(),
             kept: Default::default(),
         }
@@ -210,6 +225,10 @@ impl<'c> Schemas<'c> {
                     ("minimum".into(), Tree::Int(0)),
                 ])
             }
+            Ty::Prim(Prim::BigInt) if self.big => Tree::Object(vec![
+                ("type".into(), text("integer")),
+                ("x-any-size".into(), Tree::Bool(true)),
+            ]),
             Ty::Prim(p) if p.is_int() => kind("integer"),
             // A limit isn't in a schema, and a frozen value is its `T`.
             Ty::Sized(held, ..) | Ty::Frozen(held, _, None) => self.schema(held)?,

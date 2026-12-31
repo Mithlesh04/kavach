@@ -27,6 +27,8 @@ use kavach_runtime_core::json::names::{self as json_names, Unknown};
 use kavach_runtime_core::json::{self, Limits, Tree, expected, path_field, path_item};
 use kavach_runtime_core::{Decimal, format_float};
 
+pub use crate::rc::unmade;
+
 /// Decodes `t` as type `ty` for `json.decode`, listing every problem:
 /// those of shape, or, when the shapes fit, each broken invariant.
 pub(crate) fn decode_every(t: &Tree, ty: Type, templates: i64) -> Result<u64, Vec<Failed>> {
@@ -34,7 +36,8 @@ pub(crate) fn decode_every(t: &Tree, ty: Type, templates: i64) -> Result<u64, Ve
     collected();
     start_collecting();
     json_names::forget_read_by();
-    let result = decode_at(t, ty, "", templates, crate::rt_json_wholes::root());
+    let root = crate::rt_json_wholes::root();
+    let result = unmade(|| decode_at(t, ty, "", templates, root));
     let mut problems = collected();
     let slot = match result {
         Ok(slot) => slot,
@@ -49,7 +52,7 @@ pub(crate) fn decode_every(t: &Tree, ty: Type, templates: i64) -> Result<u64, Ve
     if problems.is_empty() {
         return Ok(slot);
     }
-    release_slot(slot as i64, ty);
+    unmade(|| release_slot(slot as i64, ty));
     Err(problems)
 }
 
@@ -83,12 +86,13 @@ pub fn decode_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
         // fails, or an invariant is broken, is the text parsed into a
         // tree, to say why and where.
         let ty = type_of(code);
-        if let Some(v) = with_str(a, |s| crate::rt_json_pull::decode(s, &limits, ty, c)) {
+        let read = |s: &str| unmade(|| crate::rt_json_pull::decode(s, &limits, ty, c));
+        if let Some(v) = with_str(a, read) {
             json_names::forget_read_by();
             if crate::rt_json_checks::broken(v, ty).is_empty() {
                 return finish(a, b, c, v as i64);
             }
-            release_slot(v as i64, ty);
+            unmade(|| release_slot(v as i64, ty));
         }
         let parsed = with_str(a, |s| json::parse(s, &limits));
         match parsed {
@@ -116,7 +120,7 @@ fn finish(a: i64, b: i64, c: i64, result: i64) -> i64 {
     crate::rt_json_wholes::end();
     release(a);
     release(b);
-    release(c);
+    unmade(|| release(c));
     result
 }
 
@@ -135,7 +139,7 @@ pub(crate) fn fits(n: i64, ty: Type) -> bool {
 
 /// `t` as an owned slot of type `ty`.
 pub fn decode(t: &Tree, ty: Type, path: &str, templates: i64) -> Result<u64, Failed> {
-    decode_at(t, ty, path, templates, 0)
+    unmade(|| decode_at(t, ty, path, templates, 0))
 }
 
 /// Whether `v` fits whole-number type `t`, and plan node `n`'s limits
@@ -440,6 +444,7 @@ pub(crate) fn key_kind(ty: Type) -> json::KeyKind {
         t => match shape(t) {
             Shape::Str => json::KeyKind::Text,
             Shape::Decimal | Shape::BigInt => json::KeyKind::Scalar,
+            Shape::Optional(held) => key_kind(*held),
             // A variant that carries a value is keyed by it (spec 2.6).
             Shape::Union { variants, .. } => {
                 match variants.first().and_then(|v| v.value.as_ref()) {

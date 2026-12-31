@@ -1,0 +1,12 @@
+// Rule: `x is Shape.Circle` where `x` is of another type is always false, with a warning.
+// Spec: 2.15
+// expect output: false
+// expect output: false
+
+type Shape = Circle(radius: Float) | Rect(width: Float, height: Float)
+
+fn main() {
+    const n = 3
+    print("a" is Shape.Circle)
+    print(n is Shape.Rect)
+}

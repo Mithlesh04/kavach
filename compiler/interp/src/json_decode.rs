@@ -66,17 +66,29 @@ impl<'a> Interp<'a> {
         start_collecting();
         json::names::forget_read_by();
         set_unknown(unknown);
+        let waiting = self.drops.len();
         let decoded = self.decode(tree, t, "");
         set_unknown(Unknown::default());
         let mut problems = collected();
-        let value = decoded?;
+        let value = match decoded {
+            Err(Flow::Fail(e)) => {
+                self.drops.forget(waiting);
+                return Err(Flow::Fail(e));
+            }
+            other => other?,
+        };
         // Once the shapes fit, the invariants (spec 7.3).
         if problems.is_empty() {
             self.invariants_broken(&value, "", &mut problems)?;
         }
         match problems.is_empty() {
             true => Ok(value),
-            false => Err(Flow::Fail(self.invalid(&problems))),
+            false => {
+                let waiting = self.drops.len().min(waiting);
+                drop(value);
+                self.drops.forget(waiting);
+                Err(Flow::Fail(self.invalid(&problems)))
+            }
         }
     }
 
@@ -272,7 +284,11 @@ impl<'a> Interp<'a> {
                 for (k, value) in fields {
                     let at = path_field(path, k);
                     // A key is text, read back as the key type (0132).
-                    let kind = match &**key {
+                    let held = match &**key {
+                        Ty::Optional(held) => held,
+                        _ => key,
+                    };
+                    let kind = match &**held {
                         Ty::Prim(Prim::String | Prim::Char) => json::KeyKind::Text,
                         Ty::Prim(_) => json::KeyKind::Scalar,
                         // Keyed by the value a variant carries (2.6).

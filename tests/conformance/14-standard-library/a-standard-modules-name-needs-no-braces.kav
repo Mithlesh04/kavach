@@ -1,0 +1,12 @@
+// Rule: `use std.time.Date` brings in one name of a standard module, as `use std.time.{Date}` does, and `as` renames it.
+// Spec: 14.1, 10.2
+// expect output: Date(year: 2026, month: 5, day: 2)
+// expect output: Date(year: 2026, month: 5, day: 3)
+
+use std.time.Date
+use std.time.Date as Day
+
+fn main() {
+    print(Date(year: 2026, month: 5, day: 2))
+    print(Day(year: 2026, month: 5, day: 3))
+}

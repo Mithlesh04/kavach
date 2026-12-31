@@ -1,0 +1,13 @@
+// Rule: A `Stream<T>?` field prints as a stream whatever it was given, and as `none` without one.
+// Spec: 1.11, 2.22
+// expect output: Box(s: <Stream>)
+// expect output: Box(s: none)
+
+type Box {
+    s: Stream<Int>? = none
+}
+
+fn main() {
+    print(Box(s: [1, 2]))
+    print(Box())
+}

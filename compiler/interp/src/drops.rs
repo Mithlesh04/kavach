@@ -60,12 +60,20 @@ impl<'a> Waiting<'a> {
 
     /// How many wait for this thread's task.
     #[inline]
-    fn len(&self) -> usize {
+    pub(crate) fn len(&self) -> usize {
         if self.count.get() == 0 {
             return 0;
         }
         let by_task = self.by_task.borrow();
         by_task.get(&HERE.get()).map_or(0, Vec::len)
+    }
+
+    /// Lets go of those past the first `floor` with no `drop`: what a
+    /// decode that failed had read, which was never a value (spec 2.12).
+    pub(crate) fn forget(&self, floor: usize) {
+        while let Some(v) = self.take(floor) {
+            drop(v);
+        }
     }
 
     /// Takes the oldest of this thread's task, past the first `floor`.

@@ -1,0 +1,18 @@
+// Rule: A table's row may hold a `BigInt`: a CSV file's whole number of any size.
+// Spec: 14.34, 2.1
+// expect output: 12345678901234567890124
+// expect output: none
+
+use std.table
+
+type Row {
+    id: BigInt
+    other: BigInt?
+}
+
+fn main() ! Error {
+    const rows = try table.parse_csv<Row>(`id,other\n12345678901234567890123,\n5,7\n`)
+    const all = rows.rows()
+    print(all[0].id + 1)
+    print(all[0].other)
+}

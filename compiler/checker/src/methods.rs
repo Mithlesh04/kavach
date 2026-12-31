@@ -373,7 +373,9 @@ impl Checker<'_> {
             }
             self.updating -= u32::from(update);
             self.note_chain_step(e, &recv, &name.name, args);
-            if name.name == "sum" && matches!(recv, Ty::List(_) | Ty::Set(_)) {
+            if name.name == "sum"
+                && (matches!(recv, Ty::List(_) | Ty::Set(_)) || crate::streams::is_stream(&recv))
+            {
                 self.sum_gives_a_number(&ret, e.span);
             }
             let ret = match name.name.as_str() {

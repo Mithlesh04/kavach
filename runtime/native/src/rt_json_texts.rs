@@ -12,7 +12,7 @@ use crate::display::display;
 use crate::heap::{obj, release, slots};
 use crate::rt::{panic_with, type_of};
 use crate::rt_errors::set_error;
-use crate::rt_json_decode::decode_every;
+use crate::rt_json_decode::{decode_every, unmade};
 use crate::rt_json_fields::names_of;
 use crate::rt_json_problems::UNKNOWN;
 use crate::shapes::{items_of, new_str, shape, with_str};
@@ -103,7 +103,7 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     };
     release(a);
     release(b);
-    release(c);
+    unmade(|| release(c));
     match result {
         Ok(slot) => slot as i64,
         Err(problems) => {

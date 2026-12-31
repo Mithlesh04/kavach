@@ -33,7 +33,7 @@ impl<'a> Lowerer<'a> {
         let chan_ty = channel.ty;
         let chan = self.new_local(chan_ty);
         out.push(Stmt::Let(chan, channel));
-        let opt_ty = self.shapes_intern(Shape::Optional(item_ty));
+        let opt_ty = self.next_type(item_ty);
         let (taken, var) = (self.new_local(opt_ty), self.new_local(item_ty));
         // A reader whose header has `try` or `catch` sends a failed read
         // there (spec 14.3).
@@ -121,11 +121,7 @@ impl<'a> Lowerer<'a> {
         first.push(Stmt::Expr(at(closed, Type::Unit, line)));
         first.push(Stmt::Let(
             var,
-            at(
-                K::Unwrap(Box::new(local(taken, opt_ty, line))),
-                item_ty,
-                line,
-            ),
+            self.next_item(local(taken, opt_ty, line), item_ty),
         ));
         self.receive_body(pattern, body, first, var, item_ty, line, out)
     }

@@ -111,7 +111,7 @@ fn part_of(v: &Value<'_>, o: Encode) -> Tree {
                 .map(|f| {
                     let value = if f.secret && o.hide_secrets {
                         Tree::Text("<secret>".into())
-                    } else if f.stream {
+                    } else if f.shows_stream() {
                         Tree::Text("<Stream>".into())
                     } else {
                         part(&f.value, o)

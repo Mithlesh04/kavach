@@ -14,7 +14,7 @@
 use crate::heap::{Data, alloc, data, obj, release, slots};
 use crate::rt::type_of;
 use crate::shapes::{item_owned, len_of, shape};
-use kavach_kir::{RtOp, Shape};
+use kavach_kir::{RtOp, Shape, Type};
 
 /// A stream the runtime makes: `next` gives its next item, an optional
 /// of type `code`, from what it holds and keeps. When its `fails` is
@@ -37,6 +37,34 @@ impl Drop for Pull {
 pub(crate) fn new_pull(pull: Pull, code: i64) -> i64 {
     let shared = std::sync::Arc::new(std::sync::Mutex::new(pull));
     alloc(type_of(code), Data::Pull(shared))
+}
+
+/// The next item of a stream, `slot` (owned), as an optional of type
+/// `code`, or `none` at its end. One that is optional itself goes into a
+/// tuple of one, which no program's own type is, so its `none` isn't the
+/// end (`next_type` in `compiler/lower/src/types.rs`).
+pub(crate) fn given(slot: Option<i64>, code: i64) -> i64 {
+    match (slot, held_alone(code)) {
+        (Some(item), Some((tuple, _))) => {
+            crate::rt_json_decode::fixed(tuple, 0, &[item as u64]) as i64
+        }
+        (slot, _) => crate::rt_data::optional(slot, code),
+    }
+}
+
+/// The tuple of one that `code`, the type of a stream's next item, holds
+/// for an item that is optional itself, and that item's type.
+pub(crate) fn held_alone(code: i64) -> Option<(Type, Type)> {
+    let Shape::Optional(tuple) = shape(type_of(code)) else {
+        return None;
+    };
+    if !tuple.is_ref() {
+        return None;
+    }
+    match shape(*tuple) {
+        Shape::Tuple(ts) if ts.len() == 1 => Some((*tuple, ts[0])),
+        _ => None,
+    }
 }
 
 /// What closure `f` (borrowed) gives for its next item: an optional.
@@ -116,7 +144,7 @@ pub fn flat_of(f: i64, code: i64) -> i64 {
             *now = Now(list, 0);
         }
         now.1 += 1;
-        crate::rt_data::optional(Some(item_owned(now.0, now.1 - 1)), code)
+        given(Some(item_owned(now.0, now.1 - 1)), code)
     }
     let pull = Pull {
         next: take,
@@ -172,7 +200,7 @@ pub fn next(r: i64, code: i64, fails: bool, line: i32) -> Option<i64> {
         let take = |op, r| crate::rt_channels::chan_op(op, r, 0, 0, code, line);
         let v = take(RtOp::ChanTakeValue, r);
         let ended = take(RtOp::ChanEnded, 0) != 0;
-        return Some(crate::rt_data::optional((!ended).then_some(v), code));
+        return Some(given((!ended).then_some(v), code));
     }
     let pull = match &*data(r).borrow() {
         Data::Pull(p) => Some(std::sync::Arc::clone(p)),
@@ -197,5 +225,5 @@ pub fn next(r: i64, code: i64, fails: bool, line: i32) -> Option<i64> {
         _ => return None,
     };
     release(r);
-    Some(crate::rt_data::optional(item, code))
+    Some(given(item, code))
 }

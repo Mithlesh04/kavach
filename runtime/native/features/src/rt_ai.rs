@@ -13,6 +13,7 @@ use crate::heap::{first_of, release, slots};
 use crate::rt::type_of;
 use crate::rt_agents::LAST_ASK;
 use crate::rt_errors::set_error;
+use crate::rt_json_decode::unmade;
 use crate::shapes::{find_union, new_text, str_of, with_str};
 use kavach_kir::{Shape, Type};
 use kavach_runtime_core::json::{self, Tree};
@@ -158,7 +159,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
     // The pair holds the closures: they go once the asking is done.
     release(pair);
     let Ok(asked) = asked else {
-        release(templates);
+        unmade(|| release(templates));
         return 0;
     };
     // The model of the last try, and each one moved on from (spec 8.6).
@@ -195,14 +196,15 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
             0
         }
     };
-    release(templates);
+    unmade(|| release(templates));
     result
 }
 
 /// `t` decoded as a `ty`, with `plan` in force while it is read.
 fn planned(t: &Tree, ty: Type, templates: i64, plan: &[i64]) -> Result<u64, (String, String)> {
     crate::rt_json_wholes::begin(plan);
-    let v = crate::rt_json_decode::decode_at(t, ty, "", templates, crate::rt_json_wholes::root());
+    let root = crate::rt_json_wholes::root();
+    let v = unmade(|| crate::rt_json_decode::decode_at(t, ty, "", templates, root));
     crate::rt_json_wholes::end();
     v
 }

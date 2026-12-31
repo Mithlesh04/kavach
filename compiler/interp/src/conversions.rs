@@ -60,7 +60,13 @@ impl<'a> Interp<'a> {
                     return Err(self.panic(format!("{n} is not a character's code point"), span));
                 }
             },
-            (p, Value::Char(c)) => fits(*c as i128, p).map(|n| Value::Int(n, p)),
+            // As its code point's number, a `BigInt` and a wide type too.
+            (p, Value::Char(c)) => match fits(*c as i128, p) {
+                Some(n) => {
+                    return self.convert_to(p, places, Value::Int(n, Prim::Int), span);
+                }
+                None => None,
+            },
             (Prim::Float32, Value::Int(n, _)) => Some(Value::Float32(*n as f32)),
             (Prim::Float32, Value::Float(f)) => Some(Value::Float32(*f as f32)),
             (Prim::Float32, Value::Float32(f)) => Some(Value::Float32(*f)),
@@ -77,7 +83,8 @@ impl<'a> Interp<'a> {
             (Prim::Decimal, Value::Float(f)) => Decimal::parse(&f.to_string()).map(Value::Decimal),
             (Prim::Decimal, Value::Decimal(d)) => Some(Value::Decimal(*d)),
             (Prim::Decimal, Value::BigDecimal(_)) => Some(v.clone()),
-            (Prim::Float | Prim::Float32, Value::BigDecimal(_)) => {
+            (Prim::Float32, Value::BigDecimal(_)) => v.display().parse().ok().map(Value::Float32),
+            (Prim::Float, Value::BigDecimal(_)) => {
                 crate::bigint::any_decimal(&v).map(|d| Value::Float(d.to_f64()))
             }
             (p, Value::BigDecimal(_)) if p != Prim::BigInt => {

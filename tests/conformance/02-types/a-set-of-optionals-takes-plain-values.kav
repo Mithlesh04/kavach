@@ -1,0 +1,19 @@
+// Rule: A set or a dict whose items or keys are optional takes a plain value in `add`, `contains`, `remove`, `get` and `contains_key`, as a list's `push` does.
+// Spec: 2.2, 2.7
+// expect output: [none, 3, 1]
+// expect output: true false
+// expect output: 5 true {none: 1}
+
+fn main() {
+    let s = Set.of(none, 2, 3)
+    s.add(1)
+    s.remove(2)
+    print(s.to_list())
+    print(`{s.contains(3)} {s.contains(2)}`)
+    let d: Dict<Int?, Int> = {[none]: 1}
+    d[4] = 5
+    const four = d.get(4) ?? 0
+    const has = d.contains_key(4)
+    d.remove(4)
+    print(`{four} {has} {d}`)
+}
