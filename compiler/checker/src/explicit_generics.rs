@@ -40,7 +40,11 @@ impl Checker<'_> {
             return;
         };
         let span = extra.span;
+        let errors = self.errors.len();
         let shown = self.lower(extra, None);
+        if self.errors.len() > errors {
+            return;
+        }
         let shown = self.show(&shown);
         let name = match &callee.kind {
             ExprKind::Name(id) => format!("`{}`", id.name),

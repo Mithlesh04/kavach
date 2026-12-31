@@ -10,13 +10,13 @@ fn some() -> [Int] {
     [1, 2, 3]
 }
 
-fn both(xs: [Int]<max: 2> | [Int]) {      // error: one union has two limits of one type
+fn both(xs: [Int]<max: 2> | [Int]) {      // error: this union has `[Int]` with another limit too
     print(xs)
 }
 
 fn main() {
-    show(Bytes([1, 2, 3]))      // error: 3 bytes, not 2
-    show("long text")           // error: 9 bytes, at most 3
-    show([1, 2, 3])             // error: 3 items, at most 2
-    show(some())                // error: nothing has checked its length
+    show(Bytes([1, 2, 3]))      // error: found `Bytes<len: 3>`
+    show("long text")           // error: text of 9 bytes doesn't fit `String<max: 3>`
+    show([1, 2, 3])             // error: a list of 3 items doesn't fit `[Int]<max: 2>`
+    show(some())                // error: found `[Int]`
 }

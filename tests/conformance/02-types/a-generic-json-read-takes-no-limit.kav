@@ -19,6 +19,6 @@ fn both<T>(text: String) -> T ! JsonError {
 fn main() {
     print(twice<Int>("[1]") catch _ => [])
     print(load<[Int]>("[1]") catch _ => [])
-    print(load<[Int]<max: 2>>("[1]") catch _ => [])      // error: the limit is lost
-    print(both<[String<max: 3>]>("[]") catch _ => [])    // error: the limit is lost
+    print(load<[Int]<max: 2>>("[1]") catch _ => [])      // error: doesn't get the limit of `[Int]<max: 2>`
+    print(both<[String<max: 3>]>("[]") catch _ => [])    // error: doesn't get the limit of `[String<max: 3>]`
 }

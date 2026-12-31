@@ -109,7 +109,7 @@ impl Checker<'_> {
                 self.note_dot_receivers(callee, args);
                 let errors = self.errors.len();
                 let t = self.call(e, callee, generics, args, expected);
-                if self.errors.len() == errors {
+                if self.errors.len() == errors && t != Ty::Error {
                     self.unread_generics(callee, generics);
                 }
                 self.flow_call(callee, args);

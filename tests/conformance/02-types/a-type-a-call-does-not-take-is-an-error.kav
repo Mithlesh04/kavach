@@ -19,6 +19,6 @@ fn main() {
     print(first<Int, String>([1]))              // error: `first` takes 1 type
     print([1].map<Int>(x => x + 1))             // error: `map` takes no type
     print(math.sqrt<Float>(4.0))                // error: `math.sqrt` takes no type
-    print(json.parse<Int>("1") catch _ => json.of(0))     // error: use `json.decode<Int>`
+    print(json.parse<Int>("1") catch _ => json.of(0))     // error: write `json.decode<Int>(…)`
     print<Int>(3)                               // error: `print` takes no type
 }
