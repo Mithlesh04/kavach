@@ -399,6 +399,64 @@ fn work() {
 - A file never saved yet has no folder, so no project and no `kavach.toml`: it is checked alone, with the default settings.
 - **A crash is not the end.** The server checks as deep a program as `kavach check` does. A check that crashes all the same is a bug in Kavach: the file shows one error on its first line, saying so, and the server goes on answering.
 
+## 13.13 Places: read and change any part
+
+*Not built yet, but for what 13.2 to 13.5 describe* ([decision 0333](../decisions/0333-places-for-ai-tools.md)). A **place** names a part of a program, the same way in every command:
+
+| Place | Means |
+|---|---|
+| `orders.total_paid`, `Order.amount` | A declaration, named as in 13.5, with its doc comment |
+| `orders.total_paid/doc`, `/sig`, `/body` | Its doc comment, its signature with contracts and examples, or its body |
+| `orders:41`, `orders:40-80` | Lines of a module, from 1, both ends included |
+| `src/orders.kav:40-80` | The same, by the file's path from the current folder |
+| `orders`, `src/orders.kav`, `src/shop` | A whole file, or a folder with everything in it |
+
+A name that fits several places is an error that lists them. So is a line past the file's end, which says how many lines there are.
+
+**`kavach read <place>…`** (`kv r`) prints each place under a line with its module, its lines and a **mark**:
+
+```
+kavach read orders.total_paid cart:3
+```
+
+```
+orders:12-14#a3f1
+/// Sum of all paid orders.
+pub fn total_paid(orders: [Order]) -> Decimal {
+    orders.filter(.is_paid()).sum(.amount)
+}
+cart:3#07be
+const limit = 10
+```
+
+**`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole. A line with code and a comment is code.
+
+**`kavach edit replace|before|after|delete <place>`** (`kv e`) changes a place. The new code is on standard input; `delete` takes none.
+
+- **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none.
+- **`replace` of a file that isn't there** makes it, with its folders.
+- **It is checked as in 13.5:** a change that adds an error to the program isn't saved.
+- **The answer is one line** with the new place and mark: `saved orders:40-83#91bc`.
+- **Several changes in one call:** `kavach edit -` reads them from standard input, each after a line `>>> replace orders.total_paid`. Lines are counted as they were before the call. All are saved, or none.
+
+**`kavach query`** (`kv q`) finds more:
+
+- `find` (`kv f`) also gives variables, constants and tests, each with its first and last line. `--comments` looks in the text of comments instead.
+- `callers` (`kv u`) also gives each use of a field, by name and as a named argument.
+- A list stops after 50 hits and says how many are left; `--all` gives them all.
+
+**`kavach move <from> <to>`** (`kv mv`) moves or renames a file, a folder or a declaration. Every `use`, every name written through the module, the `[architecture]` rules and the files `kavach.toml` names follow. **`kavach delete <file or folder>`** (`kv rm`) is refused while something outside it uses it, and lists those uses.
+
+These rules hold for every command that writes:
+
+- Only files in the project's folder are changed, never through a link that leads out of it, and never those of a dependency.
+- Several files are saved together or not at all.
+- `--dry-run` shows the change and saves nothing.
+
+**Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers`, `move` and `delete` need every name's meaning, so they show the errors instead.
+
+`kavach mcp` offers these commands through one tool, `kavach`, that takes the short form as text, and the new code beside it.
+
 ## Open questions
 
 - Output format of `query`, `outline` and `context`: plain text (fewest tokens) or JSON (easiest to parse)? Possibly both, with text as the default.
