@@ -1,0 +1,16 @@
+type AgeError = Empty | NotANumber
+
+fn age_of(text: String) -> Int ! AgeError {
+    if text.is_empty() { fail AgeError.Empty }
+    Int(text) catch fail AgeError.NotANumber
+}
+
+fn main() {
+    for text in ["31", "", "thirty"] {
+        const age = age_of(text) catch e => match e {
+            AgeError.Empty => none,
+            _ => 0,
+        }
+        print(age)
+    }
+}

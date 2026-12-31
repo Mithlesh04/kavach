@@ -134,6 +134,8 @@ export const unionsDoc: LessonDoc = {
         Each case, a <strong className="text-ink">variant</strong>, can carry its own fields. A <C>match</C>{" "}
         handles each variant, and must handle them all.
       </P>
+      <P>A variant with fields can&apos;t stand without them:</P>
+      <Ex name="records/variant-alone.fails" />
       <H2>Enums</H2>
       <P>A union whose variants carry nothing is an enum. It can list its variants, name them, and read them back from text:</P>
       <Ex name="records/sub-enum" />

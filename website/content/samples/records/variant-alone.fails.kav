@@ -1,0 +1,6 @@
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const s = Shape.Circle
+    print(s)
+}
