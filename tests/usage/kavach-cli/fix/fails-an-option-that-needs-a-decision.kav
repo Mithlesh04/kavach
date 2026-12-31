@@ -2,7 +2,7 @@
 // Category: fails
 // About: Returning an error needs its type chosen, so kavach fix leaves that option to the developer: nothing changes, with exit code 1.
 // Spec: 11.10, 10.5
-// Since: 1.1.1
+// Since: 1.2.0
 // Source: ai
 // Schema: 1
 // Uses: list.len

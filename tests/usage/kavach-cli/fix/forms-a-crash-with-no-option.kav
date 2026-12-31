@@ -2,7 +2,7 @@
 // Category: forms
 // About: kavach fix file:line with no --option shows the ways to fix the crash and changes nothing.
 // Spec: 11.10, 10.5
-// Since: 1.1.1
+// Since: 1.2.0
 // Source: ai
 // Schema: 1
 // Uses: list.len

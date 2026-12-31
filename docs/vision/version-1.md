@@ -56,7 +56,7 @@ What comes next is in the [roadmap](roadmap.md).
 | 1.0.3 | Fixes, most of them for speed |
 | 1.0.4 | Fixes: speed, the order of `drop`, small faults |
 | 1.1.0 | Controls for running agents, debugging in VS Code, `inout self`, `Tasks`, tags, a much faster `kavach run` |
-| 1.1.1 | Fixes, clearer errors for forms of other languages, `kavach fix --option`, `rename`, `edit` and `api check`, shapes in tensor types, and fewer copies |
+| 1.2.0 | Fixes, clearer errors for forms of other languages, `kavach fix --option`, `rename`, `edit` and `api check`, shapes in tensor types, and fewer copies |
 | Each 1.x after it | New features, changes to experimental ones, and features that become stable |
 | A new edition | Changes that break old code. A package stays on its edition until you move it |
 
