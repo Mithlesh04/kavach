@@ -32,6 +32,8 @@ pub struct Options {
     /// as `kavach build --lib` does (10.10): it may offer names with
     /// `pub(out)`.
     pub library: bool,
+    /// Which parts may use which (spec 12.4).
+    pub architecture: Vec<crate::architecture::Architecture>,
 }
 
 impl Default for Options {
@@ -45,6 +47,7 @@ impl Default for Options {
             log_otlp: false,
             log_levels: Vec::new(),
             library: false,
+            architecture: Vec::new(),
         }
     }
 }
@@ -93,6 +96,9 @@ impl Config {
             limits,
             log_otlp,
             log_levels,
+            architecture: (self.root.as_deref())
+                .and_then(|root| crate::architecture::of(root).ok())
+                .unwrap_or_default(),
             library: (self.root.as_deref())
                 .and_then(|root| crate::Layout::from(&self.layout, root).ok())
                 .is_some_and(|layout| layout.lib.is_file()),

@@ -132,11 +132,15 @@ layers = ["apps", "agents", "libs"]       # each layer may use only layers after
 ```
 
 ```
-error: libs/payments/refund.kav:3 uses libs/orders
-  libs/payments may not depend on libs/orders (kavach.toml, [architecture])
+error: `libs/payments` may not use `libs/orders`: its `may_use` allows nothing else (kavach.toml, [architecture], spec 12.4)
+ --> libs/payments/src/refund.kav:3:5
 ```
 
-*Not built yet:* `[architecture]` is accepted but not read (10.11), so these rules are not checked.
+- **A part is a folder or a module**, named by its path from the `kavach.toml`'s folder or from the source folder, with `/`. So `"billing"` is `src/billing/` or `src/billing.kav` in one project, and `"libs/orders"` a member of a workspace. A name with nothing there is an error in `kavach.toml`, as it would guard nothing.
+- **`layers`:** a file of a layer may use its own layer and those after it. A file in no layer has no such rule. A file in two of the layers named is in the innermost.
+- **`may_use`:** the part uses itself and what the list names, and nothing else of the project or workspace. The standard library and packages from outside are always allowed: `kavach.toml` lists those already (10.12).
+- A workspace's rules, in the root's `kavach.toml`, hold in every member, along with the member's own.
+- Each `use` that breaks a rule is a `wrong-place` compile error, in `kavach check` and in every command that compiles.
 
 Always enforced, with no configuration:
 

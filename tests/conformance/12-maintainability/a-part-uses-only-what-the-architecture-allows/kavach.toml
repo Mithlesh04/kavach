@@ -1,0 +1,11 @@
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2026"
+
+[architecture]
+layers = ["app", "libs"]
+
+[architecture.modules]
+"libs/orders" = { may_use = ["libs/payments"] }
+"libs/payments" = { may_use = [] }

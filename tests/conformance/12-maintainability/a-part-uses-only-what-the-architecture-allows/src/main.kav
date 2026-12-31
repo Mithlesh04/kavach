@@ -1,0 +1,10 @@
+// Rule: A `use` that breaks a rule of `[architecture]` is a compile error: a layer uses only itself and the layers after it, and a part with `may_use` only what it lists.
+// Spec: 12.4
+// expect compile error
+
+use app.screen
+use libs.orders
+
+fn main() {
+    print(screen.title(), orders.total())
+}

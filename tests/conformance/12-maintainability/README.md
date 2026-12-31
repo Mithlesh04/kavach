@@ -13,6 +13,7 @@ Conformance tests for spec chapter [12. Maintainability](../../../docs/spec/12-m
 | 12.1 | [included-text-files-are-counted/](included-text-files-are-counted/src/main.kav) | Another text file that `[limits] include` names has the same limit: too long, it is a compile error. | compile error |
 | 12.1 | [generated-files-are-not-counted.kav](generated-files-are-not-counted.kav) | A file a Kavach tool made, which says so in its opening comments, isn't counted toward `file_lines`. | runs |
 | 12.1 | [generated-files-get-no-unused-warnings.kav](generated-files-get-no-unused-warnings.kav) | A name nothing uses gets no warning in a file a Kavach tool made, which says so in its opening comments. | warning |
+| 12.4 | [a-part-uses-only-what-the-architecture-allows](a-part-uses-only-what-the-architecture-allows/) | A `use` that breaks a rule of `[architecture]` is a compile error: a layer uses only itself and the layers after it, and a part with `may_use` only what it lists. | compile error |
 | 12.6 | [deprecated-calls-warn.kav](deprecated-calls-warn.kav) | A call to a deprecated function gives a warning that shows its message; the function still works. | warning |
 | 12.6 | [deprecated-fix-names-must-exist.kav](deprecated-fix-names-must-exist.kav) | The names in a `fix` expression must exist. | compile error |
 | 12.6 | [deprecated-goes-before-a-function.kav](deprecated-goes-before-a-function.kav) | `deprecated` only goes before a function. | compile error |

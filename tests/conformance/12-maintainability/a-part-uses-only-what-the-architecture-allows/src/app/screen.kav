@@ -1,0 +1,9 @@
+use libs.orders
+
+pub fn title() -> String {
+    `Orders: {orders.total()}`
+}
+
+pub fn width() -> Int {
+    80
+}

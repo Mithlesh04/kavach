@@ -1,0 +1,5 @@
+use libs.payments       // any other file has no `may_use`
+
+pub fn small() -> Int {
+    payments.fee()
+}

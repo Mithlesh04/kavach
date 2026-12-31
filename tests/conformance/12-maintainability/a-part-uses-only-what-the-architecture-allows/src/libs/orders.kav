@@ -1,0 +1,6 @@
+use libs.payments
+use libs.sizes          // error: `libs/orders` may not use `libs/sizes`: its `may_use` allows only `libs/payments`
+
+pub fn total() -> Int {
+    payments.fee() + sizes.small()
+}

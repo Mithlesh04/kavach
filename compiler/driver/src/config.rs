@@ -291,6 +291,7 @@ pub struct Config {
     pub c: crate::c_sources::CConfig,
     pub env: EnvConfig,
     pub workspace: Option<toml::Value>,
+    /// Read by `architecture::of` (spec 12.4).
     pub architecture: Option<toml::Value>,
     /// A board package's `[board]`, read by `board::of_file` (spec 10.19).
     pub board: Option<toml::Value>,
@@ -435,6 +436,7 @@ impl Config {
                     return Err(format!("{wrong}\n  --> {}", relative_path(&path)));
                 }
                 crate::Layout::from(&config.layout, dir)?;
+                crate::architecture::of(dir)?;
                 config.root = Some(dir.to_path_buf());
                 config.limits.root.clone_from(&config.root);
                 if let Err((why, section, key)) = config.limits.settle() {

@@ -8,6 +8,7 @@
 
 mod agent_config;
 mod agent_controls;
+mod architecture;
 pub mod board;
 mod build_config;
 pub mod c_sources;
@@ -259,6 +260,13 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         span: w.span,
     }));
     messages.extend(file_names::check(&files, &sources));
+    let items = &parsed.file.items;
+    messages.extend(architecture::check(
+        &options.architecture,
+        items,
+        &files,
+        &sources,
+    ));
     messages.extend(log_levels::check(&options.log_levels, &resolution));
     hidden_names::explain(&mut messages, syntax_errors, &resolution, &files, src);
     plugins::place(plugin_code, &files, &mut messages, syntax_errors);

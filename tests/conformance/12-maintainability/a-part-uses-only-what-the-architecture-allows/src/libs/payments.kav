@@ -1,0 +1,6 @@
+use app.screen.{width}  // error: the layer `libs` may not use `app`, which comes before it in `layers`
+use std.math
+
+pub fn fee() -> Int {
+    math.abs(width())
+}
