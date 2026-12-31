@@ -272,7 +272,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
       "style", "too-long", "embedded-file", "settings", "read-once", "deprecated", "never-runs", "unwrap", "check",
       "panic",
     ]],
-    ["What Is Tested", "—", ["Basics", "Types", "Functions", "Control Flow", "Errors", "Memory", "Contracts", "Capabilities and Agents", "Concurrency", "Modules and Packages", "Testing", "Maintainability at Scale", "Standard Library", "GPU"]],
+    ["What Is Tested", "—", ["Basics", "Types", "Functions", "Control Flow", "Errors", "Memory", "Contracts", "Capabilities and Agents", "Concurrency", "Modules and Packages", "Testing", "Maintainability at Scale", "Tooling for AI: Fewer Tokens", "Standard Library", "GPU"]],
   ]],
   ["std", "Standard Library Reference", "intermediate", [
     ["All Modules", "—"],
