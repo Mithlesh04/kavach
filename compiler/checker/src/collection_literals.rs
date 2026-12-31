@@ -8,7 +8,7 @@
 //! `uses` limit and a `T` fills a `T?` (split from `exprs.rs`).
 
 use crate::checker::Checker;
-use crate::ty::Ty;
+use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefKind;
@@ -211,14 +211,61 @@ impl Checker<'_> {
 
     /// `Set.of(a, b, …)`: where a set is expected, each value is checked
     /// against its item type, as a list's items are (spec 2.2).
-    pub(crate) fn set_of(&mut self, args: &[Arg], expected: Option<&Ty>) -> Ty {
+    pub(crate) fn set_of(
+        &mut self,
+        generics: &[TypeExpr],
+        args: &[Arg],
+        expected: Option<&Ty>,
+    ) -> Ty {
         let item = match expected.map(|t| self.inf.shallow(t)) {
-            Some(Ty::Set(t)) => *t,
-            _ => self.fresh(),
+            Some(Ty::Set(t)) if generics.is_empty() => *t,
+            _ => self.written_type(generics, 0),
         };
         for a in args {
             self.check_expect(&a.value, &item);
         }
         Ty::Set(Box::new(item))
+    }
+
+    /// `List.capacity(n)`, `Dict.capacity(n)`, `Set.capacity(n)`, at most
+    /// `n` entries, maybe with the first ones (spec 2.2). With none, the
+    /// types are those written, or come from where the value goes, as
+    /// `{:}`.
+    pub(crate) fn with_capacity(
+        &mut self,
+        type_name: &str,
+        generics: &[TypeExpr],
+        args: &[Arg],
+        span: Span,
+    ) -> Ty {
+        self.check_known_capacity(type_name, args);
+        let (made, first) = match type_name {
+            "Dict" => {
+                let (k, v) = (
+                    self.written_type(generics, 0),
+                    self.written_type(generics, 1),
+                );
+                let (k, v) = (Box::new(k), Box::new(v));
+                (Ty::Map(k.clone(), v.clone()), Ty::Map(k, v))
+            }
+            "Set" => {
+                let t = Box::new(self.written_type(generics, 0));
+                (Ty::Set(t.clone()), Ty::List(t))
+            }
+            "Ring" => {
+                let t = self.written_type(generics, 0);
+                (Ty::Builtin("Ring", vec![t.clone()]), Ty::List(Box::new(t)))
+            }
+            _ => {
+                let t = Box::new(self.written_type(generics, 0));
+                (Ty::List(t.clone()), Ty::List(t))
+            }
+        };
+        let params = [
+            ("n".to_string(), Ty::Prim(Prim::Int), false),
+            ("first".to_string(), first, true),
+        ];
+        self.args(args, &params, span, "`capacity`", "argument");
+        made
     }
 }

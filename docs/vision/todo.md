@@ -213,6 +213,7 @@ The five foundations that stood here (a maintainer, 2026-11-20) moved on 2026-11
 
 Choices made while building, or still open, that wait for a maintainer. Each line says where its details are; when a choice is settled, the spec or decision record says so and the line goes.
 
+- **Making a value through a name for a type** (2026-12-31, spec 2.14; asked for by Rath's work): with `type Count = Shared<Int>`, should `Count(2)` make a `Shared<Int>`? It is a compile error now, which says to write `Shared<Int>(2)`; before, it passed the check and gave `()`. And `type P = Point` declares a union with one variant named `Point`, not a name for the record. Suggestion: let both be names that also make values, as many languages do.
 - **`drop` and a failed decode** (2026-12-31, spec 2.12): when `json.decode` fails, no `drop` runs for what it had read, not even for a whole inner value, as the program never had it. Before, a half-read value's `drop` ran, twice in a built program.
 - **A generic type of a program's own written alone** (2026-12-31, spec 2.9, Open questions): `const p: Pair` where `Pair<T>` needs a type passes the check, and the native compiler refuses it. Suggested: refuse it in the checker, as `List` alone is since 1.2.0.
 - **`kavach api check`'s rules** (2026-12-31, spec 12.6): before 1.0.0 a new second number is enough for a breaking change; a removed function must have been `deprecated` in the last release, also in a new major version. Built this way; say if either should change.

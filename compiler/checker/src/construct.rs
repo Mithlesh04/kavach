@@ -38,6 +38,29 @@ impl Checker<'_> {
         }
     }
 
+    /// `Count(2)` where `type Count = Shared<Int>`: an error, as the name
+    /// `name` stands for type `held` and makes no value (spec 2.14).
+    fn called_alias(&mut self, name: &str, held: &Ty, args: &[Arg], span: Span) -> Ty {
+        for a in args {
+            self.value(&a.value, None);
+        }
+        let shown = self.show(held);
+        let help = match held {
+            Ty::Builtin(..) | Ty::Set(_) | Ty::Sized(..) | Ty::Prim(_) | Ty::Adt(..) => {
+                format!("write `{shown}` in its place")
+            }
+            _ => "write the value alone".to_string(),
+        };
+        self.error(
+            span,
+            Code::Check,
+            format!(
+                "`{name}` is a name for the type `{shown}`, and makes no value: {help} (spec 2.14)"
+            ),
+        );
+        Ty::Error
+    }
+
     /// `User(name: …)` or `TooLarge(value: …)`: records and variants are
     /// created with named arguments (spec 2.4). `expected` is the type
     /// where the value goes, if known.
@@ -52,17 +75,24 @@ impl Checker<'_> {
         written: &[kavach_ast::TypeExpr],
         expected: Option<&Ty>,
     ) -> Ty {
+        if let (None, Some(held)) = (variant, self.aliases.get(&def).cloned()) {
+            return self.called_alias(name, &held, args, span);
+        }
         let (instance, subst) = self.written_instance(def, written, span);
         self.limits_from(&instance, expected);
         let fields = match (variant, self.types.get(&def).map(|t| t.shape.clone())) {
             (Some(v), _) => self.variant_fields(def, v).unwrap_or_default(),
             (None, Some(Shape::Record(fields))) => fields,
-            (None, Some(Shape::Union(_))) => {
-                self.error(
-                    span,
-                    Code::Check,
-                    format!("`{name}` is a union: create one of its variants instead"),
-                );
+            (None, Some(Shape::Union(vs))) => {
+                let one = vs.first().filter(|_| vs.len() == 1).map(|v| &v.name);
+                let declared = |n: &&String| self.types.keys().any(|d| self.def_name(*d) == **n);
+                let message = match one.filter(declared) {
+                    Some(v) => format!(
+                        "`{name}` is a union with one variant, `{v}`, not another name for the type `{v}`: write `{v}` where that type is meant (spec 2.6)"
+                    ),
+                    None => format!("`{name}` is a union: create one of its variants instead"),
+                };
+                self.error(span, Code::Check, message);
                 return Ty::Error;
             }
             _ => return Ty::Error,

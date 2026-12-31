@@ -103,6 +103,8 @@ impl Checker<'_> {
             // `const s: Shared<Node?> = Shared(node)`: the wanted type's.
             "Shared" => {
                 let want = match expected.map(|t| self.inf.shallow(t)) {
+                    // `Shared<Int?>(none)`.
+                    _ if !generics.is_empty() => Some(self.written_type(generics, 0)),
                     Some(Ty::Builtin("Shared", args)) => args.first().cloned(),
                     _ => None,
                 };
@@ -174,8 +176,8 @@ impl Checker<'_> {
                 self.need_unsafe("`alloc`", span);
                 one(self, Some(Ty::Prim(Prim::Int)));
                 match expected.map(|t| self.inf.shallow(t)) {
-                    Some(t @ Ty::Builtin("Ptr", _)) => t,
-                    _ => Ty::Builtin("Ptr", vec![self.fresh()]),
+                    Some(t @ Ty::Builtin("Ptr", _)) if generics.is_empty() => t,
+                    _ => Ty::Builtin("Ptr", vec![self.written_type(generics, 0)]),
                 }
             }
             "free" => {

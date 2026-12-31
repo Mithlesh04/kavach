@@ -103,7 +103,7 @@ impl Checker<'_> {
                 optional: false,
             } => {
                 if self.is_set_of(callee) {
-                    return self.set_of(args, expected);
+                    return self.set_of(generics, args, expected);
                 }
                 return self.method_call(e, base, name, generics, args);
             }
@@ -336,7 +336,15 @@ impl Checker<'_> {
                 if let Some(Shape::Union(vs)) = self.types.get(&def).map(|t| &t.shape)
                     && let Some(v) = vs.iter().find(|v| v.name == name.name).map(|v| v.def)
                 {
-                    return Some(self.construct(def, Some(v), args, span, &name.name, &[], None));
+                    return Some(self.construct(
+                        def,
+                        Some(v),
+                        args,
+                        span,
+                        &name.name,
+                        generics,
+                        None,
+                    ));
                 }
                 let sig = self
                     .methods
@@ -357,7 +365,13 @@ impl Checker<'_> {
                             Some(d) => self.hook_key(d, Some(&sig), args, span),
                             None => args,
                         };
-                        let (_, subst) = self.instance(def);
+                        // `Box<Int>.of(3)`: the type's, when `of` has none.
+                        let owner = sig.generics.is_empty() && !generics.is_empty();
+                        let (generics, of_type) = match owner {
+                            true => (&[][..], generics),
+                            false => (generics, &[][..]),
+                        };
+                        let (_, subst) = self.written_instance(def, of_type, span);
                         let own: Vec<(DefId, Ty)> =
                             subst.iter().map(|(g, t)| (*g, t.clone())).collect();
                         let before = self.errors.len();
@@ -405,38 +419,11 @@ impl Checker<'_> {
             DefKind::Builtin if type_name == "List" && name.name == "filled" => {
                 Some(self.list_filled(generics, args, span))
             }
-            // `List.capacity(n)`, `Map.capacity(n)`, `Set.capacity(n)`, at
-            // most `n` entries, maybe with the first ones (spec 2.2). With
-            // none, the types come from where the value goes, as `{:}`.
             DefKind::Builtin
                 if matches!(type_name.as_str(), "Dict" | "Set" | "List" | "Ring")
                     && name.name == "capacity" =>
             {
-                self.check_known_capacity(&type_name, args);
-                let (made, first) = match type_name.as_str() {
-                    "Dict" => {
-                        let (k, v) = (Box::new(self.fresh()), Box::new(self.fresh()));
-                        (Ty::Map(k.clone(), v.clone()), Ty::Map(k, v))
-                    }
-                    "Set" => {
-                        let t = Box::new(self.fresh());
-                        (Ty::Set(t.clone()), Ty::List(t))
-                    }
-                    "Ring" => {
-                        let t = self.fresh();
-                        (Ty::Builtin("Ring", vec![t.clone()]), Ty::List(Box::new(t)))
-                    }
-                    _ => {
-                        let t = Box::new(self.fresh());
-                        (Ty::List(t.clone()), Ty::List(t))
-                    }
-                };
-                let params = [
-                    ("n".to_string(), Ty::Prim(Prim::Int), false),
-                    ("first".to_string(), first, true),
-                ];
-                self.args(args, &params, span, "`capacity`", "argument");
-                Some(made)
+                Some(self.with_capacity(&type_name, generics, args, span))
             }
             // `TextBuilder.capacity(n)`: room for `n` bytes (spec 2.18).
             DefKind::Builtin if type_name == "TextBuilder" && name.name == "capacity" => {
@@ -468,7 +455,7 @@ impl Checker<'_> {
                 }
                 let params = [("n".to_string(), Ty::Prim(Prim::Int), false)];
                 self.args(args, &params, span, &what, "argument");
-                Some(Ty::Builtin("Ptr", vec![self.fresh()]))
+                Some(Ty::Builtin("Ptr", vec![self.written_type(generics, 0)]))
             }
             DefKind::Builtin => {
                 Prim::from_name(&type_name)?;

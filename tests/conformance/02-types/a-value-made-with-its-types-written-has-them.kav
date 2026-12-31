@@ -1,0 +1,41 @@
+// Rule: the types written where a value of a generic type is made are its own
+// Spec: 2.9, 1.16
+// expect output: 2 none []
+// expect output: Set.of() Set.of(1, 2)
+// expect output: 3 none
+// expect output: 127
+// expect output: 7 8 9
+// expect output: Full(v: none) Full(v: [])
+
+type Box<T> {
+    v: T
+
+    fn of(v: T) -> Box<T> {
+        Box(v: v)
+    }
+}
+
+type Maybe<T> = Full(v: T) | Empty
+
+type Holder {
+    n: Shared<Int>
+}
+
+fn make() -> Shared<Int> {
+    Shared<Int>(7)
+}
+
+fn main() {
+    const a = Shared<Int>(2)
+    const b = Shared<Int?>(none)
+    const c = Shared<[String]>([])
+    print(a.get(), b.get(), c.get())
+    print(Set<Int>.of(), Set<Int>.of(1, 2))
+    print(Box<Int>.of(3).v, Box<Int?>.of(none).v)
+    const small = Shared<Int8>(127)
+    const n: Int8 = small.get()
+    print(n)
+    const d: Shared<Int> = Shared<Int>(8)
+    print(make().get(), d.get(), Holder(n: Shared<Int>(9)).n.get())
+    print(Maybe<Int?>.Full(v: none), Maybe<[Int]>.Full(v: []))
+}

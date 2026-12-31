@@ -459,3 +459,6 @@ The tests are listed in eleven files, by section:
 | 2.12, 2.9 | [a-number-parameter-limits-json.kav](a-number-parameter-limits-json.kav) | A number parameter limits JSON | output |
 | 2.9 | [a-type-a-call-does-not-take-is-an-error.kav](a-type-a-call-does-not-take-is-an-error.kav) | A type written at a call that takes none is refused | compile error |
 | 2.23 | [an-unknown-keeps-its-types-limit.kav](an-unknown-keeps-its-types-limit.kav) | A check of an `Unknown` compares limits too | output |
+| 2.9 | [a-value-made-with-its-types-written-has-them.kav](a-value-made-with-its-types-written-has-them.kav) | The types written where a value is made are its own | output |
+| 2.9 | [a-value-made-with-its-types-written-must-fit-them.kav](a-value-made-with-its-types-written-must-fit-them.kav) | What a value is made from must fit the types written | compile error |
+| 2.14 | [an-alias-makes-no-value.kav](an-alias-makes-no-value.kav) | An alias makes no value when called | compile error |

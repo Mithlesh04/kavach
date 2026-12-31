@@ -21,5 +21,6 @@ print(r.lo)                          // named fields, not r.0
 - One named field still makes a record: `(on: f)`. `()` stays nothing, and a parenthesized expression `(x)` has no field name.
 - Anonymous record types match **structurally**: same field names and types, in any order. Declared `type`s stay **nominal** (2.4) and keep what anonymity can't give: methods, `invariant`s, `secret` fields, interfaces. The one exception: a type made from a record (2.24) keeps its `secret` fields secret, and is another type than one with the same fields and no secret.
 - `type Handler = (on: fn(Int) -> Int)` declares an **alias**: the anonymous type under a name. Values flow freely between the alias and the written-out shape. Turning an alias into a nominal `type` is the one step where construction sites change.
+- An alias names a type and makes no value: with `type Count = Shared<Int>`, `Count(2)` is a compile error that says to write `Shared<Int>(2)`.
 
 Start loose, harden later: a shape can live as an anonymous record while a design settles, gain an alias when it is shared, and become a nominal `type` when it needs methods or invariants.

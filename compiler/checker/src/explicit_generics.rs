@@ -28,6 +28,18 @@ impl Checker<'_> {
         }
     }
 
+    /// The type written in place `i` of `generics`, or one worked out
+    /// later when none is: `Set<Int>.of(1)`, `Set.of(1)`.
+    pub(crate) fn written_type(&mut self, generics: &[TypeExpr], i: usize) -> Ty {
+        let mut types = generics
+            .iter()
+            .filter(|g| !matches!(g.kind, TypeKind::Num { .. }));
+        match types.nth(i) {
+            Some(t) => self.lower(t, None),
+            None => self.fresh(),
+        }
+    }
+
     /// An error for the first of the `generics` written in a call of
     /// `callee` that the call didn't read: it takes fewer types, or none.
     pub(crate) fn unread_generics(&mut self, callee: &Expr, generics: &[TypeExpr]) {

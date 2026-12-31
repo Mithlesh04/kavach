@@ -1,0 +1,23 @@
+// Rule: what a value is made from must fit the types written where it is made
+// Spec: 2.9
+// expect compile error
+
+type Box<T> {
+    v: T
+
+    fn of(v: T) -> Box<T> {
+        Box(v: v)
+    }
+}
+
+type Maybe<T> = Full(v: T) | Empty
+
+fn main() {
+    print(Shared<String>(2).get())              // error: expected `String`, found `Int`
+    print(Shared<Int, Int>(2).get())            // error: `Shared` takes 1 type, not 2
+    print(Set<Int>.of("a"))                     // error: expected `Int`, found `String`
+    print(Box<String>.of(3))                    // error: expected `String`, found `Int`
+    print(Maybe<String>.Full(v: 3))             // error: expected `String`, found `Int`
+    print(Box<Int, Int>.of(3))                  // error: `Box` takes 1 type argument, not 2
+    print(Shared<String<max: 3>>("abcd").get()) // error: text of 4 bytes doesn't fit `String<max: 3>`
+}

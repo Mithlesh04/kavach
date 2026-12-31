@@ -1,0 +1,21 @@
+// Rule: a name for a type makes no value when called
+// Spec: 2.14, 2.6
+// expect compile error
+
+type Count = Shared<Int>
+
+type Ids = [Int]
+
+type Point {
+    x: Int
+}
+
+type P = Point
+
+fn main() {
+    const d = Count(2)          // error: write `Shared<Int>` in its place
+    print(d)
+    print(Ids([1]))             // error: write the value alone
+    print(P(x: 3))              // error: not another name for the type `Point`
+    print(Point(x: 1))
+}
