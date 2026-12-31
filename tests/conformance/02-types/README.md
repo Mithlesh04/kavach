@@ -457,3 +457,4 @@ The tests are listed in eleven files, by section:
 | 2.12, 2.9 | [json-past-a-limit-is-a-mismatch.kav](json-past-a-limit-is-a-mismatch.kav) | JSON past a limit is a mismatch | output |
 | 2.12 | [a-generic-json-read-takes-no-limit.kav](a-generic-json-read-takes-no-limit.kav) | A generic JSON read is given no type with a limit | compile error |
 | 2.12, 2.9 | [a-number-parameter-limits-json.kav](a-number-parameter-limits-json.kav) | A number parameter limits JSON | output |
+| 2.9 | [a-type-a-call-does-not-take-is-an-error.kav](a-type-a-call-does-not-take-is-an-error.kav) | A type written at a call that takes none is refused | compile error |

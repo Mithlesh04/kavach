@@ -107,7 +107,11 @@ impl Checker<'_> {
                 args,
             } => {
                 self.note_dot_receivers(callee, args);
+                let errors = self.errors.len();
                 let t = self.call(e, callee, generics, args, expected);
+                if self.errors.len() == errors {
+                    self.unread_generics(callee, generics);
+                }
                 self.flow_call(callee, args);
                 self.note_type_of(e, callee, args);
                 t

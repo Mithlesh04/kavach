@@ -48,7 +48,7 @@ Inside the type's methods, and in an `extend<I> Box<I>` block (2.5), `I` is the 
 
 A signature (2.10) writes a generic type with its arguments: `fn launder(p: Pair) -> Pair<Int>` is a compile error that names what `Pair` is missing; write `Pair<Int>`, or `Pair<T>` with the function's own `<T>`.
 
-A generic function's type arguments are worked out from its arguments and from where its result goes. When nothing says what one is, write it at the call: with `fn zero<T>() -> T? { none }`, `print(zero())` is a compile error, and `print(zero<Int>())` prints `none`. A generic function used as a value needs its type arguments said too: `const f = zero` is a compile error, and `const f: fn() -> Int? = zero` is not.
+A generic function's type arguments are worked out from its arguments and from where its result goes. When nothing says what one is, write it at the call: with `fn zero<T>() -> T? { none }`, `print(zero())` is a compile error, and `print(zero<Int>())` prints `none`. A type written at a call that takes none, or takes fewer, is a compile error, as nothing would read it: `double<Int>(4)`, `json.parse<Order>(text)`. A generic function used as a value needs its type arguments said too: `const f = zero` is a compile error, and `const f: fn() -> Int? = zero` is not.
 
 A built-in type that holds others is written with their types everywhere: `[Int]`, `{String: Int}`, `Shared<Int>`. `List`, `Dict` or `Shared` alone is a compile error (`arguments`, 13.6), and so are more types than it takes, as `Int<String>`.
 

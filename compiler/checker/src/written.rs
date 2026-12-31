@@ -16,6 +16,7 @@ use kavach_resolver::DefKind;
 impl Checker<'_> {
     /// A written type as a checker type. `self_ty` is what `Self` means.
     pub(crate) fn lower(&mut self, t: &TypeExpr, self_ty: Option<&Ty>) -> Ty {
+        self.read_types.insert(t.span.start);
         let boxed = |c: &mut Self, t: &TypeExpr| Box::new(c.lower(t, self_ty));
         match &t.kind {
             TypeKind::Named {

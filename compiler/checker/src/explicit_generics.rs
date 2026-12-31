@@ -28,6 +28,39 @@ impl Checker<'_> {
         }
     }
 
+    /// An error for the first of the `generics` written in a call of
+    /// `callee` that the call didn't read: it takes fewer types, or none.
+    pub(crate) fn unread_generics(&mut self, callee: &Expr, generics: &[TypeExpr]) {
+        let types: Vec<&TypeExpr> = (generics.iter())
+            .filter(|g| !matches!(g.kind, TypeKind::Num { .. }))
+            .collect();
+        let read = |t: &&TypeExpr| self.read_types.contains(&t.span.start);
+        let taken = types.iter().filter(|t| read(t)).count();
+        let Some(extra) = types.iter().find(|t| !read(t)) else {
+            return;
+        };
+        let span = extra.span;
+        let shown = self.lower(extra, None);
+        let shown = self.show(&shown);
+        let name = match &callee.kind {
+            ExprKind::Name(id) => format!("`{}`", id.name),
+            ExprKind::Field { base, name, .. } => match &base.kind {
+                ExprKind::Name(m) => format!("`{}.{}`", m.name, name.name),
+                _ => format!("`{}`", name.name),
+            },
+            _ => "this call".to_string(),
+        };
+        let message = match taken {
+            0 if name == "`json.parse`" => format!(
+                "{name} takes no type, as it gives a `Json`: to read a value of a type, write `json.decode<{shown}>(…)` (spec 2.12)"
+            ),
+            0 => format!("{name} takes no type: write it without `<{shown}>` (spec 2.9)"),
+            1 => format!("{name} takes 1 type, not {} (spec 2.9)", types.len()),
+            n => format!("{name} takes {n} types, not {} (spec 2.9)", types.len()),
+        };
+        self.error(span, Code::Arguments, message);
+    }
+
     /// The explicit generic arguments of a call of a function with
     /// `generics`: types in order, numbers by name.
     pub(crate) fn explicit_generics(

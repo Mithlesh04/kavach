@@ -1,0 +1,24 @@
+// Rule: a type written at a call that takes none, or fewer, is a compile error: nothing would read it.
+// Spec: 2.9
+// expect compile error
+
+use std.json
+use std.math
+
+fn double(x: Int) -> Int {
+    x * 2
+}
+
+fn first<T>(xs: [T]) -> T? {
+    xs.first()
+}
+
+fn main() {
+    print(first<Int>([1, 2]))
+    print(double<Int>(4))                       // error: `double` takes no type
+    print(first<Int, String>([1]))              // error: `first` takes 1 type
+    print([1].map<Int>(x => x + 1))             // error: `map` takes no type
+    print(math.sqrt<Float>(4.0))                // error: `math.sqrt` takes no type
+    print(json.parse<Int>("1") catch _ => json.of(0))     // error: use `json.decode<Int>`
+    print<Int>(3)                               // error: `print` takes no type
+}

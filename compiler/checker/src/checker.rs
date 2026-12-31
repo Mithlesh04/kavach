@@ -300,6 +300,8 @@ pub(crate) struct Checker<'a> {
     /// `json.decode<T>` and `ask<T>`: where, and `T`; and each call of a
     /// generic function with its type arguments (`generic_json.rs`).
     pub(crate) json_reads: Vec<(Option<DefId>, Ty, Span)>,
+    /// Where each type read so far starts (`unread_generics`).
+    pub(crate) read_types: HashSet<u32>,
     pub(crate) ask_reads: Vec<(Option<DefId>, Ty, Span)>,
     pub(crate) generic_calls: Vec<crate::generic_json::GenericCall>,
     /// Names brought in by `use std.<module>`, and the module (spec 14).
@@ -452,6 +454,7 @@ impl<'a> Checker<'a> {
             deferred: HashMap::new(),
             current_fn: None,
             json_reads: Vec::new(),
+            read_types: HashSet::new(),
             ask_reads: Vec::new(),
             generic_calls: Vec::new(),
             std_modules: HashMap::new(),
