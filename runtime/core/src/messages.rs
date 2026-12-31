@@ -106,6 +106,15 @@ pub fn no_room(n: usize) -> String {
     format!("out of memory: no room for {n} items")
 }
 
+/// The most places a channel made with `one_sender: true` has: they are
+/// all made with the channel, 1 GB of them.
+pub const ONE_SENDER_PLACES: i64 = 1 << 27;
+
+/// The panic of a one-sender channel with more places than that (spec 9.4).
+pub fn one_sender_panic(n: i128) -> String {
+    format!("out of memory: a one-sender channel has at most {ONE_SENDER_PLACES} places, not {n}")
+}
+
 /// What a range's `to_list()` past 1 GB says after its count (spec
 /// 5.10): the streamed form, a chain, which needs no list.
 pub const RANGE_LIST_HELP: &str = " numbers of a range: a chain reads them one at a time, as (a..b).map(f).sum() does, with no list";

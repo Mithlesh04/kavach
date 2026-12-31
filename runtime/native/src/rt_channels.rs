@@ -310,6 +310,12 @@ fn new(capacity: i64, one_sender: bool, code: i64, line: i32) -> i64 {
             line,
         );
     }
+    if one_sender && capacity > kavach_runtime_core::ONE_SENDER_PLACES {
+        panic_with(
+            &kavach_runtime_core::one_sender_panic(capacity.into()),
+            line,
+        );
+    }
     let tuple = type_of(code);
     let (end, other) = match shape(tuple) {
         Shape::Tuple(ts) => (ts[0], ts[1]),

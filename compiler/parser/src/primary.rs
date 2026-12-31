@@ -52,7 +52,7 @@ impl Parser<'_> {
                 ExprKind::Int(value)
             }
             TokenKind::Float => {
-                let text = self.text().replace('_', "");
+                let text = self.float_text();
                 self.bump();
                 ExprKind::Float(text)
             }

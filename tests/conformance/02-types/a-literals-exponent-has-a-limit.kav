@@ -1,0 +1,10 @@
+// Rule: A number literal's exponent goes from -10,000 to 10,000: past that is a compile error.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const far: Decimal = 1e4000000000          // error: `1e4000000000` is out of range: an exponent goes from -10,000 to 10,000
+    print(1e-99999999999999999999)             // error: is out of range
+    const near: Decimal = 1e10000
+    print(far, near > 1)
+}

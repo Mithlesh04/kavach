@@ -175,7 +175,7 @@ print(b / 3)              // 0.066666666666666666: 18 places
 print(a == 1.5)           // true
 ```
 
-Reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000, as JSON's numbers do (2.12), so short text like `1e999999999` can't make a huge value. This holds for text from outside: `Decimal(text)`, `cli.parse` (14.6) and the text fields `json.decode_texts` reads (2.12). A literal in the program is read as written (for a maintainer's review).
+Reading a `Decimal` from text fails when its exponent puts it beyond 10^10_000 or below 10^-10_000, as JSON's numbers do (2.12), so short text like `1e999999999` can't make a huge value. This holds for text from outside: `Decimal(text)`, `cli.parse` (14.6) and the text fields `json.decode_texts` reads (2.12). A literal in the program has the same limit: `1e20000` is a compile error, as its digits written out could fill the memory.
 
 ```kavach
 const ok = Decimal("2.5e3")                // 2500

@@ -83,6 +83,11 @@ impl<'a> Interp<'a> {
                 // `.wait()` gets it as an error, printed nowhere else.
                 Err(Flow::Panic(message, at)) => {
                     let (path, line) = self.c.shown_location(at.start);
+                    // Where the task was started, as a call's line is.
+                    if !matches!(self.c.shown_location(span.start), (p, l) if p == path && l == line)
+                    {
+                        self.note_reading(span);
+                    }
                     let shown = self.panic_lines(&message, at);
                     self.err.push_str(&shown);
                     // Shown before its `drop`s print.

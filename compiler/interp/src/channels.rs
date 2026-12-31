@@ -85,6 +85,10 @@ impl<'a> Interp<'a> {
                 ));
             }
         };
+        if one_sender && capacity > kavach_runtime_core::ONE_SENDER_PLACES as usize {
+            let why = kavach_runtime_core::one_sender_panic(capacity as i128);
+            return Err(self.panic(why, span));
+        }
         let state = Rc::new(RefCell::new(ChannelState {
             values: VecDeque::new(),
             capacity,

@@ -11,6 +11,25 @@ use kavach_ast::*;
 use kavach_lexer::TokenKind;
 
 impl Parser<'_> {
+    /// The float literal here, without its `_`. An exponent past 10,000
+    /// either way is refused, as in text (spec 2.1): written out in full,
+    /// `1e4000000000` has more digits than memory holds.
+    pub(crate) fn float_text(&mut self) -> String {
+        let text = self.text().replace('_', "");
+        let fits = text.split_once(['e', 'E']).is_none_or(|(_, e)| {
+            e.parse::<i32>()
+                .is_ok_and(|e| (-10_000..=10_000).contains(&e))
+        });
+        if fits {
+            return text;
+        }
+        self.error_here(
+            Code::Syntax,
+            format!("`{text}` is out of range: an exponent goes from -10,000 to 10,000 (spec 2.1)"),
+        );
+        "0.0".to_string()
+    }
+
     /// Whether a string starts right where `before` ends: `sql"…"`.
     pub(crate) fn tag_follows(&self, before: Span) -> bool {
         self.at(&TokenKind::StrStart) && self.span().start == before.end

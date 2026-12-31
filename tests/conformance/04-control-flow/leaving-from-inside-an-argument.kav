@@ -1,0 +1,59 @@
+// Rule: `return`, `break`, `continue` and `fail` may stand as an argument, a field or an item: they leave, and what comes after them never runs.
+// Spec: 4.5, 5.1
+// expect output: say 1
+// expect output: 0
+// expect output: 5
+// expect output: failed
+// expect output: say 3
+// expect output: 0
+// expect output: 8
+
+type Box<T> {
+    v: T
+}
+
+type Pair {
+    a: Int
+    b: Int
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn say(n: Int) -> Int {
+    print("say", n)
+    n
+}
+
+fn go(n: Int) -> Int ! Error {
+    for i in 0..5 {
+        if i == n and n == 0 {
+            print(add(say(1), continue))
+        }
+        if i == n and n == 1 {
+            return add(2, return 5)
+        }
+        if i == n and n == 2 {
+            const b: Box<Int> = Box(v: fail Error("no"))
+            print(b.v)
+        }
+        if i == n and n == 3 {
+            print(Pair(a: say(3), b: break))
+        }
+        if i == n and n == 4 {
+            print([4, return 8])
+        }
+    }
+    0
+}
+
+fn main() {
+    for n in 0..5 {
+        const got = go(n) catch {
+            print("failed")
+            continue
+        }
+        print(got)
+    }
+}

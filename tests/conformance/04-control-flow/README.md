@@ -126,3 +126,4 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.5 | [there-is-no-while-let.kav](there-is-no-while-let.kav) | `while let` is a compile error that shows the loop with `if let`. | compile error |
 | 4.2 | [if-let-is-not-if-const.kav](if-let-is-not-if-const.kav) | `if const x = …` is one compile error that names `if let`. | compile error |
 | 4.9 | [a-panic-in-a-round-on-threads-ends-the-loop.kav](a-panic-in-a-round-on-threads-ends-the-loop.kav) | A panic in a round of an `on threads` loop panics in the loop, as on one core. | panic |
+| 4.5, 5.1 | [leaving-from-inside-an-argument.kav](leaving-from-inside-an-argument.kav) | `return`, `break`, `continue` and `fail` may stand as an argument, a field or an item: they leave, and what comes after them never runs. | runs |

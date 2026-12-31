@@ -76,6 +76,18 @@ impl<'a> Lowerer<'a> {
     /// present optional (spec 2.7), and a value where an interface is
     /// expected becomes an interface box (spec 2.15).
     pub(crate) fn coerce(&mut self, expr: ir::Expr, want: Type) -> Lowered<ir::Expr> {
+        // `two(say(1), return 5)`: an argument that leaves has no value,
+        // so it stands for one of any type.
+        if expr.ty == Type::Unit && want != Type::Unit && !self.holds_unit(want) {
+            let line = expr.line;
+            let stmts = vec![ir::Stmt::Expr(expr)];
+            let kind = ir::ExprKind::Block(ir::Block { stmts, value: None });
+            return Ok(ir::Expr {
+                kind,
+                ty: want,
+                line,
+            });
+        }
         match self.shapes.shape(want) {
             Some(Shape::Optional(inner)) if *inner == expr.ty => {
                 let line = expr.line;
@@ -170,6 +182,19 @@ impl<'a> Lowerer<'a> {
                 self.never_failing(expr, want)
             }
             _ => Ok(expr),
+        }
+    }
+
+    /// Whether `()` is a value of `ty`: a `()?`, or a union with it.
+    fn holds_unit(&mut self, ty: Type) -> bool {
+        match self.shapes.shape(ty).cloned() {
+            Some(Shape::Optional(inner)) => inner == Type::Unit || self.holds_unit(inner),
+            Some(Shape::Union { .. }) => (self.members_of(ty)).is_some_and(|members| {
+                members
+                    .iter()
+                    .any(|m| m.fields.iter().any(|f| f.ty == Type::Unit))
+            }),
+            _ => false,
         }
     }
 
