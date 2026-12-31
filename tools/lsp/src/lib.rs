@@ -28,8 +28,10 @@ mod literal_fix;
 mod mixed_fix;
 mod names;
 mod navigate;
+mod pattern_names;
 mod position;
 mod quick;
+mod refactor;
 mod rename;
 mod result_range;
 mod rpc;
@@ -90,6 +92,7 @@ type Checked = Arc<(Compiled, Option<String>)>;
 /// Serves one editor until it sends `exit` or the input ends. Returns
 /// whether the editor asked to shut down first, as the protocol wants.
 pub use fixes::{fix_file, fix_of};
+pub use refactor::{Changed, Refused, add_field, rename, replace};
 pub use tokens::json_line as tokens_json_line;
 
 pub fn serve(input: impl BufRead, output: impl Write) -> std::io::Result<bool> {
@@ -441,6 +444,8 @@ mod editor_tests;
 mod embedded_tests;
 #[cfg(test)]
 mod layout_tests;
+#[cfg(test)]
+mod rename_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

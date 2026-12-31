@@ -235,8 +235,10 @@ impl Index {
         }
         found.sort_by_key(|x| x.0);
 
-        // Method calls, which the checker follows, are uses too.
-        let used = res.uses.iter().chain(&c.method_calls);
+        // Method calls, which the checker follows, are uses too, and so
+        // are variants named through their union.
+        let calls = c.method_calls.iter().chain(&res.variant_uses);
+        let used = res.uses.iter().chain(calls);
         let mut uses: Vec<(u32, usize)> = used.map(|(a, d)| (*a, *d)).collect();
         uses.sort_unstable();
         uses.dedup_by_key(|(at, _)| *at);

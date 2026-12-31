@@ -12,6 +12,8 @@ kavach query find refund shop.kav           # declarations whose name contains i
 kavach check --format json shop.kav         # one compact JSON line per message
 kavach context pay shop.kav --budget 2000   # pay's code plus the outlines of what it uses
 kavach context orders.refund                # in a project: no file, answers from .kavach/index
+kavach rename Order.amount total             # a declaration and every use of it
+kavach edit replace total_paid < new_fn.kav  # one declaration, by its name
 kavach mcp                                  # all of the above, for AI assistants over MCP
 ```
 
@@ -23,7 +25,7 @@ Install the CLI (`cargo install --path tools/cli`), then register the server wit
 claude mcp add kavach -- kavach mcp
 ```
 
-The server offers six tools: `kavach_outline`, `kavach_query`, `kavach_context`, `kavach_check`, `kavach_run` and `kavach_test`. It runs locally and reads files only when a tool is called.
+The server offers seven tools: `kavach_outline`, `kavach_query`, `kavach_context`, `kavach_check`, `kavach_run`, `kavach_test` and `kavach_edit`. It runs locally, reads files only when a tool is called, and changes them only through `kavach_edit`.
 
 ## llms.txt
 
@@ -35,7 +37,7 @@ The server offers six tools: `kavach_outline`, `kavach_query`, `kavach_context`,
 
 Messages carry their fix where the compiler knows one (13.6). Every tool that takes a path, here and in the CLI, compiles it as `kavach check` does (`kavach_pipeline::check_file`, [compiler/pipeline](../../compiler/pipeline/README.md)): with the project's other files, `kavach.toml` and dependencies, so MCP's `kavach_check` says what `kavach check` says.
 
-**Next (spec 13.11):** refreshing the index file by file as files change, then `kavach edit` and the token benchmark.
+**Next (spec 13.11):** refreshing the index file by file as files change, then the token benchmark.
 
 | File | Job |
 |---|---|

@@ -13,6 +13,7 @@ use crate::fixes::Edit;
 use crate::navigate::same_file;
 use kavach_checker::{Prim, Ty};
 use kavach_driver::Compiled;
+use kavach_resolver::DefKind;
 
 /// Whether every comment in the text `e` replaces is in its new text too.
 pub(crate) fn comments(text: &str, e: &Edit) -> bool {
@@ -79,12 +80,33 @@ pub(crate) fn same_names(
         .collect();
     edits.sort_unstable();
     edits.dedup();
+    same_between(c, base..end, &edits, after)
+}
+
+/// As `same_names`, in every file: `edits` are places in the combined
+/// source, in order, with the length of the old text and of the new.
+pub(crate) fn same_everywhere(
+    c: &Compiled,
+    edits: &[(usize, usize, usize)],
+    after: &Compiled,
+) -> bool {
+    same_between(c, 0..c.src.len(), edits, after)
+}
+
+fn same_between(
+    c: &Compiled,
+    range: std::ops::Range<usize>,
+    edits: &[(usize, usize, usize)],
+    after: &Compiled,
+) -> bool {
     let moved = |at: u32| {
-        let before = edits.iter().take_while(|(e, ..)| *e < at as usize);
+        // Text put in before a name moves it; its own new text doesn't.
+        let before = (edits.iter())
+            .take_while(|(e, old, _)| *e < at as usize || (*e == at as usize && *old == 0));
         before.fold(at as usize, |at, (_, old, new)| at + new - old) as u32
     };
     (c.resolution.uses.iter())
-        .filter(|(at, _)| (base..end).contains(&(**at as usize)))
+        .filter(|(at, _)| range.contains(&(**at as usize)))
         .all(|(at, &d)| {
             let was = &c.resolution.defs[d];
             let Some(&now) = after.resolution.uses.get(&moved(*at)) else {
@@ -93,7 +115,12 @@ pub(crate) fn same_names(
             let now = &after.resolution.defs[now];
             match (was.span, now.span) {
                 (Some(was), Some(now)) => moved(was.start) == now.start,
-                (None, None) => was.name == now.name,
+                // A field in its type's `invariant`, and a parameter in an
+                // agent's rule, have no place of their own.
+                (None, None) => {
+                    let part = matches!(was.kind, DefKind::Field | DefKind::Param);
+                    was.name == now.name || (part && was.kind == now.kind)
+                }
                 _ => false,
             }
         })

@@ -90,10 +90,10 @@ impl Server {
                     Err(why) => return Some(Err((-32803, why))),
                 };
                 let mut changes = serde_json::Map::new();
-                for (file, range) in places {
+                for ((file, range), text) in places {
                     let edits = changes.entry(uri_of(&file)).or_insert_with(|| json!([]));
                     if let Some(list) = edits.as_array_mut() {
-                        list.push(json!({"range": range, "newText": new}));
+                        list.push(json!({"range": range, "newText": text}));
                     }
                 }
                 json!({"changes": changes})

@@ -157,6 +157,14 @@ impl Resolver {
             ExprKind::Field { base, name, .. } => {
                 self.member_named(&name.name);
                 self.expr(base);
+                // `Shape.Circle`: the variant, for the tools.
+                if let ExprKind::Name(of) | ExprKind::Field { name: of, .. } = &base.kind
+                    && let Some(of) = self.res.uses.get(&of.span.start)
+                    && let Some(variants) = self.union_variants.get(of)
+                    && let Some(&variant) = variants.get(&name.name)
+                {
+                    self.res.variant_uses.insert(name.span.start, variant);
+                }
             }
             // `x[#k]` calls the type's `len` (spec 2.16).
             ExprKind::FromEnd(x) => {

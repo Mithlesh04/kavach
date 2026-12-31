@@ -66,6 +66,24 @@ const TOOLS: &[Tool] = &[
         "Run a file's `example` clauses and `test` blocks, stopped as `kavach_run` is.",
         &[("file", "Path to a .kav file", true), TIME_LIMIT],
     ),
+    (
+        "kavach_edit",
+        "Change code by name, not by text: `rename` a declaration with every use of it in the workspace, `replace` one declaration, or `add-field` to a type. Saved only when the program still compiles; otherwise the errors come back and nothing changes.",
+        &[
+            ("kind", "rename, replace or add-field", true),
+            (
+                "name",
+                "What to change: total_paid, Order, Order.amount, orders.Order",
+                true,
+            ),
+            (
+                "text",
+                "The new name; the new code of the whole declaration; or the field, as `discount: Decimal = 0`",
+                true,
+            ),
+            ("file", "Path to a .kav file of the project", true),
+        ],
+    ),
 ];
 
 /// Serves MCP requests, one JSON message per line, until `input` ends.
@@ -138,6 +156,9 @@ fn call(name: &Value, args: &Value) -> Value {
     };
     let outcome = (|| -> Result<String, String> {
         let path = text("file")?;
+        if name == "kavach_edit" {
+            return edit(&text("kind")?, &text("name")?, &text("text")?, &path);
+        }
         // As `kavach check` does: the project, `kavach.toml`, dependencies.
         let c = match name.as_str() {
             Some("kavach_test") => kavach_pipeline::check_tests(&path)?,
@@ -202,6 +223,25 @@ fn call(name: &Value, args: &Value) -> Value {
     match outcome {
         Ok(text) => json!({"content": [{"type": "text", "text": text}], "isError": false}),
         Err(text) => json!({"content": [{"type": "text", "text": text}], "isError": true}),
+    }
+}
+
+/// `kavach_edit`: what changed, one file a line, or why nothing did.
+fn edit(kind: &str, name: &str, text: &str, file: &str) -> Result<String, String> {
+    let file = Some(file);
+    let done = match kind {
+        "rename" => kavach_lsp::rename(file, name, text),
+        "replace" => kavach_lsp::replace(file, name, text),
+        "add-field" => kavach_lsp::add_field(file, name, text),
+        _ => {
+            return Err(format!(
+                "unknown kind `{kind}`: use rename, replace or add-field"
+            ));
+        }
+    };
+    match done {
+        Ok(changed) => Ok(changed.shown()),
+        Err(refused) => Err(refused.shown()),
     }
 }
 

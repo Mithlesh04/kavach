@@ -51,7 +51,8 @@ fn speaks_the_protocol() {
             "kavach_context",
             "kavach_check",
             "kavach_run",
-            "kavach_test"
+            "kavach_test",
+            "kavach_edit"
         ]
     );
     assert_eq!(replies[2]["error"]["code"], -32601);
@@ -138,4 +139,38 @@ fn a_project_checks_as_the_cli_checks_it() {
     let text = reply["result"]["content"][0]["text"].as_str().unwrap();
     assert!(text.contains(r#""code":"unused""#), "{text}");
     assert!(!text.contains(r#""severity":"error""#), "{text}");
+}
+
+/// `kavach_edit` changes a file by a declaration's name, and leaves it
+/// alone when the program would not compile.
+#[test]
+fn an_edit_is_saved_only_when_it_compiles() {
+    let dir = std::env::temp_dir().join(format!("kavach-mcp-edit-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("one.kav");
+    std::fs::write(
+        &file,
+        "fn half(n: Int) -> Int {\n    n / 2\n}\n\nfn main() {\n    print(half(4))\n}\n",
+    )
+    .unwrap();
+    let edit = |kind: &str, text: &str| {
+        let arguments = json!({"kind": kind, "name": "half", "text": text, "file": file});
+        let reply = &exchange(&[json!({"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+            "params": {"name": "kavach_edit", "arguments": arguments}})])[0];
+        let result = &reply["result"];
+        let text = result["content"][0]["text"].as_str().unwrap().to_string();
+        (result["isError"] == true, text)
+    };
+    let (failed, text) = edit("replace", "fn half(n: Int) -> Int { \"no\" }");
+    assert!(failed && text.contains("nothing was changed"), "{text}");
+    assert!(std::fs::read_to_string(&file).unwrap().contains("n / 2"));
+    let (failed, text) = edit("rename", "halved");
+    assert!(!failed && text.contains("one.kav: 2 changes"), "{text}");
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("print(halved(4))")
+    );
+    assert!(edit("move", "x").0);
+    let _ = std::fs::remove_dir_all(&dir);
 }

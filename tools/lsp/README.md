@@ -28,7 +28,9 @@ The VS Code extension, [editors/vscode](../../editors/vscode/README.md), is its 
 | `src/calls.rs` | The call hierarchy: a function's callers and callees |
 | `src/result_range.rs` | The offer, with no message, to write the range every value of a `-> Int` function has in its result (spec 2.1, 13.12) |
 | `src/run_lenses.rs` | "▶ Run" above `fn main`, each `example` line and each `test` block: the `kavach run`, `kavach test --fn` or `kavach test --test` command the editor runs (spec 10.9) |
-| `src/rename.rs` | Rename across the project, with the new name checked |
+| `src/rename.rs` | The editor's rename, with the new name checked |
+| `src/refactor.rs`, `src/refactor/` | `kavach rename` and `kavach edit` (spec 13.5): `declared.rs` finds a declaration by its name, `edits.rs` says what is written where, `related.rs` finds the uses the resolver has no entry for; each change is compiled before it is saved |
+| `src/pattern_names.rs` | Fields named in patterns, for a rename |
 | `src/deprecated.rs` | A call to a deprecated function rewritten with its `fix`: parameters replaced by the arguments |
 | `src/names.rs` | Names in the wrong style (spec 1.5) renamed with every use, for `kavach fix` and the quick fix; `pub` names and names already taken left to a person |
 | `src/suggest.rs` | The compiler's suggestions made: the change a message asks for |
@@ -45,7 +47,8 @@ The VS Code extension, [editors/vscode](../../editors/vscode/README.md), is its 
 | `src/tests.rs` | Whole conversations with the server, and tables for positions and URIs |
 | `src/token_tests.rs` | Semantic tokens of names reached through a module |
 | `src/embedded_tests.rs` | Colours inside tagged literals: a tag coloured by its declared language, templates around their `{…}`, UTF-16 columns, JSON and CSS |
-| `src/editor_tests.rs` | Conversations about a project: opening modules and embedded files, hover, completion, references, the call hierarchy and rename |
+| `src/editor_tests.rs` | Conversations about a project: opening modules and embedded files, hover, completion, references, and the call hierarchy |
+| `src/rename_tests.rs` | Conversations about the editor's rename |
 | `tests/grammar.rs` | Every keyword of the lexer is colored by the editor's grammar, `editors/vscode/syntaxes/kavach.tmLanguage.json` |
 
 ## Try it

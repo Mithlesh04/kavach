@@ -85,6 +85,11 @@ tools for AI assistants (spec 13), which save reading whole files:
   kavach context <name> [file.kav] [--budget N]   its code plus what it uses (default 2000 tokens)
                             query and context need no file inside a project,
                             and answer from its index, .kavach/index (spec 13.9)
+  kavach rename <name> <new name> [file.kav]   rename a declaration and every use of it: `total_paid`,
+                            `Order`, `Order.amount` or `orders.Order` (spec 13.5)
+  kavach edit replace <name> [file.kav]     put the code on standard input in place of that declaration
+  kavach edit add-field <Type> \"<field>\" [file.kav]   add a field after the type's others;
+                            rename and edit save nothing when the program would not compile
   kavach mcp                                serve all of these to AI assistants over MCP (stdin/stdout)
   kavach lsp                                serve errors as you type to an editor (LSP, stdin/stdout)
   kavach --version                          the compiler's version and commit
@@ -93,14 +98,14 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit approvals approve deny agents proto svd fmt \
-    run eval build test check outline context query fix mcp lsp version help";
+    run eval build test check outline context query rename edit fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()
 }
 
 /// Commands spec 10.5 lists that are not built yet.
-const NOT_BUILT: &[&str] = &["api", "repl", "edit", "rename"];
+const NOT_BUILT: &[&str] = &["api", "repl"];
 
 /// Arguments no command takes: an unknown command names the closest one;
 /// a known one shows its own usage. Exit code 2 (wrong usage).

@@ -134,6 +134,9 @@ pub struct Resolution {
     /// the declaration's name, with its right spelling: `kavach fmt`
     /// renames it and its uses.
     pub name_fixes: Vec<(Span, String)>,
+    /// The variant each `Shape.Circle` in an expression names, by where
+    /// `Circle` starts: for renames and queries. `uses` has a pattern's.
+    pub variant_uses: HashMap<u32, DefId>,
     /// Module constants (spec 1.13): a top-level `const` of one name,
     /// which every function of its module can read.
     pub module_consts: std::collections::HashSet<DefId>,

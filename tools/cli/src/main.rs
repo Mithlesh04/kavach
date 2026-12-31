@@ -13,6 +13,7 @@ mod board;
 mod bundle;
 mod context;
 mod deps;
+mod edit;
 mod env;
 mod eval;
 mod fix;
@@ -227,6 +228,8 @@ fn cli() -> ExitCode {
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
         ["query", "tokens", rest @ ..] => context::query_tokens(rest),
         ["fix", rest @ ..] => fix::fix(rest),
+        ["rename", rest @ ..] => edit::rename(rest),
+        ["edit", rest @ ..] => edit::edit(rest),
         ["query", kind, name] => context::query(kind, name, None),
         ["query", kind, name, path] => context::query(kind, name, Some(path)),
         ["mcp"] => match kavach_ai::serve(std::io::stdin().lock(), std::io::stdout()) {

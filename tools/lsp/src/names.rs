@@ -29,6 +29,9 @@ pub(crate) struct Rename {
     pub(crate) old: String,
     pub(crate) new: String,
     pub(crate) at: Vec<usize>,
+    /// Where a pattern's one name is the field and the variable that takes
+    /// it: `{ amount }` becomes `{ total: amount }`.
+    pub(crate) both: Vec<usize>,
 }
 
 /// The renames the compile `c` asks for in the file at `path` (its text
@@ -57,6 +60,7 @@ pub(crate) fn renames(c: &Compiled, path: &str, src: &str) -> (Vec<Rename>, Vec<
     let mut groups = places(c, &wanted);
     for g in &mut groups {
         g.at = g.at.iter().filter_map(|a| here(*a)).collect();
+        g.both = g.both.iter().filter_map(|a| here(*a)).collect();
     }
     (groups, left)
 }
@@ -93,6 +97,7 @@ pub(crate) fn places(c: &Compiled, wanted: &[(Span, String)]) -> Vec<Rename> {
             old,
             new: new.clone(),
             at,
+            both: Vec::new(),
         });
     }
     let mut finder = Uses {
@@ -104,6 +109,16 @@ pub(crate) fn places(c: &Compiled, wanted: &[(Span, String)]) -> Vec<Rename> {
     visit::walk_file(&mut finder, &mut c.file.clone());
     for (g, at) in finder.found {
         groups[g].at.push(at as usize);
+    }
+    if !member_groups.is_empty() {
+        let mut patterns = crate::pattern_names::Named::new(c, &member_groups);
+        visit::walk_file(&mut patterns, &mut c.file.clone());
+        for (g, at) in patterns.fields {
+            groups[g].at.push(at as usize);
+        }
+        for (g, at) in patterns.both {
+            groups[g].both.push(at as usize);
+        }
     }
     groups
 }
@@ -161,7 +176,12 @@ pub(crate) fn fix_names(
 pub(crate) fn edits(chosen: &[&Rename]) -> Vec<(usize, String, String)> {
     chosen
         .iter()
-        .flat_map(|g| g.at.iter().map(|a| (*a, g.old.clone(), g.new.clone())))
+        .flat_map(|g| {
+            let both = format!("{}: {}", g.new, g.old);
+            (g.at.iter().map(|a| (*a, g.new.clone())))
+                .chain(g.both.iter().map(move |a| (*a, both.clone())))
+                .map(|(a, new)| (a, g.old.clone(), new))
+        })
         .collect()
 }
 
@@ -181,7 +201,7 @@ pub(crate) fn apply(src: &str, mut edits: Vec<(usize, String, String)>) -> Strin
 
 /// A field or method of a record or union.
 struct Member {
-    /// The record or union it belongs to.
+    /// The record, or the union's variant, it belongs to.
     owner: usize,
     is_pub: bool,
 }
@@ -218,7 +238,13 @@ fn members(c: &Compiled) -> HashMap<u32, Member> {
             TypeBody::Alias(_) => {}
             TypeBody::Union(vs) => {
                 for v in vs {
-                    v.fields.iter().for_each(|f| add(f.name.span, item.is_pub));
+                    let owner = (c.resolution.defs.iter())
+                        .position(|d| d.span == Some(v.name.span))
+                        .unwrap_or(owner);
+                    for f in &v.fields {
+                        let is_pub = item.is_pub;
+                        out.insert(f.name.span.start, Member { owner, is_pub });
+                    }
                 }
             }
         }
@@ -230,21 +256,21 @@ fn members(c: &Compiled) -> HashMap<u32, Member> {
 fn params(items: &[Item], c: &Compiled) -> HashMap<u32, usize> {
     let mut out = HashMap::new();
     for item in items {
-        let fns: Vec<&kavach_ast::FnDecl> = match &item.kind {
-            ItemKind::Fn(f) => vec![f],
+        let methods: &[Item] = match &item.kind {
+            ItemKind::Fn(_) => std::slice::from_ref(item),
             ItemKind::Type(t) => match &t.body {
-                TypeBody::Record(r) => r
-                    .methods
-                    .iter()
-                    .filter_map(|m| match &m.kind {
-                        ItemKind::Fn(f) => Some(f),
-                        _ => None,
-                    })
-                    .collect(),
-                TypeBody::Union(_) | TypeBody::Alias(_) => Vec::new(),
+                TypeBody::Record(r) => &r.methods,
+                TypeBody::Union(_) | TypeBody::Alias(_) => &[],
             },
-            _ => Vec::new(),
+            ItemKind::Interface(i) => &i.methods,
+            ItemKind::Capability(k) => &k.methods,
+            ItemKind::Extend(e) => &e.methods,
+            _ => &[],
         };
+        let fns = methods.iter().filter_map(|m| match &m.kind {
+            ItemKind::Fn(f) => Some(f),
+            _ => None,
+        });
         for f in fns {
             let Some(def) = c
                 .resolution
@@ -278,7 +304,7 @@ fn is_pub(items: &[Item], span: Span) -> bool {
 }
 
 /// The record or union a value of type `t` is (through `?`).
-fn owner(t: Option<&Ty>) -> Option<usize> {
+pub(crate) fn owner(t: Option<&Ty>) -> Option<usize> {
     match t? {
         Ty::Adt(def, _) => Some(*def),
         Ty::Optional(inner) => owner(Some(inner)),
@@ -297,15 +323,17 @@ struct Uses<'c> {
 }
 
 impl Uses<'_> {
-    /// Whether calling `callee` builds a record or a union variant.
-    fn builds(&self, callee: &Expr) -> bool {
-        let ExprKind::Name(id) = &callee.kind else {
-            return false;
+    /// The record or the union variant that calling `callee` builds.
+    fn builds(&self, callee: &Expr, made: &Expr) -> Option<usize> {
+        let (ExprKind::Name(id) | ExprKind::Field { name: id, .. }) = &callee.kind else {
+            return None;
         };
-        self.c
-            .resolution
-            .def_at(id.span.start)
-            .is_some_and(|d| matches!(d.kind, DefKind::Type | DefKind::Variant { .. }))
+        let def = *self.c.resolution.uses.get(&id.span.start)?;
+        match self.c.resolution.defs[def].kind {
+            DefKind::Type => owner(self.type_of(made)).or(Some(def)),
+            DefKind::Variant { .. } => Some(def),
+            _ => None,
+        }
     }
 
     fn type_of(&self, e: &Expr) -> Option<&Ty> {
@@ -321,7 +349,7 @@ impl Uses<'_> {
 
     /// The function `callee` names, if it is one.
     fn function(&self, callee: &Expr) -> Option<usize> {
-        let ExprKind::Name(id) = &callee.kind else {
+        let (ExprKind::Name(id) | ExprKind::Field { name: id, .. }) = &callee.kind else {
             return None;
         };
         let def = *self.c.resolution.uses.get(&id.span.start)?;
@@ -342,9 +370,9 @@ impl VisitMut for Uses<'_> {
                     self.rename(owner, name);
                 }
             }
-            ExprKind::Call { callee, args, .. } if self.builds(callee) => {
+            ExprKind::Call { callee, args, .. } if self.builds(callee, e).is_some() => {
                 // A record or variant built with named arguments.
-                let owner = owner(self.type_of(e));
+                let owner = self.builds(callee, e);
                 for a in args {
                     if let Some(name) = &a.name {
                         self.rename(owner, name);

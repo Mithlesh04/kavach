@@ -4,7 +4,7 @@
 
 //! Protocol tests of what an editor shows about a project: opening
 //! modules and embedded files, hover, completion, references, "N uses",
-//! the call hierarchy and rename.
+//! and the call hierarchy.
 
 use crate::tests::{notify, request, run};
 use crate::uri;
@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use std::path::PathBuf;
 
 const MAIN: &str = "use billing.invoice\nuse orders\nuse std.math\n\nfn main() {\n    const placed = [1, 2].freeze()\n    let names = [\"a\"]\n    names.push(\"b\")\n    print(orders.count() + invoice.total() + placed.len() + names.len())\n}\n";
-const ORDERS: &str = "/// How many orders there are.\npub fn count() -> Int\n    ensure result > 0\n    example count() == 1\n{\n    helper()\n}\n\nfn helper() -> Int {\n    1\n}\n";
+pub(crate) const ORDERS: &str = "/// How many orders there are.\npub fn count() -> Int\n    ensure result > 0\n    example count() == 1\n{\n    helper()\n}\n\nfn helper() -> Int {\n    1\n}\n";
 
 /// A project in a folder of its own, removed when dropped.
 pub(crate) struct Project(PathBuf);
@@ -32,7 +32,7 @@ impl Project {
     }
 
     /// The orders project: two modules, and a folder of two.
-    fn orders(name: &str) -> Project {
+    pub(crate) fn orders(name: &str) -> Project {
         Project::new(
             name,
             &[
@@ -53,7 +53,7 @@ impl Project {
 
     /// The answers to `asks` about `file`, opened with `text`: each
     /// request's result, or its error.
-    fn ask(&self, file: &str, text: &str, asks: &[(&str, Value)]) -> Vec<Value> {
+    pub(crate) fn ask(&self, file: &str, text: &str, asks: &[(&str, Value)]) -> Vec<Value> {
         let uri = self.uri(file);
         let mut messages = vec![
             request(1, "initialize", json!({})),
@@ -83,7 +83,7 @@ impl Drop for Project {
     }
 }
 
-fn at(line: u64, character: u64) -> Value {
+pub(crate) fn at(line: u64, character: u64) -> Value {
     json!({"position": {"line": line, "character": character}})
 }
 
@@ -349,34 +349,6 @@ fn the_call_hierarchy_goes_both_ways() {
         "{}",
         found[1]
     );
-}
-
-#[test]
-fn rename_changes_every_file_or_says_why_not() {
-    let p = Project::orders("rename");
-    let rename = |new: &str| json!({"position": {"line": 1, "character": 8}, "newName": new});
-    let found = p.ask(
-        "src/orders.kav",
-        ORDERS,
-        &[
-            ("textDocument/prepareRename", at(1, 8)),
-            ("textDocument/rename", rename("tally")),
-            ("textDocument/rename", rename("Tally")),
-            ("textDocument/rename", rename("fn")),
-            ("textDocument/rename", rename("helper")),
-        ],
-    );
-    assert_eq!(found[0]["placeholder"], "count");
-    let changes = found[1]["changes"].as_object().unwrap();
-    assert_eq!(changes[&p.uri("src/main.kav")].as_array().unwrap().len(), 1);
-    assert_eq!(
-        changes[&p.uri("src/orders.kav")].as_array().unwrap().len(),
-        2
-    );
-    let why = |i: usize| found[i]["message"].as_str().unwrap_or("").to_string();
-    assert!(why(2).contains("snake_case"), "{}", why(2));
-    assert!(why(3).contains("isn't a name"), "{}", why(3));
-    assert!(why(4).contains("already declared"), "{}", why(4));
 }
 
 /// A method called on a value is a use of the method the checker found it

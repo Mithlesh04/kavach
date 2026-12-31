@@ -64,7 +64,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Kavach Link: typed, encrypted service-to-service protocol over QUIC; `std.process`
 - Large codebases: workspaces, `--changed` builds and tests, `[architecture]` rules, `kavach api check`, `deprecated … fix`
 - Test report with weak spots, `kavach test --suggest`, `kavach audit --panics`
-- `kavach edit` and `rename`; the token benchmark published (spec 13.10)
+- `kavach edit` and `rename` (**done 2026-12-31**, spec 13.5); the token benchmark published (spec 13.10)
 - Basic static checking of contracts
 - Public benchmarks against C#, Go, Rust, Python
 - Operating system APIs behind capabilities (clipboard, notifications, signals, services) and device access (USB, serial, GPIO, I2C, SPI)
