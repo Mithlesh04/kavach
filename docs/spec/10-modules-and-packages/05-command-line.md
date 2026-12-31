@@ -90,6 +90,8 @@ error: unknown command `chek`; did you mean `check`?
 `kavach --help` lists the commands
 ```
 
+The command another tool has for the same job is named too, and so is a part that is missing or in the wrong place: `kavach init shop` says to write `kavach new shop`, `kavach app.kav` says `kavach run app.kav`, and `kavach build app.kav --release` says that `--release` goes before the file. `kavach help run` is `kavach run --help`.
+
 `kv` is a short alias for `kavach`.
 
 **A program's version.** Every executable `kavach build` writes carries, as text inside it, its package's `name` and `version` (10.4), the version and commit of the compiler that built it, and how it was built. `kavach version` prints them, so a program found on a server, or the program that trained a model, can be traced to its source and its build:

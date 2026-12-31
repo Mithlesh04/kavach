@@ -55,6 +55,52 @@ fn an_unknown_command_names_the_closest() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Another tool's command, a missing file or a flag in the wrong place:
+/// one line says what to write (spec 10.5).
+#[test]
+fn a_near_miss_says_what_to_write() {
+    let dir = folder("meant");
+    std::fs::write(dir.join("a.kav"), "fn main() {\n    print(1)\n}\n").unwrap();
+    let cases: &[(&[&str], &str)] = &[
+        (&["a.kav"], "to run a program, write `kavach run a.kav`"),
+        (
+            &["init", "shop"],
+            "unknown command `init`: write `kavach new shop`",
+        ),
+        (
+            &["format", "a.kav"],
+            "unknown command `format`: write `kavach fmt a.kav`",
+        ),
+        (
+            &["watch", "a.kav"],
+            "unknown command `watch`: write `kavach run --watch a.kav`",
+        ),
+        (
+            &["build", "a.kav", "--release"],
+            "`--release` goes before the file: write `kavach build --release a.kav` (spec 10.5)",
+        ),
+        (
+            &["run"],
+            "give a file, as in `kavach run app.kav`, or run it in a project's folder: `kavach new my-app` makes one (spec 10.5)",
+        ),
+        (&["run", "a"], "there is no file `a`; did you mean `a.kav`?"),
+        (&["check", "b.kav"], "there is no file `b.kav`"),
+    ];
+    for (args, want) in cases {
+        let out = kavach(&dir, args);
+        assert_eq!(stderr(&out), format!("error: {want}\n"), "{args:?}");
+    }
+    for (args, want) in [
+        (&["help", "fmt"][..], "  kavach fmt "),
+        (&["version"], "kavach "),
+    ] {
+        let out = kavach(&dir, args);
+        assert!(out.status.success(), "{args:?}");
+        assert!(String::from_utf8_lossy(&out.stdout).starts_with(want));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn a_known_command_shows_its_own_usage() {
     let dir = folder("known");

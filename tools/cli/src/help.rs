@@ -78,9 +78,9 @@ usage:
   kavach check --format json [--context] <file.kav>   one compact JSON line per message; with
                             --context, the line of code too
   kavach fix [files or folders]   apply the fixes that have one right answer and add no error (spec 12.7)
+                            to these, or to every file of the project and its workspace members
   kavach fix <file>:<line> [--option N]   show the ways to fix the crash generated tests find on that
                             line, or write one of them into the file (spec 11.10)
-                            to these, or to every file of the project and its workspace members
 
 tools for AI assistants (spec 13), which save reading whole files:
   kavach outline <file.kav or module>       declarations without function bodies
@@ -124,6 +124,8 @@ pub(crate) fn wrong(args: &[String]) -> ExitCode {
     };
     if NOT_BUILT.contains(&command) {
         not_built(command);
+    } else if let Some(write) = meant(args) {
+        eprintln!("error: {write}");
     } else if !commands().any(|c| c == command) {
         let closest = commands()
             .map(|c| (distance(command, c), c))
@@ -139,6 +141,58 @@ pub(crate) fn wrong(args: &[String]) -> ExitCode {
         eprint!("{}", usage(command));
     }
     ExitCode::from(2)
+}
+
+/// What to write for a command line in another tool's words, or with a
+/// part missing or in another place.
+fn meant(args: &[String]) -> Option<String> {
+    let (command, rest) = args.split_first()?;
+    let rest = rest.join(" ");
+    if command.ends_with(".kav") {
+        return Some(format!(
+            "to run a program, write `kavach run {}`",
+            args.join(" ")
+        ));
+    }
+    let ours = match command.as_str() {
+        "init" | "create" => "new",
+        "install" | "get" => "add",
+        "start" | "exec" => "run",
+        "compile" => "build",
+        "format" => "fmt",
+        "lint" | "vet" => "check",
+        "watch" | "dev" => "run --watch",
+        "-v" | "-version" => "--version",
+        _ if !commands().any(|c| c == command) => return None,
+        _ => return misplaced(command, &args[1..]),
+    };
+    let whole = format!("kavach {ours} {rest}");
+    Some(format!(
+        "unknown command `{command}`: write `{}`",
+        whole.trim_end()
+    ))
+}
+
+/// A known command whose flag comes after the file, or that has no file
+/// and is in no project.
+fn misplaced(command: &str, rest: &[String]) -> Option<String> {
+    let file = rest.iter().position(|a| a.ends_with(".kav"));
+    if let Some(at) = file {
+        let own = usage(command);
+        let flag = rest[at + 1..]
+            .iter()
+            .find(|a| a.starts_with("--") && own.contains(&format!("kavach {command} {a}")))?;
+        return Some(format!(
+            "`{flag}` goes before the file: write `kavach {command} {flag} {}` (spec 10.5)",
+            rest[at]
+        ));
+    }
+    let takes_file = matches!(command, "run" | "build" | "check" | "test");
+    (rest.is_empty() && takes_file).then(|| {
+        format!(
+            "give a file, as in `kavach {command} app.kav`, or run it in a project's folder: `kavach new my-app` makes one (spec 10.5)"
+        )
+    })
 }
 
 /// Says that `command`, which spec 10.5 lists, is not built yet.
@@ -170,6 +224,18 @@ pub(crate) fn distance(a: &str, b: &str) -> usize {
 pub(crate) fn for_command(args: &[String]) -> Option<ExitCode> {
     let help = |flag: &String| matches!(flag.as_str(), "--help" | "-h");
     let (command, words) = args.split_first()?;
+    // `kavach help run`, and `kavach version` as other tools have it.
+    match (command.as_str(), words) {
+        ("help", [of]) if commands().any(|c| c == of) => {
+            print!("{}", usage(of));
+            return Some(ExitCode::SUCCESS);
+        }
+        ("version", []) => {
+            println!("kavach {}", kavach_driver::compiler_version());
+            return Some(ExitCode::SUCCESS);
+        }
+        _ => {}
+    }
     // `kavach audit verify` is the one command of two words.
     let asked = match words {
         [second, flag, ..] if command == "audit" && second == "verify" => help(flag),

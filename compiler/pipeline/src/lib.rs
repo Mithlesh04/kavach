@@ -61,7 +61,7 @@ fn check_part(path: &str, part: Part, extra: &str) -> Result<Compiled, String> {
     let file = Path::new(path);
     // First, as a wrong `[layout]` is why the file isn't there (spec 10.3).
     Config::for_file(file)?;
-    let src = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
+    let src = std::fs::read_to_string(path).map_err(|e| unread(path, &e))?;
     let src = format!("{src}{extra}");
     let full = std::fs::canonicalize(file).unwrap_or_else(|_| file.to_path_buf());
     if let Some(root) = full.ancestors().find(|d| d.join("kavach.toml").is_file()) {
@@ -98,4 +98,23 @@ pub fn check_sources(sources: Vec<Source>, options: Options) -> Compiled {
         compiled.messages.extend(found);
     }
     compiled
+}
+
+/// Why the file at `path` can't be read, with the file that was meant when
+/// its name lacks `.kav`.
+fn unread(path: &str, e: &std::io::Error) -> String {
+    let at = std::path::Path::new(path);
+    let with_ending = format!("{path}.kav");
+    if at.is_dir() {
+        format!(
+            "`{path}` is a folder: give a file, or run the command in the project's folder with no file (spec 10.5)"
+        )
+    } else if e.kind() == std::io::ErrorKind::NotFound {
+        match std::path::Path::new(&with_ending).is_file() {
+            true => format!("there is no file `{path}`; did you mean `{with_ending}`?"),
+            false => format!("there is no file `{path}`"),
+        }
+    } else {
+        format!("can't read {path}: {e}")
+    }
 }
