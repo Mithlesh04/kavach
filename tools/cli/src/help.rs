@@ -84,6 +84,9 @@ usage:
 
 tools for AI assistants (spec 13), which save reading whole files:
   kavach outline <file.kav or module>       declarations without function bodies
+  kavach read <place>…  (r)                 the lines of a place: `orders.total_paid`, its `/doc`, `/sig` or
+                            `/body`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
+  kavach count <place>…  (n)                its lines of code, of comments and blank
   kavach query callers <name> [file.kav]    every place a name is used
   kavach query uses <Capability> [file.kav] functions that can touch it
   kavach query fails <ErrorType> [file.kav] functions that can fail with it
@@ -106,7 +109,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit api approvals approve deny agents proto svd fmt \
-    run eval build test check outline context query rename edit fix mcp lsp version help";
+    run eval build test check outline read count context query rename edit fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()

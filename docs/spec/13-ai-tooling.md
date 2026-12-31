@@ -401,7 +401,7 @@ fn work() {
 
 ## 13.13 Places: read and change any part
 
-*Not built yet, but for what 13.2 to 13.5 describe* ([decision 0333](../decisions/0333-places-for-ai-tools.md)). A **place** names a part of a program, the same way in every command:
+*Built: `read`, `count`, and what 13.2 to 13.5 describe. The rest is not built yet* ([decision 0333](../decisions/0333-places-for-ai-tools.md)). A **place** names a part of a program, the same way in every command:
 
 | Place | Means |
 |---|---|
@@ -412,6 +412,11 @@ fn work() {
 | `orders`, `src/orders.kav`, `src/shop` | A whole file, or a folder with everything in it |
 
 A name that fits several places is an error that lists them. So is a line past the file's end, which says how many lines there are.
+
+- **A name may be as short as it is clear,** as in 13.5. A whole name wins over the end of another: `orders.total` is that one, also when there is a `shop.orders.total`. A name that is a file's and a declaration's is an error too: write the file's path, or the declaration with its module. A parameter is named with its function: `total_paid.orders`.
+- **A field, a variant or a parameter** is its whole lines, with its doc comment.
+- **`/body`** has its braces. A type's is its fields and methods.
+- **A test file** is `orders.test`. Outside a project, a file's module is its name.
 
 **`kavach read <place>…`** (`kv r`) prints each place under a line with its module, its lines and a **mark**:
 
@@ -428,6 +433,8 @@ pub fn total_paid(orders: [Order]) -> Decimal {
 cart:3#07be
 const limit = 10
 ```
+
+A place that starts or ends inside a line has no mark: those lines hold more than was shown.
 
 **`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole. A line with code and a comment is code.
 

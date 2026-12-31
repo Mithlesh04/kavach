@@ -12,7 +12,9 @@ mod index;
 mod json;
 mod mcp;
 mod outline;
+mod places;
 mod query;
+mod read;
 mod store;
 mod types;
 
@@ -21,6 +23,8 @@ pub use index::{Decl, Index, Ref};
 pub use json::{audit_json, line_json, messages_json, unchecked_json};
 pub use mcp::serve;
 pub use outline::{outline, outline_item};
+pub use places::{Place, SourceFile, mark, places, shown};
 pub use query::query;
+pub use read::{count, read};
 pub use store::{NoIndex, index_for};
 pub use types::type_answer;

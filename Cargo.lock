@@ -1932,6 +1932,7 @@ dependencies = [
  "kavach-ast",
  "kavach-driver",
  "kavach-interp",
+ "kavach-lexer",
  "kavach-lsp",
  "kavach-parser",
  "kavach-pipeline",

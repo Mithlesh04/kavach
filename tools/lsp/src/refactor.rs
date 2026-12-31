@@ -15,7 +15,7 @@ pub(crate) use related::captured;
 
 use crate::diagnostics::with_method_calls;
 use crate::navigate::same_file;
-use declared::Declared;
+pub use declared::{Declared, declared_in};
 use kavach_ast::Span;
 use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source};
 use std::collections::BTreeMap;

@@ -31,6 +31,7 @@ mod native_tests;
 mod pack;
 mod project;
 mod proto;
+mod read;
 mod record;
 mod test_command;
 mod test_source;
@@ -214,6 +215,8 @@ fn cli() -> ExitCode {
         ["check", "--format", "json", "--context", path]
         | ["check", "--context", "--format", "json", path] => check_json(path, true),
         ["outline", given] => context::outline(given),
+        ["read" | "r", places @ ..] if !places.is_empty() => read::read(places),
+        ["count" | "n", places @ ..] if !places.is_empty() => read::count(places),
         ["context", name] => context::context(name, None, "2000"),
         ["context", name, "--budget", budget] => context::context(name, None, budget),
         ["context", name, path] => context::context(name, Some(path), "2000"),

@@ -24,6 +24,7 @@ Asked for by a maintainer (2027-01-01), for AI tools first; spec 13.2 to 13.5 an
 - **Files with errors or outside a project** are answered too, from the syntax alone, with a note. A folder is taken wherever a file is.
 - **Shorter answers:** a compact `outline`, a limit on the number of hits, and `--format json`.
 - **A short form for each operation** (added 2027-01-01), beside the full one and with the same meaning: short commands and options, a place as `orders:40-80` or `orders.total_paid`, and several operations in one call. Each short form is chosen by counting tokens, as a common word is often one token already.
+- **Run one part and read what it gives** (added 2027-01-01): call one function with arguments, run one test or one function's tests by place, and read only the part of the output that is needed, later too, without running again. Today `run --fn` takes no arguments, `eval` doesn't see the project's modules, and `test` prints a line for each function it can't generate cases for.
 - The same in `kavach mcp`, and the tokens measured before and after (13.10).
 
 ### Faults still to look at

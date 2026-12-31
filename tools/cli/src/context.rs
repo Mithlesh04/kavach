@@ -100,7 +100,7 @@ pub(crate) fn context(name: &str, path: Option<&str>, budget: &str) -> ExitCode 
     }
 }
 
-fn answer(result: Result<String, String>) -> ExitCode {
+pub(crate) fn answer(result: Result<String, String>) -> ExitCode {
     match result {
         Ok(text) => {
             print!("{text}");

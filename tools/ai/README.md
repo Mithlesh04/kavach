@@ -4,6 +4,8 @@ Tools that let AI assistants **ask the compiler instead of reading files** ([spe
 
 ```
 kavach outline shop.kav                     # declarations without function bodies
+kavach read orders.total_paid cart:3-9       # the code of any place, with its lines (13.13)
+kavach count src                            # lines of code, of comments and blank
 kavach query callers total_paid shop.kav    # every place a name is used
 kavach query uses Payments shop.kav         # functions that can touch a capability
 kavach query fails ShopError shop.kav       # functions that can fail with an error type

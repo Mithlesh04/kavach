@@ -178,7 +178,7 @@ impl Parser<'_> {
             docs,
             is_pub,
             is_out: false,
-            span: start,
+            span: self.span_from(start),
         }
     }
 }

@@ -8,14 +8,21 @@
 use kavach_ast::{Ident, Item, ItemKind, Span, TypeBody, TypeKind};
 use kavach_driver::Compiled;
 
-pub(super) struct Declared {
+pub struct Declared {
     /// Its module, the type it belongs to, and its name.
-    pub(super) full: String,
+    pub full: String,
     /// Where its name is written.
-    pub(super) name: Span,
+    pub name: Span,
     /// The whole declaration, for one that is an item: a function, a
     /// method, a type, an interface, a capability, an agent, a constant.
-    pub(super) item: Option<Span>,
+    pub item: Option<Span>,
+    /// The body of a function or a method.
+    pub body: Option<Span>,
+    /// Whether it is a type, an interface, a capability or an agent whose
+    /// parts are in braces: the first `{` after its name starts them.
+    pub in_braces: bool,
+    /// Where it ends: a field's default or type, a variant's fields.
+    pub end: u32,
     /// Whether its name is written in PascalCase (spec 1.5).
     pub(super) is_type: bool,
     /// A field of a type, or of a variant.
@@ -26,13 +33,18 @@ pub(super) struct Declared {
 
 impl Declared {
     /// Whether `name` is its full name, or the end of it.
-    pub(super) fn is_named(&self, name: &str) -> bool {
+    pub fn is_named(&self, name: &str) -> bool {
         let rest = self.full.strip_suffix(name);
         rest.is_some_and(|r| r.is_empty() || r.ends_with('.'))
     }
 
+    /// Whether it is a parameter.
+    pub fn is_param(&self) -> bool {
+        self.item.is_none() && !self.is_field && !self.is_type
+    }
+
     /// Its name alone.
-    pub(super) fn simple(&self) -> &str {
+    pub fn simple(&self) -> &str {
         self.full.rsplit('.').next().unwrap_or(&self.full)
     }
 }
@@ -47,12 +59,31 @@ pub(super) fn all(c: &Compiled) -> Vec<Declared> {
     out
 }
 
+/// Everything `items`, a file's of module `module`, declare.
+pub fn declared_in(items: &[Item], module: &str) -> Vec<Declared> {
+    let mut out = Vec::new();
+    items.iter().for_each(|item| add(item, module, &mut out));
+    out
+}
+
 fn add(item: &Item, owner: &str, out: &mut Vec<Declared>) {
-    let mut put = |name: &Ident, item: Option<Span>, is_type: bool| {
+    let body = match &item.kind {
+        ItemKind::Fn(f) => f.body.as_ref().map(|b| b.span),
+        _ => None,
+    };
+    let in_braces = match &item.kind {
+        ItemKind::Type(t) => !matches!(t.body, TypeBody::Alias(_)),
+        ItemKind::Interface(_) | ItemKind::Capability(_) | ItemKind::Agent(_) => true,
+        _ => false,
+    };
+    let mut put = |name: &Ident, whole: Option<Span>, is_type: bool| {
         out.push(Declared {
             full: format!("{owner}.{}", name.name),
             name: name.span,
-            item,
+            item: whole,
+            body,
+            in_braces,
+            end: item.span.end,
             is_type,
             is_field: false,
             in_json: false,
@@ -64,7 +95,7 @@ fn add(item: &Item, owner: &str, out: &mut Vec<Declared>) {
             put(&f.name, whole, false);
             let owner = format!("{owner}.{}", f.name.name);
             for p in f.params.iter().filter(|p| p.name.name != "self") {
-                part(&p.name, &owner, None, out);
+                part(&p.name, &owner, None, p.name.span.end, out);
             }
         }
         ItemKind::Type(t) => {
@@ -77,7 +108,11 @@ fn add(item: &Item, owner: &str, out: &mut Vec<Declared>) {
                 }
                 TypeBody::Union(variants) => {
                     for v in variants {
-                        part(&v.name, &owner, Some(true), out);
+                        let end = v
+                            .fields
+                            .last()
+                            .map_or(v.name.span.end, super::edits::field_end);
+                        part(&v.name, &owner, Some(true), end, out);
                         fields(&v.fields, &format!("{owner}.{}", v.name.name), out);
                     }
                 }
@@ -114,7 +149,7 @@ fn add(item: &Item, owner: &str, out: &mut Vec<Declared>) {
 
 fn fields(fields: &[kavach_ast::Field], owner: &str, out: &mut Vec<Declared>) {
     for f in fields {
-        part(&f.name, owner, None, out);
+        part(&f.name, owner, None, super::edits::field_end(f), out);
         if let Some(last) = out.last_mut() {
             last.is_field = true;
             // `json camel` writes the name itself, in another style.
@@ -124,11 +159,14 @@ fn fields(fields: &[kavach_ast::Field], owner: &str, out: &mut Vec<Declared>) {
 }
 
 /// A part of a declaration: a field, a parameter, or a variant (`is_type`).
-fn part(name: &Ident, owner: &str, is_type: Option<bool>, out: &mut Vec<Declared>) {
+fn part(name: &Ident, owner: &str, is_type: Option<bool>, end: u32, out: &mut Vec<Declared>) {
     out.push(Declared {
         full: format!("{owner}.{}", name.name),
         name: name.span,
         item: None,
+        body: None,
+        in_braces: false,
+        end,
         is_type: is_type.unwrap_or(false),
         is_field: false,
         in_json: false,

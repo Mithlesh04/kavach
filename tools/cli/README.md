@@ -9,7 +9,7 @@ The `kavach` command. Spec [10.5](../../docs/spec/10-modules-and-packages/05-com
 | `add`, `update` | Add a dependency, fetch git dependencies again (10.12) |
 | `audit`, `approvals`, `approve`, `deny` | List unsafe code, revealed secrets and capability use (10.5); answer agents' approval requests (8.3) |
 | `proto`, `svd`, `version` | Write a `.proto` file (14.14), register blocks from an SVD file (6.5); say what built an executable (10.5) |
-| `outline`, `query`, `context`, `mcp` | Tools for AI assistants (spec 13), through [tools/ai](../ai/README.md) |
+| `outline`, `read`, `count`, `query`, `context`, `mcp` | Tools for AI assistants (spec 13), through [tools/ai](../ai/README.md) |
 | `lsp` | The language server for editors (13.12), through [tools/lsp](../lsp/README.md) |
 
 Inside a project (a folder with `kavach.toml`, or below it), `run`, `build`, `test`, `check`, `audit` and `proto` need no file: they use `src/main.kav`, or the main file the project's `[layout]` names (spec 10.3), and `build` writes `.kavach/bin/<name>`. So do `query` and `context`, which answer from the project's index in `.kavach/index` (spec 13.9), and `fmt`, which formats the project's source and tests folders.

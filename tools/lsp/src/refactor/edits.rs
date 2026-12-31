@@ -202,7 +202,7 @@ pub(super) fn new_field(c: &Compiled, d: &Declared, field: &str) -> Result<Edit,
 }
 
 /// Where a field ends: after its default, its names in JSON or its type.
-fn field_end(f: &kavach_ast::Field) -> u32 {
+pub(super) fn field_end(f: &kavach_ast::Field) -> u32 {
     let json = f.json.last().map_or(0, |n| n.span.end);
     let default = f.default.as_ref().map_or(0, |e| e.span.end);
     f.ty.span.end.max(json).max(default)
