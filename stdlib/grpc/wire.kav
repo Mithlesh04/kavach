@@ -1,0 +1,131 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// The wire format of Protocol Buffers (spec 14.14): varints, keys and
+// the fields of a message by number, before a type says what they are.
+
+use std.bytes
+
+/// Why a message can't be read, or a value can't be sent.
+pub type ProtoError = Malformed(reason: String) | Unsupported(reason: String)
+
+/// A field as the wire carries it (wire types 0, 1, 2 and 5).
+pub type Raw = Varint(value: UInt64) | Fixed64(value: UInt64) | Chunk(data: Bytes) | Fixed32(value: UInt64)
+
+/// The key of field `n` with wire type `wire`.
+pub fn key(n: Int, wire: Int) -> Bytes
+    require n >= 1 and n < 536_870_912
+    require wire >= 0 and wire <= 5
+{
+    varint(n * 8 + wire)
+}
+
+/// A length-delimited field `n`.
+pub fn chunk(n: Int, data: Bytes) -> Bytes
+    require n >= 1 and n < 536_870_912
+{
+    key(n, 2) + varint(data.len()) + data
+}
+
+/// `n` as a varint; a negative `n` takes ten bytes, as `int64` does.
+pub fn varint(n: Int) -> Bytes
+    example varint(1) == Bytes([UInt8(1)])
+    example varint(150) == Bytes([UInt8(150), UInt8(1)])
+    example varint(-1).len() == 10
+{
+    let out = Bytes([])
+    // A negative `n` goes as its 64 bits, the inverse of `signed`.
+    out.push_varint(if n >= 0 { UInt64(n) } else { ~UInt64(-(n + 1)) })
+    out
+}
+
+/// The varint at `at` in `data`, and where the bytes after it start.
+pub fn varint_at(data: Bytes, at: Int) -> (value: UInt64, next: Int) ! ProtoError
+    require at >= 0
+{
+    data.read_varint(at) ?? fail ProtoError.Malformed(reason: varint_fault(data, at))
+}
+
+/// Why the varint at `at` in `data` can't be read. Only its tenth byte
+/// can go past 64 bits, once the nine before it all go on.
+fn varint_fault(data: Bytes, at: Int) -> String
+    require at >= 0
+{
+    const left = data.len() - at
+    if left < 10 {
+        return "a number is cut off"
+    }
+    for i in at..at + 9 {
+        if data[i] < 128 {
+            return "a number is cut off"
+        }
+    }
+    if data[at + 9] & 127 > 1 or left > 10 {
+        "a number is too long"
+    } else {
+        "a number is cut off"
+    }
+}
+
+/// `n` bytes at `at`, little-endian.
+pub fn read_fixed(data: Bytes, at: Int, n: Int) -> UInt64 ! ProtoError
+    require at >= 0
+    require n >= 0 and n <= 8
+{
+    if at > data.len() or n > data.len() - at {
+        fail ProtoError.Malformed(reason: "a field is cut off")
+    }
+    let value: UInt64 = 0
+    for i in 0..n {
+        value = value | UInt64(data[at + i]) << 8 * i
+    }
+    value
+}
+
+/// The fields of message `data`, by number, in the order they came.
+pub fn fields(data: Bytes) -> {Int: [Raw]} ! ProtoError {
+    let out: {Int: [Raw]} = {:}
+    let at = 0
+    while at < data.len() {
+        const k = try varint_at(data, at)
+        at = k.next
+        const n = Int(k.value >> 3)
+        const raw = match k.value & 7 {
+            0 => {
+                const v = try varint_at(data, at)
+                at = v.next
+                Raw.Varint(value: v.value)
+            }
+            1 => {
+                const v = try read_fixed(data, at, 8)
+                at += 8
+                Raw.Fixed64(value: v)
+            }
+            2 => {
+                const len = try varint_at(data, at)
+                if len.value > UInt64(data.len() - len.next) {
+                    fail ProtoError.Malformed(reason: "a field is cut off")
+                }
+                const end = len.next + Int(len.value)
+                at = end
+                Raw.Chunk(data: data[len.next:end])
+            }
+            5 => {
+                const v = try read_fixed(data, at, 4)
+                at += 4
+                Raw.Fixed32(value: v)
+            }
+            _ => fail ProtoError.Malformed(reason: "an unknown wire type")
+        }
+        let list = out.get(n) ?? []
+        list.push(raw)
+        out[n] = list
+    }
+    out
+}
+
+/// An `int64` read as a varint: above `Int`'s largest, it is negative.
+pub fn signed(u: UInt64) -> Int {
+    if u <= 9_223_372_036_854_775_807 { Int(u) } else { -Int(~u) - 1 }
+}

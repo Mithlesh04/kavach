@@ -11,6 +11,7 @@
 
 use std.grpc.frames
 use std.grpc.protobuf
+use std.grpc.wire.ProtoError
 use std.http.h2
 use std.http.hpack
 use std.json
@@ -32,8 +33,15 @@ pub type GrpcReply = Message(data: Bytes) | Stream(messages: [Bytes]) | Failed(c
 /// `value` as a Protocol Buffers message.
 pub fn encode<T>(value: T) -> Bytes {
     const schema = json.schema<T>()
+    if schema.get("properties").is_null() {
+        panic("a gRPC message is a record: put this value in a field of one (spec 14.14)")
+    }
     protobuf.encode(json.of(value), schema) catch e => {
-        panic("this type can't go into a gRPC message yet: unions and maps can't (spec 14.14)")
+        const why = match e {
+            ProtoError.Malformed(reason) => reason,
+            ProtoError.Unsupported(reason) => reason,
+        }
+        panic(`this can't be a gRPC message: {why} (spec 14.14)`)
     }
 }
 

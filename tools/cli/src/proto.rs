@@ -122,12 +122,21 @@ fn proto_type(c: &Compiled, t: &Ty) -> Option<String> {
         Ty::Prim(Prim::Float | Prim::Float32 | Prim::Decimal) => "double".into(),
         Ty::Prim(Prim::UInt64) => "uint64".into(),
         Ty::Prim(p) if p.is_int() => "int64".into(),
-        Ty::Optional(inner) => format!("optional {}", proto_type(c, inner)?),
+        Ty::Optional(inner) => format!("optional {}", single(c, inner)?),
         Ty::Map(k, v) if **k == Ty::Prim(Prim::String) => {
-            format!("map<string, {}>", proto_type(c, v)?)
+            format!("map<string, {}>", single(c, v)?)
         }
-        Ty::List(item) => format!("repeated {}", proto_type(c, item)?),
+        Ty::List(item) => format!("repeated {}", single(c, item)?),
         Ty::Adt(def, args) if args.is_empty() => c.resolution.defs[*def].name.clone(),
         _ => return None,
     })
+}
+
+/// The type of one value: .proto has no list, map or optional inside
+/// another one.
+fn single(c: &Compiled, t: &Ty) -> Option<String> {
+    match t {
+        Ty::Optional(_) | Ty::Map(..) | Ty::List(_) => None,
+        _ => proto_type(c, t),
+    }
 }

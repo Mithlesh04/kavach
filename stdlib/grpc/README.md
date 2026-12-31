@@ -7,6 +7,7 @@
 | `grpc.kav` | `std.grpc` | Calls (`grpc.call<Req, Res>`; streaming: `each`, `call_stream`, `each_stream`; conversations: `talk_with`) and servers (`grpc.serve`, `serve_talks`) |
 | `frames.kav` | `std.grpc.frames` | The message prefix, the status trailers and `GrpcError`, shared by the client and the server |
 | `protobuf.kav` | `std.grpc.protobuf` | Protocol Buffers messages from `Json` values and a type's JSON Schema (`json.schema<T>()`): field `n` is the type's `n`th declared field |
+| `wire.kav` | `std.grpc.wire` | The wire format of Protocol Buffers: varints, keys and a message's fields by number |
 | `tests/found/` | | Inputs `kavach test` found that once failed (generated: commit, never edit) |
 
 ## Checked against another gRPC library

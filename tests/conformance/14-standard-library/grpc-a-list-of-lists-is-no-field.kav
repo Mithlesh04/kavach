@@ -1,0 +1,14 @@
+// Rule: A list of lists has no field in a gRPC message: `encode` panics with the field's name.
+// Spec: 14.14
+// expect panic: this can't be a gRPC message: `x`: a list's items can't be lists, dicts or optionals
+
+use std.grpc
+
+type Sheet {
+    name: String
+    x: [[Int]]
+}
+
+fn main() {
+    print(grpc.encode(Sheet(name: "a", x: [[1, 2], [3]])))
+}

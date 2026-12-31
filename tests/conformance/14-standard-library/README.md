@@ -437,3 +437,5 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.1 | [a-runtime-function-is-not-named-alone.kav](a-runtime-function-is-not-named-alone.kav) | A name of a standard module that can't be brought in alone is a compile error at its `use`, with or without braces. | compile error |
 | 14.34, 2.1 | [csv-reads-a-big-whole-number.kav](csv-reads-a-big-whole-number.kav) | A table's row may hold a `BigInt`: a CSV file's whole number of any size. | runs |
 | 14.2 | [text-writes-a-floats-many-places.kav](text-writes-a-floats-many-places.kav) | `x.text(places: n)` of a float writes up to 1,000,000 places, zeros after its own last digit. | runs |
+| 14.14 | [grpc-a-list-of-lists-is-no-field.kav](grpc-a-list-of-lists-is-no-field.kav) | A list of lists has no field in a gRPC message: `encode` panics with the field's name. | panic |
+| 14.14 | [grpc-a-number-past-64-bits-is-no-field.kav](grpc-a-number-past-64-bits-is-no-field.kav) | A `BigInt` past 64 bits can't go into a gRPC message: `encode` panics, and never sends 0. | panic |

@@ -23,6 +23,7 @@ type Order {
     tags: [Int]
     note: String?
     status: Status
+    rows: [[Int]]
 }
 
 type Receipt {
@@ -30,7 +31,7 @@ type Receipt {
 }
 
 fn main() {
-    print(Order(id: 1, tags: [], note: none, status: Status.Pending).id)
+    print(Order(id: 1, tags: [], note: none, status: Status.Pending, rows: []).id)
 }
 "#,
     )
@@ -53,6 +54,8 @@ fn main() {
         "repeated int64 tags = 2;",
         "optional string note = 3;",
         "Status status = 4;",
+        // .proto has no list of lists.
+        "// `rows` has a type .proto can't say yet.",
         "message Status {",
         "oneof value {",
         "Pending pending = 1;",

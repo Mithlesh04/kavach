@@ -1,0 +1,14 @@
+// Rule: A `BigInt` past 64 bits can't go into a gRPC message: `encode` panics, and never sends 0.
+// Spec: 14.14
+// expect panic: this can't be a gRPC message: `x`: 123456789012345678901234567890 doesn't fit in 64 bits
+
+use std.grpc
+
+type Sheet {
+    name: String
+    x: BigInt
+}
+
+fn main() {
+    print(grpc.encode(Sheet(name: "a", x: 123456789012345678901234567890)))
+}

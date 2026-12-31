@@ -375,6 +375,11 @@ const REST: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/test/test.kav"),
     ),
     (
+        "std/grpc/wire.kav",
+        "std.grpc.wire",
+        include_str!("../../../stdlib/grpc/wire.kav"),
+    ),
+    (
         "std/grpc/protobuf.kav",
         "std.grpc.protobuf",
         include_str!("../../../stdlib/grpc/protobuf.kav"),
