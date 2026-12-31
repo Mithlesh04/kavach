@@ -249,6 +249,10 @@ impl Parser<'_> {
         self.error_here(Code::Contract, message);
         self.bump();
         let _ = self.expr();
+        // `require n > 0, "too small"`: the text goes with it.
+        if self.at(&TokenKind::Comma) {
+            self.recover_line();
+        }
         true
     }
 

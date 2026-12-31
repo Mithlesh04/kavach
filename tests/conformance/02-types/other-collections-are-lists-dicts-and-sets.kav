@@ -1,0 +1,10 @@
+// Rule: another language's name for a collection is a compile error that says which of Kavach's to write.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const a = HashMap<String, Int>()    // error: write a dict, as in `let d: {String: Int} = {:}`
+    const b = Queue<Int>()              // error: write a list, as in `let xs: [Int] = []`
+    const c = HashSet()                 // error: write `Set.of(1, 2)`
+    print(a, b, c)
+}

@@ -256,7 +256,13 @@ impl Checker<'_> {
             }
             other => {
                 let shown = self.show(&other);
-                let help = self.unknown_help(&other, base, "[Int]", "$[…]");
+                let mut help = self.unknown_help(&other, base, "[Int]", "$[…]");
+                if let (Ty::Tuple(_), ExprKind::Int(i)) = (&other, &index.kind) {
+                    let t = crate::slicing::shown(base);
+                    help = format!(
+                        ": a tuple's items are `{t}.0`, `{t}.1` and so on: write `{t}.{i}` (spec 2.3)"
+                    );
+                }
                 self.error(
                     base.span,
                     Code::TypeMismatch,

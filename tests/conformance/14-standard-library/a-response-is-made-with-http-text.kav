@@ -1,0 +1,10 @@
+// Rule: a `Response` without its headers is a compile error that names `http.text` and `http.json_response`.
+// Spec: 14.11
+// expect compile error
+
+use std.http
+
+fn main() {
+    const r = http.Response(status: 400)    // error: a response is made with `http.text(404, "not found")`
+    print(r.status)
+}

@@ -1,0 +1,8 @@
+// Rule: a format after a `:` in a template is one compile error that names the method.
+// Spec: 1.7
+// expect compile error
+
+fn main() {
+    const price = 1234.5
+    print(`{price:,.2f}`)    // error: as in `{price.text(places: 2, thousands: ",")}`
+}

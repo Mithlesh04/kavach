@@ -112,9 +112,13 @@ impl Checker<'_> {
                                 format!(
                                     "{owner} has no {what} `{}`{}",
                                     n.name,
-                                    match meant.is_empty() {
-                                        true => self.request_help(callee, &n.name),
-                                        false => meant,
+                                    match (meant.is_empty(), self.request_help(callee, &n.name)) {
+                                        (false, _) => meant,
+                                        (true, help) if !help.is_empty() => help,
+                                        _ => match self.takes(params, what) {
+                                            list if list.is_empty() => list,
+                                            list => format!("; it takes {list}"),
+                                        },
                                     }
                                 ),
                             ),

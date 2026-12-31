@@ -6,7 +6,11 @@
 //! Kavach has a method or form for the same job, the name is a
 //! `not-kavach` error that names Kavach's way.
 
+use crate::checker::Checker;
+use crate::lost_changes::shown as text;
 use crate::ty::{Prim, Ty};
+use crate::what_to_write::receiver;
+use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span};
 
 /// Kavach's name for a method other languages name differently: `length`
 /// is `len`, `append` is `push`. For "has no method" and "has no field".
@@ -137,6 +141,7 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "sqrt" if number => "math.sqrt(x)",
         "items" | "entries" | "iter" if dict => "for (key, value) in d",
         "delete" | "del" if dict => "remove(key)",
+        "insert" | "push" | "append" if matches!(recv, Ty::Set(_)) => "add(x)",
         "insert" | "put" | "set" if dict => "d[key] = value",
         "get_or" | "getOrDefault" | "get_or_default" if dict => "d[key] ?? default",
         "unwrap_or" | "or_else" | "orElse" | "getOrElse" if matches!(recv, Ty::Optional(_)) => {
@@ -209,4 +214,60 @@ pub(crate) fn is_error_text(name: &str) -> bool {
         name,
         "message" | "msg" | "description" | "what" | "text" | "error"
     )
+}
+
+/// Signs other languages put between lists, sets, dicts and text, where
+/// Kavach has a method (spec 14.2): `"-" * 20`, `a | b`, `xs - ys`.
+impl Checker<'_> {
+    /// `a | b` and `a - b` on sets, dicts and lists: a method in Kavach.
+    /// Whether it was one.
+    pub(crate) fn joined_by_sign(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {
+        let (what, method) = match (self.inf.resolve(lt), op) {
+            (Ty::Set(_), BinaryOp::BitOr | BinaryOp::Add) => ("a set", "union"),
+            (Ty::Set(_), BinaryOp::BitAnd) => ("a set", "intersection"),
+            (Ty::Set(_), BinaryOp::Sub) => ("a set", "difference"),
+            (Ty::Map(..), BinaryOp::BitOr | BinaryOp::Add) => ("a dict", "merge"),
+            (Ty::List(_), BinaryOp::Sub) => ("a list", "filter"),
+            _ => return false,
+        };
+        let (a, b, op) = (receiver(l), text(r), op.as_str());
+        let write = match method {
+            "filter" => format!("`{a}.filter(x => not {}.contains(x))`", receiver(r)),
+            _ => format!("`{a}.{method}({b})`"),
+        };
+        let message = format!("{what} has no `{op}`: write {write} (spec 14.2)");
+        let span = Span {
+            start: l.span.start,
+            end: r.span.end,
+        };
+        self.error(span, Code::NotKavach, message);
+        true
+    }
+
+    /// `"-" * 20` and `[0] * 5`: repeated with a method. Whether it was
+    /// one.
+    pub(crate) fn repeated_by_times(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {
+        if op != BinaryOp::Mul {
+            return false;
+        }
+        let write = match (self.inf.resolve(lt), &l.kind) {
+            (Ty::Prim(Prim::String), _) => format!(
+                "text has no `*`: write `{}.repeat({})` (spec 14.2)",
+                receiver(l),
+                text(r)
+            ),
+            (Ty::List(_), ExprKind::List(items)) if items.len() == 1 => format!(
+                "a list has no `*`: write `(0..{}).map(_ => {})` (spec 2.2)",
+                text(r),
+                text(&items[0])
+            ),
+            _ => return false,
+        };
+        let span = Span {
+            start: l.span.start,
+            end: r.span.end,
+        };
+        self.error(span, Code::NotKavach, write);
+        true
+    }
 }

@@ -60,7 +60,13 @@ impl Checker<'_> {
                 .or_else(|| crate::streams::needs_list(recv, base, &name.name))
                 .or_else(|| self.unwrapped_method(recv, base, &name.name, args))
                 .or_else(|| self.handlers_hint(recv))
-                .or_else(|| self.pairs_first(recv, base, &name.name));
+                .or_else(|| self.pairs_first(recv, base, &name.name))
+                .or_else(|| {
+                    matches!(recv, Ty::Optional(_)).then(|| {
+                        "it may be `none`: take its value first, with `if let` or `??` (spec 2.7)"
+                            .to_string()
+                    })
+                });
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
                 .or(self.library_name(recv, &name.name))

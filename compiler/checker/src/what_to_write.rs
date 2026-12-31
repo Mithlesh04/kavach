@@ -13,7 +13,7 @@ use crate::ty::{Prim, Ty};
 use kavach_ast::*;
 
 /// `e` as the receiver of a method: in brackets unless it is one piece.
-fn receiver(e: &Expr) -> String {
+pub(crate) fn receiver(e: &Expr) -> String {
     match e.kind {
         ExprKind::Binary(..) | ExprKind::Unary(..) | ExprKind::Compare(..) => {
             format!("({})", text(e))
@@ -151,33 +151,6 @@ impl Checker<'_> {
             ),
             false => String::new(),
         }
-    }
-
-    /// `"-" * 20` and `[0] * 5`: repeated with a method. Whether it was
-    /// one.
-    pub(crate) fn repeated_by_times(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {
-        if op != BinaryOp::Mul {
-            return false;
-        }
-        let write = match (self.inf.resolve(lt), &l.kind) {
-            (Ty::Prim(Prim::String), _) => format!(
-                "text has no `*`: write `{}.repeat({})` (spec 14.2)",
-                receiver(l),
-                text(r)
-            ),
-            (Ty::List(_), ExprKind::List(items)) if items.len() == 1 => format!(
-                "a list has no `*`: write `(0..{}).map(_ => {})` (spec 2.2)",
-                text(r),
-                text(&items[0])
-            ),
-            _ => return false,
-        };
-        let span = Span {
-            start: l.span.start,
-            end: r.span.end,
-        };
-        self.error(span, Code::NotKavach, write);
-        true
     }
 
     /// What to write for `l op r`, where `l` is of a library's type with

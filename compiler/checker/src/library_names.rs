@@ -124,6 +124,13 @@ impl Checker<'_> {
                 _ => return None,
             });
         }
+        if self.is_std(recv, "std.fs", "FileReader") {
+            return Some(match name {
+                "lines" | "readlines" | "read_lines" => "fs.lines(path)",
+                "read" | "read_text" | "text" | "read_to_string" => "fs.read_text(path)",
+                _ => return None,
+            });
+        }
         if ["DateTime", "Date", "Time"]
             .iter()
             .any(|t| self.is_std(recv, "std.time", t))

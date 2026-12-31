@@ -9,6 +9,7 @@
 
 mod code;
 mod comments;
+mod formats;
 mod lexer;
 mod literals;
 mod markup;

@@ -82,6 +82,22 @@ impl Checker<'_> {
             }
             return instance;
         }
+        // `Response(404, "no")` and `Response(status: 400)` (spec 14.11).
+        let given = |field: &str| {
+            args.iter()
+                .any(|a| a.name.as_ref().is_some_and(|n| n.name == field))
+        };
+        if self.is_std(&instance, "std.http", "Response") && !given("headers") {
+            self.error(
+                span,
+                Code::Arguments,
+                "a response is made with `http.text(404, \"not found\")`, or `http.json_response(200, json.of(value))` (spec 14.11)",
+            );
+            for a in args {
+                self.value(&a.value, None);
+            }
+            return instance;
+        }
         if !distinct && args.iter().any(|a| a.name.is_none()) && !fields.is_empty() {
             let example = fields
                 .iter()

@@ -180,6 +180,13 @@ fn function(name: &str, args: &[Arg]) -> Option<String> {
         ("assert_eq" | "assertEqual" | "assertEquals" | "assert_equal", 2..) => {
             format!("`assert {x} == {}` (spec 11.8)", arg(args, 1, "y"))
         }
+        ("HashMap" | "Map" | "OrderedDict" | "BTreeMap" | "TreeMap" | "Dictionary" | "dict" | "defaultdict", _) => {
+            "a dict, as in `let d: {String: Int} = {:}` (spec 2.2)".to_string()
+        }
+        ("HashSet" | "TreeSet" | "BTreeSet" | "set", _) => "`Set.of(1, 2)` (spec 2.2)".to_string(),
+        ("Vec" | "ArrayList" | "Array" | "LinkedList" | "Stack" | "Queue" | "deque" | "Deque" | "list", _) => {
+            "a list, as in `let xs: [Int] = []`: `xs.push(x)` adds at the end, `xs.pop()` takes the last item and `xs.remove(0)` the first (spec 2.2)".to_string()
+        }
         ("expect", 1) => format!("`assert {x} == …` (spec 11.8)"),
         ("alert", 1) => format!("`print({x})` (spec 1.10)"),
         _ => return None,

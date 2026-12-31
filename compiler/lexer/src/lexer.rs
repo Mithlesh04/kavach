@@ -348,6 +348,7 @@ impl<'a> Lexer<'a> {
             self.punctuation(TokenKind::Keyword(kind), start);
         } else if c == '<' && (self.at_tag() || rest.starts_with("<>") && self.value_may_start()) {
             self.tag_open();
+        } else if c == ':' && self.format_habit(start) {
         } else if let Some((text, kind)) = PUNCTUATION.iter().find(|(t, _)| rest.starts_with(t)) {
             self.pos += text.len();
             self.punctuation(kind.clone(), start);

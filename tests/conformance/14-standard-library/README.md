@@ -430,3 +430,4 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 13.6, 14 | [another-librarys-name-says-kavachs.kav](another-librarys-name-says-kavachs.kav) | A name another language's library has is refused, and the error says Kavach's. | compile error |
 | 13.6, 14 | [another-librarys-module-says-where.kav](another-librarys-module-says-where.kav) | `use` of a module Kavach doesn't have says where Kavach has the same. | compile error |
 | 14.4, 7.7 | [a-date-pattern-with-percents-shows-kavachs.kav](a-date-pattern-with-percents-shows-kavachs.kav) | A date pattern written with `%` is refused, and the error shows one in letters. | compile error |
+| 14.11 | [a-response-is-made-with-http-text.kav](a-response-is-made-with-http-text.kav) | A `Response` without its headers is a compile error that names `http.text` and `http.json_response`. | compile error |

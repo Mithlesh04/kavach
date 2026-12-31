@@ -1,0 +1,14 @@
+// Rule: `|`, `&`, `-` and `+` between sets, dicts or lists that have no such operator are compile errors that show the method.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const s = Set.of(1, 2)
+    const d = {"a": 1}
+    const xs = [1, 2]
+    print(s | Set.of(3))     // error: a set has no `|`: write `s.union(Set.of(3))`
+    print(s & Set.of(1))     // error: write `s.intersection(Set.of(1))`
+    print(s - Set.of(1))     // error: write `s.difference(Set.of(1))`
+    print(d + {"b": 2})      // error: a dict has no `+`: write `d.merge({"b": 2})`
+    print(xs - [1])          // error: write `xs.filter(x => not [1].contains(x))`
+}

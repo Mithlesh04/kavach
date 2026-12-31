@@ -123,7 +123,9 @@ impl Checker<'_> {
             (Ty::Var(_) | Ty::Error | Ty::Never, _) => true,
             _ => false,
         };
-        if !ok {
+        // A value whose own type has an error is told there.
+        let unknown = matches!(&from, Ty::Optional(inner) if matches!(self.inf.shallow(inner), Ty::Var(_) | Ty::Error));
+        if !ok && !unknown {
             let shown = self.show(&t);
             let then = format!("{name}($)");
             let mut help = self.unknown_help(&from, &arg.value, "Float", &then);
@@ -138,6 +140,15 @@ impl Checker<'_> {
                     _ => ("1", "0"),
                 };
                 help = format!(": write `if {b} {{ {one} }} else {{ {zero} }}` (spec 2.1)");
+            }
+            // `Float(cells.get(1))`: what is read may be missing (2.7).
+            if let Ty::Optional(inner) = &from
+                && matches!(self.inf.shallow(inner), Ty::Prim(_))
+            {
+                let x = crate::slicing::shown(&arg.value);
+                help = format!(
+                    ": it may be `none`, so take its value first, as in `if let value = {x} {{ {name}(value) }}`, or give a default with `??` (spec 2.7)"
+                );
             }
             self.error(
                 span,

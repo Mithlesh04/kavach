@@ -428,3 +428,6 @@ The tests are listed in eleven files, by section:
 | 2.4 | [a-dict-where-a-record-goes-shows-the-record.kav](a-dict-where-a-record-goes-shows-the-record.kav) | A dict literal with names for keys, where a record goes, is one compile error that shows the record. | compile error |
 | 2.5 | [a-borrowed-self-is-not-kavach.kav](a-borrowed-self-is-not-kavach.kav) | `&self` and `&mut self` are compile errors that name `self` and `inout self`. | compile error |
 | 2.2 | [an-unknown-type-is-told-once.kav](an-unknown-type-is-told-once.kav) | A `const` whose written type isn't a type has one compile error, at the type. | compile error |
+| 2.2 | [other-collections-are-lists-dicts-and-sets.kav](other-collections-are-lists-dicts-and-sets.kav) | Another language's name for a collection is a compile error that says which of Kavach's to write. | compile error |
+| 2.2 | [sets-and-dicts-join-with-methods.kav](sets-and-dicts-join-with-methods.kav) | `|`, `&`, `-` and `+` between sets, dicts or lists that have no such operator are compile errors that show the method. | compile error |
+| 2.3 | [a-tuple-is-read-by-its-place.kav](a-tuple-is-read-by-its-place.kav) | `t[1]` on a tuple is a compile error that shows `t.1`. | compile error |

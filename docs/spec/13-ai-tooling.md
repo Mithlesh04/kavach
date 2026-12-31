@@ -265,6 +265,8 @@ A wrong number gets one of three codes. The first that fits decides:
 | `enum` | `enum Color { Red, Green }` | `type Color = Red \| Green` (2.6) |
 | `new`, `instanceof` | `new User()`, `x instanceof Circle` | `User(name: "Anna")` (2.4), `x is Circle` (2.15) |
 | `while let`, `&self` | `while let x = xs.pop() { … }`, `fn len(&self)` | `while true { if let x = xs.pop() { … } else { break } }` (4.2, 4.5), `self` or `inout self` (2.5) |
+| a format in a template | `` `{price:.2f}` `` | `` `{price.text(places: 2)}` `` (14.2) |
+| collections by other names | `HashMap<String, Int>()`, `Vec`, `Queue`, `a \| b` on sets | `{:}`, `[]`, `a.union(b)` (2.2, 14.2) |
 | fields after `is` | `m is Msg.Text(body)` | `m is Msg.Text`, and `match m { Msg.Text(body) => … }` (2.15, 4.3) |
 | a block of tasks | `parallel { f(1) }` | `spawn f(1)` (9.1), `xs.parallel_map(f)` (9.3) |
 | a tool of an agent | `tool search(q: String)` | a method of a `capability`, and a `can` line (8.2, 8.3) |

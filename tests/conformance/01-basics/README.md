@@ -326,3 +326,4 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8, 2.2, 2.16 | [an-operator-assignment-changes-a-dict-entry-of-any-type.kav](an-operator-assignment-changes-a-dict-entry-of-any-type.kav) | `m[k] op= v` changes the value under the key whatever its type: a `Duration`, a vector, a `Tensor` or a program's own type with the operator. | runs |
 | 1.7 | [an-amount-has-no-currency-sign.kav](an-amount-has-no-currency-sign.kav) | An amount of money is a plain number, with no `$` before it. | compile error |
 | 1.6 | [a-keyword-as-a-name-is-told-once.kav](a-keyword-as-a-name-is-told-once.kav) | A parameter or variable named with a keyword is one compile error, where it is declared, and not one more at each use. | compile error |
+| 1.7 | [a-template-has-no-format.kav](a-template-has-no-format.kav) | A format after a `:` in a template is one compile error that names the method. | compile error |
