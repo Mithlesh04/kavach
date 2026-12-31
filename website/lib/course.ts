@@ -155,7 +155,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Desktop Apps", "14.30"],
     ["Fonts", "14.31", ["Installed fonts", "System fonts"]],
     ["Reflection", "14.32"],
-    ["Tensors", "14.33", ["Making tensors", "Indexing", "Arithmetic and broadcasting", "Masks", "Reductions", "Softmax and sampling", "Sorting and joining", "Linear algebra", "The FFT", "Quantized tensors"]],
+    ["Tensors", "14.33", ["Making tensors", "Shapes in types", "Indexing", "Arithmetic and broadcasting", "Masks", "Reductions", "Softmax and sampling", "Sorting and joining", "Linear algebra", "The FFT", "Quantized tensors"]],
     ["Tables", "14.34", ["CSV"]],
     ["UUIDs", "14.36"],
     ["Memos", "14.37"],

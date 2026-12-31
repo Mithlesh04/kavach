@@ -123,8 +123,8 @@ export const tensorMakeDoc: LessonDoc = {
       <H2>Every call</H2>
       {tensorTable("Making tensors")}
       <Note>
-        Not built yet: the <C>dims:</C> in these result types. Today each gives a plain <C>Tensor&lt;T&gt;</C>, and a
-        program writes <C>Tensor&lt;T&gt;</C> too: <C>fn f(t: Tensor&lt;Float&gt;)</C>.
+        The <C>dims:</C> and <C>shape:</C> in these result types are checked while compiling: see{" "}
+        <Link href="/docs/standard-library/tensors/shapes-in-types/">Shapes in types</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${TENSOR_SPEC}`} label="spec 14.33 · making tensors" />

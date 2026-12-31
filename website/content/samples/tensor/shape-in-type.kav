@@ -1,0 +1,18 @@
+use std.tensor
+
+fn rows_of(m: Tensor<Float, dims: 2>) -> Int {
+    m.shape[0]
+}
+
+fn main() ! Error {
+    const x: Tensor<Float, shape: [2, 2]> = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const w = tensor.ones<Float>([2, 3])
+    const y = x @ w
+    print(y.shape)
+    print(rows_of(y))
+    const flat = tensor.of([1.0, 2.0, 3.0, 4.0])
+    const square = try Tensor<Float, dims: 2>(flat.reshape([2, 2]))
+    print(rows_of(square))
+    const row = tensor.of([1.0, 2.0, 3.0]).broadcast_to([2, 3])
+    print(row)
+}

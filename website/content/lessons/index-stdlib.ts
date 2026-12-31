@@ -34,6 +34,7 @@ import { memoDoc } from "./stdlib-memo";
 import { videoDoc } from "./stdlib-video";
 import { tensorIndexDoc, tensorMakeDoc } from "./stdlib-tensor-make";
 import { tensorMasksDoc, tensorMathDoc } from "./stdlib-tensor-math";
+import { tensorShapesDoc } from "./stdlib-tensor-shapes";
 import { tensorReduceDoc, tensorSoftmaxDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
 import { randomKeysDoc } from "./stdlib-random-keys";
 import { tensorFftDoc, tensorLinalgDoc } from "./stdlib-tensor-linalg";
@@ -123,6 +124,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/reflection": reflectDoc,
   "standard-library/tensors": tensorDoc,
   "standard-library/tensors/making-tensors": tensorMakeDoc,
+  "standard-library/tensors/shapes-in-types": tensorShapesDoc,
   "standard-library/tensors/indexing": tensorIndexDoc,
   "standard-library/tensors/arithmetic-and-broadcasting": tensorMathDoc,
   "standard-library/tensors/masks": tensorMasksDoc,
