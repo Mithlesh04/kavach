@@ -1,0 +1,14 @@
+type Order {
+    id: Int
+    amount: Int
+}
+
+fn paid(orders: [Order]) -> Int {
+    orders.sum(o => o.amount)
+}
+
+fn main() {
+    const amount = 250
+    const orders = [Order(id: 1, amount: amount), Order(id: 2, amount: 400)]
+    print(paid(orders))
+}

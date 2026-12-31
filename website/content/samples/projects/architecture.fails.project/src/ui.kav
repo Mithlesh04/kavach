@@ -1,0 +1,5 @@
+use orders
+
+pub fn show() {
+    orders.place(7)
+}

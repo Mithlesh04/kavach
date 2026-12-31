@@ -51,8 +51,9 @@ export const aiToolsDoc: LessonDoc = {
         </table>
       </div>
       <P>
-        Not built yet: <C>kavach edit</C>, which changes one declaration by its name, and <C>kavach rename</C>. Each
-        is checked before it is saved.
+        <C>kavach edit</C> changes one declaration by its name, and <C>kavach rename</C> a name and every use of it.
+        Each is checked before it is saved: see{" "}
+        <Link href="/docs/tools/the-kavach-command/edit-and-rename/">edit and rename</Link>.
       </P>
       <P>The program they answer about:</P>
       <CodeBlock code={outline.files[0].code} file="src/main.kav" />
@@ -125,7 +126,7 @@ export const mcpDoc: LessonDoc = {
       <Terminal commands session="kavach mcp" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It runs on your machine and talks over standard input and output: your code never leaves the machine.</li>
-        <li>Its tools are <C>query</C>, <C>outline</C>, <C>context</C>, <C>check</C>, <C>test</C> and <C>run</C>.</li>
+        <li>Its seven tools are <C>query</C>, <C>outline</C>, <C>context</C>, <C>check</C>, <C>test</C>, <C>run</C> and <C>edit</C>. <C>kavach_edit</C> replaces a declaration, adds a field or renames, as <Link href="/docs/tools/the-kavach-command/edit-and-rename/">kavach edit and rename</Link> do, so an assistant sends one function, not a whole file.</li>
         <li>Add it to an assistant as an MCP server whose command is <C>kavach mcp</C>.</li>
         <li>Inside a project, answers come from an index kept in <C>.kavach/index</C>, so they are quick.</li>
         <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. So its <C>kavach_check</C> tool says what <C>kavach check</C> says, and each message carries its fix where the compiler knows one. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_project_checks_as_the_cli_checks_it" line={126} label="tested" /></li>

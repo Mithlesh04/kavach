@@ -1,0 +1,4 @@
+audit --panics
+fix src/main.kav:6
+fix src/main.kav:6 --option 2
+run src/main.kav

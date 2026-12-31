@@ -1,0 +1,5 @@
+use orders
+
+pub fn save(id: Int) {
+    print(`saved {orders.label(id)}`)
+}
