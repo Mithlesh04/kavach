@@ -162,9 +162,9 @@ impl Checker<'_> {
             ExprKind::Block(b) => self.block_value(b, expected),
             ExprKind::Lambda { params, body } => self.lambda(params, body, expected),
             ExprKind::DotLambda(body) => {
-                let (param, ret) = match expected.map(|t| self.inf.shallow(t)) {
-                    Some(Ty::Fn(ps, r, _)) if ps.len() == 1 => (self.own_number(&ps[0]), Some(*r)),
-                    _ => (self.fresh(), None),
+                let (param, ret) = match self.wanted_fn(expected, 1) {
+                    Some((ps, r)) => (self.own_number(&ps[0]), Some(r)),
+                    None => (self.fresh(), None),
                 };
                 // `.amount` can't fail, whatever the wanted type allows.
                 let ret = ret.map(|r| match self.inf.shallow(&r) {

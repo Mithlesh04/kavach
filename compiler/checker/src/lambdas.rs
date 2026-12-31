@@ -89,16 +89,28 @@ impl Checker<'_> {
             && self.inf.unify(want, gives)
     }
 
+    /// The parameters and result of the function type `expected` asks a
+    /// lambda of `count` parameters for: its own, an optional's, or an
+    /// inline union's one such member.
+    pub(crate) fn wanted_fn(&self, expected: Option<&Ty>, count: usize) -> Option<(Vec<Ty>, Ty)> {
+        match self.inf.shallow(expected?) {
+            Ty::Fn(ps, r, _) if ps.len() == count => Some((ps, *r)),
+            Ty::Optional(inner) => self.wanted_fn(Some(&inner), count),
+            Ty::Union(members) => {
+                let mut fns = (members.iter()).filter_map(|m| self.wanted_fn(Some(m), count));
+                fns.next().filter(|_| fns.next().is_none())
+            }
+            _ => None,
+        }
+    }
+
     pub(crate) fn lambda(
         &mut self,
         params: &[LambdaParam],
         body: &Expr,
         expected: Option<&Ty>,
     ) -> Ty {
-        let (want_params, want_ret) = match expected.map(|t| self.inf.shallow(t)) {
-            Some(Ty::Fn(ps, r, _)) if ps.len() == params.len() => (Some(ps), Some(*r)),
-            _ => (None, None),
-        };
+        let (want_params, want_ret) = self.wanted_fn(expected, params.len()).unzip();
         // A `try` or `fail` inside is the lambda's own (spec 3.3): its
         // error is the one wanted, or the first it meets.
         // Any other is wanted as it is written, its `max` too (2.1).

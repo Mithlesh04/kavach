@@ -211,3 +211,4 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.11 | [a-method-that-calls-a-hook-is-a-hook.kav](a-method-that-calls-a-hook-is-a-hook.kav) | A method that calls a hook is a hook too, so it can't be called inside a loop without a key. | compile error |
 | 3.11 | [a-method-that-implements-an-interface-cant-call-a-hook.kav](a-method-that-implements-an-interface-cant-call-a-hook.kav) | A method that implements an interface's method can't call a hook, as a call through the interface can't tell which method runs. | compile error |
 | 3.4, 13.6 | [a-function-type-starts-with-fn.kav](a-function-type-starts-with-fn.kav) | A function's type starts with `fn`: `(Int) -> Int` and `Fn(Int) -> Int` are refused. | compile error |
+| 3.3 | [a-lambda-for-an-optional-function-knows-its-types.kav](a-lambda-for-an-optional-function-knows-its-types.kav) | A lambda for an optional function knows its types | output |

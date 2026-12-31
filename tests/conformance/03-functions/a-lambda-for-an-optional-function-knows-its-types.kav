@@ -1,0 +1,54 @@
+// Rule: a lambda given where an optional function, or an inline union with one, is wanted gets its parameters' types from it, and a method called only there counts as called
+// Spec: docs/spec/03-functions.md
+// expect output: true
+// expect output: false
+// expect output: 3
+// expect output: 4
+// expect output: 2
+// expect output: text
+
+type Store {
+    names: [String]
+
+    fn has(self, name: String) -> Bool {
+        self.names.contains(name)
+    }
+
+    fn count(self) -> Int {
+        self.names.len()
+    }
+}
+
+type Options {
+    size: (fn(Store) -> Int)? = none
+}
+
+fn try_it(s: Store, check: (fn(String, Store) -> Bool)?) -> Bool {
+    if let c = check { c("soda", s) } else { false }
+}
+
+fn total(o: Options, s: Store) -> Int {
+    if let size = o.size { size(s) } else { 0 }
+}
+
+fn shown(label: String | fn(Store) -> Int, s: Store) {
+    if label is String {
+        print(label)
+    } else {
+        print(label(s))
+    }
+}
+
+fn main() {
+    const s = Store(names: ["soda", "muffin"])
+    print(try_it(s, (name, store) => store.has(name)))
+    print(try_it(s, none))
+    print(total(Options(size: store => store.count() + 1), s))
+    let last: (fn(Int) -> Int)? = none
+    last = n => n + 1
+    if let f = last {
+        print(f(3))
+    }
+    shown(.count(), s)
+    shown("text", s)
+}
