@@ -1,10 +1,9 @@
 // Rule: a number parameter is a limit JSON is read with, in a function and in a type.
 // Spec: 2.12, 2.9
-// expect output:
-// Invalid(problems: [JsonProblem(path: "", expected: "an array of at most 2 items")])
-// [1, 2, 3]
-// Few(xs: [1, 2])
-// Invalid(problems: [JsonProblem(path: "xs", expected: "an array of at most 2 items")])
+// expect output: Invalid(problems: [JsonProblem(path: "", expected: "an array of at most 2 items")])
+// expect output: [1, 2, 3]
+// expect output: Few(xs: [1, 2])
+// expect output: Invalid(problems: [JsonProblem(path: "xs", expected: "an array of at most 2 items")])
 
 use std.json
 

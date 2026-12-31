@@ -1,12 +1,11 @@
 // Rule: a member of an inline union keeps its limit: values that fit are taken, and `is` and `match` name the member with it.
 // Spec: 2.6, 2.9
-// expect output:
-// two Bytes(6869)
-// short abc
-// text xy
-// none
-// [1, 2]
-// other 7
+// expect output: two Bytes(6869)
+// expect output: short abc
+// expect output: text xy
+// expect output: none
+// expect output: [1, 2]
+// expect output: other 7
 
 type Row {
     id: [Int]<max: 2> | String

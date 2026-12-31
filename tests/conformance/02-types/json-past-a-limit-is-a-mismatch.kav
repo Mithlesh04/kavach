@@ -1,16 +1,15 @@
 // Rule: JSON past the limit of a text or a collection doesn't fit its type, wherever the limit is, and a value read keeps its limit.
 // Spec: 2.12, 2.9
-// expect output:
-// Row(code: "abc", ids: [1, 2], key: Bytes(0102), tags: Set("a"), more: {"k": [1]}, pick: "xy")
-// true
-// code: expected text of at most 3 bytes
-// ids: expected an array of at most 2 items
-// key: expected base64 text of exactly 2 bytes
-// tags: expected an array of at most 1 item
-// more.k: expected an array of at most 1 item
-// pick: expected one of String, Int<range: 1..=6>
-// (whole): expected an array of at most 2 items
-// [1, 2]
+// expect output: Row(code: "abc", ids: [1, 2], key: Bytes(0102), tags: Set.of("a"), more: {"k": [1]}, pick: "xy")
+// expect output: true
+// expect output: code: expected text of at most 3 bytes
+// expect output: ids: expected an array of at most 2 items
+// expect output: key: expected base64 text of exactly 2 bytes
+// expect output: tags: expected an array of at most 1 item
+// expect output: more.k: expected an array of at most 1 item
+// expect output: pick: expected one of String, Int<range: 1..=6>
+// expect output: (whole): expected an array of at most 2 items
+// expect output: [1, 2]
 
 use std.json
 
