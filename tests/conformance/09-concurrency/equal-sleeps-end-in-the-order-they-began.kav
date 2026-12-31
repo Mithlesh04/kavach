@@ -4,24 +4,31 @@
 
 use std.time
 
-/// What a round saw: the tasks in the order they ended, and whether the
-/// machine held one up for longer than the 1 ms the rule leaves out.
+/// What a round saw: the tasks in the order they ended, and when each
+/// began its first and its second sleep.
 type Round {
     ended: [Int] = []
-    held_up: Bool = false
+    first: [Int] = []
+    second: [Int] = []
 }
 
 fn sleeper(place: Int, seen: Shared<Round>) {
-    const began = time.monotonic_ns()
     let sum = 0
     // The first to be spawned has the most to do.
     for i in 0..(3 - place) * 20 {
         sum += i
     }
-    const ran = time.monotonic_ns() - began
+    const first = time.monotonic_ns()
     time.sleep_ms(2 + sum * 0)
+    const second = time.monotonic_ns()
     time.sleep_ms(1)
-    seen.update(r => Round(ended: r.ended + [place], held_up: r.held_up or ran > 500_000))
+    seen.update(r => Round(ended: r.ended + [place], first: r.first + [first], second: r.second + [second]))
+}
+
+/// Whether the machine let the tasks begin a sleep within half of the 1 ms
+/// the rule leaves out.
+fn together(began: [Int]) -> Bool {
+    (began.max() ?? 0) - (began.min() ?? 0) < 500_000
 }
 
 fn main() ! Error {
@@ -35,7 +42,7 @@ fn main() ! Error {
         try second.wait()
         try third.wait()
         const round = seen.get()
-        if not round.held_up {
+        if together(round.first) and together(round.second) {
             rounds += 1
             if round.ended != [0, 1, 2] {
                 wrong += 1
