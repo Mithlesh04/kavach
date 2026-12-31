@@ -448,3 +448,6 @@ The tests are listed in eleven files, by section:
 | 2.1 | [a-written-number-is-no-bool.kav](a-written-number-is-no-bool.kav) | A number written in the call converts as a variable does: `Bool(1)` and `Char(2.5)` are compile errors. | compile error |
 | 2.1, 14.2 | [an-empty-sum-of-big-numbers-is-their-zero.kav](an-empty-sum-of-big-numbers-is-their-zero.kav) | The sum of an empty list of `BigInt`s or wide integers is the 0 of that type, so it adds to another. | runs |
 | 2.1 | [a-literals-exponent-has-a-limit.kav](a-literals-exponent-has-a-limit.kav) | A number literal's exponent goes from -10,000 to 10,000: past that is a compile error. | compile error |
+| 2.9 | [a-plain-list-is-no-list-of-limited-items.kav](a-plain-list-is-no-list-of-limited-items.kav) | A type with a number inside, as `[String<max: 3>]`, takes no value whose type lacks it. | compile error |
+| 2.9 | [a-made-list-keeps-its-items-limit.kav](a-made-list-keeps-its-items-limit.kav) | A list whose items were each made to fit is a list of limited items, and goes where a plain one does. | runs |
+| 2.9 | [a-list-of-limited-items-checks-each-text.kav](a-list-of-limited-items-checks-each-text.kav) | A text too long for the item type it is made panics where it is made. | panic |

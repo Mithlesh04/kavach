@@ -42,7 +42,7 @@ impl Checker<'_> {
         {
             return false;
         }
-        match (self.inf.shallow(ar), self.inf.shallow(er)) {
+        let result = match (self.inf.shallow(ar), self.inf.shallow(er)) {
             (Ty::Result(ok, err), Ty::Result(want_ok, want_err)) => {
                 self.same(&ok, &want_ok, Way::Out) && self.error_fits(&err, &want_err)
             }
@@ -56,7 +56,9 @@ impl Checker<'_> {
             },
             (r, Ty::Result(want_ok, _)) => self.same(&r, &want_ok, Way::Out),
             (r, want) => self.keeps_number(ar, er) || self.same(&r, &want, Way::Out),
-        }
+        };
+        // `fn(String<max: 3>)` doesn't take what `fn(String)` does (2.9).
+        result && self.inner_numbers_fit(actual, expected)
     }
 
     /// Checks a built-in method's arguments with `check`, and gives its

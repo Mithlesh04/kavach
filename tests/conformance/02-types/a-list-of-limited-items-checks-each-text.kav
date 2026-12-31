@@ -1,0 +1,11 @@
+// Rule: A text too long for the item type it is made panics where it is made.
+// Spec: 2.9
+// expect panic: text of 6 bytes doesn't fit String<max: 3>
+
+fn names(texts: [String]) -> [String<max: 3>] {
+    texts.map(x => String<max: 3>(x))
+}
+
+fn main() {
+    print(names(["abc", "abcdef"]))
+}

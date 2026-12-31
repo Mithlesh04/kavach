@@ -7,6 +7,8 @@
 //! is decided in one place: table 1 of `docs/architecture/type-rules.md`
 //! lists them, with the function that decides each.
 
+mod inner_numbers;
+
 use crate::checker::{Checker, impl_key_adt};
 use crate::ty::Ty;
 use kavach_ast::{Expr, ExprKind, StmtKind};
@@ -221,6 +223,7 @@ impl Checker<'_> {
     pub(crate) fn same(&mut self, actual: &Ty, expected: &Ty, way: Way) -> bool {
         self.inf.unify(actual, expected)
             && self.limits_fit(actual, expected, way)
+            && self.inner_numbers_fit(actual, expected)
             && self.shared_fits(actual, expected)
     }
 

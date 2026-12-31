@@ -15,7 +15,8 @@ impl Checker<'_> {
     /// A type argument of the expected type that holds a function type
     /// with a `uses` limit is the instance's too, so the fields are
     /// checked against the limit (spec 3.4): `Box(item: f)` where a
-    /// `Box<fn() -> Int uses Random>` is expected.
+    /// `Box<fn() -> Int uses Random>` is expected. So is one with a number:
+    /// `Box(value: "abc")` where a `Box<String<max: 3>>` is (spec 2.9).
     fn limits_from(&mut self, instance: &Ty, expected: Option<&Ty>) {
         let want = match expected.map(|t| self.inf.shallow(t)) {
             Some(Ty::Optional(t)) => self.inf.shallow(&t),
@@ -31,7 +32,7 @@ impl Checker<'_> {
         for (a, w) in args.iter().zip(&wants) {
             // An `Unknown` is never inferred, so it comes from here: a
             // `Box<Unknown>` expected (spec 2.23).
-            if self.has_limit(w) || self.holds_unknown(w) {
+            if self.has_limit(w) || self.holds_unknown(w) || self.inf.has_number(w) {
                 self.inf.unify(a, w);
             }
         }

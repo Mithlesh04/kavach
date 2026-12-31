@@ -1,0 +1,37 @@
+// Rule: A type with a number inside, as `[String<max: 3>]`, takes no value whose type lacks it.
+// Spec: 2.9
+// expect compile error
+
+type Box<T> {
+    value: T
+}
+
+type Card {
+    names: [String<max: 3>]
+}
+
+fn count(xs: [String<max: 3>]) -> Int {
+    xs.len()
+}
+
+fn short(s: String<max: 3>) -> Int {
+    s.len()
+}
+
+fn long() -> String {
+    "abcdef"
+}
+
+fn main() {
+    const texts = ["abcdef"]
+    const lists = {"x": [1, 2, 3]}
+    const box = Box(value: "abcdef")
+    const a: [String<max: 3>] = texts                // error: check each text, as in `texts.map(x => String<max: 3>(x))`
+    const b: {String: [Int]<max: 2>} = lists         // error: whose parts may not fit
+    const c: Box<String<max: 3>> = box               // error: whose parts may not fit
+    const d = Card(names: texts)                     // error: whose parts may not fit
+    const e: Box<String<max: 3>> = Box(value: "abcd")  // error: text of 4 bytes doesn't fit
+    const f: fn(String) -> Int = short               // error: call it in a lambda
+    const g: fn() -> String<max: 3> = long           // error: call it in a lambda
+    print(count(texts), a, b, c, d, e, f("a"), g())  // error: whose parts may not fit
+}

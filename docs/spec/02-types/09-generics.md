@@ -245,6 +245,16 @@ const p = List<Int, max: 2>([1, 2, 3].map(x => x * 2)) catch e => {
 }
 ```
 
+**A number inside a type** counts as much as the type's own: a `[String]` isn't given where `[String<max: 3>]` is expected, nor a `{String: [Int]}` for `{String: [Int]<max: 2>}`, as nothing would check the values inside (a maintainer, 2026-12-31). It is a compile error. Each value is checked where it is made one that fits, and the new list has the number in its type. The items of a literal are checked one by one. A function is alike: one that takes a `String<max: 3>` isn't given for a `fn(String)`; a lambda that calls it is, and checks each text.
+
+```kavach
+const names: [String<max: 3>] = texts                        // compile error: the texts may be longer
+const short = texts.map(x => String<max: 3>(x))              // a `[String<max: 3>]`: a longer text panics here
+const codes: [String<max: 3>] = ["abc", "de"]                // each literal is checked
+const box: Box<String<max: 3>> = Box(value: "abc")           // so is a field
+const count: fn(String) -> Int = x => code_length(x)         // `fn code_length(code: String<max: 3>)`
+```
+
 **Variables and operators.** The numbers of a collection's own type follow these rules:
 
 - A `let` with no written type takes its value's type without the collection's own number, as it may change; a `const` keeps it, and so does a `let` whose type is written. The value keeps a `max` while running either way (2.2).

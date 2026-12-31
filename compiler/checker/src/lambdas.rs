@@ -81,14 +81,12 @@ impl Checker<'_> {
 
     /// `level.map(t => crypto.sha256(t))`: the `U` the call works out is
     /// what the function gives, `Bytes<len: 32>`, with its number (spec
-    /// 2.9); a `String<max: n>` is a plain `String` there (2.1). Whether
-    /// `gives` decided `want`.
+    /// 2.9), and so is a `String<max: n>` (2.1). Whether `gives` decided
+    /// `want`.
     pub(crate) fn keeps_number(&mut self, gives: &Ty, want: &Ty) -> bool {
-        let Ty::Sized(base, ..) = self.inf.shallow_keep(gives) else {
-            return false;
-        };
-        let text = matches!(self.inf.shallow(&base), Ty::Prim(crate::ty::Prim::String));
-        !text && self.inf.is_open(want) && self.inf.unify(want, gives)
+        matches!(self.inf.shallow_keep(gives), Ty::Sized(..))
+            && self.inf.is_open(want)
+            && self.inf.unify(want, gives)
     }
 
     pub(crate) fn lambda(

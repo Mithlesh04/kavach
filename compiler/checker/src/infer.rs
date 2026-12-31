@@ -236,6 +236,11 @@ impl Infer {
         self.any_part(ty, &|t| matches!(t, Ty::Var(_)))
     }
 
+    /// Whether `ty`, or a part of it, has a number of its own (spec 2.9).
+    pub(crate) fn has_number(&self, ty: &Ty) -> bool {
+        self.any_part(&self.resolve_keep(ty), &|t| matches!(t, Ty::Sized(..)))
+    }
+
     /// Whether `ty` or a part of it, at any depth, is as `f` says.
     fn any_part(&self, ty: &Ty, f: &dyn Fn(&Ty) -> bool) -> bool {
         let found = std::cell::Cell::new(f(ty));

@@ -137,6 +137,9 @@ impl Checker<'_> {
         if let Some(message) = self.sized_mismatch(expected, actual) {
             return self.error(e.span, Code::CanFail, message);
         }
+        if let Some(message) = self.inner_mismatch(e, expected, actual) {
+            return self.error(e.span, Code::TypeMismatch, message);
+        }
         if let Some((code, message)) = self.frozen_mismatch(e, expected, actual) {
             return self.error(e.span, code, message);
         }
