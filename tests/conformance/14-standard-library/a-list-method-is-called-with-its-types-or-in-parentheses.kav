@@ -1,0 +1,12 @@
+// Rule: `group_by` and the other list methods written in Kavach are found when called with type arguments, and with the method in parentheses.
+// Spec: 14.2
+// expect output: {1: ["a", "b"], 2: ["cd"]}
+// expect output: {1: ["a", "b"], 2: ["cd"]}
+// expect output: {1: ["a", "b"], 2: ["cd"]}
+
+fn main() {
+    const words = ["a", "cd", "b"]
+    print(words.group_by<Int>(w => w.len()))
+    print((words.group_by)(w => w.len()))
+    print(((w: String) => w.len()) |> words.group_by())
+}

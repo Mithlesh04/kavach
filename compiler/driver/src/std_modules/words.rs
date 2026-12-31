@@ -160,7 +160,8 @@ fn table_methods(text: &str, into: &mut HashSet<String>) {
         let called = matches!(w[0].kind, TokenKind::Dot | TokenKind::QuestionDot)
             // `var` is a keyword, and a list's method (spec 14.2).
             && matches!(w[1].kind, TokenKind::Ident | TokenKind::Keyword(Keyword::Var))
-            && matches!(w[2].kind, TokenKind::LParen);
+            // `xs.group_by(f)`, `xs.group_by<Int>(f)`, `(xs.group_by)(f)`.
+            && matches!(w[2].kind, TokenKind::LParen | TokenKind::Lt | TokenKind::RParen);
         if !called {
             continue;
         }

@@ -440,3 +440,4 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.14 | [grpc-a-number-past-64-bits-is-no-field.kav](grpc-a-number-past-64-bits-is-no-field.kav) | A `BigInt` past 64 bits can't go into a gRPC message: `encode` panics, and never sends 0. | panic |
 | 14.14 | [grpc-a-message-is-a-record.kav](grpc-a-message-is-a-record.kav) | A gRPC message is a record: `encode` of a bare number breaks its `require`. | panic |
 | 14.4 | [dates-and-times-have-an-order.kav](dates-and-times-have-an-order.kav) | `Date`, `Time` and `DateTime` are `Comparable`: the earlier is the smaller, and `==` agrees with the order. | run |
+| 14.2 | [a-list-method-is-called-with-its-types-or-in-parentheses.kav](a-list-method-is-called-with-its-types-or-in-parentheses.kav) | A list method written in Kavach is found with type arguments, and in parentheses | output |
