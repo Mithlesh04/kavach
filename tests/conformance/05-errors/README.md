@@ -90,3 +90,4 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.1 | [an-error-is-never-none.kav](an-error-is-never-none.kav) | An error is always a value: an optional error type, `fail none` and `fail` of a value that may be `none` are compile errors, through a type parameter too. | compile error |
 | 5.1, 5.3, 13.6 | [other-languages-forms-of-failing.kav](other-languages-forms-of-failing.kav) | `throws`, `catch (err) { … }` and `… else { … }` after a call are refused, each with Kavach's form. | compile error |
 | 5.1, 13.6 | [a-result-type-is-an-error-type.kav](a-result-type-is-an-error-type.kav) | Kavach has no `Result`, `Ok`, `Err` or `unwrap`: each error says what to write, once. | compile error |
+| 5.5 | [an-error-has-no-message-field.kav](an-error-has-no-message-field.kav) | `e.message` on an `Error` is a compile error that says the error is its message. | compile error |

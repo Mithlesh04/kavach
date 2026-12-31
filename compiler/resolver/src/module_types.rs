@@ -115,6 +115,28 @@ impl Resolver {
         builtin
     }
 
+    /// `m is Text`, where `Text` is a variant of one union: says to write
+    /// its union's name too (spec 2.6). Whether it did.
+    pub(crate) fn bare_variant_type(&mut self, ident: &Ident) -> bool {
+        let Some([id]) = self.variants.get(&ident.name).map(Vec::as_slice) else {
+            return false;
+        };
+        let Some(union) = (self.union_variants.iter())
+            .find(|(_, vs)| vs.values().any(|v| v == id))
+            .map(|(u, _)| self.res.defs[*u].name.clone())
+        else {
+            return false;
+        };
+        let name = &ident.name;
+        let write = match self.testing {
+            true => format!("`{union}.{name}` (spec 2.6)"),
+            false => format!("`{union} only {name}` (spec 2.24)"),
+        };
+        let message = format!("`{name}` is a variant of `{union}`: write {write}");
+        self.error(ident.span, Code::Variant, message);
+        true
+    }
+
     /// The type a value is tested against: `x is T`, or `s: T` in a
     /// `match`.
     pub(crate) fn tested_type(&mut self, t: &TypeExpr) {

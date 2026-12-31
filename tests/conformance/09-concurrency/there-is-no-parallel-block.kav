@@ -1,0 +1,10 @@
+// Rule: a `parallel { … }` block is a compile error that names `spawn` and `parallel_map`.
+// Spec: 9.1
+// expect compile error
+
+fn main() {
+    parallel {    // error: Kavach has no `parallel` block: run one call as a task with `spawn f(x)`
+        print("tea")
+        print("soda")
+    }
+}

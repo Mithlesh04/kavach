@@ -1,0 +1,12 @@
+// Rule: a loop written straight after an arm's `=>` is one compile error that says to put it in braces.
+// Spec: 4.3
+// expect compile error
+
+fn main() {
+    let total = 0
+    match total {
+        0 => for i in 0..3 { total += i }    // error: write the loop in braces, `… => { for … }`
+        _ => while total < 3 { total += 1 }  // error: write the loop in braces, `… => { while … }`
+    }
+    print(total)
+}

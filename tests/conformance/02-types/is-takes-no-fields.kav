@@ -1,0 +1,12 @@
+// Rule: fields written after the variant of an `is` are a compile error that says to take them with `match`.
+// Spec: 2.15
+// expect compile error
+
+type Msg = Text(body: String) | Image(url: String)
+
+fn main() {
+    const m = Msg.Text(body: "hi")
+    if m is Msg.Text(body) {    // error: `is` only asks: write `m is Msg.Text`, and take the fields with `match m { Msg.Text(…) => … }`
+        print("text")
+    }
+}

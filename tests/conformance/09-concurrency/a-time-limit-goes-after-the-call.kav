@@ -1,0 +1,12 @@
+// Rule: a `timeout` argument a call doesn't have is a compile error that shows `.timeout(d)` after the call.
+// Spec: 9.6
+// expect compile error
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() ! Error {
+    print(double(4, timeout: 1.seconds))    // error: a time limit goes after the call, as in `f(x).timeout(5.seconds)`
+    print(try double(4).timeout(1.seconds))
+}

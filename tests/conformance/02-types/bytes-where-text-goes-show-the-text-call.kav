@@ -1,0 +1,9 @@
+// Rule: `Bytes` where a `String` goes is a compile error that shows how to read them as text.
+// Spec: 2.13
+// expect compile error
+
+fn main() {
+    const data = "tea".bytes()
+    const s: String = data    // error: write `data.text() ?? ""`
+    print(s)
+}

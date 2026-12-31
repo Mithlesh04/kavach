@@ -88,6 +88,10 @@ impl Checker<'_> {
                 .map(|f| format!("{}: …", f.name))
                 .collect::<Vec<_>>()
                 .join(", ");
+            let name = match variant {
+                Some(_) if !name.contains('.') => format!("{}.{name}", self.def_name(def)),
+                _ => name.to_string(),
+            };
             self.error(
                 span,
                 Code::Arguments,

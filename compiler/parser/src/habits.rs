@@ -216,7 +216,7 @@ impl Parser<'_> {
             }
             return;
         }
-        if self.other_start() {
+        if self.bare_loop_arm() || self.other_start() {
             return;
         }
         self.error_here(Code::Syntax, "expected an expression");

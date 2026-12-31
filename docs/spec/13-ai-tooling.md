@@ -264,6 +264,8 @@ A wrong number gets one of three codes. The first that fits decides:
 | `class`, `extends`, `struct` | `class Dog extends Pet` | `type Dog { … }`, and an interface (2.4, 2.8) |
 | `enum` | `enum Color { Red, Green }` | `type Color = Red \| Green` (2.6) |
 | `new`, `instanceof` | `new User()`, `x instanceof Circle` | `User(name: "Anna")` (2.4), `x is Circle` (2.15) |
+| fields after `is` | `m is Msg.Text(body)` | `m is Msg.Text`, and `match m { Msg.Text(body) => … }` (2.15, 4.3) |
+| a block of tasks | `parallel { f(1) }` | `spawn f(1)` (9.1), `xs.parallel_map(f)` (9.3) |
 | Another language's type | `string`, `number`, `int`, `any`, `string[]`, `Map<string, number>`, `list[str]`, `string \| null` | `String`, `Float`, `Int`, `String \| Int`, `[String]`, `{String: Float}`, `[String]`, `String?` (2) |
 | `public`, `private`, `export` | `export fn total()` | `pub fn total()`; the rest is private (10.1) |
 | `import`, `from … import`, `#include` | `from maths import add` | `use maths.{add}` (10.2) |

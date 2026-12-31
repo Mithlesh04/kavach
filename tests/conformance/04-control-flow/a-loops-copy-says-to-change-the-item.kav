@@ -1,0 +1,16 @@
+// Rule: setting a field of a name a `for` takes is a compile error that shows how to change the item where it is kept.
+// Spec: 4.4
+// expect compile error
+
+type Todo {
+    title: String
+    done: Bool = false
+}
+
+fn main() {
+    let todos = [Todo(title: "soda")]
+    for t in todos {
+        t.done = true    // error: as in `xs[i].done = …` with `for (i, t) in xs.enumerate()`
+    }
+    print(todos)
+}

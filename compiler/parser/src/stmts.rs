@@ -371,7 +371,7 @@ impl Parser<'_> {
     }
 
     /// A `for` or `while` loop, with its label and place if it has them.
-    fn loop_stmt(&mut self, label: Option<Ident>) -> StmtKind {
+    pub(crate) fn loop_stmt(&mut self, label: Option<Ident>) -> StmtKind {
         let place = self.loop_place();
         if self.at_kw(Keyword::For) {
             self.bump();

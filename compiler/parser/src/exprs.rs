@@ -86,6 +86,7 @@ impl Parser<'_> {
                 }
                 self.bump();
                 let ty = self.type_expr();
+                self.fields_after_is(lhs.span.text(self.src), ty.span.text(self.src));
                 lhs = Expr {
                     kind: ExprKind::Is(Box::new(lhs), ty),
                     span: self.span_from(start),

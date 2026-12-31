@@ -59,7 +59,8 @@ impl Checker<'_> {
                 .or(order)
                 .or_else(|| crate::streams::needs_list(recv, base, &name.name))
                 .or_else(|| self.unwrapped_method(recv, base, &name.name, args))
-                .or_else(|| self.handlers_hint(recv));
+                .or_else(|| self.handlers_hint(recv))
+                .or_else(|| self.pairs_first(recv, base, &name.name));
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
                 .or(self.library_name(recv, &name.name))
@@ -100,6 +101,25 @@ impl Checker<'_> {
             );
         }
         Ty::Error
+    }
+
+    /// `d.sort_by(…)` on a dict: a method its list of pairs has (spec 2.2).
+    fn pairs_first(&mut self, recv: &Ty, base: &Expr, method: &str) -> Option<String> {
+        let Ty::Map(key, value) = recv else {
+            return None;
+        };
+        let pairs = Ty::List(Box::new(Ty::Tuple(vec![
+            (**key).clone(),
+            (**value).clone(),
+        ])));
+        self.builtin_method(&pairs, method)?;
+        let d = match &base.kind {
+            ExprKind::Name(id) => id.name.as_str(),
+            _ => "d",
+        };
+        Some(format!(
+            "its list of pairs has: write `{d}.to_list().{method}(…)`, where `p.0` is a pair's key and `p.1` its value (spec 2.2)"
+        ))
     }
 
     /// `bot.run("hi")` on an agent: the handlers it has (spec 8.3).

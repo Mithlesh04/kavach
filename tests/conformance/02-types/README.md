@@ -420,3 +420,7 @@ The tests are listed in eleven files, by section:
 | 2.1, 2.2, 14.2 | [text-and-lists-have-no-times.kav](text-and-lists-have-no-times.kav) | Text and lists have no `*`: the error says `repeat` and `map`. | compile error |
 | 2.9 | [a-type-parameter-has-no-parts.kav](a-type-parameter-has-no-parts.kav) | A type parameter has no parts to name: `T.value` is refused. | compile error |
 | 2.2 | [empty-collections-print-in-native-code-too.kav](empty-collections-print-in-native-code-too.kav) | An empty list, dict or set whose items nothing says prints as it is written. | runs |
+| 2.15 | [is-takes-no-fields.kav](is-takes-no-fields.kav) | Fields written after the variant of an `is` are a compile error that says to take them with `match`. | compile error |
+| 2.2 | [a-dict-has-its-pairs-methods-as-a-list.kav](a-dict-has-its-pairs-methods-as-a-list.kav) | A list's method called on a dict is a compile error that shows the call on its list of pairs. | compile error |
+| 2.13 | [bytes-where-text-goes-show-the-text-call.kav](bytes-where-text-goes-show-the-text-call.kav) | `Bytes` where a `String` goes is a compile error that shows how to read them as text. | compile error |
+| 2.6 | [a-variant-as-a-type-says-its-union.kav](a-variant-as-a-type-says-its-union.kav) | A variant without its union's name, where a type goes, is a compile error that says what to write. | compile error |

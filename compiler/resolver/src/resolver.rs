@@ -321,6 +321,7 @@ impl Resolver {
                 }
                 self.res.uses.insert(ident.span.start, id);
             }
+            None if self.bare_variant_type(ident) => {}
             None => self.unknown(ident, "is not a known type"),
         }
     }

@@ -120,3 +120,5 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.3–4.5, 13.6 | [other-languages-loops-and-arms.kav](other-languages-loops-and-arms.kav) | `for { … }`, `repeat`, `else =>` and fields in braces are each one error that shows Kavach's form. | compile error |
 | 2.6, 4.3 | [a-type-alone-is-no-pattern.kav](a-type-alone-is-no-pattern.kav) | A type's name alone is no pattern: a union's member is `_: String` or `s: String`. | compile error |
 | 4.3 | [a-pattern-ends-at-the-variant.kav](a-pattern-ends-at-the-variant.kav) | A pattern ends at the variant: its fields go in parentheses. | compile error |
+| 4.3 | [a-loop-in-an-arm-goes-in-braces.kav](a-loop-in-an-arm-goes-in-braces.kav) | A loop written straight after an arm's `=>` is one compile error that says to put it in braces. | compile error |
+| 4.4 | [a-loops-copy-says-to-change-the-item.kav](a-loops-copy-says-to-change-the-item.kav) | Setting a field of a name a `for` takes is a compile error that shows how to change the item where it is kept. | compile error |

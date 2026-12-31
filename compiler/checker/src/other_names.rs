@@ -201,3 +201,12 @@ pub(crate) fn quoted(name: &str) -> String {
         false => format!("`{name}`"),
     }
 }
+
+/// Other languages' names for the text of an error, which in Kavach is the
+/// error itself (spec 5.5).
+pub(crate) fn is_error_text(name: &str) -> bool {
+    matches!(
+        name,
+        "message" | "msg" | "description" | "what" | "text" | "error"
+    )
+}

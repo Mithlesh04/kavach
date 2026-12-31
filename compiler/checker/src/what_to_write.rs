@@ -46,6 +46,11 @@ impl Checker<'_> {
             (Ty::Prim(Prim::String), Ty::Prim(Prim::Char)) => {
                 format!(": write `String({})` (spec 2.1)", text(e))
             }
+            // `json.decode<T>(res.body)`.
+            (Ty::Prim(Prim::String), Ty::Prim(Prim::Bytes)) => format!(
+                ": bytes may not be text, so write `{}.text() ?? \"\"` (spec 2.13)",
+                receiver(e)
+            ),
             (Ty::Prim(Prim::Bytes), Ty::Prim(Prim::String)) => {
                 format!(": write `{}.bytes()` (spec 2.13)", receiver(e))
             }
@@ -122,6 +127,10 @@ impl Checker<'_> {
     /// `http.get(url, headers: …)`: `http.request` is the one that takes
     /// them (14.11). Empty for any other function.
     pub(crate) fn request_help(&self, callee: Callee, arg: &str) -> String {
+        // `t.wait(timeout: d)`.
+        if arg == "timeout" {
+            return ": a time limit goes after the call, as in `f(x).timeout(5.seconds)` (spec 9.6)".to_string();
+        }
         let Callee::Fn(def) = callee else {
             return String::new();
         };
@@ -344,6 +353,10 @@ impl Checker<'_> {
     /// `b.onClick` of a record with `on_click`: the field meant, spelled
     /// but for capitals and `_` as `name` is (spec 1.5).
     pub(crate) fn field_spelled(&self, t: &Ty, name: &str) -> String {
+        // `e.message`, other languages' error text.
+        if matches!(t, Ty::Builtin("Error", _)) && crate::other_names::is_error_text(name) {
+            return ": the error is its message: write `print(e)`, or `String(e)` for the text (spec 5.5)".to_string();
+        }
         let names: Vec<String> = match t {
             Ty::Adt(def, _) => match self.types.get(def).map(|t| &t.shape) {
                 Some(crate::checker::Shape::Record(fields)) => {

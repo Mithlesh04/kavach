@@ -112,10 +112,18 @@ impl Checker<'_> {
                     _ if chain => plain.insert(t).clone(),
                     other => {
                         let shown = self.show(&other);
+                        let union = matches!(&other, Ty::Adt(d, _) if self.types.get(d)
+                            .is_some_and(|t| matches!(t.shape, crate::checker::Shape::Union(_))));
+                        let help = match union {
+                            true => ": take a variant's fields with `match` (spec 4.3)",
+                            false => "",
+                        };
                         self.error(
                             value.span,
                             Code::TypeMismatch,
-                            format!("`if let` needs an optional value, but this is `{shown}`"),
+                            format!(
+                                "`if let` needs an optional value, but this is `{shown}`{help}"
+                            ),
                         );
                         Ty::Error
                     }

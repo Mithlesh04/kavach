@@ -45,10 +45,16 @@ impl Resolver {
                 {
                     (
                         Code::CannotChange,
-                        format!(
-                            "`{}` is a name a `for` or `match` takes, so it can't change: work out the new value in a `let` of its own (spec 4.4)",
-                            ident.name
-                        ),
+                        match &target.kind {
+                            ExprKind::Field { name, .. } => format!(
+                                "`{0}` is a name a `for` or `match` takes, a copy, so it can't change: change the value where it is kept, as in `xs[i].{1} = …` with `for (i, {0}) in xs.enumerate()` (spec 4.4)",
+                                ident.name, name.name
+                            ),
+                            _ => format!(
+                                "`{}` is a name a `for` or `match` takes, so it can't change: work out the new value in a `let` of its own (spec 4.4)",
+                                ident.name
+                            ),
+                        },
                     )
                 }
                 Some(DefKind::Local { mutable: false })

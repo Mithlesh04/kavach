@@ -44,7 +44,8 @@ impl Checker<'_> {
             _ => 0,
         };
         self.binding = Binding {
-            sure: true,
+            // The value's own error is told already.
+            sure: !matches!(ty, Ty::Error),
             takes_apart: true,
         };
         match p.kind {
@@ -62,7 +63,8 @@ impl Checker<'_> {
     /// `none` or `ok(…)` may not, so it is refused (`unsure`).
     pub(crate) fn bind_sure(&mut self, p: &Pattern, ty: &Ty) {
         self.binding = Binding {
-            sure: true,
+            // The value's own error is told already.
+            sure: !matches!(ty, Ty::Error),
             takes_apart: true,
         };
         self.bind(p, ty);

@@ -158,3 +158,5 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.4 | [one-sender-is-a-bool.kav](one-sender-is-a-bool.kav) | `one_sender` on a channel is a `Bool`. | compile error |
 | 9.9 | [set-priority-needs-a-thread-of-its-own.kav](set-priority-needs-a-thread-of-its-own.kav) | `tasks.set_priority` is called only in `main` or in a `spawn thread` block; anywhere else, where the thread may be shared, it is a compile error. | compile error |
 | 9.9 | [set-priority-runs-the-calling-thread-at-it.kav](set-priority-runs-the-calling-thread-at-it.kav) | `tasks.set_priority(p)` in `main` or in a `spawn thread` block asks the system to run that thread at `p`; it never fails, and the program prints the same whatever the system answers. | runs |
+| 9.1 | [there-is-no-parallel-block.kav](there-is-no-parallel-block.kav) | A `parallel { … }` block is a compile error that names `spawn` and `parallel_map`. | compile error |
+| 9.6 | [a-time-limit-goes-after-the-call.kav](a-time-limit-goes-after-the-call.kav) | A `timeout` argument a call doesn't have is a compile error that shows `.timeout(d)` after the call. | compile error |

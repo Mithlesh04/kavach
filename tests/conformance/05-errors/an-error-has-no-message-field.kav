@@ -1,0 +1,16 @@
+// Rule: `e.message` on an `Error` is a compile error that says the error is its message.
+// Spec: 5.5
+// expect compile error
+
+fn check(age: Int) -> Int ! Error {
+    if age < 0 { fail Error("too young") }
+    age
+}
+
+fn main() {
+    const age = check(-1) catch e => {
+        print(e.message)    // error: the error is its message: write `print(e)`, or `String(e)` for the text
+        0
+    }
+    print(age)
+}

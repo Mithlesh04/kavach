@@ -178,6 +178,10 @@ impl Parser<'_> {
                 "Kavach has no `do`: write `while true { … }`, with `if done { break }` as its last line (spec 4.5)"
                     .to_string(),
             ),
+            (TokenKind::Ident, "parallel") if *next == TokenKind::LBrace => Some(
+                "Kavach has no `parallel` block: run one call as a task with `spawn f(x)`, or a call for each item with `xs.parallel_map(f)` (spec 9.1, 9.3)"
+                    .to_string(),
+            ),
             (TokenKind::Ident, "loop") if *next == TokenKind::LBrace => Some(
                 "Kavach has no `loop`: write `while true { … }` (spec 4.5)".to_string(),
             ),

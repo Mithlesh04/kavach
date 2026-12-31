@@ -1,0 +1,18 @@
+// Rule: a variant without its union's name, where a type goes, is a compile error that says what to write.
+// Spec: 2.6
+// expect compile error
+
+type Msg = Text(body: String) | Image(url: String)
+
+fn body(m: Text) -> String {      // error: `Text` is a variant of `Msg`: write `Msg only Text`
+    "?"
+}
+
+fn main() {
+    const m = Msg.Text(body: "hi")
+    print(m is Text)              // error: `Text` is a variant of `Msg`: write `Msg.Text`
+    print(Msg.Image("a.png"))     // error: write `Msg.Image(url: …)`
+    if let Msg.Text(body) = m {   // error: take a variant's fields with `match`
+        print(body)
+    }
+}

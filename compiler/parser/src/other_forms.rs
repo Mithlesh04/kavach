@@ -53,6 +53,37 @@ impl Parser<'_> {
         Some(name)
     }
 
+    /// `1 => for x in xs { … }`: an arm is a value or a block, and a loop is
+    /// neither. Whether it was one.
+    pub(crate) fn bare_loop_arm(&mut self) -> bool {
+        if self.previous() != Some(&TokenKind::FatArrow) {
+            return false;
+        }
+        if let TokenKind::Keyword(word @ (Keyword::For | Keyword::While)) = *self.kind() {
+            let word = if word == Keyword::For { "for" } else { "while" };
+            self.error_here(
+                Code::Syntax,
+                format!("an arm is a value or a block: write the loop in braces, `… => {{ {word} … }}` (spec 4.3)"),
+            );
+            self.loop_stmt(None);
+            return true;
+        }
+        false
+    }
+
+    /// `m is Msg.Text(body)`: a variant's fields where its name alone goes.
+    pub(crate) fn fields_after_is(&mut self, x: &str, ty: &str) {
+        if self.at(&TokenKind::LParen)
+            && let Some(after) = self.after_close(0)
+        {
+            self.error_here(
+                Code::NotKavach,
+                format!("`is` only asks: write `{x} is {ty}`, and take the fields with `match {x} {{ {ty}(…) => … }}` (spec 2.15, 4.3)"),
+            );
+            self.go_back(self.position() + after);
+        }
+    }
+
     /// `(Int) -> Int`, at its `->`: a function's type without `fn`.
     pub(crate) fn arrow_type(&mut self) -> bool {
         let found = self.at(&TokenKind::Arrow);
