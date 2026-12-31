@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.gpu.canvas, const
-// Known-bug: not built (spec 14.38)
 // Needs: gpu
 // Only: windows
 // expect output: 320 × 180 at 24 a second
