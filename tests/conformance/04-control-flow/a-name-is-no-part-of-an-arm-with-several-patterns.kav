@@ -1,0 +1,23 @@
+// Rule: A name or `_` goes in an arm of its own, and each of an arm's patterns counts for what a `match` covers.
+// Spec: 4.3
+// expect compile error
+
+type Pay = Card(id: Int) | Cash(id: Int) | Free
+
+fn f(p: Pay, n: Int) -> Int {
+    const a = match n {
+        1 | _ => 1                              // error: `_` takes every value: write it in an arm of its own
+    }
+    const b = match n {
+        1 | other => other                      // error: the name `other` takes every value: write it in an arm of its own
+        _ => 0
+    }
+    const c = match p {                         // error: this `match` does not cover `Pay.Free`
+        Pay.Card(id) | Pay.Cash(id) => id
+    }
+    a + b + c
+}
+
+fn main() {
+    print(f(Pay.Free, 1))
+}

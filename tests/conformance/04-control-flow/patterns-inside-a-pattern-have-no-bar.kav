@@ -1,0 +1,14 @@
+// Rule: `|` goes between whole patterns, not inside one.
+// Spec: 4.3
+// expect compile error
+
+fn f(t: (Int, Int)) -> Int {
+    match t {
+        (1 | 2, x) => x                         // error: `|` goes between an arm's whole patterns
+        _ => 0
+    }
+}
+
+fn main() {
+    print(f((1, 2)))
+}

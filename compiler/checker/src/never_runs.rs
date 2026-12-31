@@ -261,39 +261,55 @@ impl NeverRuns<'_> {
     fn arms(&mut self, arms: &[MatchArm], whole: bool) {
         let mut before: Vec<Covers> = Vec::new();
         for arm in arms {
-            let hidden = before.iter().find_map(|b| match b {
-                Covers::All => Some("the arm above it matches every value first".to_string()),
-                Covers::Variant(v) if variant(self.res, &arm.pattern).as_ref() == Some(v) => {
-                    let what = if record(self.res, &arm.pattern) {
-                        "record type"
-                    } else {
-                        "variant"
-                    };
-                    Some(format!(
-                        "an arm above it matches every value of that {what} first"
-                    ))
-                }
-                b if covers(self.res, &arm.pattern, whole).as_ref() == Some(b) => {
-                    Some("an arm above it has the same pattern".to_string())
-                }
-                Covers::Range(lo, hi, last)
-                    if span_of(&arm.pattern, whole).is_some_and(|(a, b, end)| {
-                        *lo <= a && (b < *hi || b == *hi && (*last || !end))
-                    }) =>
+            let all = arm.pattern.alternatives();
+            // `1 | 1 => …`: one of several patterns, not the arm.
+            let (this, above, same) = match all {
+                [_] => (
+                    "arm",
+                    "an arm above it",
+                    "an arm above it has the same pattern",
+                ),
+                _ => (
+                    "pattern",
+                    "a pattern before it",
+                    "a pattern before it is the same",
+                ),
+            };
+            for p in all {
+                // `1 | _` is an error of its own.
+                if all.len() > 1
+                    && matches!(p.kind, PatternKind::Wildcard | PatternKind::Binding(_))
                 {
-                    Some("a range in an arm above it holds every value it matches".to_string())
+                    break;
                 }
-                _ => None,
-            });
-            if let Some(why) = hidden {
-                self.found.push((
-                    arm.pattern.span,
-                    Code::NeverRuns,
-                    format!("this arm never matches: {why}. Remove it, or move it up (spec 4.7)"),
-                ));
-            }
-            if arm.guard.is_none() {
-                before.extend(covers(self.res, &arm.pattern, whole));
+                let hidden = before.iter().find_map(|b| match b {
+                    Covers::All => Some("the arm above it matches every value first".to_string()),
+                    Covers::Variant(v) if variant(self.res, p).as_ref() == Some(v) => {
+                        let what = match record(self.res, p) {
+                            true => "record type",
+                            false => "variant",
+                        };
+                        Some(format!("{above} matches every value of that {what} first"))
+                    }
+                    b if covers(self.res, p, whole).as_ref() == Some(b) => Some(same.to_string()),
+                    Covers::Range(lo, hi, last)
+                        if span_of(p, whole).is_some_and(|(a, b, end)| {
+                            *lo <= a && (b < *hi || b == *hi && (*last || !end))
+                        }) =>
+                    {
+                        Some(format!("a range in {above} holds every value it matches"))
+                    }
+                    _ => None,
+                });
+                if let Some(why) = hidden {
+                    let message = format!(
+                        "this {this} never matches: {why}. Remove it, or move it up (spec 4.7)"
+                    );
+                    self.found.push((p.span, Code::NeverRuns, message));
+                }
+                if arm.guard.is_none() {
+                    before.extend(covers(self.res, p, whole));
+                }
             }
         }
     }

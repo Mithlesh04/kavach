@@ -1,0 +1,147 @@
+// Rule: An arm with `|` between its patterns runs when any of them matches, with the names of the one that did.
+// Spec: 4.3
+// expect output: few
+// expect output: few
+// expect output: many
+// expect output: range
+// expect output: odd
+// expect output: odd
+// expect output: range
+// expect output: many
+// expect output: big 9
+// expect output: pay 2
+// expect output: pay 8
+// expect output: big 6
+// expect output: free
+// expect output: a!
+// expect output: b!
+// expect output: low
+// expect output: good 5
+// expect output: no a.txt
+// expect output: no b.txt
+// expect output: seven or broken
+// expect output: seven or broken
+// expect output: 8
+// expect output: nothing
+// expect output: nothing
+// expect output: low
+// expect output: 6
+// expect output: n 5
+// expect output: x
+// expect output: n 9
+// expect output: x
+// expect output: y
+// expect output: b.txt b.txt
+// expect output: - other a.txt a.txt high 8 - 5
+// expect output: plain t plain
+// expect output: 2 6
+
+type Pay = Card(id: Int, last: String) | Cash(id: Int) | Wire(ref: String, id: Int) | Free
+type Mark = Good(n: Int) | Bad(why: String) | Odd(n: Int, why: String)
+type LoadError = Missing(path: String) | Locked(path: String) | Broken
+
+fn small(n: Int) -> String {
+    match n {
+        1 | 2 | 3 => "few"
+        -5..=-1 | 10..20 => "range"
+        0 |
+            99 => "odd"
+        _ => "many"
+    }
+}
+
+fn show(p: Pay) -> String {
+    match p {
+        Pay.Card(id, _) | Pay.Wire(_, id) if id > 5 => `big {id}`
+        Pay.Card(id, _) | Pay.Cash(id) | Pay.Wire(_, id) => `pay {id}`
+        Pay.Free => "free"
+    }
+}
+
+fn why(m: Mark) -> String {
+    match m {
+        Mark.Bad(why) | Mark.Odd(_, why) => why + "!"
+        Mark.Good(n: 1) | Mark.Good(n: 2) => "low"
+        Mark.Good(n) => `good {n}`
+    }
+}
+
+fn load(n: Int) -> Int ! LoadError {
+    match n {
+        0 => fail LoadError.Missing(path: "a.txt")
+        1 => fail LoadError.Locked(path: "b.txt")
+        2 => fail LoadError.Broken
+        _ => n
+    }
+}
+
+fn seen(n: Int) -> String {
+    match load(n) {
+        err(LoadError.Missing(path)) | err(LoadError.Locked(path)) => `no {path}`
+        err(LoadError.Broken) | ok(7) => "seven or broken"
+        ok(v) => `{v}`
+    }
+}
+
+fn opt(n: Int?) -> String {
+    match n {
+        none | 0 => "nothing"
+        1 | 2 => "low"
+        k => `{k + 1}`
+    }
+}
+
+fn pair(p: (Bool, Int)) -> String {
+    match p {
+        (true, n) | (false, n) if n > 3 => `n {n}`
+        (true, _) | (false, 1) => "x"
+        (false, _) => "y"
+    }
+}
+
+fn go(n: Int) -> Int ! Error {
+    try load(n)
+}
+
+fn named(e: Error) -> String {
+    match e {
+        LoadError.Missing(path) | LoadError.Locked(path) => path
+        _ => "other"
+    }
+}
+
+fn any(n: Int) -> String {
+    const a = match go(n) {
+        err(LoadError.Locked(path)) | err(LoadError.Missing(path)) => path
+        ok(8) | ok(9) => "high"
+        _ => "-"
+    }
+    const v = go(n) catch e => return `{a} {named(e)}`
+    `{a} {v}`
+}
+
+fn kind(v: Int | String | Bool) -> String {
+    match v {
+        _: Int | Bool => "plain"
+        s: String => s
+    }
+}
+
+fn main() {
+    for n in [1, 3, 4, -5, 0, 99, 10, 20] { print(small(n)) }
+    for p in [Pay.Card(id: 9, last: "x"), Pay.Card(id: 2, last: "x"), Pay.Cash(id: 8), Pay.Wire(ref: "r", id: 6), Pay.Free] { print(show(p)) }
+    for m in [Mark.Bad(why: "a"), Mark.Odd(n: 1, why: "b"), Mark.Good(n: 2), Mark.Good(n: 5)] { print(why(m)) }
+    for n in [0, 1, 2, 7, 8] { print(seen(n)) }
+    for n in [none, 0, 2, 5] { print(opt(n)) }
+    for p in [(true, 5), (true, 1), (false, 9), (false, 1), (false, 2)] { print(pair(p)) }
+    print(any(1))
+    print(any(2), any(0), any(8), any(5))
+    print(kind(5), kind("t"), kind(true))
+    let total = 0
+    match "b" {
+        "a" | "b" => total += 2
+        _ => total += 1
+    }
+    const f = match Pay.Cash(id: 3) { Pay.Card(id, _) | Pay.Cash(id) => () => id * 2, _ => () => 0 }
+    print(total, f())
+}

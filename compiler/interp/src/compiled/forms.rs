@@ -121,9 +121,7 @@ impl<'a> Interp<'a> {
         arms: &'a [MatchArm],
         given: Option<DefId>,
     ) -> Code<'a> {
-        let can_fail = (arms.iter())
-            .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
-        if can_fail {
+        if arms.iter().any(MatchArm::takes_result) {
             return walked(e);
         }
         if given.is_some() {

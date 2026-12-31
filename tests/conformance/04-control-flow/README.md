@@ -127,3 +127,9 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.2 | [if-let-is-not-if-const.kav](if-let-is-not-if-const.kav) | `if const x = …` is one compile error that names `if let`. | compile error |
 | 4.9 | [a-panic-in-a-round-on-threads-ends-the-loop.kav](a-panic-in-a-round-on-threads-ends-the-loop.kav) | A panic in a round of an `on threads` loop panics in the loop, as on one core. | panic |
 | 4.5, 5.1 | [leaving-from-inside-an-argument.kav](leaving-from-inside-an-argument.kav) | `return`, `break`, `continue` and `fail` may stand as an argument, a field or an item: they leave, and what comes after them never runs. | runs |
+| 4.3 | [an-arm-may-have-several-patterns.kav](an-arm-may-have-several-patterns.kav) | An arm with `\|` between its patterns runs when any of them matches, with the names of the one that did. | runs |
+| 4.3 | [an-arm-with-several-patterns-holds-each-value-once.kav](an-arm-with-several-patterns-holds-each-value-once.kav) | A name bound by several patterns holds its value once: a list grows in it, and a `drop` runs once. | runs |
+| 4.3 | [patterns-of-one-arm-bind-the-same-names.kav](patterns-of-one-arm-bind-the-same-names.kav) | All of an arm's patterns bind the same names, each of one type. | compile error |
+| 4.3 | [a-name-is-no-part-of-an-arm-with-several-patterns.kav](a-name-is-no-part-of-an-arm-with-several-patterns.kav) | A name or `_` goes in an arm of its own, and each of an arm's patterns counts for what a `match` covers. | compile error |
+| 4.3 | [patterns-inside-a-pattern-have-no-bar.kav](patterns-inside-a-pattern-have-no-bar.kav) | `\|` goes between whole patterns, not inside one. | compile error |
+| 4.7 | [one-of-several-patterns-that-never-matches-warns.kav](one-of-several-patterns-that-never-matches-warns.kav) | One of several patterns that can never match is a warning that points at it. | warning |

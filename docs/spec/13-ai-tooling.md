@@ -286,7 +286,7 @@ A wrong number gets one of three codes. The first that fits decides:
 | Another language's operator | `a xor b`, `7 div 2`, `7 mod 2`, `x >>> 2`, `"%d items" % n` | `a != b`, `7 / 2`, `7 % 2`, `x >> 2` (1.8), `` `{n} items` `` (1.7) |
 | `abstract class`, `data class`, `sealed interface`; `else:` | `abstract class Shape`, `data class Order` | `interface Shape { … }` (2.8), `type Order { … }` (2.4), `} else { … }` (4.1) |
 | Another language's form for what can fail | `-> Int throws Error`, `Result<Int, Error>`, `catch (err) { … }`, `load() else { … }` | `-> Int ! Error`, `catch err => { … }` (5.1, 5.3) |
-| A function's type without `fn`; fields in braces in a pattern; `else =>` in a `match` | `(Int) -> Int`, `Square { s } => s`, `else => 0` | `fn(Int) -> Int` (3.4), `Square(s) => s` (2.6), `_ => 0` (4.3) |
+| A function's type without `fn`; fields in braces in a pattern; `else =>`, or `,` or `or` between patterns, in a `match` | `(Int) -> Int`, `Square { s } => s`, `else => 0`, `1, 2 => 0` | `fn(Int) -> Int` (3.4), `Square(s) => s` (2.6), `_ => 0`, `1 \| 2 => 0` (4.3) |
 | `for { … }`, `repeat`; a module's path with `::` or in quotes | `repeat 3 { … }`, `use std::fs` | `while true { … }`, `for _ in 0..3 { … }` (4.4, 4.5), `use std.fs` (10.2) |
 | f-strings, `r"…"`, `"""`, `\"` in quotes, text in single quotes | `f"{n} cups"`, `"\"hi\""`, `'hi'` | `` `{n} cups` ``, `` `"hi"` ``, `"hi"` (1.7) |
 | `#` before a comment | `# note` | `// note` (1.2) |

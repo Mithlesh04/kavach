@@ -150,8 +150,8 @@ impl Checker<'_> {
                 for (i, arm) in arms.iter().enumerate() {
                     let named = matches!(arm.pattern.kind, PatternKind::Binding(_));
                     // After a `none` arm, a name holds the value inside (4.3).
-                    let after_none = (arms[..i].iter())
-                        .any(|a| matches!(a.pattern.kind, PatternKind::None) && a.guard.is_none());
+                    let after_none =
+                        (arms[..i].iter()).any(|a| a.guard.is_none() && a.takes_none());
                     let held = match self.inf.resolve(&t) {
                         Ty::Optional(inner) if named && after_none => *inner,
                         _ => t.clone(),

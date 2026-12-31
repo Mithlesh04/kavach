@@ -1,0 +1,40 @@
+// Rule: A name bound by several patterns holds its value once: a list grows in it, and a `drop` runs once.
+// Spec: 4.3
+// expect output: Many(items: [1, 0, 1, 2])
+// expect output: drop a
+// expect output: 1
+// expect output: drop bcd
+// expect output: 3
+
+type Hold = Few(items: [Int]) | Many(items: [Int])
+type Door: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`drop {self.name}`)
+    }
+}
+type Way = In(door: Door) | Out(door: Door, n: Int) | Shut
+
+fn length(w: Way) -> Int {
+    match w {
+        Way.In(door) | Way.Out(door, _) => door.name.len()
+        Way.Shut => 0
+    }
+}
+
+fn main() {
+    let h = Hold.Few(items: [1])
+    for i in 0..3 {
+        h = match h {
+            Hold.Few(items) | Hold.Many(items) => {
+                let xs = items
+                xs.push(i)
+                if xs.len() > 2 { Hold.Many(items: xs) } else { Hold.Few(items: xs) }
+            }
+        }
+    }
+    print(h)
+    print(length(Way.In(door: Door(name: "a"))))
+    print(length(Way.Out(door: Door(name: "bcd"), n: 1)))
+}

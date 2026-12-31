@@ -16,15 +16,13 @@ impl Resolver {
                 if self.const_spans.contains(&ident.span.start) {
                     return;
                 }
-                self.check_snake(ident, "variables");
-                self.define(ident, DefKind::Local { mutable });
+                self.pattern_name(ident, mutable);
             }
             // `s: String` (spec 2.6): `_` names nothing.
             PatternKind::Typed(ident, t) => {
                 self.tested_type(t);
                 if ident.name != "_" {
-                    self.check_snake(ident, "variables");
-                    self.define(ident, DefKind::Local { mutable });
+                    self.pattern_name(ident, mutable);
                 }
             }
             PatternKind::Literal(e) => self.expr(e),
@@ -65,6 +63,7 @@ impl Resolver {
                 }
             }
             PatternKind::Wildcard | PatternKind::None => {}
+            PatternKind::AnyOf(all) => self.any_of(all, mutable),
         }
     }
 

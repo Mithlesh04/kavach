@@ -193,6 +193,7 @@ pub fn pattern(p: &Pattern) -> String {
             expr(hi)
         ),
         PatternKind::Tuple(ps) => format!("(tuple {})", list(ps, pattern)),
+        PatternKind::AnyOf(ps) => format!("(any {})", list(ps, pattern)),
         PatternKind::List { items, rest } => {
             let mut parts: Vec<String> = items
                 .iter()

@@ -9,7 +9,45 @@ use kavach_ast::{Code, FieldPattern, ListItem, MapKey, Pattern, PatternKind, Rec
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
-    /// A `match` arm's pattern: any pattern, or `s: String`, a member of
+    /// The patterns of a `match` arm: one, or several with `|` between
+    /// them (spec 4.3). `told`: the arm began with `case`, so a `:` ends it.
+    pub(crate) fn arm_patterns(&mut self, told: bool) -> Pattern {
+        let start = self.span();
+        let one = |p: &mut Self| if told { p.pattern() } else { p.arm_pattern() };
+        let first = one(self);
+        let mut all = vec![first];
+        loop {
+            // A `|` may start the next line.
+            if self.at(&TokenKind::Newline) && *self.nth(1) == TokenKind::Pipe {
+                self.bump();
+            }
+            // `1, 2 =>` and `1 or 2 =>` of other languages.
+            let other = match self.kind() {
+                TokenKind::Pipe => false,
+                TokenKind::Comma => *self.nth(1) != TokenKind::Newline,
+                TokenKind::Keyword(Keyword::Or) => true,
+                _ => break,
+            };
+            if other {
+                self.error_here(
+                    Code::NotKavach,
+                    "an arm's patterns have `|` between them: `1 | 2 => …` (spec 4.3)",
+                );
+            }
+            self.bump();
+            self.skip_newlines();
+            all.push(one(self));
+        }
+        if all.len() == 1 {
+            return all.remove(0);
+        }
+        Pattern {
+            kind: PatternKind::AnyOf(all),
+            span: self.span_from(start),
+        }
+    }
+
+    /// One pattern of a `match` arm: any pattern, or `s: String`, a member of
     /// an inline union with a name for it (spec 2.6).
     pub(crate) fn arm_pattern(&mut self) -> Pattern {
         if !(self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::Colon) {
@@ -25,19 +63,12 @@ impl Parser<'_> {
         }
     }
 
-    /// The `=>` after an arm's pattern, where other languages write `|`
-    /// and one more pattern, `:` or `->`.
+    /// The `=>` after an arm's pattern, where other languages write `:`
+    /// or `->`.
     /// `told`: the arm began with `case`, and its `:` is that mistake too.
     pub(crate) fn arm_arrow(&mut self, told: bool) {
         match self.kind() {
             TokenKind::Colon | TokenKind::Arrow if told => self.bump(),
-            TokenKind::Pipe => {
-                self.error_here(Code::NotKavach, "an arm has one pattern: write an arm for each, or a guard, as in `n if n == 1 or n == 2 => …` (spec 4.3)");
-                while self.eat(&TokenKind::Pipe) {
-                    self.pattern();
-                }
-                self.eat(&TokenKind::FatArrow);
-            }
             TokenKind::Colon | TokenKind::Arrow => {
                 self.error_here(
                     Code::NotKavach,
@@ -49,6 +80,21 @@ impl Parser<'_> {
                 self.expect(&TokenKind::FatArrow, "`=>` after the pattern");
             }
         }
+    }
+
+    /// A pattern inside another's brackets, where no `|` goes.
+    fn inner_pattern(&mut self) -> Pattern {
+        let p = self.pattern();
+        if self.at(&TokenKind::Pipe) {
+            self.error_here(
+                Code::Syntax,
+                "`|` goes between an arm's whole patterns: `(1, x) | (2, x) => …` (spec 4.3)",
+            );
+            while self.eat(&TokenKind::Pipe) {
+                self.pattern();
+            }
+        }
+        p
     }
 
     pub(crate) fn pattern(&mut self) -> Pattern {
@@ -63,7 +109,7 @@ impl Parser<'_> {
                 self.bump();
                 let mut items = Vec::new();
                 while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
-                    items.push(self.pattern());
+                    items.push(self.inner_pattern());
                     if !self.eat(&TokenKind::Comma) {
                         break;
                     }
@@ -272,7 +318,7 @@ impl Parser<'_> {
         if (text == "ok" || text == "err") && *self.nth(1) == TokenKind::LParen {
             self.bump();
             self.bump();
-            let inner = Box::new(self.pattern());
+            let inner = Box::new(self.inner_pattern());
             self.eat(&TokenKind::Comma);
             self.expect(&TokenKind::RParen, "`)`");
             return if text == "ok" {
@@ -303,7 +349,7 @@ impl Parser<'_> {
                     self.bump();
                     name
                 });
-            let pattern = self.pattern();
+            let pattern = self.inner_pattern();
             fields.push(FieldPattern { name, pattern });
             if !self.eat(&TokenKind::Comma) {
                 break;

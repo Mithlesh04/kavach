@@ -20,7 +20,8 @@ fn main() {
     const twice = [1, 2].map(|n| n * 2)         // error: Kavach has no `|x| …`: write a lambda as `x => …`
     const whole = 5.0 as Int                    // error: Kavach has no `as` for a value
     match load() {
-        1 | 2 => print("low")                   // error: an arm has one pattern
+        1, 2 => print("low")                    // error: an arm's patterns have `|` between them
+        3 or 4 => print("mid")                  // error: an arm's patterns have `|` between them
         _ => print("high")
     }
 }

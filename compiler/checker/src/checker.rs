@@ -331,12 +331,7 @@ pub(crate) struct Checker<'a> {
 
 impl<'a> Checker<'a> {
     pub(crate) fn new(res: &'a Resolution, opts: Options) -> Self {
-        let decl = res
-            .defs
-            .iter()
-            .enumerate()
-            .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
-            .collect();
+        let decl = res.declared().collect();
         Checker {
             res,
             opts,

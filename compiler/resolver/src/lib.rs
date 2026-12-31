@@ -11,6 +11,7 @@
 //! resolves those.
 
 mod agent_members;
+mod any_of;
 mod assignable;
 mod builtin_names;
 mod cap_keys;
@@ -119,6 +120,9 @@ pub struct Resolution {
     /// Bare variant names found in several unions (`Open` in `Door` and
     /// `Shop`). The type checker picks one from context (spec 2.6).
     pub ambiguous: HashMap<u32, Vec<DefId>>,
+    /// The names of an arm's later patterns, by where each starts, with
+    /// what the first one declares: `Pay.Card(id) | Pay.Cash(id)` (spec 4.3).
+    pub same_names: HashMap<u32, DefId>,
     pub errors: Vec<Diagnostic>,
     pub warnings: Vec<Diagnostic>,
     pub unused_methods: Vec<UnusedMethod>,
@@ -162,6 +166,13 @@ pub struct Resolution {
 }
 
 impl Resolution {
+    /// What the name written at each place declares, by where it starts.
+    pub fn declared(&self) -> impl Iterator<Item = (u32, DefId)> + '_ {
+        (self.defs.iter().enumerate())
+            .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
+            .chain(self.same_names.iter().map(|(at, id)| (*at, *id)))
+    }
+
     /// The built-in type or interface `t` names by itself, such as `Drop`
     /// in `type File: Drop`; `None` when it is one the program declares.
     pub fn builtin_named<'t>(&self, t: &'t kavach_ast::TypeExpr) -> Option<&'t str> {

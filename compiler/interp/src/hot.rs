@@ -157,9 +157,7 @@ impl<'a> Interp<'a> {
             return Err(hot.restart(format!("{files} changed")));
         }
         let g = hot.gens.len();
-        let decl = (new.resolution.defs.iter().enumerate())
-            .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
-            .collect();
+        let decl = new.resolution.declared().collect();
         hot.gens.push((new, Some(decl)));
         (hot.tables).push(std::rc::Rc::new(crate::tables::Tables::of(new)));
         hot.own(new, g);

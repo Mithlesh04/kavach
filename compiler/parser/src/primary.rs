@@ -467,11 +467,7 @@ impl Parser<'_> {
                 }
                 let before = self.position();
                 let told = self.arm_word();
-                let pattern = if told {
-                    self.pattern()
-                } else {
-                    self.arm_pattern()
-                };
+                let pattern = self.arm_patterns(told);
                 let guard = (self.eat_kw(Keyword::If) || self.other_guard()).then(|| self.guard());
                 self.arm_arrow(told);
                 let body = self.arm_body();

@@ -5,6 +5,8 @@
 //! Patterns (spec 4.3): the names they bind, and their types. What a
 //! `match`'s arms cover is in `coverage.rs`.
 
+mod any_of;
+
 use crate::checker::{Checker, FieldInfo, Shape};
 use crate::ty::Ty;
 use kavach_ast::Code;
@@ -14,6 +16,9 @@ use kavach_resolver::{DefId, DefKind};
 impl Checker<'_> {
     /// Gives every name bound by `p` its type.
     pub(crate) fn bind(&mut self, p: &Pattern, ty: &Ty) {
+        if let PatternKind::AnyOf(all) = &p.kind {
+            return self.bind_any_of(all, ty);
+        }
         if self.refuse_unknown_pattern(p, ty) {
             return;
         }
@@ -99,6 +104,7 @@ impl Checker<'_> {
                 self.unsure(p);
                 self.bind_typed(p, name, t, ty)
             }
+            PatternKind::AnyOf(_) => {}
         }
     }
 

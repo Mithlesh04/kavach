@@ -77,12 +77,14 @@ pub fn check_alone(name: &str, text: &str) -> (Compiled, Option<String>) {
 
 /// `c` with each method call the checker followed (`order.label()`) as a
 /// use of that method, and each `Shape.Circle` as a use of the variant,
+/// and the names of an arm's later patterns as uses of the first one's,
 /// beside the uses in `resolution.uses`: so hover, go to definition,
 /// references, "N uses", rename and the call hierarchy read them as they
 /// read every other use.
 pub(crate) fn with_method_calls(mut c: Compiled) -> Compiled {
     let variants = std::mem::take(&mut c.resolution.variant_uses);
-    for (&at, &def) in c.method_calls.iter().chain(&variants) {
+    let same = c.resolution.same_names.clone();
+    for (&at, &def) in c.method_calls.iter().chain(&variants).chain(&same) {
         c.resolution.uses.entry(at).or_insert(def);
     }
     c

@@ -60,7 +60,7 @@ impl Checker<'_> {
     /// A `match` must cover every possible case (spec 4.3).
     pub(crate) fn check_coverage(&mut self, arms: &[MatchArm], ty: &Ty, span: Span) {
         let open: Vec<&Pattern> = (arms.iter().filter(|a| a.guard.is_none()))
-            .map(|a| &a.pattern)
+            .flat_map(|a| a.pattern.alternatives())
             .collect();
         let missed = self.missed(&open, ty);
         if missed.is_empty() {

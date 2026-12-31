@@ -185,7 +185,9 @@ pub fn walk_pattern<V: VisitMut + ?Sized>(v: &mut V, p: &mut Pattern) {
             v.expr(lo);
             v.expr(hi);
         }
-        PatternKind::Tuple(items) => items.iter_mut().for_each(|x| v.pattern(x)),
+        PatternKind::Tuple(items) | PatternKind::AnyOf(items) => {
+            items.iter_mut().for_each(|x| v.pattern(x))
+        }
         PatternKind::Variant { fields, .. } => {
             for f in fields.iter_mut().flatten() {
                 v.pattern(&mut f.pattern);

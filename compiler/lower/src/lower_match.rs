@@ -19,7 +19,7 @@ pub(crate) type Binds = Vec<(ir::Local, ir::Expr)>;
 
 /// One step from a matched value to a part of it, with the part's type.
 #[derive(Clone, Copy)]
-enum Step {
+pub(crate) enum Step {
     Field(u32),
     Element(u32),
     /// The value of a present optional.
@@ -99,8 +99,7 @@ impl<'a> Lowerer<'a> {
         for (i, arm) in arms.iter().enumerate().rev() {
             let (mut conds, mut lets, binds) = (Vec::new(), Vec::new(), &mut Vec::new());
             // After a `none` arm, a name holds the value inside (spec 4.3).
-            let after_none = (arms[..i].iter())
-                .any(|a| matches!(a.pattern.kind, PatternKind::None) && a.guard.is_none());
+            let after_none = (arms[..i].iter()).any(|a| a.guard.is_none() && a.takes_none());
             let inside = match self.shapes.shape(value_ty) {
                 Some(Shape::Optional(inner)) if after_none => Some(*inner),
                 _ => None,
@@ -110,29 +109,26 @@ impl<'a> Lowerer<'a> {
                     let path = &mut vec![(Step::Unwrap, inner)];
                     self.pattern(&arm.pattern, tmp, path, inner, &mut conds, binds)?;
                 }
-                (PatternKind::Ok(inner), Some((o, _))) => {
-                    conds.push(self.succeeded(o.error, line));
-                    self.pattern(inner, tmp, &mut Vec::new(), value_ty, &mut conds, binds)?;
-                }
-                (PatternKind::Err(inner), Some((o, error))) => {
+                (PatternKind::Err(inner), Some((o, _)))
+                    if let PatternKind::Binding(name) = &inner.kind =>
+                {
                     conds.push(self.failed(o.error, line));
-                    if let PatternKind::Binding(name) = &inner.kind {
-                        self.name_error(name, o.error, o.plain, &mut lets, line);
-                    } else {
-                        // A plain number is read out of its box.
-                        let path = &mut Vec::from_iter(o.plain.map(|t| (Step::Unwrap, t)));
-                        let own = o.plain.unwrap_or(o.err);
-                        self.pattern(inner, *error, path, own, &mut conds, binds)?;
-                    }
+                    self.name_error(name, o.error, o.plain, &mut lets, line);
                 }
-                _ => self.pattern(
-                    &arm.pattern,
-                    tmp,
-                    &mut Vec::new(),
-                    value_ty,
-                    &mut conds,
-                    binds,
-                )?,
+                (PatternKind::AnyOf(all), _) => {
+                    let mut each = Vec::with_capacity(all.len());
+                    for p in all {
+                        let (mut conds, mut binds) = (Vec::new(), Vec::new());
+                        let of = (tmp, value_ty);
+                        self.arm_pattern(p, of, outcome, &mut conds, &mut binds, line)?;
+                        each.push((conds, binds));
+                    }
+                    self.any_of(each, &mut conds, binds, line);
+                }
+                _ => {
+                    let of = (tmp, value_ty);
+                    self.arm_pattern(&arm.pattern, of, outcome, &mut conds, binds, line)?;
+                }
             }
             lets.extend(binds.drain(..).map(|(l, e)| Stmt::Let(l, e)));
             let mut body = Block::default();
@@ -194,11 +190,11 @@ impl<'a> Lowerer<'a> {
         stmts: &mut Vec<Stmt>,
         line: u32,
     ) -> Lowered<()> {
-        for arm in arms {
-            let p = match (&arm.pattern.kind, in_err) {
+        for p in arms.iter().flat_map(|a| a.pattern.alternatives()) {
+            let p = match (&p.kind, in_err) {
                 (PatternKind::Err(inner), true) => &**inner,
                 (PatternKind::Ok(_) | PatternKind::Err(_), _) | (_, true) => continue,
-                _ => &arm.pattern,
+                _ => p,
             };
             let Some(union) = self.union_of(p) else {
                 continue;
@@ -276,7 +272,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Adds the conditions under which `p` matches, and the names it binds.
-    fn pattern(
+    pub(crate) fn pattern(
         &mut self,
         p: &'a ast::Pattern,
         tmp: ir::Local,
@@ -434,6 +430,8 @@ impl<'a> Lowerer<'a> {
             PatternKind::Ok(_) | PatternKind::Err(_) => {
                 return Err(self.unsupported("matching on errors", p.span));
             }
+            // Only an arm's whole pattern (`match_arms`).
+            PatternKind::AnyOf(_) => return Err(self.unsupported("this pattern", p.span)),
             // The checker allows these only in `const` and `let` (1.12).
             PatternKind::List { .. } | PatternKind::Record(_) => {
                 return Err(self.unsupported("list and record patterns in `match`", p.span));

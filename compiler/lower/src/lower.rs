@@ -226,13 +226,7 @@ fn lower_all(
 ) -> Result<Program, Unsupported> {
     let mut clock = kavach_times::Clock::start();
     kavach_kir::inlined::begin(crate::passes::std_from(c));
-    let decl = c
-        .resolution
-        .defs
-        .iter()
-        .enumerate()
-        .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
-        .collect();
+    let decl = c.resolution.declared().collect();
     let mut l = Lowerer {
         c,
         passes: passes.clone(),

@@ -206,10 +206,26 @@ impl Checker<'_> {
     /// without them. `None` when it holds the scrutinee's type `t`. An
     /// arm for a variant `t` doesn't have is an error.
     pub(crate) fn arm_type(&mut self, t: &Ty, earlier: &[MatchArm], arm: &MatchArm) -> Option<Ty> {
-        match (&arm.pattern.kind, self.inf.shallow_keep(t)) {
+        let earlier: Vec<&Pattern> = (earlier.iter().filter(|a| a.guard.is_none()))
+            .flat_map(|a| a.pattern.alternatives())
+            .collect();
+        match arm.pattern.alternatives() {
+            [p] => self.pattern_type(t, &earlier, p),
+            all => {
+                for p in all {
+                    self.pattern_type(t, &earlier, p);
+                }
+                None
+            }
+        }
+    }
+
+    /// `arm_type` for one pattern `p`, after `earlier`.
+    fn pattern_type(&mut self, t: &Ty, earlier: &[&Pattern], p: &Pattern) -> Option<Ty> {
+        match (&p.kind, self.inf.shallow_keep(t)) {
             (PatternKind::Err(inner), Ty::Result(ok, err)) => {
-                let earlier: Vec<&Pattern> = (earlier.iter().filter(|a| a.guard.is_none()))
-                    .filter_map(|a| match &a.pattern.kind {
+                let earlier: Vec<&Pattern> = (earlier.iter())
+                    .filter_map(|q| match &q.kind {
                         PatternKind::Err(p) => Some(&**p),
                         _ => None,
                     })
@@ -217,12 +233,7 @@ impl Checker<'_> {
                 let err = self.arm_variants(&err, &earlier, inner)?;
                 Some(Ty::Result(ok, Box::new(err)))
             }
-            _ => {
-                let earlier: Vec<&Pattern> = (earlier.iter().filter(|a| a.guard.is_none()))
-                    .map(|a| &a.pattern)
-                    .collect();
-                self.arm_variants(t, &earlier, &arm.pattern)
-            }
+            _ => self.arm_variants(t, earlier, p),
         }
     }
 

@@ -144,6 +144,16 @@ impl<'a> Interp<'a> {
                 }
                 self.match_fields(fields.as_deref(), values, out)?
             }
+            (PatternKind::AnyOf(all), _) => {
+                let from = out.len();
+                for p in all {
+                    if self.match_into(p, v, out)? {
+                        return Ok(true);
+                    }
+                    out.truncate(from);
+                }
+                false
+            }
             _ => false,
         })
     }
@@ -154,9 +164,7 @@ impl<'a> Interp<'a> {
         arms: &'a [MatchArm],
         span: Span,
     ) -> Eval<'a> {
-        let can_fail = arms
-            .iter()
-            .any(|a| matches!(a.pattern.kind, PatternKind::Ok(_) | PatternKind::Err(_)));
+        let can_fail = arms.iter().any(MatchArm::takes_result);
         // `ok` and `err` take a failed read too, as `catch` does (2.22).
         let given = match can_fail {
             true => self.in_read_place(span, |me| me.eval(scrutinee)),

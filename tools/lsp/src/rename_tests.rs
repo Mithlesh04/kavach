@@ -75,3 +75,26 @@ fn a_field_and_a_variant_are_renamed() {
     );
     assert_eq!(edits(2), [to(0, "Tiny"), to(4, "Tiny"), to(11, "Tiny")]);
 }
+
+/// A name several patterns of one arm bind is one name (spec 4.3): it is
+/// renamed in each of them.
+#[test]
+fn a_name_of_several_patterns_is_renamed_in_each() {
+    const MAIN: &str = "type Pay = Card(id: Int) | Cash(ref: Int)\n\nfn show(p: Pay) -> Int {\n    match p {\n        Pay.Card(id: at) | Pay.Cash(ref: at) => at + 1\n    }\n}\n\nfn main() {\n    print(show(Pay.Card(id: 1)))\n}\n";
+    let p = Project::new("patterns", &[("src/main.kav", MAIN)]);
+    let rename = |character: u32| json!({"position": {"line": 4, "character": character}, "newName": "code"});
+    let asked = [
+        ("textDocument/rename", rename(21)),
+        ("textDocument/rename", rename(41)),
+        ("textDocument/rename", rename(48)),
+    ];
+    for found in p.ask("src/main.kav", MAIN, &asked) {
+        let edits = found["changes"][p.uri("src/main.kav")].as_array().unwrap();
+        let mut at: Vec<u64> = (edits.iter())
+            .map(|e| e["range"]["start"]["character"].as_u64().unwrap())
+            .collect();
+        at.sort();
+        assert_eq!(at, [21, 41, 48], "{found}");
+        assert!(edits.iter().all(|e| e["newText"] == "code"), "{found}");
+    }
+}

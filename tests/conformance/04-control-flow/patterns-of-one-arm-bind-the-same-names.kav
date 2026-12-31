@@ -1,0 +1,18 @@
+// Rule: All of an arm's patterns bind the same names, each of one type.
+// Spec: 4.3
+// expect compile error
+
+type Pay = Card(id: Int, last: String) | Cash(id: Int) | Wire(id: String) | Free
+
+fn f(p: Pay) -> Int {
+    match p {
+        Pay.Card(id, last) | Pay.Cash(id) => id + last.len()  // error: this pattern doesn't bind `last`, which the arm's first pattern binds
+        Pay.Cash(_) | Pay.Card(_, last) => last.len()  // error: the arm's first pattern doesn't bind `last`
+        Pay.Cash(id) | Pay.Wire(id) => id  // error: `id` is `String` in this pattern, and `Int` in the arm's first one
+        Pay.Free => 0
+    }
+}
+
+fn main() {
+    print(f(Pay.Free))
+}

@@ -57,6 +57,8 @@ pub(crate) struct Resolver {
     pub(crate) extend_params: Vec<(DefId, DefId, usize)>,
     /// Where each module constant's name is written (spec 1.13).
     pub(crate) const_spans: std::collections::HashSet<u32>,
+    /// While an arm's later pattern is resolved (`any_of.rs`).
+    pub(crate) same_names: Option<crate::any_of::SameNames>,
     /// Where each untagged string in quotes starts (spec 1.7).
     pub(crate) plain_strings: Vec<u32>,
     /// Where each tag's name starts (spec 1.16).
@@ -101,6 +103,7 @@ impl Resolver {
             type_params: HashMap::new(),
             extend_params: Vec::new(),
             const_spans: Default::default(),
+            same_names: None,
             plain_strings: Vec::new(),
             tag_names: Vec::new(),
             floor_divisions: Vec::new(),

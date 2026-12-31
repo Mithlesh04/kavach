@@ -28,6 +28,8 @@ pub(super) enum Pat<'a> {
         of: Option<DefId>,
         fields: Vec<FieldPat<'a>>,
     },
+    /// An arm's several patterns (spec 4.3).
+    AnyOf(Vec<Pat<'a>>),
 }
 
 /// A field's pattern: the field it names, or a bare name that may name
@@ -76,6 +78,9 @@ impl<'a> Interp<'a> {
                     fields,
                 }
             }
+            PatternKind::AnyOf(all) => {
+                Pat::AnyOf(all.iter().map(|p| self.pat(p)).collect::<Option<_>>()?)
+            }
             _ => return None,
         })
     }
@@ -88,6 +93,11 @@ impl<'a> Interp<'a> {
             (Pat::Bind(Some(def)), v) => {
                 self.frame().vars.insert(*def, v.copied());
                 bound.push(*def);
+            }
+            (Pat::AnyOf(all), v) => {
+                if let Some(p) = all.iter().find(|p| p.test(v)) {
+                    self.bind_pat(p, v, bound);
+                }
             }
             (Pat::Variant { .. }, Value::Context(_, inner)) => self.bind_pat(p, inner, bound),
             (Pat::Variant { .. }, Value::Member(_, inner)) => self.bind_pat(p, inner, bound),
@@ -108,6 +118,7 @@ impl<'a> Pat<'a> {
     pub(super) fn test(&self, v: &Value<'a>) -> bool {
         match (self, v) {
             (Pat::Any | Pat::Bind(_), _) => true,
+            (Pat::AnyOf(all), v) => all.iter().any(|p| p.test(v)),
             (Pat::Variant { .. }, Value::Context(_, inner)) => self.test(inner),
             (Pat::Variant { .. }, Value::Member(_, inner)) => self.test(inner),
             (

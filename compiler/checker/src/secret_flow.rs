@@ -340,8 +340,8 @@ impl Checker<'_> {
 
 fn names_in<'p>(p: &'p Pattern, out: &mut Vec<&'p Ident>) {
     match &p.kind {
-        PatternKind::Binding(id) => out.push(id),
-        PatternKind::Tuple(ps) => ps.iter().for_each(|x| names_in(x, out)),
+        PatternKind::Binding(id) | PatternKind::Typed(id, _) => out.push(id),
+        PatternKind::Tuple(ps) | PatternKind::AnyOf(ps) => ps.iter().for_each(|x| names_in(x, out)),
         PatternKind::Variant {
             fields: Some(fs), ..
         } => fs.iter().for_each(|f| names_in(&f.pattern, out)),

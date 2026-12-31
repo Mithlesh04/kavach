@@ -1,0 +1,23 @@
+// Rule: One of several patterns that can never match is a warning that points at it.
+// Spec: 4.7
+// expect warning
+// expect output: 3 some
+
+type Pay = Card(id: Int) | Cash(id: Int)
+
+fn f(p: Pay, n: Int) -> String {
+    const a = match p {
+        Pay.Card(id) | Pay.Cash(id) => id
+        Pay.Cash(_) => 0                        // warning: this arm never matches
+    }
+    const b = match n {
+        1 | 1 => "one"                          // warning: this pattern never matches: a pattern before it is the same
+        2..=9 | 5 => "some"                     // warning: this pattern never matches: a range in a pattern before it
+        _ => "many"
+    }
+    `{a} {b}`
+}
+
+fn main() {
+    print(f(Pay.Cash(id: 3), 5))
+}

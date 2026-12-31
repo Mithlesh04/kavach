@@ -4,12 +4,35 @@
 
 //! Patterns in `match`, `let` and `for` (spec 4.3, 1.12).
 
-use crate::{Expr, Ident, Path, Span, TypeExpr};
+use crate::{Expr, Ident, MatchArm, Path, Span, TypeExpr};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pattern {
     pub kind: PatternKind,
     pub span: Span,
+}
+
+impl Pattern {
+    /// The patterns of a `match` arm: those of `1 | 2`, or this one.
+    pub fn alternatives(&self) -> &[Pattern] {
+        match &self.kind {
+            PatternKind::AnyOf(ps) => ps,
+            _ => std::slice::from_ref(self),
+        }
+    }
+}
+
+impl MatchArm {
+    /// Whether one of its patterns is `none`.
+    pub fn takes_none(&self) -> bool {
+        (self.pattern.alternatives().iter()).any(|p| matches!(p.kind, PatternKind::None))
+    }
+
+    /// Whether one of its patterns is `ok(…)` or `err(…)`.
+    pub fn takes_result(&self) -> bool {
+        (self.pattern.alternatives().iter())
+            .any(|p| matches!(p.kind, PatternKind::Ok(_) | PatternKind::Err(_)))
+    }
 }
 
 /// Patterns in `match`, `let` and `for` (spec 4.3).
@@ -44,6 +67,9 @@ pub enum PatternKind {
     /// `{ name, age: years, city = "unknown" }` in `const` and `let`
     /// (spec 1.12).
     Record(Vec<RecordFieldPattern>),
+    /// `1 | 2` in a `match` arm: any of them matches, and all bind the
+    /// same names (spec 4.3). Only an arm's whole pattern is one.
+    AnyOf(Vec<Pattern>),
 }
 
 /// An item of a list pattern: a name or `_`, maybe with a default. On a

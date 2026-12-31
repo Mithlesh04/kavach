@@ -122,9 +122,25 @@ Patterns:
 | `none` | A missing optional |
 | `ok(value)` / `err(e)` | Success or failure of a call that can fail (chapter 5) |
 | `_` | Anything |
+| `1 \| 2`, `Pay.Card(id) \| Pay.Cash(id)` | What any of the patterns matches |
 | `pattern if condition` | A pattern plus an extra check (a guard) |
 
 A pattern's brackets may go over several lines and end with a comma, as any brackets may ([1.1](01-basics/01-source-files.md#11-source-files)).
+
+**One arm may have several patterns,** with `|` between them (a maintainer, 2026-12-31). It runs when any of them matches, and the first that does gives the names their values. A guard comes after the last one and counts for all of them. A `|` may end a line or start the next one.
+
+```kavach
+match pay {
+    Pay.Card(id, _) | Pay.Cash(id) => `paid, order {id}`,
+    Pay.Open => "open",
+}
+const size = match n { 1 | 2 | 3 => "few", 10..20 | 30 => "some", _ => "many" }
+```
+
+- All of an arm's patterns bind the same names, each of one type; anything else is a compile error that names what differs. Write `_` for a part the arm doesn't need.
+- Each pattern counts when `match` checks that every case is covered, and one that can never match is a warning ([4.7](#47-code-that-never-runs)).
+- `|` goes between an arm's whole patterns, not inside one: `(1, x) | (2, x)`, not `(1 | 2, x)`.
+- A name, `_` or `err(e)` takes every value by itself, so beside `|` it is a compile error: it goes in an arm of its own.
 
 **A record pattern** is written like a variant pattern, with the record's type name (a maintainer, 2026-11-28), and with its module's name for another module's record, as a variant is: `orders.Order(id, amount)`. Every value of the type fits its shape, so it matches unless a field inside it is a pattern that doesn't (`Point(x: 0, y)`) or its guard fails; an arm with neither covers the type. It works anywhere a pattern does, inside a variant too. A field private to another module (10.1) can't be named in it.
 
