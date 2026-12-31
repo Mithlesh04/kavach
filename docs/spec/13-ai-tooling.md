@@ -401,7 +401,7 @@ fn work() {
 
 ## 13.13 Places: read and change any part
 
-*Built: `read`, `count`, and what 13.2 to 13.5 describe. The rest is not built yet* ([decision 0333](../decisions/0333-places-for-ai-tools.md)). A **place** names a part of a program, the same way in every command:
+*Built: `read`, `count`, `edit`, and what 13.2 to 13.5 describe. The rest is not built yet* ([decision 0333](../decisions/0333-places-for-ai-tools.md)). A **place** names a part of a program, the same way in every command:
 
 | Place | Means |
 |---|---|
@@ -440,11 +440,13 @@ A place that starts or ends inside a line has no mark: those lines hold more tha
 
 **`kavach edit replace|before|after|delete <place>`** (`kv e`) changes a place. The new code is on standard input; `delete` takes none.
 
-- **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none.
+- **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none. Code for lines goes in as it is given; code for a declaration gets its indent.
 - **`replace` of a file that isn't there** makes it, with its folders.
-- **It is checked as in 13.5:** a change that adds an error to the program isn't saved.
+- **`replace` of a declaration** follows 13.5: its doc comment stays, unless the new code has one, and the new code declares the same name. A field, a variant or a parameter with other code on its line is changed through what holds it, or through its lines.
+- **`before` and `after`** put the code on lines of its own, with a blank line where declarations need one. A comment put before a declaration goes right above it.
+- **It is checked as in 13.5:** a change that adds an error to the program isn't saved. Mending a syntax error may uncover others that it hid: they don't stop the change, and the answer says how many errors are left.
 - **The answer is one line** with the new place and mark: `saved orders:40-83#91bc`.
-- **Several changes in one call:** `kavach edit -` reads them from standard input, each after a line `>>> replace orders.total_paid`. Lines are counted as they were before the call. All are saved, or none.
+- **Several changes in one call:** `kavach edit -` reads them from standard input, each after a line `>>> replace orders.total_paid`. The last line is `>>> end`: without it the input may be cut off, and nothing is saved. Lines are counted as they were before the call. All are saved, or none.
 
 **`kavach query`** (`kv q`) finds more:
 
@@ -457,7 +459,8 @@ A place that starts or ends inside a line has no mark: those lines hold more tha
 These rules hold for every command that writes:
 
 - Only files in the project's folder are changed, never through a link that leads out of it, and never those of a dependency.
-- Several files are saved together or not at all.
+- Several files are saved together or not at all, also when the command is killed while it saves them: what they held is written to `.kavach/undo.json` first, and the next `kavach` command in the project puts it back and says so. A file that somebody changed since keeps that change. No file is ever half written.
+- Commands that save take turns. A file that changed while the change was checked is not overwritten: the command says to read it again.
 - `--dry-run` shows the change and saves nothing.
 
 **Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers`, `move` and `delete` need every name's meaning, so they show the errors instead.

@@ -6,7 +6,7 @@
 
 use super::Edit;
 use super::declared::Declared;
-use kavach_ast::{Item, ItemKind, Span, TypeBody};
+use kavach_ast::{ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
 
 /// Where the declaration named `old` at `at` is written, in the combined
@@ -48,47 +48,10 @@ pub(crate) fn field_at(c: &Compiled, at: u32) -> Option<(Span, u32)> {
     })
 }
 
-/// `code` in place of the whole declaration `d`, as far in as it is. Its
-/// doc comment stays, unless `code` has one of its own.
-pub(super) fn replacement(c: &Compiled, d: &Declared, code: &str) -> Result<Edit, String> {
-    let name = d.simple();
-    let Some(item) = d.item else {
-        return Err(format!(
-            "`{}` is a part of a declaration: `kavach edit replace` takes a function, a method, a type or another whole declaration",
-            d.full
-        ));
-    };
-    if code.trim().is_empty() {
-        return Err("no code to put there: give the new declaration on standard input".into());
-    }
-    let mut from = item.start as usize;
-    let line = c.src[..from].rfind('\n').map_or(0, |i| i + 1);
-    let indent = c.src[line..from].to_string();
-    // A declaration's text starts at its doc comment, if it has one.
-    if !code.trim_start().starts_with("///") {
-        while c.src[from..item.end as usize].starts_with("///") {
-            let rest = &c.src[from..];
-            let next = rest.find('\n').map_or(rest.len(), |i| i + 1);
-            from += next + rest[next..].len() - rest[next..].trim_start().len();
-        }
-    }
-    let text = indented(code, &indent);
-    if !declares(&text, name) {
-        return Err(format!(
-            "the new code doesn't declare `{name}`: to give it another name, use `kavach rename`"
-        ));
-    }
-    Ok(Edit {
-        from,
-        to: item.end as usize,
-        text,
-    })
-}
-
 /// `code` with its own indent taken away and `indent` put before every
 /// line but the first. Lines inside a `"""` text move with the others, as
 /// its indent is counted from its end (spec 1.7).
-fn indented(code: &str, indent: &str) -> String {
+pub fn indented(code: &str, indent: &str) -> String {
     let lines: Vec<&str> = code.trim_end().lines().collect();
     let lines: Vec<&str> = (lines.into_iter())
         .skip_while(|l| l.trim().is_empty())
@@ -112,29 +75,21 @@ fn indented(code: &str, indent: &str) -> String {
     out
 }
 
-/// Whether `code` declares `name`: alone, or as a method.
-fn declares(code: &str, name: &str) -> bool {
-    let in_type = format!("type Holder {{\n{code}\n}}\n");
-    let named = |item: &Item| match &item.kind {
-        ItemKind::Fn(f) => f.name.name == name,
-        ItemKind::Type(t) => t.name.name == name,
-        ItemKind::Interface(i) => i.name.name == name,
-        ItemKind::Capability(k) => k.name.name == name,
-        ItemKind::Agent(a) => a.name.name == name,
-        ItemKind::Literal(l) => l.name.name == name,
-        ItemKind::Stmt(s) => kavach_resolver::module_const(s).is_some_and(|n| n.name == name),
-        _ => false,
-    };
-    let alone = kavach_parser::parse(code).file;
-    let method = kavach_parser::parse(&in_type).file;
-    alone.items.iter().any(named)
-        || method.items.first().is_some_and(|i| match &i.kind {
-            ItemKind::Type(t) => match &t.body {
-                TypeBody::Record(r) => r.methods.iter().any(named),
-                _ => false,
-            },
-            _ => false,
-        })
+/// Whether `code` declares `name`: alone, as a method, or in an `extern c`
+/// block.
+pub fn declares(code: &str, name: &str) -> bool {
+    [
+        ("", "", "m"),
+        ("type Holder {\n", "\n}\n", "m.Holder"),
+        ("extern c \"m\" {\n", "\n}\n", "m"),
+    ]
+    .iter()
+    .any(|(before, after, holder)| {
+        let file = kavach_parser::parse(&format!("{before}{code}{after}")).file;
+        let full = format!("{holder}.{name}");
+        let all = super::declared_in(&file.items, "m");
+        all.iter().any(|d| d.item.is_some() && d.full == full)
+    })
 }
 
 /// `field` after the last field of the type `d`, before its invariants and

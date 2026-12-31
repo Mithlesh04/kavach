@@ -38,6 +38,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/pack.rs` | `kavach build --compress` and `--compress=max`: the executable packed behind the starter of `runtime/unpack` (decision 0081) |
 | `src/library.rs` | `kavach build --lib`: a shared library and its C header (spec 10.10) |
 | `src/env.rs` | `.env` files and `--env-file`, `--env NAME=value`, `--no-env-file` for `run`, `test` and `build` (spec 10.13) |
+| `src/read.rs`, `src/edit.rs` | `kavach read` and `count`, `kavach edit` and `rename` (spec 13.5, 13.13); `edit.rs` also puts back a change that was cut off while it was saved |
 | `src/context.rs` | `kavach query` and `kavach context`, from the program's index |
 | `src/arguments.rs` | What follows the file on `kavach run`: the program's arguments, refused when nothing in it reads them (spec 10.5) |
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |

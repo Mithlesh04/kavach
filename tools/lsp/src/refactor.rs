@@ -9,6 +9,8 @@
 mod declared;
 mod edits;
 mod related;
+mod saved;
+mod written;
 
 pub(crate) use edits::{field_at, renames};
 pub(crate) use related::captured;
@@ -16,10 +18,13 @@ pub(crate) use related::captured;
 use crate::diagnostics::with_method_calls;
 use crate::navigate::same_file;
 pub use declared::{Declared, declared_in};
+pub use edits::{declares, indented};
 use kavach_ast::Span;
 use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source};
+pub use saved::undo_interrupted;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+pub use written::{NewText, top_folder, write};
 
 /// Why nothing was changed.
 #[derive(Debug, PartialEq)]
@@ -82,6 +87,8 @@ type Edits = BTreeMap<String, Vec<Edit>>;
 struct Program {
     sources: Vec<Source>,
     options: Options,
+    /// Its project's folder.
+    root: Option<PathBuf>,
     compiled: Compiled,
 }
 
@@ -151,15 +158,6 @@ pub fn rename(file: Option<&str>, name: &str, new: &str) -> Result<Changed, Refu
         ));
     }
     Ok(changed)
-}
-
-/// `kavach edit replace <name>`: `code` in place of the declaration `name`.
-pub fn replace(file: Option<&str>, name: &str, code: &str) -> Result<Changed, Refused> {
-    let programs = programs(file)?;
-    let (home, target) = find(&programs, name)?;
-    let c = &programs[home].compiled;
-    let edit = edits::replacement(c, &target, code).map_err(Refused::Asked)?;
-    one(&programs, c, target.name, edit)
 }
 
 /// `kavach edit add-field <Type> "<field>"`: `field` after the type's
@@ -233,7 +231,7 @@ fn programs(file: Option<&str>) -> Result<Vec<Program>, Refused> {
         let text = std::fs::read_to_string(file)
             .map_err(|e| Refused::Asked(format!("can't read {file}: {e}")))?;
         let sources = vec![Source::single(file, &text)];
-        return Ok(vec![program(sources, Options::default())]);
+        return Ok(vec![program(sources, Options::default(), None)]);
     };
     let home = kavach_driver::workspace::home(root);
     let mut roots = vec![home.clone()];
@@ -250,7 +248,7 @@ fn programs(file: Option<&str>) -> Result<Vec<Program>, Refused> {
             continue;
         };
         let options = kavach_pipeline::options(&entry).map_err(Refused::Asked)?;
-        out.push(program(sources, options));
+        out.push(program(sources, options, Some(root)));
     }
     if out.is_empty() {
         return Err(Refused::Asked(format!(
@@ -267,11 +265,12 @@ fn shown(path: &Path) -> PathBuf {
     path.strip_prefix(&here).unwrap_or(path).to_path_buf()
 }
 
-fn program(sources: Vec<Source>, options: Options) -> Program {
+fn program(sources: Vec<Source>, options: Options, root: Option<PathBuf>) -> Program {
     Program {
         compiled: compile(sources.clone(), &options),
         sources,
         options,
+        root,
     }
 }
 
@@ -344,29 +343,50 @@ fn checked(programs: &[Program], edits: &mut Edits) -> Result<Vec<Compiled>, Ref
                 s.text = apply(&s.text, list);
             }
         }
-        let mut after = compile(sources, &p.options);
-        // The same mistake may be worded another way beside the new code.
-        let mistake =
-            |c: &Compiled, m: &kavach_driver::Message| (m.code, m.span.text(&c.src).to_string());
-        let mut before: Vec<(&str, String)> = (p.compiled.messages.iter())
-            .filter(|m| m.severity == Severity::Error)
-            .map(|m| mistake(&p.compiled, m))
-            .collect();
-        let mut found = std::mem::take(&mut after.messages);
-        found.retain(|m| {
-            let had = before.iter().position(|b| *b == mistake(&after, m));
-            if let Some(i) = had {
-                before.remove(i);
-            }
-            m.severity == Severity::Error && had.is_none()
-        });
-        after.messages = found;
-        if !after.messages.is_empty() {
-            return Err(Refused::Breaks(after.render()));
-        }
-        out.push(after);
+        out.push(compared(p, sources, &[])?.0);
     }
     Ok(out)
+}
+
+/// The code of a syntax error's message.
+const SYNTAX: &str = "syntax";
+
+/// The program `p` with `sources` in place of its files, and how many
+/// errors it has; refused when `p` had not one of them. A syntax error of
+/// `p` may have hidden others: then only those in the new code of `texts`,
+/// and in its syntax, count.
+fn compared(
+    p: &Program,
+    sources: Vec<Source>,
+    texts: &[NewText],
+) -> Result<(Compiled, usize), Refused> {
+    let mut after = compile(sources, &p.options);
+    // The same mistake may be worded another way beside the new code.
+    let mistake =
+        |c: &Compiled, m: &kavach_driver::Message| (m.code, m.span.text(&c.src).to_string());
+    let mut before: Vec<(&str, String)> = (p.compiled.messages.iter())
+        .filter(|m| m.severity == Severity::Error)
+        .map(|m| mistake(&p.compiled, m))
+        .collect();
+    let mut found = std::mem::take(&mut after.messages);
+    let hiding = !texts.is_empty() && before.iter().any(|(code, _)| *code == SYNTAX);
+    let errors = (found.iter().filter(|m| m.severity == Severity::Error)).count();
+    found.retain(|m| {
+        let had = before.iter().position(|b| *b == mistake(&after, m));
+        if let Some(i) = had {
+            before.remove(i);
+        }
+        let counts = !hiding || m.code == SYNTAX || {
+            let (path, at) = place(&after, m.span);
+            texts.iter().any(|t| t.is_new(&path, at))
+        };
+        m.severity == Severity::Error && had.is_none() && counts
+    });
+    after.messages = found;
+    match after.messages.is_empty() {
+        true => Ok((after, errors)),
+        false => Err(Refused::Breaks(after.render())),
+    }
 }
 
 fn apply(text: &str, edits: &[Edit]) -> String {
@@ -377,18 +397,26 @@ fn apply(text: &str, edits: &[Edit]) -> String {
     out
 }
 
-/// Writes each changed file.
+/// Writes the changed files, all or none.
 fn save(programs: &[Program], edits: Edits) -> Result<Changed, Refused> {
     let mut files = Vec::new();
+    let mut swaps = Vec::new();
     for (path, list) in edits {
         let source = (programs.iter().flat_map(|p| &p.sources)).find(|s| s.path == path);
         let Some(source) = source else { continue };
-        std::fs::write(&path, apply(&source.text, &list))
-            .map_err(|e| Refused::Asked(format!("can't write {path}: {e}")))?;
+        swaps.push(saved::Swap {
+            path: written::really_at(Path::new(&path)),
+            before: Some(source.text.clone()),
+            after: Some(apply(&source.text, &list)),
+        });
         files.push((
             kavach_driver::display_path(&path).replace('\\', "/"),
             list.len(),
         ));
+    }
+    if let Some(first) = swaps.first() {
+        let top = top_folder(first.path.to_str())?;
+        saved::save(&top, &swaps).map_err(Refused::Asked)?;
     }
     Ok(Changed {
         files,

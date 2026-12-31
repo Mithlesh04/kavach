@@ -15,7 +15,7 @@ kavach check --format json shop.kav         # one compact JSON line per message
 kavach context pay shop.kav --budget 2000   # pay's code plus the outlines of what it uses
 kavach context orders.refund                # in a project: no file, answers from .kavach/index
 kavach rename Order.amount total             # a declaration and every use of it
-kavach edit replace total_paid < new_fn.kav  # one declaration, by its name
+kavach edit replace total_paid < new_fn.kav  # any place: also before, after, delete (13.13)
 kavach mcp                                  # all of the above, for AI assistants over MCP
 ```
 

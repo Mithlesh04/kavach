@@ -25,6 +25,8 @@ Asked for by a maintainer (2027-01-01), for AI tools first; spec 13.2 to 13.5 an
 - **Shorter answers:** a compact `outline`, a limit on the number of hits, and `--format json`.
 - **A short form for each operation** (added 2027-01-01), beside the full one and with the same meaning: short commands and options, a place as `orders:40-80` or `orders.total_paid`, and several operations in one call. Each short form is chosen by counting tokens, as a common word is often one token already.
 - **Run one part and read what it gives** (added 2027-01-01): call one function with arguments, run one test or one function's tests by place, and read only the part of the output that is needed, later too, without running again. Today `run --fn` takes no arguments, `eval` doesn't see the project's modules, and `test` prints a line for each function it can't generate cases for.
+- **Interrupted or damaged work** (added 2027-01-01): a command killed while it saves, input cut off half way, two tools changing one file at once, a damaged index. No file is ever half written, several files are never half changed, and the next command says what it put back.
+- **Rules for AI tools in every project** (added 2027-01-01; **only after the commands above are working, tested and released**, a maintainer's order): `kavach new` writes an `AGENTS.md` with the short rules an AI needs (these commands before reading whole files, checking and testing by place), and a `CLAUDE.md` that imports it; a way to add them to a project that is already there, never over a developer's own file. This repository's own `AGENTS.md` names the commands too.
 - The same in `kavach mcp`, and the tokens measured before and after (13.10).
 
 ### Faults still to look at

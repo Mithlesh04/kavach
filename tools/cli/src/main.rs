@@ -80,6 +80,7 @@ fn main() -> ExitCode {
 }
 
 fn cli() -> ExitCode {
+    edit::undo_interrupted();
     // Run by `kavach run --watch`: note the files the program reads.
     if let Some(log) = std::env::var_os(watch::READS) {
         kavach_runtime_core::reads::start(Some(std::path::Path::new(&log)));
@@ -227,7 +228,7 @@ fn cli() -> ExitCode {
         ["api", "check"] => api::check(None),
         ["api", "check", "--against", given] => api::check(Some(given)),
         ["rename", rest @ ..] => edit::rename(rest),
-        ["edit", rest @ ..] => edit::edit(rest),
+        ["edit" | "e", rest @ ..] => edit::edit(rest),
         ["query", kind, name] => context::query(kind, name, None),
         ["query", kind, name, path] => context::query(kind, name, Some(path)),
         ["mcp"] => match kavach_ai::serve(std::io::stdin().lock(), std::io::stdout()) {

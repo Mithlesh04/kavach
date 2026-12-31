@@ -22,30 +22,82 @@ pub(crate) fn rename(args: &[&str]) -> ExitCode {
     said(kavach_lsp::rename(file, name, new))
 }
 
-/// `kavach edit replace <name> [file.kav]`, with the new code on standard
-/// input, and `kavach edit add-field <Type> "<field>" [file.kav]`.
+/// `kavach edit replace|before|after|delete <place> [file.kav]`, with the
+/// new code on standard input, `kavach edit -` with several changes there,
+/// and `kavach edit add-field <Type> "<field>" [file.kav]`.
 pub(crate) fn edit(args: &[&str]) -> ExitCode {
-    let wrong = || crate::help::wrong(&["edit".to_string()]);
-    let (rest, file) = match args {
-        [rest @ .., file] if file.ends_with(".kav") => (rest, Some(*file)),
-        _ => (args, None),
-    };
-    match rest {
-        ["replace", name] if !options(&[name]) => {
-            let mut input = std::io::stdin();
-            if input.is_terminal() {
-                eprintln!("type the new code, then end the input (or give a file: `< new_fn.kav`)");
+    let save = !args.contains(&"--dry-run");
+    let args: Vec<&str> = args.iter().copied().filter(|a| *a != "--dry-run").collect();
+    let op = args.first().and_then(|a| kavach_ai::Op::named(a));
+    match (op, &args[..]) {
+        (None, ["-"]) => match input() {
+            Ok(text) => {
+                let changes = kavach_ai::changes(&text).map_err(|e| format!("error: {e}\n"));
+                changed(changes.and_then(|c| made(None, &c, save)))
             }
-            let mut code = String::new();
-            if let Err(e) = input.read_to_string(&mut code) {
-                return crate::problem(&format!("can't read the new code: {e}"));
-            }
-            said(kavach_lsp::replace(file, name, &code))
+            Err(why) => crate::problem(&why),
+        },
+        (Some(op), [_, place, file @ ..]) if file.len() < 2 && !options(&args) => {
+            let code = match op {
+                kavach_ai::Op::Delete => String::new(),
+                _ => match input() {
+                    Ok(code) => code,
+                    Err(why) => return crate::problem(&why),
+                },
+            };
+            let change = kavach_ai::Change {
+                op,
+                place: place.to_string(),
+                code,
+            };
+            changed(made(file.first().copied(), &[change], save))
         }
-        ["add-field", name, field] if !options(&[name]) => {
-            said(kavach_lsp::add_field(file, name, field))
+        (None, ["add-field", name, field, file @ ..])
+            if save && file.len() < 2 && !options(&[name]) =>
+        {
+            said(kavach_lsp::add_field(file.first().copied(), name, field))
         }
-        _ => wrong(),
+        _ => crate::help::wrong(&["edit".to_string()]),
+    }
+}
+
+/// The new code, from standard input.
+fn input() -> Result<String, String> {
+    let mut input = std::io::stdin();
+    if input.is_terminal() {
+        eprintln!("type the new code, then end the input (or give a file: `< new_fn.kav`)");
+    }
+    let mut code = String::new();
+    match input.read_to_string(&mut code) {
+        Ok(_) => Ok(code),
+        Err(e) => Err(format!("can't read the new code: {e}")),
+    }
+}
+
+fn made(file: Option<&str>, changes: &[kavach_ai::Change], save: bool) -> Result<String, String> {
+    let files = kavach_ai::files(file).map_err(|e| format!("error: {e}\n"))?;
+    kavach_ai::edit(&files, file, changes, save)
+}
+
+fn changed(done: Result<String, String>) -> ExitCode {
+    match done {
+        Ok(saved) => {
+            print!("{saved}");
+            ExitCode::SUCCESS
+        }
+        Err(why) => {
+            eprint!("{why}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+/// Puts back a change of this project that was cut off while it was saved
+/// (spec 13.13), before any command reads its files.
+pub(crate) fn undo_interrupted() {
+    let here = std::env::current_dir().unwrap_or_default();
+    for said in here.ancestors().filter_map(kavach_lsp::undo_interrupted) {
+        eprintln!("note: {said}");
     }
 }
 

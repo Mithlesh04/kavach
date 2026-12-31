@@ -231,7 +231,14 @@ fn edit(kind: &str, name: &str, text: &str, file: &str) -> Result<String, String
     let file = Some(file);
     let done = match kind {
         "rename" => kavach_lsp::rename(file, name, text),
-        "replace" => kavach_lsp::replace(file, name, text),
+        "replace" => {
+            let change = crate::Change {
+                op: crate::Op::Replace,
+                place: name.to_string(),
+                code: text.to_string(),
+            };
+            return crate::edit(&crate::files(file)?, file, &[change], true);
+        }
         "add-field" => kavach_lsp::add_field(file, name, text),
         _ => {
             return Err(format!(

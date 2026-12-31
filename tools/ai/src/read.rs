@@ -4,7 +4,8 @@
 
 //! `kavach read` and `kavach count` (spec 13.13).
 
-use crate::places::{Place, SourceFile, places};
+use crate::files::SourceFile;
+use crate::places::{Place, places};
 use kavach_lexer::TokenKind;
 
 /// The last line of an answer from a file with errors.

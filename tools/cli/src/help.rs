@@ -87,6 +87,10 @@ tools for AI assistants (spec 13), which save reading whole files:
   kavach read <place>…  (r)                 the lines of a place: `orders.total_paid`, its `/doc`, `/sig` or
                             `/body`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
   kavach count <place>…  (n)                its lines of code, of comments and blank
+  kavach edit replace|before|after|delete <place> [file.kav]  (e)   change a place; the new code is on standard input;
+                            lines need the mark `read` gives: `orders:40-80#a3f1` (spec 13.13)
+  kavach edit -             several changes from standard input, all or none: `>>> replace <place>` before
+                            each, `>>> end` last; --dry-run shows a change and saves nothing
   kavach query callers <name> [file.kav]    every place a name is used
   kavach query uses <Capability> [file.kav] functions that can touch it
   kavach query fails <ErrorType> [file.kav] functions that can fail with it
@@ -98,7 +102,6 @@ tools for AI assistants (spec 13), which save reading whole files:
                             and answer from its index, .kavach/index (spec 13.9)
   kavach rename <name> <new name> [file.kav]   rename a declaration and every use of it: `total_paid`,
                             `Order`, `Order.amount` or `orders.Order` (spec 13.5)
-  kavach edit replace <name> [file.kav]     put the code on standard input in place of that declaration
   kavach edit add-field <Type> \"<field>\" [file.kav]   add a field after the type's others;
                             rename and edit save nothing when the program would not compile
   kavach mcp                                serve all of these to AI assistants over MCP (stdin/stdout)

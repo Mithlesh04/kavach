@@ -303,8 +303,8 @@ fn a_change_that_breaks_the_program_is_not_saved() {
         (&["edit", "replace", "area"], "", "no code to put there"),
         (
             &["edit", "replace", "Order.id"],
-            "id: Int",
-            "a part of a declaration",
+            "pub number: Int",
+            "doesn't declare `id`",
         ),
         (
             &["edit", "add-field", "Order", "pub note: String"],
@@ -344,7 +344,7 @@ fn an_edit_changes_one_declaration() {
     let p = Project::shop("edit");
     let label = "fn label(self) -> String {\n    `#{self.id}`\n}\n";
     let out = kavach(&p.0, &["edit", "replace", "Order.label"], label);
-    assert_eq!(text(&out), "src/orders.kav: 1 change\n");
+    assert!(text(&out).starts_with("saved orders:"), "{}", text(&out));
     let want = ORDERS.replace("`order {self.id}: {self.amount}`", "`#{self.id}`");
     assert_eq!(p.read("src/orders.kav"), want);
 

@@ -126,6 +126,16 @@ pub fn sources_for(asked: &Path, part: Part) -> Option<Vec<Source>> {
     Some(sources)
 }
 
+/// Puts `new`, a file of the project that isn't on the disk yet, among
+/// `sources`, the project's (`sources_for`).
+pub fn add_source(sources: &mut Vec<Source>, new: Source) {
+    let own = sources.iter().take_while(|s| s.package.is_empty()).count();
+    let deps = sources.split_off(own);
+    sources.push(new);
+    *sources = with_tests_beside(std::mem::take(sources));
+    sources.extend(deps);
+}
+
 /// The path of the file `f` of the project at `root`, written as `asked` is,
 /// which names `full`: from the same place, so that a message says
 /// `src/orders.kav` whichever file was asked for.

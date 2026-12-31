@@ -95,7 +95,9 @@ fn add(item: &Item, owner: &str, out: &mut Vec<Declared>) {
             put(&f.name, whole, false);
             let owner = format!("{owner}.{}", f.name.name);
             for p in f.params.iter().filter(|p| p.name.name != "self") {
-                part(&p.name, &owner, None, p.name.span.end, out);
+                let ty = p.ty.as_ref().map_or(p.name.span.end, |t| t.span.end);
+                let end = p.default.as_ref().map_or(ty, |d| d.span.end);
+                part(&p.name, &owner, None, end, out);
             }
         }
         ItemKind::Type(t) => {

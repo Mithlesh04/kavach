@@ -5,18 +5,10 @@
 //! Places (spec 13.13): the parts of a program a command names, found from
 //! the files' syntax alone, so a file with errors has them too.
 
+use crate::files::{SourceFile, shown};
 use kavach_lsp::{Declared, declared_in};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-
-/// A file places are looked for in.
-#[derive(Clone, Debug)]
-pub struct SourceFile {
-    /// `billing.invoice`; `billing.invoice.test` for a test file.
-    pub module: String,
-    /// As shown: from the current folder, with `/`.
-    pub path: String,
-}
 
 /// A part of one file.
 #[derive(Clone, Debug)]
@@ -31,11 +23,30 @@ pub struct Place {
     pub to: usize,
     /// Whether the file has syntax errors.
     pub broken: bool,
+    /// Its file's path, as `SourceFile::path`.
+    pub path: String,
+    pub what: What,
+}
+
+/// What a place names.
+#[derive(Clone, Debug, PartialEq)]
+pub enum What {
+    File,
+    Lines,
+    /// A declaration, by its full name, or a part of one.
+    Named {
+        full: String,
+        part: Part,
+        /// Whether it is a field, a variant or a parameter.
+        inner: bool,
+        /// Whether other code is on its lines too.
+        shares: bool,
+    },
 }
 
 /// Which part of a declaration a place names.
-#[derive(Clone, Copy, PartialEq)]
-enum Part {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Part {
     Whole,
     Doc,
     Signature,
@@ -240,12 +251,6 @@ fn walk(folder: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// `path` with `/` between folders, and no `./` before it.
-pub fn shown(path: &Path) -> String {
-    let text = path.to_string_lossy().replace('\\', "/");
-    text.strip_prefix("./").unwrap_or(&text).to_string()
-}
-
 /// How answers name `f`: its module, when no other file has it.
 fn name_of(files: &[SourceFile], f: &SourceFile) -> String {
     match files.iter().filter(|o| o.module == f.module).count() {
@@ -269,6 +274,8 @@ fn whole(files: &[SourceFile], f: &SourceFile) -> Result<Place, String> {
         to: text.len(),
         text,
         broken: false,
+        path: f.path.clone(),
+        what: What::File,
     })
 }
 
@@ -286,6 +293,7 @@ fn at_lines(files: &[SourceFile], f: &SourceFile, lines: Lines) -> Result<Place,
     };
     let (from, to) = (start(lines.0), start(lines.1 + 1));
     (place.from, place.to) = (from, to);
+    place.what = What::Lines;
     Ok(place)
 }
 
@@ -332,6 +340,12 @@ fn part_of(d: &Declared, mut place: Place, part: Part) -> Place {
         Part::Signature => (code, body.map_or(to, |b| b.0)),
         Part::Body => body.unwrap_or((to, to)),
     };
+    place.what = What::Named {
+        full: d.full.clone(),
+        part,
+        inner: d.item.is_none(),
+        shares: shares(&text, d),
+    };
     let kept = text[place.from..place.to].trim_end().len();
     place.to = place.from + kept;
     // Whole lines keep the indent of the first.
@@ -358,10 +372,8 @@ fn part_lines(text: &str, d: &Declared) -> (usize, usize) {
         .map_or(0, |i| i + 1);
     let end = d.end as usize;
     let to = text[end..].find('\n').map_or(text.len(), |i| end + i);
-    // What is before it on its line has the docs above that line.
-    let first = (text[from..d.name.start as usize].split_whitespace())
-        .all(|w| w == "|" || w == "secret" || w.starts_with("pub"));
-    while first && from > 0 {
+    // Else the docs above are those of what is before it on its line.
+    while starts_line(text, d) && from > 0 {
         let above = text[..from - 1].rfind('\n').map_or(0, |i| i + 1);
         if !text[above..].trim_start().starts_with("///") {
             break;
@@ -374,8 +386,33 @@ fn part_lines(text: &str, d: &Declared) -> (usize, usize) {
     )
 }
 
+/// Whether the field, variant or parameter `d` is the first on its line.
+fn starts_line(text: &str, d: &Declared) -> bool {
+    let at = d.name.start as usize;
+    let from = text[..at].rfind('\n').map_or(0, |i| i + 1);
+    let mut before = text[from..at].split_whitespace();
+    before.all(|w| w == "|" || w == "secret" || w.starts_with("pub"))
+}
+
+/// Whether other code is on the lines of `d`.
+fn shares(text: &str, d: &Declared) -> bool {
+    let (start, end) = match d.item {
+        Some(item) => (item.start as usize, item.end as usize),
+        None => (d.name.start as usize, d.end as usize),
+    };
+    let from = text[..start].rfind('\n').map_or(0, |i| i + 1);
+    let to = text[end..].find('\n').map_or(text.len(), |i| end + i);
+    let after = text[end..to].trim_start();
+    let after = after.strip_prefix(',').unwrap_or(after).trim_start();
+    let alone = match d.item {
+        Some(_) => text[from..start].trim().is_empty(),
+        None => starts_line(text, d),
+    };
+    !alone || !(after.is_empty() || after.starts_with("//"))
+}
+
 /// Where the code of a declaration starts, after its doc comment.
-fn after_docs(text: &str, mut from: usize, to: usize) -> usize {
+pub(crate) fn after_docs(text: &str, mut from: usize, to: usize) -> usize {
     while text[from..to].starts_with("///") {
         let rest = &text[from..to];
         let next = rest.find('\n').map_or(rest.len(), |i| i + 1);
