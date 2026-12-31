@@ -99,11 +99,13 @@ impl<'a> Interp<'a> {
             "items" => {
                 let ty = self.type_at(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
+                let ty = self.decoded_as(e, ty);
                 self.json_items(args, ty, span)
             }
             "decode_texts" => {
                 let ty = self.type_at(&e.type_key());
                 let ty = ty.map(|t| self.concrete(t));
+                let ty = self.decoded_as(e, ty);
                 self.json_decode_texts(args, ty, span)
             }
             "encode_texts" => {

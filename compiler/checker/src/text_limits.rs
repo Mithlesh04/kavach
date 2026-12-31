@@ -106,6 +106,27 @@ impl Checker<'_> {
         Some(true)
     }
 
+    /// Text `e`, of type `actual`, given where inline union `expected` has
+    /// a `String<max: n>` and no other text: that member, or its optional,
+    /// once `e` is checked as text given to it is.
+    pub(crate) fn text_member(&mut self, e: &Expr, actual: &Ty, expected: &Ty) -> Option<Ty> {
+        let members = self.union_inside(expected)?;
+        let member = members.into_iter().find(|m| self.text_limit(m).is_some())?;
+        let (text, optional) = match self.inf.shallow_keep(actual) {
+            Ty::Optional(t) => (*t, true),
+            t => (t, false),
+        };
+        if self.inf.resolve_keep(&text) == member {
+            return None;
+        }
+        self.text_fits(e, &text, &member)?;
+        Some(if optional {
+            Ty::Optional(Box::new(member))
+        } else {
+            member
+        })
+    }
+
     /// `String<max: n>(x)`: `x` as text, which must fit as text given to
     /// a place of that type must. `None` for any other call.
     pub(crate) fn string_type_call(

@@ -44,6 +44,20 @@ pub mod expected {
         format!("an array of {n} items")
     }
 
+    /// For a value with a limit of its own, `max: n` or, with `exact`,
+    /// `len: n` (spec 2.12); `held` is what the value is, `TEXT`, `BYTES`,
+    /// `ARRAY` or `OBJECT`.
+    pub fn limited(held: &str, exact: bool, n: i64) -> String {
+        let parts = match held {
+            ARRAY => "item",
+            OBJECT => "key",
+            _ => "byte",
+        };
+        let most = if exact { "exactly" } else { "at most" };
+        let s = if n == 1 { "" } else { "s" };
+        format!("{held} of {most} {n} {parts}{s}")
+    }
+
     pub fn variant(union: &str) -> String {
         format!("a variant of `{union}`")
     }

@@ -4,7 +4,7 @@
 
 //! Type inference: type variables, unification and substitution.
 
-use crate::ty::{Prim, Ty};
+use crate::ty::{Prim, SizeKind, Ty};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
@@ -140,12 +140,17 @@ impl Infer {
     }
 
     /// As `resolve_plain`, but keeping the variants a form of a declared
-    /// union keeps (`DbError without NotFound`, spec 2.24): the type JSON
-    /// decoding reads, which refuses the variants left out.
+    /// union keeps (`DbError without NotFound`, spec 2.24) and the limits
+    /// of texts and collections (`[Int]<max: 2>`, spec 2.9): the type JSON
+    /// decoding reads, which refuses the variants left out and a value past
+    /// its limit.
     pub(crate) fn resolve_variants(&self, ty: &Ty) -> Ty {
         match self.shallow_keep(ty) {
             Ty::Variants(base, kept, made) => {
                 Ty::Variants(Box::new(self.resolve_plain(&base)), kept, made)
+            }
+            Ty::Sized(t, kind @ (SizeKind::Max | SizeKind::Len), n) => {
+                Ty::Sized(Box::new(self.resolve_variants(&t)), kind, n)
             }
             Ty::Sized(t, ..) | Ty::Frozen(t, _, None) => self.resolve_variants(&t),
             t @ Ty::Frozen(..) => self.resolve_plain(&t),

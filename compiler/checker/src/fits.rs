@@ -109,6 +109,12 @@ impl Checker<'_> {
         {
             return fits;
         }
+        // Text given to a union with a `String<max: n>` (spec 2.6).
+        if let Flow::Value(e) = flow
+            && let Some(text) = self.text_member(e, actual, expected)
+        {
+            return self.fits(&text, expected, flow);
+        }
         // Text given to a `String<max: n>` (spec 2.1).
         if let Flow::Value(e) = flow
             && let Some(fits) = self.text_fits(e, actual, expected)
@@ -160,7 +166,7 @@ impl Checker<'_> {
         let (a, e) = (self.inf.shallow(actual), self.inf.shallow(expected));
         // A member's value where an inline union is expected (spec 2.6).
         if let Ty::Union(members) = &e {
-            return self.fits_union(&a, members);
+            return self.fits_union(&self.inf.shallow_keep(actual), members);
         }
         // A member's optional where the union's optional is: `String?`
         // fits `String | Int | none`.
@@ -168,7 +174,7 @@ impl Checker<'_> {
             && let Ty::Union(members) = self.inf.shallow(y)
             && !matches!(self.inf.shallow(x), Ty::Var(_))
         {
-            let x = self.inf.shallow(x);
+            let x = self.inf.shallow_keep(x);
             return self.fits_union(&x, &members);
         }
         // A value of a type that implements the interface fits where the
@@ -211,7 +217,8 @@ impl Checker<'_> {
             // A number literal is never itself optional, so it fills the inner type.
             let literal = matches!(a, Ty::Var(v) if self.inf.kind(v) != crate::infer::VarKind::Any);
             if literal || !matches!(a, Ty::Optional(_) | Ty::Var(_)) {
-                return self.fits_ty(&a, inner);
+                // With its number: a union may have a member with it.
+                return self.fits_ty(&self.inf.shallow_keep(actual), inner);
             }
         }
         self.same(&a, &e, Way::Out)

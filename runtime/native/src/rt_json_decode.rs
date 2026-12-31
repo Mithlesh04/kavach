@@ -169,6 +169,10 @@ pub fn decode_at(
     if crate::walks::too_deep() {
         return wrong("");
     }
+    if let Some(limit) = crate::rt_json_wholes::limit(node) {
+        let slot = decode_at(t, ty, path, templates, limit.held)?;
+        return limit.keep(slot, ty).or_else(|want| wrong(&want));
+    }
     match (ty, t) {
         (Type::Bool, Tree::Bool(b)) => return Ok(*b as u64),
         (Type::Bool, _) => return wrong(expected::BOOL),

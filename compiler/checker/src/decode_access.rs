@@ -20,6 +20,10 @@ impl Checker<'_> {
         if let Some(why) = self.made_elsewhere(t, span, &mut Vec::new()) {
             self.error(span, Code::Private, format!("{call} can't make {why}"));
         }
+        if crate::made_unions::holds_variants(&self.inf.resolve_keep(t)) {
+            let read = self.inf.resolve_variants(t);
+            (self.made.facts.decoded).insert((span.start, span.end), read);
+        }
     }
 
     /// Why a value of `t`, or of a type inside it, can't be made at `at`.

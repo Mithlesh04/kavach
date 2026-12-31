@@ -1,0 +1,22 @@
+// Rule: a value past the limit of an inline union's member is a compile error where it is known.
+// Spec: 2.6, 2.9
+// expect compile error
+
+fn show(cell: Bytes<len: 2> | String<max: 3> | [Int]<max: 2>) {
+    print(cell)
+}
+
+fn some() -> [Int] {
+    [1, 2, 3]
+}
+
+fn both(xs: [Int]<max: 2> | [Int]) {      // error: one union has two limits of one type
+    print(xs)
+}
+
+fn main() {
+    show(Bytes([1, 2, 3]))      // error: 3 bytes, not 2
+    show("long text")           // error: 9 bytes, at most 3
+    show([1, 2, 3])             // error: 3 items, at most 2
+    show(some())                // error: nothing has checked its length
+}

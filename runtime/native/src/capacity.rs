@@ -82,7 +82,7 @@ fn kind(op: RtOp) -> &'static str {
 }
 
 /// How many entries list, map or set `p` holds.
-fn entries(p: i64) -> usize {
+pub(crate) fn entries(p: i64) -> usize {
     match shape(obj(p).ty()) {
         Shape::Map(..) | Shape::Set(_) => len_of(p) / 2,
         _ => len_of(p),

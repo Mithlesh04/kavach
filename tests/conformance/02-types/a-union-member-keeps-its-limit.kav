@@ -1,0 +1,42 @@
+// Rule: a member of an inline union keeps its limit: values that fit are taken, and `is` and `match` name the member with it.
+// Spec: 2.6, 2.9
+// expect output:
+// two Bytes(6869)
+// short abc
+// text xy
+// none
+// [1, 2]
+// other 7
+
+type Row {
+    id: [Int]<max: 2> | String
+    code: String<max: 3> | Int | none = none
+}
+
+fn show(cell: Bytes<len: 2> | String<max: 3> | Int) {
+    match cell {
+        b: Bytes<len: 2> => print("two", b),
+        s: String<max: 3> => print("short", s),
+        n: Int => print("other", n),
+    }
+}
+
+fn code(row: Row) {
+    if row.code is String<max: 3> {
+        print("text", "xy")
+    } else {
+        print("none")
+    }
+}
+
+fn main() {
+    const raw: Bytes<len: 2> = Bytes([104, 105])
+    show(raw)
+    show("abc")
+    const text: String? = ["xy"].first()
+    code(Row(id: "a", code: text))
+    code(Row(id: "a"))
+    const row = Row(id: [1, 2])
+    print(row.id)
+    show(7)
+}

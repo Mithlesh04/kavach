@@ -106,7 +106,10 @@ impl UnionFacts {
 
     /// The tag of member type `ty`, if any value has it.
     pub fn tag_of(&self, ty: &Ty) -> Option<u32> {
-        self.members.iter().position(|m| m == ty).map(|i| i as u32)
+        let at = |t: &Ty| self.members.iter().position(|m| m == t);
+        // JSON is read into a member with its limit (`holds_variants`).
+        let plain = || at(&crate::made_unions::without_limits(ty));
+        at(ty).or_else(plain).map(|i| i as u32)
     }
 
     /// What `TypeTest::Generic` is in a call that makes its type `ty`
@@ -194,15 +197,18 @@ impl Checker<'_> {
                 continue;
             }
             let ty = self.lower(m, self_ty);
-            let ty = self.inf.resolve(&ty);
+            let ty = self.inf.resolve_keep(&ty);
             unknown |= ty == Ty::Error;
-            if members.contains(&ty) {
+            if self.same_member(&members, &ty).is_some() {
                 let shown = self.show(&ty);
-                self.error(
-                    m.span,
-                    Code::TypeMismatch,
-                    format!("`{shown}` is in this union twice: write each member once (spec 2.6)"),
-                );
+                let message = match members.contains(&ty) {
+                    true => format!("`{shown}` is in this union twice: write each member once"),
+                    false => format!(
+                        "this union has `{shown}` with another limit too, and a value doesn't show which it is: write one of them"
+                    ),
+                };
+                let message = format!("{message} (spec 2.6)");
+                self.error(m.span, Code::TypeMismatch, message);
             }
             self.add_member(ty, &mut members, &mut none, m.span);
         }
@@ -230,7 +236,7 @@ impl Checker<'_> {
         self.unions
             .facts
             .written
-            .insert((t.span.start, t.span.end), ty.clone());
+            .insert((t.span.start, t.span.end), self.inf.resolve_plain(&ty));
         ty
     }
 
@@ -253,7 +259,7 @@ impl Checker<'_> {
                 Code::Arguments,
                 "a type parameter can't be a member of an inline union: a member must be known while compiling (spec 2.6)\nhelp: declare a union with variants, as `type Slot<T> = Given(value: T) | Count(n: Int)`",
             ),
-            t if members.contains(&t) => {}
+            t if self.same_member(members, &t).is_some() => {}
             t => members.push(t),
         }
     }
@@ -275,6 +281,28 @@ impl Checker<'_> {
         Ty::Union(members)
     }
 
+    /// The member that is `ty`, a limit of its own aside: a value's type
+    /// tells an `Int` from a `Bytes<len: 2>`, not two lengths apart.
+    pub(crate) fn same_member(&self, members: &[Ty], ty: &Ty) -> Option<Ty> {
+        let plain = self.inf.resolve(ty);
+        (members.iter().find(|m| *m == ty))
+            .or_else(|| members.iter().find(|m| self.inf.resolve(m) == plain))
+            .cloned()
+    }
+
+    /// `want`, one member or several of `members`, with the limits those
+    /// members have there.
+    pub(crate) fn as_members(&mut self, members: &[Ty], want: Ty) -> Ty {
+        match want {
+            Ty::Union(ws) => {
+                let own = |w| self.same_member(members, &w).unwrap_or(w);
+                let ws = ws.into_iter().map(own).collect();
+                self.union_of(ws)
+            }
+            w => self.same_member(members, &w).unwrap_or(w),
+        }
+    }
+
     /// The tag of member type `ty`.
     pub(crate) fn member_tag(&mut self, ty: &Ty) -> u32 {
         let ty = self.inf.resolve(ty);
@@ -287,7 +315,13 @@ impl Checker<'_> {
     pub(crate) fn fits_union(&mut self, a: &Ty, members: &[Ty]) -> bool {
         match a {
             Ty::Error | Ty::Never => return true,
-            Ty::Union(xs) => return xs.iter().all(|x| members.contains(x)),
+            // A value that keeps a limit fits where none is asked for.
+            Ty::Union(xs) => {
+                return xs.iter().all(|x| {
+                    members.contains(x)
+                        || (matches!(x, Ty::Sized(..)) && members.contains(&self.inf.resolve(x)))
+                });
+            }
             Ty::Var(v) if self.inf.kind(*v) == VarKind::Any => {
                 return self.inf.unify(a, &Ty::Union(members.to_vec()));
             }
@@ -329,9 +363,10 @@ impl Checker<'_> {
     /// member it fits. A number literal takes its own type when that is a
     /// member: `2` is an `Int`, `2.0` a `Float` (spec 2.6).
     fn member_for(&mut self, a: &Ty, members: &[Ty]) -> Option<Ty> {
-        let resolved = self.inf.resolve(a);
-        if let Some(m) = members.iter().find(|m| **m == resolved) {
-            return Some(m.clone());
+        for own in [self.inf.resolve_keep(a), self.inf.resolve(a)] {
+            if members.contains(&own) {
+                return Some(own);
+            }
         }
         if let Ty::Var(v) = a {
             let own = match self.inf.kind(*v) {

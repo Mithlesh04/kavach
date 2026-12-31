@@ -84,6 +84,38 @@ impl<'a> Interp<'a> {
         self.capacity(kind, vec![(None, n), (None, first)], span)
     }
 
+    /// `v`, read from JSON at `path` as a value with limit `kind: n`: a
+    /// problem when it doesn't fit, or else `v` with its limit (spec 2.12).
+    pub(crate) fn within_limit(
+        &mut self,
+        mut v: Value<'a>,
+        kind: SizeKind,
+        n: i64,
+        path: &str,
+    ) -> Eval<'a> {
+        use kavach_runtime_core::json::expected;
+        let (count, held) = match &v {
+            Value::Str(s) => (s.len(), expected::TEXT),
+            Value::Bytes(b) => (b.len(), expected::BYTES),
+            Value::List(xs) => (xs.len(), expected::ARRAY),
+            Value::Set(s) => (s.len(), expected::ARRAY),
+            Value::Map(m) => (m.len(), expected::OBJECT),
+            _ => return Ok(v),
+        };
+        let exact = kind == SizeKind::Len;
+        let count = i64::try_from(count).unwrap_or(i64::MAX);
+        if count > n || exact && count != n {
+            return self.problem(path, &expected::limited(held, exact, n));
+        }
+        let limit = (!exact).then(|| usize::try_from(n).unwrap_or(0));
+        match &mut v {
+            Value::List(xs) => Rc::make_mut(xs).limit = limit,
+            Value::Set(m) | Value::Map(m) => Rc::make_mut(m).limit = limit,
+            _ => {}
+        }
+        Ok(v)
+    }
+
     /// `List<T, len: n>.filled(v)`: `n` items, each `v` (spec 2.2).
     pub(crate) fn list_filled(&self, args: Args<'a>, span: Span) -> Value<'a> {
         let n = (self.c.numbers.filled.get(&(span.start, span.end)))

@@ -167,6 +167,14 @@ impl<'a> Interp<'a> {
             return wrong("");
         }
         match (ty, t) {
+            // A value with a limit (spec 2.12): read, then counted.
+            (Ty::Sized(held, kind, n), _) => {
+                let v = self.decode(t, held, path)?;
+                match self.number_of(n) {
+                    Some(n) => self.within_limit(v, *kind, n, path),
+                    None => Ok(v),
+                }
+            }
             (Ty::Prim(Prim::Bool), Tree::Bool(b)) => Ok(Value::Bool(*b)),
             (Ty::Prim(Prim::Bool), _) => wrong(expected::BOOL),
             (Ty::Prim(Prim::String), Tree::Text(s)) => Ok(self.str_value(s)),

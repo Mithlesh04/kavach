@@ -44,8 +44,8 @@ pub struct MadeFacts {
     pub orders: HashMap<String, (u32, Vec<String>)>,
     /// The type each `json.decode` or `json.decode_value` reads, by the
     /// call's span, when it holds a form of a declared union, whose
-    /// left-out variants it refuses (spec 2.24); the call's type has
-    /// only the union.
+    /// left-out variants it refuses (spec 2.24), or a value with a limit
+    /// (`[Int]<max: 2>`, spec 2.12); the call's type has neither.
     pub decoded: HashMap<(u32, u32), Ty>,
     /// The same for each field of a record or variant, by its owner and
     /// name, beside `field_types`.

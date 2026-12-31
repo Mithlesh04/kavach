@@ -9,12 +9,13 @@
 //! for a `Decimal<digits: d, places: p>`, kept in a `Decimal`. The call passes
 //! a *plan* of where they are, which the decoder walks beside the type
 //! (`runtime/native/src/rt_json_wholes.rs` describes its numbers). The
-//! plan also says where a form of a declared union is (`DbError without
+//! plan has the texts and collections with a limit too (`[Int]<max: 2>`,
+//! spec 2.12), and also says where a form of a declared union is (`DbError without
 //! NotFound`, spec 2.24), whose left-out variants decoding refuses.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
-use kavach_checker::Ty;
+use kavach_checker::{SizeKind, Ty};
 use kavach_kir::ir::Shape;
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{HashMap, HashSet};
@@ -67,6 +68,18 @@ impl<'a> Lowerer<'a> {
             return Ok(*at);
         }
         let t = match t {
+            // `String<max: 3>`: its own node, with what it holds below.
+            Ty::Sized(x, kind @ (SizeKind::Max | SizeKind::Len), n) => {
+                let Some(n) = self.number_of(n) else {
+                    return Err(self.unsupported("reading JSON into a type with this limit", span));
+                };
+                let at = plan.nodes.len();
+                plan.nodes.push(Vec::new());
+                let held = self.plan_node(x, plan, span)? as i128;
+                let exact = i128::from(*kind == SizeKind::Len);
+                plan.nodes[at] = vec![9, exact, i128::from(n), held];
+                return Ok(at);
+            }
             Ty::Sized(x, ..) | Ty::Frozen(x, ..) => return self.plan_node(x, plan, span),
             // In a generic function, the type this copy is made for.
             Ty::Param(d) => {
@@ -127,6 +140,14 @@ impl<'a> Lowerer<'a> {
                 node.extend(written.bytes().map(i128::from));
                 node
             }
+            // An inline union: each member the one field of its variant.
+            Ty::Union(ts) => {
+                let mut node = vec![6, ts.len() as i128];
+                for t in ts {
+                    node.extend([1, self.plan_node(t, plan, span)? as i128]);
+                }
+                node
+            }
             Ty::Anon(..) | Ty::Adt(..) => {
                 if matches!(t, Ty::Adt(..)) {
                     plan.made.push((t.clone(), at));
@@ -142,7 +163,8 @@ impl<'a> Lowerer<'a> {
     /// The node of record, union or anonymous record `t`: each variant's
     /// fields, or the record's, in the order of its shape.
     fn plan_fields(&mut self, t: &Ty, plan: &mut Plan, span: ast::Span) -> Lowered<Vec<i128>> {
-        let ty = self.kir_type(t, span)?;
+        // `Box<[Int]<max: 1>>` runs as a `Box<[Int]>`.
+        let ty = self.kir_type(&crate::lower_unknown::plain(t), span)?;
         let shape = self.shapes.shape(ty).cloned();
         let (union, groups): (bool, Vec<Vec<Option<Ty>>>) = match (t, shape) {
             (Ty::Anon(fs, _), Some(Shape::Record { fields, .. })) => {
@@ -219,11 +241,11 @@ fn holds(t: &Ty, param: &dyn Fn(DefId) -> bool, limited: Option<&HashSet<DefId>>
     let one = |t: &Ty| holds(t, param, limited);
     match t {
         Ty::Prim(p) => p.is_narrow() || matches!(p, kavach_checker::Prim::Places(..)),
-        Ty::Variants(..) => true,
+        Ty::Variants(..) | Ty::Sized(_, SizeKind::Max | SizeKind::Len, _) => true,
         Ty::Param(d) => param(*d),
         Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Sized(x, ..) | Ty::Frozen(x, ..) => one(x),
         Ty::Map(k, v) | Ty::Result(k, v) => one(k) || one(v),
-        Ty::Tuple(ts) | Ty::Builtin(_, ts) => ts.iter().any(one),
+        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Builtin(_, ts) => ts.iter().any(one),
         Ty::Anon(fs, _) => fs.iter().any(|(_, t)| one(t)),
         Ty::Adt(def, args) => args.iter().any(one) || limited.is_some_and(|l| l.contains(def)),
         _ => false,
@@ -262,9 +284,10 @@ pub(crate) fn substitute(t: &Ty, params: &HashMap<DefId, Ty>) -> Ty {
         Ty::Optional(t) => Ty::Optional(one(t)),
         Ty::Map(k, v) => Ty::Map(one(k), one(v)),
         Ty::Tuple(ts) => Ty::Tuple(all(ts)),
+        Ty::Union(ts) => Ty::Union(all(ts)),
         Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
         Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),
-        Ty::Sized(x, k, n) => Ty::Sized(one(x), *k, n.clone()),
+        Ty::Sized(x, k, n) => Ty::Sized(one(x), *k, one(n)),
         Ty::Variants(x, kept, m) => Ty::Variants(one(x), kept.clone(), m.clone()),
         Ty::Anon(fs, m) => Ty::Anon(
             fs.iter()

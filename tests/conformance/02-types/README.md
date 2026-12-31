@@ -451,3 +451,9 @@ The tests are listed in eleven files, by section:
 | 2.9 | [a-plain-list-is-no-list-of-limited-items.kav](a-plain-list-is-no-list-of-limited-items.kav) | A type with a number inside, as `[String<max: 3>]`, takes no value whose type lacks it. | compile error |
 | 2.9 | [a-made-list-keeps-its-items-limit.kav](a-made-list-keeps-its-items-limit.kav) | A list whose items were each made to fit is a list of limited items, and goes where a plain one does. | runs |
 | 2.9 | [a-list-of-limited-items-checks-each-text.kav](a-list-of-limited-items-checks-each-text.kav) | A text too long for the item type it is made panics where it is made. | panic |
+| 2.6 | [a-union-member-keeps-its-limit.kav](a-union-member-keeps-its-limit.kav) | A member of an inline union keeps its limit | output |
+| 2.6 | [a-union-member-refuses-what-does-not-fit.kav](a-union-member-refuses-what-does-not-fit.kav) | A value past the limit of a union's member is refused | compile error |
+| 2.6, 2.1 | [text-past-a-union-members-limit-panics.kav](text-past-a-union-members-limit-panics.kav) | Text past the limit of a union's member panics | panic |
+| 2.12, 2.9 | [json-past-a-limit-is-a-mismatch.kav](json-past-a-limit-is-a-mismatch.kav) | JSON past a limit is a mismatch | output |
+| 2.12 | [a-generic-json-read-takes-no-limit.kav](a-generic-json-read-takes-no-limit.kav) | A generic JSON read is given no type with a limit | compile error |
+| 2.12, 2.9 | [a-number-parameter-limits-json.kav](a-number-parameter-limits-json.kav) | A number parameter limits JSON | output |

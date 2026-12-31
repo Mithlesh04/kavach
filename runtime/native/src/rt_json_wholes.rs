@@ -18,7 +18,8 @@
 //! `7 d p` a `Decimal<digits: d, places: p>`; `8 x k v… w c…` a form of
 //! a declared union (`DbError without NotFound`, spec 2.24): the union's
 //! node `x`, the places of the `k` variants kept, and the `w` bytes of
-//! the type as written.
+//! the type as written; `9 e n x` a text or collection of at most `n`,
+//! or with `e` exactly `n`, whose own node is `x` (spec 2.12).
 
 use kavach_runtime_core::AnyDecimal;
 use std::cell::RefCell;
@@ -43,6 +44,44 @@ enum Node {
     /// A form of a declared union: its node, the variants kept, and the
     /// type as written.
     Kept(usize, Vec<usize>, String),
+    /// A text or collection with a limit.
+    Limited(Limit),
+}
+
+/// A limit on what a value holds: at most `n`, or with `exact` just `n`;
+/// `held` is the value's own node.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Limit {
+    exact: bool,
+    n: i64,
+    pub(crate) held: usize,
+}
+
+impl Limit {
+    /// The value in `slot`, of type `ty`, with this limit; or, released,
+    /// what JSON should have had there.
+    pub(crate) fn keep(self, slot: u64, ty: kavach_kir::Type) -> Result<u64, String> {
+        use kavach_kir::Shape;
+        use kavach_runtime_core::json::expected;
+        let p = slot as i64;
+        let (count, held) = match crate::shapes::shape(ty) {
+            Shape::Str => (crate::shapes::with_str(p, str::len), expected::TEXT),
+            Shape::Bytes => (crate::rt_bytes::with_bytes(p, <[u8]>::len), expected::BYTES),
+            Shape::List(_) | Shape::Set(_) => (crate::capacity::entries(p), expected::ARRAY),
+            Shape::Map(..) => (crate::capacity::entries(p), expected::OBJECT),
+            _ => return Ok(slot),
+        };
+        let count = i64::try_from(count).unwrap_or(i64::MAX);
+        if count > self.n || self.exact && count != self.n {
+            crate::heap::release_slot(p, ty);
+            return Err(expected::limited(held, self.exact, self.n));
+        }
+        let collection = !matches!(held, expected::TEXT | expected::BYTES);
+        if let (true, false, Ok(n)) = (collection, self.exact, usize::try_from(self.n)) {
+            crate::heap::set_limit(p, n);
+        }
+        Ok(slot)
+    }
 }
 
 thread_local! {
@@ -99,6 +138,11 @@ fn parse(words: &[i64]) -> Option<Vec<Node>> {
                     .collect::<Option<_>>()?;
                 Node::Kept(union, kept, String::from_utf8(bytes).ok()?)
             }
+            9 => Node::Limited(Limit {
+                exact: next()? != 0,
+                n: next()?,
+                held: index(next()?)?,
+            }),
             _ => return None,
         });
     }
@@ -157,6 +201,16 @@ pub(crate) fn variant(n: usize, v: usize) -> Vec<usize> {
         Some(Err(union)) => variant(union, v),
         None => Vec::new(),
     }
+}
+
+/// The limit of node `n`, when it is a text or collection with one.
+#[inline]
+pub(crate) fn limit(n: usize) -> Option<Limit> {
+    with_node(n, |node| match node {
+        Node::Limited(limit) => Some(*limit),
+        _ => None,
+    })
+    .flatten()
 }
 
 /// The type as written when node `n` is a form of a declared union that
@@ -325,6 +379,17 @@ mod tests {
         assert!(parse(&[0, 2]).is_none());
         assert!(parse(&[]).is_none());
         assert!(parse(&[0, 6, 1, 2, 5]).is_none());
+    }
+
+    #[test]
+    fn a_limit_has_its_values_own_node_below() {
+        // `[Int<range: 1..=6>]<max: 2>`: node 2 is the list, 3 its item.
+        begin(&[0, 9, 0, 2, 2, 2, 3, 1, 1, 6, 0, 1]);
+        let l = limit(ROOT).unwrap();
+        assert_eq!((l.exact, l.n, l.held), (false, 2, 2));
+        assert_eq!((part(l.held, 0), inside(3, 7)), (3, Some(false)));
+        assert_eq!((limit(2), limit(0)), (None, None));
+        end();
     }
 
     #[test]

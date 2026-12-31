@@ -44,6 +44,10 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
     if crate::walks::too_deep() {
         return Err(Wrong);
     }
+    if let Some(limit) = crate::rt_json_wholes::limit(node) {
+        let slot = read(r, ty, templates, limit.held)?;
+        return limit.keep(slot, ty).map_err(|_| Wrong);
+    }
     // A number's text; each type below reads it as it needs, with no
     // `Tree` in between.
     fn number<'t>(r: &mut Pull<'t>) -> Result<(&'t str, bool), Wrong> {

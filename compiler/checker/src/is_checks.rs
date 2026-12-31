@@ -65,6 +65,7 @@ impl Checker<'_> {
             Some(_) if matches!(want, Ty::Error) => Ty::Error,
             Some(members) => match self.members_test(&members, &want) {
                 Some(test) => {
+                    let want = self.as_members(&members, want);
                     self.unions.facts.tests.insert(at, test);
                     self.unions.patterns.insert(p.span.start, want.clone());
                     want
@@ -111,13 +112,13 @@ impl Checker<'_> {
     /// member, or several written as a union (spec 2.6). `None` when
     /// `want` has a type that is not a member.
     fn members_test(&mut self, members: &[Ty], want: &Ty) -> Option<TypeTest> {
-        if members.contains(want) {
+        if self.same_member(members, want).is_some() {
             return Some(TypeTest::Member(self.member_tag(want)));
         }
         let Ty::Union(wanted) = want else {
             return None;
         };
-        if !wanted.iter().all(|w| members.contains(w)) {
+        if !(wanted.iter()).all(|w| self.same_member(members, w).is_some()) {
             return None;
         }
         Some(TypeTest::Members(
@@ -129,7 +130,9 @@ impl Checker<'_> {
     /// of `want` that is not one.
     fn not_a_member(&self, members: &[Ty], want: &Ty) -> String {
         let first = match want {
-            Ty::Union(ws) => ws.iter().find(|w| !members.contains(w)).unwrap_or(want),
+            Ty::Union(ws) => (ws.iter())
+                .find(|w| self.same_member(members, w).is_none())
+                .unwrap_or(want),
             _ => want,
         };
         format!(
@@ -314,6 +317,10 @@ impl Checker<'_> {
                         return self.variant_narrowing(def, &own, &name);
                     }
                     _ => return Vec::new(),
+                };
+                let then = match self.union_inside(&own) {
+                    Some(members) => self.as_members(&members, then),
+                    None => then,
                 };
                 if changed(&id.name) && self.may_change(def) {
                     return vec![Narrowed {

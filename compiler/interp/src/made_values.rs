@@ -193,10 +193,19 @@ impl<'a> Interp<'a> {
     /// The type `json.decode<T>` call `e` reads, `ty` as the checker gave
     /// it, but with `T` keeping its forms of declared unions, as
     /// `DbError without NotFound`, whose left-out variants decoding
-    /// refuses (spec 2.24).
+    /// refuses (spec 2.24), and its limits (`[Int]<max: 2>`, spec 2.12).
     pub(crate) fn decoded_as(&self, e: &Expr, ty: Option<Ty>) -> Option<Ty> {
         match (self.c.made.decoded.get(&(e.span.start, e.span.end)), ty) {
-            (Some(read), Some(Ty::Result(_, err))) => Some(Ty::Result(Box::new(read.clone()), err)),
+            (Some(read), Some(Ty::Result(ok, err))) => {
+                // Inside a generic function, `T` is the running call's.
+                let read = self.concrete(read);
+                let read = match *ok {
+                    // `json.items<T>`: each item is read as a `T`.
+                    Ty::Builtin("Stream", _) => Ty::Builtin("Stream", vec![read]),
+                    _ => read,
+                };
+                Some(Ty::Result(Box::new(read), err))
+            }
             (_, ty) => ty,
         }
     }

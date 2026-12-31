@@ -1,0 +1,12 @@
+// Rule: text known only while running is checked where it is given to an inline union with a `String<max: n>`.
+// Spec: 2.1, 2.6
+// expect panic: text of 13 bytes doesn't fit String<max: 3>
+
+fn long() -> String {
+    ["a longer text"][0]
+}
+
+fn main() {
+    const code: String<max: 3> | Int | none = long()
+    print(code)
+}

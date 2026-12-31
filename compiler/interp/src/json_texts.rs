@@ -22,7 +22,7 @@ use std::rc::Rc;
 /// How a field of type `ty` reads its text.
 fn kind_of(ty: &Ty) -> TextKind {
     match ty {
-        Ty::Optional(inner) => kind_of(inner),
+        Ty::Optional(inner) | Ty::Sized(inner, ..) => kind_of(inner),
         Ty::Prim(Prim::Float) => TextKind::Float,
         Ty::Prim(Prim::Float32) => TextKind::Float32,
         Ty::Prim(Prim::Decimal | Prim::Places(..)) => TextKind::Decimal,

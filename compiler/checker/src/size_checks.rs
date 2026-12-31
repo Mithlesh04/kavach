@@ -31,9 +31,18 @@ impl Checker<'_> {
     /// A collection literal `e` of type `t`, given where `expected` has a
     /// number (spec 2.2): it must fit, and it is made with the limit.
     pub(crate) fn size_literal(&mut self, e: &Expr, expected: Option<&Ty>, t: Ty) -> Ty {
-        let Some(want) = expected.map(|x| self.inf.shallow_keep(x)) else {
+        let Some(mut want) = expected.map(|x| self.inf.shallow_keep(x)) else {
             return t;
         };
+        // An inline union's member of this kind (spec 2.6).
+        if let Some(members) = self.union_inside(&want) {
+            let kind = std::mem::discriminant(&self.inf.shallow(&t));
+            let mut same = (members.into_iter())
+                .filter(|m| std::mem::discriminant(&self.inf.shallow(m)) == kind);
+            if let (Some(member), None) = (same.next(), same.next()) {
+                want = member;
+            }
+        }
         let Ty::Sized(_, kind, n) = &want else {
             return t;
         };
@@ -133,6 +142,8 @@ impl Checker<'_> {
             {
                 Some(self.fits_ty(&a, inner))
             }
+            // An inline union may have a member with the number (2.6).
+            (Ty::Sized(..), _) if self.union_inside(&e).is_some() => None,
             (Ty::Sized(ab, ..), _) if !matches!(e, Ty::Var(_)) => Some(self.fits_ty(ab, &e)),
             (Ty::Var(_) | Ty::Error | Ty::Never, Ty::Sized(..)) => None,
             (_, Ty::Sized(..)) => Some(false),

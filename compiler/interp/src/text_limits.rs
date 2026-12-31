@@ -38,6 +38,11 @@ impl<'a> Interp<'a> {
             false => self.eval_plain(e),
         }?;
         match (self.text_limit_at(e.span, TextUse::Fit), v) {
+            // Text made an inline union's member (spec 2.6).
+            (Some(n), Value::Member(tag, held)) => {
+                self.fit_text((*held).clone(), n, e.span)?;
+                Ok(Value::Member(tag, held))
+            }
             (Some(n), v) => self.fit_text(v, n, e.span),
             (None, Value::Int(n, _)) => Ok(Value::Int(n, Prim::Int)),
             (None, v) => Ok(v),

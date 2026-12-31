@@ -40,6 +40,17 @@ impl Checker<'_> {
             };
             let name = self.res.defs[callee].name.clone();
             let call = format!("`{name}`, which reads its type from JSON,");
+            // A call gives its `T` without limits, so nothing would check
+            // them there (spec 2.12).
+            if crate::made_unions::holds_limit(&t) {
+                let message = format!(
+                    "`{name}` reads its `{}` from JSON, and doesn't get the limit of `{}`, so nothing would check it: read it without the limit, then make the limited value with `try` (spec 2.12)",
+                    self.res.defs[param].name,
+                    self.show(&t)
+                );
+                self.error(span, Code::TypeMismatch, message);
+                continue;
+            }
             self.check_decode_access(&t, span, &call);
             if let Some(why) = self.not_decodable(&t) {
                 let param_name = &self.res.defs[param].name;
@@ -100,6 +111,15 @@ impl Checker<'_> {
                 let read = wanted.get(&Some(*callee)).cloned().unwrap_or_default();
                 for (param, ty) in args.iter().filter(|(p, _)| read.contains(p)) {
                     let inner = self.inf.params(ty);
+                    let whole = self.inf.resolve_keep(ty);
+                    // A limit, as `n` in `[Int]<max: n>`, is no type.
+                    if matches!(whole, Ty::Num(_)) {
+                        continue;
+                    }
+                    let limited = crate::made_unions::holds_limit(&whole);
+                    if limited && seen.insert((span.start, *param)) {
+                        found.push((whole, *span, Some((*callee, *param))));
+                    }
                     if !inner.is_empty() {
                         // Another type parameter: its own callers decide.
                         let mine = wanted.entry(*caller).or_default();

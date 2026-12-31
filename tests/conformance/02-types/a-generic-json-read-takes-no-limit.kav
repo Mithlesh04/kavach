@@ -1,0 +1,24 @@
+// Rule: a generic function that reads its `T` from JSON is given no type with a limit, as nothing would check it there.
+// Spec: 2.12, 2.9
+// expect compile error
+
+use std.json
+
+fn load<T>(text: String) -> T ! JsonError {
+    try json.decode<T>(text)
+}
+
+fn twice<T>(text: String) -> [T]<max: 2> ! JsonError {
+    try json.decode<[T]<max: 2>>(text)      // fine: the function's own limit
+}
+
+fn both<T>(text: String) -> T ! JsonError {
+    try load<T>(text)
+}
+
+fn main() {
+    print(twice<Int>("[1]") catch _ => [])
+    print(load<[Int]>("[1]") catch _ => [])
+    print(load<[Int]<max: 2>>("[1]") catch _ => [])      // error: the limit is lost
+    print(both<[String<max: 3>]>("[]") catch _ => [])    // error: the limit is lost
+}

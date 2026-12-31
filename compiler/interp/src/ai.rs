@@ -25,11 +25,12 @@ impl<'a> Interp<'a> {
     pub(crate) fn ask(&mut self, args: Args<'a>, e: &'a Expr) -> Eval<'a> {
         let span = e.span;
         self.refuse_if_held(span)?;
-        let Some(Ty::Result(t, _)) = self.type_at(&(span.start, span.end)) else {
+        let ty = self.type_at(&(span.start, span.end)).cloned();
+        let Some(Ty::Result(t, _)) = self.decoded_as(e, ty) else {
             return Err(self.panic("`ask` needs the type of its answer: `ask<T>(prompt)`", span));
         };
         // In a generic function, what this call gives its `T`.
-        let t = self.concrete(t);
+        let t = self.concrete(&t);
         let prompt = match args.into_iter().next() {
             Some((_, Value::Str(s))) => s.to_string(),
             Some((_, v)) => v.display(),

@@ -246,7 +246,7 @@ fn with_types(ty: &Ty, types: &HashMap<DefId, Ty>) -> Ty {
 /// `ty` as code generation sees it: a collection's number dropped, a
 /// frozen value its `T`, a sealed one the record of its value and key
 /// (spec 2.20), all the way down.
-fn plain(ty: &Ty) -> Ty {
+pub(crate) fn plain(ty: &Ty) -> Ty {
     let all = |ts: &[Ty]| ts.iter().map(plain).collect();
     let b = |t: &Ty| Box::new(plain(t));
     match ty {

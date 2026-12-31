@@ -8,7 +8,7 @@
 //! a `Ty::Variants` whose values are still `DbError`s.
 
 use crate::checker::Checker;
-use crate::ty::{Made, MadeFrom, Ty};
+use crate::ty::{Made, MadeFrom, SizeKind, Ty};
 use kavach_ast::*;
 use std::sync::Arc;
 
@@ -328,19 +328,56 @@ impl Checker<'_> {
 }
 
 /// Whether `t` is or holds a form of a declared union (`DbError without
-/// NotFound`), whose left-out variants JSON decoding refuses (spec 2.24).
+/// NotFound`), whose left-out variants JSON decoding refuses (spec 2.24),
+/// or a text or collection with a limit, which it checks (spec 2.12).
 /// A record's own fields are noted by the record (`MadeFacts::fields`).
 pub(crate) fn holds_variants(t: &Ty) -> bool {
+    holds(t, &|t| matches!(t, Ty::Variants(..)) || limited(t))
+}
+
+/// Whether `t` is or holds a text or collection with a limit of its own
+/// (`[Int]<max: 2>`, spec 2.9).
+pub(crate) fn holds_limit(t: &Ty) -> bool {
+    holds(t, &limited)
+}
+
+fn limited(t: &Ty) -> bool {
+    matches!(t, Ty::Sized(_, SizeKind::Max | SizeKind::Len, _))
+}
+
+/// Whether `t`, or a type inside it, is `one`.
+fn holds(t: &Ty, one: &dyn Fn(&Ty) -> bool) -> bool {
+    let any = |t: &Ty| holds(t, one);
+    if one(t) {
+        return true;
+    }
     match t {
-        Ty::Variants(..) => true,
-        Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Sized(x, ..) | Ty::Frozen(x, ..) => {
-            holds_variants(x)
-        }
-        Ty::Map(k, v) | Ty::Result(k, v) => holds_variants(k) || holds_variants(v),
-        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => {
-            ts.iter().any(holds_variants)
-        }
-        Ty::Anon(fs, _) => fs.iter().any(|(_, t)| holds_variants(t)),
+        Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Sized(x, ..) | Ty::Frozen(x, ..) => any(x),
+        Ty::Map(k, v) | Ty::Result(k, v) => any(k) || any(v),
+        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => ts.iter().any(any),
+        Ty::Anon(fs, _) => fs.iter().any(|(_, t)| any(t)),
         _ => false,
+    }
+}
+
+/// `t` without what `holds_variants` looks for, all the way down: the
+/// type a value has where it runs.
+pub(crate) fn without_limits(t: &Ty) -> Ty {
+    let one = |t: &Ty| Box::new(without_limits(t));
+    let all = |ts: &[Ty]| ts.iter().map(without_limits).collect();
+    match t {
+        Ty::Variants(x, ..) | Ty::Sized(x, ..) => without_limits(x),
+        Ty::List(x) => Ty::List(one(x)),
+        Ty::Set(x) => Ty::Set(one(x)),
+        Ty::Optional(x) => Ty::Optional(one(x)),
+        Ty::Map(k, v) => Ty::Map(one(k), one(v)),
+        Ty::Tuple(ts) => Ty::Tuple(all(ts)),
+        Ty::Union(ts) => Ty::Union(all(ts)),
+        Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
+        Ty::Anon(fs, made) => {
+            let plain = |(n, t): &(String, Ty)| (n.clone(), without_limits(t));
+            Ty::Anon(fs.iter().map(plain).collect(), made.clone())
+        }
+        t => t.clone(),
     }
 }
