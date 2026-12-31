@@ -38,7 +38,7 @@ agent Desk {
     can Pay, Stop, Console, Random
 
     on both() ! Error {
-        const a = SPAWN Pay.refund(1, 400)
+        const a = SPAWN Pay.refund(1, 1500)
         const b = SPAWN Pay.refund(2, 50)
         try Stop.at(\"before\")
         const second = try b.wait()
