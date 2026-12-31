@@ -17,6 +17,39 @@ pub(crate) fn is_total(name: &str) -> bool {
 }
 
 impl Parser<'_> {
+    /// `limit Ai to 100 per day`, `limit Ai: 100`: rules with no braces.
+    pub(crate) fn limit_without_braces(&self) -> Option<&'static str> {
+        let plain = matches!(
+            self.kind(),
+            TokenKind::Colon | TokenKind::Eq | TokenKind::Le | TokenKind::Lt | TokenKind::Int(_)
+        );
+        (plain || self.at_word("to")).then_some(
+            "a limit's rules go in braces: `limit Ai { count <= 100 per day }` (spec 8.3)",
+        )
+    }
+
+    /// `max 100 per day`, `100 per day`: a rule that doesn't say what it
+    /// counts.
+    pub(crate) fn limit_word(&self) -> Option<&'static str> {
+        let word = matches!(self.text(), "max" | "maximum" | "at_most" | "up_to");
+        let number = |t: &TokenKind| matches!(t, TokenKind::Int(_) | TokenKind::Float);
+        let per = |n: usize| self.nth_text(n) == "per";
+        (word && number(self.nth(1)) || number(self.kind()) && per(1)).then_some(
+            "a limit's rule compares what it counts: `count <= 100 per day`, `cost <= 5.00 per day` or `amount <= 50` (spec 8.3)",
+        )
+    }
+
+    /// `with Ai = fake` as a line of a test (spec 11.8).
+    pub(crate) fn with_line(&self) -> bool {
+        let mut at = 1;
+        while *self.nth(at) == TokenKind::Ident && *self.nth(at + 1) == TokenKind::Dot {
+            at += 2;
+        }
+        self.at_kw(Keyword::With)
+            && *self.nth(at) == TokenKind::Ident
+            && *self.nth(at + 1) == TokenKind::Eq
+    }
+
     /// What a line of an agent that isn't one of its clauses was meant to
     /// be: a variable, a function, or another framework's word.
     pub(crate) fn agent_habit(&self) -> Option<&'static str> {
@@ -43,6 +76,9 @@ impl Parser<'_> {
                 }
                 "every" | "schedule" => {
                     "an agent works when it is called: call it in a loop, `for _ in time.every(5.minutes) { … }`, after `use std.time` (spec 14.4)"
+                }
+                "handle" | "handler" | "async" | "def" | "func" | "function" => {
+                    "a handler starts with `on`: `on check(text: String) -> Verdict { … }`; any handler may wait, so there is no `async` (spec 8.3)"
                 }
                 _ => return None,
             },

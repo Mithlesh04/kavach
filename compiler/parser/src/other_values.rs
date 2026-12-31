@@ -128,6 +128,9 @@ impl Parser<'_> {
 
     /// How Kavach makes what `new name()` makes.
     fn made(&self, name: &str) -> String {
+        if self.declares_agent(name) {
+            return format!("`{name}` is an agent, so start one with `{name}.start()` (spec 8.8)");
+        }
         let built_in = match name {
             "Map" | "Object" => "an empty dict is written `{:}` (spec 2.2)",
             "Array" => "an empty list is written `[]` (spec 2.2)",

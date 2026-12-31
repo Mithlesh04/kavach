@@ -30,6 +30,11 @@ impl Parser<'_> {
                 "limit" => {
                     p.bump();
                     let target = p.path("a capability or method");
+                    if let Some(message) = p.limit_without_braces() {
+                        p.error_here(Code::Syntax, message);
+                        p.recover_line();
+                        return;
+                    }
                     let total = crate::other_agents::is_total(&target.segments[0].name);
                     if total && !p.at(&TokenKind::LBrace) {
                         p.error_here(
@@ -70,10 +75,27 @@ impl Parser<'_> {
                     } else {
                         p.ident("an event name")
                     };
+                    if p.at(&TokenKind::LBrace) || p.at(&TokenKind::Arrow) {
+                        let message = format!(
+                            "a handler has its parameters in parentheses, also with none: `on {}()` (spec 8.3)",
+                            name.name
+                        );
+                        p.error_here(Code::Syntax, message);
+                        p.recover_line();
+                        return;
+                    }
                     members.push(AgentMember::On(p.fn_rest(name, true)));
                 }
                 "model" => {
                     p.bump();
+                    if p.at(&TokenKind::Eq) || p.at(&TokenKind::Colon) {
+                        p.error_here(
+                            Code::Syntax,
+                            "an agent's model has no `=` or `:` before it: `model Model(name: \"…\")` (spec 8.4)",
+                        );
+                        p.recover_line();
+                        return;
+                    }
                     members.push(AgentMember::Model(p.expr()));
                 }
                 "settings" => {
@@ -99,6 +121,14 @@ impl Parser<'_> {
     /// After `can`: `A, B.c`, or one permission and its rules,
     /// `Payments.refund { amount <= 10_000 ⏎ approve when … by … }`.
     fn can(&mut self, members: &mut Vec<AgentMember>) {
+        if self.at(&TokenKind::LBracket) {
+            self.error_here(
+                Code::Syntax,
+                "what an agent may use is written without brackets: `can Ai, Fs.read` (spec 8.3)",
+            );
+            self.recover_line();
+            return;
+        }
         let paths = self.paths("a capability");
         let target = paths[paths.len() - 1].clone();
         let one = paths.len() == 1;
@@ -151,6 +181,16 @@ impl Parser<'_> {
 
     /// `sum(amount) <= 50_000 per day`
     fn limit_rule(&mut self) -> LimitRule {
+        if let Some(message) = self.limit_word() {
+            self.error_here(Code::Syntax, message);
+            self.recover_line();
+            let span = self.span();
+            let kind = ExprKind::Error;
+            return LimitRule {
+                expr: Expr { kind, span },
+                per: None,
+            };
+        }
         let expr = self.expr();
         let per = self.at_word("per").then(|| {
             self.bump();
@@ -170,7 +210,15 @@ impl Parser<'_> {
 
     /// `when amount > 5_000 by "finance" within 2.days`, for `target`.
     fn approval(&mut self, target: Path) -> AgentMember {
-        self.expect_word("when");
+        if self.at_kw(Keyword::If) {
+            self.error_here(
+                Code::Syntax,
+                "an approval's condition starts with `when`: `approve Payments.refund when amount > 5.00 by \"finance\"` (spec 8.3)",
+            );
+            self.bump();
+        } else {
+            self.expect_word("when");
+        }
         let when = self.expr();
         if self.at_word("by") {
             self.bump();

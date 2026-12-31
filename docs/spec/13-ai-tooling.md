@@ -197,6 +197,8 @@ A wrong number gets one of three codes. The first that fits decides:
 | An `extend` of a list, dict, set or ring of one written item type | `wrong-place` | `extend [Int] { … }`: write `extend<T> [T]` (2.5) |
 | A `Columns` type with a field it can't hold, or with `Drop`; `Columns` in an `extend` | `type-mismatch`; `wrong-place` | `type Named: Columns` with a `String` field; `extend P: Columns` (2.26) |
 | A type, interface, capability or agent used as a value | `wrong-place` | `const b = Buyer()` where `Buyer` is an agent: write `Buyer.start()` (8.8) |
+| An agent's clause, or a test's `with`, written another way | `syntax`; `not-kavach` for another framework's word | `can [Ai, Shop.refund]`: write `can Ai, Shop.refund`; `handle check(…)`: write `on check(…)` (8.3) |
+| A model given by its name alone | `type-mismatch` | `model "claude-opus-5-5"`: write `model Model(name: "claude-opus-5-5")` (8.4) |
 | `deprecated` before anything but a `fn` | `wrong-place` | `deprecated "…"` before a `const` (12.6) |
 | `with X = real` on a capability other than `Ai` and `Env` | `arguments` | `with Window = real` (11.8) |
 | `try` in a function whose error type doesn't hold the call's error | `can-fail` | `try load()` of a `LoadError` in `fn f() ! SaveError` (5.2) |

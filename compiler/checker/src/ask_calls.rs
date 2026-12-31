@@ -83,7 +83,19 @@ impl Checker<'_> {
                     l if l.starts_with("effort") || l.starts_with("thinking") => Code::AgentSetting,
                     _ => Code::TypeMismatch,
                 };
-                self.error(a.value.span, code, format!("`{shown}` has no option `{label}`: its one option is `model:`, a `Model` or a list of them (spec 8.4)"));
+                let why = match label {
+                    "system" | "instructions" | "context" => "write it in the prompt",
+                    "temperature" | "top_p" => {
+                        "current models take only their own; `effort`, in the `Model`, says how hard one works"
+                    }
+                    "max_tokens" | "effort" | "thinking" => "it is a field of the `Model`",
+                    _ => "its one option is `model:`, a `Model` or a list of them",
+                };
+                self.error(
+                    a.value.span,
+                    code,
+                    format!("`{shown}` has no option `{label}`: {why} (spec 8.4)"),
+                );
             }
         }
     }

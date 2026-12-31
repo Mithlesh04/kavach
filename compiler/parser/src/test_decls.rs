@@ -65,6 +65,14 @@ impl Parser<'_> {
                         },
                     };
                 }
+                if self.at(&TokenKind::LBrace) {
+                    let message = format!(
+                        "`with` says what stands in for `{0}`: `with {0} = fake` (spec 11.8)",
+                        capability.name
+                    );
+                    self.error_here(Code::Syntax, message);
+                    break;
+                }
                 self.expect(&TokenKind::Eq, "`=` and an implementation");
                 with.push((capability, self.expr()));
                 if !self.eat(&TokenKind::Comma) {

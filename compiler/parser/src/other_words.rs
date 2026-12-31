@@ -200,6 +200,10 @@ impl Parser<'_> {
                     self.written(1, self.line_len())
                 ))
             }
+            (TokenKind::Keyword(Keyword::With), _) if self.with_line() => Some(
+                "what a test uses in place of the real thing goes on the test's own line: `test \"…\" with Ai = fake(answers: […]) {` (spec 11.8)"
+                    .to_string(),
+            ),
             (TokenKind::Keyword(Keyword::With), _)
                 if value && matches!(self.nth(2), TokenKind::LParen | TokenKind::Dot) =>
             {

@@ -1,0 +1,8 @@
+// Rule: An amount of money is a plain number: a `$` before one is refused, and the error says to leave it out.
+// Spec: 1.7
+// expect compile error
+
+fn main() {
+    const price = $5                          // error: an amount of money is written as a plain number, without `$`: `5.00`
+    print(price)
+}

@@ -1,0 +1,14 @@
+// Rule: What a test uses in place of the real thing goes on the test's own line: `with` as a line of the test, or with no `=`, is refused and the error says so.
+// Spec: 11.8
+// expect compile error
+
+fn main() { }
+
+test "a fake in the body" {
+    with Ai = fake                            // error: goes on the test's own line
+    assert true
+}
+
+test "a fake left out" with Ai {              // error: `with` says what stands in for `Ai`: `with Ai = fake`
+    assert true
+}

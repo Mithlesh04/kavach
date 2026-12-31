@@ -88,3 +88,4 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8 | [a-tests-implementation-must-implement-the-capability.kav](a-tests-implementation-must-implement-the-capability.kav) | The value a `test` block gives with `with Payments = …` must implement that capability. | compile error |
 | 11.8, 8.4 | [ask-full-gets-a-tests-answers.kav](ask-full-gets-a-tests-answers.kav) | In a `test` block, `ai.ask_full<T>` takes its value from the scripted answers as `ask<T>` does, with the model that would answer, no usage and no cost, as no model was asked. | tests pass |
 | 14.6 | [typed-input-is-empty-in-a-test.kav](typed-input-is-empty-in-a-test.kav) | In a `test` block, `io.read_line()` and `io.read_hidden()` give `none` at once, as at the end of input. | tests pass |
+| 11.8 | [a-tests-fakes-go-on-its-line.kav](a-tests-fakes-go-on-its-line.kav) | What a test uses in place of the real thing goes on the test's own line. | compile error |

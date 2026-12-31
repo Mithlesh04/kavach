@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const tags = {"cold", "sweet"}      // error: write a set as `Set.of(1, 2)`
+    const tags = {"cold", "sweet"}      // error: a set as `Set.of(1, 2)`
     print(tags)
 }

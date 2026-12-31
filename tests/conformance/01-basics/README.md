@@ -324,3 +324,4 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.16 | [text-needs-from-text.kav](text-needs-from-text.kav) | Text in a tag's content is an error when the items are neither `String` nor a type that implements `FromText`. | compile error |
 | 1.16 | [what-an-attribute-cant-be.kav](what-an-attribute-cant-be.kav) | An attribute is a named argument: a keyword can't name one, it has no `-`, and its value is text in quotes or a value in braces. | compile error |
 | 1.8, 2.2, 2.16 | [an-operator-assignment-changes-a-dict-entry-of-any-type.kav](an-operator-assignment-changes-a-dict-entry-of-any-type.kav) | `m[k] op= v` changes the value under the key whatever its type: a `Duration`, a vector, a `Tensor` or a program's own type with the operator. | runs |
+| 1.7 | [an-amount-has-no-currency-sign.kav](an-amount-has-no-currency-sign.kav) | An amount of money is a plain number, with no `$` before it. | compile error |

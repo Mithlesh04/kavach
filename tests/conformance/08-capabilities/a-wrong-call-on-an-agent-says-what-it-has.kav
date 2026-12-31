@@ -1,0 +1,19 @@
+// Rule: A model given by its name alone, an `ask` option Kavach doesn't have, and a method an agent doesn't have are refused, and each error says what to write.
+// Spec: 8.3, 8.4
+// expect compile error
+
+agent Clerk {
+    can Ai
+    model "claude-opus-5-5"                   // error: write `Model(name: "claude-opus-5-5")`
+    on check(text: String) -> Bool ! Error {
+        try ask<Bool>(text, system: "Be brief")     // error: `ask` has no option `system`: write it in the prompt
+    }
+    on sort(text: String) -> Bool ! Error {
+        try ask<Bool>(text, temperature: 0.2)       // error: `ask` has no option `temperature`: current models take only their own
+    }
+}
+
+fn main() {
+    const clerk = Clerk.start()
+    clerk.run("tea")                          // error: `Clerk` has no method `run`: its handlers are `check`, `sort`
+}

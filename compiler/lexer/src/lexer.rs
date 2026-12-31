@@ -351,6 +351,16 @@ impl<'a> Lexer<'a> {
         } else if let Some((text, kind)) = PUNCTUATION.iter().find(|(t, _)| rest.starts_with(t)) {
             self.pos += text.len();
             self.punctuation(kind.clone(), start);
+        } else if c == '$' && rest[1..].starts_with(|c: char| c.is_ascii_digit()) {
+            // `cost <= $5`: the number is read on.
+            self.pos += 1;
+            self.error(
+                start,
+                self.pos,
+                Code::Syntax,
+                "an amount of money is written as a plain number, without `$`: `5.00` (spec 1.7)"
+                    .to_string(),
+            );
         } else {
             self.pos += c.len_utf8();
             self.error_token(start, Code::Syntax, format!("unexpected character `{c}`"));

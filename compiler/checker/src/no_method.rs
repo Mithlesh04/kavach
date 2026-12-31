@@ -8,6 +8,7 @@
 use crate::checker::Checker;
 use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, StrPart};
+use kavach_resolver::DefKind;
 
 impl Checker<'_> {
     /// The error for `base.name(args)`, where `recv`, the type of `base`,
@@ -48,7 +49,8 @@ impl Checker<'_> {
                 .or_else(|| crate::int_numbers::number_hint(recv, &name.name))
                 .or(order)
                 .or_else(|| crate::streams::needs_list(recv, base, &name.name))
-                .or_else(|| self.unwrapped_method(recv, base, &name.name, args));
+                .or_else(|| self.unwrapped_method(recv, base, &name.name, args))
+                .or_else(|| self.handlers_hint(recv));
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
                 .or(crate::table_methods::table_name(
@@ -88,6 +90,29 @@ impl Checker<'_> {
             );
         }
         Ty::Error
+    }
+
+    /// `bot.run("hi")` on an agent: the handlers it has (spec 8.3).
+    fn handlers_hint(&self, recv: &Ty) -> Option<String> {
+        let Ty::Adt(def, _) = recv else {
+            return None;
+        };
+        let agent = self
+            .res
+            .defs
+            .get(*def)
+            .is_some_and(|d| d.kind == DefKind::Agent);
+        let methods = agent.then(|| self.methods.get(def)).flatten()?;
+        let mut names: Vec<String> = (methods.keys())
+            .filter(|n| !crate::agents::OWN_METHODS.contains(&n.as_str()) && !n.contains('.'))
+            .map(|n| format!("`{n}`"))
+            .collect();
+        names.sort();
+        Some(match &names[..] {
+            [] => "it has no handler yet: add one, `on name(…)` (spec 8.3)".to_string(),
+            [one] => format!("its handler is {one} (spec 8.3)"),
+            _ => format!("its handlers are {} (spec 8.3)", names.join(", ")),
+        })
     }
 
     /// `b["numbers"].len()`: a dict read is an optional, `none` when the key

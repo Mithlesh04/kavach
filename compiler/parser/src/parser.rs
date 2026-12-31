@@ -149,6 +149,13 @@ impl<'a> Parser<'a> {
         })
     }
 
+    /// Whether the file declares an agent `name`.
+    pub(crate) fn declares_agent(&self, name: &str) -> bool {
+        (self.tokens.windows(2)).any(|t| {
+            t[0].kind == TokenKind::Keyword(Keyword::Agent) && t[1].span.text(self.src) == name
+        })
+    }
+
     /// The kind of the token before the current one, if any.
     pub(crate) fn previous(&self) -> Option<&TokenKind> {
         self.pos.checked_sub(1).map(|i| &self.tokens[i].kind)

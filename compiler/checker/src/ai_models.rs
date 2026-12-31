@@ -356,6 +356,17 @@ impl Checker<'_> {
     /// An agent's `model`, or a call's `model:`: a `Model`, or a list
     /// literal of them, tried in turn (spec 8.4, *Fallbacks*).
     pub(crate) fn check_model(&mut self, e: &Expr) {
+        if let ExprKind::Str(parts) = &e.kind {
+            let name = match &parts[..] {
+                [StrPart::Text(name)] => name.as_str(),
+                _ => "…",
+            };
+            let message = format!(
+                "a model is a `Model`, not its name alone: write `Model(name: \"{name}\")` (spec 8.4)"
+            );
+            self.error(e.span, Code::TypeMismatch, message);
+            return;
+        }
         let model = self.builtin_ty("Model");
         match &e.kind {
             ExprKind::List(_) => self.check_expect(e, &Ty::List(Box::new(model))),

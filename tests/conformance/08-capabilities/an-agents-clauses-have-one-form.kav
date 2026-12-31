@@ -1,0 +1,22 @@
+// Rule: An agent's `can`, `limit`, `approve`, `model` and `on` lines have one form each: a line written another way is refused, and the error shows that form.
+// Spec: 8.3, 8.4
+// expect compile error
+
+capability Shop {
+    fn refund(amount: Decimal) ! Error
+}
+
+agent Clerk {
+    model = "claude-opus-5-5"                 // error: an agent's model has no `=` or `:` before it
+    can [Ai, Shop.refund]                     // error: what an agent may use is written without brackets: `can Ai, Fs.read`
+    limit Ai to 100 per day                   // error: a limit's rules go in braces: `limit Ai { count <= 100 per day }`
+    limit Ai { max 100 per day }              // error: a limit's rule compares what it counts: `count <= 100 per day`
+    approve Shop.refund if amount > 5.00 by "finance"   // error: an approval's condition starts with `when`
+    handle check(text: String) { }            // error: a handler starts with `on`
+    async on other(text: String) { }          // error: any handler may wait, so there is no `async`
+    on closing { }                            // error: a handler has its parameters in parentheses, also with none: `on closing()`
+}
+
+fn main() {
+    const clerk = new Clerk()                 // error: `Clerk` is an agent, so start one with `Clerk.start()`
+}
