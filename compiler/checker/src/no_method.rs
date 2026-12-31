@@ -16,6 +16,15 @@ impl Checker<'_> {
     pub(crate) fn no_method(&mut self, recv: &Ty, base: &Expr, name: &Ident, args: &[Arg]) -> Ty {
         let recv = &self.decided(recv, base);
         let given = args.len();
+        // `load(p).unwrap()`: that `load` can fail is told already.
+        let unwraps = matches!(
+            name.name.as_str(),
+            "unwrap" | "expect" | "unwrap_or" | "is_ok" | "is_err"
+        );
+        let told = |e: &crate::Diagnostic| e.code == Code::CanFail && e.span == base.span;
+        if unwraps && self.errors.iter().any(told) {
+            return Ty::Error;
+        }
         // `p.bit_and(1)` on a range is `p & 1` (spec 2.1).
         let bits = match name.name.as_str() {
             "bit_and" => Some("&"),

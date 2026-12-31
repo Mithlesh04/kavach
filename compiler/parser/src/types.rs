@@ -129,12 +129,24 @@ impl Parser<'_> {
                 let ends_in_comma = self.list_ends_in_comma();
                 let mut types = self.type_list(true);
                 match (types.len(), ends_in_comma) {
+                    _ if self.arrow_type() => {
+                        self.bump();
+                        let ret = Some(Box::new(self.type_expr()));
+                        TypeKind::Fn {
+                            params: types,
+                            ret,
+                            errors: None,
+                            uses: None,
+                        }
+                    }
                     (1, false) => types.remove(0).kind,
                     _ => TypeKind::Tuple(types),
                 }
             }
-            TokenKind::Keyword(Keyword::Fn) => {
-                self.bump();
+            TokenKind::Keyword(Keyword::Fn) | TokenKind::Ident
+                if self.at_kw(Keyword::Fn) || self.at_other_fn_type() =>
+            {
+                self.fn_word();
                 let params = if self.at(&TokenKind::LParen) {
                     self.type_list(false)
                 } else {

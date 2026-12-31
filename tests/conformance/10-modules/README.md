@@ -117,3 +117,4 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 1.15, 10.2 | [a-use-never-replaces-a-name/](a-use-never-replaces-a-name/src/main.kav) | A name a `use` brings in that the file has already is an error: the `use` doesn't win. | compile error |
 | 1.15, 10.2 | [two-modules-of-one-name-need-as/](two-modules-of-one-name-need-as/src/main.kav) | Two modules whose last names are the same can't both be used under it: one is renamed with `as`. | compile error |
 | 1.15 | [a-module-cant-declare-a-builtin-functions-name/](a-module-cant-declare-a-builtin-functions-name/src/main.kav) | No file declares a function named `print`, a module's `pub fn` included: the file would have two. | compile error |
+| 10.2, 14.1 | [a-module-path-has-dots-and-no-quotes.kav](a-module-path-has-dots-and-no-quotes.kav) | A module's path is joined with dots and has no quotes. | compile error |

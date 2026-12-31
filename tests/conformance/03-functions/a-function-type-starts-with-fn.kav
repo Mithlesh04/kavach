@@ -1,0 +1,9 @@
+// Rule: A function's type starts with `fn`: `(Int) -> Int` and `Fn(Int) -> Int` are refused.
+// Spec: 3.4, 13.6
+// expect compile error
+
+fn twice(f: (Int) -> Int, n: Int) -> Int { f(f(n)) }        // error: a function's type starts with `fn`: `fn(Int) -> Int`
+
+fn again(f: Fn(Int) -> Int, n: Int) -> Int { f(f(n)) }      // error: a function's type starts with `fn`: `fn(Int) -> Int`
+
+fn main() { }

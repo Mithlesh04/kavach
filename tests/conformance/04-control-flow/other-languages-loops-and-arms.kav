@@ -1,0 +1,21 @@
+// Rule: `for { … }`, `repeat`, `else =>` in a `match` and a variant's fields in braces are each one error that shows Kavach's form.
+// Spec: 4.3, 4.4, 4.5, 13.6
+// expect compile error
+
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn width(s: Shape) -> Float {
+    match s {
+        Shape.Circle(r) => r * 2.0
+        Shape.Square { side } => side             // error: a variant's fields go in parentheses, in a pattern too
+    }
+}
+
+fn main() {
+    for { break }                                 // error: Kavach has no `for { … }`: write `while true { … }`
+    repeat 3 { print("tea") }                     // error: Kavach has no `repeat`: write `for _ in 0..3 { … }`
+    const size = match 5 {
+        1 => "small"
+        else => "large"                           // error: the arm for every other value is `_ => …`
+    }
+}

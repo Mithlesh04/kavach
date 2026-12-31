@@ -1,0 +1,14 @@
+// Rule: Kavach has no `Result`, `Ok`, `Err` or `unwrap`: each error says what to write, once.
+// Spec: 5.1, 13.6
+// expect compile error
+
+fn load(path: String) -> Result<Int, Error> {         // error: `Result<Int, Error>` is not a Kavach type: write `Int ! Error`
+    if path == "" { return Err("empty") }             // error: Kavach has no `Err`
+    return Ok(3)                                      // error: Kavach has no `Ok`
+}
+
+fn count(path: String) -> Int ! Error { 3 }
+
+fn main() {
+    print(count("a").unwrap())                        // error: `count` can fail: handle the error
+}

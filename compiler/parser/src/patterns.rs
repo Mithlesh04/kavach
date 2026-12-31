@@ -90,6 +90,20 @@ impl Parser<'_> {
                     PatternKind::Literal(lo)
                 }
             }
+            // `else => …` in a `match`.
+            TokenKind::Keyword(Keyword::Else)
+                if matches!(
+                    self.nth(1),
+                    TokenKind::FatArrow | TokenKind::Arrow | TokenKind::Colon
+                ) =>
+            {
+                self.error_here(
+                    Code::NotKavach,
+                    "the arm for every other value is `_ => …` (spec 4.3)",
+                );
+                self.bump();
+                PatternKind::Wildcard
+            }
             // `const match = 3`: a keyword where a name goes (spec 1.6).
             TokenKind::Keyword(k) => {
                 self.error_here(Code::Syntax, keyword_as_name(k.as_str(), "a variable name"));
@@ -275,6 +289,7 @@ impl Parser<'_> {
         }
         let path = self.path("a variant name");
         let fields = self.at(&TokenKind::LParen).then(|| self.field_patterns());
+        self.braces_pattern();
         PatternKind::Variant { path, fields }
     }
 

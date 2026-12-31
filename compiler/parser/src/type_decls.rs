@@ -76,7 +76,13 @@ impl Parser<'_> {
             record.json_camel = camel;
             TypeBody::Record(record)
         } else {
-            self.error_here(Code::Syntax, "expected `=` and variants, or `{` and fields");
+            let message = match self.at(&TokenKind::LParen) {
+                true => {
+                    "a type's fields go in braces, each on a line of its own: `type Point { … }` (spec 2.4)"
+                }
+                false => "expected `=` and variants, or `{` and fields",
+            };
+            self.error_here(Code::Syntax, message);
             TypeBody::Union(Vec::new())
         };
         TypeDecl {

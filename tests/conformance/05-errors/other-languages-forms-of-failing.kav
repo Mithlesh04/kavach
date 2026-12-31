@@ -1,0 +1,13 @@
+// Rule: `throws`, `catch (err) { … }`, `… else { … }` after a call are refused, each with Kavach's form.
+// Spec: 5.1, 5.3, 13.6
+// expect compile error
+
+fn load(path: String) -> Int throws Error { 3 }       // error: what a function can fail with goes after a `!`: `! Error`
+
+fn count(path: String) -> Int ! Error { 3 }
+
+fn main() {
+    const a = count("a") catch (err) { 0 }            // error: the error's name goes before `=>`: `catch err => { … }`
+    const b = count("b") catch err { 0 }              // error: the error's name goes before `=>`: `catch err => { … }`
+    const c = count("c") else { return }              // error: `else` belongs to an `if`
+}

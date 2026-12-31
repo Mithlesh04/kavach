@@ -188,6 +188,10 @@ impl Parser<'_> {
                     "Kavach has no `{word}`: write `{ours} not (…) {{ … }}` (spec 4.1)"
                 ))
             }
+            (TokenKind::Ident, "repeat") if self.starts_block() => Some(format!(
+                "Kavach has no `repeat`: write `for _ in 0..{} {{ … }}` (spec 4.4)",
+                self.written(1, self.line_len())
+            )),
             (TokenKind::Ident, "when") if self.starts_block() => Some(
                 "Kavach has no `when`: write `match`, as in `match day { 1 => … }` (spec 4.3)"
                     .to_string(),

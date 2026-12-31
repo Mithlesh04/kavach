@@ -24,6 +24,7 @@ mod made_types;
 mod maps;
 mod optional_calls;
 mod other_agents;
+mod other_forms;
 mod other_loops;
 mod other_marks;
 mod other_values;
@@ -123,6 +124,14 @@ pub fn parse_program(src: &str, own_end: usize, ends: &[usize]) -> Parsed {
     let mut file = parser.file();
     file.plain_strings = lexed.plain;
     file.floor_divisions = lexed.floor_divisions;
+    // `for (let i = 0; i < 3; i++)`: its `;` and `++` are the same mistake.
+    for e in &parser.errors {
+        if e.message.contains("no C-style `for`") {
+            let from = e.span.start as usize;
+            let line = src[from..].find('\n').map_or(src.len(), |n| from + n);
+            errors.retain(|l| !(from..line).contains(&(l.span.start as usize)));
+        }
+    }
     // A lexer error (such as an unmatched `]`) often makes the parser stumble
     // at the same spot; keep only the lexer's clearer message.
     let lexer_starts: Vec<u32> = errors.iter().map(|e| e.span.start).collect();

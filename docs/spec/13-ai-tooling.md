@@ -276,6 +276,9 @@ A wrong number gets one of three codes. The first that fits decides:
 | A function or object everyone knows from JavaScript or Python | `input()`, `parseInt(s)`, `range(3)`, `sum(xs)`, `enumerate(xs)`, `setTimeout(f, 100)`, `fetch(url)`, `open(path)`, `Math.round(x)`, `JSON.parse(s)`, `process.env`, `this.name` | `io.read_line()`, `Int(s) catch 0`, `0..3`, `xs.sum(x => x)`, `xs.enumerate()`, `time.sleep(100.ms)`, `http.get(url)`, `fs.read_text(path)`, `math.round(x)`, `json.parse(s)`, `env("PORT")`, `self.name`, with the `use` each needs |
 | A name another language's library has: a module, a function, a constant, a method or a field | `use std.env`, `process.exec("ls")`, `math.PI`, `r.status_code`, `now.isoformat()`, `Mutex(0)`, `thread.spawn(f)` | `env("PORT")` with no `use`, `process.run("ls", [])`, `math.pi`, `r.status`, `now.iso()`, `Shared(0)`, `spawn f()` |
 | Text or a list times a number | `"-" * 20`, `[0] * 5` | `"-".repeat(20)`, `(0..5).map(_ => 0)` |
+| Another language's form for what can fail | `-> Int throws Error`, `Result<Int, Error>`, `catch (err) { … }`, `load() else { … }` | `-> Int ! Error`, `catch err => { … }` (5.1, 5.3) |
+| A function's type without `fn`; fields in braces in a pattern; `else =>` in a `match` | `(Int) -> Int`, `Square { s } => s`, `else => 0` | `fn(Int) -> Int` (3.4), `Square(s) => s` (2.6), `_ => 0` (4.3) |
+| `for { … }`, `repeat`; a module's path with `::` or in quotes | `repeat 3 { … }`, `use std::fs` | `while true { … }`, `for _ in 0..3 { … }` (4.4, 4.5), `use std.fs` (10.2) |
 | f-strings, `r"…"`, `"""`, `\"` in quotes, text in single quotes | `f"{n} cups"`, `"\"hi\""`, `'hi'` | `` `{n} cups` ``, `` `"hi"` ``, `"hi"` (1.7) |
 | `#` before a comment | `# note` | `// note` (1.2) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |

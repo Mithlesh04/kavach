@@ -1,0 +1,8 @@
+// Rule: A module's path is joined with dots and has no quotes.
+// Spec: 10.2, 14.1
+// expect compile error
+
+use std::fs             // error: a module's parts are joined with dots: `use std.fs`
+use "std/json"          // error: a module's name has no quotes: `use std.fs`
+
+fn main() { }

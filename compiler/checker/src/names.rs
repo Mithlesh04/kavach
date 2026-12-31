@@ -234,12 +234,23 @@ impl Checker<'_> {
     /// A variant written without its union's name: always an error, which
     /// says what to write (decision 0070).
     pub(crate) fn bare_variant(&mut self, id: &Ident, of: kavach_resolver::DefId) {
+        let library = (self.res.defs[of].span).is_some_and(|s| {
+            (self.res.modules[self.res.module_at(s.start)].name).starts_with("std.")
+        });
+        // Rust's `Err`, not the library's variant of that name.
+        if library && matches!(id.name.as_str(), "Ok" | "Err") {
+            let message = format!(
+                "Kavach has no `{}`: a function that can fail, `-> Int ! Error`, gives its value as it is and fails with `fail`; its caller writes `catch` (spec 5)",
+                id.name
+            );
+            return self.error(id.span, Code::NotKavach, message);
+        }
         let union = self.def_name(of).to_string();
         self.error(
             id.span,
             Code::Variant,
             format!(
-                "`{}` is a variant of `{union}`: write `{union}.{}` (decision 0070)",
+                "`{}` is a variant of `{union}`: write `{union}.{}` (spec 2.6)",
                 id.name, id.name
             ),
         );

@@ -56,6 +56,7 @@ impl Parser<'_> {
             self.bump();
             name
         });
+        let binding = binding.or_else(|| self.caught_name());
         // `a catch b catch c` is `a catch (b catch c)` (spec 5.3).
         let handler = self.expr();
         Expr {

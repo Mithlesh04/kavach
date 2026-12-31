@@ -271,7 +271,11 @@ impl Parser<'_> {
                     span: p.span_from(start),
                 });
             } else {
-                p.error_here(Code::Syntax, "expected `fn`");
+                let message = match p.at(&TokenKind::Ident) && *p.nth(1) == TokenKind::LParen {
+                    true => format!("a method starts with `fn`: `fn {}(self) …` (spec 2.5)", p.text()),
+                    false => "expected `fn`".to_string(),
+                };
+                p.error_here(Code::Syntax, message);
                 p.recover_line();
             }
         });
@@ -301,7 +305,14 @@ impl Parser<'_> {
     fn use_decl(&mut self) -> UseDecl {
         self.bump();
         let start = self.span();
-        let mut segments = vec![self.ident("a module name")];
+        let quoted = self.other_path();
+        let mut segments = match quoted {
+            true => vec![Ident {
+                name: String::new(),
+                span: start,
+            }],
+            false => vec![self.ident("a module name")],
+        };
         let mut names = Vec::new();
         while self.at(&TokenKind::Dot) {
             self.bump();
@@ -318,6 +329,7 @@ impl Parser<'_> {
             }
             segments.push(self.ident("a module name"));
         }
+        self.other_path();
         let path = Path {
             segments,
             span: self.span_from(start),

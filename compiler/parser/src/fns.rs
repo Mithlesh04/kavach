@@ -193,6 +193,10 @@ impl Parser<'_> {
                 self.where_clause(f);
                 continue;
             }
+            if f.errors.is_none() && self.throws() {
+                f.errors = Some(self.type_expr());
+                continue;
+            }
             let rank = match self.peek_past_newlines() {
                 TokenKind::Arrow => 0,
                 TokenKind::Bang => 1,

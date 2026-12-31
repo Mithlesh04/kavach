@@ -122,6 +122,12 @@ impl Parser<'_> {
             {
                 "Kavach has no `finally`: write `catch` after the call that can fail, and what must always run on the lines after it (spec 5)".to_string()
             }
+            // Not `for {name, qty} in rows`, which takes a record apart.
+            (TokenKind::Keyword(Keyword::For), _)
+                if next == TokenKind::LBrace && !self.after_block_is("in") =>
+            {
+                "Kavach has no `for { … }`: write `while true { … }` (spec 4.5)".to_string()
+            }
             (TokenKind::Keyword(Keyword::For), _) if next == TokenKind::LParen => {
                 match self.for_of_in_parens() {
                     Some(message) => message,
@@ -262,9 +268,13 @@ impl Parser<'_> {
             }
             _ => return false,
         };
+        // `{ ...anna, age: 3 }`: the rest in the braces is the same mistake.
+        let spread = self.at(&TokenKind::Ellipsis) && self.previous() == Some(&TokenKind::LBrace);
         self.error_here(Code::NotKavach, message);
         self.bump();
-        if !self.at_end_of_line() {
+        if spread {
+            self.recover_line();
+        } else if !self.at_end_of_line() {
             self.expr();
         }
         true
@@ -300,6 +310,10 @@ impl Parser<'_> {
             }
             TokenKind::Keyword(Keyword::As) => {
                 "Kavach has no `as` for a value: convert it with its type's name, `Int(x)` or `Float(x)` (spec 2.1)"
+            }
+            // `load() else { return }`, Swift's and Rust's.
+            TokenKind::Keyword(Keyword::Else) if self.previous() != Some(&TokenKind::RBrace) => {
+                "`else` belongs to an `if`: after a call that can fail write `catch { … }`, and for a value that may be `none`, `?? …` (spec 5.3, 2.7)"
             }
             // `(x) -> x * 2`, `x -> x * 2`.
             TokenKind::Arrow => {

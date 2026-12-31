@@ -100,6 +100,9 @@ fn changed(name: &str, args: &[TypeExpr], own: &dyn Fn(&str) -> bool) -> Option<
             format!("[{}]", show(t))
         }
         ("Option" | "Optional" | "Maybe", [t]) => optional(show(t)),
+        // What a function gives and what it can fail with (spec 5.1).
+        ("Result", [t]) => format!("{} ! Error", show(t)),
+        ("Result", [t, e]) => format!("{} ! {}", show(t), show(e)),
         // Any function can wait (spec 9): what it gives is enough.
         ("Promise" | "Awaitable", [t]) => show(t),
         ("HashSet" | "set", [t]) => format!("Set<{}>", show(t)),

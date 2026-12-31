@@ -209,6 +209,15 @@ impl Resolver {
             }
             let module: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
             let last = module.last().copied().unwrap_or("std");
+            // `use std.{fs, json}`: each module has a `use` of its own.
+            if last == "std" {
+                let message = format!(
+                    "each module has a `use` of its own: write `use std.{}` (spec 14.1)",
+                    n.name
+                );
+                self.error(n.span, Code::UnknownName, message);
+                continue;
+            }
             self.error(
                 n.span,
                 Code::UnknownName,
