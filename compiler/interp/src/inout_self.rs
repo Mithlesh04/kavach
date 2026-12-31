@@ -36,14 +36,13 @@ impl<'a> Interp<'a> {
             return Err(self.panic(format!("no method `{}` here", name.name), span));
         };
         // A `Drop` value stays where it is, so its old value drops after
-        // the call (6.1), as an `inout` argument's does.
+        // the call (6.1), as an `inout` argument's does (`shells.rs`).
         let at = (base.span.start, base.span.end);
-        let lend = (f.errors.is_none() || self.c.unread_on_failure.contains(&at))
-            && (self.c.expr_types.get(&base.type_key())).is_some_and(|t| !self.may_hold_drop(t));
-        if lend {
+        let lend = f.errors.is_none() || self.c.unread_on_failure.contains(&at);
+        if lend && let Some(left) = self.left_behind(base, &receiver) {
             // No invariant sees the empty place (spec 7.3).
             self.emptying = true;
-            let emptied = self.store(&place, Value::Unit, span);
+            let emptied = self.store(&place, left, span);
             self.emptying = false;
             emptied?;
         }
@@ -52,7 +51,9 @@ impl<'a> Interp<'a> {
         let at = self.inout_out.iter().position(|(n, _, _)| *n == "self");
         if let Some(at) = at {
             let (_, _, changed) = self.inout_out.remove(at);
-            self.store(&place, changed, span)?;
+            let floor = self.hold_waiting();
+            let stored = self.store(&place, changed, span);
+            self.replaced(floor, stored, span)?;
         }
         Ok(value)
     }

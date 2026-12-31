@@ -118,8 +118,6 @@ impl<'a> Interp<'a> {
             let named = args
                 .iter()
                 .find(|a| a.name.as_ref().is_some_and(|n| n.name == p.name.name));
-            // A `Drop` value it replaces is freed after the call, in the
-            // caller (6.1): such a value isn't lent.
             let Some(a) = named.or_else(|| positional.get(k).copied()) else {
                 continue;
             };
@@ -127,16 +125,29 @@ impl<'a> Interp<'a> {
             if fails && !self.c.unread_on_failure.contains(&at) {
                 continue;
             }
-            if (self.type_at(&a.value.type_key())).is_none_or(|t| self.may_hold_drop(t)) {
-                continue;
-            }
+            let place = held.iter().find(|(s, _)| *s == at).map(|(_, p)| p);
+            // A `Drop` value the call replaces is freed after it, in the
+            // caller (6.1), so the place keeps those (`shells.rs`).
+            let left = if self.drop_types.is_empty() {
+                Value::Unit
+            } else {
+                let value = match place {
+                    Some(place) => self.read_place(place, &a.value)?,
+                    None if a.value.has_plain_keys() => self.eval(&a.value)?,
+                    None => continue,
+                };
+                match self.left_behind(&a.value, &value) {
+                    Some(left) => left,
+                    None => continue,
+                }
+            };
             // A place whose keys call something lets go through the
             // place they named, worked out with the arguments (3.10).
             // No invariant sees the empty place (spec 7.3).
             self.emptying = true;
-            let emptied = match held.iter().find(|(s, _)| *s == at) {
-                Some((_, place)) => self.store(place, Value::Unit, span),
-                None if a.value.has_plain_keys() => self.assign(&a.value, Value::Unit, span),
+            let emptied = match place {
+                Some(place) => self.store(place, left, span),
+                None if a.value.has_plain_keys() => self.assign(&a.value, left, span),
                 None => Ok(()),
             };
             self.emptying = false;
@@ -154,6 +165,20 @@ impl<'a> Interp<'a> {
             let given = generics.and_then(|g| g.get(&d));
             given.is_none_or(|t| holders.may_hold(t, &|_| true))
         })
+    }
+
+    /// A call's `inout` value was `stored`: what it replaced drops now, as
+    /// the call returns, not at the end of its statement (spec 6.1).
+    /// `floor` is from before, given by `hold_waiting`.
+    pub(crate) fn replaced(
+        &mut self,
+        floor: usize,
+        stored: Result<(), Flow<'a>>,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
+        let ran = stored.and_then(|()| self.run_drops(span));
+        self.drop_floor = floor;
+        ran
     }
 
     /// After a call that returned: each `inout` parameter's last value
@@ -174,10 +199,12 @@ impl<'a> Interp<'a> {
                 continue;
             };
             let at = (a.value.span.start, a.value.span.end);
-            match held.iter().find(|(s, _)| *s == at) {
-                Some((_, place)) => self.store(place, value, span)?,
-                None => self.assign(&a.value, value, span)?,
-            }
+            let floor = self.hold_waiting();
+            let stored = match held.iter().find(|(s, _)| *s == at) {
+                Some((_, place)) => self.store(place, value, span),
+                None => self.assign(&a.value, value, span),
+            };
+            self.replaced(floor, stored, span)?;
         }
         Ok(())
     }

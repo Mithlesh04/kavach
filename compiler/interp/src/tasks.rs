@@ -407,6 +407,7 @@ impl<'a> Interp<'a> {
             cleaning: false,
             drops: std::rc::Rc::clone(&self.drops),
             drop_types: self.drop_types.clone(),
+            shells: Default::default(),
             block_lets: Vec::new(),
             drop_floor: 0,
             // A task spawned in a handler makes its calls for the event.

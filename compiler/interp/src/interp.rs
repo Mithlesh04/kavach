@@ -179,6 +179,8 @@ pub(crate) struct Interp<'a> {
     pub(crate) drops: Rc<crate::drops::Waiting<'a>>,
     /// The record types that implement `Drop`.
     pub(crate) drop_types: std::collections::HashSet<DefId>,
+    /// What a shell of each record type does with its fields (`shells.rs`).
+    pub(crate) shells: std::collections::HashMap<DefId, Rc<[crate::shells::Part]>>,
     /// The variables each running block made, innermost last.
     pub(crate) block_lets: Vec<Vec<DefId>>,
     /// Inside a `drop`: the queued values before this index wait for it.
@@ -294,6 +296,7 @@ impl<'a> Interp<'a> {
             cleaning: false,
             drops: Rc::default(),
             drop_types: std::collections::HashSet::new(),
+            shells: Default::default(),
             block_lets: Vec::new(),
             drop_floor: 0,
             events: Vec::new(),

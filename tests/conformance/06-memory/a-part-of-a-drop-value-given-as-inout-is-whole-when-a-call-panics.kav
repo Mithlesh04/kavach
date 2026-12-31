@@ -1,0 +1,38 @@
+// Rule: a call given a part of a `Drop` value as `inout` that panics leaves it a value its `drop` can read.
+// Spec: 6.1, 3.9
+// expect output: drop g 2
+// expect output: caught
+// expect output: on
+// expect stderr: panic: too many
+// expect stderr:   at a-part-of-a-drop-value-given-as-inout-is-whole-when-a-call-panics.kav:23
+// expect stderr:   at a-part-of-a-drop-value-given-as-inout-is-whole-when-a-call-panics.kav:30
+// expect stderr:   at a-part-of-a-drop-value-given-as-inout-is-whole-when-a-call-panics.kav:35
+
+type Game: Drop {
+    items: [Int]
+    name: String
+
+    fn drop(self) uses Console {
+        print(`drop {self.name} {self.items.len()}`)
+    }
+}
+
+fn add(inout xs: [Int], n: Int) {
+    xs.push(n)
+    if n > 1 {
+        panic("too many")
+    }
+}
+
+fn play() {
+    let g = Game(items: [7], name: "g")
+    add(g.items, 1)
+    add(g.items, 2)
+    print(g.items)
+}
+
+fn main() {
+    const t = spawn play()
+    t.wait() catch _ => print("caught")
+    print("on")
+}

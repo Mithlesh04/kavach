@@ -1,0 +1,174 @@
+// Rule: a record that holds `Drop` values and is given as `inout` drops each when its last holder ends, whatever the call changes, copies, fails or panics with.
+// Spec: 6.1, 3.9
+// expect output: renewed
+// expect output: drop a
+// expect output: 2 [4, 1] 7 [4]
+// expect output: end of swap_all 2 7
+// expect output: drop a-inner
+// expect output: 1 new [4]
+// expect output: [4, 1] [4, 1, 1]
+// expect output: drop risky
+// expect output: failed [4, 1, 1] b
+// expect output: drop risky
+// expect output: drop risky
+// expect output: failed [4, 1, 1] b
+// expect output: [4, 1, 1, 6] [4, 1, 1, 6] c
+// expect output: end of swap_all 0 3
+// expect output: drop l0-inner
+// expect output: [7, 8] [7, 9] []
+// expect output: drop p1
+// expect output: [0] p2
+// expect output: drop own
+// expect output: drop in boom
+// expect output: drop after
+// expect output: drop p
+// expect output: drop p-inner
+// expect output: caught
+// expect output: end
+// expect output: drop p2
+// expect output: drop l0
+// expect output: drop m1
+// expect output: drop inner2
+// expect output: drop maybe
+// expect output: drop l1
+// expect output: drop l1-inner
+// expect output: drop c-inner
+// expect output: drop b
+// expect output: drop c
+// expect output: drop m1
+// expect output: drop inner2
+// expect output: drop maybe
+// expect stderr: panic: too many
+// expect stderr:   at a-record-with-drop-values-given-as-inout-drops-them-when-they-would.kav:124
+// expect stderr:   at a-record-with-drop-values-given-as-inout-drops-them-when-they-would.kav:137
+// expect stderr:   at a-record-with-drop-values-given-as-inout-drops-them-when-they-would.kav:144
+// expect stderr:   at a-record-with-drop-values-given-as-inout-drops-them-when-they-would.kav:171
+
+type Res: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`drop {self.name}`)
+    }
+}
+
+type Inner {
+    items: [Int] = []
+    res: Res
+    label: String = "in"
+}
+
+type Bag {
+    items: [Int] = []
+    n: Int = 3
+    one: Res
+    many: [Res] = []
+    inner: Inner
+    maybe: Res? = none
+
+    fn grow(inout self, by: Int) {
+        self.items.push(by)
+        self.n += by
+        self.inner.items.push(by)
+    }
+
+    fn renew(inout self, name: String) -> Int {
+        self.one = Res(name: name)
+        print("renewed")
+        self.items.push(1)
+        self.items.len()
+    }
+}
+
+type Pair<T> {
+    left: T
+    xs: [Int]
+}
+
+type Failed = Bad
+
+fn bag(name: String) -> Bag {
+    Bag(one: Res(name: name), inner: Inner(res: Res(name: `{name}-inner`)))
+}
+
+fn swap_all(inout b: Bag) {
+    b.many.push(Res(name: "m1"))
+    b.maybe = Res(name: "maybe")
+    b.inner.res = Res(name: "inner2")
+    b.inner = b.inner with { label: "new" }
+    print("end of swap_all", b.items.len(), b.n)
+}
+
+fn risky(inout b: Bag, fails: Bool) ! Failed {
+    b.items.push(100)
+    b.one = Res(name: "risky")
+    if fails {
+        fail Failed.Bad
+    }
+}
+
+fn through(inout b: Bag) ! Failed {
+    try risky(b, false)
+    try risky(b, true)
+}
+
+fn twice(inout a: Bag, inout b: Bag, seen: Int) {
+    a.items.push(seen)
+    b.items = a.items
+    a.one = b.one
+}
+
+fn add(inout xs: [Int], n: Int) {
+    xs.push(n)
+    if n > 90 {
+        panic("too many")
+    }
+}
+
+fn left<T>(inout p: Pair<T>, t: T) {
+    p.xs.push(p.xs.len())
+    p.left = t
+}
+
+fn boom(inout b: Bag) {
+    const own = Res(name: "own")
+    b.items.push(5)
+    b.one = Res(name: "in boom")
+    add(b.items, 91)
+    print(own.name)
+}
+
+fn stops() {
+    let b = bag("p")
+    const after = Res(name: "after")
+    boom(b)
+    print(after.name)
+}
+
+fn main() {
+    let b = bag("a")
+    b.grow(4)
+    print(b.renew("b"), b.items, b.n, b.inner.items)
+    swap_all(b)
+    print(b.many.len(), b.inner.label, b.inner.items)
+    const copy = b
+    b.grow(1)
+    print(copy.items, b.items)
+    risky(b, true) catch _ => print("failed", b.items, b.one.name)
+    through(b) catch _ => print("failed", b.items, b.one.name)
+    let c = bag("c")
+    twice(b, c, 6)
+    print(b.items, c.items, b.one.name)
+    let bags = [bag("l0"), bag("l1")]
+    bags[1].grow(7)
+    swap_all(bags[0])
+    add(bags[1].items, 8)
+    add(bags[1].inner.items, 9)
+    print(bags[1].items, bags[1].inner.items, bags[0].items)
+    let p = Pair(left: Res(name: "p1"), xs: [])
+    left(p, Res(name: "p2"))
+    print(p.xs, p.left.name)
+    const t = spawn stops()
+    t.wait() catch _ => print("caught")
+    print("end")
+}
