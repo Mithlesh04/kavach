@@ -83,11 +83,13 @@ pub(crate) fn caught(error: i64) {
 }
 
 /// The error trace `main` prints under `error` (borrowed): `  at
-/// file:line` for each `try` it passed, innermost first.
+/// file:line` for each `try` of the program it passed, innermost first.
 pub(crate) fn trace_lines(error: i64) -> String {
     let p = traced_as(error);
     TRACE.with_borrow(|(traced, lines)| {
-        let lines = lines.iter().filter(|_| *traced == p);
+        let lines = lines
+            .iter()
+            .filter(|&&line| *traced == p && !crate::rt::in_std(line));
         lines
             .map(|&line| {
                 let (path, at) = crate::rt::location(line);

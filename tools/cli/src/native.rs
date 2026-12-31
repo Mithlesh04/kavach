@@ -11,7 +11,7 @@ use std::process::ExitCode;
 
 /// The checked program at `path` lowered to KIR, or the exit code after
 /// reporting why not.
-fn lowered(
+pub(crate) fn lowered(
     compiled: &kavach_driver::Compiled,
     path: &str,
 ) -> Result<kavach_kir::Program, ExitCode> {
@@ -306,11 +306,22 @@ fn host_beside(compiled: &kavach_driver::Compiled, out: &std::path::Path) -> Res
 pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
     // A debug kind: its code records the error trace (spec 5.8).
     kavach_driver::set_error_trace();
-    let (compiled, program) =
-        match crate::project::startable(path).and_then(|c| Ok((lowered(&c, path)?, c))) {
-            Ok((p, c)) => (c, p),
-            Err(code) => return code,
-        };
+    match crate::project::startable(path) {
+        Ok(compiled) => match lowered(&compiled, path) {
+            Ok(program) => start(path, compiled, program, args),
+            Err(code) => code,
+        },
+        Err(code) => code,
+    }
+}
+
+/// `program`, lowered from `compiled`, run in memory with these `args`.
+pub(crate) fn start(
+    path: &str,
+    compiled: kavach_driver::Compiled,
+    program: kavach_kir::Program,
+    args: &[&str],
+) -> ExitCode {
     let args = match crate::arguments::of(&compiled, path, args) {
         Ok(args) => args,
         Err(code) => return code,

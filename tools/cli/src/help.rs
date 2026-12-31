@@ -15,7 +15,8 @@ usage:
                             or the main file `[layout]` names (spec 10.3)
   kavach run <file.kav> [args…]   check a file, then run it with these arguments
   kavach run <file.kav> --fn <name>   run that function, which takes no arguments,
-                            instead of main, and print what it gives (spec 10.9)
+                            instead of main, and print what it gives (spec 10.9);
+                            with --native before the file, as native code
   kavach run --native <f>   compile it to machine code first (a growing subset)
   kavach run --dry-run <f>  run it and change nothing outside it: files are read for real,
                             writes go to memory, other capability calls are simulated (spec 8.5)

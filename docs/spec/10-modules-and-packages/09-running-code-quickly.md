@@ -14,7 +14,7 @@ Kavach compiles to native machine code, but trying code should feel as quick as 
 
 `--fn` in detail:
 
-- **`kavach run file --fn name`** runs the program's function `name` instead of `main`, after the module's constants, as `main` runs. Then it prints what the function gave, as `print` would, unless it gave `()` (for a maintainer's review). The result of a `-> secret T` function prints as `<secret>` (8.7). A function that fails ends the run as a `main` that fails does (5.8).
+- **`kavach run file --fn name`** runs the program's function `name` instead of `main`, after the module's constants, as `main` runs. Then it prints what the function gave, as `print` would, unless it gave `()` (for a maintainer's review). The result of a `-> secret T` function prints as `<secret>` (8.7). A function that fails ends the run as a `main` that fails does (5.8). `kavach run --native file --fn name` runs it as native code, with the same output.
 - **`kavach test file --fn name`** runs that function's `example` lines, its found cases and its generated tests, and nothing else: no `test` block and no other function. A method is named with its type: `--fn Order.total`.
 - **Which `name`:** the one in the file given, when it is a module of a project; with the project's main file, or no file, the first one in the whole program for `run`, and each one for `test` (11.9).
 - **`kavach test file --test "name"`** runs only the `test` block of that name: no example, generated test or other block.
@@ -52,6 +52,6 @@ In the editor (Phase 2, with the language server):
 - **Run selection** runs the selected lines in a REPL and shows the result next to the code.
 - Output of `print` appears in the editor's output panel, not a separate terminal.
 
-*Not built yet:* **Run selection**, which waits for `kavach repl`; and `--fn` with `--native`.
+*Not built yet:* **Run selection**, which waits for `kavach repl`.
 
 The REPL and `--watch` use the same compiler as `kavach build`, so code behaves exactly the same when it ships.

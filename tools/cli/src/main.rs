@@ -25,6 +25,7 @@ mod hot_native;
 mod keep;
 mod library;
 mod native;
+mod native_fn;
 mod native_tests;
 mod pack;
 mod project;
@@ -172,6 +173,8 @@ fn cli() -> ExitCode {
             eprintln!("error: `--dry-run` runs in the interpreter only: leave out `--native`");
             ExitCode::from(2)
         }
+        // One function instead of `main`, natively (spec 10.9).
+        ["run", "--native", path, "--fn", name] => native_fn::native_fn(path, name),
         // As without `--native`: a `--` before the program's arguments is Kavach's.
         ["run", "--native", path, rest @ ..] => native::native(path, rest),
         ["run", "--hot", path, rest @ ..] => watch::hot(path, rest),
