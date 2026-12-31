@@ -1,1 +1,1 @@
-error: expected `when`
+error: an approval says when before who: `approve when amount > 5.00 by "finance"`, or `approve when true by …` for every call (spec 8.3)

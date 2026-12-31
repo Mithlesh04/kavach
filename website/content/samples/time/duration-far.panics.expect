@@ -1,2 +1,2 @@
 Duration(ms: 90000)
-panic: contract failed: require other == 0 or self.ms.abs() <= 1_000_000_000_000_000 / other.abs()
+panic: contract failed: require other == 0 or self.ms.abs() <= 1_000_000_000_000_000 / other.abs() (other = 1000000000001, self.ms = 1000)

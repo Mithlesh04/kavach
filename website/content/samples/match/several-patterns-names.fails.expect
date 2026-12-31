@@ -1,0 +1,1 @@
+error: this pattern doesn't bind `last4`, which the arm's first pattern binds: all of an arm's patterns bind the same names (spec 4.3)

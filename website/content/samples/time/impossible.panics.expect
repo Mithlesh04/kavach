@@ -1,2 +1,2 @@
 2026-01-30
-panic: contract failed: invariant day >= 1 and day <= days_in_month(year, month)
+panic: contract failed: invariant day >= 1 and day <= days_in_month(year, month) (day = 30, year = 2026, month = 2)

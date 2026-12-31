@@ -1,5 +1,5 @@
 $ kavach run src/main.kav
-error: `Int` has no method `sqrt`
+error: `Int` has no method `sqrt`: Kavach's is `math.sqrt(x)`
  --> src/main.kav:5:16
   |
 5 |     print(math.sqrt(4.0))

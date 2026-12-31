@@ -54,6 +54,14 @@ export const genericsDoc: LessonDoc = {
       <Ex name="types/generics-fn-unfixed.fails" />
       <P>The count must match the type&apos;s parameters:</P>
       <Ex name="types/generics-arity.fails" />
+      <P>A type written at a call that takes none is an error too, as nothing would read it:</P>
+      <Ex name="types/generics-extra-type.fails" />
+      <P>
+        A built-in type that holds others is written with their types everywhere: <C>[Int]</C>,{" "}
+        <C>{"{String: Int}"}</C>, <C>Shared&lt;Int&gt;</C>. <C>List</C>, <C>Dict</C> or <C>Shared</C> alone is an
+        error:
+      </P>
+      <Ex name="types/generics-bare.fails" />
       <H2>Math in generic code</H2>
       <P>
         A plain <C>T</C> could be text, so <C>+</C> on it is refused. An operator&apos;s bound, as <C>T: Add</C>, gives

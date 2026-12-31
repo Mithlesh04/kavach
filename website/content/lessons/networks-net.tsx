@@ -164,7 +164,7 @@ export const tlsDoc: LessonDoc = {
         <li><C>&quot;system&quot;</C> is the whole value: the system&apos;s store and PEM certificates are not combined.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={127} label="spec 14.10 · the system's certificates" />
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={129} label="spec 14.10 · the system's certificates" />
         <SrcRef file="docs/decisions/0180-system-certificate-roots.md" label="decision 0180" />
         <SrcRef file="runtime/net/src/net/tls.rs" line={75} symbol="fn roots" />
         <SrcRef file="tools/cli/tests/tls.rs" line={323} symbol="system_roots_trust_what_the_store_holds" label="tested" />
@@ -215,13 +215,16 @@ export const timeoutsDoc: LessonDoc = {
       <H2>A name with several addresses</H2>
       <P>
         A host name can have several addresses, such as an IPv6 one and an IPv4 one. <C>net.connect</C> and{" "}
-        <C>net.connect_tls</C> try each in turn, in the order the system gives them, until one answers. Each try
-        gets an equal share of the time left. So a name whose first address your machine can&apos;t reach still
-        connects, and so does an <C>http.get</C> to it. When none answers, the last error is the one you get.
+        <C>net.connect_tls</C>, <C>net.connect_quic</C>, and HTTP and gRPC calls over them, try the addresses in
+        the order the system gives them, and use the first that connects. When one fails, or hasn&apos;t answered
+        within 250 ms, the next begins beside it (RFC 8305). So an address that is slow to refuse doesn&apos;t hold
+        up one that works: on Windows <C>localhost</C> is <C>::1</C> and then <C>127.0.0.1</C>, and a server
+        listening only on <C>127.0.0.1</C> is reached in about 250 ms. When every address fails, the last error is
+        the one you get.
       </P>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="runtime/net/src/net/connect.rs" line={78} symbol="connect_any" />
-        <SrcRef file="runtime/net/src/net/connect.rs" line={239} symbol="connecting_tries_the_next_address_when_one_fails" label="tested" />
+        <SrcRef file="runtime/net/src/net/race.rs" line={23} symbol="fn race" />
+        <SrcRef file="runtime/net/src/net/race.rs" line={94} symbol="a_slow_address_does_not_hold_up_the_next" label="tested" />
       </div>
       <H2>A port nobody listens on</H2>
       <P>
@@ -231,7 +234,7 @@ export const timeoutsDoc: LessonDoc = {
       <Ex name="net/refused" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>On Linux and macOS the answer comes at once.</li>
-        <li>On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for its answer. <C>localhost</C>, which is two addresses there, takes about 4.</li>
+        <li>On Windows it takes about 2 seconds: when the other side refuses, Windows tries twice more before it gives up, and Kavach waits for its answer. With a name of several addresses, the call fails when all of them have.</li>
         <li>With a <C>.timeout(d)</C> shorter than that, the call fails with <C>TimedOut</C> instead of <C>Refused</C>.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">

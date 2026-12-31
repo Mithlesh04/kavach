@@ -27,7 +27,7 @@ const firstWords = () => fileFigure("tools/cli/src/project.rs", /fn main\(\) \{\
 const today: [cmd: string, does: string][] = [
   ["kavach new my-app", "make a project: kavach.toml, src/main.kav and a .gitignore"],
   ["kavach run [file.kav] [-- args]", "check and run a file, or the project's src/main.kav"],
-  ["kavach run file.kav --fn name", "run one function that takes no arguments instead of main, and print what it gave"],
+  ["kavach run file.kav --fn name", "run one function that takes no arguments instead of main, and print what it gave; with --native as machine code"],
   ["kavach run --dry-run", "show what the program would do, and change nothing: your files are read for real, what it writes stays in memory, and calls that act outside the program are simulated"],
   ["kavach run --native", "compile to machine code first"],
   ["kavach run --watch", "run, and run again each time a .kav file, kavach.toml, an embedded file or a file the program read changes"],
@@ -46,10 +46,15 @@ const today: [cmd: string, does: string][] = [
   ["kavach test --deep", "many more generated cases, for a run at night or before a release"],
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
   ["kavach test --real-ai", "also run the test blocks with Ai = real, which ask a real model and cost money; without it they are skipped"],
-  ["kavach check [file.kav]", "only check for errors; --format json for tools"],
+  ["kavach check [file.kav]", "only check for errors; --format json for tools, with --context the line of code too"],
   ["kavach fmt [files or folders] [--check]", "set the layout of the files given, or of the project's src/ and tests/; --check only lists the ones not formatted"],
   ["kavach fix [files or folders]", "apply the fixes that have one right answer and add no error, to the files given or the whole project: renames of names in the wrong style, a tag checker's fix for its literal, and what is gone from Kavach written the new way, among them"],
   ["kavach audit [--fail-on-unsafe] [--format json]", "list unsafe code, revealed secrets, audited calls, the program's capability use and each package's default capabilities, and each dependency allowed unsafe, which may do anything; --fail-on-unsafe fails when there is unsafe code"],
+  ["kavach audit --panics [--format json]", "list every place that can panic, and whether generated tests show it can"],
+  ["kavach fix file.kav:line [--option N]", "show the ways to fix a crash on that line, or write one of them in"],
+  ["kavach rename <name> <new name>", "rename a declaration and every use of it, checked before it is saved"],
+  ["kavach edit replace <name>, kavach edit add-field <type> <field>", "change one declaration by its name, checked before it is saved"],
+  ["kavach api check [--against ref]", "list the changes to a library that would break its users since its last release"],
   ["kavach audit verify <log> [--key <public key>]", "check an agent's audit log: each record holds the hash of the one before, and with --key, each is signed by that key"],
   ["kavach approvals", "list the agents' requests that wait for a person"],
   ["kavach approve <id> --as <name>", "approve a waiting request; kavach deny <id> --as <name> [--reason …] refuses it"],
@@ -104,8 +109,9 @@ export const commandDoc: LessonDoc = {
       <P>Forgot a command&apos;s options? Add <C>--help</C> to it:</P>
       <Terminal session={help.output ?? ""} />
       <P>
-        A command <C>kavach</C> doesn&apos;t know names the closest one it does. A known command given arguments it
-        doesn&apos;t take prints its own usage, not every command&apos;s. Both go to standard error and end with exit
+        A command <C>kavach</C> doesn&apos;t know names the closest one it does, or the one for the same job another
+        tool has: <C>kavach init shop</C> says to write <C>kavach new shop</C>. A known command given arguments it
+        doesn&apos;t take prints its own usage, not every command&apos;s. These go to standard error and end with exit
         code 2:
       </P>
       <Terminal session={unknown.output ?? ""} />
@@ -141,7 +147,7 @@ export const commandDoc: LessonDoc = {
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each is refused with exit code 2.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={72} label="spec 10.5 · exit codes" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={73} label="spec 10.5 · exit codes" />
         <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={34} label="unknown commands, tested" />
       </div>
     </>
@@ -226,7 +232,7 @@ export const runDoc: LessonDoc = {
       </P>
       <CodeBlock code={runFn.files[0].code} file="src/main.kav" />
       <Terminal session={runFn.output ?? ""} />
-      <P>Not yet: <C>--fn</C> with <C>--native</C>.</P>
+      <P>With <C>--native</C> before the file, it runs the function as machine code, with the same output.</P>
       <H2>One expression</H2>
       <P>
         <C>kavach eval</C> works out one expression and prints its value, with no file at all. It runs alone, with no
@@ -320,7 +326,9 @@ export const checkDoc: LessonDoc = {
       <P>
         A file with mistakes lists each one with its line, as on every page of this course. They are the same errors
         <C>kavach run</C> stops on. <C>--format json</C> gives one compact line per message, for editors, scripts and AI tools. Every message
-        says what to change; see <Link href="/docs/start/reading-errors/">Reading Errors</Link>.
+        says what to change; see <Link href="/docs/start/reading-errors/">Reading Errors</Link>. With{" "}
+        <C>--context</C>, each line also holds <C>source</C>, the line of code the message is about, so a tool or an
+        AI assistant needs no second read of the file.
       </P>
       <Terminal session={checkedJson.output ?? ""} />
       <P>
@@ -407,7 +415,7 @@ export const fixDoc: LessonDoc = {
         <li><C>std.matrix</C> and <C>Matrix</C> need a person&apos;s choice, so <C>kavach fix</C> leaves them, with their message.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/12-maintainability.md" line={204} label="spec 12.7 · what is gone, fixed in one command" />
+        <SrcRef file="docs/spec/12-maintainability.md" line={225} label="spec 12.7 · what is gone, fixed in one command" />
         <SrcRef file="tools/cli/src/fix.rs" line={13} symbol="pub(crate) fn fix" label="kavach fix" />
         <SrcRef file="tools/lsp/src/gone.rs" line={17} symbol="pub(crate) fn fix" label="the fixes for what is gone" />
         <SrcRef file="tools/cli/tests/fix.rs" line={64} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />

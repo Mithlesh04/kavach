@@ -1,1 +1,1 @@
-error: expected `NetId`, found `CellId`
+error: expected `NetId`, found `CellId` for `net`

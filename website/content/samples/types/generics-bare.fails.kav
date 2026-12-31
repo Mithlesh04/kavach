@@ -1,0 +1,7 @@
+fn count(items: List) -> Int {
+    items.len()
+}
+
+fn main() {
+    print(count([1, 2]))
+}

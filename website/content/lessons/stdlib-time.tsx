@@ -56,7 +56,7 @@ export const timeDoc: LessonDoc = {
         <li>In a test with a <Link href="#the-clock-in-tests">frozen clock</Link>, <C>monotonic_ns</C> is <C>monotonic_ms</C> times 1,000,000, and <C>sleep_ns</C> moves the clock on by whole milliseconds, rounded up.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={111} label="spec 14.4 · monotonic_ns" />
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={122} label="spec 14.4 · monotonic_ns" />
         <SrcRef file="runtime/core/src/fine_clock.rs" line={20} symbol="monotonic_ns" label="the counter" />
         <SrcRef file="tests/conformance/14-standard-library/time-monotonic-ns-never-goes-back.kav" label="never back, tested" />
       </div>
@@ -143,6 +143,16 @@ export const timeDoc: LessonDoc = {
       </ul>
       <Ex name="time/impossible.panics" />
       <P>
+        Dates, times of day and date-times have an order: the earlier is the smaller. So <C>&lt;</C> and the other
+        comparisons, <C>sort</C>, <C>min</C>, <C>max</C> and <C>sort_by</C> take them:
+      </P>
+      <Ex name="time/date-order" />
+      <P>
+        A <C>DateTime</C> compares as written, date first, then the time of day, since it has no zone. To order
+        moments in different zones, compare the moments: <C>zone.moment(dt)</C>.
+      </P>
+      <SrcRef file="docs/spec/14-standard-library/04-time.md" line={104} symbol="**Order**" label="spec 14.4 · order" />
+      <P>
         A <C>DateTime</C> has no time zone: it is what a calendar and a wall clock show. A moment, milliseconds since
         1970 as <C>now_ms</C> gives it, is another thing, so the two can&apos;t be mixed by accident.{" "}
         <C>time.utc(ms)</C> turns a moment into its <C>DateTime</C> in UTC, and <C>dt.utc_ms()</C> back. A named time
@@ -215,7 +225,7 @@ export const timeDoc: LessonDoc = {
       </ul>
       <Table header={localSources().header} rows={localSources().rows} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={173} label="spec 14.4 · the machine's zone" />
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={184} label="spec 14.4 · the machine's zone" />
         <SrcRef file="docs/decisions/0196-reading-the-machines-zone.md" label="decision 0196" />
         <SrcRef file="stdlib/time/time.kav" line={361} symbol="pub fn local_zone" />
         <SrcRef file={`${CONFORMANCE_14}/time-local-zone-is-a-known-zone.kav`} label="a known zone, tested" />

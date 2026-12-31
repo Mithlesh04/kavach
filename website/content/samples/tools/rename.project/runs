@@ -1,0 +1,3 @@
+rename Order.amount total
+edit add-field Order note:String
+run src/main.kav

@@ -1,0 +1,7 @@
+fn codes_of(texts: [String]) -> [String<max: 3>] {
+    texts
+}
+
+fn main() {
+    print(codes_of(["EUR", "USD"]))
+}

@@ -1,0 +1,1 @@
+error: a stream's end isn't known until it is read, so a slice of it can't count from there: write `xs.to_list()[…]` to keep all of it in memory (spec 2.22)

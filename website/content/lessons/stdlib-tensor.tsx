@@ -89,8 +89,11 @@ export const tensorDoc: LessonDoc = {
         <C>[k, m]</C>, give <C>[n, m]</C>; <C>@=</C> is <C>a = a @ b</C>:
       </P>
       <Ex name="tensor/matmul" />
-      <P>The inner sizes must match. Another pair is a panic that names both shapes:</P>
-      <Ex name="tensor/matmul.panics" />
+      <P>
+        The inner sizes must match. Another pair is an error that names both shapes: a compile error when both are
+        known, as here, and a panic when one is known only while running:
+      </P>
+      <Ex name="tensor/matmul.fails" />
       <P>
         A vector works too. On the left it is a row, on the right a column, and that dimension is taken out of the
         result. Two vectors of one length give their dot product, a tensor of shape <C>[]</C>; <C>item()</C> reads its
@@ -132,8 +135,9 @@ export const tensorDoc: LessonDoc = {
       <Ex name="tensor/numpy-name.fails" />
       <Note>
         The spec&apos;s tables write how many dimensions a result has in its type, as{" "}
-        <C>Tensor&lt;T, dims: 2&gt;</C>. Writing <C>dims:</C> or <C>shape:</C> in a type is not built yet: write{" "}
-        <C>Tensor&lt;T&gt;</C>, and the shapes are checked while the program runs.
+        <C>Tensor&lt;T, dims: 2&gt;</C>. A program may write <C>dims:</C> or <C>shape:</C> too, and a shape that
+        can&apos;t fit is a compile error: see{" "}
+        <Link href="/docs/standard-library/tensors/shapes-in-types/">Shapes in types</Link>.
       </Note>
       <P>
         A tensor of 32-bit numbers that a GPU <C>map</C> made is worked on by the GPU, with the same code: see{" "}

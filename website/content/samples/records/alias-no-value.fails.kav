@@ -1,0 +1,6 @@
+type Count = Shared<Int>
+
+fn main() {
+    const visits = Count(2)
+    print(visits.get())
+}

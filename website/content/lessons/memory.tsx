@@ -432,7 +432,7 @@ export const unsafeDoc: LessonDoc = {
         Under <C>kavach run</C>, the interpreter stops at the first pointer operation, <C>alloc</C> too, as a panic
         does, with exit code 101, and its message says to run with <C>kavach run --native</C>.
       </Note>
-      <SrcRef file="docs/spec/06-memory.md" line={406} label="spec 6 · pointers under kavach run" />
+      <SrcRef file="docs/spec/06-memory.md" line={418} label="spec 6 · pointers under kavach run" />
     </>
   ),
 };

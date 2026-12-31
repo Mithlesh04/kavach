@@ -102,6 +102,17 @@ export const streamsDoc: LessonDoc = {
       <Ex name="streams/print.fails" />
       <P>So is a stream given where a list is expected:</P>
       <Ex name="streams/not-a-list.fails" />
+      <H2>Slices</H2>
+      <P>
+        A slice <C>s[a:b:step]</C> of a stream is a stream too, and its end stops reading: <C>s[:3]</C> reads at
+        most three items, however long the source is:
+      </P>
+      <Ex name="streams/slices" />
+      <P>
+        Its parts count from the start. <C>#k</C> and a negative step need the whole stream, so they are errors that
+        say to keep it first:
+      </P>
+      <Ex name="streams/slice-from-end.fails" />
       <H2>Read once</H2>
       <P>
         A stream is read once. Reading it again, with a second method, a second <C>for</C>, or in a loop that comes
@@ -110,7 +121,7 @@ export const streamsDoc: LessonDoc = {
       <Ex name="streams/read-once.fails" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>s.map(f)</C> reads <C>s</C>, so <C>s.map(f)</C> followed by <C>s.count(g)</C> reads it twice.</li>
-        <li>Giving a stream to a variable or a parameter gives it away: the old name can&apos;t be read after that.</li>
+        <li>Giving a stream to a variable, a parameter or a field gives it away: the old name can&apos;t be read after that. A record that holds one, as a <C>Response</C> does, is given away the same way, and a stream in a field is read once too.</li>
         <li>Only steps that can run one after the other count. Reading a stream in each arm of an <C>if</C> reads it once:</li>
       </ul>
       <Ex name="streams/each-arm" />
@@ -132,8 +143,8 @@ export const streamsDoc: LessonDoc = {
       </P>
       <P>A range that never ends, <C>1..infinity</C>, is not a stream: only a <C>for</C> counts it.</P>
       <Note>
-        <strong>Not built yet:</strong> slices of a stream, such as <C>s[:10]</C>. In native code, also{" "}
-        <C>enumerate</C> and <C>flat_map</C> in a step kept in a value, and functions that can fail there.
+        <strong>Not built yet:</strong> in native code, <C>enumerate</C> and <C>flat_map</C> in a step kept in a
+        value, and functions that can fail there.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={SPEC} label="spec 2.22 · streams" />

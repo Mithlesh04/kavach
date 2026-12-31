@@ -1,0 +1,11 @@
+type Pay = Card(id: Int, last4: String) | Cash(id: Int)
+
+fn label(pay: Pay) -> String {
+    match pay {
+        Pay.Card(id, last4) | Pay.Cash(id) => `{id} {last4}`,
+    }
+}
+
+fn main() {
+    print(label(Pay.Cash(id: 8)))
+}

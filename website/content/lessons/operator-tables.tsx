@@ -121,6 +121,15 @@ export const operatorGroups: {
       [">>", "Shift right", "Moves the bits right: each step halves the number, keeping its sign", "32 >> 2"],
     ],
   },
+  {
+    title: "Pipe",
+    sample: "operators/t-pipe",
+    resultNote: "double(n) is n * 2. x |> f(b) is the call f(x, b).",
+    rows: [
+      ["|>", "Pipe", "Passes the value on the left to the call on the right, as its first argument", "4 |> double()"],
+      ["|>", "Pipe, chained", "Each call gets the result of the one before, left to right", "4 |> double() |> double()"],
+    ],
+  },
 ];
 
 /** One group's table: the operator, its name, what it does, an example, and the real result. */

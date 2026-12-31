@@ -1,1 +1,1 @@
-panic: contract failed: require key.len() == self.shape.len() and shapes.bad_key(self.shape, key) == ""
+panic: contract failed: require key.len() == self.shape.len() and shapes.bad_key(self.shape, key) == "" (key.len() = 2, self.shape.len() = 2)

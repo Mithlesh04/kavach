@@ -297,6 +297,11 @@ export const decimalDoc: LessonDoc = {
       <Ex name="datatypes/decimal-scale" />
       <P>A <C>Decimal</C> literal keeps the places it is written with, through <C>Decimal(…)</C> too:</P>
       <Ex name="datatypes/decimal-keeps-places" />
+      <P>
+        A <C>Decimal</C>&apos;s exponent goes from -10,000 to 10,000, so a short text like <C>1e999999999</C>{" "}
+        can&apos;t make a huge value. Text from outside past it fails to read; a literal past it is a compile error:
+      </P>
+      <Ex name="datatypes/decimal-literal-huge.fails" />
       <SrcRef file="docs/spec/02-types/01-built-in-types.md" label="spec 2.1 · places of a result" />
       <H2>Division</H2>
       <P>

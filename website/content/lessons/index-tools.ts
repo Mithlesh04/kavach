@@ -20,6 +20,7 @@ import { smallFilesDoc } from "./tools-small-files";
 import { buildDoc as kavachBuildDoc } from "./tools-build";
 import { checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc } from "./tools-cli";
 import { editorDoc } from "./tools-editor";
+import { apiCheckDoc, architectureDoc, auditDoc, editDoc } from "./tools-cli-code";
 import { aiWritesDoc } from "./tools-ai-writes";
 import { stabilityDoc } from "./tools-stability";
 
@@ -59,12 +60,16 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/the-kavach-command/test": testDoc,
   "tools/the-kavach-command/check": checkDoc,
   "tools/the-kavach-command/fix": fixDoc,
+  "tools/the-kavach-command/audit": auditDoc,
+  "tools/the-kavach-command/edit-and-rename": editDoc,
+  "tools/the-kavach-command/api-check": apiCheckDoc,
   "tools/shipping-an-app": shipDoc,
   "tools/boards": boardsDoc,
   "tools/formatter": formatterDoc,
   "tools/editor-setup": editorDoc,
   "tools/debugging": debuggingDoc,
   "tools/small-files": smallFilesDoc,
+  "tools/architecture-rules": architectureDoc,
   "tools/stable-and-experimental": stabilityDoc,
   "tools/tools-for-ai": aiToolsDoc,
   "tools/tools-for-ai/outline": outlineDoc,

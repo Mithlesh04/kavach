@@ -176,13 +176,19 @@ export const forRangeDoc: LessonDoc = {
         <li>In JSON a range is written as its printed form, <C>&quot;2..5&quot;</C>. This goes one way only: <C>json.decode</C> of a type that holds a range is a compile error.</li>
         <li>A range that never ends, such as <C>0..infinity</C>, can&apos;t be given to a <C>Range&lt;T&gt;</C>: only a <C>for</C> counts it.</li>
       </ul>
+      <P>
+        A range is never made into a list. <C>contains</C>, <C>index_of</C>, <C>get</C>, <C>len</C>,{" "}
+        <C>is_empty</C>, <C>first</C>, <C>last</C>, <C>min</C> and <C>max</C> are worked out from its ends, and a
+        method with a function, such as <C>sum</C>, counts as a <C>for</C> does. So a billion numbers cost no memory:
+      </P>
+      <Ex name="for/range-reads" />
       <P>A range counts whole numbers only, so <C>Range&lt;Float&gt;</C> is a compile error:</P>
       <Ex name="for/range-float.fails" />
       <P>So its numbers are <C>Int</C>s, whatever you use them for. Beside a <C>Decimal</C>, convert them:</P>
       <Ex name="for/range-decimal.fails" />
       <SrcRef file="tests/conformance/01-basics/a-range-counts-whole-numbers-whatever-they-are-used-for.kav" label="tested" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/02-types/02-collections.md" line={227} symbol="A range's type" label="spec 2.2 · a range's type" />
+        <SrcRef file="docs/spec/02-types/02-collections.md" line={234} symbol="A range's type" label="spec 2.2 · a range's type" />
         <SrcRef file="docs/spec/02-types/12-json.md" line={87} symbol="ranges (2.2)" label="spec 2.12 · a range in JSON" />
         <SrcRef file="compiler/resolver/src/prelude.rs" line={35} symbol="Range" label="Range, in the prelude" />
         <SrcRef file="compiler/checker/src/written.rs" line={4} symbol="fn written_range" label="Range<T> checked" />

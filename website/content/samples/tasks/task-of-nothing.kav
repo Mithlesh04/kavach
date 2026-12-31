@@ -1,0 +1,16 @@
+type Panel {
+    saving: Task<()>?
+}
+
+fn save(name: String) {
+    print(`saving {name}`)
+}
+
+fn main() {
+    let panel = Panel(saving: none)
+    panel.saving = spawn save("notes.txt")
+    if let task = panel.saving {
+        task.wait() catch e => print(`not saved: {e}`)
+    }
+    print("done")
+}

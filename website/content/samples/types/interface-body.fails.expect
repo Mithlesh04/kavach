@@ -1,0 +1,1 @@
+error: a method of an interface has no body: each type that implements it writes its own `price` (spec 2.8)

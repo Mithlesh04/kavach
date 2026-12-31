@@ -1,0 +1,9 @@
+fn codes_of(texts: [String]) -> [String<max: 3>] {
+    texts.map(x => String<max: 3>(x))
+}
+
+fn main() {
+    print(codes_of(["EUR", "USD"]))
+    const short: [String<max: 3>] = ["abc", "de"]
+    print(short)
+}

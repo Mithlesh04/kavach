@@ -23,6 +23,7 @@ fn count_words(text: String) -> {String: Int}
 /// The `n` most common words, the most common first; ties in a-z order.
 fn most_common(counts: {String: Int}, n: Int) -> [(String, Int)]
     require n > 0
+    require counts.values().all(c => c >= 0)
     example most_common({"a": 1, "b": 3, "c": 3}, 2) == [("b", 3), ("c", 3)]
 {
     const pairs = counts.to_list().sort_by(p => (-p.1, p.0))

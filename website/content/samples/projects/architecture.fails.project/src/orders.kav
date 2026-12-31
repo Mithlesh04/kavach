@@ -1,0 +1,9 @@
+use db
+
+pub fn label(id: Int) -> String {
+    `order {id}`
+}
+
+pub fn place(id: Int) {
+    db.save(id)
+}

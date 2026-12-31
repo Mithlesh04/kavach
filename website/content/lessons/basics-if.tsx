@@ -226,6 +226,23 @@ export const patternsDoc: LessonDoc = {
       <P>A range of characters works as a range of numbers does. Characters are ordered by their Unicode code points:</P>
       <Ex name="match/char-range" />
       <SrcRef file="tests/conformance/04-control-flow/a-range-of-characters-is-a-pattern.kav" label="tested" />
+      <H2>Several patterns in one arm</H2>
+      <P>
+        Write <C>|</C> between patterns that lead to the same answer. The arm runs when any of them matches, and the
+        first that does gives the names their values:
+      </P>
+      <Ex name="match/several-patterns" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Every pattern of the arm binds the same names, each of one type. Write <C>_</C> for a part the arm doesn&apos;t need.</li>
+        <li>A guard, <C>if …</C>, comes after the last pattern and counts for all of them.</li>
+        <li><C>|</C> goes between whole patterns: <C>(1, x) | (2, x)</C>, not <C>(1 | 2, x)</C>. A name or <C>_</C> alone takes every value, so it goes in an arm of its own.</li>
+      </ul>
+      <Ex name="match/several-patterns-names.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/04-control-flow.md" line={130} symbol="One arm may have several patterns" label="spec 4.3 · several patterns" />
+        <SrcRef file="tests/conformance/04-control-flow/an-arm-may-have-several-patterns.kav" label="tested" />
+        <SrcRef file="tests/conformance/04-control-flow/patterns-of-one-arm-bind-the-same-names.kav" label="same names, tested" />
+      </div>
       <H2>Patterns on an optional</H2>
       <P>
         On an optional, a pattern such as a tuple&apos;s, a range or a record&apos;s matches a value that is there and
@@ -277,7 +294,7 @@ export const patternsDoc: LessonDoc = {
         <C>Shape.Rect(width, _)</C> is fine:
       </P>
       <Ex name="match/field-mix.fails" />
-      <SrcRef file="docs/spec/04-control-flow.md" line={168} label="spec 4.3 · one way per pattern" />
+      <SrcRef file="docs/spec/04-control-flow.md" line={184} label="spec 4.3 · one way per pattern" />
       <H2>Records</H2>
       <P>
         A record is matched the way a variant is, with its type&apos;s name: <C>Customer(name, age)</C> names the

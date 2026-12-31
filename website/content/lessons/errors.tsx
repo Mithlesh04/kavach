@@ -142,6 +142,8 @@ export const catchDoc: LessonDoc = {
         <Link href="/docs/types/optionals/">optional</Link>:
       </P>
       <Ex name="errors/catch-none" />
+      <P>So does a handler where only some branches give <C>none</C>:</P>
+      <Ex name="errors/catch-some-none" />
       <H2>A second try</H2>
       <P>
         Try one thing, then the next, then a value that always works. Write them in a row: each <C>catch</C> handles

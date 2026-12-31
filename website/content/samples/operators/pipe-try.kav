@@ -1,0 +1,14 @@
+fn price_of(text: String) -> Int ! Error {
+    try Int(text)
+}
+
+fn with_tax(cents: Int) -> Int { cents + cents / 5 }
+
+fn total(text: String) -> Int ! Error {
+    text |> try price_of() |> with_tax()
+}
+
+fn main() {
+    print(total("250") catch 0)
+    print("soda" |> price_of() catch 0)
+}

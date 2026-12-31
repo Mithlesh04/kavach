@@ -1,0 +1,25 @@
+type Pay = Card(id: Int, last4: String) | Cash(id: Int) | Open
+
+fn status(pay: Pay) -> String {
+    match pay {
+        Pay.Card(id, _) | Pay.Cash(id) => `paid, order {id}`,
+        Pay.Open => "open",
+    }
+}
+
+fn size(n: Int) -> String {
+    match n {
+        1 | 2 | 3 => "few",
+        10..20 | 30 => "some",
+        _ => "many",
+    }
+}
+
+fn main() {
+    print(status(Pay.Card(id: 7, last4: "4242")))
+    print(status(Pay.Cash(id: 8)))
+    print(status(Pay.Open))
+    print(size(2))
+    print(size(30))
+    print(size(25))
+}

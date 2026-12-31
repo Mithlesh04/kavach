@@ -37,8 +37,8 @@ export const conceptSmallFilesDoc: LessonDoc = {
       </P>
       <Files name="projects/limits.fails" first={["kavach.toml", "src/main.kav"]} outcome="refused" />
       <ul className={ul}>
-        <li>Not built yet: which module may use which, written under <C>[architecture]</C>, and a dependency cycle as an error. Today <C>[architecture]</C> is accepted but not read.</li>
-        <li>Not built yet: <C>kavach api check</C>, to find breaking changes before a release, including ones other languages miss: a new capability, a new error, a stronger <C>require</C>.</li>
+        <li>Which part may use which, written under <C>[architecture]</C> in <C>kavach.toml</C>: a use that breaks it is a compile error. See <Link href="/docs/tools/architecture-rules/">Architecture Rules</Link>.</li>
+        <li><C>kavach api check</C> finds breaking changes before a release, including ones other languages miss, as a new name in an agent&apos;s <C>can</C>. See <Link href="/docs/tools/the-kavach-command/api-check/">api check</Link>.</li>
         <li>The Kavach repository holds itself to the same 500 lines.</li>
       </ul>
       <H2>What it costs</H2>

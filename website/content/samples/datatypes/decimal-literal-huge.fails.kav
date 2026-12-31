@@ -1,0 +1,4 @@
+fn main() {
+    const big: Decimal = 1e20000
+    print(big)
+}

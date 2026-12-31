@@ -1,0 +1,12 @@
+fn first_evens(xs: Stream<Int>) -> [Int] {
+    xs.filter(x => x % 2 == 0)[:3].to_list()
+}
+
+fn every_other(xs: Stream<Int>) -> [Int] {
+    xs[1::2].to_list()
+}
+
+fn main() {
+    print(first_evens([1, 2, 3, 4, 5, 6, 7, 8, 10]))
+    print(every_other([10, 20, 30, 40, 50]))
+}

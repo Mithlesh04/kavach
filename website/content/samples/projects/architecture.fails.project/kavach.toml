@@ -1,0 +1,9 @@
+[package]
+name = "shop"
+version = "0.1.0"
+
+[architecture]
+layers = ["ui", "orders", "db"]     # each layer may use only layers after it
+
+[architecture.modules]
+"db" = { may_use = [] }

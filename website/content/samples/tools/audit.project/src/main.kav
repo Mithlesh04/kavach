@@ -1,0 +1,18 @@
+fn average(items: [Int]) -> Int {
+    let total = 0
+    for n in items {
+        total += n
+    }
+    total / items.len()
+}
+
+fn first_name(names: [String]) -> String
+    require not names.is_empty()
+{
+    names[0]
+}
+
+fn main() {
+    print(average([4, 6, 8]))
+    print(first_name(["Anna", "Liam"]))
+}

@@ -1,2 +1,5 @@
 chek
 check src/main.kav extra.kav
+init shop
+app.kav
+help run

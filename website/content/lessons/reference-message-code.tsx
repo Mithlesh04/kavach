@@ -131,7 +131,7 @@ function CodePage({ code, meaning }: { code: string; meaning: string }) {
         <Entry key={m.kind + m.text} m={m} />
       ))}
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/13-ai-tooling.md" line={100} label="spec 13.6 · message codes" />
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={115} label="spec 13.6 · message codes" />
         <SrcRef file="compiler/lexer/src/code.rs" label="the codes" />
       </div>
     </>

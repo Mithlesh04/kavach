@@ -119,7 +119,7 @@ function Messages() {
         </>
       )}
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/13-ai-tooling.md" line={100} label="spec 13.6 · message codes" />
+        <SrcRef file="docs/spec/13-ai-tooling.md" line={115} label="spec 13.6 · message codes" />
         <SrcRef file="compiler/lexer/src/code.rs" label="the codes" />
         <SrcRef file="compiler/driver/tests/codes.rs" label="codes, tested" />
       </div>

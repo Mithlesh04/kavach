@@ -1,0 +1,1 @@
+error: a limit has no window `per second`: write `per minute`, `per hour`, `per day`, `per week` or `per month` (spec 8.3)

@@ -1,1 +1,1 @@
-panic: contract failed: require self.shape.len() == 2 and self.shape[0] == self.shape[1]
+panic: contract failed: require self.shape.len() == 2 and self.shape[0] == self.shape[1] (self.shape.len() = 2)

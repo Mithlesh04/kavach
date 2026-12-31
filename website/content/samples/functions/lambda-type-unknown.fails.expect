@@ -1,0 +1,1 @@
+error: nothing says what type `s` has: write it where `s` is named, as `s: Int`, or `(s: Int) => …` in a lambda (spec 3.3)

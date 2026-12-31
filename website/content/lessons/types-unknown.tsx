@@ -89,7 +89,7 @@ export const unknownDoc: LessonDoc = {
       </P>
       <Files name="unknown/method" first={["src/main.kav"]} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="compiler/checker/src/unknown.rs" line={227} symbol="fn unknown_help" label="the help line" />
+        <SrcRef file="compiler/checker/src/unknown.rs" line={279} symbol="fn unknown_help" label="the help line" />
         <SrcRef file={`${TESTS}/unknowns-compare-by-type-and-value.kav`} label="==, tested" />
         <SrcRef file={`${TESTS}/unknown-equality-never-converts.kav`} label="never converts, tested" />
         <SrcRef file={`${TESTS}/an-unknown-is-used-only-after-a-check.kav`} label="only after a check, tested" />
@@ -176,7 +176,7 @@ export const unknownDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0179-the-unknown-type.md" label="decision 0179" />
         <SrcRef file="compiler/checker/src/unknown.rs" line={24} symbol="fn fits_unknown" label="what goes in" />
         <SrcRef file="compiler/resolver/src/prelude.rs" line={81} symbol="Unknown" label="a built-in name" />
-        <SrcRef file="compiler/checker/src/ty.rs" line={372} symbol="pub const UNKNOWN" label="the type" />
+        <SrcRef file="compiler/checker/src/ty.rs" line={417} symbol="pub const UNKNOWN" label="the type" />
       </div>
       <WhatIsTested number="2.23" />
     </>

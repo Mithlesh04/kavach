@@ -101,6 +101,12 @@ export const reuseNamesDoc: LessonDoc = {
         is still Kavach&apos;s:
       </P>
       <Files name="syntax/reuse-print" first={["src/log.kav", "src/main.kav"]} />
+      <H2>A built-in name is not a value</H2>
+      <P>
+        A type is called, or written after a <C>:</C>. A capability goes after <C>uses</C> or <C>can</C>, and a
+        built-in function is called. Written where a value goes, each is an error that says what to write:
+      </P>
+      <Ex name="types/builtin-name-value.fails" />
       <Note>
         A new version of Kavach doesn&apos;t take your names: a new built-in name arrives only with a new{" "}
         <em>edition</em>, which a package chooses in its <C>kavach.toml</C>.

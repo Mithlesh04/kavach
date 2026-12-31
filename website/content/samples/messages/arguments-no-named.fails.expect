@@ -1,1 +1,1 @@
-error: `greet` has no argument `city`
+error: `greet` has no argument `city`; it takes `(name: String)`

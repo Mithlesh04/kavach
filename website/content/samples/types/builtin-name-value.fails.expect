@@ -1,0 +1,1 @@
+error: `String` is a type, not a value: `String(x)` converts a value to it, and as a function that is `x => String(x)` (spec 2.1)

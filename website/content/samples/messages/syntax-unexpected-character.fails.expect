@@ -1,1 +1,1 @@
-error: unexpected character `$`
+error: an amount of money is written as a plain number, without `$`: `5.00` (spec 1.7)

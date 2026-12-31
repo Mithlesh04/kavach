@@ -52,8 +52,9 @@ export const guideCliDoc: LessonDoc = {
       </P>
       <CodeBlock code={piece("fn count_words")} file="src/main.kav" />
       <P>
-        Picking the most common is another. Its <C>require</C> says what a caller must give, and the compiler and the
-        tests hold every caller to it:
+        Picking the most common is another. Its <C>require</C> lines say what a caller must give, and the compiler
+        and the tests hold every caller to it. Counts are never below 0, and saying so matters: without it, the
+        generated tests find a count so negative that <C>-p.1</C> overflows:
       </P>
       <CodeBlock code={piece("fn most_common")} file="src/main.kav" />
       <H2>4. Join them in main, with clear mistakes</H2>
@@ -83,8 +84,9 @@ export const guideCliDoc: LessonDoc = {
       </Note>
       <H2>7. Test it</H2>
       <P>
-        <C>kavach test</C> runs each <C>example</C>, then calls every function with generated values: 200 cases each,
-        always meeting its <C>require</C>. No test file was written. <C>--seed 7</C> makes the run the same each time:
+        <C>kavach test</C> runs each <C>example</C>, then calls every function with generated values: up to 200
+        cases each, always meeting its <C>require</C>. No test file was written. <C>--seed 7</C> makes the run the
+        same each time:
       </P>
       <Terminal session={said("test --seed 7")} />
       <P>

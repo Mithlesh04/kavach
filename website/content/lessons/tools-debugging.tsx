@@ -55,7 +55,7 @@ export const debuggingDoc: LessonDoc = {
       </ul>
       <Note>F5 needs Kavach 1.1 or later and the extension that comes with it. macOS isn&apos;t supported yet, as Kavach writes no symbol file there.</Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={264} label="spec 10.5 · a build for a debugger" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={267} label="spec 10.5 · a build for a debugger" />
         <SrcRef file="docs/decisions/0322-a-build-for-a-debugger.md" label="decision 0322" />
         <SrcRef file="docs/decisions/0325-every-value-for-a-debugger.md" label="decision 0325 · every value" />
         <SrcRef file="editors/vscode/README.md" line={62} label="the extension's guide" />

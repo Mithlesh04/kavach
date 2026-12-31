@@ -1,0 +1,20 @@
+type PayError = Failed | Denied(reason: String)
+
+capability Payments {
+    fn refund(order: Int, amount: Int) -> () ! PayError
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    limit Payments.refund {
+        count <= 5 per second
+    }
+
+    on refund(order: Int, amount: Int) ! PayError {
+        try Payments.refund(order, amount)
+    }
+}
+
+fn main() {
+}

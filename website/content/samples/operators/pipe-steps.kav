@@ -1,0 +1,10 @@
+fn shorten(name: String, max: Int) -> String {
+    if name.len() <= max { name } else { name[:max] }
+}
+
+fn main() {
+    const names = ["  Anna  ", " Maria Lopez Garcia "]
+    for name in names {
+        name.trim() |> shorten(max: 8) |> print()
+    }
+}

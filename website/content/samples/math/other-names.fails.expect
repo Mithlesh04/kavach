@@ -1,0 +1,1 @@
+error: `std.math` has no `fsum`: write `xs.sum(x => x)` (spec 14.5)

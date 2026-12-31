@@ -1,2 +1,2 @@
 2
-panic: contract failed: invariant items.len() <= size
+panic: contract failed: invariant items.len() <= size (items.len() = 3)

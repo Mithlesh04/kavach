@@ -1,1 +1,1 @@
-error: missing argument `n` for `label`
+error: missing argument `n` for `label`, which takes `(prefix: String = …, n: Int)`

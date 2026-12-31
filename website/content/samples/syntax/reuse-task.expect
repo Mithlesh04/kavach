@@ -1,5 +1,5 @@
 $ kavach run src/main.kav
-error: expected `Task`, found `built-in Task<String>`
+error: expected `Task`, found `built-in Task<String>` for `task`
  --> src/main.kav:9:16
   |
 9 |     print(show(running))

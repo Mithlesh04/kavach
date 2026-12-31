@@ -41,10 +41,11 @@ export const matricesDoc: LessonDoc = {
       <Ex name="matrices/grades" />
       <H2>Sizes must fit</H2>
       <P>
-        <C>a @ b</C> needs as many columns in <C>a</C> as rows in <C>b</C>. A size that doesn&apos;t fit stops the
-        program with both shapes, at the line of your code that asked for the product:
+        <C>a @ b</C> needs as many columns in <C>a</C> as rows in <C>b</C>. Sizes known while compiling that
+        don&apos;t fit are a compile error with both shapes. Sizes known only while running stop the program with
+        the same words, at the line of your code that asked for the product:
       </P>
-      <Ex name="matrices/sizes.panics" />
+      <Ex name="matrices/sizes.fails" />
       <P><C>@</C> is only the matrix product. Two numbers are multiplied with <C>*</C>, and the compiler says so:</P>
       <Ex name="matrices/numbers.fails" />
       <H2>The same bits everywhere</H2>

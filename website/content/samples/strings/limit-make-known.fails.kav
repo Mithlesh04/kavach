@@ -1,0 +1,4 @@
+fn main() {
+    const city = "Lisbon"
+    print(String<max: 3>(city))
+}

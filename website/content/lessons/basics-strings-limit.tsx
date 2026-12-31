@@ -52,6 +52,20 @@ export const limitedTextDoc: LessonDoc = {
       <P>
         On a <Link href="/docs/tools/boards/">board</Link>, which has no heap, this is how a program keeps text.
       </P>
+      <H2>A limit inside another type</H2>
+      <P>
+        A limit inside a list, a dict, a record&apos;s field or a union counts as much as one alone. So a{" "}
+        <C>[String]</C> isn&apos;t given where a <C>[String&lt;max: 3&gt;]</C> is expected, as nothing would check
+        the texts in it:
+      </P>
+      <Ex name="strings/limit-inside.fails" />
+      <P>
+        The type, called with a text, checks it: <C>String&lt;max: 3&gt;(x)</C> is <C>x</C>, or a panic when it is
+        longer. Each item of a literal is checked while compiling:
+      </P>
+      <Ex name="strings/limit-make" />
+      <P>A text known while compiling that can&apos;t fit is a compile error, not a panic:</P>
+      <Ex name="strings/limit-make-known.fails" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/02-types/01-built-in-types.md" symbol="Text with a limit" label="spec 2.1 · text with a limit" />
         <SrcRef file="docs/decisions/0222-embedded-no-heap.md" label="decision 0222" />

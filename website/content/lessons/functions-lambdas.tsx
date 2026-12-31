@@ -19,7 +19,10 @@ export const lambdasDoc: LessonDoc = {
         <li>Lambdas shine as arguments: <C>prices.map(p =&gt; p + 10)</C> adds 10 to every price.</li>
         <li>A lambda keeps a copy of the outside values it uses: changing <C>limit</C> later doesn&apos;t change <C>over</C>.</li>
         <li>It keeps nothing else: a lambda that uses no outside value holds none, so storing it in a <C>Shared</C> made beside it makes no cycle.</li>
+        <li>A lambda has no contracts. To give it a <C>require</C>, name the function.</li>
       </ul>
+      <P>When nothing decides a parameter&apos;s type and the body needs it, write it, in parentheses:</P>
+      <Ex name="functions/lambda-type-unknown.fails" />
       <P>
         Because it is a copy, a lambda that changes an outside variable changes only its own copy. Other languages
         would print 2 here; Kavach prints 0, and warns where it happens:
