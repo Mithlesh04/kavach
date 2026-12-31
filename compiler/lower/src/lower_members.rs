@@ -48,7 +48,7 @@ impl Lowerer<'_> {
     /// Member type `m` as code writes it.
     fn member_name(&self, m: &Ty) -> String {
         let u = &self.c.unions;
-        u.tag_of(m)
+        u.union_tag(m)
             .map_or_else(|| "?".to_string(), |t| u.names[t as usize].clone())
     }
 

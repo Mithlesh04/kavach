@@ -169,7 +169,7 @@ impl<'a> Interp<'a> {
             return Ok(v);
         }
         let names: Vec<&str> = (members.iter())
-            .filter_map(|m| self.c.unions.tag_of(m))
+            .filter_map(|m| self.c.unions.union_tag(m))
             .map(|tag| self.c.unions.names[tag as usize].as_str())
             .collect();
         self.problem(path, &one_of(&names))
@@ -189,7 +189,7 @@ impl<'a> Interp<'a> {
         for m in members {
             match self.decode(t, m, path) {
                 Ok(v) if fits(problems_noted()) => {
-                    let tag = self.c.unions.tag_of(m).unwrap_or(0);
+                    let tag = self.c.unions.union_tag(m).unwrap_or(0);
                     return Ok(Some(Value::Member(tag, Rc::new(v))));
                 }
                 Ok(_) | Err(Flow::Fail(_)) => take_back_problems(noted),

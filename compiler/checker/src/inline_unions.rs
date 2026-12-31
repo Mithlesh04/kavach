@@ -104,12 +104,17 @@ impl UnionFacts {
             || !self.unknown_finds.is_empty()
     }
 
-    /// The tag of member type `ty`, if any value has it.
+    /// The tag of type `ty`, limits included, if any value has it.
     pub fn tag_of(&self, ty: &Ty) -> Option<u32> {
-        let at = |t: &Ty| self.members.iter().position(|m| m == t);
-        // JSON is read into a member with its limit (`holds_variants`).
-        let plain = || at(&crate::made_unions::without_limits(ty));
-        at(ty).or_else(plain).map(|i| i as u32)
+        let at = self.members.iter().position(|m| m == ty);
+        at.map(|i| i as u32)
+    }
+
+    /// The tag of an inline union's member `ty`. JSON is read into a
+    /// member with its limit (`holds_variants`); its tag has none.
+    pub fn union_tag(&self, ty: &Ty) -> Option<u32> {
+        self.tag_of(&crate::made_unions::without_limits(ty))
+            .or_else(|| self.tag_of(ty))
     }
 
     /// What `TypeTest::Generic` is in a call that makes its type `ty`
