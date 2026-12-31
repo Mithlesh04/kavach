@@ -10,13 +10,6 @@ The phases are explained in the [roadmap](roadmap.md), the platform areas in [pl
 
 Kavach 1.1.0 is out (2026-12-30). 1.2.0 is being prepared (a maintainer, 2026-12-31; not published until a maintainer says so): the fixes and the work finished since, among them two faults that crash a built program (a refused list or dict change in a task whose panic is handled, and a variant named without its fields). What a version may hold is in [version-1.md](version-1.md#how-kavach-changes-after-10). These lists come before the queue below.
 
-**Left for 1.2.0** (a maintainer, 2026-12-31), in this order:
-
-1. **Several patterns in one `match` arm** (spec 4.3): `1 | 2 => …`, `Status.Paid | Status.Shipped => …`. All of an arm's patterns bind the same names with the same types, and `match` counts each one when it checks that every case is covered.
-2. **Limits inside other values** (spec 2.2): `const e: [String<max: 3>] = texts` is a compile error for a plain `[String]`. Generic results keep the limits of their items, so `texts.map(x => String<max: 3>(x))` fits.
-3. **Dates and times with an order** (spec 14.4): `Date`, `Time` and `DateTime` are `Comparable`. `Date` and `Time` compare as written, `DateTime` by its moment.
-4. **A failed contract shows its values** (spec 7.4): in `kavach run` and unoptimized builds. A release build shows only the rule.
-
 ### Faults still to look at
 
 Noted between 2026-12-16 and 2026-12-19. Try each on the newest version first: some may be fixed.
