@@ -1,0 +1,12 @@
+// Rule: A `use` of a module that isn't there names the one meant: other capitals, `src.` before it, or a name that one of the modules has.
+// Spec: 10.1, 10.2
+// expect compile error
+
+use Orders                  // error: did you mean `use orders`?
+use src.orders              // error: did you mean `use orders`?
+use order                   // error: did you mean `use orders`?
+use models.User             // error: `User` is in `models.user`, so write `use models.user.User`
+
+fn main() {
+    print("hi")
+}

@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 /// The standard library modules every program has, as the driver adds
 /// them after the program's own file.
-const BUILTIN: [(&str, &str); 101] = [
+const BUILTIN: [(&str, &str); 103] = [
     ("std.json", include_str!("../../../stdlib/json/json.kav")),
     ("std.text", include_str!("../../../stdlib/text/text.kav")),
     (
@@ -251,6 +251,11 @@ const BUILTIN: [(&str, &str); 101] = [
     (
         "std.http.streaming",
         include_str!("../../../stdlib/http/streaming.kav"),
+    ),
+    ("std.http.h3", include_str!("../../../stdlib/http/h3.kav")),
+    (
+        "std.http.h3.serving",
+        include_str!("../../../stdlib/http/h3serving.kav"),
     ),
     ("std.http.jar", include_str!("../../../stdlib/http/jar.kav")),
     (

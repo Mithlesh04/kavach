@@ -1,0 +1,12 @@
+// Rule: Each file is a module already, named by its place in `src/`, and its names are brought in one by one: `mod`, `use ./orders`, `use orders.*` and a `require` of a file each show the `use` to write.
+// Spec: 10.2, 13.6
+// expect compile error
+
+mod orders                  // error: write `use orders` where you need it
+use ./orders                // error: a module is named by its place in `src/`
+use std.fs.*                // error: names are brought in one by one: `use std.fs.{a, b}`
+
+fn main() {
+    const money = require("./money")    // error: write `use money` at the top of the file
+    print("hi")
+}

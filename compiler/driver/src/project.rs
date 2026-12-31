@@ -187,8 +187,16 @@ pub(crate) fn missing_modules(errors: &mut [Diagnostic], src: &str, entry: &str)
             );
             continue;
         }
-        let Some(head) = e.message.strip_suffix(MODULES_ARE) else {
-            continue;
+        // A standard module is meant before one with a name close to it.
+        let near = (standard && !beside)
+            .then(|| e.message.find(": did you mean `use "))
+            .flatten();
+        let head = match near {
+            Some(at) => &e.message[..at + 2],
+            None => match e.message.strip_suffix(MODULES_ARE) {
+                Some(head) => head,
+                None => continue,
+            },
         };
         let why = if standard && !beside {
             format!("for the standard library's, write `use std.{path}` (spec 10.2)")

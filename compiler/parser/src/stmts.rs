@@ -44,8 +44,10 @@ impl Parser<'_> {
 
     /// A statement must end at a line break, a `}` or the end of the file.
     pub(crate) fn end_of_stmt(&mut self) {
-        // `for x in xs:`, whose `:` is refused: its block's first line is next.
-        if !self.at_end_of_line() && self.previous() != Some(&TokenKind::Colon) {
+        // `for x in xs:`, whose `:` is refused: its block's first line is
+        // next. So is the line after `use orders.*`, as a `*` goes on there.
+        let refused = matches!(self.previous(), Some(TokenKind::Colon | TokenKind::Star));
+        if !self.at_end_of_line() && !refused {
             if self.end_habit() {
                 return;
             }

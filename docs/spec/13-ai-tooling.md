@@ -272,7 +272,8 @@ A wrong number gets one of three codes. The first that fits decides:
 | a tool of an agent | `tool search(q: String)` | a method of a `capability`, and a `can` line (8.2, 8.3) |
 | Another language's type | `string`, `number`, `int`, `any`, `string[]`, `Map<string, number>`, `list[str]`, `string \| null` | `String`, `Float`, `Int`, `String \| Int`, `[String]`, `{String: Float}`, `[String]`, `String?` (2) |
 | `public`, `private`, `export` | `export fn total()` | `pub fn total()`; the rest is private (10.1) |
-| `import`, `from … import`, `#include` | `from maths import add` | `use maths.{add}` (10.2) |
+| `import`, `from … import`, `#include`, `require` of a file | `from maths import add` | `use maths.{add}` (10.2) |
+| `mod`; a path from the file's own folder; every name at once | `mod orders`, `use ./orders`, `use orders.*` | `use orders`, `use orders.{total}` (10.1, 10.2) |
 | `del`, `delete` | `del xs[0]`, `delete ages["anna"]` | `xs.remove(0)`, `ages.remove("anna")` (2.2) |
 | `def`, `function`, `func`, `lambda`, `elif` | `function total(xs)`, `lambda x: x + 1` | `fn total(xs: [Int]) -> Int`, `x => x + 1`, `else if` (3.1, 3.3, 4.1) |
 | `=` after an argument's name | `print("a", end="")` | `print("a", end: "")` (3.2) |

@@ -6,8 +6,10 @@ use billing.invoice                 // then write invoice.create(...)
 use billing.invoice.{Invoice, create}   // bring names in directly
 use std.json                        // standard library
 use stripe                          // a dependency, by package name
-use std.collections.Set as HashSet  // rename
+use std.time.Date as Day            // rename
 ```
+
+Names are brought in one by one: there is no `use orders.*`. A module is named by its place in `src/`, wherever the `use` is: there is no `use ./orders`.
 
 Resolution order: local modules (from `src/`), then `std`, then dependencies. A local module with the same name as a dependency is a compile error. Rename one of them.
 

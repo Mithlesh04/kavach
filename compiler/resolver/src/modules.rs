@@ -162,6 +162,16 @@ impl Resolver {
                     if let Some(def) = bound.and_then(|b| scopes[m].get(&b.name)) {
                         self.res.module_defs.insert(*def, std);
                     }
+                } else if let [module @ .., name] = segs.as_slice()
+                    && module.len() > 1
+                {
+                    // `use std.time.Date`: one name, as `use orders.total`.
+                    self.std_names(&mut scopes[m], module, std::slice::from_ref(name));
+                    if let (Some(alias), Some(&def)) =
+                        (&u.alias, self.res.uses.get(&name.span.start))
+                    {
+                        scopes[m].insert(alias.name.clone(), def);
+                    }
                 }
             }
         }
@@ -431,10 +441,15 @@ impl Resolver {
             return;
         }
         let shown: Vec<&str> = segs.iter().map(|s| s.name.as_str()).collect();
+        let shown = shown.join(".");
+        let meant = self.meant_module(&shown);
         self.error(
             path.span,
             Code::UnknownName,
-            format!("there is no module `{}`: {MODULES_ARE}", shown.join(".")),
+            format!(
+                "there is no module `{shown}`: {}",
+                meant.as_deref().unwrap_or(MODULES_ARE)
+            ),
         );
     }
 }

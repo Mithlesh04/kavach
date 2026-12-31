@@ -1,0 +1,4 @@
+[package]
+name = "a-missing-module-names-the-one-meant"
+version = "0.1.0"
+edition = "2026"

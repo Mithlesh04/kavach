@@ -229,6 +229,9 @@ impl Parser<'_> {
         {
             return self.bump();
         }
+        if self.required_module() {
+            return;
+        }
         self.error_here(Code::Syntax, "expected an expression");
         if !self.at_end_of_line() && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
         {

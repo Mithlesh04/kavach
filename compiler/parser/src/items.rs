@@ -338,6 +338,9 @@ impl Parser<'_> {
                 self.expect(&TokenKind::RBrace, "`}`");
                 break;
             }
+            if self.every_name(&segments) {
+                break;
+            }
             segments.push(self.ident("a module name"));
         }
         self.other_path();

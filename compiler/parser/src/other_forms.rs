@@ -229,6 +229,23 @@ impl Parser<'_> {
         pattern
     }
 
+    /// `use orders.*`: whether the path ends in a star.
+    pub(crate) fn every_name(&mut self, path: &[Ident]) -> bool {
+        if !self.at(&TokenKind::Star) {
+            return false;
+        }
+        let shown: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
+        let (shown, last) = (shown.join("."), shown.last().copied().unwrap_or_default());
+        self.error_here(
+            Code::NotKavach,
+            format!(
+                "names are brought in one by one: `use {shown}.{{a, b}}`; or write `use {shown}`, then `{last}.a` (spec 10.2)"
+            ),
+        );
+        self.bump();
+        true
+    }
+
     /// `use std::fs`, `use "std/fs"`: whether the path was one of them.
     pub(crate) fn other_path(&mut self) -> bool {
         let message = match self.kind() {
@@ -236,6 +253,9 @@ impl Parser<'_> {
                 "a module's parts are joined with dots: `use std.fs` (spec 10.2)"
             }
             TokenKind::Slash => "a module's parts are joined with dots: `use std.fs` (spec 10.2)",
+            TokenKind::Dot | TokenKind::DotDot => {
+                "a module is named by its place in `src/`, wherever the `use` is: `use orders` for the file `src/orders.kav` (spec 10.2)"
+            }
             TokenKind::StrStart => {
                 "a module's name has no quotes: `use std.fs`, or `use orders` for the file `src/orders.kav` (spec 10.2)"
             }

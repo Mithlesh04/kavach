@@ -9,6 +9,7 @@
 //! may have its name (spec 1.15).
 
 use crate::parser::Parser;
+use kavach_ast::Code;
 use kavach_lexer::{Keyword, TokenKind};
 
 /// Modules of other languages whose work a `std` module does.
@@ -124,6 +125,9 @@ impl Parser<'_> {
             "trait" | "protocol" => {
                 format!("Kavach has no `{word}`: write `interface {name} {{ … }}` (spec 2.8)")
             }
+            "mod" => format!(
+                "Kavach has no `mod`: each `.kav` file in `src/` is a module already, so write `use {name}` where you need it (spec 10.1)"
+            ),
             "module" | "package" | "namespace" => format!(
                 "Kavach has no `{word}` line: a file is a module, named by where it is, so leave the line out (spec 10.1)"
             ),
@@ -403,6 +407,21 @@ impl Parser<'_> {
             _ => "use std.json".to_string(),
         };
         Some(used("import", &fix))
+    }
+
+    /// `const maths = require("./maths")`: read past. Whether it was one.
+    pub(crate) fn required_module(&mut self) -> bool {
+        let module = match (self.text(), self.nth(2), self.nth(3)) {
+            ("require", TokenKind::StrStart, TokenKind::Text(t)) => module_of(t),
+            _ => return false,
+        };
+        let fix = use_of(module.as_deref().unwrap_or("maths"));
+        let message = format!(
+            "a module isn't a value to load: write `{fix}` at the top of the file (spec 10.2)"
+        );
+        self.error_here(Code::NotKavach, message);
+        self.recover_line();
+        true
     }
 
     /// `from maths import add, sub`.

@@ -201,6 +201,36 @@ pub fn with_parts(with: &Ident) -> WithParts {
     }
 }
 
+impl crate::resolver::Resolver {
+    /// For a module that isn't there: `use models.User` where
+    /// `models/user.kav` has the type, `use src.orders`, `use Orders`, or a
+    /// typo.
+    pub(crate) fn meant_module(&self, shown: &str) -> Option<String> {
+        let shown = shown.strip_prefix("src.").unwrap_or(shown);
+        let ours = || {
+            (self.modules.names.iter().enumerate())
+                .filter(|(i, n)| *i != self.modules.current && !n.starts_with("std."))
+        };
+        let (folder, name) = shown.rsplit_once('.').unwrap_or(("", shown));
+        let with_item = ours().find(|(i, n)| {
+            let inside = n.strip_prefix(folder);
+            inside.is_some_and(|rest| folder.is_empty() || rest.starts_with('.'))
+                && self.modules.own[*i].contains_key(name)
+        });
+        if let Some((_, module)) = with_item {
+            return Some(format!(
+                "`{name}` is in `{module}`, so write `use {module}.{name}` (spec 10.2)"
+            ));
+        }
+        let small = shown.to_lowercase();
+        let near = match ours().find(|(_, n)| **n == small) {
+            Some((_, n)) => n.clone(),
+            None => closest(&small, ours().map(|(_, n)| n))?,
+        };
+        Some(format!("did you mean `use {near}`? (spec 10.1)"))
+    }
+}
+
 /// The one of `names` closest to `name`, if it is close enough to be a
 /// typo: one edit in a name of up to 5 letters, two in a longer one, so
 /// `last` isn't offered `ask`.
