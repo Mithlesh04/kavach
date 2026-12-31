@@ -86,13 +86,19 @@ impl Checker<'_> {
             (None, Some(Shape::Union(vs))) => {
                 let one = vs.first().filter(|_| vs.len() == 1).map(|v| &v.name);
                 let declared = |n: &&String| self.types.keys().any(|d| self.def_name(*d) == **n);
-                let message = match one.filter(declared) {
-                    Some(v) => format!(
-                        "`{name}` is a union with one variant, `{v}`, not another name for the type `{v}`: write `{v}` where that type is meant (spec 2.6)"
+                let (code, message) = match one.filter(declared) {
+                    Some(v) => (
+                        Code::Variant,
+                        format!(
+                            "`{name}` is a union with one variant, `{v}`, not another name for the type `{v}`: write `{v}` where that type is meant (spec 2.6)"
+                        ),
                     ),
-                    None => format!("`{name}` is a union: create one of its variants instead"),
+                    None => (
+                        Code::Check,
+                        format!("`{name}` is a union: create one of its variants instead"),
+                    ),
                 };
-                self.error(span, Code::Variant, message);
+                self.error(span, code, message);
                 return Ty::Error;
             }
             _ => return Ty::Error,
