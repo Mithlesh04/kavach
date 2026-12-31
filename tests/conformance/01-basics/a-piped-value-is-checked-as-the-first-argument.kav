@@ -6,7 +6,7 @@ type User {
     name: String
 }
 
-type Bad = Empty
+type Bad = Empty | Long(text: String)
 
 fn double(n: Int) -> Int { n * 2 }
 fn times(n: Int, by: Int) -> Int { n * by }
@@ -30,6 +30,8 @@ fn main() {
     print(9 |> small())               // error: `9` is not in `Int<range: 1..=6>`
     print(1 |> tripled())             // error: `tripled` is not defined
     print("Anna" |> User())           // error: records are created with named arguments
+    print("a" |> Long())              // error: `Long` is a variant of `Bad`: write `Bad.Long`
+    print("a" |> Err())               // error: Kavach has no `Err`
     print("a" |> read())              // error: `read` can fail
     1 |> double()                     // error: the result of `double` is unused
     print(1 |> double() |> text())    // error: expected `String`, found `Int`

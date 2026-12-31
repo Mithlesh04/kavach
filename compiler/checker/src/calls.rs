@@ -78,12 +78,22 @@ impl Checker<'_> {
                                 .construct(def, None, args, e.span, &id.name, generics, expected);
                         }
                         DefKind::Variant { of } => {
+                            let told = self.errors.len();
                             self.bare_variant(id, of);
+                            // One error a place: `x |> Err()` starts before
+                            // its name, so it would get a second one.
+                            let span = match self.errors.len() > told {
+                                true => Span {
+                                    start: id.span.start,
+                                    end: e.span.end,
+                                },
+                                false => e.span,
+                            };
                             return self.construct(
                                 of,
                                 Some(def),
                                 args,
-                                e.span,
+                                span,
                                 &id.name,
                                 generics,
                                 expected,
