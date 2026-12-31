@@ -1,0 +1,8 @@
+fn main() {
+    const months = 1..=12
+    print(months.contains(7))
+    print(months.len())
+    print(months.index_of(3))
+    print((0..1_000_000_000).last())
+    print((1..=100).sum(i => i))
+}

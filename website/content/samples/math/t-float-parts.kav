@@ -1,0 +1,8 @@
+use std.math
+
+fn main() {
+    print(math.nextafter(1.0, 2.0))
+    print(math.ulp(1.0))
+    print(math.frexp(8.0))
+    print(math.ldexp(0.5, 4))
+}

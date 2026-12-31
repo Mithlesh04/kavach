@@ -43,6 +43,26 @@ export const constantsDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/math-constants-are-full-precision-floats.kav" label="pi and e, tested" />
         <SrcRef file="compiler/kir/src/catalog.rs" line={112} symbol="consts::TAU" label="the constants" />
       </div>
+      <H2>Inside a float</H2>
+      <P>Four functions look at how a <C>Float</C> is stored, for code that must know how close two floats can be:</P>
+      <OpTable
+        title="The parts of a Float"
+        sample="math/t-float-parts"
+        formHeader="Function"
+        rows={[
+          ["nextafter(x, y)", "Next float", "The next float after x, on the way to y", "math.nextafter(1.0, 2.0)"],
+          ["ulp(x)", "Unit in the last place", "The gap from x's size to the next float above it", "math.ulp(1.0)"],
+          ["frexp(x)", "Fraction and exponent", "x as fraction * 2 ** exponent, the fraction from 0.5 up to 1.0", "math.frexp(8.0)"],
+          ["ldexp(x, exponent)", "Put together", "x * 2 ** exponent, rounded once: it undoes frexp", "math.ldexp(0.5, 4)"],
+        ]}
+      />
+      <P>
+        Names from other languages&apos; <C>math</C> that Kavach writes another way are compile errors that say what
+        to write: <C>math.isnan(x)</C> is <C>x.is_nan()</C>, <C>math.prod(xs)</C> a <C>fold</C>, and{" "}
+        <C>math.fsum(xs)</C> a sum, which adds floats exactly and rounds once:
+      </P>
+      <Ex name="math/other-names.fails" />
+      <SrcRef file="docs/spec/14-standard-library/05-math.md" line={32} label="spec 14.5 · nextafter, ulp, frexp, ldexp" />
     </>
   ),
 };

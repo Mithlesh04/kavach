@@ -1,0 +1,6 @@
+use std.math
+
+fn main() {
+    const prices = [2.5, 1.25, 4.0]
+    print(math.fsum(prices))
+}
