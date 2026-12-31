@@ -70,7 +70,7 @@ fn own_flags(command: &str) -> &'static [&'static str] {
             "--debug",
         ],
         "check" => &["--format", "json"],
-        "audit" => &["--fail-on-unsafe", "--format", "json"],
+        "audit" => &["--fail-on-unsafe", "--panics", "--format", "json"],
         _ => &[],
     }
 }

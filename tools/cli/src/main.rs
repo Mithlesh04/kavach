@@ -8,6 +8,7 @@ mod agents;
 mod approvals;
 mod arguments;
 mod audit;
+mod audit_panics;
 mod audit_verify;
 mod board;
 mod bundle;

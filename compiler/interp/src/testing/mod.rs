@@ -16,12 +16,15 @@ mod found;
 mod keep;
 pub(crate) mod native;
 mod options;
+mod panic_sites;
+pub(crate) mod panics;
 mod printed;
 mod rng;
 
 pub use keep::Kept;
 pub use native::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
 pub use options::TestOptions;
+pub use panics::{Known, PanicPlace};
 mod shrink;
 mod targets;
 #[cfg(test)]

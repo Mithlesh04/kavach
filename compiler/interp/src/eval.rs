@@ -22,6 +22,9 @@ impl<'a> Interp<'a> {
         }
         // A `String<max: n>`, or a range as an `Int` (2.1, `text_limits.rs`).
         let (n, at) = (&self.c.numbers, (e.span.start, e.span.end));
+        if self.tables.watching {
+            self.tables.reach(at);
+        }
         if !n.texts.is_empty() && n.texts.contains_key(&at)
             || !n.widened.is_empty() && n.widened.contains(&at)
         {

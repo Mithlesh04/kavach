@@ -40,9 +40,10 @@ pub(crate) type Bodies<'a> = RefCell<FastMap<usize, Rc<Code<'a>>>>;
 
 impl<'a> Interp<'a> {
     /// Runs `b`, a function's body: its code, made the first time. A
-    /// program running hot has its functions swapped, so it walks them.
+    /// program running hot has its functions swapped, so it walks them, as
+    /// one whose steps are watched does (`Tables::watch`).
     pub(crate) fn run_body(&mut self, b: &'a Block) -> Eval<'a> {
-        if self.hot.is_some() {
+        if self.hot.is_some() || self.tables.watching {
             return self.block(b);
         }
         let key = b as *const Block as usize;
@@ -57,7 +58,7 @@ impl<'a> Interp<'a> {
     /// Runs `body`, a lambda's: its code, made the first time, kept by
     /// its address with the low bit set, which no block's address has.
     pub(crate) fn run_lambda(&mut self, params: &[Option<DefId>], body: &'a Expr) -> Eval<'a> {
-        if self.hot.is_some() {
+        if self.hot.is_some() || self.tables.watching {
             return self.eval(body);
         }
         let key = body as *const Expr as usize | 1;

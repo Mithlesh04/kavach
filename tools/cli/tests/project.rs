@@ -481,11 +481,8 @@ fn an_argument_nobody_reads_is_refused() {
     assert_eq!(run(&["run", "reads.kav", "--natvie"]).1, "[\"--natvie\"]\n");
     assert_eq!(run(&["run", "reads.kav", "--", "a"]).1, "[\"a\"]\n");
     // Commands spec 10.5 lists and that aren't built say so.
-    let (code, _, err) = run(&["audit", "--panics"]);
+    let (code, _, err) = run(&["repl"]);
     assert_eq!(code, Some(2), "{err}");
-    assert!(
-        err.contains("`kavach audit --panics` is not built yet"),
-        "{err}"
-    );
+    assert!(err.contains("`kavach repl` is not built yet"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
 }

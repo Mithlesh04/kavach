@@ -160,8 +160,11 @@ impl<'a> Interp<'a> {
                 Ended::Ran => ran += 1,
                 Ended::Failed(why) => {
                     ran += 1;
-                    failure = Some(format!("scenario {n}: {why}"));
-                    break;
+                    failure.get_or_insert(format!("scenario {n}: {why}"));
+                    // One crash hides no other from `audit --panics`.
+                    if !self.tables.watching {
+                        break;
+                    }
                 }
                 Ended::NotExplored(why) => {
                     self.out
@@ -264,6 +267,10 @@ impl<'a> Interp<'a> {
                     shown.pop();
                 }
                 Err(Flow::Panic(m, at)) => {
+                    if self.tables.watching {
+                        let event = shown.pop().unwrap_or_default();
+                        self.tables.crashed.borrow_mut().push((at, event));
+                    }
                     let (path, line) = self.c.shown_location(at.start);
                     let code = self.text(at).lines().next().unwrap_or("").trim();
                     let sent = shown.join(", ");

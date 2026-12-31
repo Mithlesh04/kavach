@@ -43,7 +43,7 @@ A Kavach you build from source also needs LLVM's tools: `rustup component add ll
 - **An agent that sends an event to an agent with no journal** (`journal: false`). When the program stops before the sender's handler ends, such a send can't be found again: one that had ended stops the sender's event with a message, and one that the stop cut off is made again. Give both agents a journal, the default in a project ([spec 8.5](../spec/08-capabilities-and-agents/05-agent-modes.md#durable-handlers)).
 - **Workers with time limits in a durable agent.** When tasks of a handler share work through a channel and also use time limits, and the program stops in the middle, a limit's result can be read at another piece of work after the restart. Sometimes the event also stops with a message instead of going on, as Kavach can't tell that a worker got another piece from changed arguments. No call is doubled or mixed up by either ([spec 8.5](../spec/08-capabilities-and-agents/05-agent-modes.md)).
 - **Ranges of numbers wider than 64 bits kept in a value** (a variable, a field, a parameter of type `Range<Int<bits: 128>>`) run with `kavach run`, but `kavach build` refuses them with a message.
-- **Commands the spec describes but that aren't built:** `kavach api check`, `repl` and `audit --panics`. The `[architecture]` rules of `kavach.toml` are read but not checked, and unchanged code is built and tested again each time. The spec marks such parts *not built yet*.
+- **Commands the spec describes but that aren't built:** `kavach api check` and `repl`. The `[architecture]` rules of `kavach.toml` are read but not checked, and unchanged code is built and tested again each time. The spec marks such parts *not built yet*.
 
 What comes next is in the [roadmap](roadmap.md).
 

@@ -176,6 +176,7 @@ use std::sync::atomic::AtomicBool;
 #[cfg(feature = "system")]
 pub use std_gpu::give_pipelines;
 pub use testing::{Kept, NativeKind, NativeOutcome, NativeRunner, NativeTest, TestOptions};
+pub use testing::{Known, PanicPlace};
 use value::Flow;
 
 // The OTLP export and the GPU's checks, or what stands in for them in a
@@ -409,6 +410,22 @@ pub fn test(program: &Compiled, opts: &TestOptions) -> Output {
 /// `kavach test --keep` (spec 11.4): the found cases that now pass, as
 /// `example` clauses for their functions.
 pub fn keep(program: &Compiled, opts: &TestOptions) -> Kept {
+    trying(program, |i| i.keep_found(opts))
+}
+
+/// `kavach audit --panics` (spec 11.10): each place of the program that
+/// can panic, with what generated calls showed of it, and whether an
+/// agent's scenarios failed.
+pub fn panic_places(program: &Compiled, opts: &TestOptions) -> (Vec<PanicPlace>, bool) {
+    trying(program, |i| i.panic_places(opts))
+}
+
+/// What `run` gives of an interpreter that may change nothing on the
+/// machine, on a stack of its own.
+fn trying<T: Send>(
+    program: &Compiled,
+    run: impl for<'a> FnOnce(&mut interp::Interp<'a>) -> T + Send,
+) -> T {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)
@@ -416,7 +433,7 @@ pub fn keep(program: &Compiled, opts: &TestOptions) -> Kept {
                 stack::start();
                 let mut i = interp::Interp::new(program);
                 i.no_changes = true;
-                i.keep_found(opts)
+                run(&mut i)
             })
             .expect("start the interpreter thread")
             .join()

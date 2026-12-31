@@ -164,7 +164,7 @@ The grammar tests and `client.test.js` run only by hand (CI is off). The repo ch
 | Lists every standard library function that uses a capability, called or not (`std/fs.kav:51 fn write: Fs.write` for a program that only reads) | confirmed | only functions the program reaches, grouped by package |
 | Always exits 0, and has no JSON form, so CI can't require "no `unsafe`" or "no new capability" | `audit.rs:96` | `--format json`; a flag that fails on any `unsafe` |
 | Results are not grouped by dependency, which is what 10.5 asks to see | from reading | the output names each dependency |
-| `audit --panics` is not built | spec 11.10, 11.11 | already Phase 3 |
+| `audit --panics` was not built | spec 11.10, 11.11 | built 2026-12-31 |
 
 ## 9. The AI tools: `outline`, `query`, `context`, `mcp`
 

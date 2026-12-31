@@ -27,7 +27,7 @@
 | `kavach approvals` | List the requests a project's agents wait on: number, call, role, when asked, until when (8.3) |
 | `kavach approve <id> --as <name>` / `kavach deny <id> --as <name> [--reason <text>]` | Answer one; the program waiting sees it within a second, or the next start finds it (8.3) |
 | `kavach agents list` / `pause` / `resume` / `cancel` / `retry` / `drop` | Control a project's agents: list them with their events, pause or resume one, end an event for good, retry or delete one set aside (8.11) |
-| `kavach audit --panics` | *Not built yet:* list every place that can panic (11.10) |
+| `kavach audit --panics [--format json]` | List every place that can panic, and what generated tests and contracts show of it. Exit code 1 when one crashes (11.10) |
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |
 | `kavach fix [files or folders]` | Apply safe fixes: compiler suggestions, a tag checker's fix for its literal (10.15), what is gone from Kavach written the new way (12.7), deprecations (12.6), names in the wrong style renamed with every use (1.5), edition upgrades (10.8). To the `.kav` files given and every `.kav` file in the folders given; with none, to every `.kav` file in `src/` and `tests/` of the project, and of each member of its workspace (10.14). It prints a line for each fix, then how many each file got: `src/main.kav: 3 fixes` |
@@ -44,7 +44,7 @@
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `audit --panics`. Until then they say they are not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then they say they are not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 

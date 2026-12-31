@@ -18,6 +18,13 @@ pub(crate) struct Tables<'a> {
     /// out of one, a constant the checker worked out, a literal that is a
     /// `Json`. `eval` gives every other expression its plain value.
     noted: FastSet<(u32, u32)>,
+    /// `kavach audit --panics` (spec 11.10): whether `eval` keeps which
+    /// of the watched expressions, all noted, it reached; and those.
+    pub(crate) watching: bool,
+    reached: std::cell::RefCell<FastSet<(u32, u32)>>,
+    /// While watching, each panic of an agent's handler in a scenario:
+    /// where, and the event that led to it.
+    pub(crate) crashed: std::cell::RefCell<Vec<(kavach_ast::Span, String)>>,
     /// Each call answered without calling anything, by its span: an
     /// embedded file, a `std.reflect` answer, a provided value, a sealed
     /// or made value, a chain run as one loop (`calls.rs`).
@@ -87,6 +94,9 @@ impl<'a> Tables<'a> {
         special.extend(c.chain_steps.keys().copied());
         Tables {
             noted,
+            watching: false,
+            reached: Default::default(),
+            crashed: Default::default(),
             special,
             uses: c.resolution.uses.iter().map(|(k, d)| (*k, *d)).collect(),
             types,
@@ -114,6 +124,23 @@ impl<'a> Tables<'a> {
     #[inline]
     pub(crate) fn given(&self, span: kavach_ast::Span) -> bool {
         self.given.contains(&(span.start, span.end))
+    }
+
+    /// Watches the expressions at `spans` too, before the program runs.
+    pub(crate) fn watch(&mut self, spans: impl Iterator<Item = (u32, u32)>) {
+        self.noted.extend(spans);
+        self.watching = true;
+    }
+
+    /// `eval` reached the expression at `at`, while watching.
+    #[cold]
+    pub(crate) fn reach(&self, at: (u32, u32)) {
+        self.reached.borrow_mut().insert(at);
+    }
+
+    /// What was reached since the last time this was asked.
+    pub(crate) fn take_reached(&self) -> FastSet<(u32, u32)> {
+        self.reached.take()
     }
 
     /// Whether something is noted at the expression at `span`.

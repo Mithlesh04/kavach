@@ -60,6 +60,8 @@ usage:
   kavach update             fetch every git dependency again, rewrite kavach.lock (spec 10.12)
   kavach audit [--fail-on-unsafe] [--format json]   list unsafe code, revealed secrets, capability
                             use and files with a length limit of their own (spec 10.5)
+  kavach audit --panics [--format json]   list each place that can panic, and what generated
+                            tests and contracts show of it; exit code 1 if one crashes (spec 11.10)
   kavach audit verify <log> [--key <public key>]   check an audit log's chain and signatures (spec 8.6)
   kavach approvals                          the requests the project's agents wait on (spec 8.3)
   kavach approve <id> --as <name>           approve one

@@ -54,11 +54,15 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
         json: false,
         list: "",
     };
-    let (mut fail_on_unsafe, mut rest) = (false, args);
+    let (mut fail_on_unsafe, mut panics, mut rest) = (false, false, args);
     loop {
         rest = match rest {
             ["--fail-on-unsafe", more @ ..] => {
                 fail_on_unsafe = true;
+                more
+            }
+            ["--panics", more @ ..] => {
+                panics = true;
                 more
             }
             ["--format", "json", more @ ..] => {
@@ -69,17 +73,15 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
         };
     }
     let path = match rest {
-        [path] if !path.starts_with('-') => *path,
+        [path] if !path.starts_with('-') && !(panics && fail_on_unsafe) => *path,
         [] => {
             eprintln!("error: give a file (`kavach audit app.kav`) or run it inside a project");
             return ExitCode::from(2);
         }
-        ["--panics", ..] => {
-            crate::help::not_built("audit --panics");
-            return ExitCode::from(2);
-        }
         _ => {
-            eprintln!("error: usage: kavach audit [--fail-on-unsafe] [--format json] [file.kav]");
+            eprintln!(
+                "error: usage: kavach audit [--panics | --fail-on-unsafe] [--format json] [file.kav]"
+            );
             return ExitCode::from(2);
         }
     };
@@ -87,6 +89,9 @@ pub(crate) fn audit(args: &[&str]) -> ExitCode {
         Ok(c) => c,
         Err(code) => return code,
     };
+    if panics {
+        return crate::audit_panics::audit_panics(path, &c, report.json);
+    }
     let mut found = Finder::default();
     let mut file = c.file.clone();
     walk_file(&mut found, &mut file);

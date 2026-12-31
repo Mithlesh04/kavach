@@ -34,6 +34,13 @@ pub(crate) struct PanicTrail {
     pub(crate) tries: Vec<(usize, Span)>,
 }
 
+impl PanicTrail {
+    /// The program's call the last panic left first.
+    pub(crate) fn innermost(&self) -> Option<Span> {
+        self.places.first().map(|(_, call)| *call)
+    }
+}
+
 impl<'a> Interp<'a> {
     /// The result of a call of `f` at `call`, as its caller sees it. A
     /// panic leaving it adds `f` to the functions a crash report lists

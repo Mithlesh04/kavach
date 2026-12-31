@@ -45,15 +45,22 @@ Fixes are **never applied automatically**. The developer picks one, because only
 
 ### Finding crash points before running
 
-*Not built yet* (Phase 3, 11.11): `kavach audit --panics` lists every place in the code that **can** panic: indexing, `.unwrap()`, division, explicit `panic`, and calls to functions with a `require`. For each one it shows whether generated tests or a contract shows it is safe:
+`kavach audit --panics` lists every place in the program that **can** panic: indexing, `.unwrap()`, division, explicit `panic`, and calls to functions with a `require`. For each one it shows whether generated tests or a contract shows it is safe:
 
 ```
-stats.kav:14    total / items.len()     ✗ crashes for items = []
-orders.kav:31   orders[0]               ✓ safe: require not orders.is_empty()
-report.kav:9    config.unwrap()         ? never reached by generated tests
+stats.kav:14    total / items.len()   ✗ crashes for items = []
+orders.kav:31   orders[0]             ✓ safe: require not orders.is_empty()
+report.kav:9    config.unwrap()       ? never reached by generated tests
+3 places can panic   1 ✗   1 ✓   1 ?
 ```
 
-A team can require zero `✗` lines before a release.
+- **What is listed.** The program's own code, not the standard library's, a `test` block's or a contract's. A place that surely can't panic is left out: `n / 2`, a division of floats, a slice (2.19), and a dict's `d[key]`, which gives `none` (2.2). So is a place whose only risk is an overflow, which any arithmetic has.
+- **`✗`: a call panicked there.** It shows the smallest input found, `items = []`, or the call when the crash is in a function that call reaches: `for first([])`. A crash the calls find anywhere else, an overflow or a broken `ensure`, is listed too, with its message.
+- **`✓`: calls reached it and none panicked.** When a `require` of its function speaks of the value, that is shown. Otherwise the line says how much was tried: `no crash in 200 generated calls`, or `no crash in the agents' scenarios` (11.6). It is evidence, not a proof.
+- **`?`: no call reached it.** Code only `main` runs is here, and code behind a condition no generated value met. An `example` or a smaller function brings it in reach.
+- **The calls** are those of `kavach test`: found cases first (11.4), then `[test] cases` generated ones for each function (11.2). Unlike there, a function is called on after a crash, so one crash hides no other. The seed is fixed, so the same program gives the same answer.
+
+The exit code is 1 when a line has `✗`, else 0, so a team can require zero `✗` lines before a release. `--format json` prints one line of JSON for each place, in the list `crashes`, `safe` or `never reached`.
 
 ### In production
 
