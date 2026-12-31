@@ -5,6 +5,7 @@
 //! The `kavach` command (spec 10.5, 10.9).
 
 mod agents;
+mod api;
 mod approvals;
 mod arguments;
 mod audit;
@@ -219,6 +220,9 @@ fn cli() -> ExitCode {
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
         ["query", "tokens", rest @ ..] => context::query_tokens(rest),
         ["fix", rest @ ..] => fix::fix(rest),
+        // What breaks a library's users (spec 12.5).
+        ["api", "check"] => api::check(None),
+        ["api", "check", "--against", given] => api::check(Some(given)),
         ["rename", rest @ ..] => edit::rename(rest),
         ["edit", rest @ ..] => edit::edit(rest),
         ["query", kind, name] => context::query(kind, name, None),

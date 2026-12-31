@@ -64,6 +64,8 @@ usage:
   kavach audit --panics [--format json]   list each place that can panic, and what generated
                             tests and contracts show of it; exit code 1 if one crashes (spec 11.10)
   kavach audit verify <log> [--key <public key>]   check an audit log's chain and signatures (spec 8.6)
+  kavach api check [--against <ref>]   list what would break a library's users since its
+                            last git tag, or that tag, branch or commit (spec 12.5)
   kavach approvals                          the requests the project's agents wait on (spec 8.3)
   kavach approve <id> --as <name>           approve one
   kavach deny <id> --as <name> [--reason <text>]   refuse one
@@ -103,7 +105,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 ";
 
 /// The commands `kavach` takes, as `main.rs` matches them.
-const COMMANDS: &str = "new add update audit approvals approve deny agents proto svd fmt \
+const COMMANDS: &str = "new add update audit api approvals approve deny agents proto svd fmt \
     run eval build test check outline context query rename edit fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
@@ -111,7 +113,7 @@ fn commands() -> impl Iterator<Item = &'static str> {
 }
 
 /// Commands spec 10.5 lists that are not built yet.
-const NOT_BUILT: &[&str] = &["api", "repl"];
+const NOT_BUILT: &[&str] = &["repl"];
 
 /// Arguments no command takes: an unknown command names the closest one;
 /// a known one shows its own usage. Exit code 2 (wrong usage).

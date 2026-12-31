@@ -62,7 +62,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Python and JavaScript interop
 - Package manager and registry
 - Kavach Link: typed, encrypted service-to-service protocol over QUIC; `std.process`
-- Large codebases: workspaces, `--changed` builds and tests, `[architecture]` rules, `kavach api check`, `deprecated … fix`
+- Large codebases: workspaces, `--changed` builds and tests, `[architecture]` rules, `kavach api check` (**done 2026-12-31**, spec 12.5), `deprecated … fix`
 - Test report with weak spots, `kavach test --suggest`, `kavach audit --panics` (built)
 - `kavach edit` and `rename` (**done 2026-12-31**, spec 13.5); the token benchmark published (spec 13.10)
 - Basic static checking of contracts

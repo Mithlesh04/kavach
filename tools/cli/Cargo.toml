@@ -21,6 +21,7 @@ kavach-interp = { path = "../../compiler/interp" }
 kavach-kir = { path = "../../compiler/kir" }
 kavach-link = { path = "../../compiler/link" }
 kavach-lsp = { path = "../lsp" }
+kavach-parser = { path = "../../compiler/parser" }
 kavach-pipeline = { path = "../../compiler/pipeline" }
 kavach-svd = { path = "../svd" }
 kavach-runtime-core = { path = "../../runtime/core" }

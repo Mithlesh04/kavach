@@ -145,26 +145,45 @@ Always enforced, with no configuration:
 
 ## 12.5 Stable public APIs
 
-*Not built yet:* `kavach api check` says so and stops (10.5). Until then, compare the `pub` signatures yourself with the table below.
-
-When many teams share a library, a careless change breaks people far away. Kavach will check this before a release:
+When many teams share a library, a careless change breaks people far away. Kavach checks this before a release:
 
 ```
 kavach api check
 ```
 
-It compares every `pub` signature with the last released version, the newest git tag (`--against <ref>` names another tag, branch or commit), and reports changes that would break users:
+It compares everything the library offers other packages (`pub(out)`, 10.1) with the last released version, the newest git tag the current commit has behind it (`--against <ref>` names another tag, branch or commit), and reports changes that would break users:
 
-| Change to a `pub` function | Breaking? |
+| Change to a function or a `pub` method | Breaking? |
 |---|---|
 | New parameter with a default | Not for a call. Yes where the function is given as a value, as in `xs.map(scale)`: its type has one more parameter |
-| Removing a parameter, changing a type | Yes |
+| Removing or renaming a parameter, giving it another place, changing a type | Yes |
 | New error variant in `! E` | Yes: callers' `match` may no longer cover every case |
 | New capability in `uses` | Yes: callers must now grant it |
 | Stronger `require` | Yes: some old calls become invalid |
 | Stronger `ensure` | No |
 
-A breaking change requires a new major version in `[package] version`. Because capabilities and contracts are in signatures, the check catches breaking changes that other languages miss.
+| Change to something else | Breaking? |
+|---|---|
+| Removing a declaration, a `pub` method or a `pub` field, or changing a type | Yes |
+| New variant of a union | Yes: callers' `match` may no longer cover every case |
+| New field of a record other packages can make (every field `pub`) | Yes, unless it is `pub`, last and has a default |
+| New method in an interface or a capability | Yes, unless it has a body: what implements it has no such method |
+| New name in an agent's `can` | Yes: whoever starts it must grant it |
+| Another package default (`[capabilities] default`, 8.1) | Yes for a new one: it is part of every signature |
+
+```
+$ kavach api check
+geometry 1.1.0 against v1.0.0
+✗ area: the parameter `unit` is new and has no default
+    src/lib.kav:12
+✗ shapes.Shape: the variant `Star` is new, so a `match` may no longer cover every case
+    src/shapes.kav:3
+2 breaking changes: they need version 2.0.0, and kavach.toml says 1.1.0
+```
+
+- **A breaking change requires a new major version** in `[package] version`: without it, `kavach api check` ends with exit code 1. Before 1.0.0, a new second number is enough: `0.3.1` to `0.4.0` (for a maintainer's review). Because capabilities and contracts are in signatures, the check catches breaking changes that other languages miss.
+- **It reads signatures, not what they mean.** A `require` written another way counts as a new one, since the check can't know it asks no more. A type is compared as it is written, without its module's name.
+- It needs git, and a library (`src/lib.kav`): an application offers nothing. It reads the old version from git and changes nothing in the repository or the folder.
 
 ## 12.6 Deprecation with automatic migration
 
@@ -181,7 +200,7 @@ pub fn refund(order: Order) -> Receipt ! RefundError uses Payments { … }
 - `kavach fix` rewrites calls using the `fix` expression, across the whole workspace, and the editor offers the same change as a quick fix. Where the `fix` expression uses a parameter inside an operator (`fix half_of(n * 2)`), an argument that is more than a name, a literal, a field or a call goes in parentheses, so it keeps its meaning: `half(a + b)` becomes `half_of((a + b) * 2)`. So does the `fix` itself where the call is beside an operator: with `fix n - 1`, `10 - before(5)` becomes `10 - (5 - 1)`. An argument that would be another number type there is converted to its parameter's: with `fix n / 2` and `n: Decimal`, `half(1)` becomes `Decimal(1) / 2`, as `1 / 2` is 0.
 - A call is left, with its warning, when the new code would not do what the call did: an argument that calls something would run twice, never, or in another order, a name in the `fix` is another variable where the call is, or a comment inside the call would be lost.
 - A call made through its module (`billing.refund(o)`) keeps the module on the names of the function's own module in the `fix`. A rewrite that would not compile where the call is (a replacement not imported there) is not made: the call keeps its warning.
-- `kavach api check` refuses to remove a function in the same release that deprecates it.
+- `kavach api check` (12.5) refuses to remove a function in the same release that deprecates it, also in a new major version: the last released version must have marked it `deprecated`.
 
 ```kavach
 const receipt = try refund(order)        // warning: `refund` is deprecated: use refund_order instead

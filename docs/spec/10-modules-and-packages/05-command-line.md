@@ -38,14 +38,14 @@
 | `kavach mcp` | Serve `query`, `outline`, `context`, `check`, `test` and `run` to AI assistants over MCP, on stdin and stdout (13.8) |
 | `kavach edit replace <name>` / `kavach edit add-field <type> "<field>"` | Change one declaration by its name, checked before it is saved (13.5) |
 | `kavach rename <name> <new name>` | Rename a declaration and every use of it, checked before it is saved (13.5) |
-| `kavach api check` | Find breaking changes in `pub` signatures before a release (12.5) |
+| `kavach api check` | Find breaking changes in what a library offers since its last release (12.5); `--against <ref>` compares with another git tag, branch or commit |
 | `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 1.0.0 (commit 8f8ae051)` |
 | `kavach version <program>` | Print what built an executable: its package's name and version, the compiler's version and commit, and when, for which system and with which options it was built (below) |
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then they say they are not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `repl` (a Phase 3 tool, [roadmap](../../vision/roadmap.md)). Until then it says it is not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 

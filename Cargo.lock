@@ -2022,6 +2022,7 @@ dependencies = [
  "kavach-kir",
  "kavach-link",
  "kavach-lsp",
+ "kavach-parser",
  "kavach-pipeline",
  "kavach-runtime-core",
  "kavach-runtime-native",
