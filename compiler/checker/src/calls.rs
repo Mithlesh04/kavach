@@ -110,7 +110,7 @@ impl Checker<'_> {
             _ => {}
         }
         let f = self.value(callee, None);
-        match self.inf.resolve(&f) {
+        match self.decided(&f, callee) {
             Ty::Fn(params, ret, limit) => {
                 let callee_name = match &callee.kind {
                     ExprKind::Name(id) => format!("`{}`", id.name),
@@ -160,13 +160,7 @@ impl Checker<'_> {
                 for a in args {
                     self.value(&a.value, None);
                 }
-                // A number literal's type is known to be a number already.
-                let known = match &other {
-                    Ty::Error => false,
-                    Ty::Var(v) => self.inf.kind(*v) != crate::infer::VarKind::Any,
-                    _ => true,
-                };
-                if known {
+                if !matches!(other, Ty::Error) {
                     let shown = self.show(&other);
                     let a = match shown.starts_with(['A', 'E', 'I', 'O', 'U']) {
                         true => "an",

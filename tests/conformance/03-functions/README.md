@@ -194,6 +194,7 @@ Conformance tests for spec chapter [3. Functions](../../../docs/spec/03-function
 | 3.12 | [only-a-programs-own-type-can-be-provided.kav](only-a-programs-own-type-can-be-provided.kav) | Only a record, union or distinct type the program declares can be provided. | compile error |
 | 3.12 | [current-must-be-checked-for-none.kav](current-must-be-checked-for-none.kav) | `T.current()` gives a `T?`, so its fields can't be read before `none` is handled. | compile error |
 | 3.3 | [a-lambda-parameter-may-have-its-type.kav](a-lambda-parameter-may-have-its-type.kav) | A lambda's parameter may be written with its type, `(n: Int) => …`. | runs |
+| 3.3 | [a-type-nothing-decides-is-an-error.kav](a-type-nothing-decides-is-an-error.kav) | A lambda's parameter whose type nothing decides is a compile error where the body needs the type: a method, a field, a key, a slice, a loop or a call. | compile error |
 | 3.3, 2.6, 2.23 | [a-dot-lambda-gives-the-type-wanted.kav](a-dot-lambda-gives-the-type-wanted.kav) | `.id` given where a function type is wanted gives that type, as `o => o.id` does: an inline union, an optional or an `Unknown`. | runs |
 | 3.2 | [a-required-parameter-may-follow-a-defaulted-one.kav](a-required-parameter-may-follow-a-defaulted-one.kav) | A parameter without a default may follow one with a default. | runs |
 | 3.4 | [a-function-value-takes-no-named-arguments.kav](a-function-value-takes-no-named-arguments.kav) | A named argument in a call through a function value is a compile error. | compile error |

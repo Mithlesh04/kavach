@@ -84,7 +84,11 @@ impl Checker<'_> {
     /// nothing at the call or after it worked out.
     pub(crate) fn open_type_args(&mut self) {
         let mut told = HashSet::new();
-        for (_, callee, args, span) in self.generic_calls.clone() {
+        let calls = self.generic_calls.clone().into_iter();
+        let calls = calls.map(|call| (call, false));
+        let values = self.sizes.written.values.clone().into_iter();
+        let values = values.map(|value| (value, true));
+        for ((_, callee, args, span), value) in calls.chain(values) {
             for (g, t) in &args {
                 let Ty::Var(v) = self.inf.resolve(t) else {
                     continue;
@@ -101,9 +105,15 @@ impl Checker<'_> {
                     continue;
                 }
                 let (name, f) = (self.def_name(*g).to_string(), self.def_name(callee));
-                let message = format!(
-                    "nothing here says what `{name}` of `{f}` is: write it at the call, as `{f}<Int>(…)` (spec 2.9)"
-                );
+                let how = match value {
+                    // `const f = zero`: the function itself, not a call.
+                    true => {
+                        format!("give the function's type first, as `const f: fn(…) -> … = {f}`")
+                    }
+                    false => format!("write it at the call, as `{f}<Int>(…)`"),
+                };
+                let message =
+                    format!("nothing here says what `{name}` of `{f}` is: {how} (spec 2.9)");
                 self.error(span, Code::Arguments, message);
             }
         }

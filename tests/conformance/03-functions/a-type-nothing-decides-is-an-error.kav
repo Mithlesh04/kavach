@@ -1,0 +1,13 @@
+// Rule: A lambda's parameter whose type nothing decides is a compile error where the body needs the type: a method, a field, a key, a slice, a loop or a call.
+// Spec: 3.3
+// expect compile error
+
+fn main() {
+    const length = s => s.len()              // error: nothing says what type `s` has
+    const name = person => person.name       // error: nothing says what type `person` has
+    const item = xs => xs["liam"]            // error: nothing says what type `xs` has
+    const part = text => text[0:2]           // error: nothing says what type `text` has
+    const again = f => f(1)                  // error: nothing says what type `f` has
+    const said = (s: String) => s.len()
+    print((length, name, item, part, again, said("bonjour")))
+}

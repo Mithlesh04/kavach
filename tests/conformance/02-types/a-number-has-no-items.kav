@@ -1,0 +1,8 @@
+// Rule: A number written in place has no items: a slice or an index of it is a compile error, as of an `Int`.
+// Spec: 2.19
+// expect compile error
+
+fn main() {
+    print(12[0:1])       // error: `Int`
+    print(12[0])         // error: `Int`
+}

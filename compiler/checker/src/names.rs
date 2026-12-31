@@ -183,6 +183,7 @@ impl Checker<'_> {
         }
         let mut args: Vec<_> = subst.iter().map(|(g, t)| (*g, t.clone())).collect();
         args.sort_by_key(|(g, _)| *g);
+        (self.sizes.written.values).push((self.current_fn, def, args.clone(), id.span));
         (self.sizes.written.calls).push((self.current_fn, def, args, id.span));
         let params = (sig.params.iter())
             .map(|p| self.inf.subst(&p.ty, &subst))

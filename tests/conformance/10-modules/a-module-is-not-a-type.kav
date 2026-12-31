@@ -1,0 +1,16 @@
+// Rule: A module's name written where a type goes is a compile error that says to name one of its types.
+// Spec: 10.2
+// expect compile error
+
+use std.json
+use std.log
+
+fn save(to: log) {                // error: `log` is a module, not a type
+    print(to)
+}
+
+fn main() {
+    const x: json = 1             // error: `json` is a module, not a type
+    const all: [log] = []         // error: `log` is a module, not a type
+    print((x, all))
+}

@@ -45,6 +45,9 @@ pub(crate) struct Written {
     /// Generic functions used as values, and the methods operators call,
     /// each with its type arguments (`written_generic.rs`).
     pub(crate) calls: Vec<crate::generic_json::GenericCall>,
+    /// Functions used as values, not called by an operator, whose type
+    /// arguments something must decide (`type_args.rs`).
+    pub(crate) values: Vec<crate::generic_json::GenericCall>,
     /// Constants that fit their type though a step of them doesn't, as
     /// `1000 / 10` in an `Int8`: each worked out here, exactly (2.1).
     pub(crate) fitted: HashMap<(u32, u32), (Prim, String)>,

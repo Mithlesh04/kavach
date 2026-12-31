@@ -140,6 +140,7 @@ mod number_mismatch;
 mod numbers;
 mod op_bounds;
 mod op_impls;
+mod open_types;
 mod operators;
 mod order;
 mod other_names;

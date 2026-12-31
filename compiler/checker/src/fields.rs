@@ -102,7 +102,7 @@ impl Checker<'_> {
             self.not_a_float_field(name);
             return Ty::Error;
         }
-        let (inner, wrap) = match self.inf.resolve(&t) {
+        let (inner, wrap) = match self.decided(&t, base) {
             // A frozen one is read as its `T`, and `part_of` freezes the
             // field (spec 2.20).
             Ty::Optional(inner) if optional => (self.inf.resolve(&inner), true),
@@ -210,7 +210,7 @@ impl Checker<'_> {
                 _ => ty,
             };
         }
-        match self.inf.resolve(&t) {
+        match self.decided(&t, base) {
             // A text's characters, counted as `len` counts (spec 2.19).
             Ty::Prim(Prim::String) | Ty::Builtin("StrView", _) => {
                 self.check_expect(index, &Ty::Prim(Prim::Int));

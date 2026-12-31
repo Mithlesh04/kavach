@@ -66,7 +66,9 @@ impl Checker<'_> {
 
     /// Once every body is checked: a function told to write its `->` gives
     /// a value then, so its calls have no mistake of their own (13.6).
+    /// Types nothing decides are said only alone, too (`open_types.rs`).
     pub(crate) fn drop_no_value_repeats(&mut self) {
+        self.forget_undecided();
         let nothing = std::mem::take(&mut self.unions.nothing);
         let again: Vec<Span> = (nothing.told.iter())
             .filter(|(def, _)| nothing.no_arrow.contains(def))

@@ -124,6 +124,14 @@ impl Checker<'_> {
                         }
                         t
                     }
+                    // `a: log`: the module's own name, no type of it.
+                    DefKind::Import | DefKind::Module
+                        if path.segments.len() == 1
+                            && d.name.starts_with(|c: char| c.is_ascii_lowercase()) =>
+                    {
+                        self.error(t.span, Code::WrongPlace, format!("`{0}` is a module, not a type: name one of its types, like `{0}.Name` (spec 10.2)", d.name));
+                        Ty::Error
+                    }
                     _ => Ty::Error,
                 }
             }
@@ -214,9 +222,17 @@ impl Checker<'_> {
                 self.error(t.span, Code::TypeMismatch, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
                 Ty::Error
             }
-            // A number is written only in `<…>`, and the type it is
-            // written for reads it, never as a type alone.
-            TypeKind::Num { .. } | TypeKind::Error => Ty::Error,
+            // A number is written only in `<…>`, and what it is written for
+            // reads it: `json.schema<3>()` takes a type.
+            TypeKind::Num { .. } => {
+                self.error_once(
+                    t.span,
+                    Code::TypeMismatch,
+                    "a number is not a type: write a type here, as `Int` (spec 2.9)".to_string(),
+                );
+                Ty::Error
+            }
+            TypeKind::Error => Ty::Error,
         }
     }
 

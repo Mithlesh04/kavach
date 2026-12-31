@@ -1,0 +1,15 @@
+// Rule: A generic function used as a value needs something that says its type arguments: with nothing to say one, it is a compile error.
+// Spec: 2.9
+// expect compile error
+
+fn same<T>(x: T) -> T {
+    x
+}
+
+fn main() {
+    const lost = same                        // error: nothing here says what `T` of `same` is
+    print(same)                              // error: nothing here says what `T` of `same` is
+    const said: fn(Int) -> Int = same
+    const texts = ["soda", "muffin"].map(same)
+    print((lost, said(1), texts))
+}

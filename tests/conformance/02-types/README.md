@@ -267,6 +267,7 @@ The tests are listed in eleven files, by section:
 | 2.7, 2.3 | [an-optional-tuple-field-reads-through-question-dot.kav](an-optional-tuple-field-reads-through-question-dot.kav) | `t?.0` reads a field of an optional tuple: `none` when `t` is `none`. | runs |
 | 2.19 | [slices-take-every-step-th-item.kav](slices-take-every-step-th-item.kav) | `xs[start:end:step]` gives the items from `start` up to, not including, `end`, every `step`th; each part is optional. | runs |
 | 2.19 | [a-slice-out-of-range-is-clamped.kav](a-slice-out-of-range-is-clamped.kav) | A slice out of range is clamped, never a panic: a part past the end counts as the end, a computed part below 0 as before the first item, and a start after the end gives an empty slice. | runs |
+| 2.19 | [a-number-has-no-items.kav](a-number-has-no-items.kav) | A number written in place has no items: a slice or an index of it is a compile error, as of an `Int`. | compile error |
 | 2.19 | [text-slices-count-characters-and-clamp.kav](text-slices-count-characters-and-clamp.kav) | A slice of text counts characters, not bytes, and clamps as any slice does, ASCII or not, short or long. | runs |
 | 2.19 | [a-negative-step-walks-backwards.kav](a-negative-step-walks-backwards.kav) | A negative step walks backwards, from `start` down to, not including, `end`; with it, a missing `start` is the last item and a missing `end` is before the first. | runs |
 | 2.19 | [a-written-step-of-zero-is-an-error.kav](a-written-step-of-zero-is-an-error.kav) | A step of 0 written in a slice is a compile error. | compile error |

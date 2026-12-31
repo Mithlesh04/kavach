@@ -89,7 +89,7 @@ impl Checker<'_> {
                 self.no_written_negative(base, k, "#");
                 Some(match positional(&t) {
                     Some((item, _)) => item,
-                    None => self.not_positional(&t, index, "counted from the end with `#`"),
+                    None => self.not_positional(&t, base, index, "counted from the end with `#`"),
                 })
             }
             ExprKind::Part { .. } => {
@@ -109,7 +109,7 @@ impl Checker<'_> {
                 }
                 Some(match positional(&t) {
                     Some((_, slice)) => slice,
-                    None => self.not_positional(&t, index, "sliced"),
+                    None => self.not_positional(&t, base, index, "sliced"),
                 })
             }
             _ => {
@@ -185,9 +185,10 @@ impl Checker<'_> {
         self.error(x.span, code, message);
     }
 
-    fn not_positional(&mut self, t: &Ty, index: &Expr, what: &str) -> Ty {
+    fn not_positional(&mut self, t: &Ty, base: &Expr, index: &Expr, what: &str) -> Ty {
+        let t = &self.decided(t, base);
         let message = match t {
-            Ty::Error | Ty::Var(_) => return Ty::Error,
+            Ty::Error => return Ty::Error,
             Ty::Map(..) => format!(
                 "a dict has keys, not positions: it can't be {what}; read a key with `d[key]` (spec 2.19)"
             ),

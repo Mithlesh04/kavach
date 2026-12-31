@@ -123,7 +123,7 @@ impl Checker<'_> {
             }
             ExprKind::TupleField { base, index } => {
                 let t = self.value(base, None);
-                match self.inf.resolve(&t) {
+                match self.decided(&t, base) {
                     Ty::Tuple(ts) if (*index as usize) < ts.len() => {
                         self.part_of(base, ts[*index as usize].clone())
                     }

@@ -13,6 +13,7 @@ impl Checker<'_> {
     /// The error for `base.name(args)`, where `recv`, the type of `base`,
     /// has no method `name`.
     pub(crate) fn no_method(&mut self, recv: &Ty, base: &Expr, name: &Ident, args: &[Arg]) -> Ty {
+        let recv = &self.decided(recv, base);
         let given = args.len();
         // `p.bit_and(1)` on a range is `p & 1` (spec 2.1).
         let bits = match name.name.as_str() {

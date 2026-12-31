@@ -1,0 +1,10 @@
+// Rule: A number written as a call's type argument, where a type goes, is a compile error.
+// Spec: 2.9
+// expect compile error
+
+use std.json
+
+fn main() {
+    print(json.schema<3>())       // error: a number is not a type
+    print(json.schema<-1>())      // error: a number is not a type
+}

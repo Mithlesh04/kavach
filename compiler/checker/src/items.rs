@@ -439,7 +439,7 @@ impl Checker<'_> {
 
     /// The element type when looping over `t`.
     pub(crate) fn item_type(&mut self, t: &Ty, iter: &Expr) -> Ty {
-        match self.inf.resolve(t) {
+        match self.decided(t, iter) {
             Ty::List(item) | Ty::Set(item) | Ty::Range(item) => *item,
             // Oldest first (spec 2.2).
             Ty::Builtin("Ring", args) => args.first().cloned().unwrap_or(Ty::Error),

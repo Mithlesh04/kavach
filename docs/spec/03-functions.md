@@ -52,13 +52,13 @@ A default may read the parameters before it: `fn area(w: Int, h: Int = w) -> Int
 ```kavach
 const double = x => x * 2
 const add = (a, b) => a + b
-const log = msg => {
+const log = (msg: String) => {
     debug(msg)
     msg.len()
 }
 ```
 
-Lambda parameter types are inferred from where the lambda is used. They may also be written, in parentheses: `(n: Int) => n * 2`. A lambda has no contracts (7): name the function to give it one.
+Lambda parameter types are inferred from where the lambda is used. They may also be written, in parentheses: `(n: Int) => n * 2`. Where nothing decides one and the body needs it, as in `const f = s => s.len()` that nothing calls, it is a compile error (`type-mismatch`, 13.6) that says to write it. A lambda has no contracts (7): name the function to give it one.
 
 A lambda keeps a **copy** of each outside value it uses, taken when the lambda is created. Changing the variable later doesn't change the lambda, because values are never shared (6.1). To share a changing value, use `Shared<T>` (6.2). It keeps nothing else: a lambda that uses no outside value holds none, so storing it in a `Shared` made beside it makes no cycle.
 

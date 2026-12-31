@@ -11,7 +11,7 @@ use std.collections.Set as HashSet  // rename
 
 Resolution order: local modules (from `src/`), then `std`, then dependencies. A local module with the same name as a dependency is a compile error. Rename one of them.
 
-A name written through a module must be one the module has: `orders.Nonsense` and `fs.Nonsense` are `unknown-name` (13.6), wherever a type goes: an annotation, a type argument, a pattern, after `is`. The message offers the module's closest public name, if one is close:
+A name written through a module must be one the module has: `orders.Nonsense` and `fs.Nonsense` are `unknown-name` (13.6), wherever a type goes: an annotation, a type argument, a pattern, after `is`. The message offers the module's closest public name, if one is close. A module's own name is neither a type nor a value: `to: log` and `const j = json` are compile errors (`wrong-place`). For example:
 
 ```kavach
 use std.fs
