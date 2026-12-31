@@ -61,6 +61,7 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
     /// the end of its dimension.
     pub fn index(self, key: [Part]) -> T
         require key.len() == self.shape.len() and shapes.bad_key(self.shape, key) == ""
+        require key.all(p => p.single)
     {
         self.items[self.picked(key).0[0]]
     }

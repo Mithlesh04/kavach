@@ -23,6 +23,7 @@ extend<T> Tensor<T> {
 
     pub fn sum(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis)
+        require shapes.count(shapes.without(self.shape, axis)) != none
     {
         gpu_lanes<T, T>(self, axis, 10) ?? ops.checked(lanes_to(self, axis, "sum", false, xs => total(xs)))
     }
@@ -34,6 +35,7 @@ extend<T> Tensor<T> {
 
     pub fn prod(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis)
+        require shapes.count(shapes.without(self.shape, axis)) != none
     {
         lanes_to(self, axis, "prod", false, xs => product(xs))
     }
