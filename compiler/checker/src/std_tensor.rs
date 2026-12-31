@@ -208,6 +208,65 @@ impl Checker<'_> {
         self.fixed_number(generics, span, &what, &how);
     }
 
+    /// Whether `def` is `tensor.of`, which makes one dimension.
+    fn is_tensor_of(&self, def: DefId) -> bool {
+        let d = &self.res.defs[def];
+        let in_tensor =
+            |s: Span| self.res.modules[self.res.module_at(s.start)].name == "std.tensor";
+        d.name == "of" && d.span.is_some_and(in_tensor)
+    }
+
+    /// `tensor.of(numbers, shape: [2, 2])`, as other libraries take one:
+    /// an error that shows Kavach's way (spec 14.33).
+    pub(crate) fn tensor_given_a_shape(&mut self, def: DefId, args: &[Arg]) -> bool {
+        let [_, shape] = args else {
+            return false;
+        };
+        let list = matches!(shape.value.kind, ExprKind::List(_));
+        let named = shape.name.as_ref().is_some_and(|n| n.name == "shape");
+        if !self.is_tensor_of(def) || !(named || shape.name.is_none() && list) {
+            return false;
+        }
+        for a in args {
+            self.infer(&a.value, None);
+        }
+        let sizes = match &shape.value.kind {
+            ExprKind::List(items) => (items.iter())
+                .map(|x| match x.kind {
+                    ExprKind::Int(n) => Some(n.to_string()),
+                    _ => None,
+                })
+                .collect::<Option<Vec<_>>>(),
+            _ => None,
+        };
+        let written = sizes.map_or("[…]".to_string(), |s| format!("[{}]", s.join(", ")));
+        self.error(shape.value.span, Code::NotKavach, format!("`tensor.of` makes a tensor of one dimension: give it a shape with `tensor.of(…).reshape({written})` (spec 14.33)"));
+        true
+    }
+
+    /// `tensor.of([[1, 2], [3, 4]])`, as NumPy writes a table of rows: an
+    /// error that names `of_rows` (spec 14.33). `given` is the call's type.
+    pub(crate) fn tensor_of_lists(&mut self, def: DefId, given: Ty, args: &[Arg]) -> Ty {
+        if !self.is_tensor_of(def) {
+            return given;
+        }
+        let Ty::Adt(_, items) = self.inf.resolve(&given) else {
+            return given;
+        };
+        let Some(Ty::List(row)) = items.first().map(|t| self.inf.resolve(t)) else {
+            return given;
+        };
+        let how = match self.inf.resolve(&row) {
+            Ty::List(_) => {
+                "for more dimensions than two, write `tensor.of(numbers).reshape([…])`, with the numbers in one list"
+            }
+            _ => "for a list of rows, write `tensor.of_rows(…)`",
+        };
+        let at = args.first().map_or(Span::new(0, 0), |a| a.value.span);
+        self.error(at, Code::NotKavach, format!("`tensor.of` takes the numbers of one dimension, not lists of them: {how} (spec 14.33)"));
+        Ty::Error
+    }
+
     /// `t.sum(axis: -1)`: a written negative axis is an error, as
     /// `xs[-1]` is (spec 14.33, 2.19).
     pub(crate) fn check_written_axis(&mut self, def: DefId, args: &[Arg]) {

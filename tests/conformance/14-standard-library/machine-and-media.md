@@ -388,6 +388,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-split-cuts-equal-parts.kav](tensor-split-cuts-equal-parts.kav) | `t.split(count)` cuts `count` equal parts along an axis, and `t.split_at(points)` cuts before each point. | runs |
 | 14.33 | [tensor-split-that-doesnt-divide-panics.kav](tensor-split-that-doesnt-divide-panics.kav) | `t.split(count)` requires a `count` that divides the axis's size. | panic |
 | 14.33 | [tensor-numpy-names-are-errors.kav](tensor-numpy-names-are-errors.kav) | NumPy's names for a tensor's methods are compile errors that name Kavach's: `t.rank()` names `t.dims()`. | compile error |
+| 14.33 | [tensor-of-takes-one-dimension.kav](tensor-of-takes-one-dimension.kav) | `tensor.of` makes one dimension: a list of rows, or a shape beside the numbers, is a compile error that names `of_rows` or `reshape`. | compile error |
 | 14.33, 2.17 | [tensor-product-names-matmul.kav](tensor-product-names-matmul.kav) | `Matrix`'s `a.product(b, fast: true)` on a tensor is a compile error naming `a.matmul(b, fast: true)`. | compile error |
 | 14.33 | [tensor-matmul-of-vectors.kav](tensor-matmul-of-vectors.kav) | In `a @ b`, a 1-D `a` is a row and a 1-D `b` a column, that dimension taken out: two vectors give their dot product, of shape `[]`. | runs |
 | 14.33 | [tensor-matmul-of-decimals.kav](tensor-matmul-of-decimals.kav) | `a @ b` takes tensors of `Decimal`, exactly, at any size: matrices, vectors, batches, and with `fast`. | runs |

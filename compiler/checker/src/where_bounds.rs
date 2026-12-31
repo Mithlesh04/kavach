@@ -149,6 +149,8 @@ impl Checker<'_> {
     /// Whether a `where` bound noted at a call is met: an error if not.
     fn where_check(&mut self, check: (DefId, Bound, Ty, Span, String)) {
         let (param, bound, t, span, method) = check;
+        // A method written more than once is named `sum#2` inside.
+        let method = method.split('#').next().unwrap_or_default();
         if let Bound::Op(m) = bound {
             // A literal with no type of its own is an `Int` or a `Float`.
             if let Ty::Var(v) = self.inf.resolve(&t)

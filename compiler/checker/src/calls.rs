@@ -58,14 +58,13 @@ impl Checker<'_> {
                             let args = self.hook_key(def, sig.as_ref(), args, e.span);
                             self.check_from_bytes(id, generics, e.span);
                             if let Some(sig) = sig {
-                                return self.apply(
-                                    &sig,
-                                    HashMap::new(),
-                                    generics,
-                                    args,
-                                    e.span,
-                                    &id.name,
-                                );
+                                if self.tensor_given_a_shape(def, args) {
+                                    return Ty::Error;
+                                }
+                                let bound = HashMap::new();
+                                let given =
+                                    self.apply(&sig, bound, generics, args, e.span, &id.name);
+                                return self.tensor_of_lists(def, given, args);
                             }
                         }
                         DefKind::Type => {

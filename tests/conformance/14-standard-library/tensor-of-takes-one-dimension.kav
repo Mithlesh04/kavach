@@ -1,0 +1,14 @@
+// Rule: `tensor.of` makes one dimension: a list of rows, or a shape beside the numbers, is a compile error that names `of_rows` or `reshape`.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const rows = tensor.of([[1, 2], [3, 4]])   // error: for a list of rows, write `tensor.of_rows(…)`
+    print(rows.sum(axis: 0).items)
+    const shaped = tensor.of([1, 2, 3, 4], shape: [2, 2])   // error: `tensor.of(…).reshape([2, 2])`
+    const beside = tensor.of([1, 2, 3, 4], [4, 1])          // error: `tensor.of(…).reshape([4, 1])`
+    const deeper = tensor.of([[[1], [2]]])                  // error: write `tensor.of(numbers).reshape([…])`
+    print((shaped, beside, deeper))
+}

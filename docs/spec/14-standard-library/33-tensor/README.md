@@ -29,7 +29,7 @@ fn main() {
 
 | Call | Gives |
 |---|---|
-| `tensor.of(items: [T]) -> Tensor<T, dims: 1>` | A tensor of one dimension |
+| `tensor.of(items: [T]) -> Tensor<T, dims: 1>` | A tensor of one dimension. A list of rows (`tensor.of([[1, 2], [3, 4]])`), or a shape beside the numbers, is a compile error (`not-kavach`, 13.6) that names `of_rows` or `reshape` |
 | `tensor.of_rows(rows: [[T]]) -> Tensor<T, dims: 2>` | A matrix from its rows; it requires rows of one length |
 | `tensor.full(shape: [Int], value: T) -> Tensor<T> ! MemoryError` | Every number `value` |
 | `tensor.zeros<T>(shape: [Int])`, `tensor.ones<T>(shape: [Int])` | Every number 0, or 1 |
@@ -237,7 +237,7 @@ print(m.std() ?? 0.0)             // 1.8708286933869707
 - Whole numbers overflow as anywhere (5.6): `sum` and `prod` panic on a result that doesn't fit.
 - *Not built yet:* That panic names the axis.
 - An axis is from 0 up to `t.dims()`, not including it: what each method that takes one requires. A written negative axis is a compile error, as `xs[-1]` is (2.19).
-- *Not built yet:* An axis out of range is a compile error when the number of dimensions is known.
+- An axis out of range is a compile error when the number of dimensions is known.
 - `t.sum()` gives a `T` and `t.sum(axis: 0)` a tensor: `std.tensor` writes each reduction twice, once with `axis:`, and the call chooses by whether `axis:` is given. Only the standard library writes a method twice this way (2.16).
 
 ## Sorting, joining and splitting
