@@ -108,6 +108,7 @@ extend<T> Tensor<T> {
 
     pub fn var(self, axis: Int, correction: Int = 1) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
+        require shapes.count(shapes.without(self.shape, axis)) != none
         require correction > self.shape[axis] - (1 << 31)
     {
         gpu_var(self, axis, correction) ?? ops.checked(spread(self, axis, correction, "var", xs => variance(xs, correction) ?? T(0)))
@@ -122,6 +123,7 @@ extend<T> Tensor<T> {
 
     pub fn std(self, axis: Int, correction: Int = 1) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
+        require shapes.count(shapes.without(self.shape, axis)) != none
         require correction > self.shape[axis] - (1 << 31)
     {
         // The variance on the GPU, or checked against it, then each root.
@@ -137,6 +139,7 @@ extend<T> Tensor<T> {
 
     pub fn norm(self, axis: Int) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis)
+        require shapes.count(shapes.without(self.shape, axis)) != none
     {
         lanes_to(self, axis, "norm", false, xs => root_of_squares(xs))
     }
@@ -174,6 +177,7 @@ extend<T> Tensor<T> {
 
     pub fn logsumexp(self, axis: Int) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis)
+        require shapes.count(shapes.without(self.shape, axis)) != none
     {
         lanes_to(self, axis, "logsumexp", false, xs => logsumexp_of(xs))
     }
@@ -341,7 +345,7 @@ fn variance<T: Number>(xs: [T], correction: Int) -> T?
 fn gpu_lanes<T, U>(t: Tensor<T>, axis: Int, code: Int) -> Tensor<U>?
     require shapes.has_axis(t.shape.len(), axis)
 {
-    if t.shape[axis] == 0 {
+    if t.items.is_empty() {
         return none
     }
     const (outer, inner) = (shapes.sized(t.shape[:axis]), shapes.sized(t.shape[axis + 1:]))
@@ -353,7 +357,7 @@ fn gpu_lanes<T, U>(t: Tensor<T>, axis: Int, code: Int) -> Tensor<U>?
 fn gpu_var<T>(t: Tensor<T>, axis: Int, correction: Int) -> Tensor<T>?
     require shapes.has_axis(t.shape.len(), axis)
 {
-    if t.shape[axis] <= correction {
+    if t.shape[axis] <= correction or t.items.is_empty() {
         return none
     }
     const (outer, inner) = (shapes.sized(t.shape[:axis]), shapes.sized(t.shape[axis + 1:]))

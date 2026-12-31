@@ -1,0 +1,17 @@
+// Rule: A tensor of no numbers is sorted, sliced and transformed like any other, however large its other sizes are.
+// Spec: 14.33
+// expect output: [4000000000, 4000000000, 0] 0
+// expect output: [4000000000, 4000000000, 0]
+// expect output: [2000000000, 0]
+// expect output: [4000000000, 4000000000, 0]
+
+use std.tensor
+
+fn main() {
+    const big = 4_000_000_000
+    const t = tensor.zeros<Float>([big, big, 0])
+    print(t.sort().shape, t.sort().len())
+    print(t.argsort().shape)
+    print(t[0, ::2, :].shape)
+    print(t.fft().re.shape)
+}

@@ -19,6 +19,9 @@ extend<T> Tensor<T> {
         require shapes.has_axis(self.shape.len(), axis)
     {
         const a = shapes.axis_in(self, axis, "sort")
+        if self.items.is_empty() {
+            return self
+        }
         const sorted = shapes.lanes(self.shape, self.items, a).map(xs => xs.sort())
         Tensor(shape: self.shape, items: shapes.from_lanes(self.shape, sorted, a))
     }
@@ -29,6 +32,9 @@ extend<T> Tensor<T> {
         require shapes.has_axis(self.shape.len(), axis)
     {
         const a = shapes.axis_in(self, axis, "argsort")
+        if self.items.is_empty() {
+            return Tensor(shape: self.shape, items: [])
+        }
         const ranks = shapes.lanes(self.shape, self.items, a).map(xs => (0..xs.len()).to_list().sort_by(i => xs[i]))
         Tensor(shape: self.shape, items: shapes.from_lanes(self.shape, ranks, a))
     }

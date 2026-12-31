@@ -50,6 +50,9 @@ extend<T> Spectrum<T> {
 /// The transform, or its inverse, of each lane along `axis`.
 fn along<T: Floating>(s: Spectrum<T>, axis: Int?, inverse: Bool) -> Spectrum<T> {
     const a = shapes.axis_in(s.re, axis, if inverse { "ifft" } else { "fft" })
+    if s.re.items.is_empty() {
+        return s
+    }
     const res = shapes.lanes(s.re.shape, s.re.items, a)
     const ims = shapes.lanes(s.im.shape, s.im.items, a)
     let out_re: [[T]] = []

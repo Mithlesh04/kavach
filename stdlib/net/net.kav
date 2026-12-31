@@ -112,6 +112,7 @@ pub type Cidr: Display {
     /// Whether `ip` is in the network: its first `prefix` bits are the
     /// network's. An IPv4 network holds no IPv6 address.
     pub fn contains(self, ip: IpAddress) -> Bool
+        require self.prefix >= 0 and self.prefix <= 128
         example Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167772160), prefix: 8).contains(IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167838211))
         example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 167772160), prefix: 8).contains(IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 184549377))
         example not Cidr(address: IpAddress(version: 4, w0: 0, w1: 0, w2: 0, w3: 0), prefix: 0).contains(IpAddress(version: 6, w0: 0, w1: 0, w2: 0, w3: 0))
