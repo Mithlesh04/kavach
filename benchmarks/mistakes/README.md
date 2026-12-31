@@ -15,7 +15,7 @@ The mistakes come from [classic-mistakes.md](../../docs/vision/classic-mistakes.
 
 ## Results
 
-Measured 2026-11-13 with `kavach check` and `kavach fix`, at commit time. 29 of 29 caught before a run, 7 of them with an auto-fix.
+Measured 2027-01-01 with `kavach check` and `kavach fix` of Kavach 1.2.0. 29 of 29 caught before a run, 8 of them with an auto-fix.
 
 | Mistake | Caught by | Message |
 |---|---|---|
@@ -39,15 +39,15 @@ Measured 2026-11-13 with `kavach check` and `kavach fix`, at commit time. 29 of 
 | [`x % 2 == 1` used as the odd test](cases/odd-test-on-negatives.kav) | warning, auto-fix | `x % 2 == 1` is wrong for a negative odd `x`, since `-3 % 2` is `-1`: write `x % 2 != 0` |
 | [A loop one past the end of a list](cases/off-by-one.kav) | warning, auto-fix | `i` reaches `xs.len()`, one past the last index of `xs`, so `xs[i]` panics on the last turn: write `..` instead of `..=`, or loop over `xs` itself (spec 4.4) |
 | [A value that may be missing, used as if it were there](cases/optional-used-as-value.kav) | compile error | expected a number, found `Int?`: it may be `none`, so give a default with `?? 0`, or check it with `if let` (spec 2.7) |
-| [An overflow the values already show](cases/overflow-known.kav) | compile error | this always panics: integer overflow: 2147483647 + 1 doesn't fit in Int32 (spec 1.8) |
+| [An overflow the values already show](cases/overflow-known.kav) | compile error, auto-fix | this always panics: integer overflow: 2147483647 + 1 doesn't fit in Int32 (spec 1.8) |
 | [A secret printed to the log](cases/secret-printed.kav) | compile error | `number` is secret, so it can't go into `print`; use `reveal(…)` if you really mean to |
 | [A running total that shadows itself in a loop](cases/shadowed-total.kav) | warning | `total` is never used: this makes a new `total`, hiding the one declared above. To change that one, write `total = …` without `let` (spec 1.4) |
-| [Text added to a number](cases/text-plus-number.kav) | compile error | expected `String`, found `Int` |
+| [Text added to a number](cases/text-plus-number.kav) | compile error | expected `String`, found `Int`: write `String(count)` (spec 2.1) |
 | [An error left unhandled](cases/unhandled-error.kav) | compile error | `read_text` can fail: handle the error with `try`, `catch` or `match` |
 | [A `match` arm that can never match](cases/unreachable-arm.kav) | warning, auto-fix | this arm never matches: the arm above it matches every value first. Remove it, or move it up (spec 4.7) |
 | [A result computed and thrown away](cases/unused-result.kav) | compile error | the result of `total` is unused: use it, or write `const _ = …` to throw it away |
 | [`.unwrap()` on a value still `none`, set before a step that was meant to fill it](cases/unwrap-of-none.kav) | compile error | this always panics: `.unwrap()` on `none`. Handle `none` with `if let`, `match` or `?? default` (spec 1.8) |
-| [Text passed where a number is wanted](cases/wrong-argument-type.kav) | compile error | expected `Int`, found `String` |
+| [Text passed where a number is wanted](cases/wrong-argument-type.kav) | compile error | expected `Int`, found `String` for `n` |
 
 ## Running it
 

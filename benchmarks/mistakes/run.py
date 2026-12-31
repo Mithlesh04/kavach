@@ -19,7 +19,7 @@ KAVACH = str(KAVACH.resolve())
 
 
 def first_message(path):
-    out = subprocess.run([KAVACH, "check", str(path)], capture_output=True, text=True)
+    out = subprocess.run([KAVACH, "check", str(path)], capture_output=True, text=True, encoding="utf8")
     for line in (out.stdout + out.stderr).splitlines():
         m = re.match(r"^(error|warning): (.*)", line)
         if m:
@@ -32,7 +32,7 @@ def fixed_for_you(path):
     with tempfile.TemporaryDirectory(dir=HERE) as folder:
         copy = pathlib.Path(folder) / path.name
         shutil.copy(path, copy)
-        subprocess.run([KAVACH, "fix", str(copy)], capture_output=True, text=True)
+        subprocess.run([KAVACH, "fix", str(copy)], capture_output=True, text=True, encoding="utf8")
         return first_message(copy) == (None, None)
 
 
