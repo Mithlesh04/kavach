@@ -21,7 +21,7 @@ Each folder also writes its section in each TOML form (a header, dotted keys, an
 | [log/](log/README.md) | `[log]`, `[log.levels]`, `[log.otlp]` | 14.12 |
 | [dependencies/](dependencies/README.md) | `[dependencies]` entries | 10.12 |
 | [workspace/](workspace/README.md) | `[workspace] members` | 10.14 |
-| [architecture/](architecture/README.md) | `[architecture]`, accepted but not read yet | 12.4 |
+| [architecture/](architecture/README.md) | `[architecture]` | 12.4 |
 | [c/](c/README.md) | `[c]`: `sources` (C and C++), `defines`, `includes`, `flags`, `libraries`, `cpp` | 10.7 |
 | [board/](board/README.md) | `[build] board`, `tasks`, `task_stack`, and a board package's `[board]`; the `no_heap` profile `kavach check` applies | 10.19, 10.11 |
 | [dot-env/](dot-env/README.md) | `[env]`: `file`, `vars`, and the `.env` file's lines | 10.13 |

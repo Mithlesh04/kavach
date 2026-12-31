@@ -1,11 +1,11 @@
 schema = 1
 item = "kavach-toml.architecture"
 category = "forms"
-about = "[architecture] written {form} is accepted though not read yet, so the program runs as without it."
+about = "[architecture] written {form} names folders the project has, so the program runs as without it."
 spec = "12.4, 10.11, 10.4"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"company\"\n" }
+files = { "apps/" = "", "agents/" = "", "libs/" = "", "kavach.toml" = "{toml}\n\n[package]\nname = \"company\"\n" }
 template = '''
 fn main() {
     print("layers written down")

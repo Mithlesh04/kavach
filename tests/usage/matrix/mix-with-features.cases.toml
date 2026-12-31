@@ -84,7 +84,7 @@ rows = [
   ["made-in-an-example", "made by a function is compared as rows in its example line", "7.6", "example", '''fn diagonal(a: Float, b: Float) -> [[Float]]
     example diagonal(2.0, 3.0) == [[2.0, 0.0], [0.0, 3.0]]
 {
-    (tensor.eye<Float>(2) * tensor.of([a, b])).to_rows()
+    (tensor.eye<Float>(2) * tensor.of([a, b]).broadcast_to([2, 2])).to_rows()
 }''', '''print(diagonal(1.5, 4.0))''', "[[1.5, 0.0], [0.0, 4.0]]"],
   ["transposed-in-a-test-block", "is transposed by a function with a require, checked by a test block", "7.1, 11.8", "require, test, assert", '''fn flip(m: Tensor<Int>) -> Tensor<Int>
     require m.dims() == 2

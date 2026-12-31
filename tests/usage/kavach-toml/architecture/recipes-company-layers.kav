@@ -1,11 +1,13 @@
 // Item: kavach-toml.architecture
 // Category: recipes
-// About: A company writes its layers and which library may use which in the workspace root, before the compiler reads them.
+// About: A company writes its layers and which library may use which in the workspace root, and the code keeps to it.
 // Spec: 12.4, 12.2, 10.14, 10.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: use, pub(out), kavach-toml.workspace.members, kavach-toml.dependencies
+// File: apps/
+// File: agents/
 // File: kavach.toml
 //     [package]
 //     name = "company"

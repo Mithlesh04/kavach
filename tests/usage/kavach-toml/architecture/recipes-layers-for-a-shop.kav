@@ -1,11 +1,12 @@
 // Item: kavach-toml.architecture
 // Category: recipes
-// About: A shop writes down its layers, apps over libs, before the compiler checks them; the section is accepted, so the app runs as without it.
+// About: A shop writes down its layers, apps over libs, and the app keeps to them.
 // Spec: 12.4, 10.11, 10.14, 10.12
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: kavach-toml.workspace.members, kavach-toml.dependencies, use, pub(out)
+// File: apps/
 // File: kavach.toml
 //     [package]
 //     name = "shop"

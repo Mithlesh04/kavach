@@ -1,11 +1,11 @@
 schema = 1
 item = "kavach-toml.architecture"
 category = "edges"
-about = "[architecture] with {what} is accepted though not read yet, so the program runs as without it."
+about = "[architecture] with {what} keeps to its rules, so the program runs as without it."
 spec = "12.4, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
+files = { "libs/web/http/router/" = "", "libs/web/http/codec/" = "", "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
 template = '''
 fn main() {
     print("accepted")

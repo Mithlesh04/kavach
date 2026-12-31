@@ -32,7 +32,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [interface/](interface/README.md) | Interfaces people declare (`interface Describe { fn describe(self) -> String }`), the types that implement them, and interface values… | 1 | 43 + 1 matrix |
 | [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 290 |
 | [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 23 | 359 |
-| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 18 | 844 + 9 matrices |
+| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 18 | 848 + 9 matrices |
 | [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 50 | 1721 + 51 matrices |
 | [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 113 + 1 matrix |
 | [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 852 + 28 matrices |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 173 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **28528** (8369 hand-written, 20159 table rows) + 309 matrices |
+| **All** | | | **28532** (8370 hand-written, 20162 table rows) + 309 matrices |
 
 ## Not covered yet
 

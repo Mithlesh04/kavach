@@ -6,7 +6,7 @@ spec = "12.2, 12.4, 10.14, 10.11"
 since = "1.0.0"
 source = "ai"
 uses = "kavach-toml.workspace.members"
-files = { "kavach.toml" = "[package]\nname = \"company\"\n\n[workspace]\nmembers = [\"libs/*\"]\n{root_rules}\n", "libs/orders/kavach.toml" = "[package]\nname = \"orders\"\n{member_rules}\n", "libs/orders/src/lib.kav" = "pub(out) fn count() -> Int {\n    2\n}\n" }
+files = { "apps/" = "", "libs/orders/api/" = "", "libs/orders/core/" = "", "kavach.toml" = "[package]\nname = \"company\"\n\n[workspace]\nmembers = [\"libs/*\"]\n{root_rules}\n", "libs/orders/kavach.toml" = "[package]\nname = \"orders\"\n{member_rules}\n", "libs/orders/src/lib.kav" = "pub(out) fn count() -> Int {\n    2\n}\n" }
 template = '''
 fn main() {
     print("rules written down")

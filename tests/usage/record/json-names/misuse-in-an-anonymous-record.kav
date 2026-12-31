@@ -24,7 +24,7 @@
 
 use std.json
 
-fn body(login: (user_id: Int as "userId")) -> String {       // error: syntax
+fn body(login: (user_id: Int as "userId")) -> String {       // error: not-kavach
     json.stringify(login)
 }
 

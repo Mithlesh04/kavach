@@ -140,12 +140,10 @@ error: `libs/payments` may not use `libs/orders`: its `may_use` allows nothing e
 - **`layers`:** a file of a layer may use its own layer and those after it. A file in no layer has no such rule. A file in two of the layers named is in the innermost.
 - **`may_use`:** the part uses itself and what the list names, and nothing else of the project or workspace. The standard library and packages from outside are always allowed: `kavach.toml` lists those already (10.12).
 - A workspace's rules, in the root's `kavach.toml`, hold in every member, along with the member's own.
+- **Circles:** files may `use` each other in a circle, unless a rule here forbids one of the uses. Two layers can never be in a circle, as only one may use the other.
 - Each `use` that breaks a rule is a `wrong-place` compile error, in `kavach check` and in every command that compiles.
 
-Always enforced, with no configuration:
-
-- **No dependency cycles** between modules or packages. *Not built yet:* nothing checks this today.
-- **Capabilities stay visible:** a module can only use a capability its package lists. This is the rule from chapter 8, checked across the whole workspace.
+One rule needs no configuration. **Capabilities stay visible:** a module can only use a capability its package lists. This is the rule from chapter 8, checked across the whole workspace.
 
 ## 12.5 Stable public APIs
 

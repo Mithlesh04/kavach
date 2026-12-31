@@ -1,10 +1,14 @@
 // Item: kavach-toml.architecture
 // Category: basic
-// About: [architecture] with layers and module rules is accepted, so the program runs as without it.
+// About: [architecture] with layers and module rules names folders the project has, so the program runs as without it.
 // Spec: 12.4, 10.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// File: apps/
+// File: agents/
+// File: libs/orders/
+// File: libs/payments/
 // File: kavach.toml
 //     [package]
 //     name = "company"

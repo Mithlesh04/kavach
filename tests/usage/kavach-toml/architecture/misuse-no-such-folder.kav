@@ -1,0 +1,25 @@
+// Item: kavach-toml.architecture
+// Category: misuse
+// About: A layer with no folder or module of its name is an error, as it would guard nothing.
+// Spec: 12.4, 10.11
+// Since: 1.2.0
+// Source: ai
+// Schema: 1
+// File: libs/
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//
+//     [architecture]
+//     layers = ["aps", "libs"]     # error: settings
+// Fix: kavach.toml
+//     [package]
+//     name = "company"
+//
+//     [architecture]
+//     layers = ["libs"]
+// expect compile error
+
+fn main() {
+    print("never runs")
+}

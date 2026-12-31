@@ -13,6 +13,6 @@
 
 fn main() {
     let tags = Set.of("new")
-    tags.push("sale")     // error: no-method
+    tags.push("sale")     // error: not-kavach
     print(tags)
 }

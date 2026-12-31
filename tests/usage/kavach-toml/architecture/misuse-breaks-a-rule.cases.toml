@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "misuse"
+about = "{what} is refused where it is written."
+spec = "12.4, 13.6"
+since = "1.2.0"
+source = "ai"
+uses = "use, pub"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n", "src/orders.kav" = "{use}pub fn total(cents: Int) -> Int {\n    cents * 2\n}\n", "src/prices.kav" = "pub fn soda() -> Int {\n    150\n}\n" }
+template = '''
+use orders
+
+fn main() {
+    print(orders.total(150))
+}
+'''
+expect_compile_error = true
+columns = ["name", "what", "toml", "use"]
+rows = [
+  ["a-layer-above",      "A lower layer that uses a higher one",         "[architecture]\nlayers = [\"prices\", \"orders\"]",             "use prices     // error: wrong-place\n\n" ],
+  ["may-use-nothing",    "A module that may use none and uses another",  "[architecture.modules]\norders = { may_use = [] }",              "use prices     // error: wrong-place\n\n" ],
+  ["may-use-another",    "A module that uses one its list doesn't name", "[architecture.modules]\norders = { may_use = [\"main\"] }",      "use prices     // error: wrong-place\n\n" ],
+]

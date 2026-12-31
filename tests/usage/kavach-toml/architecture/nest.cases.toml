@@ -1,11 +1,11 @@
 schema = 1
 item = "kavach-toml.architecture"
 category = "nest"
-about = "[architecture.modules] written {form} is accepted though not read yet, so the program runs as without it."
+about = "[architecture.modules] written {form} keeps to its rules, so the program runs as without it."
 spec = "12.4, 10.11"
 since = "1.0.0"
 source = "ai"
-files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
+files = { "apps/" = "", "libs/orders/" = "", "libs/payments/" = "", "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
 template = '''
 fn main() {
     print("rules written down")

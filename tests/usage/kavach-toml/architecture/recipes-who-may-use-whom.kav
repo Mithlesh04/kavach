@@ -1,6 +1,6 @@
 // Item: kavach-toml.architecture
 // Category: recipes
-// About: A company writes which library may use which: invoices may use money, money uses nothing; accepted though not read yet, and the code already keeps to it.
+// About: A company writes which library may use which: invoices may use money, money uses nothing, and the code keeps to it.
 // Spec: 12.4, 10.11, 10.12
 // Since: 1.0.0
 // Source: ai

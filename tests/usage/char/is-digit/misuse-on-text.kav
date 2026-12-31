@@ -10,5 +10,5 @@
 // expect compile error
 
 fn main() {
-    print("7".is_digit())              // error: no-method
+    print("7".is_digit())              // error: not-kavach
 }
