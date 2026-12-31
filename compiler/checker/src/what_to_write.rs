@@ -37,6 +37,9 @@ impl Checker<'_> {
     /// The end of "expected `want`, found `got`" for `e`, when what to
     /// write is known; empty otherwise.
     pub(crate) fn fit_help(&self, e: &Expr, want: &Ty, got: &Ty) -> String {
+        // A number's literal has no type of its own yet.
+        let number = matches!(got, Ty::Prim(p) if p.is_numeric())
+            || matches!(e.kind, ExprKind::Int(_) | ExprKind::Float(_));
         match (want, got) {
             // `s[0] == "ab"`: a `Char` is one character (2.1).
             (Ty::Prim(Prim::Char), Ty::Prim(Prim::String)) => Self::not_one_char(e),
@@ -51,6 +54,17 @@ impl Checker<'_> {
                     ": as JSON it is `json.stringify({}).bytes()`, with `use std.json` (spec 2.12); to send JSON, `http.post_json` takes the value itself (spec 14.11)",
                     text(e)
                 )
+            }
+            // `time.sleep(1)`.
+            (d, _) if number && *d == self.builtin_ty("Duration") => match &e.kind {
+                ExprKind::Int(n) => {
+                    format!(": write its unit, `{n}.seconds` or `{n}.ms` (spec 14.4)")
+                }
+                _ => ": write its unit, as in `2.seconds` or `500.ms` (spec 14.4)".to_string(),
+            },
+            // `"cups: " + 1`.
+            (Ty::Prim(Prim::String), _) if number => {
+                format!(": write `String({})` (spec 2.1)", text(e))
             }
             (Ty::Optional(_), _) => String::new(),
             // `none` itself has its own message.
@@ -90,7 +104,7 @@ impl Checker<'_> {
     }
 
     /// Whether `t` is type `name` of standard library module `module`.
-    fn is_std(&self, t: &Ty, module: &str, name: &str) -> bool {
+    pub(crate) fn is_std(&self, t: &Ty, module: &str, name: &str) -> bool {
         let Ty::Adt(def, _) = self.inf.resolve(t) else {
             return false;
         };
@@ -109,6 +123,9 @@ impl Checker<'_> {
         let d = &self.res.defs[def];
         let http = (d.span)
             .is_some_and(|s| self.res.modules[self.res.module_at(s.start)].name == "std.http");
+        if http && d.name == "post" && matches!(arg, "json" | "data" | "body") {
+            return ": to send JSON and read the answer as a `T`, write `http.post_json<T>(url, body)` (spec 14.11)".to_string();
+        }
         let method = match d.name.as_str() {
             "get" | "get_json" => "GET",
             "post" | "post_json" => "POST",
@@ -120,6 +137,33 @@ impl Checker<'_> {
             ),
             false => String::new(),
         }
+    }
+
+    /// `"-" * 20` and `[0] * 5`: repeated with a method. Whether it was
+    /// one.
+    pub(crate) fn repeated_by_times(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {
+        if op != BinaryOp::Mul {
+            return false;
+        }
+        let write = match (self.inf.resolve(lt), &l.kind) {
+            (Ty::Prim(Prim::String), _) => format!(
+                "text has no `*`: write `{}.repeat({})` (spec 14.2)",
+                receiver(l),
+                text(r)
+            ),
+            (Ty::List(_), ExprKind::List(items)) if items.len() == 1 => format!(
+                "a list has no `*`: write `(0..{}).map(_ => {})` (spec 2.2)",
+                text(r),
+                text(&items[0])
+            ),
+            _ => return false,
+        };
+        let span = Span {
+            start: l.span.start,
+            end: r.span.end,
+        };
+        self.error(span, Code::NotKavach, write);
+        true
     }
 
     /// What to write for `l op r`, where `l` is of a library's type with
@@ -147,7 +191,15 @@ impl Checker<'_> {
                 _ => None,
             };
         }
-        if self.is_std(lt, "std.time", "DateTime") && (compares || op == BinaryOp::Sub) {
+        let dated = self.is_std(lt, "std.time", "DateTime");
+        if dated && matches!(r.kind, ExprKind::Int(_)) {
+            return Some(format!(
+                "a moment is a number of milliseconds, so write `time.now_ms() {} {}_000` for seconds (spec 14.4)",
+                op.as_str(),
+                text(r)
+            ));
+        }
+        if dated && (compares || op == BinaryOp::Sub) {
             let what = match op {
                 BinaryOp::Sub => " for the milliseconds between them",
                 _ => "",

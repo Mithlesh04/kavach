@@ -53,6 +53,7 @@ impl Checker<'_> {
                 .or_else(|| self.handlers_hint(recv));
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
+                .or(self.library_name(recv, &name.name))
                 .or(crate::table_methods::table_name(
                     recv,
                     self.table_row(recv).is_some(),

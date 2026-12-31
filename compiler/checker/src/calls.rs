@@ -395,7 +395,10 @@ impl Checker<'_> {
                 }
             }
             DefKind::Agent if name.name == "start" => Some(self.agent_start(def, args, span)),
-            DefKind::Import => self.std_call(def, &name.name, generics, args, span),
+            DefKind::Import => match self.std_call(def, &name.name, generics, args, span) {
+                None => self.no_library_function(def, &name.name, span),
+                known => known,
+            },
             DefKind::Builtin if type_name == "List" && name.name == "filled" => {
                 Some(self.list_filled(generics, args, span))
             }

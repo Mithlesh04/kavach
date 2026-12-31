@@ -1,0 +1,9 @@
+// Rule: A date pattern written with `%`, as in other languages, is refused, and the error shows a pattern in letters.
+// Spec: 14.4, 7.7
+// expect compile error
+
+use std.time
+
+fn main() {
+    print(time.Date(year: 2026, month: 11, day: 4).format("%Y-%m-%d"))      // error: from its known arguments `"%Y-%m-%d"` (spec 7.7): a pattern is written with letters, as in `YYYY-MM-DD HH:mm:ss`
+}

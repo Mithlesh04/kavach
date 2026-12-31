@@ -109,7 +109,7 @@ fn arg(args: &[Arg], i: usize, other: &str) -> String {
 fn function(name: &str, args: &[Arg]) -> Option<String> {
     let (x, list) = (arg(args, 0, "x"), arg(args, 0, "xs"));
     Some(match (name, args.len()) {
-        ("input" | "prompt", _) => "`io.read_line()`, with `use std.io`: the next line typed, or `none` at the end of the input (spec 14.6)".to_string(),
+        ("input" | "prompt" | "read_line" | "readline" | "readLine" | "gets" | "scanf", _) => "`io.read_line()`, with `use std.io`: the next line typed, or `none` at the end of the input (spec 14.6)".to_string(),
         ("parseInt", 1..) => format!("`Int({x}) catch 0`, as text may hold no number (spec 2.1)"),
         ("parseFloat", 1) => format!("`Float({x}) catch 0.0`, as text may hold no number (spec 2.1)"),
         ("Number", 1) => format!("`Int({x}) catch 0`, or `Float({x}) catch 0.0`, as text may hold no number (spec 2.1)"),
@@ -165,6 +165,18 @@ fn function(name: &str, args: &[Arg]) -> Option<String> {
             "`cli.exit({})`, with `use std.cli` (spec 14.6)",
             arg(args, 0, "0")
         ),
+        ("channel" | "make_channel" | "mpsc_channel", _) => {
+            "`const (sender, receiver) = Channel<Int>(capacity: 8)`, with the type it carries (spec 9.4)".to_string()
+        }
+        ("Mutex" | "RwLock" | "Lock" | "Arc" | "Atomic" | "AtomicInt", _) => format!(
+            "`Shared({})`: every task sees one value, and `s.update(x => …)` changes it whole (spec 6.2)",
+            arg(args, 0, "0")
+        ),
+        ("parallel_map" | "pmap", 2) => format!(
+            "`{list}.parallel_map({})` (spec 9.3)",
+            arg(args, 1, "f")
+        ),
+        ("Thread", _) => "`spawn work()`, which gives a task: `task.wait()` waits for it (spec 9.1)".to_string(),
         ("alert", 1) => format!("`print({x})` (spec 1.10)"),
         _ => return None,
     })
@@ -192,6 +204,11 @@ fn method(base: &str, name: &str, args: &[Arg]) -> Option<String> {
             "`env({})`, which fails when it isn't set (spec 10.13)",
             arg(args, 0, "\"PORT\"")
         ),
+        ("thread" | "threading" | "Thread" | "asyncio" | "tokio", "spawn" | "Thread" | "start" | "create_task", _) => {
+            "`spawn work()`, which gives a task: `task.wait()` waits for it (spec 9.1)".to_string()
+        }
+        ("asyncio", "sleep", _) => return function("sleep", args),
+        ("asyncio", "gather", _) => return method("Promise", "all", args),
         ("Array", "from", 1) => format!("`{list}.to_list()` (spec 14.2)"),
         _ => return None,
     })

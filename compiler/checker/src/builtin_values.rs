@@ -48,6 +48,8 @@ impl Checker<'_> {
             format!(
                 "a type, not a value: `{name}(x)` converts a value to it, and as a function that is `x => {name}(x)` (spec 2.1)"
             )
+        } else if name == "env" {
+            "a function: `env(\"PORT\")` reads the variable, a secret that may not be set, so its text is `reveal(env(\"PORT\") catch \"3000\")` (spec 10.13)".to_string()
         } else if name.starts_with(char::is_uppercase) {
             "a type, not a value".to_string()
         } else {

@@ -73,7 +73,13 @@ impl<'a> Interp<'a> {
             call.name,
             shown.join(", ")
         );
-        Some(always_fails(text, call.span))
+        // `format("%Y-%m-%d")`: other languages' date patterns.
+        let percent = text.contains("patterns.fits") && shown.iter().any(|s| s.contains('%'));
+        let help = match percent {
+            true => ": a pattern is written with letters, as in `YYYY-MM-DD HH:mm:ss` (spec 14.4)",
+            false => "",
+        };
+        Some(always_fails(text + help, call.span))
     }
 
     /// The first of `parts`, some of those of `contracts`, that is false.

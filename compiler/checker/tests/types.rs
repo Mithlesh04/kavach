@@ -111,7 +111,7 @@ fn type_mismatches() {
         ),
         (
             "fn main() {\n  const s = \"a\" + 1\n}",
-            &["2: expected `String`, found `Int`"],
+            &["2: expected `String`, found `Int`: write `String(1)` (spec 2.1)"],
         ),
         (
             "fn main() {\n  const x = 5\n  const y = x ?? 1\n}",

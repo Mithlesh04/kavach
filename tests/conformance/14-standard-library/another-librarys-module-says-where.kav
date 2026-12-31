@@ -1,0 +1,10 @@
+// Rule: `use` of a module that another language has and Kavach doesn't is refused, and the error says where Kavach has the same.
+// Spec: 13.6, 14
+// expect compile error
+
+use std.env                                   // error: a variable is read with `env("PORT")`, with no `use`
+use std.datetime                              // error: dates and times are in `std.time`
+use std.threading                             // error: `spawn` runs work at once, with no `use`
+use std.requests                              // error: HTTP and WebSockets are in `std.http`
+
+fn main() { }

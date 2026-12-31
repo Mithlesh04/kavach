@@ -22,11 +22,7 @@ impl Checker<'_> {
                 return match self.std_constant(def, &name.name) {
                     Some(t) => t,
                     None => {
-                        self.error(
-                            name.span,
-                            Code::TypeMismatch,
-                            format!("`{}` has no constant `{}`", id.name, name.name),
-                        );
+                        self.no_constant(&id.name, name);
                         Ty::Error
                     }
                 };
@@ -163,7 +159,9 @@ impl Checker<'_> {
             None => {
                 let shown = self.show(&inner);
                 let numpy = self.numpy_name(&inner, &name.name);
-                let kavach = crate::other_names::kavach_name(&inner, &name.name).or(numpy);
+                let kavach = crate::other_names::kavach_name(&inner, &name.name)
+                    .or(numpy)
+                    .or(self.library_name(&inner, &name.name));
                 let code = if kavach.is_some() {
                     Code::NotKavach
                 } else {
@@ -330,6 +328,11 @@ impl Checker<'_> {
                 " Months and years have no fixed length: count days instead."
             }
             "week" | "weeks" => " For weeks, write `(7 * n).days`.",
+            "second" | "sec" | "secs" | "s" => " Write `seconds`, also for one.",
+            "minute" | "min" | "mins" => " Write `minutes`, also for one.",
+            "hour" => " Write `hours`, also for one.",
+            "day" => " Write `days`, also for one.",
+            "millis" | "milliseconds" | "millisecond" => " Milliseconds are `ms`.",
             _ => "",
         };
         let what = match &base.kind {

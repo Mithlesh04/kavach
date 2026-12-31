@@ -1,0 +1,23 @@
+// Rule: A name another language's library has, for a function, a constant, a method, a field or a unit, is refused, and the error says Kavach's.
+// Spec: 13.6, 14
+// expect compile error
+
+use std.http
+use std.math
+use std.process
+use std.time
+
+fn main() ! Error {
+    const r = try http.get("https://example.com")
+    print(r.status_code)                      // error: Kavach's is `status`
+    print(r.text())                           // error: Kavach's is `r.body.text() ?? ""`
+    print(math.PI)                            // error: `math` has no constant `PI`: write `math.pi`
+    print(math.random())                      // error: Kavach's is `random.float()`
+    print(process.argv)                       // error: write `cli.args()`, with `use std.cli`
+    const listed = try process.exec("ls")     // error: `std.process` has no function `exec`: Kavach's is `process.run(program, args)`
+    const from = time.time()                  // error: `std.time` has no function `time`: Kavach's is `time.now_ms()`
+    print(time.now().isoformat())             // error: Kavach's is `iso()`
+    time.sleep(1)                             // error: write its unit, `1.seconds` or `1.ms`
+    time.sleep(1.second)                      // error: Write `seconds`, also for one.
+    print(env["PORT"])                        // error: `env` is a function: `env("PORT")` reads the variable
+}

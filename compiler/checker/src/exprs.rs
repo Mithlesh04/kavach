@@ -420,6 +420,10 @@ impl Checker<'_> {
                     self.check_expect(r, &STRING);
                     return STRING;
                 }
+                if self.repeated_by_times(op, l, r, &lt) {
+                    self.value(r, None);
+                    return Ty::Error;
+                }
                 let int_only = matches!(op, BitAnd | BitOr | BitXor | Shl | Shr);
                 if int_only && self.bits_on_bool(l, &lt, op.as_str()) {
                     self.value(r, None);

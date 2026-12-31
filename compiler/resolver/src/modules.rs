@@ -373,7 +373,16 @@ impl Resolver {
             self.error(name.span, Code::UnknownName, message);
             return None;
         };
-        if m != self.modules.current && !self.modules.public.contains(&def) {
+        let hidden = m != self.modules.current && !self.modules.public.contains(&def);
+        // The library's own parts aren't there for a program: `time.time`
+        // is a name `std.time` doesn't have.
+        if hidden
+            && module.starts_with("std.")
+            && !self.modules.names[self.modules.current].starts_with("std.")
+        {
+            return None;
+        }
+        if hidden {
             self.error(
                 name.span,
                 Code::Private, format!("`{}` is private to module `{module}`: mark it `pub` there to use it here (spec 10.1)", name.name),

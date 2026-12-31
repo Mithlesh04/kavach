@@ -1,0 +1,9 @@
+// Rule: Text and lists have no `*`: the error says `repeat` and `map`. A number beside text says `String(n)`.
+// Spec: 2.1, 2.2, 14.2
+// expect compile error
+
+fn main() {
+    print("-" * 20)                           // error: text has no `*`: write `"-".repeat(20)`
+    print([0] * 5)                            // error: a list has no `*`: write `(0..5).map(_ => 0)`
+    print("cups: " + 3)                       // error: write `String(3)`
+}

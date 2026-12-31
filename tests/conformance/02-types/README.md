@@ -417,3 +417,4 @@ The tests are listed in eleven files, by section:
 | 2.2, 6.1 | [list-methods-of-a-held-range-count.kav](list-methods-of-a-held-range-count.kav) | A list method with a function counts through a range held in a value, as through one written there, and makes no list of its numbers. | runs |
 | 2.14 | [with-on-an-anonymous-record-keeps-field-types.kav](with-on-an-anonymous-record-keeps-field-types.kav) | `with` on an anonymous record refuses a value of another type than the field's. | compile error |
 | 2.14 | [with-on-an-anonymous-record-names-its-fields.kav](with-on-an-anonymous-record-names-its-fields.kav) | `with` on an anonymous record refuses a field the record doesn't have. | compile error |
+| 2.1, 2.2, 14.2 | [text-and-lists-have-no-times.kav](text-and-lists-have-no-times.kav) | Text and lists have no `*`: the error says `repeat` and `map`. | compile error |

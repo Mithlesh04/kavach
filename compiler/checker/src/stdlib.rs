@@ -72,7 +72,12 @@ impl Checker<'_> {
                 self.error(
                     u.path.span,
                     Code::UnknownName,
-                    format!("`std.{module}` is not a standard library module (spec 14)"),
+                    match crate::library_names::module_elsewhere(module) {
+                        Some(k) => format!("Kavach has no `std.{module}`: {k}"),
+                        None => {
+                            format!("`std.{module}` is not a standard library module (spec 14)")
+                        }
+                    },
                 );
                 continue;
             }

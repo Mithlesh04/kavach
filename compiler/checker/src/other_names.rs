@@ -45,6 +45,15 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         {
             "upper()"
         }
+        "join" if text => "parts.join(\", \")",
+        "pad_start" if text => "pad_left(width)",
+        "pad_end" if text => "pad_right(width)",
+        "is_digit" | "isdigit" | "is_numeric" | "isnumeric" | "isdecimal" if text => {
+            "s.chars().all(c => c.is_digit())"
+        }
+        "is_letter" | "isalpha" | "is_alpha" | "is_alphabetic" if text => {
+            "s.chars().all(c => c.is_letter())"
+        }
         "strip" if text => "trim()",
         "isEmpty" | "empty" if sized => "is_empty()",
         "equals" | "Equals" => "==",
@@ -160,6 +169,21 @@ pub(crate) fn kavach_function(module: &str, name: &str) -> Option<&'static str> 
         ("fs", "listdir" | "readdir" | "read_dir" | "list_dir") => "fs.list(folder)",
         ("fs", "move") => "fs.rename(from, to)",
         ("fs", "stat" | "metadata") => "fs.info(path)",
+        ("fs", "read_lines" | "readlines" | "readLines") => "fs.lines(path)",
+        (
+            "process",
+            "exec" | "system" | "call" | "check_output" | "spawn" | "popen" | "execute",
+        ) => "process.run(program, args)",
+        ("process", "exit") => "cli.exit(code)",
+        ("http", "put" | "patch" | "delete" | "head" | "fetch") => {
+            "http.request(\"PUT\", url, body: …)"
+        }
+        ("math", "random") => "random.float()",
+        ("math", "max" | "min") => "x.max(y)` or `x.min(y)",
+        ("math", "abs" | "fabs") => "x.abs()",
+        ("math", "pow") => "x ** y",
+        ("io", "input" | "readline" | "read" | "readLine") => "io.read_line()",
+        ("time", "time" | "unix" | "timestamp" | "now_unix") => "time.now_ms()",
         ("time", "monotonic" | "perf_counter") => "time.monotonic_ns()",
         _ => return None,
     })
