@@ -1,0 +1,8 @@
+// Rule: a `const` whose written type isn't a type has one compile error, at the type.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const m: Map<String, Int> = {}    // error: write `{String: Int}`
+    print(m)
+}

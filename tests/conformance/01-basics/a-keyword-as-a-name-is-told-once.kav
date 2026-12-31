@@ -1,0 +1,11 @@
+// Rule: a parameter or variable named with a keyword is one compile error, where it is declared, and not one more at each use.
+// Spec: 1.6
+// expect compile error
+
+fn twice(secret: Int) -> Int {    // error: `secret` is a keyword, so it can't name a parameter
+    secret + secret
+}
+
+fn main() {
+    print(twice(4))
+}

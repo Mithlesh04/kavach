@@ -20,6 +20,8 @@ extend Rect: Describe {
 
 A type implements an interface only when it says so (`type User: Describe` or `extend Rect: Describe`). This holds for types from other languages too (10.7): wrap them with `extend ForeignType: Describe { … }`.
 
+An interface's methods have no bodies, so there are no default ones: a body written there is a compile error, and each type writes its own.
+
 A type that says so keeps the promise, or it is a compile error. It has each of the interface's methods, and each takes as many values as the interface's, marks the same parameters `inout` (3.9), and can fail exactly when the interface's method can (chapter 5). Its parameters, its value and its error have the interface's types, read with `Self` as the implementing type and the interface's type arguments put in:
 
 ```kavach

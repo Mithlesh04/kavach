@@ -387,6 +387,7 @@ impl Parser<'_> {
             };
         }
         self.bump();
+        self.while_let();
         let cond = self.condition();
         let body = self.block();
         StmtKind::While { label, cond, body }

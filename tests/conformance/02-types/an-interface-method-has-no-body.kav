@@ -1,0 +1,17 @@
+// Rule: a body on a method of an interface is a compile error: each type writes its own.
+// Spec: 2.8
+// expect compile error
+
+interface Named {
+    fn name(self) -> String { "shape" }    // error: a method of an interface has no body
+}
+
+type Circle: Named {
+    radius: Int
+
+    fn name(self) -> String { "circle" }
+}
+
+fn main() {
+    print(Circle(radius: 1).name())
+}

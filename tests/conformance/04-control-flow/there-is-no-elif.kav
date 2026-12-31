@@ -1,0 +1,16 @@
+// Rule: `elif` is a compile error that names `else if`, and the branches after it are read as usual.
+// Spec: 4.1
+// expect compile error
+
+fn main() {
+    const n = 3
+    if n == 1 {
+        print("one")
+    }
+    elif n == 2 {    // error: Kavach has no `elif`: write `else if`
+        print("two")
+    }
+    else {
+        print("more")
+    }
+}

@@ -128,7 +128,7 @@ impl Resolver {
                     "a pattern ends at the variant: name its fields in parentheses, as in `{}.{}({})` (spec 4.3)",
                     first.name, name.name, part.name
                 );
-                self.error(part.span, Code::Check, message);
+                self.error(part.span, Code::Variant, message);
             }
             self.use_type(first);
             let union = self.res.uses.get(&first.span.start).copied();

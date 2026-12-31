@@ -71,6 +71,68 @@ impl Parser<'_> {
         false
     }
 
+    /// `while let x = next() { … }`, Rust's: refused, and read past to
+    /// its value.
+    pub(crate) fn while_let(&mut self) {
+        if !self.at_kw(Keyword::Let) && !self.at_kw(Keyword::Const) {
+            return;
+        }
+        // `Some(x)` names `x`.
+        let named = if *self.nth(2) == TokenKind::LParen {
+            3
+        } else {
+            1
+        };
+        let x = self.nth_text(named);
+        let end = self.line_len();
+        let from = (0..end).find(|i| *self.nth(*i) == TokenKind::Eq);
+        let value = from.map_or("…", |from| self.written(from + 1, end));
+        self.error_here(
+            Code::NotKavach,
+            format!("Kavach has no `while let`: write `while true {{ if let {x} = {value} {{ … }} else {{ break }} }}` (spec 4.2, 4.5)"),
+        );
+        if let Some(from) = from {
+            self.go_back(self.position() + from + 1);
+        }
+    }
+
+    /// `elif ok { … }` after an `if`'s block, on its line or the next:
+    /// refused, and read as the `else if` it is.
+    pub(crate) fn elif(&mut self) -> bool {
+        let line = (0..).find(|i| *self.nth(*i) != TokenKind::Newline);
+        let at = self.position();
+        self.go_back(at + line.unwrap_or(0));
+        let found = self.at(&TokenKind::Ident)
+            && matches!(self.text(), "elif" | "elsif" | "elseif")
+            && self.starts_block();
+        if found {
+            let message = format!(
+                "Kavach has no `{}`: write `else if` (spec 4.1)",
+                self.text()
+            );
+            self.error_here(Code::NotKavach, message);
+        } else {
+            self.go_back(at);
+        }
+        found
+    }
+
+    /// `&self` and `&mut self`, Rust's.
+    pub(crate) fn borrowed_self(&mut self) {
+        let mutable = self.nth_text(1) == "mut";
+        let at = if mutable { 2 } else { 1 };
+        if self.at(&TokenKind::Amp) && *self.nth(at) == TokenKind::Keyword(Keyword::SelfValue) {
+            let message = match mutable {
+                true => {
+                    "Kavach has no `&mut self`: write `inout self`, for a method that changes its value (spec 2.5)"
+                }
+                false => "Kavach has no `&self`: write `self` (spec 2.5)",
+            };
+            self.error_here(Code::NotKavach, message);
+            self.go_back(self.position() + at);
+        }
+    }
+
     /// `m is Msg.Text(body)`: a variant's fields where its name alone goes.
     pub(crate) fn fields_after_is(&mut self, x: &str, ty: &str) {
         if self.at(&TokenKind::LParen)
@@ -151,5 +213,17 @@ impl Parser<'_> {
         self.error_here(Code::NotKavach, message);
         self.recover_line();
         true
+    }
+
+    /// `token: secret String`: the words go before the name (spec 3.9).
+    pub(crate) fn word_after_colon(&mut self, name: &str) {
+        while self.at_kw(Keyword::Secret) || self.at_inout() {
+            let word = self.text().to_string();
+            self.error_here(
+                Code::Syntax,
+                format!("`{word}` goes before the name: `{word} {name}: …` (spec 3.9)"),
+            );
+            self.bump();
+        }
     }
 }

@@ -58,7 +58,13 @@ impl Parser<'_> {
             TokenKind::Keyword(Keyword::Let | Keyword::Const | Keyword::Var) => {
                 "an agent has no variables of its own: make a `Shared` in `main` and give it to the handler as an argument (spec 6.2, 8.3)"
             }
-            TokenKind::Ident if *next == TokenKind::Colon => {
+            TokenKind::Ident
+                if *next == TokenKind::Colon
+                    && !matches!(
+                        self.text(),
+                        "tools" | "tool" | "prompt" | "system" | "instructions" | "goal" | "role"
+                    ) =>
+            {
                 "an agent has no fields: make a `Shared` in `main` and give it to the handler as an argument (spec 6.2, 8.3)"
             }
             TokenKind::Keyword(Keyword::Fn) => {
@@ -72,7 +78,7 @@ impl Parser<'_> {
                     "an agent may use only what its `can` lines name, so leave this line out (spec 8.3)"
                 }
                 "prompt" | "system" | "instructions" | "goal" | "role" => {
-                    "an agent has no prompt of its own: write it in the handler, `ask(`…`)` (spec 8.4)"
+                    "an agent has no prompt of its own: write it in the handler, `ask(`…`)`, and standing instructions in its model, `Model(name: …, instructions: …)` (spec 8.4)"
                 }
                 "every" | "schedule" => {
                     "an agent works when it is called: call it in a loop, `for _ in time.every(5.minutes) { … }`, after `use std.time` (spec 14.4)"

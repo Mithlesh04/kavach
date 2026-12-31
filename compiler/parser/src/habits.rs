@@ -219,6 +219,16 @@ impl Parser<'_> {
         if self.bare_loop_arm() || self.other_start() {
             return;
         }
+        // A name the keyword couldn't be, told where it is declared (1.6).
+        if let TokenKind::Keyword(k) = *self.kind()
+            && self.errors.iter().any(|e| {
+                (e.message.strip_prefix('`'))
+                    .and_then(|m| m.strip_prefix(k.as_str()))
+                    .is_some_and(|m| m.starts_with("` is a keyword, so it can't"))
+            })
+        {
+            return self.bump();
+        }
         self.error_here(Code::Syntax, "expected an expression");
         if !self.at_end_of_line() && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
         {

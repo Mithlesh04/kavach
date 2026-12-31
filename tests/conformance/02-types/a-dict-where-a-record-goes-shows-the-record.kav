@@ -1,0 +1,14 @@
+// Rule: a dict literal with names for keys, where a record goes, is one compile error that shows the record.
+// Spec: 2.4
+// expect compile error
+
+type Task {
+    title: String
+    hours: Int
+}
+
+fn main() {
+    let tasks: [Task] = []
+    tasks.push({title: "Bake", hours: 2})    // error: write `Task(title: "Bake", hours: 2)`
+    print(tasks)
+}

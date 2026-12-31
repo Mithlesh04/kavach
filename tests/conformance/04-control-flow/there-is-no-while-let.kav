@@ -1,0 +1,10 @@
+// Rule: `while let` is a compile error that shows the loop with `if let`.
+// Spec: 4.5
+// expect compile error
+
+fn main() {
+    let xs = [1, 2]
+    while let x = xs.pop() {    // error: write `while true { if let x = xs.pop() { … } else { break } }`
+        print(x)
+    }
+}

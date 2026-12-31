@@ -68,6 +68,30 @@ impl Checker<'_> {
     }
 
     pub(crate) fn dict_literal(&mut self, entries: &[(Expr, Expr)], expected: Option<&Ty>) -> Ty {
+        // `tasks.push({title: "Bake"})`: a record is made with its type.
+        if let Some(t) = expected
+            && let Ty::Adt(def, _) = self.inf.shallow(t)
+            && matches!(
+                self.types.get(&def).map(|t| &t.shape),
+                Some(crate::checker::Shape::Record(_))
+            )
+            && let Some(record) = crate::what_to_write::as_record(entries)
+            && let (Some((first, _)), Some((_, last))) = (entries.first(), entries.last())
+        {
+            let name = self.def_name(def).to_string();
+            let span = kavach_ast::Span {
+                start: first.span.start,
+                end: last.span.end,
+            };
+            self.error(
+                span,
+                Code::TypeMismatch,
+                format!(
+                    "`{{…}}` is a dict, and here a `{name}` goes: write `{name}{record}` (spec 2.4)"
+                ),
+            );
+            return Ty::Error;
+        }
         // Where a dict is expected, each entry is checked against
         // its key and value types, as a list's items are.
         let (k, v) = match expected.map(|t| self.inf.shallow(t)) {

@@ -424,3 +424,7 @@ The tests are listed in eleven files, by section:
 | 2.2 | [a-dict-has-its-pairs-methods-as-a-list.kav](a-dict-has-its-pairs-methods-as-a-list.kav) | A list's method called on a dict is a compile error that shows the call on its list of pairs. | compile error |
 | 2.13 | [bytes-where-text-goes-show-the-text-call.kav](bytes-where-text-goes-show-the-text-call.kav) | `Bytes` where a `String` goes is a compile error that shows how to read them as text. | compile error |
 | 2.6 | [a-variant-as-a-type-says-its-union.kav](a-variant-as-a-type-says-its-union.kav) | A variant without its union's name, where a type goes, is a compile error that says what to write. | compile error |
+| 2.8 | [an-interface-method-has-no-body.kav](an-interface-method-has-no-body.kav) | A body on a method of an interface is a compile error: each type writes its own. | compile error |
+| 2.4 | [a-dict-where-a-record-goes-shows-the-record.kav](a-dict-where-a-record-goes-shows-the-record.kav) | A dict literal with names for keys, where a record goes, is one compile error that shows the record. | compile error |
+| 2.5 | [a-borrowed-self-is-not-kavach.kav](a-borrowed-self-is-not-kavach.kav) | `&self` and `&mut self` are compile errors that name `self` and `inout self`. | compile error |
+| 2.2 | [an-unknown-type-is-told-once.kav](an-unknown-type-is-told-once.kav) | A `const` whose written type isn't a type has one compile error, at the type. | compile error |

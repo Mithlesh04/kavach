@@ -122,3 +122,5 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.3 | [a-pattern-ends-at-the-variant.kav](a-pattern-ends-at-the-variant.kav) | A pattern ends at the variant: its fields go in parentheses. | compile error |
 | 4.3 | [a-loop-in-an-arm-goes-in-braces.kav](a-loop-in-an-arm-goes-in-braces.kav) | A loop written straight after an arm's `=>` is one compile error that says to put it in braces. | compile error |
 | 4.4 | [a-loops-copy-says-to-change-the-item.kav](a-loops-copy-says-to-change-the-item.kav) | Setting a field of a name a `for` takes is a compile error that shows how to change the item where it is kept. | compile error |
+| 4.1 | [there-is-no-elif.kav](there-is-no-elif.kav) | `elif` is a compile error that names `else if`, and the branches after it are read as usual. | compile error |
+| 4.5 | [there-is-no-while-let.kav](there-is-no-while-let.kav) | `while let` is a compile error that shows the loop with `if let`. | compile error |

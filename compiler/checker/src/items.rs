@@ -301,7 +301,7 @@ impl Checker<'_> {
                     None => self.value(value, None),
                 };
                 self.note_number(pattern, value, &actual, *mutable);
-                let actual = self.some_value(value, actual, "keep");
+                let actual = self.kept_value(value, actual, declared.as_ref());
                 let ty =
                     declared.unwrap_or_else(|| self.let_type((pattern, value), actual, *mutable));
                 self.warn_unnamed_drop(pattern, &ty);

@@ -16,22 +16,10 @@ const CLAUSES: [&str; 6] = ["->", "!", "uses", "require", "ensure", "example"];
 impl Parser<'_> {
     /// Whether `inout` is here as a word before a parameter's name
     /// (spec 3.9), and not as the name itself.
-    fn at_inout(&self) -> bool {
+    pub(crate) fn at_inout(&self) -> bool {
         let next = self.nth(1);
         let name = *next == TokenKind::Ident || *next == TokenKind::Keyword(Keyword::Secret);
         self.at_word("inout") && name
-    }
-
-    /// `token: secret String`: the words go before the name (spec 3.9).
-    fn word_after_colon(&mut self, name: &str) {
-        while self.at_kw(Keyword::Secret) || self.at_inout() {
-            let word = self.text().to_string();
-            self.error_here(
-                Code::Syntax,
-                format!("`{word}` goes before the name: `{word} {name}: …` (spec 3.9)"),
-            );
-            self.bump();
-        }
     }
 
     pub(crate) fn fn_decl(&mut self, body_required: bool) -> FnDecl {
@@ -109,7 +97,9 @@ impl Parser<'_> {
                     self.error_here(Code::Syntax, "`...` comes after the last parameter");
                 }
                 break;
-            } else if self.at_kw(Keyword::SelfValue)
+            }
+            self.borrowed_self();
+            if self.at_kw(Keyword::SelfValue)
                 || (self.at_word("inout") && *self.nth(1) == TokenKind::Keyword(Keyword::SelfValue))
             {
                 // `inout self`: a method that changes its value (spec 2.5).
@@ -136,7 +126,8 @@ impl Parser<'_> {
                 if is_inout {
                     self.bump();
                 }
-                let is_secret = self.eat_kw(Keyword::Secret);
+                // `secret: Int`, a parameter named by the keyword (1.6).
+                let is_secret = *self.nth(1) != TokenKind::Colon && self.eat_kw(Keyword::Secret);
                 if is_secret && self.at_inout() {
                     self.error_here(
                         Code::Syntax,

@@ -1,0 +1,14 @@
+// Rule: `&self` and `&mut self` are compile errors that name `self` and `inout self`.
+// Spec: 2.5
+// expect compile error
+
+type Stack {
+    items: [Int] = []
+
+    fn peek(&self) -> Int? { self.items.last() }          // error: Kavach has no `&self`: write `self`
+    fn push(&mut self, x: Int) { self.items.push(x) }     // error: write `inout self`, for a method that changes its value
+}
+
+fn main() {
+    print(Stack())
+}

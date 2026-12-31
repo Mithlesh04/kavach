@@ -43,6 +43,15 @@ impl Checker<'_> {
         Ty::Error
     }
 
+    /// The value `e`, of type `t`, that a `const` or `let` keeps. One whose
+    /// `written` type isn't a type is told at that type alone.
+    pub(crate) fn kept_value(&mut self, e: &Expr, t: Ty, written: Option<&Ty>) -> Ty {
+        match written {
+            Some(Ty::Error) => t,
+            _ => self.some_value(e, t, "keep"),
+        }
+    }
+
     /// The function call `e` calls, also under a `try`.
     fn called(&self, e: &Expr) -> Option<DefId> {
         match &e.kind {

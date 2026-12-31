@@ -178,6 +178,10 @@ impl Parser<'_> {
                 "Kavach has no `do`: write `while true { … }`, with `if done { break }` as its last line (spec 4.5)"
                     .to_string(),
             ),
+            (TokenKind::Ident, "tool") if value && *self.nth(2) == TokenKind::LParen => Some(format!(
+                "Kavach has no `tool`: what an agent may use is a method of a capability, `capability {{ … }}`, and a `can` line of the agent (spec 8.2, 8.3); a plain function is `fn {}(…)`",
+                self.nth_text(1)
+            )),
             (TokenKind::Ident, "parallel") if *next == TokenKind::LBrace => Some(
                 "Kavach has no `parallel` block: run one call as a task with `spawn f(x)`, or a call for each item with `xs.parallel_map(f)` (spec 9.1, 9.3)"
                     .to_string(),
@@ -302,7 +306,7 @@ impl Parser<'_> {
 
     /// Whether a value comes after this word, and then a block on the same
     /// line: `unless ready {`. A program's own `when(x)` is a call.
-    fn starts_block(&self) -> bool {
+    pub(crate) fn starts_block(&self) -> bool {
         let value = match self.nth(1) {
             TokenKind::LParen => return self.block_follows(1),
             TokenKind::Ident | TokenKind::Int(_) => true,
@@ -313,7 +317,7 @@ impl Parser<'_> {
     }
 
     /// How many tokens the rest of the line has before a block on it.
-    fn line_len(&self) -> usize {
+    pub(crate) fn line_len(&self) -> usize {
         self.until(|t| {
             matches!(
                 t,

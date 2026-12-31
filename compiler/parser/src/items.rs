@@ -135,6 +135,17 @@ impl Parser<'_> {
                 let name = self.ident("an interface name");
                 let generics = self.generic_params();
                 let methods = self.methods(false);
+                for m in &methods {
+                    if let ItemKind::Fn(f) = &m.kind
+                        && f.body.is_some()
+                    {
+                        self.error(
+                            f.name.span,
+                            Code::Syntax,
+                            format!("a method of an interface has no body: each type that implements it writes its own `{}` (spec 2.8)", f.name.name),
+                        );
+                    }
+                }
                 ItemKind::Interface(InterfaceDecl {
                     name,
                     generics,

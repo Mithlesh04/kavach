@@ -435,13 +435,16 @@ impl Parser<'_> {
     }
 
     fn else_branch(&mut self) -> Option<Box<Expr>> {
-        if *self.peek_past_newlines() != TokenKind::Keyword(Keyword::Else) {
+        let elif = self.elif();
+        if !elif && *self.peek_past_newlines() != TokenKind::Keyword(Keyword::Else) {
             return None;
         }
         self.skip_newlines();
-        self.bump();
+        if !elif {
+            self.bump();
+        }
         let start = self.span();
-        let kind = if self.at_kw(Keyword::If) {
+        let kind = if elif || self.at_kw(Keyword::If) {
             self.if_expr()
         } else {
             ExprKind::Block(self.block())

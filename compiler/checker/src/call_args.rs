@@ -33,7 +33,11 @@ impl Checker<'_> {
         let each: Vec<String> = (params.iter())
             .map(|(name, ty, default)| {
                 let rest = if *default { " = …" } else { "" };
-                format!("{name}: {}{rest}", self.show(ty))
+                // A built-in method's parameters have no names.
+                match name.starts_with("argument ") {
+                    true => format!("{}{rest}", self.show(ty)),
+                    false => format!("{name}: {}{rest}", self.show(ty)),
+                }
             })
             .collect();
         format!("`({})`", each.join(", "))
@@ -204,6 +208,7 @@ impl Checker<'_> {
                 // alone: `expected `Bool`, found `Int` for `reuse_port``.
                 if what == "argument"
                     && a.name.is_none()
+                    && !params[index].0.starts_with("argument ")
                     && let [e] = &mut self.errors[before..]
                     && e.message.starts_with("expected `")
                     && e.message.ends_with('`')
@@ -236,7 +241,10 @@ impl Checker<'_> {
                 self.error(
                     span,
                     Code::Arguments,
-                    format!("missing {what} `{}` for {owner}{shown}", p.0),
+                    match p.0.starts_with("argument ") {
+                        true => format!("missing {} for {owner}{shown}", p.0),
+                        false => format!("missing {what} `{}` for {owner}{shown}", p.0),
+                    },
                 );
             }
         }
