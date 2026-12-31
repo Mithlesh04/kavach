@@ -102,9 +102,10 @@ pub fn certificates(dir: &Path) {
 /// excludedportrange protocol=udp`). There `http.serve` fails at once
 /// with Denied, unseen in its task, and the client waits 30 s.
 const LISTEN_BOTH: &str = r#"
-/// A TCP listener whose port number is free for UDP too.
+/// A TCP listener whose port number is free for UDP too. Ports come in
+/// order, and Windows may keep 600 in a row.
 fn listen_both() -> Listener ! NetError uses Net {
-    for _ in 0..50 {
+    for _ in 0..2_000 {
         const listener = try net.listen("127.0.0.1:0")
         const probe = net.bind(listener.address()) catch _ => {
             listener.close()
