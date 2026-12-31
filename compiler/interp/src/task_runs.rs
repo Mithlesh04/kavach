@@ -35,7 +35,8 @@ impl<'a> Interp<'a> {
             Work::Round(body, rounds, lent) => self.run_round(body, rounds, lent),
             Work::After(ms, f, span) => {
                 let wait = std::time::Duration::from_millis(ms);
-                self.journaled_sleep(Instant::now() + wait, span)?;
+                let now = Instant::now();
+                self.journaled_sleep(Some(now), now + wait, span)?;
                 self.call_value(f, Vec::new(), span)
             }
         }

@@ -17,10 +17,15 @@ use std::time::Instant;
 /// `time.sleep_ms` and the rounds of `time.every_ms`: other tasks run
 /// meanwhile. Without tasks, the thread just sleeps.
 pub fn sleep_until(at: Instant, line: i32) {
+    sleep_from(None, at, line);
+}
+
+/// `sleep_until`, for a sleep of a length: it was asked for at `from`.
+pub fn sleep_from(from: Option<Instant>, at: Instant, line: i32) {
     turn();
     match SCHED.get() {
         Some(s) => {
-            resumed(s.sleep_until(ME.get(), at), None, line);
+            resumed(s.sleep_from(ME.get(), from, at), None, line);
         }
         None => {
             refuse_if_held(line);

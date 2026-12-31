@@ -137,10 +137,11 @@ struct State {
     /// The worker's tasks that are ready, in the order they became ready
     /// (`push_ready`).
     ready: VecDeque<TaskId>,
-    /// Tasks waiting for a time, earliest first: (time, order, task, the
-    /// task's wait). `order` keeps tasks that wait for the same time in
-    /// the order they started waiting.
-    timers: BinaryHeap<Reverse<(Instant, u64, TaskId, u64)>>,
+    /// Tasks waiting for a time, in the order they wake: (rank, order,
+    /// task, the task's wait, time). The rank is the time, less the `lag`
+    /// of a sleep. `order` keeps tasks of the same rank in the order they
+    /// started waiting.
+    timers: BinaryHeap<Reverse<(Instant, u64, TaskId, u64, Instant)>>,
     order: u64,
     tasks: Vec<Task>,
     /// Slots of tasks that have ended, for new tasks to take.
@@ -202,6 +203,13 @@ struct Task {
     /// became ready, so a busy machine can't change the order (spec 9.7).
     ready_at: Option<Instant>,
     late: Duration,
+    /// Its place among the ready tasks: `ready_at`, less `lag`.
+    rank: Option<Instant>,
+    /// When its turn began.
+    began: Option<Instant>,
+    /// What it ran between its sleeps, up to `wait::LAG`, which doesn't
+    /// count for the order it wakes in (spec 9.7).
+    lag: Duration,
 }
 
 impl Scheduler {
@@ -312,7 +320,8 @@ impl Scheduler {
             // A worker's first task gets its turn at once.
             self.give_turn(&mut st, id);
         } else {
-            push_ready(&mut st, id, Instant::now());
+            let now = Instant::now();
+            push_ready(&mut st, id, now, now);
             sleep = std::mem::take(&mut st.sleeping);
         }
         drop(st);
@@ -459,26 +468,10 @@ impl State {
     }
 }
 
-/// Wait `wait` of task `t` is over: `t` becomes ready, if it is still in
-/// that wait (and `t` still names its slot); at `timer`, the time its
-/// wait ended, when that is what ended it, or else now. When it became
-/// ready, gives its worker and how that sleeps, for `Scheduler::woke`.
-fn wake(st: &mut State, t: TaskId, wait: u64, timer: Option<Instant>) -> Option<(usize, Sleep)> {
-    st.task(t)?;
-    let task = &mut st.tasks[t & SLOT_MASK];
-    if task.waiting && task.wait == wait {
-        task.waiting = false;
-        task.timer_fired = timer.is_some();
-        push_ready(st, t, timer.unwrap_or_else(Instant::now));
-        return Some((st.worker, std::mem::take(&mut st.sleeping)));
-    }
-    None
-}
-
 mod blocking;
 mod io;
 mod pick;
-use pick::push_ready;
+use pick::{push_ready, wake};
 mod shown;
 mod stop;
 pub use io::{

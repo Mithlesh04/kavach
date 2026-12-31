@@ -61,6 +61,16 @@ impl<'a> Interp<'a> {
     /// `time.sleep_ms` and the rounds of `time.every_ms` (spec 14.4):
     /// other tasks run meanwhile.
     pub(crate) fn sleep_until(&mut self, at: Instant, span: Span) -> Result<(), Flow<'a>> {
+        self.sleep_from(None, at, span)
+    }
+
+    /// `sleep_until`, for a sleep of a length: it was asked for at `from`.
+    pub(crate) fn sleep_from(
+        &mut self,
+        from: Option<Instant>,
+        at: Instant,
+        span: Span,
+    ) -> Result<(), Flow<'a>> {
         let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
             self.refuse_if_held(span)?;
             std::thread::sleep(at.saturating_duration_since(Instant::now()));
@@ -68,7 +78,7 @@ impl<'a> Interp<'a> {
         };
         self.flush();
         sched
-            .sleep_until(self.task, at)
+            .sleep_from(self.task, from, at)
             .map_err(|stop| self.stopped(stop, span))
     }
 

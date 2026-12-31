@@ -5,7 +5,7 @@ Tasks take turns in an order the language defines, so a program prints the same 
 - `spawn` makes the new task ready. The task that spawned it keeps running.
 - A task runs until it **waits**: for another task (`.wait()`, or a function that spawned tasks returning, 9.2), for time (`time.sleep_ms`, a round of `time.every_ms`), for a channel (9.4), a socket, a file (below), or a screen's next frame (`screen.frame()`, 14.24). Then the task that became ready first runs. Tasks that became ready at the same time run in the order they were made ready: two sleeps that end together, in the order they began.
 - A waiting task becomes ready when what it waits for happens. When no task is ready, the program waits for the earliest of them.
-- A sleep counts from when its task became ready, not from when the machine got round to running it: a sleeping task becomes ready at its time, and a task that waited for its turn has that wait taken off its next sleep. So a busy machine can't change the order.
+- A sleep counts from when its task became ready, not from when the machine got round to running it: a sleeping task becomes ready at its time, and a task that waited for its turn has that wait taken off its next sleep. What a task runs before it sleeps doesn't count for the order either, up to 1 ms: of two tasks that do the same work and sleep as long, the one that was ready first wakes first, though the machine was slower with it. For that a sleep may end up to 1 ms late, never early. So a busy machine doesn't change the order.
 
 ```kavach
 use std.time

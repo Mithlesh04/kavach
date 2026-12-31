@@ -1,0 +1,33 @@
+// Rule: tasks that sleep as long wake in the order they were spawned, every round, though one runs a little more before it sleeps.
+// Spec: 9.7
+// expect output: 200 rounds, 0 out of order
+
+use std.time
+
+fn sleeper(place: Int, ended: Shared<[Int]>) {
+    let sum = 0
+    // The first to be spawned has the most to do.
+    for i in 0..(3 - place) * 20 {
+        sum += i
+    }
+    time.sleep_ms(2 + sum * 0)
+    time.sleep_ms(1)
+    ended.update(xs => xs + [place])
+}
+
+fn main() ! Error {
+    let wrong = 0
+    for _ in 0..200 {
+        const ended: Shared<[Int]> = Shared([])
+        const first = spawn sleeper(0, ended)
+        const second = spawn sleeper(1, ended)
+        const third = spawn sleeper(2, ended)
+        try first.wait()
+        try second.wait()
+        try third.wait()
+        if ended.get() != [0, 1, 2] {
+            wrong += 1
+        }
+    }
+    print(`200 rounds, {wrong} out of order`)
+}

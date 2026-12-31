@@ -277,7 +277,7 @@ impl<'a> Interp<'a> {
                 // exactly one period (spec 11.5, 14.4): the real time a
                 // round took must not shorten the next one's wait.
                 if !self.fake_wait(period.as_millis() as i128) {
-                    self.journaled_sleep(*next, span)?;
+                    self.journaled_sleep(None, *next, span)?;
                     *next = std::time::Instant::now() + *period;
                 }
             }

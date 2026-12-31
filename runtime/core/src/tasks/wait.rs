@@ -10,6 +10,12 @@ use std::cmp::Reverse;
 use std::sync::MutexGuard;
 use std::time::{Duration, Instant};
 
+/// What a task may run before it sleeps without changing the order it
+/// wakes in (spec 9.7): between two tasks that do the same, the machine
+/// makes one a little slower. A sleep may end this much later, so that an
+/// earlier one ends first.
+const LAG: Duration = Duration::from_millis(1);
+
 impl Scheduler {
     /// Task `me` waits until task `other` has ended.
     pub fn wait_for(&self, me: TaskId, other: TaskId) -> Result<(), Stop> {
@@ -31,7 +37,21 @@ impl Scheduler {
     /// time it then waited for its turn comes off, so tasks wake in the
     /// order the program gives them, however busy the machine (spec 9.7).
     pub fn sleep_until(&self, me: TaskId, at: Instant) -> Result<(), Stop> {
+        self.sleep_from(me, None, at)
+    }
+
+    /// Like `sleep_until`, for a sleep of a length: `from` is when the
+    /// program asked, and `at` that length later. Tasks whose sleeps end
+    /// together wake in the order they became ready.
+    pub fn sleep_from(&self, me: TaskId, from: Option<Instant>, at: Instant) -> Result<(), Stop> {
         let at = self.counted_from_ready(me, at);
+        if let Some(t) = self.lock_of(me).tasks.get_mut(me & SLOT_MASK) {
+            let ran = |from: Instant| t.began.map(|b| from.saturating_duration_since(b));
+            t.lag = match from.and_then(ran) {
+                Some(ran) => (t.lag + ran).min(LAG),
+                None => Duration::ZERO,
+            };
+        }
         self.wait(me, None, Some(at), true).or_else(|s| match s {
             Stop::TimedOut => Ok(()),
             other => Err(other),
@@ -94,6 +114,8 @@ impl Scheduler {
             if std::mem::take(&mut t.early) == t.wait {
                 return Ok(());
             }
+            // Only a sleep has a lag.
+            let lag = std::mem::take(&mut t.lag);
             t.waiting = true;
             t.cancellable = cancellable;
             t.timer_fired = false;
@@ -101,7 +123,8 @@ impl Scheduler {
             if let Some(at) = until {
                 let order = st.order;
                 st.order += 1;
-                st.timers.push(Reverse((at, order, me, wait)));
+                let rank = at.checked_sub(lag).unwrap_or(at);
+                st.timers.push(Reverse((rank, order, me, wait, at)));
             }
             if let Some(o) = on {
                 st = self.wait_on(st, me, wait, o);
@@ -176,6 +199,8 @@ impl Scheduler {
         if next != me {
             self.give_turn(&mut st, next);
             st = self.await_turn(st, me);
+        } else {
+            st.tasks[me & SLOT_MASK].began = Some(Instant::now());
         }
         if std::mem::take(&mut st.stuck) {
             st.tasks[me & SLOT_MASK].waiting = false;

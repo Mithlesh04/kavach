@@ -95,14 +95,20 @@ pub fn wait_until(ms: i64, line: i32) -> i64 {
     let at = start + std::time::Duration::from_millis(ms.max(0) as u64);
     // A `sleep` until then, so in a durable handler an `every` round
     // carries on across a restart.
-    sleep_until(at, line);
+    sleep_until(None, at, line);
     start.elapsed().as_millis() as i64
 }
 
-/// Waits until `at`. In a durable handler the wait's end is journaled, so
+/// Waits `length`, as `time.sleep_ms` does.
+fn sleep_for(length: std::time::Duration, line: i32) {
+    let now = Instant::now();
+    sleep_until(Some(now), now + length, line);
+}
+
+/// Waits until `at`: `from` is when a wait of a length began. In a durable handler the wait's end is journaled, so
 /// after a restart only what is left is waited for, never more (spec 8.5,
 /// decision 0062).
-fn sleep_until(at: Instant, line: i32) {
+fn sleep_until(from: Option<Instant>, at: Instant, line: i32) {
     let now = Instant::now();
     // Whole milliseconds, rounded up, so a wait never ends early.
     let ms = at
@@ -114,7 +120,7 @@ fn sleep_until(at: Instant, line: i32) {
         true => at,
         false => now + std::time::Duration::from_millis(left),
     };
-    crate::rt_tasks::sleep_until(until, line);
+    crate::rt_waits::sleep_from(from, until, line);
 }
 
 /// How long of a wait of `ms` is left: all of it, or in a durable handler
@@ -327,15 +333,12 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         RtOp::TimeSleepNs => {
             let end = crate::rt_fine_clock::monotonic_ns().saturating_add(a.max(0));
             let (sleep, _) = kavach_runtime_core::fine_clock::plan(a);
-            sleep_until(Instant::now() + sleep, line);
+            sleep_for(sleep, line);
             crate::rt_fine_clock::spin_until(end);
             0
         }
         RtOp::TimeSleepMs => {
-            sleep_until(
-                Instant::now() + std::time::Duration::from_millis(a.max(0) as u64),
-                line,
-            );
+            sleep_for(std::time::Duration::from_millis(a.max(0) as u64), line);
             0
         }
         RtOp::IoWrite => {

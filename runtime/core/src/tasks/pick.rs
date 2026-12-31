@@ -7,7 +7,7 @@
 //! worker waits for a time, a socket, or another worker's wake-up. The
 //! ready tasks are kept in the order they became ready (`push_ready`).
 
-use super::{SLOT_MASK, Scheduler, Sleep, State, TaskId, wake};
+use super::{SLOT_MASK, Scheduler, Sleep, State, TaskId};
 use std::cmp::Reverse;
 use std::sync::MutexGuard;
 use std::sync::atomic::Ordering;
@@ -20,7 +20,7 @@ impl Scheduler {
     fn all_quiet(&self) -> bool {
         (0..self.shards.len()).all(|w| {
             let st = self.lock(w);
-            let live = st.timers.iter().any(|Reverse((_, _, t, wait))| {
+            let live = st.timers.iter().any(|Reverse((_, _, t, wait, _))| {
                 st.task(*t).is_some_and(|t| t.waiting && t.wait == *wait)
             });
             st.ready.is_empty() && st.io_waiting == 0 && !live
@@ -45,7 +45,7 @@ impl Scheduler {
                 (st, _) = self.io_idle(st, Some(Duration::ZERO));
             }
             let now = Instant::now();
-            while let Some(&Reverse((at, _, t, wait))) = st.timers.peek() {
+            while let Some(&Reverse((rank, _, t, wait, at))) = st.timers.peek() {
                 if at > now && !self.stopping() {
                     break;
                 }
@@ -53,7 +53,7 @@ impl Scheduler {
                 // A shard's timers are its own tasks'. A sleeper became
                 // ready at its time, however late this looks, so it runs
                 // before the tasks that became ready after it (spec 9.7).
-                wake(&mut st, t, wait, Some(at));
+                wake(&mut st, t, wait, Some((at, rank)));
             }
             if let Some(t) = st.ready.pop_front() {
                 return (st, Some(t));
@@ -62,13 +62,13 @@ impl Scheduler {
             let live = |s: &State, t: TaskId, wait: u64| {
                 s.task(t).is_some_and(|t| t.waiting && t.wait == wait)
             };
-            while let Some(&Reverse((_, _, t, wait))) = st.timers.peek() {
+            while let Some(&Reverse((_, _, t, wait, _))) = st.timers.peek() {
                 if live(&st, t, wait) {
                     break;
                 }
                 st.timers.pop();
             }
-            let next = st.timers.peek().map(|&Reverse((at, ..))| at);
+            let next = st.timers.peek().map(|&Reverse((.., at))| at);
             let turn = &self.shards[worker].turn;
             if many && !self.stopping() {
                 // Another worker, or a socket, may make a task ready: the
@@ -170,14 +170,41 @@ fn wake_all(st: &mut State) -> bool {
 }
 
 /// Task `t` became ready at `at`: it joins the ready tasks in the order
-/// of when they became ready, after any that became ready at the same
-/// time (spec 9.7). Most become ready now, so the search starts at the
-/// back.
-pub(super) fn push_ready(st: &mut State, t: TaskId, at: Instant) {
-    st.tasks[t & SLOT_MASK].ready_at = Some(at);
+/// of when they became ready, which for a sleep is its `rank`, after any
+/// that became ready at the same time (spec 9.7). Most become ready now,
+/// so the search starts at the back.
+pub(super) fn push_ready(st: &mut State, t: TaskId, at: Instant, rank: Instant) {
+    let task = &mut st.tasks[t & SLOT_MASK];
+    (task.ready_at, task.rank) = (Some(at), Some(rank));
     let tasks = &st.tasks;
     let place = (st.ready.iter())
-        .rposition(|&o| tasks[o & SLOT_MASK].ready_at.is_none_or(|r| r <= at))
+        .rposition(|&o| tasks[o & SLOT_MASK].rank.is_none_or(|r| r <= rank))
         .map_or(0, |i| i + 1);
     st.ready.insert(place, t);
+}
+
+/// Wait `wait` of task `t` is over: `t` becomes ready, if it is still in
+/// that wait (and `t` still names its slot); at `timer`, the time its
+/// wait ended, when that is what ended it, or else now. When it became
+/// ready, gives its worker and how that sleeps, for `Scheduler::woke`.
+pub(super) fn wake(
+    st: &mut State,
+    t: TaskId,
+    wait: u64,
+    timer: Option<(Instant, Instant)>,
+) -> Option<(usize, Sleep)> {
+    st.task(t)?;
+    let task = &mut st.tasks[t & SLOT_MASK];
+    if task.waiting && task.wait == wait {
+        task.waiting = false;
+        task.timer_fired = timer.is_some();
+        let (at, rank) = timer.unwrap_or_else(|| {
+            let now = Instant::now();
+            (now, now)
+        });
+        task.lag = at.saturating_duration_since(rank);
+        push_ready(st, t, at, rank);
+        return Some((st.worker, std::mem::take(&mut st.sleeping)));
+    }
+    None
 }

@@ -100,7 +100,10 @@ impl Scheduler {
         // How long it was ready before it ran, its thread's wake-up
         // included: a sleep in this turn doesn't count it (spec 9.7).
         if let Some(t) = st.tasks.get_mut(me & SLOT_MASK) {
-            t.late = t.ready_at.take().map_or(Duration::ZERO, |r| r.elapsed());
+            let now = Instant::now();
+            let late = |ready| now.saturating_duration_since(ready);
+            t.late = t.ready_at.take().map_or(Duration::ZERO, late);
+            t.began = Some(now);
         }
         st
     }

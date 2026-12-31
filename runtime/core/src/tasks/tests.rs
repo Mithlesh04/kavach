@@ -450,3 +450,29 @@ fn a_stopped_task_waits_while_it_cleans_up_and_is_stopped_after() {
     h.join().unwrap();
     c.join().unwrap();
 }
+
+/// Spec 9.7: what a task runs before its sleep, up to 1 ms, doesn't change
+/// the order, nor makes a sleep end early.
+#[test]
+fn equal_sleeps_end_in_the_order_they_began() {
+    let s = Scheduler::new();
+    let log: Log = Arc::default();
+    let mut tasks = Vec::new();
+    for (name, runs) in [("a", 700), ("b", 300), ("c", 0)] {
+        let l = Arc::clone(&log);
+        tasks.push(start(&s, move |s, me| {
+            let turn = Instant::now();
+            while turn.elapsed() < Duration::from_micros(runs) {}
+            let from = Instant::now();
+            s.sleep_from(me, Some(from), from + Duration::from_millis(20))
+                .unwrap();
+            note(&l, name);
+        }));
+    }
+    for (id, _) in &tasks {
+        s.wait_for(0, *id).unwrap();
+    }
+    s.end(0);
+    tasks.into_iter().for_each(|(_, h)| h.join().unwrap());
+    assert_eq!(*log.lock().unwrap(), ["a", "b", "c"]);
+}

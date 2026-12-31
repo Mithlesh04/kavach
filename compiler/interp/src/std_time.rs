@@ -183,15 +183,17 @@ fn machine_text(_: i64) -> Option<String> {
 impl<'a> Interp<'a> {
     /// Waits `ms` milliseconds.
     fn sleep_ms(&mut self, ms: i128, span: Span) -> Result<(), crate::value::Flow<'a>> {
-        let at = Instant::now() + std::time::Duration::from_millis(ms.max(0) as u64);
-        self.journaled_sleep(at, span)
+        let now = Instant::now();
+        let at = now + std::time::Duration::from_millis(ms.max(0) as u64);
+        self.journaled_sleep(Some(now), at, span)
     }
 
-    /// Waits until `at`. In a durable handler the wait's end goes into the
+    /// Waits until `at`: `from` is when a wait of a length began. In a durable handler the wait's end goes into the
     /// journal, so after a restart only what is left is waited for, never
     /// more (spec 8.5, decision 0062).
     pub(crate) fn journaled_sleep(
         &mut self,
+        from: Option<Instant>,
         at: Instant,
         span: Span,
     ) -> Result<(), crate::value::Flow<'a>> {
@@ -218,7 +220,7 @@ impl<'a> Interp<'a> {
             true => at,
             false => now + std::time::Duration::from_millis(left as u64),
         };
-        self.sleep_until(until, span)
+        self.sleep_from(from, until, span)
     }
 }
 
