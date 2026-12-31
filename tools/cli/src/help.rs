@@ -72,7 +72,8 @@ usage:
   kavach agents retry|drop <id> --as <name>        retry or delete an event set aside
   kavach proto file.kav                     print the .proto file for the program's types (spec 14.14)
   kavach svd chip.svd                       print typed register blocks for the chip it describes (spec 6.5)
-  kavach check --format json <file.kav>   one compact JSON line per message
+  kavach check --format json [--context] <file.kav>   one compact JSON line per message; with
+                            --context, the line of code too
   kavach fix [files or folders]   apply the fixes that have one right answer and add no error (spec 12.7)
   kavach fix <file>:<line> [--option N]   show the ways to fix the crash generated tests find on that
                             line, or write one of them into the file (spec 11.10)

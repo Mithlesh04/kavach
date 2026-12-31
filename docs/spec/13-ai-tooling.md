@@ -111,7 +111,7 @@ kavach check --format json
 {"file":"src/a.kav","line":3,"col":11,"severity":"error","code":"unknown-name","message":"`totl` is not defined; did you mean `total`?","fix":{"replace":"totl","with":"total","safe":false}}
 ```
 
-- One line per message, with no source excerpt. *Not built yet:* `--context`, which adds the excerpt.
+- One line per message, with no source excerpt. `kavach check --format json --context` adds it: `"source"`, the line of code the message is about, as it is written.
 - `code` says what kind of mistake it is, so a tool can act on the kind without reading the wording. The codes are stable; the wording may change.
 
 | Code | The message says |

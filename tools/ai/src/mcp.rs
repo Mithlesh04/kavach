@@ -172,7 +172,7 @@ fn call(name: &Value, args: &Value) -> Value {
             }
         };
         match name.as_str().unwrap_or("") {
-            "kavach_check" => Ok(crate::messages_json(&c)),
+            "kavach_check" => Ok(crate::messages_json(&c, false)),
             "kavach_outline" => needs_clean(&c).map(|_| crate::outline(&c, &path)),
             "kavach_query" => {
                 needs_clean(&c)?;

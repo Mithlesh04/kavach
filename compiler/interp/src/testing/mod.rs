@@ -33,6 +33,7 @@ mod shrink;
 mod targets;
 #[cfg(test)]
 mod tests;
+mod unreturned;
 pub(crate) mod values;
 
 use crate::interp::Interp;
@@ -389,6 +390,17 @@ impl<'a> Interp<'a> {
                 .push_str("weakly tested (no contract or example; only checked for panics):\n");
             for w in weak {
                 self.out.push_str(&format!("  {w}\n"));
+            }
+        }
+        // `--fn name` is about that function alone.
+        let never = match opts.only {
+            None => self.never_returned(opts.module),
+            Some(_) => Vec::new(),
+        };
+        if !never.is_empty() {
+            self.out.push_str("never reached:\n");
+            for n in never {
+                self.out.push_str(&format!("  {n}\n"));
             }
         }
         for s in skipped {

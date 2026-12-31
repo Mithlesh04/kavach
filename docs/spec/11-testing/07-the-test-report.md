@@ -7,10 +7,10 @@
 weakly tested (no contract or example; only checked for panics):
   orders.kav:40   fn label(status: Status) -> String
 never reached:
-  billing.kav:88  BankError.Frozen is declared but never returned
+  billing.kav:88   BankError.Frozen is declared but never returned
 ```
 
-*Not built yet:* the `never reached` part.
+**`never reached`** lists each variant of an error type (`! BankError`) that no code of the program makes: callers handle a case that can't happen, or the code that should give it is missing. It says nothing of an error a capability or an interface declares, whose implementation may be elsewhere.
 
 A function whose `example` fails counts as `✗` there, even when its generated cases pass (`✗ half: an example failed`), and the run fails, as with any other failure.
 

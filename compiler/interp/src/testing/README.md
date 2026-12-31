@@ -24,6 +24,7 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | `explore_report.rs` | An agent's exploration report: a line for each limit rule and `approve`, and the findings |
 | `native.rs` | Examples and `test` blocks that reach C (11.2): set aside, run by the native runner `kavach` gives, and their results put back in their places in the report |
 | `printed.rs` | What a test and the tasks it starts print, kept apart from the report |
+| `unreturned.rs` | The report's `never reached` part: the variants of an error type the program never makes (11.7) |
 | `tests.rs` | The report on whole programs: the smallest failing input, its message and its fixes (11.7, 11.10) |
 | `tests/agents.rs` | The report on explored agents: tasks, secrets, rules reached, limited numbers (11.6) |
 

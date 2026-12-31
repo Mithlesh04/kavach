@@ -24,6 +24,58 @@ fn an_edge_of_one_argument_meets_many_of_the_others() {
     }
 }
 
+/// A variant of an error type that nothing makes is listed (spec 11.7);
+/// one only a `match` names isn't made, and a union no function fails
+/// with, or that a capability's methods declare, isn't looked at.
+#[test]
+fn an_error_never_returned_is_listed() {
+    let src = r#"type BankError =
+    | Missing(amount: Int)
+    | Frozen
+
+type Shape = Dot | Line
+
+type MailError = Refused | Lost
+
+capability Mail {
+    fn send(text: String) ! MailError
+}
+
+fn withdraw(balance: Int) -> Int ! BankError
+    ensure result > 0
+{
+    if balance < 1 {
+        fail BankError.Missing(amount: 1)
+    }
+    balance
+}
+
+fn shown(balance: Int) -> Int
+    ensure result == result
+{
+    withdraw(balance) catch e => match e {
+        BankError.Missing(amount) => amount,
+        BankError.Frozen => 0,
+    }
+}
+
+fn post(text: String) ! MailError uses Mail
+    require text != ""
+{
+    try Mail.send(text)
+}
+"#;
+    let compiled = kavach_driver::compile(src, "bank.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    let out = crate::test(&compiled, &Default::default()).stdout;
+    let listed: Vec<&str> = (out.lines())
+        .skip_while(|l| *l != "never reached:")
+        .take_while(|l| !l.starts_with("nothing"))
+        .collect();
+    let frozen = "  bank.kav:3   BankError.Frozen is declared but never returned";
+    assert_eq!(listed, ["never reached:", frozen], "{out}");
+}
+
 /// An overflow is reported with the smallest failing input, the message
 /// of that input, and advice for the operator and type that overflowed;
 /// one function is "1 function".

@@ -7,8 +7,9 @@
 
 use kavach_driver::{Compiled, Severity};
 
-/// Every message as a JSON object, one per line.
-pub fn messages_json(c: &Compiled) -> String {
+/// Every message as a JSON object, one per line; with `context`, each
+/// has the line of code it is about.
+pub fn messages_json(c: &Compiled, context: bool) -> String {
     let mut out = String::new();
     for m in &c.messages {
         let start = m.span.start as usize;
@@ -34,6 +35,12 @@ pub fn messages_json(c: &Compiled) -> String {
                 quote(&replace),
                 quote(&with)
             ));
+        }
+        if context {
+            let end = c.src[start..].find('\n').map_or(c.src.len(), |i| start + i);
+            let line = c.src[line_start..end].trim_end();
+            out.truncate(out.len() - 2);
+            out.push_str(&format!(",\"source\":{}}}\n", quote(line)));
         }
     }
     out

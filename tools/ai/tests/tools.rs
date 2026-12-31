@@ -135,8 +135,14 @@ fn messages_are_one_json_line_each() {
         Options::default(),
     );
     assert_eq!(
-        messages_json(&c),
+        messages_json(&c, false),
         "{\"file\":\"a.kav\",\"line\":3,\"col\":11,\"severity\":\"error\",\"code\":\"unknown-name\",\"message\":\"`totl` is not defined; did you mean `total`?\",\"fix\":{\"replace\":\"totl\",\"with\":\"total\",\"safe\":false}}\n"
+    );
+    // `--context` adds the line of code.
+    let with_line = messages_json(&c, true);
+    assert!(
+        with_line.ends_with("\"safe\":false},\"source\":\"  print(`{totl}`)\"}\n"),
+        "{with_line}"
     );
 }
 

@@ -206,23 +206,9 @@ fn cli() -> ExitCode {
         // A board's `no_heap` profile is checked too (spec 10.19).
         ["check", path] => board::check(path),
         // A setting that stops the check is a message too (spec 13.6).
-        ["check", "--format", "json", path] => match kavach_pipeline::check_file(path, false) {
-            // C files a package can't use are a setting's message too.
-            Ok(c) if c_files_json(&c) => ExitCode::from(1),
-            Ok(c) => match rooted(c) {
-                Ok(c) => {
-                    print!("{}", kavach_ai::messages_json(&c));
-                    // A board's refusals (spec 10.19), once the rest is clean.
-                    let refused = !c.has_errors() && board::refused_json(path, &c);
-                    ExitCode::from(u8::from(c.has_errors() || refused))
-                }
-                Err(code) => code,
-            },
-            Err(e) => {
-                print!("{}", kavach_ai::unchecked_json(&e));
-                ExitCode::from(1)
-            }
-        },
+        ["check", "--format", "json", path] => check_json(path, false),
+        ["check", "--format", "json", "--context", path]
+        | ["check", "--context", "--format", "json", path] => check_json(path, true),
         ["outline", given] => context::outline(given),
         ["context", name] => context::context(name, None, "2000"),
         ["context", name, "--budget", budget] => context::context(name, None, budget),
@@ -395,6 +381,27 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
         return Err(ExitCode::from(1));
     }
     Ok(compiled)
+}
+
+/// `kavach check --format json [--context]` (spec 13.6).
+fn check_json(path: &str, context: bool) -> ExitCode {
+    match kavach_pipeline::check_file(path, false) {
+        // C files a package can't use are a setting's message too.
+        Ok(c) if c_files_json(&c) => ExitCode::from(1),
+        Ok(c) => match rooted(c) {
+            Ok(c) => {
+                print!("{}", kavach_ai::messages_json(&c, context));
+                // A board's refusals (spec 10.19), once the rest is clean.
+                let refused = !c.has_errors() && board::refused_json(path, &c);
+                ExitCode::from(u8::from(c.has_errors() || refused))
+            }
+            Err(code) => code,
+        },
+        Err(e) => {
+            print!("{}", kavach_ai::unchecked_json(&e));
+            ExitCode::from(1)
+        }
+    }
 }
 
 /// Runs the program `path`, which needs a place to start (spec 10.5).
