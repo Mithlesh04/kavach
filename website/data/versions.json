@@ -7,6 +7,7 @@
       "tag": "main",
       "label": "v1.0 · latest",
       "releases": [
+        { "tag": "v1.2.0", "date": "2027-01-01", "what": "More mistakes caught before a program runs, clear answers to other languages' words, the pipe |>, and tools that fix, rename and check code" },
         { "tag": "v1.1.0", "date": "2026-12-30", "what": "Controls for running agents, debugging in VS Code, inout self methods, tasks that outlive a function, tags, and a much faster kavach run" },
         { "tag": "v1.0.4", "date": "2026-12-22", "what": "Faster builds and Shared values on many cores, and a drop runs when the spec says" },
         { "tag": "v1.0.3", "date": "2026-12-20", "what": "Mostly speed: programs that use a large library build much faster" },

@@ -45,7 +45,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Variables", "1.4", ["const", "let", "Changing a value", "Destructuring", "Tuple assignment", "Module constants"]],
     ["User Input", "14.13", ["Ask for text", "Ask for a number", "Ask for a password"]],
     ["Data Types", "2.1", ["Int", "Sized integers", "Any bit width", "Ranged integers", "Float and Float32", "Decimal", "BigInt", "Bool", "Char", "Converting types", "Mixing numbers"]],
-    ["Operators", "1.8", ["Arithmetic", "Assignment", "Comparison", "Logical", "Precedence"]],
+    ["Operators", "1.8", ["Arithmetic", "Assignment", "Comparison", "Logical", "Precedence", "The Pipe"]],
     ["Strings", "2.1", ["Making strings", "Interpolation", "Joining", "Length and characters", "Searching", "Splitting", "Tidying and padding", "Strings to numbers", "Numbers as text", "Text views and builders", "Text with a limit"]],
     ["Math", "14.5", ["Math functions", "Constants", "Logarithms and exponents", "Rounding", "Whole numbers", "Exact numbers"]],
     ["Booleans", "2.1"],

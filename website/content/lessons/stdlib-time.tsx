@@ -143,6 +143,16 @@ export const timeDoc: LessonDoc = {
       </ul>
       <Ex name="time/impossible.panics" />
       <P>
+        Dates, times of day and date-times have an order: the earlier is the smaller. So <C>&lt;</C> and the other
+        comparisons, <C>sort</C>, <C>min</C>, <C>max</C> and <C>sort_by</C> take them:
+      </P>
+      <Ex name="time/date-order" />
+      <P>
+        A <C>DateTime</C> compares as written, date first, then the time of day, since it has no zone. To order
+        moments in different zones, compare the moments: <C>zone.moment(dt)</C>.
+      </P>
+      <SrcRef file="docs/spec/14-standard-library/04-time.md" line={104} symbol="**Order**" label="spec 14.4 · order" />
+      <P>
         A <C>DateTime</C> has no time zone: it is what a calendar and a wall clock show. A moment, milliseconds since
         1970 as <C>now_ms</C> gives it, is another thing, so the two can&apos;t be mixed by accident.{" "}
         <C>time.utc(ms)</C> turns a moment into its <C>DateTime</C> in UTC, and <C>dt.utc_ms()</C> back. A named time

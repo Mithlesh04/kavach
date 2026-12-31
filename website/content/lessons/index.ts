@@ -130,6 +130,7 @@ import { interpolationDoc, joinDoc, lengthDoc, makeStringsDoc, searchDoc, splitD
 import {
   arithmeticDoc, assignmentDoc, booleansDoc, comparisonDoc, logicalDoc, operatorsDoc, precedenceDoc,
 } from "./basics-operators";
+import { pipeDoc } from "./basics-pipe";
 import { exactDoc, mathDoc, mathFunctionsDoc, roundingDoc } from "./basics-math";
 import { constantsDoc, logsDoc, wholeMathDoc } from "./basics-math-more";
 import { inlineUnionsDoc } from "./types-inline-unions";
@@ -210,6 +211,7 @@ export const lessons: Record<string, LessonDoc> = {
   "basics/operators/comparison": comparisonDoc,
   "basics/operators/logical": logicalDoc,
   "basics/operators/precedence": precedenceDoc,
+  "basics/operators/the-pipe": pipeDoc,
   "basics/strings": stringsDoc,
   "basics/strings/making-strings": makeStringsDoc,
   "basics/strings/interpolation": interpolationDoc,

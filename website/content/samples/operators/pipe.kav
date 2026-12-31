@@ -1,0 +1,11 @@
+fn add(a: Int, b: Int) -> Int { a + b }
+fn times(n: Int, by: Int = 2) -> Int { n * by }
+
+fn main() {
+    add(1, 2) |> print()                   // print(add(1, 2))
+    add(1, 2) |> times(by: 5) |> print()   // print(times(add(1, 2), by: 5))
+    const label = 7
+        |> times()
+        |> String()
+    print(`label: {label}`)
+}

@@ -276,6 +276,12 @@ export const leakDoc: LessonDoc = {
         <li>A <C>Tasks</C> stays in the task that made it: one can&apos;t go into a spawned task, a channel or a <C>Shared</C>, so a task can never keep its own owner alive.</li>
       </ul>
       <SrcRef file="docs/decisions/0320-a-value-that-owns-tasks.md" label="decision 0320 · a value that owns tasks" />
+      <P>
+        A task that gives nothing is a <C>Task&lt;()&gt;</C>, so a record, a list or a parameter can keep one. Its{" "}
+        <C>.wait()</C> only waits, and still says when the task failed:
+      </P>
+      <Ex name="tasks/task-of-nothing" />
+      <SrcRef file="docs/spec/09-concurrency/01-tasks.md" line={19} symbol="A task that gives nothing" label="spec 9.1 · Task<()>" />
       <Note>
         Why it matters: in languages where tasks run on their own, a forgotten task can leak memory, hold a connection
         or write after the program thought it was done. Here the code&apos;s shape says how long every task lives.
