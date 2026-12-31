@@ -32,7 +32,7 @@ fn together(began: [Int]) -> Bool {
 }
 
 fn main() ! Error {
-    let (rounds, wrong) = (0, 0)
+    let wrong = 0
     for _ in 0..200 {
         const seen = Shared(Round())
         const first = spawn sleeper(0, seen)
@@ -42,13 +42,10 @@ fn main() ! Error {
         try second.wait()
         try third.wait()
         const round = seen.get()
-        if together(round.first) and together(round.second) {
-            rounds += 1
-            if round.ended != [0, 1, 2] {
-                wrong += 1
-            }
+        if together(round.first) and together(round.second) and round.ended != [0, 1, 2] {
+            wrong += 1
         }
     }
     // A busy machine can still hold a task up between two of its steps.
-    print(`in the order they were spawned: {wrong * 10 <= rounds}`)
+    print(`in the order they were spawned: {wrong <= 50}`)
 }

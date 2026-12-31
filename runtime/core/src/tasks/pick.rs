@@ -16,15 +16,28 @@ use std::time::{Duration, Instant};
 impl Scheduler {
     /// Whether every worker has nothing to run and nothing to wait for
     /// that could make a task ready: no timer, no socket. Takes each
-    /// shard's lock in turn, never two at once.
+    /// shard's lock in turn, never two at once: so no worker may leave
+    /// its idling meanwhile, as one could wake a task of a shard already
+    /// seen, and be idle again before its own is.
     fn all_quiet(&self) -> bool {
-        (0..self.shards.len()).all(|w| {
+        let left = self.left_idle.load(Ordering::SeqCst);
+        if self.asleep.load(Ordering::SeqCst) != self.shards.len() {
+            return false;
+        }
+        let quiet = (0..self.shards.len()).all(|w| {
             let st = self.lock(w);
             let live = st.timers.iter().any(|Reverse((_, _, t, wait, _))| {
                 st.task(*t).is_some_and(|t| t.waiting && t.wait == *wait)
             });
             st.ready.is_empty() && st.io_waiting == 0 && !live
-        })
+        });
+        quiet && self.left_idle.load(Ordering::SeqCst) == left
+    }
+
+    /// A worker is idle no more.
+    fn leave_idle(&self) {
+        self.asleep.fetch_sub(1, Ordering::SeqCst);
+        self.left_idle.fetch_add(1, Ordering::SeqCst);
     }
 
     /// The next task `worker` runs: tasks whose time has come join the
@@ -78,7 +91,7 @@ impl Scheduler {
                 if self.deadlocked.load(Ordering::Acquire) {
                     return (st, None);
                 }
-                let asleep = self.asleep.fetch_add(1, Ordering::AcqRel) + 1;
+                let asleep = self.asleep.fetch_add(1, Ordering::SeqCst) + 1;
                 if asleep == self.shards.len() && next.is_none() && st.io_waiting == 0 {
                     // The last worker to have nothing to do: if no task is
                     // ready, waits for a time or for a socket anywhere,
@@ -86,9 +99,8 @@ impl Scheduler {
                     drop(st);
                     let quiet = self.all_quiet();
                     st = self.lock(worker);
-                    let still = self.asleep.load(Ordering::Acquire) == self.shards.len();
-                    if quiet && still && st.ready.is_empty() {
-                        self.asleep.fetch_sub(1, Ordering::AcqRel);
+                    if quiet && st.ready.is_empty() {
+                        self.leave_idle();
                         self.deadlocked.store(true, Ordering::Release);
                         drop(st);
                         self.wake_everyone();
@@ -98,7 +110,7 @@ impl Scheduler {
                     if !st.ready.is_empty() {
                         // A task became ready while the lock was let go: its
                         // waker found this worker awake, so sent no signal.
-                        self.asleep.fetch_sub(1, Ordering::AcqRel);
+                        self.leave_idle();
                         continue;
                     }
                 }
@@ -116,7 +128,7 @@ impl Scheduler {
                     };
                 }
                 st.sleeping = Sleep::Awake;
-                self.asleep.fetch_sub(1, Ordering::AcqRel);
+                self.leave_idle();
                 continue;
             }
             if st.io_waiting > 0 && !self.stopping() {

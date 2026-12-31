@@ -108,6 +108,8 @@ pub struct Scheduler {
     /// (`pick`).
     asleep: AtomicUsize,
     deadlocked: AtomicBool,
+    /// How often a worker stopped sleeping (`leave_idle`).
+    left_idle: AtomicUsize,
     spinners: AtomicUsize,
     max_spinners: usize,
 }
@@ -250,6 +252,7 @@ impl Scheduler {
             stopping: AtomicBool::new(false),
             asleep: AtomicUsize::new(0),
             deadlocked: AtomicBool::new(false),
+            left_idle: AtomicUsize::new(0),
             spinners: AtomicUsize::new(0),
             max_spinners: turns::max_spinners(),
         })
@@ -482,6 +485,8 @@ pub use io::{
 };
 pub use stop::any_stop_now;
 pub use turns::{Host, set_host};
+#[cfg(test)]
+mod ring_tests;
 #[cfg(test)]
 mod tests;
 mod turns;
