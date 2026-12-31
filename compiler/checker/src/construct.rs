@@ -53,7 +53,7 @@ impl Checker<'_> {
         };
         self.error(
             span,
-            Code::Check,
+            Code::WrongPlace,
             format!(
                 "`{name}` is a name for the type `{shown}`, and makes no value: {help} (spec 2.14)"
             ),
@@ -92,7 +92,7 @@ impl Checker<'_> {
                     ),
                     None => format!("`{name}` is a union: create one of its variants instead"),
                 };
-                self.error(span, Code::Check, message);
+                self.error(span, Code::Variant, message);
                 return Ty::Error;
             }
             _ => return Ty::Error,
