@@ -5,6 +5,7 @@
 //! Written types as checker types (spec 2): names, collections, function
 //! types, numbers in types, and inline unions (`inline_unions.rs`).
 
+use crate::built_in_types::wrong_built_in;
 use crate::checker::Checker;
 use crate::collect::builtin_type;
 use crate::ty::Ty;
@@ -110,6 +111,12 @@ impl Checker<'_> {
                         self.sized_type(&name, base, &nums)
                     }
                     DefKind::Builtin => {
+                        let name = d.name.clone();
+                        if let Some((code, why)) = wrong_built_in(&name, args.len()) {
+                            self.error_once(t.span, code, why);
+                            return Ty::Error;
+                        }
+                        let d = &self.res.defs[def];
                         self.frozen.used |= d.name == "Frozen";
                         // `Task<()>`: of a task that gives nothing (spec 9.1).
                         let args = match (d.name.as_str(), &args[..]) {

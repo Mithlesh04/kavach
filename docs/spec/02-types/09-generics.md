@@ -50,6 +50,8 @@ A signature (2.10) writes a generic type with its arguments: `fn launder(p: Pair
 
 A generic function's type arguments are worked out from its arguments and from where its result goes. When nothing says what one is, write it at the call: with `fn zero<T>() -> T? { none }`, `print(zero())` is a compile error, and `print(zero<Int>())` prints `none`. A generic function used as a value needs its type arguments said too: `const f = zero` is a compile error, and `const f: fn() -> Int? = zero` is not.
 
+A built-in type that holds others is written with their types everywhere: `[Int]`, `{String: Int}`, `Shared<Int>`. `List`, `Dict` or `Shared` alone is a compile error (`arguments`, 13.6), and so are more types than it takes, as `Int<String>`.
+
 A type parameter with no bound (`T`) can be printed and put in text, as any value can (1.11). A method called on it is a `no-method` compile error: nothing says it has one. Give it a bound for that (below).
 
 ```kavach

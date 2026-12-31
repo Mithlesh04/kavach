@@ -17,6 +17,7 @@ mod arena_escape;
 mod ask_calls;
 mod branch_values;
 mod branches;
+mod built_in_types;
 mod builtin_methods;
 mod builtin_values;
 mod builtins;

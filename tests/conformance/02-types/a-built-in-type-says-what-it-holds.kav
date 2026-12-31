@@ -1,0 +1,19 @@
+// Rule: A built-in type that holds others is written with their types, everywhere: `List`, `Dict` or `Shared` alone is a compile error, and so are more types than it takes.
+// Spec: 2.9
+// expect compile error
+
+type Basket {
+    items: List                          // error: `List` needs the type it holds: write `[Int]`
+}
+
+fn total(prices: Dict) -> Int {          // error: `Dict` needs the types it holds
+    prices.len()
+}
+
+fn main() {
+    const count: Shared = Shared(1)      // error: `Shared` needs the type it holds: write `Shared<Int>`
+    const pair: Dict<Int> = {1: 2}       // error: `Dict` needs the types it holds
+    const n: Int<String> = 1             // error: `Int` takes no type arguments
+    const said: print? = none            // error: `print` is a function, not a type
+    print((count, pair, n, said, total({:}), Basket(items: [])))
+}
