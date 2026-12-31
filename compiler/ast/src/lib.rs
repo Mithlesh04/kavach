@@ -12,6 +12,7 @@ mod gpu_numbers;
 mod items;
 mod other_types;
 mod patterns;
+mod pipes;
 pub mod rounds;
 mod types;
 pub mod visit;

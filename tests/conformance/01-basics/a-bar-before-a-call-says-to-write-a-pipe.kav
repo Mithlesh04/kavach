@@ -1,0 +1,16 @@
+// Rule: `x | f()` where it can't be a bitwise or is a compile error that says to write `x |> f()`.
+// Spec: 1.8
+// expect compile error
+
+fn add(a: Int, b: Int) -> Int { a + b }
+fn send(n: Int, to: String = "Anna") -> String { `{n} to {to}` }
+fn shout(s: String) -> String { s.upper() }
+fn mask() -> Int { 4 }
+
+fn main() {
+    print(add(1, 2) | send())          // error: `|` is the bitwise or: to pass the value on to the call, write `add(1, 2) |> send()`
+    print("a" | shout())               // error: write `"a" |> shout()`
+    print([1, 2] | add(3))             // error: write `[1, 2] |> add(3)`
+    print(add(1, 2) | mask())
+    print(3 | add(1, 2))
+}

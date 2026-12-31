@@ -1,0 +1,21 @@
+// Rule: An operator after a `|>` and its call is a compile error that says to put the chain in parentheses.
+// Spec: 1.8
+// expect compile error
+
+fn double(n: Int) -> Int { n * 2 }
+
+fn main() {
+    const x = 5
+    print(x |> double() + 1)              // error: `+` binds tighter than `|>`: write `(x |> double()) + …`
+    print(x |> double() ** 2)             // error: write `(x |> double()) ** …`
+    print(x |> double() == 10)            // error: write `(x |> double()) == …`
+    print(x |> double() < 10)             // error: write `(x |> double()) < …`
+    print(x |> double() | 1)              // error: write `(x |> double()) | …`
+    print(x |> double()..20)              // error: write `(x |> double()) .. …`
+    print(x |> double() |> double() - 1)  // error: write `(x |> double() |> double()) - …`
+    print(x |> double() ?? 1)             // error: write `(x |> double()) ?? …`
+    print(x |> double() is Int)           // error: write `(x |> double()) is …`
+    if x |> double() > 3 and x > 1 {      // error: write `(x |> double()) > …`
+        print(x)
+    }
+}

@@ -27,6 +27,8 @@ pub(crate) struct Parser<'a> {
     pub(crate) comma_ends_type: bool,
     /// Where each tag's function name starts (spec 1.16).
     pub(crate) tag_names: Vec<u32>,
+    /// The value before a `|>` whose call isn't read yet (spec 1.8).
+    pub(crate) piped: Option<crate::pipe::Piped>,
 }
 
 impl<'a> Parser<'a> {
@@ -47,6 +49,7 @@ impl<'a> Parser<'a> {
             guard_from: None,
             comma_ends_type: false,
             tag_names: Vec::new(),
+            piped: None,
         }
     }
 

@@ -323,3 +323,5 @@ const card = <p class="card">Hello</p>
 //           ^ punctuation.definition.tag.begin.kavach
 //            ^ entity.name.tag.kavach
 //                                  ^ entity.name.tag.kavach
+const piped = 2 |> double()
+//              ^^ keyword.operator.pipe.kavach

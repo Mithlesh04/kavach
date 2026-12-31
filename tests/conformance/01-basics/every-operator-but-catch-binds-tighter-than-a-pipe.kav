@@ -1,0 +1,58 @@
+// Rule: what stands before a `|>` is one value: every operator but `catch` binds tighter, and chains group from the left.
+// Spec: 1.8
+// expect output: <7>
+// expect output: <8>
+// expect output: <8>
+// expect output: <1>
+// expect output: <8>
+// expect output: <2>
+// expect output: <5>
+// expect output: <7>
+// expect output: <-5>
+// expect output: <-6>
+// expect output: <true>
+// expect output: <false>
+// expect output: <false>
+// expect output: <false>
+// expect output: <3>
+// expect output: <ab!>
+// expect output: <3>
+// expect output: <<<1>2>>
+// expect output: 7
+// expect output: 13
+// expect output: false
+// expect output: true
+// expect output: [6, 7, 8]
+
+fn show<T>(x: T, tail: String = "") -> String { `<{x}{tail}>` }
+fn yes(b: Bool) -> Bool { b }
+fn inc(n: Int) -> Int { n + 1 }
+
+fn main() {
+    const none_yet: Int? = none
+    const x = 5
+    print(1 + 2 * 3 |> show())
+    print(10 - 2 |> show())
+    print(2 ** 3 |> show())
+    print(9 / 3 % 2 |> show())
+    print(1 << 3 |> show())
+    print(6 & 3 |> show())
+    print(6 ^ 3 |> show())
+    print(6 | 3 |> show())
+    print(-x |> show())
+    print(~x |> show())
+    print(x == 5 |> show())
+    print(1 < x <= 4 |> show())
+    print(x > 1 and x < 3 or false |> show())
+    print(not true |> show())
+    print(none_yet ?? 3 |> show())
+    print("a" + "b" |> show("!"))
+    print((0..3).len() |> show())
+    print(1 |> show() |> show("2") |> show())
+    // In parentheses, a chain is a value.
+    print((x |> inc()) + 1)
+    print(1 + (x |> inc()) * 2)
+    print(not (true |> yes()))
+    print((x |> inc()) == 6 and (true |> yes()))
+    print((x |> inc())..=8 |> ((r: Range<Int>) => r.to_list())())
+}

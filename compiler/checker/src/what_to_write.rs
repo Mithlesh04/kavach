@@ -18,6 +18,7 @@ pub(crate) fn receiver(e: &Expr) -> String {
         ExprKind::Binary(..) | ExprKind::Unary(..) | ExprKind::Compare(..) => {
             format!("({})", text(e))
         }
+        _ if e.is_open_pipe() => format!("({})", text(e)),
         _ => text(e),
     }
 }

@@ -216,6 +216,7 @@ impl VisitMut for UnwrapAt {
             && let ExprKind::Field { base, name, .. } = &callee.kind
             && name.name == "unwrap"
             && args.is_empty()
+            && !base.is_open_pipe()
             && e.span.start == self.at
             && self.found.is_none_or(|(_, w)| e.span.end < w.end)
         {

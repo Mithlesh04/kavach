@@ -3,7 +3,7 @@
 > A compiled language that is easy to write, fast to run and safe for AI agents. Files end in `.kav`. Version 1.0; agents, `ask`, the GPU and other parts listed in spec 12.8 may still change. This guide is the whole language in brief; the full spec is docs/spec/. Kept under 4,000 tokens and checked by tests (tools/ai/tests/llms.rs).
 
 ## Rules that matter most
-- No semicolons: a line ends a statement. A line ending in an operator, `,` `(` `[` `{` continues; so does a next line starting with `.`.
+- No semicolons: a line ends a statement. A line ending in an operator, `,` `(` `[` `{` continues; so does a next line starting with `.` or `|>`. `x |> f(b)` is the call `f(x, b)`, always with its parentheses.
 - `const` can't change, `let` can. Parameters can't be reassigned.
 - Values, not references: assigning or passing copies. Only `Shared<T>` is shared.
 - No null: `T?` holds a value or `none`.

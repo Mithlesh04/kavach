@@ -7,6 +7,7 @@
 | Logic | `and or not` | Words, not symbols, for readability: `!ready`, `&&` and `\|\|` are compile errors that say which word to write. `and` and `or` short-circuit: the right side is worked out only when the left one doesn't decide |
 | Bits | `& \| ^ << >> ~` | Integers only. `a << n` panics when the result doesn't fit (5.6); both shifts panic when `n` is negative or not less than the type's width in bits. `>>` keeps the sign. The shift amount `n` is always an `Int`, whatever the type of `a`: `bits << n` with `bits: UInt8` and `n: Int`. A `gpu fn` has no `Int` (15.1), so there `n` has `a`'s type |
 | Optional | `??` `?.` | See 2.7 |
+| Pipe | `\|>` | `x \|> f(b)` is the call `f(x, b)` (below) |
 | Range | `..` `..=` | `0..10` excludes 10; `0..=10` includes it. A range whose end comes before its start, as `3..1`, holds nothing. A range always has an end; `0..infinity` never ends (below) |
 | Index and slice | `x[i]` `x[a:b:step]` `x[#k]` `m[i, j]` | One item, a slice, `k` from the end, one part per dimension (2.19). A program's own types get them through interfaces (2.16) |
 | Assignment | `= += -= *= /= %= **= @= &= \|= ^= <<= >>=` | Assignment is a statement, not an expression. `x op= v` is `x = x op v`, checked as that operator is. So `n += 1` on an `Int?` is an error, as `n + 1` is (2.7). On a dict's entry, `ages[name] += 1` changes the value under the key, and a missing key panics (2.2), whatever the value's type: `waits[name] += 5.seconds` on a `Duration`, a vector, a `Tensor` or a program's own type with the operator (2.16) too. `(a, b) = (b, a)` sets several places at once (1.14) |
@@ -25,7 +26,8 @@ Precedence, from highest to lowest:
 10. `and`
 11. `or`
 12. `??`, right to left: `a ?? b ?? c` is `a ?? (b ?? c)`, so `b` may be an optional too, and the first value present wins
-13. `catch` (5.3), loosest of all, right to left: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`, and `a() catch b() catch c` is `a() catch (b() catch c)`
+13. `|>` (below), left to right: `a + b |> f() |> g()` is `g(f(a + b))`
+14. `catch` (5.3), loosest of all, right to left: `count(p) + 1 catch 0` is `(count(p) + 1) catch 0`, and `a() catch b() catch c` is `a() catch (b() catch c)`
 
 A minus written right before a number literal, whole or with a point, belongs to the literal (1.7), so a method called on it gets the negative number: `-7.abs()` is `7`, and `-2.5.abs()` is `2.5`. Before anything else, it is unary `-`, below `.`: `-x.abs()` is `-(x.abs())`. `**` is the one exception: `-2 ** 2` is `-4`, as above.
 
@@ -207,4 +209,34 @@ print((1..infinity)[:5])            // [1, 2, 3, 4, 5]
 print((10..infinity)[2:8:3])        // [12, 15]
 const rest = (1..infinity)[3:]      // error: a slice of a range that never ends needs an end
 for i in 1..=infinity { }           // error: `..=infinity` has no last number to include
+```
+
+**The pipe `|>` passes a value on to a call** ([decision 0332](../../decisions/0332-pipe-operator.md)): `x |> f(b)` is the call `f(x, b)`, written in the order the work is done. `x` becomes the first argument, before those in the parentheses. It is that call in every way: the same checks, the same errors, the same steps while running ([3.10](../03-functions.md#310-the-order-things-are-worked-out-in)), and the same speed.
+
+```kavach
+fn add(a: Int, b: Int) -> Int { a + b }
+fn times(n: Int, by: Int = 2) -> Int { n * by }
+
+add(1, 2) |> print()                   // 3: print(add(1, 2))
+add(1, 2) |> times(by: 5) |> print()   // 15: print(times(add(1, 2), by: 5))
+const label = 7
+    |> times()                         // a line that starts with `|>` goes on (1.1)
+    |> String()
+```
+
+- **A call comes after it**, always with its parentheses: a function, one of a module (`|> math.sqrt()`), a function held in a value or a field, a method of another value (`|> cart.add()` is `cart.add(x)`), a function with type arguments (`|> json.decode<User>()`), a type that makes or converts a value (`|> Float()`), or a lambda in parentheses (`|> ((n: Int) => n + 1)()`). A name alone, `x |> f`, is a compile error that says to write `f()`.
+- **The value goes into the first call after `|>`**, and what follows goes on from its result: `x |> f().trim()` is `f(x).trim()`, and `x |> f()?.name` is `f(x)?.name`. Parentheses make a call before it a value: `x |> (shop.cart()).add()` is `shop.cart().add(x)`. A method of `x` itself is called with `.`, as ever: `x |> .trim()` is a compile error.
+- **`try`** goes before the call that can fail: `path |> try load() |> parse()` is `parse(try load(path))`, and `try load(path) |> parse()` is the same. A `catch` at the end takes the failure of the whole chain: `path |> load() catch ""` is `load(path) catch ""`. A `|>` after the `catch` belongs to its handler; put the first part in parentheses to go on from both.
+- **Every operator but `catch` binds tighter**, so what stands before the `|>` is one value: `a ?? b |> f()` is `f(a ?? b)`. After the call, another operator is a compile error that says to use parentheses, as `x |> f() + 1` reads two ways: write `(x |> f()) + 1`.
+- **`|` alone is still the bitwise or.** `x | f()` where it can't be one, as `f` still needs an argument or `x` is no whole number, is a `not-kavach` error that says to write `x |> f()`.
+- **An `inout` parameter** (3.9) changes the variable before the `|>`: `n |> bump()` is `bump(n)`.
+- **Only the first argument.** To pass a value as another one, name it, or call the function as usual. A record with named fields takes no first argument, so `x |> User()` gives the error `User(x)` gives.
+
+```kavach
+print(`total: {prices |> sum_of()}`)
+const names = users.map(u => u.name |> shorten(max: 10))
+if (input |> is_ready()) and open { start() }
+print(x |> double)                     // error: write `|> double()`
+print(x |> double() + 1)               // error: write `(x |> double()) + 1`
+print(" a " |> .trim())                // error: write `" a ".trim()`
 ```

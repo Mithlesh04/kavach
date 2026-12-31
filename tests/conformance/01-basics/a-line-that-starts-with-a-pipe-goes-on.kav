@@ -1,0 +1,46 @@
+// Rule: A statement goes on when the next line starts with `|>`, or when its line ends with it.
+// Spec: 1.1
+// expect output: 10
+// expect output: 6
+// expect output: 9
+// expect output: 6
+// expect output: yes
+// expect output: 2
+// expect output: 3
+
+fn add(a: Int, b: Int) -> Int { a + b }
+
+fn total() -> Int {
+    1
+        |> add(2)
+        |> add(3)
+}
+
+fn main() {
+    const a = 1
+        |> add(2)
+        // what comes later
+        |> add(3)
+
+        /* and more */
+        |> add(4)
+    print(a)
+    const b = 1 |>
+        add(2) |>
+        add(3)
+    print(b)
+    const c = [3, 1, 2]
+        .sort()
+        |> String()
+        .len()
+    print(c)
+    print(total())
+    if a > 1 { "yes" } else { "no" }
+        |> print()
+    1|>add(1)|>print()
+    1
+        |> add(
+            2,
+        )
+        |> print()
+}

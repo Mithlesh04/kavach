@@ -338,3 +338,36 @@ fn a_slice_never_goes_into_a_comment() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(fixed, src);
 }
+
+/// `x |> f()` is `f(x)`, with its argument before the name (spec 1.8): a
+/// fix of the call leaves it, and one that moves it puts it in brackets.
+#[test]
+fn a_piped_call_keeps_its_meaning() {
+    let program = |line: &str| {
+        format!(
+            "{BEFORE}fn inc(n: Int) -> Int {{ n + 1 }}\n\nfn main() {{\n    print({line})\n}}\n"
+        )
+    };
+    check(
+        "pipe",
+        true,
+        &[
+            (&program("7 |> before()"), &[], "6\n"),
+            (
+                &program("before(7 |> inc())"),
+                &[("before(7 |> inc())", "(7 |> inc()) - 1")],
+                "7\n",
+            ),
+            (
+                &program("before(7) |> inc()"),
+                &[("before(7)", "7 - 1")],
+                "7\n",
+            ),
+            (
+                &program("before((7 |> inc()))"),
+                &[("before((7 |> inc()))", "(7 |> inc()) - 1")],
+                "7\n",
+            ),
+        ],
+    );
+}

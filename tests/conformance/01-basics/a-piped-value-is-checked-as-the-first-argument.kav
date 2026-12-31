@@ -1,0 +1,39 @@
+// Rule: `x |> f(b)` gets the errors `f(x, b)` gets: for the value's type, the number of arguments, a name given twice, a missing `try` and an unused result.
+// Spec: 1.8
+// expect compile error
+
+type User {
+    name: String
+}
+
+type Bad = Empty
+
+fn double(n: Int) -> Int { n * 2 }
+fn times(n: Int, by: Int) -> Int { n * by }
+fn hello() -> String { "hello" }
+fn small(n: Int<range: 1..=6>) -> Int { n }
+fn read(s: String) -> Int ! Bad { if s.is_empty() { fail Bad.Empty } else { s.len() } }
+fn text(s: String) -> String { s }
+fn bump(inout n: Int) { n += 1 }
+
+fn main() {
+    const maybe: Int? = [1].first()
+    print("a" |> double())            // error: expected `Int`, found `String` for `n`
+    print(1.5 |> double())            // error: expected an `Int`, and `1.5` is a `Float`
+    print(maybe |> double())          // error: expected `Int`, found `Int?`
+    print([1] |> double())            // error: expected `Int`, found `[Int]` for `n`
+    print(1 |> times())               // error: missing argument `by` for `times`
+    print(1 |> double(2))             // error: too many arguments: `double` takes 1
+    print(1 |> times(n: 2, by: 3))    // error: `n` is given twice
+    print(1 |> times("b"))            // error: expected `Int`, found `String` for `by`
+    print(1 |> hello())               // error: too many arguments: `hello` takes 0
+    print(9 |> small())               // error: `9` is not in `Int<range: 1..=6>`
+    print(1 |> tripled())             // error: `tripled` is not defined
+    print("Anna" |> User())           // error: records are created with named arguments
+    print("a" |> read())              // error: `read` can fail
+    1 |> double()                     // error: the result of `double` is unused
+    print(1 |> double() |> text())    // error: expected `String`, found `Int`
+    const fixed = 1
+    fixed |> bump()                   // error: `n` is `inout`, so `fixed` must be able to change
+    5 |> maybe()                      // error: `maybe` is an `Int?`, not a function
+}

@@ -1,0 +1,79 @@
+// Rule: `try` stands before the call that can fail in a chain of `|>`, and a `catch` at the end takes the whole chain's failure.
+// Spec: 1.8
+// expect output: 4
+// expect output: odd 3
+// expect output: -1
+// expect output: empty
+// expect output: -1
+// expect output: 6
+// expect output: 3
+// expect output: reading: Empty
+// expect output: 7
+// expect output: 5
+// expect output: 2
+// expect output: 2
+// expect output: 2
+// expect output: 2
+// expect output: 4
+// expect output: 1
+// expect output: 3
+
+type Bad = Empty | Odd(n: Int)
+
+fn read(s: String) -> Int ! Bad {
+    if s.is_empty() { fail Bad.Empty }
+    s.len()
+}
+
+fn half(n: Int, by: Int = 2) -> Int ! Bad {
+    if n % by != 0 { fail Bad.Odd(n: n) }
+    n / by
+}
+
+fn double(n: Int) -> Int { n * 2 }
+
+fn all(s: String) -> Int ! Bad {
+    s |> try read() |> try half() |> double()
+}
+
+fn first(s: String) -> Int ! Bad {
+    try read(s) |> double()
+}
+
+fn passed_on(s: String) -> Int ! Bad {
+    try (s |> read())
+}
+
+fn told(s: String) -> Int ! Error {
+    s |> try read() context "reading" |> double()
+}
+
+fn shown(e: Bad) -> Int {
+    print(match e {
+        Bad.Empty => "empty",
+        Bad.Odd(n) => `odd {n}`,
+    })
+    -1
+}
+
+fn main() {
+    print(all("four") catch 0)
+    print(all("odd") catch e => shown(e))
+    print(all("") catch e => shown(e))
+    print(first("abc") catch 0)
+    print(passed_on("abc") catch 0)
+    print(told("") catch e => {
+        print(e)
+        7
+    })
+    print("" |> read() catch 5)
+    print("ab" |> read() catch 5)
+    print(3 |> half() catch 1 |> double())
+    print((3 |> half() catch 1) |> double())
+    print(4 |> half() catch 1 |> double())
+    print((4 |> half() catch 1) |> double())
+    print(3 |> half(by: 3) catch 9)
+    const n = "abc"
+        |> read() catch 0
+    print(n)
+}

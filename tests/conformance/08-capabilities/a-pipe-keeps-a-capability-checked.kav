@@ -1,0 +1,16 @@
+// Rule: `|>` gives a call no way around its capabilities: a function that names what it uses can't pipe into one that uses more.
+// Spec: 1.8, 8.1
+// expect compile error
+
+use std.fs
+
+fn read(path: String) -> String uses Fs { fs.read_text(path) catch "" }
+
+fn length(path: String) -> Int uses Random {
+    (path |> read()).len()             // error: `length` uses Fs (through `read`)
+}
+
+fn main() uses Fs {
+    print("a.txt" |> read())
+    print("a.txt" |> length())
+}

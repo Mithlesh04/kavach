@@ -52,6 +52,7 @@ fn continues(t: &T) -> bool {
             | T::QuestionQuestion
             | T::Amp
             | T::Pipe
+            | T::PipeGt
             | T::Caret
             | T::Shl
             | T::Shr
@@ -199,6 +200,7 @@ fn layout(src: &str) -> Result<String, String> {
         let continuation = !in_brackets
             && (text.starts_with('.')
                 || text.starts_with("?.")
+                || text.starts_with("|>")
                 || variant_line(&tokens[next..])
                 || clause
                 || previous.is_some_and(continues));

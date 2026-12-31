@@ -11,6 +11,7 @@
 mod agents;
 mod args;
 mod capability;
+mod chain;
 mod exprs;
 mod fns;
 mod habits;
@@ -31,6 +32,7 @@ mod other_values;
 mod other_words;
 mod parser;
 mod patterns;
+mod pipe;
 mod places;
 mod primary;
 mod select;

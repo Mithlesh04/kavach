@@ -424,6 +424,9 @@ impl Checker<'_> {
                     self.check_expect(r, &STRING);
                     return STRING;
                 }
+                if op == BitOr && self.piped_by_bar(l, r, &lt) {
+                    return Ty::Error;
+                }
                 if self.repeated_by_times(op, l, r, &lt) || self.joined_by_sign(op, l, r, &lt) {
                     self.value(r, None);
                     return Ty::Error;

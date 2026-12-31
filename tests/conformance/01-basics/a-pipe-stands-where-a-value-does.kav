@@ -1,0 +1,98 @@
+// Rule: A chain of `|>` stands anywhere a value does, and the value and each call are worked out once, as the call would.
+// Spec: 1.8
+// expect output: a 1
+// expect output: b 1
+// expect output: 1
+// expect output: 14
+// expect output: [2, 4]
+// expect output: {"a": 2}
+// expect output: (2, 2)
+// expect output: 7
+// expect output: [5, 6]
+// expect output: Row(n: 4, label: "x")
+// expect output: 8 and 9
+// expect output: [2, 4]
+// expect output: 12
+// expect output: [2, 4]
+// expect output: [1, 2, 3]
+// expect output: small
+// expect output: 2
+// expect output: big
+// expect output: 16
+// expect output: 2
+// expect output: 3
+// expect output: 0
+// expect output: 8
+// expect output: 40
+// expect output: 5
+// expect output: 8
+// expect output: 8
+// expect output: 10
+// expect output: 3
+
+type Row {
+    n: Int = 2 |> double()
+    label: String
+}
+
+fn double(n: Int) -> Int { n * 2 }
+fn is_big(n: Int) -> Bool { n > 10 }
+fn note(n: Int, name: String) -> Int {
+    print(`{name} {n}`)
+    n
+}
+fn last(n: Int) -> Int { n |> double() }
+fn early(n: Int) -> Int {
+    if n |> is_big() { return n |> double() }
+    n
+}
+fn guarded(n: Int) -> Int
+    require (n |> double()) < 100
+    ensure result == (n |> double())
+    example guarded(2) == (2 |> double())
+{
+    n * 2
+}
+
+fn main() {
+    // Once each, the value first.
+    print(1 |> note("a") |> note("b"))
+    let n = 3 |> double()
+    n = n |> double()
+    n += 1 |> double()
+    print(n)
+    print([1 |> double(), 2 |> double()])
+    print({"a": 1 |> double()})
+    print((1 |> double(), 2))
+    print([5, 6, 7][1 |> double()])
+    print([5, 6, 7][0 |> double():1 |> double()])
+    print(Row(label: "x" |> String()))
+    print(`{4 |> double()} and {(4 |> double()) + 1}`)
+    print([1, 2].map(x => x |> double()))
+    print([1, 2].map(x => x |> double() |> double()).sum(x => x))
+    print(["a", "bc"].map(.len() |> double()))
+    print([3, 1, 2] |> ((xs: [Int]) => xs.sort())())
+    print(if 6 |> is_big() { "big" } else { "small" })
+    print(match 2 |> double() {
+        4 => 1 |> double(),
+        _ => 0,
+    })
+    print(match 20 {
+        n if n |> is_big() => "big",
+        _ => "small",
+    })
+    let i = 1
+    while not (i |> is_big()) { i = i |> double() }
+    print(i)
+    for x in 2 |> ((n: Int) => [n, n + 1])() { print(x) }
+    if let d = "7" |> ((s: String) => s.index_of("7"))() { print(d) }
+    print(last(4))
+    print(early(20))
+    print(early(5))
+    print(guarded(4))
+    print((spawn double(4)) |> ((t: Task<Int>) => t.wait() catch 0)())
+    print({ 5 |> double() })
+    assert (2 |> double()) == 4
+    const (a, b) = 1 |> ((n: Int) => (n, n + 1))()
+    print(a + b)
+}

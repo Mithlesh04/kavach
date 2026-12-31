@@ -1,0 +1,19 @@
+// Rule: What stands after `|>` is a call with its parentheses; anything else is a compile error that says what to write.
+// Spec: 1.8
+// expect compile error
+
+fn double(n: Int) -> Int { n * 2 }
+
+fn main() {
+    const x = 5
+    const steps = [double]
+    print(x |> double)              // error: `|>` needs a call after it: write `|> double()`
+    print(x |> math.sqrt)           // error: `|>` needs a call after it: write `|> math.sqrt()`
+    print(x |> steps[0])            // error: `|>` needs a call after it, as in `x |> f()`
+    print(x |> 3)                   // error: `|>` needs a call after it, as in `x |> f()`
+    print(x |> n => n + 1)          // error: `|>` needs a call after it, not a lambda
+    print(x |> .abs())              // error: a method is called with `.`, not `|>`: write `x.abs()`
+    print(x |> -double())           // error: `|>` needs a call after it: write `-(x |> f())`
+    print(x |> not double())        // error: `|>` needs a call after it: write `not (x |> f())`
+    print(x |> spawn double())      // error: `|>` needs a call after it: write `spawn f(x)`
+}

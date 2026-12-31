@@ -1,0 +1,43 @@
+// Rule: A variable before `|>` whose parameter is `inout` changes, as in the call it stands for.
+// Spec: 1.8
+// expect output: 2
+// expect output: 7
+// expect output: 7
+// expect output: [1, 2, 3]
+// expect output: 2
+// expect output: [2, 2, 3]
+// expect output: ["soda"] 2
+
+type Cart {
+    items: [String]
+
+    fn put(inout self, inout stock: Int, name: String) {
+        self.items.push(name)
+        stock -= 1
+    }
+}
+
+fn bump(inout n: Int, by: Int = 1) -> Int {
+    n += by
+    n
+}
+fn add_all(inout xs: [Int], more: [Int]) {
+    for m in more { xs.push(m) }
+}
+
+fn main() {
+    let n = 1
+    print(n |> bump())
+    print(n |> bump(by: 5))
+    print(n)
+    let xs = [1]
+    xs |> add_all([2, 3])
+    print(xs)
+    xs[0] |> bump()
+        |> print()
+    print(xs)
+    let cart = Cart(items: [])
+    let stock = 3
+    stock |> cart.put("soda")
+    print(cart.items, stock)
+}

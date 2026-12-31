@@ -1,0 +1,52 @@
+// Rule: the value before `|>` goes into the first call after it, and what follows goes on from the call's result.
+// Spec: 1.8
+// expect output: anna
+// expect output: ANNA
+// expect output: new
+// expect output: 2
+// expect output: User(name: "anna", tags: [])
+// expect output: anna
+// expect output: none
+// expect output: ANNA
+// expect output: 6
+// expect output: 3
+// expect output: Maria greets Omar
+// expect output: Maria greets Omar
+// expect output: none
+
+type User {
+    name: String
+    tags: [String]
+}
+
+fn user(name: String) -> User { User(name: name, tags: [name, "new"]) }
+fn found(name: String, there: Bool) -> User? { if there { user(name) } else { none } }
+fn adder(n: Int) -> fn(Int) -> Int { x => x + n }
+fn join(a: String, b: String) -> String { a + b }
+
+type Shop {
+    owner: String
+
+    fn itself(self) -> Shop { self }
+    fn greet(self, who: String) -> String { `{self.owner} greets {who}` }
+}
+
+fn main() {
+    print("anna" |> user().name)
+    print("anna" |> user().name.upper())
+    print("anna" |> user().tags[1])
+    print("anna" |> user().tags.len())
+    print("anna" |> user() with { tags: [] })
+    print("anna" |> found(true)?.name)
+    print("anna" |> found(false)?.name)
+    print("anna" |> found(true)?.name.upper())
+    print(1 |> adder()(5))
+    print("a" |> join("b").upper() |> join("c").len())
+    // A call in parentheses is a value, whose method is the first call.
+    const shop = Shop(owner: "Maria")
+    print("Omar" |> (shop.itself()).greet())
+    const other: Shop? = shop
+    print("Omar" |> other?.greet())
+    const nobody: Shop? = none
+    print("Omar" |> nobody?.greet())
+}

@@ -249,6 +249,43 @@ impl Checker<'_> {
         true
     }
 
+    /// `add(1, 2) | send()`, a shell's pipe: `|>` in Kavach (spec 1.8).
+    /// Only where `l | r` can't be a bitwise or: `l` is no whole number, or
+    /// the call still misses an argument. Whether it was one.
+    pub(crate) fn piped_by_bar(&mut self, l: &Expr, r: &Expr, lt: &Ty) -> bool {
+        let ExprKind::Call { callee, args, .. } = &r.kind else {
+            return false;
+        };
+        let misses = match &callee.kind {
+            ExprKind::Name(f) => match self.res.uses.get(&f.span.start) {
+                Some(def) => self.fns.get(def).is_some_and(|sig| {
+                    sig.params.iter().filter(|p| !p.has_default).count() > args.len()
+                }),
+                None => f.name == "print",
+            },
+            _ => false,
+        };
+        let joins = match self.inf.resolve(lt) {
+            Ty::Prim(p) => p.is_int() || p == Prim::Bool,
+            Ty::Set(_) | Ty::Map(..) | Ty::Error | Ty::Var(_) => true,
+            _ => false,
+        };
+        if joins && !misses {
+            return false;
+        }
+        let message = format!(
+            "`|` is the bitwise or: to pass the value on to the call, write `{} |> {}` (spec 1.8)",
+            text(l),
+            text(r)
+        );
+        let span = Span {
+            start: l.span.start,
+            end: r.span.end,
+        };
+        self.error(span, Code::NotKavach, message);
+        true
+    }
+
     /// `"-" * 20` and `[0] * 5`: repeated with a method. Whether it was
     /// one.
     pub(crate) fn repeated_by_times(&mut self, op: BinaryOp, l: &Expr, r: &Expr, lt: &Ty) -> bool {

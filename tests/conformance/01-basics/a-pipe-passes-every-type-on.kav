@@ -1,0 +1,162 @@
+// Rule: A value of every type goes through `|>`, as the argument and as what the call gives, unchanged.
+// Spec: 1.8
+// expect output: -5
+// expect output: -5
+// expect output: -5
+// expect output: -5
+// expect output: 200
+// expect output: 200
+// expect output: 200
+// expect output: 200
+// expect output: 1.5
+// expect output: 1.5
+// expect output: 0.75
+// expect output: 3
+// expect output: 日本語
+// expect output: ["", "a"]
+// expect output: é
+// expect output: 2
+// expect output: [true, false]
+// expect output: 2 items
+// expect output: 6
+// expect output: 0
+// expect output: [[1], [2, 3]]
+// expect output: 2
+// expect output: 0
+// expect output: {"a": [1]}
+// expect output: Set.of([1, 2])
+// expect output: ("a", 1)
+// expect output: [0, 1, 2]
+// expect output: 5
+// expect output: Point(x: 1, y: 2)
+// expect output: Point(x: 1, y: 5)
+// expect output: (x: 1, y: "b")
+// expect output: circle 2
+// expect output: dot
+// expect output: 4
+// expect output: cat
+// expect output: int 5
+// expect output: other
+// expect output: number 5
+// expect output: text a
+// expect output: 0
+// expect output: 5
+// expect output: 0
+// expect output: 5
+// expect output: none
+// expect output: 42
+// expect output: 9
+// expect output: Duration(ms: 2000)
+// expect output: Tensor(shape: [2], items: [1.0, 2.0])
+// expect output: got 3
+// expect output: b
+
+use std.tensor
+use std.time
+
+type Point {
+    x: Int
+    y: Int
+}
+type Shape = Circle(r: Int) | Square(side: Int) | Dot
+type Id = distinct Int
+interface Named {
+    fn name(self) -> String
+}
+type Cat {
+    age: Int
+}
+
+extend Cat: Named {
+    fn name(self) -> String { "cat" }
+}
+
+fn same<T>(x: T) -> T { x }
+fn second<T>(first: Int, x: T) -> T { if first > 0 { x } else { panic("no") } }
+fn both<T>(x: T, y: T) -> [T] { [x, y] }
+fn maybe<T>(x: T, there: Bool) -> T? { if there { x } else { none } }
+fn kind(s: Shape) -> String {
+    match s {
+        Shape.Circle(r) => `circle {r}`,
+        Shape.Square(side) => `square {side}`,
+        Shape.Dot => "dot",
+    }
+}
+fn name_of(n: Named) -> String { n.name() }
+fn known(x: Unknown) -> String { if x is Int { `int {x}` } else { "other" } }
+fn wide(x: Int | String) -> String {
+    match x {
+        n: Int => `number {n}`,
+        s: String => `text {s}`,
+    }
+}
+fn swap(p: (Int, String)) -> (String, Int) { (p.1, p.0) }
+fn nothing(n: Int) { print(`got {n}`) }
+fn sum(xs: [Int]) -> Int { xs.sum(x => x) }
+fn count(d: {String: Int}) -> Int { d.len() }
+fn or_zero(n: Int?) -> Int { n ?? 0 }
+fn call(f: fn(Int) -> Int) -> Int { f(2) }
+fn small(n: Int<range: 1..=6>) -> Int { n }
+
+fn main() {
+    // Numbers of every size, floats and decimals.
+    print(Int8(-5) |> same())
+    print(Int16(-5) |> same())
+    print(Int32(-5) |> same())
+    print(-5 |> same())
+    print(UInt8(200) |> same())
+    print(UInt16(200) |> same())
+    print(UInt32(200) |> same())
+    print(UInt64(200) |> same())
+    print(1.5 |> same())
+    print(Float32(1.5) |> same())
+    print(Decimal(3) / 4 |> same())
+    print(3 |> small())
+    // Text, characters, bytes, truth.
+    print("日本語" |> same())
+    print("" |> same() |> both("a"))
+    print('é' |> same())
+    print(("ab".bytes() |> same()).len())
+    print(true |> both(false))
+    print(`{1 + 1} items` |> same())
+    // Lists, dicts, sets, tuples, rings, ranges, empty ones too.
+    print([1, 2, 3] |> sum())
+    print([] |> sum())
+    print([[1], [2, 3]] |> same())
+    print({"a": 1, "b": 2} |> count())
+    print({:} |> count())
+    print({"a": [1]} |> same())
+    print(Set.of([1, 2]) |> same())
+    print((1, "a") |> swap())
+    print((0..3).to_list() |> same())
+    print([1, 2, 3][1:] |> sum())
+    // Records, unions, distinct types, interfaces.
+    print(Point(x: 1, y: 2) |> same())
+    print(Point(x: 1, y: 2) with { y: 5 } |> same())
+    print((x: 1, y: "b") |> same())
+    print(Shape.Circle(r: 2) |> kind())
+    print(Shape.Dot |> kind())
+    print(Id(4) |> same())
+    print(Cat(age: 2) |> name_of())
+    print(5 |> known())
+    print("a" |> known())
+    print(5 |> wide())
+    print("a" |> wide())
+    // Optionals, both ways, and `none` itself.
+    const missing: Int? = none
+    print(missing |> or_zero())
+    print(5 |> or_zero())
+    print(none |> or_zero())
+    print(5 |> maybe(true))
+    print(5 |> maybe(false))
+    // Functions, shared values, times, tensors, collections.
+    print((n => n * 21) |> call())
+    const held = Shared<Int>(1) |> same()
+    held.update(n => n + 8)
+    print(held.get())
+    print(2.seconds |> same())
+    print(tensor.of([1.0, 2.0]) |> same())
+    // No value: the call's `()` goes nowhere.
+    3 |> nothing()
+    print(1 |> second("b"))
+}

@@ -329,3 +329,15 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [a-template-has-no-format.kav](a-template-has-no-format.kav) | A format after a `:` in a template is one compile error that names the method. | compile error |
 | 13.6, 1.8 | [another-languages-operator-says-kavachs.kav](another-languages-operator-says-kavachs.kav) | Another language's operator is refused with Kavach's own: `xor`, `div`, `mod` and `>>>`. | compile error |
 | 13.6, 1.7 | [a-percent-after-text-says-a-template.kav](a-percent-after-text-says-a-template.kav) | `%` after a text is refused with the template it stands for. | compile error |
+| 1.8 | [a-pipe-is-the-call-it-stands-for.kav](a-pipe-is-the-call-it-stands-for.kav) | `x \|> f(b)` is `f(x, b)`, for everything that can be called and every way to give arguments | output |
+| 1.8 | [a-pipe-passes-every-type-on.kav](a-pipe-passes-every-type-on.kav) | A value of every type goes through `\|>` unchanged | output |
+| 1.8 | [a-piped-value-goes-into-the-first-call.kav](a-piped-value-goes-into-the-first-call.kav) | The value goes into the first call after `\|>`, and what follows goes on from its result | output |
+| 1.8 | [a-pipe-with-try-and-catch.kav](a-pipe-with-try-and-catch.kav) | `try` before a piped call, `catch` at the end of the chain | output |
+| 1.8 | [every-operator-but-catch-binds-tighter-than-a-pipe.kav](every-operator-but-catch-binds-tighter-than-a-pipe.kav) | What stands before `\|>` is one value; chains group from the left | output |
+| 1.8 | [a-pipe-stands-where-a-value-does.kav](a-pipe-stands-where-a-value-does.kav) | A chain stands anywhere a value does, and each part is worked out once | output |
+| 1.8 | [a-piped-variable-changes-when-the-parameter-is-inout.kav](a-piped-variable-changes-when-the-parameter-is-inout.kav) | A variable before `\|>` changes when the parameter is `inout` | output |
+| 1.1 | [a-line-that-starts-with-a-pipe-goes-on.kav](a-line-that-starts-with-a-pipe-goes-on.kav) | A line that starts or ends with `\|>` goes on | output |
+| 1.8 | [a-pipe-needs-a-call-after-it.kav](a-pipe-needs-a-call-after-it.kav) | What isn't a call after `\|>` is an error that says what to write | compile error |
+| 1.8 | [an-operator-after-a-pipe-needs-parentheses.kav](an-operator-after-a-pipe-needs-parentheses.kav) | An operator after a piped call needs parentheses | compile error |
+| 1.8 | [a-piped-value-is-checked-as-the-first-argument.kav](a-piped-value-is-checked-as-the-first-argument.kav) | `x \|> f(b)` gets the errors `f(x, b)` gets | compile error |
+| 1.8 | [a-bar-before-a-call-says-to-write-a-pipe.kav](a-bar-before-a-call-says-to-write-a-pipe.kav) | `x \| f()` where it can't be a bitwise or says to write `x \|> f()` | compile error |

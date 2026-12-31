@@ -109,6 +109,8 @@ pub enum TokenKind {
     ShrEq,
     Amp,
     Pipe,
+    /// `|>` (spec 1.8).
+    PipeGt,
     Caret,
     Tilde,
     Shl,
@@ -158,6 +160,7 @@ pub(crate) const PUNCTUATION: &[(&str, TokenKind)] = &[
     ("??", TokenKind::QuestionQuestion),
     ("?.", TokenKind::QuestionDot),
     ("..", TokenKind::DotDot),
+    ("|>", TokenKind::PipeGt),
     ("+=", TokenKind::PlusEq),
     ("-=", TokenKind::MinusEq),
     ("*=", TokenKind::StarEq),
@@ -233,6 +236,7 @@ pub(crate) fn continues_line(kind: &TokenKind) -> bool {
             | ShrEq
             | Amp
             | Pipe
+            | PipeGt
             | Caret
             | Tilde
             | Shl

@@ -1,0 +1,129 @@
+// Rule: `x |> f(b)` is the call `f(x, b)`, for everything that can be called and every way to give arguments.
+// Spec: 1.8
+// expect output: 6
+// expect output: 3
+// expect output: 12
+// expect output: 20
+// expect output: 9
+// expect output: 13
+// expect output: 41
+// expect output: 16
+// expect output: 7
+// expect output: 15
+// expect output: 18
+// expect output: 7
+// expect output: 4.0
+// expect output: 11
+// expect output: 300
+// expect output: 5
+// expect output: 8
+// expect output: 7
+// expect output: 6
+// expect output: 9
+// expect output: 4
+// expect output: 25
+// expect output: 7
+// expect output: true
+// expect output: 7
+// expect output: (7, "x")
+// expect output: (7, "x")
+// expect output: [1, 2]
+// expect output: 7.0
+// expect output: 7
+// expect output: 300
+// expect output: 7
+// expect output: 7
+// expect output: Box(v: 7)
+// expect output: Box(v: 7)
+// expect output: {"name":"Anna","age":31}
+// expect output: 7
+// expect output: [1, 2]
+
+use std.math
+use std.json
+
+type User {
+    name: String
+    age: Int
+}
+
+type Cart {
+    items: [Int]
+
+    fn with_item(self, n: Int, times: Int = 1) -> Int { self.items.len() + n * times }
+}
+
+type Shop {
+    price: fn(Int) -> Int
+    cart: Cart
+}
+
+type Shape = Circle(r: Int) | Dot
+
+type Box<T> {
+    v: T
+
+    fn of(v: T) -> Box<T> { Box(v: v) }
+}
+
+const tax = 3
+const base = 4 |> plus_tax()
+
+fn plus_tax(n: Int) -> Int { n + tax }
+fn add(a: Int, b: Int) -> Int { a + b }
+fn times(n: Int, by: Int = 2, plus: Int = 0) -> Int { n * by + plus }
+fn same<T>(x: T) -> T { x }
+fn pair<A, B>(a: A, b: B) -> (A, B) { (a, b) }
+fn apply(n: Int, f: fn(Int) -> Int) -> Int { f(n) }
+fn adder(n: Int) -> fn(Int) -> Int { x => x + n }
+
+fn main() {
+    // Arguments: none, by position, by name, defaults, functions, pipes.
+    print(add(1, 2) |> times())
+    print(1 |> add(2))
+    print(4 |> times(3))
+    print(4 |> times(by: 5))
+    print(4 |> times(plus: 1))
+    print(4 |> times(3, plus: 1))
+    print(4 |> times(plus: 1, by: 10))
+    print(4 |> apply(n => n * n))
+    print(4 |> apply(plus_tax))
+    print(4 |> add(5 |> add(6)))
+    print(4 |> add(1) |> add(1) |> times(by: 3))
+    print(base)
+    // What is called: a module's function, a value, a field, an item, a
+    // tuple's field, a lambda, what a call gives, a method.
+    print(16.0 |> math.sqrt())
+    const f = adder(10)
+    print(1 |> f())
+    const shop = Shop(price: n => n * 100, cart: Cart(items: [1, 2]))
+    print(3 |> shop.price())
+    print(3 |> shop.cart.with_item())
+    print(3 |> shop.cart.with_item(times: 2))
+    const steps = [adder(1), adder(2)]
+    print(5 |> steps[1]())
+    print(5 |> steps[1 |> times(0)]())
+    const two = (adder(3), adder(4))
+    print(5 |> two.1())
+    print(5 |> ((n: Int) => n - 1)())
+    print(5 |> (adder(20))())
+    print(5 |> (if shop.cart.items.is_empty() { adder(1) } else { adder(2) })())
+    print("b" |> ["a", "b"].contains())
+    // Type arguments, and types that make or convert a value.
+    print(7 |> same<Int>())
+    print(7 |> pair("x"))
+    print(7 |> pair<Int, String>("x"))
+    print("[1, 2]" |> json.decode<[Int]>() catch [])
+    print(7 |> Float())
+    print(7 |> UInt8())
+    print(300 |> UInt<bits: 12>())
+    print(7 |> String())
+    print((7 |> Shared<Int>()).get())
+    print(7 |> Box.of())
+    print(7 |> Box<Int>.of())
+    print(User(name: "Anna", age: 31) |> json.stringify())
+    7 |> print()
+    let xs = [1]
+    2 |> xs.push()
+    print(xs)
+}

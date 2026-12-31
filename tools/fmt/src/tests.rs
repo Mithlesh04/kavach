@@ -39,6 +39,11 @@ const CASES: &[(&str, &str)] = &[
     ),
     // `\r\n` becomes `\n`.
     ("fn a() {\r\nx()\r\n}\r\n", "fn a() {\n    x()\n}\n"),
+    // A line that starts or ends with `|>` goes on (spec 1.1).
+    (
+        "const n = load(p)\n|> try parse()\n  |> print()\nconst m = 1 |>\nf()\nx|>f( )\n",
+        "const n = load(p)\n    |> try parse()\n    |> print()\nconst m = 1 |>\n    f()\nx|>f( )\n",
+    ),
     // Tabs in indentation become 4 spaces a level (spec 1.1).
     (
         "fn a() {\n\tif b {\n\t\tx()\n\t}\n}\n",

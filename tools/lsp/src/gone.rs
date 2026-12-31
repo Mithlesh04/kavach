@@ -208,6 +208,8 @@ impl VisitMut for FindCall<'_> {
             } = &callee.kind
             && name.name == self.name
             && (e.span.start == self.at || name.span.start == self.at)
+            // `x |> xs.take()`: its argument isn't in its brackets.
+            && !e.is_piped()
         {
             self.found = Some(Call {
                 span: e.span,

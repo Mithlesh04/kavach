@@ -263,6 +263,7 @@ fn alone_number(e: &Expr) -> bool {
 /// `text` of `e`, in parentheses unless it is one piece already.
 pub(crate) fn grouped(e: &Expr, text: &str) -> String {
     match e.kind {
+        _ if e.is_open_pipe() => format!("({text})"),
         ExprKind::Name(_)
         | ExprKind::Int(_)
         | ExprKind::Float(_)
@@ -307,6 +308,8 @@ impl VisitMut for FindCall {
     fn expr(&mut self, e: &mut Expr) {
         if let ExprKind::Call { callee, args, .. } = &e.kind
             && let (true, ExprKind::Name(id)) = (callee.span.start == self.at, &callee.kind)
+            // `x |> f()`: its text isn't `f(x)`'s (spec 1.8).
+            && !e.is_piped()
         {
             self.call = Some((callee.span, id.span, args.clone(), e.span));
         }

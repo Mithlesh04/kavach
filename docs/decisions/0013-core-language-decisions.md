@@ -20,7 +20,7 @@ Writing conformance tests for chapters 1–7 exposed open questions that the Pha
 | Structural interfaces | No, not even for interop types; use `extend T: I` | 2.8 |
 | Ignoring a call's result | Compile error; discard on purpose with `let _ =` | 3.7 |
 | Tail calls | Not guaranteed; stack overflow is a panic | 3.8 |
-| Pipe operator `\|>` | No; method chains and `extend` cover it | – |
+| Pipe operator `\|>` | No; method chains and `extend` cover it. **Changed 2026-12-31: yes, [decision 0332](0332-pipe-operator.md)** | 1.8 |
 | Labeled `break` | No; move nested loops into a function and `return` | 4.6 |
 | Error context | `try call() context "text"` | 5.7 |
 | Exit behaviour | `main` error: stderr, exit 1. Panic: stderr, exit 101 | 5.8 |
