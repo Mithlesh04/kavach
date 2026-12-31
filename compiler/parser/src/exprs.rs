@@ -363,6 +363,7 @@ impl Parser<'_> {
                     }
                 }
                 TokenKind::LParen => {
+                    self.typed_empty_list(&expr);
                     let call = ExprKind::Call {
                         callee: Box::new(expr),
                         generics: Vec::new(),

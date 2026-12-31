@@ -163,7 +163,8 @@ impl Checker<'_> {
         r: &Expr,
         lt: &Ty,
     ) -> Option<String> {
-        let (a, b) = (receiver(l), receiver(r));
+        let a = self.with_module(l, receiver(l));
+        let b = self.with_module(r, receiver(r));
         let compares = matches!(
             op,
             BinaryOp::Lt | BinaryOp::Le | BinaryOp::Gt | BinaryOp::Ge
@@ -177,6 +178,12 @@ impl Checker<'_> {
                 _ if compares => Some(format!("write `{days} {} 0` (spec 14.4)", op.as_str())),
                 _ => None,
             };
+        }
+        if self.is_std(lt, "std.time", "Time") && compares {
+            return Some(format!(
+                "write `{a}.iso() {} {b}.iso()` (spec 14.4)",
+                op.as_str()
+            ));
         }
         let dated = self.is_std(lt, "std.time", "DateTime");
         if dated && matches!(r.kind, ExprKind::Int(_)) {
@@ -279,8 +286,31 @@ impl Checker<'_> {
                 "{what}it is a task, which is cancelled when this function returns. Wait for it: `try {}.wait()` (spec 9.2)",
                 text(e)
             ),
-            _ => format!("{what}use it, or write `const _ = …` to throw it away"),
+            t => match self.changed_copy(e, &t) {
+                Some(x) => format!(
+                    "{what}it is a new value, and `{x}` stays as it is. Keep it with `{x} = {}`",
+                    self.with_module(e, text(e))
+                ),
+                None => format!("{what}use it, or write `const _ = …` to throw it away"),
+            },
         }
+    }
+
+    /// `random.shuffle(cards)`: the name given to the call when what it
+    /// gives has that name's type, so its caller meant to change it.
+    fn changed_copy(&self, e: &Expr, gives: &Ty) -> Option<String> {
+        let ExprKind::Call { args, .. } = &e.kind else {
+            return None;
+        };
+        let [Arg { value, .. }] = &args[..] else {
+            return None;
+        };
+        let ExprKind::Name(id) = &value.kind else {
+            return None;
+        };
+        let given = self.type_at(value.type_span())?;
+        let list = matches!(gives, Ty::List(_) | Ty::Map(..) | Ty::Set(_));
+        (list && self.inf.resolve(&given) == *gives).then(|| id.name.clone())
     }
 
     /// After `return value` in a function: when it has no `->`, so the

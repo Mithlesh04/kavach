@@ -124,3 +124,4 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.4 | [a-loops-copy-says-to-change-the-item.kav](a-loops-copy-says-to-change-the-item.kav) | Setting a field of a name a `for` takes is a compile error that shows how to change the item where it is kept. | compile error |
 | 4.1 | [there-is-no-elif.kav](there-is-no-elif.kav) | `elif` is a compile error that names `else if`, and the branches after it are read as usual. | compile error |
 | 4.5 | [there-is-no-while-let.kav](there-is-no-while-let.kav) | `while let` is a compile error that shows the loop with `if let`. | compile error |
+| 4.2 | [if-let-is-not-if-const.kav](if-let-is-not-if-const.kav) | `if const x = …` is one compile error that names `if let`. | compile error |

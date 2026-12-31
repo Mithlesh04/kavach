@@ -1,0 +1,8 @@
+// Rule: `[String]()` is a compile error that shows the empty list with its type.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    let names = [String]()    // error: `let xs: [String] = []`
+    print(names)
+}

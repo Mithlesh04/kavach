@@ -98,6 +98,8 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "zip" if list => "collections.zip(xs, ys)",
         "take" if list || text => "a slice, `xs[:n]`",
         "skip" if list || text => "a slice, `xs[n:]`",
+        "drop" if list || text => "a slice, `xs[n:]`",
+        "partition" if list => "filter(f)`, and for the rest `filter(x => not f(x))",
         "sorted" if list => "sort()",
         "sortBy" | "sort_by_key" if list => "sort_by(key)",
         "sort_unstable" if list => "sort()",
@@ -161,6 +163,9 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
 /// differently: `json.dumps` is `json.stringify`.
 pub(crate) fn kavach_function(module: &str, name: &str) -> Option<&'static str> {
     Some(match (module, name) {
+        ("time", "parse" | "strptime" | "parse_iso") => {
+            "time.parse_datetime(text)`, or `time.parse_date(text)"
+        }
         ("json", "dumps" | "encode" | "serialize" | "marshal" | "to_string") => "json.stringify(x)",
         ("json", "loads" | "deserialize" | "unmarshal" | "from_string") => "json.parse(text)",
         ("random", "choice" | "sample") => "random.pick(items)",

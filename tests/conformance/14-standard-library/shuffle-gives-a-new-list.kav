@@ -1,0 +1,11 @@
+// Rule: `random.shuffle(xs)` as a statement is a compile error that shows how to keep the new list.
+// Spec: 14.15
+// expect compile error
+
+use std.random
+
+fn main() {
+    let cards = [1, 2, 3]
+    random.shuffle(cards)    // error: Keep it with `cards = random.shuffle(cards)`
+    print(cards)
+}

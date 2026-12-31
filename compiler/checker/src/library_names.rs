@@ -71,6 +71,12 @@ pub(crate) fn made_with(type_name: &str, name: &str) -> String {
         ("Response", "text" | "ok" | "html") => {
             ": write `http.text(200, body)` (spec 14.11)".to_string()
         }
+        ("DateTime" | "Date" | "Time", "parse" | "fromisoformat" | "from_str") => format!(
+            ": write `try time.parse_{}(text)` (spec 14.4)",
+            type_name.to_lowercase()
+        ),
+        ("DateTime", "now") => ": write `time.now()` (spec 14.4)".to_string(),
+        ("Date", "today") => ": write `time.today()` (spec 14.4)".to_string(),
         (_, "new" | "create" | "make" | "init") => {
             format!(": one is made with `{type_name}(…)`, each field by its name (spec 2.4)")
         }

@@ -308,6 +308,16 @@ impl<'a> Lexer<'a> {
             self.char_literal();
         } else if rest.starts_with("///") {
             self.doc_comment();
+        } else if c == ';' && matches!(self.delims.last(), Some((Delim::Bracket, _))) {
+            // `[0; 5]`, Rust's: read on as a list, so it says so once.
+            self.pos += 1;
+            self.error(
+                start,
+                self.pos,
+                Code::NotKavach,
+                "Kavach has no `[x; n]`: write `(0..n).map(_ => x)` (spec 2.2)",
+            );
+            self.push(TokenKind::Comma, start);
         } else if c == ';' {
             self.pos += 1;
             self.error_token(

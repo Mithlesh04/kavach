@@ -1,0 +1,8 @@
+// Rule: `[0; 5]`, a list of one value many times, is one compile error that shows the `map` over a range.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const zeros = [0; 5]    // error: write `(0..n).map(_ => x)`
+    print(zeros)
+}

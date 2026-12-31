@@ -431,3 +431,5 @@ The tests are listed in eleven files, by section:
 | 2.2 | [other-collections-are-lists-dicts-and-sets.kav](other-collections-are-lists-dicts-and-sets.kav) | Another language's name for a collection is a compile error that says which of Kavach's to write. | compile error |
 | 2.2 | [sets-and-dicts-join-with-methods.kav](sets-and-dicts-join-with-methods.kav) | `|`, `&`, `-` and `+` between sets, dicts or lists that have no such operator are compile errors that show the method. | compile error |
 | 2.3 | [a-tuple-is-read-by-its-place.kav](a-tuple-is-read-by-its-place.kav) | `t[1]` on a tuple is a compile error that shows `t.1`. | compile error |
+| 2.2 | [an-empty-lists-type-goes-with-its-name.kav](an-empty-lists-type-goes-with-its-name.kav) | `[String]()` is a compile error that shows the empty list with its type. | compile error |
+| 2.2 | [a-repeated-item-is-a-map-over-a-range.kav](a-repeated-item-is-a-map-over-a-range.kav) | `[0; 5]`, a list of one value many times, is one compile error that shows the `map` over a range. | compile error |

@@ -8,7 +8,7 @@
 //! on past it.
 
 use crate::parser::Parser;
-use kavach_ast::{Code, Ident};
+use kavach_ast::{Code, Expr, ExprKind, Ident};
 use kavach_lexer::{Keyword, TokenKind};
 
 const FN_TYPE: &str = "a function's type starts with `fn`: `fn(Int) -> Int` (spec 3.4)";
@@ -94,6 +94,37 @@ impl Parser<'_> {
         if let Some(from) = from {
             self.go_back(self.position() + from + 1);
         }
+    }
+
+    /// `[String]()`, Swift's empty list, at its `(`.
+    pub(crate) fn typed_empty_list(&mut self, list: &Expr) {
+        if let ExprKind::List(items) = &list.kind
+            && let [item] = &items[..]
+            && let ExprKind::Name(ty) = &item.kind
+            && ty.name.starts_with(char::is_uppercase)
+        {
+            let name = &ty.name;
+            self.error(
+                list.span,
+                Code::NotKavach,
+                format!("an empty list is `[]`, and its type goes with its name: `let xs: [{name}] = []` (spec 2.2)"),
+            );
+        }
+    }
+
+    /// `if const x = f() { … }`: read as the `if let` it is.
+    pub(crate) fn if_const(&mut self) -> bool {
+        let found = matches!(
+            self.kind(),
+            TokenKind::Keyword(Keyword::Const | Keyword::Var)
+        );
+        if found {
+            let message =
+                "an optional is taken with `if let`: `if let x = find() { … }` (spec 4.2)";
+            self.error_here(Code::Syntax, message);
+            self.bump();
+        }
+        found
     }
 
     /// `elif ok { … }` after an `if`'s block, on its line or the next:

@@ -1,0 +1,10 @@
+// Rule: `if const x = …` is one compile error that names `if let`.
+// Spec: 4.2
+// expect compile error
+
+fn main() {
+    const xs = [1, 2]
+    if const x = xs.first() {    // error: an optional is taken with `if let`
+        print(x)
+    }
+}

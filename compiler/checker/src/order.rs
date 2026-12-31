@@ -98,9 +98,24 @@ impl Checker<'_> {
             return None;
         }
         let shown = self.show(&item);
+        if let Some(key) = self.date_key(&item) {
+            return Some(format!(
+                "a `{shown}` has no order of its own: write `{name}_by(x => x.{key})` (spec 14.4)"
+            ));
+        }
         Some(format!(
             "its items need an order, and `{shown}` has none: give it one with `Comparable` (spec 2.16), or use `{name}_by` with a key that has one (spec 1.8)"
         ))
+    }
+
+    /// What gives a date or time a value with an order (spec 14.4).
+    fn date_key(&self, t: &Ty) -> Option<&'static str> {
+        let std = |name| self.is_std(t, "std.time", name);
+        match () {
+            _ if std("DateTime") => Some("utc_ms()"),
+            _ if std("Date") || std("Time") => Some("iso()"),
+            _ => None,
+        }
     }
 
     /// Reports a value without an order where one is needed.
@@ -112,6 +127,10 @@ impl Checker<'_> {
             let shown = self.show(t);
             // A set or a map: its items, sorted, have one (spec 1.8).
             let hint = match self.inf.resolve(t) {
+                _ if self.date_key(t).is_some() => {
+                    let key = self.date_key(t).unwrap_or_default();
+                    &format!(": use `.{key}` on it (spec 14.4)")
+                }
                 Ty::Set(_) => ": compare `s.to_list().sort()` instead",
                 Ty::Map(..) => ": compare `m.keys().sort()`, or its entries, instead",
                 _ => "",

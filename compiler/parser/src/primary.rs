@@ -381,7 +381,7 @@ impl Parser<'_> {
 
     fn if_expr(&mut self) -> ExprKind {
         self.bump();
-        if self.eat_kw(Keyword::Let) {
+        if self.if_const() || self.eat_kw(Keyword::Let) {
             // `if let (a, b) = pair` takes the value apart (spec 4.2).
             let apart = self.at_taking_apart().then(|| self.pattern());
             let name = match apart {

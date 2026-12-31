@@ -5,6 +5,7 @@
 //! Code as a message shows it, with the program's own names.
 
 use crate::always_panics::help::code;
+use crate::checker::Checker;
 use kavach_ast::*;
 
 /// The longest code a message shows in full.
@@ -78,4 +79,31 @@ pub(crate) fn place(e: &Expr, at: &str) -> Option<String> {
         }
         _ => return None,
     })
+}
+
+impl Checker<'_> {
+    /// `shown`, the text of `e`, with the module its first name was written
+    /// with: `random.shuffle(xs)`, where the program's tree keeps
+    /// `shuffle` alone.
+    pub(crate) fn with_module(&self, e: &Expr, shown: String) -> String {
+        let mut first = e;
+        while let ExprKind::Call { callee: x, .. }
+        | ExprKind::Field { base: x, .. }
+        | ExprKind::Index { base: x, .. } = &first.kind
+        {
+            first = x;
+        }
+        let module = match &first.kind {
+            ExprKind::Name(id) if first.span.start < id.span.start => self
+                .res
+                .def_at(id.span.start)
+                .and_then(|d| d.span)
+                .map(|s| &self.res.modules[self.res.module_at(s.start)].name),
+            _ => None,
+        };
+        match module.and_then(|m| m.rsplit('.').next()) {
+            Some(m) if !m.is_empty() => format!("{m}.{shown}"),
+            _ => shown,
+        }
+    }
 }
