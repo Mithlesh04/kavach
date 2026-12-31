@@ -1,0 +1,10 @@
+fn main() {
+    const log: Shared<[String]> = Shared([])
+    log.update(lines => {
+        let more = lines
+        more.push("started")
+        more
+    })
+    log.update(lines => lines + ["ready"])
+    print(log.get())
+}

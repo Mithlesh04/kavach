@@ -87,7 +87,7 @@ export const channelsDoc: LessonDoc = {
       </P>
       <Ex name="channels/one-sender" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Its <C>capacity</C> slots are made with the channel and never grow.</li>
+        <li>Its <C>capacity</C> slots are made with the channel and never grow, so it has at most 134,217,728 of them (1 GB): a larger <C>capacity</C> panics.</li>
         <li>While there are values to take and room to put, <C>put</C> and <C>take</C> take no lock.</li>
         <li>A value only the sender holds goes over as it is, with no copy, even across cores. One the sender still holds is copied, as on any channel.</li>
         <li>Any task may <C>close</C> it, and any number of tasks may take from it. Leaving <C>one_sender</C> out, or <C>false</C>, makes an ordinary channel.</li>

@@ -40,6 +40,13 @@ export const sharedDoc: LessonDoc = {
         <SrcRef file="tests/conformance/06-memory/shared-update-gives-a-result.kav" label="tested" />
         <SrcRef file="docs/decisions/0095-shared-update-gives-a-result.md" label="decision 0095" />
       </div>
+      <P>
+        An <C>update</C> whose last step changes the value, such as a <C>push</C>, an <C>insert</C> or a{" "}
+        <C>+</C> of a list, makes the change in place: the <C>Shared</C> lets go of the value for it, so a loop of
+        updates copies only what is added, whatever the value&apos;s size:
+      </P>
+      <Ex name="memory/update-in-place" />
+      <SrcRef file="docs/spec/06-memory.md" line={245} label="spec 6.2 · an update in place" />
       <H2>Given only as its own type</H2>
       <P>
         Every copy of a <C>Shared</C> sees one value. Here <C>kept</C> promises at most 4 characters, and{" "}

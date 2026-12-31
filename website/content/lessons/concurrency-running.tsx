@@ -54,6 +54,8 @@ export const turnsDoc: LessonDoc = {
         <li>
           A sleep counts from when its task became ready, not from when the machine got round to running it. A task
           that waited for its turn has that wait taken off its next sleep, so a busy machine can&apos;t change the order.
+          Of two tasks that do the same work and sleep as long, the one that was ready first wakes first. For that, a
+          sleep may end up to 1 ms late, never early.
         </li>
       </ul>
       <P>
