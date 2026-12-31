@@ -2,7 +2,7 @@
 // Spec: 15.4
 // Checks: misuse
 // expect panic: contract failed: require k >= 0 and k < 2
-// expect stderr: panic: contract failed: require k >= 0 and k < 2
+// expect stderr: panic: contract failed: require k >= 0 and k < 2 (k = 2)
 // expect stderr:   at gpu-fn-own-index-require-panics.kav:15
 // expect stderr:   at gpu-fn-own-index-require-panics.kav:22
 // expect stderr:   at gpu-fn-own-index-require-panics.kav:30

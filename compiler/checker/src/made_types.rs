@@ -53,6 +53,9 @@ pub struct MadeFacts {
     /// The sides of an `assert`'s comparison that are made from a secret,
     /// by their spans: a failure shows them as `<secret>` (spec 8.7).
     pub secret_sides: HashSet<(u32, u32)>,
+    /// The parts of contracts whose values a failure shows (spec 7.4), by
+    /// their spans. A contract about a secret is in `secret_sides`.
+    pub contract_values: HashSet<(u32, u32)>,
     /// Where a panic is about a secret, by span: it shows its values as
     /// `<secret>` (spec 8.7).
     pub secret_panics: HashSet<(u32, u32)>,
@@ -62,6 +65,25 @@ pub struct MadeFacts {
 }
 
 impl MadeFacts {
+    /// The parts of the contract `e` whose values its failure shows
+    /// (spec 7.4), each once, in the order written: none when it is about
+    /// a secret (8.7). `text` gives an expression's source.
+    pub fn values_of<'e, 's>(
+        &self,
+        e: &'e kavach_ast::Expr,
+        text: impl Fn(kavach_ast::Span) -> &'s str,
+    ) -> Vec<&'e kavach_ast::Expr> {
+        let mut parts = Vec::new();
+        let at = |s: kavach_ast::Span| (s.start, s.end);
+        if self.secret_sides.contains(&at(e.span)) || self.secret_panics.contains(&at(e.span)) {
+            return parts;
+        }
+        kavach_ast::contract_parts(e, &mut parts);
+        let mut seen = HashSet::new();
+        parts.retain(|p| self.contract_values.contains(&at(p.span)) && seen.insert(text(p.span)));
+        parts
+    }
+
     /// Puts `items`, an anonymous record's fields, in the order they are
     /// shown (spec 2.14): as the shape was first written in the program,
     /// or by name for a shape never written.

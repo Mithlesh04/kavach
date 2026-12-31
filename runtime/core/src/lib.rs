@@ -14,6 +14,7 @@ mod big_decimal;
 pub mod chrome_trace;
 pub mod clipboard;
 pub mod compress;
+mod contract_text;
 pub mod copy_all;
 mod decimal;
 mod decimal_places;
@@ -61,6 +62,7 @@ pub mod writers;
 pub mod zones;
 
 pub use big_decimal::{AnyDecimal, BigDecimal};
+pub use contract_text::contract_value;
 pub use decimal::Decimal;
 pub use gpu_setting::{file_gpu, gpu_mode, set_file_gpu, set_file_gpu_cpu};
 pub use messages::{

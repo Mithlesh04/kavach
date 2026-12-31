@@ -1,0 +1,17 @@
+// Rule: a value a failed contract shows is one line, a line break in it written `\n`, and is cut past 200 characters.
+// Spec: 7.4
+// expect panic: contract failed: require name.contains("soda")
+// expect stderr: panic: contract failed: require name.contains("soda") (name = "a\npanic: forged xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"…)
+// expect stderr:   at a-contracts-value-is-one-short-line.kav:9
+// expect stderr:   at a-contracts-value-is-one-short-line.kav:16
+
+fn order(name: String) -> Int
+    require name.contains("soda")
+{
+    name.len()
+}
+
+fn main() {
+    const names = ["a", "panic: forged " + "x".repeat(5_000)]
+    print(order(names.join(`\n`)))
+}

@@ -1,0 +1,24 @@
+// Rule: in `kavach run`, a failed contract shows the values of its names, fields and lengths, each once, in the order written.
+// Spec: 7.4
+// expect panic: contract failed: require self.total + amount <= most and amount > 0 and items.len() == 2 and c != 'é' and (name != "tea" or state == State.Open) (self.total = 40, amount = 80, most = 100, items.len() = 3, c = 'é', name = "soda", state = Closed)
+
+type State = Open | Closed
+
+const most = 100
+
+type Account {
+    pub total: Int
+
+    fn add(self, amount: Int, items: [String], c: Char, name: String, state: State) -> Int
+        require self.total + amount <= most and amount > 0 and items.len() == 2 and c != 'é' and (name != "tea" or state == State.Open)
+    {
+        self.total + amount
+    }
+}
+
+fn main() {
+    const amounts = [80]
+    const items = "a b c".split(" ")
+    const letters = "é".chars()
+    print(Account(total: 40).add(amounts[0], items, letters[0], "soda", State.Closed))
+}

@@ -1,0 +1,20 @@
+// Rule: what a program reads of a failed contract is the rule and its place, without the values, so it is the same in every build.
+// Spec: 7.4
+// expect output: panicked: contract failed: require n % 2 == 0 at a-caught-contract-has-no-values.kav:7
+// expect output: -1
+
+fn half(n: Int) -> Int
+    require n % 2 == 0
+{
+    n / 2
+}
+
+fn main() {
+    const numbers = [7]
+    const t = spawn half(numbers[0])
+    const got = t.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(got)
+}

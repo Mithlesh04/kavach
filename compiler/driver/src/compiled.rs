@@ -160,6 +160,9 @@ pub struct Compiled {
     /// Whether native code records the error trace (spec 5.8): only
     /// `kavach run --native`'s, a debug kind (decision 0258).
     pub error_trace: bool,
+    /// Whether native code shows a failed contract's values (spec 7.4):
+    /// `kavach run --native`'s, and an unoptimized build's.
+    pub contract_values: bool,
     pub messages: Vec<Message>,
 }
 

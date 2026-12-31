@@ -42,6 +42,7 @@ impl RtOp {
                 | RtOp::CallLineSwap
                 | RtOp::ErrorTried
                 | RtOp::ErrorCaught
+                | RtOp::ContractValues
                 | RtOp::ConstHas
                 | RtOp::ConstGet
                 | RtOp::ConstKeep

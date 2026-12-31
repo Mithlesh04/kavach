@@ -352,6 +352,7 @@ impl<'a> Interp<'a> {
             dry_run: self.dry_run,
             // A task a test spawns can't change the machine either.
             no_changes: self.no_changes,
+            shows_values: self.shows_values,
             dry_calls: 0,
             log: self.log.clone(),
             methods: self.methods.clone(),

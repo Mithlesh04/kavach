@@ -10,6 +10,7 @@ pub mod caller_lines;
 pub mod cancel;
 pub mod checked_fits;
 pub mod coalesce;
+pub mod contract_values;
 pub mod counters;
 pub mod devirt;
 pub mod drop_scopes;

@@ -113,18 +113,10 @@ impl<'a> Lowerer<'a> {
             if changed.is_some_and(|f| !may_read(inv, f)) {
                 continue;
             }
-            let cond = match self.expr(inv) {
-                Ok(c) => c,
-                Err(e) => {
-                    self.leave_invariant(outer);
-                    return Err(e);
-                }
-            };
-            checks.push(Stmt::Check {
-                cond,
-                message: format!("contract failed: invariant {}", self.text(inv.span)),
-                line,
-            });
+            if let Err(e) = self.contract_check("invariant", inv, line, &mut checks) {
+                self.leave_invariant(outer);
+                return Err(e);
+            }
         }
         self.leave_invariant(outer);
         Ok(checks)

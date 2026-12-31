@@ -60,6 +60,9 @@ pub(crate) fn finish(
     let bodies = crate::lower_tasks::join_tasks(&mut functions, error_ty);
     // A panic in the standard library points at the program's call (5.6).
     let std_from = std_from(c);
+    if c.contract_values {
+        kavach_passes::contract_values::none_on_the_gpu(&mut functions);
+    }
     kavach_passes::caller_lines::mark_calls(&mut functions, std_from);
     // The NaN watch (spec 5.9), before inlining and the loop passes, and
     // never in a `gpu fn`, which the GPU runs as it is.

@@ -25,6 +25,9 @@ pub(crate) struct PanicTrail {
     /// For a panic in the standard library's code: the program's call it
     /// shows, and where in the library it happened.
     pub(crate) inside: Option<(Span, Span)>,
+    /// The last failed contract's message, and the values it shows after
+    /// it (spec 7.4): ` (amount = 80, balance = 50)`.
+    pub(crate) values: Option<(String, String)>,
     /// The program's calls the panic left, innermost first, each with the
     /// call depth it was made at.
     places: Vec<(usize, Span)>,
@@ -143,7 +146,11 @@ impl<'a> Interp<'a> {
     /// `  at file:line` for each call that led there, innermost first.
     pub(crate) fn panic_lines(&mut self, message: &str, at: Span) -> String {
         let (path, line) = self.c.shown_location(at.start);
-        let mut shown = format!("panic: {message}\n  at {path}:{line}\n");
+        let secret = (self.c.made.secret_panics).contains(&(at.start, at.end));
+        let values = (self.panic_trail.values.take())
+            .filter(|(of, _)| of == message && !secret)
+            .map_or(String::new(), |(_, values)| values);
+        let mut shown = format!("panic: {message}{values}\n  at {path}:{line}\n");
         if let Some((call, lib)) = self.panic_trail.inside.take()
             && call == at
         {

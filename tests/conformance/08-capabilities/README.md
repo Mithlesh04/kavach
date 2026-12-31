@@ -204,3 +204,4 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.3, 8.4 | [an-agents-clauses-have-one-form.kav](an-agents-clauses-have-one-form.kav) | An agent's `can`, `limit`, `approve`, `model` and `on` lines have one form each, and the error for another shows it. | compile error |
 | 8.3, 8.4 | [a-wrong-call-on-an-agent-says-what-it-has.kav](a-wrong-call-on-an-agent-says-what-it-has.kav) | A model given by its name, an unknown `ask` option and an unknown method of an agent are refused, and each error says what to write. | compile error |
 | 8.1 | [a-capability-is-no-type.kav](a-capability-is-no-type.kav) | A built-in capability is no type: it is named after `uses` or `can`. | compile error |
+| 8.7 | [a-contract-about-a-secret-shows-no-values.kav](a-contract-about-a-secret-shows-no-values.kav) | A failed contract about a secret shows its rule alone: none of its values, not even those beside the secret. | run |

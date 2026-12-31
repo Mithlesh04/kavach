@@ -383,6 +383,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         watch_nan: run_config::watch_nan_in(&config),
         contracts: build_config::contracts_in(&config),
         error_trace: build_config::is_error_trace(),
+        contract_values: build_config::is_error_trace() || build_config::is_debug_build(),
         config,
         messages,
     }

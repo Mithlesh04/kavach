@@ -107,7 +107,7 @@ fn has_check(block: &Block) -> bool {
 /// The functions a GPU kernel may be made of (spec 15): the functions
 /// given to a GPU operation, and what they call. They stay as written,
 /// since a kernel has no runtime to call.
-fn on_the_gpu(functions: &[Function]) -> Vec<bool> {
+pub(crate) fn on_the_gpu(functions: &[Function]) -> Vec<bool> {
     let mut gpu = vec![false; functions.len()];
     let mut todo: Vec<FuncId> = Vec::new();
     for f in functions {

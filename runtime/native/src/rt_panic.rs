@@ -51,6 +51,22 @@ fn panic_location(line: i32) -> (&'static str, i32, String, bool) {
 /// `.wait()` on the task gives.
 pub(crate) struct TaskPanic(pub(crate) String);
 
+thread_local! {
+    /// The values of the contract that fails next (`RtOp::ContractValues`).
+    static VALUES: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+}
+
+/// Adds to what the contract that fails next shows after its message:
+/// `text` as it is when `quote` is 1, else a value, in `quote`s unless 0.
+pub(crate) fn contract_values(text: &str, quote: i64) {
+    let mark = u8::try_from(quote).ok().filter(|q| *q > 1).map(char::from);
+    let shown = match quote {
+        1 => text.to_string(),
+        _ => kavach_runtime_core::contract_value(text, mark),
+    };
+    VALUES.with(|v| v.borrow_mut().push_str(&shown));
+}
+
 /// Prints `panic: …`. In a spawned task, the panic stops only that task
 /// (spec 9.1): it unwinds to the task's start, which gives `.wait()` the
 /// error `panicked: … at …`; in a library function that can fail, it
@@ -66,16 +82,20 @@ pub fn panic_with(message: &str, line: i32) -> ! {
         true => hidden.as_str(),
         false => message,
     };
+    // Printed only: what a program reads of a panic is the same in every
+    // build (spec 7.4).
+    let values = VALUES.with(std::cell::RefCell::take);
+    let values = if secret { "" } else { &values };
     // In a library function that gives errors to C, too (spec 10.10).
     if crate::rt_task_errors::in_spawned_task() || crate::lib_calls::guarded() {
         crate::send::keep_lent();
-        eprintln!("panic: {message}\n  at {path}:{line}{inside}");
+        eprintln!("panic: {message}{values}\n  at {path}:{line}{inside}");
         let why = format!("panicked: {message} at {path}:{line}");
         kavach_runtime_core::tasks::panic_shown(&why);
         std::panic::resume_unwind(Box::new(TaskPanic(why)));
     }
     crate::rt_end::run_at_exit();
-    eprintln!("panic: {message}\n  at {path}:{line}{inside}");
+    eprintln!("panic: {message}{values}\n  at {path}:{line}{inside}");
     // A report too, when the program asked for them (spec 14.30).
     let running = kavach_runtime_core::app::running();
     kavach_runtime_core::app::report(message, &format!("{path}:{line}"), &running);

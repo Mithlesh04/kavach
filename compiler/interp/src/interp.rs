@@ -64,6 +64,9 @@ pub(crate) struct Interp<'a> {
     /// Running tests: no action may change the machine (spec 14.25), and
     /// `room_for` asks for at most 1 GB (11.9).
     pub(crate) no_changes: bool,
+    /// Whether a failed contract shows its values (spec 7.4): only as
+    /// `kavach run` runs a program, never `kavach test`.
+    pub(crate) shows_values: bool,
     pub(crate) dry_calls: u64,
     /// `[log]` from `kavach.toml` (spec 14.12), read on the first event.
     pub(crate) log: Option<kavach_runtime_core::log::Settings>,
@@ -222,13 +225,7 @@ pub(crate) struct Interp<'a> {
 impl<'a> Interp<'a> {
     pub(crate) fn new(c: &'a Compiled) -> Self {
         crate::json::set_json_type(c.resolution.builtin_type("std.json", "Json"));
-        let decl = c
-            .resolution
-            .defs
-            .iter()
-            .enumerate()
-            .filter_map(|(id, d)| d.span.map(|s| (s.start, id)))
-            .collect();
+        let decl = c.resolution.declared().collect();
         let mut i = Interp {
             c,
             decl,
@@ -244,6 +241,7 @@ impl<'a> Interp<'a> {
             handles: Default::default(),
             dry_run: false,
             no_changes: false,
+            shows_values: false,
             dry_calls: 0,
             log: None,
             methods: FastMap::default(),

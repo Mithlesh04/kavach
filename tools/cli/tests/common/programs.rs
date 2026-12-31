@@ -112,6 +112,21 @@ pub fn stops_alike(native: &str, interpreter: &str, built: bool) -> bool {
         && error_trace(native) == want
 }
 
+/// What `kavach run` printed, without the values of a failed contract
+/// (spec 7.4), which an executable from `kavach build` never prints, nor
+/// code a GPU runs: it printed the rest of the line in `native`.
+pub fn without_values(interpreter: &str, native: &str) -> String {
+    let rules: Vec<&str> = (native.lines())
+        .filter(|l| l.starts_with("panic: contract failed: "))
+        .collect();
+    let plain = |l: &str| {
+        let rest = |r: &&&str| (l.strip_prefix(**r)).is_some_and(|v| v.starts_with(" ("));
+        let rule = rules.iter().find(rest).copied();
+        format!("{}\n", rule.unwrap_or(l))
+    };
+    interpreter.lines().map(plain).collect()
+}
+
 /// Every panic printed, each with its place and the calls that led to it
 /// (spec 5.6), their files without the folders: in any order, as tasks
 /// may panic at the same time. Out of stack, only its message: how deep

@@ -10,9 +10,11 @@
 //! contract, which must be typed `uses ()`; and what a `pub` function
 //! with no `uses` must list.
 
+mod contract_values;
+
 use crate::capabilities::{Need, NeedAt};
 use crate::checker::{Checker, FieldInfo};
-use crate::ty::{Prim, Ty};
+use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Expr, Field, Span};
 use kavach_resolver::DefId;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -112,7 +114,7 @@ impl Checker<'_> {
         self.in_contract = true;
         self.caps.outside = Some((def, None));
         for inv in invariants {
-            self.check_expect(inv, &Ty::Prim(Prim::Bool));
+            self.contract(inv);
         }
         self.caps.outside = None;
         self.in_contract = false;

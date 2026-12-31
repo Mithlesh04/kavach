@@ -137,16 +137,17 @@ pub fn refund(amount: Int) -> Int
 A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require` or `ensure`; for an `invariant`, it is the line that made or changed the value, as the message names the invariant; for a `require` of a standard-library function, it is the line of the call (5.6):
 
 ```
-panic: contract failed: require amount > 0
+panic: contract failed: require amount <= balance (amount = 80, balance = 50)
   at bank.kav:12
 ```
 
-*Not built yet:* the call and the values involved, below the place:
+The **values** follow the contract in `kavach run`, `kavach run --native` and an unoptimized build (`kavach build --debug`), where a person is looking for the mistake (a maintainer, 2026-12-31). `kavach build` and `kavach build --release` show the contract alone: a program in use may hold data its log shouldn't. The rules:
 
-```
-  in withdraw(account, amount)
-  amount = -5
-```
+- The values shown are the contract's names, their fields and their lengths (`amount`, `self.balance`, `items.len()`), each once, in the order written. What a call gives, or a lambda in the contract names, isn't shown.
+- A value is shown when it has an order (1.8) or is of a union whose variants have no fields: numbers, text in quotes, dates. A list, a dict or another record may be long, and is left out.
+- A value is on one line, a line break in it written `\n`, so a text can't add lines of its own to a log. Past 200 characters it is cut, with a `…`.
+- A contract about a secret (8.7) shows no values. Nor does one that fails on a GPU (15), which gives none back; `kavach run` runs that code itself, and shows them.
+- They are printed, and nothing more: the error `.wait()` gives for a task that panicked (9.1) and a crash report (14.30) hold the contract and its place alone, so a program reads the same text in every build.
 
 ### Static checking (roadmap)
 

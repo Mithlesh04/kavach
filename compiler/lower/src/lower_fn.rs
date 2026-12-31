@@ -59,12 +59,8 @@ impl<'a> Lowerer<'a> {
             false => (&[], &[]),
         };
         for r in requires {
-            let cond = self.expr(r)?;
-            body.stmts.push(Stmt::Check {
-                cond,
-                message: format!("contract failed: require {}", self.text(r.span)),
-                line: self.line(r.span),
-            });
+            let line = self.line(r.span);
+            self.contract_check("require", r, line, &mut body.stmts)?;
         }
         // A function of a library loaded while running (spec 10.7).
         if let (Some(loaded), Some(Owner::Adt(def))) = (f.c_loaded, &owner) {

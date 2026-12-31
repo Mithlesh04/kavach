@@ -1,0 +1,17 @@
+// Rule: a failed contract shows no list, record or dict, which may be long, and nothing a lambda in it names.
+// Spec: 7.4
+// expect panic: contract failed: require scores.all
+// expect stderr: panic: contract failed: require scores.all(s => s <= limit) and scores.contains(least) (least = 3)
+// expect stderr:   at a-failed-contract-shows-no-list.kav:9
+// expect stderr:   at a-failed-contract-shows-no-list.kav:16
+
+fn best(scores: [Int], limit: Int, least: Int) -> Int
+    require scores.all(s => s <= limit) and scores.contains(least)
+{
+    scores.max() ?? least
+}
+
+fn main() {
+    const scores = "90 120".split(" ").map(s => s.len() * 50)
+    print(best(scores, 100, 3))
+}

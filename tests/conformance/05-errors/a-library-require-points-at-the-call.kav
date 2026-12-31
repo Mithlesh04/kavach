@@ -2,7 +2,7 @@
 // Spec: 5.6, 7.1
 // expect output: 6
 // expect panic: contract failed: require a >= 0
-// expect stderr: panic: contract failed: require a >= 0
+// expect stderr: panic: contract failed: require a >= 0 (a = -4)
 // expect stderr:   at a-library-require-points-at-the-call.kav:14
 // expect stderr:   inside std/math.kav:11
 

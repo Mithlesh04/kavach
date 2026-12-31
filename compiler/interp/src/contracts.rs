@@ -9,6 +9,7 @@ use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Expr, Span, TypeBody};
 use kavach_checker::Ty;
+use kavach_runtime_core::contract_value;
 
 impl<'a> Interp<'a> {
     /// A `require`, `ensure` or `invariant`: false is a panic that shows the
@@ -16,11 +17,33 @@ impl<'a> Interp<'a> {
     pub(crate) fn contract(&mut self, kind: &str, e: &'a Expr) -> Eval<'a> {
         match self.eval(e)? {
             Value::Bool(true) => Ok(Value::Unit),
-            _ => Err(self.panic(
-                format!("contract failed: {kind} {}", self.text(e.span)),
-                e.span,
-            )),
+            _ => Err(self.contract_failed(kind, e, e.span)),
         }
+    }
+
+    /// The panic at `at` of the contract `e`, which doesn't hold. Its
+    /// values are kept beside it, for the lines the panic prints: the
+    /// message itself, which a program can read, is the same in every
+    /// build.
+    #[cold]
+    fn contract_failed(&mut self, kind: &str, e: &'a Expr, at: Span) -> Flow<'a> {
+        let message = format!("contract failed: {kind} {}", self.text(e.span));
+        if self.shows_values {
+            let c = self.c;
+            let mut shown = Vec::new();
+            for part in c.made.values_of(e, |s| s.text(&c.src)) {
+                let Ok(v) = self.eval(part) else { continue };
+                let v = match v.unsealed() {
+                    Value::Str(s) => contract_value(s, Some('"')),
+                    Value::Char(c) => contract_value(&c.to_string(), Some('\'')),
+                    _ => contract_value(&self.shown_in_line(&v, true), None),
+                };
+                shown.push(format!("{} = {v}", self.text(part.span)));
+            }
+            let values = (!shown.is_empty()).then(|| format!(" ({})", shown.join(", ")));
+            self.panic_trail.values = values.map(|v| (message.clone(), v));
+        }
+        self.panic(message, at)
     }
 
     /// Checks a record's invariants (spec 7.3).
@@ -75,10 +98,7 @@ impl<'a> Interp<'a> {
                     let why = format!("invariant of `{name}` failed: {text}");
                     Err(Flow::Fail(Value::BuiltinError(why.into())))
                 }
-                Ok(_) => Err(self.panic(
-                    format!("contract failed: invariant {}", self.text(inv.span)),
-                    span,
-                )),
+                Ok(_) => Err(self.contract_failed("invariant", inv, span)),
                 Err(flow) => Err(flow),
             })
     }

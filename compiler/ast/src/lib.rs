@@ -6,6 +6,7 @@
 //! stage reads. It mirrors the source closely; names are not resolved and
 //! types are not checked yet.
 
+mod contract_parts;
 mod exprs;
 mod gpu_numbers;
 mod items;
@@ -15,6 +16,7 @@ pub mod rounds;
 mod types;
 pub mod visit;
 
+pub use contract_parts::{contract_parts, contract_root};
 pub use exprs::*;
 pub use gpu_numbers::{GpuNumberAt, highest_gpu};
 pub use items::*;

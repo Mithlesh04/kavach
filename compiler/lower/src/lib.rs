@@ -10,6 +10,7 @@
 //! (decision 0014) still runs such programs.
 
 mod collect;
+mod contract_checks;
 mod distinct;
 mod drop_holders;
 mod grouped_sums;

@@ -319,6 +319,11 @@ StrIsFull,
 /// handles the error in `a` (owned), which ends its trace.
 ErrorTried,
 ErrorCaught,
+/// Text `a` (owned) joins what the contract that fails next shows after
+/// its message (spec 7.4): a value in the quote mark `b`, a value (0), or
+/// the text between them (1). Only in `kavach run --native`'s code and an
+/// unoptimized build's.
+ContractValues,
 /// `x.text(places:, thousands:)` on a number (spec 14.2,
 /// `kavach_runtime_core::number_text`), each step making text: a whole
 /// number's or `Decimal`'s text `a` (owned) with `b` places, a `Float`

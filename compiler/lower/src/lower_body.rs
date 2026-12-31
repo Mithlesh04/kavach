@@ -230,12 +230,7 @@ impl<'a> Lowerer<'a> {
     /// The function's `ensure` checks, on `result` (spec 7.2).
     pub(crate) fn ensure_checks(&mut self, out: &mut Vec<Stmt>) -> Lowered<()> {
         for e in self.ensures {
-            let cond = self.expr(e)?;
-            out.push(Stmt::Check {
-                cond,
-                message: format!("contract failed: ensure {}", self.text(e.span)),
-                line: self.line(e.span),
-            });
+            self.contract_check("ensure", e, self.line(e.span), out)?;
         }
         Ok(())
     }

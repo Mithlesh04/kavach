@@ -156,7 +156,7 @@ impl Checker<'_> {
             }
             c.in_contract = true;
             for e in f.requires.iter().chain(&f.ensures) {
-                c.check_expect(e, &BOOL);
+                c.contract(e);
             }
             c.in_example = true;
             for x in &f.examples {

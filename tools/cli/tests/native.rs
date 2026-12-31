@@ -14,7 +14,10 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{calls_vary, kav_files, remove_program, runnable, scratch, stops_alike, test_args};
+use programs::{
+    calls_vary, kav_files, remove_program, runnable, scratch, stops_alike, test_args,
+    without_values,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -91,9 +94,13 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
             mismatches.push(format!("{name} ({how}): a `Shared` value leaked: {stderr}"));
         }
         let varies = calls_vary(&name);
+        let mut said = expected.stderr.clone();
+        if how == "build" || src.contains("gpu") {
+            said = without_values(&said, &stderr);
+        }
         if stdout != expected.stdout
             || code != expected.exit_code
-            || (!varies && !stops_alike(&stderr, &expected.stderr, how == "build"))
+            || (!varies && !stops_alike(&stderr, &said, how == "build"))
         {
             mismatches.push(format!(
                 "{name} ({how})\n  interpreter: exit {} stdout {:?} stderr {:?}\n  native:      exit {code} stdout {stdout:?} stderr {stderr:?}",

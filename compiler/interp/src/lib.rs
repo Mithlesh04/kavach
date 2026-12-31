@@ -280,6 +280,7 @@ fn run_main(program: &Compiled, args: &[String], dry_run: bool, live: bool) -> O
 fn main_of(i: &mut interp::Interp<'_>, args: &[String], dry_run: bool) -> i32 {
     let program = i.c;
     i.args = args.to_vec();
+    i.shows_values = true;
     if dry_run {
         i.start_dry_run();
     }
