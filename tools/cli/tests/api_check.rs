@@ -197,11 +197,6 @@ fn each_change_is_breaking_or_not() {
             "key: String) -> String\n    fn size(self) -> Int\n",
             "Store: the method `size` is new: what implements the interface doesn't have it\n",
         ),
-        (
-            "key: String) -> String\n",
-            "key: String) -> String\n    fn size(self) -> Int { 0 }\n",
-            "",
-        ),
         ("pub(out) const version = \"1\"\n", "", "version: is gone\n"),
         ("pub fn own(a: Int) -> Int { a }\n", "", ""),
         ("pub(out) use shapes.{Shape}\n", "", "Shape: is gone\n"),

@@ -171,7 +171,7 @@ It compares everything the library offers other packages (`pub(out)`, 10.1) with
 | Removing a declaration, a `pub` method or a `pub` field, or changing a type | Yes |
 | New variant of a union | Yes: callers' `match` may no longer cover every case |
 | New field of a record other packages can make (every field `pub`) | Yes, unless it is `pub`, last and has a default |
-| New method in an interface or a capability | Yes, unless it has a body: what implements it has no such method |
+| New method in an interface or a capability | Yes: what implements it has no such method. Not in a capability when the method has a body |
 | New name in an agent's `can` | Yes: whoever starts it must grant it |
 | Another package default (`[capabilities] default`, 8.1) | Yes for a new one: it is part of every signature |
 
