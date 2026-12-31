@@ -5,10 +5,11 @@ seed 7
   How to fix (pick one):
     1. Return an error. Change the signature to `-> Int ! SomeError` and `fail` when the value is bad.
        Choose this if the value can come from users, files, the network or AI.
-    2. Forbid it. Add: require xs.len() != 0
+    2. Forbid it. Add: require not xs.is_empty()
        Choose this if such a value here is always a bug in the calling code.
-    3. Use a default. Add: if xs.len() == 0 { return … }
-       Choose this if a default is a correct answer.
+    3. Use a default. Add: if xs.is_empty() { return 0 }
+       Choose this if 0 is a correct answer.
+  Apply one: kavach fix stats.kav:6 --option 2   (2 or 3; the others are yours to write)
   found case, not saved (no kavach.toml): average([])
 1 function   0 ✓   1 ✗   0 weakly tested
 nothing checked by hand (no example, ensure, invariant or test) in:

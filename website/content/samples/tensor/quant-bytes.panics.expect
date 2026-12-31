@@ -1,1 +1,1 @@
-panic: contract failed: invariant fits(format, shape, blocks.len())
+panic: contract failed: invariant fits(format, shape, blocks.len()) (format = Q4, blocks.len() = 17)

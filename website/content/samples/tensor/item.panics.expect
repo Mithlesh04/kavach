@@ -1,1 +1,1 @@
-panic: contract failed: require self.items.len() == 1
+panic: contract failed: require self.items.len() == 1 (self.items.len() = 2)

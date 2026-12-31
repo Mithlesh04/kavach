@@ -1,0 +1,1 @@
+error: expected `[String<max: 3>]`, found `[String]`, whose parts may not fit: check each text, as in `texts.map(x => String<max: 3>(x))` (spec 2.9)

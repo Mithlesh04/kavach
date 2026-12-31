@@ -1,2 +1,2 @@
 2
-panic: contract failed: invariant shapes.count(shape) == items.len()
+panic: contract failed: invariant shapes.count(shape) == items.len() (items.len() = 1)

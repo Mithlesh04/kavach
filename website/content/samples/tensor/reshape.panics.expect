@@ -1,1 +1,0 @@
-panic: contract failed: require shapes.count(shape) == self.items.len()

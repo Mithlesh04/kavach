@@ -1,0 +1,1 @@
+error: this always panics: text of 6 bytes doesn't fit String<max: 3> (spec 2.1)

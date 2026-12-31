@@ -89,8 +89,11 @@ export const tensorDoc: LessonDoc = {
         <C>[k, m]</C>, give <C>[n, m]</C>; <C>@=</C> is <C>a = a @ b</C>:
       </P>
       <Ex name="tensor/matmul" />
-      <P>The inner sizes must match. Another pair is a panic that names both shapes:</P>
-      <Ex name="tensor/matmul.panics" />
+      <P>
+        The inner sizes must match. Another pair is an error that names both shapes: a compile error when both are
+        known, as here, and a panic when one is known only while running:
+      </P>
+      <Ex name="tensor/matmul.fails" />
       <P>
         A vector works too. On the left it is a row, on the right a column, and that dimension is taken out of the
         result. Two vectors of one length give their dot product, a tensor of shape <C>[]</C>; <C>item()</C> reads its

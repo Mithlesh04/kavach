@@ -39,8 +39,11 @@ export const tensorMathDoc: LessonDoc = {
         <li>A size of 1 is used again for every place of the other size. Nothing is copied to do so.</li>
       </ol>
       <Ex name="tensor/broadcast" />
-      <P>Shapes that don&apos;t fit are a panic naming both:</P>
-      <Ex name="tensor/shape.panics" />
+      <P>
+        Shapes that don&apos;t fit are an error naming both. When both are known while compiling, as here, it is a
+        compile error; when one is known only while running, a panic with the same words:
+      </P>
+      <Ex name="tensor/shape.fails" />
       <H2>Every operator</H2>
       {tensorTable("Item by item, and broadcasting")}
       <P>

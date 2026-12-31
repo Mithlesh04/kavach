@@ -1,2 +1,2 @@
 2026-03-02
-panic: contract failed: require other.duration.ms == 0
+panic: contract failed: require other.duration.ms == 0 (other.duration.ms = 10800000)

@@ -1,0 +1,1 @@
+error: `List` needs the type it holds: write `[Int]` (spec 2.9)

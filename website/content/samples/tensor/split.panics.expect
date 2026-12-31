@@ -1,1 +1,1 @@
-panic: contract failed: require shapes.has_axis(self.shape.len(), axis) and count > 0 and self.shape[axis] % count == 0
+panic: contract failed: require shapes.has_axis(self.shape.len(), axis) and count > 0 and self.shape[axis] % count == 0 (self.shape.len() = 1, axis = 0, count = 2)

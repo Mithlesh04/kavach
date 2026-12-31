@@ -1,1 +1,1 @@
-error: `ai.count` has no option `effort`: its one option is `model:`, a `Model` or a list of them (spec 8.4)
+error: `ai.count` has no option `effort`: it is a field of the `Model` (spec 8.4)

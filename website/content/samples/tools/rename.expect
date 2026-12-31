@@ -1,0 +1,18 @@
+$ kavach rename Order.amount total
+src/main.kav: 4 changes
+$ kavach edit add-field Order note:String
+error: missing field `note` for `Order`
+  --> src/main.kav:13:21
+   |
+13 |     const orders = [Order(id: 1, total: amount), Order(id: 2, total: 400)]
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: missing field `note` for `Order`
+  --> src/main.kav:13:50
+   |
+13 |     const orders = [Order(id: 1, total: amount), Order(id: 2, total: 400)]
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: nothing was changed: the program would not compile
+$ kavach run src/main.kav
+650

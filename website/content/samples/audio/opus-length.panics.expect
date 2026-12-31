@@ -1,1 +1,1 @@
-panic: contract failed: require opus_length(samples.len(), self.rate * self.channels)
+panic: contract failed: require opus_length(samples.len(), self.rate * self.channels) (samples.len() = 100, self.rate = 48000, self.channels = 1)

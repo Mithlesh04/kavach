@@ -24,5 +24,5 @@ $ kavach test --seed 7
 2 passed, 0 failed
 seed 7
 ✓ count_words  200 cases
-✓ most_common  200 cases
+✓ most_common  179 cases
 2 functions   2 ✓   0 ✗   0 weakly tested

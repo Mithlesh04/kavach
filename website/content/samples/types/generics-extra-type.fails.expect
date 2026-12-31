@@ -1,0 +1,1 @@
+error: `double` takes no type: write it without `<Int>` (spec 2.9)

@@ -1,0 +1,1 @@
+error: `Count` is a name for the type `Shared<Int>`, and makes no value: write `Shared<Int>` in its place (spec 2.14)

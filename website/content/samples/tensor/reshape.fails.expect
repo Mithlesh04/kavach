@@ -1,0 +1,1 @@
+error: a tensor of shape [6] holds 6 numbers, and [4, 2] holds 8: `reshape` keeps how many there are (spec 14.33)

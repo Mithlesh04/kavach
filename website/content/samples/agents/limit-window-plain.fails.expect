@@ -1,0 +1,1 @@
+error: this rule reads one call alone, so it has nothing to count `per day`: write `sum(…) <= … per day` for a total or `count <= … per day` for the number of calls, or leave `per day` out (spec 8.3)

@@ -1,3 +1,3 @@
 23
 false
-panic: contract failed: require level_fits(format, level)
+panic: contract failed: require level_fits(format, level) (format = Zstd, level = 30)

@@ -1,0 +1,1 @@
+error: the layer `db` may not use `orders`, which comes before it in `layers` (kavach.toml, [architecture], spec 12.4)
