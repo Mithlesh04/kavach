@@ -2,6 +2,12 @@
 
 What changed in each published version of the Kavach extension.
 
+## 1.2.0
+
+For Kavach 1.2.
+
+- The pipe `|>` is coloured as an operator.
+
 ## 1.1.0
 
 For Kavach 1.1.
