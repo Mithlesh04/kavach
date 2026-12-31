@@ -137,7 +137,8 @@ impl Checker<'_> {
             }
             // A function a `use std.fs.{read_text}` names was refused at
             // its `use` (spec 14.1).
-            DefKind::Builtin | DefKind::Import => Ty::Error,
+            DefKind::Import => Ty::Error,
+            DefKind::Builtin => self.builtin_value(id),
             // A tag goes right before its text (spec 10.15).
             DefKind::Literal => {
                 self.error(id.span, Code::Check, format!("`{0}` is a tag for literals: write the text right after it, `{0}\"…\"` (spec 10.15)", id.name));

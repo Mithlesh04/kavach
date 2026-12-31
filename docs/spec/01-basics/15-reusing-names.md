@@ -140,4 +140,11 @@ fn main() {
 }                                  // help: `math` here is the variable from line 4, not the module `std.math`
 ```
 
+**A built-in name is not a value.** A type is called or written after a `:`, a capability after `uses` or `can`, and a built-in function is called. Written where a value goes, each is a `wrong-place` compile error that says what to write:
+
+```kavach
+const texts = [1, 2].map(String)       // error: `String` is a type: write `x => String(x)`
+const text = Fs.read_text("a.txt")     // error: `Fs` is a capability: write `fs.read_text(path)`
+```
+
 **New versions keep your names.** A new built-in name arrives only with a new edition (10.2, 10.8), so a name your program has today stays yours. A new contextual keyword needs no edition: it is an ordinary name outside its place.

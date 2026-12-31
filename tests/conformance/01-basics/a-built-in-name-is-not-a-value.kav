@@ -1,0 +1,13 @@
+// Rule: A built-in type, capability or function written where a value goes is a compile error that says what to write.
+// Spec: 1.15
+// expect compile error
+
+fn main() {
+    const kind = Int                       // error: `Int` is a type, not a value
+    const list = List                      // error: `List` is a type, not a value
+    const stop = panic                     // error: write `x => panic(x)`
+    const texts = [1, 2].map(String)       // error: as a function that is `x => String(x)`
+    const files = Fs                       // error: `Fs` is a capability, not a value
+    const text = Fs.read_text("a.txt")     // error: like `fs.read_text(path)`
+    print((kind, list, stop, texts, files, text))
+}
