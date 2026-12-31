@@ -1,0 +1,4 @@
+fn main() {
+    const texts = [1, 2].map(String)
+    print(texts)
+}

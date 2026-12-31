@@ -242,6 +242,8 @@ export const anonDoc: LessonDoc = {
         use it often:
       </P>
       <Ex name="records/alias" />
+      <P>An alias names a type and makes no value. To make one, write the type it names:</P>
+      <Ex name="records/alias-no-value.fails" />
       <P>
         Printed, and in JSON, the fields come in the order the type writes them, not by name. Equality ignores the
         order, so each shape prints in one order: that of the first place in the program that writes it:
@@ -282,6 +284,8 @@ export const interfacesDoc: LessonDoc = {
         promises a <C>get</C> that gives a <C>String</C>:
       </P>
       <Ex name="types/interfaces-same-types.fails" />
+      <P>An interface&apos;s methods have no bodies, so there are no default ones: each type writes its own.</P>
+      <Ex name="types/interface-body.fails" />
       <H2>What a method may use</H2>
       <P>
         An interface method lists its <Link href="/docs/agents/capabilities/">capabilities</Link> with{" "}

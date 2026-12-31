@@ -1,0 +1,7 @@
+interface Priced {
+    fn price(self) -> Int {
+        0
+    }
+}
+
+fn main() { }
