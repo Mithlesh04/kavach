@@ -1,8 +1,8 @@
 # 0333. One way to name a place, for reading and changing code with few tokens
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2027-01-01)
 - **Date:** 2027-01-01
-- **Changes:** spec [13.2 to 13.5 and 13.8](../spec/13-ai-tooling.md), once accepted
+- **Changes:** spec [13.2 to 13.5 and 13.8](../spec/13-ai-tooling.md)
 
 ## Context
 
