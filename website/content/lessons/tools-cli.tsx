@@ -147,7 +147,7 @@ export const commandDoc: LessonDoc = {
       <Note>Coming later, as spec 10.5 describes: {later.join(", ")}. Until then, each is refused with exit code 2.</Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" label="spec 10.5 · command line" />
-        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={72} label="spec 10.5 · exit codes" />
+        <SrcRef file="docs/spec/10-modules-and-packages/05-command-line.md" line={73} label="spec 10.5 · exit codes" />
         <SrcRef file="tools/cli/tests/usage.rs" symbol="an_unknown_command_names_the_closest" line={34} label="unknown commands, tested" />
       </div>
     </>
@@ -415,7 +415,7 @@ export const fixDoc: LessonDoc = {
         <li><C>std.matrix</C> and <C>Matrix</C> need a person&apos;s choice, so <C>kavach fix</C> leaves them, with their message.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/12-maintainability.md" line={204} label="spec 12.7 · what is gone, fixed in one command" />
+        <SrcRef file="docs/spec/12-maintainability.md" line={225} label="spec 12.7 · what is gone, fixed in one command" />
         <SrcRef file="tools/cli/src/fix.rs" line={13} symbol="pub(crate) fn fix" label="kavach fix" />
         <SrcRef file="tools/lsp/src/gone.rs" line={17} symbol="pub(crate) fn fix" label="the fixes for what is gone" />
         <SrcRef file="tools/cli/tests/fix.rs" line={64} symbol="a_workspace_is_fixed_in_one_command" label="a workspace, tested" />

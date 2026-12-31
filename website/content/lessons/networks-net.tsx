@@ -164,7 +164,7 @@ export const tlsDoc: LessonDoc = {
         <li><C>&quot;system&quot;</C> is the whole value: the system&apos;s store and PEM certificates are not combined.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={127} label="spec 14.10 · the system's certificates" />
+        <SrcRef file="docs/spec/14-standard-library/10-net.md" line={129} label="spec 14.10 · the system's certificates" />
         <SrcRef file="docs/decisions/0180-system-certificate-roots.md" label="decision 0180" />
         <SrcRef file="runtime/net/src/net/tls.rs" line={75} symbol="fn roots" />
         <SrcRef file="tools/cli/tests/tls.rs" line={323} symbol="system_roots_trust_what_the_store_holds" label="tested" />

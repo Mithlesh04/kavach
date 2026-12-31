@@ -235,7 +235,7 @@ export const wholeMathDoc: LessonDoc = {
         <SrcRef file="tests/conformance/14-standard-library/math-isqrt-of-a-negative-number-panics.kav" label="negative, tested" />
         <SrcRef file="stdlib/math/math.kav" line={61} symbol="isqrt" label="math.kav · isqrt" />
         <SrcRef file="stdlib/math/math.kav" line={83} symbol="comb" label="math.kav · comb" />
-        <SrcRef file="docs/spec/14-standard-library/05-math.md" line={46} label="spec 14.5 · known arguments" />
+        <SrcRef file="docs/spec/14-standard-library/05-math.md" line={50} label="spec 14.5 · known arguments" />
       </div>
     </>
   ),

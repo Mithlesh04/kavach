@@ -56,7 +56,7 @@ export const timeDoc: LessonDoc = {
         <li>In a test with a <Link href="#the-clock-in-tests">frozen clock</Link>, <C>monotonic_ns</C> is <C>monotonic_ms</C> times 1,000,000, and <C>sleep_ns</C> moves the clock on by whole milliseconds, rounded up.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={111} label="spec 14.4 · monotonic_ns" />
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={122} label="spec 14.4 · monotonic_ns" />
         <SrcRef file="runtime/core/src/fine_clock.rs" line={20} symbol="monotonic_ns" label="the counter" />
         <SrcRef file="tests/conformance/14-standard-library/time-monotonic-ns-never-goes-back.kav" label="never back, tested" />
       </div>
@@ -225,7 +225,7 @@ export const timeDoc: LessonDoc = {
       </ul>
       <Table header={localSources().header} rows={localSources().rows} />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={173} label="spec 14.4 · the machine's zone" />
+        <SrcRef file="docs/spec/14-standard-library/04-time.md" line={184} label="spec 14.4 · the machine's zone" />
         <SrcRef file="docs/decisions/0196-reading-the-machines-zone.md" label="decision 0196" />
         <SrcRef file="stdlib/time/time.kav" line={361} symbol="pub fn local_zone" />
         <SrcRef file={`${CONFORMANCE_14}/time-local-zone-is-a-known-zone.kav`} label="a known zone, tested" />
