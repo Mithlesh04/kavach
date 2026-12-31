@@ -1,5 +1,5 @@
 // Rule: a lambda given where an optional function, or an inline union with one, is wanted gets its parameters' types from it, and a method called only there counts as called
-// Spec: docs/spec/03-functions.md
+// Spec: 3.3
 // expect output: true
 // expect output: false
 // expect output: 3
