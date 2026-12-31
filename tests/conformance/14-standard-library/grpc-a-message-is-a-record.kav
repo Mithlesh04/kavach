@@ -1,0 +1,9 @@
+// Rule: A gRPC message is a record: `encode` of a bare number breaks its `require`.
+// Spec: 14.14
+// expect panic: contract failed: require is_record<T>()
+
+use std.grpc
+
+fn main() {
+    print(grpc.encode(5).len())
+}

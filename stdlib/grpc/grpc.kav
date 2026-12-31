@@ -30,13 +30,17 @@ pub type GrpcCall {
 /// status other than OK.
 pub type GrpcReply = Message(data: Bytes) | Stream(messages: [Bytes]) | Failed(code: Int, message: String)
 
+/// Whether `T` is a record, as every gRPC message is: a number, a text or
+/// a list goes in a field of one (spec 14.14).
+pub fn is_record<T>() -> Bool {
+    not json.schema<T>().get("properties").is_null()
+}
+
 /// `value` as a Protocol Buffers message.
-pub fn encode<T>(value: T) -> Bytes {
-    const schema = json.schema<T>()
-    if schema.get("properties").is_null() {
-        panic("a gRPC message is a record: put this value in a field of one (spec 14.14)")
-    }
-    protobuf.encode(json.of(value), schema) catch e => {
+pub fn encode<T>(value: T) -> Bytes
+    require is_record<T>()
+{
+    protobuf.encode(json.of(value), json.schema<T>()) catch e => {
         const why = match e {
             ProtoError.Malformed(reason) => reason,
             ProtoError.Unsupported(reason) => reason,
@@ -68,12 +72,16 @@ pub fn read_all<T>(call: GrpcCall) -> [T] ! GrpcError {
 }
 
 /// An answer with `value`.
-pub fn reply<T>(value: T) -> GrpcReply {
+pub fn reply<T>(value: T) -> GrpcReply
+    require is_record<T>()
+{
     GrpcReply.Message(data: encode<T>(value))
 }
 
 /// An answer that streams `values`, one message each (spec 14.14).
-pub fn reply_stream<T>(values: [T]) -> GrpcReply {
+pub fn reply_stream<T>(values: [T]) -> GrpcReply
+    require is_record<T>()
+{
     GrpcReply.Stream(messages: values.map(v => encode<T>(v)))
 }
 
@@ -84,33 +92,43 @@ pub fn failed(code: Int, message: String) -> GrpcReply {
 
 /// Calls `method` (`/shop.Orders/Place`) on the server at `target`
 /// (`http://host:port`, or `https://` for TLS) with `request`.
-pub fn call<Req, Res>(target: String, method: String, request: Req) -> Res ! GrpcError uses Net {
+pub fn call<Req, Res>(target: String, method: String, request: Req) -> Res ! GrpcError uses Net
+    require is_record<Req>()
+{
     try answer<Res>(target, method, frames.framed(encode<Req>(request)))
 }
 
 /// Client streaming: calls `method` with each of `requests` as its own
 /// message on one stream, and decodes the one answer.
-pub fn call_stream<Req, Res>(target: String, method: String, requests: [Req]) -> Res ! GrpcError uses Net {
+pub fn call_stream<Req, Res>(target: String, method: String, requests: [Req]) -> Res ! GrpcError uses Net
+    require is_record<Req>()
+{
     try answer<Res>(target, method, framed_all<Req>(requests))
 }
 
 /// Calls streaming `method` on the server at `target` with `request`,
 /// running `on` for each message as it arrives; returns when the server
 /// finishes with status OK, and fails with `Status` otherwise.
-pub fn each<Req, Res>(target: String, method: String, request: Req, on: fn(Res)) ! GrpcError uses Net {
+pub fn each<Req, Res>(target: String, method: String, request: Req, on: fn(Res)) ! GrpcError uses Net
+    require is_record<Req>()
+{
     try answers<Res>(target, method, frames.framed(encode<Req>(request)), on)
 }
 
 /// Two-way streaming: sends each of `requests` on one stream, ends the
 /// client's side, then runs `on` for each answer as it arrives, like `each`.
-pub fn each_stream<Req, Res>(target: String, method: String, requests: [Req], on: fn(Res)) ! GrpcError uses Net {
+pub fn each_stream<Req, Res>(target: String, method: String, requests: [Req], on: fn(Res)) ! GrpcError uses Net
+    require is_record<Req>()
+{
     try answers<Res>(target, method, framed_all<Req>(requests), on)
 }
 
 /// A two-way conversation: sends `first`, then runs `on` for each answer
 /// as it arrives; `on` gives the messages to send next, or none to end
 /// the client's side. Returns when the server finishes with status OK.
-pub fn talk_with<Req, Res>(target: String, method: String, first: [Req], on: fn(Res) -> [Req]?) ! GrpcError uses Net {
+pub fn talk_with<Req, Res>(target: String, method: String, first: [Req], on: fn(Res) -> [Req]?) ! GrpcError uses Net
+    require is_record<Req>()
+{
     const o = try opening(target, method)
     const conn = o.conn
     let link = h2.begin(conn, o.headers) catch e => {
@@ -343,7 +361,9 @@ fn answer_body(reply: GrpcReply) -> Bytes {
 }
 
 /// Each of `values` as a message behind its prefix, one after another.
-fn framed_all<T>(values: [T]) -> Bytes {
+fn framed_all<T>(values: [T]) -> Bytes
+    require is_record<T>()
+{
     let body = Bytes([])
     for v in values {
         body = body + frames.framed(encode<T>(v))

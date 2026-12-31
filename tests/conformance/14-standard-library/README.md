@@ -439,3 +439,4 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [text-writes-a-floats-many-places.kav](text-writes-a-floats-many-places.kav) | `x.text(places: n)` of a float writes up to 1,000,000 places, zeros after its own last digit. | runs |
 | 14.14 | [grpc-a-list-of-lists-is-no-field.kav](grpc-a-list-of-lists-is-no-field.kav) | A list of lists has no field in a gRPC message: `encode` panics with the field's name. | panic |
 | 14.14 | [grpc-a-number-past-64-bits-is-no-field.kav](grpc-a-number-past-64-bits-is-no-field.kav) | A `BigInt` past 64 bits can't go into a gRPC message: `encode` panics, and never sends 0. | panic |
+| 14.14 | [grpc-a-message-is-a-record.kav](grpc-a-message-is-a-record.kav) | A gRPC message is a record: `encode` of a bare number breaks its `require`. | panic |
