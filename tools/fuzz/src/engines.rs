@@ -185,10 +185,18 @@ fn tail(stderr: &str) -> String {
     lines[lines.len().saturating_sub(30)..].join("\n")
 }
 
-/// The first `panic:` line, with the line number of the `at` after it.
+/// The first `panic:` line, with the line number of the `at` after it. A
+/// failed contract's values, ` (n = 7)`, are left out: only `kavach run`
+/// prints them (spec 7.4).
 pub fn panic_line(stderr: &str) -> Option<String> {
     let mut lines = stderr.lines();
     let first = lines.find(|l| l.starts_with("panic:"))?;
+    let first = match first.find(" = ") {
+        Some(value) if first.starts_with("panic: contract failed: ") => first[..value]
+            .rfind(" (")
+            .map_or(first, |from| &first[..from]),
+        _ => first,
+    };
     let at = lines.next().filter(|l| l.trim_start().starts_with("at "));
     let at = at.and_then(|l| l.rsplit(':').next()).unwrap_or("?");
     Some(format!("{first} (line {at})"))
@@ -206,5 +214,8 @@ mod tests {
             "panic: integer overflow (line 12)"
         );
         assert_eq!(panic_line("warning: x\n"), None);
+        let rule = "panic: contract failed: require half(n) == (n / 2)";
+        let (shown, built) = (format!("{rule} (n = 7)\n"), format!("{rule}\n"));
+        assert_eq!(panic_line(&shown), panic_line(&built));
     }
 }

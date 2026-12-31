@@ -16,7 +16,7 @@ mod programs;
 #[path = "common/gpu.rs"]
 mod reached;
 
-use programs::{kav_files, panic_line, runnable, test_args};
+use programs::{kav_files, panic_line, runnable, test_args, without_values};
 use std::path::Path;
 use std::process::Command;
 
@@ -105,7 +105,7 @@ fn check(path: &Path, root: &Path) -> Vec<String> {
         };
         if !same
             || code != expected.exit_code
-            || panic_line(&stderr) != panic_line(&expected.stderr)
+            || panic_line(&stderr) != panic_line(&without_values(&expected.stderr, &stderr))
             || stderr.contains("were not freed")
         {
             wrong.push(format!(
