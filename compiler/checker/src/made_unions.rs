@@ -236,6 +236,10 @@ impl Checker<'_> {
         let kavach_resolver::DefKind::Variant { of } = self.res.defs[*def].kind else {
             return false;
         };
+        // `Shape.Circle.radius` stands for `Shape.Circle` (resolver).
+        if self.res.defs[*def].name != name.name {
+            return false;
+        }
         (self.made.unions.get(&of)).is_some_and(|all| have.iter().all(|v| all.contains(v)))
     }
 
