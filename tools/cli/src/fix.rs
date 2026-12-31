@@ -11,6 +11,11 @@ use std::path::Path;
 use std::process::ExitCode;
 
 pub(crate) fn fix(args: &[&str]) -> ExitCode {
+    if let [first, rest @ ..] = args
+        && let Some(at) = crate::crash_fix::place(first)
+    {
+        return crate::crash_fix::fix(at, rest);
+    }
     let mut files = Vec::new();
     if args.is_empty() {
         match crate::project::files() {

@@ -269,7 +269,10 @@ impl<'a> Interp<'a> {
                 Err(Flow::Panic(m, at)) => {
                     if self.tables.watching {
                         let event = shown.pop().unwrap_or_default();
-                        self.tables.crashed.borrow_mut().push((at, event));
+                        self.tables
+                            .crashed
+                            .borrow_mut()
+                            .push((at, m.clone(), event));
                     }
                     let (path, line) = self.c.shown_location(at.start);
                     let code = self.text(at).lines().next().unwrap_or("").trim();

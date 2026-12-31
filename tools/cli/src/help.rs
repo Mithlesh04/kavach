@@ -74,6 +74,8 @@ usage:
   kavach svd chip.svd                       print typed register blocks for the chip it describes (spec 6.5)
   kavach check --format json <file.kav>   one compact JSON line per message
   kavach fix [files or folders]   apply the fixes that have one right answer and add no error (spec 12.7)
+  kavach fix <file>:<line> [--option N]   show the ways to fix the crash generated tests find on that
+                            line, or write one of them into the file (spec 11.10)
                             to these, or to every file of the project and its workspace members
 
 tools for AI assistants (spec 13), which save reading whole files:

@@ -6,6 +6,24 @@
 
 mod agents;
 
+/// The first values of one parameter meet many values of the others
+/// (spec 11.3): a 0 that only matters beside a total of 5 or more is
+/// found, whatever the seed.
+#[test]
+fn an_edge_of_one_argument_meets_many_of_the_others() {
+    let src = "fn share(total: Int, people: Int) -> Int\n    require total >= 5\n{\n    total / people\n}\n";
+    let compiled = kavach_driver::compile(src, "share.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    for seed in 1..=5 {
+        let opts = crate::TestOptions {
+            seed,
+            ..Default::default()
+        };
+        let out = crate::test(&compiled, &opts).stdout;
+        assert!(out.contains("panicked (division by zero)"), "{seed}: {out}");
+    }
+}
+
 /// An overflow is reported with the smallest failing input, the message
 /// of that input, and advice for the operator and type that overflowed;
 /// one function is "1 function".

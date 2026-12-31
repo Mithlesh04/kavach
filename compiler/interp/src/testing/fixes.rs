@@ -7,17 +7,31 @@
 //! are only shown: the developer picks one, because only they know what
 //! the input means.
 
+/// "Return an error", for a function whose result type is `ret`.
+pub(super) fn error(ret: &str) -> String {
+    format!(
+        "Return an error. Change the signature to `-> {ret} ! SomeError` and `fail` when the value is bad.\n       Choose this if the value can come from users, files, the network or AI."
+    )
+}
+
+/// "Forbid it", with a `require`.
+pub(super) fn require(condition: &str) -> String {
+    format!(
+        "Forbid it. Add: require {condition}\n       Choose this if such a value here is always a bug in the calling code."
+    )
+}
+
+/// "Forbid it", for a condition that names more than the parameters.
+pub(super) fn require_that(condition: &str) -> String {
+    format!(
+        "Forbid it. Add a `require` on the parameters after which this holds: {condition}\n       Choose this if such a value here is always a bug in the calling code."
+    )
+}
+
 /// Suggested fixes for a panic with `message`, raised at code `at`, in a
 /// function whose result type is `ret`.
 pub(crate) fn suggest(message: &str, at: &str, ret: &str) -> Vec<String> {
-    let error = format!(
-        "Return an error. Change the signature to `-> {ret} ! SomeError` and `fail` when the value is bad.\n       Choose this if the value can come from users, files, the network or AI."
-    );
-    let require = |condition: &str| {
-        format!(
-            "Forbid it. Add: require {condition}\n       Choose this if such a value here is always a bug in the calling code."
-        )
-    };
+    let error = error(ret);
     if message.starts_with("division by zero") {
         let divisor = at.rsplit(['/', '%']).next().unwrap_or("divisor").trim();
         return vec![

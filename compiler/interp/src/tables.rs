@@ -23,8 +23,8 @@ pub(crate) struct Tables<'a> {
     pub(crate) watching: bool,
     reached: std::cell::RefCell<FastSet<(u32, u32)>>,
     /// While watching, each panic of an agent's handler in a scenario:
-    /// where, and the event that led to it.
-    pub(crate) crashed: std::cell::RefCell<Vec<(kavach_ast::Span, String)>>,
+    /// where, and what it says and the event that led to it.
+    pub(crate) crashed: std::cell::RefCell<Vec<(kavach_ast::Span, String, String)>>,
     /// Each call answered without calling anything, by its span: an
     /// embedded file, a `std.reflect` answer, a provided value, a sealed
     /// or made value, a chain run as one loop (`calls.rs`).

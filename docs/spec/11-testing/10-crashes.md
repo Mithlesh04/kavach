@@ -6,7 +6,6 @@ Kavach has no exceptions (decision [0007](../../decisions/0007-errors-as-values.
 ✗ average: panicked (division by zero)
     stats.kav:14   total / items.len()
   smallest failing input: items = []
-
   How to fix (pick one):
     1. Return an error. Change the signature to `-> Int ! StatsError` and add:
          if items.is_empty() { fail StatsError.EmptyList }
@@ -16,12 +15,16 @@ Kavach has no exceptions (decision [0007](../../decisions/0007-errors-as-values.
     3. Use a default. Add: if items.is_empty() { return 0 }
        Choose this if 0 is a correct answer for an empty list.
 
-  Apply one: kavach fix stats.kav:14 --option 1   (or the editor's quick fix)
+  Apply one: kavach fix stats.kav:14 --option 2   (2 or 3; the others are yours to write)
 ```
 
-*Not built yet:* the `Apply one:` line, and `kavach fix file:line --option N`, which applies one suggestion.
-
 Fixes are **never applied automatically**. The developer picks one, because only they know what the input means.
+
+- **`kavach fix stats.kav:14 --option 2`** writes option 2 into the file. It calls the program's functions again to find the crash on that line, so nothing is kept between the two commands. The changed program is compiled first, and nothing is saved when it has a new error, as with `kavach edit` (13.5).
+- **`kavach fix stats.kav:14`** shows the ways to fix the crash on that line and changes nothing.
+- **What it can write.** A `require` on the function, when its condition speaks only of the parameters. An `if` before the statement that returns a default (`0`, `""`, `[]`, `false`, `none`), when the result's type has one. `xs.get(i) ?? 0` for `xs[i]`, and `name ?? ""` for `name.unwrap()`. A called function's `require`, with this call's arguments in it. An option that needs a decision, such as which error to return, is the developer's to write: the `Apply one:` line names those Kavach can write, and is left out when there are none.
+- **Two crashes on one line** are told apart by the column: `kavach fix stats.kav:14:5 --option 2`. Without it, the command lists them.
+- A broken `require` of a called function is shown at the call, as the caller has the bug.
 
 ### The rule behind the suggestions
 
@@ -52,6 +55,7 @@ stats.kav:14    total / items.len()   ✗ crashes for items = []
 orders.kav:31   orders[0]             ✓ safe: require not orders.is_empty()
 report.kav:9    config.unwrap()       ? never reached by generated tests
 3 places can panic   1 ✗   1 ✓   1 ?
+how to fix one: kavach fix stats.kav:14
 ```
 
 - **What is listed.** The program's own code, not the standard library's, a `test` block's or a contract's. A place that surely can't panic is left out: `n / 2`, a division of floats, a slice (2.19), and a dict's `d[key]`, which gives `none` (2.2). So is a place whose only risk is an overflow, which any arithmetic has.

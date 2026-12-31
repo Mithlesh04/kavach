@@ -7,10 +7,11 @@
 //! Unlike `kavach test`, a function is called on after a failure, so one
 //! crash hides no other.
 
+use super::fix_edits::Fix;
 use super::found::write_case;
 use super::panic_sites::{Site, sites};
 use super::targets::Target;
-use super::values::{Pick, Rng};
+use super::values::Rng;
 use super::{Outcome, TestOptions};
 use crate::interp::Interp;
 use crate::value::Value;
@@ -23,6 +24,8 @@ pub struct PanicPlace {
     /// The first line of its code.
     pub code: String,
     pub known: Known,
+    /// The ways to fix its crash.
+    pub fixes: Vec<Fix>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,15 +40,22 @@ pub enum Known {
 /// What the calls showed of one site so far.
 #[derive(Clone, Default)]
 struct Seen {
-    crash: Option<String>,
+    crash: Option<Crash>,
     calls: usize,
+}
+
+#[derive(Clone)]
+struct Crash {
+    message: String,
+    /// `for items = []`.
+    input: String,
 }
 
 /// What the calls showed so far of every site, and of other places that
 /// panicked: an overflow, a broken `ensure`.
 struct Tally {
     seen: Vec<Seen>,
-    others: Vec<(Span, String)>,
+    others: Vec<(Span, Crash)>,
 }
 
 impl<'a> Interp<'a> {
@@ -72,26 +82,31 @@ impl<'a> Interp<'a> {
         let explored = self.tables.take_reached();
         let mut crashed = self.tables.crashed.take();
         // The shortest event that crashes at each place.
-        crashed.sort_by_key(|(at, event)| (key(*at), event.len()));
-        crashed.dedup_by_key(|(at, _)| *at);
-        for (at, event) in &crashed {
-            let how = format!("for {event}");
+        crashed.sort_by_key(|(at, _, event)| (key(*at), event.len()));
+        crashed.dedup_by_key(|(at, ..)| *at);
+        for (at, message, event) in &crashed {
+            let crash = Crash {
+                message: message.clone(),
+                input: format!("for {event}"),
+            };
             match sites.iter().position(|s| s.at == *at) {
-                Some(n) => tally.seen[n].crash.get_or_insert(how),
+                Some(n) => tally.seen[n].crash.get_or_insert(crash),
                 None if tally.others.iter().any(|(other, _)| other == at) => continue,
                 None => {
-                    tally.others.push((*at, how));
+                    tally.others.push((*at, crash));
                     continue;
                 }
             };
         }
         let mut places = Vec::new();
         for (site, seen) in sites.iter().zip(tally.seen) {
+            let fixes = (seen.crash.as_ref())
+                .map_or(Vec::new(), |crash| self.fixes(&crash.message, site.at));
             let known = match (seen.crash, seen.calls) {
-                (Some(input), _) => Known::Crashes(input),
+                (Some(crash), _) => Known::Crashes(crash.input),
                 (None, 0)
                     if explored.contains(&key(site.watched))
-                        && !crashed.iter().any(|(at, _)| holds(site.at, *at)) =>
+                        && !crashed.iter().any(|(at, ..)| holds(site.at, *at)) =>
                 {
                     Known::Safe("no crash in the agents' scenarios".to_string())
                 }
@@ -102,23 +117,31 @@ impl<'a> Interp<'a> {
                     None => format!("no crash in {n} generated calls"),
                 }),
             };
-            places.push(self.shown_place(site.at, known));
+            places.push(self.shown_place(site.at, known, fixes));
         }
-        for (at, how) in tally.others {
-            places.push(self.shown_place(at, Known::Crashes(how)));
+        for (at, crash) in tally.others {
+            let what = crash.message.lines().next().unwrap_or("");
+            let known = Known::Crashes(format!("{}: {what}", crash.input));
+            let fixes = self.fixes(&crash.message, at);
+            places.push(self.shown_place(at, known, fixes));
         }
         places.sort_by_key(|p| (p.at.start, p.at.end));
         (places, agent_failed)
     }
 
-    fn shown_place(&self, at: Span, known: Known) -> PanicPlace {
+    fn shown_place(&self, at: Span, known: Known, fixes: Vec<Fix>) -> PanicPlace {
         let mut lines = self.text(at).lines();
         let first = lines.next().unwrap_or("").trim_end();
         let code = match lines.next() {
             Some(_) => format!("{first} …"),
             None => first.to_string(),
         };
-        PanicPlace { at, code, known }
+        PanicPlace {
+            at,
+            code,
+            known,
+            fixes,
+        }
     }
 
     /// Calls `t` with its found cases and generated arguments, as
@@ -144,18 +167,10 @@ impl<'a> Interp<'a> {
         let cases = if t.params.is_empty() { 1 } else { opts.cases };
         let (mut valid, mut k) = (0, 0);
         while valid < cases && k < cases * 5 {
-            let pick = |n| {
-                if k < 40 {
-                    Pick::Edge(k + n * 3)
-                } else {
-                    Pick::Random
-                }
-            };
-            let args: Option<Vec<Value<'a>>> = (t.params.iter().enumerate())
-                .map(|(n, g)| self.generate(g, pick(n), &t.near, rng, 0))
-                .collect();
             k += 1;
-            let Some(args) = args else { continue };
+            let Some(args) = self.arguments(t, k - 1, rng) else {
+                continue;
+            };
             match self.try_call(t, args, opts, sites, tally) {
                 (false, _) => return,
                 (true, was_valid) => valid += usize::from(was_valid),
@@ -201,12 +216,10 @@ impl<'a> Interp<'a> {
                 _ => message,
             };
             let input = self.input(t, &args, at);
+            let crash = Crash { message, input };
             match site {
-                Some(n) => tally.seen[n].crash = Some(input),
-                None => {
-                    let what = message.lines().next().unwrap_or("").to_string();
-                    tally.others.push((at, format!("{input}: {what}")));
-                }
+                Some(n) => tally.seen[n].crash = Some(crash),
+                None => tally.others.push((at, crash)),
             }
         }
         (true, true)
@@ -221,7 +234,6 @@ impl<'a> Interp<'a> {
         opts: &TestOptions,
         sites: &[Site],
     ) -> Outcome {
-        self.panic_trail = Default::default();
         self.tables.take_reached();
         let outcome = self.run_case(t, args, opts.step_budget);
         let call = self.panic_trail.innermost();
@@ -235,7 +247,7 @@ impl<'a> Interp<'a> {
             Outcome::Invalid => {
                 let mut own = t.f.requires.iter().map(|r| r.span);
                 match own.find_map(at_call) {
-                    Some(at) => Outcome::Fail(String::new(), at),
+                    Some(at) => Outcome::Fail("contract failed: require".to_string(), at),
                     None => Outcome::Invalid,
                 }
             }

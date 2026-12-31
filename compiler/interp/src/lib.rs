@@ -175,8 +175,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 #[cfg(feature = "system")]
 pub use std_gpu::give_pipelines;
+pub use testing::{Fix, Known, PanicPlace, fix_lines};
 pub use testing::{Kept, NativeKind, NativeOutcome, NativeRunner, NativeTest, TestOptions};
-pub use testing::{Known, PanicPlace};
 use value::Flow;
 
 // The OTLP export and the GPU's checks, or what stands in for them in a

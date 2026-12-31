@@ -54,7 +54,7 @@ fn options(args: &[&str]) -> bool {
     args.iter().any(|a| a.starts_with('-'))
 }
 
-fn said(done: Result<Changed, Refused>) -> ExitCode {
+pub(crate) fn said(done: Result<Changed, Refused>) -> ExitCode {
     match done {
         Ok(changed) => {
             print!("{}", changed.shown());

@@ -118,7 +118,7 @@ The grammar tests and `client.test.js` run only by hand (CI is off). The repo ch
 | Crash-fix advice for overflow is fixed text: "use `Int` instead of `Int32`" when the type is already `Int`, and `checked_add` for a `*` | confirmed (`fixes.rs:44-49`) | the advice names the real operator (`checked_mul`) and leaves out "wider type" for `Int` |
 | The overflow message shows the first failing value, the "smallest failing input" line another (`-9223372036854775808 * 2` against `n = -4611686018427387905`) | confirmed | the message is from the shrunk case |
 | A type mismatch names the types but not the fix: `const a: [Int] = [2, 3, 4].sum(p => p)` says "expected `[Int]`, found `Int`" (reported by a maintainer, 2026-11-27) | confirmed | the message says `sum` gives one `Int`, the total, and suggests `: Int` or leaving the type out |
-| `kavach fix stats.kav:14 --option 1` (11.10) is not built; `fix` takes only files and folders | `main.rs:172` | the 11.10 example works |
+| `kavach fix stats.kav:14 --option 1` (11.10) was not built (built 2026-12-31); `fix` took only files and folders | `main.rs:172` | the 11.10 example works |
 | `--context` (13.6: a source excerpt with JSON messages) is not built | `main.rs:147` | `check --format json --context` adds the line |
 | `kavach fix` stops at the first file it can't read, leaving the files after it unfixed | `main.rs:259-270` | every file is tried; exit 1 if any failed |
 | No way to read more about a code, as `rustc --explain` gives | not in spec | an open question first; the website could hold one page per code |

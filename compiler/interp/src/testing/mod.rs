@@ -11,6 +11,9 @@ mod decimals;
 pub(crate) mod explore;
 mod explore_report;
 mod fill;
+mod fix_code;
+pub(crate) mod fix_edits;
+mod fix_spot;
 mod fixes;
 mod found;
 mod keep;
@@ -21,6 +24,7 @@ pub(crate) mod panics;
 mod printed;
 mod rng;
 
+pub use fix_edits::{Fix, fix_lines};
 pub use keep::Kept;
 pub use native::{NativeKind, NativeOutcome, NativeRunner, NativeTest};
 pub use options::TestOptions;
@@ -37,7 +41,7 @@ use found::{Reader, can_save, write_case};
 use kavach_ast::{FnDecl, ItemKind, Span, TypeBody};
 use std::path::PathBuf;
 use targets::Target;
-use values::{Gen, Pick, Rng};
+use values::{Gen, Rng};
 
 enum Outcome {
     Pass,
@@ -113,6 +117,7 @@ impl<'a> Interp<'a> {
         self.case = crate::run::running(name);
         self.testing = true;
         self.steps = 0;
+        self.panic_trail = Default::default();
         self.step_limit = Some(budget);
         let (self_value, rest) = match t.has_self {
             true => (args.first().cloned(), &args[1..]),
@@ -183,6 +188,11 @@ impl<'a> Interp<'a> {
 
     /// Prints a failure: what broke, where, the smallest input and fixes.
     fn report_failure(&mut self, t: &Target<'a>, message: &str, at: Span, args: &[Value<'a>]) {
+        // A called function's broken `require` is its caller's bug.
+        let at = match self.panic_trail.innermost() {
+            Some(call) if message.starts_with("contract failed: require") => call,
+            _ => at,
+        };
         let (path, line) = self.c.shown_location(at.start);
         let code = self.text(at).lines().next().unwrap_or("").trim();
         let mut text = format!("✗ {}: panicked ({message})\n", t.name);
@@ -194,11 +204,8 @@ impl<'a> Interp<'a> {
             .map(|(n, v)| format!("{n} = {}", self.code_of(v)))
             .collect();
         text.push_str(&format!("  smallest failing input: {}\n", shown.join(", ")));
-        let ret = t.f.ret.as_ref().map_or("()", |r| self.text(r.span));
-        text.push_str("  How to fix (pick one):\n");
-        for (n, fix) in fixes::suggest(message, code, ret).iter().enumerate() {
-            text.push_str(&format!("    {}. {fix}\n", n + 1));
-        }
+        let fixes = self.fixes(message, at);
+        text.push_str(&fix_edits::fix_lines(&fixes, &format!("{path}:{line}")));
         self.out.push_str(&text);
     }
 
@@ -268,21 +275,10 @@ impl<'a> Interp<'a> {
                 && valid < cases
                 && k < cases * 5
             {
-                let pick = if k < 40 { Pick::Edge(k) } else { Pick::Random };
                 k += 1;
-                let args: Option<Vec<Value<'a>>> = t
-                    .params
-                    .iter()
-                    .enumerate()
-                    .map(|(n, g)| {
-                        let p = match pick {
-                            Pick::Edge(i) => Pick::Edge(i + n * 3),
-                            Pick::Random => Pick::Random,
-                        };
-                        self.generate(g, p, &t.near, &mut rng, 0)
-                    })
-                    .collect();
-                let Some(args) = args else { continue };
+                let Some(args) = self.arguments(t, k - 1, &mut rng) else {
+                    continue;
+                };
                 match self.run_case(t, &args, opts.step_budget) {
                     Outcome::Pass => valid += 1,
                     Outcome::Invalid => {}

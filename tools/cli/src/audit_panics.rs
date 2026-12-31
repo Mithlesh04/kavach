@@ -7,13 +7,15 @@
 //! code 1 when one crashes, so CI can refuse it.
 
 use kavach_driver::Compiled;
-use kavach_interp::{Known, TestOptions};
+use kavach_interp::{Known, PanicPlace, TestOptions};
 use std::process::ExitCode;
 
 /// The widest a column of code gets before the rest isn't lined up.
 const WIDEST: usize = 40;
 
-pub(crate) fn audit_panics(path: &str, c: &Compiled, json: bool) -> ExitCode {
+/// The places of the program at `path` that can panic, and whether an
+/// agent's scenarios fail.
+pub(crate) fn places(path: &str, c: &Compiled) -> (Vec<PanicPlace>, bool) {
     let settings = &c.config.test;
     let opts = TestOptions {
         // The same cases each time, so a release check doesn't change its
@@ -24,7 +26,11 @@ pub(crate) fn audit_panics(path: &str, c: &Compiled, json: bool) -> ExitCode {
         project: crate::project::of_file(path),
         ..TestOptions::default()
     };
-    let (places, agent_failed) = kavach_interp::panic_places(c, &opts);
+    kavach_interp::panic_places(c, &opts)
+}
+
+pub(crate) fn audit_panics(path: &str, c: &Compiled, json: bool) -> ExitCode {
+    let (places, agent_failed) = places(path, c);
     let mut rows = Vec::new();
     let mut counts = [0; 3];
     for p in &places {
@@ -60,6 +66,9 @@ pub(crate) fn audit_panics(path: &str, c: &Compiled, json: bool) -> ExitCode {
             0 => println!("no place can panic: no index, division, unwrap, panic or require"),
             1 => println!("1 place can panic   {crash} ✗   {safe} ✓   {missed} ?"),
             n => println!("{n} places can panic   {crash} ✗   {safe} ✓   {missed} ?"),
+        }
+        if let Some((place, ..)) = rows.iter().find(|r| r.2.starts_with('✗')) {
+            println!("how to fix one: kavach fix {place}");
         }
     }
     if agent_failed {

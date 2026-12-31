@@ -13,7 +13,12 @@ Generated tests for `kavach test` (spec [chapter 11](../../../../docs/spec/11-te
 | `rng.rs` | The seeded random number generator: the same seed gives the same values (11.9) |
 | `shrink.rs` | Smaller values, to find the smallest failing input (11.4) |
 | `found.rs` | The `tests/found/*.kavf` format: writing and reading calls (11.4) |
-| `fixes.rs` | Fix suggestions for each kind of crash (11.10) |
+| `fixes.rs` | The words of the fixes for each kind of crash (11.10) |
+| `fix_edits.rs` | The ways to fix one crash, each with what `kavach fix file:line --option N` writes for it, where Kavach can write it (11.10) |
+| `fix_code.rs` | The code it writes, and where: a contract line, an early `return`, a default |
+| `fix_spot.rs` | The expression and the statement a crash is in, and the names an expression reads |
+| `panics.rs` | `kavach audit --panics`: what the calls show of each place that can panic (11.10) |
+| `panic_sites.rs` | Those places |
 | `keep.rs` | `kavach test --keep`: found cases that now pass, as `example` clauses (11.4) |
 | `explore.rs` | Agents explored (11.6): scenarios of generated events, the clock moved and approvals answered, and the checks each scenario must pass |
 | `explore_report.rs` | An agent's exploration report: a line for each limit rule and `approve`, and the findings |

@@ -5,6 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-const-made-let](basic-const-made-let.kav) | basic | negative | kavach fix makes a const that the code changes a let, a safe fix. |
+| [basic-a-crash-by-option](basic-a-crash-by-option.kav) | basic | positive | kavach fix file:line --option 2 writes the second way to fix the crash on that line into the file, here a require on the function. |
 | [forms-arm-that-never-matches](forms-arm-that-never-matches.kav) | forms | warning | kavach fix takes out a match arm that comes after the catch-all and so can never match. |
 | [forms-assign-in-condition](forms-assign-in-condition.kav) | forms | negative | kavach fix makes = in an if condition ==. |
 | [forms-deprecated-call](forms-deprecated-call.kav) | forms | warning | kavach fix rewrites a call to a deprecated function with its fix expression. |
@@ -22,6 +23,7 @@
 | [forms-tag-fix-in-a-template](forms-tag-fix-in-a-template.kav) | forms | negative | kavach fix applies a tag checker's fix; in a tagged template a quote may be written, and a tag without param reads the braces as text. |
 | [forms-type-name-style](forms-type-name-style.kav) | forms | negative | kavach fix renames a type in the wrong style to PascalCase, where it is declared and where it is used. |
 | [forms-uses-added](forms-uses-added.kav) | forms | negative | kavach fix adds the uses a pub function needs: Fs.write, for a function that writes a file. |
+| [forms-a-crash-with-no-option](forms-a-crash-with-no-option.kav) | forms | positive | kavach fix file:line with no --option shows the ways to fix the crash and changes nothing. |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | the project, a folder, a file and `kv fix` |
 | [edges-closest-name-not-applied](edges-closest-name-not-applied.kav) | edges | negative | A misspelled name's closest match may not be the one meant, so kavach fix leaves it, and the error stays. |
 | [edges-deprecated-argument-in-parentheses](edges-deprecated-argument-in-parentheses.kav) | edges | warning | Where the fix expression uses a parameter inside an operator, an argument that is an expression goes in parentheses, so it keeps its meaning. |
@@ -42,6 +44,6 @@
 | [mix-workspace-members](mix-workspace-members.kav) | mix | positive | kavach fix at a workspace's root fixes the .kav files of each member too, here var written as let. |
 | [check: chain-after-fix](../check/chain-after-fix.kav) | chain | positive | `kavach fix`, then `kavach check` finds no error |
 | [test: chain-after-fix](../test/chain-after-fix.kav) | chain | positive | `kavach fix`, then `kavach test` passes |
-| n/a | fails | | `kavach fix` applies only safe fixes: what it can't fix stays as it was, as the edges cases show, and the spec gives no failing exit code for it |
+| [fails-an-option-that-needs-a-decision](fails-an-option-that-needs-a-decision.kav) | fails | failure | Returning an error needs its type chosen, so kavach fix leaves that option to the developer: nothing changes, with exit code 1. |
 | n/a | stages | | the cases here are its stages cases: each is refused at the `check` stage and becomes its `Fix:` at the `fix` stage (format.md) |
 | n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

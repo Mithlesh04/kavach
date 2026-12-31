@@ -173,7 +173,9 @@ fn each_place_says_what_the_calls_show_of_it() {
     assert!(guarded.ends_with(" generated calls"), "{report}");
     // `test` blocks, slices, dicts, floats and `n / 2` are not places.
     assert!(
-        report.ends_with("15 places can panic   10 ✗   4 ✓   1 ?\n"),
+        report.ends_with(
+            "15 places can panic   10 ✗   4 ✓   1 ?\nhow to fix one: kavach fix app.kav:11\n"
+        ),
         "{report}"
     );
 }

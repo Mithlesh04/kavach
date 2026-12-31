@@ -1,0 +1,24 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix file:line with no --option shows the ways to fix the crash and changes nothing.
+// Spec: 11.10, 10.5
+// Since: 1.1.1
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Command: kavach fix src/stats.kav:2
+// File: src/stats.kav
+//     pub fn average(items: [Int]) -> Int {
+//         100 / items.len()
+//     }
+// Expect-file: src/stats.kav
+//     pub fn average(items: [Int]) -> Int {
+//         100 / items.len()
+//     }
+// expect exit: 0
+
+use stats
+
+fn main() {
+    print(stats.average([1, 2]))
+}

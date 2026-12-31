@@ -119,6 +119,28 @@ impl<'a> Interp<'a> {
         })
     }
 
+    /// The arguments of call number `k` of `t` (spec 11.3): the values
+    /// always tried first, then random ones. Of those, each argument is
+    /// one of the first again a time in four, on its own: a 0 then meets
+    /// many values of the other arguments, not one.
+    pub(super) fn arguments(
+        &mut self,
+        t: &super::targets::Target<'a>,
+        k: usize,
+        rng: &mut Rng,
+    ) -> Option<Vec<Value<'a>>> {
+        (t.params.iter().enumerate())
+            .map(|(n, g)| {
+                let pick = match k {
+                    ..40 => Pick::Edge(k + n * 3),
+                    _ if t.params.len() > 1 && rng.below(4) == 0 => Pick::Edge(rng.below(1 << 16)),
+                    _ => Pick::Random,
+                };
+                self.generate(g, pick, &t.near, rng, 0)
+            })
+            .collect()
+    }
+
     /// A value of `g`, or `None` when no valid one was found (a record
     /// whose invariant every try broke).
     pub(crate) fn generate(

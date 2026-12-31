@@ -13,6 +13,7 @@ mod audit_verify;
 mod board;
 mod bundle;
 mod context;
+mod crash_fix;
 mod deps;
 mod edit;
 mod env;

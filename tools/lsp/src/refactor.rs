@@ -172,6 +172,24 @@ pub fn add_field(file: Option<&str>, name: &str, field: &str) -> Result<Changed,
     one(&programs, c, target.name, edit)
 }
 
+/// `kavach fix file:line --option N` (spec 11.10): `text` in place of the
+/// bytes `from..to` of the file at `file`.
+pub fn change(file: &str, from: usize, to: usize, text: &str) -> Result<Changed, Refused> {
+    let programs = programs(Some(file))?;
+    let mut here = programs.iter().map(|p| &p.compiled);
+    let found = here.find_map(|c| Some((c, c.files.iter().find(|f| same_file(&f.path, file))?)));
+    let Some((c, f)) = found else {
+        return Err(Refused::Asked(format!("{file} is in no program here")));
+    };
+    let base = f.start as usize;
+    let edit = Edit {
+        from: base + from,
+        to: base + to,
+        text: text.to_string(),
+    };
+    one(&programs, c, Span::new(base + from, base + from), edit)
+}
+
 /// Saves `edit`, whose bytes are the combined source's, in the file that
 /// holds `near`.
 fn one(programs: &[Program], c: &Compiled, near: Span, edit: Edit) -> Result<Changed, Refused> {

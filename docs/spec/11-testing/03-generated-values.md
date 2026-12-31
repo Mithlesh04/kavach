@@ -13,6 +13,8 @@ Every type gets a generator automatically. No code is needed.
 | Records | generated fields; values that break an `invariant` are never produced |
 | `Json` (2.12) | every kind of value, as a union's variants; its lists and objects are small, and at most 3 deep |
 
+In a function of several parameters, the random calls mix the two: each argument is, one time in four and on its own, one of the values tried first. So a `0` for one parameter meets many values of the others, and `fn share(total: Int, people: Int)` is tried with `share(37, 0)`.
+
 `require` and `invariant` guide generation. Simple conditions (`amount > 0`, `items.len() <= 10`) are used to generate valid values directly instead of throwing invalid ones away.
 
 When the default generator can't produce good data, a type can make its own values by implementing the `Sample` interface from `std.test` (14.7). Whenever `kavach test` needs a value of the type, it calls `sample` with a `Gen`: random choices, seeded like the rest of the run, so the run can be repeated (11.9).

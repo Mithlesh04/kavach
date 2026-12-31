@@ -1,0 +1,26 @@
+// Item: kavach-cli.fix
+// Category: basic
+// About: kavach fix file:line --option 2 writes the second way to fix the crash on that line into the file, here a require on the function.
+// Spec: 11.10, 10.5
+// Since: 1.1.1
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Command: kavach fix src/stats.kav:2 --option 2
+// File: src/stats.kav
+//     pub fn average(items: [Int]) -> Int {
+//         100 / items.len()
+//     }
+// Expect-file: src/stats.kav
+//     pub fn average(items: [Int]) -> Int
+//         require not items.is_empty()
+//     {
+//         100 / items.len()
+//     }
+// expect exit: 0
+
+use stats
+
+fn main() {
+    print(stats.average([1, 2]))
+}
