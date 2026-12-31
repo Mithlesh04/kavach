@@ -171,14 +171,6 @@ impl Lowerer<'_> {
                 let inner = self.kir_type(t, span)?;
                 self.optional_type(inner)
             }
-            // `Int` stands in for an error type nothing can make (below), and
-            // never for a key or an item: those are read from memory.
-            Ty::Map(k, v) if matches!(**k, Ty::Error) || matches!(**v, Ty::Error) => {
-                return Err(self.unsupported("a dict whose types nothing says", span));
-            }
-            Ty::Set(t) if matches!(**t, Ty::Error) => {
-                return Err(self.unsupported("a set whose type nothing says", span));
-            }
             Ty::Map(k, v) => {
                 let (k, v) = (self.kir_type(k, span)?, self.kir_type(v, span)?);
                 self.map_type(k, v)

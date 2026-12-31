@@ -1,0 +1,11 @@
+// Rule: An empty list, dict or set whose items nothing says prints as it is written, in native code too.
+// Spec: 2.2
+// expect output: []
+// expect output: {:}
+// expect output: Set.of()
+
+fn main() {
+    print([])
+    print({:})
+    print(Set.of())
+}

@@ -203,3 +203,4 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.4 | [anthropic-reads-a-prompt-too-long.kav](anthropic-reads-a-prompt-too-long.kav) | `Anthropic()` reads a 400 whose message says the prompt is past the model's context window as `TooLong`, and any other 400 as `BadRequest`. | runs |
 | 8.3, 8.4 | [an-agents-clauses-have-one-form.kav](an-agents-clauses-have-one-form.kav) | An agent's `can`, `limit`, `approve`, `model` and `on` lines have one form each, and the error for another shows it. | compile error |
 | 8.3, 8.4 | [a-wrong-call-on-an-agent-says-what-it-has.kav](a-wrong-call-on-an-agent-says-what-it-has.kav) | A model given by its name, an unknown `ask` option and an unknown method of an agent are refused, and each error says what to write. | compile error |
+| 8.1 | [a-capability-is-no-type.kav](a-capability-is-no-type.kav) | A built-in capability is no type: it is named after `uses` or `can`. | compile error |

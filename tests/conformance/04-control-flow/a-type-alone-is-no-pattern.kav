@@ -1,0 +1,31 @@
+// Rule: A type's name alone is no pattern: a member of a union is matched with `_: String` or `s: String`, and any other value with `_`.
+// Spec: 2.6, 4.3
+// expect compile error
+
+type Shape = Circle(radius: Int) | Rect(width: Int, height: Int)
+
+fn size(n: Int) -> String {
+    match n {
+        0 => "zero"
+        String => "text"                         // error: `String` is a type, not a pattern for this `Int`
+        _ => "more"
+    }
+}
+
+fn kind(v: Int | String) -> String {
+    match v {
+        Int => "number"                          // error: as a member of `Int | String` it is written `_: Int`
+        s: String => s
+    }
+}
+
+fn wide(s: Shape) -> Bool {
+    match s {
+        Shape.Rect(width: w, height: List) => w > 10    // error: `List` is a type, not a pattern for this `Int`
+        _ => false
+    }
+}
+
+fn main() {
+    print(size(5), kind(5), wide(Shape.Circle(radius: 1)))
+}

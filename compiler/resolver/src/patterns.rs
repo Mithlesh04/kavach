@@ -122,11 +122,23 @@ impl Resolver {
                 }
                 return;
             }
+            // `E.Syntax.v`: a variant's field.
+            if let [_, _, part, ..] = path.segments.as_slice() {
+                let message = format!(
+                    "a pattern ends at the variant: name its fields in parentheses, as in `{}.{}({})` (spec 4.3)",
+                    first.name, name.name, part.name
+                );
+                self.error(part.span, Code::Check, message);
+            }
             self.use_type(first);
             let union = self.res.uses.get(&first.span.start).copied();
             match union.and_then(|u| self.union_variants.get(&u)?.get(&name.name).copied()) {
                 Some(id) => {
                     self.res.uses.insert(name.span.start, id);
+                    // Past the field refused above, it covers its variant.
+                    if let Some(last) = path.segments.last() {
+                        self.res.uses.insert(last.span.start, id);
+                    }
                 }
                 None => {
                     if let Some(u) = union {

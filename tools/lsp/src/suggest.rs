@@ -27,7 +27,7 @@ pub(crate) fn suggest(
         safe,
     };
     // A bare variant (decision 0070): the name, written with its union's.
-    if message.contains("(decision 0070)") {
+    if message.contains("` is a variant of `") && !message.contains("with `use") {
         let name = message.strip_prefix('`')?.split('`').next()?;
         let full = message.split(": write `").nth(1)?.split('`').next()?;
         if !text[at..].starts_with(name) {

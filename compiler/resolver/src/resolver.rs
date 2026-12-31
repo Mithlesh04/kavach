@@ -46,6 +46,8 @@ pub(crate) struct Resolver {
     /// While an agent's rule is resolved: the names it can use, written out
     /// for the message about a name it can't (spec 8.3).
     pub(crate) rule_names: Option<String>,
+    /// The fields of the type whose methods are being resolved.
+    pub(crate) own_fields: Vec<String>,
     pub(crate) modules: crate::modules::Modules,
     /// Each type's declaration (its name's start), and its parameters.
     pub(crate) type_ids: HashMap<u32, DefId>,
@@ -92,6 +94,7 @@ impl Resolver {
             union_variants: HashMap::new(),
             capability_params: HashMap::new(),
             rule_names: None,
+            own_fields: Vec::new(),
             taken: Default::default(),
             modules: Default::default(),
             type_ids: HashMap::new(),
@@ -346,6 +349,11 @@ impl Resolver {
         }
         if matches!(name.as_str(), "Ok" | "Err") {
             return self.error(ident.span, Code::NotKavach, format!("Kavach has no `{name}`: a function that can fail, `-> Int ! Error`, gives its value as it is and fails with `fail`; its caller writes `catch` (spec 5)"));
+        }
+        if self.own_fields.contains(name) {
+            return self.error(ident.span, Code::UnknownName, format!(
+                "`{name}` is a field of this type: write `self.{name}`, in a method that takes `self` (spec 2.5)"
+            ));
         }
         // Taken away from Kavach (spec 12.7, 13.6).
         if name == "Matrix" {

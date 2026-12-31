@@ -383,7 +383,10 @@ impl Checker<'_> {
                             );
                         let (code, what, why) = match variant {
                             true => (Code::UnknownName, "variant", self.res.refusal_note(def)),
-                            false => (Code::NoMethod, "function", String::new()),
+                            false => {
+                                let help = crate::library_names::made_with(&type_name, &name.name);
+                                (Code::NoMethod, "function", help)
+                            }
                         };
                         let message = format!("`{type_name}` has no {what} `{}`{why}", name.name);
                         self.error(name.span, code, message);

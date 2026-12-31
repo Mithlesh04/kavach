@@ -14,6 +14,25 @@ use kavach_ast::*;
 use kavach_resolver::DefId;
 
 impl Checker<'_> {
+    /// `String => …`: a type alone where a pattern goes. A member of a
+    /// union is named by its type after a name or `_` (spec 2.6).
+    fn type_as_pattern(&mut self, p: &Pattern, name: &Ident, ty: &Ty) {
+        let (name, shown) = (&name.name, self.show(ty));
+        let holds = matches!(
+            self.inf.resolve(ty),
+            Ty::Union(..) | Ty::Builtin("Unknown", _)
+        );
+        let message = match holds {
+            true => format!(
+                "`{name}` is a type: as a member of `{shown}` it is written `_: {name}`, or `x: {name}` to give it a name (spec 2.6)"
+            ),
+            false => format!(
+                "`{name}` is a type, not a pattern for this `{shown}`: write `_` for any value, or a name in small letters (spec 4.3)"
+            ),
+        };
+        self.error(p.span, Code::WrongPlace, message);
+    }
+
     /// Gives the names in record pattern `p` their types. `name` is the
     /// type's name as written, `def` the type, and `ty` the value matched
     /// (inside an optional, its present value).
@@ -26,7 +45,7 @@ impl Checker<'_> {
         ty: &Ty,
     ) {
         let Some(Shape::Record(infos)) = self.types.get(&def).map(|t| t.shape.clone()) else {
-            return;
+            return self.type_as_pattern(p, name, ty);
         };
         let (instance, subst) = self.instance(def);
         if !self.inf.unify(ty, &instance) {

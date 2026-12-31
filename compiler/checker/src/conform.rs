@@ -115,7 +115,7 @@ impl Checker<'_> {
                 let field = parent.to_lowercase();
                 self.error(
                     i.span,
-                    Code::NotKavach, format!("`{name}` can't extend `{parent}`: `{parent}` is a type, not an interface, and Kavach has no inheritance (decision 0029). Give `{name}` a field `{field}: {parent}`, or make `{parent}` an interface"),
+                    Code::NotKavach, format!("`{name}` can't extend `{parent}`: `{parent}` is a type, not an interface, and Kavach has no inheritance (spec 2.8). Give `{name}` a field `{field}: {parent}`, or make `{parent}` an interface"),
                 );
                 continue;
             }

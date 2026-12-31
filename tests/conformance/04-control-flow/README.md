@@ -118,3 +118,5 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.9 | [on-cores-works-out-its-range-once.kav](on-cores-works-out-its-range-once.kav) | An `on cores` loop works out the start of its range once, whether its rounds are spread over the cores or not. | runs |
 | 4.1, 4.6 | [a-loop-left-from-an-inner-loops-test-gives-no-value.kav](a-loop-left-from-an-inner-loops-test-gives-no-value.kav) | A function with `->` can't end with a `while true` or an endless `for` that a `break` in the test, range or list of a loop inside it leaves. | compile error |
 | 4.3–4.5, 13.6 | [other-languages-loops-and-arms.kav](other-languages-loops-and-arms.kav) | `for { … }`, `repeat`, `else =>` and fields in braces are each one error that shows Kavach's form. | compile error |
+| 2.6, 4.3 | [a-type-alone-is-no-pattern.kav](a-type-alone-is-no-pattern.kav) | A type's name alone is no pattern: a union's member is `_: String` or `s: String`. | compile error |
+| 4.3 | [a-pattern-ends-at-the-variant.kav](a-pattern-ends-at-the-variant.kav) | A pattern ends at the variant: its fields go in parentheses. | compile error |

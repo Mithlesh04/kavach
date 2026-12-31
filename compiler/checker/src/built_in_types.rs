@@ -16,6 +16,12 @@ pub(crate) fn wrong_built_in(name: &str, given: usize) -> Option<(Code, String)>
         let why = format!("`{name}` is a function, not a type (spec 3.4)");
         return Some((Code::WrongPlace, why));
     }
+    if kavach_resolver::CAPABILITIES.contains(&name) {
+        let why = format!(
+            "`{name}` is a capability, not a type: a function names it after `uses`, and an agent after `can` (spec 8.1)"
+        );
+        return Some((Code::WrongPlace, why));
+    }
     let (least, most, shown) = match name {
         "List" => (1, 1, "[Int]"),
         "Set" => (1, 1, "Set<Int>"),

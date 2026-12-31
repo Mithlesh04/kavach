@@ -159,6 +159,10 @@ impl Parser<'_> {
                     None => "Kavach has no `throw` or `raise`: write `fail`, as in `fail Empty`, and `catch` after the call (spec 5)".to_string(),
                 })
             }
+            (TokenKind::Ident, "test") if value && self.starts_block() => Some(format!(
+                "a test's name is text: write `test \"{}\" {{ … }}` (spec 11.8)",
+                self.nth_text(1).replace('_', " ")
+            )),
             (TokenKind::Ident, "defer") if value => Some(
                 "Kavach has no `defer`: a file or a connection closes by itself when nothing holds it any more, and a type of yours cleans up in `drop` (spec 6.1)"
                     .to_string(),

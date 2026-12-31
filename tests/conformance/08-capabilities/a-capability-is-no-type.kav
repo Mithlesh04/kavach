@@ -1,0 +1,7 @@
+// Rule: A built-in capability is no type: it is named after `uses` or `can`.
+// Spec: 8.1
+// expect compile error
+
+fn later(clock: Clock) -> Int { 1 }              // error: `Clock` is a capability, not a type
+
+fn main() { }

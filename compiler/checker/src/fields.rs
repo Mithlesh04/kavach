@@ -177,6 +177,10 @@ impl Checker<'_> {
                     None => {
                         let help = self.dict_field(&inner, base, &name.name);
                         let help = match help.is_empty() {
+                            // `xs.is_empty`.
+                            true if self.builtin_method(&inner, &name.name).is_some() => {
+                                format!(", but a method: write `{}()`", name.name)
+                            }
                             true => self.field_spelled(&inner, &name.name),
                             false => help,
                         };

@@ -64,6 +64,20 @@ pub(crate) fn constant_elsewhere(module: &str, name: &str) -> Option<&'static st
     })
 }
 
+/// The end of "`Account` has no function `new`": how one is made.
+pub(crate) fn made_with(type_name: &str, name: &str) -> String {
+    match (type_name, name) {
+        ("Response", "json") => ": write `http.json_response(200, value)` (spec 14.11)".to_string(),
+        ("Response", "text" | "ok" | "html") => {
+            ": write `http.text(200, body)` (spec 14.11)".to_string()
+        }
+        (_, "new" | "create" | "make" | "init") => {
+            format!(": one is made with `{type_name}(…)`, each field by its name (spec 2.4)")
+        }
+        _ => String::new(),
+    }
+}
+
 impl Checker<'_> {
     /// `math.PI`: a constant the module `shown` doesn't have.
     pub(crate) fn no_constant(&mut self, shown: &str, name: &Ident) {

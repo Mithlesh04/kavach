@@ -1,0 +1,7 @@
+// Rule: A type parameter has no parts to name: `T.value` is refused.
+// Spec: 2.9
+// expect compile error
+
+fn first<T>(x: T.value) -> Int { 1 }             // error: `T` is a type parameter, so it has no parts
+
+fn main() { }

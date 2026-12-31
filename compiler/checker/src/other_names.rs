@@ -45,6 +45,7 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         {
             "upper()"
         }
+        "join" if list => "xs.map(x => String(x)).join(\", \")",
         "join" if text => "parts.join(\", \")",
         "pad_start" if text => "pad_left(width)",
         "pad_end" if text => "pad_right(width)",
@@ -178,6 +179,8 @@ pub(crate) fn kavach_function(module: &str, name: &str) -> Option<&'static str> 
         ("http", "put" | "patch" | "delete" | "head" | "fetch") => {
             "http.request(\"PUT\", url, body: …)"
         }
+        ("http", "json" | "send_json") => "http.json_response(status, value)",
+        ("net", "bind" | "serve") => "net.listen(\"127.0.0.1:8080\")",
         ("math", "random") => "random.float()",
         ("math", "max" | "min") => "x.max(y)` or `x.min(y)",
         ("math", "abs" | "fabs") => "x.abs()",

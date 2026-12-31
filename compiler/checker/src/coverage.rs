@@ -103,6 +103,15 @@ impl Checker<'_> {
             Ty::Adt(d, _) if list.contains("Denied") => self.res.refusal_note(d),
             _ => String::new(),
         };
+        // An arm with a type as its pattern is told already.
+        let arm = |e: &crate::Diagnostic| {
+            e.message.contains("` is a type")
+                && span.start <= e.span.start
+                && e.span.end <= span.end
+        };
+        if self.errors.iter().any(arm) {
+            return;
+        }
         self.error(
             span,
             Code::NotCovered,

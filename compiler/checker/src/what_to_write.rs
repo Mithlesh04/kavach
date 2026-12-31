@@ -62,6 +62,11 @@ impl Checker<'_> {
                 }
                 _ => ": write its unit, as in `2.seconds` or `500.ms` (spec 14.4)".to_string(),
             },
+            // `http.serve(8080, handle)`.
+            (Ty::Builtin("Listener", _), _) if number => format!(
+                ": write `try net.listen(\"127.0.0.1:{}\")`, with `use std.net` (spec 14.10)",
+                text(e)
+            ),
             // `"cups: " + 1`.
             (Ty::Prim(Prim::String), _) if number => {
                 format!(": write `String({})` (spec 2.1)", text(e))

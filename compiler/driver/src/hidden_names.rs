@@ -217,7 +217,7 @@ fn web_variant(name: &str) -> Option<String> {
     });
     let (t, module) = variants.get(name)?;
     Some(format!(
-        "\nhelp: `{name}` is a variant of `{t}`: write `{t}.{name}`, with `use {module}` (decision 0070)"
+        "\nhelp: `{name}` is a variant of `{t}`: write `{t}.{name}`, with `use {module}` (spec 2.6)"
     ))
 }
 

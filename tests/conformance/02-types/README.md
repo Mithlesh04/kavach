@@ -418,3 +418,5 @@ The tests are listed in eleven files, by section:
 | 2.14 | [with-on-an-anonymous-record-keeps-field-types.kav](with-on-an-anonymous-record-keeps-field-types.kav) | `with` on an anonymous record refuses a value of another type than the field's. | compile error |
 | 2.14 | [with-on-an-anonymous-record-names-its-fields.kav](with-on-an-anonymous-record-names-its-fields.kav) | `with` on an anonymous record refuses a field the record doesn't have. | compile error |
 | 2.1, 2.2, 14.2 | [text-and-lists-have-no-times.kav](text-and-lists-have-no-times.kav) | Text and lists have no `*`: the error says `repeat` and `map`. | compile error |
+| 2.9 | [a-type-parameter-has-no-parts.kav](a-type-parameter-has-no-parts.kav) | A type parameter has no parts to name: `T.value` is refused. | compile error |
+| 2.2 | [empty-collections-print-in-native-code-too.kav](empty-collections-print-in-native-code-too.kav) | An empty list, dict or set whose items nothing says prints as it is written. | runs |

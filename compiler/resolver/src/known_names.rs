@@ -177,6 +177,10 @@ fn function(name: &str, args: &[Arg]) -> Option<String> {
             arg(args, 1, "f")
         ),
         ("Thread", _) => "`spawn work()`, which gives a task: `task.wait()` waits for it (spec 9.1)".to_string(),
+        ("assert_eq" | "assertEqual" | "assertEquals" | "assert_equal", 2..) => {
+            format!("`assert {x} == {}` (spec 11.8)", arg(args, 1, "y"))
+        }
+        ("expect", 1) => format!("`assert {x} == …` (spec 11.8)"),
         ("alert", 1) => format!("`print({x})` (spec 1.10)"),
         _ => return None,
     })

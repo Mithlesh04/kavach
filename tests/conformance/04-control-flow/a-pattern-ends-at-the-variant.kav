@@ -1,0 +1,13 @@
+// Rule: A pattern ends at the variant: its fields go in parentheses after it, not after a dot.
+// Spec: 4.3
+// expect compile error
+
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+fn main() {
+    const s = Shape.Circle(radius: 2)
+    match s {
+        Shape.Circle.radius => print("circle")   // error: a pattern ends at the variant: name its fields in parentheses, as in `Shape.Circle(radius)`
+        Shape.Square(side) => print(side)
+    }
+}

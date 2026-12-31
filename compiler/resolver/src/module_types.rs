@@ -47,6 +47,13 @@ impl Resolver {
                 let message = format!("`{}` has no type `{}`", first.name, second.name);
                 self.error(second.span, Code::UnknownName, message);
             }
+            DefKind::GenericParam => {
+                let message = format!(
+                    "`{0}` is a type parameter, so it has no parts: write `{0}` alone (spec 2.9)",
+                    first.name
+                );
+                self.error(second.span, Code::UnknownName, message);
+            }
             _ => {}
         }
     }

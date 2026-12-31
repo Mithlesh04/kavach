@@ -13,7 +13,13 @@ impl Resolver {
     /// A type declaration, or a test's fake of methods (decision 0317).
     pub(crate) fn type_or_fake(&mut self, t: &TypeDecl) {
         let outer = std::mem::replace(&mut self.in_fake, is_method_fake(&t.name.name));
+        let fields = match &t.body {
+            TypeBody::Record(r) => r.fields.iter().map(|f| f.name.name.clone()).collect(),
+            _ => Vec::new(),
+        };
+        let around = std::mem::replace(&mut self.own_fields, fields);
         self.type_decl(t);
+        self.own_fields = around;
         self.in_fake = outer;
     }
 

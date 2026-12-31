@@ -24,6 +24,21 @@ impl Checker<'_> {
         self.args_with(args, params, &[], span, owner, what);
     }
 
+    /// `(status: Int, body: String)`, what a call that has too many or too
+    /// few arguments takes; nothing for a record's fields and a long list.
+    fn takes(&self, params: &[(String, Ty, bool)], what: &str) -> String {
+        if what != "argument" || params.is_empty() || params.len() > 6 {
+            return String::new();
+        }
+        let each: Vec<String> = (params.iter())
+            .map(|(name, ty, default)| {
+                let rest = if *default { " = …" } else { "" };
+                format!("{name}: {}{rest}", self.show(ty))
+            })
+            .collect();
+        format!("`({})`", each.join(", "))
+    }
+
     /// Like `args`; `secret` says which parameters may receive a secret
     /// (spec 8.7). Any other parameter refuses one. Whether every argument
     /// fits.
@@ -113,7 +128,18 @@ impl Checker<'_> {
                             self.error(
                                 a.value.span,
                                 Code::Arguments,
-                                format!("too many arguments: {owner} takes {}", params.len()),
+                                match self.takes(params, what) {
+                                    list if list.is_empty() => {
+                                        format!(
+                                            "too many arguments: {owner} takes {}",
+                                            params.len()
+                                        )
+                                    }
+                                    list => format!(
+                                        "too many arguments: {owner} takes {}: {list}",
+                                        params.len()
+                                    ),
+                                },
                             );
                         }
                         self.stray(&a.value);
@@ -174,6 +200,17 @@ impl Checker<'_> {
                     Some(message) => self.error(a.value.span, Code::TypeMismatch, message),
                     None => self.mismatch(&a.value, want, &actual),
                 }
+                // Which parameter it is, when the message is the two types
+                // alone: `expected `Bool`, found `Int` for `reuse_port``.
+                if what == "argument"
+                    && a.name.is_none()
+                    && let [e] = &mut self.errors[before..]
+                    && e.message.starts_with("expected `")
+                    && e.message.ends_with('`')
+                    && e.message.matches('`').count() == 4
+                {
+                    e.message += &format!(" for `{}`", params[index].0);
+                }
                 unfit.push(before..self.errors.len());
             }
             passing = self.rethrow.take();
@@ -182,16 +219,24 @@ impl Checker<'_> {
             }
         }
         self.rethrow = passing;
+        let mut told = false;
         for (p, done) in params.iter().zip(filled) {
             if !done && !p.2 {
                 miscounted = true;
                 if misnamed {
                     continue;
                 }
+                let shown = match std::mem::replace(&mut told, true) {
+                    true => String::new(),
+                    false => match self.takes(params, what) {
+                        list if list.is_empty() => list,
+                        list => format!(", which takes {list}"),
+                    },
+                };
                 self.error(
                     span,
                     Code::Arguments,
-                    format!("missing {what} `{}` for {owner}", p.0),
+                    format!("missing {what} `{}` for {owner}{shown}", p.0),
                 );
             }
         }
