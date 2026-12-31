@@ -30,4 +30,6 @@ rows = [
   ["uppercase", 'const city = "rome"', 'print(city.uppercase())', 'print(city.upper())', 'print(city)', "not-kavach", "A Kotlin habit: text has no `uppercase()`; Kavach's is `upper()`."],
   ["take-method", 'const scores = [9, 7, 8]', 'print(scores.take(2))', 'print(scores[:2])', 'print(scores.len())', "not-kavach", "A Kotlin habit: `take(2)` is gone; the slice `scores[:2]` does its job, and `kavach fix` writes it."],
   ["list-of", 'const extra = 3', 'const ids = listOf(1, 2)', 'const ids = [1, 2]', 'print(ids, extra)', "unknown-name", "A Kotlin habit: there is no `listOf`; a list is written in brackets, `[1, 2]`."],
+  ["trailing-lambda", 'const prices = [20, 35]', 'print(prices.map { it * 2 })', 'print(prices.map(it => it * 2))', 'print(prices)', "not-kavach", "A Kotlin habit: a function in braces after a call is refused; it goes in the call's parentheses, as `x => …`."],
+  ["range-with-a-step", 'const cups = 3', 'for i in 0..10 step 5 { print(i) }', 'for i in (0..10)[::5] { print(i) }', 'print(cups)', "not-kavach", "A Kotlin habit: `step` after a range is refused; the step goes in brackets, as in any slice."],
 ]

@@ -154,6 +154,15 @@ impl<'a> Parser<'a> {
         self.pos.checked_sub(1).map(|i| &self.tokens[i].kind)
     }
 
+    /// The token `n` places back, and its text.
+    pub(crate) fn before(&self, n: usize) -> Option<(&TokenKind, &'a str)> {
+        let t = &self.tokens[self.pos.checked_sub(n)?];
+        Some((
+            &t.kind,
+            &self.src[t.span.start as usize..t.span.end as usize],
+        ))
+    }
+
     /// Where the token before the current one is.
     pub(crate) fn previous_span(&self) -> Span {
         self.tokens[self.pos.saturating_sub(1)].span

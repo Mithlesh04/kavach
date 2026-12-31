@@ -27,11 +27,11 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [float/](float/README.md) | The float types: `Float`, 64-bit, and `Float32`, 32-bit, rounded to single precision at every step. | 13 | 520 + 2 matrices |
 | [frozen/](frozen/README.md) | `Frozen<T>`: a value whose fields and items never change, made with `x.freeze()` and opened with `f.unfreeze()`; `Frozen<T, K>` is… | 2 | 156 |
 | [gpu/](gpu/README.md) | Usage tests for running and drawing on the GPU: `gpu fn` and `map` (spec chapter 15) and `std.gpu` (spec 14.24). | 28 | 413 + 1 matrix |
-| [habits/](habits/README.md) | What people used to other languages write in Kavach, and Kavach's way. | 10 | 129 |
+| [habits/](habits/README.md) | What people used to other languages write in Kavach, and Kavach's way. | 10 | 152 |
 | [int/](int/README.md) | The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int32`, `UInt8`, `UInt16`, `UInt32` and `UInt64`, any width… | 29 | 1706 + 8 matrices |
 | [interface/](interface/README.md) | Interfaces people declare (`interface Describe { fn describe(self) -> String }`), the types that implement them, and interface values… | 1 | 43 + 1 matrix |
 | [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 290 |
-| [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 23 | 356 |
+| [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 23 | 359 |
 | [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 18 | 844 + 9 matrices |
 | [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 50 | 1721 + 51 matrices |
 | [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 113 + 1 matrix |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 173 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **28502** (8366 hand-written, 20136 table rows) + 309 matrices |
+| **All** | | | **28528** (8369 hand-written, 20159 table rows) + 309 matrices |
 
 ## Not covered yet
 

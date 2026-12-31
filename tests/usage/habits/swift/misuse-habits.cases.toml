@@ -27,4 +27,6 @@ rows = [
   ["is-empty-property", 'const queue: [String] = []', 'print(queue.isEmpty)', 'print(queue.is_empty())', 'print(queue.len())', "not-kavach", "A Swift habit: a list has no `isEmpty` property; Kavach's is the method `is_empty()`."],
   ["uppercased", 'const code = "abc"', 'print(code.uppercased())', 'print(code.upper())', 'print(code)', "not-kavach", "A Swift habit: text has no `uppercased()`; Kavach's is `upper()`."],
   ["double-type", 'const qty = 2', 'const price: Double = 2.5', 'const price: Float = 2.5', 'print(price, qty)', "not-kavach", "A Swift habit: `Double` is no Kavach type; a 64-bit float is `Float`."],
+  ["half-open-range", 'const cups = 3', 'for i in 0..<3 { print(i) }', 'for i in 0..3 { print(i) }', 'print(cups)', "not-kavach", "A Swift habit: `0..<3` is refused; `0..3` leaves 3 out already."],
+  ["force-unwrap", 'const name: String? = none', 'print(name!)', 'print(name ?? "nobody")', 'print("done")', "not-kavach", "A Swift habit: `name!` is refused; `??` says what a missing value means."],
 ]

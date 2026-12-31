@@ -11,6 +11,7 @@
 //! starts a line with are in `other_words.rs`, its loops in
 //! `other_loops.rs`.
 
+use crate::other_values::{NO_TYPEOF, shown_params};
 use crate::parser::Parser;
 use kavach_ast::{Code, TypeExpr};
 use kavach_lexer::{Keyword, TokenKind};
@@ -32,6 +33,16 @@ impl Parser<'_> {
     /// `enum`) is refused and its line skipped: `true`.
     pub(crate) fn item_habit(&mut self) -> bool {
         let next = self.nth(1).clone();
+        // `@cache` over a function.
+        if self.at(&TokenKind::At) && next == TokenKind::Ident {
+            let message = format!(
+                "Kavach has no lines such as `@{}` over a declaration: write what it does in the function itself, and a test as a `test` block (spec 3.1, 11.8)",
+                self.nth_text(1)
+            );
+            self.error_here(Code::NotKavach, message);
+            self.recover_line();
+            return true;
+        }
         let ident = self.at(&TokenKind::Ident);
         let exported = ident
             && self.text() == "export"
@@ -137,11 +148,27 @@ impl Parser<'_> {
             TokenKind::Ident if self.text() == "elif" => {
                 "Kavach has no `elif`: write `else if` (spec 4.1)"
             }
-            TokenKind::Bang if self.previous() == Some(&TokenKind::Ident) => {
+            TokenKind::Bang
+                if self.previous() == Some(&TokenKind::Ident)
+                    && matches!(self.nth(1), TokenKind::LParen | TokenKind::LBracket) =>
+            {
                 "Kavach has no macros such as `println!`: write a line with `print(x)` (spec 1.10)"
             }
             TokenKind::Colon if *self.nth(1) == TokenKind::Eq => {
                 "Kavach has no `:=`: write `let n = 0` (spec 1.4)"
+            }
+            // `a = b = 2`.
+            TokenKind::Eq if self.previous() == Some(&TokenKind::Ident) => {
+                "setting a name gives no value: set each one on its own line (spec 1.4)"
+            }
+            // `print "hi"`.
+            TokenKind::StrStart | TokenKind::Ident | TokenKind::Int(_)
+                if self.before(1).is_some_and(|(_, word)| word == "print")
+                    && self.before(2).is_none_or(|(t, _)| {
+                        matches!(t, TokenKind::Newline | TokenKind::LBrace)
+                    }) =>
+            {
+                "a call has parentheses: write `print(x)` (spec 1.10)"
             }
             _ => match self.value_habit() {
                 Some(message) => message,
@@ -183,6 +210,9 @@ impl Parser<'_> {
             }
             return;
         }
+        if self.other_start() {
+            return;
+        }
         self.error_here(Code::Syntax, "expected an expression");
         if !self.at_end_of_line() && !matches!(self.kind(), TokenKind::RParen | TokenKind::RBracket)
         {
@@ -190,10 +220,75 @@ impl Parser<'_> {
         }
     }
 
+    /// Where a value should start: what another language writes there, read
+    /// past. Whether it was one.
+    fn other_start(&mut self) -> bool {
+        let message = match self.kind() {
+            TokenKind::Ellipsis => {
+                "Kavach has no `...`: join lists with `+`, as in `xs + [3]` (spec 2.2), and copy a record with changes, as in `anna with { age: 3 }` (spec 2.4)".to_string()
+            }
+            // `0..<3`, Swift's; `xs[..2]`, Rust's.
+            TokenKind::Lt if self.previous() == Some(&TokenKind::DotDot) => {
+                "Kavach has no `..<`: `0..3` stops before 3 already (spec 1.8)".to_string()
+            }
+            TokenKind::DotDot => {
+                "a range has a start, as in `0..2`; the first items of a list are a slice, `xs[:2]` (spec 1.8, 2.19)".to_string()
+            }
+            TokenKind::Gt if self.previous() == Some(&TokenKind::Lt) => {
+                "Kavach has no `<>`: write `!=` (spec 1.8)".to_string()
+            }
+            TokenKind::Eq if self.previous() == Some(&TokenKind::Colon) => {
+                "Kavach has no `:=`: write `let n = 0`, on its own line (spec 1.4)".to_string()
+            }
+            // `type(x)`, as Python asks a value's type.
+            TokenKind::Keyword(Keyword::Type) if *self.nth(1) == TokenKind::LParen => {
+                NO_TYPEOF.replace("typeof", "type(…)")
+            }
+            TokenKind::Keyword(Keyword::Fn) if *self.nth(1) == TokenKind::LParen => {
+                let shown = shown_params(&self.parameter_names(1));
+                self.error_here(
+                    Code::NotKavach,
+                    format!("a function without a name is a lambda: write `{shown} => …`, or `{shown} => {{ … }}` for several lines (spec 3.3)"),
+                );
+                let mut at = self.after_close(1).unwrap_or(1);
+                while !matches!(self.nth(at), TokenKind::LBrace | TokenKind::Newline | TokenKind::Eof) {
+                    at += 1;
+                }
+                if *self.nth(at) == TokenKind::LBrace {
+                    at = self.after_close(at).unwrap_or(at);
+                }
+                self.go_back(self.position() + at);
+                return true;
+            }
+            _ => return false,
+        };
+        self.error_here(Code::NotKavach, message);
+        self.bump();
+        if !self.at_end_of_line() {
+            self.expr();
+        }
+        true
+    }
+
     /// Where a value should end, in a line or in brackets: what another
     /// language goes on with there.
     pub(crate) fn value_habit(&self) -> Option<&'static str> {
         Some(match self.kind() {
+            // `Int(text)?`, Rust's; `d!`, Swift's and Kotlin's.
+            TokenKind::Question if self.ends_value(1) => {
+                "Kavach has no `?` after a call: write `try` before it, as in `try Int(text)` (spec 5)"
+            }
+            TokenKind::Bang if *self.nth(1) != TokenKind::LParen => {
+                "Kavach has no `!` after a value: say what a missing one means with `name ?? \"\"` or `if let name = name { … }` (spec 2.7)"
+            }
+            // `Point { x: 1 }`, `Point{x: 1}`.
+            TokenKind::LBrace if self.makes_record() => {
+                "a record is made with parentheses: `Point(x: 1, y: 2)` (spec 2.4)"
+            }
+            // `(x: Int): Int => …`.
+            TokenKind::Colon if self.lambda_result() => {
+                "a lambda's result has no written type: `(x: Int) => x * 2` (spec 3.3)"
+            }
             TokenKind::Question => {
                 "Kavach has no `? :`: `if` gives a value, as in `if ok { \"yes\" } else { \"no\" }` (spec 4.1)"
             }
@@ -206,8 +301,90 @@ impl Parser<'_> {
             TokenKind::Keyword(Keyword::As) => {
                 "Kavach has no `as` for a value: convert it with its type's name, `Int(x)` or `Float(x)` (spec 2.1)"
             }
+            // `(x) -> x * 2`, `x -> x * 2`.
+            TokenKind::Arrow => {
+                "a lambda is written with `=>`: `x => …`, or `(a, b) => …` (spec 3.3)"
+            }
+            // `1 not in xs`.
+            TokenKind::Keyword(Keyword::Not) if *self.nth(1) == TokenKind::Keyword(Keyword::In) => {
+                "`x not in xs` isn't Kavach: write `not xs.contains(x)` (spec 1.8)"
+            }
+            // `xs.map { it * 2 }`.
+            TokenKind::LBrace
+                if self.previous() == Some(&TokenKind::Ident)
+                    && self.before(2).is_some_and(|(t, _)| *t == TokenKind::Dot) =>
+            {
+                "a function goes in the call's parentheses: `xs.map(x => …)` (spec 3.3)"
+            }
+            // `(Int) x`.
+            TokenKind::Ident if self.after_cast() => {
+                "a value is converted with its type's name, as a call: `Int(x)` or `Float(x)` (spec 2.1)"
+            }
             _ => return None,
         })
+    }
+
+    /// Whether a value ends before the token `n` places ahead.
+    fn ends_value(&self, n: usize) -> bool {
+        matches!(
+            self.nth(n),
+            TokenKind::Newline
+                | TokenKind::RParen
+                | TokenKind::RBracket
+                | TokenKind::RBrace
+                | TokenKind::Comma
+                | TokenKind::Dot
+                | TokenKind::Eof
+        )
+    }
+
+    /// At `{`: whether a type's name is before it and a field after it.
+    fn makes_record(&self) -> bool {
+        let named = self.before(1).is_some_and(|(t, text)| {
+            *t == TokenKind::Ident && text.starts_with(char::is_uppercase)
+        });
+        let field = if *self.nth(1) == TokenKind::Newline {
+            2
+        } else {
+            1
+        };
+        named
+            && *self.nth(field) == TokenKind::Ident
+            && matches!(
+                self.nth(field + 1),
+                TokenKind::Colon | TokenKind::Comma | TokenKind::RBrace
+            )
+    }
+
+    /// At the `:` after `(…)`: whether a type and `=>` follow on the line.
+    fn lambda_result(&self) -> bool {
+        self.previous() == Some(&TokenKind::RParen)
+            && (1..)
+                .map(|i| self.nth(i))
+                .take_while(|t| !matches!(t, TokenKind::Newline | TokenKind::Eof))
+                .any(|t| *t == TokenKind::FatArrow)
+    }
+
+    /// Whether `(Int)`, a type alone in parentheses, comes right before.
+    fn after_cast(&self) -> bool {
+        let is = |n, kind| self.before(n).is_some_and(|(t, _)| *t == kind);
+        is(1, TokenKind::RParen)
+            && is(3, TokenKind::LParen)
+            && self.before(2).is_some_and(|(t, text)| {
+                *t == TokenKind::Ident
+                    && matches!(
+                        text,
+                        "Int"
+                            | "Float"
+                            | "String"
+                            | "int"
+                            | "float"
+                            | "double"
+                            | "long"
+                            | "char"
+                            | "string"
+                    )
+            })
     }
 
     /// Whether a `{` follows the bracket that closes the one at offset

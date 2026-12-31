@@ -132,6 +132,9 @@ fn function(name: &str, args: &[Arg]) -> Option<String> {
         ),
         ("any" | "all", 1) => format!("`{list}.{name}(x => x)` (spec 14.2)"),
         ("isinstance", 2) => format!("`{x} is {}` (spec 2.15)", arg(args, 1, "T")),
+        ("typeof" | "gettype" | "getType", 1) => {
+            format!("`{x} is Int` to ask which type a union holds: any other value's type is known when the program is checked (spec 2.15)")
+        }
         ("ord", 1) => "`Int('a')`, the number of a `Char` (spec 2.1)".to_string(),
         ("chr", 1) => format!("`Char({x})` (spec 2.1)"),
         ("isNaN", 1) => format!("`{x}.is_nan()` (spec 14.2)"),

@@ -248,6 +248,16 @@ A wrong number gets one of three codes. The first that fits decides:
 | A block after a `:`, `do` | `for x in xs:` | `for x in xs { … }`, `while true { … }` (4.4, 4.5) |
 | `throw`, `raise`, `try { … } catch`, `except`, `finally` | `throw Empty` | `fail Empty`, and `catch` after the call (5) |
 | `defer`, `with open(…)` | `defer f.close()` | nothing: a file closes by itself (6.1); `fs.read_text(path)` (14.3) |
+| `yield`, `global`, `@name` over a function | `yield 1`, `global count`, `@cache` | a list, or a channel's `Receiver` (2.22, 9.4); an `inout` parameter (3.9); the function's own code |
+| `case`, `default` and `when` in a `match` | `case 1: …`, `default: …`, `n when n > 2` | `1 => …`, `_ => …`, `n if n > 2` (4.3) |
+| `Some`, `Ok`, `Err`, `?` and `!` after a value | `Some(5)`, `Ok(x)`, `Int(text)?`, `name!` | `5`, `x`, `try Int(text)`, `name ?? "nobody"` (2.7, 5) |
+| Another language's range | `0..<3`, `0...3`, `1 to 3`, `0..10 step 2`, `xs[..2]` | `0..3`, `0..=3`, `1..=3`, `(0..10)[::2]`, `xs[:2]` (1.8, 2.19) |
+| A record in braces | `Point { x: 1 }` | `Point(x: 1)` (2.4) |
+| `extends`, `implements`, references, any number of arguments | `<T extends Number>`, `x: &mut Int`, `*args`, `limit?: Int` | `<T: Number>` (2.9), `inout x: Int` (3.9), `args: [Int]`, `limit: Int? = none` (3.2) |
+| Several names or values with no parentheses | `let a, b = 1, 2`, `print "hi"`, `a = b = 2` | `let (a, b) = (1, 2)` (1.14), `print("hi")`, one line for each (1.4) |
+| `...`, `<>`, `not in`, `typeof` | `[...xs, 3]`, `P(...p, b: 3)`, `a <> b`, `x not in xs`, `typeof x` | `xs + [3]`, `p with { b: 3 }`, `!=`, `not xs.contains(x)`, `x is Int` (1.8, 2.2, 2.4, 2.15) |
+| Another language's lambda | `(x) -> x * 2`, `fn(x: Int) { … }`, `xs.map { it * 2 }` | `x => x * 2`, `xs.map(x => x * 2)` (3.3) |
+| A conversion before the value, a message in an `assert` | `(Int) x`, `x as Int`, `assert ok, "bad"` | `Int(x)` (2.1), `assert ok` (11.8) |
 | `async`, `await` | `await load()` | `load()`: any function can wait; `spawn` and `.wait()` run work at once (9) |
 | `class`, `extends`, `struct` | `class Dog extends Pet` | `type Dog { … }`, and an interface (2.4, 2.8) |
 | `enum` | `enum Color { Red, Green }` | `type Color = Red \| Green` (2.6) |

@@ -27,8 +27,10 @@ impl Parser<'_> {
 
     /// The `=>` after an arm's pattern, where other languages write `|`
     /// and one more pattern, `:` or `->`.
-    pub(crate) fn arm_arrow(&mut self) {
+    /// `told`: the arm began with `case`, and its `:` is that mistake too.
+    pub(crate) fn arm_arrow(&mut self, told: bool) {
         match self.kind() {
+            TokenKind::Colon | TokenKind::Arrow if told => self.bump(),
             TokenKind::Pipe => {
                 self.error_here(Code::NotKavach, "an arm has one pattern: write an arm for each, or a guard, as in `n if n == 1 or n == 2 => …` (spec 4.3)");
                 while self.eat(&TokenKind::Pipe) {

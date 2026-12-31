@@ -425,7 +425,15 @@ impl<'a> Lexer<'a> {
         };
         let unclosed: Vec<usize> = self.delims.drain(index + 1..).map(|(_, at)| at).collect();
         for at in unclosed {
-            self.error(at, at + 1, Code::Syntax, "this bracket is never closed");
+            // `print(7 // 2)`, Python's whole-number division.
+            let line = self.src[at..].lines().next().unwrap_or_default();
+            let message = match line.split_once("//") {
+                Some((_, rest)) if rest.contains([')', ']']) => {
+                    "this bracket is never closed: `//` starts a comment, and a division is `7 / 2`, a whole number for two `Int`s (spec 1.2, 1.8)"
+                }
+                _ => "this bracket is never closed",
+            };
+            self.error(at, at + 1, Code::Syntax, message);
         }
         match self.delims.pop() {
             Some((Delim::Interp(kind), _)) => {

@@ -338,5 +338,7 @@ fn brackets_are_tracked() {
         ["1: unexpected `)`: nothing here to close"]
     );
     assert_eq!(errors("{ f(a }"), ["1: this bracket is never closed"]);
+    let divided = errors("{ f(7 // 2)\n}");
+    assert!(divided[0].contains("`//` starts a comment"), "{divided:?}");
     assert!(errors("f(a, [b, {c}])").is_empty());
 }

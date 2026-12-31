@@ -56,6 +56,7 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "trimStart" | "lstrip" if text => "trim_start()",
         "trimEnd" | "rstrip" if text => "trim_end()",
         "replaceAll" if text => "replace(old, new)",
+        "format" if text => "a template in backticks, `` `{x} cups` ``",
         "charAt" if text => "s[i]",
         "startswith" | "startsWith" if text => "starts_with(part)",
         "endswith" | "endsWith" if text => "ends_with(part)",
@@ -167,7 +168,7 @@ pub(crate) fn kavach_function(module: &str, name: &str) -> Option<&'static str> 
 /// What [`kavach_name`] gives, in the message's quotes: the code, or the
 /// words with the code they bring quoted already.
 pub(crate) fn quoted(name: &str) -> String {
-    let words = ["a slice, ", "plain ", "the list itself"];
+    let words = ["a slice, ", "a template ", "plain ", "the list itself"];
     match words.iter().any(|w| name.starts_with(w)) {
         true => name.to_string(),
         false => format!("`{name}`"),

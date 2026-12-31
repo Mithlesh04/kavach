@@ -91,6 +91,30 @@ impl Parser<'_> {
                 };
                 continue;
             }
+            // `x is not none`, `x is not Circle`: Python's.
+            let not = *self.nth(1) == TokenKind::Keyword(Keyword::Not);
+            let of = if not { 2 } else { 1 };
+            if COMPARISON >= min
+                && self.at_word("is")
+                && (not || *self.nth(1) == TokenKind::Keyword(Keyword::None))
+            {
+                let x = lhs.span.text(self.src);
+                let message = match (self.nth(of), not) {
+                    (TokenKind::Keyword(Keyword::None), true) => {
+                        format!("`none` is a value: write `{x} != none` (spec 2.7)")
+                    }
+                    (TokenKind::Keyword(Keyword::None), false) => {
+                        format!("`none` is a value: write `{x} == none` (spec 2.7)")
+                    }
+                    _ => format!(
+                        "Kavach has no `is not`: write `not ({x} is {})` (spec 2.15)",
+                        self.nth_text(of)
+                    ),
+                };
+                self.error_here(Code::NotKavach, message);
+                self.go_back(self.position() + of + 1);
+                continue;
+            }
             // `x in xs` outside a `for` (spec 1.8): Python's, not Kavach's.
             if COMPARISON >= min && self.at_kw(Keyword::In) {
                 self.error_here(

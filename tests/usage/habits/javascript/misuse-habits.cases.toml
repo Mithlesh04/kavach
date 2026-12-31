@@ -36,4 +36,7 @@ rows = [
   ["plus-plus", "let visits = 0", "visits++", "visits += 1", "print(visits)", "not-kavach", "A JavaScript habit: `visits++` is refused; Kavach adds one with `visits += 1`."],
   ["triple-equals", 'const code = "OK"', 'print(code === "OK")', 'print(code == "OK")', "print(code)", "not-kavach", "A JavaScript habit: `===` is refused; `==` already compares values by their contents."],
   ["c-style-for", 'const names = ["Anna", "Liam"]', "for (let i = 0; i < names.len(); i++) { print(names[i]) }", "for i in 0..names.len() { print(names[i]) }", "print(names.len())", "not-kavach", "A JavaScript habit: a C-style `for` with three parts is refused; Kavach counts with a range, `for i in 0..n`."],
+  ["spread-in-a-list", 'const cart = ["soda"]', 'const more = [...cart, "muffin"]', 'const more = cart + ["muffin"]', 'print(more)', "not-kavach", "A JavaScript habit: `[...cart, x]` is refused; `+` joins two lists."],
+  ["typeof", 'const total = 3', 'print(typeof total)', 'print("Int")', 'print(total)', "not-kavach", "A JavaScript habit: `typeof` is refused, as a value's type is known when the program is checked."],
+  ["async-lambda", 'const step = 1', 'const next = async (n: Int) => n + step', 'const next = (n: Int) => n + step', 'print(next(2))', "not-kavach", "A JavaScript habit: an `async` function value is refused, as any function can wait."],
 ]

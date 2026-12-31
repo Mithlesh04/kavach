@@ -168,6 +168,10 @@ impl Parser<'_> {
                     TypeKind::Named { path, args }
                 }
             },
+            TokenKind::Amp | TokenKind::Star => {
+                self.reference_type();
+                self.type_expr().kind
+            }
             _ => {
                 self.error_here(Code::Syntax, "expected a type");
                 if !self.at_end_of_line() {
@@ -350,7 +354,7 @@ impl Parser<'_> {
         loop {
             let name = self.ident("a type parameter name");
             let mut bounds = Vec::new();
-            if self.eat(&TokenKind::Colon) {
+            if self.eat(&TokenKind::Colon) || self.other_bound() {
                 bounds.push(self.type_expr());
                 while self.eat(&TokenKind::Plus) {
                     bounds.push(self.type_expr());
@@ -437,7 +441,7 @@ impl Parser<'_> {
     /// `: A, B` after a type name: the interfaces it implements.
     pub(crate) fn implements(&mut self) -> Vec<TypeExpr> {
         let mut types = Vec::new();
-        if self.eat(&TokenKind::Colon) {
+        if self.eat(&TokenKind::Colon) || self.other_implements() {
             types.push(self.type_expr());
             while self.eat(&TokenKind::Comma) {
                 types.push(self.type_expr());

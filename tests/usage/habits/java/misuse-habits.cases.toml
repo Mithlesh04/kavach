@@ -30,4 +30,6 @@ rows = [
   ["add-to-a-list", 'let cart = ["pen"]', 'cart.add("ink")', 'cart.push("ink")', 'print(cart)', "not-kavach", "A Java habit: a list has no `add`; Kavach's is `push`."],
   ["ternary", "const stock = 4", 'const label = stock > 0 ? "in stock" : "sold out"', 'const label = if stock > 0 { "in stock" } else { "sold out" }', "print(label)", "not-kavach", "A Java habit: `? :` is refused; `if` is an expression and gives the value."],
   ["system-out-println", "const total = 42", "System.out.println(total)", "print(total)", "print(total + 1)", "not-kavach", "A Java habit: `System.out.println` is refused; Kavach writes a line with `print`."],
+  ["arrow-of-a-lambda", 'const prices = [20, 35]', 'print(prices.map(p -> p * 2))', 'print(prices.map(p => p * 2))', 'print(prices)', "not-kavach", "A Java habit: `p -> …` is refused; a lambda is written with `=>`."],
+  ["cast", 'const price = 2.5', 'const whole = (Int) price', 'const whole = Int(price)', 'print(whole)', "not-kavach", "A Java habit: `(Int) price` is refused; a value is converted with its type's name, as a call."],
 ]

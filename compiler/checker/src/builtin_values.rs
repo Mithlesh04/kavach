@@ -8,7 +8,8 @@
 
 use crate::checker::Checker;
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Code, Ident};
+use kavach_ast::{Code, Expr, ExprKind, Ident};
+use kavach_resolver::DefKind;
 
 /// How the work of a built-in capability is asked for, where one call
 /// shows it best.
@@ -25,6 +26,15 @@ const CALLS: [(&str, &str); 9] = [
 ];
 
 impl Checker<'_> {
+    /// Whether `e` is only a built-in's name, `Int`.
+    pub(crate) fn names_built_in(&self, e: &Expr) -> bool {
+        let ExprKind::Name(id) = &e.kind else {
+            return false;
+        };
+        let def = self.res.uses.get(&id.span.start);
+        def.is_some_and(|d| self.res.defs[*d].kind == DefKind::Builtin)
+    }
+
     /// The built-in `id` used as a value: an error.
     pub(crate) fn builtin_value(&mut self, id: &Ident) -> Ty {
         let name = &id.name;

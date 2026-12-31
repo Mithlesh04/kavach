@@ -158,7 +158,10 @@ impl Checker<'_> {
             }
             other => {
                 for a in args {
-                    self.value(&a.value, None);
+                    // `isinstance(x, Int)`: one mistake, the function.
+                    if other != Ty::Error || !self.names_built_in(&a.value) {
+                        self.value(&a.value, None);
+                    }
                 }
                 if !matches!(other, Ty::Error) {
                     let shown = self.show(&other);

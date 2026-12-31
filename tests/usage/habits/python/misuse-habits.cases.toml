@@ -32,4 +32,13 @@ rows = [
   ["str-function", "const qty = 3", 'const label = str(qty) + " cups"', 'const label = String(qty) + " cups"', "print(label)", "not-kavach", "A Python habit: `str(qty)` is refused, as Kavach has no `str` function; a number becomes text with `String(qty)`."],
   ["sorted-function", "const scores = [3, 1, 2]", "print(sorted(scores))", "print(scores.sort())", "print(scores)", "not-kavach", "A Python habit: `sorted(scores)` is refused; `sort()` is a method, and gives a sorted copy."],
   ["elif", "const score = 72", 'if score > 90 { print("A") } elif score > 50 { print("B") }', 'if score > 90 { print("A") } else if score > 50 { print("B") }', "print(score)", "not-kavach", "A Python habit: `elif` is refused; Kavach writes `else if`."],
+  ["not-in", 'const team = ["Anna", "Liam"]', 'print("Omar" not in team)', 'print(not team.contains("Omar"))', 'print(team)', "not-kavach", "A Python habit: `x not in xs` is refused; Kavach writes `not xs.contains(x)`."],
+  ["walrus", 'const cups = 3', 'if (n := cups) > 2 { print("many") }', 'if cups > 2 { print("many") }', 'print(cups)', "not-kavach", "A Python habit: `:=` in a condition is refused; a value gets its name on its own line."],
+  ["assert-with-a-message", 'const cups = 3', 'assert cups > 0, "no cups"', 'assert cups > 0', 'print(cups)', "not-kavach", "A Python habit: an `assert` with a message is refused; a failed one shows its code and both sides."],
+  ["type-of-a-value", 'const cups = 3', 'print(type(cups))', 'print("Int")', 'print(cups)', "not-kavach", "A Python habit: `type(x)` is refused, as a value's type is known when the program is checked."],
+  ["global", 'let served = 1', 'global served', 'served += 1', 'print(served)', "not-kavach", "A Python habit: `global` is refused; a function changes nothing outside it."],
+  ["is-not-none", 'const name: String? = none', 'if name is not none { print("named") }', 'if name != none { print("named") }', 'print(name ?? "nobody")', "not-kavach", "A Python habit: `is not none` is refused; an optional is compared with `none` by `!=`."],
+  ["print-without-parentheses", 'const cups = 3', 'print "cups"', 'print("cups")', 'print(cups)', "not-kavach", "A Python 2 habit: `print` without parentheses is refused; it is a call."],
+  ["names-without-parentheses", 'const step = 1', 'let low, high = 1, 9', 'let (low, high) = (1, 9)', 'print(low, high, step)', "not-kavach", "A Python habit: several names set at once go in parentheses, and so do their values."],
+  ["format-method", 'const cups = 3', 'print("{} cups".format(cups))', 'print(`{cups} cups`)', 'print(cups)', "not-kavach", "A Python habit: text has no `format`; a template that fills in values is written in backticks."],
 ]

@@ -341,6 +341,12 @@ impl Resolver {
                 "Kavach has no `{name}`: a value that may be missing has an optional type (`String?`), and the missing value is `none` (spec 2.7)"
             ));
         }
+        if name == "Some" {
+            return self.error(ident.span, Code::NotKavach, "Kavach has no `Some`: an optional's value is written as it is, `const n: Int? = 5`, and read with `if let x = n { … }` (spec 2.7)");
+        }
+        if matches!(name.as_str(), "Ok" | "Err") {
+            return self.error(ident.span, Code::NotKavach, format!("Kavach has no `{name}`: a function that can fail, `-> Int ! Error`, gives its value as it is and fails with `fail`; its caller writes `catch` (spec 5)"));
+        }
         // Taken away from Kavach (spec 12.7, 13.6).
         if name == "Matrix" {
             let gone = "`Matrix` is gone: a matrix is a `Tensor<T, dims: 2>`, from `use std.tensor` (spec 2.17)";

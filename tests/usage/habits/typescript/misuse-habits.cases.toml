@@ -27,4 +27,5 @@ rows = [
   ["boolean-type", 'const items = 2', 'const shipped: boolean = false', 'const shipped: Bool = false', 'print(items, shipped)', "not-kavach", "A TypeScript habit: `boolean` is no Kavach type; it is `Bool`."],
   ["or-null-type", 'const fallback = "guest"', 'const user: String | null = "Anna"', 'const user: String? = "Anna"', 'print(user ?? fallback)', "not-kavach", "A TypeScript habit: `String | null` is refused; a value that may be missing has the optional type `String?`."],
   ["text-length", 'const code = "AB-42"', 'print(code.length)', 'print(code.len())', 'print(code)', "not-kavach", "A TypeScript habit: text has no `length` field; its size is the method `len()`."],
+  ["lambda-with-a-result-type", 'const step = 1', 'const next = (n: Int): Int => n + step', 'const next = (n: Int) => n + step', 'print(next(2))', "not-kavach", "A TypeScript habit: a lambda's result type is refused; it is worked out from the body."],
 ]

@@ -163,6 +163,13 @@ impl Parser<'_> {
                 "Kavach has no `defer`: a file or a connection closes by itself when nothing holds it any more, and a type of yours cleans up in `drop` (spec 6.1)"
                     .to_string(),
             ),
+            (TokenKind::Ident, "global" | "nonlocal") if value && matches!(self.nth(2), TokenKind::Newline | TokenKind::Comma) => Some(format!(
+                "Kavach has no `{word}`: a function changes nothing outside it, so take the value as an `inout` parameter, or give the new one back (spec 3.9)"
+            )),
+            (TokenKind::Ident, "yield") if value || matches!(next, TokenKind::Int(_) | TokenKind::StrStart) => Some(
+                "Kavach has no `yield`: give a list, or send each value to a channel and give its `Receiver`, which is read as a stream (spec 2.22, 9.4)"
+                    .to_string(),
+            ),
             (TokenKind::Ident, "do") if *next == TokenKind::LBrace => Some(
                 "Kavach has no `do`: write `while true { … }`, with `if done { break }` as its last line (spec 4.5)"
                     .to_string(),

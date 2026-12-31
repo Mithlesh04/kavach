@@ -29,4 +29,7 @@ rows = [
   ["to-uppercase", 'const city = "rome"', 'print(city.to_uppercase())', 'print(city.upper())', 'print(city)', "not-kavach", "A Rust habit: text has no `to_uppercase`; Kavach's is `upper()`."],
   ["skip-method", 'const lines = ["header", "a", "b"]', 'print(lines.skip(1))', 'print(lines[1:])', 'print(lines.len())', "not-kavach", "A Rust habit: `skip(1)` is gone; the slice `lines[1:]` does its job, and `kavach fix` writes it."],
   ["println-macro", "const total = 42", 'println!("{}", total)', "print(total)", "print(total + 1)", "not-kavach", "A Rust habit: `println!` is refused; Kavach writes a line with `print`, which needs no format text."],
+  ["fn-value", 'const step = 2', 'const next = fn(n: Int) -> Int { n + step }', 'const next = (n: Int) => n + step', 'print(next(3))', "not-kavach", "A Rust habit: `fn` with no name is refused; a function value is a lambda, `x => …`."],
+  ["some", 'const cups = 3', 'const more: Int? = Some(4)', 'const more: Int? = 4', 'print(cups, more ?? 0)', "not-kavach", "A Rust habit: `Some` is refused; an optional's value is written as it is."],
+  ["slice-of-a-range", 'const prices = [20, 35, 40]', 'print(prices[..2])', 'print(prices[:2])', 'print(prices)', "not-kavach", "A Rust habit: `prices[..2]` is refused; the first items are the slice `prices[:2]`."],
 ]

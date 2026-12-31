@@ -145,7 +145,14 @@ impl Parser<'_> {
                     self.bump();
                     is_inout = true;
                 }
+                if self.rest_parameter() {
+                    if self.eat(&TokenKind::Comma) {
+                        continue;
+                    }
+                    break;
+                }
                 let name = self.ident("a parameter name");
+                self.optional_parameter(&name.name);
                 let ty = if self.eat(&TokenKind::Colon) {
                     self.word_after_colon(&name.name);
                     Some(self.type_in(true))

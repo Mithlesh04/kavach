@@ -13,7 +13,10 @@ use kavach_lexer::{Keyword, TokenKind};
 impl Parser<'_> {
     pub(crate) fn block(&mut self) -> Block {
         let start = self.span();
-        if self.colon_block() || !self.expect(&TokenKind::LBrace, "`{`") {
+        if self.other_range() && !self.at(&TokenKind::LBrace)
+            || self.colon_block()
+            || !self.expect(&TokenKind::LBrace, "`{`")
+        {
             return Block {
                 stmts: Vec::new(),
                 span: start,
@@ -46,6 +49,12 @@ impl Parser<'_> {
             if self.end_habit() {
                 return;
             }
+            // `let a = 1; let b = 2`: the `;`, refused already, ends it.
+            let (from, to) = (self.previous_span().end, self.span().start);
+            let between = self.src.get(from as usize..to as usize);
+            if between.is_some_and(|s| s.contains(';')) {
+                return;
+            }
             // `greet("Anna") { … }`: a block after a call (spec 4.8).
             if self.at(&TokenKind::LBrace) && self.previous() == Some(&TokenKind::RParen) {
                 self.error_here(
@@ -66,7 +75,7 @@ impl Parser<'_> {
             // `{"a", "b"}`, a set elsewhere, reads as a block too.
             let why = match self.at(&TokenKind::Comma) {
                 true => {
-                    "expected the end of the statement, found `,`: start a new line, or write a set as `Set.of(1, 2)` and a list as `[1, 2]` (spec 2.2)"
+                    "expected the end of the statement, found `,`: start a new line, or write a tuple as `(1, 2)`, a list as `[1, 2]` and a set as `Set.of(1, 2)` (spec 2.2)"
                 }
                 false => "expected the end of the statement: start a new line",
             };
@@ -107,10 +116,15 @@ impl Parser<'_> {
                     ));
                     self.bump();
                 }
-                let pattern = self.pattern();
+                let first = self.pattern();
+                let several = self.at(&TokenKind::Comma);
+                let pattern = self.bare_names(first);
                 let ty = self.eat(&TokenKind::Colon).then(|| self.type_expr());
                 self.expect(&TokenKind::Eq, "`=` and a value");
                 let mut value = self.expr();
+                if several {
+                    self.bare_values();
+                }
                 let a_dict = matches!(ty.as_ref().map(|t| &t.kind), None | Some(TypeKind::Map(..)));
                 if a_dict && !matches!(pattern.kind, PatternKind::Wildcard) {
                     self.empty_braces(&mut value);
@@ -138,7 +152,12 @@ impl Parser<'_> {
             }
             TokenKind::Keyword(Keyword::Assert) => {
                 self.bump();
-                StmtKind::Assert(self.expr())
+                let said = self.expr();
+                if self.at(&TokenKind::Comma) {
+                    self.error_here(Code::NotKavach, "an `assert` takes no message: a failed one shows its code and both sides (spec 11.8)");
+                    self.recover_line();
+                }
+                StmtKind::Assert(said)
             }
             _ => self.expr_or_assign(),
         };
