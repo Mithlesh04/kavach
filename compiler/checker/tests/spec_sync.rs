@@ -51,6 +51,24 @@ fn conformance_tests_and_examples_check() {
     );
 }
 
+/// Every conformance test names the spec section it tests, `// Spec: 2.9`:
+/// the docs site lists the tests by it.
+#[test]
+fn conformance_tests_name_their_section() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/conformance");
+    let mut files = Vec::new();
+    kav_files(&root, &mut files);
+    let mut wrong = Vec::new();
+    for path in files {
+        let src = std::fs::read_to_string(&path).unwrap();
+        let section = src.lines().find_map(|l| l.strip_prefix("// Spec: "));
+        if section.is_some_and(|s| !s.starts_with(|c: char| c.is_ascii_digit())) {
+            wrong.push(format!("{}: {}", path.display(), section.unwrap()));
+        }
+    }
+    assert!(wrong.is_empty(), "no section number:\n{}", wrong.join("\n"));
+}
+
 /// `f` of each of `items`, in their order, worked out on as many threads
 /// as the machine has (`RUST_TEST_THREADS` at most, when it is set).
 fn in_parallel<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
