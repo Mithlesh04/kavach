@@ -5,11 +5,10 @@
 use std.time
 
 /// What a round saw: the tasks in the order they ended, and when each
-/// began its first and its second sleep.
+/// began its first sleep.
 type Round {
     ended: [Int] = []
-    first: [Int] = []
-    second: [Int] = []
+    slept: [Int] = []
 }
 
 fn sleeper(place: Int, seen: Shared<Round>) {
@@ -18,23 +17,17 @@ fn sleeper(place: Int, seen: Shared<Round>) {
     for i in 0..(3 - place) * 20 {
         sum += i
     }
-    const first = time.monotonic_ns()
+    const began = time.monotonic_ns()
     time.sleep_ms(2 + sum * 0)
-    const second = time.monotonic_ns()
     time.sleep_ms(1)
-    seen.update(r => Round(ended: r.ended + [place], first: r.first + [first], second: r.second + [second]))
-}
-
-/// Whether the machine let the tasks begin a sleep within half of the 1 ms
-/// the rule leaves out.
-fn together(began: [Int]) -> Bool {
-    (began.max() ?? 0) - (began.min() ?? 0) < 500_000
+    seen.update(r => Round(ended: r.ended + [place], slept: r.slept + [began]))
 }
 
 fn main() ! Error {
     let wrong = 0
     for _ in 0..200 {
         const seen = Shared(Round())
+        const spawned = time.monotonic_ns()
         const first = spawn sleeper(0, seen)
         const second = spawn sleeper(1, seen)
         const third = spawn sleeper(2, seen)
@@ -42,10 +35,13 @@ fn main() ! Error {
         try second.wait()
         try third.wait()
         const round = seen.get()
-        if together(round.first) and together(round.second) and round.ended != [0, 1, 2] {
+        // The rule leaves out 1 ms of running: a round where the machine
+        // may have held a task up for that long says nothing.
+        const fair = (round.slept.max() ?? 0) - spawned < 700_000
+        if fair and round.ended != [0, 1, 2] {
             wrong += 1
         }
     }
-    // A busy machine can still hold a task up between two of its steps.
-    print(`in the order they were spawned: {wrong <= 50}`)
+    // A busy machine can still hold a task up between its two sleeps.
+    print(`in the order they were spawned: {wrong <= 10}`)
 }
