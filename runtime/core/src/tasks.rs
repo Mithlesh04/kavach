@@ -129,6 +129,11 @@ const IDLE: TaskId = usize::MAX;
 /// The most workers an id can name.
 const MAX_WORKERS: usize = 1 << WORKER_BITS;
 
+/// A task waiting for a time: (rank, order, task, the task's wait, time).
+/// The rank is the time, less the `lag` of a sleep. `order` keeps tasks of
+/// the same rank in the order they started waiting.
+type Timer = (Instant, u64, TaskId, u64, Instant);
+
 struct State {
     /// Whose shard this is.
     worker: usize,
@@ -137,11 +142,8 @@ struct State {
     /// The worker's tasks that are ready, in the order they became ready
     /// (`push_ready`).
     ready: VecDeque<TaskId>,
-    /// Tasks waiting for a time, in the order they wake: (rank, order,
-    /// task, the task's wait, time). The rank is the time, less the `lag`
-    /// of a sleep. `order` keeps tasks of the same rank in the order they
-    /// started waiting.
-    timers: BinaryHeap<Reverse<(Instant, u64, TaskId, u64, Instant)>>,
+    /// Tasks waiting for a time, in the order they wake.
+    timers: BinaryHeap<Reverse<Timer>>,
     order: u64,
     tasks: Vec<Task>,
     /// Slots of tasks that have ended, for new tasks to take.
