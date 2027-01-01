@@ -1,0 +1,12 @@
+// Rule: A name that is missing its `use` is an error that gives the line to write, for a module, a `pub` name of one, and a type.
+// Spec: 10.2
+// expect compile error
+
+fn main() {
+    print(orders.total(2))          // error: `orders` is not defined: for the module, write `use orders` at the top of the file
+    print(total(2))                 // error: `total` is not defined: module `orders` has it, so write `use orders.{total}` at the top of the file
+    print(cart.refund())            // error: `cart` is not defined: for the module, write `use shop.cart` at the top of the file
+    print(refund())                 // error: `refund` is not defined: more than one module has it: write `use orders.{refund}` or `use shop.cart.{refund}` at the top of the file
+    const c: Cart? = none           // error: `Cart` is not a known type: module `shop.cart` has it, so write `use shop.cart.{Cart}` at the top of the file
+    print(tax())                    // error: `tax` is not defined
+}

@@ -1,0 +1,7 @@
+pub type Cart {
+    pub items: Int
+}
+
+pub fn refund() -> Int {
+    2
+}

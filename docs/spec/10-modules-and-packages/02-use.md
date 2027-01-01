@@ -21,6 +21,15 @@ use std.fs
 fn explain(e: fs.FsEror) -> String { … }   // error: module `std.fs` has no type `FsEror`; did you mean `FsError`?
 ```
 
+A name that is missing its `use` is an error that gives the line to write, when a module of the program is named so or has a `pub` name like it. Nothing is brought in by itself. For example:
+
+```kavach
+fn main() {
+    print(orders.total(2))   // error: `orders` is not defined: for the module, write `use orders` at the top of the file
+    print(total(2))          // error: `total` is not defined: module `orders` has it, so write `use orders.{total}` at the top of the file
+}
+```
+
 After `use std.m`, a standard library type may be written bare or through its module: `FsError` and `fs.FsError` are one type, in variants and patterns too (`fs.FsError.NotFound`). A name that two of the modules used share must be written through its module (14.1).
 
 The **prelude** is always available without `use`. A program can't declare the functions, the capabilities and the basic types again, so each means the same everywhere; another built-in type's name, such as `Task`, is the file's own when it declares one ([1.15](../01-basics/15-reusing-names.md) has the lists):

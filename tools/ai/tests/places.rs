@@ -123,6 +123,7 @@ fn a_name_that_names_nothing_or_several_is_an_error() {
     let files = [
         file("one", "fn same() {}\nfn alone(same: Int) {}\n"),
         file("two", "fn same() {}\n\nfn one() {}\n"),
+        file("three", "fn total_paid() {}\n"),
     ];
     let error = |place: &str| read(&files, &[place]).unwrap_err();
     assert!(error("same").starts_with("`same` could be several: one.same ("));
@@ -130,6 +131,11 @@ fn a_name_that_names_nothing_or_several_is_an_error() {
     assert_eq!(
         error("alon"),
         "nothing is named `alon`; did you mean `one.alone`?"
+    );
+    // A part of a name is enough, after the nearer ones.
+    assert_eq!(
+        error("three.paid"),
+        "nothing is named `three.paid`; did you mean `three.total_paid`?"
     );
     assert_eq!(error("zzz"), "nothing is named `zzz`");
     assert_eq!(error("two:4"), "two has 3 lines");

@@ -318,24 +318,31 @@ fn declarations(
     Ok(named.map(|d| (d, place.clone())).collect())
 }
 
-/// `; did you mean …`, for a name that is nearly one of the program's.
+/// `; did you mean …`, for a name that is nearly one of the program's, or
+/// a part of it.
 pub(crate) fn close(files: &[SourceFile], name: &str) -> String {
     let simple = name
         .rsplit(['.', '/'])
         .next()
         .unwrap_or(name)
         .to_lowercase();
-    let mut found: Vec<String> = Vec::new();
+    let long = simple.len() > 3;
+    let mut found: Vec<(u8, String)> = Vec::new();
     for f in files {
         let Ok(text) = text_of(f) else { continue };
         for d in declared_in(&kavach_parser::parse(&text).file.items, &f.module) {
             let own = d.simple().to_lowercase();
-            if own == simple || (simple.len() > 3 && one_apart(&own, &simple)) {
-                found.push(d.full.clone());
-            }
+            let far = match () {
+                _ if own == simple => 0,
+                _ if long && one_apart(&own, &simple) => 1,
+                _ if long && own.contains(&simple) => 2,
+                _ => continue,
+            };
+            found.push((far, d.full.clone()));
         }
     }
-    found.truncate(3);
+    found.sort_by_key(|(far, _)| *far);
+    let found: Vec<String> = found.into_iter().take(3).map(|(_, full)| full).collect();
     match found.is_empty() {
         true => String::new(),
         false => format!("; did you mean `{}`?", found.join("` or `")),

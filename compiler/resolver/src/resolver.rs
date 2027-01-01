@@ -382,6 +382,10 @@ impl Resolver {
             self.rule_names
                 .as_ref()
                 .map(|can| format!("`{name}` {what}: {can}"))
+                .or_else(|| {
+                    self.missing_use(name)
+                        .map(|line| format!("`{name}` {what}: {line}"))
+                })
         };
         let message = match known_later {
             Some(message) => message,

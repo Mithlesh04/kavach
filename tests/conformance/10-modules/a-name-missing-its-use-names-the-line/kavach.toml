@@ -1,0 +1,4 @@
+[package]
+name = "a-name-missing-its-use-names-the-line"
+version = "0.1.0"
+edition = "2026"

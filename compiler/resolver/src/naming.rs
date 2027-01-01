@@ -229,6 +229,46 @@ impl crate::resolver::Resolver {
         };
         Some(format!("did you mean `use {near}`? (spec 10.1)"))
     }
+
+    /// For a name nothing in the file declares: the `use` that brings it
+    /// in, when one of the program's modules is named so, or has a `pub`
+    /// name like it (spec 10.2).
+    pub(crate) fn missing_use(&self, name: &str) -> Option<String> {
+        let here = self.modules.current;
+        let of = |m: usize| self.res.modules.get(m).map(|m| m.package.as_str());
+        let others = || {
+            (self.modules.names.iter().enumerate()).filter(|(i, n)| {
+                *i != here && !matches!(n.as_str(), "" | "main") && !n.starts_with("std.")
+            })
+        };
+        let ours = || others().filter(|(i, _)| of(*i) == of(here));
+        let at_top = "at the top of the file (spec 10.2)";
+        let last = |n: &str| n.rsplit('.').next() == Some(name);
+        let module = others().find(|(_, n)| *n == name);
+        if let Some((_, module)) = module.or_else(|| ours().find(|(_, n)| last(n))) {
+            return Some(format!("for the module, write `use {module}` {at_top}"));
+        }
+        let has = |i: usize| {
+            let def = self.modules.own[i].get(name);
+            def.is_some_and(|d| self.modules.public.contains(d))
+        };
+        let having: Vec<&String> = ours().filter(|(i, _)| has(*i)).map(|(_, n)| n).collect();
+        let lines = |n: &[&String]| {
+            let each = n.iter().map(|n| format!("`use {n}.{{{name}}}`"));
+            each.collect::<Vec<_>>().join(" or ")
+        };
+        match having[..] {
+            [] => None,
+            [one] => Some(format!(
+                "module `{one}` has it, so write {} {at_top}",
+                lines(&having)
+            )),
+            _ => Some(format!(
+                "more than one module has it: write {} {at_top}",
+                lines(&having)
+            )),
+        }
+    }
 }
 
 /// The one of `names` closest to `name`, if it is close enough to be a

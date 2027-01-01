@@ -1,0 +1,11 @@
+pub fn total(n: Int) -> Int {
+    n + tax()
+}
+
+pub fn refund() -> Int {
+    1
+}
+
+fn tax() -> Int {
+    1
+}
