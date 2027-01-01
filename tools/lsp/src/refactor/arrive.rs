@@ -11,21 +11,27 @@ use super::item_text::{after_docs, after_dot, named, qualifier, word_at};
 use super::own_files::refuse;
 use super::relocate::Relocation;
 use super::shifted::Edit;
-use super::{Refused, declared};
+use super::{Refused, declared, place, same_file};
+use kavach_ast::Span;
 use kavach_driver::Compiled;
 use std::collections::BTreeSet;
 
 impl Relocation {
     /// Takes away the `use`s of its old module that only it needed.
     pub(super) fn leave(&mut self, c: &Compiled) -> Result<(), Refused> {
+        let held = self.held(c);
         let all = brought(c, Self::module_bytes(c, &self.from));
         let only_it = |b: &&Brought| {
             let uses = uses_of(c, b);
-            b.public.is_empty() && !uses.is_empty() && uses.iter().all(|at| self.holds(c, *at))
+            b.public.is_empty()
+                && !uses.is_empty()
+                && uses.iter().all(|at| held.contains(&(*at as usize)))
         };
         let gone: Vec<&Brought> = all.iter().filter(only_it).collect();
         let bytes = Self::module_bytes(c, &self.from);
-        let mut needed = adders(c, |at| bytes.contains(&(at as usize)) && !self.holds(c, at));
+        let mut needed = adders(c, |at| {
+            bytes.contains(&(at as usize)) && !held.contains(&(at as usize))
+        });
         needed.remove(&c.resolution.module_at(bytes.start as u32));
         self.take_away(
             c,
@@ -35,6 +41,18 @@ impl Relocation {
             &self.from.clone(),
         );
         Ok(())
+    }
+
+    /// Whether `b`, in a module's tests, is what the module itself gets a
+    /// `use` of now: two would be one name twice.
+    pub(super) fn module_has(&self, c: &Compiled, b: &Brought) -> bool {
+        let at = b.whole.start;
+        let module = &c.resolution.modules[c.resolution.module_at(at as u32)];
+        let path = |at: usize| place(c, Span::new(at, at)).0;
+        let itself = path(module.start as usize);
+        let mut added = self.added.iter();
+        itself != path(at)
+            && added.any(|(p, lines)| lines.contains(&b.line()) && same_file(p, &itself))
     }
 
     /// Takes the `use`s `gone` of a module away, but for one that makes
@@ -49,7 +67,7 @@ impl Relocation {
         path: &str,
     ) {
         let keeps = |b: &Brought| needed.iter().any(|m| makes_known(c, b, *m));
-        gone.retain(|b| !(b.is_module && keeps(b)));
+        gone.retain(|b| !(b.is_module && keeps(b)) || self.module_has(c, b));
         for m in needed {
             let mut left = all
                 .iter()
@@ -66,14 +84,20 @@ impl Relocation {
     pub(super) fn arrive(&mut self, c: &Compiled) -> Result<(), Refused> {
         let res = &c.resolution;
         let base = Self::start(c, &self.from).unwrap_or(0);
+        let held = self.held(c);
         let file = Self::module_bytes(c, &self.from);
         let home = res.module_at(base as u32);
         let old = res.modules[home].name.clone();
         let here = brought(c, file.clone());
-        let there = brought(c, Self::module_bytes(c, &self.to));
+        // What the module itself has: its tests see that, but not the other
+        // way round.
+        let of_tests = brought(c, Self::module_bytes(c, &self.to));
+        let itself = Self::bytes(c, &self.to).unwrap_or(0..0);
+        let (there, of_tests): (Vec<Brought>, Vec<Brought>) =
+            (of_tests.into_iter()).partition(|b| itself.contains(&b.whole.start));
         let to_text = std::fs::read_to_string(&self.to).unwrap_or_default();
         let mut ats: Vec<(u32, usize)> = (res.uses.iter().chain(&res.variant_uses))
-            .filter(|(at, _)| self.holds(c, **at))
+            .filter(|(at, _)| held.contains(&(**at as usize)))
             .map(|(at, d)| (*at, *d))
             .collect();
         ats.sort_unstable();
@@ -85,7 +109,7 @@ impl Relocation {
             }
             let word = word_at(&c.src, at as usize);
             let span = res.defs[def].span;
-            if span.is_some_and(|s| self.holds(c, s.start)) {
+            if span.is_some_and(|s| held.contains(&(s.start as usize))) {
                 continue;
             }
             if let Some(b) = here.iter().find(|b| {
@@ -141,7 +165,7 @@ impl Relocation {
             }
         }
         // The methods it calls that another module adds (spec 2.5).
-        for m in adders(c, |at| self.holds(c, at)) {
+        for m in adders(c, |at| held.contains(&(at as usize))) {
             let module = &res.modules[m].name;
             if *module == self.module || there.iter().any(|b| makes_known(c, b, m)) {
                 continue;
@@ -157,7 +181,9 @@ impl Relocation {
         wanted.sort();
         wanted.dedup();
         for (word, line) in wanted {
+            let other = |t: &Brought| t.local == word && t.line() != line;
             let taken = there.iter().any(|t| t.local == word)
+                || of_tests.iter().any(other)
                 || declared::declared_in(&kavach_parser::parse(&to_text).file.items, "")
                     .iter()
                     .any(|d| d.full == format!(".{word}"));
@@ -169,12 +195,17 @@ impl Relocation {
             }
             self.add(&self.to.clone(), line);
         }
+        Ok(())
+    }
+
+    /// Makes the declaration `pub` when another module uses it now.
+    pub(super) fn make_pub(&mut self, c: &Compiled) {
+        let base = Self::start(c, &self.from).unwrap_or(0);
         if self.needs_pub && !self.is_pub {
             let code = after_docs(&c.src, base + self.at.0);
             self.inside(c, code..code, "pub ");
             self.made_pub.push(format!("{}.{}", self.module, self.name));
         }
-        Ok(())
     }
 
     /// An edit of the declaration's own text.

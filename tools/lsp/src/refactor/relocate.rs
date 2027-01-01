@@ -45,11 +45,12 @@ pub fn move_declaration(
         return refuse(format!("{from} is in no program here"));
     };
     let mut go = Relocation::new(home, full, from, to, &layout)?;
+    go.arrive(&home.compiled)?;
     for p in &programs {
         go.users(&p.compiled)?;
     }
     go.leave(&home.compiled)?;
-    go.arrive(&home.compiled)?;
+    go.make_pub(&home.compiled);
     go.check(&programs)?;
     go.finish(&layout, save)
 }
@@ -142,8 +143,9 @@ impl Relocation {
 
     /// The bytes of the file `path` in `c`, if `c` has it.
     pub(super) fn bytes(c: &Compiled, path: &str) -> Option<Range<usize>> {
+        let named = |f: &SourceFile| !f.only_counted && f.path == path;
         let is = |f: &SourceFile| !f.only_counted && same_file(&f.path, path);
-        let i = c.files.iter().position(is)?;
+        let i = (c.files.iter().position(named)).or_else(|| c.files.iter().position(is))?;
         let end = c.files.get(i + 1).map_or(c.src.len(), |f| f.start as usize);
         Some(c.files[i].start as usize..end)
     }
@@ -163,9 +165,10 @@ impl Relocation {
         Some(Self::bytes(c, path)?.start)
     }
 
-    pub(super) fn holds(&self, c: &Compiled, at: u32) -> bool {
-        Self::start(c, &self.from)
-            .is_some_and(|base| (self.at.0 + base..self.at.1 + base).contains(&(at as usize)))
+    /// Its bytes in `c`, none where `c` hasn't its file. Worked out once for
+    /// many names, as finding the file asks the system.
+    pub(super) fn held(&self, c: &Compiled) -> Range<usize> {
+        Self::start(c, &self.from).map_or(0..0, |base| self.at.0 + base..self.at.1 + base)
     }
 
     /// The new module's name in the program `c`, where its package may be a

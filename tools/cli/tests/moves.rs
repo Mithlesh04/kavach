@@ -149,6 +149,8 @@ const REASONS: &[&str] = &[
     "rename it there first",
     "could be several",
     "already",
+    // `use shop.first` where the moved module brings a `first` beside one.
+    "is a module, not a value",
     // A rename: to the name of something that the code there can see.
     "pick another name",
     // A method that an interface asks for.
@@ -253,6 +255,8 @@ fn every(name: &str, some: Some) {
                     let mut files = project(&mut random);
                     written(&dir, &files);
                     let (fine, before) = run(&dir);
+                    // Its tests too.
+                    let fine = fine && kavach(&dir, &["check"]).0;
                     // Some made-up names clash: that project is no program.
                     if !fine {
                         continue;
@@ -267,6 +271,7 @@ fn every(name: &str, some: Some) {
                         if done {
                             made.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                             let (fine, after) = run(&dir);
+                            let fine = fine && kavach(&dir, &["check"]).0;
                             if !fine || after != before {
                                 fault = Some(format!("it prints other text:\n{after}"));
                             }

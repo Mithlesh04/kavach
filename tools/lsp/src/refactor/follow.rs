@@ -24,6 +24,7 @@ impl Relocation {
             return Ok(());
         };
         let home = res.module_at(base as u32);
+        let held = self.held(c);
         let span = (base + self.named) as u32;
         let defs = res.defs.iter();
         let Some(def) = defs
@@ -44,7 +45,7 @@ impl Relocation {
             let mut bare = false;
             let mut through: Vec<(&Brought, u32)> = Vec::new();
             let mut ats: Vec<u32> = (res.uses.iter())
-                .filter(|(at, d)| **d == def && inside(at) && !self.holds(c, **at))
+                .filter(|(at, d)| **d == def && inside(at) && !held.contains(&(**at as usize)))
                 .map(|(at, _)| *at)
                 .collect();
             ats.sort_unstable();
@@ -70,7 +71,7 @@ impl Relocation {
                             true => self.name.clone(),
                             false => format!(
                                 "{}.{}",
-                                self.local_module(c, &all, &path, &module)?,
+                                self.local_module(c, &all, here, &path, &module)?,
                                 self.name
                             ),
                         };
@@ -126,8 +127,10 @@ impl Relocation {
                 let count = by_it.count();
                 count > 0 && count == uses_of(c, b).len()
             }));
+            // What the module itself has now, its tests have too.
+            gone.extend(all.iter().filter(|b| self.module_has(c, b)));
             // What it calls where it goes counts too.
-            let mut needed = adders(c, |at| match self.holds(c, at) {
+            let mut needed = adders(c, |at| match held.contains(&(at as usize)) {
                 true => is_target,
                 false => inside(&at),
             });
@@ -145,10 +148,23 @@ impl Relocation {
         &mut self,
         c: &Compiled,
         all: &[Brought],
+        here: usize,
         path: &str,
         module: &str,
     ) -> Result<String, Refused> {
-        if let Some(b) = all.iter().find(|b| b.is_module && b.module == module) {
+        let of = |b: &Brought| place(c, Span::new(b.whole.start, b.whole.start)).0;
+        let itself = {
+            let start = c.resolution.modules[here].start as usize;
+            place(c, Span::new(start, start)).0 == path
+        };
+        let mut known = all.iter().filter(|b| b.is_module && b.module == module);
+        // A module doesn't see what its tests bring in: that `use` is the
+        // module's from now on (`module_has`).
+        if let Some(b) = known.clone().find(|b| !itself || of(b) == path) {
+            return Ok(b.local.clone());
+        }
+        if let Some(b) = known.next() {
+            self.add(path, b.line());
             return Ok(b.local.clone());
         }
         let last = module.rsplit('.').next().unwrap_or(module);

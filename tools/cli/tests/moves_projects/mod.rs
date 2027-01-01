@@ -124,6 +124,12 @@ pub fn project(random: &mut Random) -> BTreeMap<String, String> {
     }
     files[main].code = format!("fn main() {{\n{body}}}\n");
     let mut out = BTreeMap::new();
+    for m in 0..modules.len() {
+        if random.below(2) == 0 {
+            let (path, code) = tests_of(random, &modules, &files, &made, m);
+            out.insert(path, code);
+        }
+    }
     out.insert(
         "kavach.toml".to_string(),
         "[package]\nname = \"made\"\n".to_string(),
@@ -146,6 +152,46 @@ pub fn project(random: &mut Random) -> BTreeMap<String, String> {
         }
     }
     out
+}
+
+/// The tests of the module `m`, which may use its private names and have
+/// `use`s of their own, as long as the module hasn't the same.
+fn tests_of(
+    random: &mut Random,
+    modules: &[&str],
+    files: &[File],
+    made: &[Made],
+    m: usize,
+) -> (String, String) {
+    let uses = files[m].uses.len();
+    let mut with = vec![File {
+        uses: files[m].uses.clone(),
+        brought: files[m].brought.clone(),
+        code: String::new(),
+    }];
+    with.resize_with(files.len().max(m + 1), File::default);
+    with.swap(0, m);
+    let mut body = String::new();
+    for _ in 0..random.below(4) {
+        let before = with[m].uses.clone();
+        let Some(i) = (!made.is_empty()).then(|| random.below(made.len())) else {
+            continue;
+        };
+        if let Some(value) = value(random, modules, &mut with, made, m, i) {
+            // A name put into a list the module itself has would be lost.
+            if with[m].uses[..uses] != before[..uses] {
+                with[m].uses = before;
+                continue;
+            }
+            body += &format!("    print(`{{{value}}}`)\n");
+        }
+    }
+    let path = format!("src/{}.test.kav", modules[m].replace('.', "/"));
+    let uses = with[m].uses[uses..].concat();
+    (
+        path,
+        format!("{uses}\ntest `it holds` {{\n{body}    assert true\n}}\n"),
+    )
 }
 
 /// The method that `module` adds to `Int`.
