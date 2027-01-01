@@ -149,16 +149,94 @@ const REASONS: &[&str] = &[
     "rename it there first",
     "could be several",
     "already",
+    // A rename: to the name of something that the code there can see.
+    "pick another name",
+    // A method that an interface asks for.
+    "so it needs the method",
+    "can have `main`",
+    "not a function, so it can't be called",
+    // A field and a method of one name, which an earlier rename made.
+    "write which",
+    "is a field and a method",
 ];
+
+/// The command that renames a declaration, a field or a method.
+fn some_rename(random: &mut Random, files: &BTreeMap<String, String>) -> Vec<String> {
+    const NEW: &[&str] = &[
+        "fresh", "json", "value", "first", "orders", "describe", "total", "shop", "x", "n", "get",
+        "main", "group_by", "sum",
+    ];
+    let mut names: Vec<(String, bool)> = Vec::new();
+    for (path, text) in files {
+        let Some(m) = path
+            .strip_prefix("src/")
+            .and_then(|p| p.strip_suffix(".kav"))
+        else {
+            continue;
+        };
+        let (module, mut of) = (m.replace('/', "."), String::new());
+        for line in text.lines() {
+            let inner = line.starts_with(' ');
+            let code = line.trim_start().trim_start_matches("pub ");
+            let kinds = ["fn ", "type ", "const ", "interface ", "v: "];
+            let Some(kind) = kinds.iter().find(|k| code.starts_with(**k)) else {
+                if line.starts_with("extend") {
+                    of.clear();
+                }
+                continue;
+            };
+            let rest = if *kind == "v: " {
+                code
+            } else {
+                &code[kind.len()..]
+            };
+            let end = rest.find(|c: char| !c.is_alphanumeric() && c != '_');
+            let name = &rest[..end.unwrap_or(rest.len())];
+            let upper = name.starts_with(char::is_uppercase);
+            match inner {
+                true if !of.is_empty() => names.push((format!("{of}.{name}"), false)),
+                true => {}
+                false => {
+                    of = format!("{module}.{name}");
+                    if name != "main" {
+                        names.push((of.clone(), upper));
+                    }
+                }
+            }
+        }
+    }
+    let (name, upper) = random.of(&names).clone();
+    let new = *random.of(NEW);
+    let new = match upper {
+        true => format!("{}{}", new[..1].to_uppercase(), new[1..].replace('_', "")),
+        false => new.to_string(),
+    };
+    vec!["rename".into(), name, new]
+}
 
 /// As many moves as `KAVACH_MOVES` says, 48 by default, each of a project
 /// that earlier moves changed.
 #[test]
 fn a_program_does_the_same_after_every_move() {
+    every("all", |random, files| {
+        let (from, to) = some_move(random, files);
+        vec!["mv".into(), from, to]
+    });
+}
+
+/// As many renames, in the same way.
+#[test]
+fn a_program_does_the_same_after_every_rename() {
+    every("renames", some_rename);
+}
+
+type Some = fn(&mut Random, &BTreeMap<String, String>) -> Vec<String>;
+
+fn every(name: &str, some: Some) {
     let count: usize = std::env::var("KAVACH_MOVES").map_or(48, |n| n.parse().unwrap());
     let workers = std::thread::available_parallelism().map_or(2, |n| n.get().min(44));
     let workers = if count <= 48 { 2 } else { workers };
-    let home = folder("all");
+    let home = folder(name);
     let made = &std::sync::atomic::AtomicUsize::new(0);
     let refused = &std::sync::Mutex::new(BTreeMap::<String, usize>::new());
     let wrong = &std::sync::Mutex::new(Vec::<String>::new());
@@ -181,8 +259,9 @@ fn a_program_does_the_same_after_every_move() {
                     }
                     for _ in 0..left.min(8) {
                         left -= 1;
-                        let (from, to) = some_move(&mut random, &files);
-                        let (done, said) = kavach(&dir, &["mv", &from, &to]);
+                        let asked = some(&mut random, &files);
+                        let args: Vec<&str> = asked.iter().map(String::as_str).collect();
+                        let (done, said) = kavach(&dir, &args);
                         let now = held(&dir);
                         let mut fault = None;
                         if done {
@@ -205,7 +284,8 @@ fn a_program_does_the_same_after_every_move() {
                             }
                         }
                         if let Some(fault) = fault {
-                            let mut text = format!("seed {seed}: mv {from} {to}: {said}{fault}\n");
+                            let mut text =
+                                format!("seed {seed}: {}: {said}{fault}\n", asked.join(" "));
                             for (name, code) in &files {
                                 text += &format!("--- {name}\n{code}");
                                 if now.get(name) != Some(code) {
@@ -230,7 +310,7 @@ fn a_program_does_the_same_after_every_move() {
     });
     let wrong = wrong.lock().unwrap();
     println!(
-        "[{} moves made; refused: {:?}]",
+        "[{name}: {} made; refused: {:?}]",
         made.load(std::sync::atomic::Ordering::Relaxed),
         refused.lock().unwrap()
     );

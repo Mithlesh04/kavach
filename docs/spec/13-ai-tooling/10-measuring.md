@@ -1,8 +1,8 @@
 # 13.10 Measuring it
 
-*Not built yet.* The benchmark arrives in Phase 3 (13.11).
+*Partly built:* [benchmarks/tokens](../../../benchmarks/tokens/README.md) measures single steps (reading, finding uses, renaming, changing a line, testing). Whole tasks done by an AI agent arrive in Phase 3 (13.11).
 
-The claim must be measured, not assumed. `benchmarks/tokens/` will hold realistic tasks done by an AI agent twice: once with plain file tools (read, search, write) and once with the Kavach tools.
+The claim must be measured, not assumed. The benchmark will also hold realistic tasks done by an AI agent twice: once with plain file tools (read, search, write) and once with the Kavach tools.
 
 | Task | Example |
 |---|---|

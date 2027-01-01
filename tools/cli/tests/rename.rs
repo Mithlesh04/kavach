@@ -289,12 +289,12 @@ fn a_change_that_breaks_the_program_is_not_saved() {
         (
             &["rename", "Order.id", "amount"],
             "",
-            "`amount` is given twice",
+            "`orders.Order.amount` is declared already",
         ),
         (
             &["rename", "total_paid", "area"],
             "",
-            "can't be named `area`",
+            "`orders.area` is declared already",
         ),
         (
             &["rename", "Order.label", "title"],

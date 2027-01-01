@@ -14,6 +14,7 @@ use crate::navigate::same_file;
 use kavach_checker::{Prim, Ty};
 use kavach_driver::Compiled;
 use kavach_resolver::DefKind;
+use std::collections::HashMap;
 
 /// Whether every comment in the text `e` replaces is in its new text too.
 pub(crate) fn comments(text: &str, e: &Edit) -> bool {
@@ -99,22 +100,34 @@ fn same_between(
     edits: &[(usize, usize, usize)],
     after: &Compiled,
 ) -> bool {
-    let moved = |at: u32| {
+    // Each file by itself: other words in a program may bring other standard
+    // modules in, before or after it.
+    let starts: HashMap<&str, u32> = (after.files.iter())
+        .filter(|f| !f.only_counted)
+        .map(|f| (f.path.as_str(), f.start))
+        .collect();
+    let files: Vec<_> = c.files.iter().filter(|f| !f.only_counted).collect();
+    let moved = |at: u32| -> Option<u32> {
+        let file = files[files.partition_point(|f| f.start <= at).checked_sub(1)?];
         // Text put in before a name moves it; its own new text doesn't.
         let before = (edits.iter())
+            .filter(|(e, ..)| *e >= file.start as usize)
             .take_while(|(e, old, _)| *e < at as usize || (*e == at as usize && *old == 0));
-        before.fold(at as usize, |at, (_, old, new)| at + new - old) as u32
+        let inside = before.fold((at - file.start) as usize, |at, (_, old, new)| {
+            at + new - old
+        });
+        Some(starts.get(file.path.as_str())? + inside as u32)
     };
     (c.resolution.uses.iter())
-        .filter(|(at, _)| range.contains(&(**at as usize)))
+        .filter(|(at, _)| range.contains(&(**at as usize)) && c.is_own(**at))
         .all(|(at, &d)| {
             let was = &c.resolution.defs[d];
-            let Some(&now) = after.resolution.uses.get(&moved(*at)) else {
+            let Some(now) = moved(*at).and_then(|at| after.resolution.uses.get(&at)) else {
                 return false;
             };
-            let now = &after.resolution.defs[now];
+            let now = &after.resolution.defs[*now];
             match (was.span, now.span) {
-                (Some(was), Some(now)) => moved(was.start) == now.start,
+                (Some(was), Some(now)) => moved(was.start) == Some(now.start),
                 // A field in its type's `invariant`, and a parameter in an
                 // agent's rule, have no place of their own.
                 (None, None) => {

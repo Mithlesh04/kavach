@@ -48,6 +48,7 @@ Every suite with a C++ twin, measured in one sweep and ranked by how far Kavach 
 | [channels/](channels/README.md) | Passing values between tasks through a channel, against C++ and Python |
 | [sizes/](sizes/README.md) | The same reads and sorts at four sizes, from thousands to hundreds of millions of items, against C++ and Python |
 | [json/](json/README.md) | Writing, parsing, reading and decoding 52 MB of JSON: Kavach against Python |
+| [tokens/](tokens/README.md) | How many tokens an AI spends on everyday steps: plain file tools against Kavach's commands (spec 13.10) |
 | [gpu/](gpu/README.md) | `map` with a `gpu fn` on the GPU, against the CPU and C++ on one core and on all cores |
 | [agents/](agents/README.md) | AI agents: tokens and time for the same tasks and answers, against Python's plain prompts and agentic tool loops |
 | [ai-writes/](ai-writes/README.md) | Can AI models write Kavach? 75 tasks graded by hidden tests, four Claude models, with no help, Kavach's guide, error feedback and Kavach's tools; anyone can run it with their own key |

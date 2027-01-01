@@ -113,6 +113,7 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
     if let Some(why) = crate::rename::unfit(new, target.is_type) {
         return Err(Refused::Asked(why));
     }
+    unclear(&programs[home].compiled, &target, new)?;
     let (path, at) = place(&programs[home].compiled, target.name);
     let taken = || {
         Refused::Asked(format!(
@@ -159,6 +160,33 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
         ));
     }
     Ok(changed)
+}
+
+/// Refused at once, as the program's own errors would be many: something
+/// beside `target` is named `new` already, or a type that answers for its
+/// interface's method has a field of that method's name.
+fn unclear(c: &Compiled, target: &Declared, new: &str) -> Result<(), Refused> {
+    let old = target.simple();
+    let all = declared::all(c);
+    let answers = related::related(c, target.name.start, old).declared;
+    let renamed = all.iter().filter(|d| answers.contains(&d.name));
+    for one in renamed.chain([target]) {
+        let holder = one.full.strip_suffix(one.simple()).unwrap_or("");
+        let beside = |d: &&Declared| d.full.strip_prefix(holder) == Some(new);
+        if let Some(d) = all.iter().find(beside) {
+            return Err(Refused::Asked(format!(
+                "`{}` is declared already: pick another name",
+                d.full
+            )));
+        }
+        if all.iter().any(|d| d.full == one.full && d.name != one.name) {
+            return Err(Refused::Asked(format!(
+                "`{}` is a field and a method: rename the field first",
+                one.full
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// `kavach edit add-field <Type> "<field>"`: `field` after the type's
@@ -233,6 +261,10 @@ fn find(programs: &[Program], name: &str) -> Result<(usize, Declared), Refused> 
     for (i, p) in programs.iter().enumerate() {
         let all = declared::all(&p.compiled).into_iter();
         found.extend(all.filter(|d| d.is_named(name)).map(|d| (i, d)));
+    }
+    // A whole name means that one, also when it ends another (spec 13.13).
+    if found.iter().any(|(_, d)| d.full == name) {
+        found.retain(|(_, d)| d.full == name);
     }
     let many: Vec<String> = found.iter().map(|(_, d)| format!("`{}`", d.full)).collect();
     match found.len() {

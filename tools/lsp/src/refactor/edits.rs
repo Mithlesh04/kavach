@@ -25,7 +25,12 @@ pub(crate) fn renames(c: &Compiled, at: u32, old: &str, new: &str) -> Vec<(u32, 
         let both = g.both.iter().map(|at| (*at as u32, 0, format!("{new}: ")));
         out.extend(both);
     }
-    let written = |at: usize| c.src.get(at..at + old.len()) == Some(old);
+    // Where a file calls it otherwise, `use shop.Order as Bought`, it still
+    // does; that name may even start with the old one.
+    let written = |at: usize| {
+        let after = c.src.get(at..).and_then(|s| s.strip_prefix(old));
+        after.is_some_and(|s| !s.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
+    };
     let plain = plain.into_iter().filter(|at| written(*at as usize));
     out.extend(plain.map(|at| (at, old.len(), new.to_string())));
     out.sort();

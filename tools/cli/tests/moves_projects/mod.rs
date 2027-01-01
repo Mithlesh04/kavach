@@ -41,6 +41,8 @@ const MODULES: &[&str] = &[
 ];
 const LOWER: &[&str] = &[
     "total", "rate", "first", "orders", "money", "value", "limit", "cents", "sum_up",
+    // A word of `std.tensor`, which comes in with it.
+    "describe",
 ];
 const UPPER: &[&str] = &["Order", "Money", "Item", "Kind", "Shape", "Point", "Named"];
 
