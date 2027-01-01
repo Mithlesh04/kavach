@@ -5,7 +5,6 @@
 //! `kavach test` (spec 11.9) and its options: `--keep`, `--seed`,
 //! `--deep`, `--real-ai` (11.8), `--fn` and `--test` (10.9).
 
-use crate::help::HELP;
 use crate::{command, config, keep, load_tests, native_tests, project, watchdog};
 use std::process::ExitCode;
 
@@ -83,10 +82,8 @@ pub(crate) fn test(path: &str, flags: &[&str]) -> ExitCode {
                 ));
             }
             _ => {
-                eprintln!(
-                    "error: unknown option `{flag}` for `kavach test`
-{HELP}"
-                );
+                eprintln!("error: unknown option `{flag}` for `kavach test`; its usage:");
+                eprint!("{}", crate::help::usage("test"));
                 return ExitCode::from(2);
             }
         }

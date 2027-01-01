@@ -22,7 +22,7 @@ $ kavach eval "cart.total([1, 2])"
 | `orders`, `src/orders.kav` | The module's, as 11.9 says |
 | `orders.test:14` | The `test` block that line is in, as `--test` does; for a line of a function, that function's |
 
-**`--short`** gives a short answer from `run`, `test`, `check` and `eval`, and keeps the whole output. It goes right after the command: `kavach test --short orders`.
+**`--short`** gives a short answer from `run`, `test`, `check` and `eval`, and keeps the whole output. It goes anywhere in the command line, as in `kavach test orders --short`; for `run` before the file, as what follows it is for the program.
 
 - **Errors are one line each,** with no excerpt: `src/orders.kav:12 unknown-name: …`, at most 20, then how many more there are. Only `check` lists warnings; without an error its last line is `ok`.
 - **`test`** prints what failed, then the line with the numbers. What passed is left out, and so are the ways to fix a crash, which `kavach fix <file>:<line>` shows (11.10).

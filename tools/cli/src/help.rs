@@ -270,7 +270,7 @@ pub(crate) fn for_command(args: &[String]) -> Option<ExitCode> {
 
 /// The lines of `HELP` about `command`, with the lines that go on under
 /// them; all of it for a command it doesn't name.
-fn usage(command: &str) -> String {
+pub(crate) fn usage(command: &str) -> String {
     let mut out = String::new();
     let mut inside = false;
     for line in HELP.lines() {

@@ -136,6 +136,46 @@ fn a_short_answer_keeps_the_whole_output() {
     assert_eq!(kavach(&p.0, &["output", "--find", "nope"]).1, 1);
 }
 
+/// The options go last too, but for `run`, where they are the program's.
+#[test]
+fn a_short_answer_is_asked_for_anywhere() {
+    let p = Project::new("short-last", FILES);
+    for args in [
+        &["test", "--short", "shop.cart.total"][..],
+        &["test", "shop.cart.total", "--short"],
+        &["test", "shop.cart.total", "--limit", "20", "--short"],
+        &["eval", "cart.total([1])", "--short"],
+        &["run", "--short", "--limit", "20", "src/main.kav"],
+    ] {
+        let (said, code) = kavach(&p.0, args);
+        assert!(code == 0 && said.lines().count() < 40, "{args:?}: {said}");
+        let (kept, _) = kavach(&p.0, &["output"]);
+        assert_eq!(kept, said, "{args:?}");
+    }
+    let (said, code) = kavach(&p.0, &["run", "src/main.kav", "--short"]);
+    assert!(code == 2 && said.contains("come before the file"), "{said}");
+}
+
+/// A wrong command line shows its own command's usage, never all of it.
+#[test]
+fn a_wrong_command_line_has_a_short_answer() {
+    let p = Project::new("short-wrong", FILES);
+    for args in [
+        &["test", "--no-such"][..],
+        &["find"],
+        &["callers"],
+        &["check", "--no-such"],
+        &["eval", "--no-such", "1", "2"],
+        &["read"],
+        &["edit", "swap", "x"],
+    ] {
+        let (said, code) = kavach(&p.0, args);
+        let name = format!("kavach {}", args[0]);
+        assert!(code == 2 && said.contains(&name), "{args:?}: {said}");
+        assert!(said.len() < 1800, "{args:?}: {said}");
+    }
+}
+
 #[test]
 fn a_short_test_names_only_what_failed() {
     let p = Project::new("short-test", FILES);

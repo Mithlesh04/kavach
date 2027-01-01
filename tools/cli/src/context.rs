@@ -37,7 +37,9 @@ pub(crate) fn query(args: &[&str]) -> ExitCode {
         || (comments && kind != "find")
         || args.iter().any(|a| a.starts_with("--"))
     {
-        return crate::help::wrong(&["query".to_string()]);
+        // `find` and `callers` are commands of their own too.
+        let asked = args.first().filter(|a| matches!(**a, "find" | "callers"));
+        return crate::help::wrong(&[asked.unwrap_or(&"query").to_string()]);
     }
     match kind {
         "find" if comments => return answer(kavach_ai::find_comments(path, name, all)),

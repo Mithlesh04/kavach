@@ -44,33 +44,43 @@ pub(crate) fn messages(c: &kavach_driver::Compiled) -> Option<String> {
 /// Whether `args` ask for a short answer: another process then does the
 /// work.
 pub(crate) fn is_asked(args: &[String]) -> bool {
-    let arg = |i: usize| args.get(i).map_or("", String::as_str);
-    COMMANDS.iter().any(|(s, _)| *s == arg(0))
-        || arg(1) == "--short" && COMMANDS.iter().any(|(_, long)| *long == arg(0))
+    asked(args).is_some()
+}
+
+/// The command `args` want a short answer of, and its time limit. The two
+/// options go anywhere, but for `run` before the file: what follows it is
+/// the program's.
+fn asked(args: &[String]) -> Option<(Vec<String>, u64)> {
+    let (name, rest) = args.split_first()?;
+    let (letter, command) = COMMANDS
+        .iter()
+        .find(|(s, long)| name == s || name == long)?;
+    let (mut short, mut limit) = (name == letter, LIMIT);
+    let mut out = vec![command.to_string()];
+    let mut rest = rest.iter().peekable();
+    while let Some(arg) = rest.next() {
+        let seconds = rest.peek().and_then(|n| n.parse::<u64>().ok());
+        match (arg.as_str(), seconds.filter(|n| *n > 0)) {
+            ("--short", _) => short = true,
+            ("--limit", Some(n)) => {
+                limit = n;
+                rest.next();
+            }
+            _ => {
+                out.push(arg.clone());
+                if arg == "--" || *command == "run" && !arg.starts_with('-') {
+                    out.extend(rest.by_ref().cloned());
+                    break;
+                }
+            }
+        }
+    }
+    short.then_some((out, limit))
 }
 
 /// Answers `args` when they ask for a short answer, of a command.
 pub(crate) fn answer(args: &[String]) -> Option<ExitCode> {
-    let (command, rest) = args.split_first()?;
-    if !is_asked(args) {
-        return None;
-    }
-    let full = COMMANDS.iter().find(|(s, _)| s == command);
-    let command = full.map_or(command.as_str(), |(_, long)| long);
-    let mut rest = rest;
-    let mut limit = LIMIT;
-    loop {
-        rest = match rest {
-            [short, rest @ ..] if short == "--short" => rest,
-            [flag, n, rest @ ..] if flag == "--limit" && n.parse::<u64>().is_ok_and(|n| n > 0) => {
-                limit = n.parse().unwrap_or(LIMIT);
-                rest
-            }
-            _ => break,
-        };
-    }
-    let mut asked = vec![command.to_string()];
-    asked.extend_from_slice(rest);
+    let (asked, limit) = asked(args)?;
     Some(match run(&asked, limit) {
         Ok((text, code)) => {
             print!("{text}");
