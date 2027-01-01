@@ -1,0 +1,4 @@
+do "f _paid$ | r"
+do "u orders.total_paid | r"
+do "e - && c && t orders --seed 7" < change.txt
+do "c ; v orders.count_paid([])"

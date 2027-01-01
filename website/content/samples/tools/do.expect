@@ -1,0 +1,34 @@
+$ kavach do "f _paid$ | r"
+orders:7-13#be80
+/// The total of the paid orders.
+pub fn total_paid(orders: [Order]) -> Decimal
+    require orders.all(o => o.amount >= 0)
+    ensure result >= 0
+{
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+orders:15-17#2500
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.count(o => o.paid)
+}
+$ kavach do "u orders.total_paid | r"
+main:1#4fcc
+use orders.{Order, total_paid, count_paid}
+main:3-6#622c
+fn main() {
+    const list = [Order(id: 1, amount: 9.50, paid: true), Order(id: 2, amount: 4.00, paid: false)]
+    print(`paid: {total_paid(list)} in {count_paid(list)} orders`)
+}
+$ kavach do "e - && c && t orders --seed 7" < change.txt
+> e -
+saved orders:16-18#d15d
+saved orders:10#aa49
+> c
+ok
+> t orders --seed 7
+2 functions   2 ✓   0 ✗   1 weakly tested
+$ kavach do "c ; v orders.count_paid([])"
+> c
+ok
+> v orders.count_paid([])
+0

@@ -1,0 +1,7 @@
+>>> replace count_paid
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).len()
+}
+>>> after total_paid/require
+    require orders.len() <= 1000
+>>> end

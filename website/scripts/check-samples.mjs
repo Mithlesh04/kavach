@@ -69,7 +69,11 @@ function story(kavach, dir) {
   const lines = fs.readFileSync(path.join(dir, "runs"), "utf8").split(/\r?\n/).filter((l) => l.trim());
   let out = "";
   for (const line of lines) {
-    const words = line.trim().split(/\s+/);
+    // Words split on spaces, except inside "double quotes"; `< file` at
+    // the end gives that file of the project as standard input.
+    const [, said, from] = line.trim().match(/^(.*?)(?:\s+<\s+(\S+))?$/);
+    const words = [...said.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
+    const input = from ? fs.readFileSync(path.join(dir, from), "utf8") : undefined;
     const env = { ...process.env };
     const set = [];
     while (/^[A-Z_]+=/.test(words[0])) {
@@ -77,10 +81,11 @@ function story(kavach, dir) {
       env[name] = value;
       set.push(words.shift());
     }
-    const r = spawnSync(kavach, words, { cwd: dir, env, encoding: "utf8", timeout: 120_000 });
+    const r = spawnSync(kavach, words, { cwd: dir, env, encoding: "utf8", timeout: 120_000, input });
     if (r.error) throw r.error;
     const printed = [r.stdout.trimEnd(), r.stderr.trimEnd()].filter(Boolean).join("\n");
-    out += `$ ${[...set, "kavach", ...words].join(" ")}\n${printed}\n`;
+    const typed = words.map((w) => (/[\s()|&;<>]/.test(w) ? `"${w}"` : w));
+    out += `$ ${[...set, "kavach", ...typed, ...(from ? ["<", from] : [])].join(" ")}\n${printed}\n`;
   }
   return out;
 }

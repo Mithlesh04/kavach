@@ -211,8 +211,8 @@ export async function CodeBlock({
   /** The command that printed the output, when it isn't `kavach run`, such as `kavach check main.kav`. */
   run?: string;
 }) {
-  // A project's kavach.toml, shown beside its code, is colored as TOML.
-  const langOf = (p: string) => (p.endsWith(".toml") ? "toml" : lang);
+  // A project's kavach.toml, shown beside its code, is colored as TOML; its Markdown and text files are plain.
+  const langOf = (p: string) => (p.endsWith(".toml") ? "toml" : /\.(md|txt)$/.test(p) ? "text" : lang);
   const html = await codeHtml(code, also.length && file ? langOf(file) : lang, notes);
   const others = await Promise.all(also.map((f) => codeHtml(f.code, langOf(f.path))));
   const typed = run ?? command(file);

@@ -1,0 +1,41 @@
+$ kavach read orders:15-17
+orders:15-17#2500
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.count(o => o.paid)
+}
+$ kavach edit replace orders:15-17#2500 < new-count.txt
+saved orders:15-17#d15d
+$ kavach edit replace orders:15-17#2500 < new-count.txt
+error: these lines changed since they were read; now:
+orders:15-17#d15d
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).len()
+}
+$ kavach edit after total_paid/require < limit.txt
+saved orders:10#aa49
+$ kavach read total_paid/sig
+orders:8-11#3d84
+pub fn total_paid(orders: [Order]) -> Decimal
+    require orders.all(o => o.amount >= 0)
+    require orders.len() <= 1000
+    ensure result >= 0
+$ kavach move orders.count_paid shop.stats
+moved orders.count_paid to shop.stats.count_paid
+src/shop/stats.kav: 1 change
+src/orders.kav: 1 change
+src/main.kav: 2 changes
+$ kavach read shop.stats main/use
+shop.stats:1-5#9aad
+use orders.{Order}
+
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).len()
+}
+main:1-2#694d
+use orders.{Order, total_paid}
+use shop.stats.{count_paid}
+$ kavach run
+paid: 9.50 in 1 orders
+$ kavach delete shop.stats
+error: src/shop/stats.kav is used, so nothing was deleted:
+src/main.kav:2: use shop.stats.{count_paid}

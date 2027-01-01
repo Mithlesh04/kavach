@@ -1,0 +1,8 @@
+read orders.total_paid main:3
+read total_paid/sig
+read total_paid/require main/use
+outline README.md
+read README.md/install
+count src
+count src/orders.kav --kinds
+read orders:30

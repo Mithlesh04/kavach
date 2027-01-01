@@ -1,0 +1,16 @@
+pub type Order {
+    pub id: Int
+    pub amount: Decimal
+    pub paid: Bool
+}
+
+/// The total of the paid orders.
+pub fn total_paid(orders: [Order]) -> Decimal
+    ensure result >= 0
+{
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+
+fn with_tax(amount: Decimal) -> Decimal {
+    amount * 1.2
+}

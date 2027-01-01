@@ -40,7 +40,11 @@ export const aiToolsDoc: LessonDoc = {
               ["kavach outline file.kav", "a file's declarations, without the bodies"],
               ["kavach query callers | uses | fails | type | find", "one exact answer per question, instead of a text search and many reads"],
               ["kavach context name --budget N", "a function, plus the types and signatures it uses, within a token budget"],
-              ["kavach mcp", "all of these, with check, test and run, served to AI assistants over MCP"],
+              ["kavach read orders.total_paid/body", "one part of the code by its place, with a mark a change by lines checks"],
+              ["kavach edit, move, delete", "change, move or remove a part by its place; every use follows"],
+              ["kavach test orders --short", "a short answer; kavach output reads the rest"],
+              ["kavach do \"f total | r\"", "several commands in one call"],
+              ["kavach mcp", "all of these, with check, test and run, served to AI assistants over MCP through one tool"],
             ].map(([cmd, gives]) => (
               <tr key={cmd} className="border-b border-line align-top">
                 <td className="py-2 pr-4"><C>{cmd}</C></td>

@@ -16,6 +16,7 @@ import { cPrebuiltDoc, cSourcesDoc } from "./other-languages-packages";
 import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
 import { modulesDoc, packagesDoc, pubDoc, useDoc, workspacesDoc } from "./tools-project";
 import { aiToolsDoc, contextDoc as aiContextDoc, mcpDoc, outlineDoc, queryDoc } from "./tools-ai";
+import { doDoc, editPlaceDoc, placesDoc, shortDoc } from "./tools-ai-places";
 import { smallFilesDoc } from "./tools-small-files";
 import { buildDoc as kavachBuildDoc } from "./tools-build";
 import { checkDoc, commandDoc, fixDoc, formatterDoc, newDoc, runDoc, testDoc } from "./tools-cli";
@@ -75,6 +76,10 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/tools-for-ai/outline": outlineDoc,
   "tools/tools-for-ai/query": queryDoc,
   "tools/tools-for-ai/context": aiContextDoc,
+  "tools/tools-for-ai/places": placesDoc,
+  "tools/tools-for-ai/change-by-place": editPlaceDoc,
+  "tools/tools-for-ai/short-answers": shortDoc,
+  "tools/tools-for-ai/several-commands": doDoc,
   "tools/tools-for-ai/mcp": mcpDoc,
   "tools/how-well-ai-writes-kavach": aiWritesDoc,
   "tools/project-layout": layoutDoc,

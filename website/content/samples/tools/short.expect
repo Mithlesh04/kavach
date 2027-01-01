@@ -1,0 +1,52 @@
+$ kavach eval "orders.total_paid([])"
+0
+$ kavach eval --in orders "with_tax(10)"
+12.0
+$ kavach test orders.total_paid --seed 7 --short
+✗ total_paid: panicked (contract failed: ensure result >= 0)
+    src/orders.kav:9   result >= 0
+  smallest failing input: orders = [Order(id: 0, amount: -1, paid: true)]
+  saved to tests/found/orders.kavf  (replayed on every run)
+1 function   0 ✓   1 ✗   0 weakly tested
+ways to fix one: kavach fix <file>:<line>
+exit code 1
+$ kavach x
+day 1: 2.50
+day 2: 2.50
+day 3: 2.50
+day 4: 2.50
+day 5: 2.50
+day 6: 2.50
+day 7: 0
+day 8: 2.50
+day 9: 2.50
+day 10: 2.50
+… 30 lines left out: kavach output 11-40
+day 41: 2.50
+day 42: 0
+day 43: 2.50
+day 44: 2.50
+day 45: 2.50
+day 46: 2.50
+day 47: 2.50
+day 48: 2.50
+day 49: 0
+day 50: 2.50
+day 51: 2.50
+day 52: 2.50
+day 53: 2.50
+day 54: 2.50
+day 55: 2.50
+day 56: 0
+day 57: 2.50
+day 58: 2.50
+day 59: 2.50
+day 60: 2.50
+$ kavach p 35-36
+day 35: 0
+day 36: 2.50
+$ kavach p --find "day 42"
+42: day 42: 0
+$ kavach c
+src/orders.kav:14 warning unused: `with_tax` is never used: remove it, or start its name with `_` if that is on purpose
+ok

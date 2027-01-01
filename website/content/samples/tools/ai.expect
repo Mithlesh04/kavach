@@ -13,9 +13,8 @@ fn total_paid(orders: [Order]) -> Decimal
 fn report(orders: [Order]) -> String { … }
 
 fn main() { … }
-outline: 229 of 508 characters (45%)
 $ kavach query callers total_paid src/main.kav
-src/main.kav:21  in report: `paid: {total_paid(orders)}`
+main:21 in report: `paid: {total_paid(orders)}`
 $ kavach context report src/main.kav --budget 300
 // context for `report` in src/main.kav (~61 tokens)
 fn report(orders: [Order]) -> String {

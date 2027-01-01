@@ -1,0 +1,3 @@
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.filter(o => o.paid).len()
+}

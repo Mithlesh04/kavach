@@ -216,7 +216,7 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Small Files", "12"],
     ["Architecture Rules", "12.4"],
     ["Stable and Experimental", "12.8"],
-    ["Tools for AI", "13", ["outline", "query", "context", "mcp"]],
+    ["Tools for AI", "13", ["outline", "query", "context", "Places", "Change by place", "Short answers", "Several commands", "mcp"]],
     ["How Well AI Writes Kavach", "—"],
   ]],
   ["speed", "Speed", "advanced", [

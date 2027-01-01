@@ -1,0 +1,8 @@
+use orders.{Order, total_paid}
+
+fn main() {
+    for day in 1..=60 {
+        const list = [Order(id: day, amount: 2.50, paid: day % 7 != 0)]
+        print(`day {day}: {total_paid(list)}`)
+    }
+}

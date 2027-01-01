@@ -13,4 +13,3 @@ fn total_paid(orders: [Order]) -> Decimal
 fn report(orders: [Order]) -> String { … }
 
 fn main() { … }
-outline: 229 of 508 characters (45%)

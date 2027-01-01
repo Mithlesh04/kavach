@@ -1,0 +1,17 @@
+pub type Order {
+    pub id: Int
+    pub amount: Decimal
+    pub paid: Bool
+}
+
+/// The total of the paid orders.
+pub fn total_paid(orders: [Order]) -> Decimal
+    require orders.all(o => o.amount >= 0)
+    ensure result >= 0
+{
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+
+pub fn count_paid(orders: [Order]) -> Int {
+    orders.count(o => o.paid)
+}

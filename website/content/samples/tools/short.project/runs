@@ -1,0 +1,7 @@
+eval "orders.total_paid([])"
+eval --in orders "with_tax(10)"
+test orders.total_paid --seed 7 --short
+x
+p 35-36
+p --find "day 42"
+c

@@ -1,0 +1,9 @@
+read orders:15-17
+edit replace orders:15-17#2500 < new-count.txt
+edit replace orders:15-17#2500 < new-count.txt
+edit after total_paid/require < limit.txt
+read total_paid/sig
+move orders.count_paid shop.stats
+read shop.stats main/use
+run
+delete shop.stats

@@ -1,5 +1,5 @@
 $ kavach query callers total_paid src/main.kav
-src/main.kav:21  in report: `paid: {total_paid(orders)}`
+main:21 in report: `paid: {total_paid(orders)}`
 $ kavach query uses Console src/main.kav
 src/main.kav:24  fn main()
 $ kavach query type Order src/main.kav
@@ -10,4 +10,5 @@ type Order {
     paid: Bool
 }
 $ kavach query find total src/main.kav
-src/main.kav:8  fn total_paid
+main:11 let total in total_paid
+main:7-18 fn total_paid
