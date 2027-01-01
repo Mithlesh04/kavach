@@ -44,7 +44,7 @@ pub use relocate::move_declaration;
 pub use saved::undo_interrupted;
 use std::collections::BTreeMap;
 use std::path::Path;
-pub use uses::{Use, uses};
+pub use uses::{Use, Uses, full as full_path, uses};
 pub use written::{NewText, top_folder, write};
 
 /// Why nothing was changed.
@@ -57,10 +57,16 @@ pub enum Refused {
     Breaks(String),
 }
 
+/// How many new lines an answer shows.
+const MOST_LINES: usize = 50;
+
 /// A change that was saved: each file, and how many places in it changed.
 #[derive(Debug, PartialEq)]
 pub struct Changed {
     pub files: Vec<(String, usize)>,
+    /// For a change that isn't saved: each file's new lines, in the order
+    /// of `files`.
+    pub lines: Vec<Vec<String>>,
     /// Whether it was saved, not only worked out (`--dry-run`).
     pub saved: bool,
     /// What the change can't see.
@@ -83,10 +89,20 @@ impl Changed {
     /// A line for each file, then the notes.
     pub fn shown(&self) -> String {
         let mut out = String::new();
-        for (file, places) in &self.files {
+        let mut left = MOST_LINES;
+        for (i, (file, places)) in self.files.iter().enumerate() {
             let s = if *places == 1 { "" } else { "s" };
             let would = if self.saved { "" } else { "would make " };
             out += &format!("{file}: {would}{places} change{s}\n");
+            let lines = self.lines.get(i).into_iter().flatten();
+            for line in lines.clone().take(left) {
+                out += &format!("  {line}\n");
+            }
+            left = left.saturating_sub(lines.count());
+        }
+        let all: usize = self.lines.iter().map(Vec::len).sum();
+        if all > MOST_LINES {
+            out += &format!("{} more lines\n", all - MOST_LINES);
         }
         for note in &self.notes {
             out += &format!("note: {note}\n");
@@ -382,6 +398,27 @@ fn apply(text: &str, edits: &[Edit]) -> String {
     out
 }
 
+/// The lines of `new`, a file's text after `edits`, that they changed, each
+/// with its number; where text was only taken out, the line it was in.
+fn new_lines(new: &str, edits: &[Edit]) -> Vec<String> {
+    let mut changed = std::collections::BTreeSet::new();
+    let mut moved = 0_isize;
+    for e in edits {
+        let from = e.from.saturating_add_signed(moved);
+        let first = new[..from].matches('\n').count();
+        // Text on lines of its own starts after the line before it.
+        let own = usize::from(e.text.trim_start_matches('\r').starts_with('\n'));
+        let added = e.text.trim_end().matches('\n').count();
+        changed.extend(first + own..=first + added);
+        moved += e.text.len() as isize - (e.to - e.from) as isize;
+    }
+    let lines = new.lines().enumerate();
+    let lines = lines.filter(|(i, l)| changed.contains(i) && !l.trim().is_empty());
+    lines
+        .map(|(i, l)| format!("{}: {}", i + 1, l.trim()))
+        .collect()
+}
+
 /// `path` as the answers write it, the same on every system.
 fn shown(path: &str) -> String {
     kavach_driver::display_path(path).replace('\\', "/")
@@ -394,14 +431,20 @@ fn save(programs: &[Program], edits: Edits, write: bool) -> Result<Changed, Refu
     for (path, list) in edits {
         let source = (programs.iter().flat_map(|p| &p.sources)).find(|s| s.path == path);
         let Some(source) = source else { continue };
+        let after = apply(&source.text, &list);
+        let lines = match write {
+            true => Vec::new(),
+            false => new_lines(&after, &list),
+        };
         swaps.push(saved::Swap {
             path: written::really_at(Path::new(&path)),
             before: Some(source.text.clone()),
-            after: Some(apply(&source.text, &list)),
+            after: Some(after),
         });
-        files.push((shown(&path), list.len()));
+        files.push(((shown(&path), list.len()), lines));
     }
     files.sort();
+    let (files, lines) = files.into_iter().unzip();
     if let Some(first) = swaps.first().filter(|_| write) {
         let top = top_folder(first.path.to_str())?;
         let change = saved::Change {
@@ -412,6 +455,7 @@ fn save(programs: &[Program], edits: Edits, write: bool) -> Result<Changed, Refu
     }
     Ok(Changed {
         files,
+        lines,
         saved: write,
         notes: Vec::new(),
     })

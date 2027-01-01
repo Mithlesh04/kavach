@@ -55,6 +55,19 @@ fn query_and_context_work_on_the_project_without_a_file() {
         callers("src/orders.kav"),
         "nothing there uses `orders.refund`\n"
     );
+    // A sample beside the sources is in no program: the compiler can't say
+    // what its names mean, so its lines are found by the word, and that
+    // is said.
+    std::fs::create_dir_all(root.join("samples/more")).unwrap();
+    let sample = "use shop.{orders}\n\n// refund\nfn main() {\n    print(orders.refund(1), `{orders.refund(2)} refunds`)\n}\n";
+    std::fs::write(root.join("samples/more/one.kav"), sample).unwrap();
+    let by_word = "in files of no program, where `refund` may be another one:\nsamples/more/one.kav:5: print(orders.refund(1), `{orders.refund(2)} refunds`)\n";
+    assert_eq!(callers("samples/more/one.kav"), by_word);
+    assert_eq!(callers("samples"), by_word);
+    assert_eq!(
+        callers("."),
+        format!("main:4 in main: print(orders.refund(3))\n{by_word}")
+    );
     let uses = |place| said(&root, &["query", "uses", "Console", place]);
     assert!(!uses("src").contains("error"), "{}", uses("src"));
     let type_of = said(&root, &["query", "type", "amount:2", "src"]);

@@ -52,7 +52,7 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | `src/edit.rs` | `edit`: changes by place |
 | `src/marks.rs` | The mark that lines need to be changed |
 | `src/moves.rs` | `move` and `delete` of files, folders and declarations |
-| `src/find.rs` | `find` and `callers` |
+| `src/find.rs`, `src/callers.rs` | `find` and `callers` |
 | `src/query.rs` | `query`: uses, fails, type |
 | `src/types.rs` | `query type` for a built-in type and for a variable at a line (`total:12`) |
 | `src/json.rs` | Messages as JSON lines |

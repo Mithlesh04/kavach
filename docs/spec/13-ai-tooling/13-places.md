@@ -93,8 +93,8 @@ These rules hold for every command that writes:
 - Only files in the project's folder are changed, never through a link that leads out of it, and never those of a dependency.
 - Several files are saved together or not at all, also when the command is killed while it saves them: what they held is written to `.kavach/undo.json` first, and the next `kavach` command in the project puts it back and says so. A file that somebody changed since keeps that change. No file is ever half written.
 - Commands that save take turns. A file that changed while the change was checked is not overwritten: the command says to read it again.
-- `--dry-run` shows the change and saves nothing.
+- `--dry-run` shows the change and saves nothing: for `rename`, `add-field` and `add-param`, each new line under its file, the first 50.
 
-**Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers` and `move` need every name's meaning, so they show the errors instead.
+**Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers` and `move` need every name's meaning, so they show the errors instead. When the file or folder given to `callers` has code that is in no program of the workspace, such as a loose sample that uses one of its packages, the lines there with the same word are listed apart, as it may be another one.
 
 `kavach mcp` offers these commands through one tool (13.8).

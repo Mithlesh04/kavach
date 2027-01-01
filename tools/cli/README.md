@@ -69,6 +69,7 @@ How a command gets from its words to its answer, its exit codes, and how to add 
 | `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms, and a `main` of very many waits for tasks builds with Cranelift |
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
+| `tests/change_shown.rs` | `--dry-run` of a change by name shows its new lines |
 | `tests/ai_rules.rs` | The rules for AI tools: never over a developer's file, and every command they name works |
 | `tests/project.rs` | `kavach new`, commands without a file inside a project, and arguments no program reads |
 | `tests/first_project.rs` | What a newcomer meets: commands in a library, at a workspace's root and below it, and what each message names |

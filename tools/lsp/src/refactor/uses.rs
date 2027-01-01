@@ -15,9 +15,19 @@ use std::path::Path;
 /// Where a declaration's name is used: a file, and the byte in it.
 pub type Use = (String, usize);
 
+/// What `uses` found.
+pub struct Uses {
+    /// The declarations the name names, in full.
+    pub names: Vec<String>,
+    pub uses: Vec<Use>,
+    /// The files of the programs that were looked at.
+    pub files: BTreeSet<String>,
+}
+
 /// Every use of each declaration `name` names, in the project's workspace
-/// or in the program at `file`; and those declarations' full names.
-pub fn uses(file: Option<&str>, name: &str) -> Result<(Vec<String>, Vec<Use>), Refused> {
+/// or in the program at `file`. A program or a test file without the name's
+/// last word isn't looked at.
+pub fn uses(file: Option<&str>, name: &str) -> Result<Uses, Refused> {
     let word = name.rsplit('.').next().unwrap_or(name);
     let word = locals::with_line(word).0;
     let has = |s: &Source| s.text.contains(word);
@@ -68,13 +78,18 @@ pub fn uses(file: Option<&str>, name: &str) -> Result<(Vec<String>, Vec<Use>), R
         true => Err(super::nothing_named(&programs, name)),
         false => {
             let names = names.into_iter().map(|(name, _)| name).collect();
-            Ok((names, found.into_iter().collect()))
+            let files = programs.iter().flat_map(|p| &p.sources);
+            Ok(Uses {
+                names,
+                uses: found.into_iter().collect(),
+                files: files.map(|s| full(&s.path)).collect(),
+            })
         }
     }
 }
 
 /// `path`, the same for one file however a program names it.
-fn full(path: &str) -> String {
+pub fn full(path: &str) -> String {
     let full = std::path::absolute(path).unwrap_or_else(|_| path.into());
     let mut out = std::path::PathBuf::new();
     for part in full.components() {

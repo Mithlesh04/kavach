@@ -14,9 +14,6 @@ Kavach 1.3.0 is out (2027-01-02). What a version may hold is in [version-1.md](v
 
 **Built 2027-01-01, in 1.3.0** (spec [13.13](../spec/13-ai-tooling/13-places.md), [13.14](../spec/13-ai-tooling/14-run-a-part.md) and [13.8](../spec/13-ai-tooling/08-guide-and-server.md)): `read`, `count`, `find`, `callers`, `edit` by place, `move`, `delete`, tests and expressions by place, `--short` and `output`, several changes in one call, clauses and the top or bottom of a body as places, patterns in `find`, a summary of a file, Markdown and TOML sections, variables renamed by name, parameters added and removed with their arguments, several commands in one call ([13.15](../spec/13-ai-tooling/15-several-commands.md)), files put back after a command that was stopped, and one MCP tool. Tokens and generated checks: [benchmarks/tokens](../../benchmarks/tokens/README.md). What is left:
 
-- **`callers` on a file outside the workspace's packages** (Rath, 2027-01-02): a name that file brings in from a package, `use rath.{Access}`, is answered with "nothing there uses it", and so is a folder of such files.
-- **`rename --dry-run` lists the lines it would change** (Rath, 2027-01-02), not only how many.
-- **`install-kavach.ps1` unpacks faster:** `Expand-Archive` took over 10 minutes for 1.3.0's 700 MB on a busy laptop, `unzip` seconds.
 - **Fewer tokens for reading a function and changing a line**, the two steps that save less than 90%.
 - **`find` for named arguments**, and `--format json` for the answers of `read`, `find` and `callers`: one line each today, which costs fewer tokens than JSON.
 

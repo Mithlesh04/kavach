@@ -2,24 +2,23 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach query find` and `callers` (spec 13.2, 13.13): one short line a
+//! `kavach query find` (spec 13.2, 13.13): one short line a
 //! hit, its place first.
 
 use crate::files::{FILES, SourceFile, files};
 use crate::pattern::Wanted;
-use crate::places::{bare, close, is_end, name_of, text_of};
+use crate::places::{bare, is_end, name_of, text_of};
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Ident, Item, ItemKind, Pattern, PatternKind, Stmt, StmtKind};
 use kavach_lexer::TokenKind;
 use kavach_lsp::each;
 use kavach_lsp::{Declared, declared_in};
-use std::path::Path;
 
 /// How many hits an answer lists, without `--all`.
 const MOST: usize = 50;
 
 /// How many characters of a line of code a hit shows.
-const LONG: usize = 100;
+pub(crate) const LONG: usize = 100;
 
 /// What was found, in the order it is shown.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -45,7 +44,7 @@ pub(crate) fn limited(mut lines: Vec<String>, all: bool, none: String) -> String
 }
 
 /// `orders:12-14`, or `orders:12` for one line.
-fn at(files: &[SourceFile], f: &SourceFile, (first, last): (usize, usize)) -> String {
+pub(crate) fn at(files: &[SourceFile], f: &SourceFile, (first, last): (usize, usize)) -> String {
     match first == last {
         true => format!("{}:{first}", name_of(files, f)),
         false => format!("{}:{first}-{last}", name_of(files, f)),
@@ -53,14 +52,14 @@ fn at(files: &[SourceFile], f: &SourceFile, (first, last): (usize, usize)) -> St
 }
 
 /// The lines of the bytes `from..to` of a text, from 1.
-struct Lines(Vec<usize>);
+pub(crate) struct Lines(Vec<usize>);
 
 impl Lines {
-    fn of(text: &str) -> Lines {
+    pub(crate) fn of(text: &str) -> Lines {
         Lines(text.match_indices('\n').map(|(i, _)| i).collect())
     }
 
-    fn line(&self, at: usize) -> usize {
+    pub(crate) fn line(&self, at: usize) -> usize {
         self.0.partition_point(|end| *end < at) + 1
     }
 }
@@ -202,121 +201,6 @@ pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<Strin
     ))
 }
 
-/// Every use of what `name` names in the file or folder `given`, or in the
-/// whole project, by a rename's rules, one line of code a hit.
-pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, String> {
-    let name = bare(name);
-    // Said from the syntax, before the compiler looks at every program.
-    let known = files(given)?;
-    let word = name.rsplit('.').next().unwrap_or(name);
-    // `total.sum:12`: the variable declared on that line.
-    let word = word.split(':').next().unwrap_or(word);
-    let declares = |f: &SourceFile| {
-        let code = text_of(f).unwrap_or_default();
-        code.contains(word) && {
-            let items = kavach_parser::parse(&code).file.items;
-            (declared_in(&items, &f.module).iter()).any(|d| is_end(&d.full, name))
-                || variables(&items).iter().any(|v| v.name == word)
-        }
-    };
-    if !each(&known, FILES, declares).contains(&true) {
-        if let Some(uses) = uses_of_module(&known, given, name)? {
-            return Ok(limited(uses, all, format!("nothing uses `{name}`\n")));
-        }
-        return Err(format!("nothing is named `{name}`{}", close(&known, name)));
-    }
-    let (names, uses) = kavach_lsp::uses(given, name).map_err(|r| {
-        let shown = r.shown();
-        shown.trim_start_matches("error: ").trim_end().to_string()
-    })?;
-    let mut hits: Vec<String> = Vec::new();
-    let mut now: Option<(String, SourceFile, String, Vec<Declared>)> = None;
-    for (path, used) in uses {
-        if now.as_ref().is_none_or(|n| n.0 != path) {
-            let same =
-                |f: &&SourceFile| std::path::absolute(&f.path).is_ok_and(|p| p == Path::new(&path));
-            let file = known.iter().find(same).cloned();
-            let file = file.unwrap_or_else(|| SourceFile::alone(&path));
-            // The compiler's places count the `\r` of a line end.
-            let code =
-                std::fs::read_to_string(&path).map_err(|e| format!("can't read {path}: {e}"))?;
-            let items = kavach_parser::parse(&code).file.items;
-            now = Some((path.clone(), file, code, declared_in(&items, "")));
-        }
-        let Some((_, file, code, declared)) = &now else {
-            continue;
-        };
-        if !is_in(&file.path, given) {
-            continue;
-        }
-        let line = code[..used].matches('\n').count() + 1;
-        let within = within(declared, used as u32);
-        let start = code[..used].rfind('\n').map_or(0, |i| i + 1);
-        let text = around(&code[start..], used - start);
-        let hit = format!("{}{within}: {text}", at(&known, file, (line, line)));
-        if hits.last() != Some(&hit) {
-            hits.push(hit);
-        }
-    }
-    let there = given.map_or("", |_| "there ");
-    let out = limited(hits, all, format!("nothing {there}uses `{name}`\n"));
-    Ok(match names.len() {
-        1 => out,
-        _ => format!("`{name}` is several: {}\n{out}", names.join(", ")),
-    })
-}
-
-/// The `use` lines of the module `name`, and of what is in it; `None` when
-/// no file is that module and none uses it.
-fn uses_of_module(
-    known: &[SourceFile],
-    given: Option<&str>,
-    name: &str,
-) -> Result<Option<Vec<String>>, String> {
-    let mut there = known.iter().any(|f| is_end(&f.module, name));
-    let mut hits = Vec::new();
-    for f in known {
-        let code = text_of(f)?;
-        let lines = Lines::of(&code);
-        for item in kavach_parser::parse(&code).file.items {
-            let ItemKind::Use(u) = &item.kind else {
-                continue;
-            };
-            let path: Vec<&str> = u.path.segments.iter().map(|s| s.name.as_str()).collect();
-            let (path, above) = (path.join("."), path[..path.len().max(1) - 1].join("."));
-            if !is_end(&path, name) && !is_end(&above, name) {
-                continue;
-            }
-            there = true;
-            if is_in(&f.path, given) {
-                let line = lines.line(item.span.start as usize);
-                let text = item.span.text(&code);
-                hits.push(format!("{}: {text}", at(known, f, (line, line))));
-            }
-        }
-    }
-    Ok(there.then_some(hits))
-}
-
-/// The first line of `text`, trimmed; of a long one, what is around `at`.
-fn around(text: &str, at: usize) -> String {
-    let line = text.lines().next().unwrap_or("");
-    let before: Vec<char> = line[..at].trim_start().chars().collect();
-    let after: Vec<char> = line[at..].trim_end().chars().collect();
-    if before.len() + after.len() <= LONG {
-        return before.into_iter().chain(after).collect();
-    }
-    // As much before it as after it, or more where the other side is short.
-    let first = before
-        .len()
-        .saturating_sub((LONG / 2).max(LONG.saturating_sub(after.len())));
-    let last = after.len().min(LONG - (before.len() - first));
-    let shown: String = before[first..].iter().chain(&after[..last]).collect();
-    let cut = if first > 0 { "…" } else { "" };
-    let more = if last < after.len() { "…" } else { "" };
-    format!("{cut}{shown}{more}")
-}
-
 /// Whether the file at `path` is the file, or in the folder, `given`.
 pub(crate) fn is_in(path: &str, given: Option<&str>) -> bool {
     given.is_none_or(
@@ -328,7 +212,7 @@ pub(crate) fn is_in(path: &str, given: Option<&str>) -> bool {
 }
 
 /// ` in Order.total`, the innermost function around byte `at`.
-fn within(declared: &[Declared], at: u32) -> String {
+pub(crate) fn within(declared: &[Declared], at: u32) -> String {
     let mut around = declared.iter().filter(|d| {
         d.item.is_some_and(|i| i.start <= at && at < i.end)
             && !matches!(d.kind, "const" | "literal")
@@ -339,7 +223,7 @@ fn within(declared: &[Declared], at: u32) -> String {
 }
 
 /// The names `let`, `const` and `for` give inside functions.
-fn variables(items: &[Item]) -> Vec<Ident> {
+pub(crate) fn variables(items: &[Item]) -> Vec<Ident> {
     struct Names {
         found: Vec<Ident>,
         taking: bool,

@@ -7,6 +7,7 @@
 //! machine-readable messages. `query` and `context` answer from the
 //! program's index, which a project keeps in `.kavach/index`.
 
+mod callers;
 mod clauses;
 mod context;
 mod edit;
@@ -32,11 +33,12 @@ mod short;
 mod store;
 mod types;
 
+pub use callers::callers;
 pub use context::{context, estimate_tokens};
 pub use edit::{Change, Op, changes, edit, plan};
 pub use evaluate::evaluated;
 pub use files::{SourceFile, files};
-pub use find::{callers, find, find_comments};
+pub use find::{find, find_comments};
 pub use index::{Decl, Index, Ref};
 pub use json::{audit_json, line_json, messages_json, messages_short, unchecked_json};
 pub use kinds::kinds;
