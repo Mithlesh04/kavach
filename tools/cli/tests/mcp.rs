@@ -58,6 +58,7 @@ fn an_assistant_reads_changes_and_runs() {
         (json!({"cmd": "x"}), "20\n", false),
         (json!({"cmd": "run"}), "20\n", false),
         (json!({"cmd": "v \"prices.of(7)\""}), "70\n", false),
+        (json!({"cmd": "kavach v prices.of(7) + 1"}), "71\n", false),
         (
             json!({"cmd": "e replace prices.of", "code": "pub fn of(id: Int) -> Int {\n    id * 11\n}\n"}),
             "saved prices:",

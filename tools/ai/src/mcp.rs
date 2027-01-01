@@ -127,6 +127,9 @@ fn command(program: &Path, args: &Value) -> Result<(String, bool), String> {
     let Some(name) = words.first().cloned() else {
         return Err("missing argument `cmd`".to_string());
     };
+    if matches!(name.as_str(), "v" | "eval") {
+        words = evaluating(text("cmd"), words);
+    }
     if !COMMANDS.split_whitespace().any(|c| c == name) {
         return Err(format!("`{name}` isn't offered here: a person runs it"));
     }
@@ -157,6 +160,36 @@ fn command(program: &Path, args: &Value) -> Result<(String, bool), String> {
         String::from_utf8_lossy(&all).into_owned(),
         out.status.success(),
     ))
+}
+
+/// The `words` of `line`, an `eval`, with its expression whole when it is
+/// written with no quotes around it: `v total("a b") + 1`.
+fn evaluating(line: &str, mut words: Vec<String>) -> Vec<String> {
+    let mut rest = line.trim();
+    let mut options = 0;
+    let next = |rest: &mut &str| {
+        let (word, after) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+        *rest = after.trim_start();
+        word.to_string()
+    };
+    // `kavach v`, `v`.
+    if !matches!(next(&mut rest).as_str(), "v" | "eval") {
+        next(&mut rest);
+    }
+    while rest.starts_with("--") {
+        options += 1;
+        if next(&mut rest) != "--short" {
+            next(&mut rest);
+            options += 1;
+        }
+    }
+    let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''));
+    let quoted = quote.is_some_and(|q| rest.len() > 1 && rest.ends_with(q));
+    if !rest.is_empty() && !(quoted && words.len() == options + 2) {
+        words.truncate(options + 1);
+        words.push(rest.to_string());
+    }
+    words
 }
 
 /// `line` in words, as a shell makes them: `"a b"` and `'a b'` are one,
@@ -206,5 +239,27 @@ mod tests {
             assert_eq!(super::words(line).unwrap(), words, "{line}");
         }
         assert!(super::words("v \"a").is_err());
+    }
+
+    #[test]
+    fn an_expression_needs_no_quotes_around_it() {
+        for (line, words) in [
+            (r#"v "f(1)""#, &["v", "f(1)"][..]),
+            (r#"v 'f("a")'"#, &["v", r#"f("a")"#]),
+            ("v 1 + 1", &["v", "1 + 1"]),
+            (r#"eval f("a  b")"#, &["eval", r#"f("a  b")"#]),
+            (r#"v "a" + "b""#, &["v", r#""a" + "b""#]),
+            (r#"v "a".upper()"#, &["v", r#""a".upper()"#]),
+            (
+                r#"v --in cart tax(1, 2)"#,
+                &["v", "--in", "cart", "tax(1, 2)"],
+            ),
+            (r#"v --in cart "tax(1)""#, &["v", "--in", "cart", "tax(1)"]),
+            ("v --short 1 - 2", &["v", "--short", "1 - 2"]),
+            ("v", &["v"]),
+        ] {
+            let split = super::words(line).unwrap();
+            assert_eq!(super::evaluating(line, split), words, "{line}");
+        }
     }
 }
