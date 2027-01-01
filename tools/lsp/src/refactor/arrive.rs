@@ -5,6 +5,7 @@
 //! What a declaration needs where it goes, and leaves where it was (spec
 //! 13.13).
 
+use super::adders::{adders, makes_known};
 use super::brought::{Brought, brought, remove, uses_of};
 use super::item_text::{after_docs, after_dot, named, qualifier, word_at};
 use super::own_files::refuse;
@@ -12,6 +13,7 @@ use super::relocate::Relocation;
 use super::shifted::Edit;
 use super::{Refused, declared};
 use kavach_driver::Compiled;
+use std::collections::BTreeSet;
 
 impl Relocation {
     /// Takes away the `use`s of its old module that only it needed.
@@ -22,8 +24,41 @@ impl Relocation {
             b.public.is_empty() && !uses.is_empty() && uses.iter().all(|at| self.holds(c, *at))
         };
         let gone: Vec<&Brought> = all.iter().filter(only_it).collect();
-        remove(c, &gone, &mut self.edits);
+        let bytes = Self::module_bytes(c, &self.from);
+        let mut needed = adders(c, |at| bytes.contains(&(at as usize)) && !self.holds(c, at));
+        needed.remove(&c.resolution.module_at(bytes.start as u32));
+        self.take_away(
+            c,
+            &all.iter().collect::<Vec<_>>(),
+            gone,
+            &needed,
+            &self.from.clone(),
+        );
         Ok(())
+    }
+
+    /// Takes the `use`s `gone` of a module away, but for one that makes
+    /// the methods of a module of `needed` known; `all` are those it has of
+    /// other things than the declaration.
+    pub(super) fn take_away(
+        &mut self,
+        c: &Compiled,
+        all: &[&Brought],
+        mut gone: Vec<&Brought>,
+        needed: &BTreeSet<usize>,
+        path: &str,
+    ) {
+        let keeps = |b: &Brought| needed.iter().any(|m| makes_known(c, b, *m));
+        gone.retain(|b| !(b.is_module && keeps(b)));
+        for m in needed {
+            let mut left = all
+                .iter()
+                .filter(|b| !gone.iter().any(|g| std::ptr::eq(*g, **b)));
+            if !left.any(|b| makes_known(c, b, *m)) {
+                self.add(path, format!("use {}", c.resolution.modules[*m].name));
+            }
+        }
+        remove(c, &gone, &mut self.edits);
     }
 
     /// The `use`s the declaration needs in its new module, and the names
@@ -103,6 +138,20 @@ impl Relocation {
             let has = there.iter().any(|t| t.def == Some(def) && t.local == word);
             if !has {
                 wanted.push((word.to_string(), format!("use {old}.{{{word}}}")));
+            }
+        }
+        // The methods it calls that another module adds (spec 2.5).
+        for m in adders(c, |at| self.holds(c, at)) {
+            let module = &res.modules[m].name;
+            if *module == self.module || there.iter().any(|b| makes_known(c, b, m)) {
+                continue;
+            }
+            match here.iter().find(|b| b.is_module && makes_known(c, b, m)) {
+                Some(b) => wanted.push((b.local.clone(), b.line())),
+                None => {
+                    let last = module.rsplit('.').next().unwrap_or(module);
+                    wanted.push((last.to_string(), format!("use {module}")));
+                }
             }
         }
         wanted.sort();

@@ -5,7 +5,8 @@
 //! What uses a declaration that moves to another module (spec 13.13):
 //! each place names it there, and brings that module in.
 
-use super::brought::{Brought, brought, remove, uses_of};
+use super::adders::adders;
+use super::brought::{Brought, brought, uses_of};
 use super::item_text::{has_word, qualifier};
 use super::own_files::refuse;
 use super::relocate::Relocation;
@@ -125,7 +126,15 @@ impl Relocation {
                 let count = by_it.count();
                 count > 0 && count == uses_of(c, b).len()
             }));
-            remove(c, &gone, &mut self.edits);
+            // What it calls where it goes counts too.
+            let mut needed = adders(c, |at| match self.holds(c, at) {
+                true => is_target,
+                false => inside(&at),
+            });
+            needed.remove(&here);
+            let stays = |b: &&Brought| b.is_module || b.def != Some(def);
+            let others: Vec<&Brought> = all.iter().filter(stays).collect();
+            self.take_away(c, &others, gone, &needed, &path);
         }
         Ok(())
     }

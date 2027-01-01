@@ -6,6 +6,7 @@
 //! declaration they change, in every program of the workspace. Each is
 //! compiled before it is saved, and one that adds an error is not saved.
 
+mod adders;
 mod arrive;
 mod brought;
 mod declared;

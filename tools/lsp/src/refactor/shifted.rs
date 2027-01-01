@@ -6,7 +6,7 @@
 //! still means what it did (spec 13.13).
 
 use crate::navigate::same_file;
-use kavach_ast::Span;
+use kavach_ast::{ItemKind, Span};
 use kavach_driver::{Compiled, Source};
 use kavach_resolver::DefKind;
 use std::collections::{BTreeMap, HashMap};
@@ -221,6 +221,9 @@ pub(super) fn same_meaning(
             // Each file's `use` declares it anew.
             return module(before, a).map(|p| to(&p)) == module(after, b);
         }
+        if was.defs[a].kind == DefKind::Import && now.defs[b].kind == DefKind::Import {
+            return imported(before, a) == imported(after, b);
+        }
         let (a, b) = (&was.defs[a], &now.defs[b]);
         match (a.span, b.span) {
             (Some(x), Some(y)) => moved(x.start).is_none_or(|x| x == y.start),
@@ -244,4 +247,17 @@ pub(super) fn same_meaning(
         }
     }
     None
+}
+
+/// What the `use` that declares `def` names: `std.json`, `std.math.sqrt`.
+fn imported(c: &Compiled, def: usize) -> Option<String> {
+    let at = c.resolution.defs[def].span?.start;
+    c.file.items.iter().find_map(|item| match &item.kind {
+        ItemKind::Use(u) if (item.span.start..item.span.end).contains(&at) => {
+            let listed = u.names.iter().find(|n| n.span.start == at);
+            let names = u.path.segments.iter().chain(listed);
+            Some(names.map(|n| n.name.as_str()).collect::<Vec<_>>().join("."))
+        }
+        _ => None,
+    })
 }

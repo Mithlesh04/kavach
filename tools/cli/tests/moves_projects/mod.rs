@@ -106,6 +106,12 @@ pub fn project(random: &mut Random) -> BTreeMap<String, String> {
             kind,
         });
     }
+    for (i, m) in modules.iter().enumerate() {
+        files[i].code += &format!(
+            "\nextend Int {{\n    pub fn {}(self) -> Int {{\n        self + {i}\n    }}\n}}\n",
+            added(m)
+        );
+    }
     // `main` uses them all.
     let main = modules.len();
     let mut body = String::new();
@@ -140,6 +146,11 @@ pub fn project(random: &mut Random) -> BTreeMap<String, String> {
     out
 }
 
+/// The method that `module` adds to `Int`.
+fn added(module: &str) -> String {
+    format!("of_{}", module.replace('.', "_"))
+}
+
 fn declare(
     random: &mut Random,
     modules: &[&str],
@@ -158,6 +169,38 @@ fn declare(
             continue;
         }
         parts.extend(value(random, modules, files, made, module, i));
+    }
+    // A module of the standard library, which each file brings in itself.
+    if kind != Kind::Const && random.below(4) == 0 {
+        let file = &mut files[module];
+        let alias = *random.of(&["json", "js"]);
+        let line = match alias {
+            "js" => "use std.json as js\n".to_string(),
+            _ => "use std.json\n".to_string(),
+        };
+        if !file.brought.contains_key(alias) {
+            file.brought
+                .insert(alias.to_string(), "std.json".to_string());
+            file.uses.push(line);
+        }
+        parts.push(format!("{alias}.stringify(12).len()"));
+    }
+    // A method that another module adds to `Int`, or this one.
+    if kind != Kind::Const && random.below(3) == 0 {
+        let from = random.below(modules.len());
+        let last = modules[from].rsplit('.').next().unwrap();
+        let own = |word: &str| made.iter().any(|m| m.module == module && m.name == word);
+        let known = files[module].brought.get(last);
+        let free = known.is_none_or(|m| m == modules[from]) && !own(last) && name != last;
+        if from == module || free {
+            if from != module && known.is_none() {
+                let file = &mut files[module];
+                file.uses.push(format!("use {}\n", modules[from]));
+                file.brought
+                    .insert(last.to_string(), modules[from].to_string());
+            }
+            parts.push(format!("(2).{}()", added(modules[from])));
+        }
     }
     let sum = parts.join(" + ");
     let docs = match random.below(3) {
