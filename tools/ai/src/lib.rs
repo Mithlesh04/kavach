@@ -14,6 +14,7 @@ mod files;
 mod find;
 mod index;
 mod json;
+mod marks;
 mod mcp;
 mod moves;
 mod outline;

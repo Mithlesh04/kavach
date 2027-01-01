@@ -39,7 +39,7 @@ A place that starts or ends inside a line has no mark: those lines hold more tha
 
 **`kavach edit replace|before|after|delete <place>`** (`kv e`) changes a place. The new code is on standard input; `delete` takes none.
 
-- **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none. Code for lines goes in as it is given; code for a declaration gets its indent.
+- **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none. Some of the lines that were read are named after the mark, with no other read: `orders:40-80#a3f1/52-54`. Code for lines goes in as it is given; code for a declaration gets its indent.
 - **`replace` of a file that isn't there** makes it, with its folders.
 - **`replace` of a declaration** follows 13.5: its doc comment stays, unless the new code has one, and the new code declares the same name. A field, a variant or a parameter with other code on its line is changed through what holds it, or through its lines.
 - **`before` and `after`** put the code on lines of its own, with a blank line where declarations need one. A comment put before a declaration goes right above it.

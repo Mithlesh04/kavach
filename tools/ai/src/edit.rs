@@ -5,8 +5,9 @@
 //! `kavach edit replace|before|after|delete <place>` (spec 13.13).
 
 use crate::files::SourceFile;
+use crate::marks::to_change;
 use crate::parts::after_docs;
-use crate::places::{Part, Place, What, places};
+use crate::places::{Part, Place, What};
 use kavach_lsp::{NewText, declares, indented};
 use std::path::Path;
 
@@ -193,7 +194,7 @@ fn one(
         });
         return Ok(());
     }
-    let mut found = places(all, asked)?;
+    let mut found = to_change(all, asked)?;
     let place = match (found.len(), Path::new(asked).is_dir()) {
         (1, false) => found.remove(0),
         _ => {
@@ -204,10 +205,7 @@ fn one(
     };
     let mut edit = match &place.what {
         What::File => for_file(change.op, &place, code)?,
-        What::Lines => {
-            marked(asked, &place)?;
-            for_lines(change.op, &place, code)
-        }
+        What::Lines => for_lines(change.op, &place, code),
         What::Named {
             full,
             part,
@@ -240,23 +238,6 @@ fn one(
         }),
     }
     Ok(())
-}
-
-/// Refused when the lines aren't those that were read: their mark says so.
-fn marked(asked: &str, place: &Place) -> Result<(), String> {
-    let now = place.shown();
-    let mark = asked.split_once('#').map(|(_, m)| m);
-    if mark.is_some_and(|m| now.ends_with(&format!("#{m}"))) {
-        return Ok(());
-    }
-    let why = match mark {
-        Some(_) => "these lines changed since they were read",
-        None => "lines need the mark `kavach read` gives, so that no others are changed",
-    };
-    Err(format!(
-        "{why}; now:\n{now}\n{}",
-        place.code().trim_end_matches('\n')
-    ))
 }
 
 /// `text` with a line end at its end.

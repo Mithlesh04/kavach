@@ -49,6 +49,7 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | `src/files.rs` | The `.kav` files places are looked up in |
 | `src/read.rs` | `read` and `count` |
 | `src/edit.rs` | `edit`: changes by place |
+| `src/marks.rs` | The mark that lines need to be changed |
 | `src/moves.rs` | `move` and `delete` of files, folders and declarations |
 | `src/find.rs` | `find` and `callers` |
 | `src/query.rs` | `query`: uses, fails, type |

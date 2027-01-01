@@ -250,6 +250,32 @@ fn lines_are_changed_only_with_their_mark() {
     }
 }
 
+/// `/2` after the mark: some of the lines that were read.
+#[test]
+fn some_of_the_lines_read_need_no_mark_of_their_own() {
+    let text = "// a\n// b\n// c\n// d\n";
+    let files = file("some-lines", text);
+    let read = marked(&files, "some-lines:2-3");
+    let new = |place: &str| {
+        let done = plan(&files, &[change(Op::Replace, place, "// new\n")], true);
+        done.map(|(t, _)| t[0].text.clone())
+    };
+    assert_eq!(
+        new(&format!("{read}/3")).unwrap(),
+        "// a\n// b\n// new\n// d\n"
+    );
+    assert_eq!(new(&format!("{read}/2-3")).unwrap(), "// a\n// new\n// d\n");
+    for lines in ["1", "3-4", "1-4"] {
+        let why = new(&format!("{read}/{lines}")).unwrap_err();
+        assert_eq!(
+            why,
+            format!("error: `{lines}` isn't among the lines 2-3 that were read\n")
+        );
+    }
+    let why = new("some-lines:2-3#0000/3").unwrap_err();
+    assert!(why.starts_with("error: these lines changed since"), "{why}");
+}
+
 #[test]
 fn what_cant_be_changed_says_why() {
     let files = file("refused", SHOP);
@@ -379,6 +405,14 @@ fn every_declaration_of_the_repository_changes_right() {
                 "{what}"
             );
             checked[1] += 1;
+            // One of them, with the mark of them all.
+            let (first, last) = found[0].lines();
+            let at = first + i % (last + 1 - first);
+            let end = if text.contains("\r\n") { "\r\n" } else { "\n" };
+            let mut want: Vec<&str> = text.split(end).collect();
+            want[at - 1] = "// Here.";
+            let one = run(&files, Op::Replace, &format!("{lines}/{at}"), "// Here.\n");
+            assert_eq!(one.unwrap(), want.join(end), "{what}:{at}");
             // Those of an `extern c` block are indented: it takes no others.
             if name.matches('.').count() == 1 && !code.starts_with(' ') {
                 for (op, new) in [

@@ -93,7 +93,8 @@ tools for AI assistants (spec 13), which save reading whole files:
                             `/body`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
   kavach count <place>…  (n)                its lines of code, of comments and blank
   kavach edit replace|before|after|delete <place> [file.kav]  (e)   change a place; the new code is on standard input;
-                            lines need the mark `read` gives: `orders:40-80#a3f1` (spec 13.13)
+                            lines need the mark `read` gives: `orders:40-80#a3f1`,
+                            or `orders:40-80#a3f1/52` for some of them (spec 13.13)
   kavach edit -             several changes from standard input, all or none: `>>> replace <place>` before
                             each, `>>> end` last; --dry-run shows a change and saves nothing
   kavach move <from> <to>  (mv)             a file, a folder or a module, or a declaration to another module;
