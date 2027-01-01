@@ -89,7 +89,7 @@ export const embedDoc: LessonDoc = {
         <SrcRef file="tests/conformance/10-modules/embedded-paths-are-written-as-text.kav" label="written as text, tested" />
         <SrcRef file="tests/conformance/10-modules/embedded-paths-stay-inside-the-package.kav" label="inside the package, tested" />
         <SrcRef file="tests/conformance/10-modules/a-missing-embedded-file-is-a-compile-error.kav" label="a missing file, tested" />
-        <SrcRef file="docs/spec/13-ai-tooling.md" label="spec 13 · the embedded-file code" />
+        <SrcRef file="docs/spec/13-ai-tooling/06-errors-with-fixes.md" label="spec 13 · the embedded-file code" />
       </div>
       <H2>Inside the executable</H2>
       <P>

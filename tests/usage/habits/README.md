@@ -1,6 +1,6 @@
 # habits
 
-What people used to other languages write in Kavach, and Kavach's way. One folder per language people come from. Each `misuse` case is code a developer from that language really writes; the compiler refuses it, or warns, with the code spec [13.6](../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common snippet from that language, written in Kavach.
+What people used to other languages write in Kavach, and Kavach's way. One folder per language people come from. Each `misuse` case is code a developer from that language really writes; the compiler refuses it, or warns, with the code spec [13.6](../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common snippet from that language, written in Kavach.
 
 A habit gets a case only where the spec, or a conformance test, says how Kavach refuses it. Habits the spec doesn't settle yet are under [Open questions](#open-questions), not guessed. A habit that is already a conformance test or another group's usage case is linked from the language's README, not copied.
 

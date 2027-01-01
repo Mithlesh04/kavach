@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer, 2026-12-16)
 - **Date:** 2026-12-15
-- **Changes:** spec [2.1](../spec/02-types/01-built-in-types.md), [13.12](../spec/13-ai-tooling.md)
+- **Changes:** spec [2.1](../spec/02-types/01-built-in-types.md), [13.12](../spec/13-ai-tooling/README.md)
 
 ## Context
 

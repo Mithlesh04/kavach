@@ -1,6 +1,6 @@
 # kavach-cli/query
 
-`kavach query callers|uses|fails|type|find|tokens` ([13.2](../../../../docs/spec/13-ai-tooling.md), [13.9](../../../../docs/spec/13-ai-tooling.md)). The text form of an answer is an open question of chapter 13, and which names `tokens` lists isn't fixed, so cases check the exit code.
+`kavach query callers|uses|fails|type|find|tokens` ([13.2](../../../../docs/spec/13-ai-tooling/README.md), [13.9](../../../../docs/spec/13-ai-tooling/README.md)). The text form of an answer is an open question of chapter 13, and which names `tokens` lists isn't fixed, so cases check the exit code.
 
 | Case | Category | Check | About |
 |---|---|---|---|

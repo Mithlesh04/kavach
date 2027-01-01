@@ -18,7 +18,7 @@ const VSIX = `${versions.repo}/releases/latest/download/kavach-vscode.vsix`;
 
 /** Spec 13.12's table of mistakes the editor shows as you type. */
 function mistakes() {
-  const t = specTables("13-ai-tooling.md", "13.12").find((x) => x.header[0] === "Mistake");
+  const t = specTables("13-ai-tooling/12-language-server.md", "13.12").find((x) => x.header[0] === "Mistake");
   if (!t) throw new Error("spec 13.12: no Mistake table");
   return t;
 }
@@ -80,7 +80,7 @@ export const editorDoc: LessonDoc = {
         that would otherwise show up only in a test, or in production, show up in the editor:
       </P>
       <Table header={mistakes().header} rows={mistakes().rows} wrapFirst />
-      <SpecCode file="13-ai-tooling.md" number="13.12" text={"type Guard: Drop"} />
+      <SpecCode file="13-ai-tooling/12-language-server.md" number="13.12" text={"type Guard: Drop"} />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Each message carries its code, so an editor or an AI tool acts on the kind of mistake. The codes are listed in <Link href="/docs/reference/compiler-messages/">Compiler Messages</Link>.</li>
         <li>A fix with one right answer, such as adding <C>Fs</C> to <C>uses</C>, is also what <C>kavach fix</C> applies. A fix that changes what the code does, such as naming a <C>_</C> value <C>_guard</C>, which changes when it drops, is offered only.</li>
@@ -122,7 +122,7 @@ export const editorDoc: LessonDoc = {
         <SrcRef file="tools/lsp/src/imports.rs" line={140} symbol="auto" label="completion that adds use" />
         <SrcRef file="tools/lsp/src/editor_tests.rs" line={153} symbol="hover_shows_the_declaration_docs_and_facts" label="tested" />
         <SrcRef file="docs/decisions/0168-one-built-in-catalog.md" label="decision 0168" />
-        <SrcRef file="docs/spec/13-ai-tooling.md" label="spec 13.12 · the language server" />
+        <SrcRef file="docs/spec/13-ai-tooling/12-language-server.md" label="spec 13.12 · the language server" />
       </div>
     </>
   ),

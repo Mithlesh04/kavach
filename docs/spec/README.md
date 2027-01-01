@@ -20,7 +20,7 @@ This specification is the source of truth for the language. If the compiler and 
 | 10 | [Modules and packages](10-modules-and-packages/README.md) | Modules, `use`, `pub`, project layout, tests, interop, editions, dependencies, environment variables and `.env` files, workspaces, tagged literals, embedded files, shipping an app, boards and the `no_heap` profile |
 | 11 | [Testing](11-testing/README.md) | Tests generated from types, contracts and `example`; capability fakes; agent exploration; crash fixes |
 | 12 | [Maintainability at scale](12-maintainability.md) | File and function limits, workspaces, architecture rules, API checks, deprecation, stable and experimental features |
-| 13 | [Tooling for AI: fewer tokens](13-ai-tooling.md) | `query`, `outline`, `context`, edit by name, errors with fixes, MCP server, token benchmark |
+| 13 | [Tooling for AI: fewer tokens](13-ai-tooling/README.md) | `query`, `outline`, `context`, edit by name, errors with fixes, MCP server, token benchmark |
 | 14 | [Standard library](14-standard-library/README.md) | Methods of built-in types, `std.fs`, `std.time`, `std.math`, `std.io`, `std.cli`, `std.tensor` (arrays and matrices), `std.table` |
 | 15 | [GPU](15-gpu/README.md) | `gpu fn`, `map` on the GPU, same results as the CPU, drawing with `gpu vertex fn` and `gpu fragment fn`, grouping and tables, slicing on the GPU, choosing among several GPUs, lists kept on the GPU, kernels and atomics, tensors on the GPU |
 

@@ -1,6 +1,6 @@
 # habits/python
 
-What people used to Python write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common Python snippet, written in Kavach.
+What people used to Python write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common Python snippet, written in Kavach.
 
 Many Python habits work in Kavach as they are: `and`, `or`, `not`, chained comparisons (`0 <= i < n`), `for x in xs`, slices (`xs[1:3]`, `xs[::-1]`) and `print(a, b)`.
 

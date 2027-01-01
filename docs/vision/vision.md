@@ -32,7 +32,7 @@ Kavach is a general-purpose language in which **what code is allowed to do is pa
 | Fast, measured | Native code, no GC. At least 80% faster than Java, C#, Go and Node.js on allocation-heavy work and startup; match Rust, C++ and Zig on CPU-bound work and beat their default I/O. Proven by published benchmarks ([decision 0017](../decisions/0017-native-platform-and-speed-targets.md)) |
 | Easy to learn | A working developer is productive in **one day**. Small core, inferred types, errors that explain the fix |
 | Built for AI and agents | Capabilities, limits, approvals, audit logs, typed AI calls and contracts are part of the language |
-| Cheap for AI to work on | Goal: AI assistants use 90% fewer tokens on Kavach code, by querying the compiler instead of reading files ([spec 13](../spec/13-ai-tooling.md)) |
+| Cheap for AI to work on | Goal: AI assistants use 90% fewer tokens on Kavach code, by querying the compiler instead of reading files ([spec 13](../spec/13-ai-tooling/README.md)) |
 | Memory: automatic with freedom | Automatic by default with no GC pauses; arenas and `unsafe` for full control |
 | Built to last 100 years | Written spec, stability promise, editions, conformance tests, open governance |
 | Runs everywhere | Linux, Windows, macOS, WASM (web), Android (NDK), on x86-64, ARM and RISC-V |

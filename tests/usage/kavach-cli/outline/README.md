@@ -1,6 +1,6 @@
 # kavach-cli/outline
 
-`kavach outline <file or module>`: a module without function bodies ([13.3](../../../../docs/spec/13-ai-tooling.md)). Its output's form is an open question of chapter 13, so cases check the exit code.
+`kavach outline <file or module>`: a module without function bodies ([13.3](../../../../docs/spec/13-ai-tooling/README.md)). Its output's form is an open question of chapter 13, so cases check the exit code.
 
 | Case | Category | Check | About |
 |---|---|---|---|

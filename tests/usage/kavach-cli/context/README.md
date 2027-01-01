@@ -1,6 +1,6 @@
 # kavach-cli/context
 
-`kavach context <name> [--budget N]`: a function's code with the outline of what it uses ([13.4](../../../../docs/spec/13-ai-tooling.md), [13.9](../../../../docs/spec/13-ai-tooling.md)). Its output's form is an open question of chapter 13, so cases check the exit code.
+`kavach context <name> [--budget N]`: a function's code with the outline of what it uses ([13.4](../../../../docs/spec/13-ai-tooling/README.md), [13.9](../../../../docs/spec/13-ai-tooling/README.md)). Its output's form is an open question of chapter 13, so cases check the exit code.
 
 | Case | Category | Check | About |
 |---|---|---|---|

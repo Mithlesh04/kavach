@@ -1,6 +1,6 @@
 # habits/javascript
 
-What people used to JavaScript write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) gives it, or warned about where the spec makes the mistake a warning, and its `Fix:` is the Kavach way. Each `recipes` case is a common JavaScript snippet, written in Kavach.
+What people used to JavaScript write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) gives it, or warned about where the spec makes the mistake a warning, and its `Fix:` is the Kavach way. Each `recipes` case is a common JavaScript snippet, written in Kavach.
 
 Lambdas (`x => x * 2`), `filter`, `map`, `push`, `?.`, `??` and destructuring work in Kavach as they do in JavaScript. A template is written in backticks, with `{x}`, not `${x}`.
 

@@ -91,7 +91,7 @@ export const conceptAiDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="docs/decisions/0015-token-efficient-ai-tooling.md" label="decision 0015 · tokens" />
         <SrcRef file="docs/decisions/0125-kavach-for-ai-work.md" label="decision 0125 · Kavach for AI work" />
-        <SrcRef file="docs/spec/13-ai-tooling.md" label="spec 13 · AI tooling" />
+        <SrcRef file="docs/spec/13-ai-tooling/README.md" label="spec 13 · AI tooling" />
       </div>
     </>
   ),

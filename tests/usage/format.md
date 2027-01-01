@@ -118,7 +118,7 @@ fn main() {
 }
 ```
 
-The `expect` lines are the conformance tests' ([tests/conformance/README.md](../conformance/README.md#test-format)), with one change: an `// error:` or `// warning:` marker at the end of a line holds the **code** from spec [13.6](../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) (`cannot-change`, `type-mismatch`, `arguments`…), never the wording. Wording may change; codes are stable.
+The `expect` lines are the conformance tests' ([tests/conformance/README.md](../conformance/README.md#test-format)), with one change: an `// error:` or `// warning:` marker at the end of a line holds the **code** from spec [13.6](../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) (`cannot-change`, `type-mismatch`, `arguments`…), never the wording. Wording may change; codes are stable.
 
 - Every `expect` line of the conformance format works here, `// args:` included.
 - Spaces at the end of an output line are part of the output and are compared; a table's cell keeps them too.

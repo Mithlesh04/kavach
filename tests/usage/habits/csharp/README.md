@@ -1,6 +1,6 @@
 # habits/csharp
 
-What people used to C# write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common C# snippet, written in Kavach.
+What people used to C# write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common C# snippet, written in Kavach.
 
 `??`, `?.`, lambdas and interfaces work in Kavach much as in C#. Method names are `snake_case`, and LINQ's names are Kavach's list methods: `Where` is `filter`, `Select` is `map`.
 

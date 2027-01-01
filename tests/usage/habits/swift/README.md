@@ -1,6 +1,6 @@
 # habits/swift
 
-What people used to Swift write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common Swift snippet, written in Kavach.
+What people used to Swift write in Kavach. Each `misuse` case is refused with the code spec [13.6](../../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md) gives it, and its `Fix:` is the Kavach way. Each `recipes` case is a common Swift snippet, written in Kavach.
 
 Swift's `let` is Kavach's `const`, and Swift's `var` is Kavach's `let`. Optionals (`String?`), `if let`, `??`, `?.`, value types and named arguments work much as in Swift.
 

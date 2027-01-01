@@ -110,7 +110,7 @@ export const contextDoc: LessonDoc = {
       </P>
       <Terminal session={small.output ?? ""} outputLang="kavach" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/13-ai-tooling.md" line={72} label="spec 13.4 · kavach context" />
+        <SrcRef file="docs/spec/13-ai-tooling/04-context.md" line={1} label="spec 13.4 · kavach context" />
         <SrcRef file="tools/cli/tests/context.rs" label="tested" />
       </div>
     </>
@@ -130,7 +130,7 @@ export const mcpDoc: LessonDoc = {
         <li>Add it to an assistant as an MCP server whose command is <C>kavach mcp</C>.</li>
         <li>Inside a project, answers come from an index kept in <C>.kavach/index</C>, so they are quick.</li>
         <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. So its <C>kavach_check</C> tool says what <C>kavach check</C> says, and each message carries its fix where the compiler knows one. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_project_checks_as_the_cli_checks_it" line={126} label="tested" /></li>
-        <li><Cell text={fileFigure("docs/spec/13-ai-tooling.md", /(A `run` or `test` that is still going after [^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_run_that_never_ends_is_stopped" line={100} label="tested" /></li>
+        <li><Cell text={fileFigure("docs/spec/13-ai-tooling/08-guide-and-server.md", /(A `run` or `test` that is still going after [^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_run_that_never_ends_is_stopped" line={100} label="tested" /></li>
       </ul>
       <Note>The site also serves <Link href="/llms.txt">llms.txt</Link>: a short guide to the whole language that an assistant reads once.</Note>
     </>

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer, 2027-01-01)
 - **Date:** 2027-01-01
-- **Changes:** spec [13.2 to 13.5 and 13.8](../spec/13-ai-tooling.md)
+- **Changes:** spec [13.2 to 13.5 and 13.8](../spec/13-ai-tooling/README.md)
 
 ## Context
 

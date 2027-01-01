@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-02
-- **Changes:** the lexer, parser, resolver, checker and driver; rewrite R6 of the [compiler review](../architecture/compiler-review.md). Spec [13.6](../spec/13-ai-tooling.md#136-errors-that-carry-their-fix) is unchanged.
+- **Changes:** the lexer, parser, resolver, checker and driver; rewrite R6 of the [compiler review](../architecture/compiler-review.md). Spec [13.6](../spec/13-ai-tooling/06-errors-with-fixes.md) is unchanged.
 
 ## Context
 

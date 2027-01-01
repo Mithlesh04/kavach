@@ -1,6 +1,6 @@
 # kavach-cli/rename
 
-`kavach rename <Type>.<field> <new name>`: rename a field everywhere it is used, across the workspace, with the resolver rather than text replacement ([13.5](../../../../docs/spec/13-ai-tooling.md#135-edit-by-name-not-by-text-kavach-edit)). Not built yet, so every case is a known bug.
+`kavach rename <Type>.<field> <new name>`: rename a field everywhere it is used, across the workspace, with the resolver rather than text replacement ([13.5](../../../../docs/spec/13-ai-tooling/05-edit-by-name.md)). Not built yet, so every case is a known bug.
 
 | Case | Category | Check | About |
 |---|---|---|---|

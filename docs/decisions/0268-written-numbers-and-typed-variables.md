@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer's choice, 2026-12-15)
 - **Date:** 2026-12-15
-- **Changes:** spec [1.7](../spec/01-basics/07-literals.md), [1.8](../spec/01-basics/08-operators.md), [2.1](../spec/02-types/01-built-in-types.md), [13.6](../spec/13-ai-tooling.md). Reverses, for written numbers only, the rule of 2026-12-08 that a whole-number literal is not a float
+- **Changes:** spec [1.7](../spec/01-basics/07-literals.md), [1.8](../spec/01-basics/08-operators.md), [2.1](../spec/02-types/01-built-in-types.md), [13.6](../spec/13-ai-tooling/README.md). Reverses, for written numbers only, the rule of 2026-12-08 that a whole-number literal is not a float
 
 ## Context
 

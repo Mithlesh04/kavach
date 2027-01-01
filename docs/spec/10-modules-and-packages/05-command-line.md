@@ -32,14 +32,18 @@
 | `kavach proto` | Write the `.proto` file for a program's types, so other languages' gRPC tools can talk to it (14.14) |
 | `kavach svd <file.svd>` | Print a Kavach module of typed register blocks for the chip a CMSIS-SVD file describes (6.5) |
 | `kavach fix [files or folders]` | Apply safe fixes: compiler suggestions, a tag checker's fix for its literal (10.15), what is gone from Kavach written the new way (12.7), deprecations (12.6), names in the wrong style renamed with every use (1.5), edition upgrades (10.8). To the `.kav` files given and every `.kav` file in the folders given; with none, to every `.kav` file in `src/` and `tests/` of the project, and of each member of its workspace (10.14). It prints a line for each fix, then how many each file got: `src/main.kav: 3 fixes` |
-| `kavach outline <file or module>` | A file's declarations without function bodies (13.3) |
-| `kavach query callers\|uses\|fails\|type\|find <name> [file]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
+| `kavach outline <place>… [--short]` | Declarations without function bodies, or one line for each (13.3) |
+| `kavach query callers\|uses\|fails\|type\|find <name> [file or folder] [--all]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
 | `kavach context <name> [file] [--budget N]` | A declaration's code plus what it uses, within a token budget (13.4) |
 | `kavach mcp` | Serve `query`, `outline`, `context`, `check`, `test` and `run` to AI assistants over MCP, on stdin and stdout (13.8) |
 | `kavach edit replace <name>` / `kavach edit add-field <type> "<field>"` | Change one declaration by its name, checked before it is saved (13.5) |
+| `kavach move <from> <to>` (`mv`) | Move or rename a file, a folder or a module, or move a declaration to another module; every use follows (13.13) |
+| `kavach delete <file or folder>` (`rm`) | Delete files nothing else uses (13.13) |
 | `kavach rename <name> <new name>` | Rename a declaration and every use of it, checked before it is saved (13.5) |
 | `kavach api check` | Find breaking changes in what a library offers since its last release (12.5); `--against <ref>` compares with another git tag, branch or commit |
-| `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
+| `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9), in a project with its modules (13.14) |
+| `kavach test <place>` | The tests of one module, function or `test` block, named as in 13.13 (13.14) |
+| `--short` (`run`, `test`, `check`, `eval`) / `kavach output` | A short answer, and the whole output kept to read parts of it later (13.14) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 1.0.0 (commit 8f8ae051)` |
 | `kavach version <program>` | Print what built an executable: its package's name and version, the compiler's version and commit, and when, for which system and with which options it was built (below) |
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |

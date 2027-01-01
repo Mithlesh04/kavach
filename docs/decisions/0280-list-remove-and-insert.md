@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (a maintainer decided on 2026-12-16, point 8 the same evening)
 - **Date:** 2026-12-16
-- **Changes:** spec [2.2](../spec/02-types/02-collections.md), [14.2](../spec/14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types), [13.6](../spec/13-ai-tooling.md)
+- **Changes:** spec [2.2](../spec/02-types/02-collections.md), [14.2](../spec/14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types), [13.6](../spec/13-ai-tooling/README.md)
 
 ## Context
 

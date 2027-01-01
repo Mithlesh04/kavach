@@ -197,8 +197,17 @@ fn main() ! Error {
 ```
 kavach run file.kav            # run (add --native for machine code)
 kavach test file.kav           # examples and tests
-kavach check --format json file.kav
-kavach outline file.kav        # declarations without bodies
-kavach query callers|uses|fails|type|find NAME file.kav
+kavach check --short file.kav
+kavach eval "orders.total([])"  # one value, in a project
+kavach test orders.total       # one function's tests
+# run, test, check, eval --short: a short answer; kavach output 40-80 reads the rest
+kavach outline file.kav        # declarations without bodies; --short: one line each
+kavach find NAME; kavach callers NAME       # where it is; every use
+kavach query uses|fails|type NAME file.kav
+kavach read orders.total_paid cart:3-9      # the code of a name or lines
 kavach context NAME file.kav --budget 2000
+kavach edit replace|before|after|delete orders.total < new.kav   # lines need the mark `read` gives: cart:3-9#a3f1
+kavach rename orders.total sum; kavach move shop.cart store.basket; kavach delete src/old.kav   # every use follows
+# short forms: o outline, f find, u callers, r read, n count, q query, e edit, mv, rm, p output;
+# x run, t test, c check, v eval, these four with --short
 ```

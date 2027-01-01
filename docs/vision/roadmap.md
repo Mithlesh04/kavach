@@ -49,7 +49,7 @@ Each phase ends with a clear **exit test**. We move on only when it passes. No d
 - Async I/O: io_uring, IOCP and kqueue under the task scheduler
 - C interop
 - Language server + VS Code extension
-- AI tooling ([spec 13](../spec/13-ai-tooling.md)): `kavach context`, MCP server, `llms.txt`, errors with fixes, the index
+- AI tooling ([spec 13](../spec/13-ai-tooling/README.md)): `kavach context`, MCP server, `llms.txt`, errors with fixes, the index
 - Browser playground on the docs site (https://kavachlang.com/)
 - Concurrency complete: tasks, channels, `Shared<T>` (moved from Phase 3, a maintainer, 2026-12-06)
 - GPU compute (`gpu fn`, typed pipelines); `no_heap` embedded profile (moved from Phase 3, a maintainer, 2026-12-06)

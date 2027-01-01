@@ -1,6 +1,6 @@
 # kavach-cli/check
 
-`kavach check`: find every error and warning without running, in a project, one file or a workspace, and `--format json`, one line per message with its code ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md), [13.6](../../../../docs/spec/13-ai-tooling.md#136-errors-that-carry-their-fix), [10.14](../../../../docs/spec/10-modules-and-packages/14-workspaces.md)). A refused case marks each error's line with its code; the JSON line's `message` is wording, which may change, so no case compares the whole line.
+`kavach check`: find every error and warning without running, in a project, one file or a workspace, and `--format json`, one line per message with its code ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md), [13.6](../../../../docs/spec/13-ai-tooling/06-errors-with-fixes.md), [10.14](../../../../docs/spec/10-modules-and-packages/14-workspaces.md)). A refused case marks each error's line with its code; the JSON line's `message` is wording, which may change, so no case compares the whole line.
 
 | Case | Category | Check | About |
 |---|---|---|---|

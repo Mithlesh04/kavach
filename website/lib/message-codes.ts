@@ -97,8 +97,8 @@ export function messages(): Message[] {
 
 /** One of spec 13.6's tables, by its first header: `Code`, `Mistake` or `Habit`. */
 export function codeTable(first: string) {
-  const t = fileTables("docs/spec/13-ai-tooling.md").find((x) => x.header[0] === first);
-  if (!t) throw new Error(`docs/spec/13-ai-tooling.md: no ${first} table`);
+  const t = fileTables("docs/spec/13-ai-tooling/06-errors-with-fixes.md").find((x) => x.header[0] === first);
+  if (!t) throw new Error(`docs/spec/13-ai-tooling/06-errors-with-fixes.md: no ${first} table`);
   return t;
 }
 

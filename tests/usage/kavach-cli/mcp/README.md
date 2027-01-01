@@ -1,6 +1,6 @@
 # kavach-cli/mcp
 
-`kavach mcp`: a Model Context Protocol server for AI assistants, on standard input and output, run on the machine itself ([13.8](../../../../docs/spec/13-ai-tooling.md#138-one-guide-and-one-server-for-every-ai-tool), [10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)). A case runs one command and checks its output and exit code, so the cases here cover the command line only.
+`kavach mcp`: a Model Context Protocol server for AI assistants, on standard input and output, run on the machine itself ([13.8](../../../../docs/spec/13-ai-tooling/08-guide-and-server.md), [10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)). A case runs one command and checks its output and exit code, so the cases here cover the command line only.
 
 | Case | Category | Check | About |
 |---|---|---|---|

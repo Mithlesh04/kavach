@@ -1,6 +1,6 @@
 # kavach-cli/edit
 
-`kavach edit`: change code by the name of what changes, not by its text: `kavach edit replace <module>.<name>` puts in the declaration it reads from standard input, and `kavach edit add-field <Type> "<field>"` adds a field. An edit is checked before it is saved; if it breaks the build, nothing is written and the errors come back ([13.5](../../../../docs/spec/13-ai-tooling.md#135-edit-by-name-not-by-text-kavach-edit)). Not built yet, so every case is a known bug. The cases give the new declaration with `Stdin:`, as the spec's `< new_fn.kav` does.
+`kavach edit`: change code by the name of what changes, not by its text: `kavach edit replace <module>.<name>` puts in the declaration it reads from standard input, and `kavach edit add-field <Type> "<field>"` adds a field. An edit is checked before it is saved; if it breaks the build, nothing is written and the errors come back ([13.5](../../../../docs/spec/13-ai-tooling/05-edit-by-name.md)). Not built yet, so every case is a known bug. The cases give the new declaration with `Stdin:`, as the spec's `< new_fn.kav` does.
 
 | Case | Category | Check | About |
 |---|---|---|---|
