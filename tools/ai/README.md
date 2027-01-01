@@ -1,16 +1,16 @@
 # tools/ai (`kavach-ai`)
 
-Tools that let AI assistants **ask the compiler instead of reading files** ([spec chapter 13](../../docs/spec/13-ai-tooling.md), [decision 0015](../../docs/decisions/0015-token-efficient-ai-tooling.md)). The goal: 90% fewer tokens for the same task.
+Tools that let AI assistants **ask the compiler instead of reading files** ([spec chapter 13](../../docs/spec/13-ai-tooling/README.md), [decision 0015](../../docs/decisions/0015-token-efficient-ai-tooling.md)). The goal: 90% fewer tokens for the same task.
 
 ```
 kavach outline shop.kav                     # declarations without function bodies
 kavach read orders.total_paid cart:3-9       # the code of any place, with its lines (13.13)
 kavach count src                            # lines of code, of comments and blank
-kavach query callers total_paid shop.kav    # every place a name is used
+kavach callers total_paid shop.kav          # every place a name is used
 kavach query uses Payments shop.kav         # functions that can touch a capability
 kavach query fails ShopError shop.kav       # functions that can fail with an error type
 kavach query type Order shop.kav            # one type's fields, variants and methods
-kavach query find refund shop.kav           # declarations whose name contains it
+kavach find refund shop.kav                 # declarations, variables and tests by name
 kavach check --format json shop.kav         # one compact JSON line per message
 kavach context pay shop.kav --budget 2000   # pay's code plus the outlines of what it uses
 kavach context orders.refund                # in a project: no file, answers from .kavach/index
@@ -27,13 +27,13 @@ Install the CLI (`cargo install --path tools/cli`), then register the server wit
 claude mcp add kavach -- kavach mcp
 ```
 
-The server offers seven tools: `kavach_outline`, `kavach_query`, `kavach_context`, `kavach_check`, `kavach_run`, `kavach_test` and `kavach_edit`. It runs locally, reads files only when a tool is called, and changes them only through `kavach_edit`.
+The server has one tool, `kavach`, which takes a command as it is typed: `r orders.total`, `t orders` (spec 13.8). It runs this same `kavach` on this machine.
 
 ## llms.txt
 
 [llms.txt](../../llms.txt) at the repository root is the whole language in about 2,150 tokens, against about 215,000 for the full spec (99% fewer). A test keeps it under 4,000 tokens and checks that every code block in it parses.
 
-`outline` keeps doc comments, signatures, contracts and examples, which is everything a caller needs, and replaces bodies with `{ … }`. On `examples/03-errors` it is 23% of the file. It prints its size to stderr, so the saving is always visible.
+`outline` keeps doc comments, signatures, contracts and examples, which is everything a caller needs, and replaces bodies with `{ … }`. On `examples/03-errors` it is 23% of the file. `--short` gives one line for each declaration.
 
 **The index (spec 13.9):** `query` and `context` answer from an index of every declaration and reference. A project keeps it in `.kavach/index` and checks the program again only when a file or `kavach.toml` changed (compared by hash), so in a project they need no file. A single file outside a project is checked on every call.
 
@@ -44,14 +44,24 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | File | Job |
 |---|---|
 | `src/outline.rs` | `outline`, `outline_item` |
-| `src/query.rs` | `query`: callers, uses, fails, type, find |
+| `src/short.rs` | `outline --short`: one line for each declaration |
+| `src/places.rs`, `src/parts.rs` | A place (13.13) and the part of a file it names |
+| `src/files.rs` | The `.kav` files places are looked up in |
+| `src/read.rs` | `read` and `count` |
+| `src/edit.rs` | `edit`: changes by place |
+| `src/moves.rs` | `move` and `delete` of files, folders and declarations |
+| `src/find.rs` | `find` and `callers` |
+| `src/query.rs` | `query`: uses, fails, type |
 | `src/types.rs` | `query type` for a built-in type and for a variable at a line (`total:12`) |
 | `src/json.rs` | Messages as JSON lines |
 | `src/context.rs` | `context`: a declaration plus what it uses, within a token budget |
 | `src/index.rs` | `Index`: the declarations and references of a checked program |
 | `src/store.rs` | `index_for`: a project's index in `.kavach/index`, rebuilt when a file changed |
+| `src/evaluate.rs` | The modules an expression of `kavach eval` names (13.14) |
+| `src/part_tests.rs` | Which tests a place has, for `kavach test <place>` (13.14) |
 | `src/mcp.rs` | `serve`: the MCP server (JSON-RPC over stdin/stdout) |
 | `tests/tools.rs` | Exact expected answers for each tool |
+| `tests/places.rs`, `tests/edit.rs`, `tests/find.rs` | Every declaration of the standard library, examples and tests read, changed and looked up; one file in 40 unless `KAVACH_EVERY` is set |
 | `tests/index.rs` | The index is saved, used, rebuilt; names with their module |
-| `tests/mcp.rs` | The MCP protocol and every tool through it |
+| `tests/mcp.rs` | The MCP protocol; the tool itself runs in `tools/cli/tests/mcp.rs` |
 | `tests/llms.rs` | `llms.txt` stays small, and its code parses |

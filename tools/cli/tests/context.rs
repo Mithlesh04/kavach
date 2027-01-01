@@ -23,7 +23,7 @@ fn query_and_context_work_on_the_project_without_a_file() {
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(&base).unwrap();
     let outside = kavach(&base, &["query", "find", "x"]);
-    assert_eq!(outside.status.code(), Some(2), "no file and no project");
+    assert_eq!(outside.stdout, b"no name has `x` in it\n");
 
     assert!(kavach(&base, &["new", "shop"]).status.success());
     let root = base.join("shop");
@@ -41,9 +41,8 @@ fn query_and_context_work_on_the_project_without_a_file() {
     let callers = kavach(&root.join("src"), &["query", "callers", "orders.refund"]);
     assert_eq!(
         String::from_utf8_lossy(&callers.stdout),
-        "../src/main.kav:4  in main: print(orders.refund(3))\n"
+        "main:4 in main: print(orders.refund(3))\n"
     );
-    assert!(root.join(".kavach/index").is_file());
 
     let context = kavach(&root, &["context", "refund", "--budget", "100"]);
     let text = String::from_utf8_lossy(&context.stdout);
@@ -52,5 +51,6 @@ fn query_and_context_work_on_the_project_without_a_file() {
         "{text}"
     );
     assert!(text.contains("    amount * 2"), "{text}");
+    assert!(root.join(".kavach/index").is_file());
     let _ = std::fs::remove_dir_all(&base);
 }

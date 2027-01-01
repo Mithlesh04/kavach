@@ -9,7 +9,8 @@ use crate::places::{Place, places};
 use kavach_lexer::TokenKind;
 
 /// The last line of an answer from a file with errors.
-const BROKEN: &str = "// the file has errors: what is above comes from its syntax alone\n";
+pub(crate) const BROKEN: &str =
+    "// the file has errors: what is above comes from its syntax alone\n";
 
 /// `kavach read <place>…`: each place's code, under a line that says where
 /// it is, with its mark.

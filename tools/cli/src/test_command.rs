@@ -9,6 +9,25 @@ use crate::help::HELP;
 use crate::{command, config, keep, load_tests, native_tests, project, watchdog};
 use std::process::ExitCode;
 
+/// `args` with a place to test written as its file and options: `kavach
+/// test orders.total` is `kavach test src/orders.kav --fn total` (spec
+/// 13.14).
+pub(crate) fn by_place(args: Vec<String>) -> Result<Vec<String>, String> {
+    let ([command, place, rest @ ..], true) = (&args[..], args[0] == "test") else {
+        return Ok(args);
+    };
+    let is_file = place.ends_with(".kav") || std::path::Path::new(place).is_dir();
+    if place.starts_with('-') || is_file {
+        return Ok(args);
+    }
+    let file = place.rsplit_once(':').map(|(file, _)| file);
+    let file = file.filter(|f| std::path::Path::new(f).is_file());
+    let mut out = vec![command.clone()];
+    out.extend(kavach_ai::tests_of(&kavach_ai::files(file)?, place)?);
+    out.extend_from_slice(rest);
+    Ok(out)
+}
+
 /// `kavach test`: examples, `test` blocks and generated tests (spec 11.9).
 /// Found cases go to the project's `tests/found/`; a file in no project
 /// prints them instead.

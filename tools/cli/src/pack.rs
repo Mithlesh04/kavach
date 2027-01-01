@@ -8,6 +8,7 @@
 
 use kavach_runtime_unpack::{Method, packed};
 use std::path::Path;
+use std::process::ExitCode;
 
 /// Takes `--compress` or `--compress=max` out of `build`'s arguments
 /// (they come before the file, as `--lib` does): the arguments left, and
@@ -52,5 +53,24 @@ pub(crate) fn readable(bytes: Vec<u8>) -> Result<Vec<u8>, String> {
     match kavach_runtime_unpack::trailer(&bytes) {
         Some(_) => kavach_runtime_unpack::unpack(&bytes),
         None => Ok(bytes),
+    }
+}
+/// `kavach version <program>` (spec 10.5): what built an executable.
+pub(crate) fn version(program: &str) -> ExitCode {
+    let bytes = match std::fs::read(program).map_err(|e| e.to_string()) {
+        Ok(bytes) => readable(bytes),
+        Err(e) => Err(e),
+    };
+    match bytes {
+        Ok(bytes) => match kavach_driver::find_marked(&bytes) {
+            Some(text) => {
+                println!("{text}");
+                ExitCode::SUCCESS
+            }
+            None => crate::problem(&format!(
+                "{program} wasn't built by `kavach build`: it carries no Kavach version (spec 10.5)"
+            )),
+        },
+        Err(e) => crate::problem(&format!("can't read {program}: {e}")),
     }
 }

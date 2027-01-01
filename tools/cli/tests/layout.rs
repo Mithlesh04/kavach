@@ -158,7 +158,7 @@ fn tools_for_ai_find_the_program() {
         let dir = project(&format!("ai {i}"), l);
         let (_, out, err) = kavach(&dir, &["query", "callers", "total"]);
         assert!(
-            out.starts_with(&format!("{}:", l.main)),
+            out.contains(" in main: print(total())"),
             "{l:?}: {out}{err}"
         );
         let (_, out, err) = kavach(&dir, &["context", "total"]);
@@ -172,7 +172,7 @@ fn tools_for_ai_find_the_program() {
         assert!(out.contains("main"), "{l:?}: {out}");
 
         let ask = format!(
-            r#"{{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {{"name": "kavach_run", "arguments": {{"file": "{}"}}}}}}"#,
+            r#"{{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {{"name": "kavach", "arguments": {{"cmd": "x \"{}\""}}}}}}"#,
             l.main
         );
         let mut server = Command::new(env!("CARGO_BIN_EXE_kavach"))
@@ -185,7 +185,7 @@ fn tools_for_ai_find_the_program() {
         writeln!(server.stdin.take().unwrap(), "{ask}").unwrap();
         let out = server.wait_with_output().unwrap();
         let reply = String::from_utf8_lossy(&out.stdout);
-        assert!(reply.contains(r"--- stdout\n30\n"), "{l:?}: {reply}");
+        assert!(reply.contains(r#""text":"30\n""#), "{l:?}: {reply}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

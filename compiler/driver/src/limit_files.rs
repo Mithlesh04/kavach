@@ -68,7 +68,7 @@ impl Limits {
     /// `[limits.files]` writes it; `None` in no project.
     pub(crate) fn name_of(&self, path: &str) -> Option<String> {
         let root = self.root.as_ref()?;
-        let full = std::fs::canonicalize(path).unwrap_or_else(|_| Path::new(path).to_path_buf());
+        let full = crate::real_path(Path::new(path));
         let name = full.strip_prefix(root).ok()?;
         Some(name.to_string_lossy().replace('\\', "/"))
     }

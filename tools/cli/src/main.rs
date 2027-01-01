@@ -13,6 +13,7 @@ mod audit_panics;
 mod audit_verify;
 mod board;
 mod bundle;
+mod code_tools;
 mod context;
 mod crash_fix;
 mod deps;
@@ -31,8 +32,8 @@ mod native_tests;
 mod pack;
 mod project;
 mod proto;
-mod read;
 mod record;
+mod short;
 mod test_command;
 mod test_source;
 mod watch;
@@ -58,7 +59,7 @@ fn main() -> ExitCode {
         env::take_flags(std::env::args().skip(1).collect()).map_or_else(|_| Vec::new(), |(a, _)| a);
     // Colors in an old Windows console too (spec 14.13).
     kavach_runtime_native::rt_console::show_colors();
-    if args.first().map(String::as_str) == Some("run") {
+    if args.first().map(String::as_str) == Some("run") && !short::is_asked(&args) {
         let hooks = match args.get(1).map(String::as_str) {
             Some("--native") => kavach_runtime_native::end_hooks,
             _ => kavach_interp::end_hooks,
@@ -89,6 +90,15 @@ fn cli() -> ExitCode {
     let (args, env_flags) = match env::take_flags(given.clone()) {
         Ok(taken) => taken,
         Err(e) => return fail(&e),
+    };
+    // `--short`: another process does the work (spec 13.14).
+    if let Some(code) = short::answer(&given) {
+        return code;
+    }
+    // `kavach test orders.total` (spec 13.14).
+    let args = match test_command::by_place(args) {
+        Ok(args) => args,
+        Err(e) => return problem(&e),
     };
     // `kavach build --help`: that command's usage (spec 10.5).
     if let Some(code) = help::for_command(&args) {
@@ -167,7 +177,7 @@ fn cli() -> ExitCode {
         },
         ["fmt", rest @ ..] => fmt::fmt(rest),
         // One expression's value (spec 10.9).
-        ["eval", expression] => eval::eval(expression),
+        ["eval", rest @ ..] => eval::eval(rest),
         // Running hot in native code (spec 10.5): either order.
         ["run", "--hot", "--native", path, rest @ ..]
         | ["run", "--native", "--hot", path, rest @ ..] => hot_native::hot_native(path, rest),
@@ -215,23 +225,19 @@ fn cli() -> ExitCode {
         ["check", "--format", "json", path] => check_json(path, false),
         ["check", "--format", "json", "--context", path]
         | ["check", "--context", "--format", "json", path] => check_json(path, true),
-        ["outline", given] => context::outline(given),
-        ["read" | "r", places @ ..] if !places.is_empty() => read::read(places),
-        ["count" | "n", places @ ..] if !places.is_empty() => read::count(places),
+        [tool, rest @ ..] if code_tools::is(tool) => code_tools::run(tool, rest),
         ["context", name] => context::context(name, None, "2000"),
         ["context", name, "--budget", budget] => context::context(name, None, budget),
         ["context", name, path] => context::context(name, Some(path), "2000"),
         ["context", name, path, "--budget", budget] => context::context(name, Some(path), budget),
-        ["query", "tokens", rest @ ..] => context::query_tokens(rest),
         ["fix", rest @ ..] => fix::fix(rest),
         // What breaks a library's users (spec 12.5).
         ["api", "check"] => api::check(None),
         ["api", "check", "--against", given] => api::check(Some(given)),
         ["rename", rest @ ..] => edit::rename(rest),
-        ["edit" | "e", rest @ ..] => edit::edit(rest),
-        ["query", kind, name] => context::query(kind, name, None),
-        ["query", kind, name, path] => context::query(kind, name, Some(path)),
-        ["mcp"] => match kavach_ai::serve(std::io::stdin().lock(), std::io::stdout()) {
+        ["mcp"] => match std::env::current_exe()
+            .and_then(|me| kavach_ai::serve(&me, std::io::stdin().lock(), std::io::stdout()))
+        {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("error: {e}");
@@ -251,27 +257,7 @@ fn cli() -> ExitCode {
             ExitCode::SUCCESS
         }
         // What built an executable (spec 10.5).
-        ["version", program] => match std::fs::read(program)
-            .map_err(|e| e.to_string())
-            .and_then(pack::readable)
-        {
-            Ok(bytes) => match kavach_driver::find_marked(&bytes) {
-                Some(text) => {
-                    println!("{text}");
-                    ExitCode::SUCCESS
-                }
-                None => {
-                    eprintln!(
-                        "error: {program} wasn't built by `kavach build`: it carries no Kavach version (spec 10.5)"
-                    );
-                    ExitCode::from(1)
-                }
-            },
-            Err(e) => {
-                eprintln!("error: can't read {program}: {e}");
-                ExitCode::from(1)
-            }
-        },
+        ["version", program] => pack::version(program),
         ["help" | "--help" | "-h"] => {
             print!("{HELP}");
             ExitCode::SUCCESS
@@ -377,7 +363,8 @@ pub(crate) fn load(path: &str) -> Result<Compiled, ExitCode> {
 
 /// `compiled`'s messages printed; it, unless one is an error.
 pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
-    eprint!("{}", compiled.render());
+    let messages = short::messages(&compiled).unwrap_or_else(|| compiled.render());
+    eprint!("{messages}");
     if compiled.has_errors() {
         return Err(ExitCode::from(1));
     }

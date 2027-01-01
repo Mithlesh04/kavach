@@ -3,98 +3,51 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! `kavach mcp` (spec 13.8): a Model Context Protocol server on stdin and
-//! stdout, so any AI assistant can call the Kavach tools directly. It runs
-//! locally; code never leaves the machine.
+//! stdout, so any AI assistant can call the Kavach tools directly. It has
+//! one tool, which takes a command line (decision 0333). It runs locally;
+//! code never leaves the machine.
 
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, RecvTimeoutError};
-use std::time::Duration;
+use std::path::Path;
+use std::process::{Command, Stdio};
 
-/// A tool parameter: name, description, required.
-type Param = (&'static str, &'static str, bool);
-/// A tool: name, description, parameters.
-type Tool = (&'static str, &'static str, &'static [Param]);
+/// What an assistant reads once, at the start: every word of it costs.
+const DESCRIPTION: &str = "Find, read, change and run Kavach code. `cmd` is one command:
+o <place>... [--short]: outline, no function bodies
+f <text> [--comments]: find declarations by name
+u <name>: uses of a name
+r <place>...: read lines; the #mark it gives is needed to change lines
+n <place>: count lines
+q uses|fails|type <name>: who can touch or fail with it; a type's members
+context <name> [--budget N]: code and the outline of what it uses
+e replace|before|after|delete <place>: change it, new code in `code`
+e -: several changes in `code`: `>>> replace <place>`, its code, ..., last `>>> end`
+rename <name> <new>; mv <from> <to>; rm <file>: every use follows
+c: check; x [-- args]: run; t [place]: test; v \"<expression>\": its value
+p 40-80, p --find <text>: more of the last x, t, c or v output
+fix; fmt
+A place: orders.total, Order.amount, orders, src/orders.kav, orders:40-80#a3f1, orders.total/sig, /doc, /body.
+Changes are saved only when the program compiles.";
 
-/// How long `kavach_run` and `kavach_test` may run, in seconds: a model's
-/// code that never ends must not hold the server (spec 13.8).
-const TIME_LIMIT: Param = (
-    "time_limit",
-    "Seconds before the run is stopped (default 30)",
-    false,
-);
-const DEFAULT_LIMIT: u64 = 30;
+/// The commands it takes, short and long: none that publishes, spends or
+/// answers for a person, as `approve` does.
+const COMMANDS: &str = "o outline f find u callers r read n count q query context e edit \
+    rename mv move rm delete c check x run t test v eval p output fix fmt";
 
-const TOOLS: &[Tool] = &[
-    (
-        "kavach_outline",
-        "Declarations of a .kav file without function bodies: signatures, contracts, examples, doc comments. Use before reading a whole file.",
-        &[("file", "Path to a .kav file", true)],
-    ),
-    (
-        "kavach_query",
-        "Exact answers from the compiler: callers of a name, functions that use a capability, functions that fail with an error type, a type's definition, or declarations whose name contains text.",
-        &[
-            ("kind", "callers, uses, fails, type or find", true),
-            ("name", "The name or text to look for", true),
-            ("file", "Path to a .kav file", true),
-        ],
-    ),
-    (
-        "kavach_context",
-        "The full code of one function, method (Type.method) or type, plus the outlines of everything it uses, cut to a token budget.",
-        &[
-            ("name", "What to get context for", true),
-            ("file", "Path to a .kav file", true),
-            ("budget", "Token budget (default 2000)", false),
-        ],
-    ),
-    (
-        "kavach_check",
-        "Compile errors and warnings, one JSON line each. Empty when the file is fine.",
-        &[("file", "Path to a .kav file", true)],
-    ),
-    (
-        "kavach_run",
-        "Run a .kav file and return its output and exit code. A run longer than `time_limit` seconds (default 30) is stopped, with exit code 124.",
-        &[("file", "Path to a .kav file", true), TIME_LIMIT],
-    ),
-    (
-        "kavach_test",
-        "Run a file's `example` clauses and `test` blocks, stopped as `kavach_run` is.",
-        &[("file", "Path to a .kav file", true), TIME_LIMIT],
-    ),
-    (
-        "kavach_edit",
-        "Change code by name, not by text: `rename` a declaration with every use of it in the workspace, `replace` one declaration, or `add-field` to a type. Saved only when the program still compiles; otherwise the errors come back and nothing changes.",
-        &[
-            ("kind", "rename, replace or add-field", true),
-            (
-                "name",
-                "What to change: total_paid, Order, Order.amount, orders.Order",
-                true,
-            ),
-            (
-                "text",
-                "The new name; the new code of the whole declaration; or the field, as `discount: Decimal = 0`",
-                true,
-            ),
-            ("file", "Path to a .kav file of the project", true),
-        ],
-    ),
-];
+/// Those whose answer is made short (spec 13.14).
+const LONG_ANSWERS: &[&str] = &["check", "run", "test", "eval"];
 
-/// Serves MCP requests, one JSON message per line, until `input` ends.
-pub fn serve(input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
+/// Serves MCP requests, one JSON message per line, until `input` ends; the
+/// tool's commands are run by `program`, this `kavach`.
+pub fn serve(program: &Path, input: impl BufRead, mut output: impl Write) -> std::io::Result<()> {
     for line in input.lines() {
         let line = line?;
         if line.trim().is_empty() {
             continue;
         }
         let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(request) => handle(&request),
+            Ok(request) => handle(program, &request),
             Err(e) => Some(
                 json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": e.to_string()}}),
             ),
@@ -108,7 +61,7 @@ pub fn serve(input: impl BufRead, mut output: impl Write) -> std::io::Result<()>
 }
 
 /// The reply to one message; `None` for notifications.
-fn handle(request: &Value) -> Option<Value> {
+fn handle(program: &Path, request: &Value) -> Option<Value> {
     let id = request.get("id")?.clone();
     let method = request["method"].as_str().unwrap_or("");
     let result = match method {
@@ -118,10 +71,9 @@ fn handle(request: &Value) -> Option<Value> {
             "serverInfo": {"name": "kavach", "version": env!("CARGO_PKG_VERSION")},
         })),
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(
-            json!({"tools": TOOLS.iter().map(|(name, description, params)| tool_schema(name, description, params)).collect::<Vec<_>>()}),
-        ),
+        "tools/list" => Ok(json!({"tools": [tool()]})),
         "tools/call" => Ok(call(
+            program,
             &request["params"]["name"],
             &request["params"]["arguments"],
         )),
@@ -133,139 +85,126 @@ fn handle(request: &Value) -> Option<Value> {
     })
 }
 
-fn tool_schema(name: &str, description: &str, params: &[(&str, &str, bool)]) -> Value {
-    let properties: serde_json::Map<String, Value> = params
-        .iter()
-        .map(|(p, d, _)| (p.to_string(), json!({"type": if matches!(*p, "budget" | "time_limit") { "integer" } else { "string" }, "description": d})))
-        .collect();
-    let required: Vec<&str> = params
-        .iter()
-        .filter(|(_, _, r)| *r)
-        .map(|(p, _, _)| *p)
-        .collect();
-    json!({"name": name, "description": description, "inputSchema": {"type": "object", "properties": properties, "required": required}})
+fn tool() -> Value {
+    let text = |description: &str| json!({"type": "string", "description": description});
+    json!({
+        "name": "kavach",
+        "description": DESCRIPTION,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cmd": text("The command, as `r orders.total`"),
+                "code": text("The new code, for `e`"),
+                "dir": text("The project's folder, if it isn't the current one"),
+            },
+            "required": ["cmd"],
+        },
+    })
 }
 
-/// Runs a tool; failures are reported as tool errors, not protocol errors.
-fn call(name: &Value, args: &Value) -> Value {
-    let text = |key: &str| {
-        args[key]
-            .as_str()
-            .map(str::to_string)
-            .ok_or_else(|| format!("missing argument `{key}`"))
+/// Runs the tool; failures are reported as tool errors, not protocol
+/// errors.
+fn call(program: &Path, name: &Value, args: &Value) -> Value {
+    let outcome = match name.as_str() {
+        Some("kavach") => command(program, args),
+        _ => Err(format!("unknown tool {name}: there is one, `kavach`")),
     };
-    let outcome = (|| -> Result<String, String> {
-        let path = text("file")?;
-        if name == "kavach_edit" {
-            return edit(&text("kind")?, &text("name")?, &text("text")?, &path);
-        }
-        // As `kavach check` does: the project, `kavach.toml`, dependencies.
-        let c = match name.as_str() {
-            Some("kavach_test") => kavach_pipeline::check_tests(&path)?,
-            _ => kavach_pipeline::check_file(&path, false)?,
-        };
-        let needs_clean = |c: &kavach_driver::Compiled| {
-            if c.has_errors() {
-                Err(c.render())
-            } else {
-                Ok(())
-            }
-        };
-        match name.as_str().unwrap_or("") {
-            "kavach_check" => Ok(crate::messages_json(&c, false)),
-            "kavach_outline" => needs_clean(&c).map(|_| crate::outline(&c, &path)),
-            "kavach_query" => {
-                needs_clean(&c)?;
-                crate::query(
-                    &crate::Index::build(&c, &path),
-                    &text("kind")?,
-                    &text("name")?,
-                )
-            }
-            "kavach_context" => {
-                needs_clean(&c)?;
-                let budget = args["budget"].as_u64().unwrap_or(2000) as usize;
-                crate::context(&crate::Index::build(&c, &path), &text("name")?, budget)
-            }
-            "kavach_run" | "kavach_test" => {
-                needs_clean(&c)?;
-                if let (true, Some(why)) = (name == "kavach_run", c.nothing_to_run(&path)) {
-                    return Err(why);
-                }
-                let limit = args["time_limit"].as_u64().unwrap_or(DEFAULT_LIMIT);
-                let (out, stopped) = with_time_limit(limit, |stop| {
-                    if name == "kavach_run" {
-                        kavach_interp::run_stoppable(&c, stop)
-                    } else {
-                        let opts = kavach_interp::TestOptions {
-                            module: c.asked_module(&path),
-                            ..Default::default()
-                        };
-                        kavach_interp::test_stoppable(&c, &opts, stop)
-                    }
-                });
-                let note = if stopped {
-                    let unit = if limit == 1 { "second" } else { "seconds" };
-                    format!(
-                        "stopped: it ran longer than {limit} {unit}, the limit (`time_limit`)\n"
-                    )
-                } else {
-                    String::new()
-                };
-                Ok(format!(
-                    "{note}exit code: {}\n--- stdout\n{}--- stderr\n{}",
-                    out.exit_code, out.stdout, out.stderr
-                ))
-            }
-            other => Err(format!("unknown tool `{other}`")),
-        }
-    })();
-    match outcome {
-        Ok(text) => json!({"content": [{"type": "text", "text": text}], "isError": false}),
-        Err(text) => json!({"content": [{"type": "text", "text": text}], "isError": true}),
-    }
-}
-
-/// `kavach_edit`: what changed, one file a line, or why nothing did.
-fn edit(kind: &str, name: &str, text: &str, file: &str) -> Result<String, String> {
-    let file = Some(file);
-    let done = match kind {
-        "rename" => kavach_lsp::rename(file, name, text),
-        "replace" => {
-            let change = crate::Change {
-                op: crate::Op::Replace,
-                place: name.to_string(),
-                code: text.to_string(),
-            };
-            return crate::edit(&crate::files(file)?, file, &[change], true);
-        }
-        "add-field" => kavach_lsp::add_field(file, name, text),
-        _ => {
-            return Err(format!(
-                "unknown kind `{kind}`: use rename, replace or add-field"
-            ));
-        }
+    let (text, failed) = match outcome {
+        Ok((text, worked)) => (text, !worked),
+        Err(text) => (text, true),
     };
-    match done {
-        Ok(changed) => Ok(changed.shown()),
-        Err(refused) => Err(refused.shown()),
-    }
+    json!({"content": [{"type": "text", "text": text}], "isError": failed})
 }
 
-/// Runs `f` with a flag a watchdog sets after `seconds`: its result, and
-/// whether the time ran out.
-fn with_time_limit<T>(seconds: u64, f: impl FnOnce(Arc<AtomicBool>) -> T) -> (T, bool) {
-    let stop = Arc::new(AtomicBool::new(false));
-    let (done, finished) = mpsc::channel::<()>();
-    let flag = Arc::clone(&stop);
-    let watchdog = std::thread::spawn(move || {
-        let waited = finished.recv_timeout(Duration::from_secs(seconds));
-        if let Err(RecvTimeoutError::Timeout) = waited {
-            flag.store(true, Ordering::Relaxed);
+/// What `program`, this `kavach`, says to the command, and whether it
+/// worked.
+fn command(program: &Path, args: &Value) -> Result<(String, bool), String> {
+    let text = |key: &str| args[key].as_str().unwrap_or("");
+    let mut words = words(text("cmd"))?;
+    if words.first().is_some_and(|w| w == "kavach" || w == "kv") {
+        words.remove(0);
+    }
+    let Some(name) = words.first().cloned() else {
+        return Err("missing argument `cmd`".to_string());
+    };
+    if !COMMANDS.split_whitespace().any(|c| c == name) {
+        return Err(format!("`{name}` isn't offered here: a person runs it"));
+    }
+    if words.iter().any(|w| w == "--real-ai") {
+        return Err("`--real-ai` costs money: a person runs it".to_string());
+    }
+    if LONG_ANSWERS.contains(&name.as_str()) && words.get(1).is_none_or(|w| w != "--short") {
+        words.insert(1, "--short".to_string());
+    }
+    let mut command = Command::new(program);
+    command
+        .args(&words)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if !text("dir").is_empty() {
+        command.current_dir(text("dir"));
+    }
+    let said = |e: std::io::Error| format!("can't run `{name}`: {e}");
+    let mut child = command.spawn().map_err(said)?;
+    if let Some(mut input) = child.stdin.take() {
+        // One that reads no code may have ended.
+        let _ = input.write_all(text("code").as_bytes());
+    }
+    let out = child.wait_with_output().map_err(said)?;
+    let all = [out.stdout, out.stderr].concat();
+    Ok((
+        String::from_utf8_lossy(&all).into_owned(),
+        out.status.success(),
+    ))
+}
+
+/// `line` in words, as a shell makes them: `"a b"` and `'a b'` are one,
+/// and `\\"` in the first is a quote. Any other `\\` is itself, as in a
+/// path on Windows.
+fn words(line: &str) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    let mut word: Option<String> = None;
+    let mut quote = None;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (Some('"'), '\\') if matches!(chars.peek(), Some('"' | '\\')) => {
+                word.get_or_insert_default().extend(chars.next());
+            }
+            (Some(q), _) if c == q => quote = None,
+            (None, '"' | '\'') => {
+                quote = Some(c);
+                word.get_or_insert_default();
+            }
+            (None, _) if c.is_whitespace() => out.extend(word.take()),
+            _ => word.get_or_insert_default().push(c),
         }
-    });
-    let result = f(Arc::clone(&stop));
-    drop(done);
-    let _ = watchdog.join();
-    (result, stop.load(Ordering::Relaxed))
+    }
+    if let Some(q) = quote {
+        return Err(format!("a {q} in `cmd` has no end"));
+    }
+    out.extend(word);
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_command_line_is_split_as_a_shell_does() {
+        for (line, words) in [
+            (
+                "r orders.total  cart:3",
+                &["r", "orders.total", "cart:3"][..],
+            ),
+            (r#"v "f(\"a b\")""#, &["v", "f(\"a b\")"]),
+            (r#"v 'f("a\n")'"#, &["v", r#"f("a\n")"#]),
+            (r"r src\orders.kav", &["r", r"src\orders.kav"]),
+            (r#"f """#, &["f", ""]),
+            ("", &[]),
+        ] {
+            assert_eq!(super::words(line).unwrap(), words, "{line}");
+        }
+        assert!(super::words("v \"a").is_err());
+    }
 }

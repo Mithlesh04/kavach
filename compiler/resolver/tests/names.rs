@@ -244,6 +244,7 @@ fn resolve_parts(parts: &[(&str, &str)]) -> (String, kavach_resolver::Resolution
             end: src.len() as u32,
             package: String::new(),
             library: name.starts_with("std."),
+            root: false,
         });
     }
     let parsed = kavach_parser::parse(&src);

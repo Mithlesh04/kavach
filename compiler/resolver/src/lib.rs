@@ -266,6 +266,7 @@ pub fn resolve(file: &File) -> Resolution {
         end: u32::MAX,
         package: String::new(),
         library: false,
+        root: false,
     };
     resolve_modules(file, &[whole])
 }

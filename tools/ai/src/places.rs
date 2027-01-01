@@ -5,7 +5,8 @@
 //! Places (spec 13.13): the parts of a program a command names, found from
 //! the files' syntax alone, so a file with errors has them too.
 
-use crate::files::{SourceFile, shown};
+use crate::files::{SourceFile, prefer_here, shown, walk};
+use crate::parts::part_of;
 use kavach_lsp::{Declared, declared_in};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -122,6 +123,9 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
     if Path::new(name).exists() {
         return named.iter().map(|f| whole(files, f)).collect();
     }
+    if name.ends_with(".kav") {
+        return Err(format!("there is no file `{name}`"));
+    }
     let (declared, part) = match name.rsplit_once('/') {
         Some((d, "doc")) => (d, Part::Doc),
         Some((d, "sig")) => (d, Part::Signature),
@@ -132,15 +136,16 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
     for f in files {
         for (d, place) in declarations(files, f, declared)? {
             let of = part_of(&d, place, part);
-            found.push((d, of, &f.path));
+            found.push((d, of, f));
         }
     }
     // A whole name means that one, also when it ends another.
     if found.iter().any(|(d, ..)| d.full == declared) {
         found.retain(|(d, ..)| d.full == declared);
     }
-    let shown = |(d, of, path): &(Declared, Place, &String)| {
-        format!("{} ({path}:{})", d.full, line_of(of, d))
+    prefer_here(&mut found, |(.., f)| f.here);
+    let shown = |(d, of, f): &(Declared, Place, &SourceFile)| {
+        format!("{} ({}:{})", d.full, f.path, line_of(of, d))
     };
     let mut names: Vec<String> = found.iter().map(shown).collect();
     let named = match found.is_empty() && named.is_empty() {
@@ -206,6 +211,7 @@ fn named_files(files: &[SourceFile], name: &str) -> Vec<SourceFile> {
         return vec![known.cloned().unwrap_or_else(|| SourceFile {
             module: given.clone(),
             path: given,
+            here: true,
         })];
     }
     if path.is_dir() {
@@ -217,49 +223,39 @@ fn named_files(files: &[SourceFile], name: &str) -> Vec<SourceFile> {
             known.cloned().unwrap_or_else(|| SourceFile {
                 module: path.clone(),
                 path,
+                here: true,
             })
         };
         return found.iter().map(known).collect();
     }
-    files.iter().filter(|f| f.module == name).cloned().collect()
+    let mut found: Vec<SourceFile> = files.iter().filter(|f| f.module == name).cloned().collect();
+    prefer_here(&mut found, |f| f.here);
+    found
 }
 
 /// The files whose module ends with `name`: `invoice` for `billing.invoice`.
 fn files_ending(files: &[SourceFile], name: &str) -> Vec<SourceFile> {
     let ends = |f: &&SourceFile| is_end(&f.module, name);
-    files.iter().filter(ends).cloned().collect()
+    let mut found: Vec<SourceFile> = files.iter().filter(ends).cloned().collect();
+    prefer_here(&mut found, |f| f.here);
+    found
 }
 
 /// Whether `name` is `full`, or the whole last parts of it.
-fn is_end(full: &str, name: &str) -> bool {
+pub(crate) fn is_end(full: &str, name: &str) -> bool {
     !name.is_empty()
         && (full.strip_suffix(name)).is_some_and(|r| r.is_empty() || r.ends_with(['.', '/']))
 }
 
-/// Every `.kav` file under `folder`, in order; hidden folders are left out.
-fn walk(folder: &Path, out: &mut Vec<PathBuf>) {
-    let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
-    let mut entries: Vec<PathBuf> = entries.map(|e| e.path()).collect();
-    entries.sort();
-    for p in entries {
-        let hidden = (p.file_name()).is_some_and(|n| n.to_string_lossy().starts_with('.'));
-        if p.is_dir() && !hidden {
-            walk(&p, out);
-        } else if p.extension().is_some_and(|x| x == "kav") {
-            out.push(p);
-        }
-    }
-}
-
 /// How answers name `f`: its module, when no other file has it.
-fn name_of(files: &[SourceFile], f: &SourceFile) -> String {
+pub(crate) fn name_of(files: &[SourceFile], f: &SourceFile) -> String {
     match files.iter().filter(|o| o.module == f.module).count() {
         0 | 1 => f.module.clone(),
         _ => f.path.clone(),
     }
 }
 
-fn text_of(f: &SourceFile) -> Result<Rc<str>, String> {
+pub(crate) fn text_of(f: &SourceFile) -> Result<Rc<str>, String> {
     let text =
         std::fs::read_to_string(&f.path).map_err(|e| format!("can't read {}: {e}", f.path))?;
     Ok(text.replace("\r\n", "\n").into())
@@ -322,107 +318,8 @@ fn declarations(
     Ok(named.map(|d| (d, place.clone())).collect())
 }
 
-/// `place`, its file, cut to `part` of the declaration `d` in it.
-fn part_of(d: &Declared, mut place: Place, part: Part) -> Place {
-    let text = Rc::clone(&place.text);
-    let (from, to) = match d.item {
-        Some(item) => (item.start as usize, item.end as usize),
-        None => part_lines(&text, d),
-    };
-    let code = after_docs(&text, from, to);
-    let body = match d.in_braces {
-        true => opening(&text, d.name.end as usize, to).map(|at| (at, to)),
-        false => d.body.map(|b| (b.start as usize, b.end as usize)),
-    };
-    (place.from, place.to) = match part {
-        Part::Whole => (from, to),
-        Part::Doc => (from, code),
-        Part::Signature => (code, body.map_or(to, |b| b.0)),
-        Part::Body => body.unwrap_or((to, to)),
-    };
-    place.what = What::Named {
-        full: d.full.clone(),
-        part,
-        inner: d.item.is_none(),
-        shares: shares(&text, d),
-    };
-    let kept = text[place.from..place.to].trim_end().len();
-    place.to = place.from + kept;
-    // Whole lines keep the indent of the first.
-    let line = text[..place.from].rfind('\n').map_or(0, |i| i + 1);
-    if text[line..place.from].trim().is_empty() && place.from < place.to {
-        place.from = line;
-    }
-    place
-}
-
-/// Where the first `{` between `from` and `to` is.
-fn opening(text: &str, from: usize, to: usize) -> Option<usize> {
-    let tokens = kavach_lexer::lex(text).tokens;
-    let open = tokens.iter().find(|t| {
-        t.kind == kavach_lexer::TokenKind::LBrace && (from..to).contains(&(t.span.start as usize))
-    })?;
-    Some(open.span.start as usize)
-}
-
-/// The lines of a field, a variant or a parameter, its docs before it.
-fn part_lines(text: &str, d: &Declared) -> (usize, usize) {
-    let mut from = text[..d.name.start as usize]
-        .rfind('\n')
-        .map_or(0, |i| i + 1);
-    let end = d.end as usize;
-    let to = text[end..].find('\n').map_or(text.len(), |i| end + i);
-    // Else the docs above are those of what is before it on its line.
-    while starts_line(text, d) && from > 0 {
-        let above = text[..from - 1].rfind('\n').map_or(0, |i| i + 1);
-        if !text[above..].trim_start().starts_with("///") {
-            break;
-        }
-        from = above;
-    }
-    (
-        from + (text[from..].len() - text[from..].trim_start().len()),
-        to,
-    )
-}
-
-/// Whether the field, variant or parameter `d` is the first on its line.
-fn starts_line(text: &str, d: &Declared) -> bool {
-    let at = d.name.start as usize;
-    let from = text[..at].rfind('\n').map_or(0, |i| i + 1);
-    let mut before = text[from..at].split_whitespace();
-    before.all(|w| w == "|" || w == "secret" || w.starts_with("pub"))
-}
-
-/// Whether other code is on the lines of `d`.
-fn shares(text: &str, d: &Declared) -> bool {
-    let (start, end) = match d.item {
-        Some(item) => (item.start as usize, item.end as usize),
-        None => (d.name.start as usize, d.end as usize),
-    };
-    let from = text[..start].rfind('\n').map_or(0, |i| i + 1);
-    let to = text[end..].find('\n').map_or(text.len(), |i| end + i);
-    let after = text[end..to].trim_start();
-    let after = after.strip_prefix(',').unwrap_or(after).trim_start();
-    let alone = match d.item {
-        Some(_) => text[from..start].trim().is_empty(),
-        None => starts_line(text, d),
-    };
-    !alone || !(after.is_empty() || after.starts_with("//"))
-}
-
-/// Where the code of a declaration starts, after its doc comment.
-pub(crate) fn after_docs(text: &str, mut from: usize, to: usize) -> usize {
-    while text[from..to].starts_with("///") {
-        let rest = &text[from..to];
-        let next = rest.find('\n').map_or(rest.len(), |i| i + 1);
-        from += next + rest[next..].len() - rest[next..].trim_start().len();
-    }
-    from
-}
-
 /// `; did you mean …`, for a name that is nearly one of the program's.
-fn close(files: &[SourceFile], name: &str) -> String {
+pub(crate) fn close(files: &[SourceFile], name: &str) -> String {
     let simple = name
         .rsplit(['.', '/'])
         .next()

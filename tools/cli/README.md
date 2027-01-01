@@ -38,13 +38,14 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/pack.rs` | `kavach build --compress` and `--compress=max`: the executable packed behind the starter of `runtime/unpack` (decision 0081) |
 | `src/library.rs` | `kavach build --lib`: a shared library and its C header (spec 10.10) |
 | `src/env.rs` | `.env` files and `--env-file`, `--env NAME=value`, `--no-env-file` for `run`, `test` and `build` (spec 10.13) |
-| `src/read.rs`, `src/edit.rs` | `kavach read` and `count`, `kavach edit` and `rename` (spec 13.5, 13.13); `edit.rs` also puts back a change that was cut off while it was saved |
+| `src/code_tools.rs`, `src/edit.rs` | The commands that find, read and change code by place, and their short forms (spec 13.5, 13.13); `edit.rs` also puts back a change that was cut off while it was saved |
+| `src/short.rs` | `--short` and `kavach output`: a short answer, and the whole output kept (spec 13.14) |
 | `src/context.rs` | `kavach query` and `kavach context`, from the program's index |
 | `src/arguments.rs` | What follows the file on `kavach run`: the program's arguments, refused when nothing in it reads them (spec 10.5) |
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |
 | `src/deps.rs` | `kavach add` and `kavach update` (spec 10.12); dependencies are fetched before a compile by `kavach_pipeline::check_file` |
 | `src/fix.rs` | `kavach fix`: the fixes with one right answer, applied to the files and folders given, or to every file of the project and its workspace members, with how many each file got |
-| `src/eval.rs` | `kavach eval`: one expression worked out in the interpreter and its value printed (spec 10.9) |
+| `src/eval.rs` | `kavach eval`: one expression worked out in the interpreter and its value printed (spec 10.9), in a project with its modules (13.14) |
 | `src/fmt.rs` | `kavach fmt`: the layout of the files and folders given, or of the project; never a name (spec 1.5) |
 | `src/audit.rs` | `kavach audit`: unsafe code, revealed secrets, `audited fn` calls, capability use and each package's default capabilities; `--fail-on-unsafe` |
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
@@ -59,6 +60,8 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 
 | File | Checks |
 |---|---|
+| `tests/moves.rs`, `tests/move_delete.rs` | `kavach move` and `delete` (spec 13.13): made-up projects moved about at random, `KAVACH_MOVES` times, doing the same after each; and by hand, what follows a move and what is refused |
+| `tests/run_part.rs`, `tests/mcp.rs` | `eval` in a project, `test <place>`, `--short`, `output` (spec 13.14), and the MCP tool (13.8) |
 | `tests/conformance.rs` | The conformance runner: every test in `tests/conformance/`, plus examples 01–04 |
 | `tests/integration.rs` | Every program in `tests/integration/` passes `kavach test` |
 | `tests/stdlib.rs` | The standard library modules written in Kavach pass `kavach test` |

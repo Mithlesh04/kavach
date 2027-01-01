@@ -1,0 +1,51 @@
+// Copyright (c) 2027 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! The commands that find, read and change code by place (spec 13.13), by
+//! their names and their short forms.
+
+use crate::{context, edit};
+use std::process::ExitCode;
+
+pub(crate) const SHORT: &[(&str, &str)] = &[
+    ("f", "find"),
+    ("u", "callers"),
+    ("o", "outline"),
+    ("r", "read"),
+    ("n", "count"),
+    ("q", "query"),
+    ("e", "edit"),
+    ("mv", "move"),
+    ("rm", "delete"),
+    ("p", "output"),
+];
+
+/// Whether `name` is one of these commands.
+pub(crate) fn is(name: &str) -> bool {
+    SHORT.iter().any(|(s, l)| [*s, *l].contains(&name))
+}
+
+pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
+    let full = SHORT.iter().find(|(s, _)| *s == name);
+    let name = full.map_or(name, |(_, l)| l);
+    match (name, args) {
+        ("outline", _) => context::outline(args),
+        ("find" | "callers", _) => context::query(&[&[name], args].concat()),
+        ("query", ["tokens", rest @ ..]) => context::query_tokens(rest),
+        ("query", _) => context::query(args),
+        ("edit", _) => edit::edit(args),
+        ("move", _) => edit::move_to(args),
+        ("delete", _) => edit::delete(args),
+        ("output", _) => context::answer(crate::short::output(args)),
+        (_, []) => crate::help::wrong(&[name.to_string()]),
+        ("read", _) => places(args, kavach_ai::read),
+        _ => places(args, kavach_ai::count),
+    }
+}
+
+type OfPlaces = fn(&[kavach_ai::SourceFile], &[&str]) -> Result<String, String>;
+
+fn places(asked: &[&str], answer: OfPlaces) -> ExitCode {
+    context::answer(kavach_ai::files(None).and_then(|files| answer(&files, asked)))
+}

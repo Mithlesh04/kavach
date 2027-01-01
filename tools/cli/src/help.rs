@@ -48,11 +48,13 @@ usage:
   kavach test <file.kav> --fn <name>   only that function's examples and
                             generated tests; `Type.method` for a method (spec 10.9)
   kavach test <file.kav> --test <name>   only the `test` block of that name (spec 10.9)
+  kavach test <place>       only the tests of `orders`, `orders.total_paid` or `orders.test:14`'s (spec 13.14)
   kavach test <file.kav> --real-ai   also the `test` blocks that ask a real model,
                             which costs money (spec 11.8)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
-  kavach eval \"<expression>\"   work out one expression and print its value (spec 10.9)
+  kavach eval [--in <module>] \"<expression>\"   work out one expression and print its value: in a
+                            project with its modules, or as if in that one (spec 13.14)
   kavach fmt [files or folders] [--check]   set the layout of these, or of every file
                             of the project and its workspace members; --check only lists what isn't (spec 12.7)
   kavach add <name> --path <folder>   add a dependency from a folder (spec 10.12)
@@ -83,7 +85,10 @@ usage:
                             line, or write one of them into the file (spec 11.10)
 
 tools for AI assistants (spec 13), which save reading whole files:
-  kavach outline <file.kav or module>       declarations without function bodies
+  kavach outline <place>… [--short]  (o)    declarations without function bodies, or one line for each
+  kavach find <text> [file or folder] [--comments] [--all]  (f)   declarations, variables and tests by name,
+                            or comments by their text
+  kavach callers <name> [file or folder] [--all]  (u)   every use of a name
   kavach read <place>…  (r)                 the lines of a place: `orders.total_paid`, its `/doc`, `/sig` or
                             `/body`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
   kavach count <place>…  (n)                its lines of code, of comments and blank
@@ -91,11 +96,15 @@ tools for AI assistants (spec 13), which save reading whole files:
                             lines need the mark `read` gives: `orders:40-80#a3f1` (spec 13.13)
   kavach edit -             several changes from standard input, all or none: `>>> replace <place>` before
                             each, `>>> end` last; --dry-run shows a change and saves nothing
-  kavach query callers <name> [file.kav]    every place a name is used
+  kavach move <from> <to>  (mv)             a file, a folder or a module, or a declaration to another module;
+                            every `use` and the settings that name it follow (spec 13.13)
+  kavach delete <file or folder>  (rm)      refused while something uses it; --dry-run here and above saves nothing
+  kavach run|test|check|eval --short [--limit <seconds>] …  (x, t, c, v)   a short answer: errors in one line,
+                            only failed tests, the first and last lines; stopped after 30 s
+  kavach output [40-80 | --find <text>]  (p)   the whole output of the last --short command (spec 13.14)
   kavach query uses <Capability> [file.kav] functions that can touch it
   kavach query fails <ErrorType> [file.kav] functions that can fail with it
   kavach query type <Name> [file.kav]       a type's fields, variants and methods
-  kavach query find <text> [file.kav]       declarations whose name contains it
   kavach query tokens [--format json] <files or folders>   where each name comes from, one JSON line per file
   kavach context <name> [file.kav] [--budget N]   its code plus what it uses (default 2000 tokens)
                             query and context need no file inside a project,
@@ -112,7 +121,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit api approvals approve deny agents proto svd fmt \
-    run eval build test check outline read count context query rename edit fix mcp lsp version help";
+    run eval build test check outline find callers read count context query rename edit move delete output fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()
@@ -309,12 +318,13 @@ mod tests {
     #[test]
     fn every_command_has_help() {
         let main = include_str!("main.rs");
-        let matched: std::collections::BTreeSet<&str> = main
+        let mut matched: std::collections::BTreeSet<&str> = main
             .lines()
             .filter_map(|l| l.trim_start().strip_prefix("[\""))
             .filter_map(|l| l.split('"').next())
             .filter(|c| !c.starts_with('-'))
             .collect();
+        matched.extend(crate::code_tools::SHORT.iter().map(|(_, long)| *long));
         let listed: std::collections::BTreeSet<&str> = super::commands().collect();
         assert_eq!(matched, listed);
         for c in super::commands().filter(|c| *c != "help") {

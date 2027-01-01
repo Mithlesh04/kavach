@@ -95,6 +95,10 @@ fn members_share_one_lock_and_run_together() {
         "use router\nuse greet\n\nfn main() {\n    print(router.route(\"/\"))\n    print(greet.hello(\"ws\"))\n}\n",
     );
 
+    // A command that needs every name's meaning fetches them, as `check`
+    // does, from the root too.
+    let renamed = kavach(&ws, &["rename", "route", "way", "--dry-run"]);
+    assert!(renamed.status.success(), "{}", text(&renamed));
     let updated = kavach(&app, &["update"]);
     assert!(updated.status.success(), "{}", text(&updated));
     // One lock and one `kavach_modules/`, at the root.

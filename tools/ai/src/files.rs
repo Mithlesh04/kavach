@@ -14,21 +14,35 @@ pub struct SourceFile {
     pub module: String,
     /// As shown: from the current folder, with `/`.
     pub path: String,
+    /// Whether it is of the package the current folder is in, whose names
+    /// win over those of the workspace's others.
+    pub here: bool,
+}
+
+/// Keeps what is of the package the current folder is in, when `all` has
+/// several and some are.
+pub(crate) fn prefer_here<T>(all: &mut Vec<T>, here: impl Fn(&T) -> bool) {
+    if all.len() > 1 && all.iter().any(&here) {
+        all.retain(here);
+    }
 }
 
 impl SourceFile {
     /// The file at `path`, in no project: its module is its name.
-    fn alone(path: &str) -> SourceFile {
+    pub(crate) fn alone(path: &str) -> SourceFile {
         let name = path.rsplit('/').next().unwrap_or(path);
         SourceFile {
             module: name.trim_end_matches(".kav").to_string(),
             path: path.to_string(),
+            here: true,
         }
     }
 }
 
 /// The files of the project of `file`, or of the current folder, and of its
 /// workspace's members; in no project `file` alone, or the current folder's.
+/// A library's root has its package's name, as in `use shapes`.
+/// `file` may be a folder too: in no project, every file in it.
 pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
     let here = std::env::current_dir().map_err(|e| e.to_string())?;
     let full = match file {
@@ -37,8 +51,13 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
     };
     let root = full.ancestors().find(|d| d.join("kavach.toml").is_file());
     let Some(root) = root else {
-        if let Some(f) = file {
-            return Ok(vec![SourceFile::alone(&shown(Path::new(f)))]);
+        if let Some(f) = file.map(Path::new) {
+            if f.is_dir() {
+                let mut all = Vec::new();
+                walk(f, &mut all);
+                return Ok(all.iter().map(|p| SourceFile::alone(&shown(p))).collect());
+            }
+            return Ok(vec![SourceFile::alone(&shown(f))]);
         }
         let entries = std::fs::read_dir(".").into_iter().flatten().flatten();
         let mut names: Vec<String> = (entries.map(|e| e.file_name().to_string_lossy().to_string()))
@@ -54,7 +73,9 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
         roots.push(root.to_path_buf());
     }
     let mut out: Vec<SourceFile> = Vec::new();
+    let mine = here.ancestors().find(|d| d.join("kavach.toml").is_file());
     for root in roots {
+        let is_mine = mine.is_some_and(|m| m == root);
         // `kavach check` says what is wrong with a `[layout]`.
         let layout = Layout::of(&root).unwrap_or_else(|_| Layout::usual(&root));
         for f in layout.files() {
@@ -62,15 +83,19 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
                 true => ".test",
                 false => "",
             };
-            let from_here: PathBuf = f.strip_prefix(&here).unwrap_or(&f).to_path_buf();
+            let module = match (f == layout.lib, kavach_driver::deps::own_name(&root)) {
+                (true, Some(name)) => name,
+                _ => layout.module_of(&f),
+            };
             out.push(SourceFile {
-                module: format!("{}{test}", layout.module_of(&f)),
-                path: shown(&from_here),
+                module: format!("{module}{test}"),
+                path: shown(&from_here(&f, &here)),
+                here: is_mine,
             });
         }
     }
     // A file beside the project's source folder is a program of its own.
-    if let Some(f) = file {
+    if let Some(f) = file.filter(|_| !full.is_dir()) {
         let given = shown(Path::new(f));
         let known = |o: &SourceFile| std::path::absolute(&o.path).is_ok_and(|p| p == full);
         if !out.iter().any(known) {
@@ -80,8 +105,36 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
     Ok(out)
 }
 
+/// `path` from the folder `here`, up with `..` where it must.
+fn from_here(path: &Path, here: &Path) -> PathBuf {
+    for (up, folder) in here.ancestors().enumerate() {
+        // Nothing in common but the drive: the path itself says more.
+        if let Ok(rest) = path.strip_prefix(folder)
+            && (up == 0 || folder.parent().is_some())
+        {
+            return Path::new(&"../".repeat(up)).join(rest);
+        }
+    }
+    path.to_path_buf()
+}
+
 /// `path` with `/` between folders, and no `./` before it.
 pub(crate) fn shown(path: &Path) -> String {
     let text = path.to_string_lossy().replace('\\', "/");
     text.strip_prefix("./").unwrap_or(&text).to_string()
+}
+
+/// Every `.kav` file under `folder`, in order; hidden folders are left out.
+pub(crate) fn walk(folder: &Path, out: &mut Vec<PathBuf>) {
+    let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
+    let mut entries: Vec<PathBuf> = entries.map(|e| e.path()).collect();
+    entries.sort();
+    for p in entries {
+        let hidden = (p.file_name()).is_some_and(|n| n.to_string_lossy().starts_with('.'));
+        if p.is_dir() && !hidden {
+            walk(&p, out);
+        } else if p.extension().is_some_and(|x| x == "kav") {
+            out.push(p);
+        }
+    }
 }

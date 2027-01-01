@@ -297,3 +297,23 @@ impl VisitMut for Qualified<'_> {
 pub(crate) fn unqualify(file: &mut File, res: &Resolution) {
     kavach_ast::visit::walk_file(&mut Qualified { res }, file);
 }
+
+/// Which file is the root of the library being compiled (spec 10.3): its
+/// module has the package's name, and the others may be written after it
+/// (10.12).
+pub(crate) struct LibraryRoot(Option<PathBuf>);
+
+impl LibraryRoot {
+    pub fn of(entry: &str, library: bool) -> LibraryRoot {
+        let root = crate::root_of(Path::new(entry));
+        let layout = library.then(|| Layout::of(&root).ok()).flatten();
+        LibraryRoot(layout.map(|l| l.lib))
+    }
+
+    pub fn is(&self, s: &Source) -> bool {
+        let path = Path::new(&s.path);
+        let usual = path.file_name() == Some("lib.kav".as_ref()) && !s.module.contains('.');
+        let named = || std::path::absolute(path).is_ok_and(|p| self.0.as_ref() == Some(&p));
+        s.package.is_empty() && (usual || named())
+    }
+}

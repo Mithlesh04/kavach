@@ -1,0 +1,142 @@
+// Copyright (c) 2027 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! What a declaration needs where it goes, and leaves where it was (spec
+//! 13.13).
+
+use super::brought::{Brought, brought, remove, uses_of};
+use super::item_text::{after_docs, after_dot, named, qualifier, word_at};
+use super::own_files::refuse;
+use super::relocate::Relocation;
+use super::shifted::Edit;
+use super::{Refused, declared};
+use kavach_driver::Compiled;
+
+impl Relocation {
+    /// Takes away the `use`s of its old module that only it needed.
+    pub(super) fn leave(&mut self, c: &Compiled) -> Result<(), Refused> {
+        let all = brought(c, Self::module_bytes(c, &self.from));
+        let only_it = |b: &&Brought| {
+            let uses = uses_of(c, b);
+            b.public.is_empty() && !uses.is_empty() && uses.iter().all(|at| self.holds(c, *at))
+        };
+        let gone: Vec<&Brought> = all.iter().filter(only_it).collect();
+        remove(c, &gone, &mut self.edits);
+        Ok(())
+    }
+
+    /// The `use`s the declaration needs in its new module, and the names
+    /// there that it needs no `use` for any more.
+    pub(super) fn arrive(&mut self, c: &Compiled) -> Result<(), Refused> {
+        let res = &c.resolution;
+        let base = Self::start(c, &self.from).unwrap_or(0);
+        let file = Self::module_bytes(c, &self.from);
+        let home = res.module_at(base as u32);
+        let old = res.modules[home].name.clone();
+        let here = brought(c, file.clone());
+        let there = brought(c, Self::module_bytes(c, &self.to));
+        let to_text = std::fs::read_to_string(&self.to).unwrap_or_default();
+        let mut ats: Vec<(u32, usize)> = (res.uses.iter().chain(&res.variant_uses))
+            .filter(|(at, _)| self.holds(c, **at))
+            .map(|(at, d)| (*at, *d))
+            .collect();
+        ats.sort_unstable();
+        ats.dedup();
+        let mut wanted: Vec<(String, String)> = Vec::new();
+        for (at, def) in ats {
+            if let Some((_, _)) = qualifier(c, file.clone(), at) {
+                continue;
+            }
+            let word = word_at(&c.src, at as usize);
+            let span = res.defs[def].span;
+            if span.is_some_and(|s| self.holds(c, s.start)) {
+                continue;
+            }
+            if let Some(b) = here.iter().find(|b| {
+                let bound = span.is_some_and(|s| b.whole.contains(&(s.start as usize)));
+                b.local == word && (b.def == Some(def) || bound)
+            }) {
+                // Its new module needs no `use` of itself.
+                if b.module == self.module {
+                    // What it uses there is above it.
+                    self.top = false;
+                    let (from, to) = match b.is_module {
+                        true => (at as usize, after_dot(&c.src, at as usize + word.len())),
+                        false => (at as usize, at as usize + word.len()),
+                    };
+                    let text = if b.is_module { "" } else { &b.name };
+                    self.inside(c, from..to, text);
+                    continue;
+                }
+                if !there.iter().any(|t| t.same(b)) {
+                    wanted.push((word.to_string(), b.line()));
+                }
+                continue;
+            }
+            let Some(span) = span else { continue };
+            // A standard type a `use std.time` lets a file write bare.
+            let of = &res.modules[res.module_at(span.start)];
+            if of.name.starts_with("std.") {
+                if let Some(b) = here.iter().find(|b| b.is_module && b.module == of.name)
+                    && !there.iter().any(|t| t.same(b))
+                {
+                    wanted.push((b.local.clone(), b.line()));
+                }
+                continue;
+            }
+            let Some(item) = c
+                .own_items()
+                .iter()
+                .find(|i| named(i).is_some_and(|n| n.start == span.start))
+            else {
+                continue;
+            };
+            if res.module_at(span.start) != home {
+                continue;
+            }
+            if !item.is_pub {
+                let code = after_docs(&c.src, item.span.start as usize);
+                Edit::add(&mut self.edits, c, code..code, "pub ".to_string(), None);
+                self.made_pub.push(format!("{old}.{word}"));
+            }
+            let has = there.iter().any(|t| t.def == Some(def) && t.local == word);
+            if !has {
+                wanted.push((word.to_string(), format!("use {old}.{{{word}}}")));
+            }
+        }
+        wanted.sort();
+        wanted.dedup();
+        for (word, line) in wanted {
+            let taken = there.iter().any(|t| t.local == word)
+                || declared::declared_in(&kavach_parser::parse(&to_text).file.items, "")
+                    .iter()
+                    .any(|d| d.full == format!(".{word}"));
+            if taken {
+                return refuse(format!(
+                    "`{}` uses `{word}`, which is something else in {}",
+                    self.name, self.to
+                ));
+            }
+            self.add(&self.to.clone(), line);
+        }
+        if self.needs_pub && !self.is_pub {
+            let code = after_docs(&c.src, base + self.at.0);
+            self.inside(c, code..code, "pub ");
+            self.made_pub.push(format!("{}.{}", self.module, self.name));
+        }
+        Ok(())
+    }
+
+    /// An edit of the declaration's own text.
+    fn inside(&mut self, c: &Compiled, at: std::ops::Range<usize>, text: &str) {
+        let base = Self::start(c, &self.from).unwrap_or(0) + self.at.0;
+        self.inner.push(Edit {
+            from: at.start - base,
+            to: at.end - base,
+            text: text.to_string(),
+            name: text.is_empty().then_some((usize::MAX, 0)),
+        });
+        Edit::in_order(&mut self.inner);
+    }
+}

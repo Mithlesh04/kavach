@@ -54,7 +54,7 @@ fn a_library_needs_no_file() {
     }
     // Neither file, and no library where one is asked for.
     std::fs::rename(dir.join("src/lib.kav"), dir.join("src/other.kav")).unwrap();
-    for args in [&["run"][..], &["test"], &["query", "find", "one"]] {
+    for args in [&["run"][..], &["test"], &["query", "fails", "one"]] {
         let (code, _, err) = kavach(&dir, args);
         assert_eq!(code, 1, "{args:?}: {err}");
         let why =
@@ -90,7 +90,7 @@ fn a_workspaces_root_says_where_the_programs_are() {
         &["run"][..],
         &["audit"],
         &["proto"],
-        &["query", "find", "one"],
+        &["query", "fails", "one"],
     ] {
         let (code, _, err) = kavach(&dir, args);
         assert_eq!(code, 1, "{args:?}: {err}");
@@ -155,12 +155,13 @@ fn messages_name_what_was_asked() {
     let (code, out, err) = kavach(&dir, &["test", "--test", "a name in backticks"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("1 passed, 0 failed"), "{out}");
-    for given in ["src", "billing.invoice"] {
-        let (code, _, err) = kavach(&dir, &["test", given]);
-        assert_eq!(code, 2, "{err}");
-        let why = format!("not `{given}` (spec 11.9)\n");
-        assert!(err.ends_with(&why) && err.lines().count() == 1, "{err}");
-    }
+    let (code, _, err) = kavach(&dir, &["test", "src"]);
+    assert_eq!(code, 2, "{err}");
+    assert!(err.ends_with("not `src` (spec 11.9)\n"), "{err}");
+    assert_eq!(err.lines().count(), 1, "{err}");
+    let (code, _, err) = kavach(&dir, &["test", "billing.nothing"]);
+    assert_eq!(code, 1, "{err}");
+    assert!(err.contains("nothing is named `billing.nothing`"), "{err}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -178,8 +179,8 @@ fn callers_of_a_method_are_found() {
         "use cart.{Bag, Cart}\n\nfn main() {\n    print(Cart(cents: 3).total())\n    print(Bag().total())\n}\n",
     );
     let (cart, bag) = (
-        "src/main.kav:4  in main: print(Cart(cents: 3).total())\n",
-        "src/main.kav:5  in main: print(Bag().total())\n",
+        "main:4 in main: print(Cart(cents: 3).total())\n",
+        "main:5 in main: print(Bag().total())\n",
     );
     let has = |name: &str| {
         let (code, out, err) = kavach(&dir, &["query", "callers", name]);

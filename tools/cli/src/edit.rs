@@ -9,25 +9,25 @@ use kavach_lsp::{Changed, Refused};
 use std::io::{IsTerminal, Read};
 use std::process::ExitCode;
 
-/// `kavach rename <name> <new name> [file.kav]`.
+/// `kavach rename <name> <new name> [file.kav] [--dry-run]`.
 pub(crate) fn rename(args: &[&str]) -> ExitCode {
-    let (name, new, file) = match args {
+    let (save, args) = dry_run(args);
+    let (name, new, file) = match args[..] {
         [name, new] => (name, new, None),
-        [name, new, file] => (name, new, Some(*file)),
+        [name, new, file] => (name, new, Some(file)),
         _ => return crate::help::wrong(&["rename".to_string()]),
     };
-    if options(args) || file.is_some_and(|f| !f.ends_with(".kav")) {
+    if options(&args) || file.is_some_and(|f| !f.ends_with(".kav")) {
         return crate::help::wrong(&["rename".to_string()]);
     }
-    said(kavach_lsp::rename(file, name, new))
+    said(kavach_lsp::rename(file, name, new, save))
 }
 
 /// `kavach edit replace|before|after|delete <place> [file.kav]`, with the
 /// new code on standard input, `kavach edit -` with several changes there,
 /// and `kavach edit add-field <Type> "<field>" [file.kav]`.
 pub(crate) fn edit(args: &[&str]) -> ExitCode {
-    let save = !args.contains(&"--dry-run");
-    let args: Vec<&str> = args.iter().copied().filter(|a| *a != "--dry-run").collect();
+    let (save, args) = dry_run(args);
     let op = args.first().and_then(|a| kavach_ai::Op::named(a));
     match (op, &args[..]) {
         (None, ["-"]) => match input() {
@@ -52,10 +52,9 @@ pub(crate) fn edit(args: &[&str]) -> ExitCode {
             };
             changed(made(file.first().copied(), &[change], save))
         }
-        (None, ["add-field", name, field, file @ ..])
-            if save && file.len() < 2 && !options(&[name]) =>
-        {
-            said(kavach_lsp::add_field(file.first().copied(), name, field))
+        (None, ["add-field", name, field, file @ ..]) if file.len() < 2 && !options(&[name]) => {
+            let file = file.first().copied();
+            said(kavach_lsp::add_field(file, name, field, save))
         }
         _ => crate::help::wrong(&["edit".to_string()]),
     }
@@ -92,6 +91,30 @@ fn changed(done: Result<String, String>) -> ExitCode {
     }
 }
 
+/// `kavach move <from> <to> [--dry-run]` (spec 13.13).
+pub(crate) fn move_to(args: &[&str]) -> ExitCode {
+    let (save, args) = dry_run(args);
+    match args[..] {
+        [from, to] if !options(&args) => {
+            let files = kavach_ai::files(Some(from).filter(|f| std::path::Path::new(f).exists()));
+            crate::context::answer(files.and_then(|f| kavach_ai::move_to(&f, from, to, save)))
+        }
+        _ => crate::help::wrong(&["move".to_string()]),
+    }
+}
+
+/// `kavach delete <file or folder> [--dry-run]` (spec 13.13).
+pub(crate) fn delete(args: &[&str]) -> ExitCode {
+    let (save, args) = dry_run(args);
+    match args[..] {
+        [name] if !options(&args) => {
+            let files = kavach_ai::files(Some(name).filter(|f| std::path::Path::new(f).exists()));
+            crate::context::answer(files.and_then(|f| kavach_ai::delete(&f, name, save)))
+        }
+        _ => crate::help::wrong(&["delete".to_string()]),
+    }
+}
+
 /// Puts back a change of this project that was cut off while it was saved
 /// (spec 13.13), before any command reads its files.
 pub(crate) fn undo_interrupted() {
@@ -99,6 +122,12 @@ pub(crate) fn undo_interrupted() {
     for said in here.ancestors().filter_map(kavach_lsp::undo_interrupted) {
         eprintln!("note: {said}");
     }
+}
+
+/// Whether to save, and `args` without `--dry-run`.
+fn dry_run<'a>(args: &[&'a str]) -> (bool, Vec<&'a str>) {
+    let rest: Vec<&str> = args.iter().copied().filter(|a| *a != "--dry-run").collect();
+    (rest.len() == args.len(), rest)
 }
 
 /// Whether one of `args` is an option: these commands take none.

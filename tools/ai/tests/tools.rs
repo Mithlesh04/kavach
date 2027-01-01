@@ -52,7 +52,12 @@ fn shop() -> Compiled {
 
 #[test]
 fn outline_keeps_signatures_and_drops_bodies() {
-    let text = outline(&shop(), "shop.kav");
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("outline");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("shop.kav").to_string_lossy().replace('\\', "/");
+    std::fs::write(&path, SHOP).unwrap();
+    let files = kavach_ai::files(Some(&path)).unwrap();
+    let text = outline(&files, &[&path], false).unwrap();
     assert!(text.contains("/// Total of all paid orders.\npub fn total_paid(orders: [Order]) -> Decimal\n    example total_paid([]) == 0\n{ … }"));
     assert!(text.contains("fn pay(order: Order) -> Order ! ShopError uses Payments { … }"));
     assert!(text.contains("    fn charge(order_id: Int, amount: Decimal) ! ShopError"));
@@ -85,7 +90,7 @@ fn tidy(order: Order) -> Order uses Payments {{
     );
     let c = compile(&src, "shop.kav", Options::default());
     assert!(!c.has_errors(), "{}", c.render());
-    let answer = query(&Index::build(&c, "shop.kav"), "fails", "ShopError").unwrap();
+    let answer = query(&Index::build(&c, "shop.kav"), "fails", "ShopError", false).unwrap();
     assert!(
         answer.contains("fn checkout(order: Order) -> Order ! Error"),
         "{answer}"
@@ -96,11 +101,7 @@ fn tidy(order: Order) -> Order uses Payments {{
 #[test]
 fn queries_answer_exactly() {
     let c = Index::build(&shop(), "shop.kav");
-    let ask = |kind: &str, name: &str| query(&c, kind, name).unwrap();
-    assert_eq!(
-        ask("callers", "total_paid"),
-        "shop.kav:17  in total_paid: example total_paid([]) == 0\nshop.kav:34  in report: `paid: {total_paid(orders)}`\n"
-    );
+    let ask = |kind: &str, name: &str| query(&c, kind, name, false).unwrap();
     assert_eq!(
         ask("uses", "Payments"),
         "shop.kav:28  fn pay(order: Order) -> Order ! ShopError uses Payments\n"
@@ -109,19 +110,10 @@ fn queries_answer_exactly() {
         ask("fails", "ShopError"),
         "shop.kav:12  fn charge(order_id: Int, amount: Decimal) ! ShopError\nshop.kav:28  fn pay(order: Order) -> Order ! ShopError uses Payments\n"
     );
-    assert_eq!(
-        ask("find", "pa"),
-        "shop.kav:1  variant Paid\nshop.kav:11  capability Payments\nshop.kav:16  fn total_paid\nshop.kav:28  fn pay\n"
-    );
     assert!(ask("type", "Order").starts_with("shop.kav:3\ntype Order {\n    id: Int"));
     assert_eq!(ask("uses", "Net"), "no results for `uses Net`\n");
     assert!(
-        query(&c, "callers", "nothing")
-            .unwrap_err()
-            .contains("not declared")
-    );
-    assert!(
-        query(&c, "everything", "x")
+        query(&c, "everything", "x", false)
             .unwrap_err()
             .contains("unknown query")
     );
@@ -197,9 +189,100 @@ fn uses_counts_capabilities_inferred_and_main() {
     let src = "fn greet(name: String) {\n    print(`hi {name}`)\n}\n\nfn main() {\n    greet(\"Asha\")\n}\n";
     let c = compile(src, "main.kav", Options::default());
     assert!(!c.has_errors(), "{}", c.render());
-    let answer = query(&Index::build(&c, "main.kav"), "uses", "Console").unwrap();
+    let answer = query(&Index::build(&c, "main.kav"), "uses", "Console", false).unwrap();
     assert_eq!(
         answer,
         "main.kav:1  fn greet(name: String)\nmain.kav:5  fn main()\n"
+    );
+}
+
+/// `--short` gives a line for each declaration, and a file with errors or a
+/// part of one is answered too (spec 13.3, 13.13).
+#[test]
+fn a_short_outline_is_one_line_a_declaration() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("short");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("main.kav").to_string_lossy().replace('\\', "/");
+    let text = "\
+use std.fs
+use std.json as j
+
+// The most.
+const most = 10
+
+/// An order.
+pub type Order {
+    /// In cents.
+    pub amount: Int
+    secret card: String = \"{\" // why
+    invariant amount > 0
+
+    /// Shown.
+    pub fn shown(
+        self, // it
+        wide: Bool = false,
+    ) -> String
+        require wide
+    {
+        `x`
+    }
+}
+
+type State =
+    /// Free.
+    Open |
+    Closed(at: Int)
+
+capability Pay {
+    fn send(amount: Int) ! Error
+}
+
+agent Seller {
+    can Pay.send { amount <= 5 }
+    on order(amount: Int) -> Int { amount }
+}
+
+fn main() {
+    print(1)
+}
+
+test \"one\" {
+    assert true
+}
+";
+    std::fs::write(&path, text).unwrap();
+    let files = kavach_ai::files(Some(&path)).unwrap();
+    let want = "\
+use std.fs, std.json as j
+5 const most = 10
+7-23 pub type Order { pub amount: Int, secret card: String = \"{\" }
+  14-22 pub fn shown(self, wide: Bool = false) -> String
+25-28 type State = Open | Closed(at: Int)
+30-32 capability Pay
+  31 fn send(amount: Int) ! Error
+34-37 agent Seller
+  36 on order(amount: Int) -> Int
+39-41 fn main()
+43-45 test \"one\"
+";
+    // `main` is the module here, not its function.
+    assert_eq!(outline(&files, &["main"], true).unwrap(), want);
+    assert_eq!(
+        outline(&files, &[&dir.to_string_lossy()], false).unwrap(),
+        want
+    );
+    assert_eq!(
+        outline(&files, &["main.main", "Order.shown"], false).unwrap(),
+        "# main\nfn main() { … }\n# main\n    /// Shown.\n    pub fn shown(\n        self, // it\n        wide: Bool = false,\n    ) -> String\n        require wide\n    { … }\n"
+    );
+    std::fs::write(&path, "fn a() {}\n\nfn b( {\n").unwrap();
+    let broken = outline(&files, &["main"], true).unwrap();
+    assert!(
+        broken.starts_with("1 fn a()\n") && broken.contains("has errors"),
+        "{broken}"
+    );
+    assert_eq!(
+        outline(&files, &["nope.kav"], true).unwrap_err(),
+        "there is no file `nope.kav`"
     );
 }

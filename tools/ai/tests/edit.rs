@@ -40,6 +40,7 @@ fn file(name: &str, text: &str) -> [SourceFile; 1] {
     [SourceFile {
         module: name.to_string(),
         path: path.to_string_lossy().replace('\\', "/"),
+        here: true,
     }]
 }
 

@@ -228,7 +228,7 @@ impl Index {
                     .to_string();
                 x.2 = Some(code);
                 if let Some(item) = whole {
-                    x.1.outline = outline_item(c, item);
+                    x.1.outline = outline_item(&c.src, item);
                     x.3 = Some(item.span);
                 }
             }
@@ -307,7 +307,7 @@ impl Index {
 
 /// A function's signature on one line, without doc comments or body.
 fn signature(c: &Compiled, item: &Item) -> String {
-    let text = outline_item(c, item);
+    let text = outline_item(&c.src, item);
     let code: Vec<&str> = text
         .lines()
         .map(str::trim)

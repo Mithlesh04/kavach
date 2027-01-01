@@ -80,7 +80,8 @@ pub(crate) fn places(c: &Compiled, wanted: &[(Span, String)]) -> Vec<Rename> {
         let member = members.get(&span.start);
         let def = c.resolution.defs.iter().position(|d| d.span == Some(*span));
         let mut at = vec![span.start as usize];
-        if let (None, Some(def)) = (member, def) {
+        // A method too: `Box.of(1)` names it with no value of its type.
+        if let Some(def) = def {
             at.extend(
                 (c.resolution.uses.iter())
                     .filter(|(_, d)| **d == def)

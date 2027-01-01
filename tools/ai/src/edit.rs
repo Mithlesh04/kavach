@@ -5,7 +5,8 @@
 //! `kavach edit replace|before|after|delete <place>` (spec 13.13).
 
 use crate::files::SourceFile;
-use crate::places::{Part, Place, What, after_docs, places};
+use crate::parts::after_docs;
+use crate::places::{Part, Place, What, places};
 use kavach_lsp::{NewText, declares, indented};
 use std::path::Path;
 
@@ -481,9 +482,13 @@ fn saved(f: &File, save: bool) -> Vec<(usize, String)> {
             return (e.of, format!("saved {shown}\n"));
         }
         let mut out = format!("would save {shown}\n");
+        // The first line of each with the indent it keeps.
+        let start = f.text[..e.from].rfind('\n').map_or(0, |i| i + 1);
+        let indent = &f.text[start..e.from];
         for (sign, code) in [('-', &f.text[e.from..e.to]), ('+', &e.text)] {
-            for l in code.lines() {
-                out += &format!("{sign}{l}\n");
+            for (i, l) in code.lines().enumerate() {
+                let indent = if i == 0 { indent } else { "" };
+                out += &format!("{sign}{indent}{l}\n");
             }
         }
         (e.of, out)

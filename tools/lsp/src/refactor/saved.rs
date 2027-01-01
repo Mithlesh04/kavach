@@ -11,6 +11,16 @@ use std::fs::{self, File};
 use std::io::{Error, Result, Write};
 use std::path::{Path, PathBuf};
 
+/// A change of several files.
+#[derive(Default)]
+pub(crate) struct Change {
+    pub swaps: Vec<Swap>,
+    /// Files and folders that get another path, after the swaps are made.
+    pub moves: Vec<(PathBuf, PathBuf)>,
+    /// Files and folders that go.
+    pub gone: Vec<PathBuf>,
+}
+
 /// A file and what it holds before and after; `None` when there is none.
 pub(crate) struct Swap {
     pub path: PathBuf,
@@ -35,12 +45,13 @@ fn now(path: &Path) -> Option<String> {
     fs::read_to_string(path).ok()
 }
 
-/// Saves `swaps` below `top`. Nothing is changed when a file isn't as it
+/// Saves `change` below `top`. Nothing is changed when a file isn't as it
 /// was `before`, or when one can't be written: the error then names it.
-pub(crate) fn save(top: &Path, swaps: &[Swap]) -> std::result::Result<(), String> {
+pub(crate) fn save(top: &Path, change: &Change) -> std::result::Result<(), String> {
     let said = |e: Error| format!("can't save the change: {e}");
     let _turn = lock(top).map_err(said)?;
     put_back(top);
+    let Change { swaps, moves, gone } = change;
     for s in swaps {
         if now(&s.path) != s.before {
             return Err(format!(
@@ -49,30 +60,79 @@ pub(crate) fn save(top: &Path, swaps: &[Swap]) -> std::result::Result<(), String
             ));
         }
     }
+    // What goes is set aside first, so it can be put back.
+    let aside = aside(top);
+    let _ = fs::remove_dir_all(&aside);
+    let gone = gone.iter().enumerate();
+    let gone = gone.map(|(i, p)| (p.clone(), aside.join(i.to_string())));
+    let moves: Vec<(PathBuf, PathBuf)> = moves.iter().cloned().chain(gone).collect();
     let undo = undo_file(top);
     // One file is swapped in whole, so it needs no note.
-    if swaps.len() > 1 {
-        let all: Vec<Value> = (swaps.iter())
-            .map(|s| json!({"path": s.path, "before": s.before, "after": s.after}))
-            .collect();
+    let noted = swaps.len() + moves.len() > 1;
+    if noted {
+        let swaps =
+            (swaps.iter()).map(|s| json!({"path": s.path, "before": s.before, "after": s.after}));
+        let moves = moves
+            .iter()
+            .map(|(from, to)| json!({"from": from, "to": to}));
+        let all: Vec<Value> = swaps.chain(moves).collect();
         write_whole(&undo, &Value::from(all).to_string()).map_err(said)?;
     }
+    let undone = |path: &Path, e: Error| {
+        for (from, to) in moves.iter().rev() {
+            let _ = move_back(from, to);
+        }
+        for s in swaps {
+            // What this can't put back, the next command tries again.
+            let _ = put(&s.path, s.before.as_deref());
+        }
+        let back = swaps.iter().all(|s| now(&s.path) == s.before);
+        if back && moves.iter().all(|(from, _)| from.exists()) {
+            let _ = fs::remove_file(&undo);
+        }
+        Err(format!("can't write {}: {e}", path.display()))
+    };
     for s in swaps {
         if let Err(e) = put(&s.path, s.after.as_deref()) {
-            for s in swaps {
-                // What this can't put back, the next command tries again.
-                let _ = put(&s.path, s.before.as_deref());
-            }
-            if swaps.iter().all(|s| now(&s.path) == s.before) {
-                let _ = fs::remove_file(&undo);
-            }
-            return Err(format!("can't write {}: {e}", s.path.display()));
+            return undone(&s.path, e);
         }
     }
-    if swaps.len() > 1 {
+    for (from, to) in &moves {
+        let folder = to.parent().unwrap_or(top);
+        if let Err(e) = fs::create_dir_all(folder).and_then(|()| fs::rename(from, to)) {
+            return undone(from, e);
+        }
+    }
+    if noted {
         fs::remove_file(&undo).map_err(said)?;
     }
+    for (from, _) in &moves {
+        remove_empty(from);
+    }
+    let _ = fs::remove_dir_all(&aside);
     Ok(())
+}
+
+/// Where what a change takes away waits until the change is saved.
+fn aside(top: &Path) -> PathBuf {
+    top.join(".kavach").join("gone")
+}
+
+/// Puts what is at `to` back at `from`, if it was moved.
+fn move_back(from: &Path, to: &Path) -> Result<()> {
+    if from.exists() || !to.exists() {
+        return Ok(());
+    }
+    fs::create_dir_all(from.parent().unwrap_or(from))?;
+    fs::rename(to, from)?;
+    remove_empty(to);
+    Ok(())
+}
+
+/// Takes away the folders above `path` that hold nothing any more.
+fn remove_empty(path: &Path) {
+    let empty = |d: &&Path| fs::remove_dir(d).is_ok();
+    path.ancestors().skip(1).take_while(empty).count();
 }
 
 /// Puts back the files of a change below `top` that was cut off while it
@@ -90,9 +150,20 @@ fn put_back(top: &Path) -> Option<String> {
     let undo = undo_file(top);
     let text = now(&undo)?;
     let all: Value = serde_json::from_str(&text).unwrap_or_default();
+    let all: Vec<&Value> = all.as_array().into_iter().flatten().collect();
     let mut left = Vec::new();
-    for s in all.as_array().into_iter().flatten() {
-        let path = Path::new(s["path"].as_str()?);
+    // The moves came last, so they go back first.
+    for m in all.iter().rev() {
+        if let (Some(from), Some(to)) = (m["from"].as_str(), m["to"].as_str())
+            && move_back(Path::new(from), Path::new(to)).is_err()
+        {
+            left.push(from.to_string());
+        }
+    }
+    for s in all {
+        let Some(path) = s["path"].as_str().map(Path::new) else {
+            continue;
+        };
         let (before, after) = (s["before"].as_str(), s["after"].as_str());
         let is = now(path);
         // One changed by somebody since keeps that change.
@@ -116,8 +187,7 @@ fn put(path: &Path, text: Option<&str>) -> Result<()> {
         None if path.exists() => {
             fs::remove_file(path)?;
             // A folder made for it, or left empty by it, goes too.
-            let empty = |d: &&Path| fs::remove_dir(d).is_ok();
-            path.ancestors().skip(1).take_while(empty).count();
+            remove_empty(path);
             Ok(())
         }
         None => Ok(()),
@@ -197,6 +267,53 @@ mod tests {
         fs::remove_dir_all(top).unwrap();
     }
 
+    /// A move and a delete cut off after any step leave every file where
+    /// it was; one that is finished leaves nothing behind.
+    #[test]
+    fn moved_and_gone_files_come_back() {
+        let top = folder("moved");
+        let at = |name: &str| top.join(name);
+        fs::create_dir_all(at("old/deep")).unwrap();
+        fs::write(at("old/deep/a.bin"), [0_u8, 255]).unwrap();
+        fs::write(at("b.kav"), "b").unwrap();
+        fs::write(at("c.kav"), "c").unwrap();
+        let moves = [
+            (at("old"), at("new/place")),
+            (at("b.kav"), aside(&top).join("0")),
+        ];
+        let note = || {
+            let moved = (moves.iter()).map(|(from, to)| json!({"from": from, "to": to}));
+            let swap = json!({"path": at("c.kav"), "before": "c", "after": "C"});
+            let all: Vec<Value> = std::iter::once(swap).chain(moved).collect();
+            write_whole(&undo_file(&top), &Value::from(all).to_string()).unwrap();
+        };
+        for done in 0..=moves.len() {
+            note();
+            fs::write(at("c.kav"), "C").unwrap();
+            for (from, to) in &moves[..done] {
+                fs::create_dir_all(to.parent().unwrap()).unwrap();
+                fs::rename(from, to).unwrap();
+            }
+            let said = undo_interrupted(&top).unwrap();
+            assert!(said.ends_with("put back"), "{said}");
+            assert_eq!(fs::read(at("old/deep/a.bin")).unwrap(), [0, 255]);
+            assert_eq!(now(&at("b.kav")).unwrap(), "b");
+            assert_eq!(now(&at("c.kav")).unwrap(), "c");
+            assert!(!at("new").exists());
+        }
+        let change = Change {
+            swaps: vec![swap(&top, "c.kav", Some("c"), Some("C"))],
+            moves: vec![(at("old"), at("new/place"))],
+            gone: vec![at("b.kav")],
+        };
+        save(&top, &change).unwrap();
+        assert_eq!(fs::read(at("new/place/deep/a.bin")).unwrap(), [0, 255]);
+        assert_eq!(now(&at("c.kav")).unwrap(), "C");
+        assert!(!at("old").exists() && !at("b.kav").exists() && !aside(&top).exists());
+        assert!(!undo_file(&top).exists());
+        fs::remove_dir_all(top).unwrap();
+    }
+
     #[test]
     fn what_somebody_changed_since_stays() {
         let top = folder("since");
@@ -224,9 +341,14 @@ mod tests {
             swap(&top, "a.kav", Some("a"), Some("A")),
             swap(&top, "b.kav", Some("b"), Some("B")),
         ];
-        assert!(save(&top, &swaps).unwrap_err().contains("read it again"));
+        let mut change = Change {
+            swaps: swaps.into(),
+            ..Change::default()
+        };
+        assert!(save(&top, &change).unwrap_err().contains("read it again"));
         assert_eq!(now(&top.join("a.kav")).unwrap(), "a");
-        assert!(save(&top, &swaps[..1]).is_ok());
+        change.swaps.pop();
+        assert!(save(&top, &change).is_ok());
         assert_eq!(now(&top.join("a.kav")).unwrap(), "A");
         fs::remove_dir_all(top).unwrap();
     }
@@ -244,7 +366,10 @@ mod tests {
                         let was = now(&top.join("n.kav")).unwrap_or_default();
                         let Ok(n) = was.parse::<u32>() else { continue };
                         let next = (n + 1).to_string();
-                        let one = [swap(&top, "n.kav", Some(&was), Some(&next))];
+                        let one = Change {
+                            swaps: vec![swap(&top, "n.kav", Some(&was), Some(&next))],
+                            ..Change::default()
+                        };
                         left -= u32::from(save(&top, &one).is_ok());
                     }
                 });

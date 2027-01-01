@@ -46,6 +46,26 @@ pub fn messages_json(c: &Compiled, context: bool) -> String {
     out
 }
 
+/// The messages, one line each, after the place each is about: the errors
+/// first, then the `warnings` if asked, and no more than 20 (spec 13.14).
+pub fn messages_short(c: &Compiled, warnings: bool) -> String {
+    let (errors, mut others): (Vec<_>, Vec<_>) =
+        (c.messages.iter()).partition(|m| m.severity == Severity::Error);
+    others.retain(|_| warnings);
+    let count = errors.len() + others.len();
+    let mut out = String::new();
+    for (i, m) in errors.iter().chain(&others).take(20).enumerate() {
+        let (file, line) = c.shown_location(m.span.start);
+        let kind = if i < errors.len() { "" } else { "warning " };
+        let text = m.text.replace('\n', " ");
+        out += &format!("{file}:{line} {kind}{}: {text}\n", m.code);
+    }
+    if count > 20 {
+        out += &format!("… {} more\n", count - 20);
+    }
+    out
+}
+
 /// A program that couldn't be checked, as one JSON line: its error is
 /// about `kavach.toml` (code `settings`, spec 13.6) when the place it
 /// names, its last line `  --> file:line[:col]`, is that file; otherwise

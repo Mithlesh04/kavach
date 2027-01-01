@@ -254,6 +254,31 @@ fn every_use_is_renamed_and_the_program_does_the_same() {
     }
 }
 
+/// A method called through its type, piped into, and as a value.
+#[test]
+fn a_function_named_through_its_type_is_renamed() {
+    let p = Project::shop("rename-through-type");
+    let source = "type Box {
+    v: Int
+
+    fn of(v: Int) -> Box { Box(v: v) }
+}
+
+fn main() {
+    print(Box.of(3))
+    print(3 |> Box.of())
+    print([1].map(Box.of))
+}
+";
+    fs::write(p.0.join("box.kav"), source).unwrap();
+    let out = kavach(&p.0, &["rename", "Box.of", "make", "box.kav"], "");
+    assert!(out.status.success(), "{}", text(&out));
+    let now = source
+        .replace("Box.of", "Box.make")
+        .replace("fn of", "fn make");
+    assert_eq!(p.read("box.kav"), now);
+}
+
 /// Nothing is written when the change can't be made, and the message says
 /// why.
 #[test]

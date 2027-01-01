@@ -33,3 +33,6 @@ kavach-runtime-unpack = { path = "../../runtime/unpack" }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+serde_json = "1"

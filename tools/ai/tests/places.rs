@@ -47,6 +47,7 @@ fn file(name: &str, text: &str) -> SourceFile {
     SourceFile {
         module: name.replace('-', "."),
         path: path.to_string_lossy().replace('\\', "/"),
+        here: true,
     }
 }
 
@@ -190,6 +191,7 @@ fn every_declaration_of_the_repository_reads_right() {
         let files = [SourceFile {
             module: "m".into(),
             path: path.clone(),
+            here: true,
         }];
         let total: usize = (count(&files, &[&path]).unwrap().lines().nth(1).unwrap())
             .split(' ')

@@ -9,24 +9,34 @@
 
 mod context;
 mod edit;
+mod evaluate;
 mod files;
+mod find;
 mod index;
 mod json;
 mod mcp;
+mod moves;
 mod outline;
+mod part_tests;
+mod parts;
 mod places;
 mod query;
 mod read;
+mod short;
 mod store;
 mod types;
 
 pub use context::{context, estimate_tokens};
 pub use edit::{Change, Op, changes, edit, plan};
+pub use evaluate::evaluated;
 pub use files::{SourceFile, files};
+pub use find::{callers, find, find_comments};
 pub use index::{Decl, Index, Ref};
-pub use json::{audit_json, line_json, messages_json, unchecked_json};
+pub use json::{audit_json, line_json, messages_json, messages_short, unchecked_json};
 pub use mcp::serve;
-pub use outline::{outline, outline_item};
+pub use moves::{delete, move_to};
+pub use outline::outline;
+pub use part_tests::tests_of;
 pub use places::{Place, mark, places};
 pub use query::query;
 pub use read::{count, read};

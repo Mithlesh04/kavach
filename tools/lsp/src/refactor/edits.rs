@@ -37,7 +37,7 @@ pub(crate) fn renames(c: &Compiled, at: u32, old: &str, new: &str) -> Vec<(u32, 
 /// is declared, and where the one at `at` starts.
 pub(crate) fn field_at(c: &Compiled, at: u32) -> Option<(Span, u32)> {
     let wanted: Vec<(Span, String)> = (super::declared::all(c).into_iter())
-        .filter(|d| d.is_field)
+        .filter(|d| d.kind == "field")
         .map(|d| (d.name, String::new()))
         .collect();
     let places = crate::names::places(c, &wanted);
@@ -81,6 +81,7 @@ pub fn declares(code: &str, name: &str) -> bool {
     [
         ("", "", "m"),
         ("type Holder {\n", "\n}\n", "m.Holder"),
+        ("agent Holder {\n", "\n}\n", "m.Holder"),
         ("extern c \"m\" {\n", "\n}\n", "m"),
     ]
     .iter()
@@ -157,7 +158,7 @@ pub(super) fn new_field(c: &Compiled, d: &Declared, field: &str) -> Result<Edit,
 }
 
 /// Where a field ends: after its default, its names in JSON or its type.
-pub(super) fn field_end(f: &kavach_ast::Field) -> u32 {
+pub fn field_end(f: &kavach_ast::Field) -> u32 {
     let json = f.json.last().map_or(0, |n| n.span.end);
     let default = f.default.as_ref().map_or(0, |e| e.span.end);
     f.ty.span.end.max(json).max(default)

@@ -9,23 +9,20 @@ use crate::index::{Decl, Index};
 
 const KINDS: &str = "callers, uses, fails, type or find";
 
-/// Answers `kind` about `name`. Errors explain what went wrong.
-pub fn query(index: &Index, kind: &str, name: &str) -> Result<String, String> {
+/// Answers `kind` about `name`, but for `callers` and `find`, which need no
+/// index (`find.rs`). Errors explain what went wrong.
+pub fn query(index: &Index, kind: &str, name: &str, all: bool) -> Result<String, String> {
     let lines = match kind {
-        "callers" => callers(index, name)?,
         "uses" => functions(index, |d| d.uses.iter().any(|u| u == name)),
         "fails" => {
             let failing = fails_with(index, name);
             functions(index, |d| failing.iter().any(|f| std::ptr::eq(*f, d)))
         }
         "type" => return type_outline(index, name),
-        "find" => find(index, name),
         _ => return Err(format!("unknown query `{kind}`: use {KINDS}")),
     };
-    if lines.is_empty() {
-        return Ok(format!("no results for `{kind} {name}`\n"));
-    }
-    Ok(lines.join("\n") + "\n")
+    let none = format!("no results for `{kind} {name}`\n");
+    Ok(crate::find::limited(lines, all, none))
 }
 
 fn functions(index: &Index, keep: impl Fn(&Decl) -> bool) -> Vec<String> {
@@ -70,24 +67,6 @@ fn fails_with<'i>(index: &'i Index, error: &str) -> Vec<&'i Decl> {
     }
 }
 
-/// Every place a declaration named `name` is used (not declared).
-fn callers(index: &Index, name: &str) -> Result<Vec<String>, String> {
-    let hits: Vec<String> = index
-        .refs
-        .iter()
-        .filter(|r| r.is_named(name))
-        .map(|r| format!("{}:{}  in {}: {}", r.file, r.line, r.within, r.text))
-        .collect();
-    let declared = index
-        .decls
-        .iter()
-        .any(|d| d.name == name || d.is_named(name));
-    if hits.is_empty() && !declared {
-        return Err(format!("`{name}` is not declared in {}", index.entry));
-    }
-    Ok(hits)
-}
-
 fn type_outline(index: &Index, name: &str) -> Result<String, String> {
     let found = index.decls.iter().find(|d| {
         matches!(
@@ -102,21 +81,4 @@ fn type_outline(index: &Index, name: &str) -> Result<String, String> {
             index.entry
         )),
     }
-}
-
-/// Declarations whose name contains `text`, ignoring case.
-fn find(index: &Index, text: &str) -> Vec<String> {
-    let text = text.to_lowercase();
-    index
-        .decls
-        .iter()
-        .filter(|d| d.name.to_lowercase().contains(&text))
-        .map(|d| {
-            let what = match (&d.owner, d.kind.as_str()) {
-                (Some(owner), "field") => format!("field {owner}.{}", d.name),
-                _ => format!("{} {}", d.kind, d.name),
-            };
-            format!("{}:{}  {what}", d.file, d.line)
-        })
-        .collect()
 }

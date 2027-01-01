@@ -6,18 +6,59 @@
 //! function bodies replaced by `{ … }`. Doc comments, signatures,
 //! contracts and examples stay: they are what callers need.
 
+use crate::files::SourceFile;
+use crate::places::{What, places};
+use crate::read::BROKEN;
 use kavach_ast::{AgentMember, Item, ItemKind, Span, TypeBody};
-use kavach_driver::Compiled;
 
-/// The outline of the program's file `path`, as it was given (spec 13.3).
-/// Top-level statements are summarized.
-pub fn outline(c: &Compiled, path: &str) -> String {
+/// `kavach outline <place>…` (spec 13.3): files, folders and declarations,
+/// from their syntax alone; several each under a line with its name. A
+/// folder's files are `short`, as it may have many.
+pub fn outline(files: &[SourceFile], asked: &[&str], short: bool) -> Result<String, String> {
+    let mut found = Vec::new();
+    for a in asked {
+        let short = short || std::path::Path::new(a).is_dir();
+        // A name that is a module's means the module here.
+        let mut modules = files.iter().filter(|f| f.module == *a);
+        let a = match (modules.next(), modules.next()) {
+            (Some(one), None) => one.path.as_str(),
+            _ => a,
+        };
+        found.extend(places(files, a)?.into_iter().map(|p| (p, short)));
+    }
+    let several = found.len() > 1;
+    let mut out = String::new();
+    let mut broken = false;
+    for (place, short) in found {
+        let parsed = kavach_parser::parse(&place.text);
+        broken |= !parsed.errors.is_empty();
+        let items = &parsed.file.items;
+        if several {
+            out += &format!("# {}\n", place.file);
+        }
+        out += &match (&place.what, short) {
+            (What::File, true) => crate::short::short(&place.text, items),
+            (What::File, false) => whole(&place.text, items),
+            _ => format!(
+                "{}\n",
+                without_bodies(&place.text, items, (place.from, place.to))
+            ),
+        };
+    }
+    if broken {
+        out += BROKEN;
+    }
+    Ok(out)
+}
+
+/// A file's outline. Top-level statements are summarized.
+fn whole(src: &str, items: &[Item]) -> String {
     let mut parts = Vec::new();
     let mut statements = 0;
-    for item in c.items_in(path) {
+    for item in items {
         match &item.kind {
-            ItemKind::Stmt(_) => statements += 1,
-            _ => parts.push(outline_item(c, item)),
+            ItemKind::Stmt(s) if kavach_resolver::module_const(s).is_none() => statements += 1,
+            _ => parts.push(outline_item(src, item)),
         }
     }
     if statements > 0 {
@@ -31,11 +72,17 @@ pub fn outline(c: &Compiled, path: &str) -> String {
 }
 
 /// One declaration, with every function body inside it elided.
-pub fn outline_item(c: &Compiled, item: &Item) -> String {
+pub(crate) fn outline_item(src: &str, item: &Item) -> String {
+    let range = (item.span.start as usize, item.span.end as usize);
+    without_bodies(src, std::slice::from_ref(item), range)
+}
+
+/// The bytes `start..end` of `src`, without the function bodies of `items`
+/// that are in them.
+fn without_bodies(src: &str, items: &[Item], (start, end): (usize, usize)) -> String {
     let mut bodies = Vec::new();
-    collect_bodies(item, &mut bodies);
+    items.iter().for_each(|i| collect_bodies(i, &mut bodies));
     bodies.sort_by_key(|s| s.start);
-    let (start, end) = (item.span.start as usize, item.span.end as usize);
     let mut out = String::new();
     let mut at = start;
     for body in bodies {
@@ -43,11 +90,11 @@ pub fn outline_item(c: &Compiled, item: &Item) -> String {
         if b0 < at || b1 > end {
             continue;
         }
-        out.push_str(&c.src[at..b0]);
+        out.push_str(&src[at..b0]);
         out.push_str("{ … }");
         at = b1;
     }
-    out.push_str(&c.src[at..end]);
+    out.push_str(&src[at..end]);
     out.trim_end().to_string()
 }
 

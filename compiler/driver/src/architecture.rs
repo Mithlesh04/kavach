@@ -116,6 +116,18 @@ fn read(root: &Path) -> Result<Option<Architecture>, String> {
 }
 
 impl Architecture {
+    /// Gives each part the name `new` has for it, from the folder of the
+    /// `kavach.toml`, its source folder and the name now.
+    pub(crate) fn rename(&mut self, new: impl Fn(&Path, &Path, &str) -> Option<String>) {
+        let parts = self.parts.iter_mut();
+        let names = parts.flat_map(|(name, may)| std::iter::once(name).chain(may));
+        for name in names.chain(&mut self.layers) {
+            if let Some(new) = new(&self.root, &self.source, name) {
+                *name = new;
+            }
+        }
+    }
+
     /// Whether the file at `path` is in the part `name`.
     fn holds(&self, name: &str, path: &Path) -> bool {
         [&self.root, &self.source].iter().any(|top| {
@@ -185,7 +197,8 @@ pub(crate) fn check(
     if rules.is_empty() {
         return Vec::new();
     }
-    let full = |path: &str| std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    // A file that is about to be moved isn't there yet.
+    let full = |path: &str| crate::real_path(Path::new(path));
     let paths: Vec<Option<PathBuf>> = (sources.iter())
         .map(|s| (!is_builtin(&s.path)).then(|| full(&s.path)))
         .collect();

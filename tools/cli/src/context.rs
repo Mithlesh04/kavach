@@ -9,37 +9,41 @@
 use kavach_ai::{Index, NoIndex};
 use std::process::ExitCode;
 
-/// `kavach outline <file or module>` (spec 13.3).
-pub(crate) fn outline(given: &str) -> ExitCode {
-    let path = &module_file(given).unwrap_or_else(|| given.to_string());
-    let c = match crate::load(path) {
-        Ok(c) => c,
-        Err(code) => return code,
+/// `kavach outline <place>… [--short]` (spec 13.3).
+pub(crate) fn outline(args: &[&str]) -> ExitCode {
+    let short = args.contains(&"--short");
+    let asked: Vec<&str> = (args.iter().copied()).filter(|a| *a != "--short").collect();
+    if asked.is_empty() || asked.iter().any(|a| a.starts_with('-')) {
+        return crate::help::wrong(&["outline".to_string()]);
+    }
+    answer(kavach_ai::files(None).and_then(|f| kavach_ai::outline(&f, &asked, short)))
+}
+
+/// `kavach query <kind> <name> [file or folder] [--all]`, and `find
+/// --comments`.
+pub(crate) fn query(args: &[&str]) -> ExitCode {
+    let has = |option: &str| args.contains(&option);
+    let (all, comments) = (has("--all"), has("--comments"));
+    let args: Vec<&str> = (args.iter().copied())
+        .filter(|a| !matches!(*a, "--all" | "--comments"))
+        .collect();
+    let (kind, name, path) = match args[..] {
+        [kind, name] => (kind, name, None),
+        [kind, name, path] => (kind, name, Some(path)),
+        _ => ("", "", None),
     };
-    let text = kavach_ai::outline(&c, path);
-    print!("{text}");
-    let src = std::fs::read_to_string(path).unwrap_or_default();
-    let (short, full) = (text.chars().count(), src.chars().count().max(1));
-    eprintln!(
-        "outline: {short} of {full} characters ({}%)",
-        short * 100 / full
-    );
-    ExitCode::SUCCESS
-}
-
-/// The file of the current project's module `name`, `billing.invoice`.
-fn module_file(name: &str) -> Option<String> {
-    let root = crate::project::root().filter(|_| !name.ends_with(".kav"))?;
-    let layout = crate::project::layout(&root);
-    let file = (layout.sources().into_iter()).find(|f| layout.module_of(f) == name)?;
-    Some(file.to_string_lossy().to_string())
-}
-
-/// `kavach query <kind> <name> [file]`.
-pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
     // A question there isn't is a wrong command line (spec 10.5).
-    if !matches!(kind, "callers" | "uses" | "fails" | "type" | "find") {
+    if !matches!(kind, "callers" | "uses" | "fails" | "type" | "find")
+        || (comments && kind != "find")
+        || args.iter().any(|a| a.starts_with("--"))
+    {
         return crate::help::wrong(&["query".to_string()]);
+    }
+    match kind {
+        "find" if comments => return answer(kavach_ai::find_comments(path, name, all)),
+        "find" => return answer(kavach_ai::find(path, name, all)),
+        "callers" => return answer(kavach_ai::callers(path, name, all)),
+        _ => {}
     }
     // `type total:12` (a variable at a line) needs no index.
     let found = match name.contains(':') {
@@ -47,7 +51,7 @@ pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
             "no variable `{name}`: write a variable's name and a line where it is declared or used, as `total:12`"
         )),
         false => match index(path) {
-            Ok(index) => kavach_ai::query(&index, kind, name),
+            Ok(index) => kavach_ai::query(&index, kind, name, all),
             Err(code) => return code,
         },
     };

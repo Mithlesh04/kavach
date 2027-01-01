@@ -5,10 +5,11 @@
 //! Whole new texts for files (spec 13.13): checked together with every
 //! program they are in, then saved together or not at all.
 
+use super::Refused;
+use super::programs::{Found, compared, compiled, found_programs};
 use super::saved::{self, Swap};
-use super::{Program, Refused, compared, program, programs};
 use crate::navigate::same_file;
-use kavach_driver::{Layout, Options, Source};
+use kavach_driver::{Layout, Severity, Source};
 use std::path::{Path, PathBuf};
 
 /// A file's new text.
@@ -43,10 +44,21 @@ pub fn write(file: Option<&str>, texts: &[NewText], save: bool) -> Result<usize,
     for t in texts {
         inside(&top, &t.path)?;
     }
+    let before = programs_of(file, texts)?;
+    let with = |f: &Found| Found {
+        sources: with_texts(f, texts),
+        ..f.clone()
+    };
+    let after = compiled(before.iter().map(with).collect());
     let mut left = 0;
-    for p in programs_of(file, texts)? {
-        let sources = with_texts(&p, texts);
-        left += compared(&p, sources, texts)?.1;
+    for (before, after) in before.into_iter().zip(after) {
+        let errors = after.compiled.messages.iter();
+        let errors = errors.filter(|m| m.severity == Severity::Error).count();
+        // Only errors make it matter what the program was before.
+        if errors > 0 {
+            compared(&before.compile().compiled, after.compiled, texts)?;
+        }
+        left = left.max(errors);
     }
     if save {
         let swaps: Vec<Swap> = (texts.iter())
@@ -56,7 +68,11 @@ pub fn write(file: Option<&str>, texts: &[NewText], save: bool) -> Result<usize,
                 after: Some(t.text.clone()),
             })
             .collect();
-        saved::save(&top, &swaps).map_err(Refused::Asked)?;
+        let change = saved::Change {
+            swaps,
+            ..Default::default()
+        };
+        saved::save(&top, &change).map_err(Refused::Asked)?;
     }
     Ok(left)
 }
@@ -119,30 +135,50 @@ fn inside(top: &Path, path: &str) -> Result<(), Refused> {
 }
 
 /// The programs `texts` are in; a file in none is one of its own.
-fn programs_of(file: Option<&str>, texts: &[NewText]) -> Result<Vec<Program>, Refused> {
+fn programs_of(file: Option<&str>, texts: &[NewText]) -> Result<Vec<Found>, Refused> {
     let here = std::env::current_dir().unwrap_or_default();
-    let in_project = |d: &Path| d.ancestors().any(|d| d.join("kavach.toml").is_file());
-    let mut all = match file.is_some() || in_project(&here) {
-        true => programs(file)?,
+    let in_project = here.ancestors().any(|d| d.join("kavach.toml").is_file());
+    let has = |sources: &[Source], root: &Path| texts.iter().any(|t| is_part(t, sources, root));
+    let mut all = match file.is_some() || in_project {
+        true => found_programs(file, |_| true, has)?,
         false => Vec::new(),
     };
     for t in texts {
-        let known = all.iter().any(|p| match &t.before {
-            Some(_) => p.sources.iter().any(|s| same_file(&s.path, &t.path)),
-            None => module_in(p, &t.path).is_some(),
-        });
-        if !known {
+        let has = |f: &Found| {
+            let root = f.root.as_deref().unwrap_or(Path::new(""));
+            is_part(t, &f.sources, root)
+        };
+        if !all.iter().any(has) {
             let before = t.before.as_deref().unwrap_or("");
-            let sources = vec![Source::single(&t.path, before)];
-            all.push(program(sources, Options::default(), None));
+            all.push(Found::alone(vec![Source::single(&t.path, before)]));
         }
     }
     Ok(all)
 }
 
-/// The module a new file at `path` is in `p`, if it is in its folders.
-fn module_in(p: &Program, path: &str) -> Option<String> {
-    let root = p.root.as_ref()?;
+/// Whether the program of `sources`, whose project is at `root`, has the
+/// file of `t`, or will have it.
+fn is_part(t: &NewText, sources: &[Source], root: &Path) -> bool {
+    match &t.before {
+        Some(_) => sources.iter().any(|s| is_of(s, t)),
+        None => module_in(root, &t.path).is_some(),
+    }
+}
+
+/// Whether `s` is the file of `t`; the names first, as it is asked for
+/// every file of a program.
+fn is_of(s: &Source, t: &NewText) -> bool {
+    let name = |p: &str| {
+        Path::new(p)
+            .file_name()
+            .map(std::ffi::OsStr::to_ascii_lowercase)
+    };
+    name(&s.path) == name(&t.path) && same_file(&s.path, &t.path)
+}
+
+/// The module a new file at `path` is in the project at `root`, if it is in
+/// its folders.
+fn module_in(root: &Path, path: &str) -> Option<String> {
     let full = std::path::absolute(path).ok()?;
     let root = std::path::absolute(root).ok()?;
     let layout = Layout::of(&root).ok()?;
@@ -150,12 +186,12 @@ fn module_in(p: &Program, path: &str) -> Option<String> {
 }
 
 /// The files of `p` with their new texts, new files among them.
-fn with_texts(p: &Program, texts: &[NewText]) -> Vec<Source> {
+fn with_texts(p: &Found, texts: &[NewText]) -> Vec<Source> {
     let mut sources = p.sources.clone();
     for t in texts {
-        if let Some(s) = sources.iter_mut().find(|s| same_file(&s.path, &t.path)) {
+        if let Some(s) = sources.iter_mut().find(|s| is_of(s, t)) {
             s.text.clone_from(&t.text);
-        } else if let Some(module) = module_in(p, &t.path) {
+        } else if let Some(module) = p.root.as_ref().and_then(|r| module_in(r, &t.path)) {
             kavach_driver::add_source(
                 &mut sources,
                 Source {

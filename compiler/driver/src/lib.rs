@@ -36,6 +36,7 @@ mod literal_values;
 mod lock_file;
 mod log_levels;
 mod method_fakes;
+mod moves;
 mod operators;
 mod options;
 pub mod plugins;
@@ -49,6 +50,7 @@ mod std_table;
 mod std_table_http;
 mod tables;
 mod tensors;
+mod toml_names;
 mod toml_places;
 mod type_unions;
 mod variants;
@@ -71,6 +73,7 @@ pub use kavach_resolver::{cap_covers, cap_whole};
 pub use layout::Layout;
 pub use limit_files::{Level, Limits};
 pub use literal_values::{Constant, LiteralFix};
+pub use moves::{Moves, real_path};
 pub use options::Options;
 pub use project::{Part, Source, SourceFile, add_source, project_sources, sources_for};
 pub use render::{display_path, render};
@@ -135,6 +138,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
             s.package.is_empty()
                 && std::path::Path::new(&s.path).file_name() == Some("lib.kav".as_ref())
         });
+    let roots = project::LibraryRoot::of(&sources[0].path, own_library);
     for s in &sources {
         let start = src.len() as u32;
         files.push(SourceFile {
@@ -159,6 +163,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
                 end: src.len() as u32,
                 package: s.package.clone(),
                 library: own_library || !s.package.is_empty() || s.module.starts_with("std."),
+                root: roots.is(s),
             }),
         }
     }

@@ -27,6 +27,8 @@ pub struct Module {
     /// standard library), so it may offer names with `pub(out)`
     /// (spec 10.1).
     pub library: bool,
+    /// It is the root of the library being compiled, `src/lib.kav`.
+    pub root: bool,
 }
 
 /// What a module is, at the end of the error for one that isn't there:
@@ -319,47 +321,9 @@ impl Resolver {
         }
     }
 
-    /// The module named by `path`, if there is one. Inside a dependency,
-    /// its own modules come first: in package `geometry`, `shapes` is
-    /// `geometry.shapes` (spec 10.12).
+    /// The module named by `path`, if there is one.
     pub(crate) fn module_named(&self, path: &[Ident]) -> Option<usize> {
-        let name: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
-        let name = name.join(".");
-        let package = self
-            .res
-            .modules
-            .get(self.modules.current)
-            .map_or("", |m| m.package.as_str());
-        let own = format!("{package}.{name}");
-        let names = &self.modules.names;
-        (!package.is_empty())
-            .then(|| names.iter().position(|n| *n == own))
-            .flatten()
-            .or_else(|| names.iter().position(|n| *n == name))
-            .or_else(|| self.own_package_module(path))
-    }
-
-    /// `use shapes.circle` inside package `shapes` itself, whose root
-    /// module is named `shapes`: the module `circle` (spec 10.12).
-    fn own_package_module(&self, path: &[Ident]) -> Option<usize> {
-        let (first, rest) = path.split_first()?;
-        let own = |i: usize| {
-            self.res
-                .modules
-                .get(i)
-                .is_some_and(|m| m.package.is_empty())
-        };
-        let root = self.modules.names.iter().position(|n| *n == first.name)?;
-        if rest.is_empty() || !own(root) || !own(self.modules.current) {
-            return None;
-        }
-        let inner: Vec<&str> = rest.iter().map(|s| s.name.as_str()).collect();
-        let inner = inner.join(".");
-        self.modules
-            .names
-            .iter()
-            .position(|n| *n == inner)
-            .filter(|&i| own(i))
+        self.res.module_named(self.modules.current, path)
     }
 
     /// `name` in module `m`, if it may be used from the current module.
@@ -451,6 +415,33 @@ impl Resolver {
                 meant.as_deref().unwrap_or(MODULES_ARE)
             ),
         );
+    }
+}
+
+impl Resolution {
+    /// The module `path` names in module `current`, if there is one. Inside
+    /// a dependency, its own modules come first: in package `geometry`,
+    /// `shapes` is `geometry.shapes` (spec 10.12).
+    pub fn module_named(&self, current: usize, path: &[Ident]) -> Option<usize> {
+        let joined = |path: &[Ident]| {
+            let name: Vec<&str> = path.iter().map(|s| s.name.as_str()).collect();
+            name.join(".")
+        };
+        let find = |name: &str| self.modules.iter().position(|m| m.name == name);
+        let name = joined(path);
+        let package = (self.modules.get(current)).map_or("", |m| m.package.as_str());
+        let of_own = (!package.is_empty()).then(|| find(&format!("{package}.{name}")));
+        if let Some(found) = of_own.flatten().or_else(|| find(&name)) {
+            return Some(found);
+        }
+        // `use shapes.circle` inside package `shapes` itself, whose root
+        // module is named `shapes`: the module `circle`.
+        let (first, rest) = path.split_first()?;
+        let own = |i: usize| (self.modules.get(i)).is_some_and(|m| m.package.is_empty());
+        if rest.is_empty() || !self.modules[find(&first.name)?].root || !own(current) {
+            return None;
+        }
+        find(&joined(rest)).filter(|&i| own(i))
     }
 }
 

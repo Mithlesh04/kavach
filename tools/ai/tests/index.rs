@@ -44,23 +44,16 @@ fn entry(root: &Path) -> String {
 fn the_index_is_saved_used_and_rebuilt() {
     let root = project("cache");
     let main = entry(&root);
-    let callers = |main: &str| query(&index_for(main).unwrap(), "callers", "refund").unwrap();
-    let first = callers(&main);
-    assert!(
-        first.contains("main.kav:5  in main: print(orders.refund(3))"),
-        "{first}"
-    );
+    let code = |main: &str| context(&index_for(main).unwrap(), "orders.refund", 2000).unwrap();
+    let first = code(&main);
+    assert!(first.contains("    amount * 2"), "{first}");
     let saved = root.join(".kavach/index");
     assert!(saved.is_file(), "the first call saves the index");
 
     // While no file changes, answers come from the saved index.
     let text = std::fs::read_to_string(&saved).unwrap();
-    std::fs::write(
-        &saved,
-        text.replace("print(orders.refund(3))", "from the index"),
-    )
-    .unwrap();
-    assert!(callers(&main).contains("in main: from the index"));
+    std::fs::write(&saved, text.replace("    amount * 2", "    from the index")).unwrap();
+    assert!(code(&main).contains("    from the index"));
 
     // A changed file means checking again.
     write(
@@ -73,11 +66,12 @@ fn the_index_is_saved_used_and_rebuilt() {
         "src/billing.kav",
         "pub fn refund(amount: Int) -> Int {\n    amount\n}\n",
     );
-    assert_eq!(callers(&main), first);
+    let second = code(&main);
+    assert!(second.contains("{\n    amount\n}"), "{second}");
 
     // Deleting the index changes no answer.
     std::fs::remove_file(&saved).unwrap();
-    assert_eq!(callers(&main), first);
+    assert_eq!(code(&main), second);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -98,14 +92,9 @@ fn names_can_carry_their_module() {
         "{plain}"
     );
     assert!(
-        query(&index, "type", "orders.Order")
+        query(&index, "type", "orders.Order", false)
             .unwrap()
             .contains("orders.kav:1")
-    );
-    let callers = query(&index, "callers", "billing.refund").unwrap();
-    assert!(
-        callers.contains("main.kav:6") && !callers.contains("main.kav:5"),
-        "{callers}"
     );
     let _ = std::fs::remove_dir_all(&root);
 }
