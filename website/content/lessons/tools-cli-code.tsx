@@ -76,8 +76,8 @@ export const editDoc: LessonDoc = {
         files, so in a program that uses <C>std.json</C> the command says so.
       </Note>
       <P>
-        The editor&apos;s rename works the same way, and <C>kavach mcp</C> offers these as its tool{" "}
-        <C>kavach_edit</C>: see <Link href="/docs/tools/tools-for-ai/mcp/">kavach mcp</Link>.
+        The editor&apos;s rename works the same way, and <C>kavach mcp</C> offers the same edits through its one tool, <C>kavach</C>:{" "}
+        see <Link href="/docs/tools/tools-for-ai/mcp/">kavach mcp</Link>.
       </P>
       <SrcRef file="docs/spec/13-ai-tooling/05-edit-by-name.md" line={1} label="spec 13.5 · kavach edit and rename" />
     </>

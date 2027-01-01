@@ -126,11 +126,13 @@ export const mcpDoc: LessonDoc = {
       <Terminal commands session="kavach mcp" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>It runs on your machine and talks over standard input and output: your code never leaves the machine.</li>
-        <li>Its seven tools are <C>query</C>, <C>outline</C>, <C>context</C>, <C>check</C>, <C>test</C>, <C>run</C> and <C>edit</C>. <C>kavach_edit</C> replaces a declaration, adds a field or renames, as <Link href="/docs/tools/the-kavach-command/edit-and-rename/">kavach edit and rename</Link> do, so an assistant sends one function, not a whole file.</li>
+        <li>It has one tool, <C>kavach</C>, so an assistant reads one description, not one for each command. The tool takes <C>cmd</C>, the command as you would type it without <C>kavach</C>, such as <C>r orders.total</C> or <C>rename prices.of price_of</C>; <C>code</C>, the new code an edit reads; and <C>dir</C>, the folder to run in. <SrcRef file="docs/spec/13-ai-tooling/08-guide-and-server.md" line={7} label="spec 13.8" /></li>
+        <li>It takes the commands that read, change and run code: <C>outline</C>, <C>find</C>, <C>read</C>, <C>edit</C>, <C>rename</C>, <C>move</C>, <C>check</C>, <C>run</C>, <C>test</C>, <C>fix</C>, <C>fmt</C> and the rest, with their short forms. An edit that would break the program is not saved. <SrcRef file="tools/cli/tests/mcp.rs" symbol="an_assistant_reads_changes_and_runs" line={46} label="tested" /></li>
+        <li>What answers for a person or costs money is not offered: <C>approve</C>, <C>deny</C> and <C>test --real-ai</C>.</li>
         <li>Add it to an assistant as an MCP server whose command is <C>kavach mcp</C>.</li>
         <li>Inside a project, answers come from an index kept in <C>.kavach/index</C>, so they are quick.</li>
-        <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. So its <C>kavach_check</C> tool says what <C>kavach check</C> says, and each message carries its fix where the compiler knows one. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_project_checks_as_the_cli_checks_it" line={126} label="tested" /></li>
-        <li><Cell text={fileFigure("docs/spec/13-ai-tooling/08-guide-and-server.md", /(A `run` or `test` that is still going after [^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server. <SrcRef file="tools/ai/tests/mcp.rs" symbol="a_run_that_never_ends_is_stopped" line={100} label="tested" /></li>
+        <li>A file is compiled as <C>kavach check</C> compiles it: with the project&apos;s other files, its <C>kavach.toml</C> and its dependencies. An answer is an error when the command&apos;s exit code is not 0.</li>
+        <li><C>check</C>, <C>run</C>, <C>test</C> and <C>eval</C> give short answers, and a program that goes on is stopped after <Cell text={fileFigure("docs/spec/13-ai-tooling/08-guide-and-server.md", /is stopped after ([^:]+):/)} />. A model&apos;s code that never ends can&apos;t hold the server.</li>
       </ul>
       <Note>The site also serves <Link href="/llms.txt">llms.txt</Link>: a short guide to the whole language that an assistant reads once.</Note>
     </>
